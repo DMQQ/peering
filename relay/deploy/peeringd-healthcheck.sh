@@ -15,7 +15,7 @@ set -eu
 URL="${PEERINGD_HEALTHCHECK_URL:-http://127.0.0.1:8080/healthz}"
 # The listeners the relay is expected to hold, as host:port. `/healthz` reports the relay's own
 # view of them, so these only matter when the web listener is not there to ask.
-PORTS="${PEERINGD_HEALTHCHECK_PORTS:-127.0.0.1:8443 127.0.0.1:9443}"
+PORTS="${PEERINGD_HEALTHCHECK_PORTS:-127.0.0.1:8443 127.0.0.1:20190}"
 TAG="peeringd-healthcheck"
 
 # The HTTP status of /healthz, or 000 when nothing answered.
