@@ -36,7 +36,7 @@ REMOTE_BIN="${PEERINGD_REMOTE_BIN:-/usr/local/bin/peeringd}"
 ASSET="peeringd-linux-x86_64"
 HEALTH_URL="${PEERINGD_HEALTH_URL:-http://127.0.0.1:8080/healthz}"
 # The listeners that must accept a connection, signalling then control, as on the health check script.
-HEALTH_PORTS="${PEERINGD_HEALTH_PORTS:-127.0.0.1:8443 127.0.0.1:9443}"
+HEALTH_PORTS="${PEERINGD_HEALTH_PORTS:-127.0.0.1:8443 127.0.0.1:20190}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 TAG="${1:-}"
