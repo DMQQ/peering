@@ -72,7 +72,7 @@ async fn try_connect(
     }
 
     let unspliced = admit_allocation(settings, state, client_id)?;
-    let account = settings.quota.account(metered_as, api_key.as_deref(), metering.plan);
+    let account = settings.quota.account(metered_as, api_key.as_deref(), metering.plan).for_host(host_id);
     let Some(allocated) = registry.allocate_guarded(host_id, client_id, account, unspliced).await else {
         // Read first: an `.await` inside a tracing macro's fields makes the future non-`Send`.
         let sessions = registry.len().await;
@@ -157,7 +157,8 @@ fn check_allowance(
     metered_as: &str,
     metering: &Metering,
 ) -> Result<Option<u64>, ServerMessage> {
-    let remaining = settings.quota.remaining(metered_as, request.api_key.as_deref(), metering.plan);
+    let remaining =
+        settings.quota.remaining_for(metered_as, Some(&request.host_id), request.api_key.as_deref(), metering.plan);
     if remaining == Some(0) {
         info!(
             client_id = %tag(&request.client_id),

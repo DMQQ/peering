@@ -192,6 +192,17 @@ struct Inner {
 /// the client that loses its entry is as likely to be a real one as an invented one.
 const MAX_TRACKED_CLIENTS: usize = 20_000;
 
+/// Free time is also counted against the Mac, so a client cannot reset its allowance by minting new
+/// ids. The control characters keep the key out of the way of an ordinary client id.
+fn host_usage_key(host_id: &str) -> String {
+    format!("\u{1}host\u{1}{host_id}")
+}
+
+/// A splice shorter than this is not charged to the Mac: a stranger who knows the Mac's id can open
+/// sessions to it, and each ends at the failed handshake, so counting those would let anyone spend
+/// a Mac's free day.
+const HOST_CHARGE_AFTER_SECONDS: u64 = 10;
+
 impl QuotaTracker {
     /// A tracker whose counter lives only as long as the process does.
     ///
@@ -299,15 +310,28 @@ impl QuotaTracker {
         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
         let allowance = allowance.saturating_add(self.referrals.bonus_seconds(client_id, now));
 
-        let inner = self.lock();
+        Some(allowance.saturating_sub(self.used(client_id)))
+    }
+
+    /// [`remaining`](Self::remaining), and for a free client also no more than the Mac it is
+    /// reaching has left of the same allowance. Paid plans and keys are unaffected.
+    pub fn remaining_for(&self, client_id: &str, host_id: Option<&str>, api_key: Option<&str>, plan: Plan) -> Option<u64> {
+        let client = self.remaining(client_id, api_key, plan)?;
+        let Some(host_id) = host_id else { return Some(client) };
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+        let allowance = self.allowance(plan)?.saturating_add(self.referrals.bonus_seconds(client_id, now));
+        let host = allowance.saturating_sub(self.used(&host_usage_key(host_id)));
+        Some(client.min(host))
+    }
+
+    fn used(&self, key: &str) -> u64 {
         let window = window_key();
-        let used = inner
+        self.lock()
             .usage
-            .get(client_id)
+            .get(key)
             .filter(|usage| usage.window == window)
             .map(|usage| usage.seconds)
-            .unwrap_or(0);
-        Some(allowance.saturating_sub(used))
+            .unwrap_or(0)
     }
 
     /// The terms a splice that is about to be allocated will be charged on.
@@ -328,6 +352,7 @@ impl QuotaTracker {
             client_id: client_id.to_string(),
             plan,
             api_key: api_key.map(str::to_string),
+            host_id: None,
             tracker: Arc::clone(self),
         }
     }
@@ -443,10 +468,18 @@ pub struct Account {
     /// boolean, so that every question about this session is answered by
     /// [`QuotaTracker::remaining`] and there is one place that decides what a paid key is worth.
     api_key: Option<String>,
+    /// The Mac the session reaches, whose free time is spent alongside the client's.
+    host_id: Option<String>,
     tracker: Arc<QuotaTracker>,
 }
 
 impl Account {
+    /// The same account, also metering free time against `host_id`.
+    pub fn for_host(mut self, host_id: &str) -> Self {
+        self.host_id = Some(host_id.to_string());
+        self
+    }
+
     /// The meter for a splice that is starting now.
     ///
     /// **The clock starts here rather than at allocation, and the difference is not small.** A
@@ -464,6 +497,7 @@ impl Account {
             account: self,
             started,
             recorded: 0,
+            host_recorded: 0,
             ceiling: None,
         }
     }
@@ -481,6 +515,9 @@ pub struct Meter {
     /// difference between this and the splice's own run, which is what makes charging twice
     /// harmless. See [`charge`](Self::charge).
     recorded: u64,
+    /// The same, for the Mac's counter, which starts only once the splice is past
+    /// [`HOST_CHARGE_AFTER_SECONDS`].
+    host_recorded: u64,
     /// Time after which this splice is no longer charged, once it has been found idle. See
     /// [`stop_at`](Self::stop_at).
     ceiling: Option<Instant>,
@@ -550,7 +587,19 @@ impl Meter {
                 .tracker
                 .record(&self.account.client_id, Duration::from_secs(owed));
         }
+        self.charge_host(run);
         self.remaining()
+    }
+
+    fn charge_host(&mut self, run: u64) {
+        let Some(host_id) = self.account.host_id.as_deref() else { return };
+        let tracker = &self.account.tracker;
+        let metered = tracker.remaining(&self.account.client_id, self.account.api_key.as_deref(), self.account.plan).is_some();
+        if !metered || run < HOST_CHARGE_AFTER_SECONDS || run <= self.host_recorded {
+            return;
+        }
+        tracker.record(&host_usage_key(host_id), Duration::from_secs(run - self.host_recorded));
+        self.host_recorded = run;
     }
 
     /// Ends the splice's billable time at `at` for good, including for the charge a drop makes.
@@ -564,8 +613,9 @@ impl Meter {
     /// `ConnectToHost` will get, including the case where another session for the same client is
     /// spending the same allowance at the same time.
     pub fn remaining(&self) -> Option<u64> {
-        self.account.tracker.remaining(
+        self.account.tracker.remaining_for(
             &self.account.client_id,
+            self.account.host_id.as_deref(),
             self.account.api_key.as_deref(),
             self.account.plan,
         )
@@ -600,6 +650,42 @@ mod tests {
             },
             HashSet::new(),
         )
+    }
+
+    #[test]
+    fn a_new_client_id_does_not_reset_a_macs_free_allowance() {
+        let quota = Arc::new(tracker(15, 180));
+        let mut meter = quota.account("phone-one", None, Plan::Free).for_host("mac").start();
+        meter.backdate(Duration::from_secs(10 * 60));
+        assert_eq!(meter.charge(), Some(5 * 60));
+
+        assert_eq!(quota.remaining_for("phone-two", Some("mac"), None, Plan::Free), Some(5 * 60));
+        assert_eq!(quota.remaining("phone-two", None, Plan::Free), Some(15 * 60));
+        assert_eq!(quota.remaining_for("phone-two", Some("other-mac"), None, Plan::Free), Some(15 * 60));
+    }
+
+    #[test]
+    fn a_short_splice_is_not_charged_to_the_mac() {
+        let quota = Arc::new(tracker(15, 180));
+        let mut meter = quota.account("stranger", None, Plan::Free).for_host("mac").start();
+        meter.backdate(Duration::from_secs(3));
+        meter.charge();
+        drop(meter);
+        assert_eq!(quota.remaining_for("owner", Some("mac"), None, Plan::Free), Some(15 * 60));
+    }
+
+    #[test]
+    fn paid_sessions_neither_spend_nor_are_bounded_by_the_macs_free_time() {
+        let quota = Arc::new(tracker(15, 180));
+        let mut paid = quota.account("subscriber", None, Plan::Pro).for_host("mac").start();
+        paid.backdate(Duration::from_secs(60 * 60));
+        assert_eq!(paid.charge(), None);
+        assert_eq!(quota.remaining_for("free-phone", Some("mac"), None, Plan::Free), Some(15 * 60));
+
+        let mut free = quota.account("free-phone", None, Plan::Free).for_host("mac").start();
+        free.backdate(Duration::from_secs(15 * 60));
+        assert_eq!(free.charge(), Some(0));
+        assert_eq!(quota.remaining_for("subscriber", Some("mac"), None, Plan::Pro), None);
     }
 
     fn default_tracker() -> QuotaTracker {
