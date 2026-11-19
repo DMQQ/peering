@@ -198,6 +198,7 @@ fn settings_with(quota: Arc<QuotaTracker>) -> Settings {
         limiter: Arc::new(crate::limits::PeerLimiter::default()),
         require_proven_hosts: false,
         activity_budget: Default::default(),
+        push_budget: Default::default(),
     }
 }
 

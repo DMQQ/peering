@@ -218,6 +218,7 @@ pub(crate) fn build_settings(
         limiter,
         require_proven_hosts: config.require_proven_hosts,
         activity_budget: Default::default(),
+        push_budget: Default::default(),
     }
 }
 

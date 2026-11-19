@@ -108,8 +108,13 @@ pub(super) fn notify_device(
     if !notice.fits() {
         return Some(field_too_long());
     }
-    if !state.push_limiter.allow(Instant::now()) {
+    let now = Instant::now();
+    if !state.push_limiter.allow(now) {
         warn!(host_id = %tag(&host_id), "notifyDevice over its budget, dropped");
+        return None;
+    }
+    if !settings.push_budget.allow(&notice.device_token, now) {
+        warn!(host_id = %tag(&host_id), "notifyDevice over this device's budget, dropped");
         return None;
     }
     match push::target_for(&notice.device_token) {

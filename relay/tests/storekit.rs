@@ -630,6 +630,7 @@ async fn relay(verifier: StoreKitVerifier) -> u16 {
             limiter: Arc::new(peeringd::limits::PeerLimiter::default()),
             require_proven_hosts: false,
             activity_budget: Default::default(),
+            push_budget: Default::default(),
         },
         None,
     ));

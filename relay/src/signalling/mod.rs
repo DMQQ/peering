@@ -28,7 +28,7 @@ use crate::limits::PeerLimiter;
 use crate::play_api::PlayVerifier;
 use crate::playbilling::PlayReceiptCache;
 use crate::protocol::{ClientMessage, ServerMessage};
-use crate::push::PushLimiter;
+use crate::push::{PushLimiter, SharedPushBudget};
 use crate::quota::QuotaTracker;
 use crate::session::Registry;
 use crate::stats::{Refusal, TALLY};
@@ -74,6 +74,8 @@ pub struct Settings {
     pub require_proven_hosts: bool,
     /// Live Activity pushes per token across every connection. See `activity::SharedActivityBudget`.
     pub activity_budget: Arc<SharedActivityBudget>,
+    /// `notifyDevice` pushes per device token across every connection. See `push::SharedPushBudget`.
+    pub push_budget: Arc<SharedPushBudget>,
 }
 
 /// What one signalling connection carries from message to message.

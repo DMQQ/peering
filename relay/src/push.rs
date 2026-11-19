@@ -4,7 +4,9 @@
 //! kind has to travel in the bytes: an Android client registers the ASCII text `fcm:` followed by
 //! its Firebase registration token. Everything else is an APNs token, as before.
 
-use std::time::Instant;
+use std::collections::HashMap;
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use crate::protocol::hex_bytes;
 
@@ -69,11 +71,81 @@ impl PushLimiter {
     }
 }
 
+/// `notifyDevice` pushes per device token across every connection, so a host cannot reset its
+/// budget by reconnecting or spread one phone's notices over many sockets.
+pub struct SharedPushBudget {
+    buckets: Mutex<HashMap<String, (f64, Instant)>>,
+    capacity: usize,
+}
+
+const DEVICE_BURST: f64 = 30.0;
+const DEVICE_REFILL_PER_SECOND: f64 = 0.1;
+const MAX_TRACKED_DEVICE_TOKENS: usize = 16384;
+
+impl Default for SharedPushBudget {
+    fn default() -> Self {
+        Self::with_capacity(MAX_TRACKED_DEVICE_TOKENS)
+    }
+}
+
+impl SharedPushBudget {
+    fn with_capacity(capacity: usize) -> Self {
+        Self { buckets: Mutex::new(HashMap::new()), capacity }
+    }
+
+    pub fn allow(&self, token: &str, now: Instant) -> bool {
+        let mut buckets = self.buckets.lock().unwrap_or_else(PoisonError::into_inner);
+        if !buckets.contains_key(token) && buckets.len() >= self.capacity {
+            // A bucket that has refilled is indistinguishable from a fresh one, so it can go.
+            let refilled = Duration::from_secs_f64(DEVICE_BURST / DEVICE_REFILL_PER_SECOND);
+            buckets.retain(|_, (_, last)| now.saturating_duration_since(*last) < refilled);
+            if buckets.len() >= self.capacity {
+                return false;
+            }
+        }
+        let (tokens, last) = buckets.entry(token.to_owned()).or_insert((DEVICE_BURST, now));
+        let elapsed = now.saturating_duration_since(*last).as_secs_f64();
+        *tokens = (*tokens + elapsed * DEVICE_REFILL_PER_SECOND).min(DEVICE_BURST);
+        *last = now;
+        if *tokens >= 1.0 {
+            *tokens -= 1.0;
+            true
+        } else {
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
-
     use super::*;
+
+    #[test]
+    fn the_device_budget_allows_a_burst_of_thirty_then_one_every_ten_seconds() {
+        let start = Instant::now();
+        let budget = SharedPushBudget::default();
+        assert_eq!((0..50).filter(|_| budget.allow("a", start)).count(), 30);
+        assert!(!budget.allow("a", start + Duration::from_secs(9)));
+        assert!(budget.allow("a", start + Duration::from_secs(10)));
+        assert!(!budget.allow("a", start + Duration::from_secs(11)));
+    }
+
+    #[test]
+    fn the_device_budget_is_per_token() {
+        let start = Instant::now();
+        let budget = SharedPushBudget::default();
+        assert_eq!((0..30).filter(|_| budget.allow("a", start)).count(), 30);
+        assert!(budget.allow("b", start));
+    }
+
+    #[test]
+    fn a_full_device_table_admits_a_new_token_only_once_an_old_one_has_refilled() {
+        let start = Instant::now();
+        let budget = SharedPushBudget::with_capacity(1);
+        assert!(budget.allow("a", start));
+        assert!(!budget.allow("b", start + Duration::from_secs(10)));
+        assert!(budget.allow("b", start + Duration::from_secs(300)));
+    }
 
     #[test]
     fn the_push_limiter_allows_a_burst_of_twenty_then_one_a_second() {
