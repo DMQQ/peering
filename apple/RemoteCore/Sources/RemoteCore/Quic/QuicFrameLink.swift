@@ -43,6 +43,8 @@ public final class QuicFrameLink: @unchecked Sendable {
 
     /// Frames that arrived before anything listened, handed over the moment ``onFrame`` is set: on a LAN the phone's first frames ride the packets that finish the handshake, ahead of the Mac attaching its session.
     private var undelivered: [Frame] = []
+    /// What a peer may make this end hold before anything listens: the opening frames are small, and a stranger who has not said hello yet must not fill memory.
+    static let undeliveredLimit = (frames: 64, bytes: 256 * 1024)
 
     public var onFrame: (@Sendable (Frame) -> Void)? {
         get { lock.withLock { _onFrame } }
@@ -229,9 +231,15 @@ public final class QuicFrameLink: @unchecked Sendable {
         established?()
         do {
             let frames = try session.takeFrames()
-            let handler = lock.withLock { () -> (@Sendable (Frame) -> Void)? in
-                if _onFrame == nil { undelivered.append(contentsOf: frames) }
-                return _onFrame
+            let (handler, overflowed) = lock.withLock { () -> ((@Sendable (Frame) -> Void)?, Bool) in
+                guard _onFrame == nil else { return (_onFrame, false) }
+                undelivered.append(contentsOf: frames)
+                let bytes = undelivered.reduce(0) { $0 + $1.payload.count }
+                return (nil, undelivered.count > Self.undeliveredLimit.frames || bytes > Self.undeliveredLimit.bytes)
+            }
+            if overflowed {
+                linkLog.error("the peer sent more than is held before anything listens; closing")
+                session.connection.close(reason: "too much before the hello")
             }
             for frame in frames { handler?(frame) }
         } catch {

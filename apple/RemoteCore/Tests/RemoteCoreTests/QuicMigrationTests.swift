@@ -128,3 +128,34 @@ final class PathEvents: @unchecked Sendable {
         return lock.withLock { condition(events) }
     }
 }
+
+extension ClientPairingTests.QuicMigrationTests {
+    @Test("one source can hold only a few handshakes open, and unfinished ones go at the deadline")
+    func halfOpenHandshakesAreCapped() async throws {
+        try await withTestEnds { client, mac in
+            let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+            defer { listener.cancel() }
+            let lan = QuicAddress(host: "127.0.0.1", port: listener.localPort)!
+            let (fd, local) = try QuicEndpoint.openSocket(port: 0)
+            defer { close(fd) }
+            let configuration = try QuicConfiguration(identity: client)
+            for _ in 0..<20 {
+                let dialer = try QuicConnection.connect(local: local, peer: lan, configuration: configuration)
+                for packet in dialer.outgoing() {
+                    packet.bytes.withUnsafeBytes { buffer in
+                        lan.withSockaddr { pointer, length in _ = sendto(fd, buffer.baseAddress, buffer.count, 0, pointer, length) }
+                    }
+                }
+            }
+            var held = 0
+            for _ in 0..<50 {
+                held = listener.halfOpenCount
+                if held == QuicListener.halfOpenPerSourceLimit { break }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            #expect(held == 8)
+            listener.tend(at: .now + .seconds(11))
+            #expect(listener.halfOpenCount == 0)
+        }
+    }
+}

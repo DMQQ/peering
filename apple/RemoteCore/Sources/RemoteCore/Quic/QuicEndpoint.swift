@@ -172,7 +172,6 @@ public final class QuicEndpoint: @unchecked Sendable {
             }
             guard read > 0 else { break }
             let from = QuicAddress(storage: storage, length: length)
-            lastHeard = .now
             if connection == nil {
                 do {
                     connection = try QuicConnection.accept(local: local, peer: from, configuration: configuration)
@@ -185,7 +184,9 @@ public final class QuicEndpoint: @unchecked Sendable {
                 lastStranger = from
                 quicLog.notice("a packet from \(from.description, privacy: .public), not the relay")
             }
-            connection?.receive(Data(buffer[0..<read]), from: from, to: local)
+            // Only a packet quiche accepted counts as hearing the peer: junk with a readable connection id would otherwise keep a dead path looking alive.
+            guard connection?.receive(Data(buffer[0..<read]), from: from, to: local) == true else { continue }
+            lastHeard = .now
             received = true
         }
         guard received, let connection else { return }

@@ -89,18 +89,19 @@ public final class QuicConnection: @unchecked Sendable {
 
     // MARK: - Packets
 
-    /// Hands one received packet to quiche. A packet it refuses (not this connection's, damaged) is dropped: that is what a lossy path looks like too.
-    public func receive(_ packet: Data, from: QuicAddress, to: QuicAddress) {
+    /// Hands one received packet to quiche. Returns false for a packet it refused (not this connection's, damaged, forged): nothing about the path may be learned from one, since the ids in its header are readable by anyone on the path.
+    @discardableResult
+    public func receive(_ packet: Data, from: QuicAddress, to: QuicAddress) -> Bool {
         var bytes = [UInt8](packet)
-        lock.withLock {
+        return lock.withLock {
             var from = from
             var to = to
-            withUnsafeMutablePointer(to: &from.storage) { fromStorage in
+            return withUnsafeMutablePointer(to: &from.storage) { fromStorage in
                 withUnsafeMutablePointer(to: &to.storage) { toStorage in
                     fromStorage.withMemoryRebound(to: sockaddr.self, capacity: 1) { fromPointer in
                         toStorage.withMemoryRebound(to: sockaddr.self, capacity: 1) { toPointer in
                             var info = quiche_recv_info(from: fromPointer, from_len: from.length, to: toPointer, to_len: to.length)
-                            _ = quiche_conn_recv(connection, &bytes, bytes.count, &info)
+                            return quiche_conn_recv(connection, &bytes, bytes.count, &info) >= 0
                         }
                     }
                 }

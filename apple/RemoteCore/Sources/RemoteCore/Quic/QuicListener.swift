@@ -27,21 +27,31 @@ public final class QuicListener: @unchecked Sendable {
     static let relayRefreshInterval: Duration = .seconds(10)
     /// A port its connection has stopped using (it moved back to the LAN) is closed after this. The relay forgets it sooner, and a phone that needs the relay again asks for a new allocation.
     static let relayDisuseLimit: Duration = .seconds(120)
+    /// Connections whose handshake has not finished hold TLS state for a stranger; without these caps a flood of Initials exhausts the Mac.
+    static let halfOpenLimit = 64
+    static let halfOpenPerSourceLimit = 8
+    /// A handshake not done in this is dropped, rather than living out the idle timeout, which is long for a backgrounded phone's sake.
+    static let handshakeDeadline: Duration = .seconds(10)
 
     private final class Entry {
         let connection: QuicConnection
         let link: QuicFrameLink
         var timer: DispatchSourceTimer?
-        var knownIDs = 0
+        var ids: Set<Data> = []
+        let opened = ContinuousClock.now
+        let source: String
         var pacer: QuicPacer?
         /// The relay port each peer address was last heard through; an address absent here is answered from the listener's own socket.
         var replyVia: [QuicAddress: Int32] = [:]
         var lastHeard: ContinuousClock.Instant?
 
-        init(connection: QuicConnection, link: QuicFrameLink) {
+        init(connection: QuicConnection, link: QuicFrameLink, source: String) {
             self.connection = connection
             self.link = link
+            self.source = source
         }
+
+        var isHalfOpen: Bool { !connection.isEstablished }
     }
 
     private final class RelayPort {
@@ -82,6 +92,11 @@ public final class QuicListener: @unchecked Sendable {
     }
 
     public var localPort: UInt16 { local.port }
+
+    var halfOpenCount: Int { queue.sync { entries.values.filter(\.isHalfOpen).count } }
+
+    /// Housekeeping at a chosen moment, for tests.
+    func tend(at now: ContinuousClock.Instant) { queue.sync { tendPorts(now: now) } }
 
     /// Waits behind the relay as well: a socket of its own, bound to the relay with `route`'s token, whose packets join the same connections.
     public func attachRelay(_ route: QuicEndpoint.RelayRoute) throws {
@@ -146,7 +161,10 @@ public final class QuicListener: @unchecked Sendable {
             guard let key = existing ?? (header.isInitial ? accept(from: from, port: port) : nil),
                   let entry = entries[key] else { continue }
             // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket carried a packet is this class's business, kept in `replyVia`.
-            entry.connection.receive(packet, from: from, to: local)
+            guard entry.connection.receive(packet, from: from, to: local) else {
+                if existing == nil { remove(key) }
+                continue
+            }
             entry.lastHeard = .now
             noteArrival(of: entry, key: key, from: from, port: port, wasKnown: existing != nil)
             touched.insert(key)
@@ -173,6 +191,12 @@ public final class QuicListener: @unchecked Sendable {
     }
 
     private func accept(from peer: QuicAddress, port: RelayPort?) -> ObjectIdentifier? {
+        // Through a relay port every stranger shares the relay's address, so that port is the source that is counted.
+        let source = port.map { "relay-\($0.fd)" } ?? peer.hostText
+        let halfOpen = entries.values.filter(\.isHalfOpen)
+        guard halfOpen.count < Self.halfOpenLimit,
+              halfOpen.filter({ $0.source == source }).count < Self.halfOpenPerSourceLimit
+        else { return nil }
         guard !closed, let connection = try? QuicConnection.accept(local: local, peer: peer, configuration: configuration) else { return nil }
         let entryBox = EntryBox()
         let link = QuicFrameLink(carrier: QuicFrameLink.Carrier(
@@ -190,7 +214,7 @@ public final class QuicListener: @unchecked Sendable {
                 return pathSockets(for: entry)
             }
         ), peerAddress: peer)
-        let entry = Entry(connection: connection, link: link)
+        let entry = Entry(connection: connection, link: link, source: source)
         entryBox.entry = entry
         let key = ObjectIdentifier(entry)
         entries[key] = entry
@@ -234,9 +258,9 @@ public final class QuicListener: @unchecked Sendable {
     /// Picks up ids the connection issued since the last look (the spares a migration will use).
     private func registerIDs(of entry: Entry, key: ObjectIdentifier) {
         let ids = entry.connection.sourceIDs
-        guard ids.count != entry.knownIDs else { return }
+        guard ids.count != entry.ids.count else { return }
         for id in ids { byID[id] = key }
-        entry.knownIDs = ids.count
+        entry.ids.formUnion(ids)
     }
 
     private func flush(_ entry: Entry) {
@@ -294,7 +318,7 @@ public final class QuicListener: @unchecked Sendable {
     private func remove(_ key: ObjectIdentifier) {
         guard let entry = entries.removeValue(forKey: key) else { return }
         entry.timer?.cancel()
-        byID = byID.filter { $0.value != key }
+        for id in entry.ids where byID[id] == key { byID[id] = nil }
         for port in ports.values where port.owner == key { close(port) }
     }
 
@@ -308,8 +332,12 @@ public final class QuicListener: @unchecked Sendable {
         timer.resume()
     }
 
-    /// Keeps a port's relay route alive while its connection uses it, and closes ports nobody came to or that have fallen out of use.
+    /// Drops handshakes past their deadline, keeps a port's relay route alive while its connection uses it, and closes ports nobody came to or that have fallen out of use.
     private func tendPorts(now: ContinuousClock.Instant = .now) {
+        for (key, entry) in entries where entry.isHalfOpen && now - entry.opened > Self.handshakeDeadline {
+            remove(key)
+            entry.link.closed()
+        }
         for port in ports.values {
             guard port.owner != nil else {
                 if now - port.opened > Self.relayArrivalWindow { close(port) }
