@@ -41,7 +41,8 @@ extension HostServer {
     private func acceptQuic(_ link: QuicFrameLink, relay: QuicEndpoint.RelayRoute?) {
         let relayed = relay != nil
         let address = relayed ? "relay-quic-\(UUID().uuidString.prefix(8))" : (link.peerAddress?.hostText ?? "lan-quic")
-        guard admitBeforeAuthentication(address: address) else {
+        let pinned = link.peerPublicKey.map { pins.contains(publicKey: $0) } ?? false
+        guard admitBeforeAuthentication(address: address, presentsPinnedKey: pinned) else {
             link.close(reason: "refused")
             return
         }
@@ -49,13 +50,13 @@ extension HostServer {
         let peer = PeerConnection(quic: link, queue: queue)
         quicPeers = quicPeers.filter { $0.value.peer != nil }
         quicPeers[ObjectIdentifier(link)] = WeakPeer(peer: peer)
-        announceLANAddresses(on: link)
         if let relay { peer.directPath = directPath(for: link, route: relay) }
         start(peer, address: address, tunnel: nil, relayed: relayed)
     }
 
     /// Where a phone on this Mac's network reaches it: the way back to the LAN for a session on the relay, whose view of this Mac is the router's public address, which a phone behind the same router usually cannot loop back to.
-    private func announceLANAddresses(on link: QuicFrameLink) {
+    /// Sent only once the session is authorized: a stranger through the relay has no business knowing this network's layout.
+    func announceLANAddresses(on link: QuicFrameLink) {
         guard let port = quicListener?.localPort else { return }
         let addresses = privateIPv4Addresses().map { "\($0):\(port)" }
         guard !addresses.isEmpty, let payload = try? MessageCodec.encode(DirectCandidates(addresses: addresses)) else { return }

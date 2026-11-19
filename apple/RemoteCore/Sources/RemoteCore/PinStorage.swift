@@ -61,7 +61,11 @@ struct KeychainPinStorage: PinStorage {
             kSecAttrService as String: service,
             kSecAttrAccount as String: account(for: slot),
         ]
-        let updates: [String: Any] = [kSecValueData as String: data]
+        // Pins carry trust, so a backup restored onto another machine must not bring them along.
+        let updates: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
 
         let status = SecItemUpdate(
             SecretStore.attributes(query),
@@ -77,7 +81,7 @@ struct KeychainPinStorage: PinStorage {
         insert[kSecValueData as String] = data
         // A host must be able to accept connections at login without the user present,
         // so this cannot be `WhenUnlocked`.
-        insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         let addStatus = SecItemAdd(SecretStore.attributes(insert), nil)
         if addStatus != errSecSuccess {
             pinLog.error("could not add pins: OSStatus \(addStatus, privacy: .public)")

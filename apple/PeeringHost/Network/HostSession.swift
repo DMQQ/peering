@@ -128,6 +128,8 @@ final class HostSession: @unchecked Sendable {
     /// Whether the client probes addresses announced on the datagram lane. Read when it asks for that lane.
     var clientSupportsDirectCandidates = false
     var clientSupportsStreams = false
+    /// Held until the session is authorized, so a stranger's hello reaches nothing outside this session.
+    var declaredVideoCodecs: [String]?
     /// Set for a relayed connection: where this session's streams meet the lane built for it.
     var streamLink: StreamLaneLink?
     var streams: StreamTransport?

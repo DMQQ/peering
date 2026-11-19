@@ -167,6 +167,7 @@ extension HostSession {
     func becomeReady() {
         connection.limitFrames(to: nil)
         state = .ready
+        onVideoCodecsDeclared?(declaredVideoCodecs)
         onAuthorized?(connection)
     }
 }

@@ -93,7 +93,16 @@ public struct QuicDirectPathPolicy: Sendable {
 
     /// The Mac's addresses on its own network, from its announcement.
     public mutating func announcedAddresses(_ addresses: [QuicAddress]) {
-        announced = addresses.filter(Self.isLocal)
+        // A handful: each is probed every round, and a list from the peer must not turn this end into a scanner.
+        announced = Array(addresses.filter { Self.isLocal($0) && !Self.isLoopback($0) }.prefix(Self.announcedLimit))
+    }
+
+    static let announcedLimit = 8
+
+    static func isLoopback(_ address: QuicAddress) -> Bool {
+        let host = address.hostText
+        let bare = host.hasPrefix("::ffff:") ? String(host.dropFirst(7)) : host
+        return bare.hasPrefix("127.") || bare.hasPrefix("0.")
     }
 
     public mutating func handle(_ event: QuicConnection.PathEvent) -> [Action] {

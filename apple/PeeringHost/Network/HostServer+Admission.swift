@@ -32,8 +32,8 @@ struct ConnectionOrigin {
 }
 
 extension HostServer {
-    func admitBeforeAuthentication(address: String) -> Bool {
-        let decision = PreAuthAdmission.decide(unauthenticatedAddresses: connections.unauthenticatedAddresses, newAddress: address)
+    func admitBeforeAuthentication(address: String, presentsPinnedKey: Bool = false) -> Bool {
+        let decision = PreAuthAdmission.decide(unauthenticatedAddresses: connections.unauthenticatedAddresses, newAddress: address, presentsPinnedKey: presentsPinnedKey)
         guard decision != .admit else { return true }
         admissionLog.notice("refused a connection before its handshake: \(String(describing: decision), privacy: .public)")
         return false

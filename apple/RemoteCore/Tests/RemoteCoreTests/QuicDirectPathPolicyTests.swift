@@ -134,4 +134,14 @@ struct QuicDirectPathPolicyTests {
         _ = policy.handle(.validated(local: relay, peer: lan))
         #expect(policy.tick(now: start + .seconds(11), silence: .zero).isEmpty)
     }
+
+    @Test("an announcement is trimmed to a few private addresses, never loopback")
+    func announcementsAreBounded() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        let many = (1...20).map { QuicAddress(host: "192.168.1.\($0)", port: 50_000)! }
+        policy.announcedAddresses([QuicAddress(host: "127.0.0.1", port: 50_000)!] + many)
+        let probes = policy.tick(now: start, silence: nil).filter { if case .probe = $0 { true } else { false } }
+        #expect(probes.count == 8)
+        #expect(!probes.contains(.probe(QuicAddress(host: "127.0.0.1", port: 50_000)!)))
+    }
 }

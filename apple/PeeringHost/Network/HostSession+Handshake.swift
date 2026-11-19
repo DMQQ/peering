@@ -129,7 +129,7 @@ extension HostSession {
     }
 
     private func adoptCapabilities(of hello: ClientHello) {
-        onVideoCodecsDeclared?(hello.videoCodecs)
+        declaredVideoCodecs = hello.videoCodecs
         clientSupportsDirectCandidates = hello.supportsDirectCandidates == true
         clientSupportsStreams = hello.supportsStreams == true
     }

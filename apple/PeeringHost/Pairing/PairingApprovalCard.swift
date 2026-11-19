@@ -4,6 +4,7 @@ import SwiftUI
 /// One row when the window is wide, so the question and its two answers are read together and the panel does not push the live picture off the screen; stacked when it is narrow.
 struct PairingApprovalCard: View {
     let clientName: String
+    let isRemote: Bool
     let resolve: (Bool) -> Void
 
     var body: some View {
@@ -40,7 +41,10 @@ struct PairingApprovalCard: View {
                 .tracking(-0.4)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("It entered the code shown on this Mac. Only approve if that was you.")
+            // Not "it entered the code": the digits can be computed by anyone on the connection, and the name is whatever the device chose to call itself.
+            Text(isRemote
+                 ? String(localized: "A device calling itself this asked to control this Mac through the relay. Approve only if you are pairing it right now.")
+                 : String(localized: "A device calling itself this asked to control this Mac. Approve only if you are pairing it right now."))
                 .font(.caption)
                 .foregroundStyle(HostPalette.muted)
                 .fixedSize(horizontal: false, vertical: true)

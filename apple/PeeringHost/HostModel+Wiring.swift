@@ -237,7 +237,7 @@ extension HostModel {
             let tokens = server?.allPushTokens() ?? []
             // A terminal watched from outside has no session channel, so only a token handed over while a session was up can reach the phone.
             if tokens.isEmpty {
-                hostLog.notice("a terminal needs the user and no device token is registered: \(message, privacy: .public)")
+                hostLog.notice("a terminal needs the user and no device token is registered: \(message, privacy: .private)")
             }
             for token in tokens {
                 registration?.notifyDevice(

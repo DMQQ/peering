@@ -82,7 +82,7 @@ struct FirstConnectionOnboardingView: View {
     @ViewBuilder
     private var livePairingCard: some View {
         if let pairing = model.pairing, pairing.needsApproval {
-            PairingApprovalCard(clientName: pairing.clientName) { model.resolvePairing(approved: $0) }
+            PairingApprovalCard(clientName: pairing.clientName, isRemote: pairing.isRemote) { model.resolvePairing(approved: $0) }
                 .padding(16)
                 .priorityPanel()
         } else if let pairing = model.pairing {

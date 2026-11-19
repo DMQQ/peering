@@ -124,6 +124,7 @@ extension HostServer {
             server.presence.connected(clientID: session.clientID, session: session.sessionID)
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
             server.updateAdvertisement()
+            if let link = controlPeer.quic { server.announceLANAddresses(on: link) }
             // The remote transport multiplexes encoded video onto this same TLS stream; it is the
             // same authenticated connection as control, and the relay still cannot read it.
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
