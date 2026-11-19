@@ -479,6 +479,29 @@ async fn an_end_can_learn_where_its_peer_is() {
         .unwrap();
     tokio::time::sleep(Duration::from_millis(50)).await;
 
+    // Both ends heard is not enough: a stranger's failed handshake gets that far.
+    send(
+        &mut phone,
+        &ClientMessage::RequestPeerAddress {
+            video_token: phone_session.video_token.clone(),
+        },
+    )
+    .await;
+    match next_message(&mut phone).await {
+        ServerMessage::Error { code, .. } => assert_eq!(code, "peerAddressUnknown"),
+        other => panic!("expected an unknown-peer error before any video, got {other:?}"),
+    }
+
+    let mut phone_datagram = unhex(&phone_session.video_token).unwrap().to_vec();
+    phone_datagram.extend_from_slice(b"video");
+    let mut mac_datagram = unhex(&mac_session.video_token).unwrap().to_vec();
+    mac_datagram.extend_from_slice(b"video");
+    for _ in 0..8 {
+        phone_udp.send_to(&phone_datagram, video).await.unwrap();
+        mac_udp.send_to(&mac_datagram, video).await.unwrap();
+    }
+    tokio::time::sleep(Duration::from_millis(50)).await;
+
     send(
         &mut phone,
         &ClientMessage::RequestPeerAddress {

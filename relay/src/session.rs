@@ -89,6 +89,11 @@ const FOREIGN_REBIND_AFTER: Duration = Duration::from_secs(25);
 
 /// A slot follows its end to a new port freely (a NAT remapping), but to a new IP only once the old
 /// address has gone quiet: a spoofed or observed token must not redirect a live stream elsewhere.
+/// Payload datagrams each end must have had forwarded before either is told where the other is.
+/// A stranger who knows a Mac's id gets a session but fails the handshake, which is a handful of
+/// packets each way; a paired session passes this within its first second of video.
+const PEER_ADDRESS_AFTER_DATAGRAMS: u64 = 8;
+
 fn may_bind(route: &Route, from: SocketAddr, now: Instant) -> bool {
     let Some(bound) = route.addr else { return true };
     if fold(bound).ip() == fold(from).ip() {
@@ -376,7 +381,11 @@ impl VideoRoutes {
     pub fn peer_address(&self, token: &Token) -> Option<SocketAddr> {
         let inner = lock(&self.inner);
         let route = inner.routes.get(token)?;
-        let peer = fold(inner.routes.get(&route.peer)?.addr?);
+        let peer_route = inner.routes.get(&route.peer)?;
+        if route.datagrams < PEER_ADDRESS_AFTER_DATAGRAMS || peer_route.datagrams < PEER_ADDRESS_AFTER_DATAGRAMS {
+            return None;
+        }
+        let peer = fold(peer_route.addr?);
 
         // The asker's own address is what says which spelling it can parse, and on the very first
         // ask it is often not known yet: the client asks before it has sent anything, because the
@@ -942,6 +951,16 @@ mod tests {
         [n; 16]
     }
 
+    /// Both ends heard from, then enough video each way to count as a session that is talking.
+    fn converse(routes: &VideoRoutes, client: SocketAddr, host: SocketAddr) {
+        routes.route(&CLIENT, client);
+        routes.route(&HOST, host);
+        for _ in 0..PEER_ADDRESS_AFTER_DATAGRAMS {
+            routes.route_sized(&CLIENT, client, 100);
+            routes.route_sized(&HOST, host, 100);
+        }
+    }
+
     /// The bug that made the direct path impossible for everybody.
     ///
     /// This socket is bound on `[::]`, so a client on IPv4 is seen as `::ffff:a.b.c.d`. That string
@@ -955,8 +974,7 @@ mod tests {
         routes.open(&[CLIENT, HOST]);
 
         // What `recv_from` on a dual-stack socket hands back for an IPv4 client.
-        routes.route(&CLIENT, mapped(203, 0, 113, 7, 4000));
-        routes.route(&HOST, mapped(198, 51, 100, 9, 5000));
+        converse(&routes, mapped(203, 0, 113, 7, 4000), mapped(198, 51, 100, 9, 5000));
 
         assert_eq!(
             routes.peer_address(&HOST),
@@ -980,8 +998,7 @@ mod tests {
         let routes = VideoRoutes::new();
         routes.open(&[CLIENT, HOST]);
 
-        routes.route(&CLIENT, mapped(203, 0, 113, 7, 4000));
-        routes.route(&HOST, SocketAddr::from(([0x2a00, 0x1450, 0x4001, 0, 0, 0, 0, 1], 5000)));
+        converse(&routes, mapped(203, 0, 113, 7, 4000), SocketAddr::from(([0x2a00, 0x1450, 0x4001, 0, 0, 0, 0, 1], 5000)));
 
         assert_eq!(routes.peer_address(&HOST), None);
         assert_eq!(routes.peer_address(&CLIENT), None);
@@ -995,8 +1012,7 @@ mod tests {
 
         let client = SocketAddr::from(([0x2a00, 0x1450, 0x4001, 0, 0, 0, 0, 2], 4000));
         let host = SocketAddr::from(([0x2a00, 0x1450, 0x4001, 0, 0, 0, 0, 1], 5000));
-        routes.route(&CLIENT, client);
-        routes.route(&HOST, host);
+        converse(&routes, client, host);
 
         assert_eq!(routes.peer_address(&HOST), Some(client));
         assert_eq!(routes.peer_address(&CLIENT), Some(host));
@@ -1009,29 +1025,37 @@ mod tests {
     /// what tells it where to send. So the `None` here is the expected first answer rather than a
     /// failure, and the tests below are about which end learns what once the datagrams arrive.
     #[test]
-    fn a_peer_address_appears_once_the_other_end_has_been_heard() {
+    fn a_peer_address_appears_only_once_both_ends_are_talking() {
         let routes = VideoRoutes::new();
         routes.open(&[CLIENT, HOST]);
 
         assert_eq!(routes.peer_address(&CLIENT), None, "nobody has spoken yet");
-        assert_eq!(routes.peer_address(&HOST), None);
-
         routes.route(&CLIENT, addr(1, 4000));
-
-        assert_eq!(
-            routes.peer_address(&HOST),
-            Some(addr(1, 4000)),
-            "the end that has not spoken can be told where the one that has, is"
-        );
-        assert_eq!(
-            routes.peer_address(&CLIENT),
-            None,
-            "and the end that spoke is told nothing, because its peer has not been heard"
-        );
-
         routes.route(&HOST, addr(2, 5000));
+        assert_eq!(routes.peer_address(&CLIENT), None, "both heard, nothing exchanged yet");
+
+        converse(&routes, addr(1, 4000), addr(2, 5000));
         assert_eq!(routes.peer_address(&CLIENT), Some(addr(2, 5000)));
         assert_eq!(routes.peer_address(&HOST), Some(addr(1, 4000)));
+    }
+
+    /// A stranger who knows the Mac's id gets a session, but the Mac answers only its failed
+    /// handshake, so the stranger never learns where the Mac is.
+    #[test]
+    fn a_refused_handshake_does_not_reveal_the_peer_address() {
+        let routes = VideoRoutes::new();
+        routes.open(&[CLIENT, HOST]);
+        let (stranger, mac) = (addr(1, 4000), addr(2, 5000));
+        routes.route(&CLIENT, stranger);
+        routes.route(&HOST, mac);
+        for _ in 0..6 {
+            routes.route_sized(&CLIENT, stranger, 1200);
+            routes.route_sized(&HOST, mac, 1200);
+        }
+        for _ in 0..100 {
+            routes.route_sized(&CLIENT, stranger, 1200);
+        }
+        assert_eq!(routes.peer_address(&CLIENT), None);
     }
 
     /// A carrier NAT that moves a mapping mid-session is the thing the binding exists for, and the
@@ -1041,8 +1065,7 @@ mod tests {
     fn a_peer_address_follows_a_rebind() {
         let routes = VideoRoutes::new();
         routes.open(&[CLIENT, HOST]);
-        routes.route(&CLIENT, addr(1, 4000));
-        routes.route(&HOST, addr(2, 5000));
+        converse(&routes, addr(1, 4000), addr(2, 5000));
 
         routes.route(&HOST, addr(2, 6001));
 
