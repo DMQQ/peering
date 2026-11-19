@@ -50,7 +50,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // A missing site must not stop the relay: this binds only the health endpoint then.
     if let Some((listener, root)) = web::bind(config.web_addr, config.web_root.clone()).await {
-        tasks.spawn("web", web::serve(listener, Arc::new(root), Arc::clone(&health)));
+        tasks.spawn("web", web::serve(listener, Arc::new(root), Arc::clone(&health), Arc::clone(&limiter)));
     }
 
     let settings = build_settings(&config, quota, receipts, limiter, video.port());

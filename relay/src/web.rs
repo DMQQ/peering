@@ -36,8 +36,10 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::Semaphore;
 use tracing::{debug, info, warn};
 
+use crate::limits::PeerLimiter;
 use crate::supervise::Health;
 
 /// The largest request head that will be read: request line and headers together.
@@ -53,6 +55,8 @@ const MAX_REQUESTS: u32 = 64;
 /// sit idle between requests.
 const HEAD_TIMEOUT: Duration = Duration::from_secs(10);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15);
+/// Site connections open at once. One past it is closed rather than queued.
+const MAX_CONNECTIONS: usize = 1024;
 
 /// Serves the site until the process ends.
 ///
@@ -60,16 +64,36 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(15);
 /// own accept loops behave that way: a transient error — a file descriptor limit reached, a
 /// connection reset between the kernel accepting it and this process hearing about it — is not a
 /// reason to stop serving.
-pub async fn serve(listener: TcpListener, root: Arc<PathBuf>, health: Arc<Health>) {
+pub async fn serve(listener: TcpListener, root: Arc<PathBuf>, health: Arc<Health>, limiter: Arc<PeerLimiter>) {
+    serve_capped(listener, root, health, limiter, MAX_CONNECTIONS).await
+}
+
+async fn serve_capped(
+    listener: TcpListener,
+    root: Arc<PathBuf>,
+    health: Arc<Health>,
+    limiter: Arc<PeerLimiter>,
+    max_connections: usize,
+) {
+    let permits = Arc::new(Semaphore::new(max_connections.min(Semaphore::MAX_PERMITS)));
     loop {
         match listener.accept().await {
-            Ok((stream, _peer)) => {
+            Ok((stream, peer)) => {
+                let Ok(permit) = Arc::clone(&permits).try_acquire_owned() else {
+                    debug!("refused a web connection: the site is at its limit");
+                    continue;
+                };
+                let Some(ip_permit) = limiter.admit_web(peer.ip()) else {
+                    debug!("refused a web connection: this address is at its limit");
+                    continue;
+                };
                 let root = Arc::clone(&root);
                 let health = Arc::clone(&health);
                 tokio::spawn(async move {
                     if let Err(error) = connection(stream, &root, &health).await {
                         debug!(%error, "web connection ended");
                     }
+                    drop((permit, ip_permit));
                 });
             }
             Err(error) => {
@@ -775,6 +799,21 @@ pub async fn bind(address: std::net::SocketAddr, root: PathBuf) -> Option<(TcpLi
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_connection_past_the_cap_is_closed() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let limiter = Arc::new(PeerLimiter::default());
+        tokio::spawn(serve_capped(listener, Arc::new(PathBuf::from("/nope")), Arc::new(Health::default()), limiter, 1));
+
+        let _held = TcpStream::connect(address).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        let mut refused = TcpStream::connect(address).await.unwrap();
+        let mut byte = [0u8; 1];
+        let read = tokio::time::timeout(Duration::from_secs(2), refused.read(&mut byte)).await;
+        assert!(matches!(read, Ok(Ok(0)) | Ok(Err(_))), "expected the second connection closed, got {read:?}");
+    }
 
     #[tokio::test]
     async fn healthz_answers_without_touching_the_disk() {

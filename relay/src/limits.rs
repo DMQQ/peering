@@ -31,6 +31,8 @@ pub struct IpLimits {
     /// Sessions allocated by one address whose two control ends have not both arrived.
     /// `PEERINGD_MAX_UNSPLICED_PER_IP`.
     pub unspliced_sessions: usize,
+    /// Open connections to the static site from one address.
+    pub web_connections: usize,
     /// Whether a loopback peer is left alone, which is right behind a local reverse proxy.
     pub exempt_loopback: bool,
     /// The header a loopback proxy names the client in. `PEERINGD_CLIENT_IP_HEADER`.
@@ -44,6 +46,7 @@ impl Default for IpLimits {
             control_connections: 512,
             sessions_per_minute: 120,
             unspliced_sessions: 64,
+            web_connections: 64,
             exempt_loopback: true,
             client_header: ClientIpHeader::default(),
         }
@@ -55,6 +58,7 @@ enum Kind {
     Signalling,
     Control,
     Unspliced,
+    Web,
 }
 
 #[derive(Default)]
@@ -62,6 +66,7 @@ struct Tally {
     signalling: usize,
     control: usize,
     unspliced: usize,
+    web: usize,
     window_started: Option<Instant>,
     allocations: u32,
 }
@@ -72,6 +77,7 @@ impl Tally {
             Kind::Signalling => &mut self.signalling,
             Kind::Control => &mut self.control,
             Kind::Unspliced => &mut self.unspliced,
+            Kind::Web => &mut self.web,
         }
     }
 
@@ -79,6 +85,7 @@ impl Tally {
         self.signalling == 0
             && self.control == 0
             && self.unspliced == 0
+            && self.web == 0
             && self
                 .window_started
                 .is_none_or(|start| now.saturating_duration_since(start) >= RATE_WINDOW)
@@ -160,6 +167,10 @@ impl PeerLimiter {
         self.admit(ip, Kind::Control, self.limits.control_connections)
     }
 
+    pub fn admit_web(self: &Arc<Self>, ip: IpAddr) -> Option<Permit> {
+        self.admit(ip, Kind::Web, self.limits.web_connections)
+    }
+
     /// A slot for a session that lives until both control ends have joined or it is dropped.
     pub fn admit_unspliced(self: &Arc<Self>, ip: IpAddr) -> Option<Permit> {
         self.admit(ip, Kind::Unspliced, self.limits.unspliced_sessions)
@@ -207,6 +218,16 @@ mod tests {
 
     fn ip(text: &str) -> IpAddr {
         text.parse().unwrap()
+    }
+
+    #[test]
+    fn web_connections_are_capped_per_address_apart_from_signalling() {
+        let limiter = limiter(IpLimits { web_connections: 1, signalling_connections: 1, ..IpLimits::default() });
+        let first = limiter.admit_web(ip("203.0.113.5")).unwrap();
+        assert!(limiter.admit_web(ip("203.0.113.5")).is_none());
+        assert!(limiter.admit_signalling(ip("203.0.113.5")).is_some());
+        drop(first);
+        assert!(limiter.admit_web(ip("203.0.113.5")).is_some());
     }
 
     #[test]

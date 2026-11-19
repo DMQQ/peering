@@ -391,6 +391,7 @@ impl Config {
                     )?
                     .min(u32::MAX as usize) as u32,
                     unspliced_sessions: count(&get, "PEERINGD_MAX_UNSPLICED_PER_IP", defaults.unspliced_sessions)?,
+                    web_connections: defaults.web_connections,
                     exempt_loopback: defaults.exempt_loopback,
                     client_header: client_ip_header(&get)?,
                 }
