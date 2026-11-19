@@ -16,7 +16,7 @@ public struct QuicDirectPathPolicy: Sendable {
         /// The attempt has run its time without opening.
         case verdictDue
         case onPath(ClientSession.DatagramPath)
-        /// The session is leaving the LAN and the relay route it last had may have lapsed: the owner asks the relay for a new one and starts a new mover on it.
+        /// The phone's network changed: the owner asks the relay for a new route and starts a new mover on it.
         case renewRelay
     }
 
@@ -121,8 +121,9 @@ public struct QuicDirectPathPolicy: Sendable {
         schedule.restart(now: now)
         candidate = nil
         verdictGiven = false
-        if role == .dialer, let direct, Self.isLocal(direct) {
-            self.direct = nil
+        // A new route, not the old one: the relay pins a route to the address it was bound from for 25 s after it last heard it, so moving the old one to the new network stalls.
+        if role == .dialer {
+            direct = nil
             return [.renewRelay, .report(.notTried)]
         }
         return fallBack() + [.report(.notTried)]

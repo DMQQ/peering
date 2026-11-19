@@ -36,13 +36,26 @@ struct QuicDirectPathPolicyTests {
         #expect(policy.direct == nil)
     }
 
-    @Test("a network change moves back to the relay at once and forgets the old address")
-    func aNetworkChangeFallsBack() {
+    @Test("a network change on the direct path asks for a new relay route and forgets the old address")
+    func aNetworkChangeOnTheDirectPathRenewsTheRelay() {
         var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
         _ = policy.peerAddressAnswered(peer)
         _ = policy.handle(.validated(local: relay, peer: peer))
-        #expect(policy.networkChanged(now: start) == [.migrate(to: relay), .onPath(.relay), .report(.notTried)])
-        #expect(policy.tick(now: start, silence: nil) == [.askRelay])
+        #expect(policy.networkChanged(now: start) == [.renewRelay, .report(.notTried)])
+        #expect(policy.direct == nil)
+    }
+
+    @Test("a network change while on the relay asks for a new route, since the relay pins the old one to the old address")
+    func aNetworkChangeOnTheRelayRenewsIt() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        #expect(policy.networkChanged(now: start) == [.renewRelay, .report(.notTried)])
+    }
+
+    @Test("the Mac does not renew the relay when its network changes; it follows the phone")
+    func theListenerDoesNotRenew() {
+        var policy = QuicDirectPathPolicy(role: .listener, relay: relay, now: start)
+        _ = policy.handle(.peerMigrated(local: relay, peer: peer))
+        #expect(policy.networkChanged(now: start) == [.onPath(.relay), .report(.notTried)])
     }
 
     @Test("the Mac only knocks, and follows the phone onto the direct path and back")
