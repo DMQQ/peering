@@ -159,3 +159,81 @@ extension ClientPairingTests.QuicMigrationTests {
         }
     }
 }
+
+extension ClientPairingTests.QuicMigrationTests {
+    private func closeIsReported() async throws {
+        try await withTestEnds { client, mac in
+            let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+            defer { listener.cancel() }
+            let closes = Counter()
+            let macLinks = LinkBox()
+            listener.onLink = { link, _ in
+                macLinks.link = link
+                link.onClose = { _ in closes.add() }
+                link.onFrame = { [weak link] frame in link?.send(frame) }
+            }
+            let lan = QuicAddress(host: "127.0.0.1", port: listener.localPort)!
+            let phone = try QuicFrameLink.dial(lan, relay: nil, configuration: QuicConfiguration(identity: client), label: "test.phone")
+            defer { phone.close() }
+            let received = Received()
+            phone.onFrame = { received.add($0) }
+            let hello = Frame(kind: .command, payload: Data("hello".utf8))
+            phone.send(hello)
+            #expect(await received.wait { $0.contains(hello) })
+
+            phone.close(reason: "finished")
+            var reported = false
+            for _ in 0..<100 where !reported {
+                reported = closes.value == 1
+                if !reported { try await Task.sleep(for: .milliseconds(50)) }
+            }
+            #expect(reported)
+        }
+    }
+
+    @Test("the Mac hears that a phone closed its connection")
+    func aPhoneCloseReachesTheMac() async throws { try await closeIsReported() }
+
+    @Test("a connection the Mac closes to a phone that went silent still reports that it ended, so the session ends")
+    func aMacCloseToASilentPhoneIsReported() async throws {
+        try await withTestEnds { client, mac in
+            let relay = try TokenRelay()
+            let relayAddress = QuicAddress(host: "127.0.0.1", port: relay.port)!
+            let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+            defer { listener.cancel() }
+            let closes = Counter()
+            let macLinks = LinkBox()
+            listener.onLink = { link, _ in
+                macLinks.link = link
+                link.onClose = { _ in closes.add() }
+                link.onFrame = { [weak link] frame in link?.send(frame) }
+            }
+            try listener.attachRelay(.init(address: relayAddress, token: TokenRelay.token(1)))
+            let phone = try QuicFrameLink.dial(relayAddress, relay: .init(address: relayAddress, token: TokenRelay.token(0)), configuration: QuicConfiguration(identity: client), label: "test.phone")
+            defer { phone.close() }
+            let received = Received()
+            phone.onFrame = { received.add($0) }
+            let hello = Frame(kind: .command, payload: Data("hello".utf8))
+            phone.send(hello)
+            #expect(await received.wait { $0.contains(hello) })
+
+            relay.stop()
+            macLinks.link?.close(reason: "cancelled")
+            var reported = false
+            for _ in 0..<100 where !reported {
+                reported = closes.value == 1
+                if !reported { try await Task.sleep(for: .milliseconds(50)) }
+            }
+            #expect(reported)
+        }
+    }
+}
+
+final class LinkBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _link: QuicFrameLink?
+    var link: QuicFrameLink? {
+        get { lock.withLock { _link } }
+        set { lock.withLock { _link = newValue } }
+    }
+}

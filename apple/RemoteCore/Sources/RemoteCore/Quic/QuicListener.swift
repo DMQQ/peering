@@ -206,8 +206,10 @@ public final class QuicListener: @unchecked Sendable {
                 flush(entry)
             },
             cancel: { [weak self] in
-                guard let self, let entry = entryBox.entry as? Entry else { return }
+                guard let self, let entry = entryBox.entry as? Entry, entries[ObjectIdentifier(entry)] != nil else { return }
                 remove(ObjectIdentifier(entry))
+                // Told, or a session the Mac closed itself never hears that it ended: the watchdog then "ends" a silent phone every 5 s forever.
+                entry.link.closed()
             },
             paths: { [weak self] in
                 guard let self, let entry = entryBox.entry as? Entry else { return nil }
