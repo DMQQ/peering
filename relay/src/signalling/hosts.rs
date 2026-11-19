@@ -58,6 +58,9 @@ impl HostRegistry {
     ) -> Result<(), &'static str> {
         let mut inner = self.inner.lock().await;
         let held_live = inner.get(device_id).is_some_and(|host| !host.tx.is_closed() && !host.tx.same_channel(&tx));
+        if held_live && proof.is_none() {
+            return Err("that device id is online, and this registration does not prove it owns it");
+        }
         if held_live && self.bindings.would_rebind(device_id, proof) {
             return Err("that device id is online under the key it proved, and this registration presents another");
         }

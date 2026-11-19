@@ -313,13 +313,14 @@ async fn a_replaced_host_is_not_evicted_by_its_predecessors_cleanup() {
     // The laptop-changes-networks case. The old signalling socket closes *after* the new one
     // registered, so cleanup for the old must not take the new registration with it.
     let hosts = HostRegistry::new();
-    let (old_tx, _old_rx) = channel();
+    let (old_tx, old_rx) = channel();
     let (new_tx, _new_rx) = channel();
 
     hosts
         .put("mac", 3, old_tx.clone(), None)
         .await
         .expect("an unproved registration is accepted while nothing is bound");
+    drop(old_rx);
     hosts
         .put("mac", 3, new_tx.clone(), None)
         .await
@@ -334,6 +335,21 @@ async fn a_replaced_host_is_not_evicted_by_its_predecessors_cleanup() {
 
     hosts.remove_if_ours("mac", &new_tx).await;
     assert_eq!(hosts.online_count().await, 0, "the real owner still can");
+}
+
+#[tokio::test]
+async fn an_unproved_registration_cannot_displace_a_live_holder() {
+    let hosts = HostRegistry::new();
+    let (live_tx, live_rx) = channel();
+    let (stranger_tx, _stranger_rx) = channel();
+    hosts.put("mac", 3, live_tx.clone(), None).await.expect("first registration");
+
+    assert!(hosts.put("mac", 3, stranger_tx.clone(), None).await.is_err());
+    let held = hosts.entry_for("mac").await.expect("still registered");
+    assert!(held.tx.same_channel(&live_tx));
+
+    drop(live_rx);
+    hosts.put("mac", 3, stranger_tx, None).await.expect("a closed holder can be replaced");
 }
 
 #[tokio::test]
