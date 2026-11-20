@@ -194,6 +194,33 @@ extension ClientPairingTests.QuicMigrationTests {
     @Test("the Mac hears that a phone closed its connection")
     func aPhoneCloseReachesTheMac() async throws { try await closeIsReported() }
 
+    @Test("a frame sent just before a close still reaches the other end")
+    func aFrameSentJustBeforeACloseIsDelivered() async throws {
+        try await withTestEnds { client, mac in
+            let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+            defer { listener.cancel() }
+            let macReceived = Received()
+            listener.onLink = { link, _ in
+                link.onFrame = { [weak link] frame in
+                    macReceived.add(frame)
+                    link?.send(frame)
+                }
+            }
+            let lan = QuicAddress(host: "127.0.0.1", port: listener.localPort)!
+            let phone = try QuicFrameLink.dial(lan, relay: nil, configuration: QuicConfiguration(identity: client), label: "test.phone")
+            let received = Received()
+            phone.onFrame = { received.add($0) }
+            let hello = Frame(kind: .command, payload: Data("hello".utf8))
+            phone.send(hello)
+            #expect(await received.wait { $0.contains(hello) })
+
+            let goodbye = Frame(kind: .command, payload: Data("goodbye".utf8))
+            phone.send(goodbye)
+            phone.close(reason: "finished")
+            #expect(await macReceived.wait { $0.contains(goodbye) })
+        }
+    }
+
     @Test("a connection the Mac closes to a phone that went silent still reports that it ended, so the session ends")
     func aMacCloseToASilentPhoneIsReported() async throws {
         try await withTestEnds { client, mac in

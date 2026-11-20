@@ -168,8 +168,12 @@ public final class QuicFrameLink: @unchecked Sendable {
 
     public func close(reason: String = "closed") {
         if let session = lock.withLock({ session }) {
-            session.connection.close(reason: reason)
-            carrier.queue.async { [carrier] in carrier.flush() }
+            // Flushed first, on the queue the earlier sends scheduled their flush on: quiche emits only the close once one is queued, so a frame still in its buffer (the phone's "forget me" before it leaves) was lost.
+            carrier.queue.async { [carrier] in
+                carrier.flush()
+                session.connection.close(reason: reason)
+                carrier.flush()
+            }
         }
         carrier.queue.asyncAfter(deadline: .now() + 0.2) { [carrier] in carrier.cancel() }
     }
