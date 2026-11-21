@@ -23,9 +23,11 @@ struct AgentChatTranscript: View {
     @State private var overflows = false
     /// Within a screen's worth of the first message, the one place the jump to the end is offered: partway down, the end is a short scroll away.
     @State private var nearTop = false
+    /// A finger is on the transcript or it is still coasting. Following the stream then fights the person reading, so nothing scrolls on its own.
+    @State private var userIsScrolling = false
 
     private func scrollToEnd(_ reader: ScrollViewProxy, animated: Bool = false) {
-        guard overflows else { return }
+        guard overflows, !userIsScrolling else { return }
         if animated {
             withAnimation(Motion.settle) { reader.scrollTo("chat-end", anchor: .bottom) }
         } else {
@@ -138,14 +140,18 @@ struct AgentChatTranscript: View {
                 geometry.contentSize.height > geometry.containerSize.height
             } action: { _, now in
                 overflows = now
-                if now && stickToBottom { reader.scrollTo("chat-end", anchor: .bottom) }
+                if now && stickToBottom && !userIsScrolling { reader.scrollTo("chat-end", anchor: .bottom) }
             }
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.containerSize.height
                     >= geometry.contentSize.height - 40
             } action: { _, atBottom in
                 // Manual stick-to-bottom: a default scroll anchor fights a finger that has scrolled up.
-                stickToBottom = atBottom
+                // Leaving the end counts only when the person did it: a reply growing below the viewport also reads as "not at the bottom", and letting go of the stream then would stop it following.
+                if atBottom || userIsScrolling { stickToBottom = atBottom }
+            }
+            .onScrollPhaseChange { _, phase in
+                userIsScrolling = phase == .interacting || phase == .decelerating
             }
             .onChange(of: session.transcript.items.count) { old, _ in
                 revealed.keepOnly(session.transcript.items.map(\.id))
