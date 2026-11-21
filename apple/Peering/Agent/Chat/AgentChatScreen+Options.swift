@@ -20,7 +20,6 @@ extension AgentChatScreen {
                     optionChips(session)
                 }
             }
-            .scrollClipDisabled()
             if let usage = session.usage, AgentContextBar.hasContent(usage) {
                 AgentContextBar(usage: usage) { showsUsage = true }
             }
