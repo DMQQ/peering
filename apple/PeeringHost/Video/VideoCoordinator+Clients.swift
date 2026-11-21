@@ -44,6 +44,7 @@ extension VideoCoordinator {
 
 /// Stops sending frames to a client, keeping its connection.
     func pauseVideo(clientKey: Data?) {
+        var superseded: [PeerConnection] = []
         let attached = lock.withLock { () -> PeerConnection? in
             guard let served = audience.served, served.peerPublicKey == clientKey else {
 // Not a client this Mac is sending frames to. The picture is one stream and one client is
@@ -52,6 +53,7 @@ extension VideoCoordinator {
             }
 
             let seat = audience.pause(served)
+            superseded = audience.dropPaused { $0 !== served && $0.peerPublicKey == clientKey }
 // The bitrate and the lane were chosen for a link that is about to carry nothing. Left standing, the
 // picture that comes back would come back capped to the control channel because of a measurement taken
 // before the pause.
@@ -60,6 +62,7 @@ extension VideoCoordinator {
             return seat == .attached ? served : nil
         }
 
+        superseded.forEach { $0.cancel() }
         guard let attached else { return }
         // Only if this connection is the one being served. See `detach(ifAttachedTo:)`.
         _ = streamer.detach(ifAttachedTo: attached)
@@ -69,7 +72,7 @@ extension VideoCoordinator {
 /// Starts sending frames to a client that has asked for them again.
     func resumeVideo(clientKey: Data?) {
         let resumed = lock.withLock {
-            audience.pausedConnections.first { $0.peerPublicKey == clientKey }
+            audience.newestPaused { $0.peerPublicKey == clientKey }
         }
         guard let resumed else { return }
         serve(resumed)

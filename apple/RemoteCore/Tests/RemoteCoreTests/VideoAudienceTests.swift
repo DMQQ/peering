@@ -35,6 +35,36 @@ struct VideoAudienceTests {
         #expect(audience.described() == nil, "and there is nothing left waiting for one")
     }
 
+    @Test("resuming picks the newest paused connection of a client, not a stale one left by a killed app")
+    func resumePrefersTheNewestPausedConnection() {
+        var audience = VideoAudience<Connection>()
+        let stale = Connection("phone")
+        let fresh = Connection("phone")
+        audience.connected(stale, described: true)
+        audience.pause(stale)
+        audience.connected(fresh, described: true)
+        audience.pause(fresh)
+
+        #expect(audience.newestPaused { $0.client == "phone" } === fresh)
+    }
+
+    @Test("pausing a client's live connection lets go of the dead one it left behind")
+    func dropPausedForgetsTheStaleConnection() {
+        var audience = VideoAudience<Connection>()
+        let stale = Connection("phone")
+        let fresh = Connection("phone")
+        audience.connected(stale, described: true)
+        audience.pause(stale)
+        audience.connected(fresh, described: true)
+        audience.pause(fresh)
+
+        let dropped = audience.dropPaused { $0 !== fresh && $0.client == "phone" }
+
+        #expect(dropped.count == 1)
+        #expect(dropped.first === stale)
+        #expect(audience.pausedConnections.count == 1)
+    }
+
     @Test("a pause takes the last client out of the audience")
     func pauseEmptiesTheAudience() {
         var audience = VideoAudience<Connection>()

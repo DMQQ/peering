@@ -200,6 +200,9 @@ final class MacSession: Identifiable {
     /// Not the same as the picture being stopped: a sleeping screen, a failed stream and a pause this end requested look alike, and only the third may be undone here.
     var picturePaused = false
 
+    /// Watches one resume for a frame. See ``PictureResumeWatchdog``.
+    var pictureResumeWatchdog: Task<Void, Never>?
+
     /// What the Mac was last asked about its sound, so the same answer is not sent twice. `nil` until this connection has said: a new connection finds the Mac sending.
     var hostAudioAsked: Bool?
 

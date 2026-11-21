@@ -24,7 +24,13 @@ extension MacSession {
         stopReconnecting()
         dialRace?.cancel()
         let leaving = wire
-        if deliberate { leaving?.disconnectAfterForgettingPushToken() } else { leaving?.disconnect() }
+        if deliberate {
+            // The push-to-start token outlives the card, and a Mac that keeps it can raise a new one with an alert for a phone that said goodbye.
+            LiveActivityTokens.shared.release(leaving)
+            leaving?.disconnectAfterForgettingPushToken()
+        } else {
+            leaving?.disconnect()
+        }
         wire = nil
         videoPoll?.cancel()
         videoPoll = nil
@@ -32,6 +38,8 @@ extension MacSession {
         connectionPath = nil
         sessionStartedAt = nil
         picturePaused = false
+        pictureResumeWatchdog?.cancel()
+        pictureResumeWatchdog = nil
         previewViewers = 0
         filePreview = nil
         phase = .disconnected

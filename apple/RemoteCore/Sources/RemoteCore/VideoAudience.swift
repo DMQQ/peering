@@ -30,6 +30,18 @@ public struct VideoAudience<Peer: AnyObject> {
 
     public var pausedConnections: [Peer] { paused }
 
+    /// The newest paused connection that matches. A phone killed while paused leaves its old connection here until the Mac notices, and the relaunched phone pauses a second one under the same key: resuming the first would serve a socket nobody is reading.
+    public func newestPaused(where matches: (Peer) -> Bool) -> Peer? {
+        paused.last(where: matches)
+    }
+
+    /// Forgets the paused connections that match and returns them, so the caller can close them. Run after a pause: the one just paused is the client's live connection, and any other it left here belongs to a session that is already gone.
+    public mutating func dropPaused(where matches: (Peer) -> Bool) -> [Peer] {
+        let dropped = paused.filter(matches)
+        paused.removeAll(where: matches)
+        return dropped
+    }
+
     // MARK: - Transitions
 
     public mutating func connected(_ peer: Peer, described: Bool) {

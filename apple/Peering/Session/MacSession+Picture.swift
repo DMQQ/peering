@@ -12,6 +12,8 @@ extension MacSession {
         guard phase.holdsSession, paused != picturePaused else { return }
         picturePaused = paused
         send(.setVideoEnabled(!paused))
+        pictureResumeWatchdog?.cancel()
+        pictureResumeWatchdog = nil
 
         if paused {
             pictureResumedAt = nil
@@ -21,6 +23,30 @@ extension MacSession {
             pictureResumedAt = MonotonicStamp()
             pictureResumeBaselineFrames = renderer.currentSnapshot.framesEnqueued
             lastResumeMilliseconds = nil
+            watchForResumedPicture()
+        }
+    }
+
+    /// A resume that nothing answers was a black screen until the person gave up: the request may have gone to a connection the Mac no longer reads, so it is repeated and then the connection is replaced. `pictureResumedAt` is cleared by the first frame, which is what ends the watch.
+    private func watchForResumedPicture() {
+        pictureResumeWatchdog = Task { [weak self] in
+            for (attempt, wait) in PictureResumeWatchdog.waits.enumerated() {
+                try? await Task.sleep(for: wait)
+                guard let self, !Task.isCancelled, !self.picturePaused, self.pictureResumedAt != nil else { return }
+                switch PictureResumeWatchdog.step(afterAttempts: attempt) {
+                case .askAgain:
+                    self.append(note: String(localized: "No picture yet, asking again"))
+                    self.send(.setVideoEnabled(true))
+                    self.send(.requestKeyframe)
+                case .reopenConnection:
+                    self.append(note: String(localized: "Still no picture, opening a new video connection"))
+                    self.wire?.retryVideoAfterNetworkChange()
+                    self.send(.setVideoEnabled(true))
+                    self.send(.requestKeyframe)
+                case .giveUp:
+                    return
+                }
+            }
         }
     }
 
