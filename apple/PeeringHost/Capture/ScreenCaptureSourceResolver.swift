@@ -51,6 +51,16 @@ final class ScreenCaptureSourceResolver: CaptureSourceResolver, @unchecked Senda
     /// A switch on a second display can pass with no notification, so the notification is only the fast path and this poll is the one that is always right.
     private static let spacePollInterval: Duration = .seconds(2)
 
+    /// With nobody connected nothing reads the pictures or the catalogue, so the poll only keeps them roughly fresh for the next phone.
+    private static let idleSpacePollInterval: Duration = .seconds(10)
+
+    /// Whether a phone is connected. Under ``lock``.
+    private var hasAudience = false
+
+    func setHasAudience(_ connected: Bool) {
+        lock.withLock { hasAudience = connected }
+    }
+
     /// Long enough that a desktop being worked on is not photographed every couple of seconds, short enough to look current.
     static let spacePreviewMaxAgeNanoseconds: UInt64 = 12 * 1_000_000_000
 
@@ -73,7 +83,8 @@ final class ScreenCaptureSourceResolver: CaptureSourceResolver, @unchecked Senda
 
         let poll = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: Self.spacePollInterval)
+                let watched = self?.lock.withLock { self?.hasAudience ?? false } ?? false
+                try? await Task.sleep(for: watched ? Self.spacePollInterval : Self.idleSpacePollInterval)
                 guard !Task.isCancelled, let self else { return }
                 self.invalidateIfWindowsOpenedOrClosed()
                 await self.captureActiveSpacePreview()

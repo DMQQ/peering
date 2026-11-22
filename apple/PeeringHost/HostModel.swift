@@ -41,10 +41,14 @@ final class HostModel {
     var connectedClients: [ConnectedClient] = [] {
         didSet {
             publishHostWidgetState()
+            sourceResolver?.setHasAudience(!connectedClients.isEmpty)
             if connectedClients.isEmpty, !oldValue.isEmpty { releaseSessionMemory() }
         }
     }
     var pairedClientIDs: [String] = []
+
+    /// Kept so the connected-client count can tell it whether anyone is looking; the pipeline owns it otherwise.
+    @ObservationIgnored var sourceResolver: ScreenCaptureSourceResolver?
 
     // Held while at least one client is connected, released when the last one disconnects: the
     // display stays lit so ScreenCaptureKit does not turn a healthy stream into black frames.
@@ -302,8 +306,6 @@ final class HostModel {
 
     /// The wait inside VirtualDisplay turns the main run loop, so a second add/remove can arrive mid-operation; it is dropped so limit checks and fallback choices stay valid.
     var isMakingVirtualDisplay = false
-
-    var logText: String { log.plainText }
 
     /// Bounded: a long-running host should not keep a year of history in UserDefaults.
     var sessions: [HostSessionRecord] =

@@ -65,12 +65,6 @@ extension HostStatusView {
 #endif
             }
             .hostPanel()
-
-            Text(Self.versionText)
-                .font(.caption)
-                .foregroundStyle(HostPalette.muted)
-                .textSelection(.enabled)
-                .padding(.leading, 4)
         }
     }
 

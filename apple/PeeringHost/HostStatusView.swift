@@ -8,11 +8,7 @@ import SwiftUI
 enum HostSection: String, CaseIterable, Identifiable {
     case overview
     case devices
-    case sessions
-    case activity
-    case privacy
     case settings
-    case about
 
     var id: String { rawValue }
 
@@ -20,11 +16,7 @@ enum HostSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: return String(localized: "Overview")
         case .devices: return String(localized: "Devices")
-        case .sessions: return String(localized: "Sessions")
-        case .activity: return String(localized: "Activity")
-        case .privacy: return String(localized: "Privacy")
         case .settings: return "Settings"
-        case .about: return String(localized: "About")
         }
     }
 
@@ -32,11 +24,7 @@ enum HostSection: String, CaseIterable, Identifiable {
         switch self {
         case .overview: return "rectangle.connected.to.line.below"
         case .devices: return "iphone.and.arrow.forward"
-        case .sessions: return "clock.arrow.circlepath"
-        case .activity: return "waveform.path"
-        case .privacy: return "lock.shield"
         case .settings: return "gearshape"
-        case .about: return "info.circle"
         }
     }
 }
@@ -44,6 +32,7 @@ enum HostSection: String, CaseIterable, Identifiable {
 struct HostStatusView: View {
     @Environment(HostModel.self) var model
     @Environment(Updater.self) var updater
+    @Environment(\.controlActiveState) private var controlActiveState
     @State var section: HostSection
 
     init(initialSection: HostSection = .overview) {
@@ -68,7 +57,11 @@ struct HostStatusView: View {
     private struct PreviewKey: Equatable {
         let source: CaptureSource?
         let enabled: Bool
+        let isWatched: Bool
     }
+
+    /// Each snapshot builds a capture stream and wakes the system's replayd, so nobody-is-looking costs nothing: the picture lives on the Overview pane of the active window.
+    private var previewIsWatched: Bool { section == .overview && controlActiveState != .inactive }
 
     @State var paneWidth: CGFloat = 0
 
@@ -115,9 +108,9 @@ struct HostStatusView: View {
         .frame(minWidth: 900, idealWidth: 1200, minHeight: 620, idealHeight: 870)
         .task { model.start() }
         // Keyed on the source so a switch refreshes at once, and on the switch so turning the preview off cancels the loop (the only way to stop taking screenshots).
-        .task(id: PreviewKey(source: model.capturingSource, enabled: showsPreview)) {
+        .task(id: PreviewKey(source: model.capturingSource, enabled: showsPreview, isWatched: previewIsWatched)) {
             // capturingSource is the gate: with no device there is no coordinator and snapshot() answers nil, and writing that nil every two seconds invalidated the whole window.
-            guard showsPreview, model.capturingSource != nil else {
+            guard showsPreview, previewIsWatched, model.capturingSource != nil else {
                 preview = nil
                 return
             }
@@ -179,19 +172,13 @@ struct HostStatusView: View {
             }
         case .devices:
             devicesSection
-        case .sessions:
-            sessionsSection
-        case .activity:
-            activitySection
-        case .privacy:
+        case .settings:
             VStack(alignment: .leading, spacing: 24) {
+                settingsSection
                 permissionsSection
                 privacyNote
+                aboutSection
             }
-        case .settings:
-            settingsSection
-        case .about:
-            aboutSection
         }
     }
 

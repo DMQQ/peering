@@ -49,6 +49,7 @@ extension HostModel {
                 self.coordinator?.refreshCatalog(immediate: immediate)
             }
         }
+        sourceResolver = resolver
         // Wired here because a cover taken back down cannot be reported in the call that raised it.
         privacyCurtain.onUncovered = { [weak self] refusals in self?.reportUncovered(refusals) }
         let pipeline = CapturePipeline(resolver: resolver, codec: captureCodec)

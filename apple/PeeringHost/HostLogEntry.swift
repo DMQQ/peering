@@ -62,20 +62,6 @@ struct HostLogEntry: Identifiable, Sendable, Equatable {
     }()
 }
 
-extension Array where Element == HostLogEntry {
-    var plainText: String {
-        map { entry in
-            let level = switch entry.level {
-            case .info: "     "
-            case .warning: "WARN "
-            case .failure: "FAIL "
-            }
-            return "\(entry.time)  \(level)\(entry.message)"
-        }
-        .joined(separator: "\n")
-    }
-}
-
 extension HostLogEntry {
     var text: Text {
         localizedMessage.map { Text($0) } ?? Text(verbatim: message)
