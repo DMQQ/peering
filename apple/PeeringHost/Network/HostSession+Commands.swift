@@ -106,6 +106,10 @@ extension HostSession {
             guard let secret = onVideoKeyRequest?() else { return }
             send(MessageKind.videoKey, VideoKeyGrant(secret: secret))
 
+        case .goodbye:
+            // Not `cancel()`: that marks the end as the Mac's own, and this one is the phone's.
+            connection.cancel()
+
         default:
             throw SessionError.unexpectedMessage(frame.kind)
         }

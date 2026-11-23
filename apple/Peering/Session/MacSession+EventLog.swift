@@ -59,6 +59,12 @@ extension MacSession {
         let now = Date()
         if let last = lastLatencyLogAt, now.timeIntervalSince(last) < 60 { return }
         lastLatencyLogAt = now
-        logEvent("Latency \(Int(milliseconds.rounded())) ms")
+        var parts = ["Latency \(Int(milliseconds.rounded())) ms"]
+        if let path = pathLatencyMilliseconds, pathLatencyIsDirect { parts.append("path \(Int(path.rounded())) ms") }
+        if videoFramesPerSecond > 0 { parts.append("\(Int(videoFramesPerSecond.rounded())) fps") }
+        if datagramLoss > 0 { parts.append("\((datagramLoss * 100).formatted(.number.precision(.fractionLength(1))))% picture loss") }
+        let bytes = activeSessionBytes + max(0, renderer.currentSnapshot.bytesEnqueued - lastBandwidthSampleBytes)
+        parts.append("\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)) received")
+        logEvent(parts.joined(separator: ", "))
     }
 }

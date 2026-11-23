@@ -32,13 +32,15 @@ struct SessionHistoryDetail: View {
                             detailRow(String(localized: "Connected"), connectedLabel)
                         }
                         Controls.divider
+                        detailRow(String(localized: "Ended"), endedLabel)
+                        Controls.divider
                         detailRow(
                             String(localized: "Video received"),
                             ByteCountFormatter.string(fromByteCount: session.videoBytesReceived, countStyle: .file)
                         )
                     }
 
-                    Controls.card(String(localized: "Session log")) {
+                    Controls.card(String(localized: "Session log · \(session.logs.count) events")) {
                         if session.logs.isEmpty {
                             Text("No diagnostic events were recorded for this session.")
                                 .font(.subheadline)
@@ -95,12 +97,17 @@ struct SessionHistoryDetail: View {
             String(localized: "Duration: \(durationLabel)"),
         ]
         if session.wasInterrupted { lines.append(String(localized: "Connected: \(connectedLabel)")) }
+        lines.append(String(localized: "Ended: \(endedLabel)"))
         lines.append(String(localized: "Video received: \(ByteCountFormatter.string(fromByteCount: session.videoBytesReceived, countStyle: .file))"))
         lines.append("")
         lines += session.logs.isEmpty
             ? [String(localized: "No diagnostic events were recorded for this session.")]
             : session.logs
         return lines.joined(separator: "\n")
+    }
+
+    private var endedLabel: String {
+        session.endedDeliberately ? String(localized: "Disconnected from the phone") : String(localized: "Connection dropped")
     }
 
     private var durationLabel: String { secondsLabel(session.duration) }

@@ -88,6 +88,9 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// A frame of one independent stream, or an acknowledgement of one: a stream id byte, then a ``ControlPipeFrame``. Carried sealed on the datagram lane while it is live, and inside the control connection otherwise. Sent only when both ends said ``ClientHello/supportsStreams`` and ``ServerHello/supportsStreams``.
     case stream = 0x28
+
+    /// Carries nothing. The phone's Disconnect, sent so the Mac ends the session at once instead of waiting out its silence limit when the transport's own close goes missing.
+    case goodbye = 0x29
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

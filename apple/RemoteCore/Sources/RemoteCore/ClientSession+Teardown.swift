@@ -144,7 +144,10 @@ extension ClientSession {
             }
             if first { self?.disconnect() }
         }
-        sendTerminal(.registerPushToken(Data())) { _ in close() }
+        sendTerminal(.registerPushToken(Data())) { [weak self] _ in
+            guard let connection = self?.connection() else { return close() }
+            connection.send(Frame(kind: .goodbye), completion: { _ in close() })
+        }
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.5, execute: close)
     }
 }

@@ -40,6 +40,7 @@ extension MacSession {
         case .ended(let reason):
             videoStatus = String(localized: "Video ended: \(reason)")
             isVideoStreaming = false
+            logEvent("Video ended: \(reason)")
         }
     }
 

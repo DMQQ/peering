@@ -25,17 +25,21 @@ extension ClientConnection {
         completion: @escaping @Sendable (Error?) -> Void
     ) {
         do {
-            let frame = Frame(kind: kind, payload: try MessageCodec.encode(value))
-            if let router, router(frame, completion) { return }
-            if let quic {
-                quic.send(frame, completion: completion)
-                return
-            }
-            guard let connection else { return completion(Failure.cancelled) }
-            connection.send(content: FrameEncoder.encode(frame), completion: .contentProcessed { completion($0) })
+            send(Frame(kind: kind, payload: try MessageCodec.encode(value)), completion: completion)
         } catch {
             completion(error)
         }
+    }
+
+    /// Reports once the network stack has taken the frame, or why it could not.
+    public func send(_ frame: Frame, completion: @escaping @Sendable (Error?) -> Void) {
+        if let router, router(frame, completion) { return }
+        if let quic {
+            quic.send(frame, completion: completion)
+            return
+        }
+        guard let connection else { return completion(Failure.cancelled) }
+        connection.send(content: FrameEncoder.encode(frame), completion: .contentProcessed { completion($0) })
     }
 
 /// Encodes and sends a command. An encode failure is a programming error, so it is logged, not thrown.

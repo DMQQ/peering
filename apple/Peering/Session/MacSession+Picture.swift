@@ -11,6 +11,7 @@ extension MacSession {
     func setPicturePaused(_ paused: Bool) {
         guard phase.holdsSession, paused != picturePaused else { return }
         picturePaused = paused
+        logEvent(paused ? "Picture paused" : "Picture resumed")
         send(.setVideoEnabled(!paused))
         pictureResumeWatchdog?.cancel()
         pictureResumeWatchdog = nil

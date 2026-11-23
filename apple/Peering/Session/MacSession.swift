@@ -220,7 +220,7 @@ final class MacSession: Identifiable {
     // MARK: - Session history
 
     /// One number for a live session and its record, which is written to `UserDefaults` and read at launch, so it is a size as much as a limit.
-    static let sessionLogLimit = 80
+    static let sessionLogLimit = 400
 
     var activeSessionHistoryID: UUID?
     var activeSessionHistoryStartedAt: Date?

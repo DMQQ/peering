@@ -5,7 +5,7 @@ public enum StreamRouting {
     public static func stream(for frame: Frame) -> StreamID? {
         switch frame.kind {
         case .command, .catalog, .setCaptureSource, .notice, .clipboardContent, .textFocus, .fieldState,
-             .pointerReport, .clientState, .activityToken:
+             .pointerReport, .clientState, .activityToken, .goodbye:
             return .interactive
         case .ping, .pong:
             return .pulse
