@@ -47,11 +47,13 @@ final class DialRace {
         let path: ConnectionPath
         var buffer: [ClientSession.Event] = []
         var failed = false
+        var readyAt: ContinuousClock.Instant?
     }
 
     private weak var session: MacSession?
     private var entries: [Entry] = []
     private var startLater: Task<Void, Never>?
+    private var lanGrace: Task<Void, Never>?
     private var queued: (() -> Void)?
     private(set) var isDecided = false
     private weak var winner: ClientSession?
@@ -94,10 +96,13 @@ final class DialRace {
         entries[index].buffer.append(event)
         switch event {
         case .phase(.ready):
-            win(index, in: session)
+            entries[index].readyAt = .now
+            decideIfSettled(in: session)
         case .phase(.failed), .phase(.disconnected):
             entries[index].failed = true
             session.noteRouteFailed(entries[index].path, reason: wire.failureReason)
+            decideIfSettled(in: session)
+            guard !isDecided else { return }
             if queued != nil {
                 startQueued()
             } else if entries.allSatisfy(\.failed) {
@@ -112,6 +117,32 @@ final class DialRace {
         }
     }
 
+    /// A relay that is ready first waits a short grace for a LAN still dialling, see ``DialRacePolicy``.
+    private func decideIfSettled(in session: MacSession) {
+        guard !isDecided else { return }
+        let ready = Set(entries.filter { $0.readyAt != nil }.map(\.path))
+        let failed = Set(entries.filter(\.failed).map(\.path))
+        let relayReadyFor = entries.first { $0.path == .relay }?.readyAt.map { Self.seconds(since: $0) }
+        if let path = DialRacePolicy.winner(ready: ready, failed: failed, relayReadyFor: relayReadyFor),
+           let index = entries.firstIndex(where: { $0.path == path && $0.readyAt != nil }) {
+            lanGrace?.cancel()
+            win(index, in: session)
+            return
+        }
+        guard relayReadyFor != nil, lanGrace == nil else { return }
+        lanGrace = Task { [weak self, weak session] in
+            try? await Task.sleep(for: .seconds(DialRacePolicy.lanGrace))
+            guard !Task.isCancelled, let self, let session else { return }
+            self.lanGrace = nil
+            self.decideIfSettled(in: session)
+        }
+    }
+
+    private static func seconds(since instant: ContinuousClock.Instant) -> TimeInterval {
+        let span = instant.duration(to: .now)
+        return Double(span.components.seconds) + Double(span.components.attoseconds) / 1e18
+    }
+
     private func isStillWanted(by session: MacSession) -> Bool {
         session.dialRace === self && entries.contains { $0.wire === session.wire }
     }
@@ -119,6 +150,7 @@ final class DialRace {
     private func win(_ index: Int, in session: MacSession) {
         isDecided = true
         startLater?.cancel()
+        lanGrace?.cancel()
         queued = nil
         let winner = entries[index]
         self.winner = winner.wire
@@ -141,6 +173,7 @@ final class DialRace {
     func cancel() {
         isDecided = true
         startLater?.cancel()
+        lanGrace?.cancel()
         queued = nil
         for entry in entries { entry.wire.disconnect() }
         if session?.dialRace === self { session?.dialRace = nil }
