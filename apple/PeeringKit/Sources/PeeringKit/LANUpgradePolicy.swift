@@ -30,4 +30,13 @@ public enum LANUpgradePolicy {
         guard macVisibleOnLAN, let path, path != .lan, attemptsOnThisNetwork < maxAttemptsPerNetwork else { return false }
         return secondsSinceLastAttempt.map { $0 >= cooldownSeconds } ?? true
     }
+
+    /// Whether a change of path leaves the Wi-Fi or cable under a LAN session as it was. Cellular or a VPN appearing and going says nothing about the Mac's network, and treating it as a move carried a working LAN session onto the metered relay.
+    /// A hop to a different Wi-Fi network keeps the same interface and is not seen here: the session's silence check ends it instead.
+    public static func leavesLANAlone(from old: NetworkPathSnapshot, to new: NetworkPathSnapshot) -> Bool {
+        guard old.isSatisfied, new.isSatisfied else { return false }
+        let lan: Set<NetworkPathSnapshot.Interface> = [.wifi, .wired]
+        let before = old.interfaces.intersection(lan)
+        return !before.isEmpty && before == new.interfaces.intersection(lan)
+    }
 }

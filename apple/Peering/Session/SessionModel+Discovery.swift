@@ -35,7 +35,7 @@ extension SessionModel {
             if let self { sessionLog.notice("network path changed, now \(self.networkContext.interface, privacy: .public)") }
             self?.dropLANSessionsWhoseNetworkLeft()
             self?.verifyLiveSessions()
-            self?.restartDirectPaths()
+            self?.restartDirectPaths(lanLeftAlone: self?.networkWatcher?.lastChangeLeftLANAlone ?? false)
             self?.networkPathChangedForLANUpgrade()
         }
         networkWatcher = watcher
@@ -79,8 +79,10 @@ extension SessionModel {
     }
 
     /// A new network voids the path a session proved on the old one; each relayed session knocks again at once.
-    func restartDirectPaths() {
+    func restartDirectPaths(lanLeftAlone: Bool = false) {
         for session in sessions where session.phase == .ready {
+            // Restarting a LAN session without a mover carries it onto the relay, which a change that never touched its network must not do.
+            if lanLeftAlone, session.connectionPath == .lan { continue }
             session.wire?.restartDirectPath()
         }
     }
