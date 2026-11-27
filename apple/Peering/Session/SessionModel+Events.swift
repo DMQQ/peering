@@ -32,6 +32,10 @@ extension SessionModel {
             browseFailed = false
             let reappeared = hosts.filter { host in !self.hosts.contains { $0.id == host.id } }
             self.hosts = hosts
+            // Remembered from Bonjour, not only from a dial: a Mac first reached over the relay otherwise has no address to race on the next resume, and is dialled on the relay alone.
+            for host in hosts where pins.hostIDs.contains(host.id) && lastLANHosts[host.id]?.endpoint != host.endpoint {
+                rememberLANHost(host)
+            }
             redialMacsThatCameBack(reappeared)
             if let pending = pendingHostID, let host = hosts.first(where: { $0.id == pending }) {
                 pendingHostID = nil
