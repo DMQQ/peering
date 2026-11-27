@@ -1,6 +1,6 @@
 """Captures one language's screens from the simulator into raw/<lang>/.
 
-    python3 capture.py de            # needs the Mac host running, paired, and the demo window up
+    python3 capture.py de            # CAPTURE_SIM=<udid> CAPTURE_TAG=-duo captures another device into raw/<lang>-duo; needs the Mac host running, paired, and the demo window up
 
 The demo window is `qlmanage -p demo/editor.png`; the simulator streams only that window.
 """
@@ -8,8 +8,9 @@ import json, os, re, subprocess, sys, tempfile
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-SIM = "A13318D0-CA5F-4A0C-B54F-2C4DD6CE031B"
+ROOT = os.path.join(os.path.dirname(os.path.dirname(HERE)), "apple")
+SIM = os.environ.get("CAPTURE_SIM", "A13318D0-CA5F-4A0C-B54F-2C4DD6CE031B")
+TAG = os.environ.get("CAPTURE_TAG", "")
 LOCALES = {"en": "en_US", "es": "es_ES", "fr": "fr_FR", "de": "de_DE", "pt-BR": "pt_BR", "ja": "ja_JP",
            "ko": "ko_KR", "zh-Hans": "zh_CN", "ru": "ru_RU", "it": "it_IT"}
 KEYS = ["Apps", "Keyboard", "Shortcuts", "Open Mac terminals", "Mac terminals", "More connection options", "Connect via Relay", "Skip", "Hide keyboard", "New terminal", "Done", "Settings", "Connect", "Quit", "Agents"]
@@ -33,7 +34,7 @@ def attempt(lang):
     tmp = tempfile.mkdtemp()
     result = f"{tmp}/r.xcresult"
     run_log = subprocess.run(["xcodebuild", "test", "-project", f"{ROOT}/Peering.xcodeproj", "-scheme", "Peering",
-                              "-destination", f"platform=iOS Simulator,id={SIM}", "-derivedDataPath", os.environ.get("TMPDIR", "/tmp") + "/PeeringUI",
+                              "-destination", f"platform=iOS Simulator,id={SIM}", "-derivedDataPath", os.environ.get("TMPDIR", "/tmp") + "/PeeringUI" + TAG,
                               "-only-testing:PeeringUITests/ListingShotTests/testScenes", "-resultBundlePath", result],
                              capture_output=True, text=True)
     for line in (run_log.stdout + run_log.stderr).splitlines():
@@ -57,7 +58,7 @@ def run(lang, tries=1):
     for n in range(tries):
         shots = attempt(lang)
         if len(shots) == 7:
-            dest = f"{HERE}/raw/{lang}"
+            dest = f"{HERE}/raw/{lang}{TAG}"
             os.makedirs(dest, exist_ok=True)
             for k, im in shots.items():
                 im.save(f"{dest}/{k}.png")
