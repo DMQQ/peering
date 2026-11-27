@@ -137,6 +137,16 @@ pub enum RemoteCommand {
     RefreshSpacePreviews {},
     /// A viewer that dropped frames and is waiting for a picture it can decode from.
     RequestKeyframe {},
+    /// How many data chunks one parity chunk covers on the datagram path, from the viewer's measured loss. Clamped by the host.
+    SetParityGroup {
+        #[serde(rename = "_0")]
+        group: i64,
+    },
+    /// Whether the viewer wants the sound at all: false while it is muted or not being watched.
+    SetAudioEnabled {
+        #[serde(rename = "_0")]
+        enabled: bool,
+    },
     RefreshSourceThumbnails {},
     WatchSourceThumbnails {
         #[serde(rename = "_0")]
@@ -200,6 +210,8 @@ impl RemoteCommand {
             | Self::SetVideoEnabled { .. }
             | Self::RefreshSpacePreviews {}
             | Self::RequestKeyframe {}
+            | Self::SetParityGroup { .. }
+            | Self::SetAudioEnabled { .. }
             | Self::RefreshSourceThumbnails {}
             | Self::WatchSourceThumbnails { .. }
             | Self::SetPrivacyMode { .. }

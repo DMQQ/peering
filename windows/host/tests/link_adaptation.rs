@@ -1,0 +1,152 @@
+mod support;
+
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use peering_core::ports::link::{LinkControl, LinkReading};
+use peering_wire::command::RemoteCommand;
+use support::*;
+
+#[derive(Default)]
+struct FakeLink {
+    reading: Mutex<Option<LinkReading>>,
+    parity: Mutex<Vec<usize>>,
+}
+
+impl FakeLink {
+    fn set(&self, reading: Option<LinkReading>) {
+        *self.reading.lock().expect("not poisoned") = reading;
+    }
+
+    fn parity(&self) -> Vec<usize> {
+        self.parity.lock().expect("not poisoned").clone()
+    }
+}
+
+impl LinkControl for FakeLink {
+    fn reading(&self) -> Option<LinkReading> {
+        *self.reading.lock().expect("not poisoned")
+    }
+
+    fn set_parity_group(&self, group: usize) {
+        self.parity.lock().expect("not poisoned").push(group);
+    }
+}
+
+fn clear_path(megabytes_per_second: u64) -> LinkReading {
+    LinkReading { bandwidth_bytes_per_second: megabytes_per_second * 1_000_000, ..LinkReading::default() }
+}
+
+async fn linked_phone(harness: &Harness, link: &Arc<FakeLink>) -> Phone {
+    let phone = Phone::connect_linked(&harness.runtime, direct_peer(), link.clone());
+    let (phone, result, _offer) = pair_over(phone, &harness.runtime, |client, secret| client.proof(secret)).await;
+    assert!(result.accepted);
+    phone
+}
+
+/// Lets the host's half-second governor tick run `seconds` of tokio's paused clock.
+async fn let_governor_run(seconds: u64) {
+    tokio::time::sleep(Duration::from_secs(seconds)).await;
+    tokio::task::yield_now().await;
+}
+
+#[test]
+fn a_link_with_no_measurement_leaves_the_encoder_to_the_phones_own_figure() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        let _phone = linked_phone(&harness, &link).await;
+
+        let_governor_run(3).await;
+
+        assert_eq!(harness.runtime.bitrate_ceiling_kbps(), None);
+    });
+}
+
+#[test]
+fn a_clear_path_lifts_the_encoder_to_what_the_link_is_estimated_to_carry() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(2)));
+        let _phone = linked_phone(&harness, &link).await;
+
+        // Within the warm-up, where only a measurement raises the rate, so the figure is the estimate itself.
+        let_governor_run(1).await;
+
+        // 2 MB/s is 16 Mbit/s and the governor allows 60 % of the estimate.
+        assert_eq!(harness.runtime.bitrate_ceiling_kbps(), Some(9_600));
+        // With no queue it then keeps climbing toward the ceiling, as on the Mac.
+        let_governor_run(3).await;
+        assert!(harness.runtime.bitrate_ceiling_kbps().is_some_and(|kbps| kbps > 9_600));
+    });
+}
+
+#[test]
+fn a_queue_on_the_link_drops_the_encoder_below_what_was_delivered() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(4)));
+        let _phone = linked_phone(&harness, &link).await;
+        let_governor_run(3).await;
+        let before = harness.runtime.bitrate_ceiling_kbps().expect("the clear path set a ceiling");
+
+        link.set(Some(LinkReading {
+            backlog_bytes: 2_000_000,
+            delivery_rate_bytes_per_second: 500_000,
+            bandwidth_bytes_per_second: 500_000,
+            ..LinkReading::default()
+        }));
+        let_governor_run(1).await;
+
+        let after = harness.runtime.bitrate_ceiling_kbps().expect("still capped");
+        assert!(after < before, "{after} not below {before}");
+        // 500 kB/s is 4 Mbit/s; the backoff keeps 70 % of what was delivered.
+        assert_eq!(after, 2_800);
+    });
+}
+
+#[test]
+fn the_ceiling_goes_when_the_phone_leaves() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(2)));
+        let phone = linked_phone(&harness, &link).await;
+        let_governor_run(3).await;
+        assert!(harness.runtime.bitrate_ceiling_kbps().is_some());
+
+        drop(phone);
+        let_governor_run(2).await;
+
+        assert_eq!(harness.runtime.bitrate_ceiling_kbps(), None);
+    });
+}
+
+#[test]
+fn a_parity_group_the_phone_asks_for_is_clamped_and_given_to_the_link() {
+    run(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        let mut phone = linked_phone(&harness, &link).await;
+
+        for asked in [6, 99, -1] {
+            phone.send_command(&RemoteCommand::SetParityGroup { group: asked }).await;
+        }
+        phone.sync().await;
+
+        assert_eq!(link.parity(), vec![6, 32, 3]);
+    });
+}
+
+#[test]
+fn a_parity_request_on_a_transport_with_no_link_is_ignored_and_the_session_stays_up() {
+    run(async {
+        let harness = harness();
+        let mut phone = paired_phone(&harness.runtime).await;
+        phone.send_command(&RemoteCommand::SetParityGroup { group: 6 }).await;
+        phone.send_command(&RemoteCommand::SetAudioEnabled { enabled: false }).await;
+        phone.sync().await;
+    });
+}

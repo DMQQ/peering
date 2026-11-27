@@ -55,10 +55,24 @@ impl Connection {
 }
 
 impl HostState {
+    /// Records what a session's link carries the picture at, and lets the encoder follow the lowest of them.
+    pub fn set_link_cap(&mut self, session: u64, cap_kbps: Option<u32>) {
+        if let Some(slot) = self.sessions.get_mut(&session) {
+            slot.link_cap_kbps = cap_kbps;
+            self.refresh_bitrate_ceiling();
+        }
+    }
+
+    pub fn set_audio_wanted(&mut self, session: u64, wanted: bool) {
+        if let Some(slot) = self.sessions.get_mut(&session) {
+            slot.audio_wanted = wanted;
+        }
+    }
+
     /// One encoder serves every session, so it runs at the lowest ceiling any of them needs. A session that left no longer
     /// counts, and neither does one whose picture is back on the primary lane.
     pub fn refresh_bitrate_ceiling(&mut self) {
-        let ceiling = lowest_ceiling_kbps(self.sessions.values().map(|slot| slot.lane.bitrate_ceiling_kbps()));
+        let ceiling = lowest_ceiling_kbps(self.sessions.values().flat_map(|slot| [slot.lane.bitrate_ceiling_kbps(), slot.link_cap_kbps]));
         self.video.request(VideoIntent::SetBitrateCeiling(ceiling));
     }
 }

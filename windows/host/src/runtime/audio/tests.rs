@@ -132,3 +132,31 @@ fn a_source_that_cannot_capture_is_a_problem_in_the_window() {
     runtime.shared.lock().pump_audio();
     assert!(runtime.shared.lock().problems.values().any(|text| text.contains("no output device")));
 }
+
+#[test]
+fn a_phone_that_turned_sound_off_is_neither_listened_for_nor_sent_any() {
+    let audio = ScriptedAudio::default();
+    let runtime = runtime_with(&audio);
+    runtime.shared.lock().sessions.insert(1, SessionSlot { audio_wanted: false, ..slot("phone") });
+    audio.feed(frames_of_sound(2));
+
+    let outgoing = runtime.shared.lock().pump_audio();
+
+    assert!(outgoing.is_empty());
+    assert!(!audio.is_active(), "nobody wants it, so nothing is captured");
+}
+
+#[test]
+fn only_the_phone_that_wants_sound_is_sent_it() {
+    let audio = ScriptedAudio::default();
+    let runtime = runtime_with(&audio);
+    runtime.shared.lock().sessions.insert(1, SessionSlot { audio_wanted: false, ..slot("muted") });
+    runtime.shared.lock().sessions.insert(2, slot("listening"));
+    runtime.shared.lock().pump_audio();
+    audio.feed(frames_of_sound(2));
+
+    let outgoing = runtime.shared.lock().pump_audio();
+
+    assert!(!outgoing.is_empty());
+    assert!(audio.is_active());
+}

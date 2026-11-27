@@ -267,3 +267,26 @@ fn a_mosaic_source_is_refused_even_while_observing() {
     assert_eq!(outcome, DispatchOutcome::Ignored(IgnoreReason::MosaicSource));
     assert!(source.sources.is_empty());
 }
+
+#[test]
+fn a_goodbye_ends_the_session_as_the_phones_own_doing() {
+    let mut input = RecordingInput::default();
+    let mut source = RecordingSource::default();
+    let mut ctx = DispatchContext { observe_mode: false, transform: transform(), input: &mut input, source: &mut source };
+
+    let outcome = on_ready_frame(&Frame::empty(MessageKind::Goodbye), &mut ctx);
+
+    assert_eq!(outcome, ReadyOutcome::PeerLeft);
+    assert!(input.applied().is_empty() && source.locks == 0);
+}
+
+#[test]
+fn the_stream_controls_are_left_to_the_host_even_when_observing() {
+    for command in [RemoteCommand::SetParityGroup { group: 6 }, RemoteCommand::SetAudioEnabled { enabled: false }] {
+        for observe in [false, true] {
+            let (outcome, input, source) = run(command.clone(), observe);
+            assert_eq!(outcome, DispatchOutcome::ForHost(command.clone()));
+            assert!(input.applied().is_empty() && source.qualities.is_empty());
+        }
+    }
+}

@@ -7,6 +7,7 @@ use peering_core::settings::DEFAULT_PORT;
 
 pub const RULE_NAME: &str = "Peering Host";
 pub const MDNS_RULE_NAME: &str = "Peering Host mDNS";
+pub const QUIC_RULE_NAME: &str = "Peering Host QUIC";
 const MDNS_PORT: u16 = 5353;
 pub const HELPER_FLAG: &str = "--firewall-rule";
 
@@ -15,6 +16,11 @@ pub const HELPER_FLAG: &str = "--firewall-rule";
 /// port does not expose it.
 pub fn netsh_firewall_args(exe_path: &str, port: u16) -> Vec<String> {
     netsh_rule_args(RULE_NAME, "TCP", port, exe_path)
+}
+
+/// The rule for QUIC sessions, which arrive on UDP at the same port number as the TCP rule's.
+pub fn netsh_quic_args(exe_path: &str, port: u16) -> Vec<String> {
+    netsh_rule_args(QUIC_RULE_NAME, "UDP", port, exe_path)
 }
 
 /// The rule for mDNS: without inbound UDP 5353 Windows drops the multicast queries that make the host findable by name.
@@ -168,11 +174,15 @@ fn netsh_rename_args(from: &str, to: &str) -> Vec<String> {
         .collect()
 }
 
-/// The steps that put the two rules in place without a moment when neither exists: any rule left by an earlier failed run
+/// The steps that put the three rules in place without a moment when neither exists: any rule left by an earlier failed run
 /// is cleared, the new rules are added under temporary names and found again, and only then are the old rules removed and
 /// the new ones given the real names. A failure before the old rules are removed leaves them working.
 pub fn rule_plan(exe_path: &str, port: u16) -> Vec<RuleStep> {
-    let rules = [(RULE_NAME, netsh_firewall_args(exe_path, port)), (MDNS_RULE_NAME, netsh_mdns_args(exe_path))];
+    let rules = [
+        (RULE_NAME, netsh_firewall_args(exe_path, port)),
+        (MDNS_RULE_NAME, netsh_mdns_args(exe_path)),
+        (QUIC_RULE_NAME, netsh_quic_args(exe_path, port)),
+    ];
     let mut plan = Vec::new();
     for (name, _) in &rules {
         plan.push(RuleStep::Remove(netsh_delete_args(&temporary_name(name), exe_path)));
@@ -199,7 +209,7 @@ pub fn rule_plan(exe_path: &str, port: u16) -> Vec<RuleStep> {
 
 /// Bumped whenever the rules change shape, so a rule written by an older build reads as out of date and the window offers to
 /// replace it. The rule is read back through a marker rather than from netsh's text, which is translated on other languages.
-const RULE_REVISION: &str = "profile-any-1";
+const RULE_REVISION: &str = "profile-any-2";
 
 /// What the marker holds once the rules for `exe_path` and `port` are in place.
 pub fn marker_contents(exe_path: &str, port: u16) -> String {
@@ -298,7 +308,7 @@ fn marker_path() -> Option<std::path::PathBuf> {
 }
 
 /// Whether the inbound rules written by this build are in place for this program and port: the marker matches and netsh still
-/// finds both rules (a person can delete them in Windows Defender Firewall). Blocks on netsh, so it runs on a worker.
+/// finds all three rules (a person can delete them in Windows Defender Firewall). Blocks on netsh, so it runs on a worker.
 #[cfg(windows)]
 pub fn rule_in_place(exe_path: &std::path::Path, port: u16) -> bool {
     let marker = marker_path().and_then(|path| std::fs::read_to_string(path).ok());
@@ -306,7 +316,7 @@ pub fn rule_in_place(exe_path: &std::path::Path, port: u16) -> bool {
         return false;
     }
     let netsh = crate::tools::system_tool("netsh");
-    [RULE_NAME, MDNS_RULE_NAME]
+    [RULE_NAME, MDNS_RULE_NAME, QUIC_RULE_NAME]
         .iter()
         .all(|name| crate::tools::run(&netsh, &netsh_show_args(name), NETSH_TIMEOUT).succeeded())
 }
@@ -388,8 +398,24 @@ mod tests {
     }
 
     #[test]
-    fn the_two_rules_have_different_names_so_one_delete_cannot_remove_both() {
+    fn quic_gets_its_own_udp_rule_on_the_hosts_port_from_the_local_subnet() {
+        let args = netsh_quic_args(r"C:\Peering\peering-host.exe", 51515);
+        for expected in ["name=Peering Host QUIC", "dir=in", "action=allow", "protocol=UDP", "localport=51515", "profile=any", "remoteip=localsubnet"] {
+            assert!(args.contains(&expected.to_owned()), "missing {expected}: {args:?}");
+        }
+    }
+
+    #[test]
+    fn the_rule_revision_changed_so_a_host_with_only_the_tcp_rule_is_asked_to_add_the_udp_one() {
+        let old = format!("profile-any-1|51515|{}", r"C:\Peering\peering-host.exe");
+        assert!(!marker_is_current(Some(&old), r"C:\Peering\peering-host.exe", 51515));
+    }
+
+    #[test]
+    fn the_three_rules_have_different_names_so_one_delete_cannot_remove_both() {
         assert_ne!(RULE_NAME, MDNS_RULE_NAME);
+        assert_ne!(RULE_NAME, QUIC_RULE_NAME);
+        assert_ne!(MDNS_RULE_NAME, QUIC_RULE_NAME);
         assert!(netsh_delete_args(MDNS_RULE_NAME, "p").contains(&"name=Peering Host mDNS".to_owned()));
     }
 
@@ -444,9 +470,9 @@ mod tests {
             .expect("the old rule is removed");
         let adds = plan.iter().filter(|step| matches!(step, RuleStep::Add(_))).count();
         let verifies_before = plan[..first_old_removal].iter().filter(|step| matches!(step, RuleStep::Verify(_))).count();
-        assert_eq!(adds, 2);
-        assert_eq!(verifies_before, 2);
-        assert!(plan[..first_old_removal].iter().filter(|step| matches!(step, RuleStep::Add(_))).count() == 2);
+        assert_eq!(adds, 3);
+        assert_eq!(verifies_before, 3);
+        assert!(plan[..first_old_removal].iter().filter(|step| matches!(step, RuleStep::Add(_))).count() == 3);
     }
 
     #[test]
@@ -455,16 +481,18 @@ mod tests {
         let added: Vec<String> = plan.iter().filter(|step| matches!(step, RuleStep::Add(_))).map(joined).collect();
         assert!(added[0].contains("name=Peering Host (new)"));
         assert!(added[1].contains("name=Peering Host mDNS (new)"));
+        assert!(added[2].contains("name=Peering Host QUIC (new)"));
         assert!(added[0].contains("localport=51515") && added[0].contains("remoteip=localsubnet"));
     }
 
     #[test]
-    fn the_plan_ends_by_finding_both_rules_under_their_real_names() {
+    fn the_plan_ends_by_finding_all_three_rules_under_their_real_names() {
         let plan = rule_plan(r"C:\Peering\peering-host.exe", 51515);
-        let last_two: Vec<String> = plan[plan.len() - 2..].iter().map(joined).collect();
-        assert!(last_two[0].ends_with("show rule name=Peering Host"));
-        assert!(last_two[1].ends_with("show rule name=Peering Host mDNS"));
-        assert_eq!(plan_names(&plan[plan.len() - 2..]), ["find the new rule again", "find the new rule again"]);
+        let last_three: Vec<String> = plan[plan.len() - 3..].iter().map(joined).collect();
+        assert!(last_three[0].ends_with("show rule name=Peering Host"));
+        assert!(last_three[1].ends_with("show rule name=Peering Host mDNS"));
+        assert!(last_three[2].ends_with("show rule name=Peering Host QUIC"));
+        assert_eq!(plan_names(&plan[plan.len() - 3..]), ["find the new rule again"; 3]);
     }
 
     #[test]

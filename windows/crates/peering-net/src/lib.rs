@@ -2,5 +2,6 @@
 
 pub mod identity;
 pub mod mdns;
+pub mod quic;
 pub mod socket;
 pub mod tls;

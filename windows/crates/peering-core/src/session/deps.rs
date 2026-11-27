@@ -29,8 +29,43 @@ pub trait PinStore: Send + Sync {
     fn revoke(&self, client_id: &str) -> bool;
 }
 
+/// Whether `public_key` belongs to a device this host paired with. A public key is not a secret, so a plain comparison is fine.
+pub fn is_pinned_key(pins: &dyn PinStore, public_key: &[u8]) -> bool {
+    !public_key.is_empty() && pins.devices().iter().any(|device| device.public_key == public_key)
+}
+
 pub struct HostDeps {
     pub random: Box<dyn Random>,
     pub pins: Arc<dyn PinStore>,
     pub clock: Arc<dyn Clock>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::session::test_support::MemoryPins;
+
+    fn paired(key: u8) -> MemoryPins {
+        MemoryPins::with_device(PairedDevice { id: "phone".to_owned(), name: "Pixel".to_owned(), public_key: vec![key; 65], last_seen_unix: 0 })
+    }
+
+    #[test]
+    fn a_key_a_device_was_paired_with_is_pinned() {
+        assert!(is_pinned_key(&paired(7), &[7; 65]));
+    }
+
+    #[test]
+    fn another_key_is_not_pinned() {
+        assert!(!is_pinned_key(&paired(7), &[8; 65]));
+    }
+
+    #[test]
+    fn an_empty_key_is_never_pinned() {
+        assert!(!is_pinned_key(&MemoryPins::default(), &[]));
+    }
+
+    #[test]
+    fn nothing_is_pinned_before_any_pairing() {
+        assert!(!is_pinned_key(&MemoryPins::default(), &[7; 65]));
+    }
 }

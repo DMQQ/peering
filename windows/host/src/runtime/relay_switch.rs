@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use peering_net::identity::HostIdentity;
+use peering_net::quic::QuicRelayAttacher;
 use peering_net::tls::HostTls;
 use peering_wire::relay_proof::ProofSigner;
 use tokio::task::{spawn_local, JoinHandle};
@@ -62,6 +63,7 @@ pub(super) fn spawn(
     shared: Shared,
     profile: Arc<HostProfile>,
     tls: Arc<HostTls>,
+    quic: QuicRelayAttacher,
     config: RelayConfig,
     identity: Rc<HostIdentity>,
 ) -> JoinHandle<()> {
@@ -78,7 +80,7 @@ pub(super) fn spawn(
             match action {
                 Step::Start => {
                     let signer = Box::new(SharedIdentity(identity.clone()));
-                    task = Some(spawn_local(relay::run(shared.clone(), profile.clone(), tls.clone(), config.clone(), signer)));
+                    task = Some(spawn_local(relay::run(shared.clone(), profile.clone(), tls.clone(), quic.clone(), config.clone(), signer)));
                 }
                 Step::Stop => {
                     if let Some(running) = task.take() {

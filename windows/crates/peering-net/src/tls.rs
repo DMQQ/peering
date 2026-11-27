@@ -78,7 +78,11 @@ impl HostTls {
 
 /// The 65 byte uncompressed point of the client's leaf certificate, or None when there is no certificate or it does not parse.
 pub fn peer_public_key(connection: &ServerConnection) -> Option<Vec<u8>> {
-    let leaf = connection.peer_certificates()?.first()?;
-    let (_, certificate) = X509Certificate::from_der(leaf.as_ref()).ok()?;
+    public_key_of_certificate(connection.peer_certificates()?.first()?.as_ref())
+}
+
+/// The pin value inside a DER certificate: its 65 byte uncompressed point. The same bytes whichever transport showed it.
+pub fn public_key_of_certificate(der: &[u8]) -> Option<Vec<u8>> {
+    let (_, certificate) = X509Certificate::from_der(der).ok()?;
     Some(certificate.public_key().subject_public_key.data.to_vec())
 }

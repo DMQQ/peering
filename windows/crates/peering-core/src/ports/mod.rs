@@ -8,6 +8,7 @@ pub mod curtain;
 pub mod encoder;
 pub mod focus;
 pub mod input;
+pub mod link;
 pub mod recycle;
 pub mod secret_store;
 pub mod stream;

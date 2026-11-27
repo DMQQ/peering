@@ -57,6 +57,10 @@ pub struct SessionSlot {
     pub video_outbound: Option<FrameSender>,
     pub datagram_outbound: Option<Outbound<Vec<u8>>>,
     pub lane: VideoLane,
+    /// What the session's link carries the picture at, from the rate governor. Only a QUIC session has one.
+    pub link_cap_kbps: Option<u32>,
+    /// False once the phone says it is muted or not listening, so sound it would drop is not sent.
+    pub audio_wanted: bool,
     /// The phone reported it left the foreground, so nothing is sent to it until it returns.
     pub background: bool,
     pub audio: AudioDelivery,

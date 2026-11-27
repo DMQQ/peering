@@ -42,6 +42,11 @@ pub enum MessageKind {
     PointerReport = 0x22,
     ClientState = 0x23,
     ActivityToken = 0x24,
+    DirectCommand = 0x25,
+    DirectCandidates = 0x26,
+    ControlPipe = 0x27,
+    Stream = 0x28,
+    Goodbye = 0x29,
 }
 
 impl MessageKind {
@@ -83,6 +88,11 @@ impl MessageKind {
             0x22 => PointerReport,
             0x23 => ClientState,
             0x24 => ActivityToken,
+            0x25 => DirectCommand,
+            0x26 => DirectCandidates,
+            0x27 => ControlPipe,
+            0x28 => Stream,
+            0x29 => Goodbye,
             _ => return None,
         })
     }
@@ -208,6 +218,21 @@ mod tests {
 
     fn bytes(hex_text: &str) -> Vec<u8> {
         hex::decode(hex_text).unwrap()
+    }
+
+    #[test]
+    fn knows_every_kind_the_iphone_sends_over_quic() {
+        for (byte, kind) in [
+            (0x25, MessageKind::DirectCommand),
+            (0x26, MessageKind::DirectCandidates),
+            (0x27, MessageKind::ControlPipe),
+            (0x28, MessageKind::Stream),
+            (0x29, MessageKind::Goodbye),
+        ] {
+            assert_eq!(MessageKind::from_byte(byte), Some(kind));
+            assert_eq!(kind as u8, byte);
+        }
+        assert_eq!(MessageKind::from_byte(0x2A), None);
     }
 
     #[test]

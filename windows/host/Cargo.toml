@@ -16,6 +16,7 @@ path = "src/main.rs"
 peering-wire = { path = "../crates/peering-wire" }
 peering-core = { path = "../crates/peering-core" }
 peering-net = { path = "../crates/peering-net" }
+peering-quic = { path = "../crates/peering-quic" }
 peering-platform = { path = "../crates/peering-platform" }
 peering-agent = { path = "../crates/peering-agent" }
 thiserror.workspace = true
@@ -42,4 +43,5 @@ embed-resource = "3"
 
 [dev-dependencies]
 peering-core = { path = "../crates/peering-core", features = ["testing"] }
+peering-net = { path = "../crates/peering-net", features = ["testing"] }
 tokio = { version = "1", features = ["test-util"] }

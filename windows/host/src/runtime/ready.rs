@@ -35,7 +35,7 @@ impl Connection {
                 self.send(reply);
                 Flow::Open
             }
-            ReadyOutcome::Close(_) => Flow::Closed,
+            ReadyOutcome::Close(_) | ReadyOutcome::PeerLeft => Flow::Closed,
             ReadyOutcome::Unhandled(MessageKind::TerminalRequest) => self.terminal_request(frame),
             ReadyOutcome::Unhandled(MessageKind::AgentRequest) => self.agent_request(frame),
             ReadyOutcome::Unhandled(MessageKind::VideoKeyRequest) => self.answer_video_key(),

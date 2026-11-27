@@ -64,7 +64,7 @@ impl AudioPipeline {
 impl HostState {
     /// One look at the sound. The frames go to every phone that is in the foreground, each after the config it is owed.
     pub fn pump_audio(&mut self) -> Vec<Outgoing> {
-        let wanted = self.hosting && self.sessions.values().any(|slot| !slot.background);
+        let wanted = self.hosting && self.sessions.values().any(|slot| !slot.background && slot.audio_wanted);
         if self.audio.listen(wanted) {
             for slot in self.sessions.values_mut() {
                 slot.audio.pause();
@@ -83,7 +83,7 @@ impl HostState {
             return Vec::new();
         }
         let mut outgoing = Vec::new();
-        for slot in self.sessions.values_mut().filter(|slot| !slot.background) {
+        for slot in self.sessions.values_mut().filter(|slot| !slot.background && slot.audio_wanted) {
             let mut sends = Vec::new();
             if slot.audio.config_due(slot.video_outbound.is_some()) {
                 sends.extend(slot.lane.send_audio_config(&output_config()).unwrap_or_default());

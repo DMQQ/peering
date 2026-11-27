@@ -4,6 +4,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use peering_net::identity::HostIdentity;
+use peering_net::quic::QuicHostListener;
+use peering_quic::listener::Limits;
 use peering_net::tls::HostTls;
 use tokio::net::TcpListener;
 use tokio::task::{JoinHandle, LocalSet};
@@ -55,6 +57,10 @@ impl HostRuntime {
         let listener = TcpListener::bind(("0.0.0.0", config.port))
             .await
             .map_err(|source| RuntimeError::Bind { port: config.port, source })?;
+        let quic = QuicHostListener::bind(&identity, ([0, 0, 0, 0], config.port).into(), Limits::default())
+            .await
+            .map_err(|source| RuntimeError::Bind { port: config.port, source })?;
+        let relay_attacher = quic.relay_attacher();
         let _advertisement = advertise::start(identity.device_id(), &self.profile.host_name, config.port)?;
         let pumps = self.spawn_pumps();
         let (source, version) = {
@@ -63,14 +69,16 @@ impl HostRuntime {
         };
         update::spawn(self.shared.clone(), self.profile.clone(), source, version);
         if let Some(relay_config) = config.relay {
-            relay_switch::spawn(self.shared.clone(), self.profile.clone(), tls.clone(), relay_config, Rc::new(identity));
+            relay_switch::spawn(self.shared.clone(), self.profile.clone(), tls.clone(), relay_attacher, relay_config, Rc::new(identity));
         }
         if let Some(files) = config.hook_files {
             self.start_hooks(files);
         }
-        let serving = listener::serve_listener(self.shared.clone(), self.profile, tls, listener);
+        let serving = listener::serve_listener(self.shared.clone(), self.profile.clone(), tls, listener);
+        let serving_quic = self.serve_quic(quic, platform_lan_addresses());
         tokio::select! {
             () = serving => Ok(()),
+            () = serving_quic => Ok(()),
             stopped = watch_pumps(pumps) => Err(stopped),
         }
     }
@@ -93,5 +101,17 @@ pub(super) fn task_end_text(outcome: &Result<(), tokio::task::JoinError>) -> Str
         Ok(()) => "it returned".to_owned(),
         Err(error) if error.is_panic() => "it panicked".to_owned(),
         Err(error) => error.to_string(),
+    }
+}
+
+/// The private IPv4 addresses of this PC's reachable adapters. Off Windows there are no adapters to ask.
+fn platform_lan_addresses() -> super::quic_listener::LanAddresses {
+    #[cfg(windows)]
+    {
+        Arc::new(|| peering_platform::addresses::lan_candidates(&peering_platform::addresses::adapter_addresses()))
+    }
+    #[cfg(not(windows))]
+    {
+        Arc::new(Vec::new)
     }
 }

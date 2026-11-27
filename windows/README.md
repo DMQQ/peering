@@ -1,7 +1,7 @@
 # Peering Host for Windows
 
 The Windows host is a Rust workspace. The plan is `docs/plans/android-and-windows.md`, and the wire protocol is
-`docs/protocol.md`. The host runs on this PC, accepts paired phones on the local network (TCP 51515) and through the
+`docs/protocol.md`. The host runs on this PC, accepts paired phones on the local network (QUIC on UDP 51515, and TLS on TCP 51515 until that is retired) and through the
 relay, and shows its pairing code in a tray window.
 
 The Mac can check the logic and the Windows platform crate, but not the host binary: the host depends on `ring`, which
@@ -13,7 +13,11 @@ does not cross compile from macOS. The Windows-only parts are compiled and run o
    installs that version on first use.
 2. Install Visual Studio Build Tools with the **Desktop development with C++** workload and a Windows SDK. Rust links with
    the MSVC toolchain, which needs both.
-3. From the `windows` folder, build the release binary:
+3. Install [CMake](https://cmake.org/download/) and [NASM](https://www.nasm.us/) and put both on `PATH`. Phones connect over QUIC
+   (`quiche`), which builds BoringSSL from source, and BoringSSL needs them on Windows. This has not been run on a Windows
+   machine yet: if the build stops inside `boring-sys`, this step is where to look first.
+
+4. From the `windows` folder, build the release binary:
 
    ```
    cargo build --release -p peering-host
@@ -21,7 +25,7 @@ does not cross compile from macOS. The Windows-only parts are compiled and run o
 
    The executable is `windows\target\release\peering-host.exe`.
 
-4. Run the tests:
+5. Run the tests:
 
    ```
    cargo test --workspace

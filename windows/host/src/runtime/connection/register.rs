@@ -36,7 +36,7 @@ impl Connection {
         if let Some(failure) = capture_failure {
             self.report_source_failure(&failure);
         }
-        for frame in frames {
+        for frame in frames.into_iter().chain(std::mem::take(&mut self.after_authorisation)) {
             self.send(frame);
         }
     }
@@ -61,6 +61,8 @@ impl Connection {
                 video_outbound: None,
                 datagram_outbound,
                 lane: VideoLane::new(video_token),
+                link_cap_kbps: None,
+                audio_wanted: true,
                 background: false,
                 audio: Default::default(),
             },

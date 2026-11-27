@@ -1,0 +1,15 @@
+[package]
+name = "peering-quic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+peering-wire = { path = "../peering-wire" }
+quiche = { version = "0.24", default-features = false, features = ["boringssl-boring-crate"] }
+boring = "4"
+thiserror.workspace = true
+
+[features]
+testing = []

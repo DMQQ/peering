@@ -30,6 +30,12 @@ impl Connection {
             RemoteCommand::RefreshSourceThumbnails {} => self.shared.lock().pictures.refresh(),
             RemoteCommand::WatchSourceThumbnails { watching } => self.shared.lock().pictures.watch(self.session_id, watching),
             RemoteCommand::SetPrivacyMode { enabled } => self.set_privacy_mode(enabled),
+            RemoteCommand::SetAudioEnabled { enabled } => self.shared.lock().set_audio_wanted(self.session_id, enabled),
+            RemoteCommand::SetParityGroup { group } => {
+                if let Some(link) = &self.link {
+                    link.set_parity_group(peering_wire::parity_policy::clamped(group));
+                }
+            }
             RemoteCommand::PushClipboard { text } => self.write_clipboard(ClipboardContent::Text(text)),
             RemoteCommand::PushClipboardImage { png } if png.len() <= MAX_IMAGE_BYTES => {
                 self.write_clipboard(ClipboardContent::Image(png));

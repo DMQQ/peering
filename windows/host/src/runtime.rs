@@ -29,6 +29,9 @@ mod host_state;
 mod hooks;
 mod idle_rest;
 mod listener;
+mod quic_listener;
+
+pub use quic_listener::LanAddresses;
 mod lock;
 mod peer_address;
 mod notifications;
@@ -171,6 +174,26 @@ impl HostRuntime {
         S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + 'static,
     {
         connection::serve(self.shared.clone(), self.profile.clone(), stream, peer).await;
+    }
+
+    /// `serve_stream` over a transport that reports its path, which sets the picture's bitrate. Tests give it a fake link.
+    pub async fn serve_stream_linked<S>(&self, stream: S, peer: PeerInfo, link: std::sync::Arc<dyn peering_core::ports::link::LinkControl>)
+    where
+        S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + 'static,
+    {
+        connection::serve_linked(self.shared.clone(), self.profile.clone(), stream, peer, None, Some(link), Vec::new()).await;
+    }
+
+    /// The highest bitrate the encoder may run at now, whatever the phones asked for: the lowest any session's lane or link allows.
+    pub fn bitrate_ceiling_kbps(&self) -> Option<u32> {
+        self.shared.lock().video.bitrate_ceiling_kbps()
+    }
+
+    /// Serves every connection `listener` accepts until it stops. The host's QUIC listener runs this; tests run it over a
+    /// listener on a loopback port. Must run inside the `LocalSet`.
+    /// `lan_addresses` says where on this PC's networks a phone could reach it, announced to each phone once authorised.
+    pub async fn serve_quic(&self, listener: peering_net::quic::QuicHostListener, lan_addresses: LanAddresses) {
+        quic_listener::serve_quic_listener(self.shared.clone(), self.profile.clone(), listener, lan_addresses).await;
     }
 
     /// One pass of the terminal pump: reads the shells and delivers what they printed. The pump task calls this every tick.

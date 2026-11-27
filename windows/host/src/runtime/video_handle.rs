@@ -151,7 +151,6 @@ impl VideoHandle {
         self.state().view.recovery_failures
     }
 
-    #[cfg(test)]
     pub fn bitrate_ceiling_kbps(&self) -> Option<u32> {
         self.state().coordinator.as_ref().and_then(Coordinator::bitrate_ceiling_kbps)
     }

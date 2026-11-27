@@ -56,6 +56,8 @@ pub enum ReadyOutcome {
     Dispatched(DispatchOutcome),
     Reply(Frame),
     Close(CloseReason),
+    /// The phone's explicit Disconnect: end the session as the phone's own doing, with nothing to report.
+    PeerLeft,
     /// A kind this core does not implement. The protocol says to ignore it, not to end the session.
     Unhandled(MessageKind),
 }
@@ -84,6 +86,7 @@ pub fn on_ready_frame(frame: &Frame, ctx: &mut DispatchContext<'_>) -> ReadyOutc
             Err(reason) => ReadyOutcome::Close(reason),
         },
         MessageKind::Ping => ReadyOutcome::Reply(pong_for(frame)),
+        MessageKind::Goodbye => ReadyOutcome::PeerLeft,
         other => ReadyOutcome::Unhandled(other),
     }
 }
@@ -131,6 +134,8 @@ fn is_for_host(command: &RemoteCommand) -> bool {
             | RemoteCommand::RefreshSourceThumbnails {}
             | RemoteCommand::WatchSourceThumbnails { .. }
             | RemoteCommand::SetPrivacyMode { .. }
+            | RemoteCommand::SetParityGroup { .. }
+            | RemoteCommand::SetAudioEnabled { .. }
     )
 }
 

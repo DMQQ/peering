@@ -11,7 +11,9 @@ use peering_core::ports::clock::Clock;
 use peering_core::relay::dial::{first_bytes, plan as dial_plan, DialPlan};
 use peering_core::relay::registration::{RegAction, RelayFault, RelayRegistration, RelaySession};
 use peering_core::video::recovery::LogGate;
+use peering_net::quic::QuicRelayAttacher;
 use peering_net::tls::HostTls;
+use peering_quic::listener::RelayRoute;
 use peering_wire::relay_messages::encode_sorted;
 use peering_wire::relay_proof::ProofSigner;
 use rustls::crypto::ring::default_provider;
@@ -47,7 +49,7 @@ const MAXIMUM_CONCURRENT_DIALS: usize = 8;
 
 type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
-pub async fn run(shared: Shared, profile: Arc<HostProfile>, tls: Arc<HostTls>, relay: RelayConfig, signer: Box<dyn ProofSigner>) {
+pub async fn run(shared: Shared, profile: Arc<HostProfile>, tls: Arc<HostTls>, quic: QuicRelayAttacher, relay: RelayConfig, signer: Box<dyn ProofSigner>) {
     let mut registration = RelayRegistration::new(relay.device_id.clone(), relay.name.clone(), PROTOCOL_VERSION, signer)
         .with_jitter(Box::new(unit_fraction));
     // The first connection waits one backoff step like a reconnect does, so a relay that is down at launch is not hammered.
@@ -61,7 +63,7 @@ pub async fn run(shared: Shared, profile: Arc<HostProfile>, tls: Arc<HostTls>, r
         if !actions.contains(&RegAction::Connect) {
             continue;
         }
-        let dialer = Dialer { shared: &shared, profile: &profile, tls: &tls, dials: &dials };
+        let dialer = Dialer { shared: &shared, profile: &profile, tls: &tls, quic: &quic, dials: &dials };
         let pass = AssertUnwindSafe(serve_connection(&relay, &mut registration, dialer, &mut ticks)).catch_unwind().await;
         if let Err(payload) = pass {
             // A panic in one connection must not end remote access for the rest of the run.
@@ -82,7 +84,7 @@ async fn serve_connection(
     dialer: Dialer<'_>,
     ticks: &mut Interval,
 ) {
-    let Dialer { shared, profile, tls, dials } = dialer;
+    let Dialer { shared, profile, tls, quic, dials } = dialer;
     let clock = profile.clock.as_ref();
     let Some(mut socket) = open_socket(relay, registration, shared, clock).await else {
         return;
@@ -91,7 +93,7 @@ async fn serve_connection(
     let (asks_tx, mut asks) = signalling_channel();
     shared.peer_addresses().attach(Some(asks_tx));
     loop {
-        if apply(&mut socket, &mut pending, Dialer { shared, profile, tls, dials }).await.is_break() {
+        if apply(&mut socket, &mut pending, Dialer { shared, profile, tls, quic, dials }).await.is_break() {
             break;
         }
         tokio::select! {
@@ -185,6 +187,7 @@ struct Dialer<'a> {
     shared: &'a Shared,
     profile: &'a Arc<HostProfile>,
     tls: &'a Arc<HostTls>,
+    quic: &'a QuicRelayAttacher,
     dials: &'a PreAuthGate,
 }
 
@@ -198,6 +201,8 @@ async fn apply(socket: &mut Socket, actions: &mut Vec<RegAction>, dialer: Dialer
                 }
             }
             RegAction::DialSession(session) => {
+                // The phone may come over QUIC through the relay's UDP port instead of the control connection dialled below.
+                spawn_local(attach_quic(dialer.quic.clone(), session.clone()));
                 // A session the cap turns away is not answered; the relay's own timeout ends it.
                 if let Some(permit) = dialer.dials.enter() {
                     spawn_local(dial(dialer.shared.clone(), dialer.profile.clone(), dialer.tls.clone(), session, permit));
@@ -248,4 +253,41 @@ async fn dial(shared: Shared, profile: Arc<HostProfile>, tls: Arc<HostTls>, sess
         video_endpoint: Some(VideoEndpoint { host: session.video_host.clone(), port: session.video_port }),
     };
     serve_counted(shared, profile, accepted.stream, peer, Some(permit)).await;
+}
+
+/// Makes the session's relay allocation one more way into the host's QUIC listener.
+async fn attach_quic(quic: QuicRelayAttacher, session: RelaySession) {
+    let Ok(found) = tokio::net::lookup_host((session.video_host.as_str(), session.video_port)).await else { return };
+    let Some(address) = prefer_ipv4(found.collect()) else { return };
+    quic.attach(RelayRoute { address, token: session.video_token.0 });
+}
+
+/// The relay's UDP socket is IPv4 and a v6 socket cannot reach an A-only name's address, so v4 wins when the name has both.
+fn prefer_ipv4(addresses: Vec<std::net::SocketAddr>) -> Option<std::net::SocketAddr> {
+    addresses.iter().find(|address| address.is_ipv4()).or_else(|| addresses.first()).copied()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::prefer_ipv4;
+
+    fn address(text: &str) -> std::net::SocketAddr {
+        text.parse().expect("an address")
+    }
+
+    #[test]
+    fn an_ipv4_address_wins_over_an_earlier_ipv6_one() {
+        let found = vec![address("[2001:db8::1]:51516"), address("198.51.100.7:51516")];
+        assert_eq!(prefer_ipv4(found), Some(address("198.51.100.7:51516")));
+    }
+
+    #[test]
+    fn an_ipv6_only_name_still_resolves() {
+        assert_eq!(prefer_ipv4(vec![address("[2001:db8::1]:51516")]), Some(address("[2001:db8::1]:51516")));
+    }
+
+    #[test]
+    fn a_name_that_resolves_to_nothing_gives_nothing() {
+        assert_eq!(prefer_ipv4(Vec::new()), None);
+    }
 }

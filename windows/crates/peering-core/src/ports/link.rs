@@ -1,0 +1,23 @@
+//! What the host reads from, and tells, the transport under a session: measurements to set the picture's bitrate from, and
+//! the parity the viewer's loss calls for. Only a QUIC session has one.
+
+use std::time::Duration;
+
+/// What the transport has measured about the path in use now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LinkReading {
+    /// Picture datagrams queued and not yet sent: the sign the bitrate is above what the path carries.
+    pub backlog_bytes: usize,
+    pub delivery_rate_bytes_per_second: u64,
+    /// The congestion controller's estimate of the path's capacity.
+    pub bandwidth_bytes_per_second: u64,
+    pub round_trip: Duration,
+    pub minimum_round_trip: Duration,
+}
+
+pub trait LinkControl: Send + Sync {
+    /// `None` until the path has been measured, or after the connection ended.
+    fn reading(&self) -> Option<LinkReading>;
+    /// Parity chunks per this many picture chunks from now on. The caller has already clamped it.
+    fn set_parity_group(&self, group: usize);
+}

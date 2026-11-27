@@ -39,6 +39,8 @@ pub(super) fn slot(client_id: &str) -> SessionSlot {
         video_outbound: None,
         datagram_outbound: None,
         lane: VideoLane::new([0; 16]),
+        link_cap_kbps: None,
+        audio_wanted: true,
         background: false,
         audio: Default::default(),
     }

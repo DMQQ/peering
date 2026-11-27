@@ -11,7 +11,10 @@ pub const MAX_REASSEMBLED: usize = 4 * 1024 * 1024;
 /// Data chunks covered by one parity chunk on the datagram lane: one lost chunk in ten is rebuilt, for ten percent more bytes.
 pub const PARITY_GROUP_SIZE: usize = 10;
 /// Bytes at the front of a parity body that carry the whole payload's length, which the last chunk's length cannot be read from.
-const PARITY_LENGTH_SIZE: usize = 4;
+pub const PARITY_LENGTH_SIZE: usize = 4;
+/// The length, then one byte saying how many data chunks the parity covers, so the receiver needs no agreement made beforehand.
+pub const ALLOWED_GROUPS: std::ops::RangeInclusive<usize> = 3..=32;
+pub const PARITY_PREFIX_SIZE: usize = PARITY_LENGTH_SIZE + 1;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum ChunkError {
@@ -56,7 +59,7 @@ pub fn encode(kind: MessageKind, payload: &[u8], frame_id: u32, chunk_size: usiz
 pub fn encode_with_parity(kind: MessageKind, payload: &[u8], frame_id: u32, chunk_size: usize, group: usize) -> Vec<Frame> {
     let mut frames = encode(kind, payload, frame_id, chunk_size);
     let size = chunk_size.max(1);
-    let group = group.max(1);
+    let group = group.clamp(1, usize::from(u8::MAX));
     if payload.len() <= size || frames.is_empty() {
         return frames;
     }
@@ -66,12 +69,13 @@ pub fn encode_with_parity(kind: MessageKind, payload: &[u8], frame_id: u32, chun
         return frames;
     }
     for (g, members) in payload.chunks(size * group).enumerate() {
-        let mut body = Vec::with_capacity(HEADER_SIZE + PARITY_LENGTH_SIZE + size);
+        let mut body = Vec::with_capacity(HEADER_SIZE + PARITY_PREFIX_SIZE + size);
         body.push(kind as u8);
         body.extend_from_slice(&frame_id.to_be_bytes());
         body.extend_from_slice(&((count + g) as u16).to_be_bytes());
         body.extend_from_slice(&(count as u16).to_be_bytes());
         body.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+        body.push(group as u8);
         let mut xor = vec![0u8; size];
         for part in members.chunks(size) {
             xor.iter_mut().zip(part).for_each(|(x, b)| *x ^= b);
@@ -95,6 +99,8 @@ pub struct Reassembler {
     total_length: Option<usize>,
     bytes: usize,
     parity_bytes: usize,
+    /// Learned from the first parity chunk of a frame; until one arrives nothing can be rebuilt, so the default only decides which group a data chunk is filed under.
+    group_size: usize,
     /// The frame last handed out. Its trailing parity chunks are still on the wire and would each open an empty assembly.
     completed: Option<u32>,
 }
@@ -117,7 +123,7 @@ impl ChunkHeader {
         let frame_id = u32::from_be_bytes([payload[1], payload[2], payload[3], payload[4]]);
         let index = u16::from_be_bytes([payload[5], payload[6]]) as usize;
         let count = u16::from_be_bytes([payload[7], payload[8]]) as usize;
-        if count == 0 || index >= count + count.div_ceil(PARITY_GROUP_SIZE) {
+        if count == 0 || index >= count + count.div_ceil(*ALLOWED_GROUPS.start()) {
             return Err(ChunkError::OutOfRange { index, count });
         }
         let body = &payload[HEADER_SIZE..];
@@ -136,7 +142,7 @@ impl Default for Reassembler {
 
 impl Reassembler {
     pub fn new(max_reassembled: usize) -> Self {
-        Self { max_reassembled, frame_id: None, inner_kind: None, expected: 0, parts: HashMap::new(), parities: HashMap::new(), total_length: None, bytes: 0, parity_bytes: 0, completed: None }
+        Self { max_reassembled, frame_id: None, inner_kind: None, expected: 0, parts: HashMap::new(), parities: HashMap::new(), total_length: None, bytes: 0, parity_bytes: 0, group_size: PARITY_GROUP_SIZE, completed: None }
     }
 
     pub fn ingest(&mut self, frame: &Frame) -> Result<Option<Frame>, ChunkError> {
@@ -161,7 +167,7 @@ impl Reassembler {
                 self.bytes += body.len();
                 self.parts.insert(header.index, body.to_vec());
             }
-            header.index / PARITY_GROUP_SIZE
+            header.index / self.group_size
         };
         if self.bytes + self.parity_bytes > self.max_reassembled {
             self.clear();
@@ -177,10 +183,16 @@ impl Reassembler {
     }
 
     fn keep_parity(&mut self, group: usize, body: &[u8]) {
-        if body.len() <= PARITY_LENGTH_SIZE {
+        if body.len() <= PARITY_PREFIX_SIZE {
             return;
         }
-        let (length, xor) = body.split_at(PARITY_LENGTH_SIZE);
+        let declared = usize::from(body[PARITY_LENGTH_SIZE]);
+        if !ALLOWED_GROUPS.contains(&declared) {
+            return;
+        }
+        let (length, rest) = body.split_at(PARITY_LENGTH_SIZE);
+        let xor = &rest[1..];
+        self.group_size = declared;
         self.total_length = Some(u32::from_be_bytes([length[0], length[1], length[2], length[3]]) as usize);
         let before = self.parities.insert(group, xor.to_vec()).map_or(0, |old| old.len());
         self.parity_bytes = self.parity_bytes + xor.len() - before;
@@ -191,8 +203,8 @@ impl Reassembler {
     /// before parity existed.
     fn recover(&mut self, group: usize) {
         let (Some(total), Some(xor)) = (self.total_length, self.parities.get(&group)) else { return };
-        let first = group * PARITY_GROUP_SIZE;
-        let members = first..(first + PARITY_GROUP_SIZE).min(self.expected);
+        let first = group * self.group_size;
+        let members = first..(first + self.group_size).min(self.expected);
         let mut missing = members.clone().filter(|i| !self.parts.contains_key(i));
         let (Some(lost), None) = (missing.next(), missing.next()) else { return };
         let mut rebuilt = xor.clone();
@@ -228,6 +240,7 @@ impl Reassembler {
         self.total_length = None;
         self.bytes = 0;
         self.parity_bytes = 0;
+        self.group_size = PARITY_GROUP_SIZE;
     }
 }
 
@@ -331,7 +344,7 @@ mod tests {
     }
 
     fn with_parity() -> Vec<Frame> {
-        encode_with_parity(MessageKind::VideoFrame, &parity_payload(), 7, 4, 2)
+        encode_with_parity(MessageKind::VideoFrame, &parity_payload(), 7, 4, 3)
     }
 
     fn feed(frames: &[&Frame]) -> Option<Frame> {
@@ -344,12 +357,58 @@ mod tests {
     }
 
     #[test]
-    fn parity_bodies_are_the_length_then_the_xor_of_the_group() {
+    fn parity_bodies_are_the_length_the_group_size_then_the_xor_of_the_group() {
         let frames = with_parity();
-        assert_eq!(frames.len(), 5);
+        assert_eq!(frames.len(), 4);
         let kind = MessageKind::VideoFrame as u8;
-        assert_eq!(frames[3].payload, [&[kind, 0, 0, 0, 7, 0, 3, 0, 3][..], &[0, 0, 0, 10, 4, 4, 4, 4]].concat());
-        assert_eq!(frames[4].payload, [&[kind, 0, 0, 0, 7, 0, 4, 0, 3][..], &[0, 0, 0, 10, 8, 9, 0, 0]].concat());
+        assert_eq!(frames[3].payload, [&[kind, 0, 0, 0, 7, 0, 3, 0, 3][..], &[0, 0, 0, 10, 3], &[12, 13, 4, 4]].concat());
+    }
+
+    #[test]
+    fn a_group_size_is_clamped_to_one_byte_when_encoding() {
+        let payload: Vec<u8> = (0..40).collect();
+        let frames = encode_with_parity(MessageKind::VideoFrame, &payload, 1, 2, 1000);
+        assert_eq!(frames.last().unwrap().payload[13], 255);
+    }
+
+    #[test]
+    fn the_receiver_learns_the_group_size_from_the_parity_it_gets() {
+        let payload: Vec<u8> = (0..60).collect();
+        for group in [3, 4, 6, 10, 20, 32] {
+            let frames = encode_with_parity(MessageKind::VideoFrame, &payload, 5, 4, group);
+            let count = payload.len().div_ceil(4);
+            for lost in 0..count {
+                let kept: Vec<&Frame> = frames.iter().enumerate().filter(|(i, _)| *i != lost).map(|(_, f)| f).collect();
+                assert_eq!(feed(&kept), Some(Frame::new(MessageKind::VideoFrame, payload.clone())), "group {group}, lost {lost}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_parity_declaring_a_group_outside_the_allowed_range_is_ignored() {
+        let payload: Vec<u8> = (0..60).collect();
+        for group in [1usize, 2, 33, 200] {
+            let frames = encode_with_parity(MessageKind::VideoFrame, &payload, 5, 4, group);
+            let mut reassembler = Reassembler::default();
+            let mut done = None;
+            for frame in frames.iter().enumerate().filter(|(i, _)| *i != 1).map(|(_, f)| f) {
+                // A group too small for the receiver's densest allowance is refused outright, which is also not being used.
+                done = reassembler.ingest(frame).unwrap_or(None).or(done);
+            }
+            assert_eq!(done, None, "group {group}");
+        }
+    }
+
+    #[test]
+    fn a_chunk_index_beyond_the_densest_parity_is_out_of_range() {
+        let mut header = vec![MessageKind::VideoFrame as u8, 0, 0, 0, 1];
+        header.extend_from_slice(&13u16.to_be_bytes());
+        header.extend_from_slice(&9u16.to_be_bytes());
+        let mut reassembler = Reassembler::default();
+        assert_eq!(
+            reassembler.ingest(&Frame::new(MessageKind::VideoChunk, header)),
+            Err(ChunkError::OutOfRange { index: 13, count: 9 })
+        );
     }
 
     /// Eleven chunks of two bytes, the last holding one, so the first group is full and the second is the short last chunk alone.
@@ -383,7 +442,7 @@ mod tests {
             done
         };
         assert_eq!(run(payload.len() + 1), None);
-        assert_eq!(run(payload.len() + 16), Some(Frame::new(MessageKind::VideoFrame, payload)));
+        assert_eq!(run(payload.len() + 17), Some(Frame::new(MessageKind::VideoFrame, payload)));
     }
 
     #[test]

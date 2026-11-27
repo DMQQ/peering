@@ -36,6 +36,8 @@ fn every_case() -> Vec<RemoteCommand> {
         RemoteCommand::SetVideoEnabled { enabled: false },
         RemoteCommand::RefreshSpacePreviews {},
         RemoteCommand::RequestKeyframe {},
+        RemoteCommand::SetParityGroup { group: 10 },
+        RemoteCommand::SetAudioEnabled { enabled: false },
         RemoteCommand::RefreshSourceThumbnails {},
         RemoteCommand::WatchSourceThumbnails { watching: true },
         RemoteCommand::SetPrivacyMode { enabled: true },
@@ -208,4 +210,20 @@ fn critical_and_user_input_follow_the_swift_lists() {
     );
     let input: Vec<String> = every_case().iter().filter(|c| c.is_user_input()).map(case_name).collect();
     assert_eq!(input, ["mouseMove", "mouseDown", "mouseUp", "scroll", "keyDown", "keyUp", "textInput", "switchSpace", "switchToSpace", "joystickMove"]);
+}
+
+#[test]
+fn the_two_version_21_stream_controls_match_swifts_encoding() {
+    encodes_as(RemoteCommand::SetParityGroup { group: 6 }, r#"{"setParityGroup":{"_0":6}}"#);
+    encodes_as(RemoteCommand::SetAudioEnabled { enabled: true }, r#"{"setAudioEnabled":{"_0":true}}"#);
+    encodes_as(RemoteCommand::SetAudioEnabled { enabled: false }, r#"{"setAudioEnabled":{"_0":false}}"#);
+}
+
+#[test]
+fn the_stream_controls_are_neither_critical_nor_user_input_nor_coalesced() {
+    for command in [RemoteCommand::SetParityGroup { group: 4 }, RemoteCommand::SetAudioEnabled { enabled: true }] {
+        assert!(!command.is_critical());
+        assert!(!command.is_user_input());
+        assert_eq!(command.coalescing(), Coalescing::None);
+    }
 }

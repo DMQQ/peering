@@ -66,6 +66,21 @@ pub fn addresses_to_hide(adapters: &[Adapter]) -> Vec<IpAddr> {
     hidden
 }
 
+/// The addresses a phone on the same network can reach this PC at: the private IPv4 addresses of its up Ethernet and Wi-Fi
+/// adapters, minus virtual ones and link-local ones. A public address is left out because the relay already tells the phone
+/// the one it sees, and a tunnel's is out of the phone's reach.
+pub fn lan_candidates(adapters: &[Adapter]) -> Vec<Ipv4Addr> {
+    let mut found: Vec<Ipv4Addr> = Vec::new();
+    for adapter in adapters.iter().filter(|adapter| is_reachable_from_lan(adapter)) {
+        for address in adapter.ipv4.iter().filter(|address| is_routable(address) && address.is_private()) {
+            if !found.contains(address) {
+                found.push(*address);
+            }
+        }
+    }
+    found
+}
+
 /// `aa:bb:cc:dd:ee:ff` for a six byte address that is not all zeros, as the Mac host writes it.
 pub fn format_address(bytes: &[u8]) -> Option<String> {
     if bytes.len() != 6 || bytes.iter().all(|byte| *byte == 0) {
@@ -90,6 +105,24 @@ pub fn wake_addresses(adapters: &[Adapter]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lan_candidates_are_the_private_addresses_of_reachable_adapters_once_each() {
+        let adapters = [
+            networked(WIFI, "Wi-Fi", true, &[[192, 168, 1, 20], [169, 254, 7, 7]]),
+            networked(ETHERNET, "Ethernet", true, &[[10, 0, 0, 4], [192, 168, 1, 20], [203, 0, 113, 9]]),
+            networked(ETHERNET, "vEthernet (WSL)", true, &[[172, 28, 0, 1]]),
+            networked(WIFI, "Wi-Fi 2", false, &[[192, 168, 9, 9]]),
+        ];
+        let found: Vec<String> = lan_candidates(&adapters).iter().map(ToString::to_string).collect();
+        assert_eq!(found, ["192.168.1.20", "10.0.0.4"]);
+    }
+
+    #[test]
+    fn a_pc_with_no_usable_adapter_has_no_lan_candidates() {
+        assert!(lan_candidates(&[]).is_empty());
+        assert!(lan_candidates(&[networked(WIFI, "Wi-Fi", true, &[[8, 8, 8, 8]])]).is_empty());
+    }
 
     fn adapter(interface_type: u32, address: &[u8]) -> Adapter {
         Adapter { interface_type, physical_address: address.to_vec(), label: String::new(), up: true, ipv4: Vec::new() }

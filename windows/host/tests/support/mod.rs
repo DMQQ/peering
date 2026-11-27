@@ -21,6 +21,7 @@ use peering_core::files::fake::InMemoryFileSystem;
 use peering_core::ports::capture::{Capture, CaptureError, DisplayInfo, RawFrame, WindowInfo};
 use peering_core::ports::encoder::{EncodeError, EncodedOutput, Encoder};
 use peering_core::ports::input::{InputSink, TransformSnapshot};
+use peering_core::ports::link::LinkControl;
 use peering_core::ports::system::{SystemActions, SystemError};
 use peering_core::terminal::fake::FakeSpawner;
 use peering_core::terminal::shell::{Shell, ShellKind};
@@ -333,6 +334,15 @@ impl Phone {
         Phone { reader, writer, decoder: FrameDecoder::new(), queued: VecDeque::new() }
     }
 
+    /// Like `connect`, with the host serving the stream over a transport that reports its path through `link`.
+    pub fn connect_linked(runtime: &HostRuntime, peer: PeerInfo, link: Arc<dyn LinkControl>) -> Phone {
+        let (client, host) = tokio::io::duplex(256 * 1024);
+        let runtime = runtime.clone();
+        spawn_local(async move { runtime.serve_stream_linked(host, peer, link).await });
+        let (reader, writer) = tokio::io::split(client);
+        Phone { reader, writer, decoder: FrameDecoder::new(), queued: VecDeque::new() }
+    }
+
     pub async fn send(&mut self, frame: Frame) {
         self.writer.write_all(&frame.encode()).await.expect("the host reads what the phone writes");
     }
@@ -465,7 +475,15 @@ pub async fn pair_with_peer(
     peer: PeerInfo,
     proof_for: impl FnOnce(&PairingClient, &[u8]) -> Vec<u8>,
 ) -> (Phone, PairResult, PairingOffer) {
-    let mut phone = Phone::connect(runtime, peer);
+    pair_over(Phone::connect(runtime, peer), runtime, proof_for).await
+}
+
+/// `pair_with_peer` over a phone already connected, so a test chooses how the host serves it.
+pub async fn pair_over(
+    mut phone: Phone,
+    runtime: &HostRuntime,
+    proof_for: impl FnOnce(&PairingClient, &[u8]) -> Vec<u8>,
+) -> (Phone, PairResult, PairingOffer) {
     let mut client = PairingClient::new();
     phone.send(role_frame(CONTROL_ROLE)).await;
     phone.send(hello()).await;
