@@ -16,6 +16,7 @@ extension ClientSession {
         lastSilenceCheckAt = nil
         silenceRestartedAt = nil
         fallbackPolicy.reset()
+        pictureWatchdog.reset()
         guard videoWatchTask == nil else { lock.unlock(); return }
         let task = Task { [weak self] in
             var ticks = 0
@@ -23,6 +24,7 @@ extension ClientSession {
                 try? await Task.sleep(for: .milliseconds(500))
                 guard !Task.isCancelled, let self else { return }
                 self.evaluateVideoTransport()
+                self.evaluatePictureWatchdog()
                 self.failIfControlHasGoneQuiet()
                 ticks += 1
                 if ticks % 2 == 0 { self.reportDatagramCounts() }
@@ -37,6 +39,7 @@ extension ClientSession {
         let task = videoWatchTask
         videoWatchTask = nil
         fallbackPolicy.reset()
+        pictureWatchdog.reset()
         lastPictureAt = nil
         lastControlReplyAt = nil
         readyAt = nil
@@ -132,6 +135,32 @@ extension ClientSession {
                 reason: "video is arriving again on the transport it prefers"
             ))
             announce(.primary, note: "Video is arriving again on the faster path. Datagram lane: \(datagramCounts.summary).")
+        }
+    }
+
+    /// The lanes the transport fallback cannot reach: QUIC, a LAN session, and a session already on the control lane with still no picture.
+    func evaluatePictureWatchdog() {
+        let now = Self.monotonicNow()
+        let onQuic = connection()?.isQuic == true
+        lock.lock()
+        let covered = onQuic || !_videoFallbackEnabled || fallbackPolicy.isFallback
+        let decision = pictureWatchdog.advance(
+            now: now,
+            lastPictureAt: lastPictureAt,
+            lastControlReplyAt: lastControlReplyAt,
+            applies: covered && wantsPicture && state == .ready && !clientBackgrounded
+        )
+        lock.unlock()
+
+        switch decision {
+        case .none:
+            break
+        case .requestKeyframe:
+            clientSessionLog.notice("no picture for a while on a control channel that answers; asking for a keyframe")
+            connection()?.send(.requestKeyframe)
+        case .redial:
+            clientSessionLog.error("keyframe requests got no picture; failing the session so it redials")
+            fail("The picture stopped arriving.", reason: .videoLost, cause: .videoLost)
         }
     }
 

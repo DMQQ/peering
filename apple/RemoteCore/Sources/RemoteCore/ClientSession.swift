@@ -79,6 +79,7 @@ public final class ClientSession: @unchecked Sendable {
 
     var videoWatchTask: Task<Void, Never>?
     var fallbackPolicy = VideoFallbackPolicy()
+    var pictureWatchdog = PictureWatchdog()
     var lastPictureAt: TimeInterval?
     /// Of the connection that was live at the end: `becomeReady` starts it again.
     var videoDelivery = VideoDeliveryRecord()
