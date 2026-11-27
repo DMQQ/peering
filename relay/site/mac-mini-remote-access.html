@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mac mini Remote Access From iPhone, No Monitor Needed · Peering</title>
+<meta name="description" content="Control a headless Mac mini from your iPhone: first setup, keeping it awake, restarting after a power cut, dummy plugs, and running coding agents on it.">
+<link rel="canonical" href="https://getpeering.app/mac-mini-remote-access">
+<link rel="alternate" hreflang="en" href="https://getpeering.app/mac-mini-remote-access">
+<link rel="alternate" hreflang="x-default" href="https://getpeering.app/mac-mini-remote-access">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Peering">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://getpeering.app/mac-mini-remote-access">
+<meta property="og:title" content="Mac mini Remote Access From iPhone, No Monitor Needed · Peering">
+<meta property="og:description" content="Run a Mac mini with no monitor and reach it from your iPhone, at home or away.">
+<meta property="og:image" content="https://getpeering.app/assets/og/keep-mac-awake-for-remote-access.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mac mini Remote Access From iPhone, No Monitor Needed · Peering">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mac mini Remote Access From iPhone, No Monitor Needed · Peering">
+<meta name="twitter:description" content="Run a Mac mini with no monitor and reach it from your iPhone, at home or away.">
+<meta name="twitter:image" content="https://getpeering.app/assets/og/keep-mac-awake-for-remote-access.png">
+<meta name="twitter:image:alt" content="Mac mini Remote Access From iPhone, No Monitor Needed · Peering">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Mac mini Remote Access From iPhone, No Monitor Needed",
+  "description": "Control a headless Mac mini from your iPhone: first setup, keeping it awake, restarting after a power cut, dummy plugs, and running coding agents on it.",
+  "url": "https://getpeering.app/mac-mini-remote-access",
+  "mainEntityOfPage": "https://getpeering.app/mac-mini-remote-access",
+  "datePublished": "2026-11-19",
+  "dateModified": "2026-11-19",
+  "image": "https://getpeering.app/assets/og/keep-mac-awake-for-remote-access.png",
+  "author": {
+    "@type": "Person",
+    "name": "Damian Derlecki"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Peering",
+    "url": "https://getpeering.app/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://getpeering.app/assets/pears.png"
+    }
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Peering",
+    "url": "https://getpeering.app/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "iOS, macOS"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I set up a Mac mini with no monitor at all?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not quite. macOS asks you to approve Accessibility and Screen Recording on the Mac itself, so you need a screen once, or macOS Screen Sharing from another Mac. After that the Mac mini can run with no monitor."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need an HDMI dummy plug?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Try without one first. Peering can ask the Mac to make a virtual display and show it on your phone. A dummy plug is a cheap fallback if your Mac mini misbehaves with nothing attached."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will my Mac mini come back after a power cut?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only if you turn on Start up automatically after a power failure in System Settings, under Energy. Peering itself needs you to be logged in, so add it to Login Items and plan how the login happens."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every feature is free. On your own network it is unmetered. From another network you get 30 minutes of relay time a day free, and Pro or Lifetime makes that unlimited."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I use Apple's Screen Sharing instead?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Screen Sharing works well from another Mac on the same network. Peering is built for the iPhone and iPad, reaches the Mac from other networks without opening ports, and adds terminals and agent alerts."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="bar scrolled">
+  <div class="wrap bar-inner">
+    <a class="brand" href="/" aria-label="Peering, home">
+      <img src="/assets/pears-128.webp" alt="" width="28" height="28">
+      <span>Peering</span>
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="/">Home</a>
+      <a href="/how-to-pair-iphone-mac">Pairing guide</a>
+      <a href="/access-your-mac-from-anywhere">From anywhere</a>
+      <a href="/download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap doc-inner">
+
+    <h1>Mac mini Remote Access From iPhone, No Monitor Needed</h1>
+    <p class="updated">A practical guide for the Mac mini on a shelf: set it up once, keep it reachable, and control it from your phone.</p>
+
+    <div class="card callout">
+      <strong>The short version.</strong> Plug a screen in once (or use Screen Sharing from another
+      Mac) to grant Peering two permissions and pair your iPhone. Then turn on a keep awake switch
+      and macOS's restart after power failure setting, unplug the monitor, and reach the Mac mini
+      from your iPhone on your own network or from anywhere else.
+    </div>
+
+    <p>
+      A Mac mini makes a good always on machine: a home server, a build box, somewhere for a coding
+      agent to work while you are out. The catch is that it usually has no screen, keyboard or mouse
+      attached, so the only way you will ever see it is remotely. This guide covers the parts that
+      trip people up, in the order you will meet them.
+    </p>
+
+    <h2>First setup: you need a screen once</h2>
+    <p>
+      macOS will not let an app grant itself permission to see or control the Mac. Peering for Mac
+      needs two, and you approve both on the Mac:
+    </p>
+    <ul>
+      <li><strong>Accessibility</strong>, which turns gestures and keys from your iPhone into input on the Mac. Without it you can see the Mac but not control it.</li>
+      <li><strong>Screen Recording</strong>, which sends the Mac's picture to your iPhone. Without it your iPhone connects to a black screen.</li>
+    </ul>
+    <p>
+      So for the first half hour, borrow a monitor or a TV, or connect from another Mac with macOS's
+      built in Screen Sharing. Install Peering from the <a href="/download">download page</a>, grant
+      both permissions (Peering opens the right System Settings pane for each, and asks you to
+      relaunch after Screen Recording), then pair your iPhone on the same network by confirming the
+      six digit code shown on both screens. The <a href="/how-to-pair-iphone-mac">pairing guide</a>
+      walks through each step with screenshots. Once paired, the two devices remember each other and
+      every later connection is a tap.
+    </p>
+
+    <h2>Keep it awake and reachable</h2>
+    <p>
+      A sleeping Mac is off the network, and nothing from another network can wake it. Peering for
+      Mac has four optional switches, all off until you turn them on: keep the Mac awake, keep it
+      awake only between certain hours, wake it up every day at a set time, or keep running with the
+      lid closed. On a Mac mini there is no lid, so <strong>Keep Mac awake</strong> is the one most
+      people want, or the hours version if it only needs to be up during the day. The details are in
+      <a href="/keep-mac-awake-for-remote-access">keep your Mac awake for remote access</a>.
+    </p>
+    <p>
+      When your iPhone is on the same network as the Mac, the app can also send a Wake on LAN packet
+      to wake it before connecting. That packet does not cross the internet, which is why the
+      switches matter when you are away.
+    </p>
+
+    <h2>Restart after a power cut</h2>
+    <p>
+      A Mac mini that loses power stays off until someone presses the button, unless you tell it
+      otherwise. In System Settings, open <strong>Energy</strong> and turn on <strong>Start up
+      automatically after a power failure</strong>. This is a macOS setting, not a Peering one.
+    </p>
+    <p>
+      Starting up is only half of it. Peering runs as an app in your user account, so it has to be
+      running after the Mac boots. Add it to <strong>Login Items</strong> in System Settings, under
+      General. If FileVault is on, macOS asks for your password at boot before anyone is logged in,
+      and no remote tool running inside your account can answer that screen, so decide which
+      trade off suits you: FileVault with an occasional trip to the shelf, or automatic login without
+      it.
+    </p>
+
+    <h2>Do you need an HDMI dummy plug?</h2>
+    <p>
+      A dummy plug pretends to be a monitor, so the Mac keeps a real display configured with nothing
+      attached. People use them because some setups give a headless Mac a small or odd default
+      resolution. Try without one first: Peering can ask the Mac to make a
+      <strong>virtual display</strong>, a screen the Mac does not physically have, and your phone shows
+      it like any other screen. If your Mac mini still behaves oddly with no monitor, a dummy plug is a
+      cheap fallback and does no harm.
+    </p>
+
+    <h2>Built in Screen Sharing or an app?</h2>
+    <p>
+      macOS ships with Screen Sharing, and it is worth turning on as a backup: from another Mac on the
+      same network it is quick and free. It was designed for Mac to Mac use, though. From an iPhone you
+      need a third party client, and reaching it from outside your home means opening ports or setting
+      up a VPN.
+    </p>
+    <p>
+      Peering is built for the phone. Pair once at home, and after that your iPhone finds the Mac from
+      a hotel, a train or someone else's Wi-Fi: the two devices try a path straight between themselves
+      first, and fall back to a relay only when the network will not allow one. The picture and input
+      are end to end encrypted, and the relay never holds the keys. The session screen says which path
+      you got: LAN, RELAY or DIRECT&middot;P2P. <a href="/access-your-mac-from-anywhere">Access your Mac
+      from anywhere</a> explains how that works.
+    </p>
+
+    <h2>A home for coding agents</h2>
+    <p>
+      A Mac mini that never sleeps is a natural place to leave Claude Code, Codex and similar agents
+      running. Peering's terminal sessions open full screen on the phone with a key row for Escape,
+      Control, Tab and arrows. Peering also watches the shells on the Mac, including Terminal and iTerm
+      windows, and when one stops for a permission request, a password or a yes or no, your iPhone shows
+      a banner with the question. Tap it and you are in that shell. See
+      <a href="/coding-agent-notifications">get notified when a coding agent needs you</a>.
+    </p>
+
+    <h2>What it costs</h2>
+    <p>
+      Every feature works on every plan. On your own network Peering is free and unmetered. From
+      another network you get 30 minutes of relay time a day free, and unlimited with Pro or Lifetime.
+      Peering for Mac needs macOS 15 (Sequoia) or later, and the iPhone app needs iOS 18 or later.
+    </p>
+
+    <h2>Questions</h2>
+    <h3>Can I set up a Mac mini with no monitor at all?</h3>
+    <p>Not quite. macOS asks you to approve Accessibility and Screen Recording on the Mac itself, so you need a screen once, or macOS Screen Sharing from another Mac. After that the Mac mini can run with no monitor.</p>
+
+    <h3>Do I need an HDMI dummy plug?</h3>
+    <p>Try without one first. Peering can ask the Mac to make a virtual display and show it on your phone. A dummy plug is a cheap fallback if your Mac mini misbehaves with nothing attached.</p>
+
+    <h3>Will my Mac mini come back after a power cut?</h3>
+    <p>Only if you turn on Start up automatically after a power failure in System Settings, under Energy. Peering itself needs you to be logged in, so add it to Login Items and plan how the login happens.</p>
+
+    <h3>Is it free?</h3>
+    <p>Every feature is free. On your own network it is unmetered. From another network you get 30 minutes of relay time a day free, and Pro or Lifetime makes that unlimited.</p>
+
+    <h3>Should I use Apple's Screen Sharing instead?</h3>
+    <p>Screen Sharing works well from another Mac on the same network. Peering is built for the iPhone and iPad, reaches the Mac from other networks without opening ports, and adds terminals and agent alerts.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/download">Download Peering for Mac</a>
+      <a class="btn btn-quiet" href="/how-to-pair-iphone-mac">Read the pairing guide</a>
+    </div>
+
+    <div class="related">
+      <h2>Keep reading</h2>
+      <ul>
+      <li><a href="/keep-mac-awake-for-remote-access">Keep your Mac awake for remote access</a></li>
+      <li><a href="/access-your-mac-from-anywhere">Access your Mac from anywhere</a></li>
+      <li><a href="/coding-agent-notifications">Get notified when a coding agent needs you</a></li>
+      <li><a href="/how-to-pair-iphone-mac">How to pair your iPhone with your Mac</a></li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <img src="/assets/pears-128.webp" alt="" width="24" height="24">
+      <span>Peering</span>
+    </div>
+    <nav class="foot-links" aria-label="Guides, legal and support">
+      <a href="/blog">Blog</a>
+      <a href="/how-to-pair-iphone-mac">Pairing guide</a>
+      <a href="/remote-desktop-for-mac">Remote desktop</a>
+      <a href="/access-your-mac-from-anywhere">From anywhere</a>
+      <a href="/keep-mac-awake-for-remote-access">Mac at home</a>
+      <a href="/coding-agent-notifications">Coding agents</a>
+      <a href="/remote-desktop-apps-compared">Compare apps</a>
+      <a href="/screens-alternative">Screens alternative</a>
+      <a href="/best-remote-desktop-app-for-ipad">Best for iPad</a>
+      <a href="/apple-remote-desktop-alternative">ARD alternatives</a>
+      <a href="/apple-remote-desktop-vs-screen-sharing">ARD vs Screen Sharing</a>
+      <a href="/screens-vs-jump-desktop">Screens vs Jump</a>
+      <a href="/rustdesk-alternative-for-mac">RustDesk alternative</a>
+      <a href="/control-mac-from-android">Mac from Android</a>
+      <a href="/claude-code-on-android">Claude Code on Android</a>
+      <a href="/claude-code-on-iphone">Claude Code on iPhone</a>
+      <a href="/codex-on-your-phone">Codex on your phone</a>
+      <a href="/claude-code-mobile-apps-compared">Claude Code apps compared</a>
+      <a href="/mac-mini-remote-access">Mac mini remote access</a>
+      <a href="/chrome-remote-desktop-alternative">Chrome Remote Desktop alternative</a>
+      <a href="/teamviewer-alternative-for-mac">TeamViewer alternative</a>
+      <a href="/control-windows-pc-from-phone">Windows from a phone</a>
+      <a href="/download">Download</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/support">Support</a>
+    </nav>
+    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+  </div>
+</footer>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cfb4c63dbb064db0be97352055d02cd6"}'></script>
+</body>
+</html>

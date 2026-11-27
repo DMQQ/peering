@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Code on iPhone: Run and Approve It From Your Phone</title>
+<meta name="description" content="Run Claude Code on your own Mac from your iPhone: approve tool calls from the Lock Screen, review diffs, commit and push. Free on your own network.">
+<link rel="canonical" href="https://getpeering.app/claude-code-on-iphone">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Peering">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://getpeering.app/claude-code-on-iphone">
+<meta property="og:title" content="Claude Code on iPhone: Run and Approve It From Your Phone">
+<meta property="og:description" content="Run Claude Code on your own Mac from your iPhone: approve tool calls from the Lock Screen, review diffs, commit and push. Free on your own network.">
+<meta property="og:image" content="https://getpeering.app/assets/og/coding-agent-notifications.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Claude Code on iPhone: Run and Approve It From Your Phone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Code on iPhone: Run and Approve It From Your Phone">
+<meta name="twitter:description" content="Run Claude Code on your own Mac from your iPhone: approve tool calls from the Lock Screen, review diffs, commit and push. Free on your own network.">
+<meta name="twitter:image" content="https://getpeering.app/assets/og/coding-agent-notifications.png">
+<meta name="twitter:image:alt" content="Claude Code on iPhone: Run and Approve It From Your Phone">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Peering",
+  "url": "https://getpeering.app/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "iOS 18 or later, macOS 15 or later",
+  "description": "Run Claude Code on your own Mac from your iPhone: approve tool calls from the Lock Screen, review diffs, commit and push. Free on your own network.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Peering",
+    "url": "https://getpeering.app/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is there a mobile app for Claude Code?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Claude Code itself runs on a computer. Anthropic's Claude app can connect to a session on your machine through its Remote Control feature, and Peering is another way: the agent keeps running on your Mac and the iPhone app shows its chat, starts new ones, answers its questions and approves commands."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I approve a command without opening the app?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. When an agent asks to run something, the Mac sends a notification through the relay, so it arrives with the app closed and the phone locked. Allow and Deny are answered from the Lock Screen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need SSH or Tailscale?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. You pair the iPhone and the Mac once with a six-digit code on the same network. After that they find each other wherever they are, and the connection is end-to-end encrypted. There is no port to open and no VPN to run."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work with Codex and OpenCode too?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Peering's agent view supports Claude Code, Codex and OpenCode installed on the Mac."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Peering see my code or API keys?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The agent runs on your Mac with your own credentials and subscription. The relay that carries the session when you are away copies bytes it cannot decrypt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does it cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every feature is free, on your own network with no time limit. Off your network the free plan includes 30 minutes of relay time a day; Pro ($2.99 a month) or Lifetime ($24.99 once) removes that limit. Those are US prices."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Peering",
+      "item": "https://getpeering.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Claude Code on iPhone",
+      "item": "https://getpeering.app/claude-code-on-iphone"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="bar scrolled">
+  <div class="wrap bar-inner">
+    <a class="brand" href="/" aria-label="Peering, home">
+      <img src="/assets/pears-128.webp" alt="" width="28" height="28">
+      <span>Peering</span>
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="/">Home</a>
+      <a href="/how-to-pair-iphone-mac">Pairing guide</a>
+      <a href="/access-your-mac-from-anywhere">From anywhere</a>
+      <a href="/download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap doc-inner">
+
+    <h1>Claude Code on iPhone, Running on Your Mac</h1>
+    <p class="updated">Written by the people who make Peering. Checked against the app's own code, November 2026.</p>
+
+    <div class="card callout">
+      <strong>The short version.</strong> Claude Code does not run on an iPhone, and it does not
+      need to. Leave it running on your own Mac, with your repositories, keys and tools, and use
+      Peering on the iPhone to start it, follow its chat, answer its questions, approve tool calls
+      from the Lock Screen and review the diff when it is done. On your own network it is free with
+      no time limit.
+    </div>
+
+    <h2>Is there a mobile app for Claude Code?</h2>
+    <p>
+      Claude Code is a command line agent: it needs a checkout, a build toolchain, a test suite and
+      your git credentials, which is why it lives on a computer. What people mean by "Claude Code
+      mobile" is a remote for that computer: a way to set a task going, walk away, and still be the
+      one who says yes when it wants to run a command. There are a few ways to get that, compared
+      honestly below. Peering is the one we make, and it is built around your own Mac.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      The agent runs on the Mac, exactly as it does when you sit in front of it. The Peering app on
+      the Mac finds the agents you have installed and speaks to them; the iPhone app is the screen
+      and the buttons. When you lock the phone or lose signal, the agent carries on, and when it
+      stops to ask for permission, the Mac sends a notification to the phone.
+    </p>
+    <ul>
+      <li><strong>Start an agent in one tap</strong> in any folder on the Mac. Claude Code, Codex and OpenCode are supported.</li>
+      <li><strong>Follow it as a chat</strong>, not a scrolling terminal: messages, tool calls, sub-agents and the files it touched, with tabs when several chats run at once.</li>
+      <li><strong>Answer its questions.</strong> When an agent offers several choices, tap one.</li>
+      <li><strong>Allow or Deny a command</strong> from the Lock Screen, without opening the app.</li>
+      <li><strong>Review the changes</strong>: a To review inbox gathers chats with finished work, and each shows the diff by file. Commit and push from the same place.</li>
+      <li><strong>Type with hints</strong>: slash commands and at-mentions of files are suggested as you type, and you can dictate a prompt instead.</li>
+      <li><strong>Drop to the terminal or the screen</strong> when the chat is not enough. A full screen shell with a key row built for a phone, and the Mac's whole desktop, are in the same app.</li>
+    </ul>
+
+    <h2>Approving tool calls from the Lock Screen</h2>
+    <p>
+      This is the part that makes vibe coding from your phone practical. Claude Code stops and waits
+      when it wants to run something you have not allowed. Peering notices, and the Mac sends the
+      notification through Peering's relay, so it arrives with the app closed and the phone locked.
+      It names the agent and the command, and you answer Allow or Deny from the Lock Screen. It
+      alerts once per prompt and re-arms when you answer, so a waiting question does not buzz you
+      every few seconds.
+    </p>
+    <p>
+      The same watching works for agents you started yourself in Terminal or iTerm, and for a sudo
+      password or a passphrase a shell is waiting on. More on that in
+      <a href="/coding-agent-notifications">notifications for coding agents</a>.
+    </p>
+
+    <h2>Setting it up, step by step</h2>
+    <ol>
+      <li>Install Claude Code (or Codex, or OpenCode) on the Mac and sign in, as you normally would. Peering does not ship or pay for an agent and never sees your API keys or subscription.</li>
+      <li>Install <a href="/download">Peering for Mac</a>. It needs macOS 15 or later.</li>
+      <li>Install <a href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Peering for iPhone</a> from the App Store. It needs iOS 18 or later, and runs on iPad too.</li>
+      <li>Pair once, on the same network, with the six-digit code. The <a href="/how-to-pair-iphone-mac">pairing guide</a> walks through it. After that the two find each other wherever they are.</li>
+      <li>Open the Agents tab on the phone, pick a folder and start a chat. Allow notifications when asked, so approvals reach the Lock Screen.</li>
+      <li>If the Mac will be on its own for a while, turn on the host's switches to keep it awake, on a schedule or with the lid closed. See <a href="/keep-mac-awake-for-remote-access">keeping a Mac reachable</a>.</li>
+    </ol>
+
+    <h2>Without SSH or Tailscale</h2>
+    <p>
+      The usual way to run Claude Code from a phone while away is SSH: Tailscale (or a port opened on
+      the router) to reach the Mac, a terminal app such as Termius or Blink on the iPhone, and tmux
+      so the session survives a dropped connection. It works, and if you already live in a terminal
+      it is a fine setup. What it does not give you is a notification when the agent is waiting, a
+      diff you can read on a phone screen, or anything past the terminal.
+    </p>
+    <p>
+      Peering needs none of those parts. Pairing replaces the VPN and the keys; on your own network
+      the two connect directly, and from elsewhere they connect through a relay that cannot read the
+      session, since it never holds the key the two ends exchange. Everything between the phone and
+      the Mac is end-to-end encrypted, including the chat and the approvals. There is no account to
+      create. Peering also has a terminal and SSH to your servers, for when you do want a shell.
+    </p>
+
+    <h2>The approaches, compared</h2>
+    <h3>Anthropic's Remote Control</h3>
+    <p>
+      Anthropic offers Remote Control, which connects the Claude app on iOS and Android, or
+      claude.ai/code, to a Claude Code session running on your machine. You start it from the
+      terminal, it needs a claude.ai account, and Anthropic describes it as a research preview. If you
+      use only Claude Code with a claude.ai subscription, it is worth trying first. Peering differs in
+      covering Codex and OpenCode as well, in working with agents however you pay for them, and in
+      putting the agent's terminal and the Mac's whole screen in the same app.
+    </p>
+    <h3>SSH, Tailscale and a terminal app</h3>
+    <p>
+      Flexible, works with any machine and any agent, and costs little. You maintain the pieces
+      yourself and read everything as terminal output, with no approval notifications.
+    </p>
+    <h3>Cloud containers</h3>
+    <p>
+      Some services run the agent in a hosted container you reach from a browser. That frees your
+      own machine, but the work happens on a copy of your project, not on the Mac with your local
+      tools, databases and credentials.
+    </p>
+    <h3>Peering</h3>
+    <p>
+      The agent stays on your own Mac; the phone gets a chat view, Lock Screen approvals, diffs,
+      commit and push, a terminal and the full desktop. It is Mac only for now (a Windows host is in
+      early beta), and the Android app is coming soon; see
+      <a href="/claude-code-on-android">Claude Code on Android</a>.
+    </p>
+
+    <h2>Safe enough to leave running</h2>
+    <p>
+      You can ask for Face ID every time the app comes back, so a borrowed or unlocked phone cannot
+      approve a command. The relay copies encrypted bytes and stores nothing about the session.
+    </p>
+
+    <h2>What it costs</h2>
+    <p>
+      Every feature is on every plan: the agents, the terminal and the alerts included. Free on your
+      own network with no time limit, plus 30 minutes a day of relay time for reaching the Mac from
+      another network. Pro ($2.99 a month) or Lifetime ($24.99 once) removes the daily limit. Those
+      are the US prices; the App Store shows yours before you buy.
+    </p>
+
+    <h2>Questions</h2>
+    <h3>Is there a mobile app for Claude Code?</h3>
+    <p>Claude Code itself runs on a computer. Anthropic's Claude app can connect to a session on your machine through its Remote Control feature, and Peering is another way: the agent keeps running on your Mac and the iPhone app shows its chat, starts new ones, answers its questions and approves commands.</p>
+    <h3>Can I approve a command without opening the app?</h3>
+    <p>Yes. When an agent asks to run something, the Mac sends a notification through the relay, so it arrives with the app closed and the phone locked. Allow and Deny are answered from the Lock Screen.</p>
+    <h3>Do I need SSH or Tailscale?</h3>
+    <p>No. You pair the iPhone and the Mac once with a six-digit code on the same network. After that they find each other wherever they are, and the connection is end-to-end encrypted. There is no port to open and no VPN to run.</p>
+    <h3>Does it work with Codex and OpenCode too?</h3>
+    <p>Yes. Peering's agent view supports Claude Code, Codex and OpenCode installed on the Mac.</p>
+    <h3>Does Peering see my code or API keys?</h3>
+    <p>No. The agent runs on your Mac with your own credentials and subscription. The relay that carries the session when you are away copies bytes it cannot decrypt.</p>
+    <h3>What does it cost?</h3>
+    <p>Every feature is free, on your own network with no time limit. Off your network the free plan includes 30 minutes of relay time a day; Pro ($2.99 a month) or Lifetime ($24.99 once) removes that limit. Those are US prices.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/download">Download Peering for Mac</a>
+      <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Get the iPhone app</a>
+    </div>
+
+    <div class="related">
+      <h2>Keep reading</h2>
+      <ul>
+      <li><a href="/coding-agent-notifications">Notifications for coding agents</a></li>
+      <li><a href="/claude-code-on-android">Claude Code on Android</a></li>
+      <li><a href="/how-to-pair-iphone-mac">How to pair an iPhone and a Mac</a></li>
+      <li><a href="/keep-mac-awake-for-remote-access">Keep your Mac awake for remote access</a></li>
+      <li><a href="/access-your-mac-from-anywhere">Access your Mac from anywhere</a></li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <img src="/assets/pears-128.webp" alt="" width="24" height="24">
+      <span>Peering</span>
+    </div>
+    <nav class="foot-links" aria-label="Guides, legal and support">
+      <a href="/blog">Blog</a>
+      <a href="/how-to-pair-iphone-mac">Pairing guide</a>
+      <a href="/remote-desktop-for-mac">Remote desktop</a>
+      <a href="/access-your-mac-from-anywhere">From anywhere</a>
+      <a href="/keep-mac-awake-for-remote-access">Mac at home</a>
+      <a href="/coding-agent-notifications">Coding agents</a>
+      <a href="/remote-desktop-apps-compared">Compare apps</a>
+      <a href="/screens-alternative">Screens alternative</a>
+      <a href="/best-remote-desktop-app-for-ipad">Best for iPad</a>
+      <a href="/apple-remote-desktop-alternative">ARD alternatives</a>
+      <a href="/apple-remote-desktop-vs-screen-sharing">ARD vs Screen Sharing</a>
+      <a href="/screens-vs-jump-desktop">Screens vs Jump</a>
+      <a href="/rustdesk-alternative-for-mac">RustDesk alternative</a>
+      <a href="/control-mac-from-android">Mac from Android</a>
+      <a href="/claude-code-on-android">Claude Code on Android</a>
+      <a href="/claude-code-on-iphone">Claude Code on iPhone</a>
+      <a href="/codex-on-your-phone">Codex on your phone</a>
+      <a href="/claude-code-mobile-apps-compared">Claude Code apps compared</a>
+      <a href="/mac-mini-remote-access">Mac mini remote access</a>
+      <a href="/chrome-remote-desktop-alternative">Chrome Remote Desktop alternative</a>
+      <a href="/teamviewer-alternative-for-mac">TeamViewer alternative</a>
+      <a href="/control-windows-pc-from-phone">Windows from a phone</a>
+      <a href="/download">Download</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:support@getpeering.app">Support</a>
+    </nav>
+    <p class="foot-fine">© 2026 Damian Derlecki. Claude and Claude Code are trademarks of Anthropic. Codex is a trademark of OpenAI. Android and Google Play are trademarks of Google LLC. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+  </div>
+</footer>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cfb4c63dbb064db0be97352055d02cd6"}'></script>
+</body>
+</html>

@@ -28,6 +28,10 @@
 - [Access your Mac from anywhere](https://getpeering.app/access-your-mac-from-anywhere): how the connection works off your own network.
 - [Keep your Mac awake for remote access](https://getpeering.app/keep-mac-awake-for-remote-access): the switches that keep a Mac reachable, lid closed included.
 - [Notifications for coding agents](https://getpeering.app/coding-agent-notifications): being told when a shell or an agent is waiting for an answer.
+- [Claude Code on iPhone](https://getpeering.app/claude-code-on-iphone): running Claude Code on your Mac from an iPhone and approving it there.
+- [Codex on your phone](https://getpeering.app/codex-on-your-phone): running Codex CLI or OpenCode on your Mac from a phone.
+- [Claude Code mobile apps compared](https://getpeering.app/claude-code-mobile-apps-compared): Remote Control, Happy, Omnara, SSH apps and Peering side by side.
+- [Mac mini remote access](https://getpeering.app/mac-mini-remote-access): running a headless Mac mini and reaching it from an iPhone.
 - [Remote desktop apps compared](https://getpeering.app/remote-desktop-apps-compared): Peering beside Screens, Jump, Chrome Remote Desktop, TeamViewer, AnyDesk and RustDesk.
 - [Screens alternative](https://getpeering.app/screens-alternative): Peering and Screens, side by side.
 - [Best remote desktop app for iPad and iPhone](https://getpeering.app/best-remote-desktop-app-for-ipad): which app suits a Mac, a Windows PC or both.

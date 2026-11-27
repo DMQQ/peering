@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run Codex CLI From Your iPhone or Android on Your Mac</title>
+<meta name="description" content="No cloud container, no SSH setup. Start Codex on your own Mac from your phone, approve its commands and review the result before you merge it.">
+<link rel="canonical" href="https://getpeering.app/codex-on-your-phone">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Peering">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://getpeering.app/codex-on-your-phone">
+<meta property="og:title" content="Run Codex CLI From Your iPhone or Android on Your Mac">
+<meta property="og:description" content="No cloud container, no SSH setup. Start Codex on your own Mac from your phone, approve its commands and review the result before you merge it.">
+<meta property="og:image" content="https://getpeering.app/assets/og/coding-agent-notifications.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Run Codex CLI From Your iPhone or Android on Your Mac">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Run Codex CLI From Your iPhone or Android on Your Mac">
+<meta name="twitter:description" content="No cloud container, no SSH setup. Start Codex on your own Mac from your phone, approve its commands and review the result before you merge it.">
+<meta name="twitter:image" content="https://getpeering.app/assets/og/coding-agent-notifications.png">
+<meta name="twitter:image:alt" content="Run Codex CLI From Your iPhone or Android on Your Mac">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Peering",
+  "url": "https://getpeering.app/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "iOS 18 or later, macOS 15 or later",
+  "description": "No cloud container, no SSH setup. Start Codex on your own Mac from your phone, approve its commands and review the result before you merge it.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Peering",
+    "url": "https://getpeering.app/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I run Codex CLI on my iPhone or Android phone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Codex needs a computer with your repository and tools. With Peering, Codex keeps running on your Mac and the phone shows its chat, lets you start new ones, answer its questions and approve commands."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this the same as OpenAI's Codex in the ChatGPT app?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. OpenAI offers its own way to reach Codex from the ChatGPT mobile app, paired with its Codex app on the Mac. Peering drives the Codex command line tool installed on your Mac, alongside Claude Code and OpenCode, and also gives you the Mac's terminal and whole screen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work with OpenCode?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Peering's agent view supports Claude Code, Codex and OpenCode installed on the Mac."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Peering see my code or my OpenAI key?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The agent runs on your Mac with your own credentials, and the connection between the phone and the Mac is end to end encrypted. Peering does not ship or pay for an agent."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the Android app available?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not yet. The Android app (Android 10 or later) is coming soon to Google Play. The iPhone app is on the App Store now."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does it cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every feature is free. On your own network there is no time limit, and you get 30 minutes a day of relay time from other networks. Pro ($2.99 a month, US price) or Lifetime ($24.99 once) removes the daily limit."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Peering",
+      "item": "https://getpeering.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Codex on your phone",
+      "item": "https://getpeering.app/codex-on-your-phone"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="bar scrolled">
+  <div class="wrap bar-inner">
+    <a class="brand" href="/" aria-label="Peering, home">
+      <img src="/assets/pears-128.webp" alt="" width="28" height="28">
+      <span>Peering</span>
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="/">Home</a>
+      <a href="/how-to-pair-iphone-mac">Pairing guide</a>
+      <a href="/access-your-mac-from-anywhere">From anywhere</a>
+      <a href="/download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap doc-inner">
+
+    <h1>Run Codex CLI From Your Phone, on Your Own Mac</h1>
+    <p class="updated">Written by the people who make Peering. November 2026.</p>
+
+    <div class="card callout">
+      <strong>The short version.</strong> You cannot usefully run the Codex command line tool on a
+      phone, but you do not need to. Leave Codex on your Mac, with your checkout, keys and build
+      tools, and use Peering on your iPhone as its remote: start a chat in any folder, follow it,
+      answer its questions, tap Allow or Deny when it wants to run a command, and review the diff
+      when it finishes. No cloud container, no SSH keys to copy, no port to open. The Android app
+      is coming soon to Google Play.
+    </div>
+
+    <h2>How it works</h2>
+    <p>
+      Peering has two halves. Peering for Mac runs on the computer where Codex is installed. The
+      phone app pairs with it once and then finds it wherever you are: directly on your own
+      network, or through a relay when you are away. Everything between the two is end to end
+      encrypted, and the relay copies bytes it cannot read.
+    </p>
+    <p>
+      The Agents tab shows Codex, Claude Code and OpenCode sessions as chats rather than a
+      scrolling terminal: messages, tool calls and the files each turn touched, with tabs when
+      several run at once. When you close the phone, the agent carries on, because it was never
+      running on the phone in the first place.
+    </p>
+    <ul>
+      <li><strong>Start Codex in one tap</strong> in any folder on the Mac.</li>
+      <li><strong>Answer its questions.</strong> When it asks something with several choices, tap one.</li>
+      <li><strong>Allow or Deny a command</strong> from the notification, without opening the app.</li>
+      <li><strong>Review the changes</strong>: a To review inbox gathers chats with finished work, and each shows the diff by file.</li>
+      <li><strong>Type with hints</strong>: slash commands and at-mentions of files are suggested, and you can dictate a prompt.</li>
+      <li><strong>Drop to the terminal or the screen</strong> when a chat is not enough. The agent's shell, a plain terminal and the Mac's whole desktop are in the same app.</li>
+    </ul>
+
+    <h2>Setting it up</h2>
+    <ol>
+      <li>Install Codex on your Mac the way you normally would, and sign in to it there.</li>
+      <li>Install <a href="/download">Peering for Mac</a> (macOS 15 or later).</li>
+      <li>Install Peering on your iPhone or iPad (iOS 18 or later) from the App Store.</li>
+      <li>Pair once on the same network with the six digit code; the <a href="/how-to-pair-iphone-mac">pairing guide</a> walks through it.</li>
+      <li>Open the Agents tab. Peering finds the agents installed on the Mac. Pick Codex and a folder.</li>
+    </ol>
+    <p>
+      Peering does not ship or pay for Codex, and it never sees your OpenAI key or subscription.
+      Codex runs exactly as it would if you were sitting at the Mac.
+    </p>
+
+    <h2>Approvals that reach you</h2>
+    <p>
+      When an agent wants to run something you have not allowed, it stops and waits. Peering sends
+      a notification naming the agent and the command, with Allow and Deny buttons, and also tells
+      you when a turn finishes. On iPhone these arrive with the app closed. On Android they will
+      arrive while Peering keeps a session open in the background. More detail is in
+      <a href="/coding-agent-notifications">notifications for coding agents</a>.
+    </p>
+
+    <h2>Ways to use Codex from a phone, compared</h2>
+    <h3>OpenAI's own apps</h3>
+    <p>
+      OpenAI has its own answer. Codex can run tasks in OpenAI's cloud against a connected
+      repository, and in 2026 OpenAI announced a preview of Codex inside the ChatGPT mobile app on
+      iOS and Android, which connects to the Codex app on a Mac so you can start threads, answer
+      questions and approve actions from the phone. If you live entirely in OpenAI's tools, that is
+      worth trying first. It is built around OpenAI's Codex, though, so it will not show you a
+      Claude Code or OpenCode session, and it is not a terminal or a remote desktop for the rest of
+      the Mac.
+    </p>
+    <h3>SSH, Tailscale and a terminal app</h3>
+    <p>
+      The classic route: a mesh VPN such as Tailscale to reach the Mac, a terminal app such as
+      Termius on the phone, and tmux so the session survives a dropped connection. It works with any
+      agent and costs little. It also means keys to manage, Remote Login to enable, and reading a
+      full screen terminal interface on a phone keyboard. Approvals only happen if you are looking
+      at the terminal when Codex asks.
+    </p>
+    <h3>Peering</h3>
+    <p>
+      Peering sits between the two. Like SSH, the agent runs on your own Mac with your own setup and
+      any of three agents. Unlike SSH, there is nothing to configure beyond pairing, the agent reads
+      as a chat, and approvals come to you as notifications. When you do want a shell or the
+      desktop, they are one tab away. The trade off: it needs a Mac running Peering, the Windows
+      host is still an early beta, and the Android app is not out yet.
+    </p>
+
+    <h2>OpenCode from your phone</h2>
+    <p>
+      OpenCode gets the same treatment as Codex. If it is installed on the Mac, it shows up in the
+      Agents tab: start it in a folder, follow its chat, answer its questions and review what it
+      changed. Because Peering drives the tools you already have, you can keep a Codex chat in one
+      tab and an OpenCode or Claude Code chat in another, all on the same machine. If Claude Code is
+      your main agent, see <a href="/claude-code-on-android">Claude Code on Android</a>.
+    </p>
+
+    <h2>What it costs</h2>
+    <p>
+      Every feature, including the agents, the terminal and the alerts, is on every plan. Free on
+      your own network with no time limit, plus 30 minutes a day of relay time for reaching the Mac
+      from another network. Pro ($2.99 a month) or Lifetime ($24.99 once) removes the daily limit.
+      Those are US prices; the store shows yours in local currency.
+    </p>
+
+    <h2>Questions</h2>
+    <h3>Can I run Codex CLI on my iPhone or Android phone?</h3>
+    <p>Codex needs a computer with your repository and tools. With Peering, Codex keeps running on your Mac and the phone shows its chat, lets you start new ones, answer its questions and approve commands.</p>
+    <h3>Is this the same as OpenAI's Codex in the ChatGPT app?</h3>
+    <p>No. OpenAI offers its own way to reach Codex from the ChatGPT mobile app, paired with its Codex app on the Mac. Peering drives the Codex command line tool installed on your Mac, alongside Claude Code and OpenCode, and also gives you the Mac's terminal and whole screen.</p>
+    <h3>Does it work with OpenCode?</h3>
+    <p>Yes. Peering's agent view supports Claude Code, Codex and OpenCode installed on the Mac.</p>
+    <h3>Does Peering see my code or my OpenAI key?</h3>
+    <p>No. The agent runs on your Mac with your own credentials, and the connection between the phone and the Mac is end to end encrypted. Peering does not ship or pay for an agent.</p>
+    <h3>Is the Android app available?</h3>
+    <p>Not yet. The Android app (Android 10 or later) is coming soon to Google Play. The iPhone app is on the App Store now.</p>
+    <h3>What does it cost?</h3>
+    <p>Every feature is free. On your own network there is no time limit, and you get 30 minutes a day of relay time from other networks. Pro ($2.99 a month, US price) or Lifetime ($24.99 once) removes the daily limit.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/download">Download Peering for Mac</a>
+      <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Get the iPhone app</a>
+      <a class="btn btn-quiet" href="https://play.google.com/store/apps/details?id=pl.dmq.peering">Google Play, coming soon</a>
+    </div>
+
+    <div class="related">
+      <h2>Keep reading</h2>
+      <ul>
+      <li><a href="/claude-code-on-android">Claude Code on Android</a></li>
+      <li><a href="/coding-agent-notifications">Notifications for coding agents</a></li>
+      <li><a href="/how-to-pair-iphone-mac">How to pair an iPhone with a Mac</a></li>
+      <li><a href="/access-your-mac-from-anywhere">Access your Mac from anywhere</a></li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <img src="/assets/pears-128.webp" alt="" width="24" height="24">
+      <span>Peering</span>
+    </div>
+    <nav class="foot-links" aria-label="Guides, legal and support">
+      <a href="/blog">Blog</a>
+      <a href="/how-to-pair-iphone-mac">Pairing guide</a>
+      <a href="/remote-desktop-for-mac">Remote desktop</a>
+      <a href="/access-your-mac-from-anywhere">From anywhere</a>
+      <a href="/keep-mac-awake-for-remote-access">Mac at home</a>
+      <a href="/coding-agent-notifications">Coding agents</a>
+      <a href="/remote-desktop-apps-compared">Compare apps</a>
+      <a href="/screens-alternative">Screens alternative</a>
+      <a href="/best-remote-desktop-app-for-ipad">Best for iPad</a>
+      <a href="/apple-remote-desktop-alternative">ARD alternatives</a>
+      <a href="/apple-remote-desktop-vs-screen-sharing">ARD vs Screen Sharing</a>
+      <a href="/screens-vs-jump-desktop">Screens vs Jump</a>
+      <a href="/rustdesk-alternative-for-mac">RustDesk alternative</a>
+      <a href="/control-mac-from-android">Mac from Android</a>
+      <a href="/claude-code-on-android">Claude Code on Android</a>
+      <a href="/claude-code-on-iphone">Claude Code on iPhone</a>
+      <a href="/codex-on-your-phone">Codex on your phone</a>
+      <a href="/claude-code-mobile-apps-compared">Claude Code apps compared</a>
+      <a href="/mac-mini-remote-access">Mac mini remote access</a>
+      <a href="/chrome-remote-desktop-alternative">Chrome Remote Desktop alternative</a>
+      <a href="/teamviewer-alternative-for-mac">TeamViewer alternative</a>
+      <a href="/control-windows-pc-from-phone">Windows from a phone</a>
+      <a href="/download">Download</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:support@getpeering.app">Support</a>
+    </nav>
+    <p class="foot-fine">© 2026 Damian Derlecki. Claude and Claude Code are trademarks of Anthropic. Codex is a trademark of OpenAI. Android and Google Play are trademarks of Google LLC. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+  </div>
+</footer>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cfb4c63dbb064db0be97352055d02cd6"}'></script>
+</body>
+</html>
