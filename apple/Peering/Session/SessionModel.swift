@@ -270,10 +270,7 @@ final class SessionModel {
 
     var pendingHostID: String?
     var lanUpgradeTask: Task<Void, Never>?
-    /// Per Mac, not per session: the move replaces the session, so a failed LAN dial would otherwise forget it had just tried.
-    var lastLANUpgradeAt: [String: Date] = [:]
-    /// Per Mac, since the network last changed. See ``LANUpgradePolicy/maxAttemptsPerNetwork``.
-    var lanUpgradeAttempts: [String: Int] = [:]
+    var lanUpgradeLedger = LANUpgradeLedger()
     /// Macs being asked on the LAN right now, so a slow answer is not asked twice.
     var lanProbesInFlight: Set<String> = []
 

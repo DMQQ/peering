@@ -27,7 +27,7 @@ extension SessionModel {
 
     /// A different network is a new chance: the attempts counted against the last one say nothing about this one.
     func networkPathChangedForLANUpgrade() {
-        lanUpgradeAttempts.removeAll()
+        lanUpgradeLedger.networkChanged()
         if hasSessionOffTheLAN, LANUpgradePolicy.canReachLAN(interface: networkContext.interface) {
             // A browser started on the old network can miss the Mac on the new one.
             restartBrowsing()
@@ -35,23 +35,12 @@ extension SessionModel {
         considerLANUpgrade()
     }
 
-    /// The cooldown and cap, read without spending anything: a probe is free, a move is not.
     func mayTryLANUpgrade(hostID: String, path: ConnectionPath?) -> Bool {
-        let sinceLast = lastLANUpgradeAt[hostID].map { Date().timeIntervalSince($0) }
-        return LANUpgradePolicy.shouldUpgrade(
-            path: path,
-            macVisibleOnLAN: true,
-            secondsSinceLastAttempt: sinceLast,
-            attemptsOnThisNetwork: lanUpgradeAttempts[hostID] ?? 0
-        )
+        lanUpgradeLedger.mayTry(hostID: hostID, path: path)
     }
 
-    /// One place that spends an attempt, so every route to the LAN counts against the same cooldown and cap.
     func claimLANUpgradeAttempt(hostID: String, path: ConnectionPath?) -> Bool {
-        guard mayTryLANUpgrade(hostID: hostID, path: path) else { return false }
-        lastLANUpgradeAt[hostID] = Date()
-        lanUpgradeAttempts[hostID, default: 0] += 1
-        return true
+        lanUpgradeLedger.claim(hostID: hostID, path: path)
     }
 
     /// Asked of the LAN first, off to the side: the session in use is only replaced once the Mac has answered there, so a LAN that cannot be reached never interrupts the relay.
