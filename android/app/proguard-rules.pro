@@ -20,3 +20,8 @@
     *** Companion;
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# The native QUIC library binds `QuicNative`'s methods by name and calls `sign` on whatever signer it is given, also by name.
+-keep class pl.dmq.peering.quic.QuicNative { native <methods>; }
+-keep interface pl.dmq.peering.quic.KeystoreSigner { *; }
+-keep class * implements pl.dmq.peering.quic.KeystoreSigner { public byte[] sign(byte[]); }

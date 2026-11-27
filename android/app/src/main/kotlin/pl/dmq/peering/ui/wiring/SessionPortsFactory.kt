@@ -46,7 +46,7 @@ internal class SessionPortsFactory(
             pins = sessions.pins,
             random = sessions.random,
             clock = sessions.clock,
-            control = ControlSockets(sessions.tls),
+            control = ControlSockets(sessions.tls, sessions.quic),
             discovery = sessions.discovery,
             sink = picture,
             downloads = downloads,

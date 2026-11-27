@@ -38,7 +38,13 @@ enum class MessageKind(val byte: Int) {
     PreviewRequest(0x20),
     PreviewEvent(0x21),
     PointerReport(0x22),
-    ClientState(0x23);
+    ClientState(0x23),
+    ActivityToken(0x24),
+    DirectCommand(0x25),
+    DirectCandidates(0x26),
+    ControlPipe(0x27),
+    Stream(0x28),
+    Goodbye(0x29);
 
     companion object {
         private val byByte: Map<Int, MessageKind> = entries.associateBy { it.byte }

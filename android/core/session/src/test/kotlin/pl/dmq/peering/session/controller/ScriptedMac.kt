@@ -26,6 +26,8 @@ class ScriptedMac(
     private val qrSecret: ByteArray? = null,
     private val refusal: String? = null,
     private val garbledHandshake: Boolean = false,
+    /** Whether its connections are QUIC: the picture and sound come on them, and no second connection or relay lane is opened. */
+    private val quic: Boolean = false,
 ) {
     val connections = mutableListOf<MacConnection>()
 
@@ -51,6 +53,17 @@ class ScriptedMac(
 
         var closed = false
             private set
+
+        override val isQuic: Boolean = quic
+
+        /** How many times the phone asked this connection to follow it onto a new network. */
+        var networkFollows = 0
+            private set
+
+        override fun followNetwork(): Boolean {
+            networkFollows += 1
+            return quic
+        }
 
         override val received: Flow<ByteArray> = inbound.receiveAsFlow()
 

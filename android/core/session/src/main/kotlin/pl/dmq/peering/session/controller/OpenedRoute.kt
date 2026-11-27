@@ -15,4 +15,7 @@ class OpenedRoute(
     val videoPeer: PeerAddress,
     val videoToken: ByteArray,
     val datagrams: DatagramTransport?,
-)
+) {
+    /** Whether the connection is QUIC, which carries the picture itself. */
+    val quic: Boolean get() = transport.isQuic
+}

@@ -90,7 +90,7 @@ internal class ConnectedLink(
     private val router = FrameRouter(liveness, commands, lanes, selection, agent, files, terminals, preview)
     private val picture: PictureWatch = PictureWatch(
         clock,
-        lane = route.path.takeIf { it == SessionRecord.Path.LAN }?.let {
+        lane = route.path.takeIf { it == SessionRecord.Path.LAN && !route.quic }?.let {
             LanVideoLane(videoConnector, route.videoPeer, lanPeerKey, PictureSink(streamRecord, selection::onVideoConfig, seen), tally, mark)
         },
     )
@@ -148,6 +148,9 @@ internal class ConnectedLink(
         }
     }
 
+    /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
+    fun followNetwork(): Boolean = route.transport.followNetwork()
+
     val latencyMillis: Int? get() = liveness.smoothedLatencyMillis()?.roundToInt()
 
     fun pictureState(paused: Boolean): PictureState = when {
@@ -167,7 +170,7 @@ internal class ConnectedLink(
     fun retryPicture() = reopenPicture(automatic = false)
 
     private fun reopenPicture(automatic: Boolean) {
-        if (route.path == SessionRecord.Path.RELAY) {
+        if (route.path == SessionRecord.Path.RELAY || route.quic) {
             commands.send(SetVideoEnabled(false))?.let(writer::enqueue)
             commands.send(SetVideoEnabled(true))?.let(writer::enqueue)
         }
@@ -193,7 +196,7 @@ internal class ConnectedLink(
         applyQuality(quality, ceiling, powerSaving)
         picture.start(this)
         launchLinkTask(ended, note) {
-            if (route.path == SessionRecord.Path.RELAY) {
+            if (route.path == SessionRecord.Path.RELAY && !route.quic) {
                 for (event in lanes.start().asEvents()) applyEvent(event, ended)
             }
             for (frame in frames) {
@@ -225,7 +228,8 @@ internal class ConnectedLink(
         launchLinkTask(ended, note) { every(PING_INTERVAL) { writer.enqueue(liveness.nextPing()) } }
         launchLinkTask(ended, note) {
             every(LANE_INTERVAL) {
-                for (event in lanes.tick(clock.monotonicSeconds()).asEvents()) applyEvent(event, ended)
+                // QUIC has no second lane to watch or fall back from.
+                if (!route.quic) for (event in lanes.tick(clock.monotonicSeconds()).asEvents()) applyEvent(event, ended)
                 steerAutomatic()
                 when (picture.takeEscalation()) {
                     PictureEscalation.NONE -> Unit

@@ -13,6 +13,18 @@ interface ControlTransport {
     /** Ends the connection. Calling it again does nothing. */
     fun close()
 
+    /**
+     * Whether this is a QUIC connection: the picture and sound arrive on it, already put back together, the paths are moved by
+     * the transport itself, and no second connection or relay lane is wanted beside it.
+     */
+    val isQuic: Boolean get() = false
+
+    /**
+     * The phone's network changed. A connection that can move itself onto the new one does, keeping the session, and says so;
+     * the rest return false and are left to the usual reconnect.
+     */
+    fun followNetwork(): Boolean = false
+
     /** The 65-byte P-256 point from the certificate the peer presented, or null before the TLS handshake finished. */
     fun peerPublicKey(): ByteArray?
 }

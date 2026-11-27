@@ -1,0 +1,40 @@
+package pl.dmq.peering.quic
+
+/** Signs with a key this process cannot read: the Android Keystore's. Called by the native side during the TLS handshake. */
+fun interface KeystoreSigner {
+    /** ECDSA over SHA-256 of [message], DER encoded; null when signing failed, which fails the handshake. */
+    fun sign(message: ByteArray): ByteArray?
+}
+
+/**
+ * The native QUIC connection, by handle. Every call for one handle must come from one thread; [QuicLink] is that thread. The
+ * names are bound by `android/quic/src/lib.rs`.
+ */
+internal object QuicNative {
+    init {
+        System.loadLibrary("peering_quic_jni")
+    }
+
+    external fun createClient(certificate: ByteArray, signer: KeystoreSigner, local: String, peer: String): Long
+    external fun createServer(certificate: ByteArray, pkcs8: ByteArray, local: String, peer: String): Long
+    external fun free(handle: Long)
+    external fun receive(handle: Long, packet: ByteArray, length: Int, from: String, to: String): Boolean
+    external fun pollSend(handle: Long, out: ByteArray): Int
+    external fun sendDestination(handle: Long): String
+    external fun timeoutNanos(handle: Long): Long
+    external fun onTimeout(handle: Long)
+    external fun sendFrame(handle: Long, kind: Int, payload: ByteArray): Boolean
+    external fun takeFrames(handle: Long): ByteArray?
+    external fun isEstablished(handle: Long): Boolean
+    external fun isEnded(handle: Long): Boolean
+    external fun peerCertificate(handle: Long): ByteArray?
+    external fun close(handle: Long, reason: String)
+    external fun closeReason(handle: Long): String?
+    external fun pathSample(handle: Long): LongArray?
+    external fun migrateSource(handle: Long, local: String): Boolean
+    external fun spareIds(handle: Long): Int
+    external fun unsentBytes(handle: Long): Long
+
+    /** `[certificate, PKCS8 key]`, for tests only. */
+    external fun selfSignedIdentity(name: String): Array<ByteArray>
+}

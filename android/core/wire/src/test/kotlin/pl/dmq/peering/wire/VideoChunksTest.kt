@@ -139,7 +139,7 @@ class VideoChunksTest {
     @Test
     fun anIndexBeyondItsCountAndItsParityIsRejected() {
         assertThrows(OutOfRange::class.java) {
-            VideoChunkReassembler().ingest(chunk(MessageKind.VideoFrame.byte, 1, 6, 5))
+            VideoChunkReassembler().ingest(chunk(MessageKind.VideoFrame.byte, 1, 7, 5))
         }
     }
 
@@ -179,19 +179,48 @@ class VideoChunksTest {
         VideoChunkReassembler().let { reassembler -> frames.fold<Frame, Frame?>(null) { done, frame -> reassembler.ingest(frame) ?: done } }
 
     @Test
-    fun parityBodiesAreTheLengthThenTheXorOfTheGroup() {
+    fun parityBodiesAreTheLengthTheGroupSizeThenTheXorOfTheGroup() {
         val data = ByteArray(10) { it.toByte() }
-        val frames = VideoChunkEncoder.encodeWithParity(MessageKind.VideoFrame, data, 7, chunkSize = 4, group = 2)
+        val frames = VideoChunkEncoder.encodeWithParity(MessageKind.VideoFrame, data, 7, chunkSize = 4, group = 3)
         val kind = MessageKind.VideoFrame.byte.toByte()
-        assertEquals(5, frames.size)
+        assertEquals(4, frames.size)
         assertEquals(
-            byteArrayOf(kind, 0, 0, 0, 7, 0, 3, 0, 3, 0, 0, 0, 10, 4, 4, 4, 4).toList(),
+            byteArrayOf(kind, 0, 0, 0, 7, 0, 3, 0, 3, 0, 0, 0, 10, 3, 12, 13, 4, 4).toList(),
             frames[3].payload.toList(),
         )
-        assertEquals(
-            byteArrayOf(kind, 0, 0, 0, 7, 0, 4, 0, 3, 0, 0, 0, 10, 8, 9, 0, 0).toList(),
-            frames[4].payload.toList(),
-        )
+    }
+
+    @Test
+    fun aGroupSizeIsClampedToOneByteWhenEncoding() {
+        val frames = VideoChunkEncoder.encodeWithParity(MessageKind.VideoFrame, ByteArray(40) { it.toByte() }, 1, chunkSize = 2, group = 1000)
+        assertEquals(255, frames.last().payload[13].toInt() and 0xFF)
+    }
+
+    @Test
+    fun theReceiverLearnsTheGroupSizeFromTheParityItGets() {
+        val data = ByteArray(60) { it.toByte() }
+        for (group in listOf(3, 4, 6, 10, 20, 32)) {
+            val frames = VideoChunkEncoder.encodeWithParity(MessageKind.VideoFrame, data, 5, chunkSize = 4, group = group)
+            for (lost in 0 until 15) {
+                val done = feed(frames.filterIndexed { index, _ -> index != lost })
+                assertEquals("group $group, lost $lost", data.toList(), done?.payload?.toList())
+            }
+        }
+    }
+
+    @Test
+    fun aParityDeclaringAGroupOutsideTheAllowedRangeIsIgnored() {
+        val data = ByteArray(60) { it.toByte() }
+        for (group in listOf(1, 2, 33, 200)) {
+            val frames = VideoChunkEncoder.encodeWithParity(MessageKind.VideoFrame, data, 5, chunkSize = 4, group = group)
+            val reassembler = VideoChunkReassembler()
+            var done: Frame? = null
+            for (frame in frames.filterIndexed { index, _ -> index != 1 }) {
+                // A group too small for the receiver's densest allowance is refused outright, which is also not being used.
+                done = runCatching { reassembler.ingest(frame) }.getOrNull() ?: done
+            }
+            assertNull("group $group", done)
+        }
     }
 
     @Test
@@ -216,7 +245,7 @@ class VideoChunksTest {
         val parityFirst = listOf(frames[11], frames[12]) + frames.take(11)
         val tight = VideoChunkReassembler(maxReassembled = data.size + 1)
         assertNull(parityFirst.fold<Frame, Frame?>(null) { done, frame -> tight.ingest(frame) ?: done })
-        val roomy = VideoChunkReassembler(maxReassembled = data.size + 16)
+        val roomy = VideoChunkReassembler(maxReassembled = data.size + 17)
         assertEquals(data.toList(), parityFirst.fold<Frame, Frame?>(null) { done, frame -> roomy.ingest(frame) ?: done }?.payload?.toList())
     }
 

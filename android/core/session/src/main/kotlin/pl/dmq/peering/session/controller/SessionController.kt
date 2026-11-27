@@ -187,6 +187,8 @@ class SessionController(
         ports.relay?.signalling?.drop()
         runner.networkMoved()
         val live = link ?: return
+        // A QUIC connection moves with the phone and keeps the session; any other is left to the reconnect ladder.
+        live.followNetwork()
         scope.launch {
             if (handover.worthMovingFrom(live.path) && link === live) moveToLan()
         }

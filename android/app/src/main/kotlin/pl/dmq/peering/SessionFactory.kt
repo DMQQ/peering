@@ -14,6 +14,7 @@ import pl.dmq.peering.session.ports.Random
 import pl.dmq.peering.session.ports.Signalling
 import pl.dmq.peering.session.relay.RelayConnect
 import pl.dmq.peering.session.relay.ResilientSignalling
+import pl.dmq.peering.ui.wiring.QuicSockets
 
 class SessionFactory(
     val identity: DeviceIdentity,
@@ -22,6 +23,7 @@ class SessionFactory(
     val clock: Clock,
     val discovery: Discovery,
     val tls: TlsFactory,
+    val quic: QuicSockets,
     val networkChanges: NetworkWatcher,
 ) {
     fun newClientStateMachine(config: ClientConfig) = ClientStateMachine(config, pins, random)

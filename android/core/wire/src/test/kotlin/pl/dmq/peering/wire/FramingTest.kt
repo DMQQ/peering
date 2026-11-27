@@ -15,6 +15,23 @@ class FramingTest {
     private val wire = VectorFiles.load("wire.json").jsonObject
 
     @Test
+    fun knowsEveryKindTheIphoneSendsOverQuic() {
+        val expected = mapOf(
+            0x24 to MessageKind.ActivityToken,
+            0x25 to MessageKind.DirectCommand,
+            0x26 to MessageKind.DirectCandidates,
+            0x27 to MessageKind.ControlPipe,
+            0x28 to MessageKind.Stream,
+            0x29 to MessageKind.Goodbye,
+        )
+        for ((byte, kind) in expected) {
+            assertEquals(kind, MessageKind.fromByte(byte))
+            assertEquals(byte, kind.byte)
+        }
+        assertNull(MessageKind.fromByte(0x2A))
+    }
+
+    @Test
     fun encodesEveryVectorFrameToTheSharedBytes() {
         for (case in wire["frames"]!!.jsonArray) {
             val item = case.jsonObject

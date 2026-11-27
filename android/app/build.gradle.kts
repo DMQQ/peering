@@ -40,8 +40,40 @@ android {
 
 kotlin { jvmToolchain(17) }
 
+// The native QUIC library (`android/quic`), built for the device with cargo-ndk and packaged beside the app's own code. The
+// connection's TLS key stays in the Keystore: the library calls back into Kotlin to sign.
+val quicDirectory = rootProject.projectDir.resolve("quic")
+val quicLibraries = layout.buildDirectory.dir("quic-jniLibs")
+val quicAbis = listOf("arm64-v8a", "x86_64")
+
+fun androidNdk(): String? {
+    System.getenv("ANDROID_NDK_HOME")?.let { return it }
+    val sdk = rootProject.file("local.properties").takeIf { it.exists() }?.readLines()
+        ?.firstOrNull { it.startsWith("sdk.dir=") }?.substringAfter("=") ?: System.getenv("ANDROID_HOME") ?: return null
+    return File(sdk, "ndk").listFiles()?.filter { it.isDirectory }?.maxByOrNull { it.name }?.path
+}
+
+val buildQuicAndroid = tasks.register<Exec>("buildQuicAndroid") {
+    workingDir = quicDirectory
+    commandLine(listOf("cargo", "ndk") + quicAbis.flatMap { listOf("-t", it) } + listOf("-o", quicLibraries.get().asFile.path, "build", "--release"))
+    environment("PATH", System.getenv("PATH").orEmpty() + File.pathSeparator + File(System.getProperty("user.home"), ".cargo/bin").path)
+    androidNdk()?.let { environment("ANDROID_NDK_HOME", it) }
+    inputs.dir(quicDirectory.resolve("src"))
+    inputs.file(quicDirectory.resolve("Cargo.toml"))
+    inputs.dir(rootProject.projectDir.resolve("../windows/crates/peering-quic/src"))
+    outputs.dir(quicLibraries)
+    // cargo-ndk also copies quiche's own shared library, which the app does not use.
+    doLast {
+        quicLibraries.get().asFile.walkTopDown().filter { it.isFile && it.name != "libpeering_quic_jni.so" }.forEach { it.delete() }
+    }
+}
+
+android.sourceSets.getByName("main").jniLibs.srcDir(quicLibraries)
+tasks.configureEach { if (name.startsWith("merge") && name.endsWith("JniLibFolders")) dependsOn(buildQuicAndroid) }
+
 dependencies {
     implementation(project(":core:platform"))
+    implementation(project(":core:quic"))
     implementation(project(":core:sshj"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

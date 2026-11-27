@@ -17,6 +17,7 @@ import pl.dmq.peering.platform.store.PinStoreImpl
 import pl.dmq.peering.session.ports.PinStore
 import pl.dmq.peering.session.ports.SecretStore
 import pl.dmq.peering.ui.wiring.PreferenceWrites
+import pl.dmq.peering.ui.wiring.QuicSockets
 
 // Every platform object is built on first use, so JVM tests of view models never reach Android.
 class AppGraph(context: Context) {
@@ -67,6 +68,7 @@ class AppGraph(context: Context) {
             clock = AndroidClock(),
             discovery = discovery,
             tls = tls,
+            quic = QuicSockets(keystoreIdentity, appContext.getSystemService(ConnectivityManager::class.java)),
             networkChanges = networkWatcher,
         )
     }

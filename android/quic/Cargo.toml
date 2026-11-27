@@ -1,0 +1,23 @@
+[package]
+name = "peering-quic-jni"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# One shared library the Android app loads, and a host build the JVM tests load.
+[lib]
+name = "peering_quic_jni"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+peering-quic = { path = "../../windows/crates/peering-quic", features = ["testing"] }
+peering-wire = { path = "../../windows/crates/peering-wire" }
+jni = "0.21"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+
+# Not a member of the Windows workspace next door.
+[workspace]

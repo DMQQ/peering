@@ -99,8 +99,10 @@ internal class RouteOpener(
                 .requestSession(hostId, ports.identity.clientId, relay.entitlement())
         }
         session.remainingSeconds?.let(relay.onRemainingSeconds)
-        val transport = guarded { ports.control.open(ControlRoute.Relayed(session.controlHandoff())) }
-        return OpenedRoute(transport, SessionRecord.Path.RELAY, session.video, session.videoTokenBytes, relay.datagrams)
+        val transport = guarded { ports.control.open(ControlRoute.Relayed(session.controlHandoff(), session.video, session.videoTokenBytes)) }
+        // QUIC reaches the relay's UDP port itself and carries the picture on its one connection, so it has no datagram lane.
+        val datagrams = relay.datagrams.takeUnless { transport.isQuic }
+        return OpenedRoute(transport, SessionRecord.Path.RELAY, session.video, session.videoTokenBytes, datagrams)
     }
 
     private suspend fun discover(hostId: String): PeerAddress {
