@@ -113,3 +113,42 @@ every 4 s so the client can see recovery.
 
 There is no message for a client to request a keyframe. Loss on the UDP lane therefore costs a picture until the next
 keyframe (at most 2 s); pausing and resuming the picture (`setVideoEnabled`) forces one.
+
+## 6. Parity chunks
+
+On the datagram paths (the UDP lane and QUIC) a picture bigger than one datagram is cut into `videoChunk`s of the same form
+as section 5, and one parity chunk follows for every `group` data chunks, numbered after the data ones.
+
+Parity chunk payload: the same 9 byte header with `index = count + g` (where `g` is the group's number, from 0), then
+`u32 totalLength`, `u8 group`, then the XOR of the group's data chunk bodies, each zero padded to the chunk size. A payload
+that fits one chunk is sent as itself and has no parity.
+
+* The receiver learns `group` from the first parity chunk of a frame. Until one arrives nothing can be rebuilt, so a data
+  chunk is filed under the default group of 10. A declared `group` outside 3 to 32 is ignored, and so is that parity chunk.
+* One lost data chunk per group is rebuilt (the last chunk's length comes from `totalLength`). Two lost in one group are
+  not, and the picture is dropped as it would be with no parity.
+* `index` MUST be below `count + ceil(count / 3)`, the most parity a sender may use.
+* The sender picks `group` from the loss the viewer measured (`ParityPolicy`: under 0.5 % 20, under 2 % 10, under 5 % 6,
+  else 4) and the viewer can ask for one with `setParityGroup`, which the sender clamps to 3 to 32.
+
+A port that assumes a fixed group of 10 and no `group` byte mis-rebuilds every picture from a current sender, and takes
+the parity chunk's payload for the xor.
+
+## 7. QUIC
+
+A QUIC session (ALPN `peering/21`, `docs/quic-transport.md`) carries everything on its one connection. Frames of kind
+`videoFrame`, `videoChunk`, `audioFrame` and `directCommand` go as QUIC datagrams, never retransmitted, whole when they fit and
+as chunks with parity (section 6) when they do not. Every other frame goes on a unidirectional stream chosen by its kind:
+
+| Stream | Frames | Urgency |
+| --- | --- | --- |
+| control (id `0*4+2` from the phone, `0*4+3` from the host) | everything not listed below | 0 |
+| pulse (1) | `ping`, `pong` | 1 |
+| terminal (2) | `terminalRequest` and `terminalEvent` that are not file work | 3 |
+| agent (3) | `agentRequest`, `agentEvent`, `previewRequest`, `previewEvent` | 4 |
+| files (4) | `terminalRequest` and `terminalEvent` whose first JSON key is a file case | 6, incremental |
+
+The phone's `goodbye` (0x29) is sent on the control stream and flushed before the connection is closed, because once a close is
+queued only the close is sent. Each end issues the other spare connection ids once the handshake is done and keeps topping
+them up, since a move to a new path uses one and the peer retiring the old one is what frees room; a connection can make as
+many moves as ids the host is allowed to issue (7 between Android and Windows, 3 with an iPhone, which declares 4).

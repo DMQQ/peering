@@ -575,6 +575,34 @@ obvious from the code:
   throughput against a Mac echo server on UDP 51517, which starts only after
   `defaults write pl.dmq.peering.host quicSpike -bool YES` (the installed host is a Release build).
 
+## QUIC on Windows and Android
+
+Plan, status and what was not run: `docs/plans/quic-android-windows.md`. The shared Rust core is `windows/crates/peering-quic`
+(sans-IO, tested over an in-memory pair); the host's UDP side is `peering-net/src/quic`; Android reaches the same crate through
+`android/quic` (JNI) and `android/core/quic`. What is not obvious from the code:
+
+- **A port that copied an old layout fails silently.** The parity chunk gained a `group` byte after the Rust and Kotlin ports
+  were written, and `setParityGroup` and `setAudioEnabled` (protocol 21) were never added to the Rust `RemoteCommand`. The first
+  would have mis-rebuilt every picture from a current peer and the second ends a Windows session, because an unknown command
+  case closes it by design. When iOS adds a wire field, add it to `windows/crates/peering-wire` and `android/core/wire` in the
+  same change.
+- **Tokio's `try_send_to` drops the first datagram on a socket nobody has polled.** It only tries once the reactor has seen the
+  socket writable, so a new relay port lost its bare-token bind and the relay never learned where the host was. The driver sends
+  through a plain non-blocking socket and uses tokio only to read.
+- **Connection ids are a finite pool per connection.** Each move of a phone uses one; the peer retiring the old one is what frees
+  room, and quiche hands a retired id's path a fresh one, so retiring from the app wastes it. Top up spares on every activity,
+  not once. A phone gets as many moves as ids the host may issue (7 between Android and Windows, 3 with an iPhone declaring 4),
+  then must reconnect.
+- **The Android Keystore key cannot be read, so BoringSSL cannot be given it.** The JNI library calls back into Kotlin to sign
+  the handshake (`PrivateKeyMethod`). A signer that throws or returns null fails the handshake and nothing else. R8 must keep
+  `QuicNative` and `KeystoreSigner.sign` by name or every handshake fails with no error (`app/proguard-rules.pro`).
+- **The Windows host now needs CMake and NASM to build** (BoringSSL). Unverified on a Windows machine. The firewall gained a UDP
+  rule and its marker revision was bumped so an existing install is asked to replace its rules.
+- **Android falls back to TLS on TCP** when QUIC does not answer, so it still reaches a host that has no QUIC. Remove that, and
+  the Windows TLS listener, only after a run against real devices.
+- **A test of "nothing was sent" needs a barrier.** The host's quiet state after a pairing offer is one; a `|| true` in a wait is
+  not.
+
 ## 9. Reference
 
 - Bundle ids: `pl.dmq.peering` (iOS), `pl.dmq.peering.host` (Mac). Keychain pin services are
