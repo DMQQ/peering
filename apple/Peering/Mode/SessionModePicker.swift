@@ -9,6 +9,9 @@ struct SessionModePicker: View {
     var onCancel: (() -> Void)?
 
     @AppStorage(PreferenceKeys.asksSessionModeOnConnect) private var asksOnConnect = false
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isShort: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         NavigationStack {
@@ -25,21 +28,23 @@ struct SessionModePicker: View {
                         .padding(.horizontal, 4)
                 }
 
-                VStack(spacing: 12) {
+                // Side by side on a short screen, where three stacked tiles would each be a sliver.
+                let layout = isShort ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 12))
+                layout {
                     ForEach(modes) { mode in
                         Button { onChoose(mode) } label: { tile(mode) }
                             .buttonStyle(RailButtonStyle(scale: 0.98))
                     }
                 }
             }
-            .frame(maxWidth: 560)
+            .frame(maxWidth: isShort ? 900 : 560)
             .padding(.horizontal, ChromeMetrics.edgeInset)
             .padding(.top, 4)
             .padding(.bottom, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColorPalette.backdrop.ignoresSafeArea())
             .navigationTitle(hostName)
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(isShort ? .inline : .large)
             .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
@@ -57,8 +62,8 @@ struct SessionModePicker: View {
     /// Each tile takes an equal share of the height left under the header, so three of them fill the screen.
     private func tile(_ mode: SessionMode) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            IconTile(symbol: mode.symbol, size: 56)
-            Spacer(minLength: 16)
+            IconTile(symbol: mode.symbol, size: isShort ? 40 : 56)
+            Spacer(minLength: isShort ? 8 : 16)
             Text(mode.title)
                 .font(.title2.weight(.semibold))
             Text(mode.summary)

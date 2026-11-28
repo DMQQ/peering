@@ -26,16 +26,6 @@ struct RemoteDockControls: View {
     /// What the shut dock takes: the card, the gap and the dots.
     static let restingHeight = ChromeMetrics.dockCollapsedHeight + ChromeMetrics.dockDotsGap + ChromeMetrics.dockPageDotsHeight
 
-    private static let keys: [RemoteDockKey] = [.escape, .tab, .left, .up, .down, .right, .delete]
-
-    private struct Item: Identifiable {
-        let id: String
-        let icon: String
-        let label: String
-        var panel: RemoteDockPanel?
-        let action: () -> Void
-    }
-
     var body: some View {
         let topRadius = panel == nil ? cornerRadius : ChromeMetrics.cornerRadius
         let shape = UnevenRoundedRectangle(
@@ -108,7 +98,7 @@ struct RemoteDockControls: View {
         .frame(height: expanded ? ChromeMetrics.dockExpandedHeight : ChromeMetrics.dockCollapsedHeight)
     }
 
-    private func rows(of sheet: [Item]) -> some View {
+    private func rows(of sheet: [RemoteDockItem]) -> some View {
         let columns = ChromeMetrics.dockColumns
         return VStack(spacing: ChromeMetrics.buttonGap) {
             ForEach(0..<(expanded ? ChromeMetrics.dockExpandedRows : 1), id: \.self) { row in
@@ -164,30 +154,14 @@ struct RemoteDockControls: View {
         .frame(height: ChromeMetrics.dockPageDotsHeight)
     }
 
-    private var sheets: [[Item]] {
+    private var sheets: [[RemoteDockItem]] {
         let capacity = ChromeMetrics.dockColumns * (expanded ? ChromeMetrics.dockExpandedRows : 1)
         return stride(from: 0, to: items.count, by: capacity).map {
             Array(items[$0 ..< min($0 + capacity, items.count)])
         }
     }
 
-    private var items: [Item] {
-        let controls = [
-            Item(id: "keyboard", icon: "keyboard", label: String(localized: "Keyboard"), action: actions.onKeyboard),
-            Item(id: "desktops", icon: "square.split.2x1", label: desktopTitle, panel: .desktops, action: actions.onDesktops),
-            Item(id: "apps", icon: "rectangle.on.rectangle", label: String(localized: "Apps"), panel: .apps, action: actions.onApps),
-            Item(id: "shortcuts", icon: "command", label: String(localized: "Shortcuts"), panel: .shortcuts, action: actions.onShortcuts),
-        ]
-        let keys = Self.keys.map { key in
-            Item(id: "key-\(key.keyCode)", icon: key.symbol, label: key.shortName) { actions.onKey(key) }
-        }
-        return controls + keys
-    }
-
-    private var desktopTitle: String {
-        guard let current = desktops?.current else { return String(localized: "Desktops") }
-        return String(localized: "Desktop \(current)")
-    }
+    private var items: [RemoteDockItem] { RemoteDockItem.all(desktops: desktops, actions: actions) }
 }
 
 private extension Array {

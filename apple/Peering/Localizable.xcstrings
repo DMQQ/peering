@@ -21258,6 +21258,9 @@
         }
       }
     },
+    "Connection dropped" : {
+
+    },
     "Connection keeps dropping. Check that the computer is awake and on a good network, then try again." : {
       "localizations" : {
         "de" : {
@@ -26083,6 +26086,9 @@
         }
       }
     },
+    "Disconnected from the phone" : {
+
+    },
     "Disconnected." : {
       "localizations" : {
         "de" : {
@@ -29399,6 +29405,9 @@
           }
         }
       }
+    },
+    "Ended: %@" : {
+
     },
     "Ends every SSH shell Peering has open." : {
       "localizations" : {
@@ -48911,6 +48920,9 @@
           }
         }
       }
+    },
+    "No picture yet, asking again" : {
+
     },
     "No picture yet. PiP mirrors the video layer, so a session has to be running." : {
       "localizations" : {
@@ -75275,6 +75287,7 @@
       }
     },
     "Session log" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -75331,6 +75344,9 @@
           }
         }
       }
+    },
+    "Session log · %lld events" : {
+
     },
     "session mac state path direct video connection latency" : {
       "localizations" : {
@@ -80688,6 +80704,9 @@
           }
         }
       }
+    },
+    "Still no picture, opening a new video connection" : {
+
     },
     "Still open" : {
       "extractionState" : "stale",
@@ -103714,6 +103733,9 @@
           }
         }
       }
+    },
+    "turned off in settings" : {
+
     },
     "Two devices confirm a six-digit code and keep their own keys. Nothing is stored on a server." : {
       "extractionState" : "stale",

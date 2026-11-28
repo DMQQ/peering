@@ -11,8 +11,51 @@ struct RemoteDockView: View {
     @State private var ripple: RemoteDockRipple?
     @State private var openPanel: RemoteDockPanel?
     @State private var padFillsScreen = false
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isShort: Bool { verticalSizeClass == .compact }
 
     var body: some View {
+        Group {
+            if isShort { sideLayout } else { stackedLayout }
+        }
+        .padding(.horizontal, ChromeMetrics.edgeInset)
+        .padding(.top, 8)
+        .padding(.bottom, ChromeMetrics.edgeInset)
+        // The typing bar floats over the pad: reaching the screen's edge keeps its inset from shrinking the pad.
+        .ignoresSafeArea(.container, edges: model.showKeyboard ? .bottom : [])
+        .background(ColorPalette.backdrop.ignoresSafeArea())
+        // A report lags the moves this pad just sent, so taking it mid-swipe snapped the pointer back to where it was and only taps seemed to work. Only a pointer moved on the Mac itself, while the pad is idle, is adopted.
+        .onChange(of: model.hostPointer, initial: true) { _, reported in
+            guard touch.point == nil, Date.now.timeIntervalSince(touch.lastMoveAt) > 0.5 else { return }
+            engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)
+        }
+        .onDisappear {
+            run(engineBox.engine.endDrag())
+            model.showKeyboard = false
+        }
+    }
+
+    /// Landscape phones: the pad takes the width and the controls sit beside it, with a panel drawn over the pad.
+    private var sideLayout: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                pad
+                if let panel = panelContent, !padFillsScreen {
+                    panel
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background { Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: 24, style: .continuous)) }
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .transition(.blurReplace)
+                }
+            }
+            if !padFillsScreen, !model.showKeyboard {
+                RemoteDockSideRail(items: RemoteDockItem.all(desktops: desktops, actions: controlActions), openPanel: openPanel)
+            }
+        }
+    }
+
+    private var stackedLayout: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 12) {
                 pad
@@ -30,21 +73,6 @@ struct RemoteDockView: View {
                     onClosePanel: closePanel
                 )
             }
-        }
-        .padding(.horizontal, ChromeMetrics.edgeInset)
-        .padding(.top, 8)
-        .padding(.bottom, ChromeMetrics.edgeInset)
-        // The typing bar floats over the pad: reaching the screen's edge keeps its inset from shrinking the pad.
-        .ignoresSafeArea(.container, edges: model.showKeyboard ? .bottom : [])
-        .background(ColorPalette.backdrop.ignoresSafeArea())
-        // A report lags the moves this pad just sent, so taking it mid-swipe snapped the pointer back to where it was and only taps seemed to work. Only a pointer moved on the Mac itself, while the pad is idle, is adopted.
-        .onChange(of: model.hostPointer, initial: true) { _, reported in
-            guard touch.point == nil, Date.now.timeIntervalSince(touch.lastMoveAt) > 0.5 else { return }
-            engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)
-        }
-        .onDisappear {
-            run(engineBox.engine.endDrag())
-            model.showKeyboard = false
         }
     }
 

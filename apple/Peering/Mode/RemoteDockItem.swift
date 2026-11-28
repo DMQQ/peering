@@ -1,0 +1,26 @@
+import SwiftUI
+
+/// One button of the trackpad's dock, shared by the bottom dock and the side rail used in landscape.
+struct RemoteDockItem: Identifiable {
+    let id: String
+    let icon: String
+    let label: String
+    var panel: RemoteDockPanel?
+    let action: () -> Void
+
+    private static let keys: [RemoteDockKey] = [.escape, .tab, .left, .up, .down, .right, .delete]
+
+    static func all(desktops: (count: Int, current: Int?)?, actions: RemoteDockControlActions) -> [RemoteDockItem] {
+        let desktopTitle = desktops?.current.map { String(localized: "Desktop \($0)") } ?? String(localized: "Desktops")
+        let controls = [
+            RemoteDockItem(id: "keyboard", icon: "keyboard", label: String(localized: "Keyboard"), action: actions.onKeyboard),
+            RemoteDockItem(id: "desktops", icon: "square.split.2x1", label: desktopTitle, panel: .desktops, action: actions.onDesktops),
+            RemoteDockItem(id: "apps", icon: "rectangle.on.rectangle", label: String(localized: "Apps"), panel: .apps, action: actions.onApps),
+            RemoteDockItem(id: "shortcuts", icon: "command", label: String(localized: "Shortcuts"), panel: .shortcuts, action: actions.onShortcuts),
+        ]
+        let keyItems = keys.map { key in
+            RemoteDockItem(id: "key-\(key.keyCode)", icon: key.symbol, label: key.shortName) { actions.onKey(key) }
+        }
+        return controls + keyItems
+    }
+}
