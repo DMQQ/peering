@@ -33,6 +33,10 @@ extension VideoCoordinator {
         pipeline.refreshSourceThumbnails()
     }
 
+    func photographDepartingSpace(on displayID: UInt32?) async {
+        await pipeline.photographDepartingSpace(on: displayID)
+    }
+
     func watchSourceThumbnails(_ watching: Bool) {
         pipeline.watchSourceThumbnails(watching)
     }

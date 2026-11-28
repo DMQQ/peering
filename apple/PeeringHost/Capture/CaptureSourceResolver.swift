@@ -35,6 +35,9 @@ protocol CaptureSourceResolver: Sendable {
 
     func refreshChangedSpacePreviews() async
 
+    /// Photographs the desktop showing on one display ahead of a switch away from it. Nil means the pointer's display.
+    func photographDepartingSpace(on displayID: UInt32?) async
+
     /// No notification covers a window closing, so a capture noticing is the only way to find out. Also forgets uncapturable marks, since a launch, quit or screen change changes that answer. See ``markUncapturable(_:)``.
     func invalidate()
 

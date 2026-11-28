@@ -19,6 +19,31 @@ extension ScreenCaptureSourceResolver {
         await captureActiveSpacePreview(force: true)
     }
 
+    /// Shot before the host moves off a desktop, which is the last moment it can be photographed. No settle or hold: nothing is sliding yet, and the switch waits on this.
+    /// - Parameter displayID: the display being switched; nil for a relative switch, which moves the pointer's display like `switchSpaceRelative` does.
+    func photographDepartingSpace(on displayID: UInt32?) async {
+        let departing: ManagedDisplay? = await MainActor.run {
+            let displays = readDisplaySpaces()
+            let chosen = DepartingDisplay.choose(
+                available: displays.map(\.displayID),
+                requested: displayID,
+                pointer: DisplayGeometry.pointerDisplayID()
+            )
+            return displays.first { $0.displayID == chosen }
+        }
+        guard let display = departing,
+              let content = try? await shareableContent(),
+              let screen = content.displays.first(where: { $0.displayID == display.displayID }),
+              let shot = await spacePreviews.capture(
+                spaceID: display.activeID,
+                filter: SCContentFilter(display: screen, excludingWindows: []),
+                configuration: Self.previewConfiguration(for: screen)
+              )
+        else { return }
+        lock.withLock { lastPreviewAt[display.displayID] = .now() }
+        if spacePreviews.store(shot, for: display.activeID) { previewLanded() }
+    }
+
     func refreshChangedSpacePreviews() async {
         await captureActiveSpacePreview(maxAge: Self.watchedPreviewMaxAgeNanoseconds, settle: false)
     }

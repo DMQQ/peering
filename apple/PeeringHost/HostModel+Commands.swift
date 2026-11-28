@@ -73,6 +73,7 @@ extension HostModel {
         case .switchToSpace(let display, let index):
             Task { @MainActor [weak model] in
                 guard let model else { return }
+                await model.coordinator?.photographDepartingSpace(on: display)
                 // switchToSpace returns whether the window server accepted the move; whether the picture followed arrives later, see report(spaceSwitchRoute:index:display:).
                 _ = switchToSpace(display: display, index: index) { route in
                     Task { @MainActor in
@@ -81,7 +82,10 @@ extension HostModel {
                 }
             }
         case .switchSpace(let direction):
-            Task { @MainActor in _ = switchSpaceRelative(direction: direction) }
+            Task { @MainActor [weak model] in
+                await model?.coordinator?.photographDepartingSpace(on: nil)
+                _ = switchSpaceRelative(direction: direction)
+            }
         default:
             return false
         }

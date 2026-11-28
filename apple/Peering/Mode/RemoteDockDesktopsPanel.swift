@@ -30,7 +30,13 @@ struct RemoteDockDesktopsPanel: View {
             .padding(.top, 4)
             .padding(.bottom, 16)
         }
-        .onAppear { model.send(.refreshSpacePreviews) }
+        .task {
+            // A desktop can only be photographed while it is showing, so the one the user sits on is the one that drifts.
+            while !Task.isCancelled {
+                model.send(.refreshSpacePreviews)
+                try? await Task.sleep(for: .seconds(4))
+            }
+        }
     }
 
     private func tile(_ display: SpaceDisplay, index: Int) -> some View {

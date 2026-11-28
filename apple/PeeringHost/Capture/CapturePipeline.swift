@@ -160,6 +160,11 @@ final class CapturePipeline: @unchecked Sendable {
         Task { await resolver.refreshSpacePreviews() }
     }
 
+    func photographDepartingSpace(on displayID: UInt32?) async {
+        guard case .capture(let resolver, _, _) = backend else { return }
+        await resolver.photographDepartingSpace(on: displayID)
+    }
+
     func refreshSourceThumbnails() {
         guard case .capture(let resolver, _, _) = backend else { return }
         Task { await resolver.refreshSourceThumbnails() }
