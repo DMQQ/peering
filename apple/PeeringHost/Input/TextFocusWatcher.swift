@@ -63,7 +63,17 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
                 lastElement.map(Self.isEditable) ?? false
             }
             focusLog.debug("click · editable \(editable)")
-            onChange?(TextFocus(isEditable: editable))
+            if editable {
+                onChange?(TextFocus(isEditable: true))
+                return
+            }
+            // Editors that draw their own text (Zed) expose no text role, but the system cursor still turns into an I-beam over them.
+            let onChange = onChange
+            DispatchQueue.main.async {
+                let overText = NSCursor.currentSystem == NSCursor.iBeam
+                focusLog.debug("click · I-beam \(overText)")
+                onChange?(TextFocus(isEditable: overText))
+            }
         }
     }
 
