@@ -93,6 +93,12 @@ impl DeviceNotice {
     }
 }
 
+/// Any id nobody has claimed can be registered by anyone, so with proven hosts required an unproven
+/// registration must not be able to spend the relay's push credentials.
+fn may_push(settings: &Settings, state: &ConnectionState) -> bool {
+    state.registered_as.is_some() && (state.registration_proven || !settings.require_proven_hosts)
+}
+
 fn unauthorized() -> ServerMessage {
     ServerMessage::error("unauthorized", "only registered hosts may request push notifications")
 }
@@ -104,6 +110,9 @@ pub(super) fn notify_device(
     state: &mut ConnectionState,
 ) -> Option<ServerMessage> {
     // The relay's own record of who asked, so a tap can only ever open the Mac that sent it.
+    if !may_push(settings, state) {
+        return Some(unauthorized());
+    }
     let Some(host_id) = state.registered_as.clone() else { return Some(unauthorized()) };
     if !notice.fits() {
         return Some(field_too_long());
@@ -148,7 +157,7 @@ pub(super) fn notify_activity_from_host(
     settings: &Settings,
     state: &mut ConnectionState,
 ) -> Option<ServerMessage> {
-    if state.registered_as.is_none() {
+    if !may_push(settings, state) {
         return Some(unauthorized());
     }
     notify_activity(push, self_tx, settings, state)

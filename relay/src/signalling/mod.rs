@@ -85,6 +85,7 @@ struct ConnectionState {
     peer: Option<IpAddr>,
     /// The device ID this socket registered as, so the registration can be removed when it closes.
     registered_as: Option<String>,
+    registration_proven: bool,
     /// Sessions this socket has asked for. Capped so one socket cannot spend the whole process-wide
     /// ceiling and turn it into a denial of service.
     sessions_asked_for: usize,

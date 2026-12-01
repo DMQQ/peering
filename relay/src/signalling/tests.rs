@@ -231,6 +231,54 @@ async fn an_unregistered_connection_may_not_push_an_activity() {
 }
 
 #[tokio::test]
+async fn an_unproven_registration_may_not_push_when_proof_is_required() {
+    let mut settings = default_settings();
+    settings.require_proven_hosts = true;
+    let (tx, _rx) = channel();
+    let registry = Arc::new(Registry::new(usize::MAX));
+    let hosts = HostRegistry::new();
+    let mut state = ConnectionState::default();
+    dispatch(register("anyone", false), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut state).await;
+
+    let reply = dispatch(activity_message(&"ab".repeat(32)), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut state).await;
+    assert!(matches!(reply, Some(ServerMessage::Error { ref code, .. }) if code == "unauthorized"));
+
+    let mut proven = ConnectionState::default();
+    dispatch(register("someone", true), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut proven).await;
+    let reply = dispatch(activity_message(&"ab".repeat(32)), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut proven).await;
+    assert!(!matches!(reply, Some(ServerMessage::Error { ref code, .. }) if code == "unauthorized"));
+}
+
+#[tokio::test]
+async fn an_unproven_registration_may_not_notify_a_device_when_proof_is_required() {
+    let mut settings = default_settings();
+    settings.require_proven_hosts = true;
+    let (tx, _rx) = channel();
+    let registry = Arc::new(Registry::new(usize::MAX));
+    let hosts = HostRegistry::new();
+    let notice = || ClientMessage::NotifyDevice {
+        device_token: "ab".repeat(32),
+        title: "T".into(),
+        body: "B".into(),
+        source: None,
+        category: None,
+        session_id: None,
+        approval_id: None,
+        options: None,
+        questions: None,
+    };
+
+    let mut unproven = ConnectionState::default();
+    dispatch(register("anyone", false), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut unproven).await;
+    let reply = dispatch(notice(), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut unproven).await;
+    assert!(matches!(reply, Some(ServerMessage::Error { ref code, .. }) if code == "unauthorized"));
+
+    settings.require_proven_hosts = false;
+    let reply = dispatch(notice(), &tx, &registry, &hosts, &settings, "127.0.0.1", &mut unproven).await;
+    assert!(reply.is_none(), "without the requirement an unproven Mac keeps the push it always had");
+}
+
+#[tokio::test]
 async fn a_registered_host_without_apns_is_told_the_push_is_unavailable() {
     let mut state = ConnectionState { registered_as: Some("mac".into()), ..Default::default() };
     let reply = ask_as_host(&mut state, activity_message(&"ab".repeat(32))).await;

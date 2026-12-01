@@ -79,6 +79,7 @@ async fn try_register(
     {
         hosts.remove_if_ours(&previous, self_tx).await;
     }
+    state.registration_proven = proved.is_some();
     info!(device_id = %tag(&device_id), protocol_version, proved = proved.is_some(), "host registered");
     Ok(ServerMessage::Registered { session_ttl_seconds: settings.session_ttl.as_secs() })
 }
