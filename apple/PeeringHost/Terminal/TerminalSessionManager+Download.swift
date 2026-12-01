@@ -43,6 +43,9 @@ extension TerminalSessionManager {
     }
 
     private static func chunk(of url: URL, at offset: Int64, checksummed: Bool) -> ChunkOutcome {
+        guard RegularFile.exists(at: url) else {
+            return .failure("That is not a file, so there is nothing to download.")
+        }
         do {
             let handle = try FileHandle(forReadingFrom: url)
             defer { try? handle.close() }
