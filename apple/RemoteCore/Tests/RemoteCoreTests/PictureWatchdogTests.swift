@@ -10,7 +10,7 @@ struct PictureWatchdogTests {
     }
 
     @Test mutating func aRecentPictureIsLeftAlone() {
-        #expect(tick(3) == .none)
+        #expect(tick(2) == .none)
     }
 
     @Test mutating func silenceOnALiveControlChannelAsksForAKeyframe() {
@@ -55,8 +55,8 @@ struct PictureWatchdogTests {
     @Test mutating func eachAnswerLengthensTheGapBeforeTheNextAsk() {
         #expect(tick(4) == .requestKeyframe)
         #expect(tick(5, picture: 4.3) == .none)
-        #expect(tick(9, picture: 4.3) == .none)
-        #expect(tick(13, picture: 4.3) == .requestKeyframe)
+        #expect(tick(8, picture: 4.3) == .none)
+        #expect(tick(10, picture: 4.3) == .requestKeyframe)
     }
 
     @Test mutating func aMovingScreenBringsTheGapBack() {

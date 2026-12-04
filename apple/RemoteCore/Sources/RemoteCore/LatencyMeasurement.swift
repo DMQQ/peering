@@ -78,8 +78,8 @@ public struct LatencyWindow: Sendable {
 
 /// A connection can stop carrying without failing (network handover): `NWConnection` neither fails nor completes, so the picture freezes on its last frame. Silence on the ping and pong is the only evidence.
 public struct ControlSilence: Sendable {
-    /// Twice `VideoFallbackPolicy.controlHealthWindow`: that window only refuses to move the picture (cheap, reversible), while this one ends the session, and a handover is often a few seconds of silence.
-    public static let defaultLimit: TimeInterval = 10
+    /// A little over `VideoFallbackPolicy.controlHealthWindow`: that window only refuses to move the picture (cheap, reversible), while this one ends the session. A QUIC session that loses its path moves back to the relay within about three seconds, so this leaves that its turn and no more.
+    public static let defaultLimit: TimeInterval = 6
 
     /// The check runs twice a second, so a longer gap since the last one means the process itself was not running.
     public static let freezeGap: TimeInterval = 3

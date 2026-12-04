@@ -5,7 +5,7 @@ public struct DirectPathSchedule: Sendable {
     public static let fastAttempts = 12
     public static let fastInterval: Duration = .milliseconds(250)
     /// The rest of the session: enough to recover a path a NAT mapping expiry took away, cheap enough to leave running.
-    public static let slowInterval: Duration = .seconds(5)
+    public static let slowInterval: Duration = .seconds(2)
     /// Attempts between two asks at the relay for the peer's address: one per three seconds while fast, one per minute once slowed.
     public static let rediscoverEvery = 12
 

@@ -35,7 +35,7 @@ extension ClientSession {
         connection()?.send(Frame(kind: .ping, payload: payload))
     }
 
-    static let quicMoveGrace: TimeInterval = 5
+    static let quicMoveGrace: TimeInterval = 3
 
     static func answerGrace(roundTripMilliseconds: Double?) -> TimeInterval {
         guard let roundTripMilliseconds else { return 1.0 }

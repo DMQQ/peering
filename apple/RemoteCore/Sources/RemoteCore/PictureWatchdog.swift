@@ -11,7 +11,7 @@ public struct PictureWatchdog: Sendable {
         case redial
     }
 
-    public static let silenceBeforeAsking: TimeInterval = 4
+    public static let silenceBeforeAsking: TimeInterval = 2.5
     public static let longestGapBetweenAsks: TimeInterval = 60
     public static let unansweredAsksBeforeRedial = 3
 

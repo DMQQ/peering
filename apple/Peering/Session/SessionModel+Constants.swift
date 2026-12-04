@@ -1,10 +1,10 @@
 import Foundation
 
 extension SessionModel {
-    static let standardConnectTimeout: TimeInterval = 10
+    static let standardConnectTimeout: TimeInterval = 6
 
     /// Short, because it is the one dial whose address may be wrong.
-    static let rememberedPathTimeout: TimeInterval = 3
+    static let rememberedPathTimeout: TimeInterval = 2
 
     /// A ceiling on the phone: each open Mac costs a control connection, a keepalive and a sleep assertion.
     static let sessionCeiling = 4

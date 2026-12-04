@@ -23,15 +23,15 @@ public struct QuicDirectPathPolicy: Sendable {
     }
 
     /// A direct path this long without a single packet is gone (a NAT mapping expired, a network went): back to the relay, whose route is kept warm for this.
-    static let silenceBeforeFallback: Duration = .seconds(2)
+    static let silenceBeforeFallback: Duration = .milliseconds(1500)
     /// The relay forgets a route it has not heard from; the bind is repeated while the session runs direct.
     static let relayRefreshInterval: Duration = .seconds(10)
     /// How often the silence on a direct path is checked.
     static let directCheckInterval: Duration = .milliseconds(250)
     /// Still no packet this long after falling back to the relay means the relay's route to this phone is stale too (the phone's address changed under it), so a new one is asked for rather than waiting for the session's own watchdog.
-    static let relayStillSilentAfterFallback: Duration = .seconds(3)
+    static let relayStillSilentAfterFallback: Duration = .milliseconds(1500)
     /// A new relay route costs an allocation, so one is not asked for again within this.
-    static let renewCooldown: Duration = .seconds(15)
+    static let renewCooldown: Duration = .seconds(5)
     /// A Mac from before the echo existed never answers it. Without an answer from anywhere this long after the attempt began, addresses are validated by quiche as they always were, still resting after a failure.
     static let legacyProbeGrace: Duration = .seconds(3)
     /// An address that failed validation is left alone this long. Trap: probing it again every few seconds, as the slow schedule does, wedged the sender of the connection for ~15 s a time after the fourth or so repeat (reproduced on loopback with a dead address; one re-probe, or none, never did), killing a session whose live path was fine. On LTE the Mac's LAN address fails every time.
