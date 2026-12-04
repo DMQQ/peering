@@ -224,6 +224,9 @@ extension HostModel {
         registration.onActivityRefused = { [weak server] reason, requestId in
             server?.activityPushRefused(reason, requestId: requestId)
         }
+        registration.onSessionEnded = { [weak server] reason in
+            server?.relayEndedSession(reason: reason)
+        }
         server.callbacks.onAgentActivity = { [weak self] active in
             Task { @MainActor [weak self] in self?.setAgentActivity(active) }
         }

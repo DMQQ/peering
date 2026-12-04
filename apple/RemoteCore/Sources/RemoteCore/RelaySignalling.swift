@@ -94,12 +94,44 @@ public final class RelaySignallingConnection: @unchecked Sendable {
                 case .hostOffline(let id): throw RelaySignallingError.hostOffline(id)
                 case .error(let code, let message): throw RelaySignallingError.refused(code: code, message: message)
                 case .pong, .registered, .referral, .activityRefused: continue
-                case .peerAddress, .hostPresence: continue
+                case .peerAddress, .hostPresence, .sessionEnded, .relayRemaining: continue
                 }
             }
         } onCancel: {
             // `receive()` ignores cancellation, so the socket is closed explicitly to wake it.
             connection.cancel()
+        }
+    }
+
+    /// What the relay says is left of this client's allowance, or `nil` when it could not be asked (offline, an older relay, a deadline). ``RelayRemainingAnswer/unlimited`` is an unmetered plan.
+    public static func relayRemaining(
+        at url: URL,
+        hostID: String,
+        clientID: String,
+        entitlement: RelayEntitlement,
+        clientProof: RelayDeviceProof?,
+        deadline: TimeInterval = 4
+    ) async -> RelayRemainingAnswer? {
+        let connection = RelaySignallingConnection(url: url)
+        defer { connection.cancel() }
+        return try? await Deadline.run(seconds: deadline) { () -> RelayRemainingAnswer? in
+            try await connection.send(.relayRemaining(
+                hostID: hostID,
+                clientID: clientID,
+                apiKey: entitlement.apiKey,
+                plan: entitlement.plan,
+                jwsRepresentation: entitlement.jwsRepresentation,
+                clientProof: clientProof
+            ))
+            // Bounded so an unexpected reply cannot spin here; an older relay answers an error.
+            for _ in 0..<4 {
+                switch try await connection.receive() {
+                case .relayRemaining(let seconds): return seconds.map(RelayRemainingAnswer.seconds) ?? .unlimited
+                case .error: return nil
+                default: continue
+                }
+            }
+            return nil
         }
     }
 
@@ -185,7 +217,7 @@ public final class RelaySignallingConnection: @unchecked Sendable {
                 case .error(let code, let message):
                     throw RelaySignallingError.refused(code: code, message: message)
                 case .pong, .registered, .referral, .activityRefused: continue
-                case .hostPresence: continue
+                case .hostPresence, .sessionEnded, .relayRemaining: continue
                 case .sessionReady, .hostOffline:
                     throw RelaySignallingError.unexpectedResponse
                 }

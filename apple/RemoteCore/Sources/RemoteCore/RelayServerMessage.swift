@@ -5,6 +5,10 @@ public enum RelayServerMessage: Sendable, Equatable, Decodable {
     case registered(sessionTTLSeconds: UInt64)
     case sessionReady(RelaySession)
     case hostOffline(deviceID: String)
+    /// The relay ended the session because the plan's allowance is spent. Sent only to a Mac that registered with `sessionNotices`.
+    case sessionEnded(reason: String)
+    /// `nil` is an unmetered plan.
+    case relayRemaining(seconds: UInt64?)
     case peerAddress(RelayPeerAddress)
     /// `online: false` is about registration with the relay, not the Mac's reachability.
     case hostPresence(deviceID: String, online: Bool)
@@ -51,6 +55,10 @@ public enum RelayServerMessage: Sendable, Equatable, Decodable {
             ))
         case "hostOffline":
             self = .hostOffline(deviceID: try container.decode(String.self, forKey: .deviceID))
+        case "sessionEnded":
+            self = .sessionEnded(reason: try container.decode(String.self, forKey: .reason))
+        case "relayRemaining":
+            self = .relayRemaining(seconds: try container.decodeIfPresent(UInt64.self, forKey: .remainingSeconds))
         case "peerAddress":
             self = .peerAddress(RelayPeerAddress(
                 host: try container.decode(String.self, forKey: .host),
@@ -107,4 +115,10 @@ public enum RelayServerMessage: Sendable, Equatable, Decodable {
         }
         return Data(bytes)
     }
+}
+
+/// The relay's answer to how much relay time a client has left.
+public enum RelayRemainingAnswer: Sendable, Equatable {
+    case seconds(UInt64)
+    case unlimited
 }

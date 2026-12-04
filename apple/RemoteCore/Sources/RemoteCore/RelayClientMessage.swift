@@ -7,7 +7,18 @@ public enum RelayClientMessage: Sendable, Equatable, Encodable {
         deviceID: String,
         name: String,
         protocolVersion: UInt16,
-        proof: RelayDeviceProof? = nil
+        proof: RelayDeviceProof? = nil,
+        /// Says this Mac reads ``RelayServerMessage/sessionEnded(reason:)``. A relay that predates the field ignores it.
+        sessionNotices: Bool = false
+    )
+    /// How much relay time is left, without asking for a session. Same identity and receipt fields as ``connectToHost``. A relay that predates it answers an error.
+    case relayRemaining(
+        hostID: String,
+        clientID: String,
+        apiKey: String? = nil,
+        plan: String? = nil,
+        jwsRepresentation: String? = nil,
+        clientProof: RelayDeviceProof? = nil
     )
     /// `plan` is a claim, `jwsRepresentation` the evidence; an unverifiable receipt means the free allowance, not a refusal.
     /// `clientProof`, when present, keys the allowance (the announced client ID resets on reinstall). Optional on the wire.
@@ -36,7 +47,7 @@ public enum RelayClientMessage: Sendable, Equatable, Encodable {
 
     private enum CodingKeys: String, CodingKey {
         case type, name, protocolVersion, apiKey, plan, jwsRepresentation
-        case publicKey, proof, proofTime
+        case publicKey, proof, proofTime, sessionNotices
         /// The APNs token, under its own key: `token` is the video token on the peer-address
         /// message, and the relay's `NotifyDevice` reads `device_token`.
         case deviceToken
@@ -57,7 +68,7 @@ public enum RelayClientMessage: Sendable, Equatable, Encodable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
-        case .registerHost(let deviceID, let name, let protocolVersion, let proof):
+        case .registerHost(let deviceID, let name, let protocolVersion, let proof, let sessionNotices):
             try container.encode("registerHost", forKey: .type)
             try container.encode(deviceID, forKey: .deviceID)
             try container.encode(name, forKey: .name)
@@ -65,6 +76,15 @@ public enum RelayClientMessage: Sendable, Equatable, Encodable {
             try container.encodeIfPresent(proof?.publicKey, forKey: .publicKey)
             try container.encodeIfPresent(proof?.signature, forKey: .proof)
             try container.encodeIfPresent(proof?.proofTime, forKey: .proofTime)
+            if sessionNotices { try container.encode(true, forKey: .sessionNotices) }
+        case .relayRemaining(let hostID, let clientID, let apiKey, let plan, let jwsRepresentation, let clientProof):
+            try container.encode("relayRemaining", forKey: .type)
+            try container.encode(hostID, forKey: .hostID)
+            try container.encode(clientID, forKey: .clientID)
+            try container.encodeIfPresent(apiKey, forKey: .apiKey)
+            try container.encodeIfPresent(plan, forKey: .plan)
+            try container.encodeIfPresent(jwsRepresentation, forKey: .jwsRepresentation)
+            if let clientProof { try Self.encode(clientProof, into: &container) }
         case .connectToHost(
             let hostID,
             let clientID,

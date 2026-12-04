@@ -12,6 +12,8 @@ final class RelayHostRegistration: @unchecked Sendable {
     private let onStatus: @Sendable (LocalizedStringResource) -> Void
     /// Called when the relay answers a Live Activity push with a refusal.
     var onActivityRefused: (@Sendable (RelayActivityRefusal, String?) -> Void)?
+    /// The relay cut a session for a spent allowance. It names no session, so the receiver decides which ones the cut can have been.
+    var onSessionEnded: (@Sendable (String) -> Void)?
     private let lock = NSLock()
     private var task: Task<Void, Never>?
     private var connection: RelaySignallingConnection?
@@ -227,7 +229,8 @@ final class RelayHostRegistration: @unchecked Sendable {
             deviceID: device.id,
             name: device.name,
             protocolVersion: ProtocolInfo.version,
-            proof: proof
+            proof: proof,
+            sessionNotices: true
         ))
 
         let watchdog = SignallingWatchdog()
@@ -267,13 +270,15 @@ final class RelayHostRegistration: @unchecked Sendable {
                 throw RelaySignallingError.refused(code: "relay", message: message)
             case .hostOffline:
                 break
+            case .sessionEnded(let reason):
+                onSessionEnded?(reason)
             case .activityRefused(let reason, let requestId):
                 onActivityRefused?(reason, requestId)
             // Never sent unsolicited, and never in answer to anything this end says: the
             // Mac learns where its clients are by being sent to. Ignored rather than
             // refused, because a relay that says more than this build expects is no reason
             // to drop a working registration.
-            case .peerAddress, .hostPresence, .referral:
+            case .peerAddress, .hostPresence, .referral, .relayRemaining:
                 break
             }
         }

@@ -69,7 +69,7 @@ public actor RelayPeerLookup {
             case .peerAddress(let address): return address
             case .error(let code, _) where code == "peerAddressUnknown": return nil
             case .error(let code, let message): throw RelaySignallingError.refused(code: code, message: message)
-            case .pong, .registered, .referral, .activityRefused, .hostPresence: continue
+            case .pong, .registered, .referral, .activityRefused, .hostPresence, .sessionEnded, .relayRemaining: continue
             case .sessionReady, .hostOffline: throw RelaySignallingError.unexpectedResponse
             }
         }

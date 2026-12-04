@@ -19,6 +19,36 @@ struct RelayProtocolTests {
             #"{"deviceId":"mac-1","name":"Studio","protocolVersion":3,"type":"registerHost"}"#)
     }
 
+    @Test("a registration says it reads session notices only when asked to")
+    func sessionNoticesAreOptIn() throws {
+        let plain = try RelayMessageCodec.encode(RelayClientMessage.registerHost(deviceID: "m", name: "S", protocolVersion: 3))
+        let opted = try RelayMessageCodec.encode(RelayClientMessage.registerHost(deviceID: "m", name: "S", protocolVersion: 3, sessionNotices: true))
+        #expect(!String(decoding: plain, as: UTF8.self).contains("sessionNotices"))
+        #expect(String(decoding: opted, as: UTF8.self).contains(#""sessionNotices":true"#))
+    }
+
+    @Test("the allowance question carries identity and receipt fields by name")
+    func relayRemainingQuestion() throws {
+        let message = RelayClientMessage.relayRemaining(
+            hostID: "mac-1", clientID: "phone-1", plan: "free",
+            clientProof: RelayDeviceProof(publicKey: "04aa", signature: "3045", proofTime: 1)
+        )
+        let text = String(decoding: try RelayMessageCodec.encode(message), as: UTF8.self)
+        for fragment in [#""type":"relayRemaining""#, #""hostId":"mac-1""#, #""clientId":"phone-1""#, #""plan":"free""#, #""publicKey":"04aa""#] {
+            #expect(text.contains(fragment), "\(fragment) should be on the wire")
+        }
+    }
+
+    @Test("the relay's session-ended notice and allowance answer decode")
+    func relayNoticesDecode() throws {
+        let ended = try RelayMessageCodec.decode(RelayServerMessage.self, from: Data(#"{"type":"sessionEnded","reason":"quota"}"#.utf8))
+        #expect(ended == .sessionEnded(reason: "quota"))
+        let spent = try RelayMessageCodec.decode(RelayServerMessage.self, from: Data(#"{"type":"relayRemaining","remainingSeconds":0}"#.utf8))
+        #expect(spent == .relayRemaining(seconds: 0))
+        let unmetered = try RelayMessageCodec.decode(RelayServerMessage.self, from: Data(#"{"type":"relayRemaining"}"#.utf8))
+        #expect(unmetered == .relayRemaining(seconds: nil))
+    }
+
     @Test("a proved registration carries all three fields")
     func provedRegistration() throws {
         let message = RelayClientMessage.registerHost(
