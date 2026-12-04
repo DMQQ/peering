@@ -43,7 +43,8 @@ public final class QuicEndpoint: @unchecked Sendable {
     private var lastHeardFromElsewhere: ContinuousClock.Instant?
     /// The last address other than the relay a packet came from, logged once per change: the sign a direct path's packets get through.
     private var lastStranger: QuicAddress?
-    private lazy var pacer = QuicPacer(queue: queue) { [unowned self] packet in send(packet) }
+    // Weak: a packet the pacer holds can come due after the endpoint is released, and `unowned` crashed a test run there.
+    private lazy var pacer = QuicPacer(queue: queue) { [weak self] packet in self?.send(packet) }
 
     public enum Failure: Error {
         case socket(Int32)
