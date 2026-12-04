@@ -66,8 +66,9 @@ public struct QuicDirectPathPolicy: Sendable {
         return Self.isLocal(direct) ? [] : announced.filter { $0 != direct }
     }
 
-    public mutating func tick(now: ContinuousClock.Instant, silence: Duration?) -> [Action] {
-        if relayPending { return [.probe(relay)] }
+    /// The part of a tick that watches the path in use, to be run every ``directCheckInterval``: probing slows to one round in five seconds once the first attempts are spent, and a dead path noticed that late outlasts the session's own 10 s watchdog.
+    public mutating func checkPath(now: ContinuousClock.Instant, silence: Duration?) -> [Action] {
+        if relayPending { return [] }
         var actions: [Action] = []
         if direct != nil, role == .dialer, let silence, silence > Self.silenceBeforeFallback {
             actions += fallBack(now: now)
@@ -82,6 +83,12 @@ public struct QuicDirectPathPolicy: Sendable {
             lastRefresh = now
             actions.append(.refreshRelayBinding)
         }
+        return actions
+    }
+
+    public mutating func tick(now: ContinuousClock.Instant, silence: Duration?) -> [Action] {
+        if relayPending { return [.probe(relay)] }
+        var actions = checkPath(now: now, silence: silence)
         let targets = worthProbing
         guard !targets.isEmpty || direct == nil else { return actions }
         if direct == nil, schedule.asksRelayForPeerAddress { actions.append(.askRelay) }

@@ -36,6 +36,18 @@ struct QuicDirectPathPolicyTests {
         #expect(policy.direct == nil)
     }
 
+    @Test("silence is judged between probe rounds, which are seconds apart once the first attempts are spent")
+    func silenceIsWatchedWithoutAProbeRound() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        policy.announcedAddresses([QuicAddress(host: "192.168.1.20", port: 51_515)!])
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        for _ in 0...DirectPathSchedule.fastAttempts { _ = policy.tick(now: start, silence: .zero) }
+        #expect(policy.interval == DirectPathSchedule.slowInterval)
+        let actions = policy.checkPath(now: start, silence: .seconds(3))
+        #expect(actions.starts(with: [.refreshRelayBinding, .migrate(to: relay), .onPath(.relay)]))
+        #expect(policy.direct == nil)
+    }
+
     @Test("falling back tells the relay where the phone is before moving onto it")
     func fallingBackRefreshesTheRelayFirst() {
         var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)

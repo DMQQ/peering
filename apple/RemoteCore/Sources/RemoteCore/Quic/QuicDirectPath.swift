@@ -66,6 +66,7 @@ public final class QuicDirectPath: @unchecked Sendable {
             while waited < interval, !Task.isCancelled, restarts() == seenRestarts {
                 try? await Task.sleep(for: DirectPathSchedule.fastInterval)
                 waited += DirectPathSchedule.fastInterval
+                watchPath()
             }
             if restarts() != seenRestarts {
                 seenRestarts = restarts()
@@ -77,12 +78,21 @@ public final class QuicDirectPath: @unchecked Sendable {
         await lookup.close()
     }
 
+    /// Between probe rounds, which can be five seconds apart: the silence on the path in use is still looked at every quarter second.
+    private func watchPath() {
+        link.onPath { [weak self] context in
+            guard let self, let context else { return }
+            let actions = lock.withLock { policy.checkPath(now: .now, silence: context.silence) }
+            noteHealth(context)
+            _ = perform(actions, context)
+        }
+    }
+
     private func tick() async -> Bool {
         await withCheckedContinuation { continuation in
             link.onPath { [weak self] context in
                 guard let self, let context else { return continuation.resume(returning: false) }
                 let actions = lock.withLock { policy.tick(now: .now, silence: context.silence) }
-                noteHealth(context)
                 continuation.resume(returning: perform(actions, context))
             }
         }
