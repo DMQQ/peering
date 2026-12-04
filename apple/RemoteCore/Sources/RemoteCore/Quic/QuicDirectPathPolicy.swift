@@ -90,9 +90,9 @@ public struct QuicDirectPathPolicy: Sendable {
     }
 
     public mutating func tick(now: ContinuousClock.Instant, silence: Duration?) -> [Action] {
-        if relayPending { return [.probe(relay)] }
+        if relayPending { return failedRecently(relay, now: now) ? [] : [.probe(relay)] }
         var actions = checkPath(now: now, silence: silence)
-        let targets = worthProbing.filter { address in failedAt[address].map { now - $0 >= Self.probeCooldownAfterFailure } ?? true }
+        let targets = worthProbing.filter { !failedRecently($0, now: now) }
         guard !targets.isEmpty || direct == nil else { return actions }
         if direct == nil, schedule.asksRelayForPeerAddress { actions.append(.askRelay) }
         // The Mac's NAT is opened toward the phone's public address only: a local one needs no knock.
@@ -104,6 +104,10 @@ public struct QuicDirectPathPolicy: Sendable {
             actions.append(.verdictDue)
         }
         return actions
+    }
+
+    private func failedRecently(_ address: QuicAddress, now: ContinuousClock.Instant) -> Bool {
+        failedAt[address].map { now - $0 < Self.probeCooldownAfterFailure } ?? false
     }
 
     /// The relay's answer to where the peer is: nil when it has not heard from it yet.
@@ -140,6 +144,10 @@ public struct QuicDirectPathPolicy: Sendable {
             guard direct != peer else { return [] }
             direct = peer
             return [.report(.open(peer: Self.text(peer))), .onPath(Self.kind(of: peer))]
+        case (.dialer, .failedValidation(_, let peer)) where peer == relay && relayPending:
+            // The route this session was carried onto is not one the relay knows this phone by. Probing it every tick for ever would keep the LAN connection, still the one carrying the picture, from sending.
+            failedAt[relay] = now
+            return renewIfDue(now: now)
         case (.dialer, .failedValidation(_, let peer)) where peer == relay && direct == nil && !relayPending:
             // The move back to the relay did not validate: its route to this phone is not the one the phone is on.
             return renewIfDue(now: now)

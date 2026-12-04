@@ -61,6 +61,16 @@ struct QuicDirectPathPolicyTests {
         #expect(policy.tick(now: start + .seconds(61), silence: .zero).contains(.probe(lan)))
     }
 
+    @Test("a relay path that fails while a LAN session is carried onto it is not probed every tick, and a new route is asked for")
+    func aFailedCarryOverRests() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, startsOnRelay: false, now: start)
+        #expect(policy.tick(now: start, silence: .zero) == [.probe(relay)])
+        let actions = policy.handle(.failedValidation(local: relay, peer: relay), now: start)
+        #expect(actions == [.renewRelay])
+        #expect(policy.tick(now: start + .milliseconds(250), silence: .zero).isEmpty)
+        #expect(policy.tick(now: start + .seconds(61), silence: .zero) == [.probe(relay)])
+    }
+
     @Test("a new network lets a failed address be tried at once")
     func aNewNetworkClearsFailures() {
         var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)

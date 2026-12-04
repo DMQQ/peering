@@ -123,9 +123,16 @@ public final class QuicDirectPath: @unchecked Sendable {
         for action in actions {
             switch action {
             case .askRelay: asksRelay = true
-            case .probe(let peer): if let context { context.connection.probePath(local: context.local, peer: peer) }
+            case .probe(let peer):
+                if let context, !context.connection.probePath(local: context.local, peer: peer) {
+                    directPathLog.info("(\(self.roleName, privacy: .public)) quiche refused to probe \(peer.description, privacy: .public)")
+                }
             case .knock(let peer): context?.knock(peer)
-            case .migrate(let peer): if let context { context.connection.migrate(local: context.local, peer: peer) }
+            case .migrate(let peer):
+                guard let context, !context.connection.migrate(local: context.local, peer: peer) else { break }
+                // The move did not happen, so the session is still on the path being left: for a move back to the relay, a new route is the way out.
+                directPathLog.error("(\(self.roleName, privacy: .public)) quiche refused to move to \(peer.description, privacy: .public)")
+                if peer == context.relay { onChange(.renewRelay) }
             case .refreshRelayBinding: context?.refreshRelayBinding()
             case .report(let outcome): onChange(.report(outcome))
             case .verdictDue: onChange(.verdictDue)
