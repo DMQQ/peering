@@ -11,11 +11,14 @@ struct RemoteScreen: View {
 
     @State var route: [RemoteRoute] = []
     @State var showsModePicker = false
+    /// False until the stack's root has been on screen for a turn: a route pushed before that reaches SwiftUI ahead of the `navigationDestination`, which answers with a yellow triangle over black.
+    @State var stackIsReady = false
     @State var watching: ChatWatch?
 
     var body: some View {
         NavigationStack(path: pushedRoute) {
             modeRoot
+                .onAppear(perform: markStackReady)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: RemoteRoute.self) { route in
                     switch route {
@@ -37,11 +40,6 @@ struct RemoteScreen: View {
         // On the stack's owner and not on a page: a page's handlers run again each time a pop reveals it.
         .onChange(of: model.phase) { _, phase in
             if phase == .ready { resolveSessionMode() }
-        }
-        // Not `onChange(initial: true)`: that runs inside the stack's first render, and a path set then reaches SwiftUI before the `navigationDestination` is registered. It answers with its yellow missing-destination triangle over black and resets the path, so a remembered mode opened as a dead page. Picking by hand came seconds later, which worked.
-        .task {
-            await Task.yield()
-            if model.phase == .ready { resolveSessionMode() }
         }
         .onChange(of: model.activeSessionID) { _, _ in
             endWatchIfMacChanged()

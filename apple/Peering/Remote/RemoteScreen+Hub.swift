@@ -43,7 +43,8 @@ extension RemoteScreen {
 
     /// A tap on an in-app card, or a link from outside, asks for a chat or a shell by id.
     func openFromBanner() {
-        guard let target = InAppBanner.shared.takeOpenRequest() else { return }
+        // Left in place until the stack can take a route: see ``markStackReady()``.
+        guard stackIsReady, let target = InAppBanner.shared.takeOpenRequest() else { return }
         switch target {
         case .chat(let id):
             model.selectedAgentSessionID = id

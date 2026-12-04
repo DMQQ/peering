@@ -1,6 +1,7 @@
 import PeeringKit
 import RemoteCore
 import SwiftUI
+import os
 
 extension RemoteScreen {
     var showsRemoteBar: Bool {
@@ -30,6 +31,11 @@ extension RemoteScreen {
     /// Opens the mode last chosen for this Mac, or asks. A session that already has a mode (a screen rebuilt, or a dial replaced by a retry) only re-applies it.
     func resolveSessionMode() {
         guard model.phase == .ready, let session = model.activeSession else { return }
+        // Trap: a session already ready when this screen is built (the app reopened on a live connection) pushed its mode inside the first render, a path set then reaches SwiftUI before the `navigationDestination` is registered, and the page was the yellow missing-destination triangle over black with the picker behind it. Waits for ``markStackReady()``, which calls back here.
+        guard stackIsReady else {
+            sessionLog.notice("mode: waiting for the stack before choosing one")
+            return
+        }
         let entry = SessionModeFlow.entry(
             modeResolved: session.modeResolved,
             current: session.mode,
@@ -43,6 +49,17 @@ extension RemoteScreen {
             applyMode(mode, animated: false)
         case .ask:
             showsModePicker = true
+        }
+    }
+
+    /// The stack's root appeared. Only the first time: popping back to the root appears it again, and choosing a mode then would push the one just left.
+    func markStackReady() {
+        guard !stackIsReady else { return }
+        Task { @MainActor in
+            await Task.yield()
+            stackIsReady = true
+            resolveSessionMode()
+            openFromBanner()
         }
     }
 
