@@ -35,9 +35,10 @@ public struct SessionModeMemory {
         ApplicationFavourites(hostID: hostID, defaults: defaults).clear()
     }
 
-    /// Asks the first time for a Mac, and whenever the person asked to be asked; a remembered mode the Mac cannot offer any more asks again.
+    /// Asks only when the person asked to be asked. Otherwise the mode last chosen for the Mac opens, or the screen for a Mac never chosen for: the switch being off has to mean no question, first connection included.
     public func decision(for hostID: String?, available: [SessionMode]) -> Decision {
-        guard let hostID, !asksEveryTime, let mode = remembered(for: hostID), available.contains(mode) else { return .ask }
-        return .open(mode)
+        guard !asksEveryTime else { return .ask }
+        if let hostID, let mode = remembered(for: hostID), available.contains(mode) { return .open(mode) }
+        return available.contains(.screen) ? .open(.screen) : .ask
     }
 }

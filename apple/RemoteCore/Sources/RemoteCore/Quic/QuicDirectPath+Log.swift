@@ -25,6 +25,37 @@ extension QuicDirectPath {
         }
     }
 
+    /// A line every few seconds saying how the path in use is doing, and one each second while it is silent: the cases where a session dies with nothing in the log between the last good second and the failure.
+    func noteHealth(_ context: QuicFrameLink.PathContext) {
+        let now = ContinuousClock.now
+        let (onDirect, heartbeatDue, silenceDue) = lock.withLock { () -> (Bool, Bool, Bool) in
+            let heartbeatDue = lastHeartbeat.map { now - $0 >= Self.heartbeatEvery } ?? true
+            if heartbeatDue { lastHeartbeat = now }
+            let silent = (context.silence ?? .zero) > Self.silenceWorthNoting
+            let silenceDue = silent && (lastSilenceNote.map { now - $0 >= .seconds(1) } ?? true)
+            if silenceDue { lastSilenceNote = now }
+            return (policy.direct != nil, heartbeatDue, silenceDue)
+        }
+        guard heartbeatDue || silenceDue else { return }
+        let roleName = roleName
+        let route = onDirect ? "direct" : "relay"
+        let silent = context.silence.map { "\(Self.milliseconds($0))" } ?? "none"
+        let fromRelay = context.relaySilence.map { "\(Self.milliseconds($0))" } ?? "none"
+        let fromPeer = context.elsewhereSilence.map { "\(Self.milliseconds($0))" } ?? "none"
+        let sample = context.connection.pathSample
+        let rtt = sample.map { "\(Self.milliseconds($0.roundTrip))" } ?? "none"
+        let floor = sample.map { "\(Self.milliseconds($0.minimumRoundTrip))" } ?? "none"
+        let window = sample.map { "\($0.congestionWindowBytes / 1024)" } ?? "none"
+        let lost = sample.map { "\($0.lostBytes / 1024)" } ?? "none"
+        let sent = sample.map { "\($0.sentBytes / 1024)" } ?? "none"
+        let backlog = context.connection.datagramBacklogBytes
+        let kind = silenceDue ? "silent" : "heartbeat"
+        directPathLog.notice("(\(roleName, privacy: .public)) \(kind, privacy: .public) on \(route, privacy: .public): heard \(silent, privacy: .public) ms ago (relay \(fromRelay, privacy: .public), elsewhere \(fromPeer, privacy: .public)) · rtt \(rtt, privacy: .public) ms (min \(floor, privacy: .public)) · window \(window, privacy: .public) KB · lost \(lost, privacy: .public) of \(sent, privacy: .public) KB · backlog \(backlog, privacy: .public) B")
+    }
+
+    static let heartbeatEvery: Duration = .seconds(5)
+    static let silenceWorthNoting: Duration = .seconds(1)
+
     private static func milliseconds(_ duration: Duration) -> Int {
         let parts = duration.components
         return Int(parts.seconds * 1000 + parts.attoseconds / 1_000_000_000_000_000)

@@ -23,6 +23,9 @@ public final class QuicFrameLink: @unchecked Sendable {
         let local: QuicAddress
         let relay: QuicAddress?
         let silence: Duration?
+        /// Nil where the carrier does not track them.
+        var relaySilence: Duration?
+        var elsewhereSilence: Duration?
         let knock: (QuicAddress) -> Void
         let refreshRelayBinding: () -> Void
     }
@@ -104,6 +107,8 @@ public final class QuicFrameLink: @unchecked Sendable {
                     local: endpoint.localAddress,
                     relay: endpoint.relayAddress,
                     silence: endpoint.silence,
+                    relaySilence: endpoint.relaySilence,
+                    elsewhereSilence: endpoint.elsewhereSilence,
                     knock: { endpoint.knock($0) },
                     refreshRelayBinding: { endpoint.refreshRelayBinding() }
                 )
@@ -191,6 +196,9 @@ public final class QuicFrameLink: @unchecked Sendable {
         public let relay: QuicAddress?
         /// Since any packet last arrived.
         public let silence: Duration?
+        /// Since a packet last arrived from the relay, and from anywhere else.
+        public let relaySilence: Duration?
+        public let elsewhereSilence: Duration?
         let sockets: PathSockets
 
         public func knock(_ address: QuicAddress) { sockets.knock(address) }
@@ -201,7 +209,10 @@ public final class QuicFrameLink: @unchecked Sendable {
     public func onPath(_ work: @escaping @Sendable (PathContext?) -> Void) {
         carrier.queue.async { [weak self] in
             guard let self, let connection = lock.withLock({ session })?.connection, let sockets = carrier.paths?() else { return work(nil) }
-            work(PathContext(connection: connection, local: sockets.local, relay: sockets.relay, silence: sockets.silence, sockets: sockets))
+            work(PathContext(
+                connection: connection, local: sockets.local, relay: sockets.relay, silence: sockets.silence,
+                relaySilence: sockets.relaySilence, elsewhereSilence: sockets.elsewhereSilence, sockets: sockets
+            ))
             carrier.flush()
         }
     }

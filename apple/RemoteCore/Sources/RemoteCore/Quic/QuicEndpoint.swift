@@ -39,6 +39,8 @@ public final class QuicEndpoint: @unchecked Sendable {
     public var onClosed: (@Sendable (QuicConnection) -> Void)?
     private var reportedClosed = false
     private var lastHeard: ContinuousClock.Instant?
+    private var lastHeardFromRelay: ContinuousClock.Instant?
+    private var lastHeardFromElsewhere: ContinuousClock.Instant?
     /// The last address other than the relay a packet came from, logged once per change: the sign a direct path's packets get through.
     private var lastStranger: QuicAddress?
     private lazy var pacer = QuicPacer(queue: queue) { [unowned self] packet in send(packet) }
@@ -108,6 +110,10 @@ public final class QuicEndpoint: @unchecked Sendable {
 
     /// Time since the last packet arrived, from anywhere. Call on `queue`.
     var silence: Duration? { lastHeard.map { .now - $0 } }
+
+    /// The same, split by where the packet came from, so a path that looks alive only because the relay keeps answering can be told from one carrying the peer's packets. Call on `queue`.
+    var relaySilence: Duration? { lastHeardFromRelay.map { .now - $0 } }
+    var elsewhereSilence: Duration? { lastHeardFromElsewhere.map { .now - $0 } }
 
     /// One byte to `address`: no QUIC stack reads it, but it opens this end's NAT to that address, so the peer's packets are let in. Call on `queue`.
     func knock(_ address: QuicAddress) {
@@ -187,6 +193,7 @@ public final class QuicEndpoint: @unchecked Sendable {
             // Only a packet quiche accepted counts as hearing the peer: junk with a readable connection id would otherwise keep a dead path looking alive.
             guard connection?.receive(Data(buffer[0..<read]), from: from, to: local) == true else { continue }
             lastHeard = .now
+            if from == relay?.address { lastHeardFromRelay = .now } else { lastHeardFromElsewhere = .now }
             received = true
         }
         guard received, let connection else { return }

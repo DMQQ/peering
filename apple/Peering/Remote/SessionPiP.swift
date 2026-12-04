@@ -24,6 +24,7 @@ final class SessionPiP: NSObject {
 
     /// Writes the preference onto the armed controller. Called from ``autoStart`` and ``attach(_:)`` since the controller is replaced per session.
     private func applyAutoStart() {
+        videoLog.notice("Picture in Picture automatic start is \(self.autoStart ? "on" : "off", privacy: .public), controller \(self.controller == nil ? "absent" : "present", privacy: .public)")
         controller?.canStartPictureInPictureAutomaticallyFromInline = autoStart
     }
 
@@ -164,7 +165,7 @@ final class SessionPiP: NSObject {
 
 extension SessionPiP: AVPictureInPictureControllerDelegate {
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
-        videoLog.notice("Picture in Picture started")
+        videoLog.notice("Picture in Picture started, automatic start \(self.autoStart ? "on" : "off", privacy: .public), asked by the app: \(self.lastAttempt ?? "never", privacy: .public)")
         onActiveChanged?(true)
     }
 

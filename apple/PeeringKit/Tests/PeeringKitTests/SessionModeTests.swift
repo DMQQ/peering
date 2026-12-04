@@ -9,9 +9,16 @@ struct SessionModeTests {
         SessionModeMemory(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
     }
 
-    @Test("a Mac never chosen for asks")
-    func asksFirst() {
-        #expect(memory().decision(for: "mac", available: SessionMode.allCases) == .ask)
+    @Test("a Mac never chosen for opens the screen when asking is off")
+    func opensScreenFirst() {
+        #expect(memory().decision(for: "mac", available: SessionMode.allCases) == .open(.screen))
+    }
+
+    @Test("a Mac never chosen for asks when asking every time is on")
+    func asksFirstWhenAsked() {
+        let store = memory()
+        store.asksEveryTime = true
+        #expect(store.decision(for: "mac", available: SessionMode.allCases) == .ask)
     }
 
     @Test("forgetting a Mac drops its mode and its pinned apps, and leaves other Macs alone")
@@ -34,7 +41,7 @@ struct SessionModeTests {
         let store = memory()
         store.remember(.remote, for: "mac")
         #expect(store.decision(for: "mac", available: SessionMode.allCases) == .open(.remote))
-        #expect(store.decision(for: "other", available: SessionMode.allCases) == .ask)
+        #expect(store.decision(for: "other", available: SessionMode.allCases) == .open(.screen))
     }
 
     @Test("asking every time overrides what was remembered")
@@ -45,19 +52,20 @@ struct SessionModeTests {
         #expect(store.decision(for: "mac", available: SessionMode.allCases) == .ask)
     }
 
-    @Test("a remembered mode the Mac no longer offers asks again")
+    @Test("a remembered mode the Mac no longer offers falls back to the screen")
     func unavailableRemembered() {
         let store = memory()
         store.remember(.workspace, for: "mac")
-        #expect(store.decision(for: "mac", available: [.screen, .remote]) == .ask)
+        #expect(store.decision(for: "mac", available: [.screen, .remote]) == .open(.screen))
     }
 
-    @Test("forgetting a Mac asks again")
+    @Test("a forgotten Mac opens the screen again")
     func forgetting() {
         let store = memory()
         store.remember(.screen, for: "mac")
+        store.remember(.remote, for: "mac")
         store.forget("mac")
-        #expect(store.decision(for: "mac", available: SessionMode.allCases) == .ask)
+        #expect(store.decision(for: "mac", available: SessionMode.allCases) == .open(.screen))
     }
 
     @Test("leaving the screen pauses the picture once and returning resumes only that pause")

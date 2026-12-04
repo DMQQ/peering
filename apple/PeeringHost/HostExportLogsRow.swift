@@ -8,14 +8,32 @@ struct HostExportLogsRow: View {
     let model: HostModel
 
     @State private var failed = false
+    @State private var cleared = false
 
     var body: some View {
-        Button {
-            export()
-        } label: {
-            Label(failed ? String(localized: "Could not write the file") : String(localized: "Export logs"), systemImage: "square.and.arrow.up")
+        HStack {
+            Button {
+                export()
+            } label: {
+                Label(failed ? String(localized: "Could not write the file") : String(localized: "Export logs"), systemImage: "square.and.arrow.up")
+            }
+            Button {
+                clear()
+            } label: {
+                Label(cleared ? String(localized: "Cleared") : String(localized: "Clear logs"), systemImage: "trash")
+            }
         }
         .controlSize(.large)
+    }
+
+    private func clear() {
+        do {
+            try DiagnosticLogArchiver.shared.clear()
+            cleared = true
+            failed = false
+        } catch {
+            failed = true
+        }
     }
 
     private func export() {
@@ -28,6 +46,7 @@ struct HostExportLogsRow: View {
             try? FileManager.default.removeItem(at: destination)
             try FileManager.default.moveItem(at: file, to: destination)
             failed = false
+            cleared = false
         } catch {
             failed = true
         }

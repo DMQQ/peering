@@ -34,4 +34,16 @@ struct DiagnosticLogArchiveTests {
         #expect(!line.contains("\n"))
         #expect(line.contains("[session]"))
     }
+
+    @Test("clearing drops everything kept and the archive keeps working")
+    func clearing() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let archive = DiagnosticLogArchive(directory: directory, maximumBytes: 100)
+        try archive.append(["one", "two"])
+        try archive.clear()
+        #expect(archive.contents().isEmpty)
+        try archive.append(["three"])
+        #expect(archive.contents() == "three\n")
+    }
 }

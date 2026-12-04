@@ -16,8 +16,10 @@ public final class QuicDirectPath: @unchecked Sendable {
     private let videoToken: Data
     private let restarts: @Sendable () -> Int
     private let onChange: @Sendable (Change) -> Void
-    private let lock = NSLock()
-    private var policy: QuicDirectPathPolicy
+    let lock = NSLock()
+    var policy: QuicDirectPathPolicy
+    var lastHeartbeat: ContinuousClock.Instant?
+    var lastSilenceNote: ContinuousClock.Instant?
 
     /// `restarts` is a counter the owner bumps when the network changes.
     public init(
@@ -80,6 +82,7 @@ public final class QuicDirectPath: @unchecked Sendable {
             link.onPath { [weak self] context in
                 guard let self, let context else { return continuation.resume(returning: false) }
                 let actions = lock.withLock { policy.tick(now: .now, silence: context.silence) }
+                noteHealth(context)
                 continuation.resume(returning: perform(actions, context))
             }
         }

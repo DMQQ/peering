@@ -41,6 +41,15 @@ public final class DiagnosticLogArchive: @unchecked Sendable {
         }
     }
 
+    /// Drops everything kept so far.
+    public func clear() throws {
+        try lock.withLock {
+            for file in [previous, current] where FileManager.default.fileExists(atPath: file.path) {
+                try FileManager.default.removeItem(at: file)
+            }
+        }
+    }
+
     private func rotateIfFullLocked() throws {
         let size = (try? current.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         guard size >= segmentLimit else { return }

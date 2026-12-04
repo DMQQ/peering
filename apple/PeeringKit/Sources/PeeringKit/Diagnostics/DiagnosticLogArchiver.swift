@@ -76,6 +76,16 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
         return url
     }
 
+    /// Forgets the archive and everything logged until now, so the next export starts from this moment.
+    public func clear() throws {
+        let cutoff = Date()
+        let archive = lock.withLock { () -> DiagnosticLogArchive? in
+            drainedUpTo = cutoff
+            return self.archive
+        }
+        try archive?.clear()
+    }
+
     private static func name(of level: OSLogEntryLog.Level) -> String {
         switch level {
         case .debug: "DEBUG"
