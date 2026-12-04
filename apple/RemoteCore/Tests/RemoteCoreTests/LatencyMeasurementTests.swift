@@ -211,6 +211,19 @@ struct ControlSilenceTests {
         )
     }
 
+    @Test func aLinkQuietForMoreThanTheStallLimitIsStale() {
+        #expect(silence.isStalled(isReady: true, readyAt: 0, lastReplyAt: 98, restartedAt: nil, now: 100))
+        #expect(!silence.isStalled(isReady: true, readyAt: 0, lastReplyAt: 99, restartedAt: nil, now: 100))
+    }
+
+    @Test func aLinkThatIsNotReadyIsNeverStale() {
+        #expect(!silence.isStalled(isReady: false, readyAt: 0, lastReplyAt: 1, restartedAt: nil, now: 100))
+    }
+
+    @Test func aFreezeEndingRestartsTheStallClock() {
+        #expect(!silence.isStalled(isReady: true, readyAt: 0, lastReplyAt: 10, restartedAt: 99.5, now: 100))
+    }
+
     @Test func aChannelThatHasAnsweredRecentlyIsHealthy() {
         #expect(verdict(lastReplyAt: 97) == .healthy)
     }

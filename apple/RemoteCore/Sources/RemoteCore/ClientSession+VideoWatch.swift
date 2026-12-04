@@ -86,7 +86,11 @@ extension ClientSession {
         lastSilenceCheckAt = now
         if verdict == .resumedFromFreeze { silenceRestartedAt = now }
         let silentSince = lastControlReplyAt ?? readyAt
+        let stalled = Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
+        let stallChanged = stalled != reportedStall
+        reportedStall = stalled
         lock.unlock()
+        if stallChanged { emit(.linkStalled(stalled)) }
 
         switch verdict {
         case .healthy:

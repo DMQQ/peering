@@ -5,6 +5,8 @@ import SwiftUI
 extension MacSession {
     func apply(phase: ClientSession.Phase) {
         CrashLog.note("phase \(phase) · \(hostID ?? "unknown")\(isReconnecting ? " (reconnecting)" : "")")
+        // The stall belongs to the session that was ready; a new phase starts it over.
+        linkIsStalled = false
         var shouldScheduleReconnect = true
         if case .failed = phase, model.isResuming {
             switch settleFailedResume() {

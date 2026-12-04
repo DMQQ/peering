@@ -147,6 +147,11 @@ struct SessionSurface: View {
                         .transition(.opacity)
                 }
 
+                if model.phase == .ready, model.linkIsStalled, model.frameArrived > 0 {
+                    StaleLinkOverlay(hostName: model.shownHostName)
+                        .transition(.opacity)
+                }
+
                 if showsLandscapeHint, !isLandscape {
                     LandscapeHint(
                         rotationRefused: rotationRefused,
@@ -156,6 +161,7 @@ struct SessionSurface: View {
                     .transition(.opacity)
                 }
             }
+            .animation(Motion.settle, value: model.linkIsStalled)
             // On the stack rather than on a layer of its own: the tips are drawn around the pill,
             // the dock and the joystick, so this has to be an ancestor of all three. A `Color.clear`
             // on top of this stack would be over the picture and behind nothing.

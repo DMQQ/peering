@@ -18,6 +18,9 @@ extension MacSession {
             latencyMilliseconds = milliseconds
             logLatencyIfDue(milliseconds)
             if let perceived = perceivedLatencyMilliseconds { warnIfConnectionIsVeryBad(perceived) }
+        case .linkStalled(let stalled):
+            linkIsStalled = stalled
+            if stalled { logEvent("The link went quiet, holding input until the Mac answers") }
         case .pathLatency(let milliseconds, let fromPeer):
             pathLatencyMilliseconds = milliseconds
             pathLatencyIsDirect = fromPeer

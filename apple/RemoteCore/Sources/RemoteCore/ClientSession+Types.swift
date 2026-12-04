@@ -49,6 +49,9 @@ extension ClientSession {
         /// Round-trip time of a control ping in ms. Not the picture's: the control connection goes through the relay in every session.
         case latency(milliseconds: Double)
 
+        /// The control channel has been quiet long enough that the picture on screen may be a frozen one, or has answered again. For the app to say so and stop taking input, ahead of the watchdog that ends the session.
+        case linkStalled(Bool)
+
         /// Round-trip time on the lane the picture arrives on, in ms; absent when there is no datagram lane. `fromPeer` says which path answered.
         case pathLatency(milliseconds: Double, fromPeer: Bool)
         /// What the relay's datagram lane has carried, every couple of seconds while one is open.

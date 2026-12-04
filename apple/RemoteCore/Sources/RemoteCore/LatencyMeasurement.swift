@@ -84,6 +84,15 @@ public struct ControlSilence: Sendable {
     /// The check runs twice a second, so a longer gap since the last one means the process itself was not running.
     public static let freezeGap: TimeInterval = 3
 
+    /// How long the control channel may be quiet before the screen is said to be stale. Pings go out every second, so a healthy link is never quiet this long, and a path that moves to the relay is back well inside the session's own limit.
+    public static let stallAfter: TimeInterval = 1.5
+
+    /// Whether the link has been quiet long enough to say so, by the same baseline as ``judge(isReady:readyAt:lastReplyAt:restartedAt:previousCheckAt:now:)``.
+    public func isStalled(isReady: Bool, readyAt: TimeInterval?, lastReplyAt: TimeInterval?, restartedAt: TimeInterval?, now: TimeInterval) -> Bool {
+        guard isReady, let since = [lastReplyAt ?? readyAt, restartedAt].compactMap({ $0 }).max() else { return false }
+        return now - since > Self.stallAfter
+    }
+
     public enum Verdict: Equatable, Sendable {
         case healthy
         /// The silence is real time but the app was frozen for it: no ping went out and no pong was read, so it says nothing about the network.

@@ -61,6 +61,8 @@ final class MacSession: Identifiable {
     @ObservationIgnored var parityGroupAsked = VideoChunk.parityGroupSize
 
     var latencyMilliseconds: Double?
+    /// The control channel has been quiet long enough that the picture may be a frozen one: the screen says so and takes no input until it answers.
+    var linkIsStalled = false
     var badConnectionWarning = BadConnectionWarning()
 
     /// ``latencyMilliseconds`` stays the relay's even then: the control connection carries input and always goes the long way.

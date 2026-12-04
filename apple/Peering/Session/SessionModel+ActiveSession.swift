@@ -31,6 +31,8 @@ extension SessionModel {
         set { activeSession?.latencyMilliseconds = newValue }
     }
 
+    var linkIsStalled: Bool { activeSession?.linkIsStalled ?? false }
+
     var perceivedLatencyMilliseconds: Double? { activeSession?.perceivedLatencyMilliseconds }
 
     var pathLatencyMilliseconds: Double? {
