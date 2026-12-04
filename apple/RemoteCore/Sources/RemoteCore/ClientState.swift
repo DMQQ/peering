@@ -39,9 +39,13 @@ public enum SessionSilenceLimits {
     /// A frozen phone sends nothing at all, so a session that said it left the foreground gets longer than a live one. One that never returns is still reaped.
     public static let backgrounded: TimeInterval = 180
 
-    public static func limit(isAuthorized: Bool, clientInBackground: Bool) -> TimeInterval {
+    /// A foreground phone on a relay pings every second and gives up itself after six, so this much silence from one is a session the relay ended without a word (a spent allowance drops the routes with no close message) or a lost network. Waiting the full minute left the Mac looking connected to nobody.
+    public static let relayedForeground: TimeInterval = 12
+
+    public static func limit(isAuthorized: Bool, clientInBackground: Bool, viaRelay: Bool = false) -> TimeInterval {
         guard isAuthorized else { return handshake }
-        return clientInBackground ? backgrounded : authorized
+        if clientInBackground { return backgrounded }
+        return viaRelay ? relayedForeground : authorized
     }
 }
 

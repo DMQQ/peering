@@ -73,5 +73,8 @@ struct ClientStateTests {
         #expect(SessionSilenceLimits.limit(isAuthorized: true, clientInBackground: true) == 180)
         #expect(SessionSilenceLimits.limit(isAuthorized: false, clientInBackground: true) == 30)
         #expect(SessionSilenceLimits.approval == 120)
+        #expect(SessionSilenceLimits.limit(isAuthorized: true, clientInBackground: false, viaRelay: true) == 12)
+        #expect(SessionSilenceLimits.limit(isAuthorized: true, clientInBackground: true, viaRelay: true) == 180)
+        #expect(SessionSilenceLimits.limit(isAuthorized: false, clientInBackground: false, viaRelay: true) == 30)
     }
 }

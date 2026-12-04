@@ -155,7 +155,7 @@ final class HostSession: @unchecked Sendable {
 
     /// How long this session may stay silent: longer once the client said it left the foreground.
     var silenceLimit: TimeInterval {
-        SessionSilenceLimits.limit(isAuthorized: isAuthorized, clientInBackground: pictureState.inBackground)
+        SessionSilenceLimits.limit(isAuthorized: isAuthorized, clientInBackground: pictureState.inBackground, viaRelay: arrivedThroughRelay)
     }
 
     /// Seconds since anything arrived from this client.
