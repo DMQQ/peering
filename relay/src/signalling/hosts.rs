@@ -25,6 +25,8 @@ struct Host {
     proven: bool,
     /// The push channel for this Mac's signalling connection.
     tx: mpsc::Sender<ServerMessage>,
+    /// Whether this Mac reads `SessionEnded`. See `ClientMessage::RegisterHost`.
+    session_notices: bool,
 }
 
 /// A host's registration, cloned out so the lock is not held while a session is allocated.
@@ -32,6 +34,7 @@ pub(super) struct HostRef {
     pub(super) tx: mpsc::Sender<ServerMessage>,
     pub(super) protocol_version: u16,
     pub(super) proven: bool,
+    pub(super) session_notices: bool,
 }
 
 impl HostRegistry {
@@ -79,7 +82,7 @@ impl HostRegistry {
 
         inner.insert(
             device_id.to_string(),
-            Host { protocol_version: version, proven: proof.is_some(), tx },
+            Host { protocol_version: version, proven: proof.is_some(), tx, session_notices: false },
         );
         Ok(())
     }
@@ -104,7 +107,16 @@ impl HostRegistry {
             tx: host.tx.clone(),
             protocol_version: host.protocol_version,
             proven: host.proven,
+            session_notices: host.session_notices,
         })
+    }
+
+    /// Records that the Mac holding `tx` reads `SessionEnded`. A no-op if the registration has moved on.
+    pub(super) async fn allow_session_notices(&self, device_id: &str, tx: &mpsc::Sender<ServerMessage>) {
+        let mut inner = self.inner.lock().await;
+        if let Some(host) = inner.get_mut(device_id).filter(|host| host.tx.same_channel(tx)) {
+            host.session_notices = true;
+        }
     }
 
     pub async fn online_count(&self) -> usize {

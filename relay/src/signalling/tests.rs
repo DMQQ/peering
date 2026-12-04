@@ -342,6 +342,22 @@ async fn a_synchronous_refusal_carries_the_pushs_request_id() {
 }
 
 #[tokio::test]
+async fn a_host_opts_into_session_notices_and_only_the_current_registration_counts() {
+    let hosts = HostRegistry::new();
+    let (old_tx, old_rx) = channel();
+    let (new_tx, _new_rx) = channel();
+    hosts.put("mac", 3, old_tx.clone(), None).await.expect("first registration");
+    assert!(!hosts.entry_for("mac").await.expect("registered").session_notices);
+    hosts.allow_session_notices("mac", &old_tx).await;
+    assert!(hosts.entry_for("mac").await.expect("registered").session_notices);
+
+    drop(old_rx);
+    hosts.put("mac", 3, new_tx.clone(), None).await.expect("replacement");
+    hosts.allow_session_notices("mac", &old_tx).await;
+    assert!(!hosts.entry_for("mac").await.expect("registered").session_notices, "the old socket cannot opt the new one in");
+}
+
+#[tokio::test]
 async fn a_registered_host_can_be_looked_up() {
     let hosts = HostRegistry::new();
     let (tx, _rx) = channel();
@@ -801,6 +817,7 @@ fn register(device_id: &str, proved: bool) -> ClientMessage {
         public_key: proved.then_some(public),
         proof: proved.then(|| crate::protocol::bytes_hex(signature.to_der().as_bytes())),
         proof_time: proved.then_some(stamp),
+        session_notices: false,
     }
 }
 

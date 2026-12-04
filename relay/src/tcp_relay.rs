@@ -240,6 +240,10 @@ async fn handle(
         }
     }
 
+    if spent {
+        registry.notify_ended(&token, "quota").await;
+    }
+
     // Released so the token cannot be presented again. Without this a token stays valid for the
     // rest of its TTL, and a leaked one could hold a splice open.
     let video = registry.release(&token).await;

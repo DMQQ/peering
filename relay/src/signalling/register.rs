@@ -15,6 +15,7 @@ pub(super) struct Registration {
     pub name: String,
     pub protocol_version: u16,
     pub proof: ProofFields,
+    pub session_notices: bool,
 }
 
 pub(super) async fn register_host(
@@ -61,7 +62,7 @@ async fn try_register(
     settings: &Settings,
     state: &mut ConnectionState,
 ) -> Result<ServerMessage, ServerMessage> {
-    let Registration { device_id, name, protocol_version, proof } = registration;
+    let Registration { device_id, name, protocol_version, proof, session_notices } = registration;
     if device_id.len() > MAX_FIELD || name.len() > MAX_FIELD {
         return Err(field_too_long());
     }
@@ -71,6 +72,10 @@ async fn try_register(
         // At warn: a device that lost its key and someone claiming an id they do not own look alike.
         warn!(device_id = %tag(&device_id), reason, "refused a device registration");
         return Err(refuse(Some(Refusal::BadProof), "deviceRefused", reason));
+    }
+
+    if session_notices {
+        hosts.allow_session_notices(&device_id, self_tx).await;
     }
 
     // One live registration per connection: a second replaces the first.

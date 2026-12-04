@@ -282,6 +282,7 @@ async fn register_mac(relay: &TestRelay, device_id: &str) -> Ws {
             public_key: None,
             proof: None,
             proof_time: None,
+            session_notices: false,
         },
     )
     .await;
@@ -1395,6 +1396,7 @@ async fn closing_a_connection_removes_every_id_it_registered() {
             public_key: None,
             proof: None,
             proof_time: None,
+            session_notices: false,
         },
     )
     .await;

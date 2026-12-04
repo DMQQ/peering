@@ -26,12 +26,13 @@ use std::time::{Duration, Instant};
 
 use rand::Rng;
 use tokio::net::TcpStream;
-use tokio::sync::{oneshot, Mutex};
+use tokio::sync::{mpsc, oneshot, Mutex};
 
 use tracing::info;
 
 use crate::limits::Permit;
 use crate::quota::{Account, Meter};
+use crate::protocol::ServerMessage;
 use crate::redact::tag;
 
 /// A 128-bit addressing hint. See the module comment for what it is and is not.
@@ -506,6 +507,12 @@ fn settle_datagrams(routes: &VideoRoutes, session: &mut Session) {
     }
 }
 
+fn send_ended(notice: Option<mpsc::Sender<ServerMessage>>, reason: &str) {
+    if let Some(notice) = notice {
+        let _ = notice.try_send(ServerMessage::SessionEnded { reason: reason.to_string() });
+    }
+}
+
 fn lock(inner: &StdMutex<Table>) -> MutexGuard<'_, Table> {
     inner.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -542,6 +549,9 @@ struct Session {
     /// The allocating address's slot for a session nobody has joined; given back when both control
     /// ends arrive or the session goes.
     unspliced: Option<Permit>,
+    /// Where to tell the Mac this session was ended for a spent allowance; set only for a Mac that
+    /// said it reads the notice.
+    host_notice: Option<mpsc::Sender<ServerMessage>>,
 }
 
 struct Inner {
@@ -673,6 +683,7 @@ impl Registry {
                 datagram_meter: None,
                 last_datagram: None,
                 unspliced,
+                host_notice: None,
             },
         );
 
@@ -738,6 +749,19 @@ impl Registry {
         Some(self.retire(session))
     }
 
+    pub async fn set_host_notice(&self, token: &Token, notice: mpsc::Sender<ServerMessage>) {
+        if let Some(session) = self.inner.lock().await.sessions.get_mut(token) {
+            session.host_notice = Some(notice);
+        }
+    }
+
+    /// Tells the Mac a session is over, if it asked to be told. Never waits: a Mac whose queue is
+    /// full learns from its own silence limit instead.
+    pub async fn notify_ended(&self, token: &Token, reason: &str) {
+        let notice = self.inner.lock().await.sessions.get(token).and_then(|session| session.host_notice.clone());
+        send_ended(notice, reason);
+    }
+
     /// Takes a session's routes out of the table, settling its UDP meter first.
     fn retire(&self, mut session: Session) -> VideoUsage {
         settle_datagrams(&self.routes, &mut session);
@@ -778,6 +802,7 @@ impl Registry {
                 client_id = %tag(&session.client_id),
                 "session ended: the plan's relay allowance for this window is spent (UDP only)"
             );
+            send_ended(session.host_notice.clone(), "quota");
             self.retire(session);
         }
         spent.len()
@@ -1687,6 +1712,24 @@ mod tests {
         assert_eq!(charged(&tracker, 60), 60);
         assert!(registry.is_empty().await);
         assert_eq!(routes.route(&client, addr(1, 4000)), Routed::Dropped, "nothing forwards any more");
+    }
+
+    #[tokio::test]
+    async fn a_mac_that_asked_is_told_when_a_udp_session_runs_out() {
+        let (_tracker, account) = metered(60);
+        let registry = Registry::new(usize::MAX);
+        let allocated = registry.allocate("mac", "phone", account).await.expect("room for a session");
+        let (notice, mut told) = mpsc::channel(4);
+        registry.set_host_notice(&allocated.control_token, notice).await;
+        let [client, host] = allocated.video_tokens;
+        let routes = registry.routes();
+        let start = an_hour_ago();
+
+        routes.route_at(&client, addr(1, 4000), 100, start);
+        routes.route_at(&host, addr(2, 5000), 100, start + Duration::from_secs(30));
+        routes.route_at(&client, addr(1, 4000), 100, start + Duration::from_secs(90));
+        assert_eq!(registry.meter_datagrams().await, 1);
+        assert_eq!(told.try_recv().ok(), Some(ServerMessage::SessionEnded { reason: "quota".into() }));
     }
 
     #[tokio::test]

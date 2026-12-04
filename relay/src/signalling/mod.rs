@@ -95,6 +95,8 @@ struct ConnectionState {
     play_purchases: PlayReceiptCache,
     /// Invite requests made on this socket; each costs a signature check.
     referral_requests: usize,
+    /// `RelayRemaining` asks made on this socket; each can cost a receipt check.
+    remaining_requests: usize,
     activity_limiter: ActivityLimiter,
     push_limiter: PushLimiter,
 }
@@ -126,12 +128,13 @@ async fn dispatch(
     state: &mut ConnectionState,
 ) -> Option<ServerMessage> {
     match message {
-        ClientMessage::RegisterHost { device_id, name, protocol_version, public_key, proof, proof_time } => {
+        ClientMessage::RegisterHost { device_id, name, protocol_version, public_key, proof, proof_time, session_notices } => {
             let registration = register::Registration {
                 device_id,
                 name,
                 protocol_version,
                 proof: ProofFields { public_key, proof, proof_time },
+                session_notices,
             };
             Some(register::register_host(registration, self_tx, hosts, settings, state).await)
         }
@@ -160,6 +163,31 @@ async fn dispatch(
                 play_product_id,
             };
             Some(session::connect_to_host(request, registry, hosts, settings, relay_host, state).await)
+        }
+        ClientMessage::RelayRemaining {
+            host_id,
+            client_id,
+            api_key,
+            plan,
+            jws_representation,
+            public_key,
+            proof,
+            proof_time,
+            play_purchase_token,
+            play_product_id,
+        } => {
+            let request = session::ConnectRequest {
+                host_id,
+                client_id,
+                protocol_version: 0,
+                api_key,
+                plan,
+                jws_representation,
+                proof: ProofFields { public_key, proof, proof_time },
+                play_purchase_token,
+                play_product_id,
+            };
+            Some(session::relay_remaining(request, settings, state).await)
         }
         ClientMessage::RequestPeerAddress { video_token } => {
             Some(session::request_peer_address(registry, &video_token))

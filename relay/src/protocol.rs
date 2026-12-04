@@ -59,6 +59,38 @@ pub enum ClientMessage {
         /// stays useful, not a clock the relay trusts for anything else.
         #[serde(default)]
         proof_time: Option<u64>,
+        /// Set by a Mac that understands [`ServerMessage::SessionEnded`]. Without it the relay
+        /// never sends one: a build that predates it reads an unknown message as a broken
+        /// connection and registers again.
+        #[serde(default)]
+        session_notices: bool,
+    },
+
+    /// A phone asking how much relay time it has left, without asking for a session.
+    ///
+    /// The fields are `ConnectToHost`'s identity and receipt fields, because the answer depends on
+    /// the same things: whose counter it is, and what plan it is metered on. Asked after a relayed
+    /// session ends, so the app learns that the relay cut it for a spent allowance, which nothing
+    /// on the cut connection says.
+    RelayRemaining {
+        host_id: String,
+        client_id: String,
+        #[serde(default)]
+        api_key: Option<String>,
+        #[serde(default, deserialize_with = "optional_text")]
+        plan: Option<String>,
+        #[serde(default, deserialize_with = "optional_text")]
+        jws_representation: Option<String>,
+        #[serde(default, deserialize_with = "optional_text")]
+        public_key: Option<String>,
+        #[serde(default, deserialize_with = "optional_text")]
+        proof: Option<String>,
+        #[serde(default)]
+        proof_time: Option<u64>,
+        #[serde(default, deserialize_with = "optional_text")]
+        play_purchase_token: Option<String>,
+        #[serde(default, deserialize_with = "optional_text")]
+        play_product_id: Option<String>,
     },
 
     /// A phone asking where its Mac is.
@@ -273,6 +305,19 @@ pub enum ServerMessage {
     /// The Mac is not registered. It is asleep, off, or has not been launched.
     HostOffline { device_id: String },
 
+    /// The relay ended a session because its plan's allowance for this window is spent. Pushed to
+    /// a Mac that registered with `session_notices`, which would otherwise find out only when the
+    /// phone's silence ran out.
+    SessionEnded { reason: String },
+
+    /// Seconds of relay time left in the current window, in answer to
+    /// [`ClientMessage::RelayRemaining`]. Absent when the plan is unmetered.
+    #[serde(rename_all = "camelCase")]
+    RelayRemaining {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        remaining_seconds: Option<u64>,
+    },
+
     /// Where the other end of this session was last seen, as seen from the relay's outside.
     ///
     /// It is the source address of the peer's most recent video datagram, so it is the peer as the
@@ -450,6 +495,7 @@ mod tests {
                 public_key: None,
                 proof: None,
                 proof_time: None,
+                session_notices: false,
             }
         );
     }
@@ -469,8 +515,17 @@ mod tests {
                 public_key: Some("04aa".into()),
                 proof: Some("3045".into()),
                 proof_time: Some(1_760_000_000),
+                session_notices: false,
             }
         );
+    }
+
+    #[test]
+    fn a_session_ended_notice_is_tagged_and_camel_cased() {
+        let json = serde_json::to_string(&ServerMessage::SessionEnded { reason: "quota".into() }).unwrap();
+        assert_eq!(json, r#"{"type":"sessionEnded","reason":"quota"}"#);
+        let json = serde_json::to_string(&ServerMessage::RelayRemaining { remaining_seconds: Some(0) }).unwrap();
+        assert_eq!(json, r#"{"type":"relayRemaining","remainingSeconds":0}"#);
     }
 
     #[test]

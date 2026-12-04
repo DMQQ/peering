@@ -80,6 +80,10 @@ async fn try_connect(
         return Err(refuse(None, "relayFull", "the relay is at capacity; try again in a minute"));
     };
 
+    if host.session_notices {
+        registry.set_host_notice(&allocated.control_token, host.tx.clone()).await;
+    }
+
     TALLY.session_allocated();
     info!(
         host_id = %tag(host_id),
@@ -92,6 +96,28 @@ async fn try_connect(
     );
     let ready = |video_token: Token| session_ready(&allocated, video_token, settings, relay_host, remaining);
     deliver(registry, &host, host_id, &allocated, settings, ready).await
+}
+
+/// Seconds left in the allowance for a client, without allocating anything. Absent means unmetered.
+pub(super) async fn relay_remaining(
+    request: ConnectRequest,
+    settings: &Settings,
+    state: &mut ConnectionState,
+) -> ServerMessage {
+    const MAX_ASKS_PER_CONNECTION: usize = 64;
+    if request.host_id.len() > MAX_FIELD || request.client_id.len() > MAX_FIELD {
+        return field_too_long();
+    }
+    if state.remaining_requests >= MAX_ASKS_PER_CONNECTION {
+        return refuse(None, "tooManyRequests", "this connection has asked too many times");
+    }
+    state.remaining_requests += 1;
+    let key = metered_key(&request.proof, &request.client_id);
+    let metered_as = key.as_deref().unwrap_or(&request.client_id);
+    let metering = resolve_metering(settings, state, &request, key.as_deref()).await;
+    let remaining =
+        settings.quota.remaining_for(metered_as, Some(&request.host_id), request.api_key.as_deref(), metering.plan);
+    ServerMessage::RelayRemaining { remaining_seconds: remaining }
 }
 
 /// The Mac hears first. A failed push means it left between registering and now, which is reported

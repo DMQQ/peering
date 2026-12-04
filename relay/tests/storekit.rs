@@ -681,6 +681,7 @@ async fn register_mac(port: u16) -> Ws {
             public_key: None,
             proof: None,
             proof_time: None,
+            session_notices: false,
         },
     )
     .await;
