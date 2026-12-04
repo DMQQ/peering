@@ -15,6 +15,8 @@ import ScreenCaptureKit
 @Observable
 final class Permissions {
     private(set) var accessibilityGranted = false
+    /// Set by the Check button when it found nothing changed, so the screen can say so instead of looking dead.
+    private(set) var accessibilityRecheckFoundDenied = false
     private(set) var screenRecordingGranted = false
     private(set) var hasCompletedInitialCheck = false
     private(set) var screenRecordingCheckInProgress = false
@@ -59,6 +61,12 @@ final class Permissions {
             hasCompletedInitialCheck = true
         }
         Task { @MainActor in await self.probeScreenCaptureKit() }
+    }
+
+    /// The Check button: the same read, with an answer the person can see.
+    func recheckAccessibility() {
+        refreshAccessibility()
+        accessibilityRecheckFoundDenied = !accessibilityGranted
     }
 
     /// Accessibility changes take effect without a relaunch, so the onboarding screen can

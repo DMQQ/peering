@@ -20,13 +20,26 @@ struct KeepAwakeRow: View {
                 // subject and costs something: this holds an idle-sleep assertion, which needs no
                 // permission and is released when Peering quits, and it does not keep a closed Mac
                 // running. The row below does.
-                Text("Keeps this Mac awake on its own: no idle sleep, no display sleep, and no permission prompt. It does not survive the lid being shut, and the row about the lid is the one that does. Lifted automatically when Peering quits.")
+                Text("Keeps this Mac awake while it is plugged in: no idle sleep, no display sleep, and no permission prompt. It does not survive the lid being shut, and the row about the lid is the one that does. Lifted automatically when Peering quits.")
                     .hostCaption()
 
                 // **The line that says the switch is on and nothing is happening.** Without it the
                 // only way to find out whether this Mac is being held was to guess, which is what a
                 // switch reading "on" over a sleeping Mac invites. See
                 // ``HostModel/keepAwakeWithheldExplanation``.
+                Text(model.powerStatusText)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(HostPalette.muted)
+
+                Toggle(isOn: Binding(
+                    get: { model.keepAwakeOnBattery },
+                    set: { model.setKeepAwakeOnBattery($0) }
+                )) {
+                    Text("Also keep awake on battery")
+                        .font(.caption)
+                }
+                .toggleStyle(.checkbox)
+
                 if let withheld = model.keepAwakeWithheldExplanation {
                     Text(withheld)
                         .font(.caption)

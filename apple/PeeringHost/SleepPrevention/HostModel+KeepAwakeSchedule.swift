@@ -1,4 +1,5 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -26,9 +27,10 @@ extension HostModel {
         return hour >= start || hour < end
     }
 
-    /// A connected client is always inside: letting go of an assertion under a live session blacks the stream (the display sleeps).
+    /// A connected client is always inside the schedule's hours: letting go of an assertion under a live session blacks the stream (the display sleeps). Not inside the battery rule, which is the user's explicit choice.
     var keepAwakeIsInForce: Bool {
         if keepAwakeReleasedByHand { return false }
+        if !KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery) { return false }
         guard keepAwakeScheduleEnabled else { return true }
         if !connectedClients.isEmpty { return true }
         return keepAwakeHoursCover(Date())
@@ -132,6 +134,9 @@ extension HostModel {
     /// The switches stay where the user put them after a release, so the pane would show Keep Mac awake on over a sleeping Mac; this sentence explains why.
     var keepAwakeWithheldExplanation: String? {
         guard keepAwakeWithheld, preventLidCloseSleep || keepRunningWithLidClosed else { return nil }
+        if !KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery) {
+            return String(localized: "On battery, so this Mac sleeps on its own. It holds again when plugged in, or when you turn on keeping awake on battery.")
+        }
         if keepAwakeReleasedByHand {
             return String(localized: "Let go when you said so. This Mac sleeps on its own from now on, and holds again when a device connects or you touch one of these switches.")
         }

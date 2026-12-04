@@ -3,6 +3,7 @@ import ApplicationServices
 import Foundation
 import IOKit.pwr_mgt
 import Observation
+import PeeringKit
 import RemoteCore
 import WidgetKit
 import os
@@ -113,6 +114,13 @@ final class HostModel {
 
     var keepAwakePromptTask: Task<Void, Never>?
 
+    /// Read again whenever the power source changes. See ``PowerSourceMonitor``.
+    var powerSource = PowerSourceMonitor.read()
+    var powerSourceMonitor: PowerSourceMonitor?
+
+    /// Off unless the user turns it on: a laptop kept awake on its battery in a bag runs down and gets hot.
+    var keepAwakeOnBattery = UserDefaults.standard.bool(forKey: HostModel.keepAwakeOnBatteryKey)
+
     /// Set rather than shown directly so the pane can raise it; a model must not put up a dialog from nowhere.
     var asksToReleaseKeepAwake = false
 
@@ -122,6 +130,7 @@ final class HostModel {
         startResourceSampling()
         // Started here so a Mac restarted inside its own window does not sit with the schedule off until the pane opens.
         updateKeepAwakeScheduleWatch()
+        watchPowerSource()
     }
 
     /// Matched on ID: the name is the client's to choose and two devices can share one.

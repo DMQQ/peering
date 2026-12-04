@@ -176,8 +176,16 @@ struct PermissionOnboardingView: View {
             }
         } else if !permissions.accessibilityGranted {
             VStack(spacing: 9) {
-                Button("Check Accessibility") { permissions.refreshAccessibility() }
+                Button("Check Accessibility") { permissions.recheckAccessibility() }
                     .controlSize(.large)
+                if permissions.accessibilityRecheckFoundDenied {
+                    // The tick in System Settings belongs to one signed copy of the app. After the app is replaced by a copy signed differently the box still looks ticked and means nothing.
+                    Text("Still not allowed. If Peering is already ticked in Accessibility, select it, remove it with the minus button and add it again.")
+                        .font(.caption)
+                        .foregroundStyle(HostPalette.caution)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text("Peering will continue automatically as soon as both permissions are allowed.")
                     .font(.caption)
                     .foregroundStyle(HostPalette.faint)

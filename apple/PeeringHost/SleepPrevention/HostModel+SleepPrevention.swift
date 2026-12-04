@@ -1,5 +1,6 @@
 import Foundation
 import IOKit.pwr_mgt
+import PeeringKit
 import RemoteCore
 import os
 
@@ -36,6 +37,39 @@ extension HostModel {
         UserDefaults.standard.set(on, forKey: "preventLidCloseSleep")
         keepAwakeReleasedByHand = false
         Task { await applyKeepAwakeSchedule() }
+    }
+
+    static let keepAwakeOnBatteryKey = "keepAwakeOnBattery"
+
+    func setKeepAwakeOnBattery(_ on: Bool) {
+        keepAwakeOnBattery = on
+        UserDefaults.standard.set(on, forKey: Self.keepAwakeOnBatteryKey)
+        Task { await applyKeepAwakeSchedule() }
+    }
+
+    /// A cable pulled out lets the Mac sleep at once, and one plugged in holds it again, with no clock tick to wait for.
+    func watchPowerSource() {
+        let monitor = PowerSourceMonitor { [weak self] in
+            Task { @MainActor in self?.powerSourceChanged() }
+        }
+        powerSourceMonitor = monitor
+        monitor.start()
+    }
+
+    private func powerSourceChanged() {
+        powerSource = PowerSourceMonitor.read()
+        Task { await applyKeepAwakeSchedule() }
+    }
+
+    /// The line under the keep-awake switch: what the Mac is running on, so the switch's behaviour is not a surprise.
+    var powerStatusText: String {
+        let percent = powerSource.batteryPercent.map { " · \($0)%" } ?? ""
+        switch powerSource.supply {
+        case .adapter where powerSource.batteryPercent == nil: return String(localized: "Plugged in")
+        case .adapter where powerSource.isCharging: return String(localized: "Charging") + percent
+        case .adapter: return String(localized: "Plugged in, not charging") + percent
+        case .battery: return String(localized: "On battery") + percent
+        }
     }
 
     func acquireLidSleepAssertion() {
