@@ -28,6 +28,9 @@ public final class QuicFrameLink: @unchecked Sendable {
         var elsewhereSilence: Duration?
         let knock: (QuicAddress) -> Void
         let refreshRelayBinding: () -> Void
+        /// Nil-equivalents where the carrier cannot ask or hear answers.
+        var sendProbe: (QuicAddress) -> Void = { _ in }
+        var takeProbeReplies: () -> [QuicAddress] = { [] }
     }
 
     private let carrier: Carrier
@@ -110,7 +113,9 @@ public final class QuicFrameLink: @unchecked Sendable {
                     relaySilence: endpoint.relaySilence,
                     elsewhereSilence: endpoint.elsewhereSilence,
                     knock: { endpoint.knock($0) },
-                    refreshRelayBinding: { endpoint.refreshRelayBinding() }
+                    refreshRelayBinding: { endpoint.refreshRelayBinding() },
+                    sendProbe: { endpoint.sendProbe(to: $0) },
+                    takeProbeReplies: { endpoint.takeProbeReplies() }
                 )
             }
         )
@@ -202,6 +207,8 @@ public final class QuicFrameLink: @unchecked Sendable {
         let sockets: PathSockets
 
         public func knock(_ address: QuicAddress) { sockets.knock(address) }
+        public func echo(_ address: QuicAddress) { sockets.sendProbe(address) }
+        public func takeProbeReplies() -> [QuicAddress] { sockets.takeProbeReplies() }
         public func refreshRelayBinding() { sockets.refreshRelayBinding() }
     }
 

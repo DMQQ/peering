@@ -8,6 +8,8 @@ public struct QuicDirectPathPolicy: Sendable {
 
     public enum Action: Sendable, Equatable {
         case askRelay
+        /// A small question to an address; only one that answers is worth asking quiche to validate.
+        case echo(QuicAddress)
         case probe(QuicAddress)
         case knock(QuicAddress)
         case migrate(to: QuicAddress)
@@ -30,6 +32,8 @@ public struct QuicDirectPathPolicy: Sendable {
     static let relayStillSilentAfterFallback: Duration = .seconds(3)
     /// A new relay route costs an allocation, so one is not asked for again within this.
     static let renewCooldown: Duration = .seconds(15)
+    /// A Mac from before the echo existed never answers it. Without an answer from anywhere this long after the attempt began, addresses are validated by quiche as they always were, still resting after a failure.
+    static let legacyProbeGrace: Duration = .seconds(3)
     /// An address that failed validation is left alone this long. Trap: probing it again every few seconds, as the slow schedule does, wedged the sender of the connection for ~15 s a time after the fourth or so repeat (reproduced on loopback with a dead address; one re-probe, or none, never did), killing a session whose live path was fine. On LTE the Mac's LAN address fails every time.
     static let probeCooldownAfterFailure: Duration = .seconds(60)
 
@@ -49,6 +53,12 @@ public struct QuicDirectPathPolicy: Sendable {
     private var fellBackAt: ContinuousClock.Instant?
     private var lastRenewAt: ContinuousClock.Instant?
     private var failedAt: [QuicAddress: ContinuousClock.Instant] = [:]
+    private var echoed: Set<QuicAddress> = []
+    /// Addresses quiche is validating now, so one answer does not start a second probe.
+    private var probing: Set<QuicAddress> = []
+    private var attemptStartedAt: ContinuousClock.Instant
+    /// Whether the Mac has answered a question once: it then knows them, and an address that stays silent is not probed.
+    public private(set) var peerEchoes = false
 
     /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
     public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, now: ContinuousClock.Instant = .now) {
@@ -56,6 +66,7 @@ public struct QuicDirectPathPolicy: Sendable {
         self.relay = relay
         relayPending = role == .dialer && !startsOnRelay
         schedule = DirectPathSchedule(now: now)
+        attemptStartedAt = now
         lastRefresh = now
     }
 
@@ -97,13 +108,37 @@ public struct QuicDirectPathPolicy: Sendable {
         if direct == nil, schedule.asksRelayForPeerAddress { actions.append(.askRelay) }
         // The Mac's NAT is opened toward the phone's public address only: a local one needs no knock.
         if let candidate, direct == nil { actions.append(.knock(candidate)) }
-        if role == .dialer { actions += targets.map { .probe($0) } }
+        if role == .dialer { actions += probeActions(for: targets, now: now) }
         schedule.probeSent()
         if direct == nil, !verdictGiven, schedule.verdictIsDue(now: now) {
             verdictGiven = true
             actions.append(.verdictDue)
         }
         return actions
+    }
+
+    private mutating func probeActions(for targets: [QuicAddress], now: ContinuousClock.Instant) -> [Action] {
+        let legacy = !peerEchoes && now - attemptStartedAt >= Self.legacyProbeGrace
+        var actions: [Action] = []
+        for address in targets where !probing.contains(address) {
+            if echoed.contains(address) || legacy {
+                probing.insert(address)
+                actions.append(.probe(address))
+            } else {
+                actions.append(.echo(address))
+            }
+        }
+        return actions
+    }
+
+    /// An answer from `address`: the first one for it starts the real validation.
+    public mutating func echoAnswered(_ address: QuicAddress, now: ContinuousClock.Instant) -> [Action] {
+        peerEchoes = true
+        guard role == .dialer, !relayPending else { return [] }
+        echoed.insert(address)
+        guard worthProbing.contains(address), !failedRecently(address, now: now), !probing.contains(address) else { return [] }
+        probing.insert(address)
+        return [.probe(address)]
     }
 
     private func failedRecently(_ address: QuicAddress, now: ContinuousClock.Instant) -> Bool {
@@ -137,6 +172,7 @@ public struct QuicDirectPathPolicy: Sendable {
             relayPending = false
             return [.migrate(to: relay), .onPath(.relay)]
         case (.dialer, .validated(_, let peer)) where peer != relay && Self.beats(peer, direct):
+            probing.remove(peer)
             direct = peer
             return [.migrate(to: peer), .report(.open(peer: Self.text(peer))), .onPath(Self.kind(of: peer))]
         case (.listener, .peerMigrated(_, let peer)):
@@ -152,7 +188,11 @@ public struct QuicDirectPathPolicy: Sendable {
             // The move back to the relay did not validate: its route to this phone is not the one the phone is on.
             return renewIfDue(now: now)
         case (_, .failedValidation(_, let peer)), (_, .closed(_, let peer)):
-            if peer != direct, peer != relay { failedAt[peer] = now }
+            if peer != direct, peer != relay {
+                failedAt[peer] = now
+                probing.remove(peer)
+                echoed.remove(peer)
+            }
             return peer == direct ? fallBack(now: now) : []
         default:
             return []
@@ -163,6 +203,9 @@ public struct QuicDirectPathPolicy: Sendable {
     public mutating func networkChanged(now: ContinuousClock.Instant) -> [Action] {
         schedule.restart(now: now)
         failedAt = [:]
+        echoed = []
+        probing = []
+        attemptStartedAt = now
         fellBackAt = nil
         candidate = nil
         verdictGiven = false

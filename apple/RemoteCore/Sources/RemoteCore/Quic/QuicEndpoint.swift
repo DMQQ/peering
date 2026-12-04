@@ -39,6 +39,7 @@ public final class QuicEndpoint: @unchecked Sendable {
     public var onClosed: (@Sendable (QuicConnection) -> Void)?
     private var reportedClosed = false
     private var lastHeard: ContinuousClock.Instant?
+    private var probeReplies: [QuicAddress] = []
     private var lastHeardFromRelay: ContinuousClock.Instant?
     private var lastHeardFromElsewhere: ContinuousClock.Instant?
     /// The last address other than the relay a packet came from, logged once per change: the sign a direct path's packets get through.
@@ -116,6 +117,18 @@ public final class QuicEndpoint: @unchecked Sendable {
     var relaySilence: Duration? { lastHeardFromRelay.map { .now - $0 } }
     var elsewhereSilence: Duration? { lastHeardFromElsewhere.map { .now - $0 } }
 
+    /// A question to `address` that the Mac answers from the socket it arrives on, so an answer proves the route both ways. Call on `queue`.
+    func sendProbe(to address: QuicAddress) {
+        guard !closed else { return }
+        write(DirectProbe.request(), to: address)
+    }
+
+    /// Where answers came from since the last call. Call on `queue`.
+    func takeProbeReplies() -> [QuicAddress] {
+        defer { probeReplies = [] }
+        return probeReplies
+    }
+
     /// One byte to `address`: no QUIC stack reads it, but it opens this end's NAT to that address, so the peer's packets are let in. Call on `queue`.
     func knock(_ address: QuicAddress) {
         guard !closed else { return }
@@ -179,6 +192,10 @@ public final class QuicEndpoint: @unchecked Sendable {
             }
             guard read > 0 else { break }
             let from = QuicAddress(storage: storage, length: length)
+            if buffer[0] == 0, DirectProbe.isReply(Data(buffer[0..<read])) {
+                probeReplies.append(from)
+                continue
+            }
             if connection == nil {
                 do {
                     connection = try QuicConnection.accept(local: local, peer: from, configuration: configuration)

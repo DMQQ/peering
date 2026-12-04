@@ -156,6 +156,10 @@ public final class QuicListener: @unchecked Sendable {
             guard read > 0 else { break }
             let packet = Data(buffer[0..<read])
             let from = QuicAddress(storage: storage, length: length)
+            if let answer = DirectProbe.reply(to: packet) {
+                write(answer, to: from, through: descriptor)
+                continue
+            }
             guard let header = QuicConnection.header(of: packet) else { continue }
             let existing = byID[header.destinationID]
             guard let key = existing ?? (header.isInitial ? accept(from: from, port: port) : nil),

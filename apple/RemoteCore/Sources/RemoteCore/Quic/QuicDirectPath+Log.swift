@@ -14,6 +14,9 @@ extension QuicDirectPath {
         let roleName = roleName
         for action in actions {
             switch action {
+            case .echo:
+                // Several a second at first: the answer that starts a probe is what shows in the log.
+                break
             case .askRelay, .probe, .knock:
                 directPathLog.info("(\(roleName, privacy: .public)) \(Self.text(action), privacy: .public)")
             case .refreshRelayBinding:
@@ -77,6 +80,7 @@ extension QuicDirectPath {
     static func text(_ action: QuicDirectPathPolicy.Action) -> String {
         switch action {
         case .askRelay: "asking the relay where the peer is"
+        case .echo(let peer): "asking \(QuicDirectPathPolicy.text(peer)) whether it is there"
         case .probe(let peer): "probing \(QuicDirectPathPolicy.text(peer))"
         case .knock(let peer): "knocking on \(QuicDirectPathPolicy.text(peer))"
         case .migrate(let peer): "moving the connection to \(QuicDirectPathPolicy.text(peer))"

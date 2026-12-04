@@ -82,7 +82,8 @@ public final class QuicDirectPath: @unchecked Sendable {
     private func watchPath() {
         link.onPath { [weak self] context in
             guard let self, let context else { return }
-            let actions = lock.withLock { policy.checkPath(now: .now, silence: context.silence) }
+            let replies = context.takeProbeReplies()
+            let actions = lock.withLock { replies.flatMap { policy.echoAnswered($0, now: .now) } + policy.checkPath(now: .now, silence: context.silence) }
             noteHealth(context)
             _ = perform(actions, context)
         }
@@ -92,7 +93,8 @@ public final class QuicDirectPath: @unchecked Sendable {
         await withCheckedContinuation { continuation in
             link.onPath { [weak self] context in
                 guard let self, let context else { return continuation.resume(returning: false) }
-                let actions = lock.withLock { policy.tick(now: .now, silence: context.silence) }
+                let replies = context.takeProbeReplies()
+                let actions = lock.withLock { replies.flatMap { policy.echoAnswered($0, now: .now) } + policy.tick(now: .now, silence: context.silence) }
                 continuation.resume(returning: perform(actions, context))
             }
         }
@@ -127,6 +129,7 @@ public final class QuicDirectPath: @unchecked Sendable {
                 if let context, !context.connection.probePath(local: context.local, peer: peer) {
                     directPathLog.info("(\(self.roleName, privacy: .public)) quiche refused to probe \(peer.description, privacy: .public)")
                 }
+            case .echo(let peer): context?.echo(peer)
             case .knock(let peer): context?.knock(peer)
             case .migrate(let peer):
                 guard let context, !context.connection.migrate(local: context.local, peer: peer) else { break }
