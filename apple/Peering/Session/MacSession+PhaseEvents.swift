@@ -88,9 +88,11 @@ extension MacSession {
 
     private func noteLeavingReady() {
         // Read before `finishSessionHistory()` and the teardown below, both of which take a piece of it. Only a relay session ending without the user ending it is recorded (``SessionModel/relaySessionDropped``); a LAN drop is not, since the relay cannot have cut it. Read from this Mac's own record because the flag below is cleared on the way past (``MacSession/userEndedDeliberately``).
-        if !userEndedDeliberately, connectionPath == .relay {
+        let relayDropped = !userEndedDeliberately && connectionPath == .relay
+        if relayDropped {
             model.relaySessionDropped = true
         }
+        askRelayAllowance(afterRelayDrop: relayDropped)
         closeStretch()
         finishSessionHistory()
     }
