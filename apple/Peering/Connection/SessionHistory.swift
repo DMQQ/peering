@@ -27,8 +27,10 @@ extension SessionModel {
             .compactMap(\.activeSessionConnectedSegment)
     }
 
+    /// The local sum misses what this device never recorded (a session cut mid-way, a killed app, another device on the same client ID), so a spent allowance the relay has reported outranks it. Only zero is trusted: a positive report decays by the clock whether or not anything is being spent.
     var relaySecondsRemainingEstimate: TimeInterval? {
-        RelayAllowance.secondsRemaining(
+        if relayAllowanceSeconds != nil, relayRemainingSecondsFromRelay?.remaining(at: Date()) == 0 { return 0 }
+        return RelayAllowance.secondsRemaining(
             allowance: relayAllowanceSeconds,
             records: sessionHistory,
             windowStart: relayPeriodStart,
