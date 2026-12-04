@@ -22,6 +22,7 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
         // Before the model is used for anything: a crash in the launch path is the one this is for,
         // and this is the earliest point the delegate is given.
         CrashLog.install(subject: "host")
+        DiagnosticLogArchiver.shared.start(subject: "host")
 
         Task { @MainActor [model] in
             // ScreenCaptureKit is the authoritative permission check and it is asynchronous.
@@ -47,6 +48,7 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        DiagnosticLogArchiver.shared.drain()
         model.prepareForTermination()
     }
 }

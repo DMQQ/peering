@@ -162,6 +162,10 @@ extension SettingsTab {
             }
             .buttonStyle(RailButtonStyle(scale: 0.99))
             .foregroundStyle(ColorPalette.ink)
+
+            Controls.divider
+
+            ExportLogsRow(header: { Diagnostics.text(model: model) })
         }
     }
 

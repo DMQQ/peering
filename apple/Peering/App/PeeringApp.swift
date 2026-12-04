@@ -65,6 +65,7 @@ struct PeeringApp: App {
         #endif
         // First, before any view exists: the crash file must exist before the crash and the last run's report must be filed before this run's can overwrite it. A handler installed later would miss a crash on launch.
         CrashLog.install(subject: "phone")
+        DiagnosticLogArchiver.shared.start(subject: "phone")
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         AgentApprovalNotifier.shared.registerCategories()
         WatchApprovalBridge.shared.activate()
@@ -150,6 +151,7 @@ struct PeeringApp: App {
                         model.becameInactive()
                     case .background:
                         CrashLog.setForeground(false)
+                        DiagnosticLogArchiver.shared.drain()
                         model.leavingForeground()
                         // The few seconds iOS grants before suspending: the session still ends when that runs out (``SessionModel/backgroundTimeExpired()``), but tidy, with the Mac told and the Live Activity taken down.
                         model.enteringBackground()

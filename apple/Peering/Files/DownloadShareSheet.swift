@@ -7,7 +7,7 @@ private struct ShareItem: Identifiable {
     var id: URL { url }
 }
 
-private struct ActivityView: UIViewControllerRepresentable {
+struct ActivityView: UIViewControllerRepresentable {
     let url: URL
 
     func makeUIViewController(context: Context) -> UIActivityViewController {

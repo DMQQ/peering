@@ -85,6 +85,7 @@ extension HostStatusView {
                 }
 
                 HostDiagnosticsRow(model: model)
+                HostExportLogsRow(model: model)
             }
             .controlSize(.large)
         }
