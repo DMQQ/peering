@@ -48,6 +48,31 @@ struct QuicDirectPathPolicyTests {
         #expect(policy.direct == nil)
     }
 
+    @Test("an address that failed validation is not probed again for a minute")
+    func aFailedAddressRests() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        let lan = QuicAddress(host: "192.168.1.20", port: 51_515)!
+        policy.announcedAddresses([lan])
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        #expect(policy.tick(now: start, silence: .zero) == [.probe(lan)])
+        _ = policy.handle(.failedValidation(local: relay, peer: lan), now: start)
+        #expect(!policy.tick(now: start + .seconds(5), silence: .zero).contains(.probe(lan)))
+        #expect(!policy.tick(now: start + .seconds(59), silence: .zero).contains(.probe(lan)))
+        #expect(policy.tick(now: start + .seconds(61), silence: .zero).contains(.probe(lan)))
+    }
+
+    @Test("a new network lets a failed address be tried at once")
+    func aNewNetworkClearsFailures() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        let lan = QuicAddress(host: "192.168.1.20", port: 51_515)!
+        policy.announcedAddresses([lan])
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        _ = policy.handle(.failedValidation(local: relay, peer: lan), now: start)
+        _ = policy.networkChanged(now: start + .seconds(1))
+        policy.announcedAddresses([lan])
+        #expect(policy.tick(now: start + .seconds(2), silence: .zero).contains(.probe(lan)))
+    }
+
     @Test("falling back tells the relay where the phone is before moving onto it")
     func fallingBackRefreshesTheRelayFirst() {
         var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)

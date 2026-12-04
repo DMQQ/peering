@@ -30,6 +30,8 @@ public struct QuicDirectPathPolicy: Sendable {
     static let relayStillSilentAfterFallback: Duration = .seconds(3)
     /// A new relay route costs an allocation, so one is not asked for again within this.
     static let renewCooldown: Duration = .seconds(15)
+    /// An address that failed validation is left alone this long. Trap: probing it again every few seconds, as the slow schedule does, wedged the sender of the connection for ~15 s a time after the fourth or so repeat (reproduced on loopback with a dead address; one re-probe, or none, never did), killing a session whose live path was fine. On LTE the Mac's LAN address fails every time.
+    static let probeCooldownAfterFailure: Duration = .seconds(60)
 
     public let role: Role
     public let relay: QuicAddress
@@ -46,6 +48,7 @@ public struct QuicDirectPathPolicy: Sendable {
     /// When the last fall back to the relay happened, until the relay path has been judged or a new route asked for.
     private var fellBackAt: ContinuousClock.Instant?
     private var lastRenewAt: ContinuousClock.Instant?
+    private var failedAt: [QuicAddress: ContinuousClock.Instant] = [:]
 
     /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
     public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, now: ContinuousClock.Instant = .now) {
@@ -89,7 +92,7 @@ public struct QuicDirectPathPolicy: Sendable {
     public mutating func tick(now: ContinuousClock.Instant, silence: Duration?) -> [Action] {
         if relayPending { return [.probe(relay)] }
         var actions = checkPath(now: now, silence: silence)
-        let targets = worthProbing
+        let targets = worthProbing.filter { address in failedAt[address].map { now - $0 >= Self.probeCooldownAfterFailure } ?? true }
         guard !targets.isEmpty || direct == nil else { return actions }
         if direct == nil, schedule.asksRelayForPeerAddress { actions.append(.askRelay) }
         // The Mac's NAT is opened toward the phone's public address only: a local one needs no knock.
@@ -141,6 +144,7 @@ public struct QuicDirectPathPolicy: Sendable {
             // The move back to the relay did not validate: its route to this phone is not the one the phone is on.
             return renewIfDue(now: now)
         case (_, .failedValidation(_, let peer)), (_, .closed(_, let peer)):
+            if peer != direct, peer != relay { failedAt[peer] = now }
             return peer == direct ? fallBack(now: now) : []
         default:
             return []
@@ -150,6 +154,7 @@ public struct QuicDirectPathPolicy: Sendable {
     /// The phone's network changed: whatever path was proven belongs to the old one.
     public mutating func networkChanged(now: ContinuousClock.Instant) -> [Action] {
         schedule.restart(now: now)
+        failedAt = [:]
         fellBackAt = nil
         candidate = nil
         verdictGiven = false
