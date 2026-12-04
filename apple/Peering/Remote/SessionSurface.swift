@@ -148,7 +148,7 @@ struct SessionSurface: View {
                 }
 
                 if model.phase == .ready, model.linkIsStalled, model.frameArrived > 0 {
-                    StaleLinkOverlay(hostName: model.shownHostName)
+                    StaleLinkOverlay()
                         .transition(.opacity)
                 }
 
