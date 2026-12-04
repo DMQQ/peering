@@ -32,7 +32,15 @@ extension SessionModel {
         }
         watcher.onUsableChange = { [weak self] in self?.networkChanged() }
         watcher.onPathChange = { [weak self] in
-            if let self { sessionLog.notice("network path changed, now \(self.networkContext.interface, privacy: .public)") }
+            if let self {
+                let context = self.networkContext
+                let leftLANAlone = self.networkWatcher?.lastChangeLeftLANAlone ?? false
+                sessionLog.notice("""
+                    network path changed, now \(context.interface, privacy: .public) \
+                    · expensive \(context.isExpensive, privacy: .public) · constrained \(context.isConstrained, privacy: .public) \
+                    · change \(context.pathChanges, privacy: .public) · wifi or cable left alone \(leftLANAlone, privacy: .public)
+                    """)
+            }
             self?.dropLANSessionsWhoseNetworkLeft()
             self?.verifyLiveSessions()
             self?.restartDirectPaths(lanLeftAlone: self?.networkWatcher?.lastChangeLeftLANAlone ?? false)
@@ -61,8 +69,11 @@ extension SessionModel {
         guard !LANUpgradePolicy.canReachLAN(interface: networkContext.interface) else { return }
         for session in sessions where session.phase == .ready && session.connectionPath == .lan {
             // A QUIC session that may use the relay is carried onto it instead (``restartDirectPaths()``); ending it first threw the carry-over away.
-            if session.wire?.isOnQuic == true, session.wire?.relayAccess != nil { continue }
-            session.logEvent("The Wi-Fi or cable is gone, ending the LAN session")
+            if session.wire?.isOnQuic == true, session.wire?.relayAccess != nil {
+                session.logEvent("The Wi-Fi or cable is gone (now \(networkContext.interface)), carrying the QUIC session onto the relay")
+                continue
+            }
+            session.logEvent("The Wi-Fi or cable is gone (now \(networkContext.interface)), ending the LAN session")
             session.wire?.abandonBecauseNetworkLeft()
         }
     }
@@ -82,7 +93,11 @@ extension SessionModel {
     func restartDirectPaths(lanLeftAlone: Bool = false) {
         for session in sessions where session.phase == .ready {
             // Restarting a LAN session without a mover carries it onto the relay, which a change that never touched its network must not do.
-            if lanLeftAlone, session.connectionPath == .lan { continue }
+            if lanLeftAlone, session.connectionPath == .lan {
+                session.logEvent("Network changed without touching the Wi-Fi or cable, leaving the LAN session as it is")
+                continue
+            }
+            session.logEvent("Network changed, restarting the direct path from \(String(describing: session.connectionPath))")
             session.wire?.restartDirectPath()
         }
     }

@@ -45,14 +45,19 @@ extension ClientSession {
         case .verdictDue:
             reportDirectPath(lock.withLock { reportedDirectPath }.verdict())
         case .renewRelay:
+            clientSessionLog.notice("path: asking the relay for a new route")
             carryOverToRelay()
         case .onPath(let path):
-            let changed = lock.withLock { () -> Bool in
-                guard reportedPath != path else { return false }
+            let (changed, previous) = lock.withLock { () -> (Bool, DatagramPath?) in
+                let previous = reportedPath
+                guard previous != path else { return (false, previous) }
                 reportedPath = path
-                return true
+                // A move back to the relay is a new path to judge: the silence that caused it is not a reason to end the session before the move has had its turn.
+                if path == .relay { silenceRestartedAt = Self.monotonicNow() }
+                return (true, previous)
             }
             guard changed else { return }
+            clientSessionLog.notice("path: \(String(describing: previous), privacy: .public) -> \(String(describing: path), privacy: .public)")
             emit(.path(path))
             switch path {
             case .relay: emit(.note("The connection moved back to the relay."))

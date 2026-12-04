@@ -26,6 +26,10 @@ public struct QuicDirectPathPolicy: Sendable {
     static let relayRefreshInterval: Duration = .seconds(10)
     /// How often the silence on a direct path is checked.
     static let directCheckInterval: Duration = .milliseconds(250)
+    /// Still no packet this long after falling back to the relay means the relay's route to this phone is stale too (the phone's address changed under it), so a new one is asked for rather than waiting for the session's own watchdog.
+    static let relayStillSilentAfterFallback: Duration = .seconds(3)
+    /// A new relay route costs an allocation, so one is not asked for again within this.
+    static let renewCooldown: Duration = .seconds(15)
 
     public let role: Role
     public let relay: QuicAddress
@@ -39,6 +43,9 @@ public struct QuicDirectPathPolicy: Sendable {
     private var verdictGiven = false
     /// A session carried over from the LAN: the relay path is probed and moved to before anything else.
     private var relayPending: Bool
+    /// When the last fall back to the relay happened, until the relay path has been judged or a new route asked for.
+    private var fellBackAt: ContinuousClock.Instant?
+    private var lastRenewAt: ContinuousClock.Instant?
 
     /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
     public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, now: ContinuousClock.Instant = .now) {
@@ -63,7 +70,12 @@ public struct QuicDirectPathPolicy: Sendable {
         if relayPending { return [.probe(relay)] }
         var actions: [Action] = []
         if direct != nil, role == .dialer, let silence, silence > Self.silenceBeforeFallback {
-            actions += fallBack()
+            actions += fallBack(now: now)
+        }
+        if role == .dialer, direct == nil, let fellBackAt, let silence,
+           silence > Self.relayStillSilentAfterFallback, now - fellBackAt >= Self.relayStillSilentAfterFallback {
+            self.fellBackAt = nil
+            actions += renewIfDue(now: now)
         }
         // Not while on the LAN: a route kept alive there is relay time metered for nothing, and leaving the LAN asks for a new one.
         if now - lastRefresh >= Self.relayRefreshInterval, direct.map(Self.isLocal) != true {
@@ -105,7 +117,7 @@ public struct QuicDirectPathPolicy: Sendable {
         return bare.hasPrefix("127.") || bare.hasPrefix("0.")
     }
 
-    public mutating func handle(_ event: QuicConnection.PathEvent) -> [Action] {
+    public mutating func handle(_ event: QuicConnection.PathEvent, now: ContinuousClock.Instant = .now) -> [Action] {
         switch (role, event) {
         case (.dialer, .validated(_, let peer)) where relayPending && peer == relay:
             relayPending = false
@@ -114,12 +126,15 @@ public struct QuicDirectPathPolicy: Sendable {
             direct = peer
             return [.migrate(to: peer), .report(.open(peer: Self.text(peer))), .onPath(Self.kind(of: peer))]
         case (.listener, .peerMigrated(_, let peer)):
-            if peer == relay { return fallBack() }
+            if peer == relay { return fallBack(now: now) }
             guard direct != peer else { return [] }
             direct = peer
             return [.report(.open(peer: Self.text(peer))), .onPath(Self.kind(of: peer))]
+        case (.dialer, .failedValidation(_, let peer)) where peer == relay && direct == nil && !relayPending:
+            // The move back to the relay did not validate: its route to this phone is not the one the phone is on.
+            return renewIfDue(now: now)
         case (_, .failedValidation(_, let peer)), (_, .closed(_, let peer)):
-            return peer == direct ? fallBack() : []
+            return peer == direct ? fallBack(now: now) : []
         default:
             return []
         }
@@ -128,20 +143,32 @@ public struct QuicDirectPathPolicy: Sendable {
     /// The phone's network changed: whatever path was proven belongs to the old one.
     public mutating func networkChanged(now: ContinuousClock.Instant) -> [Action] {
         schedule.restart(now: now)
+        fellBackAt = nil
         candidate = nil
         verdictGiven = false
         // A new route, not the old one: the relay pins a route to the address it was bound from for 25 s after it last heard it, so moving the old one to the new network stalls.
         if role == .dialer {
             direct = nil
+            lastRenewAt = now
             return [.renewRelay, .report(.notTried)]
         }
-        return fallBack() + [.report(.notTried)]
+        return fallBack(now: now) + [.report(.notTried)]
     }
 
-    private mutating func fallBack() -> [Action] {
+    /// The relay is told this phone's current address first, so the move back lands on a route that is not pinned to an old one.
+    private mutating func fallBack(now: ContinuousClock.Instant) -> [Action] {
         guard direct != nil else { return [] }
         direct = nil
-        return role == .dialer ? [.migrate(to: relay), .onPath(.relay)] : [.onPath(.relay)]
+        guard role == .dialer else { return [.onPath(.relay)] }
+        fellBackAt = now
+        lastRefresh = now
+        return [.refreshRelayBinding, .migrate(to: relay), .onPath(.relay)]
+    }
+
+    private mutating func renewIfDue(now: ContinuousClock.Instant) -> [Action] {
+        if let lastRenewAt, now - lastRenewAt < Self.renewCooldown { return [] }
+        lastRenewAt = now
+        return [.renewRelay]
     }
 
     /// Whether `peer` is a better path than `current`: anything beats the relay, and the Mac's own network beats a public address.

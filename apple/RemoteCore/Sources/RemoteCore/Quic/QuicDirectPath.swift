@@ -11,6 +11,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         case renewRelay
     }
 
+    let roleName: String
     private let link: QuicFrameLink
     private let videoToken: Data
     private let restarts: @Sendable () -> Int
@@ -28,6 +29,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         restarts: @escaping @Sendable () -> Int = { 0 },
         onChange: @escaping @Sendable (Change) -> Void
     ) {
+        roleName = role == .dialer ? "phone" : "Mac"
         self.link = link
         self.videoToken = videoToken
         self.restarts = restarts
@@ -48,6 +50,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         link.onPathEvent = { [weak self] event in
             guard let self else { return }
             let actions = lock.withLock { policy.handle(event) }
+            log(event: event, produced: actions)
             link.onPath { [weak self] context in _ = self?.perform(actions, context) }
         }
         defer { link.onPathEvent = nil }
@@ -65,6 +68,7 @@ public final class QuicDirectPath: @unchecked Sendable {
             if restarts() != seenRestarts {
                 seenRestarts = restarts()
                 let actions = lock.withLock { policy.networkChanged(now: .now) }
+                directPathLog.notice("the network changed under the session (\(self.restarts(), privacy: .public) change(s) so far)")
                 link.onPath { [weak self] context in _ = self?.perform(actions, context) }
             }
         }
@@ -83,6 +87,7 @@ public final class QuicDirectPath: @unchecked Sendable {
 
     private func askRelay(_ lookup: RelayPeerLookup) async {
         guard let answer = try? await lookup.address(videoToken: videoToken) else {
+            directPathLog.info("the relay could not say where the peer is")
             apply(lock.withLock { policy.peerAddressAnswered(nil) })
             return
         }
@@ -101,6 +106,7 @@ public final class QuicDirectPath: @unchecked Sendable {
     /// Returns whether the relay should be asked where the peer is.
     private func perform(_ actions: [QuicDirectPathPolicy.Action], _ context: QuicFrameLink.PathContext?) -> Bool {
         var asksRelay = false
+        log(actions: actions, silence: context?.silence)
         for action in actions {
             switch action {
             case .askRelay: asksRelay = true

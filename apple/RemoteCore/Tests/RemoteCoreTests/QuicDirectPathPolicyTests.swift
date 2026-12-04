@@ -32,8 +32,49 @@ struct QuicDirectPathPolicyTests {
         _ = policy.handle(.validated(local: relay, peer: peer))
         #expect(policy.tick(now: start, silence: .milliseconds(500)).isEmpty)
         let actions = policy.tick(now: start, silence: .seconds(3))
-        #expect(actions.starts(with: [.migrate(to: relay), .onPath(.relay)]))
+        #expect(actions.starts(with: [.refreshRelayBinding, .migrate(to: relay), .onPath(.relay)]))
         #expect(policy.direct == nil)
+    }
+
+    @Test("falling back tells the relay where the phone is before moving onto it")
+    func fallingBackRefreshesTheRelayFirst() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        let actions = policy.tick(now: start, silence: .seconds(3))
+        #expect(actions.first == .refreshRelayBinding)
+    }
+
+    @Test("a relay that is still silent after the fall back is given a new route, once")
+    func aSilentRelayAfterFallBackRenews() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        _ = policy.tick(now: start, silence: .seconds(3))
+        #expect(!policy.tick(now: start + .seconds(1), silence: .seconds(4)).contains(.renewRelay))
+        #expect(policy.tick(now: start + .seconds(4), silence: .seconds(7)).contains(.renewRelay))
+        #expect(!policy.tick(now: start + .seconds(5), silence: .seconds(8)).contains(.renewRelay))
+    }
+
+    @Test("a relay that answers after the fall back is left alone")
+    func aWorkingRelayIsNotRenewed() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        _ = policy.tick(now: start, silence: .seconds(3))
+        #expect(!policy.tick(now: start + .seconds(4), silence: .milliseconds(200)).contains(.renewRelay))
+    }
+
+    @Test("the move back to the relay failing to validate asks for a new route")
+    func aFailedRelayValidationRenews() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        _ = policy.handle(.validated(local: relay, peer: peer))
+        _ = policy.tick(now: start, silence: .seconds(3))
+        #expect(policy.handle(.failedValidation(local: relay, peer: relay), now: start + .seconds(1)) == [.renewRelay])
+        #expect(policy.handle(.failedValidation(local: relay, peer: relay), now: start + .seconds(2)).isEmpty)
+    }
+
+    @Test("the Mac does not ask for a new relay route when the move back fails; it only follows the phone")
+    func theListenerNeverRenewsTheRelay() {
+        var policy = QuicDirectPathPolicy(role: .listener, relay: relay, now: start)
+        #expect(policy.handle(.failedValidation(local: relay, peer: relay), now: start).isEmpty)
     }
 
     @Test("a network change on the direct path asks for a new relay route and forgets the old address")

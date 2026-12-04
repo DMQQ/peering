@@ -1,6 +1,7 @@
 import Foundation
 import PeeringKit
 import RemoteCore
+import os
 
 extension SessionModel {
     private var hasSessionOffTheLAN: Bool {
@@ -28,6 +29,7 @@ extension SessionModel {
     /// A different network is a new chance: the attempts counted against the last one say nothing about this one.
     func networkPathChangedForLANUpgrade() {
         lanUpgradeLedger.networkChanged()
+        sessionLog.notice("LAN upgrade: network changed, interface \(self.networkContext.interface, privacy: .public), \(self.sessions.filter { $0.phase == .ready && $0.connectionPath != .lan }.count, privacy: .public) session(s) off the LAN")
         if hasSessionOffTheLAN, LANUpgradePolicy.canReachLAN(interface: networkContext.interface) {
             // A browser started on the old network can miss the Mac on the new one.
             restartBrowsing()
@@ -46,10 +48,15 @@ extension SessionModel {
     /// Asked of the LAN first, off to the side: the session in use is only replaced once the Mac has answered there, so a LAN that cannot be reached never interrupts the relay.
     private func upgradeSessionsToLAN() {
         for session in sessions where session.phase == .ready && session.wire?.isOnQuic != true {
-            guard let hostID = session.hostID, let host = hosts.first(where: { $0.id == hostID }),
-                  mayTryLANUpgrade(hostID: hostID, path: session.connectionPath),
-                  lanProbesInFlight.insert(hostID).inserted
-            else { continue }
+            guard let hostID = session.hostID, let host = hosts.first(where: { $0.id == hostID }) else {
+                session.logEvent("LAN upgrade skipped: the Mac is not visible on this network")
+                continue
+            }
+            guard mayTryLANUpgrade(hostID: hostID, path: session.connectionPath) else {
+                session.logEvent("LAN upgrade skipped: the attempts allowed on this network are used up")
+                continue
+            }
+            guard lanProbesInFlight.insert(hostID).inserted else { continue }
             Task { [weak self, weak session] in
                 let began = ContinuousClock.now
                 let reachable = await LANProbe.isReachable(host.endpoint)
