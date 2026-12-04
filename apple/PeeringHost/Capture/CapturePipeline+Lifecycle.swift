@@ -9,6 +9,21 @@ import os
 extension CapturePipeline {
     private static let displayWakeAttempts = 12
 
+    /// `catalog()` serves a reading it has left stale while the display is asleep or the first windowless read of a wake is doubted, and `makeFilter` refuses a stale one. Failing here left the phone with a connected session and no picture until it redialled; re-reading after the doubt's grace succeeds.
+    private func filterOnceCatalogSettles(for source: CaptureSource, resolver: CaptureSourceResolver) async throws -> CaptureFilterPlan {
+        var attempts = 0
+        while true {
+            do {
+                return try resolver.makeFilter(for: source)
+            } catch CaptureError.catalogUnavailable where attempts < Self.displayWakeAttempts {
+                attempts += 1
+                try await Task.sleep(for: .milliseconds(500))
+                resolver.invalidate()
+                _ = try await resolver.catalog()
+            }
+        }
+    }
+
     /// Re-reads the catalogue first, since the client's list may be seconds stale; failing here names the missing source.
     /// A synthetic pipeline takes the source as given, ignores frame rate and resolution, and cannot fail.
     func start(
@@ -69,7 +84,7 @@ extension CapturePipeline {
                 throw CaptureError.sourceUnavailable("That capture source is no longer available.")
             }
 
-            let plan = try resolver.makeFilter(for: source)
+            let plan = try await filterOnceCatalogSettles(for: source, resolver: resolver)
             // Stream and encoder must use the same size expression: a halved stream with a full-size encoder rebuilds the session every frame.
             let pixelSize = Self.shapedResolution(
                 resolution, native: descriptor.pixelSize, frameRate: frameRate, budgetKbps: budgetKbps
