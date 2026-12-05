@@ -112,8 +112,10 @@ extension SessionModel {
             if isResuming { session.telemetry = old.telemetry.carriedToRetry() }
 
             // And which source was on screen: the Mac keeps capturing the same display across a client reconnect, so forgetting it would make `PictureIdentity` read a different picture and `RemoteScreen` reset zoom and pan.
-            // The catalogue is deliberately not carried: the Mac resends it on `.ready`, and a stale one naming gone sources is worse than none.
             session.activeSourceID = old.activeSourceID
+
+            // A blip must not empty the Apps tray. The Mac resends the catalogue on `.ready` and `apply(catalog:)` replaces it; a deliberate connect still starts without one, since a list naming gone sources is wrong there.
+            if isResuming { session.catalog = old.catalog }
 
             // The arrangement choices, not `isAskingForMosaic` or `askedMosaicLayout`: those are side effects of asking, and the reconnect's catalogue-triggered re-ask (`pendingSourceReassertion`) writes them from these. Uncarried, `activeSourceID` named the arrangement while nothing else agreed: no borders, no tile taps, no way back.
             session.mosaicChoices = old.mosaicChoices
