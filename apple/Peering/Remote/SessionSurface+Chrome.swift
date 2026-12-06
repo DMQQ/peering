@@ -183,8 +183,9 @@ extension SessionSurface {
                     }
                     Spacer(minLength: 0)
                     if !model.showKeyboard {
+                        // Partly into the home indicator's band, which holds nothing else.
                         portraitTray(available)
-                            .padding(.bottom, ChromeMetrics.edgeInset)
+                            .padding(.bottom, -12)
                             .tourAnchor(.screenDock)
                     }
                 }

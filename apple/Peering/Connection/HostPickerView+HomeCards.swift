@@ -165,19 +165,23 @@ extension HomeTab {
             VStack(alignment: .leading, spacing: 4) {
                 Text("First connection")
                     .font(.subheadline.weight(.semibold))
-                Text("On the same network, choose your Mac from Nearby. If it is somewhere else, pair with the device ID from Devices in Peering on the Mac. Someone has to be at the Mac either way: it shows six digits and you enter them here.")
+                // First, because the Mac app is a download and someone who skipped the guide has no other way to find it. Bordered, not tinted: the one accent hue means "this is on". See ``ColorPalette``.
+                Text("Start with Peering on your Mac: install it from getpeering.app/download and open it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-
-                // The Mac app is a download, so someone who has just installed this half has no other way to find it. Drawn like the app's other secondary actions: the only accent hue is "this is on", and a link in it would borrow a state to mean tap me. See ``ColorPalette``.
                 Link(destination: PeeringSite.download) {
                     Label("Get Peering for Mac", systemImage: "arrow.down.circle")
                         .font(.subheadline.weight(.medium))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .padding(.top, 4)
+                .padding(.vertical, 4)
+
+                Text("On the same network, choose your Mac from Nearby. If it is somewhere else, pair with the device ID from Devices in Peering on the Mac. Someone has to be at the Mac either way: it shows six digits and you enter them here.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)

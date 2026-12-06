@@ -24,7 +24,7 @@ extension View {
 
 extension SessionSurface {
     var dockHeight: CGFloat {
-        dockCardHeight + (dockShowsPageDots ? ChromeMetrics.dockDotsGap + ChromeMetrics.dockPageDotsHeight : 0)
+        dockCardHeight
     }
 
     /// Expanding adds rows, and a sheet that already fits in one row has none to add: the chevron is only offered when a sheet of controls would spill over.
@@ -33,9 +33,6 @@ extension SessionSurface {
     }
 
     var dockShowsExpanded: Bool { dockExpanded && dockCanExpand }
-
-    /// Dots only mean something with a second page to swipe to, and the band they sit in goes with them.
-    var dockShowsPageDots: Bool { dockSheets.count > 1 }
 
     var dockCardHeight: CGFloat {
         dockShowsExpanded ? ChromeMetrics.dockExpandedHeight : ChromeMetrics.dockCollapsedHeight
@@ -72,7 +69,6 @@ extension SessionSurface {
             .clipShape(shape)
             .background { TrayGlass(drag: panelDragState, topRadius: topRadius, bottomRadius: dockCornerRadius) }
 
-            if dockShowsPageDots { dockPageDots }
         }
         .frame(width: width))
     }
@@ -210,32 +206,6 @@ extension SessionSurface {
         case .right: RailButton(icon: "chevron.right", label: String(localized: "Right")) { sendKey(keyCode: 124) }
         case .delete: RailButton(icon: "delete.backward", label: "Delete") { model.handleBackspace() }
         }
-    }
-
-    var dockPageDots: some View {
-        dockPageDotRow(dockSheets)
-    }
-
-    private func dockPageDotRow(_ sheets: [DockSheet]) -> some View {
-        let current = dockPage ?? sheets.first?.id
-        return HStack(spacing: 0) {
-            ForEach(Array(sheets.enumerated()), id: \.element.id) { index, sheet in
-                Button {
-                    withAnimation(Motion.settle) { dockPage = sheet.id }
-                } label: {
-                    Circle()
-                        .fill(sheet.id == current ? Color.primary : Color.secondary.opacity(0.6))
-                        .frame(width: 5, height: 5)
-                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
-                        .frame(width: 16, height: ChromeMetrics.dockPageDotsHeight)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(sheet.spokenName), \(index + 1) of \(sheets.count)")
-                .accessibilityAddTraits(sheet.id == current ? [.isSelected] : [])
-            }
-        }
-        .frame(height: ChromeMetrics.dockPageDotsHeight)
     }
 
     var dockToggle: some View {

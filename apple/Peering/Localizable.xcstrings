@@ -1922,6 +1922,64 @@
         }
       }
     },
+    "Start with Peering on your Mac: install it from getpeering.app/download and open it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginne mit Peering auf deinem Mac: Installiere es von getpeering.app/download und öffne es."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza con Peering en tu Mac: instálalo desde getpeering.app/download y ábrelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencez par Peering sur votre Mac : installez-le depuis getpeering.app/download et ouvrez-le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia da Peering sul Mac: installalo da getpeering.app/download e aprilo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず Mac に Peering を用意します。getpeering.app/download からインストールして開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 Mac에 Peering을 준비하세요. getpeering.app/download에서 설치하고 여세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comece pelo Peering no seu Mac: instale-o em getpeering.app/download e abra-o."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните с Peering на Mac: установите его с getpeering.app/download и откройте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先在 Mac 上准备 Peering：从 getpeering.app/download 安装并打开它。"
+          }
+        }
+      }
+    },
     "Tidy dictation" : {
       "localizations" : {
         "de" : {

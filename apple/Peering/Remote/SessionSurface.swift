@@ -15,10 +15,7 @@ struct SessionSurface: View {
 
     @State var streamLooksPaused = false
     @State var dictation = VoiceDictation()
-    @State var shortcutsDrag: CGFloat = 0
-    @State var keyRowsHeight: CGFloat = 0
     @State var panelDragState = PanelDragState()
-    @AppStorage(PreferenceKeys.keyboardShortcutsExpanded) var shortcutsExpanded = false
     @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
     @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
 
@@ -41,7 +38,6 @@ struct SessionSurface: View {
 
     @State var openPanel: Panel?
     @State var showsKeyboardBar = false
-    @AppStorage("usesMacKeyboard") var usesMacKeyboard = false
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
     @Namespace var floatingSurface
@@ -167,10 +163,8 @@ struct SessionSurface: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
-                Group {
-                    if usesMacKeyboard { macKeyboardBar } else { keyboardInputBar }
-                }
-                .transition(.blurReplace(.downUp))
+                macKeyboardBar
+                    .transition(.move(edge: .bottom))
             }
         }
         .onChange(of: model.hostPointer) { _, reported in

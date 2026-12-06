@@ -45,12 +45,10 @@ enum ChromeMetrics {
 
     static let dockExpandedHeight = dockExpandedGridHeight + railPadding * 2
 
-    static let dockPageDotsHeight: CGFloat = 10
-
     static let dockDotsGap: CGFloat = 6
 
     /// Card and dots together: what a panel above must stay clear of.
-    static let dockStandingHeight = dockExpandedHeight + dockDotsGap + dockPageDotsHeight
+    static let dockStandingHeight = dockExpandedHeight
 
     static let dockCollapsedRadius: CGFloat = dockCollapsedHeight / 2
     static let dockExpandedRadius: CGFloat = 28

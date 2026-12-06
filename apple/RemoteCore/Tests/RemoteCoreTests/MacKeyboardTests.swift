@@ -36,7 +36,7 @@ struct MacKeyboardTests {
         #expect(released)
     }
 
-    @Test("every letter and symbol key has a real keycode, and no two keys share one")
+    @Test("every key has a real keycode, and no two keys on a page share one")
     func keycodesAreRealAndUnique() {
         for page in [MacKeyboardLayout.Page.letters, .symbols] {
             var codes: [UInt16] = []
@@ -45,9 +45,9 @@ struct MacKeyboardTests {
                 case .character(let base, _, let code):
                     #expect(code != 0 || base == "a", "\(base) has no keycode")
                     codes.append(code)
-                case .named(_, let code), .modifier(_, let code, _):
+                case .named(_, let code), .labelled(_, let code), .modifier(_, let code, _):
                     codes.append(code)
-                case .space, .switchPage:
+                case .space, .hideKeyboard, .dictation, .switchPage:
                     break
                 }
             }
@@ -55,10 +55,18 @@ struct MacKeyboardTests {
         }
     }
 
-    @Test("shift on the symbols page prints what a US Mac keyboard prints")
+    @Test("between them the two pages hold every letter, digit, symbol and function key")
+    func pagesCoverTheKeyboard() {
+        let keys = [MacKeyboardLayout.Page.letters, .symbols].flatMap { MacKeyboardLayout.rows(for: $0).flatMap { $0 } }
+        let characters = Set(keys.compactMap { if case .character(let base, _, _) = $0.key { base } else { nil } })
+        let functionKeys = keys.filter { if case .labelled(let label, _) = $0.key { label.hasPrefix("F") } else { false } }
+        #expect(characters.isSuperset(of: "abcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./".map(String.init)))
+        #expect(functionKeys.count == 12)
+    }
+
+    @Test("shift prints what a US Mac keyboard prints")
     func shiftedSymbols() {
-        let symbols = MacKeyboardLayout.rows(for: .symbols).flatMap { $0 }
-        let four = symbols.first { if case .character("4", _, _) = $0.key { true } else { false } }
+        let four = MacKeyboardLayout.rows(for: .symbols).flatMap { $0 }.first { if case .character("4", _, _) = $0.key { true } else { false } }
         #expect(four?.key == .character(base: "4", shifted: "$", keyCode: 21))
     }
 }

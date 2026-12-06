@@ -20,8 +20,8 @@ struct MacKeyCap<Face: View>: View {
         face()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .foregroundStyle(isHighlighted ? ColorPalette.ink : Color.primary)
-            .background(isHighlighted ? ColorPalette.selectedFill : Color.clear, in: shape)
-            .glassSurface(in: shape, interactive: true)
+            // A plain fill, not glass: sixty glass keys made the keyboard's entrance stutter.
+            .background(isHighlighted ? ColorPalette.selectedFill : Color.white.opacity(isDown ? 0.26 : 0.13), in: shape)
             .scaleEffect(isDown ? 0.9 : 1)
             .animation(.easeOut(duration: 0.08), value: isDown)
             .contentShape(shape)

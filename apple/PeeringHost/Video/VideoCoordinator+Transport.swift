@@ -140,12 +140,19 @@ extension VideoCoordinator {
         lock.withLock { requestedBitrateKbps > 0 ? requestedBitrateKbps : VideoFallbackPolicy.preferredTransportBitrateKbps }
     }
 
-    var effectiveBitrateKbps: Int {
+    var effectiveBitrateKbps: Int { bitrateKbps(countingFirstPictureCap: true) }
+
+    /// The budget the capture size is chosen from. Without the first-picture cap: the size is fixed for the life of the stream, and a cap that lasts one second chose half resolution for the whole session.
+    var resolutionBudgetKbps: Int { bitrateKbps(countingFirstPictureCap: false) }
+
+    private func bitrateKbps(countingFirstPictureCap: Bool) -> Int {
         lock.withLock {
             let asked = requestedBitrateKbps > 0
                 ? requestedBitrateKbps
                 : VideoFallbackPolicy.preferredTransportBitrateKbps
-            let linked = linkCapKbps.map { min(asked, $0) } ?? asked
+            let isFirstPictureCap = rateGovernor == nil && linkCapKbps == Self.firstPictureKbps
+            let cap = countingFirstPictureCap || !isFirstPictureCap ? linkCapKbps : nil
+            let linked = cap.map { min(asked, $0) } ?? asked
             guard videoTransport == .control else { return linked }
             return min(linked, VideoFallbackPolicy.controlChannelBitrateKbps)
         }

@@ -10,7 +10,7 @@ struct RemoteDockControlActions {
     var onKey: (RemoteDockKey) -> Void
 }
 
-/// The trackpad's dock, built as the screen view's is: a glass card of rail buttons that pages when shut and opens into three rows from a chevron, with its page dots underneath.
+/// The trackpad's dock, built as the screen view's is: a glass card of rail buttons that pages when shut and opens into three rows from a chevron.
 struct RemoteDockControls: View {
     /// The Mac's desktop count and the current one (1-based), when it sent them.
     let desktops: (count: Int, current: Int?)?
@@ -24,7 +24,7 @@ struct RemoteDockControls: View {
     @State private var page: Int? = 0
 
     /// What the shut dock takes: the card, the gap and the dots.
-    static let restingHeight = ChromeMetrics.dockCollapsedHeight + ChromeMetrics.dockDotsGap + ChromeMetrics.dockPageDotsHeight
+    static let restingHeight = ChromeMetrics.dockCollapsedHeight
 
     var body: some View {
         let topRadius = panel == nil ? cornerRadius : ChromeMetrics.cornerRadius
@@ -49,7 +49,6 @@ struct RemoteDockControls: View {
             }
             .clipShape(shape)
             .background { Color.clear.glassSurface(in: shape) }
-            pageDots
         }
         .containerRelativeFrame(.horizontal) { width, _ in width * ChromeMetrics.dockWidthFraction }
     }
@@ -132,26 +131,6 @@ struct RemoteDockControls: View {
         }
         .buttonStyle(RailButtonStyle(scale: 0.94, haptic: true))
         .accessibilityLabel(expanded ? String(localized: "Hide the other controls") : String(localized: "Show the other controls"))
-    }
-
-    private var pageDots: some View {
-        HStack(spacing: 0) {
-            ForEach(0..<sheets.count, id: \.self) { index in
-                Button {
-                    withAnimation(Motion.settle) { page = index }
-                } label: {
-                    Circle()
-                        .fill(index == (page ?? 0) ? Color.primary : Color.secondary.opacity(0.6))
-                        .frame(width: 5, height: 5)
-                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
-                        .frame(width: 16, height: ChromeMetrics.dockPageDotsHeight)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Page \(index + 1) of \(sheets.count)"))
-            }
-        }
-        .frame(height: ChromeMetrics.dockPageDotsHeight)
     }
 
     private var sheets: [[RemoteDockItem]] {

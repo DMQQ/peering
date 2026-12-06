@@ -41,7 +41,6 @@ public enum PreferenceKeys {
     public static let asksSessionModeOnConnect = "Peering.asksSessionModeOnConnect"
     public static let scalesToFill = "Peering.scalesToFill"
     /// Whether the keyboard bar shows its shortcut keys. Off by default: most typing needs only the field, which is then larger.
-    public static let keyboardShortcutsExpanded = "Peering.keyboardShortcutsExpanded"
     public static let pointerSpeed = "Peering.pointerSpeed"
     /// Which pointer control portrait shows: a trackpad or the joystick. Landscape always shows the joystick.
     public static let pointerControl = "Peering.pointerControl"

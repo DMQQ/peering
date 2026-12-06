@@ -56,7 +56,7 @@ extension VideoCoordinator {
             source: source,
             frameRate: frameRate.rawValue,
             resolution: resolution,
-            budgetKbps: effectiveBitrateKbps
+            budgetKbps: resolutionBudgetKbps
         )
         lock.withLock { currentSource = source }
         onSourceChanged?(source)
