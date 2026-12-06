@@ -130,24 +130,31 @@ extension ClientSession {
 }
 
 extension ClientSession {
+    /// How long a pressed Disconnect waits for the network to take the forget request. A link carrying a picture can hold a ping for seconds, and the request is the only thing that stops the Mac pushing to this phone.
+    static let forgetPushTokenWait: TimeInterval = 3
+
     /// For a person who pressed Disconnect: the Mac is told to forget this phone's push token first, so nothing it has to say reaches the phone until it connects again. Closed once the network has taken the request, or after a short wait if it never does.
+    /// The closures hold the session on purpose: the caller drops its reference at once, and a session that deallocates first cancels its connection before the request has left.
     public func disconnectAfterForgettingPushToken() {
         guard isReady else {
+            clientSessionLog.notice("Disconnect pressed on a session that was not ready; the Mac was not told to forget the push token")
             disconnect()
             return
         }
         let once = OSAllocatedUnfairLock(initialState: false)
-        let close: @Sendable () -> Void = { [weak self] in
+        let close: @Sendable (String) -> Void = { outcome in
             let first = once.withLock { done -> Bool in
                 defer { done = true }
                 return !done
             }
-            if first { self?.disconnect() }
+            guard first else { return }
+            clientSessionLog.notice("asked the Mac to forget the push token: \(outcome, privacy: .public)")
+            self.disconnect()
         }
-        sendTerminal(.registerPushToken(Data())) { [weak self] _ in
-            guard let connection = self?.connection() else { return close() }
-            connection.send(Frame(kind: .goodbye), completion: { _ in close() })
+        sendTerminal(.registerPushToken(Data())) { error in
+            guard error == nil, let connection = self.connection() else { return close("not sent") }
+            connection.send(Frame(kind: .goodbye), completion: { _ in close("sent") })
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.5, execute: close)
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.forgetPushTokenWait) { close("timed out") }
     }
 }

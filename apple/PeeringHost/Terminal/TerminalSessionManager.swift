@@ -226,6 +226,7 @@ final class TerminalSessionManager: @unchecked Sendable {
                 ? nil
                 : tokenData.map { String(format: "%02x", $0) }.joined()
             PushTokenStore.shared.set(hex, for: clientID)
+            terminalLog.notice("a phone \(hex == nil ? "asked to be forgotten" : "registered a push token", privacy: .public)")
         }
     }
 
