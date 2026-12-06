@@ -16,7 +16,9 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
     private let lock = NSLock()
     private var archive: DiagnosticLogArchive?
     private var drainedUpTo = Date()
-    private var timer: Task<Void, Never>?
+    private var timer: DispatchSourceTimer?
+    /// Every read of the log store runs here. Trap: `OSLogStore.getEntries` waits on logd over XPC and can take seconds; started from the app's init, the old `Task` loop inherited the main actor and froze the UI every 20 s, and the drain on entering the background got the phone killed by the watchdog (0x8BADF00D).
+    private let queue = DispatchQueue(label: "pl.dmq.peering.log-archive", qos: .utility)
 
     private init() {}
 
@@ -30,17 +32,25 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
             return true
         }
         guard fresh else { return }
-        let task = Task { [weak self] in
-            while !Task.isCancelled {
-                self?.drain()
-                try? await Task.sleep(for: Self.interval)
-            }
-        }
-        lock.withLock { timer = task }
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now(), repeating: .seconds(Int(Self.interval.components.seconds)))
+        timer.setEventHandler { [weak self] in self?.drainOnQueue() }
+        lock.withLock { self.timer = timer }
+        timer.resume()
     }
 
-    /// Writes out everything logged since the last call.
+    /// Writes out everything logged since the last call, off the calling thread.
     public func drain() {
+        queue.async { [self] in drainOnQueue() }
+    }
+
+    /// The same, waiting for it: only for a process about to end, where the drain must finish first.
+    public func drainAndWait() {
+        queue.sync { drainOnQueue() }
+    }
+
+    private func drainOnQueue() {
+        dispatchPrecondition(condition: .onQueue(queue))
         let (archive, since) = lock.withLock { (self.archive, drainedUpTo) }
         guard let archive else { return }
         do {
@@ -66,9 +76,17 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
         }
     }
 
-    /// Drains, then returns `header` followed by the archive as a file ready to share.
-    public func exportFile(header: String) throws -> URL {
-        drain()
+    /// Drains, then returns `header` followed by the archive as a file ready to share. Off the caller's thread, for the reason on `queue`.
+    public func exportFile(header: String) async throws -> URL {
+        try await withCheckedThrowingContinuation { continuation in
+            queue.async { [self] in
+                drainOnQueue()
+                continuation.resume(with: Result { try writeExport(header: header) })
+            }
+        }
+    }
+
+    private func writeExport(header: String) throws -> URL {
         let body = lock.withLock { archive }?.contents() ?? ""
         let stamp = Date().formatted(.iso8601.year().month().day().dateTimeSeparator(.standard).time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Peering-logs-\(stamp).txt")

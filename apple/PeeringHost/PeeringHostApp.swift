@@ -48,7 +48,7 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        DiagnosticLogArchiver.shared.drain()
+        DiagnosticLogArchiver.shared.drainAndWait()
         model.prepareForTermination()
     }
 }

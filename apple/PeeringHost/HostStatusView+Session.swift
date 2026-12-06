@@ -168,11 +168,8 @@ extension HostStatusView {
         return 16.0 / 10.0
     }
 
-    /// The frame takes the picture shape, capped at 4:3 so a tall window letterboxes instead of forcing a taller frame than the window.
-    var previewHeight: CGFloat {
-        let panel = max((paneWidth > 0 ? paneWidth : 1000) - Self.paneInset * 2, 320)
-        return min(max(panel / previewAspect, 220), panel * 0.75)
-    }
+    /// The frame takes the picture shape, capped at 4:3 so a tall picture letterboxes instead of forcing a taller frame than the window.
+    var previewFrameAspect: CGFloat { max(previewAspect, 4.0 / 3.0) }
 
     /// The letterbox is black because that is what the phone is sent.
     var previewPane: some View {
@@ -202,8 +199,10 @@ extension HostStatusView {
                 .foregroundStyle(HostPalette.faint)
             }
         }
-        .frame(height: previewHeight)
+        // Sized by the layout pass itself. Trap: the height used to come from a measured pane width written to @State, so a vertical scroller appearing narrowed the pane, shrank the preview, hid the scroller and widened it again; AppKit gave up on the loop and crashed (_crashOnException in _NSViewLayout).
         .frame(maxWidth: .infinity)
+        .aspectRatio(previewFrameAspect, contentMode: .fit)
+        .frame(minHeight: 220)
         .animation(HostMotion.state, value: preview == nil)
         // The switch sits on the preview, where the question of whether it is still updating comes up.
         .overlay(alignment: .topTrailing) {

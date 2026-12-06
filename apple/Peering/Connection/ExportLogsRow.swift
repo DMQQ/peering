@@ -24,12 +24,15 @@ struct ExportLogsRow: View {
 
     private var exportRow: some View {
         Button {
-            do {
-                exported = try DiagnosticLogArchiver.shared.exportFile(header: header())
-                failed = false
-                cleared = false
-            } catch {
-                failed = true
+            let header = header()
+            Task {
+                do {
+                    exported = try await DiagnosticLogArchiver.shared.exportFile(header: header)
+                    failed = false
+                    cleared = false
+                } catch {
+                    failed = true
+                }
             }
         } label: {
             Controls.row(String(localized: "Export logs"), systemImage: "square.and.arrow.up") {

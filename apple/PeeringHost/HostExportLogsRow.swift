@@ -41,14 +41,17 @@ struct HostExportLogsRow: View {
         panel.nameFieldStringValue = "Peering-host-logs.txt"
         panel.allowedContentTypes = [.plainText]
         guard panel.runModal() == .OK, let destination = panel.url else { return }
-        do {
-            let file = try DiagnosticLogArchiver.shared.exportFile(header: HostDiagnostics.text(model: model))
-            try? FileManager.default.removeItem(at: destination)
-            try FileManager.default.moveItem(at: file, to: destination)
-            failed = false
-            cleared = false
-        } catch {
-            failed = true
+        let header = HostDiagnostics.text(model: model)
+        Task {
+            do {
+                let file = try await DiagnosticLogArchiver.shared.exportFile(header: header)
+                try? FileManager.default.removeItem(at: destination)
+                try FileManager.default.moveItem(at: file, to: destination)
+                failed = false
+                cleared = false
+            } catch {
+                failed = true
+            }
         }
     }
 }

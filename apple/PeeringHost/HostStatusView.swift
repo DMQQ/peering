@@ -63,7 +63,6 @@ struct HostStatusView: View {
     /// Each snapshot builds a capture stream and wakes the system's replayd, so nobody-is-looking costs nothing: the picture lives on the Overview pane of the active window.
     private var previewIsWatched: Bool { section == .overview && controlActiveState != .inactive }
 
-    @State var paneWidth: CGFloat = 0
 
     /// Named because the picture height is computed from the width this leaves.
     static let paneInset: CGFloat = 26
@@ -91,10 +90,6 @@ struct HostStatusView: View {
                     .padding(.bottom, 28)
                     // The pane is only as wide as its widest row and a scroll view centres it, so pin leading.
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    // Only the width is kept: the height is derived from it, so feeding it back would make the layout solve itself.
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-                        if abs(width - paneWidth) > 1 { paneWidth = width }
-                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
