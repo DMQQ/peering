@@ -99,6 +99,16 @@ extension OnboardingView {
                 Use Peering on your own network for free, for as long as you like. Upgrade when \
                 you want more relay time or the tools built for working away from your Mac.
                 """
+        ),
+        // Last, after the plans: the step people missed most was installing the Mac half, and finishing onboarding is when they go to do it.
+        Page(
+            content: .feature(icon: "arrow.down.circle", screenshot: "AppMac"),
+            title: String(localized: "Last step: Peering on your Mac"),
+            body: """
+                Open this address on your Mac, install Peering and open it. Your iPhone will find \
+                it on its own when both are on the same network.
+                """,
+            device: .mac(companion: "AppConnect")
         )
     ]
 

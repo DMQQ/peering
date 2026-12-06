@@ -59,7 +59,7 @@ struct OnboardingView: View {
                 actions
             }
 
-            if !showsPlans {
+            if !showsPlans, !isLast {
                 SkipButton(action: skip)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
@@ -229,13 +229,21 @@ struct OnboardingView: View {
 
     var isLast: Bool { index == Self.pages.count - 1 }
 
-    func skip() {
-        Analytics.onboardingSkipped(atPage: index)
-        guard !store.isPro else { return onFinish() }
-        withAnimation(Motion.settle) { index = Self.pages.count - 1 }
+    var isPlansPage: Bool {
+        if case .plans = Self.pages[index].content { true } else { false }
     }
 
-    var showsPlans: Bool { isLast && !store.isPro }
+    private static var plansIndex: Int {
+        pages.firstIndex { if case .plans = $0.content { true } else { false } } ?? pages.count - 1
+    }
+
+    /// Skipping still passes the plans, then lands on the Mac install step rather than leaving onboarding.
+    func skip() {
+        Analytics.onboardingSkipped(atPage: index)
+        withAnimation(Motion.settle) { index = store.isPro ? Self.pages.count - 1 : Self.plansIndex }
+    }
+
+    var showsPlans: Bool { isPlansPage && !store.isPro }
 
     var primaryTitle: String {
         guard showsPlans else { return isLast ? String(localized: "Get started") : String(localized: "Next") }
@@ -256,10 +264,7 @@ struct OnboardingView: View {
 
         Task {
             await store.purchase(product)
-            if store.isPro {
-                Analytics.onboardingCompleted()
-                onFinish()
-            }
+            if store.isPro { advance() }
         }
     }
 

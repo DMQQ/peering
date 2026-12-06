@@ -25,7 +25,7 @@ extension OnboardingView {
             }
             .frame(maxWidth: 1180)
 
-            if !showsPlans {
+            if !showsPlans, !isLast {
                 SkipButton(action: skip)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
@@ -106,7 +106,7 @@ extension OnboardingView {
 
     var regularWidthStage: some View {
         GeometryReader { proxy in
-            if !isLast {
+            if !isPlansPage {
                 let columnWidth = max((proxy.size.width - 152) / 2, 1)
                 let box = CGSize(
                     width: min(columnWidth, 430),

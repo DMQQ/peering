@@ -103,7 +103,7 @@ extension OnboardingView {
                         .transition(.opacity)
                 }
 
-                if !isLast {
+                if !isPlansPage {
                     PhoneStage { phoneScreen }
                         .scaleEffect(laid.phoneScale, anchor: .center)
                         .offset(laid.phoneOffset)

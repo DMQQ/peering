@@ -1226,6 +1226,64 @@
         }
       }
     },
+    "Last step: Peering on your Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Schritt: Peering auf deinem Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último paso: Peering en tu Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière étape : Peering sur votre Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo passo: Peering sul Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後に：Mac に Peering を"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 단계: Mac에 Peering 설치"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último passo: Peering no seu Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний шаг: Peering на Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最后一步：在 Mac 上安装 Peering"
+          }
+        }
+      }
+    },
     "Line end" : {
       "localizations" : {
         "de" : {
@@ -1628,6 +1686,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一个窗口"
+          }
+        }
+      }
+    },
+    "Open this address on your Mac, install Peering and open it. Your iPhone will find it on its own when both are on the same network." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne diese Adresse auf deinem Mac, installiere Peering und öffne es. Dein iPhone findet ihn von selbst, wenn beide im selben Netzwerk sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre esta dirección en tu Mac, instala Peering y ábrelo. Tu iPhone lo encontrará solo cuando ambos estén en la misma red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez cette adresse sur votre Mac, installez Peering et ouvrez-le. Votre iPhone le trouvera tout seul lorsque les deux sont sur le même réseau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri questo indirizzo sul Mac, installa Peering e aprilo. L’iPhone lo troverà da solo quando sono sulla stessa rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac でこのアドレスを開き、Peering をインストールして開いてください。同じネットワークにあれば、iPhone が自動で見つけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 이 주소를 열고 Peering을 설치한 다음 여세요. 같은 네트워크에 있으면 iPhone이 알아서 찾습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra este endereço no seu Mac, instale o Peering e abra-o. O iPhone o encontrará sozinho quando ambos estiverem na mesma rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте этот адрес на Mac, установите Peering и запустите его. iPhone сам найдёт Mac, когда оба в одной сети."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 上打开这个地址，安装并打开 Peering。两者在同一网络时，iPhone 会自动找到它。"
           }
         }
       }
