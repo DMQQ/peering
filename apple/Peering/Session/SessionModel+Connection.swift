@@ -128,7 +128,18 @@ extension SessionModel {
         }
     }
 
+    /// The relay, when this network cannot reach a LAN and the Mac is paired. Trap: a Bonjour entry outlives the Wi-Fi it was found on, so on cellular a tap dialled the stale LAN address, failed every time and never tried the relay.
+    func relayIfLANIsOutOfReach(hostID: String, name: String? = nil) -> ClientSession.Target? {
+        guard !LANUpgradePolicy.canReachLAN(interface: networkContext.interface), allowsRelay, pins.hostIDs.contains(hostID) else { return nil }
+        return relayTarget(hostID: hostID, name: name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac"))
+    }
+
     func connectToTrusted(hostID: String) {
+        if let relay = relayIfLANIsOutOfReach(hostID: hostID) {
+            pendingHostID = nil
+            connect(to: relay)
+            return
+        }
         if let host = hosts.first(where: { $0.id == hostID }) {
             pendingHostID = nil
             connect(to: .discovered(host))
@@ -183,7 +194,9 @@ extension SessionModel {
         let defaults = UserDefaults.standard
         let hostID = defaults.string(forKey: Self.lastHostIDKey)
         let name = defaults.string(forKey: Self.lastHostNameKey)
-        if let host = hosts.first(where: { hostID != nil ? $0.id == hostID : $0.name == name }) {
+        if let hostID, let relay = relayIfLANIsOutOfReach(hostID: hostID, name: name) {
+            connect(to: relay)
+        } else if let host = hosts.first(where: { hostID != nil ? $0.id == hostID : $0.name == name }) {
             connect(to: .discovered(host))
         } else if let hostID, allowsRelay, pins.hostIDs.contains(hostID) {
             connect(to: relayTarget(hostID: hostID, name: name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac")))
@@ -227,6 +240,11 @@ extension SessionModel {
         let defaults = UserDefaults.standard
         let hostID = defaults.string(forKey: Self.lastHostIDKey)
         let name = defaults.string(forKey: Self.lastHostNameKey)
+        if let hostID, let relay = relayIfLANIsOutOfReach(hostID: hostID, name: name) {
+            isResuming = true
+            connect(to: relay)
+            return
+        }
         if let host = hosts.first(where: { hostID != nil ? $0.id == hostID : $0.name == name }) {
             isResuming = true
             connect(to: .discovered(host))

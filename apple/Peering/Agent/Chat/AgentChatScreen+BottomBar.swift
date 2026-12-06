@@ -10,12 +10,7 @@ extension AgentChatScreen {
     /// From the screen's edge to the tray, on the sides and at the bottom alike.
     static let trayMargin: CGFloat = 16
 
-    static var homeIndicatorInset: CGFloat {
-        let window = UIApplication.shared.connectedScenes
-            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
-            .first
-        return window?.safeAreaInsets.bottom ?? 0
-    }
+    static var homeIndicatorInset: CGFloat { DeviceScene.bottomInset }
 
     /// The composer is a bottom inset rather than the end of a stack, so the keyboard pushes it up instead of covering it.
     func bottomBar(_ session: RemoteAgentSession) -> some View {

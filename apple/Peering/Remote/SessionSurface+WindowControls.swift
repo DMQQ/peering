@@ -15,8 +15,8 @@ extension SessionSurface {
     static let windowControlsHeight: CGFloat = 32
 
     private static var safeAreaTop: CGFloat {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        return scene?.keyWindow?.safeAreaInsets.top ?? 0
+        SceneInsets.shared.refreshSoon()
+        return SceneInsets.shared.top
     }
 
     /// Close, minimise and zoom as the Mac draws them, on the line just above the window's top left corner, held below the status bar.

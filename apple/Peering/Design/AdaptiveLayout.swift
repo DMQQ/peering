@@ -31,9 +31,15 @@ enum DeviceScene {
     }
 
     /// The width the foldable's outer display reserves down its right edge for the camera hole and the clock. The inner display reserves none.
-    static var trailingInset: CGFloat { window?.windows.first?.safeAreaInsets.right ?? 0 }
+    static var trailingInset: CGFloat {
+        SceneInsets.shared.refreshSoon()
+        return SceneInsets.shared.trailing
+    }
 
-    static var bottomInset: CGFloat { window?.windows.first?.safeAreaInsets.bottom ?? 0 }
+    static var bottomInset: CGFloat {
+        SceneInsets.shared.refreshSoon()
+        return SceneInsets.shared.bottom
+    }
 
     /// Any phone screen that reserves a strip down its right edge (the foldable's), in either orientation, where the clock sits with room under it for a rail.
     /// The screen's shape is checked as well as the inset: any iPhone on its side reports about 59 points on the right for its sensor housing, and without the shape test every ordinary phone in landscape drew its rail in a strip that is not there.

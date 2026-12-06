@@ -178,7 +178,7 @@ extension HomeTab {
                 VStack(spacing: 8) {
                     ForEach(model.hosts) { host in
                         Button {
-                            model.connect(to: .discovered(host))
+                            model.connect(to: model.relayIfLANIsOutOfReach(hostID: host.id) ?? .discovered(host))
                         } label: {
                             hostRow(host)
                         }
