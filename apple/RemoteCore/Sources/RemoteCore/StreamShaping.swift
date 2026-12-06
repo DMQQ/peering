@@ -20,7 +20,10 @@ public enum StreamShaping {
     }
 
     /// Bytes per second the encoder may emit in any one-second window: headroom over the average so a scroll's burst is shaped, not queued.
+    /// Never below one keyframe's worth. Trap: at the 400 kbps floor the window was 75 KB, smaller than a full-screen keyframe, so VideoToolbox dropped every frame after one for seconds; the phone saw no picture, asked for another keyframe and drained the window again.
     public static func peakBytesPerSecond(averageBitsPerSecond: Int) -> Int {
-        averageBitsPerSecond * 3 / 2 / 8
+        max(averageBitsPerSecond * 3 / 2 / 8, minimumPeakBytesPerSecond)
     }
+
+    public static let minimumPeakBytesPerSecond = 150_000
 }

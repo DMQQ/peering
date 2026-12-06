@@ -18,6 +18,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
     static let networkQueueTolerance: Duration = .milliseconds(50)
     /// A smaller queue than the tolerance still counts when it grew on this many decisions running: the trend, not the size, is the early sign.
     static let risingDecisionsToBackOff = 2
+    static let swollenDecisionsToCut = 2
     static let risingQueueFloor: Duration = .milliseconds(30)
     static let risingStep: Duration = .milliseconds(10)
     /// The deepest cut a queue buys, and the gentlest. Within the range the cut follows how far the round trip swelled, so a queue of 350 ms drains instead of lingering.
@@ -33,6 +34,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
     private var decisions = 0
     private var previousQueueDelay: Duration = .zero
     private var risingDecisions = 0
+    private var swollenDecisions = 0
     private var holdRemaining = 0
     private var kneeKbps: Int?
     private var decisionsSinceCut = 0
@@ -70,7 +72,10 @@ public struct QuicRateGovernor: Sendable, Equatable {
         let tolerated = Double(pathBytesPerSecond) * Self.queueTolerance.seconds
         decisions += 1
         let backlogged = reading.backlogBytes > max(16_384, Int(tolerated))
-        let networkQueued = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
+        let swollen = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
+        swollenDecisions = swollen ? swollenDecisions + 1 : 0
+        // Two decisions running, not one: a keyframe's own burst swells a single round trip, and cutting on it halved the rate to the floor after every keyframe, where the next keyframe no longer fit.
+        let networkQueued = swollenDecisions >= Self.swollenDecisionsToCut
         let warmingUp = decisions <= Self.warmUpDecisions
         let rising = noteQueueTrend(reading)
         let queued = !warmingUp && (backlogged || networkQueued || rising)
@@ -78,6 +83,9 @@ public struct QuicRateGovernor: Sendable, Equatable {
         let next: Int
         if queued {
             next = cut(reading)
+        } else if swollen, !warmingUp {
+            // Not yet a queue, but no reason to climb into one either.
+            next = targetKbps
         } else if holdRemaining > 0 {
             holdRemaining -= 1
             next = targetKbps
@@ -105,6 +113,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
         decisionsSinceCut = 0
         holdRemaining = Self.holdDecisions
         risingDecisions = 0
+        swollenDecisions = 0
         var share = Self.gentlestCut
         if reading.minimumRoundTrip > .zero, reading.roundTrip > reading.minimumRoundTrip {
             share = min(Self.gentlestCut, max(Self.deepestCut, reading.minimumRoundTrip.seconds / reading.roundTrip.seconds))

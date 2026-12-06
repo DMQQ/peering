@@ -35,5 +35,7 @@ struct StreamShapingTests {
 
     @Test func peakIsOneAndAHalfTimesTheAverageInBytes() {
         #expect(StreamShaping.peakBytesPerSecond(averageBitsPerSecond: 8_000_000) == 1_500_000)
+        // At the floor the window still holds a full-screen keyframe.
+        #expect(StreamShaping.peakBytesPerSecond(averageBitsPerSecond: 400_000) == 150_000)
     }
 }
