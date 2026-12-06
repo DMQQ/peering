@@ -29,6 +29,8 @@ public final class QuicSession: @unchecked Sendable {
         set { lock.withLock { _parityGroup = newValue } }
     }
     private var _parityGroup = VideoChunk.parityGroupSize
+    /// Since when the datagram queue has held something, under `lock`.
+    private var datagramBacklogSince: ContinuousClock.Instant?
 
     public init(connection: QuicConnection, isClient: Bool) {
         self.connection = connection
@@ -93,6 +95,26 @@ public final class QuicSession: @unchecked Sendable {
     }
 
     /// About 40 ms of the path's measured capacity, so the wait tracks the link rather than a constant.
+    /// A datagram queue that has not emptied for this long holds sound and pointer moves that are already late. A byte threshold missed sound alone: three seconds of it is smaller than any sensible floor.
+    static let liveDatagramStaleAfter: Duration = .milliseconds(200)
+
+    private func liveDatagramsAreStale(now: ContinuousClock.Instant) -> Bool {
+        let backlogged = connection.datagramBacklogBytes > 0
+        return lock.withLock {
+            guard backlogged else {
+                datagramBacklogSince = nil
+                return false
+            }
+            guard let since = datagramBacklogSince else {
+                datagramBacklogSince = now
+                return false
+            }
+            guard now - since > Self.liveDatagramStaleAfter else { return false }
+            datagramBacklogSince = now
+            return true
+        }
+    }
+
     private func datagramBacklogLimitLocked() -> Int {
         let bandwidth = connection.pathSample?.bandwidthBytesPerSecond ?? 0
         return min(2_000_000, max(32_768, Int(bandwidth / 25)))
@@ -124,6 +146,9 @@ public final class QuicSession: @unchecked Sendable {
     }
 
     private func sendAsDatagrams(_ frame: Frame) -> Bool {
+        if frame.kind == .audioFrame || frame.kind == .directCommand, liveDatagramsAreStale(now: .now) {
+            connection.purgeQueuedLiveDatagrams()
+        }
         let limit = connection.maxDatagramPayload ?? 1200
         let whole = FrameEncoder.encode(frame)
         if whole.count <= limit { return connection.sendDatagram(whole) }

@@ -29,6 +29,15 @@ final class QuicPacer {
         waiting = []
     }
 
+    var isEmpty: Bool { waiting.isEmpty }
+
+    /// Everything still waiting, now: at a close, pacing only delays the CONNECTION_CLOSE behind packets the cancel would then throw away.
+    func writeAll() {
+        let all = waiting
+        waiting = []
+        for item in all { write(item.packet) }
+    }
+
     private func drain() {
         let horizon = DispatchTime.now().uptimeNanoseconds + UInt64(Self.slack.components.attoseconds / 1_000_000_000)
         // Strictly in order: a later packet is never written before an earlier one that is still waiting.

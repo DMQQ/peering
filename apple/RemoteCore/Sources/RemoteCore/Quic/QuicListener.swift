@@ -116,14 +116,18 @@ public final class QuicListener: @unchecked Sendable {
     public func cancel() {
         queue.async { [self] in
             guard !closed else { return }
-            closed = true
-            for entry in entries.values {
+            // The closes go out before `closed` is set, which the pacer checks; and every link is told, or the phones hear nothing until their watchdogs and the Mac's waiting sends never finish.
+            let stopping = Array(entries.values)
+            for entry in stopping {
                 entry.timer?.cancel()
                 entry.connection.close(reason: "listener stopped")
                 flush(entry)
+                entry.pacer?.writeAll()
             }
+            closed = true
             entries = [:]
             byID = [:]
+            for entry in stopping { entry.link.closed() }
             housekeeping?.cancel()
             for port in ports.values { port.source?.cancel() }
             ports = [:]
@@ -218,7 +222,9 @@ public final class QuicListener: @unchecked Sendable {
             paths: { [weak self] in
                 guard let self, let entry = entryBox.entry as? Entry else { return nil }
                 return pathSockets(for: entry)
-            }
+            },
+            hasPacedPackets: { (entryBox.entry as? Entry)?.pacer?.isEmpty == false },
+            writePacedNow: { (entryBox.entry as? Entry)?.pacer?.writeAll() }
         ), peerAddress: peer)
         let entry = Entry(connection: connection, link: link, source: source)
         entryBox.entry = entry

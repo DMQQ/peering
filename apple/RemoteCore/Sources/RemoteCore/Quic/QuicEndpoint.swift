@@ -162,6 +162,15 @@ public final class QuicEndpoint: @unchecked Sendable {
         rearmTimer()
     }
 
+    /// Call on `queue`.
+    var hasPacedPackets: Bool { !pacer.isEmpty }
+
+    /// Call on `queue`.
+    func writePacedNow() {
+        guard !closed else { return }
+        pacer.writeAll()
+    }
+
     public func cancel() {
         queue.async { [self] in
             guard !closed else { return }

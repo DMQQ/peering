@@ -16,6 +16,10 @@ public final class QuicFrameLink: @unchecked Sendable {
         let cancel: @Sendable () -> Void
         /// The socket-side half of ``PathContext``; runs on `queue`. Nil when the carrier cannot move paths.
         var paths: (@Sendable () -> PathSockets?)?
+        /// Whether packets are still waiting in the pacer; runs on `queue`.
+        var hasPacedPackets: @Sendable () -> Bool = { false }
+        /// Writes the pacer's packets at once; runs on `queue`.
+        var writePacedNow: @Sendable () -> Void = {}
     }
 
     /// What a path mover needs from the socket under a link, on the carrier's queue.
@@ -42,6 +46,7 @@ public final class QuicFrameLink: @unchecked Sendable {
     private var _onClose: (@Sendable (String?) -> Void)?
     private var _onEstablished: (@Sendable () -> Void)?
     private var announcedEstablished = false
+    private var reportedClosed = false
     /// Frames already split from bytes handed to ``send(bytes:completion:)``, which may cut a frame in two.
     private var outgoingDecoder = FrameDecoder()
     /// Frames sent before the first packet created the session; sent the moment it exists.
@@ -131,7 +136,9 @@ public final class QuicFrameLink: @unchecked Sendable {
                     sendProbe: { endpoint.sendProbe(to: $0) },
                     takeProbeReplies: { endpoint.takeProbeReplies() }
                 )
-            }
+            },
+            hasPacedPackets: { [weak endpoint] in endpoint?.hasPacedPackets ?? false },
+            writePacedNow: { [weak endpoint] in endpoint?.writePacedNow() }
         )
         endpoint.onActivity = { [weak self] connection in self?.activity(on: connection) }
         endpoint.onFlushed = { [weak self] in self?.afterFlush() }
@@ -190,16 +197,37 @@ public final class QuicFrameLink: @unchecked Sendable {
 
     public var isEstablished: Bool { lock.withLock { session }?.connection.isEstablished ?? false }
 
+    /// Lets what was sent before it leave first, up to ``closeDrainLimit``, then sends the close at once and reports it here.
+    /// A fixed 0.2 s cancel lost both on a slow or capped link: quiche emits only the close once one is queued, and the pacer still held the last frames (the phone's "forget me" among them) when the cancel threw them away.
     public func close(reason: String = "closed") {
-        if let session = lock.withLock({ session }) {
-            // Flushed first, on the queue the earlier sends scheduled their flush on: quiche emits only the close once one is queued, so a frame still in its buffer (the phone's "forget me" before it leaves) was lost.
-            carrier.queue.async { [carrier] in
-                carrier.flush()
-                session.connection.close(reason: reason)
-                carrier.flush()
-            }
+        let session = lock.withLock { session }
+        carrier.queue.async { [self] in
+            guard let session else { return closed() }
+            drainThenClose(session, reason: reason, deadline: .now + Self.closeDrainLimit, graceUntil: nil)
         }
-        carrier.queue.asyncAfter(deadline: .now() + 0.2) { [carrier] in carrier.cancel() }
+    }
+
+    static let closeDrainLimit: Duration = .seconds(3)
+
+    /// On the carrier's queue. Drained means quiche took every frame and the pacer wrote every packet; one round trip more lets a lost last packet be repaired.
+    private func drainThenClose(_ session: QuicSession, reason: String, deadline: ContinuousClock.Instant, graceUntil: ContinuousClock.Instant?) {
+        carrier.flush()
+        let now = ContinuousClock.now
+        var grace = graceUntil
+        if grace == nil, session.unsentBytes == 0, !carrier.hasPacedPackets() {
+            let roundTrip = session.connection.pathSample?.roundTrip ?? .milliseconds(100)
+            grace = now + min(roundTrip, .milliseconds(500))
+        }
+        if now < deadline, grace.map({ now < $0 }) ?? true, !session.connection.isClosed {
+            carrier.queue.asyncAfter(deadline: .now() + .milliseconds(20)) { [self] in
+                drainThenClose(session, reason: reason, deadline: deadline, graceUntil: grace)
+            }
+            return
+        }
+        session.connection.close(reason: reason)
+        carrier.flush()
+        carrier.writePacedNow()
+        closed()
     }
 
     /// What quiche measures about the path, and the datagrams it has not sent yet: what the picture's bitrate is set from.
@@ -296,7 +324,9 @@ public final class QuicFrameLink: @unchecked Sendable {
     }
 
     func closed() {
-        let (handler, session, held) = lock.withLock { () -> ((@Sendable (String?) -> Void)?, QuicSession?, [(frame: Frame, completion: QuicSession.Completion?)]) in
+        let (handler, session, held) = lock.withLock { () -> ((@Sendable (String?) -> Void)?, QuicSession?, [(frame: Frame, completion: QuicSession.Completion?)])? in
+            guard !reportedClosed else { return nil }
+            reportedClosed = true
             let handler = _onClose
             let held = early
             early = []
@@ -304,7 +334,7 @@ public final class QuicFrameLink: @unchecked Sendable {
             _onFrame = nil
             _onEstablished = nil
             return (handler, session, held)
-        }
+        } ?? (nil, nil, [])
         let error = QuicFrameLink.Closed()
         session?.failWaiting(error)
         for item in held { item.completion?(error) }

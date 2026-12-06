@@ -233,6 +233,16 @@ public final class QuicConnection: @unchecked Sendable {
 
     // MARK: - Datagrams
 
+    /// Drops queued sound and pointer datagrams. After a blackout or behind a full bottleneck they would play and move seconds late, and hold the picture's backlog gate shut while they went.
+    public func purgeQueuedLiveDatagrams() {
+        lock.withLock {
+            quiche_conn_dgram_purge_outgoing(connection) { bytes, length in
+                guard let bytes, length > 4 else { return false }
+                return bytes[4] == MessageKind.audioFrame.rawValue || bytes[4] == MessageKind.directCommand.rawValue
+            }
+        }
+    }
+
     /// Queues one unreliable datagram. False when it does not fit or the queue is full; it is never retried.
     @discardableResult
     public func sendDatagram(_ bytes: Data) -> Bool {
