@@ -82,14 +82,15 @@ struct QuicRateGovernorTests {
         #expect(governor.targetKbps == 8_000)
     }
 
-    @Test("a round trip swelling far past the path's minimum backs off though the Mac's own queue is empty")
+    @Test("a round trip swelling far past the path's minimum backs off though the Mac's own queue is empty, by how far it swelled")
     func aFillingNetworkBufferBacksOff() {
         var governor = warmedUp(8_000)
         let changed = governor.decide(.init(
             ceilingKbps: 30_000, backlogBytes: 0, deliveryRateBytesPerSecond: 1_000_000, bandwidthBytesPerSecond: 4_000_000,
             roundTrip: .milliseconds(400), minimumRoundTrip: .milliseconds(135)
         ))
-        #expect(changed == 5_600)
+        // 135 / 400 is below the deepest cut, so half; the delivered rate alone (5 600) would have cut less.
+        #expect(changed == 4_000)
     }
 
     @Test("an ordinary wobble in the round trip keeps climbing")
@@ -99,6 +100,73 @@ struct QuicRateGovernorTests {
             ceilingKbps: 30_000, backlogBytes: 0, deliveryRateBytesPerSecond: 1_000_000, bandwidthBytesPerSecond: 0,
             roundTrip: .milliseconds(180), minimumRoundTrip: .milliseconds(135)
         ))
+        #expect(governor.targetKbps > 8_000)
+    }
+
+    private func swollen(_ roundTripMilliseconds: Int, delivered: UInt64 = 1_000_000, bandwidth: UInt64 = 0, minimum: Int = 53) -> QuicRateGovernor.Reading {
+        .init(
+            ceilingKbps: 30_000, backlogBytes: 0, deliveryRateBytesPerSecond: delivered, bandwidthBytesPerSecond: bandwidth,
+            roundTrip: .milliseconds(roundTripMilliseconds), minimumRoundTrip: .milliseconds(minimum)
+        )
+    }
+
+    @Test("a deep queue is cut by its depth even when the delivered rate is a stale peak that names the old capacity")
+    func aStalePeakDoesNotSetTheCut() {
+        var governor = warmedUp(7_921)
+        // The phone log's episode: 11.6 Mbit/s still reported as delivered, round trip 411 ms against a minimum of 53.
+        _ = governor.decide(swollen(411, delivered: 1_453_375))
+        #expect(governor.targetKbps == 3_960)
+    }
+
+    @Test("after a cut the bitrate holds while the queue drains, then climbs again")
+    func theQueueGetsTimeToDrain() {
+        var governor = warmedUp(8_000)
+        _ = governor.decide(swollen(400))
+        let cut = governor.targetKbps
+        for _ in 0..<QuicRateGovernor.holdDecisions { _ = governor.decide(swollen(55)) }
+        #expect(governor.targetKbps == cut)
+        _ = governor.decide(swollen(55))
+        #expect(governor.targetKbps > cut)
+    }
+
+    @Test("the capacity estimate cannot jump past where congestion last hit")
+    func theEstimateRespectsTheKnee() {
+        var governor = warmedUp(8_000)
+        _ = governor.decide(swollen(400))
+        for _ in 0..<QuicRateGovernor.holdDecisions { _ = governor.decide(swollen(55)) }
+        // 2.5 MB/s would be 12 000 kbps at 60 %, well past the 7 200 the overload was at.
+        _ = governor.decide(swollen(55, bandwidth: 2_500_000))
+        #expect(governor.targetKbps <= 7_200)
+    }
+
+    @Test("above the knee the climb is cautious, and the knee is forgotten after a while")
+    func theClimbIsSlowNearTheKneeAndTheKneeExpires() {
+        var governor = warmedUp(8_000)
+        _ = governor.decide(swollen(400))
+        for _ in 0..<(QuicRateGovernor.holdDecisions + 12) { _ = governor.decide(swollen(55)) }
+        let nearKnee = governor.targetKbps
+        _ = governor.decide(swollen(55))
+        #expect(governor.targetKbps <= Int(Double(nearKnee) * QuicRateGovernor.cautiousClimb) + 50)
+        for _ in 0..<QuicRateGovernor.kneeLifetimeDecisions { _ = governor.decide(swollen(55, bandwidth: 2_500_000)) }
+        #expect(governor.targetKbps > 7_200)
+    }
+
+    @Test("a queue growing on two decisions running backs off before it passes the tolerance")
+    func aRisingQueueBacksOffEarly() {
+        var governor = warmedUp(8_000)
+        // Minimum 120 ms: the tolerance is 60 ms, and the queue grows 35 then 48 ms, under it both times.
+        _ = governor.decide(swollen(155, minimum: 120))
+        #expect(governor.targetKbps > 8_000)
+        _ = governor.decide(swollen(168, minimum: 120))
+        #expect(governor.targetKbps < 8_000)
+    }
+
+    @Test("a single bump in the round trip is not a trend")
+    func oneBumpIsNotATrend() {
+        var governor = warmedUp(8_000)
+        _ = governor.decide(swollen(95))
+        _ = governor.decide(swollen(60))
+        _ = governor.decide(swollen(95))
         #expect(governor.targetKbps > 8_000)
     }
 }

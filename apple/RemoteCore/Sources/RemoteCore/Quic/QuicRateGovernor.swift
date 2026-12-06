@@ -15,7 +15,26 @@ public struct QuicRateGovernor: Sendable, Equatable {
     static let warmUpDecisions = 3
     /// Round trip above the path's minimum by more than this means a buffer somewhere on the path is filling: the Mac's own queue stays empty while a phone network's grows.
     static let networkQueueTolerance: Duration = .milliseconds(50)
+    /// A smaller queue than the tolerance still counts when it grew on this many decisions running: the trend, not the size, is the early sign.
+    static let risingDecisionsToBackOff = 2
+    static let risingQueueFloor: Duration = .milliseconds(30)
+    static let risingStep: Duration = .milliseconds(10)
+    /// The deepest cut a queue buys, and the gentlest. Within the range the cut follows how far the round trip swelled, so a queue of 350 ms drains instead of lingering.
+    static let deepestCut = 0.5
+    static let gentlestCut = 0.85
+    /// Decisions after a cut with no climb, so the queue it left can drain before the next probe.
+    static let holdDecisions = 4
+    /// Where congestion hit, as a share of the rate it hit at; the climb is slow from here to the knee's expiry.
+    static let kneeShare = 0.9
+    static let kneeLifetimeDecisions = 40
+    /// Growth per decision above the knee.
+    static let cautiousClimb = 1.03
     private var decisions = 0
+    private var previousQueueDelay: Duration = .zero
+    private var risingDecisions = 0
+    private var holdRemaining = 0
+    private var kneeKbps: Int?
+    private var decisionsSinceCut = 0
 
     public private(set) var targetKbps: Int
 
@@ -52,24 +71,61 @@ public struct QuicRateGovernor: Sendable, Equatable {
         let backlogged = reading.backlogBytes > max(16_384, Int(tolerated))
         let networkQueued = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
         let warmingUp = decisions <= Self.warmUpDecisions
-        let queued = !warmingUp && (backlogged || networkQueued)
+        let rising = noteQueueTrend(reading)
+        let queued = !warmingUp && (backlogged || networkQueued || rising)
 
         let next: Int
         if queued {
-            // Below what was actually delivered, and never above where it already was.
-            let delivered = Int(Double(reading.deliveryRateBytesPerSecond) * 8 / 1000 * Self.backoffShare)
-            next = min(targetKbps, max(Self.floorKbps, delivered > 0 ? delivered : targetKbps / 2))
+            next = cut(reading)
+        } else if holdRemaining > 0 {
+            holdRemaining -= 1
+            next = targetKbps
         } else {
-            // The capacity estimate lets a clear path be used within a second instead of climbing for fifteen.
-            let estimate = Int(Double(reading.bandwidthBytesPerSecond) * 8 / 1000 * Self.estimateShare)
-            // While a queue would be ignored, only a measurement raises the rate: a blind climb on a path never seen can flood it.
-            let climbed = warmingUp ? targetKbps : Int(Double(targetKbps) * Self.climb) + 100
-            next = min(ceiling, max(climbed, estimate))
+            next = climbed(reading, warmingUp: warmingUp)
         }
         let previous = targetKbps
         targetKbps = min(ceiling, max(Self.floorKbps, next))
         // Small steps are not worth reconfiguring the encoder for.
         return abs(targetKbps - previous) * 20 >= previous ? targetKbps : nil
+    }
+
+    /// True once the queue has grown on enough decisions running to be called a trend.
+    private mutating func noteQueueTrend(_ reading: Reading) -> Bool {
+        let delay = reading.minimumRoundTrip > .zero ? reading.networkQueueDelay : .zero
+        defer { previousQueueDelay = delay }
+        let growing = delay > Self.risingQueueFloor && delay - previousQueueDelay > Self.risingStep
+        risingDecisions = growing ? risingDecisions + 1 : 0
+        return risingDecisions >= Self.risingDecisionsToBackOff
+    }
+
+    /// Below what the link delivered and by how far the round trip swelled. `delivery_rate` is a windowed peak, so on a link that just got worse it still names the old capacity: the share of the round trip alone brings a deep queue down.
+    private mutating func cut(_ reading: Reading) -> Int {
+        kneeKbps = Int(Double(targetKbps) * Self.kneeShare)
+        decisionsSinceCut = 0
+        holdRemaining = Self.holdDecisions
+        risingDecisions = 0
+        var share = Self.gentlestCut
+        if reading.minimumRoundTrip > .zero, reading.roundTrip > reading.minimumRoundTrip {
+            share = min(Self.gentlestCut, max(Self.deepestCut, reading.minimumRoundTrip.seconds / reading.roundTrip.seconds))
+        }
+        let delivered = Int(Double(reading.deliveryRateBytesPerSecond) * 8 / 1000 * Self.backoffShare)
+        let measuredCap = delivered > 0 ? delivered : targetKbps / 2
+        return max(Self.floorKbps, min(Int(Double(targetKbps) * share), measuredCap))
+    }
+
+    private mutating func climbed(_ reading: Reading, warmingUp: Bool) -> Int {
+        decisionsSinceCut += 1
+        if decisionsSinceCut > Self.kneeLifetimeDecisions { kneeKbps = nil }
+        // The capacity estimate lets a clear path be used within a second instead of climbing for fifteen.
+        var estimate = Int(Double(reading.bandwidthBytesPerSecond) * 8 / 1000 * Self.estimateShare)
+        // While a queue would be ignored, only a measurement raises the rate: a blind climb on a path never seen can flood it.
+        var step = warmingUp ? targetKbps : Int(Double(targetKbps) * Self.climb) + 100
+        if let kneeKbps {
+            // The estimate is a windowed peak too, and jumping to it is how the last overload happened.
+            estimate = min(estimate, kneeKbps)
+            step = targetKbps < kneeKbps ? min(step, kneeKbps) : Int(Double(targetKbps) * Self.cautiousClimb) + 50
+        }
+        return max(step, estimate)
     }
 }
 
