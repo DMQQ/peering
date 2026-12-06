@@ -4,7 +4,7 @@ import Dispatch
 import Foundation
 import RemoteCore
 
-/// Re-sends the last picture once the screen has been still for a moment: a few times, each of which lets the encoder spend bits on the detail it skipped in motion. Without it a still screen keeps whatever the last motion left until the keyframe interval comes round.
+/// Re-sends the last picture once the screen has been still for a moment: a few times, each of which lets the encoder spend bits on the detail it skipped in motion, then once a second for as long as the screen stays still so the client can tell a still screen from a dead link. Without the repeats a still screen keeps whatever the last motion left until the keyframe interval comes round.
 /// The refresh frames are the real last buffer, not synthetic ones (see ``CapturePipeline/idleFramesEnabled``).
 final class IdleRefresh: @unchecked Sendable {
     private let queue = DispatchQueue(label: "pl.dmq.peering.capture.idle-refresh", qos: .userInitiated)
@@ -71,7 +71,25 @@ final class IdleRefresh: @unchecked Sendable {
             if !schedule(repeat: repeatsDone) {
                 stillCopy = Self.copy(of: held)
                 last = nil
+                if stillCopy != nil { scheduleHeartbeat() }
             }
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - held.notedAt.uptimeNanoseconds) / 1_000_000_000
+            refresh(held.frame, CMTimeAdd(held.frame.presentationTime, CMTime(seconds: elapsed, preferredTimescale: 1_000_000)))
+        }
+    }
+
+    /// Call with `lock` held. Sends the private copy again every second until a real frame or ``cancel()`` bumps the generation.
+    private func scheduleHeartbeat() {
+        let scheduledFor = generation
+        queue.asyncAfter(deadline: .now() + .milliseconds(StillPictureRefresh.heartbeatMilliseconds)) { [weak self] in
+            self?.fireHeartbeat(generation: scheduledFor)
+        }
+    }
+
+    private func fireHeartbeat(generation scheduledFor: Int) {
+        lock.withLock {
+            guard scheduledFor == generation, let held = stillCopy else { return }
+            scheduleHeartbeat()
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds - held.notedAt.uptimeNanoseconds) / 1_000_000_000
             refresh(held.frame, CMTimeAdd(held.frame.presentationTime, CMTime(seconds: elapsed, preferredTimescale: 1_000_000)))
         }

@@ -5,6 +5,8 @@ public enum StillPictureRefresh {
     public static let stillnessMilliseconds = 150
     public static let repeatIntervalMilliseconds = 33
     public static let repeatCount = 8
+    /// After the repeats, one more picture this often for as long as the screen stays still. A screen that changes nothing sends no frame, and the phone cannot tell it from a dead link without asking for a keyframe, which at 5K is a burst of megabytes. Must stay under ``PictureWatchdog/silenceBeforeAsking``.
+    public static let heartbeatMilliseconds = 1_000
 
     /// How long to wait before repeat number `index`, counting from zero. `nil` once the sequence is over.
     public static func delayMilliseconds(beforeRepeat index: Int) -> Int? {

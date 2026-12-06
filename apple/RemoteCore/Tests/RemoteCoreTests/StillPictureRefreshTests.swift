@@ -13,4 +13,8 @@ struct StillPictureRefreshTests {
         #expect(StillPictureRefresh.delayMilliseconds(beforeRepeat: 8) == nil)
         #expect(StillPictureRefresh.delayMilliseconds(beforeRepeat: -1) == nil)
     }
+
+    @Test func theHeartbeatOnAStillScreenBeatsTheWatchdogsSilenceLimit() {
+        #expect(Double(StillPictureRefresh.heartbeatMilliseconds) / 1000 < PictureWatchdog.silenceBeforeAsking)
+    }
 }
