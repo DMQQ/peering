@@ -30,8 +30,7 @@ public struct TerminalSessionInfo: Codable, Equatable, Sendable, Identifiable {
 /// No path: it is the listing's path plus this name.
 public struct RemoteDirectoryEntry: Codable, Equatable, Sendable {
     public let name: String
-    /// Whether the entry opens as a folder. True for a symbolic link that points at one, because
-    /// that is the question a tap on the row is asking; ``isSymlink`` is what tells the two apart.
+    /// True for a symbolic link to a folder too; ``isSymlink`` tells the two apart.
     public let isDirectory: Bool
     public let isSymlink: Bool
     public let size: Int64
@@ -60,11 +59,9 @@ extension RemoteDirectoryEntry {
     /// the thing it points at does, so a link would be a run button that fails.
     public var isExecutable: Bool {
         let bits = Array(permissions)
-        // Ten characters: the type, then owner, group and others, three each. Execute is the third
-        // of each group, at 3, 6 and 9.
+        // Type, then owner, group and others; execute is at 3, 6 and 9.
         guard bits.count == 10, bits[0] == "-" else { return false }
-        // `x` is the ordinary spelling; `s` and `t` are setuid, setgid and sticky shown in its place
-        // and appear only where the execute bit is set as well.
+        // `s` and `t` (setuid, setgid, sticky) appear only where the execute bit is set too.
         func isExecuteMark(_ character: Character) -> Bool {
             character == "x" || character == "s" || character == "t"
         }
@@ -111,17 +108,13 @@ public enum TerminalRequest: Codable, Equatable, Sendable {
     case readRange(sessionID: UUID, path: String, offset: Int64)
     /// Zips a folder on the Mac so it can be downloaded as one file; answered by ``TerminalEvent/archiveReady(sessionID:folder:archivePath:totalBytes:)``.
     case archiveFolder(sessionID: UUID, path: String)
-    /// The size is declared up front, so a Mac that will not take a file that large can say so
-    /// cheaply, and the file is not replaced until ``writeChunk(sessionID:path:data:isLast:)`` says
-    /// the last piece arrived.
-    /// `md5` is the whole file's checksum, lowercase hex; a Mac that predates it ignores the field, and a
-    /// client that omits it gets no verification.
+    /// The size is declared up front so a Mac can refuse cheaply; the file is replaced only once
+    /// ``writeChunk(sessionID:path:data:isLast:)`` says the last piece arrived. `md5` is lowercase
+    /// hex of the whole file; omitting it skips verification.
     case beginWrite(sessionID: UUID, path: String, totalBytes: Int, md5: String? = nil)
     case writeChunk(sessionID: UUID, path: String, data: Data, isLast: Bool)
     case changeFile(sessionID: UUID, operation: RemoteFileOperation)
-    /// The phone's APNs device token, sent once when the session becomes ready and again if it
-    /// changes. The host stores it per client and uses it to wake the phone when a terminal needs
-    /// attention and the phone is not reachable over the control channel.
+    /// The phone's APNs token, sent at ready and on change, so the host can wake an unreachable phone when a terminal needs attention.
     case registerPushToken(Data)
 }
 
@@ -146,12 +139,9 @@ public enum TerminalEvent: Codable, Equatable, Sendable {
     /// the same order without agreeing on how to compare strings. `truncated` says the host's entry
     /// cap was reached and there is more on disk than was sent.
     case directory(sessionID: UUID, path: String, entries: [RemoteDirectoryEntry], truncated: Bool)
-    /// Chunked because this shares the control channel with every keystroke, and a single large
-    /// frame is a long write that input queues behind. `totalBytes` is the size on disk, so offset
-    /// plus length is what says a file was cut short.
-    ///
-    /// `kind` rides on every piece rather than only the first, the client's buffer not being a
-    /// preview until it knows whether it holds text or a picture.
+    /// Chunked because a large frame on the control channel queues every keystroke behind it.
+    /// `totalBytes` is the size on disk, so offset plus length says a file was cut short.
+    /// `kind` rides on every piece, since the client cannot preview until it knows text from picture.
     case fileContents(
         sessionID: UUID,
         path: String,
@@ -174,9 +164,7 @@ public enum TerminalEvent: Codable, Equatable, Sendable {
     /// Not ``browseFailure``, which is a file that could not be read and clears the panel; the right
     /// answer to a failed save is to leave the editor open on the text the user still has.
     case writeFailure(sessionID: UUID, path: String, message: String)
-    /// `path` is the path the client sent, echoed back rather than reconstructed, because a client
-    /// holding a path it built cannot recognise an answer spelled differently. For a rename that is
-    /// the old path.
+    /// `path` echoes what the client sent (the old path for a rename), since a client cannot recognise an answer spelled differently.
     case fileOperationDone(sessionID: UUID, path: String, note: String)
     case fileOperationFailure(sessionID: UUID, path: String, message: String)
     case failed(sessionID: UUID?, message: String)

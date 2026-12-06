@@ -68,8 +68,7 @@ struct HostPickerView: View {
                     compactTabs
                 }
             } else {
-                // A bottom toolbar does not move with a minimizing tab bar. There is no native
-                // accessory before iOS 26, so older systems deliberately show no substitute.
+                // No native accessory before iOS 26, so older systems deliberately show no substitute.
                 compactTabs
             }
         }

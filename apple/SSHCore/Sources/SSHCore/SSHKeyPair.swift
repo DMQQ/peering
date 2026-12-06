@@ -2,39 +2,9 @@ import Citadel
 import Crypto
 import Foundation
 
-/// Every case carries the sentence the editor shows: a public key pasted for a private one, and a passphrase-protected key, are what a generic "invalid key" would send users hunting for.
-public enum SSHKeyError: Error, Sendable, Equatable {
-    /// Not a private key block at all; the likeliest cause is pasting the public half.
-    case notAPrivateKey
-    case malformed(String)
-    /// Citadel has no ECDSA signing, so a pasted `ecdsa-sha2-nistp256` key has no way in however well-formed.
-    case unsupportedAlgorithm(String)
-    /// Encrypted with a cipher other than the two Citadel implements, or a bcrypt cost it refuses.
-    case unsupportedFormat(String)
-    case passphraseNeeded
-    case passphraseWrong
-
-    public var message: String {
-        switch self {
-        case .notAPrivateKey:
-            return "That is not a private key. A private key starts with -----BEGIN OPENSSH PRIVATE KEY-----. If you pasted a line starting with ssh-ed25519, that is the public half, which goes on the server rather than here."
-        case .malformed(let reason):
-            return "This key could not be read: \(reason)"
-        case .unsupportedAlgorithm(let name):
-            return "This app can sign with ed25519 and RSA keys. A \(name) key cannot be used here, so it is better not to save one and find out at the next connection."
-        case .unsupportedFormat(let detail):
-            return detail
-        case .passphraseNeeded:
-            return "This key has a passphrase. Type it so the app can unlock the key when it connects."
-        case .passphraseWrong:
-            return "That passphrase did not unlock this key."
-        }
-    }
-}
-
-/// A private key and its public half. The public line is derived once, at creation or import, from the private key's own text (OpenSSH embeds the identical wire blob a server compares against `authorized_keys`), so a screen never parses keys and a new key type cannot drift into "permission denied (publickey)".
-/// Passphrases are stored beside the key in the same Keychain blob (a phone has no ssh-agent), never in the host list.
-/// Citadel implements two ciphers, `aes128-ctr` and `aes256-ctr`, and bcrypt below 32 rounds (`OpenSSH.KDF.init(consuming:)`). `ssh-keygen`'s default (`aes256-ctr`, 16 rounds) works; `-Z aes256-gcm@openssh.com` and `-a 40` do not, and are refused at paste time rather than failing mid-handshake.
+/// A private key and its public half. The public line is derived once from the private key's own text (OpenSSH embeds the wire blob a server compares against `authorized_keys`), so a screen never parses keys.
+/// The passphrase lives in the same Keychain blob (a phone has no ssh-agent), never in the host list.
+/// Citadel opens only `aes128-ctr`/`aes256-ctr` with bcrypt below 32 rounds, so `-Z aes256-gcm@openssh.com` or `-a 40` keys are refused at paste time rather than failing mid-handshake.
 public struct SSHKeyPair: Codable, Sendable, Equatable {
     public let privateKey: String
     public let publicKey: String
@@ -261,52 +231,5 @@ public struct SSHKeyPair: Codable, Sendable, Equatable {
         return trimmed.isEmpty
             ? "\(algorithm) \(encoded)"
             : "\(algorithm) \(encoded) \(trimmed)"
-    }
-}
-
-/// `uint32 length` then that many bytes; every read past the end throws rather than trapping, with bounds checked before slicing.
-private struct SSHRawReader {
-    private let bytes: [UInt8]
-    private var offset = 0
-
-    init(_ bytes: [UInt8]) {
-        self.bytes = bytes
-    }
-
-    mutating func readBytes(_ count: Int) throws -> [UInt8] {
-        guard count >= 0, offset + count <= bytes.count else {
-            throw SSHKeyError.malformed("it ends earlier than its own lengths say")
-        }
-        defer { offset += count }
-        return Array(bytes[offset..<(offset + count)])
-    }
-
-    mutating func readByte() throws -> UInt8 {
-        guard offset < bytes.count else {
-            throw SSHKeyError.malformed("it ends earlier than its own lengths say")
-        }
-        defer { offset += 1 }
-        return bytes[offset]
-    }
-
-    mutating func readUInt32() throws -> UInt32 {
-        guard offset + 4 <= bytes.count else {
-            throw SSHKeyError.malformed("it ends earlier than its own lengths say")
-        }
-        let value = UInt32(bytes[offset]) << 24
-            | UInt32(bytes[offset + 1]) << 16
-            | UInt32(bytes[offset + 2]) << 8
-            | UInt32(bytes[offset + 3])
-        offset += 4
-        return value
-    }
-
-    mutating func readString() throws -> [UInt8] {
-        let length = Int(try readUInt32())
-        guard length >= 0, offset + length <= bytes.count else {
-            throw SSHKeyError.malformed("it ends earlier than its own lengths say")
-        }
-        defer { offset += length }
-        return Array(bytes[offset..<(offset + length)])
     }
 }

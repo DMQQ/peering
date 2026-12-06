@@ -1,10 +1,3 @@
-//
-//  Item.swift
-//  Peering
-//
-//  Created by Damian Derlecki on 13/09/2026.
-//
-
 import Foundation
 import SwiftData
 

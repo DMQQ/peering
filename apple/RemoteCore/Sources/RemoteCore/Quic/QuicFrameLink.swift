@@ -7,18 +7,14 @@ private let linkLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 ///
 /// `@unchecked Sendable`: callbacks are guarded by `lock`; the carrier and session are themselves safe to call from any thread.
 public final class QuicFrameLink: @unchecked Sendable {
-    /// What moves this link's packets: a socket of its own (``QuicEndpoint``) or a share of a listener's (``QuicListener``).
+    /// What moves this link's packets: a socket of its own (``QuicEndpoint``) or a share of a listener's (``QuicListener``). Every closure runs on `queue`.
     struct Carrier: Sendable {
         let queue: DispatchQueue
-        /// Sends what the connection has queued; runs on `queue`.
         let flush: @Sendable () -> Void
-        /// Stops carrying this link's packets; runs on `queue`.
         let cancel: @Sendable () -> Void
-        /// The socket-side half of ``PathContext``; runs on `queue`. Nil when the carrier cannot move paths.
+        /// The socket-side half of ``PathContext``. Nil when the carrier cannot move paths.
         var paths: (@Sendable () -> PathSockets?)?
-        /// Whether packets are still waiting in the pacer; runs on `queue`.
         var hasPacedPackets: @Sendable () -> Bool = { false }
-        /// Writes the pacer's packets at once; runs on `queue`.
         var writePacedNow: @Sendable () -> Void = {}
     }
 
@@ -32,16 +28,15 @@ public final class QuicFrameLink: @unchecked Sendable {
         var elsewhereSilence: Duration?
         let knock: (QuicAddress) -> Void
         let refreshRelayBinding: () -> Void
-        /// Nil-equivalents where the carrier cannot ask or hear answers.
         var sendProbe: (QuicAddress) -> Void = { _ in }
         var takeProbeReplies: () -> [QuicAddress] = { [] }
     }
 
-    private let carrier: Carrier
+    let carrier: Carrier
     /// Owned when the link has a socket of its own, so the socket lives as long as the link.
-    private let endpoint: QuicEndpoint?
-    private let lock = NSLock()
-    private var session: QuicSession?
+    let endpoint: QuicEndpoint?
+    let lock = NSLock()
+    var session: QuicSession?
     private var _onFrame: (@Sendable (Frame) -> Void)?
     private var _onClose: (@Sendable (String?) -> Void)?
     private var _onEstablished: (@Sendable () -> Void)?
@@ -54,7 +49,7 @@ public final class QuicFrameLink: @unchecked Sendable {
 
     /// Frames that arrived before anything listened, handed over the moment ``onFrame`` is set: on a LAN the phone's first frames ride the packets that finish the handshake, ahead of the Mac attaching its session.
     private var undelivered: [Frame] = []
-    /// What a peer may make this end hold before anything listens: the opening frames are small, and a stranger who has not said hello yet must not fill memory.
+    /// A stranger who has not said hello yet must not fill memory.
     static let undeliveredLimit = (frames: 64, bytes: 256 * 1024)
 
     public var onFrame: (@Sendable (Frame) -> Void)? {
@@ -198,7 +193,7 @@ public final class QuicFrameLink: @unchecked Sendable {
     public var isEstablished: Bool { lock.withLock { session }?.connection.isEstablished ?? false }
 
     /// Lets what was sent before it leave first, up to ``closeDrainLimit``, then sends the close at once and reports it here.
-    /// A fixed 0.2 s cancel lost both on a slow or capped link: quiche emits only the close once one is queued, and the pacer still held the last frames (the phone's "forget me" among them) when the cancel threw them away.
+    /// A fixed 0.2 s cancel lost the last frames (the phone's "forget me" among them) on a slow link: once a close is queued quiche emits only the close.
     public func close(reason: String = "closed") {
         let session = lock.withLock { session }
         carrier.queue.async { [self] in
@@ -228,47 +223,6 @@ public final class QuicFrameLink: @unchecked Sendable {
         carrier.flush()
         carrier.writePacedNow()
         closed()
-    }
-
-    /// What quiche measures about the path, and the datagrams it has not sent yet: what the picture's bitrate is set from.
-    public var pathSample: QuicConnection.PathSample? { lock.withLock { session }?.connection.pathSample }
-    public var datagramBacklogBytes: Int { lock.withLock { session }?.connection.datagramBacklogBytes ?? 0 }
-
-    // MARK: - Paths
-
-    /// What path work sees on the carrier's queue.
-    public struct PathContext {
-        public let connection: QuicConnection
-        public let local: QuicAddress
-        public let relay: QuicAddress?
-        /// Since any packet last arrived.
-        public let silence: Duration?
-        /// Since a packet last arrived from the relay, and from anywhere else.
-        public let relaySilence: Duration?
-        public let elsewhereSilence: Duration?
-        let sockets: PathSockets
-
-        public func knock(_ address: QuicAddress) { sockets.knock(address) }
-        public func echo(_ address: QuicAddress) { sockets.sendProbe(address) }
-        public func takeProbeReplies() -> [QuicAddress] { sockets.takeProbeReplies() }
-        public func refreshRelayBinding() { sockets.refreshRelayBinding() }
-    }
-
-    /// Runs `work` on the carrier's queue, then sends what it queued. `work` gets nil before the connection exists, or when the carrier cannot move paths.
-    public func onPath(_ work: @escaping @Sendable (PathContext?) -> Void) {
-        carrier.queue.async { [weak self] in
-            guard let self, let connection = lock.withLock({ session })?.connection, let sockets = carrier.paths?() else { return work(nil) }
-            work(PathContext(
-                connection: connection, local: sockets.local, relay: sockets.relay, silence: sockets.silence,
-                relaySilence: sockets.relaySilence, elsewhereSilence: sockets.elsewhereSilence, sockets: sockets
-            ))
-            carrier.flush()
-        }
-    }
-
-    /// Sends this end's packets for `route`'s address through the relay from now on, the relay told where this end is by a bare-token bind. For a phone whose session started on the LAN and is about to move there.
-    public func useRelay(_ route: QuicEndpoint.RelayRoute) {
-        endpoint?.useRelay(route)
     }
 
     // MARK: - On the carrier's queue

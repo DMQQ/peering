@@ -2,7 +2,6 @@ import Foundation
 import PeeringKit
 
 /// App-wide: the relay charges every splice a client ID makes to one counter, so what is left is a sum over every session on every Mac.
-/// `directPathSummary` is here because it too is a reading over every finished session and belongs to no one Mac.
 extension SessionModel {
     /// The authority is `Relay/src/config.rs`; ``RelayPlan`` mirrors it so the bar needs no server. Reading the wrong plan makes the bar lie.
     /// `nil` is an unlimited plan: callers ask `RelayPlan/isUnlimited` rather than comparing numbers.

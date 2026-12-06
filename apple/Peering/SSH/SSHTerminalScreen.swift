@@ -11,20 +11,19 @@ struct SSHTerminalScreen: View {
     /// The saved commands. Owned by the app because the Mac's terminals show the same list.
     @Environment(QuickCommands.self) private var quickCommands
 
-    @AppStorage(PreferenceKeys.hasSeenTourShell) private var hasSeenTourShell = false
-    @AppStorage(PreferenceKeys.hasSeenTourTerminal) private var hasSeenTourTerminal = false
+    @AppStorage(PreferenceKeys.hasSeenTourShell) var hasSeenTourShell = false
+    @AppStorage(PreferenceKeys.hasSeenTourTerminal) var hasSeenTourTerminal = false
 
-    @State private var command = ""
+    @State var command = ""
     /// Not @FocusState: the field is a UITextField owning its responder status, and SwiftUI clears a @FocusState no .focused() claimed.
-    @State private var inputFocused = false
-    /// The last size sent, so a layout pass that did not actually change the number of cells does
-    /// not send a window-change request the server has to answer for nothing.
+    @State var inputFocused = false
+    /// The last size sent, so a layout pass that changed no cell count sends no window-change request.
     @State private var lastColumns = 0
     @State private var lastRows = 0
     @State private var stickToBottom = true
     @State private var isEditingQuickCommands = false
 
-    @State private var isBrowsing = false
+    @State var isBrowsing = false
 
     @State private var isShowingForwards = false
 
@@ -37,7 +36,7 @@ struct SSHTerminalScreen: View {
         if model.hasBrokenForward(on: terminal.host) { return ColorPalette.caution }
         return model.hasRunningForward(on: terminal.host) ? ColorPalette.accent : .secondary
     }
-    @State private var showsHiddenFiles = false
+    @State var showsHiddenFiles = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -220,183 +219,6 @@ struct SSHTerminalScreen: View {
         return rendered
     }
 
-    // MARK: - Tabs
-
-    private var tabStrip: some View {
-        // The shell this screen is, not the model's current one: each shell has its own screen.
-        TabStrip(items: model.openShells, selection: terminal.id) { open, isSelected in
-            chip(open, isSelected: isSelected)
-        } accessory: {
-            TerminalModeButton(isBrowsing: isBrowsing) { toggleBrowsing() }
-                .padding(.top, 11)
-                .padding(.trailing, 8)
-        }
-    }
-
-    private var dueTours: [Tour] {
-        var due: [Tour] = []
-        if !hasSeenTourShell { due.append(.shell) }
-        if !hasSeenTourTerminal { due.append(.terminal) }
-        return due
-    }
-
-    private func chip(_ open: SSHTerminal, isSelected: Bool) -> some View {
-        TabChip(
-            isSelected: isSelected,
-            onSelect: { model.selectedTerminalID = open.id },
-            onClose: { model.requestClose(open) },
-            // With several shells to the same host, ending one from the toolbar just showed another identical one.
-            closeLabel: String(localized: "End \(open.title)")
-        ) {
-            Circle()
-                .fill(statusTint(open))
-                .frame(width: 6, height: 6)
-        } name: {
-            TabName(
-                text: open.title,
-                isSelected: isSelected,
-                colour: isSelected ? ColorPalette.ink : Color.secondary
-            )
-        }
-    }
-
-    private func statusTint(_ open: SSHTerminal) -> Color {
-        switch open.phase {
-        case .connecting: return ColorPalette.caution
-        case .live: return .green
-        case .ended: return ColorPalette.danger
-        }
-    }
-
-    /// A session that has ended takes no input; live controls would write into a dead socket.
-    private var canType: Bool {
-        if case .ended = terminal.phase { return false }
-        return true
-    }
-
-    private var hairline: some View {
-        Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-    }
-
-    // MARK: - Browsing
-
-    private var browsingPath: String? {
-        model.browsingPath(for: terminal.id)
-    }
-
-    private var folder: String { browsingPath ?? "" }
-
-    private var canMake: Bool { canType && browsingPath != nil }
-
-    /// In place of the terminal, never over it: the log carries the keyboard-focus tap, and the PTY-size reader lives on the log so swapping keeps the change guard a no-op.
-    private var browsing: some View {
-        VStack(spacing: 0) {
-            if let preview = model.filePreview, preview.terminalID == terminal.id {
-                FilePreviewPanel(
-                    preview: preview,
-                    failure: model.browseFailure(preview.path, sessionID: terminal.id),
-                    isSaving: model.isSavingFile,
-                    saveFailure: model.saveFailure,
-                    onRevealPath: { reveal($0) },
-                    onClose: { model.closePreview() },
-                    onSave: { model.saveFile($0, sessionID: terminal.id) }
-                )
-            } else {
-                FileBrowserPanel(
-                    path: browsingPath,
-                    directory: model.directory(browsingPath, sessionID: terminal.id),
-                    isLoading: model.isLoadingDirectory(browsingPath, sessionID: terminal.id),
-                    // An ended shell refuses browse requests, so say so rather than spin. An upload failure uses the folder's own failure slot.
-                    failure: canType
-                        ? (model.uploadFailure
-                            ?? model.browseFailure(browsingPath, sessionID: terminal.id))
-                        : String(localized: "This shell has ended. Open a new shell to browse the server's files."),
-                    showsHidden: showsHiddenFiles,
-                    onToggleHidden: { showsHiddenFiles.toggle() },
-                    onOpen: { open($0) },
-                    onNavigate: { navigate(to: $0) },
-                    onRevealPath: { reveal($0) },
-                    onReload: {
-                        guard canType else { return }
-                        model.listDirectory(browsingPath, sessionID: terminal.id)
-                    },
-                    // Absent while the shell has ended: there is no connection to send anything down.
-                    onUpload: canType
-                        ? { model.uploadFile($0, sessionID: terminal.id) }
-                        : nil,
-                    // An account without file transfer gets the dimmed plan-badged button; nil is a shell that has ended, where a run has nothing to type into.
-                    onRun: canType ? { run($0) } : nil,
-                    // SFTP has no Trash: say so, since Delete on a Mac is recoverable.
-                    deleteHint: String(localized: "This cannot be undone on the server."),
-                    // Absent until the folder resolves: `.` would be wherever the server started the shell, not the folder on screen.
-                    onCreate: canMake
-                        ? { model.createEntry($0, kind: $1, in: folder, sessionID: terminal.id) }
-                        : nil,
-                    onRename: canMake
-                        ? { model.renameEntry($0, to: $1, in: folder, sessionID: terminal.id) }
-                        : nil,
-                    onDelete: canMake
-                        ? { model.deleteEntry($0, in: folder, sessionID: terminal.id) }
-                        : nil,
-                    isChanging: model.isChangingFile,
-                    changeFailure: model.changeFailure,
-                    aboveSearch: AnyView(browseControls)
-                )
-            }
-        }
-    }
-
-    /// The interrupt key is on it because browsing does not stop a runaway command and the key strip is hidden in this mode.
-    private var browseControls: some View {
-        FileBrowseBar(
-            isEnabled: canType,
-            onInterrupt: { model.send(Data("\u{03}".utf8), to: terminal) },
-            onEscape: { model.send(Data("\u{1B}".utf8), to: terminal) },
-            onTab: { model.send(Data("\t".utf8), to: terminal) }
-        )
-    }
-
-    private func toggleBrowsing() {
-        withAnimation(Motion.tap) { isBrowsing.toggle() }
-        if isBrowsing {
-            // Asked on every entry since the folder may have changed; not from an ended shell, where the refusal would land on a browser nobody can reload.
-            if canType { model.listDirectory(browsingPath, sessionID: terminal.id) }
-        } else {
-            model.closePreview()
-        }
-    }
-
-    private func open(_ entry: RemoteDirectoryEntry) {
-        let path = childPath(entry.name, of: browsingPath)
-        if entry.isDirectory {
-            navigate(to: path)
-        } else {
-            model.previewFile(path, sessionID: terminal.id)
-        }
-    }
-
-    /// Runs in the current shell: an SSH session here has one shell, so there is no second to open. The panel already holds the confirmation.
-    private func run(_ entry: RemoteDirectoryEntry) {
-        let path = childPath(entry.name, of: browsingPath)
-        model.send(Data((ShellPath.runCommand(for: path) + "\r").utf8), to: terminal)
-        withAnimation(Motion.tap) { isBrowsing = false }
-    }
-
-    /// The cd goes in as bytes, not through the command field. `cd --` and quoting because a path is data (a folder named `-P` or `; rm -rf ~`).
-    private func navigate(to path: String) {
-        model.setBrowsingPath(path, for: terminal.id)
-        model.listDirectory(path, sessionID: terminal.id)
-        model.send(Data("cd -- \(ShellPath.quoted(path))\r".utf8), to: terminal)
-    }
-
-    /// Back to the terminal too, since the field is not on screen while browsing. Quoted so the field holds the form that runs on Return.
-    private func reveal(_ path: String) {
-        withAnimation(Motion.tap) { isBrowsing = false }
-        model.closePreview()
-        command = ShellPath.quoted(path)
-        inputFocused = true
-    }
-
     // MARK: - Input
 
     private var input: some View {
@@ -409,8 +231,7 @@ struct SSHTerminalScreen: View {
                     isEnabled: canType,
                     onSubmit: submit
                 )
-                // A `UITextField` has no intrinsic height, so the frame is here rather than inside the
-                // representable, and it is the representable's own number.
+                // A `UITextField` has no intrinsic height, so the frame is set here.
                 .frame(height: TerminalCommandField.height)
 
                 if inputFocused {

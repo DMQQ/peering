@@ -21,7 +21,7 @@ struct AgentApprovalSheet: View {
     @State private var picked: [String] = []
 
     var body: some View {
-        // Measured inside a scroll view: measured in a plain stack the content was squeezed to the sheet's own height first, so a long question could never make the sheet taller and was cut off. The scroll view proposes no height, and still scrolls if the ask outgrows the screen.
+        // Measured inside a scroll view: in a plain stack the content was squeezed to the sheet's height first, so a long question was cut off.
         ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             header

@@ -72,7 +72,8 @@ extension HostServer {
         }
     }
 
-    /// The relay says it ended a session for a spent allowance and does not say which. A relayed session that has been heard from in the last few seconds is still carrying traffic, by the relay or around it, so only the quiet ones are ended: waiting out the silence limit left the Mac looking connected to nobody.
+    /// The relay does not say which session it ended, so only relayed sessions quiet for a few seconds are ended
+    /// (waiting out the silence limit left the Mac looking connected to nobody).
     func relayEndedSession(reason: String) {
         queue.async { [self] in
             for session in connections.sessions where session.isAuthorized && session.arrivedThroughRelay && session.silence > Self.relayCutQuietFor {

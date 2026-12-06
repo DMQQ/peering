@@ -6,7 +6,7 @@ public struct AgentClaudeStream {
 
     public private(set) var cliSessionID: String?
 
-    /// What the session has used, as far as the stream has said. Read by the adapter after each line.
+    /// What the session has used, as far as the stream has said.
     public private(set) var usage = AgentUsage()
 
     /// Types this build has already said it does not know, so a chatty unknown does not fill the
@@ -141,9 +141,7 @@ public struct AgentClaudeStream {
     }
 
     private mutating func user(_ json: [String: Any]) -> [AgentStreamEvent.Payload] {
-        // This CLI echoes the prompt it was sent (`--replay-user-messages`). The host writes the
-        // prompt into the transcript when it sends one, for both CLIs alike, so the echo is a
-        // second telling of something already said, not a source.
+        // The prompt echo (`--replay-user-messages`) duplicates what the host already wrote to the transcript.
         if json["isReplay"] as? Bool == true { return [] }
 
         guard let message = json["message"] as? [String: Any] else { return [] }
@@ -216,7 +214,8 @@ public struct AgentClaudeStream {
         }
     }
 
-    /// The chat's own model when it is listed, else the largest window. A turn can also bill a small helper model, and taking whichever entry came first left the window unknown, so the usage bar did not appear.
+    /// The chat's own model when listed, else the largest window: a turn can also bill a small helper model, and
+    /// taking the first entry left the window unknown and hid the usage bar.
     static func contextWindow(in modelUsage: [String: Any]?, model: String?) -> Int? {
         guard let modelUsage else { return nil }
         let window = { (entry: Any?) in (entry as? [String: Any])?["contextWindow"] as? Int }

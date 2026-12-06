@@ -50,18 +50,17 @@ public struct AgentTranscript: Equatable {
     /// transcript begins mid-story rather than pretending it does not.
     public private(set) var truncatedAtFront = false
 
-    /// Kept as it arrives: a card in a list reads it on every streamed event, and finding it by walking the whole conversation each time was most of that cost.
+    /// Cached because list cards read it on every event, and walking the conversation for it was most of that cost.
     public private(set) var latestPlan: [AgentPlanStep]?
 
     /// What each sub-agent did, keyed by the id of the `Task` call that spawned it.
     public private(set) var children: [String: AgentTranscript] = [:]
 
-    /// When a sub-agent's first event arrived here, so a row can say how long it has been running. Replayed history gets the replay's time, which only matters while it is still running.
+    /// When a sub-agent's first event arrived here. Replayed history gets the replay's time.
     public private(set) var startedAt: Date?
 
     private var openReplyID: UUID?
-    /// An approximate total of the text held, kept so trimming does not walk the whole list on
-    /// every token.
+    /// Approximate text held, so trimming does not walk the list on every token.
     private var bytes = 0
 
     public init() {}

@@ -52,10 +52,7 @@ struct OnboardingView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .background { wordsRuler }
-                // It keeps the whole of the swipe area with it. Drawn beside the pages instead of
-                // over them, a frame that is not a page takes the top two thirds of the screen out
-                // of the gesture, and the tour would only be swipeable by the two lines of text it
-                // is about.
+                // Inside the pages so it keeps the swipe area: beside them, the frame would take the top two thirds of the screen out of the gesture.
                 .overlay(alignment: .top) { stage }
 
                 indicator
@@ -103,12 +100,7 @@ struct OnboardingView: View {
         .padding(.bottom, 6)
     }
 
-    /// **Nothing is bought on this page and the links are here anyway.** The rule is about screens
-    /// where a subscription is sold, and this one only chooses between four plans: the button under
-    /// it says "Start using Peering". But it shows four prices and a monthly/yearly switch, which
-    /// is the whole of what makes a screen look like one where money is about to change hands, and
-    /// "strictly not required" is a bad bet when being wrong costs a rejection and being right
-    /// costs a row of caption text.
+    /// **Nothing is bought here and the links are here anyway:** the page shows prices, which is enough to look like a sales screen to App Review.
     var legalLinks: some View {
         VStack(spacing: 6) {
             HStack(spacing: 18) {
@@ -148,11 +140,7 @@ struct OnboardingView: View {
                     stageHeight = height
                 }
 
-            // Held because the stage above them takes whatever is left: without it the shortest
-            // page's title sits a line lower than the tallest page's, and swiping the tour moves
-            // the heading up and down by the difference. A minimum rather than a fixed height, so
-            // a longer body, the reader's own text size, in the end, grows the text instead of
-            // being cut off by it.
+            // A minimum height, or the shortest page's title sits lower than the tallest's and swiping moves the heading. A minimum so larger text grows rather than being cut off.
             VStack(alignment: .leading, spacing: 18) {
                 heading(page.title, lit: lit)
                     .opacity(shown ? 1 : 0)
@@ -183,10 +171,7 @@ struct OnboardingView: View {
         .padding(.bottom, 6)
     }
 
-    /// It costs the page 22% of its brightness (see ``Sheen/paint`` for why that is the effect's
-    /// price rather than a taste), and it is only drawn on the page being looked at. The `TabView`
-    /// builds this page's neighbours, and a sweep running behind two pages nobody can see is three
-    /// timelines for one effect.
+    /// It costs the page 22% of its brightness (see ``Sheen/paint``), and is drawn only on the page being looked at: the `TabView` builds neighbours too.
     func heading(_ title: String, lit: Bool) -> some View {
         Text(title)
             .font(DisplayFont.display(.largeTitle))
@@ -216,9 +201,7 @@ struct OnboardingView: View {
         .accessibilityHidden(true)
     }
 
-    /// The contents are taken away for one frame before being animated in, and the frame matters:
-    /// setting the flag to `false` and `true` in the same update animates from `true` to `true`,
-    /// which is no animation at all and is how this kind of stagger usually ends up doing nothing.
+    /// The contents are taken away for one frame before animating in: setting the flag `false` and `true` in one update animates from `true` to `true`, which is nothing.
     func revealContent() {
         guard !reduceMotion else {
             contentVisible = true
@@ -280,10 +263,7 @@ struct OnboardingView: View {
         }
     }
 
-    /// A page swiped in has already been seen arriving, it moved, and it did it under the user's
-    /// finger, so its contents are left alone. A page the button moves to arrives with the whole
-    /// screen sliding sideways, and the contents coming up inside it afterwards is the difference
-    /// between turning a page and watching the page that was already there be replaced.
+    /// A page swiped in was already seen arriving under the finger, so its contents are left alone; a page the button moves to brings its contents up afterwards.
     func advance() {
         guard !isLast else {
             Analytics.onboardingCompleted()

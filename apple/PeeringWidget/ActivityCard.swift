@@ -5,13 +5,12 @@ struct ActivityCard: View {
     let symbol: String
     let tone: ActivityTone
     let name: String
-    /// The state in words, with any count folded in: "Connected · 3 shells".
-    /// One string, not a status and a chip: on a narrow phone the tail truncates, costing the count rather than the state.
+    /// The state with any count folded in ("Connected · 3 shells"), one string so a narrow phone truncates the count, not the state.
     let status: String
     /// Nil until there is something to time; the system advances the clock from it.
     var startedAt: Date?
     var action: ActivityCardAction?
-    /// Set where the state is the point (an agent chat): the status line gets this glyph and the tone's colour, and the tile is tinted with it, so the states differ by more than a dot.
+    /// Set where the state is the point (an agent chat): tints the status line and the tile in the tone's colour.
     var statusSymbol: String?
 
     var work: [SessionActivityAttributes.ContentState.Work] = []
@@ -27,10 +26,10 @@ struct ActivityCard: View {
     static let tileCorner = tile * 0.286
     static let tileGlyph = tile * 0.405
 
-    /// The width the clock is pinned to: seven glyphs for `1:23:45`. A fixed box, not a maximum, because it decides where the text ends.
+    /// Seven glyphs for `1:23:45`; a fixed box, not a maximum, because it decides where the text ends.
     static let timerWidth: CGFloat = 68
 
-    /// What the card is filled with and the dot's ring is drawn in. Heavy: over a bright wallpaper `.secondary` text read as a grey ghost at 55%.
+    /// Heavy because over a bright wallpaper `.secondary` text read as a grey ghost at 55%.
     static let backgroundTint = Color.black.opacity(0.7)
 
     var body: some View {
@@ -123,7 +122,6 @@ struct ActivityCard: View {
 
                     Spacer(minLength: 8)
 
-                    // Nothing in the pending case, and the row does not move.
                     if let startedAt {
                         Text(startedAt, style: .timer)
                             .font(.body.monospacedDigit())
@@ -158,71 +156,6 @@ struct ActivityCard: View {
                     }
                 }
             }
-        }
-    }
-}
-
-/// One reading on the card: a small glyph and label over a value, which may be a live clock.
-struct ActivityFact: Identifiable {
-    enum Value {
-        case text(String)
-        case since(Date)
-    }
-
-    let id: String
-    let symbol: String
-    let label: String
-    let value: Value
-}
-
-private struct FactTile: View {
-    let fact: ActivityFact
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label(fact.label, systemImage: fact.symbol)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1)
-            valueText
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.92))
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-        }
-    }
-
-    @ViewBuilder
-    private var valueText: some View {
-        switch fact.value {
-        case .text(let text): Text(text)
-        case .since(let date): Text(date, style: .time)
-        }
-    }
-}
-
-/// A session's state, as the colour of the dot on its tile.
-///
-/// The colours are copies of `ColorPalette`'s (`Peering/Design/Theme.swift`), which this target cannot link.
-enum ActivityTone {
-    case live
-    case pending
-    case lost
-    /// A turn that ended well: the app's one accent blue, so it reads apart from the green of work in progress.
-    case finished
-
-    var tint: Color {
-        switch self {
-        case .live: return .green
-        case .pending: return Color(red: 0.97, green: 0.75, blue: 0.35)
-        case .lost: return Color(red: 0.98, green: 0.45, blue: 0.40)
-        case .finished: return Color(red: 0.40, green: 0.65, blue: 1.0)
         }
     }
 }
@@ -269,72 +202,5 @@ private extension View {
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .background(.white.opacity(0.18), in: Capsule())
-    }
-}
-
-/// An agent's own plan under the card: how far along it is and the step it is on.
-struct ActivityCardPlan {
-    let done: Int
-    let total: Int
-    let stepNumber: Int?
-    let step: String?
-}
-
-struct PlanBar: View {
-    let plan: ActivityCardPlan
-    var tone: ActivityTone?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            PlanSegments(done: plan.done, total: plan.total, current: tone?.tint)
-            HStack(spacing: 6) {
-                if let number = plan.stepNumber {
-                    Text("Step \(number) of \(plan.total)")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-                if let step = plan.step {
-                    Text(step)
-                        .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.55))
-                        .lineLimit(1)
-                }
-            }
-        }
-    }
-}
-
-/// Done steps bright, the one in hand half, the rest faint; a long plan is one bar.
-struct PlanSegments: View {
-    let done: Int
-    let total: Int
-    /// The step in hand takes the card's state colour when it has one, so a plan waiting on you reads as waiting.
-    var current: Color?
-
-    private func segment(_ index: Int) -> AnyShapeStyle {
-        if index < done { return AnyShapeStyle(.white.opacity(0.85)) }
-        if index == done { return current.map { AnyShapeStyle($0.opacity(0.9)) } ?? AnyShapeStyle(.white.opacity(0.4)) }
-        return AnyShapeStyle(.white.opacity(0.14))
-    }
-
-    var body: some View {
-        if total <= 14 {
-            HStack(spacing: 4) {
-                ForEach(0..<total, id: \.self) { index in
-                    Capsule()
-                        .fill(segment(index))
-                        .frame(height: 5)
-                }
-            }
-        } else {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.14))
-                    Capsule().fill(.white.opacity(0.85))
-                        .frame(width: geometry.size.width * CGFloat(done) / CGFloat(max(total, 1)))
-                }
-            }
-            .frame(height: 4)
-        }
     }
 }

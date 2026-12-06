@@ -84,7 +84,7 @@ extension HomeTab {
                 }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Only ever the resting height: it used to grow to centre the header and snap back at the fold, which made the fold jump. The hero's position is its own offset.
+        // Only ever the resting height: growing it to centre the header made the fold jump. The hero's position is its own offset.
         .frame(height: Hero.height, alignment: .topLeading)
         .padding(.top, Hero.topGap)
         // Taken off the mark's middle rather than the block's: the mark is all there is for the first half second, and centring the block would put the mark above the screen's middle.

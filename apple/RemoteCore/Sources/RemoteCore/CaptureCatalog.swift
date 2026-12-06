@@ -1,0 +1,56 @@
+import CoreGraphics
+import Foundation
+
+/// The full set of capture sources the host offers, pushed atomically so a client never sees entries it cannot select.
+public struct CaptureCatalog: Codable, Sendable, Equatable {
+    /// Bounded because every entry carries an icon of up to ``maximumIconByteCount``; applied with `prefix`, so an overflow drops by alphabet.
+    public static let maximumInstalledApplicationCount = 250
+    public let displays: [CaptureSourceDescriptor]
+    public let applications: [CaptureSourceDescriptor]
+    public let windows: [CaptureSourceDescriptor]
+    public let installedApplications: [InstalledApplicationDescriptor]
+    public let spaceInfo: SpaceInfo?
+
+    public init(
+        displays: [CaptureSourceDescriptor] = [],
+        applications: [CaptureSourceDescriptor] = [],
+        windows: [CaptureSourceDescriptor] = [],
+        installedApplications: [InstalledApplicationDescriptor] = [],
+        spaceInfo: SpaceInfo? = nil
+    ) {
+        self.displays = displays
+        self.applications = applications
+        self.windows = windows
+        self.installedApplications = Array(installedApplications.prefix(Self.maximumInstalledApplicationCount))
+        self.spaceInfo = spaceInfo
+    }
+
+    public var all: [CaptureSourceDescriptor] { displays + applications + windows }
+
+    public func descriptor(for source: CaptureSource) -> CaptureSourceDescriptor? {
+        all.first { $0.source == source }
+    }
+
+    /// A defensive view for clients receiving a catalogue from an older or custom host which may put
+    /// a running bundle in both sections.
+    public var installedApplicationsNotRunning: [InstalledApplicationDescriptor] {
+        let runningBundleIDs = Set(applications.compactMap(\.bundleIdentifier))
+        return installedApplications.filter { !runningBundleIDs.contains($0.bundleIdentifier) }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case displays, applications, windows, installedApplications, spaceInfo
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        displays = try values.decodeIfPresent([CaptureSourceDescriptor].self, forKey: .displays) ?? []
+        applications = try values.decodeIfPresent([CaptureSourceDescriptor].self, forKey: .applications) ?? []
+        windows = try values.decodeIfPresent([CaptureSourceDescriptor].self, forKey: .windows) ?? []
+        installedApplications = Array((try values.decodeIfPresent(
+            [InstalledApplicationDescriptor].self,
+            forKey: .installedApplications
+        ) ?? []).prefix(Self.maximumInstalledApplicationCount))
+        spaceInfo = try values.decodeIfPresent(SpaceInfo.self, forKey: .spaceInfo)
+    }
+}

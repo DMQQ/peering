@@ -38,11 +38,7 @@ extension SessionSurface {
         .padding(ChromeMetrics.edgeInset)
     }
 
-    /// **The regions are given up by hand, and this is the only moment that can.** A reported region
-    /// outlives the view that reported it, so the rectangles left behind by rails that are no longer
-    /// drawn are bands across the picture where nothing happens at all: the canvas refuses those
-    /// touches, and the controls that would have taken them are gone. See
-    /// ``chromeFramePresence(_:into:when:)``.
+    /// Regions are cleared by hand here: a reported region outlives its view, and the rails' leftovers would be dead bands across the picture. See ``chromeFramePresence(_:into:when:)``.
     func enterImmersive() {
         openPanel = nil
         chromeFrames = [:]
@@ -59,15 +55,8 @@ extension SessionSurface {
             immersiveEscape
         } else if isLandscape || DeviceScene.isBookShaped {
             ZStack(alignment: .top) {
-                // Pinned to the top rather than centred. The rails grew a button each, and a
-                // centred rail reaches far enough down that the pointer pad, which lives in
-                // the bottom corner the thumb rests on, would land on top of the bottom
-                // button and swallow its taps.
-                //
-                // Inside the safe area, deliberately. iOS reports *symmetric* landscape insets
-                // whether or not the sensor housing is actually on that side, so the two edges
-                // cannot be treated differently without guessing; content that ignores them runs
-                // under the housing, which is a button the user can see and cannot press.
+                // Pinned to the top: a centred rail reaches down far enough for the pointer pad to cover its bottom button.
+                // Inside the safe area: iOS reports symmetric landscape insets whichever side the sensor housing is on, so ignoring them puts buttons under it.
                 VStack(spacing: 0) {
                     HStack(alignment: .top, spacing: ChromeMetrics.panelGap) {
                         if !DeviceScene.isBookShaped {
@@ -99,11 +88,7 @@ extension SessionSurface {
                     Spacer(minLength: 0)
                 }
 
-                // **Capped at the space between the rails**, and it needs the cap: the pill hugs its
-                // contents, and one of those contents is the source's own name, a window's title,
-                // which on this Mac is a terminal's 74-character status line. Left alone the bar grew
-                // until it was drawn over both rails and the buttons under them. See
-                // ``SessionSurface/statusBarWidthCap(in:)``.
+                // Capped at the space between the rails: the pill hugs a window title, which can be 74 characters, and grew over both rails. See ``SessionSurface/statusBarWidthCap(in:)``.
                 statusBar(availableWidth: available.width)
                     .frame(maxWidth: statusBarWidthCap(in: available.width))
                     .frame(maxWidth: .infinity, alignment: DeviceScene.isBookShaped ? .leading : .center)
@@ -113,11 +98,7 @@ extension SessionSurface {
                     SessionTabs(chromeFrames: $chromeFrames)
                 }
 
-                // The panel comes *before* the bottom row in this stack, not after it. Both are
-                // bottom-anchored by the spacer above, so a panel added below the row pushed the
-                // row up the screen, and the row is the pointer and the keys around it, which
-                // then landed under the buttons in the rail. Adding it above means the panel
-                // grows up over the picture and the controls it belongs to stay where they are.
+                // The panel comes before the bottom row: below it, it pushed the pointer and keys up under the rail's buttons.
                 ZStack(alignment: .bottom) {
                     HStack(alignment: .bottom, spacing: ChromeMetrics.panelGap) {
                         ScrollWheelView(
@@ -145,12 +126,7 @@ extension SessionSurface {
 
                     applicationDock
                 }
-                // Anchored to the bottom by the frame, not by the spacer above. A spacer only
-                // holds a column down while there is room to spare: the moment a panel made the
-                // contents taller than the screen the spacer collapsed to nothing, and this
-                // whole stack, which the enclosing ZStack aligns to the *top*, slid up the
-                // screen with it. The panel ended up at the top and the pointer off the bottom.
-                // An alignment pins the bottom edge whatever the content does.
+                // Anchored by the frame, not the spacer: a panel taller than the screen collapsed the spacer and slid this top-aligned stack up.
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 // The foldable's home-indicator inset is empty black under the controls; they run to the edge like the rail does.
                 .ignoresSafeArea(.container, edges: DeviceScene.hasReservedStrip && !model.showKeyboard ? .bottom : [])
@@ -158,10 +134,7 @@ extension SessionSurface {
             .overlay(alignment: .topTrailing) {
                 if DeviceScene.hasReservedStrip { reservedStripRail(available: available) }
             }
-            // On the stack itself rather than on the strip, because the strip is not always
-            // there and this is the thing that has to notice. A strip that has gone without its
-            // region being taken back leaves a band across the top of the picture that swallows
-            // every touch aimed at the Mac. See ``chromeFramePresence(_:into:when:)``.
+            // On the stack, not the strip: a strip that went without its region taken back left a band that swallowed every touch. See ``chromeFramePresence(_:into:when:)``.
             .chromeFramePresence(
                 .sessionTabs,
                 into: $chromeFrames,
@@ -173,21 +146,13 @@ extension SessionSurface {
                 when: applicationDockIsOffered
             )
         } else {
-            // Two layers, and the order between them is the whole of the arrangement. The pointer
-            // is on the screen's own centre, which is the middle of the picture, so it is drawn
-            // *under* the panel rather than over it. An overlay, which is what put it above
-            // everything before, would have had a hundred-point disc swallowing the middle of any
-            // panel the user opened, with its own controls unreachable underneath.
+            // The pointer sits at the screen's centre, so it is drawn under the panel; as an overlay it covered any open panel's controls.
             ZStack(alignment: .bottom) {
                 if !model.showKeyboard {
                     portraitPointer
                         .reportChromeFrame(.pointer, into: $chromeFrames)
                         .tourAnchor(.screenPointer)
-                    // Centred across and sitting on the dock, rather than on the screen's own
-                    // centre. `maxHeight: .infinity` with no alignment centres its content, so
-                    // this filled the screen and put the joystick in the middle of both axes,
-                    // the one place on a phone that no thumb can reach comfortably, and half a
-                    // screen away from the bar it belongs to.
+                    // On the dock, centred across: `maxHeight: .infinity` alone put the joystick mid-screen, where no thumb reaches.
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .padding(.bottom, dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap)
 

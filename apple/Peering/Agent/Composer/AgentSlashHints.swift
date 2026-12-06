@@ -34,7 +34,6 @@ extension SlashSuggestion {
     }
 }
 
-/// The suggestions with what each one does.
 struct AgentSlashList: View {
     let items: [SlashSuggestion]
     let pick: (SlashSuggestion) -> Void

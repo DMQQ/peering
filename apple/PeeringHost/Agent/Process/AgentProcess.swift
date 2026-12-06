@@ -78,7 +78,7 @@ final class AgentProcess: @unchecked Sendable {
         try? stderrPipe.fileHandleForWriting.close()
     }
 
-    /// Closes stdin first (stream-json CLIs exit cleanly on EOF), then signals the whole process group: a CLI's tool calls and servers are its grandchildren, and signalling the child alone leaves them running.
+    /// Closes stdin first (stream-json CLIs exit on EOF), then signals the whole process group: signalling the child alone leaves its tool calls and servers running.
     func stop() {
         if closesInputToStop { try? stdinPipe.fileHandleForWriting.close() }
         let grace: TimeInterval = closesInputToStop ? 3 : 0

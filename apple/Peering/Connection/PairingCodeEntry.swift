@@ -97,7 +97,7 @@ struct PairingCodeEntry: View {
     private var scanner: some View {
         NavigationStack {
             PairingCodeScanner { payload in
-                // **`false` rather than a bare `return`.** The scanner retires itself on a code it has taken, and it used to decide that before this ran: one wrong code in frame, and the camera went on showing a live picture that it would never report anything from again. Refusing here leaves it armed, and the sentence is what stops a refusal from looking like a broken camera.
+                // **`false` rather than a bare `return`:** it keeps the scanner armed after a wrong code; a scanner that retired itself left a live picture that reported nothing.
                 guard let scannedCode = PairingPayload.code(from: payload) else {
                     scanNote = String(localized: "That is not a pairing code. Point the camera at the code shown on your Mac.")
                     return false

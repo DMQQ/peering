@@ -34,8 +34,7 @@ extension PaywallView {
                 case .free:
                     return String(localized: "Your free relay time for today is used up. Upgrade to connect from anywhere without limits.")
                 case .relay, .pro:
-                    // Unreachable as the app is wired: paid plans are unlimited and never metered,
-                    // so the relay cannot refuse one for quota. True rather than blank.
+                    // Unreachable as wired (paid plans are never metered), but true rather than blank.
                     return String(localized: "The relay counted this connection against a quota your plan does not have. Try again, and tell us if it keeps happening.")
                 }
             case .upgrade:
@@ -56,9 +55,7 @@ extension PaywallView {
                 case .free:
                     return String(localized: "\(left) left today. When it runs out, reaching a Mac on another network stops until the allowance comes back. Pro removes the limit.")
                 case .relay, .pro:
-                    // Unreachable as the app is wired: paid plans are unlimited, so
-                    // ``SessionModel/relaySecondsRemainingEstimate`` is `nil` for them and nothing
-                    // can construct this reason. True rather than blank.
+                    // Unreachable as wired (no estimate exists for a paid plan), but true rather than blank.
                     return String(localized: "\(left) left of today's relay time.")
                 }
             }

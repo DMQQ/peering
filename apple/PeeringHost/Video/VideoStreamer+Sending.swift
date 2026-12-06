@@ -10,10 +10,8 @@ extension VideoStreamer {
             return
         }
 
-// The lane the picture is on is written last, because it is the one whose acceptance resumes the
-// pump. A lane being probed with keyframes is written first and told as well: a keyframe from a new
-// stream cannot be decoded against the previous stream's parameter sets, so those probes would be
-// pictures the client fails on rather than evidence it can use.
+        // The picture's lane goes last, since its acceptance resumes the pump. A probed lane needs the
+        // description too, or its keyframes cannot be decoded.
         let planned = lock.withLock { () -> (targets: [(lane: Lane, payloads: [Data])], generation: Int) in
             currentConfig = config
             let (carrying, probed) = lanesLocked(fallback: peer)
@@ -97,8 +95,7 @@ extension VideoStreamer {
                         if frame.isKeyframe { self._stats.keyframesSent += 1 }
                     case .audio(let frame):
                         self._stats.audioFramesSent += 1
-// Counted here rather than at the encoder for the same reason the video bytes are: a frame that was
-// offered but never left is not bandwidth.
+        // Counted on send: a frame that never left is not bandwidth.
                         self._stats.audioBytesSent += frame.samples.count + EncodedAudioFrame.headerSize
                     case .audioConfig:
                         break
@@ -143,8 +140,7 @@ extension VideoStreamer {
         return primaryLaneLocked()
     }
 
-/// Where a description has to go: the lane carrying the picture, and the lane being probed while the
-/// picture is somewhere else.
+    /// The lane carrying the picture, and the lane being probed while the picture is elsewhere.
     func lanesLocked(fallback peer: PeerConnection) -> (carrying: Lane, probed: Lane?) {
         let primary = primaryLaneLocked() ?? .peer(peer)
         guard transport == .control else { return (primary, nil) }
@@ -166,8 +162,7 @@ extension VideoStreamer {
         return peer.map(Lane.peer)
     }
 
-/// Encodes one item into what it becomes on one lane. Call with `lock` held: the chunk identity is
-/// shared state, and two frames must not be given the same one.
+    /// Call with `lock` held: two frames must not get the same chunk identity.
     func payloadsLocked(for item: Outgoing, on lane: Lane) -> [Data] {
         switch item {
         case .video(let frame):

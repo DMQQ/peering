@@ -7,11 +7,7 @@ extension SessionSurface {
     @ViewBuilder
     /// `connectedWidth` is set when the panel is the upper half of the portrait tray: the tray draws the one glass, so the panel draws none and takes the dock's width.
     func floatingPanel(_ available: CGSize, isLandscape: Bool, connectedWidth: CGFloat? = nil) -> some View {
-        // `alignment: .bottom` on every one of these, and it is load-bearing rather than tidy.
-        // `maxHeight` makes a view *flexible* up to that height, so a panel whose contents are
-        // shorter than the ceiling, the shortcuts panel nearly always, grows to the ceiling and
-        // centres its contents inside it. Bottom-aligned, the frame is still the ceiling but the
-        // panel sits at the bottom of it, which is where a panel belongs.
+        // `alignment: .bottom` is load-bearing: `maxHeight` makes a short panel grow to the ceiling, and bottom alignment keeps it sitting at the bottom.
         if let panel = openPanel {
             // The panel's own height when its contents fit under the ceiling; the scrolling, ceiling-high one only when they do not.
             CeilingLayout(ceiling: ceiling(available, isLandscape)) {
@@ -128,10 +124,7 @@ extension SessionSurface {
 
     static let panelWidth: CGFloat = 520
 
-    /// One place, because two things ask: the panel opening, and a session coming up while the panel
-    /// is already on screen. Neither host keeps these pictures for long, they are taken on demand
-    /// and pruned against the sources the Mac is offering now, so a reconnect to a Mac that has
-    /// been relaunched in between is a grid of outlines until something asks again.
+    /// Two callers: the panel opening, and a session coming up with the panel already open. Hosts take these pictures on demand and prune them, so a relaunched Mac shows outlines until asked again.
     func stopWatchingSourcePictures() {
         model.send(.watchSourceThumbnails(false))
     }
@@ -146,20 +139,14 @@ extension SessionSurface {
 
     static let desktopRefreshInterval: Duration = .seconds(4)
 
-    /// **Not ``askForSourcePictures()``.** That one also asks for a photograph of every window the
-    /// Mac is offering, which is a capture per window. Window pictures do not go stale while the
-    /// panel is up unless something changes on the Mac, and every window event there invalidates
-    /// them anyway; the desktops are the ones that change under the user, and they are what a tile
-    /// in this grid is drawn from.
+    /// Not ``askForSourcePictures()``, which captures every window too: only the desktops change under the user while the panel is up.
     func askForFreshDesktops() {
         guard openPanel == .sources else { return }
         guard let info = model.catalog?.spaceInfo, SourcesPanel.showsDesktops(info) else { return }
         model.send(.refreshSpacePreviews)
     }
 
-    /// Shortcuts is exempt and always will be, whatever the setting says: its buttons are momentary
-    /// key presses rather than choices, and a panel that shut after every keystroke would have to
-    /// be reopened for the next one.
+    /// Shortcuts is exempt whatever the setting: its buttons are momentary key presses, and closing after each would need a reopen per keystroke.
     func closePanelAfterSelection() {
         guard hidesPanelAfterSelect else { return }
         withAnimation(Motion.settle) { openPanel = nil }

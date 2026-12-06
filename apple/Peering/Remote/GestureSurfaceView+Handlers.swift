@@ -16,12 +16,9 @@ extension GestureSurfaceView {
         defer { if isEnding { ignoresCurrentGesture = false } }
         guard !ignoresCurrentGesture else { return }
 
-        // The end of the gesture is not skipped along with its movement. A drag that began
-        // before the pinch did has already put the Mac's button down, and a release that never
-        // follows is a button held down on someone else's Mac until they notice.
+        // The end is not skipped with the movement: a drag begun before the pinch has the Mac's button down, and needs its release.
         if isPinching {
-            // The movement is dropped rather than saved up. A translation accumulated during the
-            // pinch would land in one jump the moment the pinch ended and this drag resumed.
+            // Dropped, not saved up, or it would land in one jump when the pinch ended.
             gesture.setTranslation(.zero, in: self)
             guard isEnding, !interactionMode.oneFingerDragPansCanvas else { return }
             handlers?.onTouchUp(point)
@@ -38,9 +35,7 @@ extension GestureSurfaceView {
 
         switch gesture.state {
         case .began:
-            // The press is posted *after* the move, and the ordering is load-bearing on the
-            // host: `mouseDown` is injected at the position of the last move it saw, so a
-            // click that overtook its own move would land wherever the cursor happened to be.
+            // The press goes after the move: the host injects `mouseDown` at the last move's position.
             handlers?.onTouchDown(point)
         case .changed:
             handlers?.onTouchMove(point)
@@ -51,9 +46,7 @@ extension GestureSurfaceView {
         }
     }
 
-    /// `.failed` is deliberately not a drop. A press that failed is one that never lifted anything
-    /// the finger moved, or came up too soon, and telling the screen that a tile was let go when
-    /// none was picked up would be a message about a gesture that did not happen.
+    /// `.failed` is not a drop: nothing was picked up.
     @objc func handleMosaicLift(_ gesture: UILongPressGestureRecognizer) {
         let point = gesture.location(in: self)
         switch gesture.state {
@@ -70,21 +63,12 @@ extension GestureSurfaceView {
 
     @objc func handleTap(_ gesture: UITapGestureRecognizer) {
         let point = gesture.location(in: self)
-        // **A tap on the picture closes an open panel, and goes no further.** The panel covers part
-        // of the picture, so a tap beside it is a tap on something only half visible; it is read
-        // as "put this away". The keyboard is the exception and stays open: tapping a text field
-        // on the Mac is how typing starts, and a first tap that only put the keyboard away was the
-        // reason this used to be off for everything. The expanded pill closes too, but that tap
-        // still reaches the Mac.
+        // A tap on the picture closes an open panel and goes no further. The keyboard is the exception, since tapping a Mac text field is how typing starts. The expanded pill closes too, but that tap still reaches the Mac.
         guard !CanvasGeometry.isBlocked(point, regions: blockedRegions) else { return }
 
         if handlers?.onPictureTap() == true { return }
 
-        // **A mosaic comes before the mode guard, and that is not an oversight.** Selecting a
-        // tile sends no input: it asks the Mac for that one source, which is the same kind of
-        // command as opening a panel or choosing from the sources list, and both of those work
-        // in observe mode. What observe mode refuses is *touching* the Mac, and this is the app
-        // deciding what to show rather than a finger landing on a window.
+        // The mosaic comes before the observe-mode guard: selecting a tile asks for a source and sends no input.
         if isMosaicShowing {
             handlers?.onMosaicTap(point)
             return
@@ -117,9 +101,7 @@ extension GestureSurfaceView {
             || gesture.state == .cancelled
             || gesture.state == .failed
 
-        // During a pinch the simultaneous pan recognizer is the single owner of shared finger
-        // movement. The pinch recognizer below applies scale only; letting both callbacks pan
-        // would apply the same centroid delta twice (the visible rightward snap).
+        // During a pinch the simultaneous pan recognizer alone owns finger movement; both panning applied the centroid delta twice (a visible snap).
         if !suppressTwoFingerPanUntilEnd,
            isPinching || pinch.state == .began || pinch.state == .changed {
             let movement = gesture.translation(in: self)
@@ -168,8 +150,7 @@ extension GestureSurfaceView {
     @objc func handleMultiFingerSwipe(_ gesture: UIPanGestureRecognizer) {
         switch gesture.state {
         case .began:
-            // Toggling `isEnabled` cancels a recogniser, which ends the Mac's held button or the
-            // scroll the first fingers started; touches already down are not handed back to it.
+            // Toggling `isEnabled` cancels a recogniser, ending the Mac's held button or scroll; touches already down are not handed back.
             for recognizer in [oneFingerPan, twoFingerPan, pinch, secondaryPress] {
                 recognizer.isEnabled = false
                 recognizer.isEnabled = true
@@ -227,8 +208,7 @@ extension GestureSurfaceView {
     @objc func handlePinch(_ gesture: UIPinchGestureRecognizer) {
         // **A pinch resizes the picture, in every mode.**
 
-        // Set before the chrome check below, so a pinch that begins over a panel still owns its
-        // two fingers and does not scroll the Mac behind the panel.
+        // Set before the chrome check, so a pinch begun over a panel does not scroll the Mac behind it.
         switch gesture.state {
         case .began:
             pinchIgnoresChrome = CanvasGeometry.isBlocked(

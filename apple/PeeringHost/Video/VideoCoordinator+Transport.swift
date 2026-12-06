@@ -7,7 +7,7 @@ import RemoteCore
 import os
 
 extension VideoCoordinator {
-/// A viewer dropped frames and is waiting for a recovery point; the next encoded frame is a keyframe.
+    /// A viewer dropped frames and is waiting for a recovery point; the next encoded frame is a keyframe.
     func setParityGroup(_ group: Int) {
         streamer.setParityGroup(group)
     }
@@ -24,7 +24,7 @@ extension VideoCoordinator {
         pipeline.refreshSpacePreviews()
     }
 
-/// A source this Mac has been asked for and cannot capture, so the catalogue stops offering it.
+    /// A source this Mac has been asked for and cannot capture, so the catalogue stops offering it.
     func markUncapturable(_ source: CaptureSource) {
         pipeline.markUncapturable(source)
     }
@@ -45,7 +45,6 @@ extension VideoCoordinator {
         await pipeline.snapshot(maxWidth: maxWidth)
     }
 
-/// Applies a stream-quality change requested by the client.
     func setStreamQuality(fps: Int, bitrateKbps: Int) {
         if let framesPerSecond = StreamQualityLimits.clampedFramesPerSecond(fps) {
             lock.withLock { requestedFramesPerSecond = framesPerSecond }
@@ -65,19 +64,16 @@ extension VideoCoordinator {
         pipeline.setBitrate(bitrateKbps * 1000)
     }
 
-/// Moves video between the transport the client prefers and the control channel.
+    /// Moves video between the transport the client prefers and the control channel.
     func setVideoTransport(_ request: VideoTransportRequest, clientKey: Data?, controlPeer: PeerConnection) {
         let served = lock.withLock { audience.served }
         if let served, let clientKey, served.peerPublicKey != clientKey {
-// Somebody else's picture. A session is served by one client at a time, and redirecting the stream to
-// a second one on that client's say-so is the one thing the authorization check on a video connection
-// exists to prevent.
+            // Somebody else's picture: redirecting it on a second client's say-so is what video authorization prevents.
             coordinatorLog.notice("refused a video transport request from a client that is not being served")
             return
         }
         guard served != nil else {
-// Nothing to move. A client with no video peer at all is one whose video connection never arrived,
-// which is a different failure with a different message already on its screen.
+            // No video peer means the video connection never arrived, a failure already reported on its screen.
             coordinatorLog.notice("refused a video transport request: no video client is attached")
             return
         }
@@ -101,7 +97,6 @@ extension VideoCoordinator {
         }
     }
 
-/// Opens the relay's datagram path for a client that asked for it.
     func enableVideoDatagrams(clientKey: Data?, relay: RelaySession, announcesCandidates: Bool, controlBridge: RelayControlBridge?) -> Data? {
         let served = lock.withLock { audience.served }
         if let served, let clientKey, served.peerPublicKey != clientKey {
@@ -130,8 +125,7 @@ extension VideoCoordinator {
         }
     }
 
-    /// Drops both halves of the choice above, for an audience that has ended or paused.
-    /// Call with `lock` held.
+    /// For an audience that has ended or paused. Call with `lock` held.
     func forgetTransportChoiceLocked() {
         videoTransport = .primary
         requestedBitrateKbps = 0
@@ -140,8 +134,7 @@ extension VideoCoordinator {
         pipeline.setFrameRateLimit(nil)
     }
 
-/// What the encoder should be running at: the client's choice, and the control channel's ceiling on top
-/// of it.
+    /// The client's choice, with the control channel's ceiling on top.
     /// The client's ceiling, before the link's measurement is applied.
     var askedBitrateKbps: Int {
         lock.withLock { requestedBitrateKbps > 0 ? requestedBitrateKbps : VideoFallbackPolicy.preferredTransportBitrateKbps }

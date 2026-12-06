@@ -1,15 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// **No wrap is a text container as wide as its longest line.** An unbounded container width
-/// leaves the text view's content size at its own width, so the long lines run off screen and
-/// nothing scrolls sideways. The container is measured once unbounded, then given that finite
-/// width, which is what makes the text view scroll horizontally on its own.
+/// **No wrap is a text container as wide as its longest line.** An unbounded width leaves the content size at the view's own width and nothing scrolls sideways, so the container is measured once unbounded, then given that finite width.
 ///
-/// The view is made on TextKit 1 from the start: asking a TextKit 2 view for its `layoutManager`
-/// swaps it over and rebuilds the container with default settings, which silently undid the width
-/// set here and left the text wrapping.
-/// The text view clamps its own content width to its bounds even when the container is wider, so the width the container asked for is enforced here.
+/// TextKit 1 from the start: asking a TextKit 2 view for its `layoutManager` rebuilds the container with default settings, which silently undid the width and left the text wrapping.
+/// The text view clamps its content width to its bounds even when the container is wider, so that width is enforced here.
 final class SidewaysTextView: UITextView {
     var minimumContentWidth: CGFloat = 0
 
@@ -37,9 +32,7 @@ struct MonospacedTextSurface: UIViewRepresentable {
         view.textContainer.lineFragmentPadding = 0
         view.keyboardAppearance = .dark
         view.keyboardDismissMode = .interactive
-        // None of these are preferences. This is a config file or a script, and a keyboard that
-        // capitalises the first word of a line, straightens a quote or offers to complete a word
-        // has changed what the file means before anybody saved it.
+        // A config file or script: autocorrection, smart quotes and capitals change what it means.
         view.autocorrectionType = .no
         view.autocapitalizationType = .none
         view.spellCheckingType = .no
@@ -57,11 +50,7 @@ struct MonospacedTextSurface: UIViewRepresentable {
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.onEdit = onEdit
 
-        // Guarded, and the guard is load-bearing rather than an optimisation: assigning the text
-        // sends the selection back to the start, so an unguarded assignment on every keystroke
-        // would put the caret at the top of the file after every character typed. The two agree
-        // while typing, the coordinator's callback fed this exact string back, so the guard is
-        // what keeps typing from being undone by the redraw it caused.
+        // Load-bearing guard: assigning the text sends the caret to the start, so assigning on every keystroke would throw it to the top of the file.
         if view.text != text {
             view.text = text
             if !wraps { Self.applyWrapping(false, to: view) }
@@ -70,11 +59,7 @@ struct MonospacedTextSurface: UIViewRepresentable {
         let editable = onEdit != nil
         if view.isEditable != editable { view.isEditable = editable }
 
-        // Only when it has actually changed, and that is not an optimisation either. This runs on
-        // every keystroke, because every keystroke changes the text this view is being asked to
-        // show; touching the container re-lays the whole file out, which mid-sentence is a caret
-        // that jumps and a view that stutters. Which one it is tracks what was last applied rather
-        // than what is asked for, so the view and this flag cannot disagree about the layout.
+        // Only on a change: touching the container re-lays the whole file out, a jumping caret on every keystroke. Tracks what was last applied so the view and this flag cannot disagree.
         if context.coordinator.appliedWraps != wraps {
             context.coordinator.appliedWraps = wraps
             Self.applyWrapping(wraps, to: view)

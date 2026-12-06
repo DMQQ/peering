@@ -1,7 +1,6 @@
 import RemoteCore
 import SwiftUI
 
-/// The way onto the routines list from the agents hub.
 struct AgentRoutinesEntry: View {
     @Environment(SessionModel.self) private var model
     @State private var showsRoutines = false

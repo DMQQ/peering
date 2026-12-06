@@ -108,7 +108,6 @@ extension MacSession {
         }
     }
 
-    /// What is waiting behind the chat's running turn, held by the Mac.
     func waitingAgentPrompts(for id: UUID) -> [String] {
         hostAgentQueues[id] ?? []
     }

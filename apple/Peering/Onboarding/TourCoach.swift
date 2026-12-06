@@ -148,8 +148,7 @@ struct TourCoach: View {
             guard height > 0, height != cardHeight else { return }
             cardHeight = height
         }
-        // A tap on the card's own surface is a tap on the card, not on the dim behind it: without
-        // this, the gap between two lines of the sentence would advance the tour.
+        // Claims taps on the card, or a gap between its lines would advance the tour.
         .contentShape(Rectangle())
         .onTapGesture {}
         .accessibilityElement(children: .contain)

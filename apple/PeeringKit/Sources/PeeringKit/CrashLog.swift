@@ -36,14 +36,13 @@ public enum CrashLog {
         return directory
     }
 
-    /// What ``install(subject:version:)`` was told, for the MetricKit callback to file under. It
-    /// arrives on MetricKit's own queue with nothing to say which app it is running in.
+    /// What ``install(subject:version:)`` was told, for the MetricKit callback, which arrives on its
+    /// own queue with nothing to say which app it is running in.
     nonisolated(unsafe) static var storedSubject: String?
     nonisolated(unsafe) static var runningFile: URL?
     static let lock = NSLock()
 
-    /// How many of each kind are kept. Enough to see a pattern, few enough that this never becomes
-    /// something a person has to manage.
+    /// How many of each kind are kept.
     static let keep = 10
 
     // MARK: - Installing
@@ -54,10 +53,8 @@ public enum CrashLog {
         guard let directory = directory(subject: subject) else { return }
         let pending = directory.appendingPathComponent("last-crash.txt")
 
-        // **The file the last run left behind becomes a dated report, before anything can overwrite
-        // it.** This is the whole of how a launch crash survives: the run that died wrote it and
-        // could not do anything else, and the run that has just started is the one that can file
-        // it. Its modification date is when the crash happened, which is why no clock is read in
+        // Archive the last run's file before anything can overwrite it: that is how a launch crash
+        // survives. Its modification date is when the crash happened.
         let caught = archive(pending, into: directory)
         let running = directory.appendingPathComponent("running.txt")
         fileUnexpectedExit(running, caughtCrash: caught, into: directory)
@@ -85,9 +82,8 @@ public enum CrashLog {
         #endif
     }
 
-    /// `1.2.3 (456)`, or whatever the bundle has. Both halves, because this app's build number is a
-    /// date and the version is the same date: a report that said only one of them would be
-    /// ambiguous between two builds of the same day.
+    /// `1.2.3 (456)`. Both halves, because version and build number are the same date and one alone
+    /// cannot tell two builds of a day apart.
     private static var bundleVersion: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "unknown"
@@ -105,8 +101,7 @@ public enum CrashLog {
             return false
         }
 
-        // Dated by the file's own modification time rather than by now: the file was written at the
-        // moment of the crash, and this runs at the next launch.
+        // Dated by the file's modification time: it was written at the crash, this runs a launch later.
         let when = (try? pending.resourceValues(forKeys: [.contentModificationDateKey]))?
             .contentModificationDate ?? Date()
         let stamp = ISO8601DateFormatter().string(from: when)

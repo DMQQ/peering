@@ -7,10 +7,11 @@ let transportLog = Logger(subsystem: "pl.dmq.peering", category: "client")
 
 /// One framed TLS connection to a host, in either role.
 ///
-/// Deliberately not an actor: the app target defaults to `MainActor` isolation, and a video frame
-/// arriving on the main thread is a stutter in the UI that is trying to draw it.
+/// Not an actor: the app target defaults to `MainActor` isolation, and a video frame arriving on
+/// the main thread is a stutter in the UI drawing it.
+///
+/// `@unchecked Sendable`: mutable state is guarded by `lock`.
 public final class ClientConnection: @unchecked Sendable {
-
     private let queue: DispatchQueue
     let lock = NSLock()
 
@@ -21,7 +22,7 @@ public final class ClientConnection: @unchecked Sendable {
         get { lock.withLock { _connection } }
         set { lock.withLock { _connection = newValue } }
     }
-    private var decoder = FrameDecoder()
+    var decoder = FrameDecoder()
     private var _quic: QuicFrameLink?
     /// Set when this connection runs over QUIC instead of TLS over TCP; see ``ClientConnection+Quic``.
     var quic: QuicFrameLink? {
@@ -65,13 +66,12 @@ public final class ClientConnection: @unchecked Sendable {
     /// The Network.framework error that ended this connection, if one did. Kept apart from ``Failure`` so that case stays a message.
     public var errorDetail: TransportErrorDetail? { lock.withLock { _errorDetail } }
 
-    private func noteErrorDetail(_ error: Error) {
+    func noteErrorDetail(_ error: Error) {
         guard let detail = TransportErrorDetail(error) else { return }
         lock.withLock { _errorDetail = detail }
     }
 
-/// The address this connection was made to. A Bonjour endpoint carries the interface the host was
-/// discovered on, which resolving it would lose.
+    /// A Bonjour endpoint carries the interface the host was discovered on, which resolving it would lose.
     public var currentEndpoint: NWEndpoint? { connection?.endpoint }
 
     public init(label: String) {
@@ -96,8 +96,7 @@ public final class ClientConnection: @unchecked Sendable {
             queue: queue
         )
         let tcp = NWProtocolTCP.Options()
-        // Nagle buffers small packets for up to 40 ms looking for more to coalesce, which on a LAN
-        // is pure latency added to every mouse move and keystroke.
+        // Nagle holds small packets up to 40 ms, latency on every mouse move and keystroke.
         tcp.noDelay = true
         let parameters = NWParameters(tls: tls, tcp: tcp)
         try await start(NWConnection(to: endpoint, using: parameters), timeout: timeout)
@@ -134,8 +133,8 @@ public final class ClientConnection: @unchecked Sendable {
     private func start(_ connection: NWConnection, timeout: TimeInterval) async throws {
         self.connection = connection
 
-// The connect deadline is armed before the connection starts: a host on the same machine reaches
-// `.ready` while `connection.start` is still on the stack, so a later timer would fire into a healthy session.
+        // Armed before the connection starts: a host on the same machine reaches `.ready` while
+        // `connection.start` is still on the stack, so a later timer would fire into a healthy session.
         let handle = Task { [weak self] in
             try? await Task.sleep(for: .seconds(timeout))
             guard !Task.isCancelled else { return }
@@ -152,8 +151,7 @@ public final class ClientConnection: @unchecked Sendable {
                     switch state {
                     case .ready:
                         self.cancelTimeout()
-                        // The verify block has run by now, so the observed key is final.
-                        // Reading it earlier would race the TLS handshake.
+                        // The verify block has run by now; reading the key earlier races the handshake.
                         self.lock.withLock {
                             self._observedServerKey = self.observed?.value
                             self._tlsVersion = Self.tlsVersion(of: connection)
@@ -172,9 +170,8 @@ public final class ClientConnection: @unchecked Sendable {
                         self.resumeReady(.failure(Failure.cancelled))
                         self.finish(Failure.cancelled)
                     case .waiting(let error):
-                        // A refused connection arrives as `.waiting`, not `.failed`, because
-                        // Network.framework would otherwise retry forever, which for a user who just
-                        // tapped a Mac in a list is a hang.
+                        // A refused connection arrives as `.waiting`; left alone Network.framework
+                        // retries forever, a hang for a user who just tapped a Mac.
                         transportLog.error("connection waiting: \(String(describing: error), privacy: .public)")
                         let failure = Failure.transport(from: error)
                         self.noteErrorDetail(error)
@@ -213,53 +210,6 @@ public final class ClientConnection: @unchecked Sendable {
         handle?.cancel()
     }
 
-    // MARK: - Receive
-
-    private func receiveNext() {
-        connection?.receive(minimumIncompleteLength: 1, maximumLength: 256 * 1024) {
-            [weak self] data, _, isComplete, error in
-            guard let self else { return }
-
-            if let data, !data.isEmpty {
-                let frames: [Frame]
-                do {
-                    frames = try appendAndDrain(data)
-                } catch {
-                    // A framing error is unrecoverable, the byte stream being unusable, so the
-                    // connection is torn down rather than resynchronised onto a guess.
-                    transportLog.error("framing failed: \(String(describing: error), privacy: .public)")
-                    let failure = Failure.transport(from: error)
-                    connection?.cancel()
-                    finish(failure)
-                    return
-                }
-                let handler = lock.withLock { _onFrame }
-                for frame in frames { handler?(frame) }
-            }
-
-            if let error {
-                transportLog.error("receive failed: \(String(describing: error), privacy: .public)")
-                noteErrorDetail(error)
-                finish(Failure.transport(from: error))
-                return
-            }
-            if isComplete {
-                finish(.hostClosed)
-                return
-            }
-            receiveNext()
-        }
-    }
-
-    private func appendAndDrain(_ data: Data) throws -> [Frame] {
-        lock.lock()
-        defer { lock.unlock() }
-        decoder.append(data)
-        var frames: [Frame] = []
-        while let frame = try decoder.next() { frames.append(frame) }
-        return frames
-    }
-
     // MARK: - Termination
 
     /// Ends the connection with `failure`, once. The first reason wins: the host's explanation
@@ -271,8 +221,7 @@ public final class ClientConnection: @unchecked Sendable {
         let pending = readyContinuation
         readyContinuation = nil
         let handler = _onClose
-        // A finished transport must not keep its callbacks (or the object graph behind them)
-        // alive. In particular, a callback is allowed to mention its owning session.
+        // Callbacks may capture their owning session, so a finished transport drops them.
         _onFrame = nil
         _onClose = nil
         _connection = nil

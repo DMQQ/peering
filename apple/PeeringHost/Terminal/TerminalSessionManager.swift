@@ -28,8 +28,7 @@ final class TerminalSessionManager: @unchecked Sendable {
 
     /// The file-browsing scopes that are not shells, by the id the phone made for each.
     var browsers: [UUID: String] = [:]
-    /// How many scopes one client may hold open. More than the one a phone uses, so a bug that
-    /// makes a new scope per request is caught rather than unbounded.
+    /// More than a phone uses, so a bug that opens a scope per request is caught.
     static let maximumBrowsersPerClient = 4
 
     var onPushNeeded: (@Sendable (String, String, String) -> Void)?
@@ -58,17 +57,13 @@ final class TerminalSessionManager: @unchecked Sendable {
     static let exitedHistoryBytes = 8 * 1024
     static let maximumSessionsPerClient = 10
 
-    /// How large a file this Mac will take from a phone.
     static let maximumWriteBytes = 2 * 1_073_741_824
-    /// How much of a file may travel in one message.
     static let writeChunkBytes = 32 * 1024
 
     static let maximumPreviewBytes = 128 * 1024
     /// How much of a *picture* a preview shows.
     static let maximumImagePreviewBytes = 8 * 1024 * 1024
-    /// How much of a file travels per event. Comfortably inside the 64 KB the control channel
-    /// accepts for a request, and small enough that a preview never sits in front of a keystroke
-    /// for long.
+    /// Inside the control channel's 64 KB, and small enough not to hold up a keystroke.
     static let previewChunkBytes = 32 * 1024
     static let binaryProbeBytes = RemoteFileKind.probeBytes
 
@@ -207,8 +202,7 @@ final class TerminalSessionManager: @unchecked Sendable {
                 terminalLog.error("could not resize terminal \(id.uuidString, privacy: .public)")
                 return
             }
-            // Recorded because a client that lists the sessions is sent this shell's history and
-            // has to lay the replay out on the grid those bytes were drawn for: this one.
+            // A client replaying this shell's history needs the grid those bytes were drawn for.
             lock.withLock {
                 session.columns = Int(columns)
                 session.rows = Int(rows)
@@ -218,10 +212,7 @@ final class TerminalSessionManager: @unchecked Sendable {
             close(id: id, ownerClientID: clientID)
 
         case .registerPushToken(let tokenData):
-            // Empty means forget me: the phone sends no bytes when its plan stops including being
-            // told about a terminal, and the token it gave earlier is dropped. Stored nil rather
-            // than "", because the push path tests the token for existence and a registered ""
-            // would be sent to APNs as a device nobody can reach.
+            // Empty means forget me. Stored nil rather than "", which the push path would send to APNs.
             let hex = tokenData.isEmpty
                 ? nil
                 : tokenData.map { String(format: "%02x", $0) }.joined()
@@ -247,9 +238,7 @@ final class TerminalSessionManager: @unchecked Sendable {
     }
 
     func disconnect(clientID: String) {
-        // Whatever it was in the middle of writing goes with it: an unfinished transfer is not a
-        // file waiting to be resumed, because the client that would claim it is the one that has
-        // just gone.
+        // An unfinished transfer cannot be resumed: the client that would claim it has gone.
         let abandoned = lock.withLock { () -> [PendingWrite] in
             let mine = writes.values.filter { $0.ownerClientID == clientID }
             writes = writes.filter { $0.value.ownerClientID != clientID }
@@ -258,10 +247,8 @@ final class TerminalSessionManager: @unchecked Sendable {
             return mine
         }
         removeArchives(for: clientID)
-        // The pieces have to be deleted, not merely dropped: they are on somebody's disk as a
-        // scratch file beside the destination, and leaving those behind fills a folder with the
-        // ghosts of every failed upload. On the write queue, so the removal lands after any append
-        // still in flight for the same transfer.
+        // Scratch files are deleted, not dropped, or failed uploads litter the folder. On the write
+        // queue, so removal lands after any append still in flight.
         for pending in abandoned {
             Self.writeIO.async { pending.discard() }
         }

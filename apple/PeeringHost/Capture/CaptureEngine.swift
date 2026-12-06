@@ -178,7 +178,6 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
         try await stream.updateConfiguration(configuration)
     }
 
-    /// Makes the stream draw a frame even though nothing on screen changed.
     func refreshFrame() {
         pacer.refresh()
     }

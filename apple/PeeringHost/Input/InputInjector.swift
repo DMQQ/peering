@@ -17,8 +17,7 @@ final class InputInjector: @unchecked Sendable {
 
     var clickLocation: CGPoint { lock.withLock { cursor } }
 
-    /// When the last joystick nudge arrived. See the `.joystickMove` case: it is what separates
-    /// the first nudge of a gesture from the rest of one.
+    /// When the last joystick nudge arrived: separates the first nudge of a gesture from the rest.
     private var lastJoystickAt: DispatchTime?
     private var settleReport: DispatchWorkItem?
     /// Told where the pointer ended up once the joystick has been still, since the phone only has an estimate built from the nudges it sent. Guarded by `lock`.
@@ -53,7 +52,6 @@ final class InputInjector: @unchecked Sendable {
     /// Not the network queue: an Accessibility call to an unresponsive application blocks until the API timeout, and a window drag asks sixty times a second, which would stall the picture and control channel. Serial because a window drag is a state machine across commands.
     let windowMoveQueue = DispatchQueue(label: "pl.dmq.peering.host.input.window-move")
 
-    /// System-wide: the point is to find whatever is under the pointer in any application.
     let systemWide = AXUIElementCreateSystemWide()
 
     /// Bounded because the chain is read from another process a call at a time; a loop would never return.
@@ -175,7 +173,7 @@ final class InputInjector: @unchecked Sendable {
             inputLog.notice("lock screen shortcut posted")
 
         case .switchSpace:
-            // Never reached: HostModel routes this to switchSpaceRelative first. Injected Ctrl+arrows are consumed by the window server before they act, but a chord posted through Accessibility is honoured (SpaceReader.performSwitch posts one). Kept as an explicit no-op because the command still exists on the wire.
+            // Never reached: HostModel routes this to switchSpaceRelative first, because injected Ctrl+arrows are consumed by the window server. Still on the wire, so an explicit no-op.
             break
 
         case .joystickMove(let dx, let dy):

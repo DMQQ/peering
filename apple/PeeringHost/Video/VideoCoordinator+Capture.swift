@@ -17,12 +17,9 @@ extension VideoCoordinator {
         try await startCapture(target)
     }
 
-/// Switches what is being captured.
     func switchSource(_ source: CaptureSource) async throws {
         let operation = lock.withLock { () -> Task<Void, Error> in
-// Recorded before the switch, not after, so the intent is the client's even if the capture fails.
-// Scheduling under the same lock also orders a disconnect after this switch, rather than letting its
-// stop race the pipeline start.
+        // Recorded before the switch, under the same lock, so a disconnect's stop cannot race the start.
             chosenSource = source
             let previous = lifecycleTail
             let operation = Task { [weak self] in
@@ -43,17 +40,14 @@ extension VideoCoordinator {
         do {
             try await operation.value
         } catch {
-// The choice did not take, so it is not the client's any more: whatever is running stands, or nothing
-// does, and the next client is not walked into retrying a source that has already failed once.
+                // A failed choice is forgotten, so the next client does not retry it.
             lock.withLock { if chosenSource == source { chosenSource = currentSource } }
             throw error
         }
     }
 
     func startCapture(_ source: CaptureSource) async throws {
-// Read here rather than when they were set: this is the one moment either of them can take effect.
-// Read under one lock, so a pair the user changed while this was queued cannot be split across two
-// streams.
+        // Read under one lock so a pair changed while queued is not split across two streams.
         let (resolution, frameRate) = lock.withLock { (captureResolution, captureFrameRate) }
         // Before the start, because the description it holds belongs to the source being replaced:
         adapter.forget()
@@ -111,9 +105,7 @@ extension VideoCoordinator {
             idle \(stats.idleSamples, privacy: .public)
             """)
 
-// Frames that carry no picture are still frames, and a stream reporting them is working: it is
-// delivering on schedule and the screen is not changing. The two counters together are what tell the
-// difference, which is why ``CaptureEngine`` counts both.
+        // Pictureless frames mean a working stream over a still screen, hence ``CaptureEngine`` counts both.
         if stats.idleSamples > 0 && stats.framesDelivered == 0 {
             onStatus?("Capturing \(source.description) · nothing new to send yet")
             return
@@ -124,8 +116,7 @@ extension VideoCoordinator {
             return
         }
 
-// Do not drop the window from the list: a stream that produces nothing is also what a minimised,
-// hidden or off-Space window does, and those are ordinary states.
+            // Keep the window listed: minimised, hidden and off-Space windows also produce nothing.
 
         onFailure?(.streamFailed(
             "Capture started but produced no frames from \(source.description), and Screen "

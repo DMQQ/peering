@@ -18,9 +18,8 @@ extension TerminalSessionManager {
         let master = FileHandle(fileDescriptor: masterFD, closeOnDealloc: true)
         let slave = FileHandle(fileDescriptor: slaveFD, closeOnDealloc: true)
         let process = Process()
-        // Foundation's Process can attach the slave descriptors but does not make them the child's
-        // controlling terminal. `script` does the forkpty/setsid/TIOCSCTTY setup, so job control
-        // and password prompts behave like a real Terminal window.
+        // Process does not make the pty the child's controlling terminal; `script` does the setsid/TIOCSCTTY
+        // setup, so job control and password prompts work.
         let shell = loginShell()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/script")
         process.arguments = ["-q", "/dev/null", shell, "-l"]
@@ -28,9 +27,7 @@ extension TerminalSessionManager {
         var environment = ProcessInfo.processInfo.environment
         environment["TERM"] = "xterm-256color"
         environment["COLORTERM"] = "truecolor"
-        // These shells are drawn on a phone by replaying their bytes onto a grid, so a program that
-        // repaints cell by cell is every weakness at once, and that is what a full-screen program
-        // on the alternate screen does. This is Claude Code's documented way of being told not to:
+        // The phone replays bytes onto a grid, which full-screen alternate-screen repaints defeat.
         environment["CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"] = "1"
         if shell.hasSuffix("zsh") { Self.installZshFinishHook(into: &environment) }
         process.environment = environment
@@ -83,18 +80,15 @@ extension TerminalSessionManager {
         }
     }
 
-    /// The precmd/preexec-equivalent hook for each shell this app knows how to talk to, one
-    /// compact statement so it survives being typed onto a single input line. Both write the same
-    /// OSC marker ``TerminalCommandFinishDetector`` looks for, and both check the five-second
-    /// threshold themselves, so a trivial command never even produces a marker to detect.
+    /// One statement each, so it survives being typed onto one line. Both write the OSC marker
+    /// ``TerminalCommandFinishDetector`` looks for, only after the five-second threshold.
     static let zshFinishHookLine =
         #"zmodload zsh/datetime 2>/dev/null; __mc_preexec(){ __mc_t0=$EPOCHREALTIME; __mc_cmd=$1; }; __mc_precmd(){ local __mc_s=$?; if [[ -n $__mc_t0 ]]; then local __mc_d=$(( (EPOCHREALTIME - __mc_t0) * 1000 )); __mc_d=${__mc_d%.*}; if (( __mc_d >= 5000 )); then printf '\033]9999;%s;%s;%s\007' "$__mc_d" "$__mc_s" "$(printf %s "$__mc_cmd" | base64 | tr -d '\n')"; fi; unset __mc_t0; fi }; precmd_functions+=(__mc_precmd); preexec_functions+=(__mc_preexec)"#
 
     static let bashFinishHookLine =
         #"export HISTTIMEFORMAT="%s "; set -o history; __mc_last=""; __mc_precmd(){ local __mc_s=$?; local __mc_line; __mc_line=$(history 1); local __mc_ts=$(printf '%s\n' "$__mc_line" | awk '{print $2}'); local __mc_cmd=$(printf '%s\n' "$__mc_line" | awk '{$1="";$2="";print}' | sed 's/^  *//'); local __mc_now=$(date +%s); local __mc_d=$(( (__mc_now - __mc_ts) * 1000 )); if [ "$__mc_line" != "$__mc_last" ] && [ "$__mc_d" -ge 5000 ]; then printf '\033]9999;%s;%s;%s\007' "$__mc_d" "$__mc_s" "$(printf %s "$__mc_cmd" | base64 | tr -d '\n')"; fi; __mc_last="$__mc_line"; }; PROMPT_COMMAND="__mc_precmd${PROMPT_COMMAND:+;$PROMPT_COMMAND}""#
 
-    /// Points zsh at a directory of wrapper dotfiles that source the real ones and then add the
-    /// finish hook, so the hook arrives as configuration and not as typed input.
+    /// Points zsh at wrapper dotfiles that source the real ones and add the finish hook, so it is not typed input.
     static func installZshFinishHook(into environment: inout [String: String]) {
         let wrapper = FileManager.default.temporaryDirectory.appendingPathComponent("peering-zdotdir", isDirectory: true)
         let home = environment["ZDOTDIR"] ?? NSHomeDirectory()
@@ -130,8 +124,7 @@ extension TerminalSessionManager {
         environment["ZDOTDIR"] = wrapper.path
     }
 
-    /// Typed into the master like keystrokes, which echoes it once at the top of a new tab. Only bash
-    /// still comes this way: it has no equivalent of the `ZDOTDIR` wrapper below for a login shell.
+    /// Typed like keystrokes, so it echoes once. Only bash, which has no `ZDOTDIR` equivalent for a login shell.
     static func installFinishHook(shell: String, into master: FileHandle) {
         let line = bashFinishHookLine
         guard let data = (line + "\n").data(using: .utf8) else { return }
@@ -144,8 +137,7 @@ extension TerminalSessionManager {
         ) = lock.withLock {
             guard sessions[session.id] === session else { return (nil, nil, nil) }
             session.history.append(data)
-            // Rebound rather than cut with `removeFirst`, which moves `Data`'s start index instead of
-            // compacting and so keeps the whole stream alive behind a buffer that looks its limit.
+            // Rebound, not `removeFirst`, which keeps the whole stream alive behind a moved start index.
             if session.history.count > Self.maximumHistoryBytes + Self.historySlackBytes {
                 let dropped = session.history.count - Self.maximumHistoryBytes
                 session.history = Data(session.history.dropFirst(dropped))
@@ -157,8 +149,7 @@ extension TerminalSessionManager {
         send(.output(sessionID: session.id, data: data), to: session.ownerClientID)
 
         if let attention {
-            // The prompt alone when there is one: "[sudo] password for damian:" says which password
-            // and whose. The sentence stays as the fallback for a prompt that cannot be read.
+            // The prompt itself says which password; the sentence is the fallback.
             let waiting = attention == .password
                 ? "Terminal \u{201C}\(session.name)\u{201D} is waiting for a password."
                 : "Terminal \u{201C}\(session.name)\u{201D} is waiting for confirmation."
@@ -208,9 +199,7 @@ extension TerminalSessionManager {
         session.master.readabilityHandler = nil
         if session.isRunning { session.process.terminate() }
         try? session.master.close()
-        // A write made through this shell cannot be finished, since every piece after this one is
-        // refused for naming a terminal that is gone. Dropped here rather than refused chunk by
-        // chunk.
+        // A write through this shell cannot finish, so it is dropped here rather than refused chunk by chunk.
         lock.withLock { writes = writes.filter { $0.key.sessionID != id } }
         send(.closed(sessionID: id), to: ownerClientID)
         terminalLog.notice("closed terminal \(id.uuidString, privacy: .public)")

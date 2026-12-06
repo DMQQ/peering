@@ -7,13 +7,10 @@ import RemoteCore
 import Security
 import os
 
-/// The session's own log, file-private like every other one in the host. See ``AGENTS.md`` on
-/// `/usr/bin/log`: zsh's builtin shadows it and the queries silently return nothing.
 let hostSessionLog = Logger(subsystem: "pl.dmq.peering.host", category: "session")
 
 final class HostSession: @unchecked Sendable {
-    /// The largest payload we will accept on the control channel. Commands and catalogs are
-    /// small; anything approaching this is a bug or an attack.
+    /// Commands and catalogs are small; anything approaching this is a bug or an attack.
     static let maxControlPayload = ProtocolInfo.maxControlPayload
 
     enum State {
@@ -72,7 +69,6 @@ final class HostSession: @unchecked Sendable {
     let pins: PinStore
     let emit: @Sendable (HostEvent) -> Void
 
-    /// Whether this connection arrived through the relay rather than from this network.
     let arrivedThroughRelay: Bool
 
     /// Where it connected from, for the limits on connections that have not authenticated.
@@ -93,14 +89,11 @@ final class HostSession: @unchecked Sendable {
     /// Used by relayed sessions that temporarily carry video on the control stream. Invoked only
     /// after the same pin/SAS authorization required by a normal video connection.
     var onAuthorized: (@Sendable (PeerConnection) -> Void)?
-    /// Called when an authorized client asks for video to move between transports.
     var onVideoTransportRequest: (@Sendable (VideoTransportRequest) -> Void)?
-    /// Called when an authorized client asks for the secret that seals video datagrams.
     var onVideoKeyRequest: (@Sendable () -> Data?)?
 
     var onVideoEnabled: (@Sendable (Bool) -> Void)?
 
-    /// The client said it left or returned to the foreground.
     var onClientBackground: (@Sendable (Bool) -> Void)?
     /// The Live Activity push tokens the phone holds. Called only for an authorized session.
     var onActivityToken: (@Sendable (ActivityTokenPayload) -> Void)?
@@ -108,7 +101,6 @@ final class HostSession: @unchecked Sendable {
     /// What the client said it decodes, or nil when it did not say. Called once, as soon as the hello is read.
     var onVideoCodecsDeclared: (@Sendable ([String]?) -> Void)?
 
-    /// Called when the client requests the clipboard. Return `nil` to send nothing.
     /// Answers through `reply` once the pasteboard has been read, on whatever thread that happens on; nil sends nothing.
     var onRequestClipboard: (@Sendable (@escaping @Sendable (ClipboardPayload?) -> Void) -> Void)?
     /// Calls `done` once the pasteboard has been written.
@@ -137,7 +129,6 @@ final class HostSession: @unchecked Sendable {
     /// for a connection the UI was told about in the first place.
     var announced = false
 
-    /// Pieces of one oversized payload from the client, put back as they arrive.
     var clipboardChunks = ClipboardTransfer.reassembler()
     var clipboardFrameID: UInt32 = 0
 
@@ -158,7 +149,6 @@ final class HostSession: @unchecked Sendable {
         SessionSilenceLimits.limit(isAuthorized: isAuthorized, clientInBackground: pictureState.inBackground, viaRelay: arrivedThroughRelay)
     }
 
-    /// Seconds since anything arrived from this client.
     var silence: TimeInterval {
         Double(DispatchTime.now().uptimeNanoseconds - lastHeard.uptimeNanoseconds) / 1_000_000_000
     }
@@ -175,8 +165,7 @@ final class HostSession: @unchecked Sendable {
 
     var isAwaitingApproval: Bool { state == .awaitingApproval }
 
-    // Pairing ephemerals. Generated per attempt, never persisted: they exist only to contribute
-    // entropy the other side cannot predict.
+    // Pairing ephemerals: per attempt, never persisted.
     var localEphemeral: P256.KeyAgreement.PrivateKey?
     var localNonce: Data?
     var remoteCommitment: Data?
@@ -212,15 +201,13 @@ final class HostSession: @unchecked Sendable {
             guard let self else { return }
             if releasePairingPrompt?() == true { emit(.pairingAbandoned(sessionID: id)) }
 
-            // Runs on the same serial queue as `handle`, so `state` is safe to read here. A close
-            // that follows our own `fail` carries no new information, and the "Operation canceled"
-            // it produces would read in the UI as a second, unrelated problem.
+            // Same serial queue as `handle`, so `state` is safe here. A close after our own `fail` would
+            // show its "Operation canceled" in the UI as a second, unrelated problem.
             if let error, state != .failed, !closedByHost {
                 emit(.failed("Connection ended: \(error.localizedDescription)"))
             }
 
-            // Only for a connection that was announced, or a client failing during TLS or before
-            // its hello produces "Unknown device disconnected" for a device never seen to arrive.
+            // Only if announced, or a failure before the hello reads "Unknown device disconnected".
             if error != nil, announced { HostSessionFacts.shared.connectionFailed(clientID: clientID) }
             if announced {
                 emit(.clientDisconnected(clientID: clientID, clientName: clientName))
@@ -269,7 +256,6 @@ final class HostSession: @unchecked Sendable {
 
     var lastSentCatalog: CaptureCatalog?
 
-    /// Pushes the capture catalogue, for a client that is in a position to render it.
     func sendCatalog(_ catalog: CaptureCatalog) {
         guard isAuthorized else { return }
         guard catalog != lastSentCatalog else { return }

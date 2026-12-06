@@ -14,9 +14,7 @@ extension HostSession {
         }
     }
 
-    /// Tells the client what stands between it and the picture, or clears what was said.
-    ///
-    /// Advisory, so it never fails the session: a caption for the frames, not a complaint.
+    /// Tells the client what stands between it and the picture, or clears it. Never fails the session.
     func sendNotice(_ payload: NoticePayload) {
         guard isAuthorized else { return }
         send(MessageKind.notice, payload)
@@ -52,9 +50,8 @@ extension HostSession {
         let message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
         emit(.failed(because: error))
 
-        // Cancel only once the explanation has been handed to the transport: cancelling right
-        // after `send` discards the queued frame and the peer sees a bare disconnect with no
-        // reason, which is exactly when the user most needs to know why it was turned away.
+        // Cancel only once the transport took the explanation: cancelling right after `send` drops it
+        // and the peer sees a bare disconnect.
         guard let payload = try? MessageCodec.encode(ErrorPayload(code: Self.errorCode(for: error), message: message)) else {
             connection.cancel()
             return

@@ -31,7 +31,7 @@ extension RemoteScreen {
     /// Opens the mode last chosen for this Mac, or asks. A session that already has a mode (a screen rebuilt, or a dial replaced by a retry) only re-applies it.
     func resolveSessionMode() {
         guard model.phase == .ready, let session = model.activeSession else { return }
-        // Trap: a session already ready when this screen is built (the app reopened on a live connection) pushed its mode inside the first render, a path set then reaches SwiftUI before the `navigationDestination` is registered, and the page was the yellow missing-destination triangle over black with the picker behind it. Waits for ``markStackReady()``, which calls back here.
+        // Trap: pushing inside the first render (app reopened on a live session) set the path before `navigationDestination` was registered and showed the missing-destination triangle. Waits for ``markStackReady()``, which calls back here.
         guard stackIsReady else {
             sessionLog.notice("mode: waiting for the stack before choosing one")
             return

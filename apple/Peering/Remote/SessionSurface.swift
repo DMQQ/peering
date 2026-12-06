@@ -3,8 +3,7 @@ import RemoteCore
 import SwiftUI
 import UIKit
 
-/// Must agree with the horizontal offset that centres it on the rail, and with the centring of the
-/// key stacked on top of it.
+/// Must agree with the horizontal offset that centres it on the rail, and with the key stacked on top of it.
 let joystickRadius: CGFloat = 50
 
 struct SessionSurface: View {
@@ -42,6 +41,9 @@ struct SessionSurface: View {
 
     @State var openPanel: Panel?
     @State var showsKeyboardBar = false
+    @AppStorage("usesMacKeyboard") var usesMacKeyboard = false
+    /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
+    @State var keyboardBarTop: CGFloat = 0
     @Namespace var floatingSurface
     @State var statusBarExpanded = true
     @State var openedStatusBarForReadySession = false
@@ -54,8 +56,7 @@ struct SessionSurface: View {
     @State var dockPreviews = ThumbnailImages()
     @State var dockPage: String?
     @State var statusBarCollapseTask: Task<Void, Never>?
-    /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once
-    /// before sending the chord.
+    /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once first.
     @State var confirmsQuitApplication = false
 
     @State var speedBadge: String?
@@ -66,8 +67,7 @@ struct SessionSurface: View {
     @AppStorage(PreferenceKeys.pointerControl) var pointerControl = PointerControl.joystick
     @State var speedBadgeTask: Task<Void, Never>?
 
-    /// The gesture surface is a UIKit view under SwiftUI's drawing, so a touch aimed at a button
-    /// reaches it anyway, and a slide while pressing starts a drag on the Mac underneath.
+    /// The gesture surface is a UIKit view under SwiftUI's drawing, so a touch aimed at a button reaches it anyway and a slide starts a drag on the Mac.
     @State var chromeFrames: [ChromeRegion: CGRect] = [:]
 
     @State var transition: PictureTransition?
@@ -87,23 +87,14 @@ struct SessionSurface: View {
     var deviceIsLandscape: Bool { DeviceScene.isLandscape }
 
     var body: some View {
-        // `Environment` gives the object but no projected value, so a local `@Bindable` is what the
-        // keyboard view binds to.
+        // `Environment` gives no projected value, so a local `@Bindable` is what the keyboard view binds to.
         @Bindable var model = model
-        // **Read so that this whole screen re-evaluates when a frame reaches the live layer.** The
-        // tile edges, the names and the ✕ buttons of an arrangement ask whether ``transition`` has
-        // ended, which is itself decided by a fact only the renderer knows, and the renderer is not
-        // observable. Without this the arrangement's own drawing arrives when something unrelated
-        // forces a pass. See ``SessionModel/frameArrived``.
+        // Read so the screen re-evaluates when a frame reaches the live layer: the arrangement's drawing waits on ``transition`` ending, which only the unobservable renderer knows. See ``SessionModel/frameArrived``.
         let _ = model.frameArrived
         return GeometryReader { proxy in
             let isLandscape = deviceIsLandscape
             ZStack {
-                // Black, where every other screen uses the near-black backdrop: the video is
-                // letterboxed on any screen that is not the Mac's own shape, and those bars sit
-                // directly against whatever the Mac itself is showing in black. At 0.04 the join is
-                // a visible edge that reads as the picture being inset in a panel; at zero the bars
-                // and the video's own black are the same black.
+                // Pure black, unlike the backdrop: letterbox bars at 0.04 showed a visible edge against the Mac's own black.
                 Color.black.ignoresSafeArea()
 
                 video
@@ -122,13 +113,7 @@ struct SessionSurface: View {
                     PairingPrompt(code: code, hostName: model.shownHostName ?? String(localized: "this Mac"))
                 }
 
-                // **`isBeingPutBack`, not `isResumingAfterDrop`.** The narrower flag needs
-                // `hasBeenReady`, which is carried from the session object a warm reconnect replaces
-                // but a cold launch has no such object, so `hasBeenReady` starts false and stays
-                // false for the whole of that resume. This overlay then showed on top of the header
-                // pill's own "Reconnecting…", the two disagreeing about whether a resume was under
-                // way. `isBeingPutBack` is the same question ``ContentView``'s connecting card
-                // answers, and covers both cases: see ``MacSession/isBeingPutBack``.
+                // `isBeingPutBack`, not `isResumingAfterDrop`: a cold launch has no `hasBeenReady`, so the narrower flag showed this over the pill's own "Reconnecting…". See ``MacSession/isBeingPutBack``.
                 if (model.phase == .connecting || model.phase == .handshaking),
                    !model.isBeingPutBack {
                     ProgressOverlay(
@@ -161,17 +146,12 @@ struct SessionSurface: View {
                 }
             }
             .animation(Motion.settle, value: model.linkIsStalled)
-            // On the stack rather than on a layer of its own: the tips are drawn around the pill,
-            // the dock and the joystick, so this has to be an ancestor of all three. A `Color.clear`
-            // on top of this stack would be over the picture and behind nothing.
+            // On the stack: the tips are drawn around the pill, dock and joystick, so this must be an ancestor of all three.
             .firstRunTours(dueScreenTours) { $0.markSeen() }
-            // The disc that leaves immersive mode is the one piece of chrome whose absence leaves a
-            // region behind: it goes when it is pressed, and a region left over from it is a patch
-            // of the picture that no longer takes touches. On the stack, which outlives it.
+            // The immersive escape disc goes when pressed, so its region is tracked on the stack, which outlives it.
             .chromeFramePresence(.immersiveEscape, into: $chromeFrames, when: isImmersive)
         }
-        // The keyboard must not resize the picture: a shrinking view moves every control the user
-        // is aiming at.
+        // The keyboard must not resize the picture: a shrinking view moves every control being aimed at.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
@@ -181,38 +161,33 @@ struct SessionSurface: View {
             let overlap = max(0, screen.bounds.height - end.minY)
             keyboardOverlap = overlap > 220 ? overlap : 0
         }
-        .onChange(of: showsKeyboardBar) { _, shown in liftPictureForKeyboard(shown) }
+        .onChange(of: showsKeyboardBar) { _, shown in if !shown { liftPictureForKeyboard(false) } }
+        .onChange(of: keyboardBarTop) { _, top in
+            if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
-                keyboardInputBar
-                    .transition(.blurReplace(.downUp))
+                Group {
+                    if usesMacKeyboard { macKeyboardBar } else { keyboardInputBar }
+                }
+                .transition(.blurReplace(.downUp))
             }
         }
-        // A hidden panel reports nothing, so its last frame would go on blocking touches in a
-        // region that no longer has anything in it.
         .onChange(of: model.hostPointer) { _, reported in
             adoptHostPointer()
         }
-        // A zoom and a pan are chosen for one picture and mean nothing against another. The picture
-        // becomes a different one in exactly one place, and the model watches for it there. See
-        // Not `initial: true`: the first picture of a session has no previous zoom to invalidate.
+        // A zoom and pan belong to one picture. Not `initial: true`: the first picture has no previous zoom to invalidate.
         .onChange(of: model.picture) { previous, current in
             guard let previous, let current else { return }
             reactToPictureChange(from: previous, to: current)
         }
-        // Turning the phone re-asks for the arrangement: the canvas takes the screen's own shape, so
-        // a rotation is a different layout with a different identifier, and the Mac goes on capturing
-        // the one it was asked for before, which the app then reads as "not showing a mosaic". See
-        // ``SessionModel/refreshMosaicForViewport()``.
-        // The canvas is deliberately not what is watched: it also changes when the user adds a
-        // window, and a second ask from here would rebuild the arrangement already being built.
+        // A rotation changes the arrangement's identifier while the Mac keeps capturing the old one, so it is re-asked. See ``SessionModel/refreshMosaicForViewport()``.
+        // Not the canvas: it also changes when a window is added, and a second ask would rebuild the arrangement already being built.
         .onChange(of: deviceIsLandscape) { _, isLandscape in
             model.refreshMosaicForViewport()
             model.send(.reportDeviceOrientation(isLandscape: isLandscape))
         }
-        // Here rather than on the pill: the pill is built in each orientation's own layout, so a
-        // task on it restarted on every rotation and opened the pill again.
-        // A task restarts every time the screen reappears, so coming back from the terminals stack opened the pill again: it is remembered that this ready session already did.
+        // Here, not on the pill, which is rebuilt per orientation. Remembered per ready session, since a task also restarts when the screen reappears.
         .task(id: model.phase) {
             guard model.phase == .ready else {
                 // Only a connection that has never been ready re-arms it: a drop and its redial (a network change, a move to the LAN) is the same session, and opening the pill each time reads as the app announcing every switch.
@@ -269,11 +244,7 @@ struct SessionSurface: View {
                 askForFreshDesktops()
             }
         }
-        // **And again when a session comes up with the grid already on screen.** The ask above is
-        // keyed on the panel opening, and a reconnect changes nothing about the panel: it stayed
-        // open across the whole of it. What changed is the Mac on the other end, whose pictures of
-        // its own windows do not survive a relaunch there, so the grid sat on its outlines until the
-        // panel was closed and opened again.
+        // Again on reconnect with the grid open: the Mac's window pictures do not survive a relaunch there, and the panel never reopened to ask.
         .onChange(of: model.phase) { _, phase in
             if phase == .ready { askForSourcePictures() }
         }

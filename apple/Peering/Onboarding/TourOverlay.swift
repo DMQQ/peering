@@ -4,7 +4,6 @@ import SwiftUI
 /// Where the control a tour describes is, read from the view rather than a table of rectangles (wrong on other phones, orientations and card heights).
 /// A `PreferenceKey`, not a binding: a view that has gone reports nothing, so the dictionary is exactly the controls now visible and steps for absent ones are dropped.
 /// `Anchor` rather than `CGRect`, so the rectangle resolves in the reader's coordinate space.
-/// `Anchor` rather than `CGRect`, so the rectangle is resolved in the coordinate space of whoever
 private struct TourAnchorKey: PreferenceKey {
     static let defaultValue: [TourTarget: Anchor<CGRect>] = [:]
 

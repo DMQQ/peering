@@ -62,7 +62,6 @@ struct AgentRoutineScheduleCard: View {
         })
     }
 
-    /// Starting from the locale's first day of the week.
     private var orderedWeekdays: [Int] {
         let first = Calendar.current.firstWeekday
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }

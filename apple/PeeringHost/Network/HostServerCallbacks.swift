@@ -64,22 +64,18 @@ final class HostServerCallbacks: @unchecked Sendable {
         set { lock.withLock { audioRoute = newValue } }
     }
 
-    /// Called when a client asks for video to move between transports, with the key that
-    /// identifies it and the control connection the request arrived on.
+    /// With the client's key and the control connection the request arrived on.
     var onVideoTransport: (@Sendable (Data?, VideoTransportRequest, PeerConnection) -> Void)? {
         get { lock.withLock { videoTransport } }
         set { lock.withLock { videoTransport = newValue } }
     }
 
-    /// Called when a relayed client asks for the secret that seals video datagrams, with the
-    /// key that identifies it and the allocation the session came from.
+    /// A relayed client asks for the video datagram secret, with its key and allocation.
     var onVideoKeyRequest: (@Sendable (Data?, RelaySession, Bool, RelayControlBridge?) -> Data?)? {
         get { lock.withLock { videoKeyRequest } }
         set { lock.withLock { videoKeyRequest = newValue } }
     }
 
-    /// Called when a client asks for the picture to be turned on or off, with the key that
-    /// identifies it.
     var onVideoEnabled: (@Sendable (Data?, Bool) -> Void)? {
         get { lock.withLock { videoEnabled } }
         set { lock.withLock { videoEnabled = newValue } }

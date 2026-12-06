@@ -10,7 +10,6 @@ import os
 
 /// Host diagnostics, visible with:
 /// `log stream --predicate 'subsystem == "pl.dmq.peering.host"'`
-private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "session")
 
 /// The single place HostEvent values cross from the network queue to the main actor.
 @MainActor
@@ -48,7 +47,7 @@ final class HostModel {
     }
     var pairedClientIDs: [String] = []
 
-    /// Kept so the connected-client count can tell it whether anyone is looking; the pipeline owns it otherwise.
+    /// Held only so the client count can tell it whether anyone is watching.
     @ObservationIgnored var sourceResolver: ScreenCaptureSourceResolver?
 
     // Held while at least one client is connected, released when the last one disconnects: the
@@ -86,8 +85,7 @@ final class HostModel {
         UserDefaults.standard.object(forKey: HostModel.keepAwakeScheduleStartHourKey) as? Int
             ?? HostModel.keepAwakeDefaultStartHour
 
-    /// The window's last hour, 0-23, exclusive. Lower than the start means the window crosses
-    /// midnight.
+    /// Exclusive, 0-23. Lower than the start means the window crosses midnight.
     var keepAwakeEndHour =
         UserDefaults.standard.object(forKey: HostModel.keepAwakeScheduleEndHourKey) as? Int
             ?? HostModel.keepAwakeDefaultEndHour
@@ -114,7 +112,6 @@ final class HostModel {
 
     var keepAwakePromptTask: Task<Void, Never>?
 
-    /// Read again whenever the power source changes. See ``PowerSourceMonitor``.
     var powerSource = PowerSourceMonitor.read()
     var powerSourceMonitor: PowerSourceMonitor?
 
@@ -133,10 +130,6 @@ final class HostModel {
         watchPowerSource()
     }
 
-    /// Matched on ID: the name is the client's to choose and two devices can share one.
-    func isConnected(_ id: String) -> Bool {
-        connectedClients.contains { $0.id == id }
-    }
     var log: [HostLogEntry] = []
 
     let permissions = Permissions()
@@ -160,20 +153,7 @@ final class HostModel {
     /// The last source that was counted, so a phone replaying its source on every reconnect is not counted as a change each time.
     @ObservationIgnored var lastCountedCaptureSource: CaptureSource?
 
-    /// Kept so a source can be named rather than shown as a display ID or pid.
     var catalog: CaptureCatalog?
-
-    var capturingSourceTitle: String? {
-        guard let capturingSource, let catalog else { return nil }
-        return catalog.all.first { $0.source == capturingSource }?.title
-    }
-
-    /// A counter: the rate subtraction is ResourceMeter's. nil means not hosting yet, distinct from a coordinator that sent zero.
-    var streamedBytes: UInt64? {
-        guard let stats = coordinator?.streamStatistics else { return nil }
-        // Widened to UInt64 from the streamer Int count; video and audio are counted separately and summed.
-        return UInt64(max(0, stats.bytesSent + stats.audioBytesSent))
-    }
 
     /// On the model because a menu bar app runs with its window closed. Sampled from launch since a rate needs two readings.
     var resources = HostResourceSampler()
@@ -181,21 +161,11 @@ final class HostModel {
     var directPathOpen = false
     var directPathOnLAN = false
 
-
     /// A pin carries no name and the name goes when the connection ends, so it is persisted for devices not attached.
     var clientNames: [String: String] =
         UserDefaults.standard.dictionary(forKey: HostModel.clientNamesKey) as? [String: String] ?? [:]
 
     static let clientNamesKey = "Peering.clientNames"
-
-    func displayName(for clientID: String) -> String {
-        clientNames[clientID] ?? clientID
-    }
-
-    /// nil when nothing is captured, not the last picture, which would claim the phone can see something it cannot.
-    func snapshot(maxWidth: Int = 640) async -> CGImage? {
-        await coordinator?.snapshot(maxWidth: maxWidth)
-    }
 
     /// Nil until the first client opens a video connection: building one touches the catalogue, which needs Screen Recording. Written only from start() and stop().
     var coordinator: VideoCoordinator?
@@ -213,31 +183,6 @@ final class HostModel {
     /// Only half the answer: whether the relay then reached APNs is not visible from this Mac.
     var pushTestResult: LocalizedStringResource?
 
-    func sendTestPush() {
-        // registeredPushTokens, not allPushTokens: the latter omits connected phones, which are told over the session rather than pushed.
-        let tokens = server?.registeredPushTokens() ?? []
-        guard !tokens.isEmpty else {
-            let message: LocalizedStringResource = "No device has registered a token with this Mac. Connect the phone once with this build installed."
-            pushTestResult = message
-            record(message, level: .warning)
-            return
-        }
-
-        for token in tokens {
-            relayRegistration?.notifyDevice(
-                token: token,
-                title: String(localized: "Terminal needs you"),
-                body: String(localized: "A test notification from your Mac.")
-            )
-        }
-
-        let connected = server?.connectedPushClientCount() ?? 0
-        let message: LocalizedStringResource = connected > 0
-            ? "Test sent. Devices with a token: \(tokens.count), connected now: \(connected)."
-            : "Test sent. Devices with a token: \(tokens.count)."
-        pushTestResult = message
-        record(message)
-    }
     var nativeTerminalWatcher: NativeTerminalWatcher?
     let terminalHooks = TerminalHookController()
     var pins: PinStore?
@@ -249,28 +194,6 @@ final class HostModel {
     static let maxEvents = 60
 
     var port: UInt16 = HostModel.storedPort()
-
-    /// pmset -a disablesleep 1 outlives the process, so quitting with it on would leave the Mac never sleeping. The restore runs only when this app set it (see sleepDisabledByThisAppKey).
-    /// Synchronous: the process is going away, so there is no later to finish an await.
-    func prepareForTermination() {
-        virtualDisplayTeardownDepth += 1
-        publishHostWidgetState(listening: false)
-        // First: it is the one change a user would have to repair from outside this app, and relying on the window server collecting a virtual display at exit is an undocumented courtesy of a private API.
-        virtualDisplayCreationGeneration &+= 1
-        removeAllManagedVirtualDisplays()
-        // Cancelled before the restore rather than after, so a check already in flight cannot land
-        // on a model that is on its way out and put the switch back on.
-        batteryWatchdog?.cancel()
-        batteryWatchdog = nil
-        restoreSleepDisabledIfOurs()
-    }
-
-    /// Quitting ends the phones' Live Activity cards before the process goes. False when there is nothing to wait for, and `completion` is then not called.
-    func endLiveActivitiesForTermination(completion: @escaping @Sendable () -> Void) -> Bool {
-        guard let server else { return false }
-        server.endLiveActivities(completion: completion)
-        return true
-    }
 
     // MARK: - Capture
 
@@ -286,14 +209,11 @@ final class HostModel {
     /// The management path derives a distinct product from this too: the window server accepted serial-only identities but reset their modes to 800 by 600. Never reuses a serial, to avoid racing the window server teardown.
     var nextManagedVirtualDisplaySerial: UInt32 = 1
 
-    /// Changes whenever teardown invalidates a virtual display currently being constructed.
-    /// `VirtualDisplay.init` turns the main run loop, so Stop or Quit can run in the middle of the
-    /// call; the creator compares this value before retaining what it made.
+    /// `VirtualDisplay.init` turns the main run loop, so Stop or Quit can run mid-call; the creator
+    /// compares this before retaining what it made.
     var virtualDisplayCreationGeneration: UInt64 = 0
 
-    /// Nesting depth while Stop/Quit is walking the display collection. Private display waits turn
-    /// the main run loop, so one teardown can begin inside another; a depth keeps the outer barrier
-    /// raised when the inner call returns.
+    /// A depth, not a flag: display waits turn the run loop, so one teardown can begin inside another.
     var virtualDisplayTeardownDepth = 0
     var isTearingDownVirtualDisplays: Bool { virtualDisplayTeardownDepth > 0 }
 
@@ -318,15 +238,4 @@ final class HostModel {
 
     var batteryWatchdog: Task<Void, Never>?
 
-    // MARK: - Device name
-
-    /// The Computer Name from Sharing settings; the raw hostname is only a fallback.
-    static var defaultDeviceName: String {
-        if let localized = Host.current().localizedName, !localized.isEmpty {
-            return localized
-        }
-        let host = ProcessInfo.processInfo.hostName
-        let suffix = ".local"
-        return host.hasSuffix(suffix) ? String(host.dropLast(suffix.count)) : host
-    }
 }

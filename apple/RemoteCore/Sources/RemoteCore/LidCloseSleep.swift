@@ -91,7 +91,6 @@ public enum LidCloseSleep {
         """
     }
 
-    /// The prompt is passed explicitly because the default does not say which changes are being made.
     public static func administratorScript(shellScript: String, prompt: String) -> String {
         "do shell script \(appleScriptLiteral(shellScript)) with administrator privileges with prompt \(appleScriptLiteral(prompt))"
     }
@@ -185,7 +184,7 @@ public enum LidCloseSleep {
 
     public static let scheduleWeekdays = "MTWRFSU"
 
-    /// **Firmware, not a helper.** A scheduled power-on is the one route to being reachable that needs nothing on the network: wake-on-LAN is a LAN broadcast and a relayed phone is not on one.
+    /// A scheduled power-on is the one route to being reachable that needs nothing on the network: wake-on-LAN is a LAN broadcast and a relayed phone is not on one.
     public static func wakeCommand(hour: Int) -> String {
         "\(pmsetPath) repeat wakeorpoweron \(scheduleWeekdays) \(hourString(hour))"
     }
@@ -197,7 +196,7 @@ public enum LidCloseSleep {
         String(format: "%02d:00:00", max(0, min(23, hour)))
     }
 
-    /// **Kept as lines, because the format is not worth parsing.** Filters out `com.apple.` owners; anything unrecognised is offered as written. The header line comes off too.
+    /// Kept as lines, since the format is not worth parsing. Drops the header and `com.apple.` owners.
     public static func otherScheduledEvents(inSchedOutput output: String) -> [String] {
         output.split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -210,7 +209,7 @@ public enum LidCloseSleep {
 
     // MARK: - The system's own idle-sleep timer
 
-    /// **`0` means never, and that is a setting rather than a reading.** A Mac told never to idle-sleep does not sleep when the last assertion lets go, so the schedule would run and change nothing visible. The parenthetical is ignored: the number before it is the setting.
+    /// `0` means never: such a Mac does not sleep when the last assertion lets go, so the schedule would change nothing visible. The parenthetical is ignored.
     public static func idleSleepMinutes(inPMSetOutput output: String) -> Int? {
         for line in output.split(separator: "\n") {
             let fields = line.split(whereSeparator: \.isWhitespace)
@@ -228,7 +227,6 @@ public enum LidCloseSleep {
         case unknown
     }
 
-    /// The level at which this feature gives up and lets the Mac sleep.
     public static let batteryFloor = 10
 
     /// Source and percentage are read separately because they fail separately: a desktop prints a source line and no battery line, which is power with no number, not an unknown state.

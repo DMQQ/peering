@@ -12,28 +12,27 @@ private let listenerLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 public final class QuicListener: @unchecked Sendable {
     public let queue: DispatchQueue
     private let fd: Int32
-    private let local: QuicAddress
+    let local: QuicAddress
     private let configuration: QuicConfiguration
     private var source: DispatchSourceRead?
-    private var entries: [ObjectIdentifier: Entry] = [:]
+    var entries: [ObjectIdentifier: Entry] = [:]
     private var byID: [Data: ObjectIdentifier] = [:]
-    private var ports: [Int32: RelayPort] = [:]
-    private var housekeeping: DispatchSourceTimer?
+    var ports: [Int32: RelayPort] = [:]
+    var housekeeping: DispatchSourceTimer?
     private var closed = false
 
-    /// A relay port nobody arrived on within this is given up.
     static let relayArrivalWindow: Duration = .seconds(30)
     /// The relay forgets a route it has not heard from; a port in use repeats its bind this often.
     static let relayRefreshInterval: Duration = .seconds(10)
-    /// A port its connection has stopped using (it moved back to the LAN) is closed after this. The relay forgets it sooner, and a phone that needs the relay again asks for a new allocation.
+    /// A port its connection stopped using (it moved back to the LAN) is closed after this; a phone needing the relay again asks for a new allocation.
     static let relayDisuseLimit: Duration = .seconds(120)
-    /// Connections whose handshake has not finished hold TLS state for a stranger; without these caps a flood of Initials exhausts the Mac.
+    /// Half-open connections hold TLS state for a stranger; without these caps a flood of Initials exhausts the Mac.
     static let halfOpenLimit = 64
     static let halfOpenPerSourceLimit = 8
-    /// A handshake not done in this is dropped, rather than living out the idle timeout, which is long for a backgrounded phone's sake.
+    /// Shorter than the idle timeout, which is long for a backgrounded phone's sake.
     static let handshakeDeadline: Duration = .seconds(10)
 
-    private final class Entry {
+    final class Entry {
         let connection: QuicConnection
         let link: QuicFrameLink
         var timer: DispatchSourceTimer?
@@ -54,7 +53,7 @@ public final class QuicListener: @unchecked Sendable {
         var isHalfOpen: Bool { !connection.isEstablished }
     }
 
-    private final class RelayPort {
+    final class RelayPort {
         let fd: Int32
         let route: QuicEndpoint.RelayRoute
         let opened = ContinuousClock.now
@@ -95,7 +94,6 @@ public final class QuicListener: @unchecked Sendable {
 
     var halfOpenCount: Int { queue.sync { entries.values.filter(\.isHalfOpen).count } }
 
-    /// Housekeeping at a chosen moment, for tests.
     func tend(at now: ContinuousClock.Instant) { queue.sync { tendPorts(now: now) } }
 
     /// Waits behind the relay as well: a socket of its own, bound to the relay with `route`'s token, whose packets join the same connections.
@@ -116,7 +114,7 @@ public final class QuicListener: @unchecked Sendable {
     public func cancel() {
         queue.async { [self] in
             guard !closed else { return }
-            // The closes go out before `closed` is set, which the pacer checks; and every link is told, or the phones hear nothing until their watchdogs and the Mac's waiting sends never finish.
+            // The closes go out before `closed` is set, which the pacer checks. Every link is told, or phones hear nothing until their watchdogs fire and the Mac's waiting sends never finish.
             let stopping = Array(entries.values)
             for entry in stopping {
                 entry.timer?.cancel()
@@ -236,27 +234,6 @@ public final class QuicListener: @unchecked Sendable {
         return key
     }
 
-    /// The relay port this connection uses most recently, which is where it knocks and keeps a route.
-    private func pathSockets(for entry: Entry) -> QuicFrameLink.PathSockets {
-        let key = ObjectIdentifier(entry)
-        let port = ports.values.filter { $0.owner == key }.max { ($0.lastHeard ?? $0.opened) < ($1.lastHeard ?? $1.opened) }
-        return QuicFrameLink.PathSockets(
-            local: local,
-            relay: port?.route.address,
-            silence: entry.lastHeard.map { .now - $0 },
-            knock: { [weak self] address in
-                guard let self, let port else { return }
-                // Through the relay port: the phone probes the address the relay saw for this Mac, which is that socket's mapping in the router.
-                write(Data([0]), to: address, through: port.fd)
-                entry.replyVia[address] = port.fd
-            },
-            refreshRelayBinding: { [weak self] in
-                guard let self, let port else { return }
-                bind(port)
-            }
-        )
-    }
-
     private func serve(_ entry: Entry, key: ObjectIdentifier) {
         entry.link.activity(on: entry.connection)
         registerIDs(of: entry, key: key)
@@ -267,7 +244,7 @@ public final class QuicListener: @unchecked Sendable {
         }
     }
 
-    /// Picks up ids the connection issued since the last look (the spares a migration will use).
+    /// Picks up ids issued since the last look (the spares a migration will use).
     private func registerIDs(of entry: Entry, key: ObjectIdentifier) {
         let ids = entry.connection.sourceIDs
         guard ids.count != entry.ids.count else { return }
@@ -297,20 +274,6 @@ public final class QuicListener: @unchecked Sendable {
         write(bytes, to: packet.destination, through: port.fd)
     }
 
-    private func write(_ bytes: Data, to destination: QuicAddress, through descriptor: Int32) {
-        bytes.withUnsafeBytes { buffer in
-            destination.withSockaddr { pointer, length in
-                _ = sendto(descriptor, buffer.baseAddress, buffer.count, 0, pointer, length)
-            }
-        }
-    }
-
-    /// The token alone tells the relay where this port is.
-    private func bind(_ port: RelayPort) {
-        port.lastBound = .now
-        write(port.route.token, to: port.route.address, through: port.fd)
-    }
-
     private func rearmTimer(_ entry: Entry) {
         entry.timer?.cancel()
         entry.timer = nil
@@ -327,49 +290,11 @@ public final class QuicListener: @unchecked Sendable {
         timer.resume()
     }
 
-    private func remove(_ key: ObjectIdentifier) {
+    func remove(_ key: ObjectIdentifier) {
         guard let entry = entries.removeValue(forKey: key) else { return }
         entry.timer?.cancel()
         for id in entry.ids where byID[id] == key { byID[id] = nil }
         for port in ports.values where port.owner == key { close(port) }
-    }
-
-    // MARK: - Relay ports
-
-    private func startHousekeeping() {
-        let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + 2, repeating: 2)
-        timer.setEventHandler { [weak self] in self?.tendPorts() }
-        housekeeping = timer
-        timer.resume()
-    }
-
-    /// Drops handshakes past their deadline, keeps a port's relay route alive while its connection uses it, and closes ports nobody came to or that have fallen out of use.
-    private func tendPorts(now: ContinuousClock.Instant = .now) {
-        for (key, entry) in entries where entry.isHalfOpen && now - entry.opened > Self.handshakeDeadline {
-            remove(key)
-            entry.link.closed()
-        }
-        for port in ports.values {
-            guard port.owner != nil else {
-                if now - port.opened > Self.relayArrivalWindow { close(port) }
-                continue
-            }
-            let idle = now - (port.lastHeard ?? port.opened)
-            if idle > Self.relayDisuseLimit {
-                close(port)
-            } else if idle < Self.relayRefreshInterval * 2, now - port.lastBound >= Self.relayRefreshInterval {
-                bind(port)
-            }
-        }
-    }
-
-    private func close(_ port: RelayPort) {
-        ports[port.fd] = nil
-        for entry in entries.values {
-            entry.replyVia = entry.replyVia.filter { $0.value != port.fd }
-        }
-        port.source?.cancel()
     }
 }
 

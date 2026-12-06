@@ -8,10 +8,7 @@ extension VideoStreamer {
         let abandoned = lock.withLock { () -> VideoDatagramLane? in
             generation += 1
             keyframeFlight.reset()
-// The relay's datagram path belongs to the client that asked for it, so it goes when the audience
-// changes. Only then: a relayed session's first frames take long enough to prepare that the client's
-// request can arrive before this attach does, and a lane cleared unconditionally would take away the
-// path the client had just been granted.
+        // Cleared only when the audience changes: the client's lane request can arrive before this attach.
             let abandoned = self.peer != nil && self.peer !== peer ? datagrams : nil
             if abandoned != nil { datagrams = nil }
             self.peer = peer
@@ -19,8 +16,7 @@ extension VideoStreamer {
             pendingAudio.reset()
             audioConfigOwed = audioConfig != nil
             awaitingKeyframe = true
-// Held true until the config lands, so a frame submitted in the meantime queues behind it rather
-// than racing ahead of it: a decoder that receives a frame before its parameter sets cannot start.
+        // Held true until the config lands: a decoder given a frame before its parameter sets cannot start.
             sending = true
             transport = .primary
             controlPeer = nil
@@ -33,7 +29,7 @@ extension VideoStreamer {
         streamerLog.notice("video client attached · \(config.pixelWidth)×\(config.pixelHeight) \(config.codec.rawValue, privacy: .public)")
     }
 
-/// Moves video onto the control channel, or back to the transport the session prefers.
+    /// Moves video onto the control channel, or back to the transport the session prefers.
     @discardableResult
     func use(transport: VideoTransport, controlPeer: PeerConnection?) -> Bool {
         let (stopped, resend) = lock.withLock {
@@ -48,10 +44,7 @@ extension VideoStreamer {
                 return (timer, nil)
             }
 
-// The lane is changing, so everything the other one was holding is void: the new decoder has no
-// description and no picture, and only a keyframe can give it one. `sending` is held true until the
-// description has been written, which stops a frame arriving before the parameter sets that explain
-// it.
+        // The new lane's decoder needs the description then a keyframe; `sending` holds frames until the description is written.
             awaitingKeyframe = true
             sending = true
             // A still screen never answers the keyframe request below, so without the held one the move delivers nothing.
@@ -84,7 +77,7 @@ extension VideoStreamer {
         return true
     }
 
-/// Installs the relay's datagram lane, or takes it away.
+    /// Installs the relay's datagram lane, or takes it away.
     func setParityGroup(_ group: Int) {
         lock.withLock { datagrams }?.setParityGroup(group)
     }
@@ -95,9 +88,7 @@ extension VideoStreamer {
             let previous = datagrams
             datagrams = lane
             guard lane != nil else { return previous }
-// Nothing already waiting is discarded, unlike a move to the control channel: the client asked for
-// this lane with the stream's description already in hand, so what is queued is decodable on it. Only
-// the next picture is gated, and that gate is what makes the new lane start from a keyframe.
+        // Unlike a move to control, nothing queued is discarded: the client already has the description.
             awaitingKeyframe = true
             return previous
         }
@@ -157,7 +148,7 @@ extension VideoStreamer {
         }
     }
 
-/// Detaches, but only if `peer` is the connection currently attached. Returns whether it detached.
+    /// Detaches, but only if `peer` is the connection currently attached. Returns whether it detached.
     @discardableResult
     func detach(ifAttachedTo peer: PeerConnection) -> Bool {
         guard lock.withLock({ self.peer === peer }) else { return false }
@@ -175,9 +166,7 @@ extension VideoStreamer {
             awaitingKeyframe = true
             sending = true
         }
-// Sent to `peer`, and by ``sendConfig(_:to:)`` also to the control channel when that is where the
-// picture is: a source that changed while the session was in the fallback would otherwise keep
-// sending keyframes of a stream nobody has the description for.
+        // ``sendConfig(_:to:)`` also writes to the control channel when the picture is there.
         sendConfig(config, to: peer)
         requestKeyframe()
         streamerLog.notice("video config updated · \(config.sourceID, privacy: .public) \(config.pixelWidth)×\(config.pixelHeight)")

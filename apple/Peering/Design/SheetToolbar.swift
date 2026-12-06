@@ -1,8 +1,7 @@
 import SwiftUI
 
 extension View {
-    /// The Cancel and confirm pair every editing sheet carries. Leave `confirm` nil for a sheet that
-    /// can only be dismissed.
+    /// Leave `confirm` nil for a sheet that can only be dismissed.
     func sheetToolbar(
         cancel: LocalizedStringKey = "Cancel",
         onCancel: @escaping () -> Void,

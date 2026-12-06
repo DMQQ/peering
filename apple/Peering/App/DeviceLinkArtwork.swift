@@ -9,7 +9,8 @@ struct DeviceLinkArtwork: View {
     var scale: CGFloat = 1
 
     var body: some View {
-        // Twenty frames a second is enough for a slow drift and pulse. A TimelineView rather than `repeatForever`, which a re-layout cancels (see ``Wordmark`` in `HostPickerView`).
+        // A TimelineView rather than `repeatForever`, which a re-layout cancels.
+
         TimelineView(.periodic(from: .now, by: 1.0 / 20.0)) { context in
             let now = context.date.timeIntervalSinceReferenceDate
             HStack(spacing: 10 * scale) {

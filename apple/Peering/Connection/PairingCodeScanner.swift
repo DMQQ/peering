@@ -3,11 +3,8 @@ import SwiftUI
 import UIKit
 
 struct PairingCodeScanner: UIViewControllerRepresentable {
-    /// QR code the app itself draws. This used to be a one-shot callback: the flag that stopped
-    /// it firing twice was set *before* the payload was looked at, so the first wrong code
-    /// (somebody's Wi-Fi code, a screenshot, the Mac's own ID) ended the scanner for the life of
-    /// the sheet. The camera kept running, the picture kept moving, and nothing it saw was ever
-    /// reported again.
+    /// Returns whether the code was taken. A one-shot callback ended the scanner on the first wrong code
+    /// (somebody's Wi-Fi code, the Mac's own ID) while the camera kept running.
     let onCode: (String) -> Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(onCode: onCode) }
@@ -113,11 +110,8 @@ final class ScannerViewController: UIViewController {
         isConfigured = true
     }
 
-    /// Two reasons, and the difference matters to whoever is holding the phone. A device or a
-    /// simulator without one is a fact about the hardware; a camera this app has been refused is
-    /// a switch somebody can go and turn on, and "Camera unavailable" sends them looking for a
-    /// problem with their phone. The typed code is the way past either, so it is named here
-    /// rather than left to be discovered.
+    /// Two reasons: no camera is a fact about the hardware, a refused one is a switch somebody can turn on.
+    /// Either way the typed code is named as the way past.
     private func showUnavailableMessage() {
         guard !showsMessage else { return }
         showsMessage = true

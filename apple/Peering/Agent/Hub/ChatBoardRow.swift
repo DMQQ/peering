@@ -1,7 +1,6 @@
 import PeeringKit
 import SwiftUI
 
-/// One chat on the board: what it is, where it runs, and the last thing said.
 struct ChatBoardRow: View {
     let entry: ChatBoardEntry
     let showsMacName: Bool

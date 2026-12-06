@@ -65,7 +65,6 @@ extension MacSession {
 }
 
 extension MacSession {
-    /// The questions this Mac's chats are waiting on, for the watch.
     func publishWatchApprovals() {
         let approvals = agentSessions.flatMap { session in
             session.transcript.pendingApprovals.map { approval in

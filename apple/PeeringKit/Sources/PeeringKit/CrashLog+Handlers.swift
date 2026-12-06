@@ -7,9 +7,7 @@ import MetricKit
 
 // MARK: - The handler
 
-/// The signals worth catching. `SIGKILL` is absent on purpose: the watchdog and the system kill the
-/// process rather than crashing it, and nothing in the process is given the chance to run. That is
-/// the half MetricKit covers and this half cannot.
+/// `SIGKILL` is absent on purpose: nothing in the process runs on it. MetricKit covers that half.
 let handledSignals: [Int32] = [SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP]
 
 /// A C string per handled signal, so the handler has something to write without formatting it.
@@ -72,9 +70,7 @@ private func name(of signalNumber: Int32) -> String {
 /// Writes what happened and lets the process die.
 func handleSignal(_ signalNumber: Int32) {
     let header = signalNumber < Int32(NSIG) ? signalHeaders[Int(signalNumber)] : nil
-    // `_exit` rather than `exit`: the latter runs atexit handlers and flushes streams, none of
-    // which is safe from a signal context. This is the path taken when install never ran, so there
-    // is nothing to write.
+    // `_exit`, not `exit`: atexit handlers and stream flushes are unsafe in a signal context.
     guard let path = pendingPath else { _exit(signalNumber) }
 
     let descriptor = open(path, O_CREAT | O_WRONLY | O_APPEND, 0o600)
@@ -91,14 +87,12 @@ func handleSignal(_ signalNumber: Int32) {
         close(descriptor)
     }
 
-    // Re-raise with the default handler so the crash still looks like a crash: the system's own
-    // reporting, and any debugger attached, carry on as they would have.
+    // Re-raise with the default handler so system reporting and debuggers still see a crash.
     signal(signalNumber, SIG_DFL)
     raise(signalNumber)
 }
 
-/// Appends a string normally, for the uncaught-exception handler, which does not run in a signal
-/// context and can therefore use Swift.
+/// For the uncaught-exception handler, which is not in a signal context and can use Swift.
 private func append(_ text: String, to url: URL) {
     guard let data = text.data(using: .utf8) else { return }
     if let handle = try? FileHandle(forWritingTo: url) {
@@ -117,9 +111,7 @@ private func append(_ text: String, to url: URL) {
 /// cannot: watchdog kills, hangs, and CPU and disk exceptions.
 let metricCollector = MetricKitCollector()
 
-/// `@unchecked Sendable` because it has no state to race on: it is a name for the two callbacks and
-/// nothing else. `MXMetricManager` holds its subscriber weakly, which is why `install` keeps this
-/// one alive itself.
+/// `@unchecked Sendable`: it has no state. `MXMetricManager` holds subscribers weakly, so this one is kept alive here.
 final class MetricKitCollector: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
         for payload in payloads {

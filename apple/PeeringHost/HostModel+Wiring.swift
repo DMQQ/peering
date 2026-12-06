@@ -10,8 +10,7 @@ extension HostModel {
     func loadServerIdentity(for device: DeviceIdentity) -> SelfSignedIdentity? {
         let identity: SelfSignedIdentity
         do {
-            // The common name is decorative, the peer takes the real name from
-            // `ServerHello`, so renaming the Mac never invalidates anything.
+            // Decorative: the peer takes the real name from `ServerHello`.
             identity = try SelfSignedIdentity.loadOrCreate(role: .server, commonName: device.name)
         } catch {
             Analytics.failed(error, in: .network, context: ["operation": "load server identity"])
@@ -43,7 +42,7 @@ extension HostModel {
     /// Built but not started: reading the catalogue needs permission, which happens on the first video connection.
     func makeCoordinator() -> VideoCoordinator {
         let resolver = ScreenCaptureSourceResolver { [weak self] immediate in
-            // The resolver keeps watching windows and desktops with nobody connected, and re-reading the catalogue for each change is the cost this skips: a phone that connects is sent a fresh one at once.
+            // Skipped with nobody connected: a phone that connects is sent a fresh one at once.
             Task { @MainActor [weak self] in
                 guard let self, !self.connectedClients.isEmpty else { return }
                 self.coordinator?.refreshCatalog(immediate: immediate)
@@ -143,7 +142,7 @@ extension HostModel {
         }
         let handle: @Sendable (RemoteCommand) -> Void = { [weak self] command in
             if Self.dispatch(command, to: self, coordinator: coordinator) { return }
-            // A mosaic takes no input: which machine coordinate a point means depends on the tile, which the app decides. The client sends nothing while a canvas is up, so this is a backstop against input placed through a stale single-source transform.
+            // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
             if command.isUserInput, coordinator.isShowingMosaic { return }
             offDesktopGate.pass(command, source: coordinator.source)
         }

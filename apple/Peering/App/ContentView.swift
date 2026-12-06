@@ -5,15 +5,15 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
-    @Environment(SessionModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(SessionModel.self) var model
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.requestReview) private var requestReview
 
     @AppStorage(PreferenceKeys.hasSeenWelcome) private var hasSeenWelcome = false
     @AppStorage(PreferenceKeys.hasDismissedFirstConnection) private var hasDismissedFirstConnection = false
 
     /// The first-connection guide owns the screen until the first Mac is paired, including the handshake and the code (a pairing in progress holds it even once the pin is written, so the picker never flashes between the guide and the session).
-    private var coversPairing: Bool {
+    var coversPairing: Bool {
         guard hasSeenWelcome, !hasDismissedFirstConnection else { return false }
         switch model.phase {
         case .confirming: return true
@@ -22,7 +22,7 @@ struct ContentView: View {
     }
 
     private var isRemoteScreen: Bool {
-        // A drop leaves the phase at `.failed`, which used to unmount this subtree and lose the zoom, open panel and dock. A session being resumed (``MacSession/isResumingAfterDrop``, ``MacSession/isBeingPutBack``) keeps this screen; one the user stepped away from (``SessionModel/isSessionOnScreen``) does not, and that is checked first.
+        // A drop leaves the phase at `.failed`; a session being resumed keeps this screen (unmounting it loses the zoom, open panel and dock), one the user stepped away from does not.
         guard model.isSessionOnScreen else { return false }
         if model.isBeingPutBack {
             if let session = model.activeSession, session.isComingBack, !session.hasBeenReady {
@@ -42,34 +42,33 @@ struct ContentView: View {
     )
 
     /// Owned here, not by the picker: the picker is removed the moment the session is ready, which would destroy the card mid-read. Also holds the failure the picker's alert has already seen.
-    @State private var acknowledgedFailure: String?
+    @State var acknowledgedFailure: String?
     @State private var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     private static let launchHold: Duration = .seconds(1)
     /// Whether the pairing now under way is the first Mac's, noted when the code is asked for because by the time it ends the pin is written and the guide no longer covers it.
     @State private var pairingIsFirst = false
     @State private var celebratesPairing = false
-    @State private var showsConnecting = false
-    @State private var connectingSince: MonotonicStamp?
-    @State private var connectingFailure: String?
-    @State private var connectingIsSlow = false
-    @State private var connectingDidSucceed = false
-    @State private var connectingIsFading = false
-    @State private var slowTask: Task<Void, Never>?
-    @State private var connectingDismissTask: Task<Void, Never>?
+    @State var showsConnecting = false
+    @State var connectingSince: MonotonicStamp?
+    @State var connectingFailure: String?
+    @State var connectingIsSlow = false
+    @State var connectingDidSucceed = false
+    @State var connectingIsFading = false
+    @State var slowTask: Task<Void, Never>?
+    @State var connectingDismissTask: Task<Void, Never>?
 
     /// Deliberately longer than the connection: a LAN handshake is instant, and the card needs time to read as an arrival rather than a flicker.
-    private static let connectingShownFor: TimeInterval = 2.4
+    static let connectingShownFor: TimeInterval = 2.4
 
     /// Not a timeout and nothing is cancelled: past this the card stops saying Connecting and offers a way out.
-    private static let connectingSlowAfter: TimeInterval = 12
+    static let connectingSlowAfter: TimeInterval = 12
 
-    private static let connectingSuccessShownFor: TimeInterval = 0.8
+    static let connectingSuccessShownFor: TimeInterval = 0.8
 
-    /// Opacity only: scaling the screen away makes the desktop behind it lurch. The curve is the standard symmetric ease; a front-loaded ease-out read as a cut.
-    /// A timing curve rather than a spring because ``scheduleConnectingFade(after:allowFailure:)`` sleeps for exactly this long, and a sleep outliving its animation leaves an invisible view eating taps.
-    private static let connectingFadeDuration: TimeInterval = 0.34
-    private static let connectingFade = Animation.timingCurve(
+    /// Opacity only: scaling the screen away makes the desktop behind it lurch. A timing curve rather than a spring because ``scheduleConnectingFade(after:allowFailure:celebrating:)`` sleeps for exactly this long, and a sleep outliving its animation leaves an invisible view eating taps.
+    static let connectingFadeDuration: TimeInterval = 0.34
+    static let connectingFade = Animation.timingCurve(
         0.4, 0, 0.2, 1,
         duration: connectingFadeDuration
     )
@@ -103,7 +102,6 @@ struct ContentView: View {
                     .transition(Self.screenHandover)
             }
 
-            // Last in the stack so it covers whichever screen is underneath, including the moment the session replaces the picker.
             if showsConnecting {
                 ConnectingView(
                     hostName: model.shownHostName,
@@ -184,7 +182,7 @@ struct ContentView: View {
                 scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
             }
         }
-        // Presented from the top level so the paywall behaves the same however the user got here. A lock inside a sheet needs its own presenter (see ``SwiftUI/View/presentsPaywall(_:)``).
+        // A lock inside a sheet needs its own presenter (see ``SwiftUI/View/presentsPaywall(_:)``).
         .presentsPaywall(model)
         .presentsWhatsNew()
         .onChange(of: model.wantsReviewPrompt) { _, wants in
@@ -192,7 +190,7 @@ struct ContentView: View {
             model.wantsReviewPrompt = false
             requestReview()
         }
-        // A session ended for spent allowance is not a wall the user walked into, so it gets its own explanation sheet (``AllowanceSpentView``), not the purchase screen.
+
         .sheet(isPresented: Binding(
             get: { model.spentAllowance != nil },
             set: { if !$0 { model.dismissSpentAllowance() } }
@@ -220,113 +218,6 @@ struct ContentView: View {
         Task {
             try? await Task.sleep(for: .milliseconds(1700))
             withAnimation(Motion.settle) { celebratesPairing = false }
-        }
-    }
-
-    private func beginConnecting() {
-        guard !coversPairing else { return }
-        // A resume gets no card: a picture is already on screen and the 0.9s hold is tuned for opening a Mac. Asked of the session because a resume is a resume whether or not a session object survived.
-        guard !model.isBeingPutBack else { return }
-
-        connectingDismissTask?.cancel()
-        connectingDismissTask = nil
-        connectingSince = MonotonicStamp()
-        connectingFailure = nil
-        connectingIsSlow = false
-        connectingDidSucceed = false
-        connectingIsFading = false
-
-        slowTask?.cancel()
-        slowTask = Task {
-            try? await Task.sleep(for: .seconds(Self.connectingSlowAfter))
-            guard !Task.isCancelled else { return }
-            withAnimation(Motion.settle) { connectingIsSlow = true }
-        }
-
-        withAnimation(.easeOut(duration: 0.12)) { showsConnecting = true }
-    }
-
-    private func dismissConnecting() {
-        // Mark the failure seen before the card fades: the phase stays `.failed` until the next attempt, so the picker's alert would fire for the same message.
-        acknowledgedFailure = model.failureMessage
-        connectingSince = nil
-        slowTask?.cancel()
-        slowTask = nil
-        scheduleConnectingFade(after: 0, allowFailure: true)
-    }
-
-    /// The session's own disconnect: the socket is open and the handshake half-done, so closing only the card would leave it running.
-    private func cancelConnecting() {
-        model.disconnect()
-        dismissConnecting()
-    }
-
-    /// A floor so the card can be read: the connection it covers finishes before anyone registers it started.
-    private func endConnecting() {
-        slowTask?.cancel()
-        slowTask = nil
-
-        // `isConnectingPhase` and `model.phase` are observed separately and onChange order is not promised, so read the source of truth here.
-        if case .failed(let message) = model.phase {
-            connectingDismissTask?.cancel()
-            connectingDismissTask = nil
-            withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.settle) {
-                connectingIsFading = false
-                connectingDidSucceed = false
-                connectingFailure = message
-            }
-            return
-        }
-
-        guard connectingFailure == nil else { return }
-
-        guard let since = connectingSince else { return }
-        let remaining = max(0, Self.connectingShownFor - since.elapsedSeconds())
-        // The steps need their time to roll before success is shown, so the connected state waits out the floor too.
-        scheduleConnectingFade(after: remaining, celebrating: model.phase == .ready)
-    }
-
-    /// Runs the fade before removing the view: the old removal transition let one transaction swallow the other. Only opacity moves, so the desktop never appears to zoom.
-    private func scheduleConnectingFade(after delay: TimeInterval, allowFailure: Bool = false, celebrating: Bool = false) {
-        connectingDismissTask?.cancel()
-        connectingDismissTask = Task {
-            do {
-                if delay > 0 {
-                    try await Task.sleep(for: .seconds(delay))
-                }
-            } catch {
-                return
-            }
-            guard allowFailure || connectingFailure == nil else { return }
-
-            if celebrating {
-                connectingIsSlow = false
-                withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.settle) { connectingDidSucceed = true }
-                do {
-                    try await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
-                } catch {
-                    return
-                }
-                guard connectingFailure == nil else { return }
-            }
-
-            withAnimation(Self.connectingFade) { connectingIsFading = true }
-            do {
-                try await Task.sleep(for: .seconds(Self.connectingFadeDuration))
-            } catch {
-                return
-            }
-            guard !Task.isCancelled else { return }
-
-            // Opacity is already zero: removing without a transition avoids a second invisible animation holding the full-screen hit target.
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) { showsConnecting = false }
-            connectingSince = nil
-            connectingIsSlow = false
-            connectingDidSucceed = false
-            connectingIsFading = false
-            connectingDismissTask = nil
         }
     }
 }

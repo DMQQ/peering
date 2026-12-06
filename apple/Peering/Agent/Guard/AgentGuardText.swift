@@ -1,7 +1,6 @@
 import Foundation
 import PeeringKit
 
-/// The sentences of the spending guard and the five-hour warning.
 enum AgentGuardText {
     static func limitTitle(_ warning: AgentLimitWarning) -> String {
         String(localized: "\(warning.percent)% of the five-hour limit used")

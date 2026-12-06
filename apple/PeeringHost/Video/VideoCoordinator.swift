@@ -30,22 +30,18 @@ final class VideoCoordinator: @unchecked Sendable {
         var rejected = 0
     }
 
-/// Capture start/stop calls are asynchronous, but their ordering is user-visible. The task chain makes
-/// them land in the same order as the connection changes recorded under `lock`: in particular, an idle
-/// stop always finishes before a replacement peer's start.
+    /// Orders asynchronous capture start/stop calls like the connection changes under `lock`, so an idle stop finishes before a replacement peer's start.
     var lifecycleTail: Task<Void, Never>?
 
-/// The source a client chose, as opposed to the default the host fell back to.
+    /// The source a client chose, as opposed to the default the host fell back to.
     var chosenSource: CaptureSource?
 
-/// What each connected client said it decodes, by key. Absent means it did not say.
+    /// By client key. Absent means it did not say.
     var declaredVideoCodecs: [Data: [String]] = [:]
 
-/// How the next stream is built: the size of its surface, and the rate it is asked for.
     var captureResolution: CaptureResolution = .full
     var captureFrameRate: CaptureFrameRate = .sixty
 
-/// Called when the user changes either one in the host window.
     func setCaptureFormat(resolution: CaptureResolution, frameRate: CaptureFrameRate) {
         lock.withLock {
             captureResolution = resolution
@@ -53,7 +49,7 @@ final class VideoCoordinator: @unchecked Sendable {
         }
     }
 
-/// Fires if capture starts and then produces nothing at all.
+    /// Fires if capture starts and then produces nothing at all.
     var watchdog: DispatchWorkItem?
 
     var pendingCatalogPush: Task<Void, Never>?
@@ -66,15 +62,13 @@ final class VideoCoordinator: @unchecked Sendable {
 
     static let firstFrameGrace: TimeInterval = 5
 
-    /// Called for anything the user should see in the host window. `@Sendable` because this
-    /// fires from the capture queue, not the main actor.
+    /// Fires from the capture queue, not the main actor.
     var onStatus: (@Sendable (LocalizedStringResource) -> Void)?
     var onFailure: (@Sendable (CaptureError) -> Void)?
     /// The first picture after a failure the phone was told about.
     var onCaptureRestored: (@Sendable () -> Void)?
 
-/// The mapping from client coordinates to screen points for the active source, sent whenever it can
-/// change.
+    /// Client coordinates to screen points for the active source.
     var onInputTransform: (@Sendable (InputTransform?) -> Void)?
 
     var onCatalog: (@Sendable (CaptureCatalog) -> Void)?
@@ -82,10 +76,7 @@ final class VideoCoordinator: @unchecked Sendable {
     init(pipeline: CapturePipeline) {
         self.pipeline = pipeline
 
-// The streamer asks for a keyframe when a client attaches and whenever the description changes,
-// because both invalidate every frame the client's decoder is holding. Routing that through the
-// pipeline is what turns it into a real keyframe; without it the client waits out the encoder's
-// two-second interval.
+        // Routed through the pipeline so the ask becomes a real keyframe instead of waiting out the encoder's two-second interval.
         let streamer = VideoStreamer { [weak pipeline] in
             pipeline?.requestKeyframe()
         }
@@ -98,10 +89,9 @@ final class VideoCoordinator: @unchecked Sendable {
             self?.captureFailed(error)
         }
 
-// Audio is normalized to one wire format here: ScreenCaptureKit may supply either interleaved or
-// planar PCM, and the protocol always carries interleaved Float32.
+        // ScreenCaptureKit may supply interleaved or planar PCM; the wire carries interleaved Float32.
         pipeline.onAudio = { [weak self] sampleBuffer in
-            // Before any conversion: a buffer nobody will hear costs nothing past this line. The capture itself keeps running, since changing a live stream's audio means reconfiguring it.
+            // Capture keeps running: changing a live stream's audio means reconfiguring it.
             guard let self, self.streamer.isAudioEnabled else { return }
             let first = self.audioProgress.withLock { progress -> Bool in
                 progress.received += 1
@@ -154,7 +144,7 @@ final class VideoCoordinator: @unchecked Sendable {
               )
         else { return nil }
 
-        // Before the copy, not after: the buffer list's byte size follows `frameLength`, which starts at zero, and a copy into a list of no bytes fails with -12731. Every buffer was refused for that, so the phone never heard anything.
+        // Before the copy: the buffer list's size follows `frameLength`, and copying into zero bytes fails with -12731 (the phone heard nothing).
         pcm.frameLength = AVAudioFrameCount(sampleCount)
         guard CMSampleBufferCopyPCMDataIntoAudioBufferList(
             sampleBuffer,
@@ -192,12 +182,12 @@ final class VideoCoordinator: @unchecked Sendable {
 
     var onGeometry: (@Sendable (FrameGeometry) -> Void)?
 
-/// What is being streamed now, or `nil` when nothing is.
+    /// What is being streamed now, or `nil` when nothing is.
     var onSourceChanged: (@Sendable (CaptureSource?) -> Void)?
 
     var source: CaptureSource? { lock.withLock { currentSource } }
 
-/// Whether what is being captured is a canvas rather than one of the Mac's sources.
+    /// Whether what is being captured is a canvas rather than one of the Mac's sources.
     var isShowingMosaic: Bool { lock.withLock { currentSource?.isMosaic ?? false } }
 
 
@@ -205,10 +195,7 @@ final class VideoCoordinator: @unchecked Sendable {
 
     // MARK: - Watchdog
 
-    /// The bitrate the client asked for, and the lane in force. Two values rather than one,
-    /// because the control channel has a ceiling of its own and the client's figure is what to
-    /// go back to when the picture leaves it.
-    /// The client's own cap, before the rate's ceiling is applied. Nil until it has asked.
+    /// The client's own cap, before the lane's ceiling is applied. Nil until it has asked.
     var requestedFramesPerSecond: Int?
     var requestedBitrateKbps = 0
     var videoTransport: VideoTransport = .primary
@@ -225,7 +212,7 @@ final class VideoCoordinator: @unchecked Sendable {
 
     // MARK: - Frame flow
 
-    /// An encoded frame, on VideoToolbox's thread.
+    /// On VideoToolbox's thread.
     func deliver(_ encoded: EncodedFrame, source: CaptureSource) {
         cancelWatchdog()
         if recovery.frameDelivered() { onCaptureRestored?() }
@@ -241,9 +228,7 @@ final class VideoCoordinator: @unchecked Sendable {
             }
         }
 
-// Submitted unconditionally, including while nothing is attached: the streamer owns the decision to
-// buffer or drop, and a frame the host chose not to send is not a frame this layer should be
-// second-guessing.
+        // Unconditionally: the streamer owns the decision to buffer or drop.
         streamer.submit(prepared.frame)
 
         if let transform = encoded.geometry.inputTransform ?? pipeline.inputTransform() {

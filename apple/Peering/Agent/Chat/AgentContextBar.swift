@@ -13,7 +13,6 @@ struct AgentContextBar: View {
 
     private var fiveHour: AgentUsageLimit? { AgentContextMeter.fiveHour(in: usage.limits) }
 
-    /// Whether there is anything to draw, so the row is not left empty.
     static func hasContent(_ usage: AgentUsage?) -> Bool {
         guard let usage else { return false }
         return AgentContextMeter.fraction(used: usage.contextUsedTokens, window: usage.contextWindowTokens) != nil

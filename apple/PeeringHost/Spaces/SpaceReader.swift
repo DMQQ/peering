@@ -12,10 +12,7 @@ private let spaceLog = Logger(subsystem: "pl.dmq.peering.host", category: "space
 // The window server's Space API lives in SkyLight.framework, a private framework with no public
 // SDK declarations, so every entry point here is resolved by name rather than linked.
 
-/// **`nonisolated(unsafe)`, and the promise being made here is a small one.**
-///
-/// `dlopen` hands back a pointer this file only ever reads, `let` binds it once, and `dlsym`
-/// against a handle is documented as thread-safe.
+/// `nonisolated(unsafe)` is safe here: the pointer is bound once, only read, and `dlsym` is thread-safe.
 private nonisolated(unsafe) let skyLight: UnsafeMutableRawPointer? = dlopen(
     "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight",
     RTLD_NOW
@@ -38,7 +35,6 @@ typealias ConnectionFunc = @convention(c) () -> Int32
 private typealias CopyManagedDisplaySpacesFunc = @convention(c) (Int32) -> Unmanaged<CFArray>?
 typealias SetCurrentSpaceFunc = @convention(c) (Int32, CFString, UInt64) -> Int32
 
-/// The connection every call below shares.
 let cgsConnection: ConnectionFunc? = resolveFirst([
     "SLSMainConnectionID",
     "CGSMainConnectionID",
@@ -64,7 +60,7 @@ struct ManagedSpace: Sendable, Equatable {
     let isFullscreen: Bool
     /// The application owning a fullscreen Space, from the window server's `pid`.
     ///
-    /// The only way to name one, a Space has a number and a UUID, and neither is a name.
+    /// The only way to name one: a Space has a number and a UUID, and neither is a name.
     let pid: Int32?
 }
 
@@ -106,8 +102,7 @@ private func displayIDsByIdentifier() -> [String: UInt32] {
 private func displayID(forIdentifier identifier: String, in byIdentifier: [String: UInt32]) -> UInt32? {
     if let id = byIdentifier[identifier] { return id }
     // A mirror set or a virtual display can carry a UUID that no `CGDirectDisplayID` reports.
-    // The main display is the one worth rescuing by hand, because that fallback is exactly what
-    // this reader did when it knew about only one display.
+    // The main display is rescued by hand, as this reader did when it knew only one display.
     guard let uuid = CGDisplayCreateUUIDFromDisplayID(CGMainDisplayID())?.takeRetainedValue(),
           CFUUIDCreateString(nil, uuid) as String == identifier
     else { return nil }
@@ -179,9 +174,7 @@ func switchSpaceRelative(direction: SpaceDirection) -> Bool {
     guard let display = displays.first(where: { $0.displayID == DisplayGeometry.pointerDisplayID() })
         ?? displays.first
     else { return false }
-    // Desktops, not every Space: stepping "left" out of a desktop and into whatever fullscreen
-    // application happens to sit beside it in the list is not a move anyone asked for, and the
-    // list order is the window server's rather than the user's.
+    // Desktops only: stepping into a neighbouring fullscreen app is not a move anyone asked for.
     let desktops = display.desktopIDs
     guard desktops.count > 1 else { return false }
     guard let current = desktops.firstIndex(of: display.activeID) else { return false }
@@ -209,9 +202,8 @@ func switchToSpace(
     guard index >= 1, index <= desktops.count else { return false }
     let zeroIndex = index - 1
 
-    // Logged because "accepted but nothing moved" and "the desktop I asked for is not the one
-    // the phone drew under that number" look identical from every other vantage point, the
-    // window server says yes either way, and the screen simply stays where it was.
+    // Logged because the window server says yes either way, so "nothing moved" and "wrong desktop"
+    // look identical from everywhere else.
     let destination = desktops[zeroIndex]
     spaceLog.notice("""
         display \(display, privacy: .public): tile \(index, privacy: .public) \

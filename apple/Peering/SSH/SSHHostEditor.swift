@@ -1,21 +1,6 @@
 import SSHCore
 import SwiftUI
 
-struct SSHHostSecrets {
-    /// One field rather than a password and a key, as in ``SSHCredential``: two optional fields could hand over both.
-    var credential: SSHSecretChange
-    /// Meaningless for a key, which is always kept.
-    var rememberPassword: Bool
-    var passcode: String?
-}
-
-/// Three cases, not an `SSHCredential?`: an optional cannot tell "changed nothing" from "took the key away". One must not write the keychain (a write per port edit can lose a key replaced meanwhile), the other must remove the entry.
-enum SSHSecretChange {
-    case unchanged
-    case use(SSHCredential)
-    case forget
-}
-
 /// One screen for add and edit: separate screens drift.
 struct SSHHostEditor: View {
     /// Two cases rather than a `usesKey: Bool`, so a third way in is a case the compiler finds every use of.
@@ -86,8 +71,7 @@ struct SSHHostEditor: View {
             && portNumber != nil
             // A server asking for a passcode nobody has set has no way in, so it must not be saveable.
             && (lock != .passcode || hasPasscode)
-            // Same for the key half; a password needs no check, as an empty box means "ask next time".
-            // The way out of the rule: a key taken away this visit is a working state too, else Remove would leave Save silently dead.
+            // Same for the key half, except a key removed this visit, or Remove would leave Save dead.
             && (method != .key || key != nil || keyIsNew)
     }
 

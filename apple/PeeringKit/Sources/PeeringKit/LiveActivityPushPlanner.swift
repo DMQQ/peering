@@ -57,7 +57,6 @@ public struct LiveActivityPushPlanner: Sendable {
         channels[payload.activity] = channel
     }
 
-    /// Forgets a token the relay said is dead.
     public mutating func forget(token: String) {
         for kind in channels.keys {
             guard var tokens = channels[kind]?.tokens else { continue }
@@ -108,7 +107,6 @@ public struct LiveActivityPushPlanner: Sendable {
         for kind in channels.keys { channels[kind]?.lastSent = nil }
     }
 
-    /// Delivers the latest state for anything that was held back.
     public mutating func due(now: ContinuousClock.Instant) -> [LiveActivityCommand] {
         evaluate(now: now)
     }

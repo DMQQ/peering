@@ -6,21 +6,9 @@ import UIKit
 extension OnboardingView {
     // MARK: - The stage
 
-    /// **The plans page is not one of them.** It is the one page with no device to size, so it is
-    /// the one page whose words are not held to anything; measuring it here would let a long
-    /// heading it does not have to answer for go into the height the other five are held to.
+    /// The plans page has no device to size, so its words are not held to the shared height.
     ///
-    /// This is what makes the device one device. Every page holds its words to the tallest block any
-    /// page has, and the tallest block is a fact about the whole tour, which the pager will not
-    /// tell you, because a page style `TabView` builds the page you are on and its neighbours and
-    /// no further. Measuring the pages as they are visited is measuring them one at a time: the
-    /// number grows every time the tour turns and the device shrinks with it, which looks exactly
-    /// like a device that is a different size on every page, and was. Five blocks in one stack is
-    /// the whole answer on the first frame, without waiting for the fourth page to be built.
-    ///
-    /// It is a background rather than a member of the layout, so it costs the screen nothing but the
-    /// measurement, and it is hidden rather than removed because a view that is not laid out has no
-    /// height to report.
+    /// Every page holds its words to the tallest block any page has. A paged `TabView` builds only neighbours, so measuring pages as they are visited gave a new answer on every swipe and a device that changed size; all blocks are measured in one hidden background stack (hidden, not removed, so it still has a height).
     static var measuredPages: [Page] {
         Self.pages.filter { $0.content.wordsAreHeld }
     }
@@ -49,16 +37,11 @@ extension OnboardingView {
         }
         .hidden()
         .accessibilityHidden(true)
-        // Drawn for its height and nothing else, and since the download row it now measures is a
-        // link, it has to be told: a hidden view is still a view that takes taps, and five of these
-        // stacked behind the pages would be five invisible targets on the screen it is measuring.
+        // Drawn only for its height: a hidden view still takes taps, and these sit behind the pages.
         .allowsHitTesting(false)
     }
 
-    /// The whole path is written out rather than the host alone, because the host alone is not the
-    /// address anybody types: `getpeering.app` alone lands on a page one tap further from the file,
-    /// and a copy button that copies something other than what is written above it is worse than no
-    /// copy button at all.
+    /// The whole path, not the host: `getpeering.app` alone lands a tap further from the file, and the copy button must copy what is written.
     var downloadLink: some View {
         HStack(spacing: 4) {
             Link(destination: PeeringSite.download) {
@@ -128,9 +111,7 @@ extension OnboardingView {
                         .transition(.opacity.animation(.easeOut(duration: 0.14)))
                 }
             }
-            // The stage fills its box rather than sizing to what is in it, because a `GeometryReader`
-            // places its content at the top leading corner: without this the machines would be
-            // centred in a box the size of themselves and then pinned to the corner of the real one.
+            // Fills its box: a `GeometryReader` places content at the top leading corner.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
                 FloatingChips(chips: Self.pages[index].chips)
@@ -144,10 +125,7 @@ extension OnboardingView {
     }
 
     func stageLayout(in box: CGSize) -> StageLayout {
-        // The phone on its own, which is the size the drawing is built at. It has to be: the pair's
-        // phone is the *smaller* of the two, so building at the pair's size and scaling up would
-        // leave every page after the first rendering a photograph of a phone at 120% of what
-        // somebody drew.
+        // The phone alone is the size the drawing is built at; the pair's phone is smaller, so scaling up from it would blur.
         let alone = PhoneStageMetrics.screenHeight(in: box) * PhoneStageMetrics.aspect
 
         var laid = StageLayout()
@@ -191,10 +169,7 @@ extension OnboardingView {
             .transition(.opacity)
     }
 
-    /// The two are the same picture on the first page and the second, which is worth knowing before
-    /// changing either: the pair's companion and the second page's screenshot are both `AppConnect`,
-    /// so the picture inside the frame does not change as the phone grows out of the pair. The
-    /// reader is watching one app's screen all the way from the small phone to the large one.
+    /// The pair's companion and the second page's screenshot are both `AppConnect`, so the picture does not change as the phone grows out of the pair.
     @ViewBuilder
     var phoneScreen: some View {
         if case .mac(let companion) = Self.pages[index].device {

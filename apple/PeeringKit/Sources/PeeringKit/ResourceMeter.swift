@@ -27,7 +27,6 @@ public struct ResourceRates: Sendable, Equatable {
 
 /// The smoothing is a mean of per-interval rates, because a counter reset poisons a total.
 public struct ResourceMeter: Sendable {
-    /// Clamped to at least one core.
     public let cores: Int
     public let smoothing: Int
 

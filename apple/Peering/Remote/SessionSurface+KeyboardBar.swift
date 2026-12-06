@@ -40,6 +40,7 @@ extension SessionSurface {
         .padding(.horizontal, ChromeMetrics.edgeInset)
         .padding(.top, deviceIsLandscape ? 4 : ChromeMetrics.edgeInset)
         .offset(y: shortcutsExpanded ? 0 : max(0, shortcutsDrag * 0.5))
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { keyboardBarTop = $0 }
     }
 
     private var keyboardInputRow: some View {
@@ -50,6 +51,7 @@ extension SessionSurface {
                         .accessibilityLabel("Hide keyboard")
                 }
                 dictationButton
+                keyboardSwitchButton
                 keyboardField
                 if shortcutsCollapsed {
                     RepeatingDeleteKey { model.handleBackspace() }
@@ -59,16 +61,21 @@ extension SessionSurface {
             }
             .opacity(dictation.isActive ? 0 : 1)
             .allowsHitTesting(!dictation.isActive)
-            switch dictation.state {
-            case .listening, .finishing, .stopped:
-                DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() })
-            case .denied, .unavailable:
-                DictationNotice(denied: dictation.state == .denied) { dictation.dismissMessage() }
-            case .idle:
-                EmptyView()
-            }
+            dictationOverlay
         }
         .animation(Motion.settle, value: dictation.state)
+    }
+
+    @ViewBuilder
+    var dictationOverlay: some View {
+        switch dictation.state {
+        case .listening, .finishing, .stopped:
+            DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() })
+        case .denied, .unavailable:
+            DictationNotice(denied: dictation.state == .denied) { dictation.dismissMessage() }
+        case .idle:
+            EmptyView()
+        }
     }
 
     /// A handle on the bar's top edge: tap it, or drag it up or down, to show or fold the shortcut keys.
@@ -111,7 +118,24 @@ extension SessionSurface {
         withAnimation(Motion.settle) { shortcutsExpanded.toggle() }
     }
 
-    private var dictationButton: some View {
+    /// Swaps the iPhone keyboard for the drawn Mac one and back. The iPhone one stays for prose: autocorrect, swipe typing and accented letters are its alone.
+    var keyboardSwitchButton: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(Motion.settle) { usesMacKeyboard.toggle() }
+        } label: {
+            Image(systemName: usesMacKeyboard ? "keyboard" : "command")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .glassSurface(in: Circle(), interactive: true)
+                .contentShape(Circle())
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.9, haptic: false))
+        .accessibilityLabel(usesMacKeyboard ? String(localized: "iPhone keyboard") : String(localized: "Mac keyboard"))
+    }
+
+    var dictationButton: some View {
         Button {
             dictation.start { [model] spoken in model.insertDictation(spoken) }
         } label: {
@@ -126,7 +150,7 @@ extension SessionSurface {
         .accessibilityLabel(String(localized: "Dictate", table: "Dictation"))
     }
 
-    private var keyboardField: some View {
+    var keyboardField: some View {
         // **The field itself, and it is a real one.** It holds the sentence, so iOS gives it a caret
         // that can be moved and reports every edit as a range plus a replacement, which is what
         // makes correcting the middle of a line work.
@@ -137,7 +161,7 @@ extension SessionSurface {
             model: model,
             isLarge: shortcutsCollapsed,
             isFocused: Binding(
-                get: { model.showKeyboard },
+                get: { model.showKeyboard && !usesMacKeyboard },
                 set: { model.showKeyboard = $0 }
             )
         )

@@ -96,9 +96,7 @@ private struct HostRootView: View {
     @Environment(HostModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
 
-    /// Whether this Mac has been shown the away-from-home switches before. Persisted rather than
-    /// re-derived from permission state, since it is a step in its own right, skippable, and
-    /// meant only once, not every time permissions happen to be re-checked.
+    /// Persisted, not derived from permission state: a skippable step meant to be shown once.
     @AppStorage("pl.dmq.peering.host.hasSeenAwaySwitchesOnboarding") private var hasSeenAwaySwitchesOnboarding = false
 
     @AppStorage("pl.dmq.peering.host.hasSeenFirstConnectionOnboarding") private var hasSeenFirstConnectionOnboarding = false

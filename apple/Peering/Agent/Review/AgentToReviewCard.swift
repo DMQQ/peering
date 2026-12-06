@@ -120,7 +120,6 @@ struct AgentToReviewCard: View {
         .background(.white.opacity(0.04))
     }
 
-    /// What the screen says when there are no files to list.
     private func screenNote(_ queue: AgentReviewQueue) -> String? {
         if !model.isAgentHostReachable { return String(localized: "Your Mac is not reachable, so this may be out of date") }
         let missing = queue.unansweredChatCount

@@ -205,7 +205,7 @@ extension HomeTab {
         .contentShape(Rectangle())
     }
 
-    /// Shown only while the key cannot be loaded or made. It used to offer a reset, which handed the relay a new client ID and so a new free allowance (see ``identitySection``). The model builds the identity in `init`, so the next launch is a real retry.
+    /// Shown only while the key cannot be loaded or made. No reset: a new identity is a new client ID and a fresh free allowance. The model builds the identity in `init`, so the next launch is a real retry.
     func identityFailureCard(_ failure: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("This device has no identity", systemImage: "exclamationmark.triangle.fill")

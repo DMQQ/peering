@@ -16,10 +16,7 @@ extension PaywallView {
                     .font(DisplayFont.display(28))
                     .tracking(-1)
 
-                // **The plan the app states, not the plan it tells the relay.** `relayPlan` is free
-                // for anybody with no receipt, which is a developer plan override or the moment
-                // before StoreKit answers, so reading it here put free-plan copy under a screen whose own
-                // cards said Pro. See the note on the quota event in ``MacSession``.
+                // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
                 Text(reason.detail(for: store.access.plan ?? .free))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -146,9 +143,7 @@ extension PaywallView {
         }
     }
 
-    /// The two links a screen selling an auto-renewable subscription is required to carry, and the
-    /// reason there is a site at all: the pages are served by the relay, out of `Relay/site`, and
-    /// both are plain HTML with no script for the reviewer whose browser runs none.
+    /// The two links a screen selling an auto-renewable subscription must carry, served by the relay from `Relay/site`.
     var legalLinks: some View {
         HStack(spacing: 18) {
             Button("Restore purchases") {
@@ -166,10 +161,7 @@ extension PaywallView {
             Link("Terms of Use", destination: Legal.terms)
         }
         .font(.caption2)
-        // Brightness rather than the accent, which in this app means "this one is on" and nothing
-        // else. A link is a thing to press, not a thing that is selected, and the system's own
-        // answer for the difference is how bright it is. `.secondary` and not `.tertiary`, which is
-        // what made them invisible where they used to be.
+        // Brightness, not the accent (which means "on"). `.secondary` because `.tertiary` was invisible here.
         .foregroundStyle(.secondary)
     }
 }

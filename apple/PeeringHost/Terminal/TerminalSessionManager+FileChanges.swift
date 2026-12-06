@@ -38,8 +38,7 @@ extension TerminalSessionManager {
 
     /// Does the work, and says what to put in the log.
     static func perform(_ operation: RemoteFileOperation, at url: URL) -> ChangeOutcome {
-        // Qualified, because `create` and `rename` are also the names of two instance methods that
-        // act on a terminal rather than on a file.
+        // Qualified: `create` and `rename` are also instance methods.
         switch operation {
         case .create(_, let kind):
             return Self.create(at: url, kind: kind)
@@ -73,10 +72,7 @@ extension TerminalSessionManager {
             return .done("created folder \(name)")
 
         case .file:
-            // `open` with `O_EXCL` rather than `createFile`, for the message rather than the
-            // mechanism: `createFile` answers a Bool that is "no" for a name already taken, a
-            // folder that is not there, and one this account may not write into, so the code would
-            // have to guess which sentence to show, and the obvious guess blames permissions when
+            // `open` with `O_EXCL`, not `createFile`, whose Bool hides whether the name was taken or permission denied.
             let descriptor = Darwin.open(url.path, O_CREAT | O_EXCL | O_WRONLY, 0o644)
             guard descriptor >= 0 else {
                 return .failure(changeMessage(for: NSError(
@@ -91,8 +87,7 @@ extension TerminalSessionManager {
 
     /// A new name for something already in a folder.
     static func rename(at url: URL, to name: String) -> ChangeOutcome {
-        // The second of the two checks on a name, and the one that matters, since this end cannot
-        // see the keyboard the name was typed on.
+        // The check that matters: the phone's own check cannot be trusted.
         guard RemoteFileName.isValid(name) else {
             return .failure("That is not a name a file can have.")
         }
@@ -112,16 +107,14 @@ extension TerminalSessionManager {
     /// A file, or a folder and everything in it.
     static func delete(at url: URL) -> ChangeOutcome {
         let name = url.lastPathComponent
-        // Guard rails against a bug rather than a user: no row in the browser can name the folder
-        // you are standing in. A client that has been got at can.
+        // No browser row can name the current folder, but a compromised client can.
         guard !pathContains(url.path, FileManager.default.homeDirectoryForCurrentUser.path) else {
             return .failure("That is too much of this Mac to delete.")
         }
 
         let values = try? url.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey])
         let isFolder = values?.isDirectory == true
-        // Counted before the move, because afterwards there is nothing left to walk, and the answer
-        // is only ever used for the sentence.
+        // Counted before the move, for the log sentence.
         let contents = isFolder && values?.isSymbolicLink != true
             ? (Self.countInside(url) ?? 1)
             : 1
@@ -146,8 +139,7 @@ extension TerminalSessionManager {
             errorHandler: { _, _ in true }
         ) else { return nil }
 
-        // From one, because the folder itself is going too. A subfolder is counted here and so are
-        // its contents, and a link is one thing whatever it points at.
+        // From one, counting the folder itself; a link counts as one.
         var count = 1
         while walk.nextObject() != nil { count += 1 }
         return count

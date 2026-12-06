@@ -13,7 +13,6 @@ struct AgentComposer: View {
     var attach: ((AttachSource) -> Void)?
     let stop: () -> Void
     let dictation: VoiceDictation
-    /// Gets what was heard once listening ends.
     let dictated: (String) -> Void
 
     /// While a turn runs, typing turns Stop into a send that queues.

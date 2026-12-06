@@ -21,9 +21,8 @@ extension CrashLog {
 
 // MARK: - Exits nothing could write down
 
-/// Everything below exists for the deaths the handlers above cannot see: iOS ending the app for its
-/// memory or for a blocked main thread (`SIGKILL`, which no code survives), and a stack overflow,
-/// which used to leave the handler no stack to run on.
+/// For deaths the signal handlers cannot see: iOS killing the app (`SIGKILL`) for memory or a
+/// blocked main thread, and a stack overflow.
 extension CrashLog {
     nonisolated(unsafe) private static var trail: [String] = []
     nonisolated(unsafe) private static var isForeground = false
@@ -31,7 +30,6 @@ extension CrashLog {
     private static let trailQueue = DispatchQueue(label: "pl.dmq.peering.crashlog.trail", qos: .utility)
     private static let trailLength = 30
 
-    /// Tells the log whether the app is on screen.
     public static func setForeground(_ foreground: Bool) {
         trailQueue.async {
             isForeground = foreground

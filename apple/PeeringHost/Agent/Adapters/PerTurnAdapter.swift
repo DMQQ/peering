@@ -47,13 +47,12 @@ class PerTurnAdapter: AgentAdapter, @unchecked Sendable {
 
     // MARK: - For subclasses
 
-    /// The arguments for one turn, after the binary. Runs on the queue.
+    /// The arguments for one turn, after the binary.
     func arguments(for text: String) -> [String] { [] }
 
-    /// Runs on the queue.
     func receive(line: String) -> [AgentStreamEvent.Payload] { [] }
 
-    /// A turn's process has ended and its events are all in; the place to report usage. Runs on the queue.
+    /// A turn's process has ended and its events are all in; the place to report usage.
     func turnProcessEnded() {}
 
     // MARK: - AgentAdapter

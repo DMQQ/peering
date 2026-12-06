@@ -5,46 +5,7 @@ import Security
 import StoreKit
 import os
 
-private let storeLog = Logger(subsystem: "pl.dmq.peering", category: "store")
-
-// RelayPlan lives in PeeringKit so its allowance can be tested; this file is about buying.
-
-/// How often a plan is billed. Every tier is sold both ways so the paywall compares plans, not periods; monthly is roughly eight months to the year.
-nonisolated enum BillingPeriod: String, CaseIterable, Identifiable, Sendable {
-    case monthly
-    case yearly
-
-    var id: String { rawValue }
-
-    /// `year`, not `yearly`: the store identifiers already use it and cannot be edited.
-    var identifier: String {
-        switch self {
-        case .monthly: return "monthly"
-        case .yearly: return "year"
-        }
-    }
-
-    var name: String {
-        switch self {
-        case .monthly: return "month"
-        case .yearly: return "year"
-        }
-    }
-
-    var shortName: String {
-        switch self {
-        case .monthly: return "mo"
-        case .yearly: return "yr"
-        }
-    }
-
-    var storeName: String {
-        switch self {
-        case .monthly: return "monthly"
-        case .yearly: return "yearly"
-        }
-    }
-}
+let storeLog = Logger(subsystem: "pl.dmq.peering", category: "store")
 
 @Observable
 @MainActor
@@ -88,7 +49,7 @@ final class StoreManager {
     private(set) var activeJWS: String?
     var isPurchasing = false
     var purchaseError: String?
-    /// Separate from an empty ``products``: that means in flight, this means the store returned nothing (always until products exist in App Store Connect or the scheme has a StoreKit configuration). Without it the paywall spun forever.
+    /// Separate from an empty ``products`` (still in flight): the store returned nothing. Without it the paywall spun forever.
     private(set) var productsUnavailable = false
 
 #if DEBUG
@@ -143,13 +104,11 @@ final class StoreManager {
         Task { await fetchProducts() }
     }
 
-    /// Re-reads the entitlement when the app returns to the front. A lapsed subscription produces no transaction, only absence from `currentEntitlements`, so a lapse under a running app kept the old plan armed (Picture in Picture especially).
-    /// Asked on the way in because it is a local call and must be true before anything is armed on the way out. One gap remains: a lapse while the app stays foreground.
+    /// Called on return to the front: a lapsed subscription produces no transaction, only absence from `currentEntitlements`, so a lapse under a running app kept the old plan armed.
     func rereadEntitlement() async {
         await refreshEntitlement()
     }
 
-    /// What a purchase came to; the paywall could not tell completed from cancelled, deferred or failed when this returned Void.
     enum PurchaseOutcome: Sendable, Equatable {
         case purchased
         /// Sent for approval: Ask to Buy, or a bank check. Neither a failure nor yet a purchase.
@@ -220,76 +179,6 @@ final class StoreManager {
             return false
         }
     }
-
-    // MARK: - Tiers
-
-    /// What there is to buy, in the order shown.
-    /// `nonisolated`: constant strings should not inherit the store actor's isolation. Prices always come from the store, never written into the app.
-    nonisolated enum Tier: String, CaseIterable, Identifiable {
-        case relay
-        case pro
-
-        var id: String { rawValue }
-
-        /// What the paywall offers. Relay is no longer sold; it stays a case so a subscription bought before still reads as a paid plan.
-        static let sold: [Tier] = [.pro]
-
-        var identifier: String {
-            switch self {
-            case .relay: return "relay"
-            case .pro: return "pro"
-            }
-        }
-
-        /// Two products per tier at the same level of one subscription group, so moving between periods is an upgrade or downgrade, not a second subscription.
-        func productID(for period: BillingPeriod) -> String {
-            "\(StoreManager.productIDStem).\(identifier).\(period.identifier)"
-        }
-
-        /// The highest tier present (`allCases` is cheapest first), so two entitlements meter as the dearer. Matched on the tier inside the identifier, because a table of whole ids dropped yearly subscribers to free.
-        static func named(by productID: String) -> Tier? {
-            let parts = productID.split(separator: ".")
-            guard parts.count >= 2 else { return nil }
-            return allCases.first { $0.identifier == String(parts[parts.count - 2]) }
-        }
-
-        static func best(of productIDs: Set<String>) -> Tier? {
-            allCases.last { tier in
-                productIDs.contains { named(by: $0) == tier }
-            }
-        }
-
-        var plan: RelayPlan {
-            switch self {
-            case .relay: return .relay
-            case .pro: return .pro
-            }
-        }
-
-        var name: String {
-            switch self {
-            case .relay: return String(localized: "Relay")
-            case .pro: return String(localized: "Pro")
-            }
-        }
-
-        var tagline: String {
-            switch self {
-            case .relay: return String(localized: "Unlimited relay, on every Mac you own.")
-            case .pro: return String(localized: "Unlimited time away from your own network.")
-            }
-        }
-
-        var features: [String] {
-            [
-                String(localized: "Unlimited time away from your own network, relayed or direct"),
-                String(localized: "The sharpest picture over the relay"),
-            ]
-        }
-
-        var isRecommended: Bool { self == .pro }
-    }
-
     func product(for tier: Tier, period: BillingPeriod) -> Product? {
         products.first { $0.id == tier.productID(for: period) }
     }
@@ -332,7 +221,6 @@ final class StoreManager {
                 }
             }
             lifetimeProduct = loaded.first { $0.id == Self.lifetimeProductID }
-            // An empty answer is not a slow one. The store has spoken.
             productsUnavailable = products.isEmpty
             return true
         } catch {
@@ -349,7 +237,6 @@ final class StoreManager {
         var lifetimeLive = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
-            // Read off the identifier's middle word: two ids per tier, and a table of one would leave a yearly subscriber looking like they bought nothing.
             guard let tier = Tier.named(by: transaction.productID) else { continue }
             guard transaction.revocationDate == nil else { continue }
             // Off the VerificationResult, not the wrapped transaction: the JWS is Apple's signature over this checked result.
@@ -383,44 +270,5 @@ final class StoreManager {
             storeLog.error("transaction not verified: \(error, privacy: .public)")
             return false
         }
-    }
-
-    // MARK: - Keychain key
-
-    private static let keychainService = "pl.dmq.peering"
-    private static let keychainAccount = "relayApiKey"
-
-    /// `nil` when the Keychain cannot be read: minting a key then would be a different key on every call, none of them on the paid list.
-    private func persistedKey() -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.keychainService,
-            kSecAttrAccount as String: Self.keychainAccount,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var item: AnyObject?
-        let lookup = SecItemCopyMatching(SecretStore.attributes(query), &item)
-        if lookup == errSecSuccess,
-           let data = item as? Data,
-           let key = String(data: data, encoding: .utf8) {
-            return key
-        }
-        if lookup != errSecItemNotFound {
-            storeLog.error("the relay key could not be read from the keychain: OSStatus \(lookup, privacy: .public)")
-            return nil
-        }
-        let key = UUID().uuidString
-        let attrs: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.keychainService,
-            kSecAttrAccount as String: Self.keychainAccount,
-            kSecValueData as String: Data(key.utf8),
-        ]
-        let stored = SecItemAdd(SecretStore.attributes(attrs), nil)
-        if stored != errSecSuccess {
-            storeLog.error("the relay key could not be stored in the keychain: OSStatus \(stored, privacy: .public); the next launch will make another one")
-        }
-        return key
     }
 }

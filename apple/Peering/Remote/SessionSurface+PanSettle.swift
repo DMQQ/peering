@@ -10,7 +10,7 @@ extension SessionSurface {
         animatePan(to: clampedPan(pan))
     }
 
-    /// A fitted picture with room above it moves to the top while the keyboard sheet is open, and back when it closes.
+    /// A fitted picture moves up into the space above the keyboard bar while the keyboard sheet is open, and back when it closes.
     func liftPictureForKeyboard(_ keyboardShown: Bool) {
         guard keyboardShown else {
             if pan.height < 0, pan.width == 0 { animatePan(to: .zero) }
@@ -20,7 +20,8 @@ extension SessionSurface {
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
             effectiveZoom: effectiveZoom,
-            topInset: SceneInsets.shared.top
+            topInset: SceneInsets.shared.top,
+            visibleBottom: keyboardBarTop
         )
         guard lift > 0 else { return }
         animatePan(to: CGSize(width: 0, height: -lift))

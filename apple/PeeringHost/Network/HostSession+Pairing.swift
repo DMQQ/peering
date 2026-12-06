@@ -5,9 +5,8 @@ import RemoteCore
 import os
 
 extension HostSession {
-    /// Starts the commitment exchange. The commitment exists because without it an active attacker
-    /// can grind a keypair until its own contribution reproduces the digits this host is about to
-    /// put on screen. See ``PairingSAS``.
+    /// Starts the commitment exchange, without which an attacker could grind a keypair to reproduce
+    /// the digits on screen. See ``PairingSAS``.
     func beginPairing() throws {
         if let refusal = claimPairingPrompt?() {
             refusePairing(refusal)
@@ -150,8 +149,7 @@ extension HostSession {
 
     private func finishPairing(peerPublicKey: Data) {
         guard pins.record(peerID: clientID, publicKey: peerPublicKey) else {
-            // Reporting success would tell the user they are paired while the next connection
-            // silently fails, so the write result is checked rather than assumed.
+            // Checked: a lost write would report pairing while the next connection fails.
             HostTelemetry.pairingRefused(stage: .save)
             rejectPairing(reason: "Could not save the pairing.")
             return

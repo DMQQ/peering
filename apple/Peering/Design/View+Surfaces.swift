@@ -1,0 +1,85 @@
+import SwiftUI
+
+extension View {
+    /// The tint arrives by inheritance from ``HostPickerView``'s tab view and cannot be exempted from above, so the menu sets its own ink.
+    func menuInk() -> some View {
+        tint(ColorPalette.ink)
+    }
+
+    /// `role: .destructive` colours the label but leaves the symbol to the tint, so a menu with ``menuInk()`` would show a red Delete with a white bin.
+    func menuDanger() -> some View {
+        tint(ColorPalette.danger)
+    }
+
+    func cardSurface() -> some View {
+        self
+            .padding(16)
+            .cardBackground()
+    }
+
+    func cardBackground() -> some View {
+        self
+            .background {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(.clear)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.20), .white.opacity(0.05)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+            }
+    }
+
+    func rowSurface() -> some View {
+        self
+            .background {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [.white.opacity(0.09), .white.opacity(0.045)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(.white.opacity(0.07))
+            }
+    }
+
+    /// The app's only iOS 26 API, called in one place so moving the floor is one edit. Glass samples what is behind it and Material does not, so the fallback adds ``ColorPalette/glassTint``. `interactive` is not reproducible below 26.
+    @ViewBuilder
+    /// `tint` colours the glass itself, so the surface still refracts what is behind it: a white tint is the primary action.
+    func glassSurface<S: InsettableShape>(in shape: S, interactive: Bool = false, tint: Color? = nil) -> some View {
+        if #available(iOS 26.0, *) {
+            let glass = Glass.regular.tint(tint ?? ColorPalette.glassBlackTint)
+            glassEffect(interactive ? glass.interactive() : glass, in: shape)
+        } else {
+            background {
+                shape
+                    .fill(.ultraThinMaterial)
+                    .overlay(shape.fill(ColorPalette.glassTint))
+                    .overlay(shape.fill(tint?.opacity(0.55) ?? .clear))
+                    .overlay {
+                        shape.strokeBorder(
+                            LinearGradient(
+                                colors: [.white.opacity(0.20), .white.opacity(0.05)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
+                        )
+                    }
+                    // Pinned inside the background: on the view it would flip the content's colours as well.
+                    .environment(\.colorScheme, .dark)
+            }
+        }
+    }
+}

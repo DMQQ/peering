@@ -38,8 +38,7 @@ extension HostServer {
             identity: identity,
             device: device,
             pins: pins,
-            // A relayed connection reaches this same `accept` through the loopback bridge, so
-            // the pending allocation is the only thing that knows where it came from.
+            // A relayed connection arrives through the loopback bridge; only the pending allocation knows its origin.
             arrivedThroughRelay: relayed,
             address: address,
             emit: { [weak self] event in self?.emit(event) }
@@ -102,9 +101,7 @@ extension HostServer {
         session.onVideoCodecsDeclared = bind(to: session) { server, session, codecs in
             server.callbacks.onClientVideoCodecs?(session.peerPublicKey, codecs)
         }
-        // Only a session that arrived through the relay has anywhere to send datagrams, and the
-        // allocation that says where came in with it. A direct session gets the same silence as a
-        // client that is not being served: it has its own video connection.
+        // Only relayed sessions have a datagram lane; a direct one has its own video connection.
         if let relaySession = tunnel?.session {
             session.onVideoKeyRequest = { [weak self, weak session] in
                 guard let self, let session else { return nil }
@@ -117,16 +114,13 @@ extension HostServer {
     }
 
     private func installLifecycleHandlers(on session: HostSession, relayed: Bool, picturesOnSessionConnection: Bool, relayBridge: RelayControlBridge?) {
-        // Set for every session, not only relayed ones: this is both the moment the advertisement
-        // is withdrawn and the moment a relayed video connection is handed over.
+        // Every session: it withdraws the advertisement and hands over a relayed video connection.
         session.onAuthorized = bind(to: session) { server, session, controlPeer in
             server.evictRivals(of: session)
             server.presence.connected(clientID: session.clientID, session: session.sessionID)
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
             server.updateAdvertisement()
             if let link = controlPeer.quic { server.announceLANAddresses(on: link) }
-            // The remote transport multiplexes encoded video onto this same TLS stream; it is the
-            // same authenticated connection as control, and the relay still cannot read it.
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
         }
         // Strong in `session`: a session removed from the table while it closes must still be around to report its end.
@@ -138,10 +132,7 @@ extension HostServer {
     /// A video connection carries no handshake of its own, so it is accepted only when an authorized control session holds the same key.
     private func videoConnectionArrived(_ videoPeer: PeerConnection) {
         guard let key = videoPeer.peerPublicKey, connections.isAuthorized(key: key) else {
-            // This is the only thing authorizing a video connection. Such a connection
-            // carries no handshake of its own and does not say which client it belongs to,
-            // and the TLS verify block accepts any self-signed chain (authenticity comes from
-            // pairing, not a CA), so completing a TLS handshake proves nothing.
+            // The only authorization a video connection gets: TLS accepts any self-signed chain, so the handshake proves nothing.
             videoLog.notice("refused a video connection with no authorized control session")
             emit(.failed("Refused a video connection from an unauthorized client"))
             videoPeer.cancel()
@@ -173,9 +164,7 @@ extension HostServer {
             agentManager.disconnect(clientID: session.clientID)
             previewProxy.disconnect(clientID: session.clientID)
         }
-        // And the streams it authorized end with it: a video connection that outlived its
-        // control session would keep delivering the screen to a client the host believes is
-        // gone.
+        // Its video streams end with it, or the screen keeps flowing to a client believed gone.
         if !session.isVideoConnection, !connections.isAuthorized(key: session.peerPublicKey) {
             closeVideoConnections(for: session.peerPublicKey)
             callbacks.onClientVideoCodecs?(session.peerPublicKey, nil)

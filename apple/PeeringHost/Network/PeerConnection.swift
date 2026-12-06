@@ -92,7 +92,7 @@ final class PeerConnection: @unchecked Sendable {
         let size = data.count
         notify(lock.withLock { pressure.queued(size) })
         if let quic {
-            // Completes once quiche has taken the bytes, which waits on the congestion window: the same signal TCP's send buffer gives, so the pause on terminal and agent output works unchanged.
+            // Waits on quiche's congestion window, the same signal TCP's send buffer gives, so output back pressure works unchanged.
             quic.send(bytes: data) { [weak self] error in
                 if let self { notify(lock.withLock { pressure.completed(size) }) }
                 completion(error)
@@ -133,7 +133,6 @@ final class PeerConnection: @unchecked Sendable {
         previous?.cancel()
     }
 
-    /// Runs `work` on the queue this connection's callbacks arrive on.
     func onQueue(_ work: @escaping @Sendable () -> Void) {
         queue.async(execute: work)
     }
@@ -154,8 +153,7 @@ final class PeerConnection: @unchecked Sendable {
                     frames = try appendAndDrain(data)
                 } catch {
                     Analytics.failed(error, in: .network, context: ["operation": "decode incoming frames"])
-                    // A framing error leaves the byte stream unusable: the next frame boundary
-                    // is unknown, so there is no way to resynchronise.
+                    // After a framing error the next frame boundary is unknown, so there is no resynchronising.
                     finish(error)
                     connection?.cancel()
                     return
@@ -169,9 +167,7 @@ final class PeerConnection: @unchecked Sendable {
                 return
             }
             if isComplete {
-                // A clean EOF ends the receive half, but this object owns the whole network
-                // resource: cancel explicitly, or Network.framework retains the send half and
-                // its protocol stack after observers have been told it is closed.
+                // Cancel explicitly on EOF, or Network.framework retains the send half and its stack.
                 finish(nil)
                 connection?.cancel()
                 return
@@ -214,8 +210,7 @@ final class PeerConnection: @unchecked Sendable {
         return collector.leaf.flatMap { SPKI.bytes(of: $0) }
     }
 
-    /// Negotiated TLS version, for the diagnostics panel. "TLS 1.3" is the expected value;
-    /// anything else means version pinning did not take effect.
+    /// For the diagnostics panel: anything but "TLS 1.3" means version pinning did not take effect.
     var negotiatedTLSVersion: String {
         if quic != nil { return "QUIC (TLS 1.3)" }
         guard let metadata = connection?.metadata(definition: NWProtocolTLS.definition)

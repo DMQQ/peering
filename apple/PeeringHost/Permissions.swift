@@ -1,8 +1,6 @@
 import AppKit
-// `@preconcurrency`, for one symbol: `kAXTrustedCheckOptionPrompt` is an imported global `var`, and
-// Swift 6 will not let any context read a global mutable variable, this class's `@MainActor`
-// included. It is a constant in practice (the framework publishes it once and never writes it), but
-// the Accessibility headers cannot say so, having been written long before any of this.
+// `@preconcurrency` for `kAXTrustedCheckOptionPrompt`: an imported global `var` Swift 6 refuses to
+// read, though it is a constant in practice.
 @preconcurrency import ApplicationServices
 import CoreGraphics
 import Observation
@@ -135,7 +133,6 @@ final class Permissions {
         NSWorkspace.shared.open(url)
     }
 
-    /// Quits this app and opens it again.
     func relaunch() {
         // Single-quoted for the shell, with any quote in the path closed, escaped and reopened,
         // so a folder named `Peering's App` does not end the string early.

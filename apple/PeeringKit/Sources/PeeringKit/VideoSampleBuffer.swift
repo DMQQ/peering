@@ -63,16 +63,9 @@ public enum VideoSampleBuffer {
             return nil
         }
 
-        // All three keys are sample-level attachments. AVSampleBufferVideoRenderer reads them
-        // from CMSampleBufferGetSampleAttachmentsArray, not from the buffer-level bearer, and
-        // setting them at the wrong level is silently ignored.
-        //
-        // DisplayImmediately bypasses the timebase scheduler, so frames render as they arrive
-        // rather than being held until their PTS; without it the renderer buffers until its queue
-        // is full and P-frames are dropped.
-        //
-        // NotSync and DependsOnOthers say which frames are independently decodable; without them
-        // every P-frame looks like a sync sample and only keyframes display.
+        // Sample-level attachments: set on the buffer-level bearer they are silently ignored.
+        // Without DisplayImmediately the renderer holds frames until its queue fills and drops
+        // P-frames; without NotSync/DependsOnOthers only keyframes display.
         if let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: true),
            CFArrayGetCount(attachments) > 0,
            let rawDict = CFArrayGetValueAtIndex(attachments, 0) {
@@ -94,8 +87,7 @@ public enum VideoSampleBuffer {
     }
 
     private static func time(from timestamp: VideoTimestamp) -> CMTime {
-        // A zero timescale is invalid to CoreMedia and arrives off the network, so it is
-        // replaced rather than trusted. 600 is the conventional H.264 timescale.
+        // A zero timescale off the network is invalid to CoreMedia; 600 is the usual H.264 one.
         let timescale = timestamp.timescale > 0 ? timestamp.timescale : 600
         return CMTime(value: timestamp.value, timescale: CMTimeScale(timescale))
     }

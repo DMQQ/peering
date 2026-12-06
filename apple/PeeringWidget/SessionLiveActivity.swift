@@ -2,7 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// A Peering session on the Lock Screen and in the Dynamic Island. The system renders the duration from `startedAt`, so the clock stays correct while the app is not running.
+/// A Peering session on the Lock Screen and in the Dynamic Island. The system renders the clock from `startedAt`, so it stays correct while the app is not running.
 struct SessionLiveActivity: Widget {
     /// Where the Restore link goes: `peering://connect`, routed by `PeeringApp`'s `onOpenURL`.
     nonisolated static let restoreURL = URL(string: "peering://connect")!

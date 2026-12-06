@@ -1,5 +1,3 @@
-// CryptoKit is the system framework on Apple platforms; the open-source swift-crypto
-// module is named `Crypto`.
 #if canImport(CryptoKit)
 import CryptoKit
 #else
@@ -43,7 +41,6 @@ public final class ClientSession: @unchecked Sendable {
     // MARK: - State, all under `lock`
 
     let lock = NSLock()
-    /// Has its own lock.
     let previewRequests = PreviewRequestTable()
     var _phase: Phase = .idle
     var _failureReason: FailureReason?
@@ -85,7 +82,7 @@ public final class ClientSession: @unchecked Sendable {
     var videoDelivery = VideoDeliveryRecord()
     var lastControlReplyAt: TimeInterval?
     var readyAt: TimeInterval?
-    /// The last stage entered, for ``FailureDiagnosis``.
+    /// For ``FailureDiagnosis``.
     var connectStage: ConnectStage = .resolving
     var connectStartedAt: TimeInterval?
     var _millisecondsToReady: Int?
@@ -206,8 +203,7 @@ public final class ClientSession: @unchecked Sendable {
         self.pins = pins
         self.onEvent = onEvent
 
-        // `self` cannot be captured before every stored property is initialised, so the
-        // coalescer reads the connection through a box filled in immediately afterwards.
+        // `self` cannot be captured before initialisation ends, so the coalescer reads through a box filled in afterwards.
         let box = ConnectionBox()
         coalescer = CommandCoalescer(sink: { command in box.send(command) })
         box.attach(self)
@@ -246,7 +242,6 @@ public final class ClientSession: @unchecked Sendable {
     public var failureReason: FailureReason? { lock.withLock { _failureReason } }
     /// What to tell the person, from a closed set, when the failure has a wording that needs no names or numbers. Set and cleared with ``failureReason``.
     public var failureCause: FailureCause? { lock.withLock { _failureCause } }
-    /// Set with ``failureReason`` and cleared with it.
     public var failureDiagnosis: FailureDiagnosis? { lock.withLock { _failureDiagnosis } }
     /// From the dial to ``Phase/ready``, `nil` before the session is ready.
     public var millisecondsToReady: Int? { lock.withLock { _millisecondsToReady } }
@@ -272,8 +267,6 @@ public final class ClientSession: @unchecked Sendable {
 }
 
 extension ClientConnection {
-    /// The remote address this connection was made to, so the video socket can be opened to the same
-    /// place. Read from the connection itself rather than remembered by the caller, so a Bonjour
-    /// endpoint still carries the interface the host was discovered on.
+    /// Read from the connection rather than remembered, so a Bonjour endpoint keeps the interface the host was discovered on.
     var remoteEndpoint: NWEndpoint? { currentEndpoint }
 }

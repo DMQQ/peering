@@ -3,9 +3,7 @@ import StoreKit
 import SwiftUI
 import UIKit
 
-/// The type runs roughly a fifth larger than a real notification's. The tour draws a phone about
-/// 200 points wide, where an honest 13-point app name is seven points and the weight that separates
-/// it from the title stops reading.
+/// The type runs about a fifth larger than a real notification's: at the tour's phone size an honest 13-point name stops reading.
 struct NotificationBanner: View {
     static let examples = [
         Example(

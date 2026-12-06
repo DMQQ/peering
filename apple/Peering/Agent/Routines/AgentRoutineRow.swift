@@ -1,7 +1,6 @@
 import RemoteCore
 import SwiftUI
 
-/// One routine: what it is, when it runs, how its last run went, and a way to run it now.
 struct AgentRoutineRow: View {
     @Environment(SessionModel.self) private var model
     let routine: AgentRoutine

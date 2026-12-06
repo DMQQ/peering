@@ -8,8 +8,7 @@ import os
 
 extension HostSession {
     func handle(_ frame: Frame) {
-        // Stamped for every frame rather than only pings: liveness is "anything at all arrived",
-        // and a client sending video requests but no pings is no more present than a silent one.
+        // Stamped for every frame: liveness is "anything at all arrived".
         lastHeard = DispatchTime.now()
         do {
             try route(frame)
@@ -52,10 +51,8 @@ extension HostSession {
         case .control:
             state = .awaitingHello
         case .video:
-            // Opened after the control connection is authenticated, but a separate socket that
-            // carries no handshake of its own: it is handed to the video pipeline, which verifies
-            // that an authenticated control session exists for the same peer key. Parked at
-            // `.failed` so the control state machine cannot read the next frame as a hello.
+            // No handshake of its own: the video pipeline checks for an authenticated control session with
+            // the same key. Parked at `.failed` so the next frame is not read as a hello.
             state = .failed
             isVideoConnection = true
             onVideoConnection?(connection)
@@ -71,8 +68,7 @@ extension HostSession {
 
         try checkAcceptable(hello)
 
-        // The peer's key comes from the TLS certificate, never from the message: a client that
-        // could declare its own public key would make pinning pointless.
+        // The key comes from the TLS certificate, never the message, or pinning would be pointless.
         guard let presentedKey = connection.peerPublicKey else { throw SessionError.noPeerCertificate }
 
         clientID = hello.clientID
@@ -89,8 +85,7 @@ extension HostSession {
         let takesOver = hello.takesOver == true && existingPin != nil
         if let admitsClient, !admitsClient(hello.clientID, takesOver) { throw SessionError.anotherDeviceConnected }
 
-        // Only after the key check: a client that fails it must not appear in the session
-        // list, because the disconnect that follows would name a device the UI never showed.
+        // Only after the key check, so a rejected client never appears in the session list.
         announce(hello, presentedKey: presentedKey)
 
         let alreadyPaired = ClientHello.hostTreatsAsPaired(clientKeyIsPinned: existingPin != nil, lostPairing: hello.lostPairing)
@@ -141,9 +136,7 @@ extension HostSession {
             hostName: device.name,
             protocolVersion: ProtocolInfo.version,
             alreadyPaired: alreadyPaired,
-            // Hardware addresses are useful only to trusted clients for Wake-on-LAN, and the
-            // server hello precedes first-pairing confirmation: exposing them here would let any
-            // device on the LAN collect them without being accepted.
+            // No hardware addresses: this hello precedes pairing, so any LAN device could collect them.
             macAddresses: alreadyPaired ? NetworkInterfaceInfo.hardwareMACAddresses() : nil,
             supportsVirtualDisplayManagement: VirtualDisplay.isAvailable,
             pushesTerminalAlertsWhileConnected: true,

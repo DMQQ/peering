@@ -9,8 +9,7 @@ import os
 
 private let modelLog = Logger(subsystem: "pl.dmq.peering", category: "app")
 
-/// Everything the UI binds to. One owner of the session, the identity and the renderer, so a
-/// network event becomes observable state in exactly one place.
+/// Everything the UI binds to. One owner of the session, the identity and the renderer, so a network event becomes observable state in exactly one place.
 @Observable
 @MainActor
 final class SessionModel {
@@ -40,8 +39,7 @@ final class SessionModel {
     var activeSessionID: UUID?
 
     /// A session that is open and one being watched are two things. While this is set, the control channel, shells, clipboard and sleep assertion stay and only the picture stops (see `setPicturePaused(_:)`).
-    /// Put back by every route that shows a session: ``returnToSession()``, ``activateSession(_:)``,
-    /// ``connect(to:replacing:)`` and ``disconnect(deliberate:)``.
+    /// Put back by every route that shows a session: ``returnToSession()``, ``activateSession(_:)``, ``connect(to:replacing:)`` and ``disconnect(deliberate:)``.
     var isSessionOnScreen = true
 
     /// Held apart from `picturePaused` so coming back does not undo a pause somebody asked for. Internal so the end of a session can clear it.
@@ -153,8 +151,7 @@ final class SessionModel {
         }
     }
 
-    /// Whether the keyboard is up because a Mac text field took focus, so it may close itself
-    /// again when focus leaves. A keyboard the user opened is theirs to close.
+    /// Whether the keyboard is up because a Mac text field took focus, so it may close itself when focus leaves. A keyboard the user opened is theirs to close.
     var keyboardOpenedByFocus = false
 
     /// A keyboard the Mac asked for must not close a panel the user opened: switching desktops from the sources panel moves focus into the new desktop's text field.

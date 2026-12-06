@@ -6,13 +6,9 @@ extension TerminalSessionManager {
     final class PendingWrite: @unchecked Sendable {
         let ownerClientID: String
         let path: String
-        /// What the client said it was sending. The last piece is refused unless this many bytes
-        /// arrived, so a transfer that stopped early is a failed write rather than a short file.
+        /// The last piece is refused unless this many bytes arrived, so a short transfer fails.
         let expected: Int
-        /// The destination as the filesystem will see it. Resolved once when the transfer opens
-        /// rather than at the move, because the scratch file has to be created in the same
-        /// directory as the file it becomes: a rename across volumes is a copy, and a copy is not
-        /// one step and can be left half done.
+        /// Resolved at open: the scratch file must share its directory, since a rename across volumes is a non-atomic copy.
         let target: URL
         let staging: URL
         var handle: FileHandle?

@@ -207,7 +207,7 @@ extension SourcesPanel {
                 if height == nil, abs(width - tileCellWidth) > 0.5 { tileCellWidth = width }
             }
         }
-        // A tile that has just become the picture steps forward and stays there: tapping used to change the accent edge only. Small on purpose: a quarter of the gutter either side.
+        // A tile that has just become the picture steps forward and stays there. Small on purpose: a quarter of the gutter either side.
         .scaleEffect(placed.isLive ? Self.tileGrowth : 1)
         .animation(Motion.settle, value: placed.isLive)
         .buttonStyle(RailButtonStyle(scale: 0.94))

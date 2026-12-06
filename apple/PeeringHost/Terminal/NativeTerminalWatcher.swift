@@ -114,7 +114,7 @@ private final class TerminalAppWatch: @unchecked Sendable {
 
         var obs: AXObserver?
         let err = AXObserverCreate(pid, { _, element, notification, refcon in
-            // @Sendable, no actor inference: required for @convention(c) callbacks.
+            // Explicit @Sendable: an inferred MainActor isolation SIGTRAPs in a C callback.
             guard let refcon else { return }
             Unmanaged<TerminalAppWatch>.fromOpaque(refcon).takeUnretainedValue()
                 .received(notification: notification, on: element)
@@ -188,7 +188,6 @@ private final class TerminalAppWatch: @unchecked Sendable {
         }
     }
 
-    /// Traverses the AX tree depth-first looking for text areas, registering each one found.
     private func registerTextAreas(in element: AXUIElement, observer: AXObserver, refcon: UnsafeMutableRawPointer, depth: Int = 0) {
         guard depth < 8 else { return }
 
@@ -270,20 +269,15 @@ private final class TerminalAppWatch: @unchecked Sendable {
     }
 
     private func check(text: String, title: String?, windowID: CGWindowID?, key: CFHashCode) {
-        // One alert per prompt, and the re-arm is the half that matters: the scan asks whether the
-        // text ends in a question, and a program that repaints while it waits no longer ends in
-        // anything, so keying on the text alone means a push per repaint. A terminal watched from
-        // outside never tells us the user answered, so the latch re-arms when the question stops
+        // One alert per prompt, re-armed when the text stops ending in a question; keyed on the text
+        // alone, a repainting program would push once per repaint.
         guard let kind = TerminalAttentionDetector.scan(text) else {
             lock.withLock { _ = awaiting.remove(key) }
             return
         }
         guard lock.withLock({ awaiting.insert(key).inserted }) else { return }
 
-        // The banner quotes the question alone: "[sudo] password for damian:" or Claude's "Do you
-        // want to proceed?" says what is being asked, and a window name in front of it only pushed
-        // that out of the line. The sentence, with the window, is the fallback for a question that
-        // cannot be read.
+        // The banner quotes the question alone; the sentence with the window is the fallback.
         let who = title.map { "\(appName) \u{201C}\($0)\u{201D}" } ?? appName
         let message = TerminalAttentionDetector.question(inPlainText: text)
             ?? (kind == .password

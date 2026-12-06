@@ -105,7 +105,7 @@ final class ScreenCaptureSourceResolver: CaptureSourceResolver, @unchecked Senda
     // MARK: - Catalogue
 
     /// Sources a capture proved this Mac cannot capture, and when. Only a capture that produced no frame at all is evidence.
-    /// Dated so a mark expires after ``uncapturableGrace``: marks used to stand until invalidation, so a window that failed once mid-Space switch (Terminal, Zed) vanished from the phone for the session. Emptied by ``invalidate()``. Under ``lock``.
+    /// Dated so a mark expires after ``uncapturableGrace``: a permanent mark hid a window that failed once mid-Space switch (Terminal, Zed) for the whole session. Emptied by ``invalidate()``. Under ``lock``.
     var uncapturable: [CaptureSource: Date] = [:]
 
     // MARK: - Space previews

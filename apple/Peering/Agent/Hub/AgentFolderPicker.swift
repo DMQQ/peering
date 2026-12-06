@@ -7,7 +7,6 @@ struct AgentFolderPicker: View {
     let agentID: String
     /// Nil is the Mac's home folder.
     let directory: String?
-    /// Pushes a page for a folder.
     let open: (String) -> Void
     let choose: (String?) -> Void
 

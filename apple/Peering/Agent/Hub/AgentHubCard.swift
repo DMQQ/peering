@@ -133,8 +133,7 @@ struct AgentHubCard: View {
     }
 }
 
-/// The floating bar at the bottom, one view for both tabs so a switch changes the pill's words and mark and the buttons around it come and go, instead of one bar replacing another.
-/// Agents: Chat (or Open) for the selected agent, and CLI. Terminals: Files, and a new shell.
+/// The floating bar at the bottom, one view for both tabs so a switch changes its contents instead of replacing the bar.
 struct HubDock: View {
     let tab: HubTab
     let agent: TerminalAgent?
@@ -191,8 +190,7 @@ struct HubDock: View {
         }
     }
 
-    /// The choice of agent lives in the bar it steers, so the page above is not spent on a list that is used once.
-    /// Holding the main button reopens the choice, so the bar carries one control for it rather than two.
+    /// Holding the main button reopens the choice of agent.
     private func holdsToChoose<Label: View>(_ run: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
         Button {
             if held { held = false } else { run() }

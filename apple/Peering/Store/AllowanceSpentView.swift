@@ -2,22 +2,14 @@ import PeeringKit
 import StoreKit
 import SwiftUI
 
-/// **The one ending that has nothing on screen to explain it.** Every other way a session stops
-/// says so somewhere: the Mac locked, the network went, the user tapped End. This one is a socket
-/// closing. The relay ends a session the moment its window is spent, and it has nowhere to say
-/// why: everything past the session token is a TLS connection it cannot write into, and the
-/// signalling socket is a different connection that may already be closed. What the user sees is
-/// their Mac vanishing, then a reconnect that is refused, and nothing anywhere about money.
+/// **The one ending with nothing on screen to explain it.** The relay closes the socket the moment the allowance is spent and has no channel to say why, so without this the Mac just vanishes.
 struct AllowanceSpentView: View {
     let plan: RelayPlan
     let onDismiss: () -> Void
 
     @Environment(StoreManager.self) private var store
 
-    /// Presented from inside here rather than by closing this and setting the session's
-    /// ``SessionModel/paywallReason``, which is how every other door opens it. Two sheets on one
-    /// view cannot cross in the same update (the dismissal and the presentation race), and a
-    /// nested sheet is the shape that does not.
+    /// Nested here rather than set through ``SessionModel/paywallReason``: two sheets on one view cannot cross in the same update.
     @State private var showsPlans = false
 
     var body: some View {
@@ -66,8 +58,7 @@ struct AllowanceSpentView: View {
         switch plan {
         case .free: return String(localized: "Your free relay time is used up")
         case .relay, .pro:
-            // Unreachable as the app is wired: paid plans are unlimited and never cut for quota.
-            // True rather than blank, like the paywall's own unreachable branches.
+            // Unreachable as wired (paid plans are never cut for quota), but true rather than blank.
             return String(localized: "The relay stopped the session")
         }
     }

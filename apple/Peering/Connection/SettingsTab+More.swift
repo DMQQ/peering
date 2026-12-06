@@ -97,7 +97,7 @@ extension SettingsTab {
 
             Controls.divider
 
-            // There is no analytics or crash reporting, so a report and an App Store review are the whole of the feedback. Diagnostics ride along as an attachment inside a draft the user can read and strip. `mailto:` cannot carry an attachment, so this opens Apple's compose sheet; with no Mail account it falls back to the plain link, unattached.
+            // Diagnostics ride along as an attachment in a draft the user can read; with no Mail account it falls back to a plain `mailto:` link, unattached.
             Button {
                 if MFMailComposeViewController.canSendMail() {
                     showingMailComposer = true

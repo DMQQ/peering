@@ -45,12 +45,9 @@ public struct VideoStreamConfig: Codable, Sendable, Equatable {
         self.parameterSets = parameterSets
     }
 
-    /// A frame with no parameter sets carries no description: they are out-of-band in H.264,
-    /// attached to the first frame of a session and nowhere else, and treating a delta frame's
-    /// empty list as a description would erase the parameter sets a client joining mid-stream
-    /// depends on.
-    /// A description that has not changed is not re-sent: receiving one tells a client to rebuild
-    /// its decoder, which at frame rate would leave it permanently re-initialising.
+    /// A delta frame's empty list is not a description: treating it as one would erase the
+    /// parameter sets a client joining mid-stream depends on. An unchanged description is not
+    /// re-sent, since receiving one makes a client rebuild its decoder.
     public static func updated(
         from previous: VideoStreamConfig?,
         sourceID: String,
@@ -71,8 +68,7 @@ public struct VideoStreamConfig: Codable, Sendable, Equatable {
     }
 }
 
-/// Not `CMTime`, which would pull CoreMedia into a module the iOS and macOS targets share; converting
-/// at the boundary costs one line on each side.
+/// Not `CMTime`, which would pull CoreMedia into a module the iOS and macOS targets share.
 public struct VideoTimestamp: Codable, Sendable, Equatable {
     public let value: Int64
     public let timescale: Int32
@@ -83,8 +79,7 @@ public struct VideoTimestamp: Codable, Sendable, Equatable {
     }
 
     public var seconds: Double {
-        // A zero timescale is not valid, but this arrives off the network and a division here
-        // would be a crash on a malformed frame.
+        // Arrives off the network: a malformed zero timescale must not crash.
         timescale == 0 ? 0 : Double(value) / Double(timescale)
     }
 }
@@ -146,8 +141,7 @@ extension EncodedVideoFrame {
             throw VideoWireError.truncatedHeader(have: payload.count, need: Self.headerSize)
         }
 
-        // `payload` is a slice of the decoder's buffer, so every offset below is relative to
-        // `startIndex`, not to zero.
+        // `payload` is a slice, so offsets are relative to `startIndex`.
         let base = payload.startIndex
         let flags = payload[base]
         let width = payload.readBigEndianUInt32(at: base + 1)
@@ -205,119 +199,14 @@ extension Data {
     }
 }
 
-// MARK: - Audio wire types
-
-public enum AudioCodec: String, Codable, Sendable, Equatable {
-    /// Raw 32-bit float PCM, interleaved channels. No compression: the payload is tiny at
-    /// audio-typical frame sizes and it avoids a codec negotiation failure.
-    case pcmFloat32
-}
-
-public struct AudioStreamConfig: Codable, Sendable, Equatable {
-    public let codec: AudioCodec
-    public let sampleRate: Double
-    public let channelCount: Int
-
-    public init(codec: AudioCodec, sampleRate: Double, channelCount: Int) {
-        self.codec = codec
-        self.sampleRate = sampleRate
-        self.channelCount = channelCount
-    }
-}
-
-public enum AudioWireError: Error, Equatable, Sendable {
-    case truncatedHeader(have: Int, need: Int)
-    case invalidSampleCount(Int)
-    case invalidChannelCount(Int)
-    case lengthMismatch(declared: Int, actual: Int)
-}
-
-public struct EncodedAudioFrame: Sendable, Equatable {
-    public let sampleCount: Int
-    public let channelCount: Int
-    public let presentationTime: VideoTimestamp
-    /// Interleaved Float32 samples, in sample-frame order (L0 R0 L1 R1 …).
-    public let samples: Data
-
-    public init(
-        sampleCount: Int,
-        channelCount: Int,
-        presentationTime: VideoTimestamp,
-        samples: Data
-    ) {
-        self.sampleCount = sampleCount
-        self.channelCount = channelCount
-        self.presentationTime = presentationTime
-        self.samples = samples
-    }
-
-    /// sampleCount(4) + channelCount(4) + ptsValue(8) + ptsTimescale(4)
-    public static let headerSize = 20
-
-    public func encoded() -> Data {
-        var out = Data(capacity: Self.headerSize + samples.count)
-        out.appendBigEndian(UInt32(clamping: sampleCount))
-        out.appendBigEndian(UInt32(clamping: channelCount))
-        out.appendBigEndian(UInt64(bitPattern: presentationTime.value))
-        out.appendBigEndian(UInt32(bitPattern: presentationTime.timescale))
-        out.append(samples)
-        return out
-    }
-
-    public init(decoding payload: Data) throws {
-        guard payload.count >= Self.headerSize else {
-            throw AudioWireError.truncatedHeader(have: payload.count, need: Self.headerSize)
-        }
-        let base = payload.startIndex
-        let sampleCount = Int(payload.readBigEndianUInt32(at: base))
-        let channelCount = Int(payload.readBigEndianUInt32(at: base + 4))
-        let ptsValue = payload.readBigEndianUInt64(at: base + 8)
-        let ptsTimescale = payload.readBigEndianUInt32(at: base + 16)
-        let body = Data(payload[(base + Self.headerSize)...])
-
-        guard sampleCount > 0 else {
-            throw AudioWireError.invalidSampleCount(sampleCount)
-        }
-        // Core Audio channel counts are small, and this bound keeps a malformed frame from
-        // driving an unbounded channel loop in the renderer.
-        guard (1...32).contains(channelCount) else {
-            throw AudioWireError.invalidChannelCount(channelCount)
-        }
-        let (sampleValues, sampleOverflow) = sampleCount.multipliedReportingOverflow(by: channelCount)
-        let (declaredByteCount, byteOverflow) = sampleValues.multipliedReportingOverflow(by: MemoryLayout<Float>.size)
-        guard !sampleOverflow, !byteOverflow, declaredByteCount == body.count else {
-            throw AudioWireError.lengthMismatch(
-                declared: sampleOverflow || byteOverflow ? .max : declaredByteCount,
-                actual: body.count
-            )
-        }
-
-        self.init(
-            sampleCount: sampleCount,
-            channelCount: channelCount,
-            presentationTime: VideoTimestamp(
-                value: Int64(bitPattern: ptsValue),
-                timescale: Int32(bitPattern: ptsTimescale)
-            ),
-            samples: body
-        )
-    }
-}
-
-/// Video frames are droppable where commands are not: the client cannot use a stale picture, so
-/// sending it late is worse than not sending it at all. The rules live here rather than in the host
-/// because they are pure logic over values, so they can be tested directly.
+/// Video frames are droppable where commands are not: a stale picture sent late is worse than none.
 public enum VideoDropPolicy {
     public static func superseded(
         _ waiting: EncodedVideoFrame,
         by arriving: EncodedVideoFrame
     ) -> EncodedVideoFrame {
-        // A keyframe wins unconditionally: it is the only frame that can start a decoder from
-        // nothing, so discarding one in favour of a delta leaves the client showing nothing.
+        // Only a keyframe can start a decoder from nothing, so one is never dropped for a delta.
         if arriving.isKeyframe { return arriving }
-
-        // The mirror of that rule: an undelivered keyframe is never thrown away for a delta,
-        // which is worthless without it.
         if waiting.isKeyframe { return waiting }
 
         return arriving

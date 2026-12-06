@@ -33,9 +33,7 @@ extension TerminalSessionManager {
         let url = URL(fileURLWithPath: path).standardizedFileURL
         let key = WriteKey(sessionID: id, path: url.path)
         let target = url.resolvingSymlinksInPath()
-        // Derived from the destination behind a leading dot, so it is hidden and sorts beside the
-        // file it becomes, and carries a UUID so a second transfer of the same path (which replaces
-        // this record) appends to a different file rather than into this one.
+        // Hidden beside the destination, with a UUID so a second transfer of the same path writes a different file.
         let staging = target.deletingLastPathComponent()
             .appendingPathComponent(".\(target.lastPathComponent).peering-\(UUID().uuidString).part")
         let (replaced, refusedBusy) = lock.withLock { () -> (PendingWrite?, Bool) in
@@ -83,9 +81,7 @@ extension TerminalSessionManager {
             return
         }
 
-        /// Three answers rather than two, because most pieces are neither the start nor the end of
-        /// anything: a chunk that is not the last is accepted with silence, which a two-case result
-        /// would have to spell as a refusal with nothing in it.
+        /// Three cases: a chunk that is not the last is accepted silently.
         enum State {
             case more(PendingWrite, Data)
             case ready(PendingWrite, Data)
@@ -95,8 +91,7 @@ extension TerminalSessionManager {
             guard let pending = writes[key] else {
                 return .refused("That file is no longer being written. Choose it again.", nil)
             }
-            // The declared size is the only thing that says when a file is whole, so a transfer
-            // that has stopped agreeing with it has no correct end.
+            // The declared size is the only end marker, so overshooting it has no correct end.
             guard pending.received + data.count <= pending.expected else {
                 writes.removeValue(forKey: key)
                 return .refused("That transfer sent more than it said it would.", pending)
@@ -120,31 +115,24 @@ extension TerminalSessionManager {
 
         switch state {
         case .more(let pending, let piece):
-            // The accounting happens here; the bytes go to disk on their own queue. The pieces are
-            // enqueued in the order they arrived on one serial queue, so the file they build is the
-            // same whether the handle is opened by the first piece or the twentieth.
+            // Bytes go to disk on one serial queue, in arrival order.
             Self.writeIO.async {
                 Self.append(piece, to: pending)
                 self.lock.withLock { self.queuedWriteBytes.release(piece.count) }
             }
 
         case .refused(let message, let abandoned):
-            // Whatever was already appended is thrown away and the destination was never touched. A
-            // refusal can arrive after several thousand pieces have gone to disk, which is why the
-            // scratch file exists rather than the destination being written.
+            // The destination was never touched; only the scratch file is thrown away.
             if let abandoned { Self.writeIO.async { abandoned.discard() } }
             sink(.writeFailure(sessionID: id, path: path, message: message))
 
         case .ready(let pending, let piece):
-            // The last piece's append and the move that follows it are enqueued together, and the
-            // queue is serial, so the move cannot overtake the bytes it is moving.
+            // Serial queue: the move cannot overtake the last append.
             Self.writeIO.async {
                 Self.append(piece, to: pending)
                 self.lock.withLock { self.queuedWriteBytes.release(piece.count) }
                 Self.finish(pending) { outcome in
-                    // Answered with the path as it arrived, not the standardised one written to:
-                    // same file, not always the same string, and the client is holding the one it
-                    // sent. An answer it cannot match leaves an editor spinning.
+                    // Answered with the path as sent, not the standardised one: a mismatch leaves the client's editor spinning.
                     switch outcome {
                     case .written(let totalBytes):
                         sink(.wroteFile(sessionID: id, path: path, totalBytes: totalBytes))
@@ -162,9 +150,7 @@ extension TerminalSessionManager {
 
         if pending.handle == nil {
             do {
-                // An empty write rather than `createFile`, because this form answers with why it
-                // could not: somebody else's folder, a full volume and a deleted directory all look
-                // the same from a `Bool`.
+                // Not `createFile`, whose `Bool` hides why it failed.
                 try Data().write(to: pending.staging)
                 pending.handle = try FileHandle(forWritingTo: pending.staging)
             } catch {
@@ -198,9 +184,6 @@ extension TerminalSessionManager {
             report(.failure("The file arrived damaged (its checksum did not match), so it was not saved. Send it again."))
             return
         }
-        // The move itself lives in ``FileReplacement``, with tests, because it is a rule that is
-        // wrong silently: a replacement that has quietly become a copy across volumes works until
-        // the moment it does not.
         report(FileReplacement.commit(staging: pending.staging, to: pending.target))
     }
 

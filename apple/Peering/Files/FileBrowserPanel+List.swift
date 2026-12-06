@@ -69,7 +69,6 @@ extension FileBrowserPanel {
         }
     }
 
-    /// Trimmed: a filter of one space is not a filter.
     var needle: String {
         query.trimmingCharacters(in: .whitespaces)
     }
@@ -119,7 +118,7 @@ extension FileBrowserPanel {
     }
 
     func list(_ directory: RemoteDirectory) -> some View {
-        // Filtered once for the whole list: it was drawn from three places, so computing it at each cost three passes.
+        // Filtered once for the whole list, not at each of its three uses.
         let entries = visible(directory)
         return ScrollView(.vertical, showsIndicators: false) {
             // Lazy: a listing can be two thousand rows.
@@ -300,46 +299,5 @@ extension FileBrowserPanel {
         if directory.entries.isEmpty { return String(localized: "This folder is empty.") }
         if isFiltering { return String(localized: "Nothing in this folder matches “\(needle)”.") }
         return String(localized: "Everything in this folder is hidden.")
-    }
-
-    // MARK: - Loading, empty and failed
-
-    func state(
-        symbol: String,
-        message: String,
-        detail: String? = nil,
-        actionTitle: String? = nil,
-        action: (() -> Void)? = nil
-    ) -> some View {
-        VStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 22, weight: .light))
-                .foregroundStyle(.tertiary)
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            if let detail {
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .transition(.opacity)
-            }
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.plain)
-                    .foregroundStyle(ColorPalette.accent)
-            }
-        }
-        .padding(.horizontal, 32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    var hairline: some View {
-        Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
     }
 }

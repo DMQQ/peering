@@ -102,7 +102,7 @@ final class MacSession: Identifiable {
 
     var isVideoStreaming = false
 
-    /// Sticky, unlike ``isVideoStreaming``, which is false both before the first config and while the user has paused: only the first has nothing on screen to interrupt, so only a sticky flag may allow a relay-to-LAN handover. See ``SessionModel/apply(_:)``'s `.updated`.
+    /// Sticky, unlike ``isVideoStreaming`` (false both before the first config and while paused): only a sticky flag may allow a relay-to-LAN handover.
     var hasHadPicture = false
 
     /// `.control` means the Mac's network is not letting video through and the session has fallen back. See ``VideoFallbackPolicy``.
@@ -114,8 +114,7 @@ final class MacSession: Identifiable {
 
     var dialRace: DialRace?
 
-    /// Set once and never cleared: the object is one attempt at one Mac, and everything that must know the user meant it (retry ladder, screens asking whether it is being put back) reads it long after the transition. Clearing it left a Quit showing "reconnecting" until tapped twice.
-    /// Per Mac: `disconnect()` ends every Mac at once, and with one shared flag the first consumed it and the rest read as dropped.
+    /// Set once and never cleared: the retry ladder and screens read it long after the transition, and clearing it left a Quit showing "reconnecting". Per Mac, since `disconnect()` ends every Mac and a shared flag made the rest read as dropped.
     var userEndedDeliberately = false
 
     // MARK: - Coming back after a drop
@@ -186,7 +185,7 @@ final class MacSession: Identifiable {
     /// Must survive a rotation: ``mosaicLayout`` is built from the live screen size, so its identifier stops matching ``activeSourceID`` once the phone turns.
     var isAskingForMosaic = false
 
-    /// Set whenever the session reaches `.ready`, including a reconnect: the fresh capture pipeline remembers nothing, and the Mac gives a new client a moment (a third of a second at most) to say what it wants before defaulting to a display of its own (`VideoCoordinator.firstAskGrace`), so a mosaic not re-asked is replaced by a plain desktop. Consumed by the next catalogue. See ``MacSession/apply(_:)``.
+    /// Set whenever the session reaches `.ready`: a fresh capture pipeline remembers nothing, and after `VideoCoordinator.firstAskGrace` the Mac defaults to a display, so a mosaic not re-asked is lost. Consumed by the next catalogue.
     var pendingSourceReassertion = false
 
     /// Recorded when the Mac answers, not when the app asks: it takes a second or two to build the new tiles, and everything drawn over the picture must agree with it. See ``MacSession/apply(video:)``.

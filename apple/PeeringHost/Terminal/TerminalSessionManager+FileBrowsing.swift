@@ -10,8 +10,7 @@ extension TerminalSessionManager {
     }
 
     func list(id: UUID, requested: String?, sink: @escaping Sink) {
-        // Absolute paths only: a relative one resolves against this process's working directory
-        // rather than the shell's, which is the directory the user believes they are looking at.
+        // Absolute paths only: a relative one resolves against this process's directory, not the shell's.
         let path = requested ?? FileManager.default.homeDirectoryForCurrentUser.path
         guard path.hasPrefix("/") else {
             sink(.browseFailure(
@@ -95,8 +94,7 @@ extension TerminalSessionManager {
         var data = Data()
         var kind = RemoteFileKind.text
         do {
-            // A read may return less than it was asked for, so it is asked again until the cap or
-            // the end of the file.
+            // Short reads are retried until the cap or end of file.
             let probe = min(totalBytes, Self.binaryProbeBytes)
             while data.count < probe {
                 guard let piece = try handle.read(upToCount: probe - data.count),
@@ -127,9 +125,7 @@ extension TerminalSessionManager {
 
         if kind == .image || kind == .pdf || kind == .video { return .contents(data, kind: kind, totalBytes: totalBytes) }
 
-        // It has to decode. Up to three bytes come off the end first, for the case where the read
-        // stopped at the cap rather than the end of the file and the cut landed inside a character:
-        // calling a text file binary because it was long is the wrong answer.
+        // Up to three bytes are trimmed first, in case the cap cut through a UTF-8 character.
         var text = data
         var dropped = 0
         while dropped < 3, String(data: text, encoding: .utf8) == nil, !text.isEmpty {

@@ -50,14 +50,10 @@ extension VideoCoordinator {
         do {
             let catalog = try await pipeline.catalog()
 
-// Offered every time, with no "unchanged, skip it" check here. A host-wide "last catalogue" cannot
-// tell which client already has it, so it answers "nobody needs this" for every client that has not
-// connected yet: the first client suppressed the push for all the others, and every later client got
-// an empty source picker. The suppression belongs where the knowledge is: each ``HostSession``
+            // No "unchanged" check here: a host-wide one suppressed the push for every later client, leaving
+            // empty pickers. Each ``HostSession`` deduplicates.
             onCatalog?(catalog)
-// The Space count and preview count are the only way to tell a host that has never seen a desktop
-// from one that has: both send the same picker, and the difference is a screenshot that either
-// happened or was refused.
+            // The Space and preview counts are what tell a host that never saw a desktop from one that did.
             coordinatorLog.notice("""
                 capture catalogue · \(catalog.displays.count, privacy: .public) display(s), \
                 \(catalog.applications.count, privacy: .public) application(s), \

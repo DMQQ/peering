@@ -7,7 +7,6 @@ import UIKit
 
 private let linkLog = Logger(subsystem: "pl.dmq.peering", category: "links")
 
-// Singleton so the AppDelegate and any view can agree on the current allowed orientations.
 final class OrientationLock {
     static let shared = OrientationLock()
     private init() {}
@@ -46,7 +45,6 @@ struct PeeringApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// Owned here, not by a view: a connection outlives any screen, and a model created by `HostPickerView` would be destroyed when the picker left the hierarchy, which is when the connection starts being used.
     @State private var model = PeeringApp.makeModel()
-    /// Owned here also because an intent has no view hierarchy and "open a shell on prod" arrives before any screen exists.
     @State private var servers = SSHModel()
     @State private var quickCommands = QuickCommands()
     @State private var router = URLCommandRouter()
@@ -94,7 +92,7 @@ struct PeeringApp: App {
                 } message: {
                     Text(router.confirmationMessage)
                 }
-                // Sideways, a screen may only move if it has somewhere to go: iOS bounces a vertical scroll view on both axes. `.basedOnSize` rather than `.never` so the tour's pages and the terminal, which scroll sideways, keep it. On the root because the value travels through the environment to every scroll view, sheets included.
+                // iOS bounces a vertical scroll view on both axes. `.basedOnSize` rather than `.never` so views that scroll sideways keep it; set on the root so it reaches every scroll view, sheets included.
                 .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
                 .environment(model)
                 .environment(servers)
@@ -126,8 +124,8 @@ struct PeeringApp: App {
                         model.pictureInPictureChanged(active: active)
                     }
                     NotificationRoute.deliverPending()
-                    // Browsing triggers the local network permission prompt. Defer it until
-                    // after the welcome flow so a first-run user sees onboarding first.
+                    // Browsing triggers the local network permission prompt, so it waits for the welcome flow.
+
                     if hasSeenWelcome {
                         model.startBrowsing()
                     }

@@ -18,12 +18,10 @@ public enum PreferenceKeys {
     public static let lastSeenWhatsNew = "Peering.lastSeenWhatsNew"
     /// Set when the card appears, not when dismissed: the remote screen is rebuilt each session, so a flag written only by the tap would let it return.
     public static let hasSeenLandscapeHint = "Peering.hasSeenLandscapeHint"
-    /// Whether a Mac may be reached through the relay, or only over the local network.
     /// Anonymous usage counts; on unless the user turns it off. See `Analytics`.
     public static let analyticsEnabled = "Peering.analyticsEnabled"
     public static let allowRelay = "Peering.allowRelay"
     public static let requireBiometricUnlock = "Peering.requireBiometricUnlock"
-    /// Whether the Mac's audio is played on the phone, or dropped.
     public static let hostAudioMuted = "Peering.hostAudioMuted"
     public static let liveActivities = "Peering.liveActivities"
     /// "Notify me only for decisions": the Mac pushes approvals and questions, not finished turns. Told to each Mac on connect.
@@ -47,7 +45,6 @@ public enum PreferenceKeys {
     public static let pointerSpeed = "Peering.pointerSpeed"
     /// Which pointer control portrait shows: a trackpad or the joystick. Landscape always shows the joystick.
     public static let pointerControl = "Peering.pointerControl"
-    /// The terminal commands sent from this phone, newest first.
     public static let terminalHistory = "Peering.terminalHistory"
     public static let terminalTextSize = "Peering.terminalTextSize"
     public static let customMacros = "Peering.customMacros"

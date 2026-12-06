@@ -10,7 +10,6 @@ final class RelayHostRegistration: @unchecked Sendable {
     private let identity: SelfSignedIdentity
     private let onSession: @Sendable (RelaySession) -> Void
     private let onStatus: @Sendable (LocalizedStringResource) -> Void
-    /// Called when the relay answers a Live Activity push with a refusal.
     var onActivityRefused: (@Sendable (RelayActivityRefusal, String?) -> Void)?
     /// The relay cut a session for a spent allowance. It names no session, so the receiver decides which ones the cut can have been.
     var onSessionEnded: (@Sendable (String) -> Void)?
@@ -62,8 +61,7 @@ final class RelayHostRegistration: @unchecked Sendable {
     func start() {
         lock.lock()
         guard task == nil else { lock.unlock(); return }
-        // Detached deliberately: `start()` is called by the main-actor UI model, but a permanent
-        // WebSocket receive loop must not inherit that actor's executor.
+        // Detached so the permanent receive loop does not inherit the main actor from `start()`.
         let task = Task.detached { [weak self] in
             guard let self else { return }
             await self.run()
@@ -82,7 +80,6 @@ final class RelayHostRegistration: @unchecked Sendable {
             return (dropped, (connection, pending.drain(now: now)))
         }
 
-        // Logged outside the lock, because `os_log` is not a thing to do while holding one.
         if let dropped = outcome.dropped, dropped > 0 {
             relayLog.notice("\(dropped, privacy: .public) notification(s) dropped: expired, or more were waiting than the queue covers")
         }
@@ -129,8 +126,7 @@ final class RelayHostRegistration: @unchecked Sendable {
                 } catch {
                     Analytics.failed(error, in: .relay)
                     relayLog.error("the relay did not take a notification for \(item.token, privacy: .private): \(error.localizedDescription, privacy: .public)")
-                    // Back to the front, in order, so the next registration sends these before
-                    // anything that was queued behind them.
+                    // Back to the front, in order.
                     self?.requeue(Array(items[index...]))
                     return
                 }
@@ -216,10 +212,7 @@ final class RelayHostRegistration: @unchecked Sendable {
 
     /// Registers and then serves the socket until it fails. Returns only by throwing.
     private func register(over connection: RelaySignallingConnection, policy: inout ReconnectPolicy) async throws {
-        // Signed per attempt, not once: the proof carries a timestamp the relay only
-        // accepts for a few minutes either side of its own clock, and this loop retries
-        // for as long as the Mac runs, so a single proof would be stale by the second
-        // attempt and the Mac would never register again after a network blip.
+        // Signed per attempt: the proof's timestamp is valid only for minutes, so one proof would go stale after a blip.
         let proof = try? RelayDeviceProof.make(deviceID: device.id, identity: identity)
         if proof == nil {
             onStatus("This Mac could not sign its registration; the relay may refuse it.")
@@ -258,8 +251,6 @@ final class RelayHostRegistration: @unchecked Sendable {
                     registered = true
                     policy.registered(at: .now)
                     onStatus("Registered with getpeering.app")
-                    // Anything held while there was no relay goes now, in the order it was
-                    // raised. See ``notifyDevice(token:title:body:)``.
                     flush(over: connection)
                 }
             case .sessionReady(let session):
@@ -274,10 +265,7 @@ final class RelayHostRegistration: @unchecked Sendable {
                 onSessionEnded?(reason)
             case .activityRefused(let reason, let requestId):
                 onActivityRefused?(reason, requestId)
-            // Never sent unsolicited, and never in answer to anything this end says: the
-            // Mac learns where its clients are by being sent to. Ignored rather than
-            // refused, because a relay that says more than this build expects is no reason
-            // to drop a working registration.
+            // Not meant for the Mac; ignored rather than refused so a newer relay cannot drop the registration.
             case .peerAddress, .hostPresence, .referral, .relayRemaining:
                 break
             }

@@ -8,10 +8,7 @@ struct RemotePairingSheet: View {
 
     @State private var identifier = ""
 
-    /// The two are kept together so the sentence disappears exactly when the text it described
-    /// does, the alternative, clearing it from `onChange`, is a race: a scan sets the field
-    /// and submits in the same turn, and the change callback runs after that and would wipe the
-    /// very refusal the scan produced.
+    /// Kept together so the sentence disappears exactly when its text does. Clearing it from `onChange` races: a scan sets the field and submits in one turn, and the callback would wipe the scan's refusal.
     private struct Refusal: Equatable {
         let text: String
         let error: PairingPayloadError
@@ -37,9 +34,7 @@ struct RemotePairingSheet: View {
                             .textFieldStyle(.plain)
                             .focused($fieldFocused)
                             .onSubmit(submit)
-                            // Wrapping rather than kept to one line: this is 36 characters of
-                            // hexadecimal, and a field that scrolls sideways hides the back half
-                            // of the very thing the user came here to check.
+                            // Wrapped: a field that scrolls sideways hides the back half of a 36-character ID.
                             .lineLimit(1...3)
                             .padding(12)
                             .background(
@@ -81,10 +76,7 @@ struct RemotePairingSheet: View {
                         .frame(height: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                // Both states are named rather than left to the button style. With the tint held
-                // at ink and the label held at black, the disabled state was a black label on the
-                // near-black the style dims a white fill to: the sheet opened with its one
-                // button invisible, which reads as a broken screen rather than as a full one.
+                // Both states named: left to the button style, the disabled state was a black label on near-black, an invisible button.
                 .tint(canPair ? ColorPalette.ink : .white.opacity(0.16))
                 .foregroundStyle(canPair ? ColorPalette.onInk : .white.opacity(0.55))
                 .disabled(!canPair)

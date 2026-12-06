@@ -13,7 +13,6 @@ final class HostServer: @unchecked Sendable {
     let device: DeviceIdentity
     let pins: PinStore
 
-    /// The TCP port to listen on.
     let port: UInt16
 
     private var listener: NWListener?
@@ -23,7 +22,7 @@ final class HostServer: @unchecked Sendable {
     var quicPeers: [ObjectIdentifier: WeakPeer] = [:]
 
     /// Ends sessions whose client has stopped answering, so a dead connection cannot outlive it.
-    private var reaper: DispatchSourceTimer?
+    var reaper: DispatchSourceTimer?
 
     /// Everything tracked per connection. Touched only on ``queue``.
     var connections = HostConnections()
@@ -79,8 +78,7 @@ final class HostServer: @unchecked Sendable {
         self.port = port
     }
 
-    // The bound port is reported through `.listening(port:)` rather than stored: writing it on
-    // the queue and reading it from the UI would be a data race.
+    // The bound port is reported through `.listening(port:)` rather than stored, which would race with the UI.
 
     // MARK: - Lifecycle
 
@@ -145,7 +143,7 @@ final class HostServer: @unchecked Sendable {
     private func startQuicListener() {
         do {
             let configuration = try QuicConfiguration(identity: identity)
-            // Relayed sessions arrive through this listener too, so a taken LAN port must not cost them: any free port still serves the relay.
+            // Relayed sessions arrive here too, so a taken LAN port falls back to any free port.
             let quic = try (try? QuicListener(port: port, configuration: configuration, label: "pl.dmq.peering.host.quic"))
                 ?? QuicListener(port: 0, configuration: configuration, label: "pl.dmq.peering.host.quic")
             quic.onLink = { [weak self] link, relay in self?.awaitHandshake(of: link, relay: relay) }
@@ -197,19 +195,10 @@ final class HostServer: @unchecked Sendable {
         }
     }
 
-    private func startReaper() {
-        let reaper = DispatchSource.makeTimerSource(queue: queue)
-        reaper.schedule(deadline: .now() + Self.reaperInterval, repeating: Self.reaperInterval)
-        reaper.setEventHandler { [weak self] in self?.reapSilentSessions() }
-        reaper.resume()
-        self.reaper = reaper
-    }
-
     /// `afterLiveActivitiesEnd` runs once the end events for the phones' cards have left, or after a short timeout, on no particular thread; the relay link is closed from it so they are not cut off.
     func stop(afterLiveActivitiesEnd: @escaping @Sendable () -> Void = {}) {
         activityPublisher.hostStopping(completion: afterLiveActivitiesEnd)
-        // Strong capture: HostModel sets server = nil right after calling stop(), which can
-        // deallocate the server before this block runs, and a weak capture would skip
+        // Strong capture: HostModel drops the server right after stop(), and a weak capture would skip
         // listener?.cancel(), leaving the port held so the next start() cannot bind.
         queue.async { [self] in
             reaper?.cancel()
@@ -222,8 +211,7 @@ final class HostServer: @unchecked Sendable {
             for session in connections.sessions { session.endBecauseHostStopped() }
             for peer in connections.takeAllVideo() { peer.cancel() }
             for tunnel in connections.takePendingTunnels() { tunnel.bridge.cancel() }
-            // A relayed session's notice travels through its bridge, so the bridge outlives it
-            // briefly; cancelling now would drop the frame and the phone would read a network drop.
+            // A relayed session's goodbye travels through its bridge; cancelling now would drop it and the phone would read a network drop.
             queue.asyncAfter(deadline: .now() + 1) { [self] in
                 let remaining = connections.takeAllSessionsAndActiveTunnels()
                 for session in remaining.sessions { session.cancel() }
@@ -263,7 +251,6 @@ final class HostServer: @unchecked Sendable {
 
     // MARK: - Advertising
 
-    /// What this Mac announces on the network.
     private var bonjourService: NWListener.Service {
         NWListener.Service(
             name: device.name,
@@ -274,31 +261,6 @@ final class HostServer: @unchecked Sendable {
                 ProtocolInfo.TXTRecordKey.protocolVersion: String(ProtocolInfo.version),
             ])
         )
-    }
-
-    /// How often to look. Well under the limit, so a session ends within a few seconds of going
-    /// quiet rather than up to a whole interval late.
-    private static let reaperInterval: TimeInterval = 5
-
-    /// Ends sessions whose client has stopped answering.
-    private func reapSilentSessions() {
-        reapStalePairingAndTunnels()
-        for session in connections.sessions where !session.isVideoConnection {
-            // A person has to find the Mac and click, so this wait is longer than a handshake's, and ends as a declined pairing so the card on the Mac goes away.
-            if session.isAwaitingApproval {
-                if session.silence > SessionSilenceLimits.approval { session.resolveApproval(approved: false) }
-                continue
-            }
-            guard session.silence > session.silenceLimit else { continue }
-            if session.isAuthorized {
-                session.endedForSilence = true
-                sessionLog.notice("A device stopped answering; ending its session")
-            } else {
-                sessionLog.notice("An unauthenticated connection stopped answering; ending its handshake")
-            }
-            if session.isAuthorized { HostSessionFacts.shared.silent(clientID: session.clientID, inBackground: session.pictureState.inBackground) }
-            session.cancel()
-        }
     }
 
     func updateAdvertisement() {

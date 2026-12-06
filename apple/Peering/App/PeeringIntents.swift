@@ -3,14 +3,8 @@ import RemoteCore
 import SSHCore
 import SwiftUI
 
-/// Intents cannot quietly run in the background. A session is a certificate identity and two sockets
-/// opened in this process, so an intent that wanted one without the app being open would have
-/// nothing to open it with, see ``SessionModel``'s note on why the model is owned by the `App`.
-/// `openAppWhenRun` is the honest description of that, not a workaround.
-
-/// `SessionModel` is owned by the `App` struct and has no view hierarchy an intent could read it
-/// from, so the app hands it over once at launch. Weak, because the app's ownership is the real
-/// one: an intent must never be the thing keeping a session alive.
+/// Intents open the app: a session is an identity and sockets owned by this process.
+/// The model is handed over once at launch. Weak: an intent must never be the thing keeping a session alive.
 @MainActor
 enum IntentHost {
     static weak var model: SessionModel?
@@ -18,10 +12,7 @@ enum IntentHost {
     static weak var servers: SSHModel?
 }
 
-/// Every `static` property in this file that answers a protocol requirement is a `let` rather than
-/// a `var`. AppIntents declares them as `{ get }`, so a `let` satisfies them exactly, and Swift 6
-/// reads a stored `static var` as mutable state shared with the framework's own threads. None of
-/// these values ever changes, so the distinction costs nothing to make.
+/// Protocol-required statics here are `let`: Swift 6 reads a stored `static var` as shared mutable state.
 struct MacEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Mac")
     static let defaultQuery = MacQuery()
@@ -116,9 +107,7 @@ struct DisconnectIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         await MainActor.run { Analytics.featureUsed(.intentRun) }
-        // **Any Mac, not the one on screen.** With several open, asking about the active
-        // session's phase would answer "not connected" while two other Macs are connected, and
-        // the phrase is the same one a user says to mean stop everything.
+        // Any Mac, not the one on screen: the phrase is what a user says to mean stop everything.
         guard let model = IntentHost.model, model.hasOpenSession else {
             return .result(dialog: "Not connected.")
         }
@@ -181,9 +170,8 @@ struct EndShellsIntent: AppIntent {
     }
 }
 
-/// Every phrase has to contain `\(.applicationName)`, that is the rule that keeps a shortcut
-/// from being claimable by two apps at once, and a phrase without it is rejected at build time
-/// rather than quietly ignored at run time.
+/// Every phrase must contain `\(.applicationName)`, or the build rejects it.
+
 struct PeeringShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

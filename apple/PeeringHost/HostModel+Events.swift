@@ -56,7 +56,7 @@ extension HostModel {
                 }
             }
             record("\(clientName) connected · \(detail)")
-            // Sent a source list now and immediately: the client is waiting to ask for its last source and the push interval would hold it up. This is also the first catalogue read, which needs Screen Recording; a refusal here is ignored and the video path reports it.
+            // Now, not on the push interval: the client waits for it to ask for its last source. A Screen Recording refusal here is left for the video path to report.
             coordinator?.refreshCatalog(immediate: true)
             acquireSleepAssertion()
             wakeDisplayIfAsleep()
@@ -170,8 +170,7 @@ extension HostModel {
     }
 
     private func append(_ entry: HostLogEntry) {
-        // `.public` because these lines are the diagnostics, and the one sensitive value, the
-        // pairing code, is deliberately never in them. Always English, whatever the Mac's language.
+        // `.public`: the one sensitive value, the pairing code, is never logged. Always English.
         hostLog.notice("\(entry.message, privacy: .public)")
         log.append(entry)
         if log.count > Self.maxEvents {

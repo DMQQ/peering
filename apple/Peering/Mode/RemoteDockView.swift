@@ -25,7 +25,7 @@ struct RemoteDockView: View {
         // The typing bar floats over the pad: reaching the screen's edge keeps its inset from shrinking the pad.
         .ignoresSafeArea(.container, edges: model.showKeyboard ? .bottom : [])
         .background(ColorPalette.backdrop.ignoresSafeArea())
-        // A report lags the moves this pad just sent, so taking it mid-swipe snapped the pointer back to where it was and only taps seemed to work. Only a pointer moved on the Mac itself, while the pad is idle, is adopted.
+        // A report lags the moves just sent, so adopting it mid-swipe snapped the pointer back. Only a move made on the Mac while the pad is idle is adopted.
         .onChange(of: model.hostPointer, initial: true) { _, reported in
             guard touch.point == nil, Date.now.timeIntervalSince(touch.lastMoveAt) > 0.5 else { return }
             engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)

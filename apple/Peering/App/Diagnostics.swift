@@ -2,7 +2,7 @@ import PeeringKit
 import RemoteCore
 import UIKit
 
-/// A paragraph about this install, for pasting into a message. The app has no analytics or crash reporting, so this copy button is the replacement: the user sees what is sent and decides.
+/// A paragraph about this install, for pasting into a message: the user sees what is sent and decides.
 /// Only versions, on-screen state and the device ID already shown in Settings; no Mac name, SSID or location.
 enum Diagnostics {
     @MainActor
@@ -28,7 +28,7 @@ enum Diagnostics {
         lines.append("Path: \(model.connectionPath.map { "\($0)" } ?? "none")")
         // Recorded beside the path: a session that found a direct path still has a relayed control connection, so this says which carried the picture.
         lines.append("Picture path: \(model.usedDirectPath ? "direct (peer to peer)" : "relay")")
-        // How long the picture takes to come back after asking again: the figure the several-Macs design stands on, measurable only here. Read off the last session; "not measured" rather than omitted.
+        // How long the picture takes to come back after asking again, read off the last session.
         let resume = model.activeSession?.lastResumeMilliseconds
         lines.append("Picture resume: \(resume.map { "\(Int($0.rounded())) ms" } ?? "not measured")")
         // From the last session rather than a live one, because Settings cannot open while a session runs.
@@ -50,7 +50,7 @@ enum Diagnostics {
             }
         }
 
-        // Crashes are the part nobody can describe from memory. Bounded to the three most recent and the first frames of each.
+
         let crashes = CrashLog.entries(subject: "phone").prefix(3)
         lines.append("")
         if crashes.isEmpty {

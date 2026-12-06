@@ -1,0 +1,113 @@
+import PeeringKit
+import RemoteCore
+import SwiftUI
+
+extension ContentView {
+    func beginConnecting() {
+        guard !coversPairing else { return }
+        // A resume gets no card: a picture is already on screen.
+        guard !model.isBeingPutBack else { return }
+
+        connectingDismissTask?.cancel()
+        connectingDismissTask = nil
+        connectingSince = MonotonicStamp()
+        connectingFailure = nil
+        connectingIsSlow = false
+        connectingDidSucceed = false
+        connectingIsFading = false
+
+        slowTask?.cancel()
+        slowTask = Task {
+            try? await Task.sleep(for: .seconds(Self.connectingSlowAfter))
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.settle) { connectingIsSlow = true }
+        }
+
+        withAnimation(.easeOut(duration: 0.12)) { showsConnecting = true }
+    }
+
+    func dismissConnecting() {
+        // Mark the failure seen before the card fades: the phase stays `.failed` until the next attempt, so the picker's alert would fire for the same message.
+        acknowledgedFailure = model.failureMessage
+        connectingSince = nil
+        slowTask?.cancel()
+        slowTask = nil
+        scheduleConnectingFade(after: 0, allowFailure: true)
+    }
+
+    /// The session's own disconnect: the socket is open and the handshake half-done, so closing only the card would leave it running.
+    func cancelConnecting() {
+        model.disconnect()
+        dismissConnecting()
+    }
+
+    /// A floor so the card can be read: the connection it covers finishes before anyone registers it started.
+    func endConnecting() {
+        slowTask?.cancel()
+        slowTask = nil
+
+        // `isConnectingPhase` and `model.phase` are observed separately and onChange order is not promised, so read the source of truth here.
+        if case .failed(let message) = model.phase {
+            connectingDismissTask?.cancel()
+            connectingDismissTask = nil
+            withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.settle) {
+                connectingIsFading = false
+                connectingDidSucceed = false
+                connectingFailure = message
+            }
+            return
+        }
+
+        guard connectingFailure == nil else { return }
+
+        guard let since = connectingSince else { return }
+        let remaining = max(0, Self.connectingShownFor - since.elapsedSeconds())
+        // The steps need their time to roll before success is shown, so the connected state waits out the floor too.
+        scheduleConnectingFade(after: remaining, celebrating: model.phase == .ready)
+    }
+
+    /// Runs the fade before removing the view: a removal transition let one transaction swallow the other.
+
+    func scheduleConnectingFade(after delay: TimeInterval, allowFailure: Bool = false, celebrating: Bool = false) {
+        connectingDismissTask?.cancel()
+        connectingDismissTask = Task {
+            do {
+                if delay > 0 {
+                    try await Task.sleep(for: .seconds(delay))
+                }
+            } catch {
+                return
+            }
+            guard allowFailure || connectingFailure == nil else { return }
+
+            if celebrating {
+                connectingIsSlow = false
+                withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.settle) { connectingDidSucceed = true }
+                do {
+                    try await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
+                } catch {
+                    return
+                }
+                guard connectingFailure == nil else { return }
+            }
+
+            withAnimation(Self.connectingFade) { connectingIsFading = true }
+            do {
+                try await Task.sleep(for: .seconds(Self.connectingFadeDuration))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
+
+            // Opacity is already zero: removing without a transition avoids a second invisible animation holding the full-screen hit target.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { showsConnecting = false }
+            connectingSince = nil
+            connectingIsSlow = false
+            connectingDidSucceed = false
+            connectingIsFading = false
+            connectingDismissTask = nil
+        }
+    }
+}
