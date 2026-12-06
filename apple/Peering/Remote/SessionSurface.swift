@@ -15,7 +15,10 @@ struct SessionSurface: View {
 
     @State var streamLooksPaused = false
     @State var dictation = VoiceDictation()
+    @State var shortcutsDrag: CGFloat = 0
+    @State var keyRowsHeight: CGFloat = 0
     @State var panelDragState = PanelDragState()
+    @AppStorage(PreferenceKeys.keyboardShortcutsExpanded) var shortcutsExpanded = false
     @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
     @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
 
@@ -163,8 +166,8 @@ struct SessionSurface: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
-                macKeyboardBar
-                    .transition(.move(edge: .bottom))
+                keyboardInputBar
+                    .transition(.blurReplace(.downUp))
             }
         }
         .onChange(of: model.hostPointer) { _, reported in
