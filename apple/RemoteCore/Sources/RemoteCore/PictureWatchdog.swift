@@ -14,6 +14,8 @@ public struct PictureWatchdog: Sendable {
     public static let silenceBeforeAsking: TimeInterval = 2.5
     public static let longestGapBetweenAsks: TimeInterval = 60
     public static let unansweredAsksBeforeRedial = 3
+    /// A control round trip this long means the link is saturated or slow, not dead: a keyframe is a burst of hundreds of kilobytes that takes longer than the gap to cross it, so an ask is not evidence the lane is gone, and another ask only queues a second burst behind the first.
+    public static let slowLinkMilliseconds: Double = 1_000
 
     private var lastAskAt: TimeInterval?
     private var gap = PictureWatchdog.silenceBeforeAsking
@@ -26,6 +28,7 @@ public struct PictureWatchdog: Sendable {
         now: TimeInterval,
         lastPictureAt: TimeInterval?,
         lastControlReplyAt: TimeInterval?,
+        controlRoundTripMilliseconds: Double? = nil,
         applies: Bool
     ) -> Decision {
         guard applies, let lastPictureAt else {
@@ -49,10 +52,15 @@ public struct PictureWatchdog: Sendable {
             return .none
         }
         if let askedAt = lastAskAt, now - askedAt < gap { return .none }
-        if unansweredAsks >= Self.unansweredAsksBeforeRedial { return .redial }
+        let slowLink = (controlRoundTripMilliseconds ?? 0) >= Self.slowLinkMilliseconds
+        if !slowLink, unansweredAsks >= Self.unansweredAsksBeforeRedial { return .redial }
 
         lastAskAt = now
-        unansweredAsks += 1
+        if slowLink {
+            gap = min(gap * 2, Self.longestGapBetweenAsks)
+        } else {
+            unansweredAsks += 1
+        }
         return .requestKeyframe
     }
 

@@ -5,8 +5,8 @@ import Testing
 struct PictureWatchdogTests {
     private var watchdog = PictureWatchdog()
 
-    private mutating func tick(_ now: Double, picture: Double? = 0, reply: Double? = nil, applies: Bool = true) -> PictureWatchdog.Decision {
-        watchdog.advance(now: now, lastPictureAt: picture, lastControlReplyAt: reply ?? now, applies: applies)
+    private mutating func tick(_ now: Double, picture: Double? = 0, reply: Double? = nil, roundTrip: Double? = nil, applies: Bool = true) -> PictureWatchdog.Decision {
+        watchdog.advance(now: now, lastPictureAt: picture, lastControlReplyAt: reply ?? now, controlRoundTripMilliseconds: roundTrip, applies: applies)
     }
 
     @Test mutating func aRecentPictureIsLeftAlone() {
@@ -74,5 +74,32 @@ struct PictureWatchdogTests {
         #expect(tick(16) == .requestKeyframe)
         #expect(tick(20) == .requestKeyframe)
         #expect(tick(24) == .redial)
+    }
+
+    @Test mutating func aSlowLinkIsNeverRedialledForAMissingPicture() {
+        var now = 4.0
+        var asks = 0
+        for _ in 0..<40 {
+            let decision = tick(now, roundTrip: 3_900)
+            #expect(decision != .redial)
+            if decision == .requestKeyframe { asks += 1 }
+            now += 2
+        }
+        #expect(asks > 0)
+    }
+
+    @Test mutating func onASlowLinkEveryAskDoublesTheWaitForTheNext() {
+        #expect(tick(4, roundTrip: 3_000) == .requestKeyframe)
+        #expect(tick(8, roundTrip: 3_000) == .none)
+        #expect(tick(9.5, roundTrip: 3_000) == .requestKeyframe)
+        #expect(tick(18, roundTrip: 3_000) == .none)
+        #expect(tick(20, roundTrip: 3_000) == .requestKeyframe)
+    }
+
+    @Test mutating func aHealthyLinkStillGivesUpOnThreeUnansweredAsks() {
+        #expect(tick(4, roundTrip: 40) == .requestKeyframe)
+        #expect(tick(8, roundTrip: 40) == .requestKeyframe)
+        #expect(tick(12, roundTrip: 40) == .requestKeyframe)
+        #expect(tick(16, roundTrip: 40) == .redial)
     }
 }

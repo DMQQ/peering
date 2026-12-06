@@ -152,6 +152,7 @@ extension ClientSession {
             now: now,
             lastPictureAt: lastPictureAt,
             lastControlReplyAt: lastControlReplyAt,
+            controlRoundTripMilliseconds: latency.reported,
             applies: covered && wantsPicture && state == .ready && !clientBackgrounded
         )
         lock.unlock()
