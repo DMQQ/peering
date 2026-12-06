@@ -15,8 +15,11 @@ struct MacKeyboardView: View {
     private static let keySpacing: CGFloat = 5
 
     private var rowSpacing: CGFloat { isCompact ? 5 : 8 }
-    /// Both pages share this height, so switching never moves the picture; the symbols page fits five rows into it.
-    private var keyboardHeight: CGFloat { isCompact ? 4 * 36 + 3 * rowSpacing : 4 * 52 + 3 * rowSpacing }
+    /// As much of the screen as the dock's panels get, so the keys are big enough to hit. Both pages share it, so switching never moves the picture; the symbols page fits five rows into it.
+    private var keyboardHeight: CGFloat {
+        let screenHeight = DeviceScene.window?.screen.bounds.height ?? 800
+        return isCompact ? screenHeight * 0.5 : screenHeight * 0.4
+    }
 
     var body: some View {
         let rows = MacKeyboardLayout.rows(for: page)
@@ -53,7 +56,7 @@ struct MacKeyboardView: View {
             }
         case .modifier(let bit, let keyCode, let symbol) where keyCode == MacKeyboardLayout.capsLockKeyCode:
             MacKeyCap(isHighlighted: capsLock, onDown: { capsLock.toggle() }) {
-                Text(symbol).font(.system(size: 16, weight: .medium))
+                Text(symbol).font(.system(size: 19, weight: .medium))
             }
             .accessibilityLabel(bit == .shift ? "caps lock" : symbol)
         case .modifier(let bit, let keyCode, let symbol):
@@ -62,15 +65,15 @@ struct MacKeyboardView: View {
             }, onUp: {
                 if modifiers.fingerUp(bit), model.latchedModifiers.contains(bit) { model.toggleModifier(bit, keyCode: keyCode) }
             }) {
-                Text(symbol).font(.system(size: 16, weight: .medium))
+                Text(symbol).font(.system(size: 19, weight: .medium))
             }
         case .named(let systemImage, let keyCode):
             MacKeyCap(repeatsWhileHeld: true, onDown: { press(keyCode) }) {
-                Image(systemName: systemImage).font(.system(size: isCompact ? 12 : 14, weight: .medium))
+                Image(systemName: systemImage).font(.system(size: isCompact ? 14 : 17, weight: .medium))
             }
         case .labelled(let label, let keyCode):
             MacKeyCap(onDown: { press(keyCode) }) {
-                Text(verbatim: label).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
+                Text(verbatim: label).font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
             }
         case .space:
             MacKeyCap(onDown: { press(49) }) { Color.clear }
@@ -96,11 +99,11 @@ struct MacKeyboardView: View {
     @ViewBuilder
     private func characterFace(base: String, shifted: String, isShortRow: Bool) -> some View {
         if Self.isLetter(base: base, shifted: shifted) {
-            Text(verbatim: shiftIsOn != capsLock ? shifted : base).font(.system(size: isCompact ? 17 : 21))
+            Text(verbatim: shiftIsOn != capsLock ? shifted : base).font(.system(size: isCompact ? 19 : 26))
         } else {
             VStack(spacing: isShortRow ? -1 : 1) {
-                Text(verbatim: shifted).font(.system(size: isShortRow ? 9 : 11)).foregroundStyle(shiftIsOn ? .primary : .secondary)
-                Text(verbatim: base).font(.system(size: isShortRow ? 12 : 15)).foregroundStyle(shiftIsOn ? .secondary : .primary)
+                Text(verbatim: shifted).font(.system(size: isShortRow ? 11 : 13)).foregroundStyle(shiftIsOn ? .primary : .secondary)
+                Text(verbatim: base).font(.system(size: isShortRow ? 17 : 20)).foregroundStyle(shiftIsOn ? .secondary : .primary)
             }
         }
     }
