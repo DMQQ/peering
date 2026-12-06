@@ -2,7 +2,8 @@ import Foundation
 
 /// Sets the picture's bitrate from what QUIC measures, so the stream never asks more of a link than it carries. A queue of picture datagrams waiting in quiche is the sign the bitrate is above the path: then it drops at once to below what was actually delivered. With no queue it climbs back gradually toward the ceiling the user chose.
 public struct QuicRateGovernor: Sendable, Equatable {
-    public static let floorKbps = 1_000
+    /// Low enough for a link that carries a few hundred kilobits: at 1 Mbit/s a relayed session through a congested network queued seconds of picture and was redialled in a loop.
+    public static let floorKbps = 400
     /// Waiting datagrams worth more than this much sending time count as a queue.
     static let queueTolerance: Duration = .milliseconds(40)
     /// Fraction of the measured delivery rate the picture is allowed after a queue.
