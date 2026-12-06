@@ -50,6 +50,8 @@ final class CapturePipeline: @unchecked Sendable {
     var awaitsKeyframe = false
     /// Guarded by ``lock``.
     var keyframeWait = KeyframeWait()
+    /// Guarded by `lock`.
+    var bitrateKeyframes = BitrateKeyframePolicy()
     /// Guarded by ``lock``.
     var failureLogGate = FailureLogGate()
 

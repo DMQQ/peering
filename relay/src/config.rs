@@ -384,6 +384,11 @@ impl Config {
                 IpLimits {
                     signalling_connections: count(&get, "PEERINGD_MAX_SIGNALLING_PER_IP", defaults.signalling_connections)?,
                     control_connections: count(&get, "PEERINGD_MAX_CONTROL_PER_IP", defaults.control_connections)?,
+                    awaiting_token_connections: count(
+                        &get,
+                        "PEERINGD_MAX_AWAITING_TOKEN_PER_IP",
+                        defaults.awaiting_token_connections,
+                    )?,
                     sessions_per_minute: count(
                         &get,
                         "PEERINGD_SESSIONS_PER_IP_PER_MINUTE",

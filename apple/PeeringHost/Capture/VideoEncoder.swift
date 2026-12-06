@@ -212,7 +212,7 @@ final class VideoEncoder: @unchecked Sendable {
         lock.withLock { forceKeyframePending = true }
     }
 
-/// AverageBitRate can change mid-session on the low-latency controller; it applies from the next keyframe, so also call requestKeyframe().
+/// DataRateLimits caps output from the next frame; AverageBitRate settles in on its own. See BitrateKeyframePolicy for when a keyframe is still forced.
     func setBitrate(_ bitsPerSecond: Int) {
         guard let session = lock.withLock({ self.session }) else { return }
         Self.setRate(session, bitsPerSecond: bitsPerSecond)

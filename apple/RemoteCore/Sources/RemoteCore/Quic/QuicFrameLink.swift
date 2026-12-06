@@ -81,9 +81,23 @@ public final class QuicFrameLink: @unchecked Sendable {
     /// Path changes quiche reported, on the carrier's queue.
     public var onPathEvent: (@Sendable (QuicConnection.PathEvent) -> Void)? {
         get { lock.withLock { _onPathEvent } }
-        set { lock.withLock { _onPathEvent = newValue } }
+        set { lock.withLock { pathEventOwner += 1; _onPathEvent = newValue } }
     }
     private var _onPathEvent: (@Sendable (QuicConnection.PathEvent) -> Void)?
+    private var pathEventOwner = 0
+
+    /// For a handler whose owner may be replaced: the old owner's late `clearPathEvent` must not erase its successor's handler, which left a session on a dead path.
+    public func installPathEvent(_ handler: @escaping @Sendable (QuicConnection.PathEvent) -> Void) -> Int {
+        lock.withLock {
+            pathEventOwner += 1
+            _onPathEvent = handler
+            return pathEventOwner
+        }
+    }
+
+    public func clearPathEvent(installedAs owner: Int) {
+        lock.withLock { if pathEventOwner == owner { _onPathEvent = nil } }
+    }
 
     /// What a waiting send is told when the connection ends before quiche took its bytes.
     public struct Closed: Error {}

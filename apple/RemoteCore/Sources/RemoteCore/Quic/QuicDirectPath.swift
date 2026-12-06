@@ -49,13 +49,13 @@ public final class QuicDirectPath: @unchecked Sendable {
 
     /// Until the task is cancelled.
     public func run() async {
-        link.onPathEvent = { [weak self] event in
+        let owner = link.installPathEvent { [weak self] event in
             guard let self else { return }
             let actions = lock.withLock { policy.handle(event) }
             log(event: event, produced: actions)
             link.onPath { [weak self] context in _ = self?.perform(actions, context) }
         }
-        defer { link.onPathEvent = nil }
+        defer { link.clearPathEvent(installedAs: owner) }
         let lookup = RelayPeerLookup(url: ProtocolInfo.relaySignallingURL)
         var seenRestarts = restarts()
         while !Task.isCancelled {

@@ -149,10 +149,9 @@ extension CapturePipeline {
         engine.refreshFrame()
     }
 
-    /// Also arms a keyframe so the new rate applies quickly.
     func setBitrate(_ bitsPerSecond: Int) {
-        let encoder = lock.withLock { self.encoder }
+        let (encoder, forcesKeyframe) = lock.withLock { (self.encoder, bitrateKeyframes.change(to: bitsPerSecond, now: .now)) }
         encoder?.setBitrate(bitsPerSecond)
-        encoder?.requestKeyframe()
+        if forcesKeyframe { encoder?.requestKeyframe() }
     }
 }

@@ -31,7 +31,7 @@ use crate::stats::{self, EndReason, Refusal, TALLY};
 const TOKEN_DEADLINE: Duration = Duration::from_secs(5);
 
 /// Sockets that may be waiting to present a token at once. Established splices do not count: the permit is returned the moment the token is read.
-const MAX_UNAUTHENTICATED: usize = 512;
+pub(crate) const MAX_UNAUTHENTICATED: usize = 512;
 
 /// Without a pause a persistent accept error (descriptor exhaustion) turns this loop into a spinning core and a log flood.
 const ACCEPT_ERROR_BACKOFF: Duration = Duration::from_millis(50);
@@ -78,6 +78,12 @@ pub async fn serve_limited(
                     continue;
                 };
 
+                let Some(awaiting_slot) = limiter.admit_awaiting_token(peer.ip()) else {
+                    TALLY.refused(Refusal::PerIpLimit);
+                    debug!("refused a control connection: this address has too many waiting for a token");
+                    continue;
+                };
+
                 let Ok(permit) = Arc::clone(&waiting).try_acquire_owned() else {
                     warn!("refused a control connection: too many are waiting for a token");
                     continue;
@@ -85,7 +91,7 @@ pub async fn serve_limited(
 
                 let registry = Arc::clone(&registry);
                 tokio::spawn(async move {
-                    let result = handle(stream, registry, permit, idle_window).await;
+                    let result = handle(stream, registry, (permit, awaiting_slot), idle_window).await;
                     drop(peer_slot);
                     if let Err(error) = result {
                         debug!(%error, "control connection ended");
@@ -106,7 +112,7 @@ pub async fn serve_limited(
 async fn handle(
     mut stream: TcpStream,
     registry: Arc<Registry>,
-    waiting: tokio::sync::OwnedSemaphorePermit,
+    waiting: (tokio::sync::OwnedSemaphorePermit, crate::limits::Permit),
     idle_window: Duration,
 ) -> std::io::Result<()> {
     // No buffering here, and none needed: this is the only read this side ever does. Everything

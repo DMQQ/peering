@@ -26,6 +26,10 @@ pub struct IpLimits {
     pub signalling_connections: usize,
     /// Open control sockets from one address, waiting or spliced. `PEERINGD_MAX_CONTROL_PER_IP`.
     pub control_connections: usize,
+    /// Control sockets from one address that have not yet presented a token. Far below the global
+    /// waiting pool, so one address opening silent sockets cannot starve everyone else's connects.
+    /// `PEERINGD_MAX_AWAITING_TOKEN_PER_IP`.
+    pub awaiting_token_connections: usize,
     /// Sessions one address may allocate per minute. `PEERINGD_SESSIONS_PER_IP_PER_MINUTE`.
     pub sessions_per_minute: u32,
     /// Sessions allocated by one address whose two control ends have not both arrived.
@@ -44,6 +48,7 @@ impl Default for IpLimits {
         Self {
             signalling_connections: 256,
             control_connections: 512,
+            awaiting_token_connections: 32,
             sessions_per_minute: 120,
             unspliced_sessions: 64,
             web_connections: 64,
@@ -57,6 +62,7 @@ impl Default for IpLimits {
 enum Kind {
     Signalling,
     Control,
+    AwaitingToken,
     Unspliced,
     Web,
 }
@@ -65,6 +71,7 @@ enum Kind {
 struct Tally {
     signalling: usize,
     control: usize,
+    awaiting_token: usize,
     unspliced: usize,
     web: usize,
     window_started: Option<Instant>,
@@ -76,6 +83,7 @@ impl Tally {
         match kind {
             Kind::Signalling => &mut self.signalling,
             Kind::Control => &mut self.control,
+            Kind::AwaitingToken => &mut self.awaiting_token,
             Kind::Unspliced => &mut self.unspliced,
             Kind::Web => &mut self.web,
         }
@@ -84,6 +92,7 @@ impl Tally {
     fn idle(&self, now: Instant) -> bool {
         self.signalling == 0
             && self.control == 0
+            && self.awaiting_token == 0
             && self.unspliced == 0
             && self.web == 0
             && self
@@ -165,6 +174,11 @@ impl PeerLimiter {
 
     pub fn admit_control(self: &Arc<Self>, ip: IpAddr) -> Option<Permit> {
         self.admit(ip, Kind::Control, self.limits.control_connections)
+    }
+
+    /// Held only until the socket presents its token.
+    pub fn admit_awaiting_token(self: &Arc<Self>, ip: IpAddr) -> Option<Permit> {
+        self.admit(ip, Kind::AwaitingToken, self.limits.awaiting_token_connections)
     }
 
     pub fn admit_web(self: &Arc<Self>, ip: IpAddr) -> Option<Permit> {
@@ -253,6 +267,19 @@ mod tests {
         assert!(limiter.admit_control(ip("198.51.100.1")).is_none());
         let _unspliced = limiter.admit_unspliced(ip("198.51.100.1")).unwrap();
         assert!(limiter.admit_unspliced(ip("198.51.100.1")).is_none());
+    }
+
+    #[test]
+    fn one_address_cannot_fill_the_global_waiting_pool() {
+        let limits = IpLimits::default();
+        assert!(limits.awaiting_token_connections * 4 <= crate::tcp_relay::MAX_UNAUTHENTICATED);
+        let limiter = limiter(IpLimits { awaiting_token_connections: 2, ..limits });
+        let first = limiter.admit_awaiting_token(ip("198.51.100.1")).unwrap();
+        let _second = limiter.admit_awaiting_token(ip("198.51.100.1")).unwrap();
+        assert!(limiter.admit_awaiting_token(ip("198.51.100.1")).is_none());
+        assert!(limiter.admit_awaiting_token(ip("198.51.100.2")).is_some(), "a neighbour still connects");
+        drop(first);
+        assert!(limiter.admit_awaiting_token(ip("198.51.100.1")).is_some(), "a presented token frees the slot");
     }
 
     #[test]
