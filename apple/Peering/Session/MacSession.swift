@@ -69,11 +69,6 @@ final class MacSession: Identifiable {
     var pathLatencyMilliseconds: Double?
     var pathLatencyIsDirect = false
 
-    /// What the session feels like: the straight path's round trip when the picture and pointer movement take it, else the control connection's.
-    var perceivedLatencyMilliseconds: Double? {
-        pathLatencyIsDirect ? pathLatencyMilliseconds ?? latencyMilliseconds : latencyMilliseconds
-    }
-
     /// A `Date`, so the view can use `Text(_:style:.timer)`; a `Timer` would wake the main actor each second.
     var sessionStartedAt: Date?
 
@@ -96,6 +91,9 @@ final class MacSession: Identifiable {
     var videoStatus = String(localized: "No video stream")
 
     var videoFramesPerSecond: Double = 0
+    /// The picture's received bitrate, smoothed like the frame rate, for the pill's optional readout.
+    var videoKilobitsPerSecond: Double = 0
+    var lastByteSample: Int64?
 
     var lastFrameSample: (count: Int, at: ContinuousClock.Instant)?
     var framesFlowingPolls = 0

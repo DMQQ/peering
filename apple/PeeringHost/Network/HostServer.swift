@@ -95,8 +95,8 @@ final class HostServer: @unchecked Sendable {
         activityPublisher.refused(reason, requestId: requestId)
     }
 
-    func directPathChanged(_ open: Bool) {
-        activityPublisher.directPathChanged(open)
+    func directPathChanged(_ open: Bool, onLAN: Bool) {
+        activityPublisher.directPathChanged(open, onLAN: onLAN)
     }
 
     /// For quitting: the cards are ended without stopping the listener, which the process exit takes down.

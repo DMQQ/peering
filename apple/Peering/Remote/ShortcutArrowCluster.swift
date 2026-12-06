@@ -10,12 +10,12 @@ struct ShortcutArrowCluster: View {
         HStack(alignment: .bottom, spacing: 8) {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
-                    panelKey("escape", label: String(localized: "Escape"), width: 64) { sendKey(53) }
-                    panelKey("arrow.right.to.line", label: String(localized: "Tab"), width: 64) { sendKey(48) }
+                    panelKey("escape", label: String(localized: "Escape"), caption: "esc", width: 64) { sendKey(53) }
+                    panelKey("arrow.right.to.line", label: String(localized: "Tab"), caption: String(localized: "tab"), width: 64) { sendKey(48) }
                 }
                 HStack(spacing: 6) {
-                    panelKey("delete.backward", label: String(localized: "Delete"), width: 64, action: onDelete)
-                    panelKey("return", label: String(localized: "Enter"), width: 64, action: onEnter)
+                    panelKey("delete.backward", label: String(localized: "Delete"), caption: String(localized: "delete"), width: 64, action: onDelete)
+                    panelKey("return", label: String(localized: "Enter"), caption: String(localized: "return"), width: 64, action: onEnter)
                 }
             }
             Spacer(minLength: 0)
@@ -30,10 +30,12 @@ struct ShortcutArrowCluster: View {
         }
     }
 
-    private func panelKey(_ icon: String, label: String, width: CGFloat = 52, action: @escaping () -> Void) -> some View {
+    private func panelKey(_ icon: String, label: String, caption: String? = nil, width: CGFloat = 52, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
+            VStack(spacing: 1) {
+                Image(systemName: icon).font(.system(size: caption == nil ? 15 : 13, weight: .semibold))
+                if let caption { Text(caption).font(.system(size: 9, weight: .medium)).opacity(0.7) }
+            }
                 .frame(width: width, height: 40)
                 .glassSurface(in: RoundedRectangle(cornerRadius: 9, style: .continuous), interactive: true)
                 .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))

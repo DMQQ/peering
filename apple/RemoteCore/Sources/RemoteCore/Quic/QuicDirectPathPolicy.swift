@@ -152,6 +152,15 @@ public struct QuicDirectPathPolicy: Sendable {
         return [.report(address.map { .probing(peer: Self.text($0)) } ?? .noAddress)]
     }
 
+    /// The Mac's public address as last heard from the relay, for a mover that replaces this one.
+    public var lastKnownPeer: QuicAddress? { candidate }
+
+    /// A public address learnt by an earlier mover, tried before the relay has answered.
+    public mutating func remember(peer: QuicAddress) {
+        guard direct == nil, candidate == nil else { return }
+        candidate = peer
+    }
+
     /// The Mac's addresses on its own network, from its announcement.
     public mutating func announcedAddresses(_ addresses: [QuicAddress]) {
         // A handful: each is probed every round, and a list from the peer must not turn this end into a scanner.
@@ -207,7 +216,7 @@ public struct QuicDirectPathPolicy: Sendable {
         probing = []
         attemptStartedAt = now
         fellBackAt = nil
-        candidate = nil
+        // The Mac's public address is kept: a NAT that filters by port alone lets a knock from the new network through, and trying it costs nothing.
         verdictGiven = false
         // A new route, not the old one: the relay pins a route to the address it was bound from for 25 s after it last heard it, so moving the old one to the new network stalls.
         if role == .dialer {
@@ -245,7 +254,7 @@ public struct QuicDirectPathPolicy: Sendable {
     }
 
     /// A private IPv4 address: reachable only inside the network it belongs to.
-    static func isLocal(_ address: QuicAddress) -> Bool {
+    public static func isLocal(_ address: QuicAddress) -> Bool {
         let host = address.hostText
         let bare = host.hasPrefix("::ffff:") ? String(host.dropFirst(7)) : host
         return bare.contains(".") && !DirectCandidates.isPubliclyRoutable(ipv4: bare)

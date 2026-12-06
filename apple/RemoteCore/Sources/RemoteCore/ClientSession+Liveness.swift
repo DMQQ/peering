@@ -76,17 +76,33 @@ extension ClientSession {
         guard isReady else { return }
         // A QUIC session first moves its connection to the new network (a relay route asked for, a path validated), which takes longer than a round trip.
         let grace = isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
+        prepareRelayRoute()
         sendPing()
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(grace))
             guard let self else { return }
-            let silent = self.lock.withLock {
-                self.state == .ready && (self.lastControlReplyAt ?? 0) < askedAt
+            var waited = false
+            while self.isSilent(since: askedAt) {
+                let now = Self.monotonicNow()
+                let canCarry = self.canCarryOntoRelay()
+                let startedAt = self.lock.withLock { self.moveStartedAt }
+                guard CarryOverPolicy.afterSilentCheck(canCarry: canCarry, moveStartedAt: startedAt, alreadyWaited: waited, now: now) == .waitForMove else {
+                    clientSessionLog.error("no answer within \(grace, privacy: .public)s of being asked; failing the session")
+                    self.fail("The Mac stopped answering. It may have moved networks, or the connection was interrupted.", reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
+                    return
+                }
+                waited = true
+                if canCarry { self.carryOverToRelay() }
+                clientSessionLog.notice("no answer yet; giving the move onto the relay \(Int(CarryOverPolicy.moveWindow), privacy: .public)s")
+                try? await Task.sleep(for: .seconds(CarryOverPolicy.moveWindow))
+                self.sendPing()
+                try? await Task.sleep(for: .seconds(grace))
             }
-            guard silent else { return }
-            clientSessionLog.error("no answer within \(grace, privacy: .public)s of being asked; failing the session")
-            self.fail("The Mac stopped answering. It may have moved networks, or the connection was interrupted.", reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
         }
+    }
+
+    private func isSilent(since askedAt: TimeInterval) -> Bool {
+        lock.withLock { state == .ready && (lastControlReplyAt ?? 0) < askedAt }
     }
 
     /// For a session whose network has gone: there is nothing to ask, so waiting out a ping would only delay the redial.

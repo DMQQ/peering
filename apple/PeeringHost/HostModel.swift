@@ -178,25 +178,9 @@ final class HostModel {
     /// On the model because a menu bar app runs with its window closed. Sampled from launch since a rate needs two readings.
     var resources = HostResourceSampler()
 
-    /// Started once and never stopped: an app that is not hosting is still one somebody may ask about.
-    func startResourceSampling() {
-        Task { @MainActor [weak self] in
-            var tick = 0
-            while !Task.isCancelled {
-                guard let self else { return }
-                if tick % 10 == 0 { resources.sample(bytesSent: streamedBytes ?? 0) }
-                let open = coordinator?.isDirectPathOpen ?? false
-                if directPathOpen != open {
-                    directPathOpen = open
-                    server?.directPathChanged(open)
-                }
-                tick += 1
-                try? await Task.sleep(for: .seconds(1))
-            }
-        }
-    }
-
     var directPathOpen = false
+    var directPathOnLAN = false
+
 
     /// A pin carries no name and the name goes when the connection ends, so it is persisted for devices not attached.
     var clientNames: [String: String] =

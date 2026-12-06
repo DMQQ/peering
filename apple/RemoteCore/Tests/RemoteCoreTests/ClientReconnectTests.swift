@@ -10,7 +10,7 @@ extension ClientPairingTests {
     struct Reconnect {
         private let hostID = "paired-mac"
 
-        private func withPairedMac(
+        func withPairedMac(
             _ body: (ScriptedMac, ClientSession, SessionLog, SelfSignedIdentity) async throws -> Void
         ) async throws {
             let pins = TestPins()
@@ -53,7 +53,7 @@ extension ClientPairingTests {
         }
 
         @discardableResult
-        private func bringUp(
+        func bringUp(
             _ mac: ScriptedMac,
             _ session: ClientSession,
             _ log: SessionLog

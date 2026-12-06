@@ -116,6 +116,11 @@ public final class ClientSession: @unchecked Sendable {
     var announcedCandidates: DirectCandidates?
     /// Set while a LAN session is being carried onto the relay, so a second network change does not start another.
     var carryingOver = false
+    /// When the last carry-over began; a move in progress gets a window before silence counts against the session.
+    var moveStartedAt: TimeInterval?
+    /// A relay allocation asked for ahead of a carry-over and not bound yet. See ``prepareRelayRoute()``.
+    var preparedRelay: (session: RelaySession, at: TimeInterval)?
+    var preparingRelay = false
     var _relayAccess: RelayAccess?
     /// Bumped by ``restartDirectPath()``; the probe loop restarts its schedule when it sees a new value.
     var directPathRestarts = 0

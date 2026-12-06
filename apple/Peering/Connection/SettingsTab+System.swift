@@ -16,6 +16,19 @@ extension SettingsTab {
         }
     }
 
+    /// Shown only where Apple Intelligence can run the model.
+    @ViewBuilder
+    var dictationSection: some View {
+        if DictationTidier.isAvailable {
+            Controls.card(
+                String(localized: "Dictation"),
+                footer: String(localized: "Apple Intelligence adds punctuation and removes filler words on this iPhone before the text is used. It adds about a second, and nothing leaves the phone.")
+            ) {
+                Controls.toggle(String(localized: "Tidy dictation"), systemImage: "wand.and.sparkles", isOn: $tidiesDictation)
+            }
+        }
+    }
+
     var homeScreenWidgetSection: some View {
         Controls.card(
             String(localized: "Home Screen widget"),

@@ -137,6 +137,22 @@ struct QuicDirectPathPolicyTests {
         #expect(policy.direct == nil)
     }
 
+    @Test("the Mac's public address survives a network change and is knocked on at once")
+    func aNetworkChangeKeepsThePeerAddress() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        _ = policy.peerAddressAnswered(peer)
+        _ = policy.networkChanged(now: start)
+        #expect(policy.lastKnownPeer == peer)
+        #expect(policy.tick(now: start, silence: nil).contains(.knock(peer)))
+    }
+
+    @Test("a replacement mover tries the address its predecessor learnt before the relay answers")
+    func aReplacementMoverRemembersThePeer() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        policy.remember(peer: peer)
+        #expect(policy.tick(now: start, silence: nil).contains(.knock(peer)))
+    }
+
     @Test("a network change while on the relay asks for a new route, since the relay pins the old one to the old address")
     func aNetworkChangeOnTheRelayRenewsIt() {
         var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)

@@ -16,21 +16,6 @@ nonisolated let videoLog = Logger(subsystem: "pl.dmq.peering", category: "video"
 /// Decodes and displays the host's video stream. No `VTDecompressionSession`: `AVSampleBufferDisplayLayer` already owns a hardware decoder fed compressed samples, so a second one would only add memory and latency.
 /// `nonisolated` on purpose: the app's MainActor default would put 60 Hz enqueueing on the thread that lays out SwiftUI and drop frames. Everything runs on ``queue``.
 nonisolated final class VideoRenderer: @unchecked Sendable {
-    struct Snapshot: Sendable, Equatable {
-        var hasConfig = false
-        var pixelWidth = 0
-        var pixelHeight = 0
-        var codec: VideoCodec = .h264
-        var framesEnqueued = 0
-        var bytesEnqueued: Int64 = 0
-        var framesDropped = 0
-        var awaitingKeyframe = true
-        var lastError: String?
-        var configGeneration = 0
-        /// The config whose first frame has reached the live layer; a hero transition waits on it before releasing the frozen snapshot. See ``onFirstFrame``.
-        var readyGeneration = 0
-    }
-
     private let queue = DispatchQueue(label: "pl.dmq.peering.video", qos: .userInteractive)
     private let lock = NSLock()
 
@@ -41,6 +26,9 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     private var snapshot = Snapshot()
     /// Whether the next frame to the live layer is the first of the config just applied, which ``onFirstFrame`` reports.
     private var awaitingFirstFrameOfConfig = false
+    /// Frames enqueued since the stream's description last changed, so a decode failure says how far in it came.
+    private var framesSinceConfig = 0
+    private static let startupFramesLogged = 5
     /// Milliseconds of uptime when the current wait for a keyframe began; queue-confined.
     private var waitingSince: Double?
 
@@ -159,7 +147,8 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
             guard let self, let renderer else { return }
             self.queue.async {
                 guard self.renderer === renderer else { return }
-                videoLog.notice("renderer failed to decode; flushing and asking for a keyframe · \(renderer.error?.localizedDescription ?? "no error", privacy: .public)")
+                let error = renderer.error as NSError?
+                videoLog.notice("renderer failed to decode at frame \(self.framesSinceConfig, privacy: .public) of this stream; flushing and asking for a keyframe · \(error.map { "\($0.domain) \($0.code)" } ?? "no error", privacy: .public)")
                 renderer.flush()
                 self.lock.withLock {
                     self.snapshot.awaitingKeyframe = true
@@ -309,7 +298,14 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
         // Enqueued straight onto the live layer: it is hidden behind the frozen one for a whole transition (see ``VideoHostView/stillView``), so an unsettled frame is never seen.
         renderer.enqueue(sample)
         let firstOfConfig = awaitingFirstFrameOfConfig
-        if firstOfConfig { awaitingFirstFrameOfConfig = false }
+        if firstOfConfig {
+            awaitingFirstFrameOfConfig = false
+            framesSinceConfig = 0
+        }
+        framesSinceConfig += 1
+        if framesSinceConfig <= Self.startupFramesLogged {
+            videoLog.notice("startup frame \(self.framesSinceConfig, privacy: .public): \(frame.isKeyframe ? "key" : "delta", privacy: .public), \(frame.data.count, privacy: .public) B")
+        }
         self.lock.withLock {
             self.lastEnqueued = sample
             if frame.isKeyframe { self.lastKeyframeSample = sample }

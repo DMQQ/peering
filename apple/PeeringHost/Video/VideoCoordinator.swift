@@ -221,6 +221,7 @@ final class VideoCoordinator: @unchecked Sendable {
     var statistics: CapturePipeline.Statistics { pipeline.statistics }
     var streamStatistics: VideoStreamer.Stats { streamer.stats }
     var isDirectPathOpen: Bool { streamer.isDirectOpen }
+    var isDirectPathOnLAN: Bool { streamer.isDirectOnLAN }
 
     // MARK: - Frame flow
 

@@ -206,6 +206,7 @@ extension SessionSurface {
                                     .layoutPriority(0)
                             }
                             connectionPathChip
+                            statsReadout
                         }
                         .padding(.leading, 13)
                     }
@@ -229,6 +230,25 @@ extension SessionSurface {
         // Clipped to the shape, not the bounds: `.clipped()` left contents showing outside the rounded edge. It also covers mid-flight, since content is laid out at final size from the first frame of the spring.
         .clipShape(pillShape)
         .glassSurface(in: pillShape)
+    }
+
+    /// Opt-in figures from Settings. Erased for the same reason as the pill's rows: one more view in this chain has overflowed the stack before.
+    var statsReadout: AnyView {
+        guard let line = SessionStatsReadout.line(
+            showsPing: showsPingInPill,
+            showsVideo: showsVideoStatsInPill,
+            latencyMilliseconds: model.perceivedLatencyMilliseconds,
+            framesPerSecond: model.videoFramesPerSecond,
+            kilobitsPerSecond: model.videoKilobitsPerSecond
+        ) else { return AnyView(EmptyView()) }
+        return AnyView(
+            Text(line)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .fixedSize()
+                .layoutPriority(1)
+        )
     }
 
     /// Short words on purpose: a long label takes width from its neighbours in the equal-slot row.

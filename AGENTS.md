@@ -298,6 +298,12 @@ These are the ones that cost real time. Each was hit at least once.
 
 ### Swift / Xcode traps
 
+- **iOS floats Picture in Picture on its own** even with
+  `canStartPictureInPictureAutomaticallyFromInline` false and the app's own start declined. With the
+  setting off, `SessionPiP` keeps no controller at all.
+- **The session picture is placed by a layer transform**, so `withAnimation` on `pan` or `zoom`
+  jumps. Animate by stepping the value (`SessionSurface+PanSettle.swift`).
+
 8. **SourceKit diagnostics are not compiler errors.** After a Clean, `.swiftmodule`s are
    deleted, `RemoteCore` becomes unresolvable, and *every* file importing it cascades into
    unrelated-looking errors (`Cannot find type 'ClientSession' in scope`, `Cannot call value of
@@ -361,6 +367,11 @@ These are the ones that cost real time. Each was hit at least once.
     `1<<20`, but they are an AppKit bit layout and must not live in shared code.)
 
 ### Testing-methodology traps
+
+- **Session-level tests catch what policy tests cannot.** `ClientStallTests` drives a real
+  `ClientSession` against the scripted QUIC Mac and found `startVideoWatch()` clearing `readyAt`, the
+  silence watchdog's only baseline before the first pong: a Mac that never answered left the session
+  connected for ever. New connection behaviour gets a test of this kind, not only a unit test of its rule.
 
 24. **A deterministic failure is a mapping problem, not noise.** When `--drive` failed with all
     four moves 20–54pt off, **byte-identical across runs**, the byte-identical part was the
@@ -571,6 +582,18 @@ obvious from the code:
   strips it. The Mac sends the bare token first so the relay knows where it is. The relay's session
   liveness and relay-time metering used to come only from the TCP control splice, which QUIC
   sessions never open; see the relay change in `relay/` for how UDP traffic now counts.
+- **Moving a LAN session onto the relay** (`ClientSession+CarryOver.swift`, rules in
+  `CarryOverPolicy`). Two seconds with neither pongs nor pictures starts it, without waiting for
+  iOS to report the Wi-Fi gone; a liveness check that comes back silent during a move waits one
+  more window instead of failing. A relay allocation is asked for on any network change and held
+  unbound: the relay meters a route only once both ends are bound to it, so a route kept warm for
+  the whole LAN session would spend the free plan's minutes.
+- **quiche alternates packets between datagrams and stream data** (`emit_dgram` in `send_single`),
+  so pictures cannot starve the control stream inside quiche. Pongs still arrive late behind a
+  keyframe burst; the silence watchdog therefore counts arriving pictures as a live link.
+- **One keyframe on the wire at a time** (`KeyframeFlight`). Each delta dropped behind a keyframe on
+  a cold connection used to ask for another: ten in 1.5 s. The first picture is also capped at
+  1.5 Mbit/s until the rate governor's first reading.
 - **Debug probe.** Developer › QUIC test on the phone measures handshake, round trips and datagram
   throughput against a Mac echo server on UDP 51517, which starts only after
   `defaults write pl.dmq.peering.host quicSpike -bool YES` (the installed host is a Release build).

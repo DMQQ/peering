@@ -11,6 +11,7 @@ extension SessionSurface {
             compactCapButton(icon: "keyboard.chevron.compact.down", large: true) { model.showKeyboard = false }
                 .accessibilityLabel("Hide keyboard")
             ModifierBar(large: true)
+            RepeatingDeleteKey(large: true) { model.handleBackspace() }
             compactCapButton(icon: "return", filled: true, large: true) { model.pressReturn() }
                 .accessibilityLabel("Enter")
         }
@@ -51,6 +52,7 @@ extension SessionSurface {
                 dictationButton
                 keyboardField
                 if shortcutsCollapsed {
+                    RepeatingDeleteKey { model.handleBackspace() }
                     compactCapButton(icon: "return", filled: true) { model.pressReturn() }
                         .accessibilityLabel("Enter")
                 }

@@ -90,5 +90,9 @@ The repo is meant to be read by strangers. Before calling work done, check it ag
 
 **Checking work**
 
-- Build with `-scheme` and a private `-derivedDataPath`; run `swift test` in `PeeringKit`. Report
-  what was run, and say plainly what was not.
+- Run `apple/Tools/check.sh`. Besides the tests and builds it runs `Tools/check-code-rules.py`, which
+  fails changed lines with an em or en dash, `print(`, `try!` or a reasonless TODO, and a changed file
+  that crosses about 300 lines or grows while already past it. Report what was run, and say plainly
+  what was not.
+- Connection, streaming and input changes get a session-level test (a real `ClientSession` against
+  the scripted Mac or the QUIC bench), not only a unit test of the rule.

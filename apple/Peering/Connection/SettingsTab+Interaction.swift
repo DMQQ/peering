@@ -106,7 +106,7 @@ extension SettingsTab {
     /// A `Menu` rather than ``Controls/picker(_:systemImage:selection:options:)``: a picker prints the option on the trailing edge and wraps, and these options carry their bitrate. The row shows the short name and the popup ``StreamQuality/menuTitle``, as the speed chip does.
     var qualitySection: some View {
         Controls.card(String(localized: "Stream quality"),
-            footer: String(localized: "The level a session starts at. Changing it during a session changes this too, so the next one starts where you left off.")
+            footer: String(localized: "The level a session starts at. Changing it during a session changes this too, so the next one starts where you left off. Ping and video stats appear in the session's status pill.")
         ) {
             Controls.row(String(localized: "Quality"), systemImage: "speedometer") {
                 Menu {
@@ -135,6 +135,8 @@ extension SettingsTab {
                 .accessibilityLabel("Stream quality")
                 .accessibilityValue(streamQuality.title)
             }
+            Controls.toggle(String(localized: "Show ping"), systemImage: "timer", isOn: $showsPingInPill)
+            Controls.toggle(String(localized: "Show video stats"), systemImage: "waveform.path.ecg", isOn: $showsVideoStatsInPill)
         }
     }
 }

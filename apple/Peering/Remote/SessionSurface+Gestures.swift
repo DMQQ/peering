@@ -56,17 +56,17 @@ extension SessionSurface {
                 )
                 pan = result.pan
                 zoom = result.zoom
-                // Do not clamp while the pinch is still producing samples. The available pan
-                // range changes as zoom changes; clamping here silently rewrites the user's
-                // offset mid-gesture and looks like the picture snapping to a new position.
-                // Pan gestures are clamped when the user explicitly drags the picture instead.
+                isPinchingPicture = true
+            },
+            onPinchEnded: {
+                isPinchingPicture = false
+                settlePanIntoRange()
             },
             onPanCanvas: { translation in
                 cancelTransition()
-                pan = clampedPan(
-                    CGSize(width: pan.width + translation.width,
-                           height: pan.height + translation.height)
-                )
+                let moved = CGSize(width: pan.width + translation.width, height: pan.height + translation.height)
+                // Clamped only once the fingers lift: near 1x the allowed range shrinks to nothing, and clamping mid-pinch snapped the picture to the centre under the fingers.
+                pan = isPinchingPicture ? moved : clampedPan(moved)
             },
             onSizeChange: { size in
                 canvasSize = size

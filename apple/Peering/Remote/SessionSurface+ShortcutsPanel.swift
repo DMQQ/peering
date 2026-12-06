@@ -21,12 +21,16 @@ extension SessionSurface {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
-            ShortcutSets(
-                application: activeApplicationProfile.map { profile in
-                    (profile.name, AnyView(applicationActions(profile)))
-                },
-                functionKeys: AnyView(functionKeyRow)
-            )
+            if model.latchedModifiers.isEmpty {
+                ShortcutSets(
+                    application: activeApplicationProfile.map { profile in
+                        (profile.name, AnyView(applicationActions(profile)))
+                    },
+                    functionKeys: AnyView(functionKeyRow)
+                )
+            } else {
+                ComboKeyPicker()
+            }
 
             ModifierBar(large: true)
 
@@ -47,10 +51,7 @@ extension SessionSurface {
                     Button {
                         sendKey(keyCode: action.keyCode, modifiers: action.modifiers)
                     } label: {
-                        Text(action.title)
-                            .font(.system(size: 15, weight: .medium))
-                            .padding(.horizontal, 8)
-                            .keyChip()
+                        LabelledKeyFace(keys: action.title, caption: action.label)
                     }
                     .buttonStyle(RailButtonStyle(scale: 0.86, haptic: true))
                     // The keystroke is the visible label and the reason is not, so the

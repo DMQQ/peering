@@ -96,15 +96,15 @@ extension HostMenuBarContent {
     }
 
     private func pathBadge(for client: ConnectedClient) -> some View {
-        let label = !client.viaRelay ? "LAN" : model.directPathOpen ? "P2P" : "RELAY"
-        return Text(label)
+        let path = model.path(of: client)
+        return Text(HostModel.badge(for: path))
             .font(.system(size: 9, weight: .bold))
             .tracking(0.4)
             .foregroundStyle(Color.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 1.5)
             .overlay(Capsule().strokeBorder(Color.primary.opacity(0.18)))
-            .help(!client.viaRelay ? "On this network" : model.directPathOpen
+            .help(path == .lan ? "On this network" : path == .direct
                 ? "Over the internet, straight to the device" : "Over the internet, through the relay")
     }
 

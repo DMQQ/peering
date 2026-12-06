@@ -7,6 +7,7 @@ extension VideoStreamer {
     func attach(_ peer: PeerConnection, config: VideoStreamConfig) {
         let abandoned = lock.withLock { () -> VideoDatagramLane? in
             generation += 1
+            keyframeFlight.reset()
 // The relay's datagram path belongs to the client that asked for it, so it goes when the audience
 // changes. Only then: a relayed session's first frames take long enough to prepare that the client's
 // request can arrive before this attach does, and a lane cleared unconditionally would take away the
@@ -128,6 +129,7 @@ extension VideoStreamer {
     func detach() {
         let (wasAttached, lane) = lock.withLock { () -> (Bool, VideoDatagramLane?) in
             generation += 1
+            keyframeFlight.reset()
             let had = peer != nil
             let lane = datagrams
             datagrams = nil
@@ -167,6 +169,7 @@ extension VideoStreamer {
         guard let peer = lock.withLock({ self.peer }) else { return }
         lock.withLock {
             generation += 1
+            keyframeFlight.reset()
             pending = nil
             latestKeyframe.reset()
             awaitingKeyframe = true

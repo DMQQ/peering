@@ -140,7 +140,7 @@ final class SessionModel {
     ) ?? .unicode
     var isObserving = false
     var latchedModifiers: Modifiers = []
-
+    @ObservationIgnored var nonModifierKeyPresses = 0 // lets a held modifier tell a combo from a tap, see ``ModifierHoldRule``
     /// A number rather than an index so label and arithmetic agree; persisted as a property of the hand.
     var pointerSpeed: Double =
         UserDefaults.standard.object(forKey: PreferenceKeys.pointerSpeed) as? Double ?? 1

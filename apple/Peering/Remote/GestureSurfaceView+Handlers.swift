@@ -241,6 +241,7 @@ extension GestureSurfaceView {
         case .ended, .cancelled, .failed:
             isPinching = false
             suppressTwoFingerPanUntilEnd = true
+            if !pinchIgnoresChrome { handlers?.onPinchEnded() }
         default:
             break
         }

@@ -26,6 +26,8 @@ extension SessionModel {
         set { activeSession?.hostID = newValue }
     }
 
+    var videoKilobitsPerSecond: Double { activeSession?.videoKilobitsPerSecond ?? 0 }
+
     var latencyMilliseconds: Double? {
         get { activeSession?.latencyMilliseconds }
         set { activeSession?.latencyMilliseconds = newValue }

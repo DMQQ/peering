@@ -20,23 +20,22 @@ struct SessionSurface: View {
     @State var keyRowsHeight: CGFloat = 0
     @State var panelDragState = PanelDragState()
     @AppStorage(PreferenceKeys.keyboardShortcutsExpanded) var shortcutsExpanded = false
-
     @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
-
     @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
 
     @State var zoom: CGFloat = 1
     @State var pan: CGSize = .zero
+    @State var isPinchingPicture = false
     @State var canvasSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
     @State var lastJoystickInput: MonotonicStamp?
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
+    @AppStorage(PreferenceKeys.showsPingInPill) var showsPingInPill = false
+    @AppStorage(PreferenceKeys.showsVideoStatsInPill) var showsVideoStatsInPill = false
 
     @State var showsLandscapeHint = false
     @State var landscapeHintTask: Task<Void, Never>?
-
     @AppStorage(PreferenceKeys.hasSeenLandscapeHint) var hasSeenLandscapeHint = false
-
     @AppStorage(PreferenceKeys.hasSeenTourScreen) var hasSeenTourScreen = false
 
     @State var rotationRefused = false
@@ -182,6 +181,7 @@ struct SessionSurface: View {
             let overlap = max(0, screen.bounds.height - end.minY)
             keyboardOverlap = overlap > 220 ? overlap : 0
         }
+        .onChange(of: showsKeyboardBar) { _, shown in liftPictureForKeyboard(shown) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
                 keyboardInputBar

@@ -11,6 +11,7 @@ struct CanvasGestureView: UIViewRepresentable {
     var onHover: (CGPoint) -> Void = { _ in }
     var onScroll: (CGSize) -> Void
     var onZoom: (CGFloat, CGPoint) -> Void
+    var onPinchEnded: () -> Void = {}
     var onPanCanvas: (CGSize) -> Void
     var onSizeChange: (CGSize) -> Void
     var interactionMode: InteractionMode
@@ -37,6 +38,7 @@ struct CanvasGestureView: UIViewRepresentable {
             onHover: onHover,
             onScroll: onScroll,
             onZoom: onZoom,
+            onPinchEnded: onPinchEnded,
             onPanCanvas: onPanCanvas,
             onSizeChange: onSizeChange,
             onMosaicTap: onMosaicTap,
@@ -64,6 +66,7 @@ struct CanvasGestureView: UIViewRepresentable {
             onHover: onHover,
             onScroll: onScroll,
             onZoom: onZoom,
+            onPinchEnded: onPinchEnded,
             onPanCanvas: onPanCanvas,
             onSizeChange: onSizeChange,
             onMosaicTap: onMosaicTap,

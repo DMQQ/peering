@@ -12,7 +12,7 @@ extension ClientSession {
         // Measured from the moment the session became ready: three seconds of a healthy control channel with nothing arriving is the session-start probe.
         lastPictureAt = Self.monotonicNow()
         lastControlReplyAt = nil
-        readyAt = nil
+        // `readyAt` is kept: it is set just before this runs and is the silence watchdog's baseline until the first pong. Clearing it here left a session whose Mac never answered connected for ever.
         lastSilenceCheckAt = nil
         silenceRestartedAt = nil
         fallbackPolicy.reset()
@@ -86,11 +86,14 @@ extension ClientSession {
         lastSilenceCheckAt = now
         if verdict == .resumedFromFreeze { silenceRestartedAt = now }
         let silentSince = lastControlReplyAt ?? readyAt
-        let stalled = Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
+        // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
+        let picturesArriving = lastPictureAt.map { now - $0 < ControlSilence.stallAfter } ?? false
+        let stalled = !picturesArriving && Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
         let stallChanged = stalled != reportedStall
         reportedStall = stalled
         lock.unlock()
         if stallChanged { emit(.linkStalled(stalled)) }
+        if !picturesArriving { carryOverIfSilent(silentFor: silentSince.map { now - $0 }, now: now) }
 
         switch verdict {
         case .healthy:

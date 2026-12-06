@@ -33,6 +33,7 @@ extension SessionModel {
         // Two rules: observe mode blocks all of `isUserInput`, while a mosaic only lacks a window for a point, so it blocks points and keystrokes but not Space switching. See `isBlockedByMosaic`.
         guard !isObserving || !command.isUserInput else { return }
         guard !isShowingMosaic || !command.isBlockedByMosaic else { return }
+        if case .keyDown(let keyCode, _) = command, !ModifierHoldRule.isModifierKey(keyCode) { nonModifierKeyPresses += 1 }
         session?.send(command)
     }
 
@@ -338,11 +339,9 @@ extension SessionModel {
             ? ""
             : String((typedPreview + text).suffix(400))
 
-        switch keyboardMode {
-        case .unicode:
+        if !ComboKeys.typesAsKeystroke(keycodeMode: keyboardMode == .keycode, anyModifierLatched: !latchedModifiers.isEmpty) {
             send(.textInput(text))
-
-        case .keycode:
+        } else {
             // Per character with latched modifiers attached; a character with no Mac keycode (emoji, CJK) falls back to text injection.
             for character in text {
                 guard let code = KeycodeMap.macOSKeycode(forCharacter: character) else {
@@ -361,8 +360,7 @@ extension SessionModel {
 
     func handleBackspace() {
         typedPreview = String(typedPreview.dropLast())
-        // 51 is Delete (backspace) on every Mac layout. Sent in both modes: in Unicode mode there is no text
-        // to delete backwards over, so a keycode is the only thing that can express it.
+        // 51 is Delete on every Mac layout; sent in both modes, since Unicode mode has no text to delete over.
         send(.keyDown(keyCode: 51, modifiers: latchedModifiers))
         send(.keyUp(keyCode: 51, modifiers: latchedModifiers))
     }

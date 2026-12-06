@@ -13,6 +13,9 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.allowRelay) var allowsRelay = true
     @AppStorage(PreferenceKeys.analyticsEnabled) var analyticsEnabled = true
     @AppStorage(PreferenceKeys.pipAutoStart) var pipAutoStart = true
+    @AppStorage(PreferenceKeys.showsPingInPill) var showsPingInPill = false
+    @AppStorage(PreferenceKeys.tidiesDictation) var tidiesDictation = false
+    @AppStorage(PreferenceKeys.showsVideoStatsInPill) var showsVideoStatsInPill = false
     @AppStorage(PreferenceKeys.liveActivities) var liveActivitiesEnabled = true
     @AppStorage(PreferenceKeys.agentDecisionsOnly) var agentDecisionsOnly = false
     @AppStorage(PreferenceKeys.asksSessionModeOnConnect) var asksSessionModeOnConnect = false
@@ -46,6 +49,7 @@ struct SettingsTab: View {
                         SettingsSearchField(query: $query)
                         if shows(.device) { deviceSection }
                         if shows(.controls) { controlsSection }
+                        if shows(.controls) { dictationSection }
                         if shows(.quality) { qualitySection }
                         if shows(.remoteAccess) { remoteAccessSection }
                         if shows(.remoteAccess) { inviteSection }

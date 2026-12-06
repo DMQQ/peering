@@ -92,12 +92,17 @@ extension MacSession {
     /// Derived from two polls since neither end knows the other's rate. Smoothed heavily: a half-second window reads one late batch as a swing, and this is for telling thirty from sixty.
     func updateFrameRate(from snapshot: VideoRenderer.Snapshot) {
         let now = ContinuousClock.now
-        defer { lastFrameSample = (snapshot.framesEnqueued, now) }
+        let bytesBefore = lastByteSample
+        defer {
+            lastFrameSample = (snapshot.framesEnqueued, now)
+            lastByteSample = snapshot.bytesEnqueued
+        }
 
         guard let last = lastFrameSample else { return }
         // A count that went backwards is a reset, not a negative rate: the renderer drops its totals when the stream restarts.
-        guard snapshot.framesEnqueued >= last.count else {
+        guard snapshot.framesEnqueued >= last.count, snapshot.bytesEnqueued >= (bytesBefore ?? 0) else {
             videoFramesPerSecond = 0
+            videoKilobitsPerSecond = 0
             return
         }
         let span = last.at.duration(to: now)
@@ -108,5 +113,9 @@ extension MacSession {
         videoFramesPerSecond = videoFramesPerSecond == 0
             ? rate
             : videoFramesPerSecond * 0.6 + rate * 0.4
+        if let bytesBefore {
+            let kilobits = Double(snapshot.bytesEnqueued - bytesBefore) * 8 / 1000 / elapsed
+            videoKilobitsPerSecond = videoKilobitsPerSecond == 0 ? kilobits : videoKilobitsPerSecond * 0.6 + kilobits * 0.4
+        }
     }
 }

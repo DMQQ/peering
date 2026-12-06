@@ -48,6 +48,8 @@ final class VideoStreamer: @unchecked Sendable {
 
     var datagrams: VideoDatagramLane?
 
+    var isDirectOnLAN: Bool { lock.withLock { peer?.directPath }?.isDirectOnLAN ?? false }
+
     var isDirectOpen: Bool {
         if let directPath = lock.withLock({ peer?.directPath }) { return directPath.isDirect }
         return lock.withLock { datagrams }?.isDirectOpen ?? false
@@ -82,6 +84,9 @@ final class VideoStreamer: @unchecked Sendable {
     /// When a keyframe was last asked for because a delta was dropped; under ``lock``.
     var lastDropKeyframeAt: TimeInterval = 0
 
+    /// Holds keyframe asks while one is still going out; under ``lock``.
+    var keyframeFlight = KeyframeFlight()
+
     /// Whether a retry of the keyframe request is already scheduled; under ``lock``.
     var keyframeRetryScheduled = false
 
@@ -99,10 +104,10 @@ final class VideoStreamer: @unchecked Sendable {
             guard let self else { return }
             let stillOwed = self.lock.withLock { () -> Bool in
                 self.keyframeRetryScheduled = false
-                return self.awaitingKeyframe && self.peer != nil
+                return self.awaitingKeyframe && self.peer != nil && self.keyframeFlight.shouldAsk()
             }
-            guard stillOwed else { return }
-            self.requestKeyframe()
+            if stillOwed { self.requestKeyframe() }
+            guard self.lock.withLock({ self.awaitingKeyframe && self.peer != nil }) else { return }
             self.scheduleKeyframeRetry()
         }
     }
@@ -177,7 +182,7 @@ final class VideoStreamer: @unchecked Sendable {
                     awaitingKeyframe = true
                     if now - lastDropKeyframeAt >= Self.dropKeyframeInterval {
                         lastDropKeyframeAt = now
-                        wantsKeyframe = true
+                        wantsKeyframe = keyframeFlight.shouldAsk()
                     }
                 }
             } else {

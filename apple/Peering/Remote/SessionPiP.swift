@@ -22,8 +22,13 @@ final class SessionPiP: NSObject {
         didSet { applyAutoStart() }
     }
 
-    /// Writes the preference onto the armed controller. Called from ``autoStart`` and ``attach(_:)`` since the controller is replaced per session.
+    /// With the switch off no controller is kept at all: iOS floated the picture on leaving the app with `canStartPictureInPictureAutomaticallyFromInline` false and the app's own start declined.
     private func applyAutoStart() {
+        if autoStart {
+            if controller == nil { armController() }
+        } else if controller?.isPictureInPictureActive != true {
+            controller = nil
+        }
         videoLog.notice("Picture in Picture automatic start is \(self.autoStart ? "on" : "off", privacy: .public), controller \(self.controller == nil ? "absent" : "present", privacy: .public)")
         controller?.canStartPictureInPictureAutomaticallyFromInline = autoStart
     }
@@ -70,8 +75,11 @@ final class SessionPiP: NSObject {
         }
         controller = nil
         host = view
+        applyAutoStart()
+    }
 
-        guard let layer = view.displayLayer else { return }
+    private func armController() {
+        guard let layer = host?.displayLayer else { return }
 
         let source = AVPictureInPictureController.ContentSource(
             sampleBufferDisplayLayer: layer,
@@ -83,8 +91,6 @@ final class SessionPiP: NSObject {
         // Set for the failure callback: without a delegate, a refusal to start is silent.
         controller.delegate = self
         self.controller = controller
-        // Last because it writes the switch onto the controller; going to another app then floats the picture instead of ending the session.
-        applyAutoStart()
     }
 
     var isActive: Bool { controller?.isPictureInPictureActive ?? false }
@@ -105,6 +111,7 @@ final class SessionPiP: NSObject {
 
     /// Starts now, to try it without leaving and to say why it will not start.
     func start() {
+        if controller == nil { armController() }
         guard let controller else {
             lastRefusal = String(localized: "No picture yet. PiP mirrors the video layer, so a session has to be running.")
             lastAttempt = String(localized: "no layer")
@@ -172,6 +179,8 @@ extension SessionPiP: AVPictureInPictureControllerDelegate {
     func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
         videoLog.notice("Picture in Picture stopped")
         onActiveChanged?(false)
+        // A controller armed for a start by hand is dropped again, or iOS floats the picture on the next trip out of the app.
+        if !autoStart { self.controller = nil }
     }
 
     /// The session screen never left the hierarchy, so tell AVKit restoration is ready when the user taps return.

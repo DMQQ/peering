@@ -15,10 +15,7 @@ struct MacroBar: View {
                         // Unlike copy or paste, this one can discard unsaved work, so it asks first.
                         if macro.id == "quit" { quitting = macro } else { model.run(macro) }
                     } label: {
-                        Text(macro.title)
-                            .font(.system(size: 15, weight: .medium))
-                            .padding(.horizontal, 8)
-                            .keyChip()
+                        LabelledKeyFace(keys: macro.title, caption: macro.caption)
                     }
                     .buttonStyle(RailButtonStyle(scale: 0.86))
                 }

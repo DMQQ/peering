@@ -40,6 +40,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
 
     private var clients: [String: Client] = [:]
     private var directPathOpen = false
+    private var directPathOnLAN = false
     private var suspendedUntil: ContinuousClock.Instant?
     private var ledger = ActivityPushLedger()
     private var flush = Flush()
@@ -92,10 +93,11 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         queue.async { [self] in refresh(clientID) }
     }
 
-    func directPathChanged(_ open: Bool) {
+    func directPathChanged(_ open: Bool, onLAN: Bool) {
         queue.async { [self] in
-            guard open != directPathOpen else { return }
+            guard open != directPathOpen || onLAN != directPathOnLAN else { return }
             directPathOpen = open
+            directPathOnLAN = onLAN
             for clientID in clients.keys { refresh(clientID) }
         }
     }
@@ -161,7 +163,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         let truth = LiveActivityTruth(
             phase: client.phase,
             startedAt: client.startedAt,
-            path: client.viaRelay ? .relay : (directPathOpen ? .direct : .lan),
+            path: !client.viaRelay || (directPathOpen && directPathOnLAN) ? .lan : (directPathOpen ? .direct : .relay),
             chats: chats
         )
         client.planner.decisionsOnly = decisionsOnly(clientID)

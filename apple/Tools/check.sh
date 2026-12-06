@@ -30,6 +30,7 @@ step() {
 }
 
 step "String catalogs are fully translated" python3 Tools/check-localization.py
+step "Changed code follows the code standards" python3 Tools/check-code-rules.py
 
 for package in PeeringKit RemoteCore SSHCore; do
     step "$package tests" swift test --package-path "$package"

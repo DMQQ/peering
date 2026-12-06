@@ -12,6 +12,7 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         var onHover: (CGPoint) -> Void
         var onScroll: (CGSize) -> Void
         var onZoom: (CGFloat, CGPoint) -> Void
+        var onPinchEnded: () -> Void
         var onPanCanvas: (CGSize) -> Void
         var onSizeChange: (CGSize) -> Void
         var onMosaicTap: (CGPoint) -> Void

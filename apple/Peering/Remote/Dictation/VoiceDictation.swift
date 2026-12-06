@@ -4,7 +4,7 @@ import PeeringKit
 import Speech
 import os
 
-private let dictationLog = Logger(subsystem: "pl.dmq.peering", category: "dictation")
+let dictationLog = Logger(subsystem: "pl.dmq.peering", category: "dictation")
 
 /// Listens through the microphone and turns speech into text, on the device when the language allows it.
 @MainActor
@@ -36,6 +36,7 @@ final class VoiceDictation {
     @ObservationIgnored private var finishTimeout: Task<Void, Never>?
     @ObservationIgnored private var pause = DictationPause()
     @ObservationIgnored private var onFinish: ((String) -> Void)?
+    @ObservationIgnored private var tidyTask: Task<Void, Never>?
 
     /// `onFinish` gets what was heard, once, when listening ends by `finish()` or by the recogniser's own end.
     func start(onFinish: @escaping (String) -> Void) {
@@ -65,6 +66,8 @@ final class VoiceDictation {
     }
 
     func cancel() {
+        tidyTask?.cancel()
+        tidyTask = nil
         onFinish = nil
         teardown()
         state = .idle
@@ -186,8 +189,19 @@ final class VoiceDictation {
         let handler = onFinish
         onFinish = nil
         teardown()
-        state = .idle
-        handler?(heard)
+        guard DictationTidier.isEnabled, handler != nil else {
+            state = .idle
+            handler?(heard)
+            return
+        }
+        // Stays on "finishing" while the model rewrites the sentence.
+        state = .finishing
+        tidyTask = Task { [weak self] in
+            let text = await DictationTidier.tidied(heard)
+            guard !Task.isCancelled else { return }
+            self?.state = .idle
+            handler?(text)
+        }
     }
 
     // MARK: - Stopping

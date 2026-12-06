@@ -68,6 +68,7 @@ extension VideoStreamer {
             }
 
             sending = true
+            if case .video(let frame) = item { keyframeFlight.sendStarted(isKeyframe: frame.isKeyframe) }
             return (payloadsLocked(for: item, on: lane), item, lane, generation)
         }
         guard let outgoing = chosen, !outgoing.payloads.isEmpty else {
@@ -80,9 +81,13 @@ extension VideoStreamer {
             guard let self else { return }
 
             var summary: String?
+            var keyframeDue = false
             let stillCurrent = lock.withLock { () -> Bool in
                 guard self.generation == outgoing.generation else { return false }
                 self.sending = false
+                if case .video(let frame) = outgoing.item {
+                    keyframeDue = self.keyframeFlight.sendFinished(isKeyframe: frame.isKeyframe) && self.awaitingKeyframe
+                }
                 if error == nil {
                     switch outgoing.item {
                     case .video(let frame):
@@ -106,6 +111,7 @@ extension VideoStreamer {
             if let error {
                 streamerLog.error("video send failed: \(error.localizedDescription, privacy: .public)")
             }
+            if keyframeDue { requestKeyframe() }
             if stillCurrent { pump() }
         }
     }

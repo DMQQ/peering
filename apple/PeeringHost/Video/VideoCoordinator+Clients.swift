@@ -28,10 +28,23 @@ extension VideoCoordinator {
             scheduleEnsureCapturingLocked(generation: audience.generation)
         }
 
+        capFirstPicture()
         if let config {
             streamer.attach(peer, config: config)
         }
     }
+
+    /// A new connection carries little per round trip until it has warmed up, and a keyframe at the client's full figure took seconds to get through, with every frame behind it dropped. The governor's first reading, half a second on, replaces this.
+    private func capFirstPicture() {
+        let capped = lock.withLock { () -> Bool in
+            guard rateGovernor == nil, linkCapKbps == nil else { return false }
+            linkCapKbps = Self.firstPictureKbps
+            return true
+        }
+        if capped { applyStreamShape() }
+    }
+
+    static let firstPictureKbps = 1_500
 
 /// Turns the picture on or off for one client, and touches nothing else.
     func setVideoEnabled(_ enabled: Bool, clientKey: Data?) {

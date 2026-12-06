@@ -28,7 +28,9 @@ extension ClientSession {
             restarts: { [weak self] in self?.lock.withLock { self?.directPathRestarts } ?? 0 },
             onChange: { [weak self] change in self?.apply(change) }
         )
-        if let announced = lock.withLock({ announcedCandidates }) { mover.announced(announced) }
+        let (announced, knownPeer) = lock.withLock { (announcedCandidates, quicDirectPath?.lastKnownPeer) }
+        if let announced { mover.announced(announced) }
+        if let knownPeer { mover.remember(peer: knownPeer) }
         let task = Task { await mover.run() }
         let previous = lock.withLock { () -> Task<Void, Never>? in
             quicDirectPath = mover
@@ -84,38 +86,4 @@ extension ClientSession {
     }
 
     public var isOnQuic: Bool { connection()?.isQuic == true }
-
-    /// The phone left the network the session's path was on: asks the relay for a route to the same Mac and moves the connection there, with no new handshake. Without relay access the session is left to its liveness checks, as before.
-    func carryOverToRelay() {
-        guard let connection = connection(), connection.isQuic else { return }
-        let access = lock.withLock { () -> RelayAccess? in
-            guard !carryingOver, let access = _relayAccess else { return nil }
-            carryingOver = true
-            return access
-        }
-        guard let access else { return }
-        Task { [weak self] in
-            guard let self else { return }
-            defer { lock.withLock { carryingOver = false } }
-            let proof = try? RelayDeviceProof.makeClientProof(clientID: clientID, identity: identity)
-            let allocation: RelaySession
-            do {
-                allocation = try await RelaySignallingConnection.requestSession(
-                    at: ProtocolInfo.relaySignallingURL,
-                    hostID: access.hostID,
-                    clientID: clientID,
-                    entitlement: access.entitlement,
-                    clientProof: proof
-                )
-            } catch {
-                clientSessionLog.error("could not carry the session onto the relay: \(String(describing: error), privacy: .public)")
-                return
-            }
-            guard self.connection() === connection else { return }
-            lock.withLock { relaySession = allocation }
-            if let remaining = allocation.remainingSeconds { emit(.relayRemaining(seconds: remaining)) }
-            clientSessionLog.notice("carrying the session onto the relay")
-            startQuicDirectPath(on: connection, relay: allocation, startsOnRelay: false)
-        }
-    }
 }
