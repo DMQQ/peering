@@ -182,7 +182,7 @@ extension SessionSurface {
                             .padding(.top, 6)
                     }
                     Spacer(minLength: 0)
-                    if !model.showKeyboard || macKeyboardInTray {
+                    if !model.showKeyboard {
                         // Partly into the home indicator's band, which holds nothing else.
                         portraitTray(available)
                             .padding(.bottom, -12)
