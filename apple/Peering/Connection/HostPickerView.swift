@@ -46,32 +46,12 @@ struct HostPickerView: View {
         }
     }
 
-    @ViewBuilder
     private var compactNavigation: some View {
-        Group {
-            if #available(iOS 26.1, *) {
-                compactTabs
-                    .tabViewBottomAccessory(isEnabled: showsSessionAccessory) {
-                        sessionAccessory
-                    }
-            } else if #available(iOS 26, *) {
-                if showsSessionAccessory {
-                    compactTabs
-                        .tabViewBottomAccessory {
-                            sessionAccessory
-                        }
-                } else {
-                    compactTabs
-                }
-            } else {
-                // No native accessory before iOS 26, so older systems deliberately show no substitute.
-                compactTabs
-            }
-        }
-        .tint(ColorPalette.accent)
-        .preferredColorScheme(.dark)
-        .onChange(of: servers.wantsFocus, initial: true, focusServers)
-        .tabBarMinimizeOnScrollIfAvailable()
+        compactTabs
+            .tint(ColorPalette.accent)
+            .preferredColorScheme(.dark)
+            .onChange(of: servers.wantsFocus, initial: true, focusServers)
+            .tabBarMinimizeOnScrollIfAvailable()
     }
 
     private var compactTabs: some View {
@@ -93,97 +73,6 @@ struct HostPickerView: View {
             case .settings: Analytics.screen(.settings)
             case .servers: break
             }
-        }
-    }
-
-    private var showsSessionAccessory: Bool {
-        let hasSessions = !model.openSessions.isEmpty || !servers.openShells.isEmpty
-        let terminalIsUp = screen == .servers && servers.selectedTerminal != nil
-        return hasSessions && !terminalIsUp && !isDialling
-    }
-
-    /// The connecting card covers the screen while a Mac is dialled; an accessory that shows first is seen through the card's fade-in.
-    private var isDialling: Bool {
-        switch model.phase {
-        case .connecting, .handshaking: return !model.isBeingPutBack
-        default: return false
-        }
-    }
-
-    private var sessionAccessory: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                ForEach(model.openSessions) { session in
-                    Button {
-                        model.activateSession(session.id)
-                    } label: {
-                        sessionChip(
-                            dot: macDotFill(session),
-                            name: macName(session),
-                            symbol: "desktopcomputer"
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Return to \(macName(session))")
-                }
-                ForEach(servers.openShells) { terminal in
-                    Button {
-                        servers.selectedTerminalID = terminal.id
-                        screen = .servers
-                    } label: {
-                        sessionChip(
-                            dot: sshDotFill(terminal),
-                            name: terminal.title,
-                            symbol: "terminal"
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Return to \(terminal.title)")
-                }
-            }
-            .padding(.horizontal, 4)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func sessionChip(dot: Color, name: String, symbol: String) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(dot)
-                .frame(width: 27, height: 27)
-                .background(dot.opacity(0.13), in: Circle())
-            Text(name)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(maxWidth: 150, alignment: .leading)
-            Image(systemName: "arrow.up.right")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 6)
-        .background(.white.opacity(0.055), in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.08), lineWidth: 0.75))
-    }
-
-    private func macName(_ session: MacSession) -> String {
-        session.hostID.flatMap { model.displayName(forHostID: $0) }
-            ?? session.hostName
-            ?? String(localized: "A Mac")
-    }
-
-    private func macDotFill(_ session: MacSession) -> Color {
-        if session.isReconnecting { return ColorPalette.caution }
-        return session.phase == .ready ? .green : Color.primary.opacity(0.25)
-    }
-
-    private func sshDotFill(_ terminal: SSHTerminal) -> Color {
-        switch terminal.phase {
-        case .connecting: return ColorPalette.caution
-        case .live: return .green
-        case .ended: return ColorPalette.danger
         }
     }
 
