@@ -178,6 +178,17 @@ extension ClientPairingTests {
             }
         }
 
+        @Test("a phone that spent probes on two unreachable LAN addresses can still probe the punched one")
+        func probesAThirdAddressAfterTwoDeadOnes() async throws {
+            try await withNetwork { network, _, _ in
+                let local = QuicAddress(host: "10.0.0.2", port: 40_000)!
+                try network.run(until: { network.phone.connection.spareDestinationIDs >= 3 })
+                #expect(network.phone.connection.probePath(local: local, peer: QuicAddress(host: "192.168.1.20", port: 51_515)!))
+                #expect(network.phone.connection.probePath(local: local, peer: QuicAddress(host: "10.235.0.2", port: 51_515)!))
+                #expect(network.phone.connection.probePath(local: local, peer: network.directAddress))
+            }
+        }
+
         @Test("the phone moves from the relay to the Mac's direct address once that path validates")
         func movesFromRelayToDirect() async throws {
             try await withNetwork { network, _, _ in

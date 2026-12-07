@@ -4,9 +4,9 @@ import Testing
 
 @Suite("Carrying a LAN session onto the relay")
 struct CarryOverPolicyTests {
-    @Test("two seconds of LAN silence starts a carry-over, a shorter gap does not")
+    @Test("a second and a half of LAN silence starts a carry-over, a shorter gap does not")
     func silenceStartsTheMove() {
-        #expect(CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 2.1, now: 100))
+        #expect(CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 1.6, now: 100))
         #expect(!CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 1.2, now: 100))
         #expect(!CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: nil, now: 100))
     }
@@ -29,6 +29,19 @@ struct CarryOverPolicyTests {
     func nothingToWaitFor() {
         #expect(CarryOverPolicy.afterSilentCheck(canCarry: false, moveStartedAt: nil, alreadyWaited: false, now: 100) == .fail)
         #expect(CarryOverPolicy.afterSilentCheck(canCarry: false, moveStartedAt: 80, alreadyWaited: false, now: 100) == .fail)
+    }
+
+    @Test("a move onto the relay with no reply for 2.5 seconds is given up")
+    func unansweredMoveIsGivenUp() {
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, lastReplyAt: 95, now: 102.6))
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, lastReplyAt: nil, now: 103))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, lastReplyAt: 95, now: 102))
+    }
+
+    @Test("a move the Mac answered, or no move at all, is left alone")
+    func answeredMoveIsKept() {
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, lastReplyAt: 101, now: 110))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: nil, lastReplyAt: nil, now: 110))
     }
 
     @Test("a prepared route is used within twenty seconds and dropped after")

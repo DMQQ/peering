@@ -55,7 +55,11 @@ extension ClientSession {
                 guard previous != path else { return (false, previous) }
                 reportedPath = path
                 // A move back to the relay is a new path to judge: the silence that caused it is not a reason to end the session before the move has had its turn.
-                if path == .relay { silenceRestartedAt = Self.monotonicNow() }
+                if path == .relay {
+                    let now = Self.monotonicNow()
+                    silenceRestartedAt = now
+                    if CarryOverPolicy.isMoving(startedAt: moveStartedAt, now: now) { carriedOntoRelayAt = now }
+                }
                 return (true, previous)
             }
             guard changed else { return }

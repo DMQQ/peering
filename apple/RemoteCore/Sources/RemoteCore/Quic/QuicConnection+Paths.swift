@@ -11,24 +11,30 @@ extension QuicConnection {
     }
 
     /// Gives the peer spare connection ids, so either end can move to a new path: quiche refuses to probe one without a fresh id (`OutOfIdentifiers`). Each one is added to ``sourceIDs``, which a listener routes by.
-    public func issueSpareConnectionIDs(_ count: Int = 2) {
+    public func issueSpareConnectionIDs() {
         lock.withLock {
-            for _ in 0..<count where quiche_conn_scids_left(connection) > 0 {
+            while quiche_conn_scids_left(connection) > 0 {
                 let id = Self.randomConnectionID()
-                _sourceIDs.append(id)
                 let resetToken = Self.randomConnectionID()
                 var sequence: UInt64 = 0
-                id.withUnsafeBytes { idBytes in
+                let issued = id.withUnsafeBytes { idBytes in
                     resetToken.withUnsafeBytes { tokenBytes in
-                        _ = quiche_conn_new_scid(
+                        quiche_conn_new_scid(
                             connection,
                             idBytes.bindMemory(to: UInt8.self).baseAddress, idBytes.count,
                             tokenBytes.bindMemory(to: UInt8.self).baseAddress, false, &sequence
-                        )
+                        ) >= 0
                     }
                 }
+                guard issued else { break }
+                _sourceIDs.append(id)
             }
         }
+    }
+
+    /// The peer's ids this end can still spend on a new path.
+    public var spareDestinationIDs: Int {
+        lock.withLock { quiche_conn_available_dcids(connection) }
     }
 
     /// Starts validating another path. False when quiche refuses (no spare id yet, or the path exists).

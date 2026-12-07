@@ -170,7 +170,7 @@ struct QuicDirectPathPolicyTests {
     func theListenerFollows() {
         var policy = QuicDirectPathPolicy(role: .listener, relay: relay, now: start)
         _ = policy.peerAddressAnswered(peer)
-        #expect(policy.tick(now: start, silence: nil) == [.askRelay, .knock(peer)])
+        #expect(policy.tick(now: start, silence: nil) == [.knock(peer)])
         #expect(policy.handle(.peerMigrated(local: relay, peer: peer)) == [.report(.open(peer: "203.0.113.7:50000")), .onPath(.direct)])
         #expect(policy.handle(.peerMigrated(local: relay, peer: relay)) == [.onPath(.relay)])
     }
@@ -197,7 +197,7 @@ struct QuicDirectPathPolicyTests {
         var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
         policy.announcedAddresses([lan])
         _ = policy.peerAddressAnswered(peer)
-        #expect(policy.tick(now: start, silence: nil) == [.askRelay, .knock(peer), .echo(lan), .echo(peer)])
+        #expect(policy.tick(now: start, silence: nil) == [.knock(peer), .echo(lan), .echo(peer)])
         #expect(policy.echoAnswered(lan, now: start) == [.probe(lan)])
         #expect(policy.handle(.validated(local: relay, peer: lan)) == [.migrate(to: lan), .report(.open(peer: "192.168.1.20:50001")), .onPath(.lan)])
     }
@@ -264,15 +264,6 @@ struct QuicDirectPathPolicyTests {
         let later = policy.tick(now: start + .seconds(10), silence: nil)
         #expect(later.contains(.echo(lan)))
         #expect(!later.contains(.probe(lan)))
-    }
-
-    @Test("a Mac that has never answered is probed the old way once the grace has passed")
-    func aMacWithoutTheEchoIsProbedByQuiche() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
-        _ = policy.peerAddressAnswered(peer)
-        #expect(!policy.tick(now: start + .seconds(1), silence: nil).contains(.probe(peer)))
-        #expect(policy.tick(now: start + .seconds(4), silence: nil).contains(.probe(peer)))
-        #expect(!policy.tick(now: start + .seconds(5), silence: nil).contains(.probe(peer)))
     }
 
     @Test("a second answer from an address already being validated starts nothing")

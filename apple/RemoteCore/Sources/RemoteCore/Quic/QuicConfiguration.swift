@@ -55,7 +55,8 @@ public final class QuicConfiguration: @unchecked Sendable {
         // Sessions use one unidirectional stream per class each way (``QuicStreamClass``); left at quiche's default of none, every stream frame is refused silently.
         quiche_config_set_initial_max_stream_data_uni(pointer, 4 * 1024 * 1024)
         quiche_config_set_initial_max_streams_uni(pointer, 16)
-        quiche_config_set_active_connection_id_limit(pointer, 4)
+        // Every probe spends one of the peer's ids and a failed one keeps it until the path is dropped: at 4 (three spares) a phone on cellular spent them on two unreachable LAN candidates and the relay, and quiche refused to probe the punched address.
+        quiche_config_set_active_connection_id_limit(pointer, 8)
         quiche_config_enable_dgram(pointer, true, 4096, 4096)
         quiche_config_set_cc_algorithm(pointer, QUICHE_CC_BBR2)
     }
