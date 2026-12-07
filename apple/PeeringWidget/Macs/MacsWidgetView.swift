@@ -113,8 +113,9 @@ private struct MacActionCapsule: View {
     let fullWidth: Bool
 
     var body: some View {
-        Link(destination: MacsWidgetLink.connect(row.mac.id)) {
-            Text(row.status.isLive ? String(localized: "Open") : String(localized: "Connect"))
+        let action = MacWidgetAction(status: row.status, id: row.mac.id)
+        Link(destination: action.url) {
+            Text(action.title)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
                 .padding(.horizontal, 16)
@@ -141,12 +142,13 @@ private struct MacCompactRow: View {
                 MacStatusLine(status: row.status, font: .caption2)
             }
             Spacer(minLength: 8)
-            Link(destination: MacsWidgetLink.connect(row.mac.id)) {
-                Image(systemName: "arrow.right")
+            let action = MacWidgetAction(status: row.status, id: row.mac.id)
+            Link(destination: action.url) {
+                Image(systemName: action.symbol)
                     .font(.system(size: 12, weight: .semibold))
                     .frame(width: 28, height: 28)
                     .background(.fill.secondary, in: Circle())
-                    .accessibilityLabel(Text("Connect to \(row.mac.name)"))
+                    .accessibilityLabel(Text(verbatim: "\(action.title), \(row.mac.name)"))
             }
             .foregroundStyle(.primary)
         }

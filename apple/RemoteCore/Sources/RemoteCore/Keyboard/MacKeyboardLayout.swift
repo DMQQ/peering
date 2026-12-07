@@ -1,7 +1,7 @@
-/// The on-screen Mac keyboard: a MacBook's main block on one page, and the punctuation, function keys and arrows on a second, because all of them in one phone-wide block are too small to hit.
+/// The on-screen Mac keyboard: a MacBook's whole main block on one page, function row and punctuation included, and the navigation keys a MacBook reaches through fn on a second.
 /// Keycodes are Mac virtual keycodes, the values `CGEvent` takes. Only the left modifiers: the protocol collapses left and right into one bit.
 public enum MacKeyboardLayout {
-    public enum Page: Sendable { case letters, symbols }
+    public enum Page: Sendable { case letters, navigation }
 
     public enum Key: Hashable, Sendable {
         case character(base: String, shifted: String, keyCode: UInt16)
@@ -10,9 +10,11 @@ public enum MacKeyboardLayout {
         case capsLock
         /// A key drawn with an SF Symbol: delete, return, tab, the arrows.
         case named(systemImage: String, keyCode: UInt16)
-        /// A key labelled in text: esc and the function keys.
+        /// A key labelled in text: esc, the function keys, home and end.
         case labelled(String, keyCode: UInt16)
         case space
+        /// Empty room, as beside the up arrow of a MacBook's inverted T.
+        case gap
     }
 
     public struct Slot: Hashable, Sendable {
@@ -21,48 +23,56 @@ public enum MacKeyboardLayout {
         public let width: Double
     }
 
+    public struct Row: Hashable, Sendable {
+        public let slots: [Slot]
+        /// Relative to a letter row's height: the function row is shorter, as on a MacBook.
+        public let height: Double
+    }
+
     public static let spaceKeyCode: UInt16 = 49
 
-    public static func rows(for page: Page) -> [[Slot]] {
+    /// Every letters row adds up to 14.5 units, so the columns line up as on the hardware.
+    public static func rows(for page: Page) -> [Row] {
         switch page {
         case .letters: [
-            symbols("`1234567890"),
-            [tab] + letters("qwertyuiop"),
-            [Slot(key: .capsLock, width: 1.5)] + letters("asdfghjkl"),
-            [shift] + letters("zxcvbnm") + [delete],
-            [labelled("esc", 53, width: 1.1), control, option, command, Slot(key: .space, width: 4.4), returnKey],
+            Row(slots: [labelled("esc", 53, width: 1.5)] + functionKeys, height: 0.72),
+            Row(slots: symbols("`1234567890-=") + [delete], height: 1),
+            Row(slots: [tab] + letters("qwertyuiop") + symbols("[]\\"), height: 1),
+            Row(slots: [Slot(key: .capsLock, width: 1.75)] + letters("asdfghjkl") + symbols(";'") + [returnKey], height: 1),
+            Row(slots: [Slot(key: shift.key, width: 2.5)] + letters("zxcvbnm") + symbols(",./") + [upArrow, gap(1)], height: 1),
+            Row(slots: [control, option, command, Slot(key: .space, width: 7.5), leftArrow, downArrow, rightArrow], height: 1),
         ]
-        case .symbols: [
-            [labelled("esc", 53, width: 1)] + functionKeys(0..<6),
-            functionKeys(6..<12) + [Slot(key: delete.key, width: 1)],
-            symbols("-=[]\\;',./"),
-            [tab, shift] + arrows + [returnKey],
-            [control, option, command, Slot(key: .space, width: 5)],
+        case .navigation: [
+            Row(slots: [labelled("home", 115, width: 1), labelled("end", 119, width: 1), labelled("pg up", 116, width: 1),
+                        labelled("pg dn", 121, width: 1), Slot(key: .named(systemImage: "delete.right", keyCode: 117), width: 1)], height: 1),
+            Row(slots: [labelled("esc", 53, width: 1), gap(1), upArrow, gap(1), Slot(key: delete.key, width: 1)], height: 1),
+            Row(slots: [Slot(key: tab.key, width: 1), leftArrow, downArrow, rightArrow, Slot(key: returnKey.key, width: 1)], height: 1),
+            Row(slots: [shift.key, control.key, option.key, command.key, .space].map { Slot(key: $0, width: 1) }, height: 1),
         ]
         }
     }
 
     private static let tab = Slot(key: .named(systemImage: "arrow.right.to.line", keyCode: 48), width: 1.5)
-    private static let delete = Slot(key: .named(systemImage: "delete.left", keyCode: 51), width: 2)
-    private static let returnKey = Slot(key: .named(systemImage: "return", keyCode: 36), width: 2)
+    private static let delete = Slot(key: .named(systemImage: "delete.left", keyCode: 51), width: 1.5)
+    private static let returnKey = Slot(key: .named(systemImage: "return", keyCode: 36), width: 1.75)
     private static let shift = Slot(key: .modifier(.shift, keyCode: 56, symbol: "⇧"), width: 2)
-    private static let control = Slot(key: .modifier(.control, keyCode: 59, symbol: "⌃"), width: 1.1)
-    private static let option = Slot(key: .modifier(.option, keyCode: 58, symbol: "⌥"), width: 1.1)
-    private static let command = Slot(key: .modifier(.command, keyCode: 55, symbol: "⌘"), width: 1.3)
+    private static let control = Slot(key: .modifier(.control, keyCode: 59, symbol: "⌃"), width: 1.25)
+    private static let option = Slot(key: .modifier(.option, keyCode: 58, symbol: "⌥"), width: 1.25)
+    private static let command = Slot(key: .modifier(.command, keyCode: 55, symbol: "⌘"), width: 1.5)
 
-    private static let arrows = [
-        Slot(key: .named(systemImage: "arrowtriangle.left.fill", keyCode: 123), width: 1),
-        Slot(key: .named(systemImage: "arrowtriangle.up.fill", keyCode: 126), width: 1),
-        Slot(key: .named(systemImage: "arrowtriangle.down.fill", keyCode: 125), width: 1),
-        Slot(key: .named(systemImage: "arrowtriangle.right.fill", keyCode: 124), width: 1),
-    ]
+    private static let leftArrow = Slot(key: .named(systemImage: "arrowtriangle.left.fill", keyCode: 123), width: 1)
+    private static let upArrow = Slot(key: .named(systemImage: "arrowtriangle.up.fill", keyCode: 126), width: 1)
+    private static let downArrow = Slot(key: .named(systemImage: "arrowtriangle.down.fill", keyCode: 125), width: 1)
+    private static let rightArrow = Slot(key: .named(systemImage: "arrowtriangle.right.fill", keyCode: 124), width: 1)
+
+    private static func gap(_ width: Double) -> Slot { Slot(key: .gap, width: width) }
 
     private static func labelled(_ label: String, _ keyCode: UInt16, width: Double) -> Slot {
         Slot(key: .labelled(label, keyCode: keyCode), width: width)
     }
 
-    private static func functionKeys(_ range: Range<Int>) -> [Slot] {
-        range.map { index in labelled("F\(index + 1)", functionKeyCodes[index], width: 1) }
+    private static var functionKeys: [Slot] {
+        (0..<12).map { index in labelled("F\(index + 1)", functionKeyCodes[index], width: 13.0 / 12) }
     }
 
     private static func letters(_ row: String) -> [Slot] {

@@ -36,13 +36,33 @@ extension SessionModel {
         let ordered = pairedHostIDs.sorted {
             (lastConnectedAt[$0] ?? .distantPast) > (lastConnectedAt[$1] ?? .distantPast)
         }
+        let previous = Dictionary(SharedStore.knownMacs.map { ($0.id, $0) }) { first, _ in first }
         SharedStore.knownMacs = ordered.map {
             SharedStore.KnownMac(
                 id: $0,
                 name: displayName(forHostID: $0) ?? String(localized: "A Mac"),
-                lastConnected: lastConnectedAt[$0]
+                lastConnected: lastConnectedAt[$0],
+                reported: previous[$0]?.reported,
+                reportedAt: previous[$0]?.reportedAt
             )
         }
+        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
+    }
+
+    /// Stores what was learned about each Mac for the widget, publishing only when something changed.
+    func report(_ states: [String: SharedStore.KnownMac.Reported], from source: SharedStore.KnownMac.ReportSource) {
+        var macs = SharedStore.knownMacs
+        var changed = false
+        for index in macs.indices {
+            guard let incoming = states[macs[index].id],
+                  let next = SharedStore.KnownMac.merge(stored: macs[index].reported, incoming: incoming, from: source)
+            else { continue }
+            macs[index].reported = next
+            macs[index].reportedAt = .now
+            changed = true
+        }
+        guard changed else { return }
+        SharedStore.knownMacs = macs
         WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
     }
 

@@ -52,14 +52,44 @@ private struct MacsProvider: TimelineProvider {
     }
 }
 
+/// What the button beside a Mac does: open it, unlock it, or wake it, as `URLCommandRouter` reads the links.
+struct MacWidgetAction {
+    let title: String
+    let symbol: String
+    let url: URL
+
+    init(status: MacWidgetStatus, id: String) {
+        switch status {
+        case .inUse, .connected:
+            self.init(String(localized: "Open"), symbol: "arrow.right", url: MacsWidgetLink.make("connect", ("id", id)))
+        case .locked:
+            self.init(String(localized: "Unlock"), symbol: "lock.open.fill", url: MacsWidgetLink.make("unlock", ("host", id)))
+        case .offline:
+            self.init(String(localized: "Wake"), symbol: "power", url: MacsWidgetLink.make("wake", ("host", id)))
+        case .lastConnected, .neverConnected:
+            self.init(String(localized: "Connect"), symbol: "arrow.right", url: MacsWidgetLink.make("connect", ("id", id)))
+        }
+    }
+
+    private init(_ title: String, symbol: String, url: URL) {
+        self.title = title
+        self.symbol = symbol
+        self.url = url
+    }
+}
+
 enum MacsWidgetLink {
-    /// Handled by `URLCommandRouter`: with an id it connects to that Mac, without one to the Mac used last.
+    /// With an id it connects to that Mac, without one to the Mac used last.
     static func connect(_ id: String?) -> URL {
+        id.map { make("connect", ("id", $0)) } ?? make("connect", nil)
+    }
+
+    static func make(_ command: String, _ item: (name: String, value: String)?) -> URL {
         var components = URLComponents()
         components.scheme = "peering"
-        components.host = "connect"
-        if let id {
-            components.queryItems = [URLQueryItem(name: "id", value: id)]
+        components.host = command
+        if let item {
+            components.queryItems = [URLQueryItem(name: item.name, value: item.value)]
         }
         // `!` in a widget crashes the home screen, and the components are literals.
         return components.url ?? URL(fileURLWithPath: "/")

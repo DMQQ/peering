@@ -45,8 +45,10 @@ extension SessionSurface {
     /// The dock and, when one is open, the panel above it, as one glass surface: the panel is the dock's upper half rather than a second card resting on it.
     /// Erased: the chrome's generic type sits near the stack limit the runtime demangler has, and this subtree is deep enough to tip it over at launch.
     func portraitTray(_ available: CGSize) -> AnyView {
-        let width = available.width * ChromeMetrics.dockWidthFraction
-        let panelOpen = openPanel != nil
+        let keyboardOpen = macKeyboardInTray
+        // Wider with the keyboard: thirteen keys and delete share one row, and every point goes to them.
+        let width = keyboardOpen ? available.width - 2 * ChromeMetrics.edgeInset : available.width * ChromeMetrics.dockWidthFraction
+        let panelOpen = openPanel != nil || keyboardOpen
         let topRadius = panelOpen ? ChromeMetrics.panelCornerRadius : dockCornerRadius
         let shape = UnevenRoundedRectangle(
             topLeadingRadius: topRadius,
@@ -57,7 +59,10 @@ extension SessionSurface {
         )
         return AnyView(VStack(spacing: ChromeMetrics.dockDotsGap) {
             VStack(spacing: 0) {
-                if panelOpen {
+                if keyboardOpen {
+                    macKeyboardPanel.frame(width: width)
+                    Rectangle().fill(.white.opacity(0.12)).frame(width: width, height: 1)
+                } else if panelOpen {
                     floatingPanel(available, isLandscape: false, connectedWidth: width)
                     Rectangle().fill(.white.opacity(0.12)).frame(width: width, height: 1)
                 }

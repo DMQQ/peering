@@ -19,6 +19,8 @@
 		AC0300000000000000000000 /* SessionActivityState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000000 /* SessionActivityState.swift */; };
 		AD0100000000000000000000 /* AgentChatActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000000 /* AgentChatActivityAttributes.swift */; };
 		AD0200000000000000000000 /* AgentChatActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000000 /* AgentChatActivityAttributes.swift */; };
+		B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
+		B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
 		AE0100000000000000000000 /* HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000000 /* HostKey.swift */; };
 		AE0200000000000000000000 /* HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000000 /* HostKey.swift */; };
 		AE0300000000000000000000 /* HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000000 /* HostKey.swift */; };
@@ -137,6 +139,7 @@
 		AB00000000000000000000AA /* AgentChatSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChatSnapshot.swift; sourceTree = "<group>"; };
 		AC0000000000000000000000 /* SessionActivityState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityState.swift; sourceTree = "<group>"; };
 		AD0000000000000000000000 /* AgentChatActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChatActivityAttributes.swift; sourceTree = "<group>"; };
+		B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownMacState.swift; sourceTree = "<group>"; };
 		AE0000000000000000000000 /* HostKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostKey.swift; sourceTree = "<group>"; };
 		C2C039BF30574AB400ABF943 /* Peering.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Peering.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C2C039CE30574AB600ABF943 /* PeeringTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeeringTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -365,6 +368,7 @@
 				AC0000000000000000000000 /* SessionActivityState.swift */,
 				AD0000000000000000000000 /* AgentChatActivityAttributes.swift */,
 				AE0000000000000000000000 /* HostKey.swift */,
+				B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -765,6 +769,7 @@
 				AC0100000000000000000000 /* SessionActivityState.swift in Sources */,
 				AD0100000000000000000000 /* AgentChatActivityAttributes.swift in Sources */,
 				AE0100000000000000000000 /* HostKey.swift in Sources */,
+				B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */,
 				C2C03B16305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00001000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00001000000000000000AA /* AgentChatSnapshot.swift in Sources */,
@@ -802,6 +807,7 @@
 				AC0200000000000000000000 /* SessionActivityState.swift in Sources */,
 				AD0200000000000000000000 /* AgentChatActivityAttributes.swift in Sources */,
 				AE0200000000000000000000 /* HostKey.swift in Sources */,
+				B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */,
 				C2C03B15305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00002000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00002000000000000000AA /* AgentChatSnapshot.swift in Sources */,

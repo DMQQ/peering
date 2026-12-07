@@ -171,7 +171,7 @@ struct SessionSurface: View {
             if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if showsKeyboardBar {
+            if showsKeyboardBar, !macKeyboardInTray {
                 Group {
                     if usesMacKeyboard { macKeyboardBar } else { keyboardInputBar }
                 }

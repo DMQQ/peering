@@ -18,6 +18,7 @@ extension MacSession {
             }
         }
         if phase == .ready, connectionPath == .lan, let hostID { model.lanUpgradeLedger.reachedLAN(hostID: hostID) }
+        if phase == .ready { reportLockToWidget() }
         if phase.holdsSession {
             model.isResuming = false
             // A session that is up again is a resume that arrived; without this the next drop would be the tail of the last one, with the shorter ladder already spent.

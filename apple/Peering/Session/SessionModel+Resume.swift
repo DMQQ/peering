@@ -23,6 +23,15 @@ extension SessionModel {
 
         // Replaced rather than merged: a Mac that has gone is absent from the answer, and merging would leave a stale `true`.
         relayPresence = answers
+        var states: [String: SharedStore.KnownMac.Reported] = [:]
+        for hostID in hostIDs {
+            switch reachability(ofHost: hostID) {
+            case .nearby, .viaRelay: states[hostID] = .online
+            case .notRegistered: states[hostID] = .offline
+            case .unknown: break
+            }
+        }
+        report(states, from: .relayPresence)
     }
 
     func resumeIfNeeded() {

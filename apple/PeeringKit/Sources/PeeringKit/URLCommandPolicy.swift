@@ -12,6 +12,8 @@ public enum URLCommand: Equatable, Sendable {
     case endShells
     /// Opens a paired Mac and offers the Unlock sheet once it reports its lock screen.
     case unlock(hostID: String)
+    /// Sends a paired Mac a wake packet, then connects to it.
+    case wake(hostID: String)
 }
 
 public enum URLCommandPolicy {
@@ -43,6 +45,9 @@ public enum URLCommandPolicy {
         case "unlock":
             guard let hostID = value("host"), !hostID.isEmpty else { return nil }
             return .unlock(hostID: hostID)
+        case "wake":
+            guard let hostID = value("host"), !hostID.isEmpty else { return nil }
+            return .wake(hostID: hostID)
         default:
             return nil
         }
@@ -60,7 +65,7 @@ public enum URLCommandPolicy {
         switch command {
         case .disconnect: return hasLiveSession ? .confirm : .run
         case .endShells: return hasLiveShells ? .confirm : .run
-        case .connect, .unlock: return hasLiveSession ? .confirm : .run
+        case .connect, .unlock, .wake: return hasLiveSession ? .confirm : .run
         case .openHost: return .confirm
         case .chat, .pairingCode: return .run
         }

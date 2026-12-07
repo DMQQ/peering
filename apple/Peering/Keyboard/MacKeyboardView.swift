@@ -13,8 +13,8 @@ struct MacKeyboardView: View {
     @State private var capsLock = false
     @State private var page = MacKeyboardLayout.Page.letters
 
-    private static let keySpacing: CGFloat = 6
-    private static let rowSpacing: CGFloat = 7
+    private static let keySpacing: CGFloat = 4
+    private static let rowSpacing: CGFloat = 6
 
     var body: some View {
         VStack(spacing: 8) {
@@ -29,8 +29,8 @@ struct MacKeyboardView: View {
                 Text(verbatim: "ABC").font(.system(size: 15, weight: .semibold))
             }
             toolbarButton(
-                page == .letters ? String(localized: "Show symbols and function keys") : String(localized: "Show letters"),
-                action: { page = page == .letters ? .symbols : .letters }
+                page == .letters ? String(localized: "Show the arrows and navigation keys") : String(localized: "Show letters"),
+                action: { page = page == .letters ? .navigation : .letters }
             ) {
                 Image(systemName: page == .letters ? "globe" : "textformat.abc").font(.system(size: 17, weight: .medium))
             }
@@ -57,15 +57,16 @@ struct MacKeyboardView: View {
 
     private var keys: some View {
         let rows = MacKeyboardLayout.rows(for: page)
-        let rowHeight = (keysHeight - Self.rowSpacing * CGFloat(rows.count - 1)) / CGFloat(rows.count)
+        let totalHeight = rows.reduce(0) { $0 + $1.height }
+        let unitHeight = (keysHeight - Self.rowSpacing * CGFloat(rows.count - 1)) / CGFloat(totalHeight)
         return GeometryReader { geometry in
             VStack(spacing: Self.rowSpacing) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    let unit = keyUnit(for: row, width: geometry.size.width)
+                    let unit = keyUnit(for: row.slots, width: geometry.size.width)
                     HStack(spacing: Self.keySpacing) {
-                        ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
+                        ForEach(Array(row.slots.enumerated()), id: \.offset) { _, slot in
                             key(slot.key)
-                                .frame(width: unit * slot.width, height: rowHeight)
+                                .frame(width: unit * slot.width, height: unitHeight * CGFloat(row.height))
                         }
                     }
                 }
@@ -86,8 +87,9 @@ struct MacKeyboardView: View {
         switch key {
         case .character(let base, let shifted, let keyCode):
             let isLetter = Self.isLetter(base: base, shifted: shifted)
-            MacKeyCap(onDown: { press(keyCode, addingShift: capsLock && isLetter) }) {
-                characterFace(base: base, shifted: shifted, isLetter: isLetter)
+            let face = shownCharacter(base: base, shifted: shifted, isLetter: isLetter)
+            MacKeyCap(preview: face, onDown: { press(keyCode, addingShift: capsLock && isLetter) }) {
+                Text(verbatim: face).font(.system(size: isLetter ? 20 : 18))
             }
         case .capsLock:
             MacKeyCap(emphasis: capsLock ? .locked : .plain, onDown: { capsLock.toggle() }) {
@@ -108,11 +110,17 @@ struct MacKeyboardView: View {
             }
         case .labelled(let label, let keyCode):
             MacKeyCap(onDown: { press(keyCode) }) {
-                Text(verbatim: label).font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
+                Text(verbatim: label)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(.secondary)
             }
         case .space:
             MacKeyCap(onDown: { press(MacKeyboardLayout.spaceKeyCode) }) { Color.clear }
                 .accessibilityLabel(String(localized: "space"))
+        case .gap:
+            Color.clear.accessibilityHidden(true)
         }
     }
 
@@ -121,17 +129,10 @@ struct MacKeyboardView: View {
         return model.latchedModifiers.contains(bit) ? .latched : .plain
     }
 
-    /// Letters show one face that follows shift and caps lock; the other keys show the character and, small below it, what shift prints.
-    @ViewBuilder
-    private func characterFace(base: String, shifted: String, isLetter: Bool) -> some View {
-        if isLetter {
-            Text(verbatim: shiftIsOn != capsLock ? shifted : base).font(.system(size: 22))
-        } else {
-            VStack(spacing: 0) {
-                Text(verbatim: base).font(.system(size: 18)).foregroundStyle(shiftIsOn ? .secondary : .primary)
-                Text(verbatim: shifted).font(.system(size: 11)).foregroundStyle(shiftIsOn ? .primary : .secondary)
-            }
-        }
+    /// Letters follow shift and caps lock; every other character key shows what shift would print while shift is on, as the cap would need to on a Mac.
+    private func shownCharacter(base: String, shifted: String, isLetter: Bool) -> String {
+        if isLetter { return shiftIsOn != capsLock ? shifted : base }
+        return shiftIsOn ? shifted : base
     }
 
     /// The key goes with every modifier latched or held, plus shift for a letter while caps lock is on; the one-shot modifiers are let go after it.

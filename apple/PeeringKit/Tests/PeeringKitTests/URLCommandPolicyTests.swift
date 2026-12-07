@@ -36,6 +36,19 @@ struct URLCommandPolicyTests {
         #expect(URLCommandPolicy.decide(command, isLocked: true, hasLiveSession: false, hasLiveShells: false) == .holdUntilUnlock)
     }
 
+    @Test func aWakeLinkNeedsAHost() {
+        #expect(parse("peering://wake?host=abc") == .wake(hostID: "abc"))
+        #expect(parse("peering://wake") == nil)
+        #expect(parse("peering://wake?host=") == nil)
+    }
+
+    @Test func aWakeLinkAsksOnlyWhenASessionIsLive() {
+        let command = URLCommand.wake(hostID: "abc")
+        #expect(URLCommandPolicy.decide(command, isLocked: false, hasLiveSession: false, hasLiveShells: false) == .run)
+        #expect(URLCommandPolicy.decide(command, isLocked: false, hasLiveSession: true, hasLiveShells: false) == .confirm)
+        #expect(URLCommandPolicy.decide(command, isLocked: true, hasLiveSession: false, hasLiveShells: false) == .holdUntilUnlock)
+    }
+
     @Test func ignoresOtherSchemesAndHosts() {
         #expect(parse("https://example.com/disconnect") == nil)
         #expect(parse("peering://format-disk") == nil)

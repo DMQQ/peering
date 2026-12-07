@@ -52,6 +52,7 @@ extension MacSession {
             }
         case .remoteNotice(let message):
             remoteNotice = message
+            reportLockToWidget()
             logEvent(message?.message.map { "Mac notice: \($0)" } ?? "Mac notice cleared", toSystemLog: false)
             // A locked Mac draws no frames for an application or window, so a session resumed on one would sit paused with no password in reach. Go to the lock screen as Unlock would; the detour restores the source once unlocked.
             if let displayID = message?.lockedDisplayID, isActive, unlockDetour == nil,
@@ -103,5 +104,13 @@ extension MacSession {
         case .relayQuotaExceeded:
             applyRelayQuotaExceeded()
         }
+    }
+}
+
+extension MacSession {
+    /// A session that can hear the Mac knows whether it is locked; the widget keeps the answer after the session ends.
+    func reportLockToWidget() {
+        guard let hostID else { return }
+        model.report([hostID: MacUnlockGate.isLocked(remoteNotice) ? .locked : .online], from: .session)
     }
 }

@@ -33,6 +33,8 @@ nonisolated enum SharedStore {
         let name: String
         /// Optional so a list written by an older build still decodes.
         var lastConnected: Date? = nil
+        var reported: Reported? = nil
+        var reportedAt: Date? = nil
     }
 
     /// Paired Macs, most recently used first; the widget only has room for a few and takes the order as given.
