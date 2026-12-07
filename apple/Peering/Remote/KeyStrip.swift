@@ -1,5 +1,7 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
+import UIKit
 
 /// The Mac keys in the keyboard bar's scrolling row, in place of a text field: the iPhone keyboard types, and this sends what it has no key for.
 struct KeyStrip: View {
@@ -56,53 +58,105 @@ struct KeyStrip: View {
 
     private static let functionKeyCodes: [UInt16] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
 
+    private struct ModifierKey {
+        let symbol: String
+        let bit: Modifiers
+        let keyCode: UInt16
+    }
+
+    /// Left-hand keycodes: the protocol collapses left and right into one bit. A Windows host reads Command as Ctrl and Option as Alt.
+    private var modifierKeys: [ModifierKey] {
+        if model.hostPlatform == .windows {
+            return [ModifierKey(symbol: "Ctrl", bit: .command, keyCode: 55), ModifierKey(symbol: "Shift", bit: .shift, keyCode: 56), ModifierKey(symbol: "Alt", bit: .option, keyCode: 58)]
+        }
+        return [
+            ModifierKey(symbol: "⌘", bit: .command, keyCode: 55), ModifierKey(symbol: "⇧", bit: .shift, keyCode: 56),
+            ModifierKey(symbol: "⌥", bit: .option, keyCode: 58), ModifierKey(symbol: "⌃", bit: .control, keyCode: 59),
+        ]
+    }
+
     var body: some View {
         HStack(spacing: 6) {
-                switch mode {
-                case .keys:
-                    textKey("esc", keyCode: 53)
-                    symbolKey("arrow.right.to.line", keyCode: 48, name: String(localized: "tab"))
-                    ModifierBar(large: true)
-                    symbolKey("arrowtriangle.left.fill", keyCode: 123, name: String(localized: "Left"))
-                    symbolKey("arrowtriangle.up.fill", keyCode: 126, name: String(localized: "Up"))
-                    symbolKey("arrowtriangle.down.fill", keyCode: 125, name: String(localized: "Down"))
-                    symbolKey("arrowtriangle.right.fill", keyCode: 124, name: String(localized: "Right"))
-                    textKey("home", keyCode: 115)
-                    textKey("end", keyCode: 119)
-                    textKey("pg up", keyCode: 116)
-                    textKey("pg dn", keyCode: 121)
-                case .shortcuts:
-                    ForEach(Self.shortcuts, id: \.name) { shortcut in
-                        textKey(shortcut.name, keyCode: shortcut.keyCode, modifiers: shortcut.modifiers)
-                    }
-                case .functionKeys:
-                    ForEach(Array(Self.functionKeyCodes.enumerated()), id: \.offset) { index, code in
-                        textKey("F\(index + 1)", keyCode: code)
+            switch mode {
+            case .keys:
+                StripKey(label: .text("esc")) { sendKey(53, []) }
+                StripKey(label: .symbol("arrow.right.to.line"), name: String(localized: "tab")) { sendKey(48, []) }
+                ForEach(modifierKeys, id: \.keyCode) { key in
+                    StripKey(label: .text(key.symbol), isOn: model.latchedModifiers.contains(key.bit)) {
+                        model.toggleModifier(key.bit, keyCode: key.keyCode)
                     }
                 }
+                StripKey(label: .symbol("arrowtriangle.left.fill"), name: String(localized: "Left")) { sendKey(123, []) }
+                StripKey(label: .symbol("arrowtriangle.up.fill"), name: String(localized: "Up")) { sendKey(126, []) }
+                StripKey(label: .symbol("arrowtriangle.down.fill"), name: String(localized: "Down")) { sendKey(125, []) }
+                StripKey(label: .symbol("arrowtriangle.right.fill"), name: String(localized: "Right")) { sendKey(124, []) }
+                StripKey(label: .text("home")) { sendKey(115, []) }
+                StripKey(label: .text("end")) { sendKey(119, []) }
+                StripKey(label: .text("pg up")) { sendKey(116, []) }
+                StripKey(label: .text("pg dn")) { sendKey(121, []) }
+            case .shortcuts:
+                ForEach(Self.shortcuts, id: \.name) { shortcut in
+                    StripKey(label: .text(shortcut.name)) { sendKey(shortcut.keyCode, shortcut.modifiers) }
+                }
+            case .functionKeys:
+                ForEach(Array(Self.functionKeyCodes.enumerated()), id: \.offset) { index, code in
+                    StripKey(label: .text("F\(index + 1)")) { sendKey(code, []) }
+                }
+            }
         }
     }
+}
 
-    private func textKey(_ label: String, keyCode: UInt16, modifiers: Modifiers = []) -> some View {
-        Button { sendKey(keyCode, modifiers) } label: {
-            Text(label)
-                .font(.system(size: 14, weight: .semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 12)
-                .frame(minWidth: 44, minHeight: 42)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 10, style: .continuous), interactive: true)
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.86, haptic: true))
+/// One key of the keyboard bar's row, all the same height and look. A plain `Button`, so the scroll view cancels it when the finger moves: keys that acted on touch down fired whenever the row was scrolled.
+struct StripKey: View {
+    enum Label {
+        case text(String)
+        case symbol(String)
     }
 
-    private func symbolKey(_ icon: String, keyCode: UInt16, name: String) -> some View {
-        Button { sendKey(keyCode, []) } label: {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .frame(width: 44, height: 42)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 10, style: .continuous), interactive: true)
+    let label: Label
+    var name: String?
+    var isOn = false
+    let action: () -> Void
+
+    static let height: CGFloat = 40
+
+    var body: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            action()
+        } label: {
+            Group {
+                switch label {
+                case .text(let text): Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                case .symbol(let icon): Image(systemName: icon).font(.system(size: 15, weight: .semibold))
+                }
+            }
+            .foregroundStyle(isOn ? ColorPalette.onInk : .white)
+            .padding(.horizontal, 12)
+            .frame(minWidth: Self.height, minHeight: Self.height, maxHeight: Self.height)
+            .background(isOn ? ColorPalette.ink : Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
-        .buttonStyle(RailButtonStyle(scale: 0.86, haptic: true))
-        .accessibilityLabel(name)
+        .buttonStyle(StripKeyStyle())
+        .accessibilityLabel(name ?? spokenText)
+    }
+
+    private var spokenText: String {
+        switch label {
+        case .text(let text): text
+        case .symbol(let icon): icon
+        }
+    }
+}
+
+/// Only the look of a press: no haptic on touch down, which buzzed on every scroll.
+private struct StripKeyStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }

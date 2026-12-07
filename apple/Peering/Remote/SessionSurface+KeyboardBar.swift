@@ -10,13 +10,14 @@ extension SessionSurface {
             // Everything scrolls together: a fixed button beside a scrolling strip had keys sliding under it.
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    compactCapButton(icon: "keyboard.chevron.compact.down", large: true) { model.showKeyboard = false }
-                        .accessibilityLabel("Hide keyboard")
-                    dictationButton
-                    compactCapButton(icon: keyStripMode.next.symbol, large: true) {
+                    StripKey(label: .symbol("keyboard.chevron.compact.down"), name: String(localized: "Hide keyboard")) { model.showKeyboard = false }
+                    StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
+                        dictation.start { [model] spoken in model.insertDictation(spoken) }
+                    }
+                    StripKey(label: .symbol(keyStripMode.next.symbol), name: keyStripMode.next.name) {
                         withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
                     }
-                    .accessibilityLabel(keyStripMode.next.name)
+                    Divider().frame(height: 24).overlay(Color.white.opacity(0.2))
                     KeyStrip(mode: keyStripMode) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
                 }
                 .padding(.horizontal, 10)
@@ -44,21 +45,6 @@ extension SessionSurface {
         case .idle:
             EmptyView()
         }
-    }
-
-    private var dictationButton: some View {
-        Button {
-            dictation.start { [model] spoken in model.insertDictation(spoken) }
-        } label: {
-            Image(systemName: "mic.fill")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .glassSurface(in: Circle(), interactive: true)
-                .contentShape(Circle())
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
-        .accessibilityLabel(String(localized: "Dictate", table: "Dictation"))
     }
 
     /// Kept in the hierarchy so it can hold the iPhone keyboard's focus and receive its edits, but not drawn: the strip takes the room a text field had.
