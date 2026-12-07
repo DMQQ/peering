@@ -17,13 +17,20 @@ struct MacUnlockSheet: View {
     @State private var isEnteringPassword = false
     @State private var password = ""
     @State private var failure: String?
+    @State private var remembersPassword = true
+    @State private var isUnlocking = false
     @FocusState private var passwordFocused: Bool
 
     var body: some View {
         VStack(spacing: 20) {
             header
             MacUnlockHostRow(name: model.shownHostName ?? String(localized: "This Mac"), route: MacUnlockCopy.route(for: model.connectionPath))
-            if isEnteringPassword { passwordField }
+            if isEnteringPassword {
+                passwordField
+                Toggle(String(localized: "Remember on this iPhone"), isOn: $remembersPassword)
+                    .font(.subheadline)
+                    .tint(ColorPalette.accent)
+            }
             if let failure {
                 Text(failure)
                     .font(.footnote)
@@ -45,7 +52,7 @@ struct MacUnlockSheet: View {
         .padding(.bottom, 12)
         .overlay(alignment: .topTrailing) { closeButton }
         // The system's own sheet: on iOS 26 a short detent floats as glass, which is what the rest of iOS uses for a prompt like this.
-        .presentationDetents([.height(isEnteringPassword ? 400 : 350)])
+        .presentationDetents([.height(isEnteringPassword ? 450 : 350)])
         .presentationDragIndicator(.hidden)
         .animation(Motion.settle, value: isEnteringPassword)
         // Closed with its button only: a stray swipe lost the prompt while the Mac stayed locked.
@@ -82,13 +89,22 @@ struct MacUnlockSheet: View {
 
     private var primaryButton: some View {
         Button(action: primaryAction) {
-            Label(primaryTitle, systemImage: primarySymbol)
+            Group {
+                if isUnlocking {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(String(localized: "Unlocking…"))
+                    }
+                } else {
+                    Label(primaryTitle, systemImage: primarySymbol)
+                }
+            }
                 .font(.body.weight(.semibold))
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
         }
         .modifier(ProminentCapsule())
-        .disabled(!canSubmit)
+        .disabled(!canSubmit || isUnlocking)
     }
 
     private var closeButton: some View {
@@ -160,6 +176,10 @@ struct MacUnlockSheet: View {
     private func submitTyped() {
         guard !password.isEmpty else { return }
         let typed = password
+        guard remembersPassword else {
+            type(typed)
+            return
+        }
         do {
             try MacPasswordStore().save(typed, hostID: hostID)
         } catch {
@@ -187,10 +207,21 @@ struct MacUnlockSheet: View {
         }
     }
 
+    /// Stays up until the Mac reports it is unlocked, which closes the sheet (see ``MacUnlockCoordinator``); still locked after a few seconds means the password was wrong.
     private func type(_ secret: String) {
         let displayID = model.remoteNotice?.lockedDisplayID
-        dismiss()
-        Task { await model.typeMacPassword(secret, lockedDisplayID: displayID) }
+        failure = nil
+        isUnlocking = true
+        passwordFocused = false
+        Task {
+            await model.typeMacPassword(secret, lockedDisplayID: displayID)
+            try? await Task.sleep(for: .seconds(5))
+            guard isUnlocking else { return }
+            isUnlocking = false
+            password = ""
+            failure = String(localized: "The Mac is still locked. Check the password and try again.")
+            startEntering()
+        }
     }
 }
 

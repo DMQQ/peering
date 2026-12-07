@@ -126,8 +126,10 @@ extension SessionSurface {
     }
 
     private func isUnlocking(_ notice: NoticePayload) -> Bool {
+        // One lock prompt at a time: with the sheet up, the overlay behind it said the same thing.
+        if MacUnlockCoordinator.shared.presentedHostID != nil { return true }
         guard let displayID = notice.lockedDisplayID else { return false }
-        return (model.showKeyboard || MacUnlockCoordinator.shared.presentedHostID != nil) && isViewing(displayID)
+        return model.showKeyboard && isViewing(displayID)
     }
 
     var clientCursor: some View {
