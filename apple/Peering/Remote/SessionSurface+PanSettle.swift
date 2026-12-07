@@ -12,7 +12,7 @@ extension SessionSurface {
     /// A fitted picture moves up into the space above the keyboard bar while the keyboard sheet is open, and back when it closes.
     func liftPictureForKeyboard(_ keyboardShown: Bool) {
         guard keyboardShown else {
-            if pan.height < 0, pan.width == 0 { animatePan(to: .zero) }
+            if pan.height < 0, pan.width == 0 { movePanWithKeyboard(to: .zero) }
             return
         }
         let lift = CanvasViewport.keyboardLift(
@@ -23,7 +23,16 @@ extension SessionSurface {
             visibleBottom: keyboardBarTop
         )
         guard lift > 0 else { return }
-        animatePan(to: CGSize(width: 0, height: -lift))
+        movePanWithKeyboard(to: CGSize(width: 0, height: -lift))
+    }
+
+    /// Jumps `pan` to its end; the video layer animates the move itself (see ``VideoLayerView/panFollowsKeyboard``).
+    private func movePanWithKeyboard(to end: CGSize) {
+        panAnimation?.cancel()
+        guard pan != end else { return }
+        panFollowsKeyboard = true
+        pan = end
+        Task { @MainActor in panFollowsKeyboard = false }
     }
 
     /// Stepped by hand because the picture is placed by a layer transform, which `withAnimation` does not reach.

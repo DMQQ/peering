@@ -16,6 +16,8 @@ struct VideoLayerView: UIViewRepresentable {
     var pictureSize: CGSize = .zero
     var zoom: CGFloat = 1
     var pan: CGSize = .zero
+    /// Set for one update when the keyboard opens or closes: the move then runs in the render server on the keyboard's own curve, since stepping it from the main thread stuttered while frames were decoding.
+    var panFollowsKeyboard = false
 
     /// The still carries the transform the picture had before the change; the live layer takes the new one and fades in over it, so the same rectangle sharpens rather than jumps.
     var stillZoom: CGFloat = 1
@@ -31,6 +33,7 @@ struct VideoLayerView: UIViewRepresentable {
         var showsStill = false
         var stillPicture: CGImage?
         var backdropPicture: CGImage?
+        var pan: CGSize = .zero
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -61,7 +64,9 @@ struct VideoLayerView: UIViewRepresentable {
             context.coordinator.stillPicture = stillPicture
             view.stillView.layer.contents = stillPicture
         }
-        view.contentView.transform = target
+        let animatesMove = panFollowsKeyboard && pan != context.coordinator.pan && !showsStill
+        context.coordinator.pan = pan
+        if !animatesMove { view.contentView.transform = target }
         view.stillContentView.transform = stillTarget
         if backdropPicture !== context.coordinator.backdropPicture {
             context.coordinator.backdropPicture = backdropPicture
@@ -74,6 +79,17 @@ struct VideoLayerView: UIViewRepresentable {
             view.contentView.alpha = 0
         }
         CATransaction.commit()
+
+        if animatesMove {
+            // Curve 7 is the keyboard's own; with the same duration the picture moves in step with it.
+            UIView.animate(
+                withDuration: 0.35,
+                delay: 0,
+                options: [.beginFromCurrentState, UIView.AnimationOptions(rawValue: 7 << 16)]
+            ) {
+                view.contentView.transform = target
+            }
+        }
 
         // Only the way back out is animated (a hard cut is a source change; this makes it settle). Instant on the way in.
         if showsStill != context.coordinator.showsStill {

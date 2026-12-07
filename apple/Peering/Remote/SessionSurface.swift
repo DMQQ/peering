@@ -44,6 +44,7 @@ struct SessionSurface: View {
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
     @State var panAnimation: Task<Void, Never>?
+    @State var panFollowsKeyboard = false
     @Namespace var floatingSurface
     @State var statusBarExpanded = true
     @State var openedStatusBarForReadySession = false

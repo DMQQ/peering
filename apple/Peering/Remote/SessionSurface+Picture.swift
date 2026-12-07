@@ -21,6 +21,7 @@ extension SessionSurface {
             pictureSize: model.capturePixelSize ?? .zero,
             zoom: effectiveZoom,
             pan: pan,
+            panFollowsKeyboard: panFollowsKeyboard,
             // While a transition is in flight the frozen layer has its own animated placement; at rest the two are equal, so the cross-fade lands without a jump.
             stillZoom: transition?.zoom ?? effectiveZoom,
             stillPan: transition?.pan ?? pan,
