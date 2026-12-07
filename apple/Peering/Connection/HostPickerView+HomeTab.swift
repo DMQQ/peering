@@ -112,6 +112,12 @@ struct HomeTab: View {
                                     delay: 0.12,
                                     reduceMotion: reduceMotion
                                 )
+                            RelayAllowanceCard()
+                                .connectEntrance(
+                                    visible: sectionsVisible,
+                                    delay: 0.15,
+                                    reduceMotion: reduceMotion
+                                )
                             securityCard
                                 .connectEntrance(
                                     visible: sectionsVisible,

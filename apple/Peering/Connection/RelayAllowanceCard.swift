@@ -1,39 +1,14 @@
 import PeeringKit
 import RemoteCore
-import SSHCore
 import SwiftUI
-import UIKit
 
-// MARK: - Activity Tab
-
-struct ActivityTab: View {
+/// The free plan's relay meter, on the Connect tab under the Macs.
+struct RelayAllowanceCard: View {
     @Environment(SessionModel.self) var model
-    @Environment(SSHModel.self) var servers
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                AppBackdrop()
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        TabScreenHeader(
-                            String(localized: "Sessions"),
-                            detail: String(localized: "Recent sessions and relay use.")
-                        )
-                        if model.storeManager.access.showsRelayAllowance {
-                            relayCard
-                        }
-                        recentConnectionsCard
-                    }
-                    .adaptiveContentColumn()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 18)
-                    .padding(.top, 16)
-                    .padding(.bottom, 36)
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
+        if model.storeManager.access.showsRelayAllowance {
+            relayCard
         }
     }
 
@@ -155,8 +130,4 @@ struct ActivityTab: View {
     private var relayBandwidth: String {
         String(localized: "\(ByteCountFormatter.string(fromByteCount: model.relayVideoBytesThisPeriod, countStyle: .file)) received")
     }
-}
-
-func spokenSeconds(_ seconds: TimeInterval) -> String {
-    Duration.seconds(Int(seconds.rounded())).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
 }

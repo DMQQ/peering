@@ -4,9 +4,9 @@ import SSHCore
 import SwiftUI
 import UIKit
 
-/// Drawn from this list so a sixth screen needs a sixth case, and the switch in ``HostPickerView/content(for:)`` fails to compile without one.
+/// Drawn from this list so a new screen needs a new case, and the switch in ``HostPickerView/content(for:)`` fails to compile without one.
 private enum Screen: CaseIterable, Identifiable {
-    case connect, servers, sessions, faq, settings
+    case connect, servers, settings
 
     var id: Self { self }
 
@@ -15,19 +15,15 @@ private enum Screen: CaseIterable, Identifiable {
         switch self {
         case .connect: String(localized: "Connect")
         case .servers: String(localized: "Servers")
-        case .sessions: String(localized: "Sessions")
-        case .faq: String(localized: "FAQ")
         case .settings: String(localized: "Settings")
         }
     }
 
-    /// One weight for all five: the composite glyphs (`.macbook.and.iphone`, `server.rack`) have no filled variant, so outline is the one style every symbol has.
+    /// One weight for all of them: the composite glyphs (`.macbook.and.iphone`, `server.rack`) have no filled variant, so outline is the one style every symbol has.
     var symbol: String {
         switch self {
         case .connect: "macbook.and.iphone"
         case .servers: "server.rack"
-        case .sessions: "clock"
-        case .faq: "questionmark.circle"
         case .settings: "gearshape"
         }
     }
@@ -94,9 +90,8 @@ struct HostPickerView: View {
         .onChange(of: screen, initial: true) { _, screen in
             switch screen {
             case .connect: Analytics.screen(.home)
-            case .sessions: Analytics.screen(.activity)
             case .settings: Analytics.screen(.settings)
-            case .servers, .faq: break
+            case .servers: break
             }
         }
     }
@@ -231,8 +226,6 @@ struct HostPickerView: View {
         switch item {
         case .connect: HomeTab(acknowledgedFailure: $acknowledgedFailure)
         case .servers: SSHTab()
-        case .sessions: ActivityTab()
-        case .faq: NavigationStack { FAQView() }
         case .settings: SettingsTab()
         }
     }

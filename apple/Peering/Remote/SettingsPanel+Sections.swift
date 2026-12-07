@@ -4,7 +4,7 @@ import SwiftUI
 import VideoToolbox
 
 extension SettingsPanel {
-    /// A privacy setting the user cannot understand is one they cannot make; ``FAQView`` has the why. Both must say the same and nothing untrue: the relay cannot read what it carries and does see who connects and when.
+    /// A privacy setting the user cannot understand is one they cannot make. It must say nothing untrue: the relay cannot read what it carries and does see who connects and when.
     var privacy: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionLabel(String(localized: "Privacy"))

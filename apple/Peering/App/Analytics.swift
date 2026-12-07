@@ -68,7 +68,7 @@ enum Analytics {
     }
 
     enum Screen: String {
-        case home, activity, settings, paywall, terminals, session, agentChat, agentReview, whatsNew
+        case home, settings, paywall, terminals, session, agentChat, agentReview, whatsNew
     }
 
     static func screen(_ screen: Screen) {
