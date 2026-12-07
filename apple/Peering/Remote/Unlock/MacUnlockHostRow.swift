@@ -10,21 +10,20 @@ struct MacUnlockHostRow: View {
         HStack(spacing: 12) {
             Image(systemName: "laptopcomputer")
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.secondary)
                 .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ColorPalette.ink)
                     .lineLimit(1)
                 Text(status)
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
         .padding(12)
-        .cardBackground()
+        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var status: String {

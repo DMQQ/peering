@@ -27,36 +27,45 @@ struct MacUnlockSheet: View {
             if let failure {
                 Text(failure)
                     .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
             VStack(spacing: 6) {
                 primaryButton
                 if !isEnteringPassword {
                     Button(String(localized: "Type password")) { startEntering() }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.secondary)
                         .frame(height: 40)
                 }
             }
         }
-        .padding(24)
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
+        .padding(.bottom, 12)
         .overlay(alignment: .topTrailing) { closeButton }
-        .presentationDetents([.height(isEnteringPassword ? 420 : 370)])
-        .presentationBackground(ColorPalette.backdrop)
-        .onAppear(perform: load)
+        // The system's own sheet: on iOS 26 a short detent floats as glass, which is what the rest of iOS uses for a prompt like this.
+        .presentationDetents([.height(isEnteringPassword ? 400 : 350)])
+        .presentationDragIndicator(.hidden)
+        .animation(Motion.settle, value: isEnteringPassword)
+        .onAppear {
+            // The Mac reports its password field as focused text, which opened the session keyboard over this sheet.
+            model.showKeyboard = false
+            model.isPanelOpen = true
+            load()
+        }
+        .onDisappear { model.isPanelOpen = false }
     }
 
     private var header: some View {
         VStack(spacing: 14) {
             Image(systemName: "lock.fill")
                 .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(ColorPalette.ink)
+                .foregroundStyle(.primary)
                 .frame(width: 60, height: 60)
-                .overlay(Circle().strokeBorder(.white.opacity(0.18)))
+                .background(.quaternary, in: Circle())
             Text(String(localized: "Unlock your Mac"))
-                .font(DisplayFont.display(.title2))
-                .foregroundStyle(ColorPalette.ink)
+                .font(.title3.weight(.semibold))
         }
         .padding(.top, 8)
     }
@@ -67,32 +76,31 @@ struct MacUnlockSheet: View {
             .focused($passwordFocused)
             .submitLabel(.go)
             .onSubmit(submitTyped)
-            .padding(12)
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.14)))
+            .padding(.horizontal, 16)
+            .frame(height: 50)
+            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var primaryButton: some View {
         Button(action: primaryAction) {
             Label(primaryTitle, systemImage: primarySymbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(ColorPalette.onInk)
+                .font(.body.weight(.semibold))
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(ColorPalette.ink.opacity(canSubmit ? 1 : 0.4), in: Capsule())
+                .frame(height: 44)
         }
-        .buttonStyle(RailButtonStyle(scale: 0.97, haptic: true))
+        .modifier(ProminentCapsule())
         .disabled(!canSubmit)
     }
 
     private var closeButton: some View {
         Button { dismiss() } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.7))
-                .frame(width: 32, height: 32)
-                .overlay(Circle().strokeBorder(.white.opacity(0.14)))
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 30, height: 30)
+                .background(.quaternary, in: Circle())
         }
-        .buttonStyle(RailButtonStyle())
+        .buttonStyle(.plain)
         .padding(16)
         .accessibilityLabel(String(localized: "Close"))
     }
@@ -184,5 +192,22 @@ struct MacUnlockSheet: View {
         let displayID = model.remoteNotice?.lockedDisplayID
         dismiss()
         Task { await model.typeMacPassword(secret, lockedDisplayID: displayID) }
+    }
+}
+
+/// White capsule: glass on iOS 26, a filled button before it.
+private struct ProminentCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.buttonStyle(.glassProminent).styled
+        } else {
+            content.buttonStyle(.borderedProminent).styled
+        }
+    }
+}
+
+private extension View {
+    var styled: some View {
+        tint(.white).foregroundStyle(.black).buttonBorderShape(.capsule).controlSize(.large)
     }
 }
