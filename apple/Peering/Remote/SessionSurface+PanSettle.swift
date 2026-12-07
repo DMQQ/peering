@@ -3,7 +3,6 @@ import SwiftUI
 
 extension SessionSurface {
     private static let panSettleDuration: Double = 0.28
-    private static let panSettleSteps = 17
 
     /// Eases the picture back inside its allowed range after a pinch.
     func settlePanIntoRange() {
@@ -28,19 +27,26 @@ extension SessionSurface {
     }
 
     /// Stepped by hand because the picture is placed by a layer transform, which `withAnimation` does not reach.
+    /// The keyboard bar reports a new top on every frame of its slide, so each call replaces the running animation;
+    /// several running at once fought over `pan` and made the picture flicker.
     private func animatePan(to end: CGSize) {
+        panAnimation?.cancel()
         let start = pan
         guard start != end else { return }
-        Task { @MainActor in
-            for step in 1...Self.panSettleSteps {
-                try? await Task.sleep(for: .seconds(Self.panSettleDuration / Double(Self.panSettleSteps)))
+        panAnimation = Task { @MainActor in
+            let began = ContinuousClock.now
+            while !Task.isCancelled {
                 // A new pinch owns the picture again.
                 guard !isPinchingPicture else { return }
-                let eased = 1 - pow(1 - Double(step) / Double(Self.panSettleSteps), 3)
+                let elapsed = ContinuousClock.now - began
+                let progress = min(1, elapsed / .seconds(Self.panSettleDuration))
+                let eased = 1 - pow(1 - progress, 3)
                 pan = CGSize(
                     width: start.width + (end.width - start.width) * eased,
                     height: start.height + (end.height - start.height) * eased
                 )
+                if progress >= 1 { return }
+                try? await Task.sleep(for: .milliseconds(8))
             }
         }
     }
