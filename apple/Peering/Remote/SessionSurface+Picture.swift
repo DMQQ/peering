@@ -101,8 +101,9 @@ extension SessionSurface {
 
                     if let displayID = notice.lockedDisplayID {
                         Button {
-                            withAnimation(Motion.settle) { model.showLockScreen(on: displayID) }
+                            // The sheet first: the keyboard checks for it, and the lock screen's focused password field opened it a moment before.
                             if let hostID = model.currentHostID { MacUnlockCoordinator.shared.show(hostID: hostID) }
+                            withAnimation(Motion.settle) { model.showLockScreen(on: displayID) }
                         } label: {
                             Label("Unlock", systemImage: "lock.open.fill")
                                 .font(.subheadline.weight(.semibold))

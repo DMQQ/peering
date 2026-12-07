@@ -18,6 +18,11 @@ extension SessionModel {
         }
     }
 
+    /// While the lock screen is up the unlock sheet is the way in, so nothing opens the keyboard on its own: the focused password field did, a moment before the sheet.
+    var isMacLocked: Bool {
+        MacUnlockGate.isLocked(remoteNotice) || MacUnlockCoordinator.shared.presentedHostID != nil
+    }
+
     func hasMacPassword(hostID: String) -> Bool {
         MacPasswordStore().hasPassword(hostID: hostID)
     }
