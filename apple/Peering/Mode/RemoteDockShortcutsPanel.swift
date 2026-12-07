@@ -1,3 +1,4 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
 
@@ -8,7 +9,9 @@ struct RemoteDockShortcutsPanel: View {
     var body: some View {
         VStack(spacing: 8) {
             ShortcutSets(
-                application: nil,
+                application: applicationProfile.map { profile in
+                    (profile.name, AnyView(ApplicationActionGrid(profile: profile) { sendKey($0, adding: $1) }))
+                },
                 functionKeys: AnyView(FunctionKeyGrid(
                     sendKey: { sendKey($0) },
                     sendAction: { code in
@@ -27,8 +30,12 @@ struct RemoteDockShortcutsPanel: View {
         .padding(10)
     }
 
-    private func sendKey(_ keyCode: UInt16) {
-        let modifiers = model.latchedModifiers
+    private var applicationProfile: ApplicationProfile? {
+        ApplicationActions.profile(forBundleID: model.shownApplication?.bundleID)
+    }
+
+    private func sendKey(_ keyCode: UInt16, adding extra: Modifiers = []) {
+        let modifiers = extra.union(model.latchedModifiers)
         model.send(.keyDown(keyCode: keyCode, modifiers: modifiers))
         model.send(.keyUp(keyCode: keyCode, modifiers: modifiers))
     }

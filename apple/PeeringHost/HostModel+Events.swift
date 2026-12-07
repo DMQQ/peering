@@ -47,6 +47,7 @@ extension HostModel {
                 },
                 onField: { [weak server] state in server?.broadcastFieldState(state) }
             )
+            frontmostAppWatcher.start { [weak server] app in server?.broadcastFrontmostApp(app) }
             pointerWatcher.start(
                 transform: { input.transform },
                 lastInjected: { input.clickLocation },
@@ -73,6 +74,7 @@ extension HostModel {
             if connectedClients.isEmpty {
                 stopScreenWatch()
                 textFocusWatcher.stop()
+                frontmostAppWatcher.stop()
                 pointerWatcher.stop()
                 coordinator?.watchSourceThumbnails(false)
             }

@@ -127,6 +127,7 @@ extension HostSession {
         declaredVideoCodecs = hello.videoCodecs
         clientSupportsDirectCandidates = hello.supportsDirectCandidates == true
         clientSupportsStreams = hello.supportsStreams == true
+        clientSupportsFrontmostApp = hello.supportsFrontmostApp == true
     }
 
     /// What this Mac says about itself, and which optional features it will answer.

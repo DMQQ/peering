@@ -65,6 +65,7 @@ extension ClientSession {
         case clipboard(ClipboardPayload)
         case textFocus(TextFocus)
         case fieldState(FieldState)
+        case frontmostApp(FrontmostApp)
         /// The Mac's pointer moved by a hand on the Mac, not by this client.
         case pointer(NormalizedPoint)
         case audio(AudioEvent)

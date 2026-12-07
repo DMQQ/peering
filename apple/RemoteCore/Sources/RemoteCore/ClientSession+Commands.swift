@@ -62,6 +62,11 @@ extension ClientSession {
                 emit(.textFocus(focus))
             }
 
+        case .frontmostApp:
+            if let app = try? MessageCodec.decode(FrontmostApp.self, from: frame.payload) {
+                emit(.frontmostApp(app))
+            }
+
         case .fieldState:
             if let state = try? MessageCodec.decode(FieldState.self, from: frame.payload) {
                 emit(.fieldState(state))

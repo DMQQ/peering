@@ -68,7 +68,10 @@ extension MacSession {
                 }
             }
         case .textFocus(let focus):
+            macFocus.textFieldFocused = focus.isEditable
             if isActive { model.textFocusChanged(focus) }
+        case .frontmostApp(let app):
+            macFocus.frontmostApp = app
         case .pointer(let point):
             if isActive { model.hostPointer = HostPointer(point: point, serial: model.hostPointer.serial + 1) }
         case .fieldState(let state):

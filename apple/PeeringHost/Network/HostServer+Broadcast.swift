@@ -15,6 +15,10 @@ extension HostServer {
         broadcast { $0.sendTextFocus(focus) }
     }
 
+    func broadcastFrontmostApp(_ app: FrontmostApp) {
+        broadcast { $0.sendFrontmostApp(app) }
+    }
+
     func broadcastFieldState(_ state: FieldState) {
         broadcast { $0.sendFieldState(state) }
     }

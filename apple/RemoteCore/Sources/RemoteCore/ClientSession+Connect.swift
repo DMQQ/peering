@@ -207,7 +207,8 @@ extension ClientSession {
             takesOver: knowsHost && takesOver ? true : nil,
             sessionRef: sessionRef,
             supportsDirectCandidates: true,
-            supportsStreams: relayed ? true : nil
+            supportsStreams: relayed ? true : nil,
+            supportsFrontmostApp: true
         ))
 
         lock.withLock {

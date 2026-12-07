@@ -91,6 +91,9 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// Carries nothing. The phone's Disconnect, sent so the Mac ends the session at once instead of waiting out its silence limit when the transport's own close goes missing.
     case goodbye = 0x29
+
+    /// The Mac's frontmost application changed. JSON-encoded ``FrontmostApp``. Sent only to a client that set ``ClientHello/supportsFrontmostApp``.
+    case frontmostApp = 0x2A
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

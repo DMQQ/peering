@@ -25,6 +25,12 @@ extension HostSession {
         send(MessageKind.textFocus, focus)
     }
 
+    /// A client that did not ask for it fails on the unknown kind.
+    func sendFrontmostApp(_ app: FrontmostApp) {
+        guard isAuthorized, clientSupportsFrontmostApp else { return }
+        send(MessageKind.frontmostApp, app)
+    }
+
     func sendFieldState(_ state: FieldState) {
         guard isAuthorized else { return }
         send(MessageKind.fieldState, state)

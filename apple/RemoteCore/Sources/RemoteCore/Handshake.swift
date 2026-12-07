@@ -31,6 +31,9 @@ public struct ClientHello: Codable, Sendable, Equatable {
     /// A random tag for this connection attempt, kept across automatic resumes, so analytics on the phone and the Mac can be joined. Optional and additive: `nil` is a client from before this field, and a host that does not know it ignores the key.
     public var sessionRef: String?
 
+    /// Whether this client reads ``MessageKind/frontmostApp``. `nil` reads as no: an older build fails on a kind it does not know.
+    public var supportsFrontmostApp: Bool?
+
     /// Whether the Mac skips pairing for a client whose key it has pinned. The one place the rule lives, because the Mac cannot unit-test its handshake.
     public static func hostTreatsAsPaired(clientKeyIsPinned: Bool, lostPairing: Bool?) -> Bool {
         clientKeyIsPinned && lostPairing != true
@@ -48,8 +51,10 @@ public struct ClientHello: Codable, Sendable, Equatable {
         videoCodecs: [String]? = nil,
         sessionRef: String? = nil,
         supportsDirectCandidates: Bool? = nil,
-        supportsStreams: Bool? = nil
+        supportsStreams: Bool? = nil,
+        supportsFrontmostApp: Bool? = nil
     ) {
+        self.supportsFrontmostApp = supportsFrontmostApp
         self.supportsDirectCandidates = supportsDirectCandidates
         self.supportsStreams = supportsStreams
         self.sessionRef = sessionRef

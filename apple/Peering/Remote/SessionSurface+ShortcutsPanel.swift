@@ -46,19 +46,7 @@ extension SessionSurface {
     }
 
     func applicationActions(_ profile: ApplicationProfile) -> some View {
-        LazyVGrid(columns: ShortcutSets.columns, spacing: 8) {
-                ForEach(profile.actions) { action in
-                    Button {
-                        sendKey(keyCode: action.keyCode, modifiers: action.modifiers)
-                    } label: {
-                        LabelledKeyFace(keys: action.title, caption: action.label)
-                    }
-                    .buttonStyle(RailButtonStyle(scale: 0.86, haptic: true))
-                    // The keystroke is the visible label and the reason is not, so the
-                    // reason is what gets spoken.
-                    .accessibilityLabel(action.detail)
-                }
-        }
+        ApplicationActionGrid(profile: profile) { sendKey(keyCode: $0, modifiers: $1) }
     }
 
     /// Two homes, because the phone holds no text: the sentence being typed is on the Mac, so sending

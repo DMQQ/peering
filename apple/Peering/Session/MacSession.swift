@@ -79,10 +79,10 @@ final class MacSession: Identifiable {
     var privacyModeEnabled = false
 
     // MARK: - The picture
-
     var catalog: CaptureCatalog?
     var activeSourceID: String?
     var picture: PictureIdentity?
+    var macFocus = MacFocusReport()
 
     /// Apart from `videoStatus`: this describes a healthy stream whose every frame is black because the screen is asleep, which looks identical from the phone.
     var remoteNotice: NoticePayload?
