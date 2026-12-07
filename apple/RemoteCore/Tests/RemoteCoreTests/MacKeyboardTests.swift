@@ -51,7 +51,7 @@ struct MacKeyboardTests {
 
     @Test("every key has a real keycode, and no two keys on a page share one")
     func keycodesAreRealAndUnique() {
-        for page in [MacKeyboardLayout.Page.letters, .navigation] {
+        for page in [MacKeyboardLayout.Page.letters, .symbols] {
             var codes: [UInt16] = []
             for slot in MacKeyboardLayout.rows(for: page).flatMap(\.slots) {
                 switch slot.key {
@@ -68,36 +68,36 @@ struct MacKeyboardTests {
         }
     }
 
-    @Test("the letters page is a MacBook's main block, punctuation in place, row by row")
+    @Test("the letters page holds esc, the digits and the letters, row by row")
     func lettersPageRows() {
         let rows = MacKeyboardLayout.rows(for: .letters)
         let characters = rows.map { row in row.slots.compactMap { if case .character(let base, _, _) = $0.key { base } else { nil } }.joined() }
-        #expect(characters == ["", "`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./", ""])
+        #expect(characters == ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm", ""])
+        #expect(rows[0].slots.first?.key == .labelled("esc", keyCode: 53))
     }
 
-    @Test("the letters page alone holds every character and function key, esc first in the function row")
-    func lettersPageCoversTheKeyboard() {
-        let rows = MacKeyboardLayout.rows(for: .letters)
-        let keys = rows.flatMap(\.slots)
+    @Test("the two pages together hold every US character and all twelve function keys")
+    func pagesCoverTheKeyboard() {
+        let keys = [MacKeyboardLayout.Page.letters, .symbols].flatMap { MacKeyboardLayout.rows(for: $0).flatMap(\.slots) }
         let characters = Set(keys.compactMap { if case .character(let base, _, _) = $0.key { base } else { nil } })
-        let functionKeys = rows[0].slots.filter { if case .labelled(let label, _) = $0.key { label.hasPrefix("F") } else { false } }
+        let functionKeys = keys.filter { if case .labelled(let label, _) = $0.key { label.hasPrefix("F") } else { false } }
         #expect(characters == Set("abcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./".map(String.init)))
         #expect(functionKeys.count == 12)
-        #expect(rows[0].slots.first?.key == .labelled("esc", keyCode: 53))
-        #expect(rows[0].height < 1)
+        #expect(MacKeyboardLayout.rows(for: .symbols)[0].height < 1)
     }
 
-    @Test("every letters row is as wide as the others, so the columns line up")
-    func lettersRowsShareOneWidth() {
-        let widths = MacKeyboardLayout.rows(for: .letters).map { row in row.slots.reduce(0) { $0 + $1.width } }
-        for width in widths {
-            #expect(abs(width - 14.5) < 0.001)
+    @Test("every row of a page is as wide as the others, so the columns line up")
+    func rowsShareOneWidth() {
+        for page in [MacKeyboardLayout.Page.letters, .symbols] {
+            for row in MacKeyboardLayout.rows(for: page) {
+                #expect(abs(row.slots.reduce(0) { $0 + $1.width } - 12.5) < 0.001)
+            }
         }
     }
 
-    @Test("the navigation page has the arrows, home, end, page up and down, and forward delete")
-    func navigationPageKeys() {
-        let codes = Set(MacKeyboardLayout.rows(for: .navigation).flatMap(\.slots).compactMap { slot -> UInt16? in
+    @Test("the symbols page has the arrows, home, end, page up and down, and forward delete")
+    func symbolsPageNavigationKeys() {
+        let codes = Set(MacKeyboardLayout.rows(for: .symbols).flatMap(\.slots).compactMap { slot -> UInt16? in
             switch slot.key {
             case .named(_, let code), .labelled(_, let code): code
             default: nil
@@ -108,7 +108,7 @@ struct MacKeyboardTests {
 
     @Test("shift prints what a US Mac keyboard prints")
     func shiftedSymbols() {
-        let keys = MacKeyboardLayout.rows(for: .letters).flatMap(\.slots).map(\.key)
+        let keys = [MacKeyboardLayout.Page.letters, .symbols].flatMap { MacKeyboardLayout.rows(for: $0).flatMap(\.slots).map(\.key) }
         #expect(keys.contains(.character(base: "4", shifted: "$", keyCode: 21)))
         #expect(keys.contains(.character(base: "[", shifted: "{", keyCode: 33)))
         #expect(keys.contains(.character(base: "/", shifted: "?", keyCode: 44)))

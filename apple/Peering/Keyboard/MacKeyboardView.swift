@@ -29,8 +29,8 @@ struct MacKeyboardView: View {
                 Text(verbatim: "ABC").font(.system(size: 15, weight: .semibold))
             }
             toolbarButton(
-                page == .letters ? String(localized: "Show the arrows and navigation keys") : String(localized: "Show letters"),
-                action: { page = page == .letters ? .navigation : .letters }
+                page == .letters ? String(localized: "Show symbols and function keys") : String(localized: "Show letters"),
+                action: { page = page == .letters ? .symbols : .letters }
             ) {
                 Image(systemName: page == .letters ? "globe" : "textformat.abc").font(.system(size: 17, weight: .medium))
             }
