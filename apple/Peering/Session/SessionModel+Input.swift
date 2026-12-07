@@ -89,7 +89,8 @@ extension SessionModel {
             session.unlockDetour = (lockScreen, current)
         }
         selectSource(lockScreen)
-        showKeyboard = true
+        // The unlock sheet types the password itself; the keyboard opened under it and covered its field.
+        showKeyboard = MacUnlockCoordinator.shared.presentedHostID == nil
     }
 
     /// Recording the choice is the point: `activeSourceID` is what callers compare before switching, so a caller that sends `setCaptureSource` itself leaves a stale record and the next switch back reads as "already there".

@@ -28,6 +28,11 @@ final class MacUnlockCoordinator {
         requestedHostID = hostID
     }
 
+    /// The lock overlay's Unlock button: the sheet again, however many times it was closed.
+    func show(hostID: String) {
+        presentedHostID = hostID
+    }
+
     func dismiss() {
         presentedHostID = nil
     }

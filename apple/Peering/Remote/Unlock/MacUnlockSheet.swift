@@ -48,13 +48,12 @@ struct MacUnlockSheet: View {
         .presentationDetents([.height(isEnteringPassword ? 400 : 350)])
         .presentationDragIndicator(.hidden)
         .animation(Motion.settle, value: isEnteringPassword)
+        // Closed with its button only: a stray swipe lost the prompt while the Mac stayed locked.
+        .interactiveDismissDisabled()
         .onAppear {
-            // The Mac reports its password field as focused text, which opened the session keyboard over this sheet.
             model.showKeyboard = false
-            model.isPanelOpen = true
             load()
         }
-        .onDisappear { model.isPanelOpen = false }
     }
 
     private var header: some View {

@@ -102,6 +102,7 @@ extension SessionSurface {
                     if let displayID = notice.lockedDisplayID {
                         Button {
                             withAnimation(Motion.settle) { model.showLockScreen(on: displayID) }
+                            if let hostID = model.currentHostID { MacUnlockCoordinator.shared.show(hostID: hostID) }
                         } label: {
                             Label("Unlock", systemImage: "lock.open.fill")
                                 .font(.subheadline.weight(.semibold))
@@ -125,7 +126,7 @@ extension SessionSurface {
 
     private func isUnlocking(_ notice: NoticePayload) -> Bool {
         guard let displayID = notice.lockedDisplayID else { return false }
-        return model.showKeyboard && isViewing(displayID)
+        return (model.showKeyboard || MacUnlockCoordinator.shared.presentedHostID != nil) && isViewing(displayID)
     }
 
     var clientCursor: some View {
