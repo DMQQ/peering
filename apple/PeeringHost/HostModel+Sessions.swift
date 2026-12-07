@@ -125,7 +125,7 @@ extension HostModel {
         return nil
     }
 
-    static var isScreenLocked: Bool {
+    nonisolated static var isScreenLocked: Bool {
         guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
         return session["CGSSessionScreenIsLocked"] as? Bool ?? false
     }

@@ -58,14 +58,10 @@ struct RelayAllowanceCard: View {
             }
             .frame(height: 6)
 
-            HStack {
-                Label(relayBandwidth, systemImage: "arrow.down.circle")
-                Spacer()
-                // The relay's rolling 24 hours, not a calendar day or the 30-day history limit.
-                Text("last 24 hours")
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            // The relay's rolling 24 hours, not a calendar day or the 30-day history limit.
+            Text("last 24 hours")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             Text("Your allowance is measured in relay time, not a fixed number of sessions. What is shown here is estimated from the sessions recorded on this device.")
                 .font(.caption2)
@@ -125,9 +121,5 @@ struct RelayAllowanceCard: View {
     private var relayRemainingLabel: String {
         guard let remaining = model.relaySecondsRemainingEstimate else { return String(localized: "Unlimited") }
         return RelayTime.label(remaining) + " left"
-    }
-
-    private var relayBandwidth: String {
-        String(localized: "\(ByteCountFormatter.string(fromByteCount: model.relayVideoBytesThisPeriod, countStyle: .file)) received")
     }
 }

@@ -51,7 +51,6 @@ struct HostPickerView: View {
             .tint(ColorPalette.accent)
             .preferredColorScheme(.dark)
             .onChange(of: servers.wantsFocus, initial: true, focusServers)
-            .tabBarMinimizeOnScrollIfAvailable()
     }
 
     private var compactTabs: some View {
@@ -123,17 +122,6 @@ struct HostPickerView: View {
 // MARK: - The site
 
 /// The Mac app is not in the App Store, so this download is the only address that reaches it, and the phone app is empty without it. Named once so it agrees with the site, listing and docs.
-private extension View {
-    @ViewBuilder
-    func tabBarMinimizeOnScrollIfAvailable() -> some View {
-        if #available(iOS 26, *) {
-            self.tabBarMinimizeBehavior(.onScrollDown)
-        } else {
-            self
-        }
-    }
-}
-
 enum PeeringSite {
     static let download = URL(string: "https://getpeering.app/download")!
 
