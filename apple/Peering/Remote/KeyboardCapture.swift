@@ -85,6 +85,15 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
         return true
     }
 
+    /// An empty field asks no delegate about a backspace, so with no visible field to show the old text this was the only way to delete on the Mac past what was typed here.
+    override func deleteBackward() {
+        if text.isEmpty, markedTextRange == nil {
+            onDelete?(1)
+            return
+        }
+        super.deleteBackward()
+    }
+
     func textViewDidChange(_ textView: UITextView) {
         hint.isHidden = !textView.text.isEmpty
         invalidateIntrinsicContentSize()

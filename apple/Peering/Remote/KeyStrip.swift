@@ -1,7 +1,7 @@
 import RemoteCore
 import SwiftUI
 
-/// The keyboard bar's one scrolling row of Mac keys, in place of a text field: the iPhone keyboard types, and this sends what it has no key for.
+/// The Mac keys in the keyboard bar's scrolling row, in place of a text field: the iPhone keyboard types, and this sends what it has no key for.
 struct KeyStrip: View {
     enum Mode: CaseIterable {
         case keys, shortcuts, functionKeys
@@ -57,8 +57,7 @@ struct KeyStrip: View {
     private static let functionKeyCodes: [UInt16] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
+        HStack(spacing: 6) {
                 switch mode {
                 case .keys:
                     textKey("esc", keyCode: 53)
@@ -81,10 +80,7 @@ struct KeyStrip: View {
                         textKey("F\(index + 1)", keyCode: code)
                     }
                 }
-            }
-            .padding(.horizontal, 2)
         }
-        .scrollClipDisabled()
     }
 
     private func textKey(_ label: String, keyCode: UInt16, modifiers: Modifiers = []) -> some View {

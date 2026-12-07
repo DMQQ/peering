@@ -4,22 +4,22 @@ import SwiftUI
 import UIKit
 
 extension SessionSurface {
-    /// One row: the iPhone keyboard types into a hidden field, and the strip sends the keys it lacks. With the keyboard up the dock and rails are behind it, so this row is all there is to press.
+    /// One scrolling row: the iPhone keyboard types, deletes and returns through a hidden field, and the row sends the keys it lacks. With the keyboard up the dock and rails are behind it, so this row is all there is to press.
     var keyboardInputBar: some View {
         ZStack {
-            HStack(spacing: 8) {
-                compactCapButton(icon: "keyboard.chevron.compact.down", large: true) { model.showKeyboard = false }
-                    .accessibilityLabel("Hide keyboard")
-                dictationButton
-                KeyStrip(mode: keyStripMode) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
-                    .frame(maxWidth: .infinity)
-                compactCapButton(icon: keyStripMode.next.symbol, large: true) {
-                    withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
+            // Everything scrolls together: a fixed button beside a scrolling strip had keys sliding under it.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    compactCapButton(icon: "keyboard.chevron.compact.down", large: true) { model.showKeyboard = false }
+                        .accessibilityLabel("Hide keyboard")
+                    dictationButton
+                    compactCapButton(icon: keyStripMode.next.symbol, large: true) {
+                        withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
+                    }
+                    .accessibilityLabel(keyStripMode.next.name)
+                    KeyStrip(mode: keyStripMode) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
                 }
-                .accessibilityLabel(keyStripMode.next.name)
-                RepeatingDeleteKey(large: true) { model.handleBackspace() }
-                compactCapButton(icon: "return", filled: true, large: true) { model.pressReturn() }
-                    .accessibilityLabel("Enter")
+                .padding(.horizontal, 10)
             }
             .opacity(dictation.isActive ? 0 : 1)
             .allowsHitTesting(!dictation.isActive)
@@ -27,7 +27,6 @@ extension SessionSurface {
         }
         .background(alignment: .leading) { hiddenTypingField }
         .animation(Motion.settle, value: dictation.state)
-        .padding(.horizontal, 10)
         .padding(.vertical, deviceIsLandscape ? 8 : 10)
         .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
         .padding(.horizontal, ChromeMetrics.edgeInset)
