@@ -47,6 +47,7 @@ extension ClientSession {
         silenceRestartedAt = nil
         moveStartedAt = nil
         carriedOntoRelayAt = nil
+        pendingHandover = nil
         preparedRelay = nil
         videoChunks = VideoChunkReassembler()
         // A payload put back across two sessions would be made of two different Macs' pasteboards.
@@ -95,8 +96,11 @@ extension ClientSession {
         let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, picturesArriving: picturesArriving, now: now)
         let stallChanged = stalled != reportedStall
         reportedStall = stalled
+        let followed = HandoverReport.macFollowed(movedAt: carriedOntoRelayAt, lastReplyAt: lastControlReplyAt, lastPictureAt: lastPictureAt)
+        let handover = followed ? settleHandoverLocked(.followed, now: now) : moveWentUnanswered ? settleHandoverLocked(.unanswered, now: now) : nil
         lock.unlock()
         if stallChanged { emit(.linkStalled(stalled)) }
+        if let handover { emit(.handover(handover)) }
         if !picturesArriving { carryOverIfSilent(silentFor: silentSince.map { now - $0 }, now: now) }
         if moveWentUnanswered {
             clientSessionLog.error("the move onto the relay has had no answer from the Mac; redialling instead")

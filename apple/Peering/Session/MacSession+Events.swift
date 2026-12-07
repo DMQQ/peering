@@ -38,6 +38,11 @@ extension MacSession {
             movedToLAN = path == .lan
             // A session that began on the LAN and was carried onto the relay is a relayed session from here, for the chip and for the relay time it spends.
             if path == .relay, connectionPath == .lan { connectionPath = .relay }
+        case .handover(let report):
+            logEvent("Moved onto the relay: \(report.outcome.rawValue) after \(report.milliseconds) ms (\(report.trigger.rawValue))")
+            Analytics.networkHandover(report, interface: model.networkContext.interface, sessionRef: telemetry.sessionRef)
+        case .directProbeRefused(let spareIDs):
+            Analytics.directProbeRefused(spareIDs: spareIDs, interface: model.networkContext.interface, sessionRef: telemetry.sessionRef)
         case .directPath(let outcome):
             // The other half: `path` says where the picture is arriving when it works; this says what the attempt came to when it does not. Shown rather than logged because a failure has no note in the session log to find it in.
             directPathStatus = outcome

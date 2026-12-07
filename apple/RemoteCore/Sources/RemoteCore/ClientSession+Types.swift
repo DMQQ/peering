@@ -80,6 +80,10 @@ extension ClientSession {
         /// Which way the picture is now arriving, sent only when the direct path takes over or is given up; absence means the relay.
         case path(DatagramPath)
         case directPath(DirectPath)
+        /// How a move of a LAN session onto the relay ended, once per move.
+        case handover(HandoverReport)
+        /// quiche refused to validate a path the Mac had answered on, with this many of the Mac's connection ids left; once per session.
+        case directProbeRefused(spareIDs: Int)
     }
 
     /// Which way the picture is arriving, as this end observes it. Only this direction, since the Mac decides what to send from what it receives.

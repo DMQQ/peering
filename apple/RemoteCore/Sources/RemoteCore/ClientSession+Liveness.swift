@@ -96,7 +96,7 @@ extension ClientSession {
                     return
                 }
                 waited = true
-                if canCarry { self.carryOverToRelay() }
+                if canCarry { self.carryOverToRelay(trigger: .networkChange) }
                 clientSessionLog.notice("no answer yet; \(canCarry ? "carrying the session onto the relay and giving the move" : "giving the move under way", privacy: .public) \(Int(CarryOverPolicy.moveWindow), privacy: .public)s")
                 try? await Task.sleep(for: .seconds(CarryOverPolicy.moveWindow))
                 self.sendPing()

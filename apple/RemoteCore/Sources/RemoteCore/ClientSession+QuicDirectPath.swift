@@ -46,9 +46,11 @@ extension ClientSession {
             reportDirectPath(outcome)
         case .verdictDue:
             reportDirectPath(lock.withLock { reportedDirectPath }.verdict())
+        case .probeRefused(let spareIDs):
+            emit(.directProbeRefused(spareIDs: spareIDs))
         case .renewRelay:
             clientSessionLog.notice("path: asking the relay for a new route")
-            carryOverToRelay()
+            carryOverToRelay(trigger: nil)
         case .onPath(let path):
             let (changed, previous) = lock.withLock { () -> (Bool, DatagramPath?) in
                 let previous = reportedPath

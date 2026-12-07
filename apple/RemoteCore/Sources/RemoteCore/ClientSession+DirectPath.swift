@@ -105,7 +105,7 @@ extension ClientSession {
         }
         socket?.pathChanged()
         // A QUIC session with a mover handles the change itself; one that began on the LAN has none yet and is carried onto the relay.
-        if !hasMover, lock.withLock({ state == .ready }) { carryOverToRelay() }
+        if !hasMover, lock.withLock({ state == .ready }) { carryOverToRelay(trigger: .networkRestart) }
     }
 
     /// Measures the lane the picture is on, once a second. The control lane's figure is the relay's even when the picture is direct. Seals through ``sealOnVideoLane(kind:payload:)``: a second sealer would repeat nonces.

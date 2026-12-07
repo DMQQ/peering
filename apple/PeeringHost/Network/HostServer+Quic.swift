@@ -73,7 +73,7 @@ extension HostServer {
                 quicLog.notice("direct path: \(outcome.summary, privacy: .public)")
             case .verdictDue:
                 quicLog.notice("direct path: no answer within \(Int(ClientSession.DirectPath.verdictAfter), privacy: .public) seconds")
-            case .renewRelay:
+            case .renewRelay, .probeRefused:
                 break
             }
         }

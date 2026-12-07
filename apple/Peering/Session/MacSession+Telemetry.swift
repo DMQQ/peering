@@ -13,6 +13,8 @@ struct SessionTelemetry {
     var networkChangesAtStart = 0
     /// Set when a ready session drops and is being put back; the end is reported if the ladder gives up, and forgotten if it succeeds.
     var pendingEnd: SessionEndReason?
+    /// When the ready session last dropped, for the time it took to come back.
+    var droppedAt: Date?
     var endReported = false
     /// Whether a connected stretch is open, so closing it twice cannot count it twice.
     var isStretchOpen = false
@@ -62,6 +64,15 @@ extension MacSession {
         telemetry.pendingEnd = nil
         if hadBeenReady {
             telemetry.tally.noteReconnect()
+            if let droppedAt = telemetry.droppedAt {
+                telemetry.droppedAt = nil
+                Analytics.sessionRecovered(
+                    millisecondsToReady: Int(Date().timeIntervalSince(droppedAt) * 1000),
+                    path: (connectionPath ?? .lan).rawValue,
+                    reconnectAttempt: model.reconnectAttempt,
+                    sessionRef: telemetry.sessionRef
+                )
+            }
             return
         }
         telemetry.networkChangesAtStart = model.networkContext.pathChanges
@@ -98,6 +109,7 @@ extension MacSession {
             reportEnd(reason)
         } else {
             telemetry.pendingEnd = reason
+            telemetry.droppedAt = Date()
         }
     }
 

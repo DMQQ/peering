@@ -9,6 +9,8 @@ public final class QuicDirectPath: @unchecked Sendable {
         case verdictDue
         case onPath(ClientSession.DatagramPath)
         case renewRelay
+        /// quiche refused a probe; once per mover, with the peer's ids left.
+        case probeRefused(spareIDs: Int)
     }
 
     let roleName: String
@@ -19,6 +21,7 @@ public final class QuicDirectPath: @unchecked Sendable {
     let lock = NSLock()
     var policy: QuicDirectPathPolicy
     var lastHeartbeat: ContinuousClock.Instant?
+    private var reportedRefusal = false
     var lastSilenceNote: ContinuousClock.Instant?
 
     /// `restarts` is a counter the owner bumps when the network changes.
@@ -131,7 +134,12 @@ public final class QuicDirectPath: @unchecked Sendable {
             case .askRelay: asksRelay = true
             case .probe(let peer):
                 if let context, !context.connection.probePath(local: context.local, peer: peer) {
-                    lock.withLock { policy.probeRefused(peer, now: .now) }
+                    let firstRefusal = lock.withLock { () -> Bool in
+                        policy.probeRefused(peer, now: .now)
+                        defer { reportedRefusal = true }
+                        return !reportedRefusal
+                    }
+                    if firstRefusal { onChange(.probeRefused(spareIDs: context.connection.spareDestinationIDs)) }
                     directPathLog.info("(\(self.roleName, privacy: .public)) quiche refused to probe \(peer.description, privacy: .public), \(context.connection.spareDestinationIDs, privacy: .public) spare id(s)")
                 }
             case .echo(let peer): context?.echo(peer)

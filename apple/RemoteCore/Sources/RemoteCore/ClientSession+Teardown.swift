@@ -62,8 +62,10 @@ extension ClientSession {
         reportedPath = .relay
         pingTask?.cancel()
         pingTask = nil
+        let handover = settleHandoverLocked(.sessionEnded, now: Self.monotonicNow())
         let videoWatch = stopVideoWatchLocked()
         lock.unlock()
+        if let handover { emit(.handover(handover)) }
 
         previewRequests.failAll(.disconnected)
         videoWatch?.cancel()

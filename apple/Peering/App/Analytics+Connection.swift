@@ -18,6 +18,34 @@ extension Analytics {
         send("direct_path_resolved", ["outcome": outcome.outcomeName, "interface": interface, "path": path])
     }
 
+    /// One move of a LAN session onto the relay: what set it off, whether the Mac followed, and how long it took. `interface` is the phone's network after the move.
+    static func networkHandover(_ report: HandoverReport, interface: String, sessionRef: String) {
+        var properties: [String: Any] = [
+            "trigger": report.trigger.rawValue,
+            "outcome": report.outcome.rawValue,
+            "prepared_route": report.usedPreparedRoute,
+            "ms": report.milliseconds,
+            "interface": interface,
+            "session_ref": sessionRef,
+        ]
+        if let domain = report.errorDomain, let code = report.errorCode {
+            properties["error_domain"] = domain
+            properties["error_code"] = code
+            failed(NSError(domain: domain, code: code), in: .connection, context: ["step": "relay_route_for_handover"])
+        }
+        send("network_handover", properties)
+    }
+
+    /// quiche would not validate a path the Mac had answered on. `spare_ids` near zero means the connection ran out of the Mac's ids.
+    static func directProbeRefused(spareIDs: Int, interface: String, sessionRef: String) {
+        send("direct_probe_refused", ["spare_ids": spareIDs, "interface": interface, "session_ref": sessionRef])
+    }
+
+    /// A ready session that dropped and came back on its own: the time the person spent looking at Reconnecting.
+    static func sessionRecovered(millisecondsToReady: Int, path: String, reconnectAttempt: Int, sessionRef: String) {
+        send("session_recovered", ["ms_to_ready": millisecondsToReady, "path": path, "reconnect_attempt": reconnectAttempt, "session_ref": sessionRef])
+    }
+
     /// `first_picture_ms` is absent when no picture ever arrived, which on a relayed session is how a network blocking video shows up. `end_reason` and the tallies come from ``ConnectionTelemetry/endProperties(reason:durationSeconds:reconnects:videoBytes:droppedFrames:)``.
     static func sessionEnded(path: String, video: VideoDeliveryRecord?, telemetry: [String: any Sendable]) {
         clearSessionPath()
