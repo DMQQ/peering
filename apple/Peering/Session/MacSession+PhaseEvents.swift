@@ -135,6 +135,7 @@ extension MacSession {
             if let data = try? JSONEncoder().encode(model.lastConnectedAt) {
                 UserDefaults.standard.set(data, forKey: "hostLastConnectedAt")
             }
+            model.publishKnownMacs()
         }
     }
 

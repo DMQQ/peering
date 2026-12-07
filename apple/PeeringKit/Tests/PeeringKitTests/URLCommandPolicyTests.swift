@@ -23,6 +23,19 @@ struct URLCommandPolicyTests {
         #expect(parse("peering://chat?id=nope") == nil)
     }
 
+    @Test func anUnlockLinkNeedsAHost() {
+        #expect(parse("peering://unlock?host=abc") == .unlock(hostID: "abc"))
+        #expect(parse("peering://unlock") == nil)
+        #expect(parse("peering://unlock?host=") == nil)
+    }
+
+    @Test func anUnlockLinkAsksOnlyWhenASessionIsLive() {
+        let command = URLCommand.unlock(hostID: "abc")
+        #expect(URLCommandPolicy.decide(command, isLocked: false, hasLiveSession: false, hasLiveShells: false) == .run)
+        #expect(URLCommandPolicy.decide(command, isLocked: false, hasLiveSession: true, hasLiveShells: false) == .confirm)
+        #expect(URLCommandPolicy.decide(command, isLocked: true, hasLiveSession: false, hasLiveShells: false) == .holdUntilUnlock)
+    }
+
     @Test func ignoresOtherSchemesAndHosts() {
         #expect(parse("https://example.com/disconnect") == nil)
         #expect(parse("peering://format-disk") == nil)

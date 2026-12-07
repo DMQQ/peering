@@ -43,6 +43,7 @@ struct SessionSurface: View {
     @State var showsKeyboardBar = false
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
+    @AppStorage(PreferenceKeys.usesMacKeyboard) var usesMacKeyboard = true
     @State var panAnimation: Task<Void, Never>?
     @State var panFollowsKeyboard = false
     /// How far the picture is moved up for the open keyboard, given back when it closes.
@@ -156,6 +157,7 @@ struct SessionSurface: View {
         }
         // The keyboard must not resize the picture: a shrinking view moves every control being aimed at.
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .macUnlockSheet()
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
                   let screen = DeviceScene.window?.screen
@@ -170,8 +172,10 @@ struct SessionSurface: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
-                keyboardInputBar
-                    .transition(.blurReplace(.downUp))
+                Group {
+                    if usesMacKeyboard { macKeyboardBar } else { keyboardInputBar }
+                }
+                .transition(.blurReplace(.downUp))
             }
         }
         .onChange(of: model.hostPointer) { _, reported in

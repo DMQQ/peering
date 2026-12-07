@@ -76,6 +76,8 @@ final class URLCommandRouter {
             model.disconnect()
         case .endShells:
             servers.closeAllShells()
+        case .unlock(let hostID):
+            model.requestUnlock(hostID: hostID)
         }
     }
 
@@ -83,7 +85,7 @@ final class URLCommandRouter {
         switch confirming {
         case .endShells: return String(localized: "Close all shells?")
         case .openHost: return String(localized: "Open this Mac?")
-        case .connect: return String(localized: "Connect to a Mac?")
+        case .connect, .unlock: return String(localized: "Connect to a Mac?")
         default: return String(localized: "End this session?")
         }
     }
@@ -91,14 +93,14 @@ final class URLCommandRouter {
     var confirmationMessage: String {
         switch confirming {
         case .endShells: return String(localized: "Every open shell on this phone will be closed.")
-        case .openHost, .connect: return String(localized: "A link asked Peering to connect to a Mac. Continue only if you opened it yourself.")
+        case .openHost, .connect, .unlock: return String(localized: "A link asked Peering to connect to a Mac. Continue only if you opened it yourself.")
         default: return String(localized: "You will be disconnected from your Mac.")
         }
     }
 
     var confirmationButton: String {
         switch confirming {
-        case .openHost, .connect: return String(localized: "Connect")
+        case .openHost, .connect, .unlock: return String(localized: "Connect")
         default: return String(localized: "End")
         }
     }
@@ -106,7 +108,7 @@ final class URLCommandRouter {
     /// Ending is destructive; connecting is not.
     var confirmationIsDestructive: Bool {
         switch confirming {
-        case .openHost, .connect: return false
+        case .openHost, .connect, .unlock: return false
         default: return true
         }
     }

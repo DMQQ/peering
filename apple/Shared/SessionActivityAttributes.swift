@@ -31,6 +31,8 @@ nonisolated enum SharedStore {
     struct KnownMac: Codable, Identifiable, Hashable {
         let id: String
         let name: String
+        /// Optional so a list written by an older build still decodes.
+        var lastConnected: Date? = nil
     }
 
     /// Paired Macs, most recently used first; the widget only has room for a few and takes the order as given.

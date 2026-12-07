@@ -37,7 +37,11 @@ extension SessionModel {
             (lastConnectedAt[$0] ?? .distantPast) > (lastConnectedAt[$1] ?? .distantPast)
         }
         SharedStore.knownMacs = ordered.map {
-            SharedStore.KnownMac(id: $0, name: displayName(forHostID: $0) ?? String(localized: "A Mac"))
+            SharedStore.KnownMac(
+                id: $0,
+                name: displayName(forHostID: $0) ?? String(localized: "A Mac"),
+                lastConnected: lastConnectedAt[$0]
+            )
         }
         WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
     }

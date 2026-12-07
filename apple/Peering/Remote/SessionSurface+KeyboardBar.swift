@@ -50,6 +50,7 @@ extension SessionSurface {
                     compactCapButton(icon: "keyboard.chevron.compact.down") { model.showKeyboard = false }
                         .accessibilityLabel("Hide keyboard")
                 }
+                macKeyboardButton
                 dictationButton
                 keyboardField
                 if shortcutsCollapsed {
@@ -66,7 +67,7 @@ extension SessionSurface {
     }
 
     @ViewBuilder
-    private var dictationOverlay: some View {
+    var dictationOverlay: some View {
         switch dictation.state {
         case .listening, .finishing, .stopped:
             DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() })
@@ -115,6 +116,21 @@ extension SessionSurface {
     private func toggleShortcuts() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         withAnimation(Motion.settle) { shortcutsExpanded.toggle() }
+    }
+
+    private var macKeyboardButton: some View {
+        Button {
+            withAnimation(Motion.settle) { usesMacKeyboard = true }
+        } label: {
+            Image(systemName: "command")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .glassSurface(in: Circle(), interactive: true)
+                .contentShape(Circle())
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
+        .accessibilityLabel(String(localized: "Switch to the Mac keyboard"))
     }
 
     private var dictationButton: some View {

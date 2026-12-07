@@ -46,44 +46,53 @@ struct HomeScreenWidgetPreview: View {
     }
 
     private var small: some View {
-        VStack(spacing: 7 * unit) {
-            Image(systemName: "display")
-                .font(.system(size: 27 * unit, weight: .medium))
+        VStack(alignment: .leading, spacing: 0) {
+            Image(systemName: "desktopcomputer")
+                .font(.system(size: 22 * unit))
+            Spacer(minLength: 4 * unit)
             Text(primaryName)
-                .font(.system(size: 17 * unit, weight: .semibold))
+                .font(.system(size: 15 * unit, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
-            Text("Tap to connect")
-                .font(.system(size: 11 * unit))
-                .foregroundStyle(.secondary)
+            statusLine
+            Spacer(minLength: 6 * unit)
+            capsule(fullWidth: true)
         }
-        .frame(width: smallSide, height: smallSide)
+        .padding(15 * unit)
+        .frame(width: smallSide, height: smallSide, alignment: .leading)
         .widgetPreviewSurface(radius: 24 * unit)
     }
 
     private var medium: some View {
-        VStack(alignment: .leading, spacing: 8 * unit) {
-            HStack(spacing: 5 * unit) {
-                Image(systemName: "display")
-                    .font(.system(size: 10 * unit, weight: .medium))
-                Text("PEERING")
-                    .font(.system(size: 10 * unit, weight: .semibold, design: .rounded))
-                    .tracking(1 * unit)
-                Spacer()
-            }
-            .foregroundStyle(.secondary)
-
-            ForEach(Array(displayedNames.enumerated()), id: \.offset) { _, name in
-                HStack(spacing: 8 * unit) {
-                    Image(systemName: "macbook")
-                        .font(.system(size: 13 * unit, weight: .medium))
-                    Text(name)
-                        .font(.system(size: 13 * unit, weight: .medium))
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10 * unit) {
+                Image(systemName: "desktopcomputer")
+                    .font(.system(size: 24 * unit))
+                VStack(alignment: .leading, spacing: 2 * unit) {
+                    Text(displayedNames[0])
+                        .font(.system(size: 15 * unit, weight: .semibold))
                         .lineLimit(1)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10 * unit, weight: .semibold))
-                        .foregroundStyle(.tertiary)
+                    statusLine
+                }
+                Spacer(minLength: 6 * unit)
+                capsule(fullWidth: false)
+            }
+            if displayedNames.count > 1 {
+                Divider().padding(.vertical, 9 * unit)
+                ForEach(Array(displayedNames.dropFirst().prefix(2).enumerated()), id: \.offset) { _, name in
+                    HStack(spacing: 8 * unit) {
+                        Image(systemName: "desktopcomputer")
+                            .font(.system(size: 13 * unit))
+                        Text(name)
+                            .font(.system(size: 13 * unit, weight: .medium))
+                            .lineLimit(1)
+                        Spacer()
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 10 * unit, weight: .semibold))
+                            .frame(width: 24 * unit, height: 24 * unit)
+                            .background(.fill.secondary, in: Circle())
+                    }
+                    .padding(.bottom, 5 * unit)
                 }
             }
         }
@@ -94,6 +103,25 @@ struct HomeScreenWidgetPreview: View {
             alignment: .topLeading
         )
         .widgetPreviewSurface(radius: 24 * unit)
+    }
+
+    private var statusLine: some View {
+        HStack(spacing: 4 * unit) {
+            Image(systemName: "circle")
+                .font(.system(size: 7 * unit, weight: .bold))
+            Text("Last connected")
+        }
+        .font(.system(size: 11 * unit))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+    }
+
+    private func capsule(fullWidth: Bool) -> some View {
+        Text("Connect")
+            .font(.system(size: 13 * unit, weight: .semibold))
+            .padding(.horizontal, 14 * unit)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 30 * unit)
+            .background(.fill.secondary, in: Capsule())
     }
 
     private var displayedNames: [String] {

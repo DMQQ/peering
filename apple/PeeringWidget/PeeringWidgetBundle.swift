@@ -4,7 +4,7 @@ import WidgetKit
 @main
 struct PeeringWidgetBundle: WidgetBundle {
     var body: some Widget {
-        QuickConnectWidget()
+        MacsWidget()
         AgentsWidget()
         ApprovalsWidget()
         RoutinesWidget()
