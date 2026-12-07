@@ -45,26 +45,25 @@ struct OnboardingView: View {
             TopGlow()
 
             VStack(spacing: 0) {
-                TabView(selection: $index) {
-                    ForEach(Array(Self.pages.enumerated()), id: \.offset) { offset, page in
-                        pageView(page, at: offset).tag(offset)
-                    }
+                ZStack {
+                    pageView(Self.pages[index], at: index)
+                        .id(index)
+                        .transition(Self.pageZoom)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
                 .background { wordsRuler }
-                // Inside the pages so it keeps the swipe area: beside them, the frame would take the top two thirds of the screen out of the gesture.
                 .overlay(alignment: .top) { stage }
 
                 indicator
                 actions
             }
-
-            if !showsPlans, !isLast {
-                SkipButton(action: skip)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            }
         }
     }
+
+    /// Pages only go forward: the leaving one grows and fades as if passed through, the arriving one grows in from a little smaller.
+    static let pageZoom: AnyTransition = .asymmetric(
+        insertion: .scale(scale: 0.9).combined(with: .opacity),
+        removal: .scale(scale: 1.08).combined(with: .opacity)
+    )
 
     @ViewBuilder
     func pageView(_ page: Page, at offset: Int) -> some View {
@@ -171,7 +170,7 @@ struct OnboardingView: View {
         .padding(.bottom, 6)
     }
 
-    /// It costs the page 22% of its brightness (see ``Sheen/paint``), and is drawn only on the page being looked at: the `TabView` builds neighbours too.
+    /// It costs the page 22% of its brightness (see ``Sheen/paint``).
     func heading(_ title: String, lit: Bool) -> some View {
         Text(title)
             .font(DisplayFont.display(.largeTitle))
@@ -233,16 +232,6 @@ struct OnboardingView: View {
         if case .plans = Self.pages[index].content { true } else { false }
     }
 
-    private static var plansIndex: Int {
-        pages.firstIndex { if case .plans = $0.content { true } else { false } } ?? pages.count - 1
-    }
-
-    /// Skipping still passes the plans, then lands on the Mac install step rather than leaving onboarding.
-    func skip() {
-        Analytics.onboardingSkipped(atPage: index)
-        withAnimation(Motion.settle) { index = store.isPro ? Self.pages.count - 1 : Self.plansIndex }
-    }
-
     var showsPlans: Bool { isPlansPage && !store.isPro }
 
     var primaryTitle: String {
@@ -268,7 +257,6 @@ struct OnboardingView: View {
         }
     }
 
-    /// A page swiped in was already seen arriving under the finger, so its contents are left alone; a page the button moves to brings its contents up afterwards.
     func advance() {
         guard !isLast else {
             Analytics.onboardingCompleted()

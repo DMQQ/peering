@@ -10,12 +10,11 @@ extension OnboardingView {
             TopGlow()
 
             VStack(spacing: 0) {
-                TabView(selection: $index) {
-                    ForEach(Array(Self.pages.enumerated()), id: \.offset) { offset, page in
-                        regularWidthPage(page, at: offset).tag(offset)
-                    }
+                ZStack {
+                    regularWidthPage(Self.pages[index], at: index)
+                        .id(index)
+                        .transition(Self.pageZoom)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
                 .overlay { regularWidthStage }
 
                 indicator
@@ -24,11 +23,6 @@ extension OnboardingView {
                     .frame(maxWidth: 460)
             }
             .frame(maxWidth: 1180)
-
-            if !showsPlans, !isLast {
-                SkipButton(action: skip)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            }
         }
     }
 

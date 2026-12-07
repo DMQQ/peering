@@ -63,10 +63,6 @@ enum Analytics {
         send("onboarding_completed", [:])
     }
 
-    static func onboardingSkipped(atPage page: Int) {
-        send("onboarding_skipped", ["page": String(page)])
-    }
-
     static func onboardingPage(_ page: Int) {
         send("onboarding_page_viewed", ["page": String(page)])
     }

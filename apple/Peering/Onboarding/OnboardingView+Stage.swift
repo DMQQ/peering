@@ -8,7 +8,7 @@ extension OnboardingView {
 
     /// The plans page has no device to size, so its words are not held to the shared height.
     ///
-    /// Every page holds its words to the tallest block any page has. A paged `TabView` builds only neighbours, so measuring pages as they are visited gave a new answer on every swipe and a device that changed size; all blocks are measured in one hidden background stack (hidden, not removed, so it still has a height).
+    /// Every page holds its words to the tallest block any page has. Only the current page is built, so measuring pages as they are visited gave a new answer on every page; all blocks are measured in one hidden background stack (hidden, not removed, so it still has a height).
     static var measuredPages: [Page] {
         Self.pages.filter { $0.content.wordsAreHeld }
     }
@@ -166,7 +166,7 @@ extension OnboardingView {
     var deviceScreen: some View {
         screen(for: index)
             .id(index)
-            .transition(.opacity)
+            .transition(Self.pageZoom)
     }
 
     /// The pair's companion and the second page's screenshot are both `AppConnect`, so the picture does not change as the phone grows out of the pair.
@@ -185,11 +185,11 @@ extension OnboardingView {
         case .feature(let icon, let screenshot, let tabletScreenshot):
             picture(icon: icon, screenshot: tabletScreenshot ?? screenshot)
                 .id(index)
-                .transition(.opacity)
+                .transition(Self.pageZoom)
         case .notification:
             NotificationBanner()
                 .id(index)
-                .transition(.opacity)
+                .transition(Self.pageZoom)
         case .plans:
             Color.black
         }
