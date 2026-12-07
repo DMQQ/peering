@@ -54,12 +54,12 @@ struct HomeTab: View {
                                 width: min(geometry.size.width, contentMaxWidth),
                                 height: geometry.size.height
                             ))
+                            .connectEntrance(visible: sectionsVisible, reduceMotion: reduceMotion)
 
                             if showsUnacknowledgedFailure {
                                 connectionFailureCard
                                     .connectEntrance(
                                         visible: sectionsVisible,
-                                        delay: 0,
                                         reduceMotion: reduceMotion
                                     )
                             }
@@ -68,7 +68,6 @@ struct HomeTab: View {
                                 identityFailureCard(failure)
                                     .connectEntrance(
                                         visible: sectionsVisible,
-                                        delay: 0.04,
                                         reduceMotion: reduceMotion
                                     )
                             }
@@ -77,7 +76,6 @@ struct HomeTab: View {
                                 pinsUnreadableCard
                                     .connectEntrance(
                                         visible: sectionsVisible,
-                                        delay: 0.05,
                                         reduceMotion: reduceMotion
                                     )
                             }
@@ -85,14 +83,12 @@ struct HomeTab: View {
                             resumeCard
                                 .connectEntrance(
                                     visible: sectionsVisible,
-                                    delay: 0.06,
                                     reduceMotion: reduceMotion
                                 )
 
                             ChatBoardSummary()
                                 .connectEntrance(
                                     visible: sectionsVisible,
-                                    delay: 0.07,
                                     reduceMotion: reduceMotion
                                 )
 
@@ -100,7 +96,6 @@ struct HomeTab: View {
                                 firstPairingCard
                                     .connectEntrance(
                                         visible: sectionsVisible,
-                                        delay: 0.08,
                                         reduceMotion: reduceMotion
                                     )
                                     .tourAnchor(.connectFirstPairing)
@@ -109,19 +104,16 @@ struct HomeTab: View {
                             connectionsSection
                                 .connectEntrance(
                                     visible: sectionsVisible,
-                                    delay: 0.12,
                                     reduceMotion: reduceMotion
                                 )
                             RelayAllowanceCard()
                                 .connectEntrance(
                                     visible: sectionsVisible,
-                                    delay: 0.15,
                                     reduceMotion: reduceMotion
                                 )
                             securityCard
                                 .connectEntrance(
                                     visible: sectionsVisible,
-                                    delay: 0.18,
                                     reduceMotion: reduceMotion
                                 )
                         }

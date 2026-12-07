@@ -7,15 +7,9 @@ import UIKit
 
 extension View {
     /// Late enough after the card above to be seen arriving, so the arrival reads downward.
-    func connectEntrance(visible: Bool, delay: Double, reduceMotion: Bool) -> some View {
+    func connectEntrance(visible: Bool, reduceMotion: Bool) -> some View {
         opacity(visible ? 1 : 0)
-            .offset(y: visible || reduceMotion ? 0 : 14)
-            .animation(
-                reduceMotion
-                    ? nil
-                    : Motion.arrive.delay(delay),
-                value: visible
-            )
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: visible)
     }
 }
 
@@ -111,35 +105,23 @@ extension HomeTab {
         Hero.restTracking + (Hero.openTracking - Hero.restTracking) * (1 - heroTravel)
     }
 
+    /// The header opens at rest and the whole screen fades in once per launch; the tab is rebuilt on return from a session.
     func runEntrance() {
         guard !entranceStarted else { return }
         entranceStarted = true
+        markZoom = 1
+        titleReveal = 1
+        heroTravel = 1
+        heroRise = 1
         let alreadyPlayed = Self.entranceHasPlayed
         Self.entranceHasPlayed = true
         guard !reduceMotion, !alreadyPlayed else {
-            markZoom = 1
-            titleReveal = 1
-            heroTravel = 1
-            heroRise = 1
             sectionsVisible = true
             return
         }
-
-        // Four beats so each thing is seen arriving. Every one is `Motion.arrive`, critically damped: a spring with give would overshoot over a long travel with six cards animating beneath it.
-        // The third beat gives the leftward and upward travel different curves, so the mark's path is a curve.
         Task {
-            try? await Task.sleep(for: .milliseconds(100))
-            withAnimation(Motion.arrive) { markZoom = 1 }
-
-            try? await Task.sleep(for: .milliseconds(520))
-            withAnimation(Motion.arrive) { titleReveal = 1 }
-
-            try? await Task.sleep(for: .milliseconds(600))
-            withAnimation(Motion.travel) { heroTravel = 1 }
-            withAnimation(Motion.rise) { heroRise = 1 }
-
-            try? await Task.sleep(for: .milliseconds(620))
-            withAnimation(Motion.arrive) { sectionsVisible = true }
+            try? await Task.sleep(for: .milliseconds(50))
+            sectionsVisible = true
         }
     }
 
