@@ -159,9 +159,9 @@ extension HostModel {
             while !Task.isCancelled {
                 guard let self else { return }
 
-                // Every thirtieth tick, so an abandoned session has a believable end time.
+                // Every sixtieth tick, so an abandoned session has a believable end time.
                 ticks += 1
-                if ticks % 30 == 0 { self.touchOpenSessions() }
+                if ticks % 60 == 0 { self.touchOpenSessions() }
 
                 let notice = self.screenNotice()
                 // Also when a phone joins: notices are sent only on change.
@@ -177,7 +177,8 @@ extension HostModel {
                         self.record("Screen visible again")
                     }
                 }
-                try? await Task.sleep(for: .seconds(2))
+                // One second: a lock reached the phone after its password field did, and the keyboard opened before the unlock sheet.
+                try? await Task.sleep(for: .seconds(1))
             }
         }
     }

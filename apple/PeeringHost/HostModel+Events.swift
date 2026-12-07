@@ -41,7 +41,10 @@ extension HostModel {
             let input = self.input
             textFocusWatcher.start(
                 transform: { input.transform },
-                onChange: { [weak server] focus in server?.broadcastTextFocus(focus) },
+                // The lock screen's password field is not one to open the phone's keyboard for: the lock notice comes up to a poll later, and the phone's unlock sheet handles it.
+                onChange: { [weak server] focus in
+                    server?.broadcastTextFocus(HostModel.isScreenLocked ? TextFocus(isEditable: false) : focus)
+                },
                 onField: { [weak server] state in server?.broadcastFieldState(state) }
             )
             pointerWatcher.start(
