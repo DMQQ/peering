@@ -58,7 +58,8 @@ extension ClientSession {
                 if path == .relay {
                     let now = Self.monotonicNow()
                     silenceRestartedAt = now
-                    if CarryOverPolicy.isMoving(startedAt: moveStartedAt, now: now) { carriedOntoRelayAt = now }
+                    // Only a move off the LAN: a direct path falling back to a relay route the Mac already uses is not one it has to follow.
+                    if previous == .lan, CarryOverPolicy.isMoving(startedAt: moveStartedAt, now: now) { carriedOntoRelayAt = now }
                 }
                 return (true, previous)
             }

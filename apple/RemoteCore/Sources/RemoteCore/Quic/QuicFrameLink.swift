@@ -271,8 +271,6 @@ public final class QuicFrameLink: @unchecked Sendable {
     private func reportPathEvents(on connection: QuicConnection) {
         let events = connection.pathEvents()
         guard !events.isEmpty else { return }
-        // Each move retires a connection id; without fresh ones the next probe is refused.
-        connection.issueSpareConnectionIDs()
         let handler = lock.withLock { _onPathEvent }
         for event in events { handler?(event) }
     }

@@ -14,6 +14,8 @@ private final class SimulatedNetwork {
     let relayAddress = QuicAddress(host: "203.0.113.1", port: 20_190)!
     let directAddress = QuicAddress(host: "198.51.100.7", port: 51_517)!
     var lossEvery: Int?
+    /// Addresses whose packets go nowhere, like a Mac's LAN address seen from cellular.
+    var unreachable: Set<QuicAddress> = []
     private var sentCount = 0
     var arrived: (phone: [Frame], mac: [Frame]) = ([], [])
     private(set) var lastPhoneDestination: QuicAddress?
@@ -33,7 +35,7 @@ private final class SimulatedNetwork {
     /// One round: the phone's packets to the Mac, then the Mac's back, then any timers that are due.
     func step() throws {
         phone.writeUnsent()
-        for packet in phone.connection.outgoing() where !dropsThis() {
+        for packet in phone.connection.outgoing() where !unreachable.contains(packet.destination) && !dropsThis() {
             lastPhoneDestination = packet.destination
             if mac == nil {
                 mac = QuicSession(connection: try QuicConnection.accept(local: packet.destination, peer: phoneAddress, configuration: macConfiguration), isClient: false)
@@ -186,6 +188,21 @@ extension ClientPairingTests {
                 #expect(network.phone.connection.probePath(local: local, peer: QuicAddress(host: "192.168.1.20", port: 51_515)!))
                 #expect(network.phone.connection.probePath(local: local, peer: QuicAddress(host: "10.235.0.2", port: 51_515)!))
                 #expect(network.phone.connection.probePath(local: local, peer: network.directAddress))
+            }
+        }
+
+        @Test("probing an address quiche already knows spends no second id, so repeat rounds cannot run the spares out")
+        func aRepeatProbeSpendsNoNewID() async throws {
+            try await withNetwork { network, _, _ in
+                let local = QuicAddress(host: "10.0.0.2", port: 40_000)!
+                let dead = QuicAddress(host: "192.168.1.20", port: 51_515)!
+                network.unreachable = [dead]
+                try network.run(until: { network.phone.connection.spareDestinationIDs >= 3 })
+                let spares = network.phone.connection.spareDestinationIDs
+                #expect(network.phone.connection.probePath(local: local, peer: dead))
+                try network.run(until: { false }, within: 0.3)
+                #expect(network.phone.connection.probePath(local: local, peer: dead))
+                #expect(network.phone.connection.spareDestinationIDs == spares - 1)
             }
         }
 

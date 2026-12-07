@@ -39,7 +39,10 @@ public final class QuicEndpoint: @unchecked Sendable {
     public var onClosed: (@Sendable (QuicConnection) -> Void)?
     private var reportedClosed = false
     private var lastHeard: ContinuousClock.Instant?
-    private var probeReplies: [QuicAddress] = []
+    /// Answered addresses, a set so a flood of answers between two looks holds one entry each.
+    private var probeReplies: Set<QuicAddress> = []
+    /// The last few questions per address: one is sent every quarter second and a relay-length round trip answers an earlier one.
+    private var probeQuestions: [QuicAddress: [Data]] = [:]
     private var lastHeardFromRelay: ContinuousClock.Instant?
     private var lastHeardFromElsewhere: ContinuousClock.Instant?
     /// The last address other than the relay a packet came from, logged once per change: the sign a direct path's packets get through.
@@ -120,13 +123,16 @@ public final class QuicEndpoint: @unchecked Sendable {
     /// A question to `address` that the Mac answers from the socket it arrives on, so an answer proves the route both ways. Call on `queue`.
     func sendProbe(to address: QuicAddress) {
         guard !closed else { return }
-        write(DirectProbe.request(), to: address)
+        let question = DirectProbe.request()
+        probeQuestions[address, default: []].append(question)
+        probeQuestions[address] = probeQuestions[address]?.suffix(4)
+        write(question, to: address)
     }
 
     /// Where answers came from since the last call. Call on `queue`.
     func takeProbeReplies() -> [QuicAddress] {
         defer { probeReplies = [] }
-        return probeReplies
+        return Array(probeReplies)
     }
 
     /// One byte to `address`: no QUIC stack reads it, but it opens this end's NAT to that address, so the peer's packets are let in. Call on `queue`.
@@ -202,7 +208,8 @@ public final class QuicEndpoint: @unchecked Sendable {
             guard read > 0 else { break }
             let from = QuicAddress(storage: storage, length: length)
             if buffer[0] == 0, DirectProbe.isReply(Data(buffer[0..<read])) {
-                probeReplies.append(from)
+                let reply = Data(buffer[0..<read])
+                if probeQuestions[from]?.contains(where: { DirectProbe.reply(reply, answers: $0) }) == true { probeReplies.insert(from) }
                 continue
             }
             if connection == nil {

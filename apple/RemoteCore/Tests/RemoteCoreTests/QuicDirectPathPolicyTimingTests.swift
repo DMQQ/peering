@@ -39,4 +39,33 @@ struct QuicDirectPathPolicyTimingTests {
         _ = policy.peerAddressAnswered(peer)
         #expect(policy.interval == DirectPathSchedule.fastInterval)
     }
+
+    @Test("a probe quiche refused is asked again a second later, not abandoned for the session")
+    func aRefusedProbeIsRetried() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        _ = policy.peerAddressAnswered(peer)
+        #expect(policy.echoAnswered(peer, now: start) == [.probe(peer)])
+        policy.probeRefused(peer, now: start)
+        #expect(!policy.tick(now: start + .milliseconds(500), silence: nil).contains(.probe(peer)))
+        #expect(policy.tick(now: start + .milliseconds(1100), silence: nil).contains(.probe(peer)))
+    }
+
+    @Test("a NAT that names a new port on every ask restarts the fast rounds once, not for ever")
+    func fastRoundsRestartOnce() {
+        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        for _ in 0..<20 { _ = policy.tick(now: start, silence: nil) }
+        _ = policy.peerAddressAnswered(peer)
+        #expect(policy.interval == DirectPathSchedule.fastInterval)
+        for _ in 0..<20 { _ = policy.tick(now: start, silence: nil) }
+        _ = policy.peerAddressAnswered(QuicAddress(host: "203.0.113.7", port: 50_123)!)
+        #expect(policy.interval == DirectPathSchedule.slowInterval)
+    }
+
+    @Test("an echo answer counts only when it carries back the question's random tail")
+    func echoAnswersMatchTheirQuestion() throws {
+        let question = DirectProbe.request()
+        let answer = try #require(DirectProbe.reply(to: question))
+        #expect(DirectProbe.reply(answer, answers: question))
+        #expect(!DirectProbe.reply(answer, answers: DirectProbe.request()))
+    }
 }

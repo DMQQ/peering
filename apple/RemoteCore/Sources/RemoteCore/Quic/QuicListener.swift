@@ -244,12 +244,12 @@ public final class QuicListener: @unchecked Sendable {
         }
     }
 
-    /// Picks up ids issued since the last look (the spares a migration will use).
+    /// Picks up ids issued since the last look (the spares a migration will use) and drops the ones the peer retired.
     private func registerIDs(of entry: Entry, key: ObjectIdentifier) {
-        let ids = entry.connection.sourceIDs
-        guard ids.count != entry.ids.count else { return }
+        guard case let ids = Set(entry.connection.sourceIDs), ids != entry.ids else { return }
+        for id in entry.ids.subtracting(ids) where byID[id] == key { byID[id] = nil }
         for id in ids { byID[id] = key }
-        entry.ids.formUnion(ids)
+        entry.ids = ids
     }
 
     private func flush(_ entry: Entry) {

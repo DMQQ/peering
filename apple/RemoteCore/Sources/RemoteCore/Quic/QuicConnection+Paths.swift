@@ -10,9 +10,17 @@ extension QuicConnection {
         case closed(local: QuicAddress, peer: QuicAddress)
     }
 
-    /// Gives the peer spare connection ids, so either end can move to a new path: quiche refuses to probe one without a fresh id (`OutOfIdentifiers`). Each one is added to ``sourceIDs``, which a listener routes by.
+    /// Gives the peer spare connection ids, so either end can move to a new path: quiche refuses to probe one without a fresh id (`OutOfIdentifiers`). Each one is added to ``sourceIDs``, which a listener routes by, and ids the peer has retired are dropped from it.
+    /// Cheap when there is nothing to do, so it runs on every activity: a peer retiring an id raises no path event here.
     public func issueSpareConnectionIDs() {
         lock.withLock {
+            var retired: UnsafePointer<UInt8>?
+            var retiredLength = 0
+            while quiche_conn_retired_scid_next(connection, &retired, &retiredLength), let retired {
+                let id = Data(bytes: retired, count: retiredLength)
+                _sourceIDs.removeAll { $0 == id }
+            }
+            guard quiche_conn_is_established(connection) else { return }
             while quiche_conn_scids_left(connection) > 0 {
                 let id = Self.randomConnectionID()
                 let resetToken = Self.randomConnectionID()

@@ -32,9 +32,10 @@ public struct QuicDirectPathPolicy: Sendable {
     static let relayStillSilentAfterFallback: Duration = .milliseconds(1500)
     /// A new relay route costs an allocation, so one is not asked for again within this.
     static let renewCooldown: Duration = .seconds(5)
-    /// A Mac from before the echo existed never answers it. Without an answer from anywhere this long after the attempt began, addresses are validated by quiche as they always were, still resting after a failure.
     /// An address that failed validation is left alone this long. Trap: probing it again every few seconds, as the slow schedule does, wedged the sender of the connection for ~15 s a time after the fourth or so repeat (reproduced on loopback with a dead address; one re-probe, or none, never did), killing a session whose live path was fine. On LTE the Mac's LAN address fails every time.
     static let probeCooldownAfterFailure: Duration = .seconds(60)
+    /// quiche refused a probe (no spare id yet, usually): asked again after this, not every tick.
+    static let probeRetryAfterRefusal: Duration = .seconds(1)
 
     public let role: Role
     public let relay: QuicAddress
@@ -55,6 +56,9 @@ public struct QuicDirectPathPolicy: Sendable {
     private var echoed: Set<QuicAddress> = []
     /// Addresses quiche is validating now, so one answer does not start a second probe.
     private var probing: Set<QuicAddress> = []
+    private var refusedAt: [QuicAddress: ContinuousClock.Instant] = [:]
+    /// Whether this attempt has had its fast rounds restarted for a newly named address; once only, since a NAT that names a new port on every ask would otherwise keep them going all session.
+    private var hurried = false
     /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
     public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, now: ContinuousClock.Instant = .now) {
         self.role = role
@@ -114,7 +118,7 @@ public struct QuicDirectPathPolicy: Sendable {
     private mutating func probeActions(for targets: [QuicAddress], now: ContinuousClock.Instant) -> [Action] {
         var actions: [Action] = []
         // Only an address that answered the echo is probed: one that stays silent would stall the live path (see ``DirectProbe``).
-        for address in targets where !probing.contains(address) {
+        for address in targets where !probing.contains(address) && !refusedRecently(address, now: now) {
             if echoed.contains(address) {
                 probing.insert(address)
                 actions.append(.probe(address))
@@ -129,9 +133,19 @@ public struct QuicDirectPathPolicy: Sendable {
     public mutating func echoAnswered(_ address: QuicAddress, now: ContinuousClock.Instant) -> [Action] {
         guard role == .dialer, !relayPending else { return [] }
         echoed.insert(address)
-        guard worthProbing.contains(address), !failedRecently(address, now: now), !probing.contains(address) else { return [] }
+        guard worthProbing.contains(address), !failedRecently(address, now: now), !refusedRecently(address, now: now), !probing.contains(address) else { return [] }
         probing.insert(address)
         return [.probe(address)]
+    }
+
+    /// quiche would not start validating `address`, so no path event will ever settle it: it goes back to waiting for its turn.
+    public mutating func probeRefused(_ address: QuicAddress, now: ContinuousClock.Instant) {
+        probing.remove(address)
+        refusedAt[address] = now
+    }
+
+    private func refusedRecently(_ address: QuicAddress, now: ContinuousClock.Instant) -> Bool {
+        refusedAt[address].map { now - $0 < Self.probeRetryAfterRefusal } ?? false
     }
 
     private func failedRecently(_ address: QuicAddress, now: ContinuousClock.Instant) -> Bool {
@@ -141,7 +155,10 @@ public struct QuicDirectPathPolicy: Sendable {
     /// The relay's answer to where the peer is: nil when it has not heard from it yet.
     public mutating func peerAddressAnswered(_ address: QuicAddress?) -> [Action] {
         guard direct == nil else { return [] }
-        if let address, address != candidate { schedule.hurry() }
+        if let address, address != candidate, !hurried {
+            hurried = true
+            schedule.hurry()
+        }
         candidate = address
         return [.report(address.map { .probing(peer: Self.text($0)) } ?? .noAddress)]
     }
@@ -208,6 +225,8 @@ public struct QuicDirectPathPolicy: Sendable {
         failedAt = [:]
         echoed = []
         probing = []
+        refusedAt = [:]
+        hurried = false
         fellBackAt = nil
         // The Mac's public address is kept: a NAT that filters by port alone lets a knock from the new network through, and trying it costs nothing.
         verdictGiven = false

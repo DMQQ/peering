@@ -77,30 +77,40 @@ extension ClientSession {
         let (isReady, roundTrip) = lock.withLock { (state == .ready, latency.reported) }
         guard isReady else { return }
         // A QUIC session first moves its connection to the new network (a relay route asked for, a path validated), which takes longer than a round trip.
-        let grace = canCarryOntoRelay() ? CarryOverPolicy.answerAfterNetworkChange : isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
+        let onLANWithRelay = canCarryOntoRelay()
+        let grace = onLANWithRelay ? CarryOverPolicy.answerAfterNetworkChange : isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
         prepareRelayRoute()
         sendPing()
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(grace))
             guard let self else { return }
+            if onLANWithRelay { await self.askOnceMore(since: askedAt) }
             var waited = false
             while self.isSilent(since: askedAt) {
                 let now = Self.monotonicNow()
                 let canCarry = self.canCarryOntoRelay()
                 let startedAt = self.lock.withLock { self.moveStartedAt }
                 guard CarryOverPolicy.afterSilentCheck(canCarry: canCarry, moveStartedAt: startedAt, alreadyWaited: waited, now: now) == .waitForMove else {
-                    clientSessionLog.error("no answer within \(grace, privacy: .public)s of being asked; failing the session")
+                    clientSessionLog.error("no answer \(String(format: "%.1f", now - askedAt), privacy: .public)s after being asked; failing the session")
                     self.fail(Self.stoppedAnswering, reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
                     return
                 }
                 waited = true
                 if canCarry { self.carryOverToRelay() }
-                clientSessionLog.notice("no answer yet; giving the move onto the relay \(Int(CarryOverPolicy.moveWindow), privacy: .public)s")
+                clientSessionLog.notice("no answer yet; \(canCarry ? "carrying the session onto the relay and giving the move" : "giving the move under way", privacy: .public) \(Int(CarryOverPolicy.moveWindow), privacy: .public)s")
                 try? await Task.sleep(for: .seconds(CarryOverPolicy.moveWindow))
                 self.sendPing()
-                try? await Task.sleep(for: .seconds(grace))
+                // After the move the answer comes through the relay, a few hundred milliseconds away, not across the room.
+                try? await Task.sleep(for: .seconds(Self.quicMoveGrace))
             }
         }
+    }
+
+    /// A LAN session's second ping after a network change: one late pong is a lost packet or a keyframe ahead of it, not a network that has gone.
+    private func askOnceMore(since askedAt: TimeInterval) async {
+        guard isSilent(since: askedAt) else { return }
+        sendPing()
+        try? await Task.sleep(for: .seconds(CarryOverPolicy.answerAfterNetworkChange))
     }
 
     private func isSilent(since askedAt: TimeInterval) -> Bool {

@@ -25,4 +25,9 @@ enum DirectProbe {
     static func isReply(_ packet: Data) -> Bool {
         packet.count == length && packet.starts(with: replyTag)
     }
+
+    /// Whether `reply` answers `request`: the random tail comes back unchanged, so a reply-shaped packet nobody asked for proves nothing.
+    static func reply(_ reply: Data, answers request: Data) -> Bool {
+        isReply(reply) && reply.dropFirst(replyTag.count) == request.dropFirst(requestTag.count)
+    }
 }

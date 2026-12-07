@@ -13,7 +13,6 @@ public final class QuicSession: @unchecked Sendable {
     private var unsent: [UInt64: Data] = [:]
     private var reassemblers = ChunkReassemblers()
     private var chunkFrameID: UInt32 = 0
-    private var sparesIssued = false
     private var prioritised: Set<UInt64> = []
     /// Per stream, bytes ever queued and bytes quiche has taken; a frame's completion runs once `taken` passes the end of it.
     private var queuedTotal: [UInt64: UInt64] = [:]
@@ -166,7 +165,7 @@ public final class QuicSession: @unchecked Sendable {
 
     /// Every whole frame that arrived since the last call, streams first. Throws when a stream carries bytes that are not frames, which means the peer is not speaking this protocol.
     public func takeFrames() throws -> [Frame] {
-        issueSparesOnceEstablished()
+        connection.issueSpareConnectionIDs()
         var frames: [Frame] = []
         for read in connection.readStreams() where QuicStreamClass(streamID: read.stream) != nil {
             try lock.withLock {
@@ -189,15 +188,6 @@ public final class QuicSession: @unchecked Sendable {
             }
         }
         return frames
-    }
-
-    private func issueSparesOnceEstablished() {
-        let due = lock.withLock { () -> Bool in
-            guard !sparesIssued, connection.isEstablished else { return false }
-            sparesIssued = true
-            return true
-        }
-        if due { connection.issueSpareConnectionIDs() }
     }
 
     // MARK: - Identity

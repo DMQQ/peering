@@ -2,9 +2,9 @@ import Foundation
 
 /// When a QUIC session that began on the LAN is moved onto the relay, and how long a move in progress shields it from the liveness checks.
 public enum CarryOverPolicy {
-    /// Pings go every second and a LAN round trip is a few milliseconds, so this much silence is a network that has gone, often while iOS still calls the Wi-Fi active.
-    public static let silenceBeforeCarrying: TimeInterval = 1.5
-    /// After iOS reports a network change, a ping sent then that a LAN Mac has not answered in this long (a LAN round trip is a few milliseconds) means the Wi-Fi is gone, often while iOS still calls it active.
+    /// Pings go every second, so a healthy link already shows up to a second of silence before each pong: this is two missed answers, where one could be a single lost packet.
+    public static let silenceBeforeCarrying: TimeInterval = 2.2
+    /// After iOS reports a network change, the wait for each of two pings a LAN Mac (a few milliseconds away) leaves unanswered before the Wi-Fi is taken as gone, often while iOS still calls it active. Two, because one late pong is a lost packet or a keyframe ahead of it.
     public static let answerAfterNetworkChange: TimeInterval = 0.5
     /// The relay allocation asked for, the route bound and validated through Helsinki: a few round trips, plus the signalling request when no route was prepared.
     public static let moveWindow: TimeInterval = 6
@@ -36,9 +36,10 @@ public enum CarryOverPolicy {
     }
 
     /// Whether a carry-over reached the relay but the Mac has not answered since, for long enough to give up on it and redial.
-    public static func moveWentUnanswered(movedAt: TimeInterval?, lastReplyAt: TimeInterval?, now: TimeInterval) -> Bool {
-        guard let movedAt, (lastReplyAt ?? 0) < movedAt else { return false }
-        return now - movedAt >= answerAfterMove
+    /// Pictures arriving mean the Mac followed, whatever the pongs say. The wait runs from `restartedAt` when that is later: time the app spent frozen in the background is not the Mac's silence.
+    public static func moveWentUnanswered(movedAt: TimeInterval?, restartedAt: TimeInterval?, lastReplyAt: TimeInterval?, picturesArriving: Bool, now: TimeInterval) -> Bool {
+        guard let movedAt, !picturesArriving, (lastReplyAt ?? 0) < movedAt else { return false }
+        return now - max(movedAt, restartedAt ?? movedAt) >= answerAfterMove
     }
 
     public static func isFresh(preparedAt: TimeInterval, now: TimeInterval) -> Bool {

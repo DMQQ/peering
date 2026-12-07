@@ -36,7 +36,7 @@ extension ClientSession {
         guard canCarryOntoRelay() else { return }
         let startedAt = lock.withLock { moveStartedAt }
         guard CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: startedAt, silentFor: silentFor, now: now) else { return }
-        clientSessionLog.notice("the LAN has been silent for \(Int(silentFor ?? 0), privacy: .public)s; carrying the session onto the relay")
+        clientSessionLog.notice("the LAN has been silent for \(String(format: "%.1f", silentFor ?? 0), privacy: .public)s; carrying the session onto the relay")
         carryOverToRelay()
     }
 
@@ -66,15 +66,24 @@ extension ClientSession {
                     allocation = try await requestRelayAllocation(access)
                 } catch {
                     clientSessionLog.error("could not carry the session onto the relay: \(String(describing: error), privacy: .public)")
+                    endMove(startedAt: now)
                     return
                 }
             }
-            guard self.connection() === connection else { return }
+            guard self.connection() === connection else {
+                endMove(startedAt: now)
+                return
+            }
             lock.withLock { relaySession = allocation }
             if let remaining = allocation.remainingSeconds { emit(.relayRemaining(seconds: remaining)) }
             clientSessionLog.notice("carrying the session onto the relay\(prepared == nil ? "" : " on the prepared route", privacy: .public)")
             startQuicDirectPath(on: connection, relay: allocation, startsOnRelay: false)
         }
+    }
+
+    /// A move that never reached the relay must not keep shielding the session from its silence checks, nor block the next one.
+    private func endMove(startedAt: TimeInterval) {
+        lock.withLock { if moveStartedAt == startedAt { moveStartedAt = nil } }
     }
 
     private func requestRelayAllocation(_ access: RelayAccess) async throws -> RelaySession {

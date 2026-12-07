@@ -45,6 +45,9 @@ extension ClientSession {
         readyAt = nil
         lastSilenceCheckAt = nil
         silenceRestartedAt = nil
+        moveStartedAt = nil
+        carriedOntoRelayAt = nil
+        preparedRelay = nil
         videoChunks = VideoChunkReassembler()
         // A payload put back across two sessions would be made of two different Macs' pasteboards.
         clipboardChunks = ClipboardTransfer.reassembler()
@@ -89,13 +92,13 @@ extension ClientSession {
         // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
         let picturesArriving = lastPictureAt.map { now - $0 < ControlSilence.stallAfter } ?? false
         let stalled = !picturesArriving && Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
-        let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, lastReplyAt: lastControlReplyAt, now: now)
+        let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, picturesArriving: picturesArriving, now: now)
         let stallChanged = stalled != reportedStall
         reportedStall = stalled
         lock.unlock()
         if stallChanged { emit(.linkStalled(stalled)) }
         if !picturesArriving { carryOverIfSilent(silentFor: silentSince.map { now - $0 }, now: now) }
-        if moveWentUnanswered, verdict != .resumedFromFreeze {
+        if moveWentUnanswered {
             clientSessionLog.error("the move onto the relay has had no answer from the Mac; redialling instead")
             fail(Self.stoppedAnswering, reason: .unresponsive, cause: .hostUnresponsive)
             return

@@ -131,6 +131,7 @@ public final class QuicDirectPath: @unchecked Sendable {
             case .askRelay: asksRelay = true
             case .probe(let peer):
                 if let context, !context.connection.probePath(local: context.local, peer: peer) {
+                    lock.withLock { policy.probeRefused(peer, now: .now) }
                     directPathLog.info("(\(self.roleName, privacy: .public)) quiche refused to probe \(peer.description, privacy: .public), \(context.connection.spareDestinationIDs, privacy: .public) spare id(s)")
                 }
             case .echo(let peer): context?.echo(peer)
