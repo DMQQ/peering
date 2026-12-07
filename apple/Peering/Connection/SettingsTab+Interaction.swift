@@ -94,6 +94,10 @@ extension SettingsTab {
 
             Controls.divider
 
+            Controls.toggle(String(localized: "Suggested actions"), systemImage: "sparkles", isOn: $suggestsActions)
+
+            Controls.divider
+
             Controls.toggle(
                 String(localized: "Close panels after selecting"),
                 systemImage: "rectangle.on.rectangle",

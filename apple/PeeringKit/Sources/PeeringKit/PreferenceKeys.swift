@@ -10,6 +10,8 @@ public enum PreferenceKeys {
     /// The picture's frame rate and received bitrate in the session pill. Off by default, for diagnosing.
     public static let showsVideoStatsInPill = "Peering.showsVideoStatsInPill"
     public static let opensKeyboardForTextFields = "Peering.opensKeyboardForTextFields"
+    /// Shortcuts picked for the Mac's frontmost app, by the on-device model where there is one. On by default.
+    public static let suggestsActions = "Peering.suggestsActions"
     /// Set by both finishing and skipping the tour.
     public static let hasSeenWelcome = "Peering.hasSeenWelcome"
     /// Set when the first-connection guide is finished or skipped; it is also never shown once a Mac is paired. See `FirstConnectionScreen`.

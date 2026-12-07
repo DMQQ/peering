@@ -34,26 +34,18 @@ struct KeyStrip: View {
     let mode: Mode
     let sendKey: (UInt16, Modifiers) -> Void
 
-    private struct Shortcut {
-        let name: String
-        let keyCode: UInt16
-        let modifiers: Modifiers
-    }
+    private static let shortcutIDs = [
+        "general.copy", "general.paste", "general.cut", "general.undo", "general.redo", "general.selectall",
+        "general.save", "general.find", "general.newtab", "general.reopentab", "general.reload",
+    ]
 
-    private static var shortcuts: [Shortcut] {
-        [
-            Shortcut(name: String(localized: "Copy"), keyCode: 8, modifiers: .command),
-            Shortcut(name: String(localized: "Paste"), keyCode: 9, modifiers: .command),
-            Shortcut(name: String(localized: "Cut"), keyCode: 7, modifiers: .command),
-            Shortcut(name: String(localized: "Undo"), keyCode: 6, modifiers: .command),
-            Shortcut(name: String(localized: "Redo"), keyCode: 6, modifiers: [.command, .shift]),
-            Shortcut(name: String(localized: "Select all"), keyCode: 0, modifiers: .command),
-            Shortcut(name: String(localized: "Save"), keyCode: 1, modifiers: .command),
-            Shortcut(name: String(localized: "Find"), keyCode: 3, modifiers: .command),
-            Shortcut(name: String(localized: "New tab"), keyCode: 17, modifiers: .command),
-            Shortcut(name: String(localized: "Reopen tab"), keyCode: 17, modifiers: [.command, .shift]),
-            Shortcut(name: String(localized: "Reload"), keyCode: 15, modifiers: .command),
-        ]
+    private var shortcuts: [(action: SuggestedAction, isSuggested: Bool)] {
+        let general = SuggestedActionCatalog.general
+        let all = Self.shortcutIDs.compactMap { id in general.first { $0.id == id } }
+        guard let context = model.suggestionContext else { return all.map { ($0, false) } }
+        let suggested = ActionSuggester.shared.suggestions(for: context)
+        let ordered = ActionSuggestionRanking.ordered(suggested: suggested, then: all)
+        return ordered.enumerated().map { ($1, $0 < suggested.count) }
     }
 
     private static let functionKeyCodes: [UInt16] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
@@ -95,8 +87,13 @@ struct KeyStrip: View {
                 StripKey(label: .text("pg up")) { sendKey(116, []) }
                 StripKey(label: .text("pg dn")) { sendKey(121, []) }
             case .shortcuts:
-                ForEach(Self.shortcuts, id: \.name) { shortcut in
-                    StripKey(label: .text(shortcut.name)) { sendKey(shortcut.keyCode, shortcut.modifiers) }
+                ForEach(shortcuts, id: \.action.id) { shortcut in
+                    StripKey(label: .text(shortcut.action.title), isSuggested: shortcut.isSuggested) {
+                        sendKey(shortcut.action.keyCode, shortcut.action.modifiers)
+                    }
+                }
+                .task(id: model.suggestionContext) {
+                    if let context = model.suggestionContext { await ActionSuggester.shared.refresh(context) }
                 }
             case .functionKeys:
                 ForEach(Array(Self.functionKeyCodes.enumerated()), id: \.offset) { index, code in
@@ -117,6 +114,7 @@ struct StripKey: View {
     let label: Label
     var name: String?
     var isOn = false
+    var isSuggested = false
     let action: () -> Void
 
     static let height: CGFloat = 40
@@ -128,7 +126,13 @@ struct StripKey: View {
         } label: {
             Group {
                 switch label {
-                case .text(let text): Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                case .text(let text):
+                    HStack(spacing: 4) {
+                        if isSuggested {
+                            Image(systemName: "sparkle").font(.system(size: 10, weight: .semibold)).opacity(0.7)
+                        }
+                        Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    }
                 case .symbol(let icon): Image(systemName: icon).font(.system(size: 15, weight: .semibold))
                 }
             }
@@ -141,6 +145,7 @@ struct StripKey: View {
         }
         .buttonStyle(StripKeyStyle())
         .accessibilityLabel(name ?? spokenText)
+        .accessibilityHint(isSuggested ? String(localized: "Suggested") : "")
     }
 
     private var spokenText: String {

@@ -27,6 +27,7 @@ struct ShortcutSets: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            SuggestedActionsRow()
             Picker("Shortcut set", selection: Binding(
                 get: { shown },
                 set: { set in withAnimation(Motion.settle) { chosen = set } }
