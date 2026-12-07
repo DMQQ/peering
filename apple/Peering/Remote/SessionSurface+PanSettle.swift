@@ -9,21 +9,35 @@ extension SessionSurface {
         animatePan(to: clampedPan(pan))
     }
 
-    /// A fitted picture moves up into the space above the keyboard bar while the keyboard sheet is open, and back when it closes.
+    /// The picture moves up into the space above the keyboard bar while the keyboard is open, and back by the same amount when it closes.
     func liftPictureForKeyboard(_ keyboardShown: Bool) {
+        let unliftedY = pan.height + keyboardLiftApplied
         guard keyboardShown else {
-            if pan.height < 0, pan.width == 0 { movePanWithKeyboard(to: .zero) }
+            guard keyboardLiftApplied > 0 else { return }
+            keyboardLiftApplied = 0
+            movePanWithKeyboard(to: clampedPan(CGSize(width: pan.width, height: unliftedY)))
             return
         }
-        let lift = CanvasViewport.keyboardLift(
-            canvas: canvasSize,
-            pixelSize: model.capturePixelSize,
-            effectiveZoom: effectiveZoom,
-            topInset: SceneInsets.shared.top,
-            visibleBottom: keyboardBarTop
-        )
-        guard lift > 0 else { return }
-        movePanWithKeyboard(to: CGSize(width: 0, height: -lift))
+        let lift: CGFloat
+        if effectiveZoom <= 1.01 {
+            lift = CanvasViewport.keyboardLift(
+                canvas: canvasSize,
+                pixelSize: model.capturePixelSize,
+                effectiveZoom: effectiveZoom,
+                topInset: SceneInsets.shared.top,
+                visibleBottom: keyboardBarTop
+            )
+        } else {
+            lift = CanvasViewport.zoomedKeyboardLift(
+                canvas: canvasSize,
+                pixelSize: model.capturePixelSize,
+                effectiveZoom: effectiveZoom,
+                panY: unliftedY,
+                visibleBottom: keyboardBarTop
+            )
+        }
+        keyboardLiftApplied = lift
+        movePanWithKeyboard(to: CGSize(width: pan.width, height: unliftedY - lift))
     }
 
     /// Jumps `pan` to its end; the video layer animates the move itself (see ``VideoLayerView/panFollowsKeyboard``).

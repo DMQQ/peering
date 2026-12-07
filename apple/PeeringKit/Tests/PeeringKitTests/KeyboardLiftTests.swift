@@ -28,4 +28,17 @@ struct KeyboardLiftTests {
         #expect(tall == 0)
         #expect(zoomed == 0)
     }
+
+    @Test("a zoomed picture moves up by what the keyboard covers")
+    func zoomedMovesByTheCoveredHeight() {
+        // 4x draws 1005 high with its bottom at 939.5, 439.5 below the bar; the keyboard covers only 874 - 500 = 374.
+        let lift = CanvasViewport.zoomedKeyboardLift(canvas: phone, pixelSize: wide, effectiveZoom: 4, panY: 0, visibleBottom: 500)
+        #expect(lift == 374)
+    }
+
+    @Test("a zoomed picture stops when its bottom edge reaches the bar")
+    func zoomedStopsAtItsBottomEdge() {
+        let lift = CanvasViewport.zoomedKeyboardLift(canvas: phone, pixelSize: wide, effectiveZoom: 2, panY: 0, visibleBottom: 500)
+        #expect(lift == 188.25)
+    }
 }
