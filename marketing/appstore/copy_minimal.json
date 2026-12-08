@@ -1,0 +1,142 @@
+{
+ "en": {
+  "h": [
+   "Your Mac,\nin your pocket.",
+   "Run your agents\nfrom anywhere.",
+   "Never miss\nan approval.",
+   "A real keyboard,\nevery shortcut.",
+   "Pair in\nseconds."
+  ],
+  "claims": [
+   "End-to-end\nencrypted",
+   "Free on\nyour Wi-Fi",
+   "No account\nneeded"
+  ]
+ },
+ "de": {
+  "h": [
+   "Dein Mac,\nin deiner Tasche.",
+   "Deine Agenten,\nvon überall.",
+   "Keine Freigabe\nverpassen.",
+   "Echte Tastatur,\njedes Kürzel.",
+   "In Sekunden\ngekoppelt."
+  ],
+  "claims": [
+   "Ende-zu-Ende\nverschlüsselt",
+   "Gratis im\neigenen WLAN",
+   "Kein Konto\nnötig"
+  ]
+ },
+ "es": {
+  "h": [
+   "Tu Mac,\nen tu bolsillo.",
+   "Tus agentes,\ndesde donde sea.",
+   "No te pierdas\nninguna aprobación.",
+   "Un teclado real,\ntodos los atajos.",
+   "Vincula en\nsegundos."
+  ],
+  "claims": [
+   "Cifrado de\nextremo a extremo",
+   "Gratis en\ntu wifi",
+   "Sin\ncuenta"
+  ]
+ },
+ "fr": {
+  "h": [
+   "Votre Mac,\ndans votre poche.",
+   "Vos agents,\nde partout.",
+   "Ne manquez\naucune validation.",
+   "Un vrai clavier,\ntous les raccourcis.",
+   "Jumelé en\nquelques secondes."
+  ],
+  "claims": [
+   "Chiffré de\nbout en bout",
+   "Gratuit sur\nvotre Wi-Fi",
+   "Aucun\ncompte"
+  ]
+ },
+ "it": {
+  "h": [
+   "Il tuo Mac,\nin tasca.",
+   "I tuoi agenti,\nda ovunque.",
+   "Non perdere\nnessuna approvazione.",
+   "Una vera tastiera,\nogni scorciatoia.",
+   "Abbinato in\npochi secondi."
+  ],
+  "claims": [
+   "Crittografia\nend-to-end",
+   "Gratis sulla\ntua Wi-Fi",
+   "Nessun\naccount"
+  ]
+ },
+ "pt-BR": {
+  "h": [
+   "Seu Mac,\nno seu bolso.",
+   "Seus agentes,\nde qualquer lugar.",
+   "Nunca perca\numa aprovação.",
+   "Um teclado de verdade,\ntodos os atalhos.",
+   "Pareie em\nsegundos."
+  ],
+  "claims": [
+   "Criptografia de\nponta a ponta",
+   "Grátis no\nseu Wi-Fi",
+   "Sem\nconta"
+  ]
+ },
+ "ru": {
+  "h": [
+   "Ваш Mac\nв кармане.",
+   "Ваши агенты,\nгде угодно.",
+   "Ни одного\nпропущенного запроса.",
+   "Настоящая клавиатура,\nлюбые сочетания.",
+   "Подключение\nза секунды."
+  ],
+  "claims": [
+   "Сквозное\nшифрование",
+   "Бесплатно\nпо Wi-Fi",
+   "Без\nаккаунта"
+  ]
+ },
+ "ja": {
+  "h": [
+   "あなたのMacを、\nポケットに。",
+   "エージェントを、\nどこからでも。",
+   "承認を\n見逃さない。",
+   "本物のキーボードと\nショートカット。",
+   "数秒で\nペアリング。"
+  ],
+  "claims": [
+   "エンドツーエンド\n暗号化",
+   "自宅のWi-Fiなら\n無料",
+   "アカウント\n不要"
+  ]
+ },
+ "ko": {
+  "h": [
+   "당신의 Mac을\n주머니 속에.",
+   "에이전트를\n어디서나.",
+   "승인 요청을\n놓치지 마세요.",
+   "진짜 키보드,\n모든 단축키.",
+   "몇 초 만에\n페어링."
+  ],
+  "claims": [
+   "종단간\n암호화",
+   "내 Wi-Fi에서\n무료",
+   "계정\n필요 없음"
+  ]
+ },
+ "zh-Hans": {
+  "h": [
+   "你的 Mac，\n装进口袋。",
+   "你的智能体，\n随时随地。",
+   "不错过\n任何审批。",
+   "真正的键盘，\n所有快捷键。",
+   "几秒钟\n完成配对。"
+  ],
+  "claims": [
+   "端到端\n加密",
+   "自家 Wi-Fi\n免费",
+   "无需\n账户"
+  ]
+ }
+}

@@ -10,6 +10,7 @@
 # still has to be submitted from App Store Connect (or by whatever submits the version).
 #
 # Files, one per locale folder name (the same names upload/metadata uses):
+#   upload/creative/header/<locale>.png   3840x1646, no alpha (wins over the video when both exist)
 #   upload/creative/header/<locale>.mp4   3840x1646, 30 fps, 5 to 30 seconds
 #   upload/creative/search/<locale>.png   3840x2560
 #
@@ -26,6 +27,7 @@
 # `--spec-report` prints what the reference data says about the two placement types and uploads
 # nothing: run it first, since the placement groups come from there and not from this file.
 require "spaceship"
+require "digest"
 require "json"
 require "net/http"
 require "uri"
@@ -39,6 +41,7 @@ SPEC_REPORT = ARGV.include?("--spec-report")
 ONLY = ARGV.include?("--only") ? ARGV[ARGV.index("--only") + 1].split(",") : nil
 
 HEADER = { placement_type: "PRODUCT_PAGE_HEADER_ASSET", folder: "header", extension: "mp4", resource: "appAssetLibraryVideos", relationship: "video" }
+HEADER_IMAGE = { placement_type: "PRODUCT_PAGE_HEADER_ASSET", folder: "header", extension: "png", resource: "appAssetLibraryImages", relationship: "image" }
 SEARCH = { placement_type: "APP_STORE_SEARCH_RESULTS_ASSET", folder: "search", extension: "png", resource: "appAssetLibraryImages", relationship: "image" }
 
 key_path, key_id, issuer_id = ENV.values_at("ASC_KEY_PATH", "ASC_KEY_ID", "ASC_ISSUER_ID")
@@ -127,18 +130,24 @@ library = api(:get, "/v1/apps/#{app.id}/assetLibrary")["data"]
 puts "Asset library #{library['id']}"
 
 group_for = lambda do |kind|
-  mapping = groups_for(reference, kind[:placement_type]).flat_map { |entry| entry["specMappings"] || [] }
-  ids = mapping.map { |item| item["groupId"] || item["placementGroup"] || item["group"] }.compact.uniq
+  entries = groups_for(reference, kind[:placement_type])
+  mapping = entries.flat_map { |entry| entry["specMappings"] || [] }
+  ids = mapping.map { |item| item["groupId"] || item["placementGroup"] || item["group"] }.compact
+  # the reference data has also carried the group as groupLimits[].groupIds
+  ids += entries.flat_map { |entry| (entry["groupLimits"] || []).flat_map { |limit| limit["groupIds"] || [] } }
+  ids = ids.uniq
   abort "No placement group for #{kind[:placement_type]} in the reference data; run with --spec-report." if ids.empty?
   ids.first
 end
 groups = { HEADER => group_for.call(HEADER), SEARCH => group_for.call(SEARCH) }
+groups[HEADER_IMAGE] = groups[HEADER]
 groups.each { |kind, group| puts "#{kind[:placement_type]} goes in #{group}" }
 
 # One asset: reserve, upload the parts, commit, wait for processing. An asset with the same
 # reference name is reused, so a re-run after a failure does not upload everything again.
 def asset_for(library_id, kind, locale, path)
-  name = "#{kind[:folder]} #{locale} #{File.basename(path)}"
+  # the file's digest is part of the name, so a re-render uploads a new asset instead of reusing the old one
+  name = "#{kind[:folder]} #{locale} #{Digest::SHA256.file(path).hexdigest[0, 12]}"
   listed = api(:get, "/v1/appAssetLibraries/#{library_id}/#{kind[:resource].sub('appAssetLibrary', '').downcase}?filter[referenceName]=#{URI.encode_www_form_component(name)}")["data"]
   return listed.first if listed.any?
 
@@ -155,7 +164,8 @@ version.get_app_store_version_localizations.sort_by(&:locale).each do |localizat
   next if ONLY && !ONLY.include?(localization.locale)
 
   puts "\n#{localization.locale}"
-  [HEADER, SEARCH].each do |kind|
+  header = File.exist?(File.join(ROOT, "header", "#{localization.locale}.png")) ? HEADER_IMAGE : HEADER
+  [header, SEARCH].each do |kind|
     path = File.join(ROOT, kind[:folder], "#{localization.locale}.#{kind[:extension]}")
     unless File.exist?(path)
       puts "  #{kind[:folder]}: no file, left alone"
@@ -165,6 +175,13 @@ version.get_app_store_version_localizations.sort_by(&:locale).each do |localizat
     next if DRY_RUN
 
     asset = asset_for(library["id"], kind, localization.locale, path)
+    # a group holds one placement of each type, so the one already there goes first
+    api(:get, "/v1/appStoreVersionLocalizations/#{localization.id}/placements?filter[placementType]=#{kind[:placement_type]}")["data"]
+      .select { |old| old["attributes"]["placementType"] == kind[:placement_type] }
+      .each do |old|
+        api(:delete, "/v1/appAssetLibraryPlacements/#{old['id']}")
+        puts "    removed placement #{old['id']}"
+      end
     placement = api(:post, "/v1/appAssetLibraryPlacements", body: { data: { type: "appAssetLibraryPlacements",
       attributes: { placementType: kind[:placement_type], placementGroup: groups[kind] },
       relationships: { kind[:relationship] => { data: { type: kind[:resource], id: asset["id"] } },
