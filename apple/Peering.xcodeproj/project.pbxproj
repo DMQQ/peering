@@ -19,12 +19,12 @@
 		AC0300000000000000000000 /* SessionActivityState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000000 /* SessionActivityState.swift */; };
 		AD0100000000000000000000 /* AgentChatActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000000 /* AgentChatActivityAttributes.swift */; };
 		AD0200000000000000000000 /* AgentChatActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0000000000000000000000 /* AgentChatActivityAttributes.swift */; };
-		B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
-		B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
 		AE0100000000000000000000 /* HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000000 /* HostKey.swift */; };
 		AE0200000000000000000000 /* HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000000 /* HostKey.swift */; };
 		AE0300000000000000000000 /* HostKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000000 /* HostKey.swift */; };
 		AF0100000000000000000000 /* AgentChatSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000AA /* AgentChatSnapshot.swift */; };
+		B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
+		B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
 		BB1F692B39A6A762AEAD4567 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7885FA979AEF3E8D6828D066 /* Foundation.framework */; };
 		C2B2281E306093ED008FB38C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = E1A00002305B000100ABF943 /* Sparkle */; };
 		C2C039EF30574AB600ABF943 /* RemoteCore in Frameworks */ = {isa = PBXBuildFile; productRef = C2C039EC30574AB600ABF943 /* RemoteCore */; };
@@ -139,8 +139,8 @@
 		AB00000000000000000000AA /* AgentChatSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChatSnapshot.swift; sourceTree = "<group>"; };
 		AC0000000000000000000000 /* SessionActivityState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityState.swift; sourceTree = "<group>"; };
 		AD0000000000000000000000 /* AgentChatActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChatActivityAttributes.swift; sourceTree = "<group>"; };
-		B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownMacState.swift; sourceTree = "<group>"; };
 		AE0000000000000000000000 /* HostKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostKey.swift; sourceTree = "<group>"; };
+		B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownMacState.swift; sourceTree = "<group>"; };
 		C2C039BF30574AB400ABF943 /* Peering.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Peering.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C2C039CE30574AB600ABF943 /* PeeringTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeeringTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C2C039D830574AB600ABF943 /* PeeringUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeeringUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1088,7 +1088,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Config/Peering.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611291;
+				CURRENT_PROJECT_VERSION = 202612072;
 				DEVELOPMENT_TEAM = 55RA6Q9VSR;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1116,7 +1116,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 202712071;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.dmq.peering;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -1137,7 +1137,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Config/Peering.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611291;
+				CURRENT_PROJECT_VERSION = 202612072;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 55RA6Q9VSR;
 				ENABLE_PREVIEWS = YES;
@@ -1166,7 +1166,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 202712071;
 				PRODUCT_BUNDLE_IDENTIFIER = pl.dmq.peering;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
