@@ -48,8 +48,8 @@ public struct HandoverReport: Sendable, Equatable {
     }
 
     /// Whether the Mac has shown it followed a move that reached the relay at `movedAt`.
-    static func macFollowed(movedAt: TimeInterval?, lastReplyAt: TimeInterval?, lastPictureAt: TimeInterval?) -> Bool {
+    static func macFollowed(movedAt: TimeInterval?, lastReplyAt: TimeInterval?) -> Bool {
         guard let movedAt else { return false }
-        return (lastReplyAt ?? 0) >= movedAt || (lastPictureAt ?? 0) >= movedAt
+        return (lastReplyAt ?? 0) >= movedAt
     }
 }

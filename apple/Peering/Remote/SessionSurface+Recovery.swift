@@ -1,0 +1,39 @@
+import PeeringKit
+import RemoteCore
+import SwiftUI
+
+extension SessionSurface {
+    var linkRecoverySignals: LinkRecoveryIndicator.Signals {
+        let session = model.activeSession
+        return LinkRecoveryIndicator.Signals(
+            isReady: model.phase == .ready,
+            isStalled: model.linkIsStalled,
+            isBeingPutBack: model.isBeingPutBack,
+            canMoveToRelay: session?.connectionPath == .lan && session?.wire?.relayAccess != nil,
+            attempt: model.reconnectAttempt,
+            overRelay: session?.connectionPath.map { $0 != .lan },
+            lastAnswerAt: session?.lastControlAnswerAt
+        )
+    }
+
+    func updateLinkRecovery() {
+        linkRecoveryRecheckAt = linkRecovery.update(linkRecoverySignals, now: .now)
+    }
+
+    /// The indicator comes down only on a later look, once the link has stayed healthy; nothing else changes to prompt that look.
+    func recheckLinkRecoveryWhenDue() async {
+        guard let due = linkRecoveryRecheckAt else { return }
+        try? await Task.sleep(until: due, clock: .continuous)
+        guard !Task.isCancelled else { return }
+        updateLinkRecovery()
+    }
+
+    @ViewBuilder
+    var reconnectingCard: some View {
+        // Before the first picture the placeholder already says the session is on its way.
+        if let stage = linkRecovery.stage, model.frameArrived > 0 || model.isBeingPutBack {
+            ReconnectingCard(stage: stage, hostName: model.shownHostName)
+                .transition(.opacity)
+        }
+    }
+}

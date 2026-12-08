@@ -25,15 +25,14 @@ struct HandoverReportTests {
         #expect(report.errorCode == 7)
     }
 
-    @Test("a pong or a picture after the move reached the relay shows the Mac followed")
-    func followedByReplyOrPicture() {
-        #expect(HandoverReport.macFollowed(movedAt: 100, lastReplyAt: 100.4, lastPictureAt: nil))
-        #expect(HandoverReport.macFollowed(movedAt: 100, lastReplyAt: 95, lastPictureAt: 100.2))
+    @Test("a pong after the move reached the relay shows the Mac followed")
+    func followedByReply() {
+        #expect(HandoverReport.macFollowed(movedAt: 100, lastReplyAt: 100.4))
     }
 
     @Test("anything from before the move, or a move that never reached the relay, shows nothing")
     func nothingBeforeTheMove() {
-        #expect(!HandoverReport.macFollowed(movedAt: 100, lastReplyAt: 99, lastPictureAt: 99.5))
-        #expect(!HandoverReport.macFollowed(movedAt: nil, lastReplyAt: 120, lastPictureAt: 120))
+        #expect(!HandoverReport.macFollowed(movedAt: 100, lastReplyAt: 99))
+        #expect(!HandoverReport.macFollowed(movedAt: nil, lastReplyAt: 120))
     }
 }

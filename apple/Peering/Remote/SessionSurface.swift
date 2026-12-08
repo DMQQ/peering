@@ -14,6 +14,8 @@ struct SessionSurface: View {
     @Environment(\.verticalSizeClass) var verticalSizeClass
 
     @State var streamLooksPaused = false
+    @State var linkRecovery = LinkRecoveryIndicator()
+    @State var linkRecoveryRecheckAt: ContinuousClock.Instant?
     @State var dictation = VoiceDictation()
     @State var panelDragState = PanelDragState()
     @State var keyStripMode = KeyStrip.Mode.keys
@@ -132,10 +134,7 @@ struct SessionSurface: View {
                         .transition(.opacity)
                 }
 
-                if model.phase == .ready, model.linkIsStalled, model.frameArrived > 0 {
-                    StaleLinkOverlay()
-                        .transition(.opacity)
-                }
+                reconnectingCard
 
                 if showsLandscapeHint, !isLandscape {
                     LandscapeHint(
@@ -146,7 +145,9 @@ struct SessionSurface: View {
                     .transition(.opacity)
                 }
             }
-            .animation(Motion.settle, value: model.linkIsStalled)
+            .animation(Motion.settle, value: linkRecovery.stage)
+            .onChange(of: linkRecoverySignals, initial: true) { updateLinkRecovery() }
+            .task(id: linkRecoveryRecheckAt) { await recheckLinkRecoveryWhenDue() }
             // On the stack: the tips are drawn around the pill, dock and joystick, so this must be an ancestor of all three.
             .firstRunTours(dueScreenTours) { $0.markSeen() }
             // The immersive escape disc goes when pressed, so its region is tracked on the stack, which outlives it.

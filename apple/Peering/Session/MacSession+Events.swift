@@ -16,6 +16,7 @@ extension MacSession {
             apply(video: event)
         case .latency(let milliseconds):
             latencyMilliseconds = milliseconds
+            lastControlAnswerAt = .now
             logLatencyIfDue(milliseconds)
             if let perceived = perceivedLatencyMilliseconds { warnIfConnectionIsVeryBad(perceived) }
         case .linkStalled(let stalled):

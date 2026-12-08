@@ -68,6 +68,8 @@ extension ClientSession {
             guard changed else { return }
             clientSessionLog.notice("path: \(String(describing: previous), privacy: .public) -> \(String(describing: path), privacy: .public)")
             emit(.path(path))
+            // The unanswered-move check counts from here, so the Mac is asked now rather than at the next second's ping.
+            if previous == .lan, path == .relay { sendPing() }
             switch path {
             case .relay: emit(.note("The connection moved back to the relay."))
             case .direct: emit(.note("The connection moved straight to the Mac."))

@@ -4,10 +4,10 @@ import Testing
 
 @Suite("Carrying a LAN session onto the relay")
 struct CarryOverPolicyTests {
-    @Test("two missed pings of LAN silence start a carry-over, one lost pong does not")
+    @Test("a missed ping and half the next start a carry-over, the usual second between pongs does not")
     func silenceStartsTheMove() {
-        #expect(CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 2.3, now: 100))
-        #expect(!CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 1.9, now: 100))
+        #expect(CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 1.6, now: 100))
+        #expect(!CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: 1.1, now: 100))
         #expect(!CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: nil, now: 100))
     }
 
@@ -31,29 +31,41 @@ struct CarryOverPolicyTests {
         #expect(CarryOverPolicy.afterSilentCheck(canCarry: false, moveStartedAt: 80, alreadyWaited: false, now: 100) == .fail)
     }
 
-    @Test("a move onto the relay with no reply for 2.5 seconds is given up")
+    @Test("a move onto the relay with no reply for 1.2 seconds is given up")
     func unansweredMoveIsGivenUp() {
-        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, picturesArriving: false, now: 102.6))
-        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: nil, lastReplyAt: nil, picturesArriving: false, now: 103))
-        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, picturesArriving: false, now: 102))
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, now: 101.3))
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: nil, lastReplyAt: nil, now: 102))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, now: 101))
     }
 
     @Test("a move the Mac answered, or no move at all, is left alone")
     func answeredMoveIsKept() {
-        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 101, picturesArriving: false, now: 110))
-        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: nil, restartedAt: nil, lastReplyAt: nil, picturesArriving: false, now: 110))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 101, now: 110))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: nil, restartedAt: nil, lastReplyAt: nil, now: 110))
     }
 
-    @Test("pictures arriving over the relay mean the Mac followed the move, however late its pongs")
-    func picturesProveTheMove() {
-        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, picturesArriving: true, now: 105))
+    @Test("a keyframe through the relay with no pong is still a move the Mac did not follow")
+    func aStrayKeyframeDoesNotHoldOffTheRedial() {
+        // The 2026-12-08 handover: one queued keyframe arrived 0.9 s after the move and no pong ever did.
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, now: 101.3))
     }
 
     @Test("time frozen in the background is not the Mac's silence: the wait runs from the resume")
     func aFreezeRestartsTheWait() {
-        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, picturesArriving: false, now: 112.5))
-        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, picturesArriving: false, now: 114))
-        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, picturesArriving: false, now: 114.6))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, now: 112.5))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, now: 113))
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, now: 113.3))
+    }
+
+    @Test("a session dialled on the LAN counts as on the LAN when its move starts, so reaching the relay is a change")
+    func aLANDialledSessionMovesFromTheLAN() {
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, hasMover: false) == .lan)
+    }
+
+    @Test("a route renewal inside a move keeps the path the mover reported")
+    func aRenewalKeepsThePath() {
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, hasMover: true) == .relay)
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .direct, hasMover: true) == .direct)
     }
 
     @Test("a prepared route is used within twenty seconds and dropped after")

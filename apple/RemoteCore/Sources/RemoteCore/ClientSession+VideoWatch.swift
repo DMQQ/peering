@@ -93,10 +93,10 @@ extension ClientSession {
         // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
         let picturesArriving = lastPictureAt.map { now - $0 < ControlSilence.stallAfter } ?? false
         let stalled = !picturesArriving && Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
-        let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, picturesArriving: picturesArriving, now: now)
+        let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, now: now)
         let stallChanged = stalled != reportedStall
         reportedStall = stalled
-        let followed = HandoverReport.macFollowed(movedAt: carriedOntoRelayAt, lastReplyAt: lastControlReplyAt, lastPictureAt: lastPictureAt)
+        let followed = HandoverReport.macFollowed(movedAt: carriedOntoRelayAt, lastReplyAt: lastControlReplyAt)
         let handover = followed ? settleHandoverLocked(.followed, now: now) : moveWentUnanswered ? settleHandoverLocked(.unanswered, now: now) : nil
         lock.unlock()
         if stallChanged { emit(.linkStalled(stalled)) }

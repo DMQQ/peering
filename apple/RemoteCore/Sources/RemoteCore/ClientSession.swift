@@ -115,7 +115,7 @@ public final class ClientSession: @unchecked Sendable {
     var carryingOver = false
     /// When the last carry-over began; a move in progress gets a window before silence counts against the session.
     var moveStartedAt: TimeInterval?
-    /// When a carry-over's path onto the relay validated. See ``CarryOverPolicy/moveWentUnanswered(movedAt:restartedAt:lastReplyAt:picturesArriving:now:)``.
+    /// When a carry-over's path onto the relay validated. See ``CarryOverPolicy/moveWentUnanswered(movedAt:restartedAt:lastReplyAt:now:)``.
     var carriedOntoRelayAt: TimeInterval?
     /// A carry-over not yet reported. See ``HandoverReport``.
     var pendingHandover: HandoverReport.Pending?

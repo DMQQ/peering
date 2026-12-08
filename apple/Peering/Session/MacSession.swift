@@ -14,7 +14,6 @@ let sessionLog = Logger(subsystem: "pl.dmq.peering", category: "session")
 final class MacSession: Identifiable {
     /// Per Mac: one can be on this network while another is across the country, and the picture ceiling differs. See ``videoCeiling``.
     typealias ConnectionPath = PeeringKit.ConnectionPath
-
     // MARK: - Identity
 
     /// Not the Mac's ID: a Mac can be connected twice in a launch (a drop, a reconnect) and the tab strip must tell them apart.
@@ -63,6 +62,7 @@ final class MacSession: Identifiable {
     var latencyMilliseconds: Double?
     /// The control channel has been quiet long enough that the picture may be a frozen one: the screen says so and takes no input until it answers.
     var linkIsStalled = false
+    var lastControlAnswerAt: ContinuousClock.Instant?
     var badConnectionWarning = BadConnectionWarning()
 
     /// ``latencyMilliseconds`` stays the relay's even then: the control connection carries input and always goes the long way.

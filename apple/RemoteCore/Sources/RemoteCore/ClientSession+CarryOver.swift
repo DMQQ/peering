@@ -48,6 +48,7 @@ extension ClientSession {
         let (access, prepared) = lock.withLock { () -> (RelayAccess?, RelaySession?) in
             guard !carryingOver, let access = _relayAccess else { return (nil, nil) }
             carryingOver = true
+            reportedPath = CarryOverPolicy.pathWhenMoveStarts(reported: reportedPath, hasMover: quicDirectPath != nil)
             moveStartedAt = now
             let prepared = preparedRelay.flatMap { CarryOverPolicy.isFresh(preparedAt: $0.at, now: now) ? $0.session : nil }
             if let trigger, pendingHandover == nil, reportedPath == .lan {
