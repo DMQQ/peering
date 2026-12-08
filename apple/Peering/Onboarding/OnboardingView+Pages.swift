@@ -92,15 +92,7 @@ extension OnboardingView {
                 FloatingChip(symbol: "bell.badge", title: String(localized: "App closed, still told"), alignment: .trailing, y: 0.5)
             ]
         ),
-        Page(
-            content: .plans,
-            title: String(localized: "Start free. Go farther when you need."),
-            body: """
-                Use Peering on your own network for free, for as long as you like. Upgrade when \
-                you want more relay time or the tools built for working away from your Mac.
-                """
-        ),
-        // Last, after the plans: the step people missed most was installing the Mac half, and finishing onboarding is when they go to do it.
+        // Just before the plans: installing the Mac half is the step people missed most, so it is the last thing they read before the offer.
         Page(
             content: .feature(icon: "arrow.down.circle", screenshot: "AppMac"),
             title: String(localized: "Last step: Peering on your Mac"),
@@ -109,6 +101,14 @@ extension OnboardingView {
                 it on its own when both are on the same network.
                 """,
             device: .mac(companion: "AppConnect")
+        ),
+        Page(
+            content: .plans,
+            title: String(localized: "Start free. Go farther when you need."),
+            body: """
+                Use Peering on your own network for free, for as long as you like. Upgrade when \
+                you want more relay time or the tools built for working away from your Mac.
+                """
         )
     ]
 
