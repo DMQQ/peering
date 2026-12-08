@@ -13,8 +13,6 @@ final class VoiceDictation {
     enum State: Equatable {
         case idle
         case listening
-        /// Stopped listening and waiting for the recogniser's last word, to deliver it.
-        case finishing
         /// Quiet followed speech, so listening stopped on its own: the words wait for Done.
         case stopped
         case denied
@@ -28,15 +26,13 @@ final class VoiceDictation {
     var isActive: Bool { state != .idle }
 
     /// Listening, or holding words for Done: the keyboard's shortcut keys are out of the way for both.
-    var isListeningUI: Bool { state == .listening || state == .finishing || state == .stopped }
+    var isListeningUI: Bool { state == .listening || state == .stopped }
 
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var task: SFSpeechRecognitionTask?
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
-    @ObservationIgnored private var finishTimeout: Task<Void, Never>?
     @ObservationIgnored private var pause = DictationPause()
     @ObservationIgnored private var onFinish: ((String) -> Void)?
-    @ObservationIgnored private var tidyTask: Task<Void, Never>?
 
     /// `onFinish` gets what was heard, once, when listening ends by `finish()` or by the recogniser's own end.
     func start(onFinish: @escaping (String) -> Void) {
@@ -55,19 +51,11 @@ final class VoiceDictation {
             return
         }
         guard state == .listening else { return }
-        state = .finishing
-        stopAudio()
-        request?.endAudio()
-        finishTimeout = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled else { return }
-            self?.deliver()
-        }
+        // The partial transcript is already what was said: waiting for the recogniser's final result held the words back by up to a second after the tap.
+        deliver()
     }
 
     func cancel() {
-        tidyTask?.cancel()
-        tidyTask = nil
         onFinish = nil
         teardown()
         state = .idle
@@ -172,10 +160,10 @@ final class VoiceDictation {
     }
 
     private func heard(_ text: String?, isFinal: Bool, failed: Bool) {
-        guard state == .listening || state == .finishing || state == .stopped else { return }
+        guard state == .listening || state == .stopped else { return }
         if let text, !text.isEmpty { transcript = text }
-        if state == .stopped { return }
-        if isFinal || (failed && state == .finishing) { deliver() }
+        if state == .stopped || onFinish == nil { return }
+        if isFinal { deliver() }
         if failed, state == .listening, transcript.isEmpty {
             teardown()
             state = .unavailable
@@ -183,25 +171,12 @@ final class VoiceDictation {
     }
 
     private func deliver() {
-        finishTimeout?.cancel()
-        finishTimeout = nil
         let heard = transcript
         let handler = onFinish
         onFinish = nil
         teardown()
-        guard DictationTidier.isEnabled, handler != nil else {
-            state = .idle
-            handler?(heard)
-            return
-        }
-        // Stays on "finishing" while the model rewrites the sentence.
-        state = .finishing
-        tidyTask = Task { [weak self] in
-            let text = await DictationTidier.tidied(heard)
-            guard !Task.isCancelled else { return }
-            self?.state = .idle
-            handler?(text)
-        }
+        state = .idle
+        handler?(heard)
     }
 
     // MARK: - Stopping
@@ -213,8 +188,6 @@ final class VoiceDictation {
     }
 
     private func teardown() {
-        finishTimeout?.cancel()
-        finishTimeout = nil
         stopAudio()
         task?.cancel()
         task = nil

@@ -38,7 +38,7 @@ extension SessionSurface {
     @ViewBuilder
     private var dictationOverlay: some View {
         switch dictation.state {
-        case .listening, .finishing, .stopped:
+        case .listening, .stopped:
             DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() })
         case .denied, .unavailable:
             DictationNotice(denied: dictation.state == .denied) { dictation.dismissMessage() }

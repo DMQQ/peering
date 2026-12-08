@@ -8,27 +8,16 @@ extension SourcesPanel {
     /// Every display here was asked for by a phone, and the plan pays for showing them: on a plan without `virtualDisplays` every tile is dimmed, badged and opens the paywall. See ``VirtualDisplayManagementSupport``.
     @ViewBuilder
     var virtualDisplaysSection: some View {
-        if model.hostSupportsVirtualDisplayManagement {
+        if model.hostSupportsVirtualDisplayManagement, !managedVirtualDisplays.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel(String(localized: "Virtual Displays"))
-                if managedVirtualDisplays.isEmpty {
-                    // Nothing to show yet: a small + and a line, not a mostly empty full-height row.
-                    HStack(spacing: 12) {
-                        addVirtualDisplayTile(height: 44)
-                        Text("No virtual displays. Add one to give your iPhone a screen of its own on the Mac, the shape of this phone.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    HStack(alignment: .top, spacing: Self.tileGap) {
-                        Self.tileRow {
-                            ForEach(managedVirtualDisplays) { descriptor in
-                                previewTile(descriptor, fallbackIcon: "display", height: Self.packedTileHeight)
-                            }
+                HStack(alignment: .top, spacing: Self.tileGap) {
+                    Self.tileRow {
+                        ForEach(managedVirtualDisplays) { descriptor in
+                            previewTile(descriptor, fallbackIcon: "display", height: Self.packedTileHeight)
                         }
-                        addVirtualDisplayTile()
                     }
+                    addVirtualDisplayTile()
                 }
             }
             // The signal that a pending add or remove landed is the catalogue changing shape; clearing the spinners here makes the ordinary case instant instead of waiting out the seven seconds.
@@ -52,20 +41,55 @@ extension SourcesPanel {
         }
     }
 
-    func addVirtualDisplayTile(height: CGFloat = packedTileHeight) -> some View {
+    func addVirtualDisplayTile() -> some View {
         let atLimit = managedVirtualDisplays.count >= VirtualDisplayManagementSupport.maximumManagedDisplayCount
-        return addTile(label: String(localized: "Add a display"), busy: isAddingVirtualDisplay, disabled: atLimit, height: height) {
-            isAddingVirtualDisplay = true
-            model.send(.addVirtualDisplay(
-                name: "",
-                width: VirtualDisplaySizePreset.portraitWidth,
-                height: VirtualDisplaySizePreset.portraitHeight,
-                startLandscape: true
-            ))
-            Task {
-                try? await Task.sleep(for: Self.virtualDisplayPendingTimeout)
-                isAddingVirtualDisplay = false
+        return addTile(label: String(localized: "Add a display"), busy: isAddingVirtualDisplay, disabled: atLimit) {
+            addVirtualDisplay()
+        }
+    }
+
+    /// The first display is asked for from beside the mosaic entry; the section appears once one exists.
+    var addVirtualDisplayButton: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            addVirtualDisplay()
+        } label: {
+            VStack(spacing: 2) {
+                if isAddingVirtualDisplay {
+                    ProgressView().controlSize(.small).frame(height: 18)
+                } else {
+                    Image(systemName: "plus.rectangle.on.rectangle")
+                        .font(.system(size: 15, weight: .medium))
+                        .frame(height: 18)
+                }
+                Text("Display")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
+            .foregroundStyle(ColorPalette.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxHeight: .infinity)
+            .rowSurface()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.94))
+        .disabled(isAddingVirtualDisplay)
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityLabel(String(localized: "Add a virtual display"))
+    }
+
+    private func addVirtualDisplay() {
+        isAddingVirtualDisplay = true
+        model.send(.addVirtualDisplay(
+            name: "",
+            width: VirtualDisplaySizePreset.portraitWidth,
+            height: VirtualDisplaySizePreset.portraitHeight,
+            startLandscape: true
+        ))
+        Task {
+            try? await Task.sleep(for: Self.virtualDisplayPendingTimeout)
+            isAddingVirtualDisplay = false
         }
     }
 }

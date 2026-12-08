@@ -13,6 +13,8 @@ struct ModifierKeyCap: View {
     let keyPresses: () -> Int
 
     @State private var heldSince: (wasLatched: Bool, keyPresses: Int)?
+    /// Drives the press look on its own: a gesture cancelled by the panel re-laying out never calls `onEnded`, and a cap scaled by `heldSince` then stayed pressed until the next touch.
+    @GestureState private var isPressed = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -26,11 +28,12 @@ struct ModifierKeyCap: View {
         .foregroundStyle(isLatched ? ColorPalette.ink : Color.primary)
         .background(isLatched ? ColorPalette.selectedFill : Color.clear, in: shape)
         .glassSurface(in: shape, interactive: true)
-        .scaleEffect(heldSince == nil ? 1 : 0.92)
-        .animation(.easeOut(duration: 0.1), value: heldSince == nil)
+        .scaleEffect(isPressed ? 0.92 : 1)
+        .animation(.easeOut(duration: 0.1), value: isPressed)
         .contentShape(shape)
         .gesture(
             DragGesture(minimumDistance: 0)
+                .updating($isPressed) { _, pressed, _ in pressed = true }
                 .onChanged { _ in fingerDown() }
                 .onEnded { _ in fingerUp() }
         )

@@ -11,12 +11,18 @@ struct ClipboardPanel: View {
     @State private var confirmed: Side?
     @State private var refusal: String?
     @State private var showingHistory = false
+    @State private var showingScreenText = false
 
     private enum Side { case phone, mac }
 
     var body: some View {
         Group {
-            if showingHistory {
+            if showingScreenText {
+                ScreenTextPanel {
+                    withAnimation(Motion.settle) { showingScreenText = false }
+                }
+                .transition(.blurReplace(.downUp))
+            } else if showingHistory {
                 ClipboardHistoryPanel {
                     withAnimation(Motion.settle) { showingHistory = false }
                 }
@@ -28,6 +34,7 @@ struct ClipboardPanel: View {
                     if !model.clipboardHistory.isEmpty {
                         historyRow
                     }
+                    screenTextRow
                 }
                 .transition(.blurReplace(.downUp))
             }
@@ -76,16 +83,30 @@ struct ClipboardPanel: View {
     }
 
     private var historyRow: some View {
+        pageRow(symbol: "clock.arrow.circlepath", title: String(localized: "History"), count: model.clipboardHistory.count) {
+            showingHistory = true
+        }
+    }
+
+    private var screenTextRow: some View {
+        pageRow(symbol: "text.viewfinder", title: String(localized: "Copy from screen"), count: nil) {
+            showingScreenText = true
+        }
+    }
+
+    private func pageRow(symbol: String, title: String, count: Int?, open: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(Motion.settle) { showingHistory = true }
+            withAnimation(Motion.settle) { open() }
         } label: {
             HStack(spacing: 11) {
-                icon("clock.arrow.circlepath")
-                Text("History")
+                icon(symbol)
+                Text(title)
                     .font(.subheadline.weight(.medium))
-                Text("\(model.clipboardHistory.count)")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                if let count {
+                    Text("\(count)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
                 Spacer(minLength: 10)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))

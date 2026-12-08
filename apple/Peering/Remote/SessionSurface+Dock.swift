@@ -235,9 +235,11 @@ extension SessionSurface {
     /// that reads as the screen being slightly crooked rather than as a mistake.
     var portraitPointer: some View {
         HStack(alignment: .center, spacing: ChromeMetrics.panelGap) {
-            backKey
-                .frame(width: ChromeMetrics.quickKeySize, height: ChromeMetrics.quickKeySize)
-            if pointerControl == .joystick { joystick() }
+            Group {
+                if pointerControl == .joystick { Color.clear } else { backKey }
+            }
+            .frame(width: ChromeMetrics.quickKeySize, height: ChromeMetrics.quickKeySize)
+            if pointerControl == .joystick { orbitingJoystick(angles: [180, 144, 108, 72, 40]) }
             returnKey
                 .frame(width: ChromeMetrics.quickKeySize, height: ChromeMetrics.quickKeySize)
         }

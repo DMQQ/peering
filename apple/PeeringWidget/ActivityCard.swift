@@ -35,7 +35,8 @@ struct ActivityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             sessionRow
-            if !facts.isEmpty {
+            // Pending work takes the tiles' place: the Lock Screen caps the card's height, and both did not fit.
+            if work.isEmpty, !facts.isEmpty {
                 HStack(spacing: 8) {
                     ForEach(facts.prefix(3)) { fact in
                         FactTile(fact: fact)
@@ -46,9 +47,6 @@ struct ActivityCard: View {
                 PlanBar(plan: plan, tone: tone)
             }
             if !work.isEmpty {
-                Rectangle()
-                    .fill(.white.opacity(0.12))
-                    .frame(height: 1)
                 VStack(alignment: .leading, spacing: 9) {
                     ForEach(Array(work.prefix(Self.workRows)), id: \.self) { item in
                         workRow(item)

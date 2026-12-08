@@ -103,7 +103,10 @@ extension MacSession {
                     macName: hostName
                 )
             }
-        case .commandFinished(let id, let command, let duration, _):
+        case .commandFinished(let id, let command, let duration, let exitStatus):
+            if exitStatus != 0, let terminal = terminals.first(where: { $0.id == id }) {
+                TerminalAssistant.shared.explainFailure(of: terminal, command: command, exitStatus: exitStatus, platform: hostPlatform)
+            }
             let named = command.map { "\u{201C}\($0)\u{201D}" }
                 ?? terminals.first(where: { $0.id == id }).map { String(localized: "Terminal \u{201C}\($0.name)\u{201D}") }
                 ?? String(localized: "Terminal")

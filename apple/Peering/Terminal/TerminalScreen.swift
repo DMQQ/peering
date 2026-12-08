@@ -186,6 +186,15 @@ struct TerminalScreen: View {
                     isEnabled: terminal.isRunning
                 )
                 .tourAnchor(.terminalDeck)
+                if let explanation = TerminalAssistant.shared.explanations[terminal.id] {
+                    TerminalFailureCard(explanation: explanation) { fix in
+                        command = fix
+                        inputFocused = true
+                        TerminalAssistant.shared.dismissExplanation(for: terminal.id)
+                    } dismiss: {
+                        TerminalAssistant.shared.dismissExplanation(for: terminal.id)
+                    }
+                }
                 input(terminal)
                     .tourAnchor(.terminalInput)
             }

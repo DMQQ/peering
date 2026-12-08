@@ -20,6 +20,8 @@ struct ApplicationIcon: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
+                    // A Mac icon's artwork fills about 824 of its 1024 points; the rest is transparent margin, which the tile showed as a ring.
+                    .scaleEffect(1024.0 / 824.0)
             } else {
                 Image(systemName: fallback)
                     .font(.system(size: size * (20.0 / 42.0), weight: .medium))
@@ -29,7 +31,7 @@ struct ApplicationIcon: View {
         }
         .frame(width: size, height: size)
         .background(
-            .white.opacity(showsTile ? 0.07 : 0),
+            .white.opacity(showsTile && data == nil ? 0.07 : 0),
             in: RoundedRectangle(cornerRadius: corner, style: .continuous)
         )
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))

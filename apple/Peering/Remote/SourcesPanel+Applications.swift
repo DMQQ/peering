@@ -112,7 +112,7 @@ extension SourcesPanel {
         )
         guard !query.isEmpty else { return groups }
 
-        return groups.compactMap { group in
+        let matched: [ApplicationGroup] = groups.compactMap { group in
             if group.title.localizedStandardContains(query) { return group }
             let windows = group.windows.filter {
                 $0.title.localizedStandardContains(query)
@@ -121,6 +121,7 @@ extension SourcesPanel {
             guard !windows.isEmpty else { return nil }
             return group.narrowing(to: windows)
         }
+        return matched.isEmpty ? describedGroups(groups) : matched
     }
 
     /// Same grid as the running ones: a name here becomes a row above once opened, and a different arrangement would look like the entry moved rather than started.
@@ -130,7 +131,7 @@ extension SourcesPanel {
         if !installed.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel(String(localized: "Installed on your Mac"))
-                LazyVGrid(columns: Self.iconColumns, alignment: .leading, spacing: Self.iconGap) {
+                LazyVGrid(columns: Self.installedColumns, alignment: .leading, spacing: 14) {
                     ForEach(installed) { application in
                         Button {
                             model.launchApplication(application)
@@ -140,7 +141,8 @@ extension SourcesPanel {
                                 ApplicationIcon(
                                     data: application.iconPNGData,
                                     fallback: "app.dashed",
-                                    size: iconCellWidth > 0 ? iconCellWidth - 4 : Self.iconSize
+                                    size: installedCellWidth > 0 ? installedCellWidth - 8 : Self.iconSize,
+                                    showsTile: false
                                 )
                                 Text(application.title)
                                     .font(.system(size: 10))
@@ -153,7 +155,7 @@ extension SourcesPanel {
                         .accessibilityLabel(application.title)
                         .frame(maxWidth: .infinity)
                         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-                            if abs(width - iconCellWidth) > 0.5 { iconCellWidth = width }
+                            if abs(width - installedCellWidth) > 0.5 { installedCellWidth = width }
                         }
                     }
                 }

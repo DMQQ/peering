@@ -156,6 +156,10 @@ extension TerminalScreen {
                 // A height, not a minimum: a `UITextField` has no intrinsic height SwiftUI holds, so `minHeight` grew the row to a 328pt band.
                 .frame(height: TerminalCommandField.height)
 
+                if TerminalAssistant.isAvailable, !command.isEmpty {
+                    writeCommandKey
+                }
+
                 if inputFocused {
                     TerminalHideKeyboardKey()
                 }
@@ -172,5 +176,32 @@ extension TerminalScreen {
             }
         }
         .inputBarMargins()
+    }
+
+    /// Turns what is in the field, read as plain words, into one command that replaces it. Never sends.
+    private var writeCommandKey: some View {
+        Button {
+            let request = command
+            Task {
+                if let written = await TerminalAssistant.shared.command(forRequest: request, platform: model.hostPlatform), command == request {
+                    command = written
+                }
+            }
+        } label: {
+            Group {
+                if TerminalAssistant.shared.isWritingCommand {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "sparkle")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 28, height: 36)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(TerminalAssistant.shared.isWritingCommand)
+        .accessibilityLabel(String(localized: "Write a command from these words"))
     }
 }

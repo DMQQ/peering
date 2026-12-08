@@ -26,9 +26,16 @@ final class ActionSuggester {
         answers[context.cacheKey] ?? ActionSuggestionRanking.fallback(for: context)
     }
 
+    /// The fixed ranking as if no field had focus, so it does not change while typing.
+    func steadyFallback(for context: ActionSuggestionContext) -> [SuggestedAction] {
+        ActionSuggestionRanking.fallback(for: ActionSuggestionContext(
+            applicationName: context.applicationName, bundleID: context.bundleID, windowTitle: nil, isTyping: false
+        ))
+    }
+
     /// Call from `.task(id:)`: a switch away cancels the wait, so only an app that stays frontmost reaches the model.
     func refresh(_ context: ActionSuggestionContext) async {
-        guard Self.isEnabled, Self.modelIsAvailable, answers[context.cacheKey] == nil else { return }
+        guard Self.isEnabled, OnDeviceModel.isAvailable, answers[context.cacheKey] == nil else { return }
         do { try await Task.sleep(for: Self.settleTime) } catch { return }
         let offered = SuggestedActionCatalog.offered(forBundleID: context.bundleID)
         guard let ids = await Self.askModel(context.prompt(offering: offered)) else { return }
@@ -38,26 +45,10 @@ final class ActionSuggester {
         answers[context.cacheKey] = accepted
     }
 
-    private static var modelIsAvailable: Bool {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) { return SystemLanguageModel.default.availability == .available }
-        #endif
-        return false
-    }
-
     private static func askModel(_ prompt: String) async -> [String]? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
-            return await withTaskGroup(of: [String]?.self) { group in
-                group.addTask { await respond(to: prompt) }
-                group.addTask {
-                    try? await Task.sleep(for: timeLimit)
-                    return nil
-                }
-                let first = await group.next() ?? nil
-                group.cancelAll()
-                return first
-            }
+            return await OnDeviceModel.withTimeLimit(timeLimit) { await respond(to: prompt) }
         }
         #endif
         return nil

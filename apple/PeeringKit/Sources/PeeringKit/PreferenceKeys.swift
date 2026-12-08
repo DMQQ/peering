@@ -1,12 +1,12 @@
 import Foundation
 
 public enum PreferenceKeys {
+    /// The joystick's orbit folded to its single app key by a swipe toward the stick.
+    public static let foldsJoystickOrbit = "Peering.foldsJoystickOrbit"
     public static let hidesPanelAfterSelect = "Peering.hidesPanelAfterSelect"
     public static let pipAutoStart = "Peering.pipAutoStart"
     /// The round trip in the session pill. Off by default: a number there reads as a warning even at 90 ms.
     public static let showsPingInPill = "Peering.showsPingInPill"
-    /// Dictated text rewritten by Apple's on-device model before it is used. Off by default: it adds about a second.
-    public static let tidiesDictation = "Peering.tidiesDictation"
     /// The picture's frame rate and received bitrate in the session pill. Off by default, for diagnosing.
     public static let showsVideoStatsInPill = "Peering.showsVideoStatsInPill"
     public static let opensKeyboardForTextFields = "Peering.opensKeyboardForTextFields"

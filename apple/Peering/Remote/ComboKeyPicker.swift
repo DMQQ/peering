@@ -10,9 +10,20 @@ struct ComboKeyPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(String(localized: "\(model.latchedModifiers.label) + next key"))
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Text(model.latchedModifiers.label)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(ColorPalette.ink)
+                    .contentTransition(.numericText())
+                Text(String(localized: "+ next key"))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity)
+            .glassSurface(in: Capsule())
+            .animation(Motion.tap, value: model.latchedModifiers)
             LazyVGrid(columns: Self.columns, spacing: 5) {
                 ForEach(ComboKeys.all, id: \.keyCode) { key in
                     comboKey(key.label, keyCode: key.keyCode)
@@ -33,7 +44,7 @@ struct ComboKeyPicker: View {
             Text(label)
                 .font(.system(size: label.count > 1 ? 12 : 15, weight: .medium))
                 .frame(maxWidth: .infinity, minHeight: 34)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 7, style: .continuous), interactive: true)
+                .glassSurface(in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
         .buttonStyle(RailButtonStyle(scale: 0.86, haptic: true))

@@ -212,13 +212,21 @@ extension SessionSurface {
         }
     }
 
+    /// The stick with its orbit of app keys; the orbit is drawn outside the stick's frame, into the room the old Back key held.
+    func orbitingJoystick(angles: [Double]) -> some View {
+        joystick()
+            .overlay {
+                JoystickOrbit(angles: angles) { sendKey(keyCode: $0.keyCode, modifiers: $0.modifiers) }
+            }
+    }
+
     var pointerColumn: some View {
         VStack(alignment: .trailing, spacing: ChromeMetrics.panelGap) {
             returnKey
                 .frame(width: joystickRadius * 2)
             HStack(alignment: .bottom, spacing: ChromeMetrics.panelGap) {
-                backKey
-                joystick()
+                Color.clear.frame(width: JoystickOrbit.keySize, height: JoystickOrbit.keySize)
+                orbitingJoystick(angles: [196, 162, 128])
             }
         }
     }

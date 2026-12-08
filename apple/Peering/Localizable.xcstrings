@@ -13123,6 +13123,9 @@
         }
       }
     },
+    "Attempt %lld" : {
+
+    },
     "Auto" : {
       "localizations" : {
         "de" : {
@@ -21346,6 +21349,15 @@
           }
         }
       }
+    },
+    "Connecting again on this network." : {
+
+    },
+    "Connecting again over Relay." : {
+
+    },
+    "Connecting again." : {
+
     },
     "Connecting over your own network is unlimited on every plan, including the free one, and every paid plan pairs with every Mac you own. Free pairs with one. Relay time is the only thing metered." : {
       "extractionState" : "stale",
@@ -68074,6 +68086,9 @@
     "Reconnecting" : {
 
     },
+    "Reconnecting to %@" : {
+
+    },
     "Reconnecting to the Mac" : {
       "localizations" : {
         "de" : {
@@ -104449,6 +104464,9 @@
         }
       }
     },
+    "This network stopped reaching the Mac. Moving the session to Relay." : {
+
+    },
     "This PDF is %@, which is more than a preview can carry." : {
       "localizations" : {
         "de" : {
@@ -111378,6 +111396,9 @@
           }
         }
       }
+    },
+    "Waiting for the Mac to answer. What you see may be out of date, so input is held." : {
+
     },
     "Waiting for your Mac" : {
       "localizations" : {

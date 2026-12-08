@@ -30,13 +30,14 @@ extension SessionSurface {
 
     var applicationDockIsOffered: Bool {
         // The foldable's rail has an Apps button, and its bottom edge is better left to the picture.
-        !applicationDockItems.isEmpty && openPanel == nil && !DeviceScene.isBookShaped
+        !applicationDockItems.isEmpty && openPanel == nil && !DeviceScene.isBookShaped && !model.showKeyboard
     }
 
     @ViewBuilder
     var applicationDock: some View {
         if applicationDockIsOffered {
-            VStack(spacing: 5) {
+            // The handle sits beside the strip, not above it: low on the screen, where a reach for it is not a reach for the home indicator.
+            HStack(alignment: .center, spacing: 6) {
                 if applicationDockIsUp {
                     applicationDockStrip
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -223,15 +224,17 @@ extension SessionSurface {
     private var applicationDockHandle: some View {
         HStack(spacing: 4) {
             Image(systemName: applicationDockIsUp ? "chevron.down" : "chevron.up")
-                .font(.system(size: 9, weight: .semibold))
-            Text("Dock")
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 10, weight: .semibold))
+            if !applicationDockIsUp {
+                Text("Dock")
+                    .font(.system(size: 10, weight: .medium))
+            }
         }
         .foregroundStyle(ColorPalette.ink.opacity(0.72))
-        .padding(.horizontal, 12)
-        .frame(height: 22)
+        .padding(.horizontal, applicationDockIsUp ? 0 : 12)
+        .frame(minWidth: 30, minHeight: 30)
         .glassSurface(in: Capsule())
-        .frame(height: 30)
+        .frame(minWidth: 40, minHeight: 40)
         .contentShape(Rectangle())
         .onTapGesture { setApplicationDock(!applicationDockIsUp) }
         .gesture(dockDrag)

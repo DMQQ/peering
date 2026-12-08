@@ -30,6 +30,9 @@ struct SuggestedActionsRow: View {
                     }
                 }
             }
+            .padding(.bottom, 10)
+            .overlay(alignment: .bottom) { Hairline() }
+            .padding(.bottom, 4)
             .task(id: context) { await ActionSuggester.shared.refresh(context) }
         }
     }

@@ -21,16 +21,21 @@ extension SessionSurface {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
-            if model.latchedModifiers.isEmpty {
-                ShortcutSets(
-                    application: activeApplicationProfile.map { profile in
-                        (profile.name, AnyView(applicationActions(profile)))
-                    },
-                    functionKeys: AnyView(functionKeyRow)
-                )
-            } else {
-                ComboKeyPicker()
+            ZStack {
+                if model.latchedModifiers.isEmpty {
+                    ShortcutSets(
+                        application: activeApplicationProfile.map { profile in
+                            (profile.name, AnyView(applicationActions(profile)))
+                        },
+                        functionKeys: AnyView(functionKeyRow)
+                    )
+                    .transition(.opacity)
+                } else {
+                    ComboKeyPicker()
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+                }
             }
+            .animation(Motion.settle, value: model.latchedModifiers.isEmpty)
 
             ModifierBar(large: true)
 

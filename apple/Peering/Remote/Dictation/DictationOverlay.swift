@@ -20,6 +20,7 @@ struct DictationOverlay: View {
             }
             DictationRoundButton(symbol: "checkmark", filled: true, label: String(localized: "Done", table: "Dictation"), size: buttonSize, action: finish)
         }
+        .padding(.horizontal, 8)
         .transition(.blurReplace)
     }
 

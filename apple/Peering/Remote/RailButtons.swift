@@ -46,6 +46,7 @@ struct QuickKeyButton: View {
     var size: CGFloat = ChromeMetrics.quickKeySize
     /// The return arrow and back chevron are both small glass discs in one corner, so a word tells them apart; `label` stays as the spoken name.
     var caption: String?
+    var isSuggested = false
     var action: () -> Void
 
     var body: some View {
@@ -56,15 +57,22 @@ struct QuickKeyButton: View {
                 if let caption {
                     Text(caption)
                         .font(.system(size: 9, weight: .semibold))
+                        .opacity(0.7)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
             }
             .frame(width: size, height: size)
                 .glassSurface(in: Capsule(), interactive: true)
+                .overlay(alignment: .topTrailing) {
+                    if isSuggested {
+                        Image(systemName: "sparkle").font(.system(size: 8, weight: .semibold)).opacity(0.7).offset(x: -2, y: 2)
+                    }
+                }
         }
         .buttonStyle(RailButtonStyle(haptic: true))
         .accessibilityLabel(label)
+        .accessibilityHint(isSuggested ? String(localized: "Suggested") : "")
     }
 }
 

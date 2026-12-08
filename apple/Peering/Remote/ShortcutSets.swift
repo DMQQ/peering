@@ -30,7 +30,7 @@ struct ShortcutSets: View {
             SuggestedActionsRow()
             Picker("Shortcut set", selection: Binding(
                 get: { shown },
-                set: { set in withAnimation(Motion.settle) { chosen = set } }
+                set: { set in withAnimation(Motion.tap) { chosen = set } }
             )) {
                 ForEach(sets, id: \.0) { set, title in
                     Text(title).tag(set)
@@ -44,8 +44,10 @@ struct ShortcutSets: View {
                     .frame(maxHeight: 208)
             }
             .id(shown)
-            .transition(.blurReplace(.downUp))
+            .transition(.opacity)
         }
+        .padding(.bottom, 6)
+        .overlay(alignment: .bottom) { Hairline() }
     }
 }
 
@@ -57,5 +59,15 @@ extension ShortcutSets {
         case .macros: MacroBar()
         case .functionKeys: functionKeys
         }
+    }
+}
+
+/// A rule between groups of controls that must not read as one block.
+struct Hairline: View {
+    var body: some View {
+        Rectangle()
+            .fill(.white.opacity(0.12))
+            .frame(height: 0.5)
+            .accessibilityHidden(true)
     }
 }

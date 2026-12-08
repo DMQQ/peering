@@ -139,8 +139,7 @@ struct StripKey: View {
             .foregroundStyle(isOn ? ColorPalette.onInk : .white)
             .padding(.horizontal, 12)
             .frame(minWidth: Self.height, minHeight: Self.height, maxHeight: Self.height)
-            .background(isOn ? ColorPalette.ink : Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+            .glassSurface(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: isOn ? ColorPalette.ink : nil)
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(StripKeyStyle())

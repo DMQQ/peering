@@ -45,9 +45,11 @@ struct SourcesPanel: View {
     @State var thumbnails = ThumbnailImages()
     /// The grid is adaptive, so the width is the layout's, and a title clipped to its picture needs it.
     @State var tileCellWidth: CGFloat = 0
-    @State var iconCellWidth: CGFloat = 0
+    @State var installedCellWidth: CGFloat = 0
 
     @State var query = ""
+    /// Windows the on-device model matched to the query by description, best first; used only when no title contains the query.
+    @State var describedWindowIDs: [String] = []
 
     @State var windowControlsFor: CaptureSourceDescriptor.ID?
     /// When those buttons appeared, so the tap that ends the long press does not also pick the tile.
@@ -81,7 +83,12 @@ struct SourcesPanel: View {
 
                 // Two arrangements of one slot cross-fade: the state is written inside `withAnimation` at each place that moves it.
                 if !buildingMosaic {
-                    if model.mosaicChoicesList.isEmpty { mosaicEntry } else { mosaicEdit }
+                    HStack(alignment: .top, spacing: 8) {
+                        if model.mosaicChoicesList.isEmpty { mosaicEntry } else { mosaicEdit }
+                        if model.hostSupportsVirtualDisplayManagement, managedVirtualDisplays.isEmpty {
+                            addVirtualDisplayButton
+                        }
+                    }
                 }
 
                 if let catalog = model.catalog, !catalog.all.isEmpty {
@@ -117,6 +124,7 @@ struct SourcesPanel: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if buildingMosaic { mosaicPicker }
         }
+        .task(id: query) { await searchByDescription() }
         .padding(10)
         .alert("Rename display", isPresented: Binding(
             get: { renameVirtualDisplayTarget != nil },

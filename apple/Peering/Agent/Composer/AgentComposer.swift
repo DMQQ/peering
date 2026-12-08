@@ -24,7 +24,7 @@ struct AgentComposer: View {
                 .opacity(dictation.isActive ? 0 : 1)
                 .allowsHitTesting(!dictation.isActive)
             switch dictation.state {
-            case .listening, .finishing, .stopped:
+            case .listening, .stopped:
                 DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() }, buttonSize: InputBar.height)
             case .denied, .unavailable:
                 DictationNotice(denied: dictation.state == .denied) { dictation.dismissMessage() }
