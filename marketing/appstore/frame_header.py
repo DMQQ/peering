@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 import devices
 import frame
 import frame_minimal as fm
+import promo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # (size, safe box x, y, w, h) from Apple's creative asset templates
@@ -111,8 +112,8 @@ def scene(c, lang, copy, box, title_size, claim_size, display_w, phone_w):
     devices.drop(c, mac, (mx, my), 40, 28, 0.5)
     # each phone stands over a lower corner of the Mac
     spread = mac.width / 2 - phone_w * 0.2
-    phone(c, lang, "chat", phone_w, cx - spread, my + phone_w * 0.26)
-    pad = devices.tablet(f"{HERE}/raw/ipad/mosaic.png", round(display_w * 0.66))
+    phone(c, lang, "_lift-02-session", phone_w, cx - spread, my + phone_w * 0.26)
+    pad = devices.tablet(promo.mosaic(), round(display_w * 0.66))
     phone_bottom = my + phone_w * 0.26 + phone_w * 2.17 + phone_w * 0.07
     devices.drop(c, pad, (mx + mac.width - pad.width * 0.55, phone_bottom - pad.height), 40, 28, 0.55)
 
@@ -121,7 +122,9 @@ def header(lang, copy):
     (w, h), box = HEADER
     c = ground((w, h))
     x, y, bw, bh = box
-    scene(c, lang, copy, (x, y - 40, bw, bh), 120, 40, 1180, 350)
+    # past the safe area so the devices read in the small preview: the headline stays inside it, the
+    # devices run off the bottom edge
+    scene(c, lang, copy, (x - 500, y - 230, bw + 1000, bh), 190, 62, 1900, 560)
     return c.convert("RGB")
 
 

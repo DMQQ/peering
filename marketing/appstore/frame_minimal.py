@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import devices
 import frame
+import promo
 
 W, H = 1320, 2868
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +23,7 @@ def capture(lang, name):
     if name == "chat":
         return f"{HERE}/raw/chat.png"
     clean = f"{HERE}/out/minimal/_clean/{lang}/{name}.png"
-    return clean if os.path.exists(clean) else f"{HERE}/raw/{lang}/{name}.png"
+    return promo.capture(clean if os.path.exists(clean) else f"{HERE}/raw/{lang}/{name}.png", lang, name)
 
 
 ICONS = ["lock.fill", "wifi", "person.slash.fill"]
