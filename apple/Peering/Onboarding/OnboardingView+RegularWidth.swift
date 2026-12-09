@@ -124,11 +124,6 @@ extension OnboardingView {
                     }
                 }
                 .frame(width: box.width, height: box.height)
-                .overlay {
-                    FloatingChips(chips: Self.pages[index].chips)
-                        .id(index)
-                        .transition(.opacity.animation(.easeOut(duration: 0.14)))
-                }
                 .position(x: proxy.size.width - 48 - columnWidth / 2, y: proxy.size.height / 2)
                 .animation(Motion.settle, value: index)
             }

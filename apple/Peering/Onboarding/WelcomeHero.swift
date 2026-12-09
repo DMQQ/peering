@@ -2,12 +2,6 @@ import SwiftUI
 
 /// The landing's picture: remote control of the Mac in front, the Agents list behind it, and the three reasons it is safe to try hung around both. Control is the product, so it takes the front phone and the higher one.
 struct WelcomeHero: View {
-    private static let chips = [
-        FloatingChip(symbol: "lock.shield", title: String(localized: "End-to-end encrypted"), alignment: .leading, y: 0.06),
-        FloatingChip(symbol: "person.crop.circle.badge.xmark", title: String(localized: "No account"), alignment: .trailing, y: 0.5),
-        FloatingChip(symbol: "wifi", title: String(localized: "Free on your own network"), alignment: .leading, y: 0.76)
-    ]
-
     /// Both are fractions of one phone: how much of the back phone the front one covers, and how far the back one sits lower.
     private static let overlap: CGFloat = 0.3
     private static let drop: CGFloat = 0.07
@@ -43,7 +37,6 @@ struct WelcomeHero: View {
             .scaleEffect(Self.bleed)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityHidden(true)
-            .overlay { FloatingChips(chips: Self.chips) }
         }
     }
 

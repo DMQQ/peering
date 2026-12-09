@@ -113,11 +113,6 @@ extension OnboardingView {
             }
             // Fills its box: a `GeometryReader` places content at the top leading corner.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay {
-                FloatingChips(chips: Self.pages[index].chips)
-                    .id(index)
-                    .transition(.opacity.animation(.easeOut(duration: 0.14)))
-            }
         }
         .frame(height: stageHeight)
         .padding(.horizontal, 22)
