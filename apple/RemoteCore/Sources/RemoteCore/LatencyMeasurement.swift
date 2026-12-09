@@ -93,6 +93,13 @@ public struct ControlSilence: Sendable {
         return now - since > Self.stallAfter
     }
 
+    /// A moving picture hides a short pong delay, not a long one: past this the control channel is stuck and taps go nowhere, so the screen says so though the picture moves.
+    public static let stallDespitePictures: TimeInterval = 3
+
+    public static func showsStall(picturesArriving: Bool, quietFor: TimeInterval) -> Bool {
+        !picturesArriving || quietFor > stallDespitePictures
+    }
+
     public enum Verdict: Equatable, Sendable {
         case healthy
         /// The silence is real time but the app was frozen for it: no ping went out and no pong was read, so it says nothing about the network.
@@ -125,12 +132,15 @@ public struct ControlSilence: Sendable {
         // Pongs queue behind a burst on the same connection while pictures keep arriving, and a move back to the relay is silent until it lands; both ended live sessions at six seconds.
         guard quiet <= Self.ceiling else { return .expired }
         if moveUnderway { return .healthy }
-        if let lastPictureAt, now - lastPictureAt <= Self.pictureEvidence { return .healthy }
+        if quiet <= Self.pictureCeiling, let lastPictureAt, now - lastPictureAt <= Self.pictureEvidence { return .healthy }
         return .expired
     }
 
     /// Past this, no picture or move keeps a session whose control channel is silent: input and every reply ride that channel.
     public static let ceiling: TimeInterval = 20
+
+    /// Pictures arriving with no pong for this long is a stuck control channel, not a slow one: on 2026-12-09 the picture kept flowing over a working direct path for 20 s after a move while every tap went nowhere, and a redial fixed it in two. Pongs ride their own stream ahead of everything else, so a burst no longer delays them this long.
+    public static let pictureCeiling: TimeInterval = 8
 
     /// A picture this recent proves the Mac is still sending to this phone.
     public static let pictureEvidence: TimeInterval = 3

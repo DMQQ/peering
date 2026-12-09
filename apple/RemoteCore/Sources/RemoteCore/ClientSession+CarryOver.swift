@@ -45,8 +45,8 @@ extension ClientSession {
     func carryOverToRelay(trigger: HandoverReport.Trigger?) {
         guard let connection = connection(), connection.isQuic else { return }
         let now = Self.monotonicNow()
-        let (access, prepared) = lock.withLock { () -> (RelayAccess?, RelaySession?) in
-            guard !carryingOver, let access = _relayAccess else { return (nil, nil) }
+        let (access, prepared, raisesStall) = lock.withLock { () -> (RelayAccess?, RelaySession?, Bool) in
+            guard !carryingOver, let access = _relayAccess else { return (nil, nil, false) }
             carryingOver = true
             reportedPath = CarryOverPolicy.pathWhenMoveStarts(reported: reportedPath, hasMover: quicDirectPath != nil)
             moveStartedAt = now
@@ -57,8 +57,11 @@ extension ClientSession {
             // The move is a new path to judge: the silence that caused it must not end the session before the move has had its turn.
             silenceRestartedAt = now
             preparedRelay = nil
-            return (access, prepared)
+            let raisesStall = CarryOverPolicy.raisesStallAsMoveStarts(isReportedMove: trigger != nil, alreadyStalled: reportedStall)
+            if raisesStall { reportedStall = true }
+            return (access, prepared, raisesStall)
         }
+        if raisesStall { emit(.linkStalled(true)) }
         guard let access else { return }
         Task { [weak self] in
             guard let self else { return }

@@ -11,6 +11,13 @@ struct CarryOverPolicyTests {
         #expect(!CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: nil, silentFor: nil, now: 100))
     }
 
+    @Test("a move off the LAN shows the reconnecting card as it starts, a route renewal or a stall already shown does not raise it again")
+    func moveRaisesTheStallAtOnce() {
+        #expect(CarryOverPolicy.raisesStallAsMoveStarts(isReportedMove: true, alreadyStalled: false))
+        #expect(!CarryOverPolicy.raisesStallAsMoveStarts(isReportedMove: false, alreadyStalled: false))
+        #expect(!CarryOverPolicy.raisesStallAsMoveStarts(isReportedMove: true, alreadyStalled: true))
+    }
+
     @Test("no carry-over for a session the relay cannot take, or while one is under way")
     func noSecondMove() {
         #expect(!CarryOverPolicy.shouldCarry(canCarry: false, moveStartedAt: nil, silentFor: 5, now: 100))

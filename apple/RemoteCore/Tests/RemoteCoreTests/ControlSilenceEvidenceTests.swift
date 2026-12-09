@@ -31,6 +31,21 @@ struct ControlSilenceEvidenceTests {
         #expect(verdict(moveUnderway: true) == .healthy)
     }
 
+    @Test func picturesWithNoPongForEightSecondsIsAStuckControlChannel() {
+        #expect(verdict(lastReplyAt: 93, lastPictureAt: 100.4, now: 100.5) == .healthy)
+        #expect(verdict(lastReplyAt: 92, lastPictureAt: 100.4, now: 100.5) == .expired)
+    }
+
+    @Test func aMovingPictureHidesAShortPongDelayButNotALongOne() {
+        #expect(!ControlSilence.showsStall(picturesArriving: true, quietFor: 2))
+        #expect(ControlSilence.showsStall(picturesArriving: true, quietFor: 3.5))
+        #expect(ControlSilence.showsStall(picturesArriving: false, quietFor: 2))
+    }
+
+    @Test func aMoveIsStillWaitedForPastThePictureLimit() {
+        #expect(verdict(lastReplyAt: 85, moveUnderway: true) == .healthy)
+    }
+
     @Test func pastTheCeilingNeitherPicturesNorAMoveKeepTheSession() {
         #expect(verdict(lastReplyAt: 79, lastPictureAt: 100, moveUnderway: true) == .expired)
     }

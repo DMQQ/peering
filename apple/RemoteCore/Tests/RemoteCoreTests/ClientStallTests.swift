@@ -4,8 +4,8 @@ import Testing
 @testable import RemoteCore
 
 extension ClientPairingTests.Reconnect {
-    @Test("unanswered pings while pictures keep arriving do not show the link as stalled; once the pictures stop too, it does")
-    func picturesArrivingKeepTheLinkAlive() async throws {
+    @Test("pictures hide a short run of unanswered pings, and past three seconds the link shows as stalled though they keep arriving")
+    func picturesHideOnlyAShortPongGap() async throws {
         try await withPairedMac { mac, session, log, _ in
             let (control, _) = try await bringUp(mac, session, log)
             // The scripted Mac never answers a ping, so only the pictures say the link works.
@@ -14,14 +14,18 @@ extension ClientPairingTests.Reconnect {
                 presentationTime: VideoTimestamp(value: 0, timescale: 600),
                 data: Data([0, 0, 0, 4, 0x65, 0x11, 0x22, 0x33])
             )
-            for _ in 0..<35 {
+            for _ in 0..<20 {
                 control.send(Frame(kind: .videoFrame, payload: frame.encoded()))
                 try await Task.sleep(for: .milliseconds(100))
             }
             #expect(!log.stalls.contains(true), "a burst that delays pongs must not read as a dead link: \(log.stalls)")
 
-            let stalledOnceQuiet = await log.wait(within: 3) { $0.stalls.contains(true) }
-            #expect(stalledOnceQuiet, "with neither pongs nor pictures the link should read as stalled: \(log.stalls) \(log.phases)")
+            for _ in 0..<25 {
+                control.send(Frame(kind: .videoFrame, payload: frame.encoded()))
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            // Taps ride the control channel, so a moving picture with no pong for this long must not look healthy.
+            #expect(log.stalls.contains(true), "pictures kept the stall hidden past three seconds: \(log.stalls) \(log.phases)")
         }
     }
 

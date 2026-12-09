@@ -114,6 +114,7 @@ final class HostSession: @unchecked Sendable {
     var onPreviewRequest: (@Sendable (PreviewProxyCommand, @escaping @Sendable (PreviewProxyEvent) -> Void) -> Void)?
 
     var state: State = .awaitingRole
+    var lastPingAt: ContinuousClock.Instant?
     var clientID = ""
     var clientName = String(localized: "Unknown device")
     var peerPublicKey: Data?

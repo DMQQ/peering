@@ -37,6 +37,9 @@ extension ClientSession {
 
     static let quicMoveGrace: TimeInterval = 3
 
+    /// Pings go every second, so a longer gap between replies is worth a line.
+    static let replyGapWorthLogging: TimeInterval = 1.5
+
     static func answerGrace(roundTripMilliseconds: Double?) -> TimeInterval {
         guard let roundTripMilliseconds else { return 1.0 }
         return min(1.5, max(0.4, roundTripMilliseconds * 4 / 1000 + 0.2))
@@ -47,6 +50,11 @@ extension ClientSession {
         let now = DispatchTime.now()
         let monotonic = Self.monotonicNow()
 
+        let previousReplyAt = lock.withLock { lastControlReplyAt }
+        // Paired with the Mac's line for a ping after a gap: one side logging a gap and the other not says which half of the round trip went missing.
+        if let previousReplyAt, monotonic - previousReplyAt > Self.replyGapWorthLogging {
+            clientSessionLog.notice("a reply from the Mac after \(String(format: "%.1f", monotonic - previousReplyAt), privacy: .public)s without one")
+        }
         let reported = lock.withLock { () -> Double? in
             // A pong is the only proof the control channel works; the fallback asks before moving the picture onto it.
             lastControlReplyAt = monotonic

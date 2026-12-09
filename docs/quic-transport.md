@@ -146,3 +146,48 @@ device. Nothing is merged half-wired.
   controller backs off.
 - **Size of the change.** Stages 3 to 6 touch every connection path. Each stage ships working, and
   the user tests each one before the next starts.
+
+## Judging liveness across a network change (2026-12-09)
+
+Two drops in one Wi-Fi to cellular walk, read from both ends' logs, set these rules.
+
+**What the logs showed.** Each time the phone moved (LAN, then relay, then direct), the Mac followed
+at once and the new path carried traffic both ways: the Mac heard the phone every few milliseconds
+and sent 8 MB of picture that the phone decoded. Yet no pong reached the phone, for 1.4 s in one
+drop and 20 s in the other, and a redial fixed it within two seconds. Which half of the ping round
+trip goes missing is not known yet: both ends now log a gap (`a ping from the phone after Xs
+without one` on the Mac, `a reply from the Mac after Xs without one` on the phone), and the next
+walk with both logs answers it.
+
+**Rules.**
+
+- **The card goes up when a move starts.** A move restarts the silence check, so a stall was
+  reported only 1.5 s after the move began, and not at all while old frames arrived. A move off the
+  LAN now raises the reconnecting card itself (`CarryOverPolicy.raisesStallAsMoveStarts`); it comes
+  down, as before, once the Mac has answered and the link stayed healthy.
+- **A moving picture hides a short pong delay, not a long one.** Past 3 s without a pong the card
+  shows even while the picture moves (`ControlSilence.showsStall`): taps ride the control channel,
+  so a moving picture with dead input must not look healthy.
+- **Pictures keep a silent session for 8 s, not 20.** Pictures with no pong for 8 s is a stuck
+  control channel, and the session redials (`ControlSilence.pictureCeiling`). The 20 s ceiling
+  stays for a move under way. The longer allowance dated from pongs queueing behind keyframes;
+  pongs now ride their own stream at urgency 0.
+
+**Looked at and not done.**
+
+- **"Any packet means alive"** (Mosh's model: the server answers wherever the latest authenticated
+  packet came from, and nothing is a connection to lose). The Mac already follows the phone this
+  way. But on the phone a packet proves the path, not the control channel: in the 20 s drop packets
+  kept arriving while input went nowhere. Liveness stays judged by pongs; packets only tell a stuck
+  channel from a dead path.
+- **Pings and pongs as datagrams**, so a stuck stream cannot hide a live Mac. A wire change, and it
+  would mask the very fault above rather than fix it. Revisit if the gap lines show pongs lost on
+  the stream while datagrams flow.
+- **Starting the move from the path monitor or a send error.** iOS reported the interface change
+  about 5 s late in the walk; once it reports, `restartDirectPaths` already carries the session at
+  once. A send error is no earlier sign: with cellular up, a packet to the Mac's LAN address leaves
+  over cellular instead of failing.
+- **Multipath (both interfaces at once, as Apple's multipath TCP does)** would remove the gap
+  entirely, but quiche 0.24 has no multipath. Tailscale's pattern (keep the relay warm, trust a
+  direct path only for a while after a confirmed reply) is already how `QuicDirectPathPolicy`
+  works.

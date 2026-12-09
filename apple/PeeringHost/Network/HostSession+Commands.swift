@@ -42,6 +42,7 @@ extension HostSession {
 
         case .ping:
             connection.send(Frame(kind: .pong, payload: frame.payload))
+            notePingGap()
 
         case .terminalRequest:
             guard frame.payload.count <= Self.maxControlPayload else {
@@ -202,5 +203,16 @@ extension HostSession {
     func handleChunkedPayload(_ frame: Frame) throws {
         guard let whole = try? clipboardChunks.ingest(frame) else { return }
         try handleCommand(whole, assembled: true)
+    }
+}
+
+extension HostSession {
+    /// The phone pings every second; a longer gap means pings stopped reaching this session, which the phone's matching line for a late reply cannot tell apart from replies lost on the way back.
+    fileprivate func notePingGap() {
+        let now = ContinuousClock.now
+        defer { lastPingAt = now }
+        guard let lastPingAt, now - lastPingAt > .milliseconds(1500) else { return }
+        let gap = (now - lastPingAt) / .milliseconds(1) / 1000
+        hostSessionLog.notice("a ping from the phone after \(String(format: "%.1f", gap), privacy: .public)s without one")
     }
 }

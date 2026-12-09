@@ -48,6 +48,11 @@ public enum CarryOverPolicy {
         hasMover ? reported : .lan
     }
 
+    /// The screen says so as the move starts: the silence check restarts with the move, so it would report a stall only well after the network went. A route renewal inside a move is not a new move.
+    public static func raisesStallAsMoveStarts(isReportedMove: Bool, alreadyStalled: Bool) -> Bool {
+        isReportedMove && !alreadyStalled
+    }
+
     public static func isFresh(preparedAt: TimeInterval, now: TimeInterval) -> Bool {
         now - preparedAt < preparedRouteLifetime
     }
