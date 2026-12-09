@@ -59,6 +59,7 @@ public struct QuicDirectPathPolicy: Sendable {
     private var refusedAt: [QuicAddress: ContinuousClock.Instant] = [:]
     /// Whether this attempt has had its fast rounds restarted for a newly named address; once only, since a NAT that names a new port on every ask would otherwise keep them going all session.
     private var hurried = false
+    private let startedAt: ContinuousClock.Instant
     /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
     public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, now: ContinuousClock.Instant = .now) {
         self.role = role
@@ -66,6 +67,19 @@ public struct QuicDirectPathPolicy: Sendable {
         relayPending = role == .dialer && !startsOnRelay
         schedule = DirectPathSchedule(now: now)
         lastRefresh = now
+        startedAt = now
+    }
+
+    /// How long a move back to the relay may take before the session judges the silence again.
+    static let moveAllowance: Duration = .seconds(CarryOverPolicy.moveWindow)
+
+    /// The phone is moving the connection back to the relay (fallen back, a new route asked for, or a carried session waiting for the relay path), so the silence it causes is the move, not a dead Mac.
+    public func isMovingToRelay(now: ContinuousClock.Instant) -> Bool {
+        guard role == .dialer else { return false }
+        if relayPending { return now - startedAt < Self.moveAllowance }
+        if let fellBackAt, now - fellBackAt < Self.moveAllowance { return true }
+        if direct == nil, let lastRenewAt, now - lastRenewAt < Self.moveAllowance { return true }
+        return false
     }
 
     /// Time until the next ``tick(now:silence:)``.

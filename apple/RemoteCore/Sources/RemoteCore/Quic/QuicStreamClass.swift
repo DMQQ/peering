@@ -8,11 +8,11 @@ public enum QuicStreamClass: Int, CaseIterable, Sendable {
     case agent
     case files
 
-    /// RFC 9218 urgency: lower goes first.
+    /// RFC 9218 urgency: lower goes first. Pings and pongs ahead of control: a pong is a few bytes, and one queued behind a catalogue picture made the phone end a live session.
     var urgency: UInt8 {
         switch self {
-        case .control: 0
-        case .pulse: 1
+        case .pulse: 0
+        case .control: 1
         case .terminal: 3
         case .agent: 4
         case .files: 6

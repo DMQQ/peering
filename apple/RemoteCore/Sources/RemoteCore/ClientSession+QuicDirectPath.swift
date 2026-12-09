@@ -62,6 +62,9 @@ extension ClientSession {
                     silenceRestartedAt = now
                     // Only a move off the LAN: a direct path falling back to a relay route the Mac already uses is not one it has to follow.
                     if previous == .lan, CarryOverPolicy.isMoving(startedAt: moveStartedAt, now: now) { carriedOntoRelayAt = now }
+                } else if let carriedOntoRelayAt, (lastControlReplyAt ?? 0) < carriedOntoRelayAt {
+                    // Moved again before the Mac answered the carry-over: the ping in flight was lost in the switch, and the Mac answered this path's validation, so it gets its own wait.
+                    silenceRestartedAt = Self.monotonicNow()
                 }
                 return (true, previous)
             }
@@ -69,7 +72,7 @@ extension ClientSession {
             clientSessionLog.notice("path: \(String(describing: previous), privacy: .public) -> \(String(describing: path), privacy: .public)")
             emit(.path(path))
             // The unanswered-move check counts from here, so the Mac is asked now rather than at the next second's ping.
-            if previous == .lan, path == .relay { sendPing() }
+            if previous == .lan, path == .relay { sendPing() } else if previous == .relay, path != .relay { sendPing() }
             switch path {
             case .relay: emit(.note("The connection moved back to the relay."))
             case .direct: emit(.note("The connection moved straight to the Mac."))

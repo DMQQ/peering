@@ -77,6 +77,7 @@ extension ClientSession {
     /// A backgrounded app is frozen by iOS with its sockets open, and the first check after it runs again would read that time as silence. Ping instead, and judge by the answer.
     func failIfControlHasGoneQuiet() {
         let now = Self.monotonicNow()
+        let moveUnderway = lock.withLock { quicDirectPath }?.isMovingToRelay ?? false
         lock.lock()
         let previousCheckAt = lastSilenceCheckAt
         let verdict = Self.controlSilence.judge(
@@ -85,6 +86,8 @@ extension ClientSession {
             lastReplyAt: lastControlReplyAt,
             restartedAt: silenceRestartedAt,
             previousCheckAt: previousCheckAt,
+            lastPictureAt: lastPictureAt,
+            moveUnderway: moveUnderway,
             now: now
         )
         lastSilenceCheckAt = now

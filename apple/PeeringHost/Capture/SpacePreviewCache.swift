@@ -63,6 +63,10 @@ final class SpacePreviewCache: @unchecked Sendable {
     }
 
     @discardableResult
+    func hasShot(for spaceID: Int32) -> Bool {
+        lock.withLock { shots[spaceID] != nil }
+    }
+
     func store(_ shot: SpaceShot, for spaceID: Int32) -> Bool {
         let changed = lock.withLock { () -> Bool in
             guard shots[spaceID] != shot else { return false }

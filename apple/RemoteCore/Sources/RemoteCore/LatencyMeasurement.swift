@@ -114,11 +114,24 @@ public struct ControlSilence: Sendable {
         lastReplyAt: TimeInterval?,
         restartedAt: TimeInterval?,
         previousCheckAt: TimeInterval?,
+        lastPictureAt: TimeInterval? = nil,
+        moveUnderway: Bool = false,
         now: TimeInterval
     ) -> Verdict {
         guard isReady, let since = [lastReplyAt ?? readyAt, restartedAt].compactMap({ $0 }).max() else { return .healthy }
-        guard now - since > limit else { return .healthy }
+        let quiet = now - since
+        guard quiet > limit else { return .healthy }
         if let previousCheckAt, now - previousCheckAt > Self.freezeGap { return .resumedFromFreeze }
+        // Pongs queue behind a burst on the same connection while pictures keep arriving, and a move back to the relay is silent until it lands; both ended live sessions at six seconds.
+        guard quiet <= Self.ceiling else { return .expired }
+        if moveUnderway { return .healthy }
+        if let lastPictureAt, now - lastPictureAt <= Self.pictureEvidence { return .healthy }
         return .expired
     }
+
+    /// Past this, no picture or move keeps a session whose control channel is silent: input and every reply ride that channel.
+    public static let ceiling: TimeInterval = 20
+
+    /// A picture this recent proves the Mac is still sending to this phone.
+    public static let pictureEvidence: TimeInterval = 3
 }

@@ -73,4 +73,10 @@ struct CarryOverPolicyTests {
         #expect(CarryOverPolicy.isFresh(preparedAt: 100, now: 115))
         #expect(!CarryOverPolicy.isFresh(preparedAt: 100, now: 121))
     }
+
+    /// From a phone export of 2026-12-09: onto the relay at 51.877, onto a direct path at 52.914, given up at 53.216 on a Mac that had just answered.
+    @Test func aSecondMoveBeforeTheAnswerGetsItsOwnWait() {
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 51.877, restartedAt: 52.914, lastReplyAt: 50, now: 53.216))
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 51.877, restartedAt: 52.914, lastReplyAt: 50, now: 54.2))
+    }
 }

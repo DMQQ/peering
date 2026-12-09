@@ -41,7 +41,8 @@ extension ScreenCaptureSourceResolver {
               )
         else { return }
         lock.withLock { lastPreviewAt[display.displayID] = .now() }
-        if spacePreviews.store(shot, for: display.activeID) { previewLanded() }
+        let first = !spacePreviews.hasShot(for: display.activeID)
+        if spacePreviews.store(shot, for: display.activeID) { previewLanded(first: first) }
     }
 
     func refreshChangedSpacePreviews() async {
@@ -105,8 +106,8 @@ extension ScreenCaptureSourceResolver {
             source thumbnails: \(landed, privacy: .public) of \
             \(sources.count, privacy: .public) changed
             """)
-        // Same signal as a Space preview. See ``previewLanded()``.
-        previewLanded()
+        // Same signal as a Space preview. See ``previewLanded(first:)``.
+        previewLanded(first: !pushOnlyOnChange)
     }
 
     private static let thumbnailConcurrency = 4
@@ -225,6 +226,7 @@ extension ScreenCaptureSourceResolver {
         }
 
         var landed = false
+        var firstLanded = false
         for display in targets {
             let generation = lock.withLock { spaceChangeGeneration }
             guard let screen = content.displays.first(where: { $0.displayID == display.displayID }) else {
@@ -254,17 +256,21 @@ extension ScreenCaptureSourceResolver {
                 continue
             }
 
-            if spacePreviews.store(shot, for: display.activeID) { landed = true }
+            let first = !spacePreviews.hasShot(for: display.activeID)
+            if spacePreviews.store(shot, for: display.activeID) {
+                landed = true
+                if first { firstLanded = true }
+            }
         }
         guard landed else { return }
 
-        previewLanded()
+        previewLanded(first: firstLanded)
     }
 
     /// A change to the catalogue that no source-list notification covers. Goes through `onInvalidate` but not ``invalidate()``, which suppresses the call when already stale and would drop a preview landing behind a launch.
-    /// At once, not on the interval: the phone is drawing outlines until these arrive.
-    private func previewLanded() {
-        onInvalidate?(true)
+    /// A desktop's first picture goes at once, since the phone draws an outline until it arrives. A newer picture waits for the push interval: sent at once, every refresh put a picture on the control stream about once a second, and the phone's pongs queued behind them until it gave the session up.
+    private func previewLanded(first: Bool) {
+        onInvalidate?(first)
     }
 
     /// Height follows the display's ratio: `SCStreamConfiguration` preserves aspect ratio, so a mismatched height letterboxes the desktop.
