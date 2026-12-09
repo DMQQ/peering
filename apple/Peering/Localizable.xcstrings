@@ -1353,6 +1353,7 @@
       "shouldTranslate" : false
     },
     "%@ + next key" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5331,6 +5332,9 @@
         }
       }
     },
+    "+ next key" : {
+
+    },
     "•" : {
       "shouldTranslate" : false
     },
@@ -9213,6 +9217,9 @@
         }
       }
     },
+    "Add a virtual display" : {
+
+    },
     "Add command" : {
       "localizations" : {
         "de" : {
@@ -11839,6 +11846,7 @@
       }
     },
     "Apple Intelligence adds punctuation and removes filler words on this iPhone before the text is used. It adds about a second, and nothing leaves the phone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13703,6 +13711,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回剪贴板"
+          }
+        }
+      }
+    },
+    "Back to the desktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zum Schreibtisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al escritorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au bureau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna alla scrivania"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デスクトップに戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데스크톱으로 돌아가기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar à mesa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад к рабочему столу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回桌面"
           }
         }
       }
@@ -19315,6 +19381,9 @@
         }
       }
     },
+    "Code" : {
+
+    },
     "Code entered." : {
       "localizations" : {
         "de" : {
@@ -23279,6 +23348,9 @@
         }
       }
     },
+    "Copy from screen" : {
+
+    },
     "Copy output" : {
       "localizations" : {
         "de" : {
@@ -26536,6 +26608,7 @@
       }
     },
     "Dictation" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29451,6 +29524,9 @@
         }
       }
     },
+    "Email" : {
+
+    },
     "Edited by the agent" : {
       "localizations" : {
         "de" : {
@@ -30903,6 +30979,9 @@
           }
         }
       }
+    },
+    "Error" : {
+
     },
     "Escape" : {
       "localizations" : {
@@ -35224,6 +35303,9 @@
           }
         }
       }
+    },
+    "Found" : {
+
     },
     "Free" : {
       "localizations" : {
@@ -43219,6 +43301,9 @@
         }
       }
     },
+    "Link" : {
+
+    },
     "Links outside localhost are not opened here." : {
       "localizations" : {
         "de" : {
@@ -44673,6 +44758,9 @@
           }
         }
       }
+    },
+    "Looking for more…" : {
+
     },
     "Looking for your Mac…" : {
       "localizations" : {
@@ -51837,6 +51925,7 @@
       }
     },
     "No virtual displays. Add one to give your iPhone a screen of its own on the Mac, the shape of this phone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -54219,6 +54308,9 @@
         }
       }
     },
+    "Nothing to copy was found on this screen." : {
+
+    },
     "Nothing was printed." : {
       "localizations" : {
         "de" : {
@@ -55093,6 +55185,9 @@
           }
         }
       }
+    },
+    "On screen" : {
+
     },
     "On the Mac now" : {
       "localizations" : {
@@ -67324,6 +67419,9 @@
         }
       }
     },
+    "Read again" : {
+
+    },
     "Read and change a file" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -67615,6 +67713,9 @@
           }
         }
       }
+    },
+    "Reading the screen…" : {
+
     },
     "Reading…" : {
       "localizations" : {
@@ -100461,6 +100562,9 @@
         }
       }
     },
+    "There is no picture to read yet." : {
+
+    },
     "There is no text diff to show for this file." : {
       "localizations" : {
         "de" : {
@@ -105980,6 +106084,7 @@
       }
     },
     "Tidy dictation" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -107614,6 +107719,9 @@
         }
       }
     },
+    "Type %@" : {
+
+    },
     "Type / or @" : {
       "localizations" : {
         "de" : {
@@ -107846,6 +107954,9 @@
           }
         }
       }
+    },
+    "Type it" : {
+
     },
     "Type it again" : {
       "localizations" : {
@@ -115260,6 +115371,9 @@
         }
       }
     },
+    "Write a command from these words" : {
+
+    },
     "Write what the agent should do." : {
       "localizations" : {
         "de" : {
@@ -118758,6 +118872,354 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "缩放窗口"
+          }
+        }
+      }
+    },
+    "Help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움말"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помощь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帮助"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정보"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О приложении"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %1$@ (%2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione %1$@ (%2$@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン %1$@ (%2$@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 %1$@ (%2$@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão %1$@ (%2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия %1$@ (%2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "help introduction tips report issue copy diagnostics export logs support" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hilfe einführung tipps problem melden diagnose kopieren protokolle exportieren support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayuda introducción consejos informar problema copiar diagnóstico exportar registros soporte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aide introduction astuces signaler problème copier diagnostic exporter journaux assistance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aiuto introduzione suggerimenti segnala problema copia diagnostica esporta log supporto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルプ 紹介 ヒント 問題を報告 診断をコピー ログを書き出す サポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움말 소개 팁 문제 신고 진단 복사 로그 내보내기 지원"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ajuda introdução dicas relatar problema copiar diagnóstico exportar registros suporte"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "помощь введение советы сообщить о проблеме копировать диагностику экспорт журналов поддержка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帮助 介绍 提示 报告问题 复制诊断 导出日志 支持"
+          }
+        }
+      }
+    },
+    "about peering for mac download source code github legal privacy policy terms version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "über peering für mac herunterladen quellcode github rechtliches datenschutz bedingungen version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "acerca de peering para mac descargar código fuente github legal privacidad términos versión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à propos peering pour mac télécharger code source github mentions légales confidentialité conditions version"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "informazioni peering per mac scarica codice sorgente github note legali privacy termini versione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報 mac 用 peering ダウンロード ソースコード github 法的情報 プライバシー 規約 バージョン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정보 mac용 peering 다운로드 소스 코드 github 법적 고지 개인정보 약관 버전"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sobre peering para mac baixar código fonte github legal privacidade termos versão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "о приложении peering для mac скачать исходный код github правовая информация конфиденциальность условия версия"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于 mac 版 peering 下载 源代码 github 法律 隐私 条款 版本"
+          }
+        }
+      }
+    },
+    "Add Peering to your Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering auf deinem Mac installieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade Peering a tu Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installez Peering sur votre Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Peering al tuo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac に Peering を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에 Peering 추가하기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione o Peering ao seu Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установите Peering на Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 上安装 Peering"
           }
         }
       }
