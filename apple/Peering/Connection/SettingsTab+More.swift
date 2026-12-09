@@ -89,29 +89,6 @@ extension SettingsTab {
 
             Controls.divider
 
-            Button {
-                UIPasteboard.general.string = Diagnostics.text(model: model)
-                copiedDiagnostics = true
-                Task {
-                    try? await Task.sleep(for: .seconds(2))
-                    copiedDiagnostics = false
-                }
-            } label: {
-                Controls.row(
-                    String(localized: "Copy diagnostics"),
-                    systemImage: copiedDiagnostics ? "checkmark" : "doc.on.doc"
-                ) {
-                    Text(copiedDiagnostics ? "Copied" : "")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(copiedDiagnostics ? ColorPalette.accent : Color.secondary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RailButtonStyle(scale: 0.99))
-            .foregroundStyle(ColorPalette.ink)
-
-            Controls.divider
-
             ExportLogsRow(header: { Diagnostics.text(model: model) })
         }
     }
@@ -187,7 +164,7 @@ extension SettingsTab {
             """
     }
 
-    /// The fallback when no Mail account is configured: `mailto:` has no attachment, so the "Copy diagnostics" row fills that gap by hand.
+    /// The fallback when no Mail account is configured: `mailto:` has no attachment, so "Export logs" fills that gap by hand.
     private static var reportURL: URL {
         var components = URLComponents()
         components.scheme = "mailto"

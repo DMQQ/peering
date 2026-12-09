@@ -133,6 +133,8 @@ extension SessionModel {
         }
 
         session.hostName = target.displayName
+        // Before the hello: without the ID, `shownName` cannot find the user's rename and the reconnecting card shows the Mac's own name.
+        if let targetID = target.hostID { session.hostID = targetID }
         session.hostPlatform = HostPlatformMemory().platform(forHostID: target.hostID)
 
         let race = relay == nil ? nil : DialRace(session: session)

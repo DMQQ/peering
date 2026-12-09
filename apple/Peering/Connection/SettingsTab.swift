@@ -28,7 +28,6 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.streamQuality) var streamQuality: SessionModel.StreamQuality = .auto
     @State var deviceNameDraft = ""
     @State var query = ""
-    @State var copiedDiagnostics = false
     @State var showingMailComposer = false
     @State var showsRedeemAlert = false
     @State var redeemDraft = ""
