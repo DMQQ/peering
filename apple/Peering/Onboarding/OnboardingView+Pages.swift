@@ -7,10 +7,11 @@ extension OnboardingView {
     static let pages: [Page] = [
         Page(
             content: .feature(icon: "macwindow", screenshot: "AppMac"),
-            title: String(localized: "Your Mac needs the other half"),
+            title: String(localized: "Add Peering to your Mac"),
             body: """
-                A small Peering app on your Mac shares its screen and turns your taps into clicks. \
-                It is a download rather than an App Store app, and its code is public.
+                Your iPhone talks to a small free app on your Mac that shares its screen and turns \
+                your taps into clicks. Mac App Store apps are not allowed to control the whole \
+                computer, so it is a download instead, notarised by Apple, with public code.
                 """,
             device: .mac(companion: "AppConnect"),
             chips: [
