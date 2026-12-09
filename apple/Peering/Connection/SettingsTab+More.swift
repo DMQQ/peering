@@ -52,68 +52,30 @@ extension SettingsTab {
     }
 #endif
 
-    var moreSection: some View {
-        Controls.card(String(localized: "More")) {
-            // First: the Mac app is a download, so someone setting up another machine has to come back here for it.
-            Link(destination: PeeringSite.download) {
-                Controls.row(String(localized: "Peering for Mac"), systemImage: "arrow.down.circle") {
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RailButtonStyle(scale: 0.99))
-            .foregroundStyle(ColorPalette.ink)
-
-            Controls.divider
-
-            Button {
+    /// How to get going again and how to tell us when something is wrong: the rows a person reaches for when stuck.
+    var helpSection: some View {
+        Controls.card(String(localized: "Help")) {
+            actionRow(String(localized: "Show introduction again"), systemImage: "rectangle.stack", trailing: "chevron.right") {
                 hasSeenWelcome = false
-            } label: {
-                Controls.row(String(localized: "Show introduction again"), systemImage: "rectangle.stack") {
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RailButtonStyle(scale: 0.99))
 
             Controls.divider
 
             // All five tours reset, with no way to pick: a skipped tip may have been read or dismissed mid-task, and the person who skipped it does not remember which.
-            Button {
+            actionRow(String(localized: "Show tips again"), systemImage: "lightbulb", trailing: "chevron.right") {
                 Tour.resetAll()
-            } label: {
-                Controls.row(String(localized: "Show tips again"), systemImage: "lightbulb") {
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RailButtonStyle(scale: 0.99))
 
             Controls.divider
 
             // Diagnostics ride along as an attachment in a draft the user can read; with no Mail account it falls back to a plain `mailto:` link, unattached.
-            Button {
+            actionRow(String(localized: "Report an issue"), systemImage: "envelope", trailing: "arrow.up.right") {
                 if MFMailComposeViewController.canSendMail() {
                     showingMailComposer = true
                 } else {
                     openURL(Self.reportURL)
                 }
-            } label: {
-                Controls.row(String(localized: "Report an issue"), systemImage: "envelope") {
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RailButtonStyle(scale: 0.99))
-            .foregroundStyle(ColorPalette.ink)
             .sheet(isPresented: $showingMailComposer) {
                 MailComposer(
                     recipient: "support@getpeering.app",
@@ -124,21 +86,6 @@ extension SettingsTab {
                 )
                 .ignoresSafeArea()
             }
-
-            Controls.divider
-
-            Button {
-                if let url = URL(string: "https://github.com/DMQQ/peering") { openURL(url) }
-            } label: {
-                Controls.row(String(localized: "Source code on GitHub", table: "Chrome"), systemImage: "chevron.left.forwardslash.chevron.right") {
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RailButtonStyle(scale: 0.99))
-            .foregroundStyle(ColorPalette.ink)
 
             Controls.divider
 
@@ -169,9 +116,18 @@ extension SettingsTab {
         }
     }
 
-    /// A card of its own at the bottom. Both open in the browser, not a web view: a page inside the app would be a second copy of a document that must match the App Store listing's.
-    var legalSection: some View {
-        Controls.card(String(localized: "Legal")) {
+    /// What Peering is and where its other half and its documents live. Links open in the browser, not a web view: a page inside the app would be a second copy of a document that must match the App Store listing's.
+    var aboutSection: some View {
+        Controls.card(String(localized: "About"), footer: Self.versionLine) {
+            // First: the Mac app is a download, so someone setting up another machine has to come back here for it.
+            externalLink(String(localized: "Peering for Mac"), systemImage: "arrow.down.circle", to: PeeringSite.download)
+
+            Controls.divider
+
+            externalLink(String(localized: "Source code on GitHub", table: "Chrome"), systemImage: "chevron.left.forwardslash.chevron.right", to: PeeringSite.source)
+
+            Controls.divider
+
             externalLink(String(localized: "Privacy policy"), systemImage: "hand.raised", to: PeeringSite.privacy)
 
             Controls.divider
@@ -191,6 +147,26 @@ extension SettingsTab {
         }
         .buttonStyle(RailButtonStyle(scale: 0.99))
         .foregroundStyle(ColorPalette.ink)
+    }
+
+    private func actionRow(_ title: String, systemImage: String, trailing: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Controls.row(title, systemImage: systemImage) {
+                Image(systemName: trailing)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.99))
+        .foregroundStyle(ColorPalette.ink)
+    }
+
+    private static var versionLine: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "unknown"
+        let build = info?["CFBundleVersion"] as? String ?? "unknown"
+        return String(localized: "Version \(version) (\(build))")
     }
 
     /// The app version and iOS release are the first things anyone has to ask for. The device ID, plan and path live in the ``Diagnostics`` attachment, not here.

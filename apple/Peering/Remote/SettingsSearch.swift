@@ -4,7 +4,7 @@ import SwiftUI
 enum SettingsSearch {
     enum Section: CaseIterable {
         case device, controls, quality, remoteAccess, security, pip, widget, liveActivity
-        case notifications, trustedMacs, identity, developer, more, legal
+        case notifications, trustedMacs, identity, developer, help, about
         case sessionInfo, activity, stream, sessionPicture, sessionPanels, privacy
         case sessionKeyboard, macros, pairedMacs, thisDevice
 
@@ -22,8 +22,8 @@ enum SettingsSearch {
             case .trustedMacs: String(localized: "trusted macs paired forget remove")
             case .identity: String(localized: "device identity id private key paired macs")
             case .developer: String(localized: "developer plan override debug")
-            case .more: String(localized: "more peering for mac download introduction tips report issue copy diagnostics support help")
-            case .legal: String(localized: "legal privacy policy terms")
+            case .help: String(localized: "help introduction tips report issue copy diagnostics export logs support")
+            case .about: String(localized: "about peering for mac download source code github legal privacy policy terms version")
             case .sessionInfo: String(localized: "session mac state path direct video connection latency")
             case .activity: String(localized: "recent activity log history")
             case .stream: String(localized: "stream display app window source sound audio mute quality bitrate automatic manual")
@@ -47,7 +47,7 @@ enum SettingsSearch {
 
     static let tabSections: [Section] = [
         .device, .controls, .quality, .remoteAccess, .security, .pip, .widget, .liveActivity,
-        .notifications, .trustedMacs, .identity, .more, .legal,
+        .notifications, .trustedMacs, .identity, .help, .about,
     ]
     static let panelSections: [Section] = [
         .sessionInfo, .activity, .stream, .sessionPicture, .sessionPanels, .privacy,

@@ -63,8 +63,8 @@ struct SettingsTab: View {
 #if DEBUG
                         if shows(.developer) { developerSection }
 #endif
-                        if shows(.more) { moreSection }
-                        if shows(.legal) { legalSection }
+                        if shows(.help) { helpSection }
+                        if shows(.about) { aboutSection }
                         if SettingsSearch.hasNoMatch(query) {
                             SettingsSearch.noResults(query)
                         }
