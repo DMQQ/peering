@@ -33,6 +33,10 @@ extension ClientSession {
         // answers empty, which the ledger reads as the oldest question still open.
         let payload = (try? MessageCodec.encode(PingPayload(sequence: ping.sequence))) ?? Data()
         connection()?.send(Frame(kind: .ping, payload: payload))
+        // The same question on the datagram path: its answer says the route works while the control channel's says the stream does, and the two together tell a stuck stream from a dead route.
+        if isOnQuic, lock.withLock({ _serverHello?.answersPathPings == true }) {
+            connection()?.send(Frame(kind: .pathPing, payload: payload))
+        }
     }
 
     static let quicMoveGrace: TimeInterval = 3

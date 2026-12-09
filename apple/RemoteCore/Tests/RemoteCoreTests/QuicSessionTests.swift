@@ -127,6 +127,19 @@ extension ClientPairingTests {
             }
         }
 
+        @Test("a path ping and its answer travel as datagrams, on no stream")
+        func pathPingsAreDatagrams() async throws {
+            #expect(QuicStreamClass.of(Frame(kind: .pathPing, payload: Data())) == nil)
+            #expect(QuicStreamClass.of(Frame(kind: .pathPong, payload: Data())) == nil)
+            #expect(StreamRouting.stream(for: Frame(kind: .pathPong, payload: Data())) == nil)
+            try await withNetwork { network, _, _ in
+                let ping = Frame(kind: .pathPing, payload: Data("7".utf8))
+                network.phone.send(ping)
+                try network.run(until: { !network.arrived.mac.isEmpty })
+                #expect(network.arrived.mac == [ping])
+            }
+        }
+
         @Test("a large file transfer does not hold back a command sent after it")
         func aTransferDoesNotDelayACommand() async throws {
             try await withNetwork { network, _, _ in

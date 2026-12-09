@@ -37,9 +37,9 @@ struct ControlSilenceEvidenceTests {
     }
 
     @Test func aMovingPictureHidesAShortPongDelayButNotALongOne() {
-        #expect(!ControlSilence.showsStall(picturesArriving: true, quietFor: 2))
-        #expect(ControlSilence.showsStall(picturesArriving: true, quietFor: 3.5))
-        #expect(ControlSilence.showsStall(picturesArriving: false, quietFor: 2))
+        #expect(!ControlSilence.showsStall(routeAnswering: true, quietFor: 2))
+        #expect(ControlSilence.showsStall(routeAnswering: true, quietFor: 3.5))
+        #expect(ControlSilence.showsStall(routeAnswering: false, quietFor: 2))
     }
 
     @Test func aMoveIsStillWaitedForPastThePictureLimit() {

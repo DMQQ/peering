@@ -173,6 +173,20 @@ walk with both logs answers it.
   stays for a move under way. The longer allowance dated from pongs queueing behind keyframes;
   pongs now ride their own stream at urgency 0.
 
+- **Two heartbeats: one per question.** The ping on the control stream asks whether that stream
+  moves; a `pathPing` sent as a QUIC datagram asks whether the route carries both ways, and is
+  answered as a datagram. A path pong counts as evidence the way a picture does (it keeps a silent
+  session up to 8 s and hides the card for 3 s), and also works on a still screen where no picture
+  comes. Sent only to a host that sets `ServerHello.answersPathPings`; an older Mac cannot read the
+  kind. A path pong queues behind the picture's datagrams, so it measures the route as the picture
+  sees it, not an empty one.
+- **A kick after every move.** Whichever end changes path (`migrate`) or sees the peer change it
+  (peer-migrated event) sends an ack-eliciting packet at once, so what the switch lost is found
+  within one round trip instead of after a retransmit timeout.
+- **quiche's own counters in the heartbeat line** on both ends (packets lost, spurious losses,
+  packets and stream bytes resent, datagrams each way, paths), so a stuck stream shows as resent
+  stream data that never lands, or as nothing resent at all.
+
 **Looked at and not done.**
 
 - **"Any packet means alive"** (Mosh's model: the server answers wherever the latest authenticated
@@ -180,9 +194,12 @@ walk with both logs answers it.
   way. But on the phone a packet proves the path, not the control channel: in the 20 s drop packets
   kept arriving while input went nowhere. Liveness stays judged by pongs; packets only tell a stuck
   channel from a dead path.
-- **Pings and pongs as datagrams**, so a stuck stream cannot hide a live Mac. A wire change, and it
-  would mask the very fault above rather than fix it. Revisit if the gap lines show pongs lost on
-  the stream while datagrams flow.
+- **Replacing the control-stream ping with a datagram one.** Done as a second heartbeat instead
+  (above): replacing it would hide a stuck stream, the very fault seen.
+- **Reopening a fresh control stream instead of redialling** when the route answers and the stream
+  does not. Both ends would have to agree on new stream ids mid-session, a wire change on both
+  sides, while a redial already recovers in about two seconds. Worth it only if the gap lines and
+  counters show the stream itself sticking after the kick above.
 - **Starting the move from the path monitor or a send error.** iOS reported the interface change
   about 5 s late in the walk; once it reports, `restartDirectPaths` already carries the session at
   once. A send error is no earlier sign: with cellular up, a packet to the Mac's LAN address leaves

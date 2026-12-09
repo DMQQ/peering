@@ -32,10 +32,10 @@ public enum QuicStreamClass: Int, CaseIterable, Sendable {
         self.init(rawValue: Int(streamID / 4))
     }
 
-    /// Where a frame goes: a stream, or nil for the kinds that travel as datagrams (picture, sound, direct pointer input), which are never retransmitted.
+    /// Where a frame goes: a stream, or nil for the kinds that travel as datagrams (picture, sound, direct pointer input, path pings), which are never retransmitted.
     static func of(_ frame: Frame) -> QuicStreamClass? {
         switch frame.kind {
-        case .videoFrame, .videoChunk, .audioFrame, .directCommand:
+        case .videoFrame, .videoChunk, .audioFrame, .directCommand, .pathPing, .pathPong:
             return nil
         case .ping, .pong:
             return .pulse

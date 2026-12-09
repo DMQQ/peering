@@ -43,6 +43,9 @@ extension ClientSession {
         case .pong:
             reportLatency(for: frame)
 
+        case .pathPong:
+            lock.withLock { lastPathReplyAt = Self.monotonicNow() }
+
         case .notice:
             // Decoded leniently on purpose: a notice is advisory, so a payload this build cannot
             // read costs the caption and not the connection.

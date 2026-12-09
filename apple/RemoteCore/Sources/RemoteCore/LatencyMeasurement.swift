@@ -96,8 +96,8 @@ public struct ControlSilence: Sendable {
     /// A moving picture hides a short pong delay, not a long one: past this the control channel is stuck and taps go nowhere, so the screen says so though the picture moves.
     public static let stallDespitePictures: TimeInterval = 3
 
-    public static func showsStall(picturesArriving: Bool, quietFor: TimeInterval) -> Bool {
-        !picturesArriving || quietFor > stallDespitePictures
+    public static func showsStall(routeAnswering: Bool, quietFor: TimeInterval) -> Bool {
+        !routeAnswering || quietFor > stallDespitePictures
     }
 
     public enum Verdict: Equatable, Sendable {

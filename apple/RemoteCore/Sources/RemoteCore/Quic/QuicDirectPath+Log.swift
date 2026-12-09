@@ -53,7 +53,8 @@ extension QuicDirectPath {
         let sent = sample.map { "\($0.sentBytes / 1024)" } ?? "none"
         let backlog = context.connection.datagramBacklogBytes
         let kind = silenceDue ? "silent" : "heartbeat"
-        directPathLog.notice("(\(roleName, privacy: .public)) \(kind, privacy: .public) on \(route, privacy: .public): heard \(silent, privacy: .public) ms ago (relay \(fromRelay, privacy: .public), elsewhere \(fromPeer, privacy: .public)) · rtt \(rtt, privacy: .public) ms (min \(floor, privacy: .public)) · window \(window, privacy: .public) KB · lost \(lost, privacy: .public) of \(sent, privacy: .public) KB · backlog \(backlog, privacy: .public) B")
+        let transfer = context.connection.transferSummary
+        directPathLog.notice("(\(roleName, privacy: .public)) \(kind, privacy: .public) on \(route, privacy: .public): heard \(silent, privacy: .public) ms ago (relay \(fromRelay, privacy: .public), elsewhere \(fromPeer, privacy: .public)) · rtt \(rtt, privacy: .public) ms (min \(floor, privacy: .public)) · window \(window, privacy: .public) KB · lost \(lost, privacy: .public) of \(sent, privacy: .public) KB · backlog \(backlog, privacy: .public) B · \(transfer, privacy: .public)")
     }
 
     static let heartbeatEvery: Duration = .seconds(5)

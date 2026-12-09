@@ -94,6 +94,12 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// The Mac's frontmost application changed. JSON-encoded ``FrontmostApp``. Sent only to a client that set ``ClientHello/supportsFrontmostApp``.
     case frontmostApp = 0x2A
+
+    /// A ping on the datagram path, not a stream: its answer proves the route both ways whatever a stream is waiting on. Payload as ``ping``. Only sent to a host that set ``ServerHello/answersPathPings``.
+    case pathPing = 0x2B
+
+    /// The answer to ``pathPing``, carrying its payload back, also as a datagram.
+    case pathPong = 0x2C
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

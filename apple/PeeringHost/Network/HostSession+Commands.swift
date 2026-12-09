@@ -44,6 +44,9 @@ extension HostSession {
             connection.send(Frame(kind: .pong, payload: frame.payload))
             notePingGap()
 
+        case .pathPing:
+            connection.send(Frame(kind: .pathPong, payload: frame.payload))
+
         case .terminalRequest:
             guard frame.payload.count <= Self.maxControlPayload else {
                 throw SessionError.malformedPayload(.terminalRequest, SessionError.protocolMismatch(client: 0, host: 0))

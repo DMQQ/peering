@@ -61,7 +61,7 @@ struct StreamRoutingTests {
     @Test func theHandshakeTheLaneAndThePictureNeverTravelOnAStream() {
         for kind in [MessageKind.connectionRole, .clientHello, .serverHello, .pairConfirm, .pairResult, .pairCommit, .pairReveal,
                      .error, .videoConfig, .videoFrame, .audioConfig, .audioFrame, .videoChunk, .videoTransport,
-                     .videoKeyRequest, .videoKey, .directProbe, .directCommand, .directCandidates, .controlPipe, .stream] {
+                     .videoKeyRequest, .videoKey, .directProbe, .directCommand, .directCandidates, .controlPipe, .stream, .pathPing, .pathPong] {
             #expect(StreamRouting.stream(for: Frame(kind: kind)) == nil, "\(kind)")
         }
     }
@@ -69,7 +69,7 @@ struct StreamRoutingTests {
     @Test func everyKindIsEitherOnAStreamOrNamedAsNeverOnOne() {
         let never: Set<MessageKind> = [.connectionRole, .clientHello, .serverHello, .pairConfirm, .pairResult, .pairCommit, .pairReveal,
                                        .error, .videoConfig, .videoFrame, .audioConfig, .audioFrame, .videoChunk, .videoTransport,
-                                       .videoKeyRequest, .videoKey, .directProbe, .directCommand, .directCandidates, .controlPipe, .stream]
+                                       .videoKeyRequest, .videoKey, .directProbe, .directCommand, .directCandidates, .controlPipe, .stream, .pathPing, .pathPong]
         for kind in MessageKind.allCases where !never.contains(kind) {
             #expect(StreamRouting.stream(for: Frame(kind: kind)) != nil, "\(kind)")
         }

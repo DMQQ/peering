@@ -27,6 +27,9 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// Whether this host answers a client that asked for streams with streams. `nil` reads as no: a host that has not heard of them sends plain frames.
     public var supportsStreams: Bool?
 
+    /// Whether this host answers a ``Frame/Kind/pathPing`` on a QUIC session. `nil` reads as no: an older host cannot read the kind.
+    public var answersPathPings: Bool?
+
     public init(
         serverID: String,
         hostName: String,
@@ -38,7 +41,8 @@ public struct ServerHello: Codable, Sendable, Equatable {
         agentChatAgents: [String]? = nil,
         hostPlatform: String? = nil,
         supportsDirectInput: Bool? = nil,
-        supportsStreams: Bool? = nil
+        supportsStreams: Bool? = nil,
+        answersPathPings: Bool? = nil
     ) {
         self.serverID = serverID
         self.hostName = hostName
@@ -51,5 +55,6 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.hostPlatform = hostPlatform
         self.supportsDirectInput = supportsDirectInput
         self.supportsStreams = supportsStreams
+        self.answersPathPings = answersPathPings
     }
 }

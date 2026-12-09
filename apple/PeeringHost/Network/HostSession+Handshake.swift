@@ -145,7 +145,8 @@ extension HostSession {
             agentChatAgents: AgentSessionManager.chatAgents.keys.sorted(),
             hostPlatform: "macos",
             supportsDirectInput: true,
-            supportsStreams: streams != nil ? true : nil
+            supportsStreams: streams != nil ? true : nil,
+            answersPathPings: true
         )
     }
 }

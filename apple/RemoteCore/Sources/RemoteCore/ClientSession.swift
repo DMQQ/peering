@@ -91,6 +91,8 @@ public final class ClientSession: @unchecked Sendable {
     var lastSilenceCheckAt: TimeInterval?
     var silenceRestartedAt: TimeInterval?
     var reportedStall = false
+    /// The last answer to a ping on the datagram path: proof the route carries both ways, whatever the control channel is waiting on.
+    var lastPathReplyAt: TimeInterval?
 
     /// The rule that turns a silent control channel into a failure. See ``ControlSilence``. Nothing else reports it: a dead path leaves the picture frozen while every layer waits for an error.
     static let controlSilence = ControlSilence()

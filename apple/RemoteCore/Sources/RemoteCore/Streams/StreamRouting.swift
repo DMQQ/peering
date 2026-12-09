@@ -15,7 +15,7 @@ public enum StreamRouting {
             return .agent
         case .connectionRole, .clientHello, .serverHello, .pairConfirm, .pairResult, .pairCommit, .pairReveal,
              .error, .videoConfig, .videoFrame, .audioConfig, .audioFrame, .videoChunk, .videoTransport,
-             .videoKeyRequest, .videoKey, .directProbe, .directCommand, .directCandidates, .controlPipe, .stream:
+             .videoKeyRequest, .videoKey, .directProbe, .directCommand, .directCandidates, .controlPipe, .stream, .pathPing, .pathPong:
             return nil
         }
     }

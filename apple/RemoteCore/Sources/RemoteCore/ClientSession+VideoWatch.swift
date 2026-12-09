@@ -41,6 +41,7 @@ extension ClientSession {
         fallbackPolicy.reset()
         pictureWatchdog.reset()
         lastPictureAt = nil
+        lastPathReplyAt = nil
         lastControlReplyAt = nil
         readyAt = nil
         lastSilenceCheckAt = nil
@@ -80,13 +81,15 @@ extension ClientSession {
         let moveUnderway = lock.withLock { quicDirectPath }?.isMovingToRelay ?? false
         lock.lock()
         let previousCheckAt = lastSilenceCheckAt
+        // A picture or a path pong both prove the Mac is sending to this phone; the path pong also on a still screen, where no picture comes.
+        let routeAnsweredAt = [lastPictureAt, lastPathReplyAt].compactMap { $0 }.max()
         let verdict = Self.controlSilence.judge(
             isReady: state == .ready,
             readyAt: readyAt,
             lastReplyAt: lastControlReplyAt,
             restartedAt: silenceRestartedAt,
             previousCheckAt: previousCheckAt,
-            lastPictureAt: lastPictureAt,
+            lastPictureAt: routeAnsweredAt,
             moveUnderway: moveUnderway,
             now: now
         )
@@ -94,9 +97,9 @@ extension ClientSession {
         if verdict == .resumedFromFreeze { silenceRestartedAt = now }
         let silentSince = lastControlReplyAt ?? readyAt
         // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
-        let picturesArriving = lastPictureAt.map { now - $0 < ControlSilence.stallAfter } ?? false
+        let routeAnswering = routeAnsweredAt.map { now - $0 < ControlSilence.stallAfter } ?? false
         let quietFor = silentSince.map { now - $0 } ?? 0
-        let stalled = ControlSilence.showsStall(picturesArriving: picturesArriving, quietFor: quietFor) && Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
+        let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietFor) && Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
         let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, now: now)
         let stallChanged = stalled != reportedStall
         reportedStall = stalled
@@ -105,7 +108,7 @@ extension ClientSession {
         lock.unlock()
         if stallChanged { emit(.linkStalled(stalled)) }
         if let handover { emit(.handover(handover)) }
-        if !picturesArriving { carryOverIfSilent(silentFor: silentSince.map { now - $0 }, now: now) }
+        if !routeAnswering { carryOverIfSilent(silentFor: silentSince.map { now - $0 }, now: now) }
         if moveWentUnanswered {
             clientSessionLog.error("the move onto the relay has had no answer from the Mac; redialling instead")
             fail(Self.stoppedAnswering, reason: .unresponsive, cause: .hostUnresponsive)
@@ -121,7 +124,8 @@ extension ClientSession {
             sendPing()
         case .expired:
             guard let silentSince else { return }
-            clientSessionLog.error("the control channel has not answered for \(Int(now - silentSince), privacy: .public)s; failing the session")
+            let route = lastPathReplyAt.map { "the route answered \(String(format: "%.1f", now - $0))s ago" } ?? "no path pong"
+            clientSessionLog.error("the control channel has not answered for \(Int(now - silentSince), privacy: .public)s (\(route, privacy: .public)); failing the session")
             fail(Self.stoppedAnswering, reason: .unresponsive, cause: .hostUnresponsive)
         }
     }

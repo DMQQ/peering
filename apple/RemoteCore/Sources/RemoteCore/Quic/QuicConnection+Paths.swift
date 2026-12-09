@@ -63,11 +63,25 @@ extension QuicConnection {
     public func migrate(local: QuicAddress, peer: QuicAddress) -> Bool {
         lock.withLock {
             var sequence: UInt64 = 0
-            return local.withSockaddr { localPointer, localLength in
+            let moved = local.withSockaddr { localPointer, localLength in
                 peer.withSockaddr { peerPointer, peerLength in
                     quiche_conn_migrate(connection, localPointer, localLength, peerPointer, peerLength, &sequence) == 0
                 }
             }
+            // An ack-eliciting packet on the new path at once: the peer's acknowledgement shows within one round trip what the switch lost, instead of after a retransmit timeout.
+            if moved { _ = quiche_conn_send_ack_eliciting(connection) }
+            return moved
+        }
+    }
+
+    /// quiche's counters for the whole connection, for a log line when the control channel goes quiet.
+    public var transferSummary: String {
+        lock.withLock {
+            var stats = quiche_stats()
+            quiche_conn_stats(connection, &stats)
+            return "packets in \(stats.recv), out \(stats.sent), lost \(stats.lost) (\(stats.spurious_lost) spurious), "
+                + "resent \(stats.retrans) with \(stats.stream_retrans_bytes) B of stream data, "
+                + "datagrams in \(stats.dgram_recv), out \(stats.dgram_sent), paths \(stats.paths_count)"
         }
     }
 
@@ -100,6 +114,8 @@ extension QuicConnection {
                 case QUICHE_PATH_EVENT_PEER_MIGRATED:
                     quiche_path_event_peer_migrated(event, &local, &localLength, &peer, &peerLength)
                     let (l, p) = make(); events.append(.peerMigrated(local: l, peer: p))
+                    // The end that is followed asks for an acknowledgement too, so its losses in the switch show as quickly as the mover's.
+                    _ = quiche_conn_send_ack_eliciting(connection)
                 case QUICHE_PATH_EVENT_CLOSED:
                     quiche_path_event_closed(event, &local, &localLength, &peer, &peerLength)
                     let (l, p) = make(); events.append(.closed(local: l, peer: p))

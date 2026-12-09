@@ -36,6 +36,14 @@ struct HandshakeTests {
         #expect(decoded == hello)
     }
 
+    @Test("a Mac that predates path pings reads as not answering them, and one that answers says so on the wire")
+    func pathPingCapability() throws {
+        let older = Data(#"{"serverID":"server-1","hostName":"Mac","protocolVersion":21,"alreadyPaired":true}"#.utf8)
+        #expect(try MessageCodec.decode(ServerHello.self, from: older).answersPathPings == nil)
+        let newer = ServerHello(serverID: "server-1", hostName: "Mac", protocolVersion: 21, alreadyPaired: true, answersPathPings: true)
+        #expect(try MessageCodec.decode(ServerHello.self, from: try MessageCodec.encode(newer)).answersPathPings == true)
+    }
+
     @Test("an older serverHello without MAC addresses still decodes")
     func oldServerHelloStillDecodes() throws {
         let data = Data(#"{"serverID":"server-1","hostName":"Mac","protocolVersion":8,"alreadyPaired":true}"#.utf8)

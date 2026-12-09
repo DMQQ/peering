@@ -11,7 +11,13 @@ final class TokenRelay: @unchecked Sendable {
     private var ends: [UInt8: sockaddr_in] = [:]
     private var _forwarded = 0
     private var running = true
+    private var _dropping = false
     var forwarded: Int { lock.withLock { _forwarded } }
+    /// Swallows everything while set, as a relay route does once the phone's network has gone.
+    var dropping: Bool {
+        get { lock.withLock { _dropping } }
+        set { lock.withLock { _dropping = newValue } }
+    }
 
     init() throws {
         let descriptor = socket(AF_INET, SOCK_DGRAM, 0)
@@ -41,7 +47,7 @@ final class TokenRelay: @unchecked Sendable {
                 ends[side] = from
                 return ends[side == 0 ? 1 : 0]
             }
-            guard read > 16, var destination = other else { continue }
+            guard read > 16, var destination = other, !dropping else { continue }
             _ = withUnsafePointer(to: &destination) { pointer in
                 pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { sendto(fd, Array(buffer[16..<read]), read - 16, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
             }
