@@ -54,7 +54,15 @@ final class Permissions {
         refreshAccessibility()
         // CGPreflightScreenCaptureAccess reflects the old CG TCC entry, not the
         // ScreenCaptureKit entry that macOS 15 tracks separately, so SCK stays the authority.
-        if !hasCompletedInitialCheck, CGPreflightScreenCaptureAccess() {
+        // Probing SCK without permission shows the system prompt, so it is only asked here when
+        // preflight already says yes: a launch must not prompt before Allow is pressed, which then
+        // asked a second time.
+        guard CGPreflightScreenCaptureAccess() else {
+            screenRecordingGranted = false
+            hasCompletedInitialCheck = true
+            return
+        }
+        if !hasCompletedInitialCheck {
             screenRecordingGranted = true
             hasCompletedInitialCheck = true
         }
