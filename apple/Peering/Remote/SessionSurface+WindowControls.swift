@@ -19,7 +19,7 @@ extension SessionSurface {
         return SceneInsets.shared.top
     }
 
-    /// Close, minimise and zoom as the Mac draws them, on the line just above the window's top left corner, held below the status bar.
+    /// Back to the Mac's main display (the window stays open) and close, on the line just above the window's top left corner, held below the status bar. Minimise and zoom mean nothing for a window shown on its own.
     @ViewBuilder
     var windowControls: some View {
         if let windowID = castWindowID,
@@ -30,12 +30,12 @@ extension SessionSurface {
            rect.maxY > 60, rect.minY < canvasSize.height - 60 {
             let top = max(rect.minY - Self.windowControlsHeight - 2, Self.safeAreaTop + 2)
             let leading = min(max(rect.minX, 8), max(canvasSize.width - 120, 8))
-            WindowControlDots(
+            let mainDisplay = model.catalog?.displays.first?.source
+            WindowControlBar(
                 appName: model.catalog?.descriptor(for: .window(windowID))?.subtitle,
-                maximumNameWidth: canvasSize.width - leading - 16 - 92,
-                close: { model.send(.performWindowAction(windowID: windowID, action: .close)) },
-                minimise: { model.send(.performWindowAction(windowID: windowID, action: .minimize)) },
-                zoom: { model.send(.performWindowAction(windowID: windowID, action: .zoom)) }
+                maximumNameWidth: canvasSize.width - leading - 16 - 72,
+                back: mainDisplay.map { display in { model.selectSource(display) } },
+                close: { model.send(.performWindowAction(windowID: windowID, action: .close)) }
             )
             .fixedSize()
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -48,19 +48,16 @@ extension SessionSurface {
     }
 }
 
-private struct WindowControlDots: View {
+private struct WindowControlBar: View {
     let appName: String?
     let maximumNameWidth: CGFloat
+    let back: (() -> Void)?
     let close: () -> Void
-    let minimise: () -> Void
-    let zoom: () -> Void
 
     var body: some View {
-        HStack(spacing: 4) {
-            HStack(spacing: 0) {
-                dot(TileControl.red, label: String(localized: "Close window"), action: close)
-                dot(TileControl.yellow, label: String(localized: "Minimise window"), action: minimise)
-                dot(TileControl.green, label: String(localized: "Zoom window"), action: zoom)
+        HStack(spacing: 0) {
+            if let back {
+                control("chevron.left", label: String(localized: "Back to the desktop"), action: back)
             }
             if let appName, !appName.isEmpty {
                 Text(appName)
@@ -68,50 +65,23 @@ private struct WindowControlDots: View {
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
                     .frame(maxWidth: max(maximumNameWidth, 40), alignment: .leading)
-                    .padding(.trailing, 6)
+                    .padding(.horizontal, back == nil ? 8 : 2)
             }
+            control("xmark", label: String(localized: "Close window"), action: close)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 2)
         .glassSurface(in: Capsule())
     }
 
-    private func dot(_ colour: Color, label: String, action: @escaping () -> Void) -> some View {
+    private func control(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            GlassDot(colour: colour)
-                .frame(width: 24, height: 32)
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+                .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
         }
         .buttonStyle(RailButtonStyle(scale: 0.8, haptic: true))
         .accessibilityLabel(label)
-    }
-}
-
-/// A bead of coloured glass: lit from above, clear at the rim, with a bright highlight on top and a soft glow under it.
-private struct GlassDot: View {
-    let colour: Color
-    private let size: CGFloat = 14
-
-    var body: some View {
-        Circle()
-            .fill(
-                LinearGradient(
-                    colors: [colour.opacity(0.95), colour.opacity(0.55)],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
-            .overlay {
-                Circle().strokeBorder(
-                    LinearGradient(colors: [.white.opacity(0.75), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
-                    lineWidth: 0.8
-                )
-            }
-            .overlay(alignment: .top) {
-                Ellipse()
-                    .fill(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
-                    .frame(width: size * 0.62, height: size * 0.4)
-                    .padding(.top, 1.2)
-            }
-            .frame(width: size, height: size)
-            .shadow(color: colour.opacity(0.5), radius: 3, y: 1)
     }
 }
