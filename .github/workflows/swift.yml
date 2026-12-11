@@ -19,6 +19,7 @@ on:
       - "apple/RemoteCore/**"
       - "apple/SSHCore/**"
       - "apple/PeeringKit/**"
+      - "apple/Quic/**"
       # This file as well, so that the push which adds it runs it.
       - ".github/workflows/swift.yml"
   pull_request:
@@ -26,6 +27,7 @@ on:
       - "apple/RemoteCore/**"
       - "apple/SSHCore/**"
       - "apple/PeeringKit/**"
+      - "apple/Quic/**"
       - ".github/workflows/swift.yml"
   # To run the suites without changing anything, including when a change is outside those paths.
   workflow_dispatch:
@@ -50,6 +52,20 @@ jobs:
       # Printed rather than pinned, since the compiler is the image's: a failure here reads better
       # with the version that produced it sitting above it.
       - run: swift --version
+
+      # RemoteCore links quiche through PeeringQuic.xcframework, which is gitignored and built from
+      # apple/Quic; without this step SwiftPM fails at once with "does not contain a binary artifact".
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            apple/Quic/target
+          key: quic-${{ runner.os }}-${{ hashFiles('apple/Quic/Cargo.lock', 'apple/Quic/src/**', 'apple/Quic/include/**') }}
+          restore-keys: quic-${{ runner.os }}-
+      - name: Build the QUIC library
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin x86_64-apple-darwin
+          apple/Quic/build-xcframework.sh
 
       # The relay's `cargo test --locked`, in SwiftPM's spelling: resolve from the committed
       # Package.resolved, and fail here if a manifest has drifted from it, rather than quietly
