@@ -38,6 +38,17 @@ extension ClientSession {
             return directPathTask
         }
         previous?.cancel()
+        announceHostCandidates()
+    }
+
+    /// Tells the Mac this phone's global IPv6 addresses so it can knock toward them: ICE's host candidates. Sent once ready and again with every new mover, which follows a network change, so the Mac's list replaces the stale one. Only to a Mac that said it reads them.
+    func announceHostCandidates() {
+        guard isReady,
+              lock.withLock({ _serverHello?.acceptsClientCandidates == true && quicDirectPath != nil }),
+              let link = connection()?.quic, let port = link.localPort,
+              let payload = try? MessageCodec.encode(DirectCandidates(addresses: HostCandidates.current(port: port, includeLocal: false)))
+        else { return }
+        link.send(Frame(kind: .directCandidates, payload: payload))
     }
 
     private func apply(_ change: QuicDirectPath.Change) {

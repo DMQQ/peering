@@ -13,7 +13,14 @@ extension QuicListener {
             relay: port?.route.address,
             silence: entry.lastHeard.map { .now - $0 },
             knock: { [weak self] address in
-                guard let self, let port else { return }
+                guard let self else { return }
+                // IPv6 from the listener's own socket: the phone checks this Mac's announced address, whose port is that socket's, and the firewall admits only the pair the knock went out on.
+                if QuicDirectPathPolicy.isNativeIPv6(address) {
+                    write(Data([0]), to: address, through: fd)
+                    entry.replyVia[address] = nil
+                    return
+                }
+                guard let port else { return }
                 // Through the relay port: the phone probes the address the relay saw for this Mac, which is that socket's mapping in the router.
                 write(Data([0]), to: address, through: port.fd)
                 entry.replyVia[address] = port.fd

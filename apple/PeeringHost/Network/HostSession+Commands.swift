@@ -47,6 +47,15 @@ extension HostSession {
         case .pathPing:
             connection.send(Frame(kind: .pathPong, payload: frame.payload))
 
+        case .directCandidates:
+            guard frame.payload.count <= Self.maxControlPayload else {
+                throw SessionError.malformedPayload(.directCandidates, SessionError.protocolMismatch(client: 0, host: 0))
+            }
+            // Advisory: an announcement that does not decode leaves the session as it was.
+            if let candidates = try? MessageCodec.decode(DirectCandidates.self, from: frame.payload) {
+                connection.directPath?.announced(candidates)
+            }
+
         case .terminalRequest:
             guard frame.payload.count <= Self.maxControlPayload else {
                 throw SessionError.malformedPayload(.terminalRequest, SessionError.protocolMismatch(client: 0, host: 0))

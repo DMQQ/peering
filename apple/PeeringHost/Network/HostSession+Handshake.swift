@@ -146,7 +146,8 @@ extension HostSession {
             hostPlatform: "macos",
             supportsDirectInput: true,
             supportsStreams: streams != nil ? true : nil,
-            answersPathPings: true
+            answersPathPings: true,
+            acceptsClientCandidates: true
         )
     }
 }

@@ -20,6 +20,8 @@ final class HostServer: @unchecked Sendable {
     var quicListener: QuicListener?
     /// QUIC sessions by their link, for a relay port that a LAN session later arrives through. Touched only on `queue`.
     var quicPeers: [ObjectIdentifier: WeakPeer] = [:]
+    /// Offers the sessions this Mac's new addresses when its network changes.
+    private var candidateObserver: NetworkChangeObserver?
 
     /// Ends sessions whose client has stopped answering, so a dead connection cannot outlive it.
     var reaper: DispatchSourceTimer?
@@ -149,6 +151,9 @@ final class HostServer: @unchecked Sendable {
             quic.onLink = { [weak self] link, relay in self?.awaitHandshake(of: link, relay: relay) }
             quic.onRelayAdopted = { [weak self] link, relay in self?.adoptRelay(relay, for: link) }
             quicListener = quic
+            candidateObserver = NetworkChangeObserver { [weak self] in
+                self?.queue.async { self?.announceCandidatesAgain() }
+            }
         } catch {
             Analytics.failed(error, in: .network, context: ["operation": "start the QUIC listener"])
             emit(.failed("LAN sessions over QUIC are unavailable: \(error.localizedDescription)"))
@@ -207,6 +212,8 @@ final class HostServer: @unchecked Sendable {
             listener = nil
             quicListener?.cancel()
             quicListener = nil
+            candidateObserver?.cancel()
+            candidateObserver = nil
             HostSessionFacts.shared.hostStopped()
             for session in connections.sessions { session.endBecauseHostStopped() }
             for peer in connections.takeAllVideo() { peer.cancel() }

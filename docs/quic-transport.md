@@ -180,6 +180,18 @@ walk with both logs answers it.
   comes. Sent only to a host that sets `ServerHello.answersPathPings`; an older Mac cannot read the
   kind. A path pong queues behind the picture's datagrams, so it measures the route as the picture
   sees it, not an empty one.
+- **Host candidates, as ICE has them.** Each end tells the other its own addresses in a
+  `directCandidates` frame on the control stream: the Mac its private addresses and its global
+  IPv6 ones on the listener's port, once the session is authorized and again when its network
+  changes; the phone its global IPv6 ones on its socket's port, once ready and again with every new
+  mover. The phone sends only to a host that sets `ServerHello.acceptsClientCandidates`: an older
+  Mac ends the session on a kind it does not expect. An older phone ignores the IPv6 entries,
+  because it keeps only private ones. The phone checks the Mac's addresses (echo, then probe) and
+  the Mac knocks on the phone's IPv6 ones from the listener's own socket, so both firewalls hold
+  the pair open; IPv6 needs no NAT punched, which is what carrier-grade NAT on both ends prevents
+  over IPv4. Paths rank as ICE pairs do: the Mac's own network, then IPv6, then a punched IPv4
+  mapping, and a better ranked one replaces the path in use. The relay stays IPv4 only: its name is
+  a CNAME to the shared host, whose address moves, so it cannot also carry an AAAA.
 - **A kick after every move.** Whichever end changes path (`migrate`) or sees the peer change it
   (peer-migrated event) sends an ack-eliciting packet at once, so what the switch lost is found
   within one round trip instead of after a retransmit timeout.

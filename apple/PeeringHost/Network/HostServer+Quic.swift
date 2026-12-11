@@ -54,13 +54,20 @@ extension HostServer {
         start(peer, address: address, tunnel: nil, relayed: relayed)
     }
 
-    /// Where a phone on this Mac's network reaches it: the way back to the LAN for a session on the relay, whose view of this Mac is the router's public address, which a phone behind the same router usually cannot loop back to.
+    /// This Mac's own addresses, as ICE host candidates: private ones, the way back to the LAN for a session on the relay (most routers will not loop the public address back), and global IPv6 ones, which need no NAT punched.
     /// Sent only once the session is authorized: a stranger through the relay has no business knowing this network's layout.
-    func announceLANAddresses(on link: QuicFrameLink) {
-        guard let port = quicListener?.localPort else { return }
-        let addresses = privateIPv4Addresses().map { "\($0):\(port)" }
-        guard !addresses.isEmpty, let payload = try? MessageCodec.encode(DirectCandidates(addresses: addresses)) else { return }
+    func announceCandidates(on link: QuicFrameLink) {
+        guard let port = quicListener?.localPort,
+              let payload = try? MessageCodec.encode(DirectCandidates(addresses: HostCandidates.current(port: port, includeLocal: true)))
+        else { return }
         link.send(Frame(kind: .directCandidates, payload: payload))
+    }
+
+    /// This Mac's network changed: every authorized session hears its new addresses, which replace the old ones.
+    func announceCandidatesAgain() {
+        for peer in quicPeers.values.compactMap(\.peer) where connections.isAuthorized(key: peer.peerPublicKey) {
+            if let link = peer.quic { announceCandidates(on: link) }
+        }
     }
 
     /// The Mac knocks so its NAT lets the phone's probes in, and follows the phone onto whichever path validates.

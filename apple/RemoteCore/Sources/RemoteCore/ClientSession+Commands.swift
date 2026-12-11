@@ -28,6 +28,7 @@ extension ClientSession {
         startPinging()
         startVideoWatch()
         sendPendingClientState()
+        announceHostCandidates()
     }
 
     func handleReady(_ frame: Frame) {

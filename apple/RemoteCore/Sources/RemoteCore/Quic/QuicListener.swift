@@ -11,7 +11,7 @@ private let listenerLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 /// `@unchecked Sendable`: all mutable state is touched only on `queue`.
 public final class QuicListener: @unchecked Sendable {
     public let queue: DispatchQueue
-    private let fd: Int32
+    let fd: Int32
     let local: QuicAddress
     private let configuration: QuicConfiguration
     private var source: DispatchSourceRead?

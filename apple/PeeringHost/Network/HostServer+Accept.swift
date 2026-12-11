@@ -120,7 +120,7 @@ extension HostServer {
             server.presence.connected(clientID: session.clientID, session: session.sessionID)
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
             server.updateAdvertisement()
-            if let link = controlPeer.quic { server.announceLANAddresses(on: link) }
+            if let link = controlPeer.quic { server.announceCandidates(on: link) }
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
         }
         // Strong in `session`: a session removed from the table while it closes must still be around to report its end.

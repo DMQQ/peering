@@ -30,6 +30,9 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// Whether this host answers a ``Frame/Kind/pathPing`` on a QUIC session. `nil` reads as no: an older host cannot read the kind.
     public var answersPathPings: Bool?
 
+    /// Whether this host reads the phone's own ``Frame/Kind/directCandidates`` on a QUIC session and knocks toward them. `nil` reads as no: an older host ends the session on a kind it does not expect.
+    public var acceptsClientCandidates: Bool?
+
     public init(
         serverID: String,
         hostName: String,
@@ -42,7 +45,8 @@ public struct ServerHello: Codable, Sendable, Equatable {
         hostPlatform: String? = nil,
         supportsDirectInput: Bool? = nil,
         supportsStreams: Bool? = nil,
-        answersPathPings: Bool? = nil
+        answersPathPings: Bool? = nil,
+        acceptsClientCandidates: Bool? = nil
     ) {
         self.serverID = serverID
         self.hostName = hostName
@@ -56,5 +60,6 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.supportsDirectInput = supportsDirectInput
         self.supportsStreams = supportsStreams
         self.answersPathPings = answersPathPings
+        self.acceptsClientCandidates = acceptsClientCandidates
     }
 }

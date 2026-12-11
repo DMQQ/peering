@@ -42,7 +42,7 @@ public struct QuicDirectPathPolicy: Sendable {
     private var schedule: DirectPathSchedule
     /// Where the relay saw the peer.
     private var candidate: QuicAddress?
-    /// What the Mac said it can be reached at on its own network: the path when both ends share one, since the relay's address for a Mac behind the same router only works if the router loops it back, and most refuse.
+    /// What the peer said it can be reached at: on the phone, the Mac's addresses on its own network (the path when both ends share one, since most routers will not loop the relay's address back) and its global IPv6 ones; on the Mac, the phone's global IPv6 ones, to knock on.
     private var announced: [QuicAddress] = []
     public private(set) var direct: QuicAddress?
     private var lastRefresh: ContinuousClock.Instant
@@ -85,11 +85,11 @@ public struct QuicDirectPathPolicy: Sendable {
     /// Time until the next ``tick(now:silence:)``.
     public var interval: Duration { worthProbing.isEmpty ? Self.directCheckInterval : schedule.intervalToNextProbe }
 
-    /// Addresses that would beat the path in use: any, while on the relay; only one on the Mac's own network, while on a public one.
+    /// Addresses that would beat the path in use: any, while on the relay; only a better ranked one, while direct.
     private var worthProbing: [QuicAddress] {
         let all = announced + (candidate.map { [$0] } ?? [])
         guard let direct else { return all }
-        return Self.isLocal(direct) ? [] : announced.filter { $0 != direct }
+        return announced.filter { $0 != direct && Self.beats($0, direct) }
     }
 
     /// The part of a tick that watches the path in use, to be run every ``directCheckInterval``: probing slows to one round in five seconds once the first attempts are spent, and a dead path noticed that late outlasts the session's own 10 s watchdog.
@@ -120,6 +120,8 @@ public struct QuicDirectPathPolicy: Sendable {
         if direct == nil, schedule.asksRelayForPeerAddress(knowsPeer: candidate != nil) { actions.append(.askRelay) }
         // The Mac's NAT is opened toward the phone's public address only: a local one needs no knock.
         if let candidate, direct == nil { actions.append(.knock(candidate)) }
+        // The Mac's IPv6 firewall, like a NAT, admits the phone only after the Mac has sent toward it.
+        if role == .listener { actions += targets.filter(Self.isNativeIPv6).map(Action.knock) }
         if role == .dialer { actions += probeActions(for: targets, now: now) }
         schedule.probeSent()
         if direct == nil, !verdictGiven, schedule.verdictIsDue(now: now) {
@@ -186,18 +188,13 @@ public struct QuicDirectPathPolicy: Sendable {
         candidate = peer
     }
 
-    /// The Mac's addresses on its own network, from its announcement.
+    /// The peer's announcement, which replaces the last one: it is sent again when the peer's network changes.
     public mutating func announcedAddresses(_ addresses: [QuicAddress]) {
         // A handful: each is probed every round, and a list from the peer must not turn this end into a scanner.
-        announced = Array(addresses.filter { Self.isLocal($0) && !Self.isLoopback($0) }.prefix(Self.announcedLimit))
-    }
-
-    static let announcedLimit = 8
-
-    static func isLoopback(_ address: QuicAddress) -> Bool {
-        let host = address.hostText
-        let bare = host.hasPrefix("::ffff:") ? String(host.dropFirst(7)) : host
-        return bare.hasPrefix("127.") || bare.hasPrefix("0.")
+        let next = Array(addresses.filter(Self.isAnnounceable).prefix(Self.announcedLimit))
+        // An address that arrives after the fast rounds are spent would otherwise wait for the slow schedule.
+        if direct == nil, !Set(next).isSubset(of: Set(announced)) { schedule.hurry() }
+        announced = next
     }
 
     public mutating func handle(_ event: QuicConnection.PathEvent, now: ContinuousClock.Instant = .now) -> [Action] {
@@ -267,28 +264,5 @@ public struct QuicDirectPathPolicy: Sendable {
         if let lastRenewAt, now - lastRenewAt < Self.renewCooldown { return [] }
         lastRenewAt = now
         return [.renewRelay]
-    }
-
-    /// Whether `peer` is a better path than `current`: anything beats the relay, and the Mac's own network beats a public address.
-    static func beats(_ peer: QuicAddress, _ current: QuicAddress?) -> Bool {
-        guard let current else { return true }
-        return isLocal(peer) && !isLocal(current)
-    }
-
-    static func kind(of address: QuicAddress) -> ClientSession.DatagramPath {
-        isLocal(address) ? .lan : .direct
-    }
-
-    /// A private IPv4 address: reachable only inside the network it belongs to.
-    public static func isLocal(_ address: QuicAddress) -> Bool {
-        let host = address.hostText
-        let bare = host.hasPrefix("::ffff:") ? String(host.dropFirst(7)) : host
-        return bare.contains(".") && !DirectCandidates.isPubliclyRoutable(ipv4: bare)
-    }
-
-    static func text(_ address: QuicAddress) -> String {
-        let host = address.hostText
-        let bare = host.hasPrefix("::ffff:") ? String(host.dropFirst(7)) : host
-        return "\(bare):\(address.port)"
     }
 }
