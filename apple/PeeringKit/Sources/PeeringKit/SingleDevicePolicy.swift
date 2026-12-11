@@ -36,4 +36,12 @@ public enum SingleDevicePolicy {
         if !takesOver, rivals.contains(where: { !$0.isStale }) { return .refuse }
         return .admit(evicting: Array(Set(rivals.map(\.clientID))).sorted())
     }
+
+    /// Silence that a live session of the dialling phone cannot have: it pings every second, including a race leg it has not yet dropped.
+    public static let ownLeftoverAfter: TimeInterval = 3
+
+    /// Whether `peer` is a session the newcomer's own phone left behind (the app killed while in the background): a phone dialling is in the foreground, so its session that says it is not is dead. Left alone, it held the Mac connected and off Bonjour for the backgrounded grace of three minutes.
+    public static func isOwnLeftover(_ peer: Peer, of newcomer: String) -> Bool {
+        peer.clientID == newcomer && (peer.inBackground || peer.silence >= ownLeftoverAfter)
+    }
 }

@@ -91,10 +91,17 @@ extension HostServer {
     func evictRivals(of session: HostSession) {
         let evicting = session.rivalsToEvict
         session.rivalsToEvict = []
-        guard !evicting.isEmpty else { return }
         connections.sessions
-            .filter { $0.isAuthorized && $0 !== session && evicting.contains($0.clientID) }
-            .forEach { $0.cancel() }
+            .filter { other in
+                guard other.isAuthorized, other !== session, !other.isVideoConnection else { return false }
+                if evicting.contains(other.clientID) { return true }
+                let peer = SingleDevicePolicy.Peer(clientID: other.clientID, silence: other.silence, inBackground: other.pictureState.inBackground)
+                return SingleDevicePolicy.isOwnLeftover(peer, of: session.clientID)
+            }
+            .forEach { other in
+                if other.clientID == session.clientID { admissionLog.notice("the same phone connected again; ending the session it left behind") }
+                other.cancel()
+            }
     }
 
     /// A departing client's held buttons and keys are released while another client stays; the last one out is handled by the model's full release.
