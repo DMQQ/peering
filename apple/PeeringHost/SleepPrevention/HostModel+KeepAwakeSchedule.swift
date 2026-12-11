@@ -17,23 +17,21 @@ extension HostModel {
 
     static let keepAwakeScheduleInterval: TimeInterval = 60
 
-    /// An end before a start crosses midnight; equal hours cover the whole day.
-    func keepAwakeHoursCover(_ date: Date) -> Bool {
-        let hour = Calendar.current.component(.hour, from: date)
-        let start = keepAwakeStartHour
-        let end = keepAwakeEndHour
-        if start == end { return true }
-        if start < end { return hour >= start && hour < end }
-        return hour >= start || hour < end
+    private var keepAwakeSchedule: KeepAwakeSchedule {
+        KeepAwakeSchedule(isEnabled: keepAwakeScheduleEnabled, startHour: keepAwakeStartHour, endHour: keepAwakeEndHour)
     }
 
-    /// A connected client is always inside the schedule's hours: letting go of an assertion under a live session blacks the stream (the display sleeps). Not inside the battery rule, which is the user's explicit choice.
+    func keepAwakeHoursCover(_ date: Date) -> Bool {
+        keepAwakeSchedule.covers(hour: Calendar.current.component(.hour, from: date))
+    }
+
     var keepAwakeIsInForce: Bool {
-        if keepAwakeReleasedByHand { return false }
-        if !KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery) { return false }
-        guard keepAwakeScheduleEnabled else { return true }
-        if !connectedClients.isEmpty { return true }
-        return keepAwakeHoursCover(Date())
+        keepAwakeSchedule.isInForce(
+            hour: Calendar.current.component(.hour, from: Date()),
+            clientConnected: !connectedClients.isEmpty,
+            releasedByHand: keepAwakeReleasedByHand,
+            powerAllowsHolding: KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery)
+        )
     }
 
     /// The intention stays in preventLidCloseSleep and keepRunningWithLidClosed, so the window opening again puts everything back.

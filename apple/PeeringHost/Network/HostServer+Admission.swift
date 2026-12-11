@@ -72,11 +72,10 @@ extension HostServer {
         }
     }
 
-    /// The relay does not say which session it ended, so only relayed sessions quiet for a few seconds are ended
-    /// (waiting out the silence limit left the Mac looking connected to nobody).
+    /// The relay does not say which session it ended: ``SessionEviction/endedByRelayCut(_:)`` picks the quiet relayed ones.
     func relayEndedSession(reason: String) {
         queue.async { [self] in
-            for session in connections.sessions where session.isAuthorized && session.arrivedThroughRelay && session.silence > Self.relayCutQuietFor {
+            for session in connections.sessions where SessionEviction.endedByRelayCut(candidate(session)) {
                 admissionLog.notice("the relay ended a session (\(reason, privacy: .public)); closing the quiet one")
                 session.endedForSilence = true
                 session.cancel()
@@ -84,27 +83,29 @@ extension HostServer {
         }
     }
 
-    /// A phone pings every second, so this much silence means it is not being heard, not that it is idle.
-    private static let relayCutQuietFor: TimeInterval = 2
-
     /// Carries out what ``admitDevice(clientID:takesOver:joining:)`` decided, now that the newcomer is authorised.
     func evictRivals(of session: HostSession) {
         let evicting = session.rivalsToEvict
         session.rivalsToEvict = []
-        connections.sessions
-            .filter { other in
-                guard other.isAuthorized, other !== session, !other.isVideoConnection else { return false }
-                if evicting.contains(other.clientID) { return true }
-                let peer = SingleDevicePolicy.Peer(clientID: other.clientID, silence: other.silence, inBackground: other.pictureState.inBackground)
-                return SingleDevicePolicy.isOwnLeftover(peer, of: session.clientID)
+        let others = connections.sessions.filter { $0 !== session }
+        let ended = SessionEviction.endedByNewcomer(session.clientID, evicting: evicting, others: others.map(candidate))
+        for index in ended {
+            let other = others[index]
+            if other.clientID == session.clientID {
+                admissionLog.notice("the same phone connected again; ending the session it left behind")
+                Analytics.track(.leftoverSessionEnded)
             }
-            .forEach { other in
-                if other.clientID == session.clientID {
-                    admissionLog.notice("the same phone connected again; ending the session it left behind")
-                    Analytics.track(.leftoverSessionEnded)
-                }
-                other.cancel()
-            }
+            other.cancel()
+        }
+    }
+
+    private func candidate(_ session: HostSession) -> SessionEviction.Candidate {
+        SessionEviction.Candidate(
+            peer: SingleDevicePolicy.Peer(clientID: session.clientID, silence: session.silence, inBackground: session.pictureState.inBackground),
+            isAuthorized: session.isAuthorized,
+            isVideoConnection: session.isVideoConnection,
+            arrivedThroughRelay: session.arrivedThroughRelay
+        )
     }
 
     /// A departing client's held buttons and keys are released while another client stays; the last one out is handled by the model's full release.
