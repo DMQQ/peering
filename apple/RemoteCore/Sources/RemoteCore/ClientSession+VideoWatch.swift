@@ -17,6 +17,7 @@ extension ClientSession {
         silenceRestartedAt = nil
         fallbackPolicy.reset()
         pictureWatchdog.reset()
+        configWatch.reset()
         guard videoWatchTask == nil else { lock.unlock(); return }
         let task = Task { [weak self] in
             var ticks = 0
@@ -25,6 +26,7 @@ extension ClientSession {
                 guard !Task.isCancelled, let self else { return }
                 self.evaluateVideoTransport()
                 self.evaluatePictureWatchdog()
+                self.askForDescriptionIfMissing()
                 self.failIfControlHasGoneQuiet()
                 ticks += 1
                 if ticks % 2 == 0 { self.reportDatagramCounts() }
@@ -40,6 +42,8 @@ extension ClientSession {
         videoWatchTask = nil
         fallbackPolicy.reset()
         pictureWatchdog.reset()
+        configWatch.reset()
+        hasVideoConfig = false
         lastPictureAt = nil
         lastPathReplyAt = nil
         lastControlReplyAt = nil
@@ -191,6 +195,18 @@ extension ClientSession {
             clientSessionLog.error("keyframe requests got no picture; failing the session so it redials")
             fail("The picture stopped arriving.", reason: .videoLost, cause: .videoLost)
         }
+    }
+
+    /// Pausing and resuming the picture is what makes a Mac send its description again, and every shipped Mac answers it.
+    func askForDescriptionIfMissing() {
+        let now = Self.monotonicNow()
+        let asks = lock.withLock {
+            configWatch.advance(now: now, readyAt: readyAt, hasConfig: hasVideoConfig, applies: wantsPicture && state == .ready && !clientBackgrounded)
+        }
+        guard asks else { return }
+        clientSessionLog.notice("no stream description from the Mac since the session became ready; asking it to send the picture again")
+        send(.setVideoEnabled(false))
+        send(.setVideoEnabled(true))
     }
 
     /// Hands the lane's counters to the watcher. Silent until there is a lane: zeros would read as a present, idle lane.

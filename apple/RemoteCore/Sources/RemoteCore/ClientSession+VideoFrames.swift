@@ -58,6 +58,7 @@ extension ClientSession {
             if transport == .primary {
                 lock.withLock { videoReconnectLadder.reset() }
             }
+            lock.withLock { hasVideoConfig = true }
             emit(.video(.config(config)))
             // A described stream is what the datagram lane waits for. See ``wantsVideoDatagrams``.
             startVideoDatagrams()
