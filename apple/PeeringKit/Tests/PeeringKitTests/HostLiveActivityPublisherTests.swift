@@ -37,7 +37,8 @@ struct HostLiveActivityPublisherTests {
         }
     }
 
-    private func publisher(_ link: FakeLink, flushTimeout: TimeInterval = 5) -> HostLiveActivityPublisher {
+    /// Long by default: a loaded CI runner took past 5 s between steps and the timeout closed the link before the test looked. Tests of the timeout pass their own.
+    private func publisher(_ link: FakeLink, flushTimeout: TimeInterval = 120) -> HostLiveActivityPublisher {
         HostLiveActivityPublisher(
             hostID: "host",
             flushTimeout: flushTimeout,

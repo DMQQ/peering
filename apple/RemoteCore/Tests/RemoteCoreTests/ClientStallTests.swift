@@ -14,13 +14,14 @@ extension ClientPairingTests.Reconnect {
                 presentationTime: VideoTimestamp(value: 0, timescale: 600),
                 data: Data([0, 0, 0, 4, 0x65, 0x11, 0x22, 0x33])
             )
-            for _ in 0..<20 {
+            // 1.2 s, well short of the 3 s threshold: 2 s of sleeps overran it on a loaded CI runner.
+            for _ in 0..<12 {
                 control.send(Frame(kind: .videoFrame, payload: frame.encoded()))
                 try await Task.sleep(for: .milliseconds(100))
             }
             #expect(!log.stalls.contains(true), "a burst that delays pongs must not read as a dead link: \(log.stalls)")
 
-            for _ in 0..<25 {
+            for _ in 0..<30 {
                 control.send(Frame(kind: .videoFrame, payload: frame.encoded()))
                 try await Task.sleep(for: .milliseconds(100))
             }
