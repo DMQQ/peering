@@ -24,9 +24,12 @@ public struct ClaudeHookEvent: Equatable, Sendable {
     public let notificationType: String?
     /// True when Claude is already continuing because a Stop hook asked it to; a push for that would repeat the last one.
     public let stopHookActive: Bool
+    /// Claude's closing reply, read from the transcript by the Mac: the hook names the file but does not carry the text.
+    public let lastAssistantMessage: String?
+    public let transcriptPath: String?
 
     /// The folder's name, which is what tells two terminals apart.
-    public init(kind: Kind, sessionID: String, directory: String?, toolName: String?, detail: String?, message: String?, notificationType: String? = nil, stopHookActive: Bool = false) {
+    public init(kind: Kind, sessionID: String, directory: String?, toolName: String?, detail: String?, message: String?, notificationType: String? = nil, stopHookActive: Bool = false, lastAssistantMessage: String? = nil, transcriptPath: String? = nil) {
         self.kind = kind
         self.sessionID = sessionID
         self.directory = directory
@@ -35,6 +38,15 @@ public struct ClaudeHookEvent: Equatable, Sendable {
         self.message = message
         self.notificationType = notificationType
         self.stopHookActive = stopHookActive
+        self.lastAssistantMessage = lastAssistantMessage
+        self.transcriptPath = transcriptPath
+    }
+
+    public func with(lastAssistantMessage reply: String?) -> ClaudeHookEvent {
+        ClaudeHookEvent(
+            kind: kind, sessionID: sessionID, directory: directory, toolName: toolName, detail: detail, message: message,
+            notificationType: notificationType, stopHookActive: stopHookActive, lastAssistantMessage: reply, transcriptPath: transcriptPath
+        )
     }
 
     public var projectName: String? {
@@ -63,7 +75,8 @@ public struct ClaudeHookEvent: Equatable, Sendable {
             detail: detail(of: input),
             message: object["message"] as? String,
             notificationType: object["notification_type"] as? String,
-            stopHookActive: object["stop_hook_active"] as? Bool ?? false
+            stopHookActive: object["stop_hook_active"] as? Bool ?? false,
+            transcriptPath: object["transcript_path"] as? String
         )
     }
 

@@ -265,7 +265,7 @@ struct ClaudeHookBrokerTests {
     }
 }
 
-private final class PushedText: @unchecked Sendable {
+final class PushedText: @unchecked Sendable {
     private let lock = NSLock()
     private var _title = ""
     private var _body = ""

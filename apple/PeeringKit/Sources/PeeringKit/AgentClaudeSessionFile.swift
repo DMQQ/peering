@@ -26,6 +26,14 @@ public enum AgentClaudeSessionFile {
         return Summary(directory: directory, title: shortened(title))
     }
 
+    /// Claude's last words in the end of a session file, for the push that says a terminal turn finished.
+    public static func lastReply(in tail: String) -> String? {
+        for payload in events(from: tail).reversed() {
+            if case .textFinal(let text) = payload, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return text }
+        }
+        return nil
+    }
+
     /// The conversation as the chat screen reads it: what was asked, what was said, and each tool call with its outcome.
     ///
     /// Side-chains (sub-agents) and the CLI's bookkeeping lines are left out; a tool call's result is matched by the same `tool_use_id` the live stream uses.

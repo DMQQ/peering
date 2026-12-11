@@ -58,7 +58,10 @@ final class TerminalHookController {
             return
         }
         guard server == nil else { return }
-        let server = TerminalHookServer { event, reply in broker.handle(event, reply: reply) }
+        let server = TerminalHookServer { event, reply in
+            let lastReply = event.kind == .stop ? event.transcriptPath.flatMap(ClaudeTranscriptTail.lastReply(atPath:)) : nil
+            broker.handle(lastReply.map(event.with(lastAssistantMessage:)) ?? event, reply: reply)
+        }
         do {
             try server.start()
             self.server = server

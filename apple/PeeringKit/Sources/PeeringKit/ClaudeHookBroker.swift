@@ -48,7 +48,11 @@ public final class ClaudeHookBroker: @unchecked Sendable {
             reply(nil)
         case .stop:
             if !event.stopHookActive {
-                for token in devices { push(token, words.title(title(for: event), .finished), words.turn(.finished), nil) }
+                let text = AgentNotificationText.finished(
+                    agentName: title(for: event), ok: true, stopped: false,
+                    lastReply: event.lastAssistantMessage?.trimmingCharacters(in: .whitespacesAndNewlines), words: words
+                )
+                for token in devices { push(token, text.title, text.body, nil) }
             }
             reply(nil)
         case .other:
