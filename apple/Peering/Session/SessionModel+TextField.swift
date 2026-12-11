@@ -8,6 +8,12 @@ import WidgetKit
 import os
 
 extension SessionModel {
+    /// The keyboard goes with the window: whatever field it was typing into is closing, and a manually opened keyboard gets no blur to follow.
+    func closeWindow(_ windowID: UInt32) {
+        showKeyboard = false
+        send(.performWindowAction(windowID: windowID, action: .close))
+    }
+
     func textFocusChanged(_ focus: TextFocus) {
         let enabled = UserDefaults.standard.object(forKey: PreferenceKeys.opensKeyboardForTextFields) as? Bool ?? true
         typedDraft = ""

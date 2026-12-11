@@ -12,7 +12,7 @@ extension SessionSurface {
         return UInt32(source.dropFirst("window:".count))
     }
 
-    static let windowControlsHeight: CGFloat = 32
+    static let windowControlsHeight: CGFloat = 44
 
     private static var safeAreaTop: CGFloat {
         SceneInsets.shared.refreshSoon()
@@ -35,7 +35,7 @@ extension SessionSurface {
                 appName: model.catalog?.descriptor(for: .window(windowID))?.subtitle,
                 maximumNameWidth: canvasSize.width - leading - 16 - 72,
                 back: mainDisplay.map { display in { model.selectSource(display) } },
-                close: { model.send(.performWindowAction(windowID: windowID, action: .close)) }
+                close: { model.closeWindow(windowID) }
             )
             .fixedSize()
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -55,7 +55,7 @@ private struct WindowControlBar: View {
     let close: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 2) {
             if let back {
                 control("chevron.left", label: String(localized: "Back to the desktop"), action: back)
             }
@@ -75,10 +75,13 @@ private struct WindowControlBar: View {
 
     private func control(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            // The disc is what the eye finds; the frame around it is what a thumb hits, the 44 points a touch target needs.
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.9))
-                .frame(width: 32, height: 32)
+                .frame(width: 34, height: 34)
+                .background(ColorPalette.surface, in: Circle())
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(RailButtonStyle(scale: 0.8, haptic: true))

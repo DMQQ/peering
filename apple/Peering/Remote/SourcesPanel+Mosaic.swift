@@ -232,7 +232,7 @@ extension SourcesPanel {
                 model.send(.performWindowAction(windowID: id, action: action))
             }
             return [
-                TileControl(colour: TileControl.red, symbol: "xmark", label: String(localized: "Close window")) { send(.close) },
+                TileControl(colour: TileControl.red, symbol: "xmark", label: String(localized: "Close window")) { model.closeWindow(id) },
                 TileControl(colour: TileControl.yellow, symbol: "minus", label: String(localized: "Minimise window")) { send(.minimize) },
                 TileControl(colour: TileControl.green, symbol: "arrow.up.left.and.arrow.down.right", label: String(localized: "Zoom window")) { send(.zoom) },
             ]
