@@ -19,6 +19,10 @@ struct SessionTelemetry {
     /// Whether a connected stretch is open, so closing it twice cannot count it twice.
     var isStretchOpen = false
     var lastStretchSeconds: TimeInterval = 0
+    /// The renderer's count when this session began; the renderer is shared, so the session's own is the difference.
+    var decodeFailuresAtStart: Int?
+    /// The path that won when the dial was a race, as `ConnectionPath`'s raw value.
+    var raceWinner: String?
 
     /// For an automatic retry: the session continues, so its tallies do. The streak goes too, which is what lets the cap see consecutive drops.
     func carriedToRetry() -> SessionTelemetry {
@@ -76,6 +80,7 @@ extension MacSession {
             return
         }
         telemetry.networkChangesAtStart = model.networkContext.pathChanges
+        telemetry.decodeFailuresAtStart = renderer.decodeFailures
         Analytics.sessionStarted(
             path: (connectionPath ?? .lan).rawValue,
             plan: model.storeManager.access.plan,
@@ -146,6 +151,8 @@ extension MacSession {
             videoBytes: telemetry.tally.videoBytes,
             droppedFrames: telemetry.tally.droppedFrames
         )) { _, new in new }
+        properties.merge(pictureProperties()) { _, new in new }
+        reportPictureNeverDescribed()
         Analytics.sessionEnded(path: connectionPath?.rawValue ?? "unknown", video: wire?.videoDeliveryRecord, telemetry: properties)
     }
 
@@ -169,4 +176,27 @@ extension MacSession {
         let remaining = plan.allowanceSeconds.map { max(0, $0 - model.relaySecondsUsedThisPeriod) }
         return ConnectionBuckets.quotaRemaining(remaining)
     }
+}
+
+extension MacSession {
+    /// What the end of a session says about its picture and how it was reached: the failures that froze the picture, Tailscale, and a race's winner.
+    func pictureProperties() -> [String: any Sendable] {
+        var properties: [String: any Sendable] = ["tailnet": sessionPath?.current == .tailnet]
+        if let start = telemetry.decodeFailuresAtStart { properties["picture_recoveries"] = max(0, renderer.decodeFailures - start) }
+        if let winner = telemetry.raceWinner { properties["race_winner"] = winner }
+        return properties
+    }
+
+    /// A session asked again for a description and still never showed a picture: the no-video failure, filed where it can be counted rather than only in this phone's log.
+    func reportPictureNeverDescribed() {
+        guard let video = wire?.videoDeliveryRecord, video.descriptionAsks > 0, video.firstPictureMilliseconds == nil else { return }
+        Analytics.failed(PictureFailure.neverDescribed, in: .connection, context: ["description_reasked": String(video.descriptionAsks)])
+    }
+}
+
+enum PictureFailure: Int, Error, CustomNSError {
+    case neverDescribed = 1
+
+    static var errorDomain: String { "Peering.Picture" }
+    var errorCode: Int { rawValue }
 }

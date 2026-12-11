@@ -163,6 +163,7 @@ final class DialRace {
         }
         session.wire = winner.wire
         session.connectionPath = winner.path
+        session.telemetry.raceWinner = winner.path.rawValue
         session.autoQualityPolicy = AutoQualityPolicy(path: session.autoQualityPath, ceiling: session.videoCeiling)
         winner.wire.videoFallbackEnabled = winner.path != .lan
         session.dialRace = nil

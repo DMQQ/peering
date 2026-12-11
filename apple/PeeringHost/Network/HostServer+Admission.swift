@@ -99,7 +99,10 @@ extension HostServer {
                 return SingleDevicePolicy.isOwnLeftover(peer, of: session.clientID)
             }
             .forEach { other in
-                if other.clientID == session.clientID { admissionLog.notice("the same phone connected again; ending the session it left behind") }
+                if other.clientID == session.clientID {
+                    admissionLog.notice("the same phone connected again; ending the session it left behind")
+                    Analytics.track(.leftoverSessionEnded)
+                }
                 other.cancel()
             }
     }

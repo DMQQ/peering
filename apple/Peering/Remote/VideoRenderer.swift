@@ -28,6 +28,9 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     private var awaitingFirstFrameOfConfig = false
     /// Frames enqueued since the stream's description last changed, so a decode failure says how far in it came.
     private var framesSinceConfig = 0
+    /// Across every stream this renderer has shown, so a session reads its own count as a difference. Guarded by `lock`.
+    private var _decodeFailures = 0
+    var decodeFailures: Int { lock.withLock { _decodeFailures } }
     private static let startupFramesLogged = 5
     /// Milliseconds of uptime when the current wait for a keyframe began; queue-confined.
     private var waitingSince: Double?
@@ -113,6 +116,7 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
                 videoLog.notice("renderer failed to decode at frame \(self.framesSinceConfig, privacy: .public) of this stream; flushing and asking for a keyframe · \(error.map { "\($0.domain) \($0.code)" } ?? "no error", privacy: .public)")
                 renderer.flush()
                 self.lock.withLock {
+                    self._decodeFailures += 1
                     self.snapshot.awaitingKeyframe = true
                     self.snapshot.lastError = renderer.error?.localizedDescription
                 }

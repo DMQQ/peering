@@ -38,3 +38,15 @@ struct VideoDeliveryRecordTests {
         #expect(record.transport == .primary)
     }
 }
+
+@Suite("Counting the asks for a stream description")
+struct VideoDeliveryDescriptionAskTests {
+    @Test("each ask is counted, and a session that never asked reports none")
+    func asksAreCounted() {
+        var record = VideoDeliveryRecord(readyAt: 0)
+        #expect(record.descriptionAsks == 0)
+        record.noteDescriptionAsked()
+        record.noteDescriptionAsked()
+        #expect(record.descriptionAsks == 2)
+    }
+}

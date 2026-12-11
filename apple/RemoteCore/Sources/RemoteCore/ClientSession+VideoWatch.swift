@@ -201,7 +201,9 @@ extension ClientSession {
     func askForDescriptionIfMissing() {
         let now = Self.monotonicNow()
         let asks = lock.withLock {
-            configWatch.advance(now: now, readyAt: readyAt, hasConfig: hasVideoConfig, applies: wantsPicture && state == .ready && !clientBackgrounded)
+            let asks = configWatch.advance(now: now, readyAt: readyAt, hasConfig: hasVideoConfig, applies: wantsPicture && state == .ready && !clientBackgrounded)
+            if asks { videoDelivery.noteDescriptionAsked() }
+            return asks
         }
         guard asks else { return }
         clientSessionLog.notice("no stream description from the Mac since the session became ready; asking it to send the picture again")

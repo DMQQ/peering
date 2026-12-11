@@ -65,6 +65,7 @@ extension Analytics {
             "video_recorded": true,
             "video_transport": video.transport.rawValue,
             "fell_back": video.fellBack,
+            "description_reasked": video.descriptionAsks,
         ]
         if let milliseconds = video.firstPictureMilliseconds { properties["first_picture_ms"] = milliseconds }
         return properties

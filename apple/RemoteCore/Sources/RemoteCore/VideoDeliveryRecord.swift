@@ -5,6 +5,8 @@ public struct VideoDeliveryRecord: Sendable, Equatable {
     public private(set) var transport: VideoTransport = .primary
     /// Sticky: the session returning to the datagram lane afterwards does not make it a session that never needed the fallback.
     public private(set) var fellBack = false
+    /// How often the session asked the Mac to describe the stream again, see ``VideoConfigWatch``.
+    public private(set) var descriptionAsks = 0
     private var readyAt: TimeInterval?
     private var firstPictureAt: TimeInterval?
 
@@ -14,6 +16,10 @@ public struct VideoDeliveryRecord: Sendable, Equatable {
 
     public mutating func notePicture(at now: TimeInterval) {
         if firstPictureAt == nil { firstPictureAt = now }
+    }
+
+    public mutating func noteDescriptionAsked() {
+        descriptionAsks += 1
     }
 
     public mutating func note(transport: VideoTransport) {

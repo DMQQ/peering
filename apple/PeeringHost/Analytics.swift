@@ -37,6 +37,7 @@ enum Analytics {
         case clientDisconnected = "host_client_disconnected"
         case updateChecked = "host_update_checked"
         case updateInstalled = "host_update_installed"
+        case leftoverSessionEnded = "host_leftover_session_ended"
     }
 
     static func track(_ event: Event) {
