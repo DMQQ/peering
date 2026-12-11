@@ -160,6 +160,7 @@ final class HostModel {
 
     var directPathOpen = false
     var directPathOnLAN = false
+    var directPathOnTailnet = false
 
     /// A pin carries no name and the name goes when the connection ends, so it is persisted for devices not attached.
     var clientNames: [String: String] =

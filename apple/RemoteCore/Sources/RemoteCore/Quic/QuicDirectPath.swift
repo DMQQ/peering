@@ -49,6 +49,7 @@ public final class QuicDirectPath: @unchecked Sendable {
     public var isMovingToRelay: Bool { lock.withLock { policy.isMovingToRelay(now: .now) } }
     /// The direct path goes to an address on this network: a session that arrived through the relay and found its way back to the LAN.
     public var isDirectOnLAN: Bool { lock.withLock { policy.direct.map(QuicDirectPathPolicy.isLocal) ?? false } }
+    public var isDirectOnTailnet: Bool { lock.withLock { policy.direct.map { AddressScope.isTailnet($0.hostText) } ?? false } }
     public var lastKnownPeer: QuicAddress? { lock.withLock { policy.lastKnownPeer } }
     public func remember(peer: QuicAddress) { lock.withLock { policy.remember(peer: peer) } }
 

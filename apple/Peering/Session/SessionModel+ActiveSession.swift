@@ -130,6 +130,7 @@ extension SessionModel {
     }
 
     var movedToLAN: Bool { activeSession?.movedToLAN ?? false }
+    var movedToTailnet: Bool { activeSession?.movedToTailnet ?? false }
 
     var usedDirectPath: Bool {
         get { activeSession?.usedDirectPath ?? false }

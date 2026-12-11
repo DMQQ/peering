@@ -6,6 +6,7 @@ extension HostModel {
     func path(of client: ConnectedClient) -> ClientSession.DatagramPath {
         guard client.viaRelay else { return .lan }
         guard directPathOpen else { return .relay }
+        if directPathOnTailnet { return .tailnet }
         return directPathOnLAN ? .lan : .direct
     }
 
@@ -14,6 +15,8 @@ extension HostModel {
         case .lan: "LAN"
         case .direct: "P2P"
         case .relay: "RELAY"
+        // A product name, the same in every language.
+        case .tailnet: "Tailscale"
         }
     }
 }

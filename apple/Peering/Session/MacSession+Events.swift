@@ -36,7 +36,7 @@ extension MacSession {
         case .path(let path):
             // Recorded and deliberately not shown: the session already logs a note when it changes. Not folded into ``connectionPath``: the relay meters by splice time whether or not video went around it, so moving the path off `.relay` would make ``SessionModel/relaySecondsUsedThisPeriod`` under-report sessions the relay still charges for.
             usedDirectPath = path != .relay
-            movedToLAN = path == .lan
+            movedPath = path
             // A session that began on the LAN and was carried onto the relay is a relayed session from here, for the chip and for the relay time it spends.
             if path == .relay, connectionPath == .lan { connectionPath = .relay }
         case .handover(let report):
@@ -123,4 +123,9 @@ extension MacSession {
         guard let hostID else { return }
         model.report([hostID: MacUnlockGate.isLocked(remoteNotice) ? .locked : .online], from: .session)
     }
+}
+
+extension MacSession {
+    var movedToLAN: Bool { movedPath == .lan }
+    var movedToTailnet: Bool { movedPath == .tailnet }
 }

@@ -32,7 +32,8 @@ extension QuicDirectPathPolicy {
     }
 
     static func kind(of address: QuicAddress) -> ClientSession.DatagramPath {
-        isLocal(address) ? .lan : .direct
+        if AddressScope.isTailnet(address.hostText) { return .tailnet }
+        return isLocal(address) ? .lan : .direct
     }
 
     /// Reachable only inside the network it belongs to. A Tailscale address is not: it is reached through the tunnel from anywhere.

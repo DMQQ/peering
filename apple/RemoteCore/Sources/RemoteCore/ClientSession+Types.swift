@@ -92,6 +92,8 @@ extension ClientSession {
         case direct
         /// Straight to the Mac on the network both share, reached by moving the connection rather than starting a new one.
         case lan
+        /// Through the user's own Tailscale network, which may itself relay.
+        case tailnet
     }
 
     /// What the attempt at a path straight to the Mac has come to. Failures are reported, since a NAT dropping packets and a failed lookup need different fixes.

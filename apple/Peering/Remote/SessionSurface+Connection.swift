@@ -41,6 +41,8 @@ extension SessionSurface {
     private var connectionPathTitle: String {
         let connection = model.connectionPath?.rawValue ?? "None"
         guard model.usedDirectPath, model.connectionPath == .relay else { return connection }
-        return model.movedToLAN ? ConnectionPath.lan.rawValue : "\(connection)·P2P"
+        if model.movedToLAN { return ConnectionPath.lan.rawValue }
+        // A product name, the same in every language.
+        return model.movedToTailnet ? "\(connection)·Tailscale" : "\(connection)·P2P"
     }
 }

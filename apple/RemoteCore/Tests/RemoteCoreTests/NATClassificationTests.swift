@@ -88,7 +88,7 @@ struct TailscaleCandidateTests {
         #expect(HostCandidates.select(from: [.init(interface: "utun4", host: "100.101.102.103")], port: 1, includeLocal: false).isEmpty)
     }
 
-    @Test("a Tailscale path beats the relay but loses to any real direct path, and is not called the LAN")
+    @Test("a Tailscale path beats the relay but loses to any real direct path, and is called Tailscale")
     func ranking() {
         let tailnet = QuicAddress(host: "100.101.102.103", port: 51_515)!
         let punched = QuicAddress(host: "203.0.113.7", port: 50_000)!
@@ -97,7 +97,7 @@ struct TailscaleCandidateTests {
         #expect(QuicDirectPathPolicy.beats(punched, tailnet))
         #expect(QuicDirectPathPolicy.beats(lan, tailnet))
         #expect(!QuicDirectPathPolicy.beats(tailnet, punched))
-        #expect(QuicDirectPathPolicy.kind(of: tailnet) == .direct)
+        #expect(QuicDirectPathPolicy.kind(of: tailnet) == .tailnet)
         #expect(QuicDirectPathPolicy.isAnnounceable(tailnet))
         #expect(ClientSession.DirectPath.open(peer: "100.101.102.103:51515").peerFamily == "tailnet")
     }

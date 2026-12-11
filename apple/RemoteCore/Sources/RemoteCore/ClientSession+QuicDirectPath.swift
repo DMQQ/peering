@@ -89,6 +89,7 @@ extension ClientSession {
             case .relay: emit(.note("The connection moved back to the relay."))
             case .direct: emit(.note("The connection moved straight to the Mac."))
             case .lan: emit(.note("The connection moved to the Mac on this network."))
+            case .tailnet: emit(.note("The connection moved to the Mac through Tailscale."))
             }
         }
     }

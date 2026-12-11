@@ -44,6 +44,7 @@ final class VideoStreamer: @unchecked Sendable {
     var datagrams: VideoDatagramLane?
 
     var isDirectOnLAN: Bool { lock.withLock { peer?.directPath }?.isDirectOnLAN ?? false }
+    var isDirectOnTailnet: Bool { lock.withLock { peer?.directPath }?.isDirectOnTailnet ?? false }
 
     /// Over QUIC from the session's mover, which asks the router for nothing; otherwise from the datagram lane.
     var directPathFacts: HostEventCodes.DirectPathFacts? {
