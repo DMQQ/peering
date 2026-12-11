@@ -81,10 +81,13 @@ extension SessionModel {
             UserDefaults.standard.removeObject(forKey: Self.lastHostIDKey)
         case .tailnet(let hostID, _, _, _):
             session.connectionPath = .direct
+            session.movedPath = .tailnet
             remotePairingHostID = nil
             UserDefaults.standard.set(hostID, forKey: Self.lastHostIDKey)
-        case .address:
+        case .address(let host, _):
             session.connectionPath = .direct
+            // The chip says Tailscale rather than Direct for an address in its range.
+            if AddressScope.isInTailnetRange(host) { session.movedPath = .tailnet }
             remotePairingHostID = nil
             // The handshake replaces this with the real ID; a different Mac's ID in the window could make a retry dial the relay for the wrong machine.
             UserDefaults.standard.removeObject(forKey: Self.lastHostIDKey)

@@ -22,6 +22,7 @@ public struct SessionPath: Sendable, Equatable {
 
     /// The chip: the dialled route, and where the picture went when that differs. On a LAN the picture already goes direct.
     public var chipTitle: String {
+        if dialled == .direct, current == .tailnet { return current.badge }
         guard dialled == .relay, current != .relay else { return dialled.rawValue }
         return current == .lan ? current.badge : "\(dialled.rawValue)·\(current.badge)"
     }

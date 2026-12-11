@@ -21,6 +21,12 @@ struct SessionPathTests {
         #expect(SessionPath(dialled: .relay, moved: moved).chipTitle == title)
     }
 
+    @Test("a direct dial to a Tailscale address is named Tailscale, any other direct dial Direct")
+    func directOverTailnet() {
+        #expect(SessionPath(dialled: .direct, moved: .tailnet).chipTitle == "Tailscale")
+        #expect(SessionPath(dialled: .direct).chipTitle == "DIRECT")
+    }
+
     @Test("a session that never moved is where it was dialled, and has not used a direct path")
     func unmoved() {
         #expect(SessionPath(dialled: .lan).current == .lan)
