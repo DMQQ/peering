@@ -50,7 +50,18 @@ extension MacSession {
         }
 
         let lanIsOutOfReach = !LANUpgradePolicy.canReachLAN(interface: model.networkContext.interface)
-        if lanIsOutOfReach, model.allowsRelay, model.pins.hostIDs.contains(hostID) {
+        let relayIsAllowed = model.allowsRelay && model.pins.hostIDs.contains(hostID)
+        if lanIsOutOfReach, let tailnet = model.tailnetTarget(hostID: hostID) {
+            // Free and unmetered, so it leads even when the relay has time left; the relay races it when allowed.
+            logEvent("Redialling the Mac on its Tailscale address (interface \(model.networkContext.interface))")
+            stopReconnecting()
+            model.isResuming = true
+            model.reconnect(
+                self,
+                to: tailnet,
+                racingRelay: relayIsAllowed ? model.relayTarget(hostID: hostID, name: hostName ?? String(localized: "A Mac")) : nil
+            )
+        } else if lanIsOutOfReach, model.allowsRelay, model.pins.hostIDs.contains(hostID) {
             // On cellular a LAN dial can only fail, and racing it costs the relay its head start.
             logEvent("Redialling over the relay: the LAN is out of reach from here (interface \(model.networkContext.interface))")
             stopReconnecting()
@@ -93,7 +104,8 @@ extension MacSession {
         // A remembered address counts as dialable: a phone coming to the front has stale Bonjour results.
         let remembered = model.rememberedLANHost(hostID) != nil
         let byRelay = model.allowsRelay && model.pins.hostIDs.contains(hostID)
-        guard visible || remembered || byRelay else { return }
+        let byTailnet = model.tailnetTarget(hostID: hostID) != nil
+        guard visible || remembered || byRelay || byTailnet else { return }
         stopReconnecting()
         resumeIfNeeded()
     }

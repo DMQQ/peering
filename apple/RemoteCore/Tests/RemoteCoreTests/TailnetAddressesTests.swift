@@ -21,3 +21,22 @@ struct TailnetAddressesTests {
         #expect(TailnetAddresses.pick(from: announced).count == TailnetAddresses.limit)
     }
 }
+
+@Suite("A typed Tailscale address joining the announced ones")
+struct TailnetTypedAddressTests {
+    @Test("a typed address leads its family and keeps the announced other family")
+    func typedLeads() {
+        let remembered = ["100.64.0.9:51515", "fd7a:115c:a1e0::12:51515"]
+        #expect(TailnetAddresses.adding(typed: "100.96.94.121:51515", to: remembered) == ["100.96.94.121:51515", "100.64.0.9:51515"])
+    }
+
+    @Test("typing an address already remembered does not repeat it")
+    func noDuplicate() {
+        #expect(TailnetAddresses.adding(typed: "100.96.94.121:51515", to: ["100.96.94.121:51515"]) == ["100.96.94.121:51515"])
+    }
+
+    @Test("a typed address outside the Tailscale range is not kept")
+    func outsideRangeDropped() {
+        #expect(TailnetAddresses.adding(typed: "192.168.1.20:51515", to: []).isEmpty)
+    }
+}

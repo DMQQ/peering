@@ -14,4 +14,9 @@ public enum TailnetAddresses {
         let ipv6 = tailnet.filter { !ipv4.contains($0) }
         return Array((ipv4 + ipv6).prefix(limit))
     }
+
+    /// A typed address that connected joins what the Mac announced, first in its family, instead of replacing it.
+    public static func adding(typed entry: String, to remembered: [String]) -> [String] {
+        pick(from: [entry] + remembered.filter { $0 != entry })
+    }
 }

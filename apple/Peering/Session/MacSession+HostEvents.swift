@@ -4,6 +4,10 @@ import SwiftUI
 
 extension MacSession {
     func apply(hello: ServerHello) {
+        // Until the hello, a typed address's session is named by its `host:port`: one in the Tailscale range is kept for the menu and reconnects, which otherwise wait for the Mac to announce it over the relay.
+        if connectionPath == .direct, let typed = hostName, !TailnetAddresses.pick(from: [typed]).isEmpty {
+            RememberedTailnetAddresses.remember(typed: typed, for: hello.serverID)
+        }
         // The host's own name is authoritative; Bonjour is only a hint and can be minutes stale.
         hostName = hello.hostName
         hostID = hello.serverID
@@ -73,8 +77,12 @@ extension MacSession {
         }
     }
 
-    func applyRelayQuotaExceeded() {
+    func noteRelayAllowanceSpent() {
         model.relayRemainingSecondsFromRelay = RelayRemainingReport(seconds: 0, receivedAt: Date())
+    }
+
+    func applyRelayQuotaExceeded() {
+        noteRelayAllowanceSpent()
         // Through ``StoreManager/access``, the answer every other screen states: `relayPlan` is what the device tells the relay and is free with no receipt (a developer override, or before StoreKit answers), so read for copy it contradicted every badge.
         let plan = model.storeManager.access.plan
         if plan?.isUnlimited != false {

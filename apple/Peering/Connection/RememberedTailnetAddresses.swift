@@ -11,8 +11,16 @@ enum RememberedTailnetAddresses {
 
     /// Replaced on every announcement, so a Mac that left its tailnet stops being dialled there.
     static func remember(announced: [String], for hostID: String) {
+        store(TailnetAddresses.pick(from: announced), for: hostID)
+    }
+
+    /// A Tailscale address typed by hand that reached this Mac, so the menu and a reconnect can use it before the Mac has announced one.
+    static func remember(typed entry: String, for hostID: String) {
+        store(TailnetAddresses.adding(typed: entry, to: addresses(for: hostID)), for: hostID)
+    }
+
+    private static func store(_ picked: [String], for hostID: String) {
         var all = load()
-        let picked = TailnetAddresses.pick(from: announced)
         guard all[hostID] != (picked.isEmpty ? nil : picked) else { return }
         all[hostID] = picked.isEmpty ? nil : picked
         guard let data = try? JSONEncoder().encode(all) else { return }

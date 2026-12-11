@@ -156,9 +156,9 @@ final class DialRace {
         self.winner = winner.wire
         for (i, entry) in entries.enumerated() where i != index {
             entry.wire.disconnect()
-            // A relay that ran out of allowance is worth the user knowing even when the LAN won.
+            // Only the bar learns of a relay that ran out when another path won: the quota sheet ends the session and stops its reconnects, which once took down a working Tailscale session.
             if entry.buffer.contains(where: { if case .relayQuotaExceeded = $0 { true } else { false } }) {
-                session.apply(.relayQuotaExceeded)
+                session.noteRelayAllowanceSpent()
             }
         }
         session.wire = winner.wire
