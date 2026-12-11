@@ -9,7 +9,13 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
     let updater = Updater()
     private var menuBar: MenuBarController?
 
+    /// Read at launch, while the event that started the app is still the current one.
+    private var launchedAtLogin = false
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let launchEvent = NSAppleEventManager.shared().currentAppleEvent
+        launchedAtLogin = launchEvent?.eventID == kAEOpenApplication
+            && launchEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
         CaptureHostHooks.install(
             failure: { Analytics.failed($0, in: .capture) },
             encoderRestarted: { HostSessionFacts.shared.noteEncoderRestart() }
@@ -30,13 +36,23 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
             while !model.permissions.hasCompletedInitialCheck {
                 try? await Task.sleep(for: .milliseconds(100))
             }
-            guard !model.permissions.allRequiredGranted else { return }
+            guard !model.permissions.allRequiredGranted else {
+                // A launch the person made (Finder, Spotlight, the relaunch after an update) shows the window; a menu-bar-only start looked like a launch that failed. Only a start at login stays quiet.
+                if !launchedAtLogin { MainWindowOpener.show() }
+                return
+            }
 
             // A menu-bar app remembers that its window was closed. That is useful after setup,
             // but fatal during setup: the permissions are mandatory and a hidden explanation
             // leaves only an amber menu icon.
             MainWindowOpener.show()
         }
+    }
+
+    /// Opening the app while it runs (its icon in Finder, Spotlight, Launchpad) brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { MainWindowOpener.show() }
+        return true
     }
 
     /// Waits for the cards' end events to leave, bounded by the publisher's own timeout, so quitting does not strand a Lock Screen card.
