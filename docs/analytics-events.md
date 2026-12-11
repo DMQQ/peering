@@ -123,7 +123,7 @@ All carry `app_version`, `app_build`, `os_major` (the Mac's macOS major version)
 | `direct_outcome` | relayed sessions only: the Mac's own direct path attempt, in the `outcome` names of `direct_path_resolved` |
 | `direct_peer_family` | relayed sessions only, when the Mac had an address to knock on: `ipv4`, `ipv6`, `tailnet` |
 | `nat_mapping`, `nat_port_delta` | relayed sessions only: the Mac's own NAT, as on `direct_path_resolved` |
-| `port_mapping` | relayed sessions only, `not_asked` over QUIC: what the Mac's router said to forwarding a UDP port. `public` (forwarded, reachable), `cgnat` (its public side is in `100.64.0.0/10`, so the ISP runs carrier-grade NAT), `double_nat` (its public side is private, so a second router sits in front), `refused`, `not_asked` |
+| `port_mapping` | relayed sessions only: what the Mac's router said to forwarding a UDP port (over QUIC, the listener's port; a `public` forward is announced to the phone as a candidate). `public` (forwarded, reachable), `cgnat` (its public side is in `100.64.0.0/10`, so the ISP runs carrier-grade NAT), `double_nat` (its public side is private, so a second router sits in front), `refused`, `not_asked` |
 
 `silence` is the reaper ending a session whose phone stopped answering; `backgroundedSilence` is the same after the phone said it left the foreground. `forgotten` is the Mac unpairing the phone. `replaced` is the same phone opening a second session. When no reason was noted the phone closed it (`clientClosed`).
 

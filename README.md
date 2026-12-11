@@ -184,6 +184,14 @@ cargo run    # signalling on :8443, control on :9443
 Point both apps at `127.0.0.1` to try it. Configuration and deployment are in
 [relay/README.md](relay/README.md).
 
+## Documentation
+
+- [docs/README.md](docs/README.md): index of the wire protocol, transport, analytics, plans and
+  reviews.
+- [GLOSSARY.md](GLOSSARY.md): the domain words (session, relay, direct path, candidate) as the code
+  uses them.
+- [AGENTS.md](AGENTS.md): working notes and traps for anyone changing the code.
+
 ## Contributing and working notes
 
 - [CLAUDE.md](CLAUDE.md) holds the code standards: file and function size, naming, comment policy,
@@ -191,4 +199,4 @@ Point both apps at `127.0.0.1` to try it. Configuration and deployment are in
 - [AGENTS.md](AGENTS.md) records the traps that cost hours, in capture, crypto and input. Read it
   before touching those.
 - [wiki/DESIGN.md](wiki/DESIGN.md) is the visual language. Read it before writing any UI.
-- [wiki/CONTEXT.md](wiki/CONTEXT.md) is the domain glossary.
+- [GLOSSARY.md](GLOSSARY.md) is the domain glossary.

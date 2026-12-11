@@ -513,7 +513,7 @@ Answered by the owner on 2026-10-11.
    This replaces the "Material You instead of DESIGN.md" assumption in section 3.
 2. **Versioning.** Bump `ProtocolInfo.version` only for breaking changes. Additive features (optional fields, capability flags) need no bump.
 3. **Mac host changes.** Not answered. The rule stays: `apple/` is not touched. The exact proposed patch (reading `videoCodecs`, sending
-   `hostPlatform`, additive only) is in [mac-host-patch.md](mac-host-patch.md) for the owner to review and apply.
+   `hostPlatform`, additive only) is in [mac-host-patch.md](../archive/mac-host-patch.md) for the owner to review and apply.
 4. **Android minSdk.** 29, or higher if that simplifies anything.
 5. **Play Billing and the relay verifier.** Not answered. They stay under "Needs the user" in the tasks document; the app is built around a
    pluggable billing interface so everything else works without Play.

@@ -10,6 +10,14 @@ read this top to bottom before touching anything, several of the traps below cos
 
 ---
 
+Contents: [1. What this is](#1-what-this-is) · [2. Commands](#2-commands-that-actually-work) ·
+[3. Verification tooling](#3-verification-tooling) · [4. Architecture](#4-architecture) ·
+[5. Traps](#5-traps-read-this-section-twice) · [6. Current status](#6-current-status-as-of-2026-09-14) ·
+[7. Product behaviours](#7-product-behaviours-worth-knowing-before-fixing-them) ·
+[8. Working agreements](#8-working-agreements) · [Widgets, watch and routines](#widgets-watch-and-routines) ·
+[QUIC transport](#quic-transport) · [QUIC on Windows and Android](#quic-on-windows-and-android) ·
+[9. Reference](#9-reference). Domain words: [GLOSSARY.md](GLOSSARY.md).
+
 ## 1. What this is
 
 A cross-platform remote desktop system:
@@ -553,7 +561,7 @@ recent commits/notes for the outcome before re-investigating from scratch.
 
 ---
 
-## QUIC transport (branch `quic`, in progress)
+## QUIC transport
 
 Design, stages and what gets deleted: `docs/quic-transport.md`. It replaces the hand-built streams
 (`Streams/`, `docs/lane-streams.md`), which stay only until stage 6 removes them. What is not

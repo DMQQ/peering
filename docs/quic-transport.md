@@ -1,12 +1,11 @@
 # One QUIC connection on every path
 
-Status (2026-11-19, branch `quic`): stages 1 to 4 done except the TCP fallback, and tried on a
-device. Every session is one QUIC connection on the Mac's single listener; relay allocations join
-it as extra sockets. A session moves between LAN, P2P and the relay on that connection (ranked
-LAN > P2P > relay, `QuicDirectPathPolicy`), including a LAN session carried onto the relay when the
-phone leaves the network. Open: the TCP fallback, stage 6 deletions, the relay deploy (until then
-the live relay sweeps relayed QUIC sessions at five minutes and does not meter them), an
-unexplained 2.5 s ping seen once on 5G, and a crash on connect with no report yet.
+Status: on `main`, protocol 21. Every session is one QUIC connection on the Mac's single listener;
+relay allocations join it as extra sockets. A session moves between LAN, direct paths and the relay
+on that connection (ranked as in [Direct path](#direct-path), `QuicDirectPathPolicy`), including a
+LAN session carried onto the relay when the phone leaves the network. Open: the TCP fallback (not
+built) and the stage 6 deletions (`ControlPipe`, the datagram lane's own crypto and the video
+fallback are still in the tree).
 
 ## Why
 
@@ -77,7 +76,8 @@ follows what the controller allows instead of the fixed pacer.
 **Paths.**
 - LAN: straight to the Mac's LAN address over UDP. Bonjour discovery is unchanged.
 - Relay: the relay's UDP port, token in front. The relay does not change.
-- Direct: the punched address, same socket.
+- Direct: a candidate address of the peer (IPv6, router forward, punched IPv4 mapping, Tailscale),
+  same socket. See [Direct path](#direct-path).
 - TCP fallback: the relay's TCP connection carries length-prefixed QUIC packets. Same stack, same
   streams; only slower.
 
@@ -85,6 +85,46 @@ A session starts on whichever path answers first (LAN if reachable, relay otherw
 the others in the background and migrates to the best one validated. A network change on the phone
 is a migration, not a new session: no handshake, no new video key, no keyframe wait beyond one
 asked for on the new path.
+
+## Direct path
+
+The phone (`QuicDirectPathPolicy`, role dialer) checks and moves; QUIC lets only the client
+migrate. The Mac (role listener) knocks and follows wherever the phone's packets come from. The
+runner for one session is `QuicDirectPath`, the "mover".
+
+- **Candidates carry a path kind.** A `Candidate` (`RemoteCore/Path/Candidate.swift`) is an address
+  and a `PathKind` decided once from where the address came from: private is `lan`, global native
+  IPv6 is `ipv6`, a public IPv4 is `forward` when the Mac announced it and `punched` when the relay
+  or the peer's own packets showed it, a Tailscale address is `tailnet`.
+- **Ranking** (`PathKind.rank`, ICE's pair priority): LAN > IPv6 > router forward = punched IPv4 >
+  Tailscale > relay. A validated path of higher rank replaces the one in use.
+- **Echo, then probe.** Only an address that answered a `DirectProbe` echo is handed to quiche to
+  validate; probing a silent address stalled the live path for seconds at a time.
+- **What the Mac announces** (`HostServer+Quic.swift`, `HostCandidates.select`): its private
+  addresses, then global IPv6 ones with the address it actually sends from first (on macOS the
+  newest temporary address), then Tailscale tunnel addresses, at most four of each, all on the
+  listener's port; then the router forward, if any. That forward is one public IPv4 at most.
+- **Recheck every 60 s.** `QuicDirectPathPolicy.candidateRecheckInterval` asks each end to reread
+  its own addresses, so a rotated temporary IPv6 address is announced; the Mac sends a list only
+  when it changed, and again on every network change.
+- **Router forward.** The Mac asks its router to forward the QUIC listener's port over UPnP,
+  NAT-PMP or PCP (`PeeringHost/Network/QuicPortMapping.swift`, `UDPPortMapping.swift`) and
+  announces the public `host:port` it was given, which a phone behind a NAT that never punches can
+  reach.
+- **Replies leave from the address a packet arrived at.** The listener is bound to `[::]`, where
+  the kernel would pick the newest temporary address as source; a phone that asked the stable one
+  would drop the answer. `Quic/PacketInfo.swift` reads each packet's destination (IPV6_PKTINFO) and
+  sends the reply from it.
+- **Knocks from every global IPv6 address.** The Mac's knock toward the phone is sent once from
+  each of its global IPv6 addresses (`QuicListener+RelayPorts.swift`), since a router admits the
+  phone only toward the address a knock left from.
+- **Tailscale.** An address in `100.64.0.0/10` is taken as Tailscale only when this device has a
+  Tailscale tunnel address of its own (`AddressScope.isTailnet`); otherwise that range is a
+  carrier-grade NAT and the address is treated as LAN. Addresses in `fd7a:115c:a1e0::/48` are
+  always Tailscale.
+- **NAT classes.** Each end classifies its own NAT with two public STUN servers (`NATMapping`:
+  easy, hard, address_varies, open, no_ipv4, unknown) and reports it in analytics, to choose the
+  next fix from data.
 
 ## What gets deleted
 
@@ -181,17 +221,15 @@ walk with both logs answers it.
   kind. A path pong queues behind the picture's datagrams, so it measures the route as the picture
   sees it, not an empty one.
 - **Host candidates, as ICE has them.** Each end tells the other its own addresses in a
-  `directCandidates` frame on the control stream: the Mac its private addresses and its global
-  IPv6 ones on the listener's port, once the session is authorized and again when its network
-  changes; the phone its global IPv6 ones on its socket's port, once ready and again with every new
-  mover. The phone sends only to a host that sets `ServerHello.acceptsClientCandidates`: an older
-  Mac ends the session on a kind it does not expect. An older phone ignores the IPv6 entries,
-  because it keeps only private ones. The phone checks the Mac's addresses (echo, then probe) and
-  the Mac knocks on the phone's IPv6 ones from the listener's own socket, so both firewalls hold
-  the pair open; IPv6 needs no NAT punched, which is what carrier-grade NAT on both ends prevents
-  over IPv4. Paths rank as ICE pairs do: the Mac's own network, then IPv6, then a punched IPv4
-  mapping, and a better ranked one replaces the path in use. The relay stays IPv4 only: its name is
-  a CNAME to the shared host, whose address moves, so it cannot also carry an AAAA.
+  `directCandidates` frame on the control stream (what the Mac sends is listed under
+  [Direct path](#direct-path)); the phone sends its global IPv6 ones on its socket's port, once
+  ready and again with every new mover. The phone sends only to a host that sets
+  `ServerHello.acceptsClientCandidates`: an older Mac ends the session on a kind it does not
+  expect. The phone checks the Mac's addresses (echo, then probe) and the Mac knocks on the
+  phone's IPv6 ones from the listener's own socket, so both firewalls hold the pair open; IPv6
+  needs no NAT punched, which is what carrier-grade NAT on both ends prevents over IPv4. A better
+  ranked path replaces the one in use. The relay stays IPv4 only: its name is a CNAME to the shared
+  host, whose address moves, so it cannot also carry an AAAA.
 - **A kick after every move.** Whichever end changes path (`migrate`) or sees the peer change it
   (peer-migrated event) sends an ack-eliciting packet at once, so what the switch lost is found
   within one round trip instead of after a retransmit timeout.
