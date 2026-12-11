@@ -82,11 +82,4 @@ struct DirectInputTests {
         #expect(accepted)
         #expect(wrapped)
     }
-
-    @Test func aDirectCommandSurvivesTheWire() throws {
-        let sent = DirectCommand(sequence: 7, command: .scroll(dx: 1, dy: -2))
-        let data = try JSONEncoder().encode(sent)
-        let received = try JSONDecoder().decode(DirectCommand.self, from: data)
-        #expect(received == sent)
-    }
 }

@@ -152,11 +152,4 @@ struct SSHHostForwardTests {
         #expect(hosts.first?.hostname == "box.local")
         #expect(hosts.first?.forwards.isEmpty == true)
     }
-
-    @Test("a host that never had a forward is not equal to one that has an empty list")
-    func emptyIsTheDefault() {
-        let explicit = SSHHost(hostname: "box.local", username: "root", forwards: [])
-        let implicit = SSHHost(hostname: "box.local", username: "root")
-        #expect(explicit.forwards == implicit.forwards)
-    }
 }

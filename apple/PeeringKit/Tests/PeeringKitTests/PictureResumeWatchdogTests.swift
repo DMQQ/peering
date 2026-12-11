@@ -11,8 +11,13 @@ struct PictureResumeWatchdogTests {
         #expect(PictureResumeWatchdog.step(afterAttempts: 2) == .giveUp)
     }
 
-    @Test("every nudge has a wait before it")
+    @Test("every nudge short of giving up has a wait before it")
     func waitsCoverEveryNudge() {
-        #expect(PictureResumeWatchdog.waits.count == 2)
+        var attempts = 0
+        while PictureResumeWatchdog.step(afterAttempts: attempts) != .giveUp {
+            #expect(PictureResumeWatchdog.waits.indices.contains(attempts))
+            attempts += 1
+        }
+        #expect(attempts > 0)
     }
 }

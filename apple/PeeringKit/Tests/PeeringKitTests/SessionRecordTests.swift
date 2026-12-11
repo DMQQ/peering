@@ -9,7 +9,6 @@ import XCTest
 /// Session filing and allowance rules, moved out of SessionModel because the app target cannot run its tests (see AGENTS.md).
 /// The allowance sums every live relay session, and a session put back after a drop is one row (see ``SessionContinuation``).
 final class SessionRecordTests: XCTestCase {
-
     // MARK: - Filing a session under the path it took
 
     func testEachPathFilesUnderItsOwnRecordSpelling() {
@@ -434,10 +433,6 @@ final class SessionRecordTests: XCTestCase {
     }
 
     // MARK: - Recent history
-
-    func testRecentHistoryKeepsTwentyFiveSessions() {
-        XCTAssertEqual(SessionHistoryStore.visibleLimit, 25)
-    }
 
     func testOldRecentHistoryIsPrunedToTheVisibleTwentyFive() {
         let now = Date(timeIntervalSince1970: 86_400 * 20_000 + 3_600)

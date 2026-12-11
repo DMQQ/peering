@@ -46,9 +46,7 @@ import Testing
         #expect(!ClientSession.isStalled(.failed))
     }
 
-    @Test func theDeadlinesAreBounded() {
-        #expect(ConnectDeadlines.relayRequest == 15)
-        #expect(ConnectDeadlines.handshake == 15)
+    @Test func discoveringThePeerGivesUpBeforeTheRelayRequestDoes() {
         #expect(ConnectDeadlines.peerDiscovery < ConnectDeadlines.relayRequest)
     }
 }

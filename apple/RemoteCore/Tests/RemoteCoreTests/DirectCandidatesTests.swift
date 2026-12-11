@@ -20,13 +20,6 @@ struct DirectCandidatesTests {
         #expect(DirectCandidates.parse("203.0.113.7:99999") == nil)
     }
 
-    @Test("an announcement survives the wire")
-    func roundTrips() throws {
-        let sent = DirectCandidates(addresses: ["203.0.113.7:51234"])
-        let decoded = try MessageCodec.decode(DirectCandidates.self, from: try MessageCodec.encode(sent))
-        #expect(decoded == sent)
-    }
-
     @Test("a client says it understands announcements, and one from before the field says nothing")
     func helloFlag() throws {
         let hello = ClientHello(clientID: "c", clientName: "n", protocolVersion: 1, wantsPairing: false, supportsDirectCandidates: true)

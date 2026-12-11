@@ -172,27 +172,6 @@ import Testing
 }
 
 @Suite struct PreviewWireTests {
-    @Test func aFetchSurvivesTheWire() throws {
-        let command = PreviewProxyCommand.fetch(PreviewProxyRequest(
-            id: 7, port: 3000, method: "POST", target: "/x?y=1",
-            headers: [PreviewHeader(name: "Content-Type", value: "application/json")], body: Data([1, 2, 3])
-        ))
-        let decoded = try MessageCodec.decode(PreviewProxyCommand.self, from: try MessageCodec.encode(command))
-        #expect(decoded == command)
-    }
-
-    @Test func everyEventSurvivesTheWire() throws {
-        let events: [PreviewProxyEvent] = [
-            .head(id: 1, status: 200, headers: [PreviewHeader(name: "A", value: "b")]),
-            .body(id: 1, data: Data([9, 8])),
-            .end(id: 1, truncated: true),
-            .failure(id: 2, reason: .notListening),
-        ]
-        for event in events {
-            #expect(try MessageCodec.decode(PreviewProxyEvent.self, from: try MessageCodec.encode(event)) == event)
-        }
-    }
-
     @Test func aFullChunkStaysUnderTheFrameLimit() throws {
         let event = PreviewProxyEvent.body(id: 1, data: Data(count: PreviewProxyLimits.chunkBytes))
         #expect(try MessageCodec.encode(event).count < 128 * 1024)

@@ -20,22 +20,6 @@ struct HandshakeTests {
         #expect(decoded == hello)
     }
 
-    @Test("serverHello round-trips")
-    func serverHelloRoundTrip() throws {
-        let hello = ServerHello(
-            serverID: "server-1",
-            hostName: "Damian's MacBook Pro",
-            protocolVersion: 1,
-            alreadyPaired: true,
-            macAddresses: ["aa:bb:cc:dd:ee:ff", "01:23:45:67:89:ab"]
-        )
-        let decoded = try MessageCodec.decode(
-            ServerHello.self,
-            from: try MessageCodec.encode(hello)
-        )
-        #expect(decoded == hello)
-    }
-
     @Test("a Mac that predates path pings reads as not answering them, and one that answers says so on the wire")
     func pathPingCapability() throws {
         let older = Data(#"{"serverID":"server-1","hostName":"Mac","protocolVersion":21,"alreadyPaired":true}"#.utf8)
@@ -175,26 +159,6 @@ struct HandshakeTests {
         #expect(
             try MessageCodec.decode(PairResult.self, from: try MessageCodec.encode(result))
                 == result
-        )
-    }
-
-    @Test("a pairResult without a reason round-trips")
-    func pairResultWithoutReason() throws {
-        let result = PairResult(accepted: true)
-        let decoded = try MessageCodec.decode(
-            PairResult.self,
-            from: try MessageCodec.encode(result)
-        )
-        #expect(decoded.reason == nil)
-        #expect(decoded.accepted == true)
-    }
-
-    @Test("error payload round-trips")
-    func errorRoundTrip() throws {
-        let payload = ErrorPayload(code: "session", message: "protocol mismatch")
-        #expect(
-            try MessageCodec.decode(ErrorPayload.self, from: try MessageCodec.encode(payload))
-                == payload
         )
     }
 

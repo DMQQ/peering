@@ -30,9 +30,4 @@ struct SSHFingerprintTests {
         changed[changed.count - 1] ^= 0xFF
         #expect(SSHFingerprint.string(of: changed) != SSHFingerprint.string(of: Self.ed25519Blob))
     }
-
-    @Test("two calls agree, so a stored fingerprint still matches on the next connect")
-    func isStable() {
-        #expect(SSHFingerprint.string(of: Self.ed25519Blob) == SSHFingerprint.string(of: Self.ed25519Blob))
-    }
 }

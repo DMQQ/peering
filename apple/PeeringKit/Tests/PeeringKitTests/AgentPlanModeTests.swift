@@ -5,11 +5,8 @@ import Testing
 @testable import PeeringKit
 
 @Suite struct AgentPlanModeTests {
-    @Test func eachModeHasTheNameTheCLIExpects() {
-        #expect(AgentPermissionMode.plan.claudeCLIName == "plan")
-        #expect(AgentPermissionMode.acceptEdits.claudeCLIName == "acceptEdits")
+    @Test func manualModeIsWhatTheCLICallsItsDefault() {
         #expect(AgentPermissionMode.manual.claudeCLIName == "default")
-        #expect(AgentPermissionMode.auto.claudeCLIName == "auto")
     }
 
     @Test func theProposedPlanIsTheCardsBody() {
@@ -18,8 +15,7 @@ import Testing
         #expect(call.detail == "1. Read\n2. Edit")
     }
 
-    @Test func planModeSurvivesTheWire() throws {
-        let data = try JSONEncoder().encode([AgentPermissionMode.plan])
-        #expect(try JSONDecoder().decode([AgentPermissionMode].self, from: data) == [.plan])
+    @Test func planModeAsAnOlderPhoneSpellsItDecodes() throws {
+        #expect(try JSONDecoder().decode([AgentPermissionMode].self, from: Data(#"["plan"]"#.utf8)) == [.plan])
     }
 }

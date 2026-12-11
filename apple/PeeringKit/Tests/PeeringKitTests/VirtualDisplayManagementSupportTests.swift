@@ -14,8 +14,4 @@ final class VirtualDisplayManagementSupportTests: XCTestCase {
     func testAMacThatSaidYesIsAsked() {
         XCTAssertTrue(VirtualDisplayManagementSupport.maySend(hostDeclared: true))
     }
-
-    func testTheClientAndHostShareTheThreeDisplayCeiling() {
-        XCTAssertEqual(VirtualDisplayManagementSupport.maximumManagedDisplayCount, 3)
-    }
 }

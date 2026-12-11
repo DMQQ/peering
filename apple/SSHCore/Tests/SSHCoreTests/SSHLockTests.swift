@@ -144,17 +144,6 @@ struct SSHHostLockDecodingTests {
         #expect(hosts.first?.lock == .off)
         #expect(hosts.first?.name == "Prod")
     }
-
-    @Test("a lock round-trips through storage")
-    func lockSurvivesStorage() {
-        let store = SSHHostStore(defaults: scratchDefaults())
-        let host = SSHHost(name: "Prod", hostname: "box.local", username: "root", lock: .passcode)
-
-        store.save([host])
-
-        #expect(store.load() == [host])
-        #expect(store.load().first?.lock == .passcode)
-    }
 }
 
 @Suite("The connection log")

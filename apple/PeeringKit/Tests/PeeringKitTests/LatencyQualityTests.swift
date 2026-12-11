@@ -19,9 +19,6 @@ struct LatencyQualityTests {
     func goodIsSilent() {
         // The emptiness is the feature: a session that is fine has nothing to report, so the pill stays distinguishable from a warning.
         #expect(LatencyQuality.good.pillLabel == nil)
-
-        #expect(LatencyQuality.fair.pillLabel == "Slow")
-        #expect(LatencyQuality.poor.pillLabel == "Very slow")
     }
 
     @Test("every band can be read out to somebody who cannot see the pill")

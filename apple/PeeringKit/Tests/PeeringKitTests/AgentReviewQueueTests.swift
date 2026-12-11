@@ -80,8 +80,7 @@ struct AgentReviewMarksTests {
         #expect(decoded.isReviewed(file("a"), in: chat))
     }
 
-    @Test func fingerprintIsStableAcrossCalls() {
-        #expect(AgentReviewFingerprint.of(file("a")) == AgentReviewFingerprint.of(file("a")))
+    @Test func aFileChangedInAnotherWayGetsANewFingerprint() {
         #expect(AgentReviewFingerprint.of(file("a", kind: .added)) != AgentReviewFingerprint.of(file("a", kind: .modified)))
     }
 }

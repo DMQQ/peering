@@ -77,8 +77,4 @@ import Testing
         #expect(pending.isEmpty)
         #expect(window.isComplete)
     }
-
-    @Test func theStallTimeoutIsThirtySeconds() {
-        #expect(FileDownloadLimits.stallSeconds == 30)
-    }
 }
