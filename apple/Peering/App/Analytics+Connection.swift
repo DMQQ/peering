@@ -17,6 +17,7 @@ extension Analytics {
     static func directPathResolved(outcome: ClientSession.DirectPath, interface: String, path: String, sessionRef: String) {
         var properties: [String: Any] = ["outcome": outcome.outcomeName, "interface": interface, "path": path, "session_ref": sessionRef]
         if let family = outcome.peerFamily { properties["peer_family"] = family }
+        if let nat = NATMappingCache.shared.latest { properties.merge(nat.analyticsProperties) { _, new in new } }
         send("direct_path_resolved", properties)
     }
 

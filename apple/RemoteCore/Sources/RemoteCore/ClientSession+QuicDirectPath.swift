@@ -39,6 +39,7 @@ extension ClientSession {
         }
         previous?.cancel()
         announceHostCandidates()
+        NATMappingCache.shared.refreshIfStale()
     }
 
     /// Tells the Mac this phone's global IPv6 addresses so it can knock toward them: ICE's host candidates. Sent once ready and again with every new mover, which follows a network change, so the Mac's list replaces the stale one. Only to a Mac that said it reads them.

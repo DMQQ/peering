@@ -1,5 +1,6 @@
 import Foundation
 import PeeringKit
+import RemoteCore
 
 extension HostTelemetry {
     /// A phone whose hello names a client that is already open replaces it: the older session is closed here, as `replaced`.
@@ -43,7 +44,8 @@ extension HostTelemetry {
         let properties = HostEventCodes.endProperties(
             reason: reason, durationSeconds: Int(Date().timeIntervalSince(entry.started)), route: route,
             clientPlatform: entry.clientPlatform, bytesSent: bytesSent, droppedFrames: droppedFrames,
-            encoderRestarts: restarts, sessionRef: entry.sessionRef, directPath: directPath
+            encoderRestarts: restarts, sessionRef: entry.sessionRef, directPath: directPath,
+            nat: NATMappingCache.shared.latest
         )
         Analytics.send("host_session_ended", properties)
     }

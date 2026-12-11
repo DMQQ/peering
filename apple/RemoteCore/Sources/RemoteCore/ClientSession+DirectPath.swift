@@ -104,6 +104,7 @@ extension ClientSession {
             return (videoDatagrams, quicDirectPath != nil)
         }
         socket?.pathChanged()
+        NATMappingCache.shared.invalidate()
         // A QUIC session with a mover handles the change itself; one that began on the LAN has none yet and is carried onto the relay.
         if !hasMover, lock.withLock({ state == .ready }) { carryOverToRelay(trigger: .networkRestart) }
     }

@@ -17,19 +17,26 @@ public enum HostCandidates {
     static let skippedInterfacePrefixes = ["utun", "ipsec", "awdl", "llw", "anpi"]
     static let perFamilyLimit = 4
 
-    /// Local addresses first, then global IPv6, as ICE orders host candidates. `includeLocal` is for the Mac, whose private addresses are the way back for a phone on its network; the phone's are no use to a Mac that only knocks.
+    /// Local addresses first, then global IPv6, then Tailscale ones, in the order paths rank. `includeLocal` is for the Mac, whose private and Tailscale addresses are paths for the phone to try; the phone's are no use to a Mac that only knocks.
     public static func select(from addresses: [InterfaceAddress], port: UInt16, includeLocal: Bool) -> [String] {
         var local: [String] = []
         var global: [String] = []
-        for address in addresses where !skippedInterfacePrefixes.contains(where: address.interface.hasPrefix) {
+        var tailnet: [String] = []
+        for address in addresses {
             let entry = "\(address.host):\(port)"
+            // Tailscale's own tunnel is the one tunnel worth offering: the phone reaches it when Tailscale runs there too.
+            if AddressScope.isTailnet(address.host) {
+                if includeLocal, !tailnet.contains(entry) { tailnet.append(entry) }
+                continue
+            }
+            guard !skippedInterfacePrefixes.contains(where: address.interface.hasPrefix) else { continue }
             switch AddressScope(host: address.host) {
             case .privateNetwork where includeLocal && !local.contains(entry): local.append(entry)
             case .global where AddressScope.isNativeIPv6(address.host) && !global.contains(entry): global.append(entry)
             default: continue
             }
         }
-        return Array(local.prefix(perFamilyLimit)) + Array(global.prefix(perFamilyLimit))
+        return [local, global, tailnet].flatMap { $0.prefix(perFamilyLimit) }
     }
 
     public static func current(port: UInt16, includeLocal: Bool) -> [String] {

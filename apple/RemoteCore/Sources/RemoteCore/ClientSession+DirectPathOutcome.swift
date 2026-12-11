@@ -32,7 +32,7 @@ extension ClientSession.DirectPath {
         }
     }
 
-    /// `ipv4` or `ipv6` for the address the attempt knocked on, or `nil` when it had none. The address itself never leaves the device.
+    /// `ipv4`, `ipv6` or `tailnet` for the address the attempt knocked on, or `nil` when it had none. The address itself never leaves the device.
     public var peerFamily: String? {
         let peer: String
         switch self {
@@ -41,6 +41,7 @@ extension ClientSession.DirectPath {
         }
         guard let colon = peer.lastIndex(of: ":") else { return nil }
         let host = peer[..<colon]
+        if AddressScope.isTailnet(String(host)) { return "tailnet" }
         // A v4-mapped address (`::ffff:a.b.c.d`) is written in v6 form but reaches an IPv4 host.
         return host.contains(".") || !host.contains(":") ? "ipv4" : "ipv6"
     }

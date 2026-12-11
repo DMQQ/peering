@@ -152,8 +152,11 @@ final class HostServer: @unchecked Sendable {
             quic.onRelayAdopted = { [weak self] link, relay in self?.adoptRelay(relay, for: link) }
             quicListener = quic
             candidateObserver = NetworkChangeObserver { [weak self] in
+                NATMappingCache.shared.invalidate()
+                NATMappingCache.shared.refreshIfStale()
                 self?.queue.async { self?.announceCandidatesAgain() }
             }
+            NATMappingCache.shared.refreshIfStale()
         } catch {
             Analytics.failed(error, in: .network, context: ["operation": "start the QUIC listener"])
             emit(.failed("LAN sessions over QUIC are unavailable: \(error.localizedDescription)"))

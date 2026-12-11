@@ -1,15 +1,16 @@
 import Foundation
 
-/// Which addresses are worth trying, and which path beats which. Borrowed from ICE's candidate-pair priority: the peer's own network first, then IPv6 (no NAT to keep a mapping open in), then a punched IPv4 mapping.
+/// Which addresses are worth trying, and which path beats which. Borrowed from ICE's candidate-pair priority: the peer's own network first, then IPv6 (no NAT to keep a mapping open in), then a punched IPv4 mapping, then the user's Tailscale tunnel (which may itself be relayed by Tailscale).
 extension QuicDirectPathPolicy {
     static let announcedLimit = 8
 
     /// Higher is better. The relay is below all of these.
     static func rank(_ address: QuicAddress) -> Int {
         let host = address.hostText
+        if AddressScope.isTailnet(host) { return 1 }
         switch AddressScope(host: host) {
-        case .privateNetwork: return 3
-        case .global: return AddressScope.isNativeIPv6(host) ? 2 : 1
+        case .privateNetwork: return 4
+        case .global: return AddressScope.isNativeIPv6(host) ? 3 : 2
         case .loopback, .linkLocal, nil: return 0
         }
     }
@@ -34,9 +35,10 @@ extension QuicDirectPathPolicy {
         isLocal(address) ? .lan : .direct
     }
 
-    /// Reachable only inside the network it belongs to.
+    /// Reachable only inside the network it belongs to. A Tailscale address is not: it is reached through the tunnel from anywhere.
     public static func isLocal(_ address: QuicAddress) -> Bool {
-        AddressScope(host: address.hostText) == .privateNetwork
+        let host = address.hostText
+        return AddressScope(host: host) == .privateNetwork && !AddressScope.isTailnet(host)
     }
 
     static func isNativeIPv6(_ address: QuicAddress) -> Bool {

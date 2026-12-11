@@ -45,7 +45,13 @@ final class VideoStreamer: @unchecked Sendable {
 
     var isDirectOnLAN: Bool { lock.withLock { peer?.directPath }?.isDirectOnLAN ?? false }
 
-    var directPathFacts: HostEventCodes.DirectPathFacts? { lock.withLock { datagrams }?.directPathFacts }
+    /// Over QUIC from the session's mover, which asks the router for nothing; otherwise from the datagram lane.
+    var directPathFacts: HostEventCodes.DirectPathFacts? {
+        if let directPath = lock.withLock({ peer?.directPath }) {
+            return HostEventCodes.DirectPathFacts(outcome: directPath.outcome, portMapping: .notAsked)
+        }
+        return lock.withLock { datagrams }?.directPathFacts
+    }
 
     var isDirectOpen: Bool {
         if let directPath = lock.withLock({ peer?.directPath }) { return directPath.isDirect }

@@ -27,6 +27,17 @@ public enum AddressScope: Sendable, Equatable {
         }
     }
 
+    /// An address on a Tailscale network: `100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Reached through the user's own Tailscale tunnel when it runs on both devices, so it is a path of its own rather than the Mac's LAN. The IPv4 range is carrier-grade NAT space too, so a rare non-Tailscale address there is taken for one.
+    public static func isTailnet(_ host: String) -> Bool {
+        let bare = (host.split(separator: "%", maxSplits: 1).first.map(String.init) ?? host).lowercased()
+        let unmapped = bare.hasPrefix("::ffff:") && bare.contains(".") ? String(bare.dropFirst(7)) : bare
+        if DirectCandidates.isCarrierGradeNAT(ipv4: unmapped) { return true }
+        var v6 = in6_addr()
+        guard inet_pton(AF_INET6, unmapped, &v6) == 1 else { return false }
+        let prefix: [UInt8] = [0xfd, 0x7a, 0x11, 0x5c, 0xa1, 0xe0]
+        return withUnsafeBytes(of: v6) { Array($0.prefix(6)) } == prefix
+    }
+
     /// Whether the address is IPv6 proper, not IPv4 written in IPv6 form.
     public static func isNativeIPv6(_ host: String) -> Bool {
         host.contains(":") && !host.contains(".")

@@ -60,6 +60,15 @@ struct HostEventCodesTests {
         #expect(!properties.values.contains { ($0 as? String)?.contains("203.0.113.7") == true })
     }
 
+    @Test func aRelayedSessionSaysHowThisMacsNATMaps() {
+        let properties = HostEventCodes.endProperties(
+            reason: .clientClosed, durationSeconds: 60, route: .relay, clientPlatform: nil,
+            bytesSent: 0, droppedFrames: 0, encoderRestarts: 0, sessionRef: nil, nat: .hard(portDelta: 4)
+        )
+        #expect(properties["nat_mapping"] as? String == "hard")
+        #expect(properties["nat_port_delta"] as? Int == 4)
+    }
+
     @Test func aLANSessionCarriesNoDirectPathFacts() {
         let properties = HostEventCodes.endProperties(
             reason: .clientClosed, durationSeconds: 60, route: .lan, clientPlatform: nil,

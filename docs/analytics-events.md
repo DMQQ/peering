@@ -91,7 +91,9 @@ Once per relayed session, when the phone's attempt at a path straight to the Mac
 | `outcome` | `open`, `no_answer` (both ends had an address and neither heard the other: a NAT or firewall dropping unsolicited UDP), `relay_has_no_address`, `address_unusable` |
 | `interface` | the phone's network: `wifi`, `cellular`, `wired`, `other`, `none` |
 | `path` | where the picture was arriving: `RELAY`, `DIRECT`, `LAN` |
-| `peer_family` | `ipv4`, `ipv6`; absent when there was no address |
+| `peer_family` | `ipv4`, `ipv6`, `tailnet` (the Mac's Tailscale address); absent when there was no address |
+| `nat_mapping` | how the phone's NAT maps a UDP socket, from two public STUN servers: `easy` (one public port for every destination, so punching works), `hard` (a port per destination), `open` (no NAT), `no_ipv4`, `unknown`. Absent until measured on this network |
+| `nat_port_delta` | `hard` only: the second server's port minus the first's, clamped to ±1000. Small steps mean nearby ports are worth knocking on |
 | `session_ref` | as above, so the Mac's `host_session_ended` for the same session can be matched |
 
 ### `relay_allowance_exhausted`
@@ -119,8 +121,9 @@ All carry `app_version`, `app_build`, `os_major` (the Mac's macOS major version)
 | `encoder_restarts` | number, capped at 20 |
 | `session_ref` | when the phone sent one |
 | `direct_outcome` | relayed sessions only: the Mac's own direct path attempt, in the `outcome` names of `direct_path_resolved` |
-| `direct_peer_family` | relayed sessions only, when the Mac had an address to knock on: `ipv4`, `ipv6` |
-| `port_mapping` | relayed sessions only: what the Mac's router said to forwarding a UDP port. `public` (forwarded, reachable), `cgnat` (its public side is in `100.64.0.0/10`, so the ISP runs carrier-grade NAT), `double_nat` (its public side is private, so a second router sits in front), `refused`, `not_asked` |
+| `direct_peer_family` | relayed sessions only, when the Mac had an address to knock on: `ipv4`, `ipv6`, `tailnet` |
+| `nat_mapping`, `nat_port_delta` | relayed sessions only: the Mac's own NAT, as on `direct_path_resolved` |
+| `port_mapping` | relayed sessions only, `not_asked` over QUIC: what the Mac's router said to forwarding a UDP port. `public` (forwarded, reachable), `cgnat` (its public side is in `100.64.0.0/10`, so the ISP runs carrier-grade NAT), `double_nat` (its public side is private, so a second router sits in front), `refused`, `not_asked` |
 
 `silence` is the reaper ending a session whose phone stopped answering; `backgroundedSilence` is the same after the phone said it left the foreground. `forgotten` is the Mac unpairing the phone. `replaced` is the same phone opening a second session. When no reason was noted the phone closed it (`clientClosed`).
 

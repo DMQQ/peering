@@ -22,6 +22,9 @@ public final class QuicDirectPath: @unchecked Sendable {
     var policy: QuicDirectPathPolicy
     var lastHeartbeat: ContinuousClock.Instant?
     private var reportedRefusal = false
+    private var lastOutcome: ClientSession.DirectPath = .notTried
+    /// What the attempt last came to, for the session's end.
+    public var outcome: ClientSession.DirectPath { lock.withLock { lastOutcome } }
     var lastSilenceNote: ContinuousClock.Instant?
 
     /// `restarts` is a counter the owner bumps when the network changes.
@@ -151,7 +154,9 @@ public final class QuicDirectPath: @unchecked Sendable {
                 directPathLog.error("(\(self.roleName, privacy: .public)) quiche refused to move to \(peer.description, privacy: .public)")
                 if peer == context.relay { onChange(.renewRelay) }
             case .refreshRelayBinding: context?.refreshRelayBinding()
-            case .report(let outcome): onChange(.report(outcome))
+            case .report(let outcome):
+                lock.withLock { lastOutcome = outcome }
+                onChange(.report(outcome))
             case .verdictDue: onChange(.verdictDue)
             case .onPath(let path): onChange(.onPath(path))
             case .renewRelay: onChange(.renewRelay)

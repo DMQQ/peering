@@ -49,7 +49,7 @@ public enum HostEventCodes {
     public static func endProperties(
         reason: EndReason, durationSeconds: Int, route: Route, clientPlatform: String?,
         bytesSent: Int64, droppedFrames: Int, encoderRestarts: Int, sessionRef: String?,
-        directPath: DirectPathFacts? = nil
+        directPath: DirectPathFacts? = nil, nat: NATMapping? = nil
     ) -> [String: any Sendable] {
         var properties: [String: any Sendable] = [
             "end_reason": reason.rawValue,
@@ -66,6 +66,7 @@ public enum HostEventCodes {
             properties["port_mapping"] = directPath.portMapping.rawValue
             if let family = directPath.outcome.peerFamily { properties["direct_peer_family"] = family }
         }
+        if route != .lan, let nat { properties.merge(nat.analyticsProperties) { _, new in new } }
         return properties
     }
 }
