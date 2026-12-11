@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 
 /// The closed sets and buckets the Mac host's session and error events draw from.
 public enum HostEventCodes {
@@ -34,9 +35,21 @@ public enum HostEventCodes {
         min(max(count, 0), 20)
     }
 
+    /// What the Mac's own attempt at a path straight to the phone came to, and what its router said about forwarding a port.
+    public struct DirectPathFacts: Sendable, Equatable {
+        public var outcome: ClientSession.DirectPath
+        public var portMapping: PortMappingResult
+
+        public init(outcome: ClientSession.DirectPath, portMapping: PortMappingResult) {
+            self.outcome = outcome
+            self.portMapping = portMapping
+        }
+    }
+
     public static func endProperties(
         reason: EndReason, durationSeconds: Int, route: Route, clientPlatform: String?,
-        bytesSent: Int64, droppedFrames: Int, encoderRestarts: Int, sessionRef: String?
+        bytesSent: Int64, droppedFrames: Int, encoderRestarts: Int, sessionRef: String?,
+        directPath: DirectPathFacts? = nil
     ) -> [String: any Sendable] {
         var properties: [String: any Sendable] = [
             "end_reason": reason.rawValue,
@@ -48,6 +61,11 @@ public enum HostEventCodes {
             "encoder_restarts": Self.encoderRestarts(encoderRestarts),
         ]
         if let sessionRef = SessionRef.sanitized(sessionRef) { properties["session_ref"] = sessionRef }
+        if route != .lan, let directPath {
+            properties["direct_outcome"] = directPath.outcome.outcomeName
+            properties["port_mapping"] = directPath.portMapping.rawValue
+            if let family = directPath.outcome.peerFamily { properties["direct_peer_family"] = family }
+        }
         return properties
     }
 }

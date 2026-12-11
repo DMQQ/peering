@@ -32,6 +32,19 @@ extension ClientSession.DirectPath {
         }
     }
 
+    /// `ipv4` or `ipv6` for the address the attempt knocked on, or `nil` when it had none. The address itself never leaves the device.
+    public var peerFamily: String? {
+        let peer: String
+        switch self {
+        case .probing(let address), .addressUnusable(let address), .open(let address), .gaveUp(.noAnswer(let address)): peer = address
+        case .notTried, .noAddress, .gaveUp(.relayHasNoAddress): return nil
+        }
+        guard let colon = peer.lastIndex(of: ":") else { return nil }
+        let host = peer[..<colon]
+        // A v4-mapped address (`::ffff:a.b.c.d`) is written in v6 form but reaches an IPv4 host.
+        return host.contains(".") || !host.contains(":") ? "ipv4" : "ipv6"
+    }
+
     /// Whether the attempt has run long enough to be called.
     public static func verdictIsDue(after elapsed: Duration) -> Bool {
         elapsed >= .seconds(verdictAfter)

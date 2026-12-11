@@ -14,8 +14,10 @@ extension Analytics {
     }
 
     /// What the attempt at a path straight to the Mac came to, once per session. `interface` is the phone's own network (wifi, cellular, wired): a punch that fails on one and works on another points at a carrier or a router and not at the code.
-    static func directPathResolved(outcome: ClientSession.DirectPath, interface: String, path: String) {
-        send("direct_path_resolved", ["outcome": outcome.outcomeName, "interface": interface, "path": path])
+    static func directPathResolved(outcome: ClientSession.DirectPath, interface: String, path: String, sessionRef: String) {
+        var properties: [String: Any] = ["outcome": outcome.outcomeName, "interface": interface, "path": path, "session_ref": sessionRef]
+        if let family = outcome.peerFamily { properties["peer_family"] = family }
+        send("direct_path_resolved", properties)
     }
 
     /// One move of a LAN session onto the relay: what set it off, whether the Mac followed, and how long it took. `interface` is the phone's network after the move.

@@ -30,13 +30,22 @@ public struct DirectCandidates: Codable, Sendable, Equatable {
 
     /// The `host:port` to announce for what the router answered a mapping request with, or `nil` when there is nothing worth announcing. `externalAddress` and `externalPort` are in network byte order, as the system hands them over.
     public static func mappedCandidate(errorCode: Int32, externalAddress: UInt32, externalPort: UInt16) -> String? {
-        guard errorCode == 0, externalAddress != 0, externalPort != 0 else { return nil }
-        var raw = in_addr(s_addr: externalAddress)
-        var text = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
-        guard inet_ntop(AF_INET, &raw, &text, socklen_t(text.count)) != nil else { return nil }
-        let host = String(cString: text)
+        guard errorCode == 0, externalPort != 0, let host = ipv4Text(networkOrder: externalAddress) else { return nil }
         guard isPubliclyRoutable(ipv4: host) else { return nil }
         return "\(host):\(UInt16(bigEndian: externalPort))"
+    }
+
+    static func isCarrierGradeNAT(ipv4 address: String) -> Bool {
+        let octets = address.split(separator: ".").compactMap { UInt8($0) }
+        return octets.count == 4 && octets[0] == 100 && (64...127).contains(octets[1])
+    }
+
+    static func ipv4Text(networkOrder address: UInt32) -> String? {
+        guard address != 0 else { return nil }
+        var raw = in_addr(s_addr: address)
+        var text = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+        guard inet_ntop(AF_INET, &raw, &text, socklen_t(text.count)) != nil else { return nil }
+        return String(cString: text)
     }
 
     /// The addresses in an announcement worth probing. A payload that does not decode gives none, and an address that does not parse is skipped without discarding the others.

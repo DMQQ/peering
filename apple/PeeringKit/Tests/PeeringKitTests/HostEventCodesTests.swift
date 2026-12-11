@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 import Testing
 @testable import PeeringKit
 
@@ -45,6 +46,28 @@ struct HostEventCodesTests {
         )
         #expect(properties["session_ref"] as? String == nil)
         #expect(properties["duration_s"] as? Int == 0)
+    }
+
+    @Test func aRelayedSessionSaysWhatTheDirectPathAndTheRouterCameTo() {
+        let properties = HostEventCodes.endProperties(
+            reason: .clientClosed, durationSeconds: 60, route: .relay, clientPlatform: nil,
+            bytesSent: 0, droppedFrames: 0, encoderRestarts: 0, sessionRef: nil,
+            directPath: .init(outcome: .gaveUp(.noAnswer(peer: "203.0.113.7:5000")), portMapping: .carrierGradeNAT)
+        )
+        #expect(properties["direct_outcome"] as? String == "no_answer")
+        #expect(properties["port_mapping"] as? String == "cgnat")
+        #expect(properties["direct_peer_family"] as? String == "ipv4")
+        #expect(!properties.values.contains { ($0 as? String)?.contains("203.0.113.7") == true })
+    }
+
+    @Test func aLANSessionCarriesNoDirectPathFacts() {
+        let properties = HostEventCodes.endProperties(
+            reason: .clientClosed, durationSeconds: 60, route: .lan, clientPlatform: nil,
+            bytesSent: 0, droppedFrames: 0, encoderRestarts: 0, sessionRef: nil,
+            directPath: .init(outcome: .notTried, portMapping: .publicAddress)
+        )
+        #expect(properties["direct_outcome"] == nil)
+        #expect(properties["port_mapping"] == nil)
     }
 
     @Test func aFailureLoopSendsOneEventPerCodePerMinuteAndCountsTheRest() {

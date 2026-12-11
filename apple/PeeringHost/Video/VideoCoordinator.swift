@@ -2,6 +2,7 @@ import AVFoundation
 import CoreGraphics
 import CoreMedia
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -209,6 +210,7 @@ final class VideoCoordinator: @unchecked Sendable {
     var streamStatistics: VideoStreamer.Stats { streamer.stats }
     var isDirectPathOpen: Bool { streamer.isDirectOpen }
     var isDirectPathOnLAN: Bool { streamer.isDirectOnLAN }
+    var directPathFacts: HostEventCodes.DirectPathFacts? { streamer.directPathFacts }
 
     // MARK: - Frame flow
 

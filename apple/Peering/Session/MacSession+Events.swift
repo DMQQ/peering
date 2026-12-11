@@ -53,7 +53,8 @@ extension MacSession {
                 Analytics.directPathResolved(
                     outcome: outcome,
                     interface: model.networkContext.interface,
-                    path: connectionPath?.rawValue ?? "unknown"
+                    path: connectionPath?.rawValue ?? "unknown",
+                    sessionRef: telemetry.sessionRef
                 )
             }
         case .remoteNotice(let message):

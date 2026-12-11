@@ -35,12 +35,17 @@ final class VideoDatagramLane: @unchecked Sendable {
 
     var discoveryFailure: String?
 
+    var directPathFacts: HostEventCodes.DirectPathFacts {
+        lock.withLock { HostEventCodes.DirectPathFacts(outcome: probeStatus, portMapping: portMappingResult) }
+    }
+
     let relay: RelaySession
     private let announcesCandidates: Bool
     private let controlBridge: RelayControlBridge?
     private var portMapping: UDPPortMapping?
     /// The public address the router forwards to this Mac.
     private var mappedAddress: String?
+    private var portMappingResult: PortMappingResult = .notAsked
 
     var probeTask: Task<Void, Never>?
     private var networkObserver: NetworkChangeObserver?
@@ -111,8 +116,12 @@ final class VideoDatagramLane: @unchecked Sendable {
 
     private func beginPortMapping() {
         guard announcesCandidates else { return }
-        let mapping = UDPPortMapping(internalPort: socket.localPort) { [weak self] address in
-            self?.lock.withLock { self?.mappedAddress = address }
+        let mapping = UDPPortMapping(internalPort: socket.localPort) { [weak self] result, address in
+            guard let self else { return }
+            lock.withLock {
+                mappedAddress = address
+                portMappingResult = result
+            }
         }
         // A lane already stopped has no later call to stop what is started here.
         let kept = lock.withLock { () -> Bool in
