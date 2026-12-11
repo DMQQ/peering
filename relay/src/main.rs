@@ -40,7 +40,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let health = Arc::new(Health::default());
     let mut tasks = Supervisor::new(Arc::clone(&health));
     let limiter = Arc::new(PeerLimiter::new(config.ip_limits));
-    spawn_core_tasks(&mut tasks, &config, &registry, &limiter, control, video_forwarder);
+    spawn_core_tasks(&mut tasks, &config, &registry, &limiter, control, (video, video_forwarder));
     info!(
         control = %config.control_addr,
         signal = %config.signal_addr,
@@ -99,11 +99,12 @@ fn spawn_core_tasks(
     registry: &Arc<Registry>,
     limiter: &Arc<PeerLimiter>,
     control: TcpListener,
-    video_forwarder: impl Future<Output = ()> + Send + 'static,
+    (video, video_forwarder): (std::net::SocketAddr, impl Future<Output = ()> + Send + 'static),
 ) {
+    let forwarder = Some(peeringd::stream_bridge::forwarder_address(video));
     tasks.spawn(
         "control",
-        tcp_relay::serve_limited(control, Arc::clone(registry), config.control_idle, Arc::clone(limiter)),
+        tcp_relay::serve_bridged(control, Arc::clone(registry), config.control_idle, Arc::clone(limiter), forwarder),
     );
     tasks.spawn("video", video_forwarder);
     tasks.spawn("stats", stats::report_forever());

@@ -49,6 +49,18 @@ pub async fn serve_limited(
     idle_window: Duration,
     limiter: Arc<PeerLimiter>,
 ) {
+    serve_bridged(listener, registry, idle_window, limiter, None).await;
+}
+
+/// `serve_limited`, where a connection that presents a video token rather than a control token is
+/// carried to the UDP forwarder at `forwarder` (see `stream_bridge`).
+pub async fn serve_bridged(
+    listener: TcpListener,
+    registry: Arc<Registry>,
+    idle_window: Duration,
+    limiter: Arc<PeerLimiter>,
+    forwarder: Option<std::net::SocketAddr>,
+) {
     let waiting = Arc::new(tokio::sync::Semaphore::new(MAX_UNAUTHENTICATED));
     info!(addr = %listener.local_addr().map(|a| a.to_string()).unwrap_or_default(), "control relay listening");
 
@@ -91,7 +103,7 @@ pub async fn serve_limited(
 
                 let registry = Arc::clone(&registry);
                 tokio::spawn(async move {
-                    let result = handle(stream, registry, (permit, awaiting_slot), idle_window).await;
+                    let result = handle(stream, registry, (permit, awaiting_slot), idle_window, forwarder).await;
                     drop(peer_slot);
                     if let Err(error) = result {
                         debug!(%error, "control connection ended");
@@ -114,6 +126,7 @@ async fn handle(
     registry: Arc<Registry>,
     waiting: (tokio::sync::OwnedSemaphorePermit, crate::limits::Permit),
     idle_window: Duration,
+    forwarder: Option<std::net::SocketAddr>,
 ) -> std::io::Result<()> {
     // No buffering here, and none needed: this is the only read this side ever does. Everything
     // after it belongs to TLS.
@@ -122,6 +135,10 @@ async fn handle(
         .await
         .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "no token presented"))??;
     drop(waiting);
+
+    if let Some(forwarder) = forwarder.filter(|_| registry.routes().knows(&token)) {
+        return crate::stream_bridge::run(stream, token, forwarder, idle_window).await;
+    }
 
     // Looked up before joining, for the reason the client id used to be: the registry still holds
     // the session at this point, and what the splice is metered on has to be in hand before the

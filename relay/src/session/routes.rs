@@ -175,6 +175,11 @@ impl VideoRoutes {
         lock(&self.inner).route_at(token, from, payload_len, now)
     }
 
+    /// Whether a live session holds `token`, without binding anything.
+    pub fn knows(&self, token: &Token) -> bool {
+        lock(&self.inner).routes.contains_key(token)
+    }
+
     /// See [`Table::reap_at`].
     pub fn reap(&self, idle_ttl: Duration) -> usize {
         lock(&self.inner).reap_at(Instant::now(), idle_ttl)

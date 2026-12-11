@@ -49,6 +49,13 @@ use crate::stats::TALLY;
 /// is entitled to. Fixed by the wire contract, and the length of a [`Token`].
 pub const PREFIX_LEN: usize = 16;
 
+/// What follows the token in a datagram that asks the relay whether UDP reaches it. Answered with
+/// [`RELAY_PONG`] and never forwarded, so a phone can tell a network that blocks UDP from a Mac that
+/// is slow to arrive, and carry its packets over TCP instead (`stream_bridge`). No QUIC packet is
+/// this short, so a forwarded payload cannot be mistaken for it.
+pub const RELAY_PING: &[u8; 8] = b"PEERPING";
+pub const RELAY_PONG: &[u8; 8] = b"PEERPONG";
+
 /// How often the shared socket looks for sessions that have gone quiet.
 ///
 /// Ten seconds against a session TTL measured in minutes: soon enough that an abandoned session is
@@ -161,6 +168,17 @@ async fn forward(socket: UdpSocket, sender: std::net::UdpSocket, routes: Arc<Vid
                     let token: &Token = packet[..PREFIX_LEN]
                         .try_into()
                         .expect("a prefix is exactly the length of a token");
+
+                    // Answered only for a token a live session holds, so the port cannot be used
+                    // to bounce traffic at a third party; the answer is no larger than the question.
+                    if &packet[PREFIX_LEN..] == RELAY_PING {
+                        if routes.route_sized(token, from, 0) != Routed::Dropped
+                            && !send_or_drop(&sender, RELAY_PONG, from)
+                        {
+                            unsent += 1;
+                        }
+                        continue;
+                    }
 
                     match routes.route_sized(token, from, packet.len() - PREFIX_LEN) {
                         // No session holds this token, or the address it came from already holds
@@ -564,5 +582,26 @@ mod tests {
         assert!(send_or_drop(&sender, b"frame", peer.local_addr().unwrap()));
         let unroutable: SocketAddr = "[::1]:9".parse().unwrap();
         assert!(!send_or_drop(&sender, b"frame", unroutable), "an IPv4 socket cannot reach an IPv6 peer");
+    }
+
+    #[tokio::test]
+    async fn a_ping_with_a_live_token_is_answered_and_not_forwarded() {
+        let (relay, routes) = relay().await;
+        let (client, host) = bound_session(relay, &routes, &[CLIENT_TOKEN, HOST_TOKEN]).await;
+
+        client.send_to(&datagram(&CLIENT_TOKEN, RELAY_PING), relay).await.unwrap();
+
+        assert_eq!(received(&client).await.as_deref(), Some(&RELAY_PONG[..]));
+        assert!(received(&host).await.is_none(), "a ping is the relay's to answer, not the peer's");
+    }
+
+    #[tokio::test]
+    async fn a_ping_with_an_unknown_token_gets_no_answer() {
+        let (relay, _routes) = relay().await;
+        let stranger = UdpSocket::bind(ephemeral()).await.unwrap();
+
+        stranger.send_to(&datagram(&[9u8; 16], RELAY_PING), relay).await.unwrap();
+
+        assert!(received(&stranger).await.is_none());
     }
 }

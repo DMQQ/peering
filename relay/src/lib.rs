@@ -53,6 +53,7 @@ pub mod referrals;
 pub mod session;
 pub mod signalling;
 pub mod stats;
+pub mod stream_bridge;
 pub mod storekit;
 pub mod stores;
 pub mod supervise;
