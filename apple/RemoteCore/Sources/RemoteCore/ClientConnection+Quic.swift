@@ -34,7 +34,11 @@ extension ClientConnection {
         pinnedServerKey: Data?,
         timeout: TimeInterval
     ) async throws {
-        let configuration = try QuicConfiguration(identity: identity)
+        // A relay route's first hop is the relay, whatever the path later moves to.
+        let payload = relay == nil
+            ? QuicConfiguration.udpPayloadLimit(peerHost: address.hostText, thisDeviceOnTailnet: HostCandidates.thisDeviceOnTailnet())
+            : QuicConfiguration.standardUDPPayload
+        let configuration = try QuicConfiguration(identity: identity, udpPayload: payload)
         let link = try QuicFrameLink.dial(address, relay: relay, configuration: configuration, label: "pl.dmq.peering.client.quic")
         quic = link
         link.onFrame = { [weak self] frame in

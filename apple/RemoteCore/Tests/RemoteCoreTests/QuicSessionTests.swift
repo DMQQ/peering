@@ -5,7 +5,7 @@ import Testing
 @testable import RemoteCore
 
 /// Two ``QuicSession``s joined by an in-memory network that can lose packets and change addresses. No sockets: packets are moved by hand, which is what makes loss and migration repeatable.
-private final class SimulatedNetwork {
+final class SimulatedNetwork {
     let phone: QuicSession
     var mac: QuicSession?
     private let macConfiguration: QuicConfiguration
@@ -19,6 +19,7 @@ private final class SimulatedNetwork {
     private var sentCount = 0
     var arrived: (phone: [Frame], mac: [Frame]) = ([], [])
     private(set) var lastPhoneDestination: QuicAddress?
+    private(set) var largestMacPacket = 0
 
     init(phone: QuicConfiguration, mac: QuicConfiguration) throws {
         let connection = try QuicConnection.connect(local: QuicAddress.fixture("10.0.0.2:40000"), peer: relayAddress, configuration: phone)
@@ -46,6 +47,7 @@ private final class SimulatedNetwork {
             arrived.mac += try mac.takeFrames()
             mac.writeUnsent()
             for packet in mac.connection.outgoing() where !dropsThis() {
+                largestMacPacket = max(largestMacPacket, packet.bytes.count)
                 phone.connection.receive(packet.bytes, from: macSourceAddress(for: packet.destination), to: packet.destination)
             }
         }
