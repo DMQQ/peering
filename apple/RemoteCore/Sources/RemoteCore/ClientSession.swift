@@ -130,7 +130,7 @@ public final class ClientSession: @unchecked Sendable {
     /// Bumped by ``restartDirectPath()``; the probe loop restarts its schedule when it sees a new value.
     var directPathRestarts = 0
     /// The last path reported to the owner. Seeded with `.relay` since every session starts there.
-    var reportedPath: DatagramPath = .relay
+    var reportedPath: PathKind = .relay
 
     var reportedDirectPath: DirectPath = .notTried
     /// The key, replay window and reassembler, set when the Mac answers ``MessageKind/videoKeyRequest``. Datagrams before that cannot be opened.

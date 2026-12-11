@@ -36,13 +36,7 @@ extension SessionSurface {
             .accessibilityLabel("Connection path, \(connectionPathTitle)")
     }
 
-    /// The second fact appears only when different: on a LAN the picture already goes direct.
-    /// Read from `usedDirectPath`, not the path above: a punched session still has its control connection relayed (and metered), only the picture went around.
     private var connectionPathTitle: String {
-        let connection = model.connectionPath?.rawValue ?? "None"
-        guard model.usedDirectPath, model.connectionPath == .relay else { return connection }
-        if model.movedToLAN { return ConnectionPath.lan.rawValue }
-        // A product name, the same in every language.
-        return model.movedToTailnet ? "\(connection)·Tailscale" : "\(connection)·P2P"
+        model.sessionPath?.chipTitle ?? "None"
     }
 }

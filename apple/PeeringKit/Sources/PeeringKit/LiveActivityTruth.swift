@@ -6,6 +6,15 @@ public enum LiveActivityPath: String, Sendable, Equatable {
     case lan
     case relay
     case direct
+
+    /// Phones already shipped decode only these three, and an unknown value fails the whole update, so every peer-to-peer kind (Tailscale included) is `direct` on the card.
+    public init(_ path: PathKind) {
+        switch path {
+        case .lan: self = .lan
+        case .relay: self = .relay
+        case .ipv6, .forward, .punched, .tailnet: self = .direct
+        }
+    }
 }
 
 /// One agent chat as a pushed card may describe it: a state and a glyph, never a title or a reply.

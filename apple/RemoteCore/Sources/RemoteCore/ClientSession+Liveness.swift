@@ -27,7 +27,7 @@ extension ClientSession {
 
     func sendPing() {
         let ping = lock.withLock {
-            pingLedger.record(now: DispatchTime.now().uptimeNanoseconds)
+            pingLedger.record(now: SessionClock.nanoseconds())
         }
         // The payload is what makes the reply measurable. A Mac that does not echo it
         // answers empty, which the ledger reads as the oldest question still open.
@@ -51,7 +51,7 @@ extension ClientSession {
 
     /// The median of the last few round trips: a single ping flickers, and a mean would let one stalled ping drag the figure up.
     func reportLatency(for frame: Frame) {
-        let now = DispatchTime.now()
+        let now = SessionClock.nanoseconds()
         let monotonic = Self.monotonicNow()
 
         let previousReplyAt = lock.withLock { lastControlReplyAt }
@@ -67,7 +67,7 @@ extension ClientSession {
             guard let ping = pingLedger.answered(sequence: sequence) else { return nil }
 
             latency.add(
-                Double(now.uptimeNanoseconds - ping.sentAtNanoseconds) / 1_000_000,
+                Double(now - ping.sentAtNanoseconds) / 1_000_000,
                 at: monotonic
             )
             return latency.reported

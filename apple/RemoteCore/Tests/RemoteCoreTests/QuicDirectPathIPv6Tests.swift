@@ -5,26 +5,26 @@ import Testing
 
 @Suite("Direct path over IPv6 host candidates")
 struct QuicDirectPathIPv6Tests {
-    private let relay = QuicAddress(host: "65.21.127.107", port: 3479)!
-    private let punched = QuicAddress(host: "203.0.113.7", port: 50_000)!
-    private let macIPv6 = QuicAddress(host: "2001:db8:1::10", port: 51_515)!
-    private let phoneIPv6 = QuicAddress(host: "2001:db8:2::20", port: 60_000)!
-    private let macLAN = QuicAddress(host: "192.168.1.20", port: 51_515)!
+    private let relay = QuicAddress.fixture("65.21.127.107:3479")
+    private let punched = QuicAddress.fixture("203.0.113.7:50000")
+    private let macIPv6 = QuicAddress.fixture("2001:db8:1::10:51515")
+    private let phoneIPv6 = QuicAddress.fixture("2001:db8:2::20:60000")
+    private let macLAN = QuicAddress.fixture("192.168.1.20:51515")
     private let start = ContinuousClock.Instant.now
 
     @Test("the phone checks the Mac's announced IPv6 address and moves onto it once it validates")
     func theDialerTriesAnnouncedIPv6() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
         policy.announcedAddresses([macIPv6])
         #expect(policy.tick(now: start, silence: nil).contains(.echo(macIPv6)))
         #expect(policy.echoAnswered(macIPv6, now: start) == [.probe(macIPv6)])
         let moved = policy.handle(.validated(local: relay, peer: macIPv6))
-        #expect(moved == [.migrate(to: macIPv6), .report(.open(peer: "2001:db8:1::10:51515")), .onPath(.direct)])
+        #expect(moved == [.migrate(to: macIPv6), .report(.open(peer: "2001:db8:1::10:51515")), .onPath(.ipv6)])
     }
 
     @Test("the Mac knocks on the phone's IPv6 addresses so its firewall lets the phone's checks in")
     func theListenerKnocksOnPhoneIPv6() {
-        var policy = QuicDirectPathPolicy(role: .listener, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.listener(relay: relay, now: start)
         policy.announcedAddresses([phoneIPv6])
         let actions = policy.tick(now: start, silence: nil)
         #expect(actions.contains(.knock(phoneIPv6)))
@@ -33,7 +33,7 @@ struct QuicDirectPathIPv6Tests {
 
     @Test("a session on a punched IPv4 mapping keeps trying IPv6, and moves to it")
     func ipv6BeatsAPunchedMapping() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
         _ = policy.handle(.validated(local: relay, peer: punched))
         policy.announcedAddresses([macIPv6])
         #expect(policy.tick(now: start, silence: .zero).contains(.echo(macIPv6)))
@@ -43,7 +43,7 @@ struct QuicDirectPathIPv6Tests {
 
     @Test("the Mac's own network beats IPv6, and IPv6 does not replace it")
     func theLANBeatsIPv6() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
         policy.announcedAddresses([macLAN, macIPv6])
         _ = policy.handle(.validated(local: relay, peer: macIPv6))
         #expect(policy.handle(.validated(local: relay, peer: macLAN)).first == .migrate(to: macLAN))
@@ -51,21 +51,44 @@ struct QuicDirectPathIPv6Tests {
         #expect(policy.direct == macLAN)
     }
 
-    @Test("an announced public IPv4, link-local or loopback address is never tried")
+    @Test("an announced link-local or loopback address is never tried")
     func announcementsAreFiltered() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
         policy.announcedAddresses([
-            QuicAddress(host: "198.51.100.9", port: 1)!,
-            QuicAddress(host: "fe80::1%lo0", port: 1)!,
-            QuicAddress(host: "::1", port: 1)!,
-            QuicAddress(host: "127.0.0.1", port: 1)!,
+            QuicAddress.fixture("fe80::1%lo0:1"),
+            QuicAddress.fixture("::1:1"),
+            QuicAddress.fixture("127.0.0.1:1"),
         ])
         #expect(policy.tick(now: start, silence: nil) == [.askRelay])
     }
 
+    @Test("one public IPv4 address, the router's forward, is tried; any more are not")
+    func onlyOneRouterForward() {
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
+        let forward = QuicAddress.fixture("198.51.100.9:4433")
+        policy.announcedAddresses([forward, QuicAddress.fixture("198.51.100.10:4433"), QuicAddress.fixture("203.0.113.5:80")])
+        #expect(policy.tick(now: start, silence: nil) == [.echo(forward)])
+    }
+
+    @Test("a router forward ranks with punched IPv4: below IPv6 and the LAN, above Tailscale")
+    func routerForwardRank() {
+        let forward = QuicAddress.fixture("198.51.100.9:4433")
+        #expect(Candidate.announced(forward, onTailnet: true)?.kind == .forward)
+        #expect(PathKind.ipv6.rank > PathKind.forward.rank)
+        #expect(PathKind.forward.rank > PathKind.tailnet.rank)
+        #expect(PathKind.forward.badge == "P2P")
+    }
+
+    @Test("the Mac does not knock on a router forward: the router already lets the phone in")
+    func noKnockOnAForward() {
+        var policy = QuicDirectPathPolicy.listener(relay: relay, now: start)
+        policy.announcedAddresses([QuicAddress.fixture("198.51.100.9:4433")])
+        #expect(!policy.tick(now: start, silence: nil).contains { if case .knock = $0 { true } else { false } })
+    }
+
     @Test("an address announced after the fast rounds are spent gets fast rounds of its own")
     func aLateCandidateHurries() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
         _ = policy.peerAddressAnswered(punched)
         for _ in 0...DirectPathSchedule.fastAttempts { _ = policy.tick(now: start, silence: nil) }
         #expect(policy.interval == DirectPathSchedule.slowInterval)

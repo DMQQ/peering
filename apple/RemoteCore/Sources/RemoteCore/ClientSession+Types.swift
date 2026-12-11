@@ -78,22 +78,12 @@ extension ClientSession {
         /// can treat that failure as final rather than a drop to reconnect from.
         case hostStopped
         /// Which way the picture is now arriving, sent only when the direct path takes over or is given up; absence means the relay.
-        case path(DatagramPath)
+        case path(PathKind)
         case directPath(DirectPath)
         /// How a move of a LAN session onto the relay ended, once per move.
         case handover(HandoverReport)
         /// quiche refused to validate a path the Mac had answered on, with this many of the Mac's connection ids left; once per session.
         case directProbeRefused(spareIDs: Int)
-    }
-
-    /// Which way the picture is arriving, as this end observes it. Only this direction, since the Mac decides what to send from what it receives.
-    public enum DatagramPath: Sendable, Equatable {
-        case relay
-        case direct
-        /// Straight to the Mac on the network both share, reached by moving the connection rather than starting a new one.
-        case lan
-        /// Through the user's own Tailscale network, which may itself relay.
-        case tailnet
     }
 
     /// What the attempt at a path straight to the Mac has come to. Failures are reported, since a NAT dropping packets and a failed lookup need different fixes.

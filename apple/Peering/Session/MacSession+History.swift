@@ -76,7 +76,7 @@ extension MacSession {
             hostName: hostName ?? String(localized: "A Mac"),
             segmentBytes: activeSessionBytes,
             logs: Array((continuation.logs + activeSessionLogs).suffix(Self.sessionLogLimit)),
-            usedDirectPath: usedDirectPath,
+            usedDirectPath: sessionPath?.usedDirectPath ?? false,
             endedDeliberately: userEndedDeliberately
         )
         // **Replaced rather than added to.** The record a drop filed has been in the history for

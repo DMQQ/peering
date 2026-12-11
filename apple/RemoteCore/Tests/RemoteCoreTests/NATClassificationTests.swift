@@ -70,11 +70,11 @@ struct NATClassificationTests {
 struct TailscaleCandidateTests {
     @Test("Tailscale's IPv4 and IPv6 ranges are recognised, and nothing next to them")
     func ranges() {
-        #expect(AddressScope.isTailnet("100.101.102.103"))
-        #expect(AddressScope.isTailnet("fd7a:115c:a1e0::1234"))
-        #expect(!AddressScope.isTailnet("100.128.0.1"))
-        #expect(!AddressScope.isTailnet("fd7a:115c:a1e1::1"))
-        #expect(!AddressScope.isTailnet("192.168.1.2"))
+        #expect(AddressScope.isInTailnetRange("100.101.102.103"))
+        #expect(AddressScope.isInTailnetRange("fd7a:115c:a1e0::1234"))
+        #expect(!AddressScope.isInTailnetRange("100.128.0.1"))
+        #expect(!AddressScope.isInTailnetRange("fd7a:115c:a1e1::1"))
+        #expect(!AddressScope.isInTailnetRange("192.168.1.2"))
     }
 
     @Test("the Mac offers its Tailscale address though it sits on a tunnel, after its other candidates")
@@ -90,15 +90,50 @@ struct TailscaleCandidateTests {
 
     @Test("a Tailscale path beats the relay but loses to any real direct path, and is called Tailscale")
     func ranking() {
-        let tailnet = QuicAddress(host: "100.101.102.103", port: 51_515)!
-        let punched = QuicAddress(host: "203.0.113.7", port: 50_000)!
-        let lan = QuicAddress(host: "192.168.1.20", port: 51_515)!
-        #expect(QuicDirectPathPolicy.beats(tailnet, nil))
-        #expect(QuicDirectPathPolicy.beats(punched, tailnet))
-        #expect(QuicDirectPathPolicy.beats(lan, tailnet))
-        #expect(!QuicDirectPathPolicy.beats(tailnet, punched))
-        #expect(QuicDirectPathPolicy.kind(of: tailnet) == .tailnet)
-        #expect(QuicDirectPathPolicy.isAnnounceable(tailnet))
+        let tailnet = Candidate.kind(of: .fixture("100.101.102.103:51515"), publicIPv4: .forward, onTailnet: true)
+        #expect(tailnet == .tailnet)
+        #expect(tailnet.rank > PathKind.relay.rank)
+        #expect(PathKind.punched.rank > tailnet.rank)
+        #expect(PathKind.lan.rank > tailnet.rank)
+        #expect(tailnet.badge == "Tailscale")
+        #expect(Candidate.announced(.fixture("100.101.102.103:51515"), onTailnet: true)?.kind == .tailnet)
         #expect(ClientSession.DirectPath.open(peer: "100.101.102.103:51515").peerFamily == "tailnet")
+    }
+
+    @Test("a phone on Tailscale moves to the Mac's tailnet address and calls it Tailscale")
+    func phoneMovesOntoTheTailnet() {
+        let tailnet = QuicAddress.fixture("100.101.102.103:51515")
+        var policy = QuicDirectPathPolicy.dialer(onTailnet: true)
+        policy.announcedAddresses([tailnet])
+        _ = policy.echoAnswered(tailnet, now: .now)
+        #expect(policy.handle(.validated(local: .relayFixture, peer: tailnet)).last == .onPath(.tailnet))
+        #expect(policy.directKind == .tailnet)
+    }
+
+    @Test("a 100.64/10 address is the LAN when this device is not on Tailscale: an ISP router's carrier-grade NAT")
+    func carrierNATOnTheLAN() {
+        let gateway = QuicAddress.fixture("100.72.4.20:51515")
+        #expect(Candidate.kind(of: gateway, publicIPv4: .forward, onTailnet: false) == .lan)
+        #expect(Candidate.kind(of: .fixture("fd7a:115c:a1e0::9:51515"), publicIPv4: .forward, onTailnet: false) == .tailnet)
+        var policy = QuicDirectPathPolicy.dialer(onTailnet: false)
+        policy.announcedAddresses([gateway])
+        _ = policy.echoAnswered(gateway, now: .now)
+        #expect(policy.handle(.validated(local: .relayFixture, peer: gateway)).last == .onPath(.lan))
+    }
+
+    @Test("the Mac offers a 100.64/10 address on its Ethernet or Wi-Fi as a LAN address, ahead of IPv6")
+    func carrierNATOfferedAsLAN() {
+        let offered = HostCandidates.select(from: [
+            .init(interface: "en0", host: "2001:db8::5"),
+            .init(interface: "en0", host: "100.72.4.20"),
+        ], port: 51_515, includeLocal: true)
+        #expect(offered == ["100.72.4.20:51515", "2001:db8::5:51515"])
+    }
+
+    @Test("this device is on Tailscale only with a Tailscale address on a tunnel")
+    func onTailnet() {
+        #expect(HostCandidates.thisDeviceOnTailnet([.init(interface: "utun3", host: "100.101.102.103")]))
+        #expect(!HostCandidates.thisDeviceOnTailnet([.init(interface: "en0", host: "100.101.102.103")]))
+        #expect(!HostCandidates.thisDeviceOnTailnet([.init(interface: "utun3", host: "10.8.0.2")]))
     }
 }

@@ -58,7 +58,6 @@ extension SessionModel {
         let session = MacSession(model: self, renderer: renderer)
 
         // Cleared for every new session: a punched path belongs to the session that proved it, and a stale `true` would report a direct path not in use.
-        session.usedDirectPath = false
         session.movedPath = nil
         switch target {
         case .discovered(let host):

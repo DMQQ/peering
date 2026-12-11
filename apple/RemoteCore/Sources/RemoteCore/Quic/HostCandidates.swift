@@ -25,8 +25,8 @@ public enum HostCandidates {
         var tailnet: [String] = []
         for address in addresses {
             let entry = "\(address.host):\(port)"
-            // Tailscale's own tunnel is the one tunnel worth offering: the phone reaches it when Tailscale runs there too.
-            if AddressScope.isTailnet(address.host) {
+            // Tailscale's own tunnel is the one tunnel worth offering: the phone reaches it when Tailscale runs there too. Its range on any other interface is an ISP router's carrier-grade NAT, the LAN.
+            if isTailscaleTunnel(address) {
                 if includeLocal, !tailnet.contains(entry) { tailnet.append(entry) }
                 continue
             }
@@ -41,6 +41,14 @@ public enum HostCandidates {
             global.insert(global.remove(at: index), at: 0)
         }
         return [local, global, tailnet].flatMap { $0.prefix(perFamilyLimit) }
+    }
+
+    static func isTailscaleTunnel(_ address: InterfaceAddress) -> Bool {
+        address.interface.hasPrefix("utun") && AddressScope.isInTailnetRange(address.host)
+    }
+
+    static func thisDeviceOnTailnet(_ addresses: [InterfaceAddress] = interfaceAddresses()) -> Bool {
+        addresses.contains(where: isTailscaleTunnel)
     }
 
     public static func current(port: UInt16, includeLocal: Bool) -> [String] {
@@ -65,6 +73,15 @@ public enum HostCandidates {
         }
         guard named else { return nil }
         return String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
+    }
+
+    /// The global IPv6 addresses offered, as the kernel takes them for a source.
+    static func globalIPv6Addresses() -> [in6_addr] {
+        select(from: interfaceAddresses(), port: 1, includeLocal: false).compactMap { entry in
+            guard let parsed = DirectCandidates.parse(entry) else { return nil }
+            var address = in6_addr()
+            return inet_pton(AF_INET6, parsed.host, &address) == 1 ? address : nil
+        }
     }
 
     static func interfaceAddresses() -> [InterfaceAddress] {

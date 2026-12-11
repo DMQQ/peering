@@ -72,7 +72,7 @@ struct CarryOverPolicyTests {
     @Test("a route renewal inside a move keeps the path the mover reported")
     func aRenewalKeepsThePath() {
         #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, hasMover: true) == .relay)
-        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .direct, hasMover: true) == .direct)
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .ipv6, hasMover: true) == .ipv6)
     }
 
     @Test("a prepared route is used within twenty seconds and dropped after")

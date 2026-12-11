@@ -56,9 +56,15 @@ extension HostServer {
 
     /// This Mac's own addresses, as ICE host candidates: private ones, the way back to the LAN for a session on the relay (most routers will not loop the public address back), and global IPv6 ones, which need no NAT punched.
     /// Sent only once the session is authorized: a stranger through the relay has no business knowing this network's layout.
+    /// This Mac's own addresses, and the router's forward to it after the global IPv6 ones, where a punched IPv4 path ranks.
+    func currentCandidates() -> [String]? {
+        guard let port = quicListener?.localPort else { return nil }
+        return HostCandidates.current(port: port, includeLocal: true) + [quicPortMapping.mapped].compactMap { $0 }
+    }
+
     func announceCandidates(on link: QuicFrameLink) {
-        guard let port = quicListener?.localPort,
-              let payload = try? MessageCodec.encode(DirectCandidates(addresses: HostCandidates.current(port: port, includeLocal: true)))
+        guard let addresses = currentCandidates(),
+              let payload = try? MessageCodec.encode(DirectCandidates(addresses: addresses))
         else { return }
         link.send(Frame(kind: .directCandidates, payload: payload))
     }
@@ -66,9 +72,7 @@ extension HostServer {
     /// This Mac's network changed: every authorized session hears its new addresses, which replace the old ones.
     /// From a session's periodic recheck: only a changed list is worth sending, and every session hears it.
     func announceCandidatesIfChanged() {
-        guard let port = quicListener?.localPort else { return }
-        let current = HostCandidates.current(port: port, includeLocal: true)
-        guard current != lastAnnouncedCandidates else { return }
+        guard let current = currentCandidates(), current != lastAnnouncedCandidates else { return }
         lastAnnouncedCandidates = current
         announceCandidatesAgain()
     }
@@ -84,7 +88,8 @@ extension HostServer {
         QuicDirectPath(link: link, relay: route.address, role: .listener, videoToken: route.token) { [weak self] change in
             switch change {
             case .onPath(let path):
-                quicLog.notice("the session moved to the \(String(describing: path), privacy: .public) path")
+                quicLog.notice("the session moved to the \(path.rawValue, privacy: .public) path")
+                self?.callbacks.onDirectPathChanged?()
             case .report(let outcome):
                 quicLog.notice("direct path: \(outcome.summary, privacy: .public)")
             case .verdictDue:

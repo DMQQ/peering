@@ -129,13 +129,7 @@ extension SessionModel {
         set { activeSession?.connectionPath = newValue }
     }
 
-    var movedToLAN: Bool { activeSession?.movedToLAN ?? false }
-    var movedToTailnet: Bool { activeSession?.movedToTailnet ?? false }
-
-    var usedDirectPath: Bool {
-        get { activeSession?.usedDirectPath ?? false }
-        set { activeSession?.usedDirectPath = newValue }
-    }
+    var sessionPath: SessionPath? { activeSession?.sessionPath }
 
     var directPathStatus: ClientSession.DirectPath {
         get { activeSession?.directPathStatus ?? .notTried }

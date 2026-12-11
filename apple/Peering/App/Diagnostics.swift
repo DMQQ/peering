@@ -27,7 +27,7 @@ enum Diagnostics {
         lines.append("State: \(model.phase)")
         lines.append("Path: \(model.connectionPath.map { "\($0)" } ?? "none")")
         // Recorded beside the path: a session that found a direct path still has a relayed control connection, so this says which carried the picture.
-        lines.append("Picture path: \(model.movedToTailnet ? "Tailscale" : model.usedDirectPath ? "direct (peer to peer)" : "relay")")
+        lines.append("Picture path: \(model.sessionPath?.diagnosticsName ?? "none")")
         // How long the picture takes to come back after asking again, read off the last session.
         let resume = model.activeSession?.lastResumeMilliseconds
         lines.append("Picture resume: \(resume.map { "\(Int($0.rounded())) ms" } ?? "not measured")")

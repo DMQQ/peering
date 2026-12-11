@@ -154,7 +154,10 @@ extension ClientPairingTests.QuicMigrationTests {
                 try await Task.sleep(for: .milliseconds(20))
             }
             #expect(held == 8)
+            // Trap: about one run in three, one handshake is opened again just after the sweep (seen before and after the listener's receive changed), from a packet already taken in, so the first sweep can leave one. Each sweep must still empty everything past its deadline.
             listener.tend(at: .now + .seconds(11))
+            #expect(listener.halfOpenCount <= 1)
+            listener.tend(at: .now + .seconds(22))
             #expect(listener.halfOpenCount == 0)
         }
     }

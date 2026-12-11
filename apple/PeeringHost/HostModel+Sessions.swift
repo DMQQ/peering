@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import IOKit.pwr_mgt
+import PeeringKit
 import RemoteCore
 import os
 
@@ -193,8 +194,12 @@ extension HostModel {
             clientID: id,
             bytesSent: Int64(max(0, (coordinator?.streamStatistics.bytesSent ?? 0) - (openSessions[id]?.bytesAtStart ?? 0))),
             droppedFrames: coordinator?.streamStatistics.dropped ?? 0,
-            directPathOpen: coordinator?.isDirectPathOpen ?? false,
-            directPath: coordinator?.directPathFacts
+            directPathKind: directPathKind,
+            directPath: coordinator?.directPathFacts.map { facts in
+                var facts = facts
+                if facts.portMapping == .notAsked, let asked = server?.quicPortMapping.result { facts.portMapping = asked }
+                return facts
+            }
         )
         guard let open = openSessions.removeValue(forKey: id) else {
             hostLog.notice("session closed for \(id, privacy: .public) with nothing open for it")

@@ -41,7 +41,7 @@ extension ClientSession.DirectPath {
         }
         guard let colon = peer.lastIndex(of: ":") else { return nil }
         let host = peer[..<colon]
-        if AddressScope.isTailnet(String(host)) { return "tailnet" }
+        if AddressScope.isInTailnetRange(String(host)) { return "tailnet" }
         // A v4-mapped address (`::ffff:a.b.c.d`) is written in v6 form but reaches an IPv4 host.
         return host.contains(".") || !host.contains(":") ? "ipv4" : "ipv6"
     }

@@ -5,7 +5,7 @@ import Testing
 
 struct QuicPacerTests {
     private func packet(_ byte: UInt8, after milliseconds: Int) -> QuicConnection.Packet {
-        .init(bytes: Data([byte]), destination: QuicAddress(host: "127.0.0.1", port: 1)!, delay: .milliseconds(milliseconds))
+        .init(bytes: Data([byte]), destination: QuicAddress.fixture("127.0.0.1:1"), delay: .milliseconds(milliseconds))
     }
 
     @Test("packets are written in order, each no earlier than quiche asked")

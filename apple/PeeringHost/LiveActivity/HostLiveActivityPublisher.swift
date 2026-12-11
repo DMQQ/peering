@@ -39,8 +39,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
     private let flushTimeout: TimeInterval
 
     private var clients: [String: Client] = [:]
-    private var directPathOpen = false
-    private var directPathOnLAN = false
+    private var directPathKind: PathKind?
     private var suspendedUntil: ContinuousClock.Instant?
     private var ledger = ActivityPushLedger()
     private var flush = Flush()
@@ -93,11 +92,10 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         queue.async { [self] in refresh(clientID) }
     }
 
-    func directPathChanged(_ open: Bool, onLAN: Bool) {
+    func directPathChanged(_ kind: PathKind?) {
         queue.async { [self] in
-            guard open != directPathOpen || onLAN != directPathOnLAN else { return }
-            directPathOpen = open
-            directPathOnLAN = onLAN
+            guard kind != directPathKind else { return }
+            directPathKind = kind
             for clientID in clients.keys { refresh(clientID) }
         }
     }
@@ -163,7 +161,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         let truth = LiveActivityTruth(
             phase: client.phase,
             startedAt: client.startedAt,
-            path: !client.viaRelay || (directPathOpen && directPathOnLAN) ? .lan : (directPathOpen ? .direct : .relay),
+            path: LiveActivityPath(.picture(viaRelay: client.viaRelay, direct: directPathKind)),
             chats: chats
         )
         client.planner.decisionsOnly = decisionsOnly(clientID)

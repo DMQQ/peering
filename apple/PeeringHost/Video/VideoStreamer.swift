@@ -43,8 +43,6 @@ final class VideoStreamer: @unchecked Sendable {
 
     var datagrams: VideoDatagramLane?
 
-    var isDirectOnLAN: Bool { lock.withLock { peer?.directPath }?.isDirectOnLAN ?? false }
-    var isDirectOnTailnet: Bool { lock.withLock { peer?.directPath }?.isDirectOnTailnet ?? false }
 
     /// Over QUIC from the session's mover, which asks the router for nothing; otherwise from the datagram lane.
     var directPathFacts: HostEventCodes.DirectPathFacts? {
@@ -54,9 +52,10 @@ final class VideoStreamer: @unchecked Sendable {
         return lock.withLock { datagrams }?.directPathFacts
     }
 
-    var isDirectOpen: Bool {
-        if let directPath = lock.withLock({ peer?.directPath }) { return directPath.isDirect }
-        return lock.withLock { datagrams }?.isDirectOpen ?? false
+    /// Where a relayed phone's picture goes besides the relay: from the QUIC session's mover, or the datagram lane for a phone from before QUIC. Nil while on the relay.
+    var directPathKind: PathKind? {
+        if let directPath = lock.withLock({ peer?.directPath }) { return directPath.directKind }
+        return lock.withLock { datagrams }?.directKind
     }
 
     /// Held so it can be re-sent.

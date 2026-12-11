@@ -47,9 +47,8 @@ final class MacSession: Identifiable {
 
     /// Resolved per Mac: the bitrate on the wire depends on this session's path and plan.
     var connectionPath: ConnectionPath?
-    var usedDirectPath = false
     /// Where a relayed QUIC session's connection moved to without starting over, if it moved.
-    var movedPath: ClientSession.DatagramPath?
+    var movedPath: PathKind?
     var directPathStatus: ClientSession.DirectPath = .notTried
     var recordedDirectPathResult = false
 

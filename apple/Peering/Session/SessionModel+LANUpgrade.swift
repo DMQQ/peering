@@ -6,7 +6,7 @@ import os
 extension SessionModel {
     private var hasSessionOffTheLAN: Bool {
         // A QUIC session moves its own connection onto the LAN when the Mac is reachable there; a new LAN session would only interrupt it.
-        sessions.contains { $0.phase == .ready && $0.connectionPath != .lan && $0.wire?.isOnQuic != true }
+        sessions.contains { $0.phase == .ready && $0.sessionPath?.isOnLAN != true && $0.wire?.isOnQuic != true }
     }
 
     /// Called when the Mac list or the network path changes. Looks again every few seconds for as long as a session is
@@ -29,7 +29,7 @@ extension SessionModel {
     /// A different network is a new chance: the attempts counted against the last one say nothing about this one.
     func networkPathChangedForLANUpgrade() {
         lanUpgradeLedger.networkChanged()
-        sessionLog.notice("LAN upgrade: network changed, interface \(self.networkContext.interface, privacy: .public), \(self.sessions.filter { $0.phase == .ready && $0.connectionPath != .lan }.count, privacy: .public) session(s) off the LAN")
+        sessionLog.notice("LAN upgrade: network changed, interface \(self.networkContext.interface, privacy: .public), \(self.sessions.filter { $0.phase == .ready && $0.sessionPath?.isOnLAN != true }.count, privacy: .public) session(s) off the LAN")
         if hasSessionOffTheLAN, LANUpgradePolicy.canReachLAN(interface: networkContext.interface) {
             // A browser started on the old network can miss the Mac on the new one.
             restartBrowsing()
@@ -64,7 +64,7 @@ extension SessionModel {
                 lanProbesInFlight.remove(hostID)
                 let elapsed = (ContinuousClock.now - began).formatted(.units(allowed: [.milliseconds], width: .narrow))
                 session?.logEvent(reachable ? "LAN probe answered in \(elapsed)" : "LAN probe got no answer in \(elapsed), staying put")
-                guard reachable, let session, session.phase == .ready, session.connectionPath != .lan,
+                guard reachable, let session, session.phase == .ready, session.sessionPath?.isOnLAN != true,
                       claimLANUpgradeAttempt(hostID: hostID, path: session.connectionPath)
                 else { return }
                 session.logEvent("The Mac answered on this network, moving to the LAN")

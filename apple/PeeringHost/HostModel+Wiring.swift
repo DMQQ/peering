@@ -229,6 +229,9 @@ extension HostModel {
         server.callbacks.onAgentActivity = { [weak self] active in
             Task { @MainActor [weak self] in self?.setAgentActivity(active) }
         }
+        server.callbacks.onDirectPathChanged = { [weak self] in
+            Task { @MainActor [weak self] in self?.noteDirectPath() }
+        }
         relayRegistration = registration
         registration.start()
         return registration

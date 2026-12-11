@@ -10,9 +10,9 @@ private final class SimulatedNetwork {
     var mac: QuicSession?
     private let macConfiguration: QuicConfiguration
     /// Where the phone's packets appear to come from; changing it is a NAT rebinding or a new network.
-    var phoneAddress = QuicAddress(host: "10.0.0.2", port: 40_000)!
-    let relayAddress = QuicAddress(host: "203.0.113.1", port: 20_190)!
-    let directAddress = QuicAddress(host: "198.51.100.7", port: 51_517)!
+    var phoneAddress = QuicAddress.fixture("10.0.0.2:40000")
+    let relayAddress = QuicAddress.fixture("203.0.113.1:20190")
+    let directAddress = QuicAddress.fixture("198.51.100.7:51517")
     var lossEvery: Int?
     /// Addresses whose packets go nowhere, like a Mac's LAN address seen from cellular.
     var unreachable: Set<QuicAddress> = []
@@ -21,7 +21,7 @@ private final class SimulatedNetwork {
     private(set) var lastPhoneDestination: QuicAddress?
 
     init(phone: QuicConfiguration, mac: QuicConfiguration) throws {
-        let connection = try QuicConnection.connect(local: QuicAddress(host: "10.0.0.2", port: 40_000)!, peer: relayAddress, configuration: phone)
+        let connection = try QuicConnection.connect(local: QuicAddress.fixture("10.0.0.2:40000"), peer: relayAddress, configuration: phone)
         self.phone = QuicSession(connection: connection, isClient: true)
         macConfiguration = mac
     }
@@ -182,7 +182,7 @@ extension ClientPairingTests {
         @Test("a new address for the phone keeps the session: no new handshake, frames keep flowing")
         func aNetworkChangeKeepsTheSession() async throws {
             try await withNetwork { network, _, _ in
-                network.phoneAddress = QuicAddress(host: "172.16.5.9", port: 61_000)!
+                network.phoneAddress = QuicAddress.fixture("172.16.5.9:61000")
                 let after = Frame(kind: .command, payload: Data("after the change".utf8))
                 network.phone.send(after)
                 try network.run(until: { network.arrived.mac.contains(after) })
@@ -196,10 +196,10 @@ extension ClientPairingTests {
         @Test("a phone that spent probes on two unreachable LAN addresses can still probe the punched one")
         func probesAThirdAddressAfterTwoDeadOnes() async throws {
             try await withNetwork { network, _, _ in
-                let local = QuicAddress(host: "10.0.0.2", port: 40_000)!
+                let local = QuicAddress.fixture("10.0.0.2:40000")
                 try network.run(until: { network.phone.connection.spareDestinationIDs >= 3 })
-                #expect(network.phone.connection.probePath(local: local, peer: QuicAddress(host: "192.168.1.20", port: 51_515)!))
-                #expect(network.phone.connection.probePath(local: local, peer: QuicAddress(host: "10.235.0.2", port: 51_515)!))
+                #expect(network.phone.connection.probePath(local: local, peer: QuicAddress.fixture("192.168.1.20:51515")))
+                #expect(network.phone.connection.probePath(local: local, peer: QuicAddress.fixture("10.235.0.2:51515")))
                 #expect(network.phone.connection.probePath(local: local, peer: network.directAddress))
             }
         }
@@ -207,8 +207,8 @@ extension ClientPairingTests {
         @Test("probing an address quiche already knows spends no second id, so repeat rounds cannot run the spares out")
         func aRepeatProbeSpendsNoNewID() async throws {
             try await withNetwork { network, _, _ in
-                let local = QuicAddress(host: "10.0.0.2", port: 40_000)!
-                let dead = QuicAddress(host: "192.168.1.20", port: 51_515)!
+                let local = QuicAddress.fixture("10.0.0.2:40000")
+                let dead = QuicAddress.fixture("192.168.1.20:51515")
                 network.unreachable = [dead]
                 try network.run(until: { network.phone.connection.spareDestinationIDs >= 3 })
                 let spares = network.phone.connection.spareDestinationIDs
@@ -222,7 +222,7 @@ extension ClientPairingTests {
         @Test("the phone moves from the relay to the Mac's direct address once that path validates")
         func movesFromRelayToDirect() async throws {
             try await withNetwork { network, _, _ in
-                let local = QuicAddress(host: "10.0.0.2", port: 40_000)!
+                let local = QuicAddress.fixture("10.0.0.2:40000")
                 #expect(network.phone.connection.probePath(local: local, peer: network.directAddress))
                 network.macAnswersFrom = network.directAddress
                 try network.run(until: { network.phone.connection.isPathValidated(local: local, peer: network.directAddress) })

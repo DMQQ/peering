@@ -61,9 +61,9 @@ struct SettingsPanel: View {
             SectionLabel(String(localized: "Session"))
             info("Mac", model.shownHostName ?? String(localized: "None"))
             info(String(localized: "State"), stateDescription)
-            info(String(localized: "Path"), model.connectionPath?.rawValue ?? String(localized: "None"))
+            info(String(localized: "Path"), model.sessionPath?.chipTitle ?? String(localized: "None"))
             // Only when worth reading: a direct session has nothing to explain.
-            if !model.usedDirectPath {
+            if model.sessionPath?.usedDirectPath != true {
                 info(String(localized: "Direct path"), model.directPathStatus.summary)
             }
             info(String(localized: "Video"), model.videoStatus)

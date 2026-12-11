@@ -226,6 +226,6 @@ extension ClientSession {
 
     /// Monotonic seconds: `DispatchTime` rather than `Date`, so a clock sync cannot look like silence.
     static func monotonicNow() -> TimeInterval {
-        TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1_000_000_000
+        SessionClock.seconds()
     }
 }

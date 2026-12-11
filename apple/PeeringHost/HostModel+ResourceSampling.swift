@@ -8,18 +8,19 @@ extension HostModel {
             while !Task.isCancelled {
                 guard let self else { return }
                 if tick % 10 == 0 { resources.sample(bytesSent: streamedBytes ?? 0) }
-                let open = coordinator?.isDirectPathOpen ?? false
-                let onLAN = open && coordinator?.isDirectPathOnLAN == true
-                let onTailnet = open && coordinator?.isDirectPathOnTailnet == true
-                if directPathOnTailnet != onTailnet { directPathOnTailnet = onTailnet }
-                if directPathOpen != open || directPathOnLAN != onLAN {
-                    directPathOpen = open
-                    directPathOnLAN = onLAN
-                    server?.directPathChanged(open, onLAN: onLAN)
-                }
+                // Only the datagram lane needs this: a QUIC session says when its path changes (``noteDirectPath()``).
+                noteDirectPath()
                 tick += 1
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+    }
+
+    /// The one writer of ``directPathKind``, so the badge, the Live Activity and the session's end event read the same answer.
+    func noteDirectPath() {
+        let kind = coordinator?.directPathKind
+        guard kind != directPathKind else { return }
+        directPathKind = kind
+        server?.directPathChanged(kind)
     }
 }

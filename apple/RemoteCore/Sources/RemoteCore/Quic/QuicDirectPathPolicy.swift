@@ -17,7 +17,7 @@ public struct QuicDirectPathPolicy: Sendable {
         case report(ClientSession.DirectPath)
         /// The attempt has run its time without opening.
         case verdictDue
-        case onPath(ClientSession.DatagramPath)
+        case onPath(PathKind)
         /// The phone's network changed: the owner asks the relay for a new route and starts a new mover on it.
         case renewRelay
         /// Time to see whether this end's own addresses changed and, if so, tell the peer again.
@@ -43,11 +43,13 @@ public struct QuicDirectPathPolicy: Sendable {
 
     public let role: Role
     public let relay: QuicAddress
+    /// Whether this device has a Tailscale address of its own, which decides what a `100.64.0.0/10` peer is.
+    public let onTailnet: Bool
     private var schedule: DirectPathSchedule
     /// Where the relay saw the peer.
     private var candidate: QuicAddress?
     /// What the peer said it can be reached at: on the phone, the Mac's addresses on its own network (the path when both ends share one, since most routers will not loop the relay's address back) and its global IPv6 ones; on the Mac, the phone's global IPv6 ones, to knock on.
-    private var announced: [QuicAddress] = []
+    private(set) var announced: [Candidate] = []
     public private(set) var direct: QuicAddress?
     private var lastRefresh: ContinuousClock.Instant
     private var lastCandidateCheck: ContinuousClock.Instant
@@ -66,9 +68,10 @@ public struct QuicDirectPathPolicy: Sendable {
     private var hurried = false
     private let startedAt: ContinuousClock.Instant
     /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
-    public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, now: ContinuousClock.Instant = .now) {
+    public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, onTailnet: Bool = false, now: ContinuousClock.Instant = .now) {
         self.role = role
         self.relay = relay
+        self.onTailnet = onTailnet
         relayPending = role == .dialer && !startsOnRelay
         schedule = DirectPathSchedule(now: now)
         lastRefresh = now
@@ -93,9 +96,9 @@ public struct QuicDirectPathPolicy: Sendable {
 
     /// Addresses that would beat the path in use: any, while on the relay; only a better ranked one, while direct.
     private var worthProbing: [QuicAddress] {
-        let all = announced + (candidate.map { [$0] } ?? [])
+        let all = announced.map(\.address) + (candidate.map { [$0] } ?? [])
         guard let direct else { return all }
-        return announced.filter { $0 != direct && Self.beats($0, direct) }
+        return announced.map(\.address).filter { $0 != direct && beats($0, direct) }
     }
 
     /// The part of a tick that watches the path in use, to be run every ``directCheckInterval``: probing slows to one round in five seconds once the first attempts are spent, and a dead path noticed that late outlasts the session's own 10 s watchdog.
@@ -111,7 +114,7 @@ public struct QuicDirectPathPolicy: Sendable {
             actions += renewIfDue(now: now)
         }
         // Not while on the LAN: a route kept alive there is relay time metered for nothing, and leaving the LAN asks for a new one.
-        if now - lastRefresh >= Self.relayRefreshInterval, direct.map(Self.isLocal) != true {
+        if now - lastRefresh >= Self.relayRefreshInterval, directKind != .lan {
             lastRefresh = now
             actions.append(.refreshRelayBinding)
         }
@@ -131,7 +134,7 @@ public struct QuicDirectPathPolicy: Sendable {
         // The Mac's NAT is opened toward the phone's public address only: a local one needs no knock.
         if let candidate, direct == nil { actions.append(.knock(candidate)) }
         // The Mac's IPv6 firewall, like a NAT, admits the phone only after the Mac has sent toward it.
-        if role == .listener { actions += targets.filter(Self.isNativeIPv6).map(Action.knock) }
+        if role == .listener { actions += targets.filter { kind(of: $0) == .ipv6 }.map(Action.knock) }
         if role == .dialer { actions += probeActions(for: targets, now: now) }
         schedule.probeSent()
         if direct == nil, !verdictGiven, schedule.verdictIsDue(now: now) {
@@ -201,7 +204,13 @@ public struct QuicDirectPathPolicy: Sendable {
     /// The peer's announcement, which replaces the last one: it is sent again when the peer's network changes.
     public mutating func announcedAddresses(_ addresses: [QuicAddress]) {
         // A handful: each is probed every round, and a list from the peer must not turn this end into a scanner.
-        let next = Array(addresses.filter(Self.isAnnounceable).prefix(Self.announcedLimit))
+        var forwardSeen = false
+        let next = Array(addresses.compactMap { Candidate.announced($0, onTailnet: onTailnet) }.filter { candidate in
+            guard candidate.kind == .forward else { return true }
+            // One only, the router's forward: any more would let a peer aim this end's echoes at strangers.
+            defer { forwardSeen = true }
+            return !forwardSeen
+        }.prefix(Self.announcedLimit))
         // An address that arrives after the fast rounds are spent would otherwise wait for the slow schedule.
         if direct == nil, !Set(next).isSubset(of: Set(announced)) { schedule.hurry() }
         announced = next
@@ -212,15 +221,15 @@ public struct QuicDirectPathPolicy: Sendable {
         case (.dialer, .validated(_, let peer)) where relayPending && peer == relay:
             relayPending = false
             return [.migrate(to: relay), .onPath(.relay)]
-        case (.dialer, .validated(_, let peer)) where peer != relay && Self.beats(peer, direct):
+        case (.dialer, .validated(_, let peer)) where peer != relay && beats(peer, direct):
             probing.remove(peer)
             direct = peer
-            return [.migrate(to: peer), .report(.open(peer: Self.text(peer))), .onPath(Self.kind(of: peer))]
+            return [.migrate(to: peer), .report(.open(peer: Self.text(peer))), .onPath(kind(of: peer))]
         case (.listener, .peerMigrated(_, let peer)):
             if peer == relay { return fallBack(now: now) }
             guard direct != peer else { return [] }
             direct = peer
-            return [.report(.open(peer: Self.text(peer))), .onPath(Self.kind(of: peer))]
+            return [.report(.open(peer: Self.text(peer))), .onPath(kind(of: peer))]
         case (.dialer, .failedValidation(_, let peer)) where peer == relay && relayPending:
             // The route this session was carried onto is not one the relay knows this phone by. Probing it every tick for ever would keep the LAN connection, still the one carrying the picture, from sending.
             failedAt[relay] = now

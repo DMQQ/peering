@@ -7,7 +7,7 @@ public final class QuicDirectPath: @unchecked Sendable {
     public enum Change: Sendable, Equatable {
         case report(ClientSession.DirectPath)
         case verdictDue
-        case onPath(ClientSession.DatagramPath)
+        case onPath(PathKind)
         case renewRelay
         case recheckCandidates
         /// quiche refused a probe; once per mover, with the peer's ids left.
@@ -43,14 +43,14 @@ public final class QuicDirectPath: @unchecked Sendable {
         self.videoToken = videoToken
         self.restarts = restarts
         self.onChange = onChange
-        policy = QuicDirectPathPolicy(role: role, relay: relay, startsOnRelay: startsOnRelay)
+        policy = QuicDirectPathPolicy(role: role, relay: relay, startsOnRelay: startsOnRelay, onTailnet: HostCandidates.thisDeviceOnTailnet())
     }
 
     public var isDirect: Bool { lock.withLock { policy.direct != nil } }
     public var isMovingToRelay: Bool { lock.withLock { policy.isMovingToRelay(now: .now) } }
     /// The direct path goes to an address on this network: a session that arrived through the relay and found its way back to the LAN.
-    public var isDirectOnLAN: Bool { lock.withLock { policy.direct.map(QuicDirectPathPolicy.isLocal) ?? false } }
-    public var isDirectOnTailnet: Bool { lock.withLock { policy.direct.map { AddressScope.isTailnet($0.hostText) } ?? false } }
+    /// The kind of path in use, nil while on the relay.
+    public var directKind: PathKind? { lock.withLock { policy.directKind } }
     public var lastKnownPeer: QuicAddress? { lock.withLock { policy.lastKnownPeer } }
     public func remember(peer: QuicAddress) { lock.withLock { policy.remember(peer: peer) } }
 

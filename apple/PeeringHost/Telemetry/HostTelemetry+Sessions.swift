@@ -7,7 +7,7 @@ extension HostTelemetry {
     static func sessionOpened(clientID: String, sessionRef: String?, clientPlatform: String?, viaRelay: Bool) {
         let previous = HostSessionFacts.shared.opened(clientID: clientID, sessionRef: sessionRef, clientPlatform: clientPlatform, viaRelay: viaRelay)
         guard let previous else { return }
-        sendEnd(previous, reason: .replaced, bytesSent: 0, droppedFrames: 0, restarts: 0, directPathOpen: false, directPath: nil)
+        sendEnd(previous, reason: .replaced, bytesSent: 0, droppedFrames: 0, restarts: 0, directPathKind: nil, directPath: nil)
     }
 
     static func sessionStarted(clientID: String, droppedFrames: Int) {
@@ -23,7 +23,7 @@ extension HostTelemetry {
 
     /// The first reason noted for the client wins; without one the phone closed it.
     static func sessionEnded(
-        clientID: String, bytesSent: Int64, droppedFrames: Int, directPathOpen: Bool, directPath: HostEventCodes.DirectPathFacts?
+        clientID: String, bytesSent: Int64, droppedFrames: Int, directPathKind: PathKind?, directPath: HostEventCodes.DirectPathFacts?
     ) {
         guard let closed = HostSessionFacts.shared.closed(clientID: clientID) else {
             Analytics.send("host_session_ended", [:])
@@ -32,15 +32,15 @@ extension HostTelemetry {
         let reason = closed.entry.endReason ?? .clientClosed
         sendEnd(
             closed.entry, reason: reason, bytesSent: bytesSent, droppedFrames: max(0, droppedFrames - closed.entry.droppedAtStart),
-            restarts: closed.encoderRestarts, directPathOpen: directPathOpen, directPath: directPath
+            restarts: closed.encoderRestarts, directPathKind: directPathKind, directPath: directPath
         )
     }
 
     private static func sendEnd(
         _ entry: HostSessionFacts.Entry, reason: HostEventCodes.EndReason, bytesSent: Int64, droppedFrames: Int, restarts: Int,
-        directPathOpen: Bool, directPath: HostEventCodes.DirectPathFacts?
+        directPathKind: PathKind?, directPath: HostEventCodes.DirectPathFacts?
     ) {
-        let route: HostEventCodes.Route = entry.viaRelay ? (directPathOpen ? .direct : .relay) : .lan
+        let route = HostEventCodes.Route(.picture(viaRelay: entry.viaRelay, direct: directPathKind))
         let properties = HostEventCodes.endProperties(
             reason: reason, durationSeconds: Int(Date().timeIntervalSince(entry.started)), route: route,
             clientPlatform: entry.clientPlatform, bytesSent: bytesSent, droppedFrames: droppedFrames,

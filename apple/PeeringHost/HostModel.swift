@@ -158,9 +158,8 @@ final class HostModel {
     /// On the model because a menu bar app runs with its window closed. Sampled from launch since a rate needs two readings.
     var resources = HostResourceSampler()
 
-    var directPathOpen = false
-    var directPathOnLAN = false
-    var directPathOnTailnet = false
+    /// Where a relayed client's picture goes besides the relay; nil while on it. Written only by ``noteDirectPath()``.
+    var directPathKind: PathKind?
 
     /// A pin carries no name and the name goes when the connection ends, so it is persisted for devices not attached.
     var clientNames: [String: String] =

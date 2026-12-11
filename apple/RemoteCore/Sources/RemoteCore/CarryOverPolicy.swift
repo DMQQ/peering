@@ -44,7 +44,7 @@ public enum CarryOverPolicy {
     }
 
     /// A session dialled on the LAN has no mover and still reads `.relay`, the default; left so, its move looked like no change and the unanswered-move check never armed.
-    static func pathWhenMoveStarts(reported: ClientSession.DatagramPath, hasMover: Bool) -> ClientSession.DatagramPath {
+    static func pathWhenMoveStarts(reported: PathKind, hasMover: Bool) -> PathKind {
         hasMover ? reported : .lan
     }
 

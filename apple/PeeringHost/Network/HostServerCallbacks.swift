@@ -8,6 +8,7 @@ final class HostServerCallbacks: @unchecked Sendable {
     private var agentPushNeeded: (@Sendable (String, String, String, RelayPushAction?) -> Void)?
     private var activityPush: (@Sendable (RelayActivityPush, @escaping @Sendable () -> Void) -> Void)?
     private var agentActivity: (@Sendable (Bool) -> Void)?
+    private var directPathChanged: (@Sendable () -> Void)?
     private var event: (@Sendable (HostEvent) -> Void)?
     private var command: (@Sendable (RemoteCommand) -> Void)?
     private var videoConnection: (@Sendable (PeerConnection) -> Void)?
@@ -41,6 +42,12 @@ final class HostServerCallbacks: @unchecked Sendable {
     var onAgentActivity: (@Sendable (Bool) -> Void)? {
         get { lock.withLock { agentActivity } }
         set { lock.withLock { agentActivity = newValue } }
+    }
+
+    /// Called when a QUIC session's picture moves between the relay and a direct path.
+    var onDirectPathChanged: (@Sendable () -> Void)? {
+        get { lock.withLock { directPathChanged } }
+        set { lock.withLock { directPathChanged = newValue } }
     }
 
     var onEvent: (@Sendable (HostEvent) -> Void)? {

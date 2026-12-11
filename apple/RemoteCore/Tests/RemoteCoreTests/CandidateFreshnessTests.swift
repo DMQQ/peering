@@ -43,7 +43,7 @@ struct CandidateFreshnessTests {
 
 @Suite("Candidates are checked again while a session runs")
 struct CandidateRecheckTests {
-    private let relay = QuicAddress(host: "203.0.113.9", port: 30190)!
+    private let relay = QuicAddress.fixture("203.0.113.9:30190")
 
     private func rechecks(_ role: QuicDirectPathPolicy.Role, after elapsed: Duration) -> Int {
         let start = ContinuousClock.now

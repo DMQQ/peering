@@ -24,6 +24,7 @@ final class HostServer: @unchecked Sendable {
     private var candidateObserver: NetworkChangeObserver?
     /// On `queue`: what the sessions were last told about this Mac's addresses.
     var lastAnnouncedCandidates: [String] = []
+    let quicPortMapping = QuicPortMapping()
 
     /// Ends sessions whose client has stopped answering, so a dead connection cannot outlive it.
     var reaper: DispatchSourceTimer?
@@ -97,8 +98,8 @@ final class HostServer: @unchecked Sendable {
         activityPublisher.refused(reason, requestId: requestId)
     }
 
-    func directPathChanged(_ open: Bool, onLAN: Bool) {
-        activityPublisher.directPathChanged(open, onLAN: onLAN)
+    func directPathChanged(_ kind: PathKind?) {
+        activityPublisher.directPathChanged(kind)
     }
 
     /// For quitting: the cards are ended without stopping the listener, which the process exit takes down.
@@ -159,6 +160,7 @@ final class HostServer: @unchecked Sendable {
                 self?.queue.async { self?.announceCandidatesAgain() }
             }
             NATMappingCache.shared.refreshIfStale()
+            quicPortMapping.start(port: quic.localPort) { [weak self] in self?.queue.async { self?.announceCandidatesAgain() } }
         } catch {
             Analytics.failed(error, in: .network, context: ["operation": "start the QUIC listener"])
             emit(.failed("LAN sessions over QUIC are unavailable: \(error.localizedDescription)"))
@@ -219,6 +221,7 @@ final class HostServer: @unchecked Sendable {
             quicListener = nil
             candidateObserver?.cancel()
             candidateObserver = nil
+            quicPortMapping.stop()
             HostSessionFacts.shared.hostStopped()
             for session in connections.sessions { session.endBecauseHostStopped() }
             for peer in connections.takeAllVideo() { peer.cancel() }

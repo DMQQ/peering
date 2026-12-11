@@ -35,7 +35,6 @@ extension MacSession {
             append(note: message)
         case .path(let path):
             // Recorded and deliberately not shown: the session already logs a note when it changes. Not folded into ``connectionPath``: the relay meters by splice time whether or not video went around it, so moving the path off `.relay` would make ``SessionModel/relaySecondsUsedThisPeriod`` under-report sessions the relay still charges for.
-            usedDirectPath = path != .relay
             movedPath = path
             // A session that began on the LAN and was carried onto the relay is a relayed session from here, for the chip and for the relay time it spends.
             if path == .relay, connectionPath == .lan { connectionPath = .relay }
@@ -126,6 +125,6 @@ extension MacSession {
 }
 
 extension MacSession {
-    var movedToLAN: Bool { movedPath == .lan }
-    var movedToTailnet: Bool { movedPath == .tailnet }
+    /// The one answer to where this session is; nil before it has a route.
+    var sessionPath: SessionPath? { connectionPath.map { SessionPath(dialled: $0, moved: movedPath) } }
 }

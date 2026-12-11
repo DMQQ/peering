@@ -97,15 +97,23 @@ extension HostMenuBarContent {
 
     private func pathBadge(for client: ConnectedClient) -> some View {
         let path = model.path(of: client)
-        return Text(HostModel.badge(for: path))
+        return Text(path.badge)
             .font(.system(size: 9, weight: .bold))
             .tracking(0.4)
             .foregroundStyle(Color.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 1.5)
             .overlay(Capsule().strokeBorder(Color.primary.opacity(0.18)))
-            .help(path == .lan ? "On this network" : path == .direct
-                ? "Over the internet, straight to the device" : "Over the internet, through the relay")
+            .help(Self.pathHelp(path))
+    }
+
+    private static func pathHelp(_ path: PathKind) -> String {
+        switch path {
+        case .lan: String(localized: "On this network")
+        case .relay: String(localized: "Over the internet, through the relay")
+        case .tailnet: String(localized: "Through your Tailscale network")
+        case .ipv6, .forward, .punched: String(localized: "Over the internet, straight to the device")
+        }
     }
 
     /// The host's own cost shared evenly across the attached devices, which is an estimate:

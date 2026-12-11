@@ -72,7 +72,7 @@ extension ClientSession {
             clientSessionLog.notice("path: asking the relay for a new route")
             carryOverToRelay(trigger: nil)
         case .onPath(let path):
-            let (changed, previous) = lock.withLock { () -> (Bool, DatagramPath?) in
+            let (changed, previous) = lock.withLock { () -> (Bool, PathKind?) in
                 let previous = reportedPath
                 guard previous != path else { return (false, previous) }
                 reportedPath = path
@@ -95,7 +95,7 @@ extension ClientSession {
             if previous == .lan, path == .relay { sendPing() } else if previous == .relay, path != .relay { sendPing() }
             switch path {
             case .relay: emit(.note("The connection moved back to the relay."))
-            case .direct: emit(.note("The connection moved straight to the Mac."))
+            case .ipv6, .forward, .punched: emit(.note("The connection moved straight to the Mac."))
             case .lan: emit(.note("The connection moved to the Mac on this network."))
             case .tailnet: emit(.note("The connection moved to the Mac through Tailscale."))
             }

@@ -116,7 +116,7 @@ extension ClientSession {
                 try? await Task.sleep(for: Self.pingInterval)
                 guard !Task.isCancelled, let self else { return }
                 let ping = self.lock.withLock {
-                    self.pathPingLedger.record(now: DispatchTime.now().uptimeNanoseconds)
+                    self.pathPingLedger.record(now: SessionClock.nanoseconds())
                 }
                 let payload = (try? MessageCodec.encode(PingPayload(sequence: ping.sequence))) ?? Data()
                 let sealed = self.sealOnVideoLane(kind: .ping, payload: payload)
@@ -135,12 +135,12 @@ extension ClientSession {
     }
 
     func notePathLatency(_ frame: Frame, from source: VideoDatagramSocket.Source) {
-        let now = DispatchTime.now()
+        let now = SessionClock.nanoseconds()
         let reported = lock.withLock { () -> Double? in
             let sequence = (try? MessageCodec.decode(PingPayload.self, from: frame.payload))?.sequence
             guard let ping = pathPingLedger.answered(sequence: sequence) else { return nil }
             pathLatency.add(
-                Double(now.uptimeNanoseconds - ping.sentAtNanoseconds) / 1_000_000,
+                Double(now - ping.sentAtNanoseconds) / 1_000_000,
                 at: Self.monotonicNow()
             )
             return pathLatency.reported
@@ -151,9 +151,9 @@ extension ClientSession {
 
     /// One datagram from the relay, opened and fed into the path a whole frame takes. Reports a change of path once, not per datagram; the note goes with the change to direct only, since falling back is the ordinary case.
     func noteDatagramPath(_ source: VideoDatagramSocket.Source) {
-        var path: DatagramPath = .relay
+        var path = PathKind.relay
         if case .peer(let host, let port) = source {
-            path = .direct
+            path = QuicAddress(host: host, port: port).map { Candidate.kind(of: $0, publicIPv4: .punched, onTailnet: false) } ?? .punched
             lock.withLock { lastPeerDatagramAt = Self.monotonicNow() }
             // The address the Mac is answering from: a NAT that moved mid-session is the ordinary case, and this end finds out.
             reportDirectPath(.open(peer: "\(host):\(port)"))
@@ -165,7 +165,7 @@ extension ClientSession {
         }
         guard changed else { return }
         emit(.path(path))
-        if path == .direct {
+        if path != .relay {
             emit(.note("The picture is coming straight from the Mac."))
         }
     }

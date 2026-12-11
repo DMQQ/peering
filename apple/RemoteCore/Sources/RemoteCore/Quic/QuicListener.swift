@@ -19,6 +19,8 @@ public final class QuicListener: @unchecked Sendable {
     private var byID: [Data: ObjectIdentifier] = [:]
     var ports: [Int32: RelayPort] = [:]
     var housekeeping: DispatchSourceTimer?
+    /// This Mac's global IPv6 addresses, each knocked from: the phone may check any of them. Refreshed by housekeeping.
+    var ownIPv6: [in6_addr] = []
     private var closed = false
 
     static let relayArrivalWindow: Duration = .seconds(30)
@@ -42,6 +44,8 @@ public final class QuicListener: @unchecked Sendable {
         var pacer: QuicPacer?
         /// The relay port each peer address was last heard through; an address absent here is answered from the listener's own socket.
         var replyVia: [QuicAddress: Int32] = [:]
+        /// The local address each peer address last sent to on the listener's own socket, so the reply comes from it.
+        var replyFrom: [QuicAddress: in6_addr] = [:]
         var lastHeard: ContinuousClock.Instant?
 
         init(connection: QuicConnection, link: QuicFrameLink, source: String) {
@@ -83,6 +87,7 @@ public final class QuicListener: @unchecked Sendable {
         self.fd = fd
         self.local = local
         self.configuration = configuration
+        PacketInfo.enable(on: fd)
         queue = DispatchQueue(label: label)
         queue.async { [self] in
             source = startReading(fd, port: nil)
@@ -150,16 +155,11 @@ public final class QuicListener: @unchecked Sendable {
         var buffer = [UInt8](repeating: 0, count: 2048)
         var touched: Set<ObjectIdentifier> = []
         while true {
-            var storage = sockaddr_storage()
-            var length = socklen_t(MemoryLayout<sockaddr_storage>.size)
-            let read = withUnsafeMutablePointer(to: &storage) { pointer in
-                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { recvfrom(descriptor, &buffer, buffer.count, MSG_DONTWAIT, $0, &length) }
-            }
-            guard read > 0 else { break }
-            let packet = Data(buffer[0..<read])
-            let from = QuicAddress(storage: storage, length: length)
+            guard let received = PacketInfo.receive(descriptor, into: &buffer) else { break }
+            let packet = Data(buffer[0..<received.count])
+            let from = received.from
             if let answer = DirectProbe.reply(to: packet) {
-                write(answer, to: from, through: descriptor)
+                write(answer, to: from, from: received.to, through: descriptor)
                 continue
             }
             guard let header = QuicConnection.header(of: packet) else { continue }
@@ -172,7 +172,7 @@ public final class QuicListener: @unchecked Sendable {
                 continue
             }
             entry.lastHeard = .now
-            noteArrival(of: entry, key: key, from: from, port: port, wasKnown: existing != nil)
+            noteArrival(of: entry, key: key, from: from, to: received.to, port: port, wasKnown: existing != nil)
             touched.insert(key)
         }
         for key in touched {
@@ -181,9 +181,10 @@ public final class QuicListener: @unchecked Sendable {
         }
     }
 
-    private func noteArrival(of entry: Entry, key: ObjectIdentifier, from: QuicAddress, port: RelayPort?, wasKnown: Bool) {
+    private func noteArrival(of entry: Entry, key: ObjectIdentifier, from: QuicAddress, to: in6_addr?, port: RelayPort?, wasKnown: Bool) {
         guard let port else {
             entry.replyVia[from] = nil
+            entry.replyFrom[from] = to
             return
         }
         entry.replyVia[from] = port.fd
@@ -262,16 +263,6 @@ public final class QuicListener: @unchecked Sendable {
         pacer.submit(entry.connection.outgoing())
         entry.link.afterFlush()
         rearmTimer(entry)
-    }
-
-    private func send(_ packet: QuicConnection.Packet, for entry: Entry) {
-        guard let viaFD = entry.replyVia[packet.destination], let port = ports[viaFD] else {
-            write(packet.bytes, to: packet.destination, through: fd)
-            return
-        }
-        // The relay forwards by the token in front; a peer reached directly through the same socket gets the packet bare.
-        let bytes = packet.destination == port.route.address ? port.route.token + packet.bytes : packet.bytes
-        write(bytes, to: packet.destination, through: port.fd)
     }
 
     private func rearmTimer(_ entry: Entry) {

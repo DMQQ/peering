@@ -23,7 +23,8 @@ extension HomeTab {
         if model.failureCause == .anotherDeviceConnected {
             return FailurePresentation(title: String(localized: "This Mac is in use"), message: detail, isRelayFailure: false)
         }
-        guard model.connectionPath == .relay else {
+        // Where the picture was, not how it was dialled: a relayed session that had moved onto the LAN did not fail at the relay.
+        guard model.sessionPath?.current == .relay else {
             return FailurePresentation(title: String(localized: "Could not connect"), message: detail, isRelayFailure: false)
         }
 

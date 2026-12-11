@@ -9,7 +9,7 @@ extension ClientSession {
         let now = Self.monotonicNow()
         var path = DirectInputRoute.Path.control
         let sealed: [Data]? = lock.withLock {
-            let open = reportedPath == .direct
+            let open = reportedPath != .relay
                 && lastPeerDatagramAt.map { now - $0 < Self.directInputFreshness } == true
             let accepts = _serverHello?.supportsDirectInput == true
             path = inputRoute.route(command, now: now, directIsOpen: open, hostAccepts: accepts)

@@ -53,12 +53,12 @@ struct ControlSilenceEvidenceTests {
 
 @Suite("When the phone is moving back to the relay")
 struct QuicDirectPathMoveTests {
-    private let relay = QuicAddress(host: "65.21.127.107", port: 30_190)!
-    private let peer = QuicAddress(host: "79.191.230.106", port: 53_110)!
+    private let relay = QuicAddress.fixture("65.21.127.107:30190")
+    private let peer = QuicAddress.fixture("79.191.230.106:53110")
     private let start = ContinuousClock.Instant.now
 
     private func onDirect() -> QuicDirectPathPolicy {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
         _ = policy.handle(.validated(local: relay, peer: peer), now: start)
         return policy
     }
@@ -76,14 +76,14 @@ struct QuicDirectPathMoveTests {
     }
 
     @Test func aSessionCarriedOntoTheRelayIsMovingUntilThePathValidates() {
-        var policy = QuicDirectPathPolicy(role: .dialer, relay: relay, startsOnRelay: false, now: start)
+        var policy = QuicDirectPathPolicy.dialer(relay: relay, startsOnRelay: false, now: start)
         #expect(policy.isMovingToRelay(now: start + .seconds(2)))
         _ = policy.handle(.validated(local: relay, peer: relay), now: start + .seconds(2))
         #expect(!policy.isMovingToRelay(now: start + .seconds(3)))
     }
 
     @Test func theMacNeverWaitsOnAMove() {
-        let policy = QuicDirectPathPolicy(role: .listener, relay: relay, startsOnRelay: false, now: start)
+        let policy = QuicDirectPathPolicy.listener(relay: relay, startsOnRelay: false, now: start)
         #expect(!policy.isMovingToRelay(now: start))
     }
 }

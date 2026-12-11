@@ -26,10 +26,11 @@ final class VideoDatagramLane: @unchecked Sendable {
     /// Kept so the outcome is logged once per change rather than per probe.
     var probeStatus: ClientSession.DirectPath = .notTried
 
-    var isDirectOpen: Bool {
+    /// The kind of the phone's direct path, nil while it goes through the relay.
+    var directKind: PathKind? {
         lock.withLock {
-            if case .open = probeStatus { return true }
-            return false
+            guard case .open(let peer) = probeStatus, let parsed = DirectCandidates.parse(peer), let address = QuicAddress(host: parsed.host, port: parsed.port) else { return nil }
+            return Candidate.kind(of: address, publicIPv4: .punched, onTailnet: false)
         }
     }
 

@@ -8,7 +8,16 @@ public enum HostEventCodes {
     }
 
     public enum Route: String, Sendable, CaseIterable {
-        case lan, relay, direct
+        case lan, relay, direct, tailnet
+
+        public init(_ path: PathKind) {
+            switch path {
+            case .lan: self = .lan
+            case .relay: self = .relay
+            case .tailnet: self = .tailnet
+            case .ipv6, .forward, .punched: self = .direct
+            }
+        }
     }
 
     public enum ErrorCode: String, Sendable, CaseIterable {

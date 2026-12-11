@@ -76,7 +76,7 @@ extension HostStatusView {
                     Text(client.name)
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
-                    Text(HostModel.badge(for: model.path(of: client)))
+                    Text(model.path(of: client).badge)
                         .font(.system(size: 9, weight: .bold))
                         .tracking(0.4)
                         .foregroundStyle(HostPalette.muted)
