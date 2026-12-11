@@ -27,6 +27,7 @@ public final class QuicDirectPath: @unchecked Sendable {
     /// What the attempt last came to, for the session's end.
     public var outcome: ClientSession.DirectPath { lock.withLock { lastOutcome } }
     var lastSilenceNote: ContinuousClock.Instant?
+    private let peerLookup: RelayPeerLookup
 
     /// `restarts` is a counter the owner bumps when the network changes.
     public init(
@@ -35,6 +36,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         role: QuicDirectPathPolicy.Role,
         videoToken: Data,
         startsOnRelay: Bool = true,
+        peerLookup: RelayPeerLookup = RelayPeerLookup(url: ProtocolInfo.relaySignallingURL),
         restarts: @escaping @Sendable () -> Int = { 0 },
         onChange: @escaping @Sendable (Change) -> Void
     ) {
@@ -43,6 +45,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         self.videoToken = videoToken
         self.restarts = restarts
         self.onChange = onChange
+        self.peerLookup = peerLookup
         policy = QuicDirectPathPolicy(role: role, relay: relay, startsOnRelay: startsOnRelay, onTailnet: HostCandidates.thisDeviceOnTailnet())
     }
 
@@ -69,7 +72,7 @@ public final class QuicDirectPath: @unchecked Sendable {
             link.onPath { [weak self] context in _ = self?.perform(actions, context) }
         }
         defer { link.clearPathEvent(installedAs: owner) }
-        let lookup = RelayPeerLookup(url: ProtocolInfo.relaySignallingURL)
+        let lookup = peerLookup
         var seenRestarts = restarts()
         while !Task.isCancelled {
             let asksRelay = await tick()

@@ -36,7 +36,7 @@ extension ClientSession {
             else { return }
 
             // Fast while there is any prospect, then slow for the rest of the session to recover a path a NAT mapping expiry took away. Each probe is sealed afresh: the counter is the AEAD nonce, so a reused probe would be discarded. Discovery repeats on the same cadence, since "no address yet" is the ordinary first answer.
-            let lookup = RelayPeerLookup(url: ProtocolInfo.relaySignallingURL)
+            let lookup = self.relayRoutes.peerLookup()
             var schedule = DirectPathSchedule()
             var seenRestarts = self.lock.withLock { self.directPathRestarts }
             while !Task.isCancelled {

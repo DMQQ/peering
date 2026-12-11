@@ -104,12 +104,6 @@ extension ClientSession {
 
     private func requestRelayAllocation(_ access: RelayAccess) async throws -> RelaySession {
         let proof = try? RelayDeviceProof.makeClientProof(clientID: clientID, identity: identity)
-        return try await RelaySignallingConnection.requestSession(
-            at: ProtocolInfo.relaySignallingURL,
-            hostID: access.hostID,
-            clientID: clientID,
-            entitlement: access.entitlement,
-            clientProof: proof
-        )
+        return try await relayRoutes.requestSession(access.hostID, clientID, access.entitlement, proof)
     }
 }

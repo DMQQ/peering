@@ -18,13 +18,7 @@ extension ClientSession {
         // Signed here, because this is where the key and the ID are both in hand. A failure to
         // sign is not a failure to connect: the relay falls back to metering the announced ID.
         let clientProof = try? RelayDeviceProof.makeClientProof(clientID: clientID, identity: identity)
-        let allocation = try await RelaySignallingConnection.requestSession(
-            at: ProtocolInfo.relaySignallingURL,
-            hostID: hostID,
-            clientID: clientID,
-            entitlement: entitlement,
-            clientProof: clientProof
-        )
+        let allocation = try await relayRoutes.requestSession(hostID, clientID, entitlement, clientProof)
         try requireCurrentAttempt(connection, generation: generation)
 
         let installed = lock.withLock { () -> Bool in

@@ -25,6 +25,7 @@ extension ClientSession {
             role: .dialer,
             videoToken: relay.videoToken,
             startsOnRelay: startsOnRelay,
+            peerLookup: relayRoutes.peerLookup(),
             restarts: { [weak self] in self?.lock.withLock { self?.directPathRestarts } ?? 0 },
             onChange: { [weak self] change in self?.apply(change) }
         )
@@ -114,6 +115,11 @@ extension ClientSession {
     }
 
     /// How to reach this Mac through the relay, for a session that began on the LAN. Set by the app at dial time; nil when the relay is not allowed.
+    var relayRoutes: RelayRoutes {
+        get { lock.withLock { _relayRoutes } }
+        set { lock.withLock { _relayRoutes = newValue } }
+    }
+
     public var relayAccess: RelayAccess? {
         get { lock.withLock { _relayAccess } }
         set { lock.withLock { _relayAccess = newValue } }

@@ -129,6 +129,7 @@ public final class ClientSession: @unchecked Sendable {
     var preparedRelay: (session: RelaySession, at: TimeInterval)?
     var preparingRelay = false
     var _relayAccess: RelayAccess?
+    var _relayRoutes = RelayRoutes.live
     /// Bumped by ``restartDirectPath()``; the probe loop restarts its schedule when it sees a new value.
     var directPathRestarts = 0
     /// The last path reported to the owner. Seeded with `.relay` since every session starts there.
