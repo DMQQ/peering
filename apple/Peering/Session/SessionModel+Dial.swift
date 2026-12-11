@@ -13,8 +13,13 @@ extension SessionModel {
         to target: ClientSession.Target,
         replacing old: MacSession?,
         timeout: TimeInterval = SessionModel.standardConnectTimeout,
-        racingRelay relay: ClientSession.Target? = nil
+        racingRelay relay: ClientSession.Target? = nil,
+        allowsTailnet: Bool = true
     ) {
+        if allowsTailnet, relay == nil, let (tailnet, relay) = tailnetRace(for: target) {
+            connect(to: tailnet, replacing: old, timeout: timeout, racingRelay: relay, allowsTailnet: false)
+            return
+        }
         CrashLog.note("dial \(Self.hostID(of: target) ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
         guard let identity, identityFailure == nil else { return }
 
@@ -74,6 +79,10 @@ extension SessionModel {
             remotePairingHostID = hostID
             // Nothing is proven to be this Mac yet, so nothing is remembered as the last Mac: a half-typed ID would be dialled again by the ladder.
             UserDefaults.standard.removeObject(forKey: Self.lastHostIDKey)
+        case .tailnet(let hostID, _, _, _):
+            session.connectionPath = .direct
+            remotePairingHostID = nil
+            UserDefaults.standard.set(hostID, forKey: Self.lastHostIDKey)
         case .address:
             session.connectionPath = .direct
             remotePairingHostID = nil
@@ -86,6 +95,7 @@ extension SessionModel {
             case .relay: Analytics.connectStarted(route: .relay, sessionRef: session.telemetry.sessionRef)
             case .relayPairing: Analytics.connectStarted(route: .pairing, sessionRef: session.telemetry.sessionRef)
             case .address: Analytics.connectStarted(route: .address, sessionRef: session.telemetry.sessionRef)
+            case .tailnet: Analytics.connectStarted(route: .tailnet, sessionRef: session.telemetry.sessionRef)
             }
         }
         // Fresh for the path this session just chose: the policy's tier is tuned per path.

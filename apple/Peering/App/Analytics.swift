@@ -101,7 +101,7 @@ enum Analytics {
     }
 
     enum Route: String {
-        case discovered, relay, pairing, address
+        case discovered, relay, pairing, address, tailnet
     }
 
     static func connectStarted(route: Route, sessionRef: String) {

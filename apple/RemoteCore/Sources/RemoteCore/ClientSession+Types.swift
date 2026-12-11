@@ -79,6 +79,8 @@ extension ClientSession {
         case hostStopped
         /// Which way the picture is now arriving, sent only when the direct path takes over or is given up; absence means the relay.
         case path(PathKind)
+        /// The addresses the Mac announced it can be reached at besides the relay, `host:port` each.
+        case hostAddresses([String])
         case directPath(DirectPath)
         /// How a move of a LAN session onto the relay ended, once per move.
         case handover(HandoverReport)
@@ -139,11 +141,14 @@ extension ClientSession {
         /// A Mac never paired with, dialled by an ID typed or scanned. A separate case because the difference is a permission: ``relay(hostID:name:entitlement:)`` is refused with no stored pin. The ID is an address, not a credential; authentication is still the six digits.
         case relayPairing(hostID: String, name: String, entitlement: RelayEntitlement)
 
+        /// A paired Mac dialled straight at its Tailscale address, no relay, with its pin required. The address is one the Mac announced in an earlier session.
+        case tailnet(hostID: String, name: String, host: String, port: UInt16)
+
         public var displayName: String {
             switch self {
             case .discovered(let host): return host.name
             case .address(let host, let port): return "\(host):\(port)"
-            case .relay(_, let name, _), .relayPairing(_, let name, _): return name
+            case .relay(_, let name, _), .relayPairing(_, let name, _), .tailnet(_, let name, _, _): return name
             }
         }
 
@@ -151,7 +156,7 @@ extension ClientSession {
         public var hostID: String? {
             switch self {
             case .discovered(let host): return host.id
-            case .relay(let hostID, _, _), .relayPairing(let hostID, _, _): return hostID
+            case .relay(let hostID, _, _), .relayPairing(let hostID, _, _), .tailnet(let hostID, _, _, _): return hostID
             case .address: return nil
             }
         }
@@ -160,7 +165,7 @@ extension ClientSession {
         var startingStage: ConnectStage {
             switch self {
             case .relay, .relayPairing: return .resolving
-            case .discovered, .address: return .connecting
+            case .discovered, .address, .tailnet: return .connecting
             }
         }
 
@@ -168,7 +173,7 @@ extension ClientSession {
         var usesRelayLane: Bool {
             switch self {
             case .relay, .relayPairing: return true
-            case .discovered, .address: return false
+            case .discovered, .address, .tailnet: return false
             }
         }
 

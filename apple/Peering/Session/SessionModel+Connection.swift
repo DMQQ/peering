@@ -163,7 +163,7 @@ extension SessionModel {
     func connectToTrustedOverRelay(hostID: String) {
         guard allowsRelay, pins.hostIDs.contains(hostID) else { return }
         pendingHostID = nil
-        connect(to: relayTarget(hostID: hostID, name: displayName(forHostID: hostID) ?? String(localized: "A Mac")))
+        connect(to: relayTarget(hostID: hostID, name: displayName(forHostID: hostID) ?? String(localized: "A Mac")), replacing: nil, allowsTailnet: false)
     }
 
     // MARK: - Quick connect

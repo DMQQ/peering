@@ -104,6 +104,7 @@ extension ClientSession {
             if case .relay(let hostID, _, _) = target { return pins.pin(for: hostID) }
             // Looked up and not insisted on: a first pairing has no pin; the handshake still checks a stored one.
             if case .relayPairing(let hostID, _, _) = target { return pins.pin(for: hostID) }
+            if case .tailnet(let hostID, _, _, _) = target { return pins.pin(for: hostID) }
             return nil
         }()
         lock.withLock {
@@ -137,6 +138,15 @@ extension ClientSession {
                     throw ClientConnection.Failure.transport("\(host) is not an address this phone can reach.")
                 }
                 try await connection.connectQuic(to: address, relay: nil, identity: identity, pinnedServerKey: nil, timeout: timeout)
+            case .tailnet(let hostID, _, let host, let port):
+                // Never without the pin: this route skips the relay, so the key is the only proof it reached this Mac.
+                guard let pinned else {
+                    throw pins.isUnreadable ? Failure.pinsUnreadable : Failure.noPinOnFile(hostID: hostID)
+                }
+                guard let address = QuicAddress.resolve(host: host, port: port) else {
+                    throw ClientConnection.Failure.transport("\(host) is not an address this phone can reach.")
+                }
+                try await connection.connectQuic(to: address, relay: nil, identity: identity, pinnedServerKey: pinned, timeout: timeout)
             case .relay(let hostID, _, let entitlement):
                 guard let pin = pins.pin(for: hostID) else {
                     throw pins.isUnreadable ? Failure.pinsUnreadable : Failure.noPinOnFile(hostID: hostID)

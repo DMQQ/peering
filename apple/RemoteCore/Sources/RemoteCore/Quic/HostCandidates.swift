@@ -47,7 +47,12 @@ public enum HostCandidates {
         address.interface.hasPrefix("utun") && AddressScope.isInTailnetRange(address.host)
     }
 
-    static func thisDeviceOnTailnet(_ addresses: [InterfaceAddress] = interfaceAddresses()) -> Bool {
+    /// Whether this device has a Tailscale tunnel up right now.
+    public static func thisDeviceOnTailnet() -> Bool {
+        thisDeviceOnTailnet(interfaceAddresses())
+    }
+
+    static func thisDeviceOnTailnet(_ addresses: [InterfaceAddress]) -> Bool {
         addresses.contains(where: isTailscaleTunnel)
     }
 

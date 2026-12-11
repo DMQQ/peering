@@ -110,6 +110,7 @@ extension ClientSession {
             return quicDirectPath
         }
         mover?.announced(candidates)
+        emit(.hostAddresses(candidates.addresses))
     }
 
     /// How to reach this Mac through the relay, for a session that began on the LAN. Set by the app at dial time; nil when the relay is not allowed.

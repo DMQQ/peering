@@ -25,4 +25,20 @@ struct DialRacePolicyTests {
     @Test func nothingWinsBeforeAnythingIsReady() {
         #expect(DialRacePolicy.winner(ready: [], failed: [], relayReadyFor: nil) == nil)
     }
+
+    @Test func aTailscaleDialWinsLikeTheLAN() {
+        #expect(DialRacePolicy.winner(ready: [.direct, .relay], failed: [], relayReadyFor: 0.3) == .direct)
+    }
+
+    @Test func aReadyRelayWaitsForATailscaleDialStillDialling() {
+        #expect(DialRacePolicy.winner(ready: [.relay], failed: [], relayReadyFor: 0.1) == nil)
+    }
+
+    @Test func aReadyRelayWinsAtOnceWhenTheTailscaleDialFailed() {
+        #expect(DialRacePolicy.winner(ready: [.relay], failed: [.direct], relayReadyFor: 0) == .relay)
+    }
+
+    @Test func aTailscaleDialStillWinsWhenTheRelayRefused() {
+        #expect(DialRacePolicy.winner(ready: [.direct], failed: [.relay], relayReadyFor: nil) == .direct)
+    }
 }

@@ -71,6 +71,14 @@ extension HomeTab {
                     }
                     .disabled(!model.allowsRelay || model.isBusy)
 
+                    Button {
+                        model.connectToTrustedOverTailscale(hostID: hostID)
+                    } label: {
+                        Label("Connect via Tailscale", systemImage: "point.3.connected.trianglepath.dotted")
+                    }
+                    // Only with Tailscale up on this phone and an address the Mac announced in an earlier session.
+                    .disabled(!model.canConnectOverTailscale(hostID: hostID) || model.isBusy)
+
                     // Drawn whatever the Mac's state: dropping it for a Mac with no address on file hid it in exactly the state the feature exists for.
                     let wakeRefusal = wakeRefusalReason(hostID: hostID, reach: reach)
                     Button {

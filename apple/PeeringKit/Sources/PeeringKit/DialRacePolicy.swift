@@ -1,6 +1,6 @@
 import Foundation
 
-/// Who wins a dial that tries the Mac's own network and the relay together.
+/// Who wins a dial that tries a free route (the Mac's own network, or its Tailscale address) and the relay together.
 ///
 /// The relay used to win by being first to answer, and a Mac on Wi-Fi that was slow to wake or to finish its handshake lost by a few hundred milliseconds. The session then sat on a metered relay in another country, and the handover back only runs before a first picture arrives.
 public enum DialRacePolicy {
@@ -17,9 +17,11 @@ public enum DialRacePolicy {
         failed: Set<ConnectionPath>,
         relayReadyFor: TimeInterval?
     ) -> ConnectionPath? {
+        // The free routes: the Mac's own network, or its Tailscale address dialled directly.
         if ready.contains(.lan) { return .lan }
+        if ready.contains(.direct) { return .direct }
         guard ready.contains(.relay), let waited = relayReadyFor else { return nil }
-        if failed.contains(.lan) || waited >= lanGrace { return .relay }
+        if failed.contains(.lan) || failed.contains(.direct) || waited >= lanGrace { return .relay }
         return nil
     }
 }

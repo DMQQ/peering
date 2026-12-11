@@ -124,7 +124,7 @@ extension SessionModel {
     static func hostID(of target: ClientSession.Target) -> String? {
         switch target {
         case .discovered(let host): return host.id
-        case .relay(let hostID, _, _), .relayPairing(let hostID, _, _): return hostID
+        case .relay(let hostID, _, _), .relayPairing(let hostID, _, _), .tailnet(let hostID, _, _, _): return hostID
         case .address: return nil
         }
     }
