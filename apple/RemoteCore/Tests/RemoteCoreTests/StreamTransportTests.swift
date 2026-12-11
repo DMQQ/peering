@@ -32,13 +32,17 @@ private final class Duplex: @unchecked Sendable {
 
     private func hooks(toB: Bool) -> StreamTransport.Hooks {
         StreamTransport.Hooks(
-            sendOnControl: { [unowned self] payload in (toB ? b : a).receive(payload) },
-            sendOnLane: { [unowned self] payload in
-                guard !dropLane else { return }
+            // Weak: a transport's queue can run a send after the test let go of the pair, and `unowned` crashed CI there.
+            sendOnControl: { [weak self] payload in self.map { (toB ? $0.b : $0.a).receive(payload) } },
+            sendOnLane: { [weak self] payload in
+                guard let self, !dropLane else { return }
                 (toB ? b : a).receive(payload)
             },
-            laneIsLive: { [unowned self] in laneLive },
-            deliver: { [unowned self] frame in lock.withLock { if toB { _atA.append(frame) } else { _atB.append(frame) } } },
+            laneIsLive: { [weak self] in self?.laneLive ?? false },
+            deliver: { [weak self] frame in
+                guard let self else { return }
+                lock.withLock { if toB { _atA.append(frame) } else { _atB.append(frame) } }
+            },
             fail: { _ in }
         )
     }
