@@ -1,10 +1,10 @@
 import PeeringKit
 import SwiftUI
 
-/// Where the finger is on the pad, and when the pointer last moved. A class of its own so the dock's body does not read it: a view that did was rebuilt on every sample of a 120 Hz drag, and the pointer stuttered behind it.
+/// Where the fingers are on the pad, and when the pointer last moved. A class of its own so the dock's body does not read it: a view that did was rebuilt on every sample of a 120 Hz drag, and the pointer stuttered behind it.
 @Observable
 final class RemoteDockTouch {
-    var point: CGPoint?
+    var points: [CGPoint] = []
     @ObservationIgnored var lastMoveAt = Date.distantPast
 }
 
@@ -14,7 +14,7 @@ struct RemoteDockTouchField: View {
     let ripple: RemoteDockRipple?
 
     var body: some View {
-        RemoteDockDotField(touch: touch.point, ripple: ripple)
+        RemoteDockDotField(touches: touch.points, ripple: ripple)
     }
 }
 

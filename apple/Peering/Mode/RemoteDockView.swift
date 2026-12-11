@@ -27,7 +27,7 @@ struct RemoteDockView: View {
         .background(ColorPalette.backdrop.ignoresSafeArea())
         // A report lags the moves just sent, so adopting it mid-swipe snapped the pointer back. Only a move made on the Mac while the pad is idle is adopted.
         .onChange(of: model.hostPointer, initial: true) { _, reported in
-            guard touch.point == nil, Date.now.timeIntervalSince(touch.lastMoveAt) > 0.5 else { return }
+            guard touch.points.isEmpty, Date.now.timeIntervalSince(touch.lastMoveAt) > 0.5 else { return }
             engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)
         }
         .onDisappear {
@@ -159,7 +159,7 @@ struct RemoteDockView: View {
             onScroll: { run(engineBox.engine.scroll(dx: $0.width, dy: $0.height)) },
             onDragBegin: { run(engineBox.engine.beginDrag()) },
             onDragEnd: { run(engineBox.engine.endDrag()) },
-            onTouch: { touch.point = $0 },
+            onTouch: { touch.points = $0 },
             onPress: { ripple = RemoteDockRipple(point: $0, start: .now) },
             onSwipe: swiped
         )

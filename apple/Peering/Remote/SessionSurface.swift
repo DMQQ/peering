@@ -65,7 +65,7 @@ struct SessionSurface: View {
     @State var speedBadge: String?
     @State var pointerPadSize = CGSize.zero
     @State var isPointerPadDragging = false
-    @State var pointerPadTouch: CGPoint?
+    @State var pointerPadTouches: [CGPoint] = []
     @State var pointerPadRipple: RemoteDockRipple?
     @AppStorage(PreferenceKeys.pointerControl) var pointerControl = PointerControl.joystick
     @State var speedBadgeTask: Task<Void, Never>?
@@ -165,6 +165,10 @@ struct SessionSurface: View {
             keyboardOverlap = overlap > 220 ? overlap : 0
         }
         .onChange(of: showsKeyboardBar) { _, shown in if !shown { liftPictureForKeyboard(false) } }
+        // The trackpad sheet covers the picture as the keyboard does, so it lifts it the same way.
+        .onChange(of: openPanel == .trackpad ? chromeFrames[.panel]?.minY : nil) { _, top in
+            if let top, top > 0 { liftPictureForKeyboard(true, coveredFrom: top) } else if !showsKeyboardBar { liftPictureForKeyboard(false) }
+        }
         .onChange(of: keyboardBarTop) { _, top in
             if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
         }

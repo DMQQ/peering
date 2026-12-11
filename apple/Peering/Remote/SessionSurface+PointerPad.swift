@@ -3,12 +3,12 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    static let pointerPadHeight: CGFloat = 200
+    static let pointerPadHeight: CGFloat = 260
 
     var pointerPad: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return ZStack {
-            RemoteDockDotField(touch: pointerPadTouch, ripple: pointerPadRipple)
+            RemoteDockDotField(touches: pointerPadTouches, ripple: pointerPadRipple)
             RemoteDockPad(actions: pointerPadActions)
         }
         .clipShape(shape)
@@ -37,7 +37,7 @@ extension SessionSurface {
                 isPointerPadDragging = false
                 model.send(.mouseUp(button: .left))
             },
-            onTouch: { pointerPadTouch = $0 },
+            onTouch: { pointerPadTouches = $0 },
             onPress: { pointerPadRipple = RemoteDockRipple(point: $0, start: .now) },
             onSwipe: { swipe in
                 for command in swipe.commands(spaces: model.catalog?.spaceInfo) { model.send(command) }

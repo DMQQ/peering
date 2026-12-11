@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The pad's texture: a field of small dots under a slow drifting swell, which bulge and brighten around the finger and send a ripple out where a touch lands.
+/// The pad's texture: a field of small dots under a slow drifting swell, which bulge and brighten around each finger and send a ripple out where a touch lands.
 struct RemoteDockDotField: View {
-    let touch: CGPoint?
+    let touches: [CGPoint]
     /// Where the latest touch landed and when; each new one sends a ring out.
     let ripple: RemoteDockRipple?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,10 +41,9 @@ struct RemoteDockDotField: View {
         }
     }
 
-    /// 1 under the finger, falling smoothly to 0 at `reach`.
+    /// 1 under a finger, falling smoothly to 0 at `reach` from the nearest one.
     private func closeness(of point: CGPoint) -> CGFloat {
-        guard let touch else { return 0 }
-        return Self.falloff(hypot(point.x - touch.x, point.y - touch.y), width: Self.reach)
+        touches.map { Self.falloff(hypot(point.x - $0.x, point.y - $0.y), width: Self.reach) }.max() ?? 0
     }
 
     /// A ring travelling out from where the last touch landed, fading as it goes.

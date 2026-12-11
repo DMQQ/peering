@@ -2,7 +2,7 @@ import PeeringKit
 import SwiftUI
 import UIKit
 
-/// What the pad reports. Moves are fractions of the pad's own size since the last report; `onTouch` is where the finger is, in points, or nil once it lifts.
+/// What the pad reports. Moves are fractions of the pad's own size since the last report; `onTouch` is where every finger is, in points, and empty once they lift.
 struct RemoteDockPadActions {
     var onMove: (CGSize) -> Void
     var onTap: () -> Void
@@ -10,7 +10,7 @@ struct RemoteDockPadActions {
     var onScroll: (CGSize) -> Void
     var onDragBegin: () -> Void
     var onDragEnd: () -> Void
-    var onTouch: (CGPoint?) -> Void
+    var onTouch: ([CGPoint]) -> Void
     /// A tap, where it landed: the ripple answers taps only, not the start of a drag.
     var onPress: (CGPoint) -> Void
     var onSwipe: (TrackpadSwipe) -> Void
@@ -95,14 +95,27 @@ struct RemoteDockPad: UIViewRepresentable {
             case .began, .changed:
                 let delta = recognizer.translation(in: recognizer.view)
                 recognizer.setTranslation(.zero, in: recognizer.view)
-                actions.onTouch(recognizer.location(in: recognizer.view))
+                actions.onTouch(fingers(of: recognizer))
                 if let move = fraction(delta, in: recognizer.view) { actions.onMove(move) }
             default:
-                actions.onTouch(nil)
+                actions.onTouch([])
+            }
+        }
+
+        private func fingers(of recognizer: UIGestureRecognizer) -> [CGPoint] {
+            (0..<recognizer.numberOfTouches).map { recognizer.location(ofTouch: $0, in: recognizer.view) }
+        }
+
+        /// Scrolls and swipes show their fingers too, so the pad answers two and three fingers as it does one.
+        private func showFingers(of recognizer: UIGestureRecognizer) {
+            switch recognizer.state {
+            case .began, .changed: actions.onTouch(fingers(of: recognizer))
+            default: actions.onTouch([])
             }
         }
 
         @objc func scrolled(_ recognizer: UIPanGestureRecognizer) {
+            showFingers(of: recognizer)
             guard recognizer.state == .changed else { return }
             let delta = intended(recognizer.translation(in: recognizer.view), in: recognizer.view)
             recognizer.setTranslation(.zero, in: recognizer.view)
@@ -115,6 +128,7 @@ struct RemoteDockPad: UIViewRepresentable {
         }
 
         @objc func swiped(_ recognizer: UIPanGestureRecognizer) {
+            showFingers(of: recognizer)
             guard recognizer.state == .ended else { return }
             let travel = intended(recognizer.translation(in: recognizer.view), in: recognizer.view)
             guard let swipe = TrackpadSwipe(dx: travel.x, dy: travel.y) else { return }
@@ -128,15 +142,15 @@ struct RemoteDockPad: UIViewRepresentable {
             switch recognizer.state {
             case .began:
                 lastHoldPoint = point
-                actions.onTouch(point)
+                actions.onTouch([point])
                 actions.onDragBegin()
             case .changed:
                 let delta = CGPoint(x: point.x - lastHoldPoint.x, y: point.y - lastHoldPoint.y)
                 lastHoldPoint = point
-                actions.onTouch(point)
+                actions.onTouch([point])
                 if let move = fraction(delta, in: recognizer.view) { actions.onMove(move) }
             case .ended, .cancelled, .failed:
-                actions.onTouch(nil)
+                actions.onTouch([])
                 actions.onDragEnd()
             default:
                 break

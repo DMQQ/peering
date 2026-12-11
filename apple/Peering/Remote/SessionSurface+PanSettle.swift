@@ -10,7 +10,9 @@ extension SessionSurface {
     }
 
     /// The picture moves up into the space above the keyboard bar while the keyboard is open, and back by the same amount when it closes.
-    func liftPictureForKeyboard(_ keyboardShown: Bool) {
+    /// `coveredFrom` is where something other than the keyboard bar starts covering the picture, such as the trackpad sheet.
+    func liftPictureForKeyboard(_ keyboardShown: Bool, coveredFrom: CGFloat? = nil) {
+        let visibleBottom = coveredFrom ?? keyboardBarTop
         let unliftedY = pan.height + keyboardLiftApplied
         guard keyboardShown else {
             guard keyboardLiftApplied > 0 else { return }
@@ -25,7 +27,7 @@ extension SessionSurface {
                 pixelSize: model.capturePixelSize,
                 effectiveZoom: effectiveZoom,
                 topInset: SceneInsets.shared.top,
-                visibleBottom: keyboardBarTop
+                visibleBottom: visibleBottom
             )
         } else {
             lift = CanvasViewport.zoomedKeyboardLift(
@@ -33,7 +35,7 @@ extension SessionSurface {
                 pixelSize: model.capturePixelSize,
                 effectiveZoom: effectiveZoom,
                 panY: unliftedY,
-                visibleBottom: keyboardBarTop
+                visibleBottom: visibleBottom
             )
         }
         keyboardLiftApplied = lift
