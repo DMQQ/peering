@@ -17,7 +17,7 @@ extension QuicDirectPath {
             case .echo:
                 // Several a second at first: the answer that starts a probe is what shows in the log.
                 break
-            case .askRelay, .probe, .knock:
+            case .askRelay, .probe, .knock, .recheckCandidates:
                 directPathLog.info("(\(roleName, privacy: .public)) \(Self.text(action), privacy: .public)")
             case .refreshRelayBinding:
                 directPathLog.info("(\(roleName, privacy: .public)) refreshing the relay route")
@@ -90,6 +90,7 @@ extension QuicDirectPath {
         case .verdictDue: "the direct attempt has run out of time"
         case .onPath(let path): "now on the \(path)"
         case .renewRelay: "asking for a new relay route"
+        case .recheckCandidates: "checking this end's own addresses"
         }
     }
 }

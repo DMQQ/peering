@@ -113,6 +113,8 @@ public final class ClientSession: @unchecked Sendable {
     var quicDirectPath: QuicDirectPath?
     /// Where the Mac said it can be reached on its own network, kept for a mover started later (a session carried onto the relay).
     var announcedCandidates: DirectCandidates?
+    /// What this phone last told the Mac about its own addresses.
+    var sentCandidates: [String]?
     /// Set while a LAN session is being carried onto the relay, so a second network change does not start another.
     var carryingOver = false
     /// When the last carry-over began; a move in progress gets a window before silence counts against the session.

@@ -43,12 +43,18 @@ extension ClientSession {
     }
 
     /// Tells the Mac this phone's global IPv6 addresses so it can knock toward them: ICE's host candidates. Sent once ready and again with every new mover, which follows a network change, so the Mac's list replaces the stale one. Only to a Mac that said it reads them.
-    func announceHostCandidates() {
+    /// `onlyIfChanged` is for the periodic recheck: a new mover always sends, since the Mac drops its list with the old path.
+    func announceHostCandidates(onlyIfChanged: Bool = false) {
         guard isReady,
               lock.withLock({ _serverHello?.acceptsClientCandidates == true && quicDirectPath != nil }),
-              let link = connection()?.quic, let port = link.localPort,
-              let payload = try? MessageCodec.encode(DirectCandidates(addresses: HostCandidates.current(port: port, includeLocal: false)))
+              let link = connection()?.quic, let port = link.localPort
         else { return }
+        let addresses = HostCandidates.current(port: port, includeLocal: false)
+        let unchanged = lock.withLock { () -> Bool in
+            defer { sentCandidates = addresses }
+            return sentCandidates == addresses
+        }
+        guard !(onlyIfChanged && unchanged), let payload = try? MessageCodec.encode(DirectCandidates(addresses: addresses)) else { return }
         link.send(Frame(kind: .directCandidates, payload: payload))
     }
 
@@ -60,6 +66,8 @@ extension ClientSession {
             reportDirectPath(lock.withLock { reportedDirectPath }.verdict())
         case .probeRefused(let spareIDs):
             emit(.directProbeRefused(spareIDs: spareIDs))
+        case .recheckCandidates:
+            announceHostCandidates(onlyIfChanged: true)
         case .renewRelay:
             clientSessionLog.notice("path: asking the relay for a new route")
             carryOverToRelay(trigger: nil)

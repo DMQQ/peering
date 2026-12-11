@@ -20,6 +20,8 @@ public struct QuicDirectPathPolicy: Sendable {
         case onPath(ClientSession.DatagramPath)
         /// The phone's network changed: the owner asks the relay for a new route and starts a new mover on it.
         case renewRelay
+        /// Time to see whether this end's own addresses changed and, if so, tell the peer again.
+        case recheckCandidates
     }
 
     /// A direct path this long without a single packet is gone (a NAT mapping expired, a network went): back to the relay, whose route is kept warm for this.
@@ -36,6 +38,8 @@ public struct QuicDirectPathPolicy: Sendable {
     static let probeCooldownAfterFailure: Duration = .seconds(60)
     /// quiche refused a probe (no spare id yet, usually): asked again after this, not every tick.
     static let probeRetryAfterRefusal: Duration = .seconds(1)
+    /// Temporary IPv6 addresses rotate about daily without any network change, and the new one is where packets leave from.
+    static let candidateRecheckInterval: Duration = .seconds(60)
 
     public let role: Role
     public let relay: QuicAddress
@@ -46,6 +50,7 @@ public struct QuicDirectPathPolicy: Sendable {
     private var announced: [QuicAddress] = []
     public private(set) var direct: QuicAddress?
     private var lastRefresh: ContinuousClock.Instant
+    private var lastCandidateCheck: ContinuousClock.Instant
     private var verdictGiven = false
     /// A session carried over from the LAN: the relay path is probed and moved to before anything else.
     private var relayPending: Bool
@@ -67,6 +72,7 @@ public struct QuicDirectPathPolicy: Sendable {
         relayPending = role == .dialer && !startsOnRelay
         schedule = DirectPathSchedule(now: now)
         lastRefresh = now
+        lastCandidateCheck = now
         startedAt = now
     }
 
@@ -108,6 +114,10 @@ public struct QuicDirectPathPolicy: Sendable {
         if now - lastRefresh >= Self.relayRefreshInterval, direct.map(Self.isLocal) != true {
             lastRefresh = now
             actions.append(.refreshRelayBinding)
+        }
+        if now - lastCandidateCheck >= Self.candidateRecheckInterval {
+            lastCandidateCheck = now
+            actions.append(.recheckCandidates)
         }
         return actions
     }

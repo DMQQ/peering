@@ -18,7 +18,8 @@ public enum HostCandidates {
     static let perFamilyLimit = 4
 
     /// Local addresses first, then global IPv6, then Tailscale ones, in the order paths rank. `includeLocal` is for the Mac, whose private and Tailscale addresses are paths for the phone to try; the phone's are no use to a Mac that only knocks.
-    public static func select(from addresses: [InterfaceAddress], port: UInt16, includeLocal: Bool) -> [String] {
+    /// `sendingFrom` goes first among the global ones: the peer's firewall and its echo match only the address a packet came from, and with several temporary addresses listed the one in use can be past the limit.
+    public static func select(from addresses: [InterfaceAddress], port: UInt16, includeLocal: Bool, sendingFrom: String? = nil) -> [String] {
         var local: [String] = []
         var global: [String] = []
         var tailnet: [String] = []
@@ -36,11 +37,34 @@ public enum HostCandidates {
             default: continue
             }
         }
+        if let sendingFrom, let index = global.firstIndex(of: "\(sendingFrom):\(port)") {
+            global.insert(global.remove(at: index), at: 0)
+        }
         return [local, global, tailnet].flatMap { $0.prefix(perFamilyLimit) }
     }
 
     public static func current(port: UInt16, includeLocal: Bool) -> [String] {
-        select(from: interfaceAddresses(), port: port, includeLocal: includeLocal)
+        select(from: interfaceAddresses(), port: port, includeLocal: includeLocal, sendingFrom: ipv6SendingAddress())
+    }
+
+    /// Where this device's packets to the internet leave from: on macOS and iOS its newest temporary address (`net.inet6.ip6.prefer_tempaddr`), not the stable one. A UDP connect only asks the routing table; nothing is sent.
+    static func ipv6SendingAddress() -> String? {
+        let fd = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        guard let probe = QuicAddress(host: "2001:4860:4860::8888", port: 443) else { return nil }
+        let connected = probe.withSockaddr { pointer, length in connect(fd, pointer, length) }
+        guard connected == 0 else { return nil }
+        var own = sockaddr_in6()
+        var length = socklen_t(MemoryLayout<sockaddr_in6>.size)
+        var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+        let named = withUnsafeMutablePointer(to: &own) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { address in
+                getsockname(fd, address, &length) == 0 && getnameinfo(address, length, &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0
+            }
+        }
+        guard named else { return nil }
+        return String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
     }
 
     static func interfaceAddresses() -> [InterfaceAddress] {

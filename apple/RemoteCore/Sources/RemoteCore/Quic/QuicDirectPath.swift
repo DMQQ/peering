@@ -9,6 +9,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         case verdictDue
         case onPath(ClientSession.DatagramPath)
         case renewRelay
+        case recheckCandidates
         /// quiche refused a probe; once per mover, with the peer's ids left.
         case probeRefused(spareIDs: Int)
     }
@@ -161,6 +162,7 @@ public final class QuicDirectPath: @unchecked Sendable {
             case .verdictDue: onChange(.verdictDue)
             case .onPath(let path): onChange(.onPath(path))
             case .renewRelay: onChange(.renewRelay)
+            case .recheckCandidates: onChange(.recheckCandidates)
             }
         }
         return asksRelay

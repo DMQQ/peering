@@ -22,6 +22,8 @@ final class HostServer: @unchecked Sendable {
     var quicPeers: [ObjectIdentifier: WeakPeer] = [:]
     /// Offers the sessions this Mac's new addresses when its network changes.
     private var candidateObserver: NetworkChangeObserver?
+    /// On `queue`: what the sessions were last told about this Mac's addresses.
+    var lastAnnouncedCandidates: [String] = []
 
     /// Ends sessions whose client has stopped answering, so a dead connection cannot outlive it.
     var reaper: DispatchSourceTimer?

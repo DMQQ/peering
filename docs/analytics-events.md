@@ -92,7 +92,7 @@ Once per relayed session, when the phone's attempt at a path straight to the Mac
 | `interface` | the phone's network: `wifi`, `cellular`, `wired`, `other`, `none` |
 | `path` | where the picture was arriving: `RELAY`, `DIRECT`, `LAN` |
 | `peer_family` | `ipv4`, `ipv6`, `tailnet` (the Mac's Tailscale address); absent when there was no address |
-| `nat_mapping` | how the phone's NAT maps a UDP socket, from two public STUN servers: `easy` (one public port for every destination, so punching works), `hard` (a port per destination), `open` (no NAT), `no_ipv4`, `unknown`. Absent until measured on this network |
+| `nat_mapping` | how the phone's NAT maps a UDP socket, from two public STUN servers: `easy` (one public port for every destination, so punching works), `hard` (a port per destination), `address_varies` (each server saw a different public IP: a carrier pool, the hardest case), `open` (no NAT), `no_ipv4`, `unknown`. Absent until measured on this network |
 | `nat_port_delta` | `hard` only: the second server's port minus the first's, clamped to ±1000. Small steps mean nearby ports are worth knocking on |
 | `session_ref` | as above, so the Mac's `host_session_ended` for the same session can be matched |
 

@@ -10,6 +10,8 @@ public enum NATMapping: Sendable, Equatable {
     case open
     case easy
     case hard(portDelta: Int)
+    /// Each server saw a different public address: a carrier pool that picks one per destination, so the address the relay saw is not the one the peer would reach, and no port guess helps.
+    case addressVaries
 
     /// From the two servers' answers (nil where one did not answer) and this device's own addresses.
     public static func classify(answers: [(host: String, port: UInt16)?], ownAddresses: Set<String>) -> NATMapping {
@@ -18,6 +20,7 @@ public enum NATMapping: Sendable, Equatable {
         if ownAddresses.contains(first.host) { return .open }
         guard heard.count >= 2 else { return .unknown }
         let second = heard[1]
+        if first.host != second.host { return .addressVaries }
         return first.port == second.port ? .easy : .hard(portDelta: Int(second.port) - Int(first.port))
     }
 
@@ -28,6 +31,7 @@ public enum NATMapping: Sendable, Equatable {
         case .open: "open"
         case .easy: "easy"
         case .hard: "hard"
+        case .addressVaries: "address_varies"
         }
     }
 

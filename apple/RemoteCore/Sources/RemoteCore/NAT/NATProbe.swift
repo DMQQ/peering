@@ -10,7 +10,11 @@ public enum NATProbe {
     }
 
     static func runBlocking(timeout: TimeInterval) -> NATMapping {
-        let destinations = servers.compactMap { resolveIPv4(host: $0.host, port: $0.port) }
+        ask(servers.compactMap { resolveIPv4(host: $0.host, port: $0.port) }, timeout: timeout)
+    }
+
+    /// One socket asks each of `destinations` in turn.
+    static func ask(_ destinations: [sockaddr_in], timeout: TimeInterval) -> NATMapping {
         guard !destinations.isEmpty else { return .unknown }
         let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
         guard fd >= 0 else { return .unknown }

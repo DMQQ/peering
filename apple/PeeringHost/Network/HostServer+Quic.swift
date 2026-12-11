@@ -64,6 +64,15 @@ extension HostServer {
     }
 
     /// This Mac's network changed: every authorized session hears its new addresses, which replace the old ones.
+    /// From a session's periodic recheck: only a changed list is worth sending, and every session hears it.
+    func announceCandidatesIfChanged() {
+        guard let port = quicListener?.localPort else { return }
+        let current = HostCandidates.current(port: port, includeLocal: true)
+        guard current != lastAnnouncedCandidates else { return }
+        lastAnnouncedCandidates = current
+        announceCandidatesAgain()
+    }
+
     func announceCandidatesAgain() {
         for peer in quicPeers.values.compactMap(\.peer) where connections.isAuthorized(key: peer.peerPublicKey) {
             if let link = peer.quic { announceCandidates(on: link) }
@@ -72,7 +81,7 @@ extension HostServer {
 
     /// The Mac knocks so its NAT lets the phone's probes in, and follows the phone onto whichever path validates.
     private func directPath(for link: QuicFrameLink, route: QuicEndpoint.RelayRoute) -> QuicDirectPath {
-        QuicDirectPath(link: link, relay: route.address, role: .listener, videoToken: route.token) { change in
+        QuicDirectPath(link: link, relay: route.address, role: .listener, videoToken: route.token) { [weak self] change in
             switch change {
             case .onPath(let path):
                 quicLog.notice("the session moved to the \(String(describing: path), privacy: .public) path")
@@ -80,6 +89,8 @@ extension HostServer {
                 quicLog.notice("direct path: \(outcome.summary, privacy: .public)")
             case .verdictDue:
                 quicLog.notice("direct path: no answer within \(Int(ClientSession.DirectPath.verdictAfter), privacy: .public) seconds")
+            case .recheckCandidates:
+                self?.queue.async { self?.announceCandidatesIfChanged() }
             case .renewRelay, .probeRefused:
                 break
             }
