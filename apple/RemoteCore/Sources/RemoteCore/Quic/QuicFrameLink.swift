@@ -195,10 +195,10 @@ public final class QuicFrameLink: @unchecked Sendable {
     /// Lets what was sent before it leave first, up to ``closeDrainLimit``, then sends the close at once and reports it here.
     /// A fixed 0.2 s cancel lost the last frames (the phone's "forget me" among them) on a slow link: once a close is queued quiche emits only the close.
     public func close(reason: String = "closed") {
-        let session = lock.withLock { session }
+        let current = lock.withLock { () -> QuicSession? in self.session }
         carrier.queue.async { [self] in
-            guard let session else { return closed() }
-            drainThenClose(session, reason: reason, deadline: .now + Self.closeDrainLimit, graceUntil: nil)
+            guard let current else { return closed() }
+            drainThenClose(current, reason: reason, deadline: .now + Self.closeDrainLimit, graceUntil: nil)
         }
     }
 
