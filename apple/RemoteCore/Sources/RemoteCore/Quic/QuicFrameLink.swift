@@ -157,8 +157,8 @@ public final class QuicFrameLink: @unchecked Sendable {
     /// `completion` runs once quiche has taken the frame (see ``QuicSession/send(_:completion:)``), or with an error if the link closes first.
     public func send(_ frame: Frame, completion: QuicSession.Completion? = nil) {
         let session = lock.withLock { () -> QuicSession? in
-            if session == nil { early.append((frame, completion)) }
-            return session
+            if self.session == nil { early.append((frame, completion)) }
+            return self.session
         }
         guard let session else { return }
         session.send(frame, completion: completion)
@@ -285,7 +285,7 @@ public final class QuicFrameLink: @unchecked Sendable {
             _onClose = nil
             _onFrame = nil
             _onEstablished = nil
-            return (handler, session, held)
+            return (handler, self.session, held)
         } ?? (nil, nil, [])
         let error = QuicFrameLink.Closed()
         session?.failWaiting(error)
