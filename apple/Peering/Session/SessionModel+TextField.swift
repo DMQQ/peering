@@ -9,9 +9,13 @@ import os
 
 extension SessionModel {
     /// The keyboard goes with the window: whatever field it was typing into is closing, and a manually opened keyboard gets no blur to follow.
+    /// A window shown on its own is left for the main display at once: the Mac's last frame of it otherwise stayed on screen as if it were still open.
     func closeWindow(_ windowID: UInt32) {
         showKeyboard = false
         send(.performWindowAction(windowID: windowID, action: .close))
+        if activeSourceID == CaptureSource.window(windowID).stableID, let display = catalog?.displays.first?.source {
+            selectSource(display)
+        }
     }
 
     func textFocusChanged(_ focus: TextFocus) {
