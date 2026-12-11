@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use tokio::task::{Id, JoinSet};
 
@@ -87,6 +88,21 @@ impl Supervisor {
     }
 }
 
+/// Runs a task the relay can live without, starting it again whenever it panics or returns, so it
+/// never ends the process the way a supervised task does. Never resolves.
+pub async fn restart_forever<F, Fut>(name: &'static str, delay: Duration, mut start: F)
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = ()> + Send + 'static,
+{
+    loop {
+        let outcome = tokio::spawn(start()).await;
+        let panicked = outcome.is_err_and(|error| error.is_panic());
+        tracing::error!(task = name, panicked, "a non-essential task stopped; restarting it");
+        tokio::time::sleep(delay).await;
+    }
+}
+
 /// Resolves on ctrl-c or, where there is one, SIGTERM, which is what `systemctl stop` sends.
 pub async fn shutdown_requested() {
     #[cfg(unix)]
@@ -109,7 +125,7 @@ pub async fn shutdown_requested() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
+    use std::sync::atomic::AtomicUsize;
 
     #[tokio::test]
     async fn a_panicking_task_is_reported_by_name_and_marks_health_failing() {
@@ -144,5 +160,31 @@ mod tests {
         assert!(health.failing().is_empty());
         let waited = tokio::time::timeout(Duration::from_millis(50), supervisor.next_exit()).await;
         assert!(waited.is_err(), "nothing has exited");
+    }
+
+    #[tokio::test]
+    async fn a_restarted_task_that_panics_is_started_again_and_never_ends_the_supervisor() {
+        let health = Arc::new(Health::default());
+        let mut supervisor = Supervisor::new(Arc::clone(&health));
+        let starts = Arc::new(AtomicUsize::new(0));
+        let counted = Arc::clone(&starts);
+        supervisor.spawn(
+            "web",
+            restart_forever("web", Duration::from_millis(1), move || {
+                let attempt = counted.fetch_add(1, Ordering::SeqCst);
+                async move {
+                    match attempt {
+                        0 => panic!("site handler bug"),
+                        1 => {}
+                        _ => std::future::pending().await,
+                    }
+                }
+            }),
+        );
+
+        let waited = tokio::time::timeout(Duration::from_millis(300), supervisor.next_exit()).await;
+        assert!(waited.is_err(), "neither the panic nor the return ended the supervised task");
+        assert_eq!(starts.load(Ordering::SeqCst), 3, "started after a panic and after a return");
+        assert!(health.failing().is_empty());
     }
 }

@@ -16,15 +16,14 @@
 //! spend its time on that.
 
 use std::collections::HashMap;
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
-use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tracing::warn;
+
+use crate::append_log::{self, LogFile, NotQueued, Schema, Writer, WriterHandle};
 
 /// Seconds a client has used in one window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,8 +51,7 @@ struct UsageLine {
 /// the next charge.
 pub(crate) const COMPACT_BYTES: u64 = 4 * 1024 * 1024;
 
-/// Charges queued for the writer before new ones are left out of the file (they still count in
-/// memory).
+/// Charges queued for the writer before new ones wait in the overflow.
 const QUEUE_DEPTH: usize = 8192;
 const MAX_BATCH: usize = 512;
 /// The writer's copy of the totals. Twice the tracker's own ceiling, because it is trimmed less often.
@@ -86,38 +84,33 @@ impl Backoff {
 
 /// The file and the totals it should hold. Lives on the writer thread only.
 struct UsageLog {
-    path: PathBuf,
-    /// Absent when the last attempt to replace or reopen the file failed.
-    file: Option<File>,
-    /// Bytes in the file, so compaction can be decided without asking the filesystem.
-    written: u64,
+    file: LogFile,
     totals: Totals,
     full_reported: bool,
     reopen: Backoff,
     compaction: Backoff,
 }
 
-struct Charge {
+pub(crate) struct Charge {
     client_id: String,
     window: u64,
     secs: u64,
 }
 
+impl Schema for UsageLog {
+    type Entry = Charge;
+    fn apply(&mut self, batch: Vec<Charge>) {
+        self.apply_at(&batch, Instant::now());
+    }
+}
+
 impl UsageLog {
-    /// Opens the log and reads back what it already held. The parent directory is created if it
-    /// is missing: the likeliest reason a configured path does not exist yet is that the operator
-    /// has just written the line into the environment file.
+    /// Opens the log and reads back what it already held.
     fn open(path: PathBuf, now_window: u64) -> io::Result<(Self, Totals)> {
-        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
-            fs::create_dir_all(parent)?;
-        }
+        append_log::prepare_dir(&path)?;
         let usage = Self::replay(&path, now_window)?;
-        let file = OpenOptions::new().create(true).append(true).open(&path)?;
-        let written = file.metadata().map(|m| m.len()).unwrap_or(0);
         let log = Self {
-            path,
-            file: Some(file),
-            written,
+            file: LogFile::open(path)?,
             totals: usage.clone(),
             full_reported: false,
             reopen: Backoff::default(),
@@ -131,26 +124,11 @@ impl UsageLog {
     /// **Only the newest window survives**, and a window more than one day ahead of `now_window`
     /// is not the newest, it is a clock that jumped forward when the line was written. Believing it
     /// would discard every real window below it and the relay would give the day away.
-    ///
-    /// A line that will not parse is skipped rather than made fatal.
     fn replay(path: &Path, now_window: u64) -> io::Result<Totals> {
-        let text = match fs::read_to_string(path) {
-            Ok(text) => text,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(HashMap::new()),
-            Err(error) => return Err(error),
-        };
-
         let ceiling = now_window.saturating_add(1);
-        let mut newest = 0u64;
-        let mut entries = Vec::new();
-        for line in text.lines() {
-            let Ok(entry) = serde_json::from_str::<UsageLine>(line) else { continue };
-            if entry.w > ceiling {
-                continue;
-            }
-            newest = newest.max(entry.w);
-            entries.push(entry);
-        }
+        let entries: Vec<UsageLine> =
+            append_log::read_records::<UsageLine>(path)?.into_iter().filter(|entry| entry.w <= ceiling).collect();
+        let newest = entries.iter().map(|entry| entry.w).max().unwrap_or(0);
 
         let mut usage = Totals::new();
         for entry in entries.into_iter().filter(|entry| entry.w == newest) {
@@ -162,7 +140,7 @@ impl UsageLog {
 
     /// Takes a batch: updates the totals, then gets the batch onto the disk with one `fsync`, or
     /// leaves it in the totals for a later rewrite when the file cannot take it.
-    fn apply(&mut self, batch: &[Charge], now: Instant) {
+    fn apply_at(&mut self, batch: &[Charge], now: Instant) {
         let Some(window) = batch.iter().map(|charge| charge.window).max() else { return };
         let mut accepted = Vec::with_capacity(batch.len());
         for charge in batch {
@@ -180,7 +158,7 @@ impl UsageLog {
             accepted.push(charge);
         }
 
-        if self.file.is_none() {
+        if !self.file.is_open() {
             if self.reopen.ready(now) {
                 match self.rewrite(window) {
                     Ok(()) => self.reopen.succeeded(),
@@ -193,9 +171,10 @@ impl UsageLog {
             return;
         }
 
-        if let Err(error) = self.append(&accepted) {
+        let lines = accepted.iter().map(|charge| UsageLine { c: charge.client_id.clone(), w: charge.window, s: charge.secs });
+        if let Err(error) = append_log::encode_lines(lines).and_then(|text| self.file.append(&text)) {
             warn!(%error, "could not write to the usage log; charges are kept in memory and it will be rewritten");
-            self.file = None;
+            self.file.close();
             self.reopen.failed(now);
             return;
         }
@@ -209,25 +188,6 @@ impl UsageLog {
                 }
             }
         }
-    }
-
-    fn append(&mut self, batch: &[&Charge]) -> io::Result<()> {
-        let Some(file) = self.file.as_mut() else { return Ok(()) };
-        let mut text = String::new();
-        for charge in batch {
-            let line = serde_json::to_string(&UsageLine {
-                c: charge.client_id.clone(),
-                w: charge.window,
-                s: charge.secs,
-            })
-            .map_err(io::Error::other)?;
-            text.push_str(&line);
-            text.push('\n');
-        }
-        file.write_all(text.as_bytes())?;
-        file.sync_data()?;
-        self.written += text.len() as u64;
-        Ok(())
     }
 
     /// A new id past the cap is refused outright, after dropping ids from older windows: the
@@ -248,10 +208,10 @@ impl UsageLog {
     }
 
     fn needs_compaction(&self, window: u64) -> bool {
-        if self.written < COMPACT_BYTES {
+        if self.file.written() < COMPACT_BYTES {
             return false;
         }
-        self.written >= 2 * Self::compacted_size(&self.totals, window)
+        self.file.written() >= 2 * Self::compacted_size(&self.totals, window)
     }
 
     /// What the file would weigh after a rewrite, near enough to decide with. The id is counted at
@@ -265,124 +225,95 @@ impl UsageLog {
             .sum()
     }
 
-    /// Replaces the file with one line per client for `window`, through a temporary file and a
-    /// rename so a crash leaves the old log whole.
-    ///
-    /// After the rename the old handle points at an unlinked file, where appends succeed and are
-    /// never seen again, so the handle is dropped before the file is reopened: a failed reopen
-    /// must leave no handle rather than that one.
+    /// Replaces the file with one line per client for `window`.
     fn rewrite(&mut self, window: u64) -> io::Result<()> {
-        let mut body = String::new();
-        for (client_id, usage) in &self.totals {
-            if usage.window != window || usage.seconds == 0 {
-                continue;
-            }
-            let line = serde_json::to_string(&UsageLine { c: client_id.clone(), w: window, s: usage.seconds })
-                .map_err(io::Error::other)?;
-            body.push_str(&line);
-            body.push('\n');
-        }
-
-        let temporary = self.path.with_extension("log.tmp");
-        if let Err(error) = fs::write(&temporary, &body).and_then(|()| fs::rename(&temporary, &self.path)) {
-            let _ = fs::remove_file(&temporary);
-            return Err(error);
-        }
-        self.file = None;
-        let file = OpenOptions::new().create(true).append(true).open(&self.path)?;
-        self.written = file.metadata().map(|m| m.len()).unwrap_or(body.len() as u64);
-        self.file = Some(file);
-        Ok(())
-    }
-}
-
-enum Message {
-    Charge(Charge),
-    Flush(SyncSender<()>),
-    Shutdown,
-}
-
-fn run(mut log: UsageLog, messages: Receiver<Message>) {
-    loop {
-        let Ok(first) = messages.recv() else { return };
-        let mut charges = Vec::new();
-        let mut flushes = Vec::new();
-        let mut stop = false;
-        let mut next = Some(first);
-        while let Some(message) = next.take() {
-            match message {
-                Message::Charge(charge) => charges.push(charge),
-                Message::Flush(reply) => flushes.push(reply),
-                Message::Shutdown => {
-                    stop = true;
-                    break;
-                }
-            }
-            if charges.len() < MAX_BATCH {
-                next = messages.try_recv().ok();
-            }
-        }
-        log.apply(&charges, Instant::now());
-        for reply in flushes {
-            let _ = reply.send(());
-        }
-        if stop {
-            return;
-        }
+        let lines = self
+            .totals
+            .iter()
+            .filter(|(_, usage)| usage.window == window && usage.seconds > 0)
+            .map(|(client_id, usage)| UsageLine { c: client_id.clone(), w: window, s: usage.seconds });
+        let body = append_log::encode_lines(lines)?;
+        self.file.replace(&body)
     }
 }
 
 /// The metering path's end of the writer. Dropping it drains the queue and joins the thread.
+///
+/// A charge the queue has no room for is coalesced into `overflow` and sent with the next charge
+/// or flush, so a burst costs nothing on disk unless the process dies before the queue drains.
 pub(crate) struct UsageLogWriter {
-    queue: SyncSender<Message>,
-    thread: Option<JoinHandle<()>>,
+    writer: Writer<Charge>,
+    overflow: HashMap<(String, u64), u64>,
 }
 
-/// A way to wait for the writer without borrowing the tracker's lock.
-pub(crate) struct Flusher(SyncSender<Message>);
+/// A way to wait for the writer without borrowing the tracker's lock. Carries the overflow out
+/// with it, so a flush puts every charge made so far on disk.
+pub(crate) struct Flusher {
+    handle: WriterHandle<Charge>,
+    pending: Vec<Charge>,
+}
 
 impl Flusher {
-    pub fn flush(&self) {
-        let (reply, done) = mpsc::sync_channel(1);
-        if self.0.send(Message::Flush(reply)).is_ok() {
-            let _ = done.recv();
+    pub fn flush(self) {
+        for charge in self.pending {
+            if !self.handle.append_blocking(charge) {
+                return;
+            }
         }
+        self.handle.flush();
     }
 }
 
 impl UsageLogWriter {
     pub fn open(path: PathBuf, now_window: u64) -> io::Result<(Self, Totals)> {
+        Self::open_with_depth(path, now_window, QUEUE_DEPTH)
+    }
+
+    fn open_with_depth(path: PathBuf, now_window: u64, depth: usize) -> io::Result<(Self, Totals)> {
         let (log, usage) = UsageLog::open(path, now_window)?;
-        let (queue, messages) = mpsc::sync_channel(QUEUE_DEPTH);
-        let thread = thread::Builder::new()
-            .name("usage-log".into())
-            .spawn(move || run(log, messages))?;
-        Ok((Self { queue, thread: Some(thread) }, usage))
+        let writer = Writer::spawn("usage-log", depth, MAX_BATCH, log)?;
+        Ok((Self { writer, overflow: HashMap::new() }, usage))
     }
 
-    /// Queues a charge. False when the queue is full, in which case the charge is in memory only.
-    pub fn charge(&self, client_id: &str, window: u64, secs: u64) -> bool {
-        let charge = Charge { client_id: client_id.to_owned(), window, secs };
-        !matches!(self.queue.try_send(Message::Charge(charge)), Err(TrySendError::Full(_)))
-    }
-
-    pub fn flusher(&self) -> Flusher {
-        Flusher(self.queue.clone())
-    }
-}
-
-impl Drop for UsageLogWriter {
-    fn drop(&mut self) {
-        let _ = self.queue.send(Message::Shutdown);
-        if let Some(thread) = self.thread.take() {
-            let _ = thread.join();
+    /// Queues a charge. False when it had to wait in the overflow (or was refused because the
+    /// overflow is full), in which case it is not on its way to the disk yet.
+    pub fn charge(&mut self, client_id: &str, window: u64, secs: u64) -> bool {
+        let backlog: Vec<_> = self.overflow.drain().collect();
+        let mut queued = true;
+        for ((client_id, window), secs) in backlog {
+            queued &= self.queue_or_hold(Charge { client_id, window, secs });
         }
+        queued & self.queue_or_hold(Charge { client_id: client_id.to_owned(), window, secs })
+    }
+
+    fn queue_or_hold(&mut self, charge: Charge) -> bool {
+        let charge = match self.writer.try_append(charge) {
+            Ok(()) => return true,
+            Err(NotQueued::Stopped) => return false,
+            Err(NotQueued::Full(charge)) => charge,
+        };
+        let key = (charge.client_id, charge.window);
+        if self.overflow.len() < MAX_MIRRORED_CLIENTS || self.overflow.contains_key(&key) {
+            let held = self.overflow.entry(key).or_insert(0);
+            *held = held.saturating_add(charge.secs);
+        }
+        false
+    }
+
+    pub fn flusher(&mut self) -> Flusher {
+        let pending = self
+            .overflow
+            .drain()
+            .map(|((client_id, window), secs)| Charge { client_id, window, secs })
+            .collect();
+        Flusher { handle: self.writer.handle(), pending }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     const WINDOW: u64 = 20_000;
 
@@ -404,7 +335,7 @@ mod tests {
     fn a_batch_is_written_in_one_go_and_replays() {
         let path = scratch("batch");
         let (mut log, _) = UsageLog::open(path.clone(), WINDOW).unwrap();
-        log.apply(&[charge("a", 5), charge("a", 7), charge("b", 1)], Instant::now());
+        log.apply_at(&[charge("a", 5), charge("a", 7), charge("b", 1)], Instant::now());
         let usage = read_back(&path);
         assert_eq!(usage["a"], WindowUsage { window: WINDOW, seconds: 12 });
         assert_eq!(usage["b"], WindowUsage { window: WINDOW, seconds: 1 });
@@ -438,17 +369,17 @@ mod tests {
         let path = scratch("reopen");
         let (mut log, _) = UsageLog::open(path.clone(), WINDOW).unwrap();
         let start = Instant::now();
-        log.apply(&[charge("a", 5)], start);
+        log.apply_at(&[charge("a", 5)], start);
 
-        log.file = None;
+        log.file.close();
         log.reopen.failed(start);
-        log.apply(&[charge("a", 10)], start + Duration::from_secs(1));
-        assert!(log.file.is_none(), "inside the delay no reopen is attempted");
+        log.apply_at(&[charge("a", 10)], start + Duration::from_secs(1));
+        assert!(!log.file.is_open(), "inside the delay no reopen is attempted");
         assert_eq!(log.totals["a"].seconds, 15, "and the charge is still counted");
         assert_eq!(read_back(&path)["a"].seconds, 5, "though the file does not have it yet");
 
-        log.apply(&[charge("a", 1)], start + BACKOFF_FIRST + Duration::from_secs(1));
-        assert!(log.file.is_some());
+        log.apply_at(&[charge("a", 1)], start + BACKOFF_FIRST + Duration::from_secs(1));
+        assert!(log.file.is_open());
         assert_eq!(read_back(&path)["a"].seconds, 16, "the rewrite carries everything the file missed");
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
@@ -458,18 +389,18 @@ mod tests {
         let path = scratch("compactfail");
         let (mut log, _) = UsageLog::open(path.clone(), WINDOW).unwrap();
         fs::create_dir(path.with_extension("log.tmp")).unwrap();
-        log.written = COMPACT_BYTES + 1;
+        log.file.set_written(COMPACT_BYTES + 1);
         let start = Instant::now();
-        log.apply(&[charge("a", 5)], start);
-        assert!(log.file.is_some(), "the old file is still the one being appended to");
+        log.apply_at(&[charge("a", 5)], start);
+        assert!(log.file.is_open(), "the old file is still the one being appended to");
         assert!(!log.compaction.ready(start + Duration::from_secs(1)));
 
         fs::remove_dir(path.with_extension("log.tmp")).unwrap();
-        log.apply(&[charge("a", 5)], start + Duration::from_secs(2));
-        assert!(log.written > COMPACT_BYTES, "no rewrite was tried inside the delay");
+        log.apply_at(&[charge("a", 5)], start + Duration::from_secs(2));
+        assert!(log.file.written() > COMPACT_BYTES, "no rewrite was tried inside the delay");
 
-        log.apply(&[charge("a", 5)], start + BACKOFF_FIRST + Duration::from_secs(1));
-        assert!(log.written < COMPACT_BYTES, "after the delay the rewrite runs");
+        log.apply_at(&[charge("a", 5)], start + BACKOFF_FIRST + Duration::from_secs(1));
+        assert!(log.file.written() < COMPACT_BYTES, "after the delay the rewrite runs");
         assert_eq!(read_back(&path)["a"].seconds, 15);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
@@ -500,7 +431,7 @@ mod tests {
             log.totals.insert(format!("{i:-<200}"), WindowUsage { window: WINDOW, seconds: 60 });
         }
         assert!(UsageLog::compacted_size(&log.totals, WINDOW) > COMPACT_BYTES);
-        log.written = COMPACT_BYTES + 1;
+        log.file.set_written(COMPACT_BYTES + 1);
         assert!(!log.needs_compaction(WINDOW));
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
@@ -513,7 +444,7 @@ mod tests {
         for i in 0..1_000 {
             log.totals.insert(format!("yesterday-{i}"), WindowUsage { window: WINDOW - 1, seconds: 3_600 });
         }
-        log.written = COMPACT_BYTES + 1;
+        log.file.set_written(COMPACT_BYTES + 1);
         assert!(log.needs_compaction(WINDOW));
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
@@ -521,7 +452,7 @@ mod tests {
     #[test]
     fn the_writer_thread_drains_its_queue_when_dropped() {
         let path = scratch("drain");
-        let (writer, _) = UsageLogWriter::open(path.clone(), WINDOW).unwrap();
+        let (mut writer, _) = UsageLogWriter::open(path.clone(), WINDOW).unwrap();
         for _ in 0..100 {
             assert!(writer.charge("phone", WINDOW, 2));
         }
@@ -533,7 +464,7 @@ mod tests {
     #[test]
     fn flush_waits_until_earlier_charges_are_on_disk() {
         let path = scratch("flush");
-        let (writer, _) = UsageLogWriter::open(path.clone(), WINDOW).unwrap();
+        let (mut writer, _) = UsageLogWriter::open(path.clone(), WINDOW).unwrap();
         writer.charge("phone", WINDOW, 9);
         writer.flusher().flush();
         assert_eq!(read_back(&path)["phone"].seconds, 9);
@@ -547,7 +478,7 @@ mod tests {
         for n in 0..MAX_MIRRORED_CLIENTS {
             log.totals.insert(format!("filler-{n}"), WindowUsage { window: WINDOW, seconds: 1 });
         }
-        log.apply(&[charge("newcomer", 5), charge("filler-0", 9)], Instant::now());
+        log.apply_at(&[charge("newcomer", 5), charge("filler-0", 9)], Instant::now());
         assert!(!log.totals.contains_key("newcomer"));
         assert_eq!(log.totals.len(), MAX_MIRRORED_CLIENTS);
         assert_eq!(log.totals["filler-0"].seconds, 10, "an id already tracked is still charged");
@@ -564,8 +495,34 @@ mod tests {
         for n in 0..MAX_MIRRORED_CLIENTS {
             log.totals.insert(format!("old-{n}"), WindowUsage { window: WINDOW - 1, seconds: 1 });
         }
-        log.apply(&[charge("newcomer", 5)], Instant::now());
+        log.apply_at(&[charge("newcomer", 5)], Instant::now());
         assert_eq!(log.totals["newcomer"].seconds, 5);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn a_file_in_the_current_format_replays() {
+        let path = scratch("format");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let text = format!(
+            "{{\"c\":\"phone\",\"w\":{WINDOW},\"s\":15}}\n{{\"c\":\"phone\",\"w\":{WINDOW},\"s\":30}}\n{{\"c\":\"\\u0001host\\u0001mac\",\"w\":{WINDOW},\"s\":45}}\n"
+        );
+        fs::write(&path, text).unwrap();
+        let usage = read_back(&path);
+        assert_eq!(usage["phone"].seconds, 45);
+        assert_eq!(usage["\u{1}host\u{1}mac"].seconds, 45);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn charges_a_full_queue_could_not_take_still_reach_the_file_on_flush() {
+        let path = scratch("overflow");
+        let (mut writer, _) = UsageLogWriter::open_with_depth(path.clone(), WINDOW, 1).unwrap();
+        for _ in 0..500 {
+            writer.charge("phone", WINDOW, 2);
+        }
+        writer.flusher().flush();
+        assert_eq!(read_back(&path)["phone"].seconds, 1000);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 }

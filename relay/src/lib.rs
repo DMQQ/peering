@@ -32,6 +32,7 @@
 //! keep this process too stupid to break it.
 
 pub mod activity;
+mod append_log;
 pub mod apns;
 pub mod apns_policy;
 pub mod client_ip;
@@ -53,6 +54,7 @@ pub mod session;
 pub mod signalling;
 pub mod stats;
 pub mod storekit;
+pub mod stores;
 pub mod supervise;
 pub mod tcp_relay;
 pub mod udp_relay;

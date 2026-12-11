@@ -42,6 +42,9 @@ use tracing::{debug, info, warn};
 use crate::limits::PeerLimiter;
 use crate::supervise::Health;
 
+mod admission;
+use admission::Admission;
+
 /// The largest request head that will be read: request line and headers together.
 ///
 /// A browser sends a few hundred bytes for a page like this one. The limit exists so that a client
@@ -64,12 +67,12 @@ const MAX_CONNECTIONS: usize = 1024;
 /// own accept loops behave that way: a transient error — a file descriptor limit reached, a
 /// connection reset between the kernel accepting it and this process hearing about it — is not a
 /// reason to stop serving.
-pub async fn serve(listener: TcpListener, root: Arc<PathBuf>, health: Arc<Health>, limiter: Arc<PeerLimiter>) {
+pub async fn serve(listener: Arc<TcpListener>, root: Arc<PathBuf>, health: Arc<Health>, limiter: Arc<PeerLimiter>) {
     serve_capped(listener, root, health, limiter, MAX_CONNECTIONS).await
 }
 
 async fn serve_capped(
-    listener: TcpListener,
+    listener: Arc<TcpListener>,
     root: Arc<PathBuf>,
     health: Arc<Health>,
     limiter: Arc<PeerLimiter>,
@@ -83,17 +86,19 @@ async fn serve_capped(
                     debug!("refused a web connection: the site is at its limit");
                     continue;
                 };
-                let Some(ip_permit) = limiter.admit_web(peer.ip()) else {
+                let admission = admission::at_accept(&limiter, peer.ip());
+                if matches!(admission, Admission::Refused) {
                     debug!("refused a web connection: this address is at its limit");
                     continue;
-                };
+                }
                 let root = Arc::clone(&root);
                 let health = Arc::clone(&health);
+                let limiter = Arc::clone(&limiter);
                 tokio::spawn(async move {
-                    if let Err(error) = connection(stream, &root, &health).await {
+                    if let Err(error) = connection(stream, &root, &health, &limiter, admission).await {
                         debug!(%error, "web connection ended");
                     }
-                    drop((permit, ip_permit));
+                    drop(permit);
                 });
             }
             Err(error) => {
@@ -105,7 +110,13 @@ async fn serve_capped(
 }
 
 /// One connection: as many requests as it wants to make, until it stops or goes quiet.
-async fn connection(mut stream: TcpStream, root: &Path, health: &Health) -> std::io::Result<()> {
+async fn connection(
+    mut stream: TcpStream,
+    root: &Path,
+    health: &Health,
+    limiter: &Arc<PeerLimiter>,
+    mut admission: Admission,
+) -> std::io::Result<()> {
     // The same reasoning as the control relay's: without this every response waits on Nagle, and
     // a page made of seven small files pays for it seven times.
     let _ = stream.set_nodelay(true);
@@ -134,6 +145,15 @@ async fn connection(mut stream: TcpStream, root: &Path, health: &Health) -> std:
 
         let head = String::from_utf8_lossy(&buffer[..head_len]).into_owned();
         buffer.drain(..head_len);
+
+        if let Admission::Deferred(peer) = admission {
+            let Some(permit) = admission::after_head(limiter, peer, &head) else {
+                debug!("refused a web request: this client is at its limit");
+                let response = Response::text(429, "Too many connections from this address.");
+                return write_response(&mut stream, response, false, true).await;
+            };
+            admission = Admission::Admitted { _held: permit };
+        }
 
         let parsed = request_line(&head);
         let head_only = matches!(parsed.map(|(method, _, _)| method), Some("HEAD"));
@@ -369,6 +389,7 @@ fn reason_for(status: u16) -> &'static str {
         404 => "Not Found",
         405 => "Method Not Allowed",
         416 => "Range Not Satisfiable",
+        429 => "Too Many Requests",
         431 => "Request Header Fields Too Large",
         505 => "HTTP Version Not Supported",
         _ => "Internal Server Error",
@@ -805,7 +826,7 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap();
         let limiter = Arc::new(PeerLimiter::default());
-        tokio::spawn(serve_capped(listener, Arc::new(PathBuf::from("/nope")), Arc::new(Health::default()), limiter, 1));
+        tokio::spawn(serve_capped(Arc::new(listener), Arc::new(PathBuf::from("/nope")), Arc::new(Health::default()), limiter, 1));
 
         let _held = TcpStream::connect(address).await.unwrap();
         tokio::time::sleep(Duration::from_millis(50)).await;

@@ -91,14 +91,26 @@ pub async fn bind_forwarder(
     routes: Arc<VideoRoutes>,
     idle_ttl: Duration,
 ) -> std::io::Result<(SocketAddr, impl std::future::Future<Output = ()> + Send + 'static)> {
-    let socket = UdpSocket::bind(bind).await?;
+    let receiver = std::net::UdpSocket::bind(bind)?;
+    receiver.set_nonblocking(true)?;
+    // Sends never await: a full send buffer drops that one datagram (video already tolerates loss)
+    // instead of stalling every session's forwarding behind it. Not tokio's `try_send_to`, which
+    // refuses to send until the reactor has reported the socket writable.
+    let sender = receiver.try_clone()?;
+    let socket = UdpSocket::from_std(receiver)?;
     let bound = socket.local_addr()?;
-    Ok((bound, forward(socket, routes, idle_ttl)))
+    Ok((bound, forward(socket, sender, routes, idle_ttl)))
 }
 
-async fn forward(socket: UdpSocket, routes: Arc<VideoRoutes>, idle_ttl: Duration) {
+/// Sends one forwarded payload without waiting. False when it was dropped.
+fn send_or_drop(sender: &std::net::UdpSocket, payload: &[u8], peer: SocketAddr) -> bool {
+    sender.send_to(payload, peer).is_ok()
+}
+
+async fn forward(socket: UdpSocket, sender: std::net::UdpSocket, routes: Arc<VideoRoutes>, idle_ttl: Duration) {
     let mut buf = vec![0u8; MAX_DATAGRAM];
     let mut dropped: u64 = 0;
+    let mut unsent: u64 = 0;
 
     // Expiry has a clock of its own rather than riding on the socket falling silent. The old
     // per-session socket was read by nobody but its own session, so silence meant *that* session
@@ -122,7 +134,11 @@ async fn forward(socket: UdpSocket, routes: Arc<VideoRoutes>, idle_ttl: Duration
                 } else if dropped > 0 {
                     debug!(dropped, "video datagrams arrived that no bound session claims");
                 }
+                if unsent > 0 {
+                    debug!(unsent, "video datagrams dropped because the socket could not take them at once");
+                }
                 dropped = 0;
+                unsent = 0;
             }
 
             received = socket.recv_from(&mut buf) => match received {
@@ -175,7 +191,9 @@ async fn forward(socket: UdpSocket, routes: Arc<VideoRoutes>, idle_ttl: Duration
                         // the two ends' business, and a datagram that is not a whole number of
                         // anything is still a datagram they may have meant.
                         Routed::Peer(peer) => {
-                            let _ = socket.send_to(&packet[PREFIX_LEN..], peer).await;
+                            if !send_or_drop(&sender, &packet[PREFIX_LEN..], peer) {
+                                unsent += 1;
+                            }
                         }
                     }
                 }
@@ -536,5 +554,15 @@ mod tests {
             .await
             .expect("an explicit port should bind");
         assert_eq!(bound, taken, "an explicit port is used as given");
+    }
+
+    #[tokio::test]
+    async fn a_send_that_cannot_happen_at_once_is_dropped_without_waiting() {
+        let sender = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        sender.set_nonblocking(true).unwrap();
+        let peer = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        assert!(send_or_drop(&sender, b"frame", peer.local_addr().unwrap()));
+        let unroutable: SocketAddr = "[::1]:9".parse().unwrap();
+        assert!(!send_or_drop(&sender, b"frame", unroutable), "an IPv4 socket cannot reach an IPv6 peer");
     }
 }

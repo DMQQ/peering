@@ -127,4 +127,9 @@ impl HostRegistry {
     pub fn flush_bindings(&self) {
         self.bindings.flush();
     }
+
+    #[cfg(test)]
+    pub(crate) fn device_bindings(&self) -> &DeviceBindings {
+        &self.bindings
+    }
 }

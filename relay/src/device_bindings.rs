@@ -22,13 +22,11 @@
 //! the TLS handshake. A registration this file lets through still cannot be connected to.
 
 use std::collections::HashMap;
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, SyncSender, TrySendError};
 use std::sync::Mutex;
-use std::thread::JoinHandle;
 
+use crate::append_log::{self, LogFile, NotQueued, Schema, Writer};
 use serde::{Deserialize, Serialize};
 use tracing::warn;
 
@@ -69,22 +67,45 @@ pub enum Binding {
     Refused(&'static str),
 }
 
-enum Job {
-    Append { device_id: String, public_key: String },
-    Flush(SyncSender<()>),
+/// The writer thread's side: the file, and the bindings it should hold for compaction.
+struct BindingsLog {
+    file: LogFile,
+    bindings: HashMap<String, String>,
+    lines: usize,
 }
 
-/// The thread that owns the file, so a registration never waits on the disk.
-struct Writer {
-    jobs: Mutex<Option<SyncSender<Job>>>,
-    thread: Mutex<Option<JoinHandle<()>>>,
+impl Schema for BindingsLog {
+    type Entry = BindingLine;
+    fn apply(&mut self, batch: Vec<BindingLine>) {
+        let written = append_log::encode_lines(&batch).and_then(|text| {
+            if !self.file.is_open() {
+                self.file.reopen()?;
+            }
+            self.file.append(&text)
+        });
+        let count = batch.len();
+        for line in batch {
+            self.bindings.insert(line.d, line.k);
+        }
+        if let Err(error) = written {
+            warn!(%error, "could not record a device binding; it will not survive a restart");
+            return;
+        }
+        self.lines += count;
+        if self.lines > self.bindings.len() * 2 + COMPACT_SLACK {
+            match DeviceBindings::compact(&mut self.file, &self.bindings) {
+                Ok(()) => self.lines = self.bindings.len(),
+                Err(error) => warn!(%error, "could not compact the device binding store"),
+            }
+        }
+    }
 }
 
 pub struct DeviceBindings {
     inner: Mutex<HashMap<String, String>>,
     max_entries: usize,
     /// Absent when no path was configured, which is a relay that forgets on restart.
-    writer: Option<Writer>,
+    writer: Option<Writer<BindingLine>>,
 }
 
 /// A store with nothing in it and nowhere to write, which is what `HostRegistry::new` builds and
@@ -99,63 +120,43 @@ impl Default for DeviceBindings {
     }
 }
 
-impl Drop for DeviceBindings {
-    fn drop(&mut self) {
-        let Some(writer) = &self.writer else { return };
-        writer.jobs.lock().unwrap_or_else(|e| e.into_inner()).take();
-        if let Some(thread) = writer.thread.lock().unwrap_or_else(|e| e.into_inner()).take() {
-            let _ = thread.join();
-        }
-    }
-}
-
 impl DeviceBindings {
     pub fn new(path: Option<PathBuf>) -> (Self, Option<io::Error>) {
         Self::with_limit(path, DEFAULT_MAX_BINDINGS)
     }
 
     pub fn with_limit(path: Option<PathBuf>, max_entries: usize) -> (Self, Option<io::Error>) {
-        let mut bindings = Self::default();
-        bindings.max_entries = max_entries;
+        let mut bindings = Self { max_entries, ..Self::default() };
         let Some(path) = path else { return (bindings, None) };
 
         // The directory is made first, because the likeliest reason a configured path does not
         // exist is that the operator has just written the line into the environment file and
         // not yet created what it points at. Without this the store silently never records
         // anything, which looks exactly like a store that works until the next restart.
-        let loaded = Self::prepare(&path).and_then(|_| Self::replay(&path));
+        let loaded = append_log::prepare_dir(&path).and_then(|()| Self::replay(&path));
         let (map, lines) = match loaded {
             Ok(loaded) => loaded,
             Err(error) => return (bindings, Some(error)),
         };
+        let mut file = LogFile::closed(path);
         if lines > map.len()
-            && let Err(error) = Self::compact(&path, &map)
+            && let Err(error) = Self::compact(&mut file, &map)
         {
             warn!(%error, "could not compact the device binding store");
+        }
+        if !file.is_open() {
+            let _ = file.reopen();
         }
 
         *bindings.inner.get_mut().unwrap_or_else(|e| e.into_inner()) = map.clone();
         let lines = lines.min(map.len());
-        let (jobs, queue) = mpsc::sync_channel(QUEUE_DEPTH);
-        let spawned = std::thread::Builder::new()
-            .name("device-bindings".into())
-            .spawn(move || Self::write_loop(&path, map, lines, queue));
-        match spawned {
-            Ok(thread) => {
-                bindings.writer = Some(Writer {
-                    jobs: Mutex::new(Some(jobs)),
-                    thread: Mutex::new(Some(thread)),
-                });
+        let log = BindingsLog { file, bindings: map, lines };
+        match Writer::spawn("device-bindings", QUEUE_DEPTH, QUEUE_DEPTH, log) {
+            Ok(writer) => {
+                bindings.writer = Some(writer);
                 (bindings, None)
             }
             Err(error) => (bindings, Some(error)),
-        }
-    }
-
-    fn prepare(path: &Path) -> io::Result<()> {
-        match path.parent().filter(|p| !p.as_os_str().is_empty()) {
-            Some(parent) => fs::create_dir_all(parent),
-            None => Ok(()),
         }
     }
 
@@ -166,96 +167,19 @@ impl DeviceBindings {
     /// the store back into the state the re-bind had just replaced, so a Mac that re-minted its
     /// key would work until the relay restarted and then be refused again by its own history.
     fn replay(path: &Path) -> io::Result<(HashMap<String, String>, usize)> {
-        let text = match fs::read_to_string(path) {
-            Ok(text) => text,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok((HashMap::new(), 0)),
-            Err(error) => return Err(error),
-        };
-
-        let mut bindings = HashMap::new();
-        let mut lines = 0;
-        for line in text.lines() {
-            let Ok(entry) = serde_json::from_str::<BindingLine>(line) else { continue };
-            bindings.insert(entry.d, entry.k);
-            lines += 1;
-        }
+        let records = append_log::read_records::<BindingLine>(path)?;
+        let lines = records.len();
+        let bindings = records.into_iter().map(|entry| (entry.d, entry.k)).collect();
         Ok((bindings, lines))
     }
 
-    /// Rewrites the file as one line per id, through a temporary file so a crash mid-way leaves the
-    /// old one in place.
-    fn compact(path: &Path, bindings: &HashMap<String, String>) -> io::Result<()> {
-        let mut text = String::new();
-        for (device_id, public_key) in bindings {
-            let line = serde_json::to_string(&BindingLine {
-                d: device_id.clone(),
-                k: public_key.clone(),
-            })
-            .map_err(io::Error::other)?;
-            text.push_str(&line);
-            text.push('\n');
-        }
-        let mut scratch = path.as_os_str().to_owned();
-        scratch.push(".tmp");
-        let scratch = PathBuf::from(scratch);
-        let mut file = File::create(&scratch)?;
-        file.write_all(text.as_bytes())?;
-        file.sync_all()?;
-        fs::rename(&scratch, path)
-    }
-
-    fn open_for_append(path: &Path) -> io::Result<File> {
-        OpenOptions::new().create(true).append(true).open(path)
-    }
-
-    fn write_loop(
-        path: &Path,
-        mut bindings: HashMap<String, String>,
-        mut lines: usize,
-        queue: mpsc::Receiver<Job>,
-    ) {
-        let mut file = Self::open_for_append(path).ok();
-        while let Ok(job) = queue.recv() {
-            let (device_id, public_key) = match job {
-                Job::Flush(done) => {
-                    let _ = done.send(());
-                    continue;
-                }
-                Job::Append { device_id, public_key } => (device_id, public_key),
-            };
-            bindings.insert(device_id.clone(), public_key.clone());
-
-            let written = (|| {
-                let mut line = serde_json::to_string(&BindingLine { d: device_id, k: public_key })
-                    .map_err(io::Error::other)?;
-                line.push('\n');
-                if file.is_none() {
-                    file = Some(Self::open_for_append(path)?);
-                }
-                match file.as_mut() {
-                    Some(file) => file.write_all(line.as_bytes()),
-                    None => Err(io::Error::other("no file")),
-                }
-            })();
-            match written {
-                Ok(()) => lines += 1,
-                Err(error) => {
-                    file = None;
-                    warn!(%error, "could not record a device binding; it will not survive a restart");
-                    continue;
-                }
-            }
-
-            if lines > bindings.len() * 2 + COMPACT_SLACK {
-                match Self::compact(path, &bindings) {
-                    Ok(()) => {
-                        lines = bindings.len();
-                        file = Self::open_for_append(path).ok();
-                    }
-                    Err(error) => warn!(%error, "could not compact the device binding store"),
-                }
-            }
-        }
+    /// Rewrites the file as one line per id.
+    fn compact(file: &mut LogFile, bindings: &HashMap<String, String>) -> io::Result<()> {
+        let lines = bindings.iter().map(|(device_id, public_key)| BindingLine {
+            d: device_id.clone(),
+            k: public_key.clone(),
+        });
+        file.replace(&append_log::encode_lines(lines)?)
     }
 
     /// Decides what to do with a registration, and records what it decided.
@@ -303,18 +227,11 @@ impl DeviceBindings {
     /// problem into an outage.
     fn record(&self, device_id: &str, public_key: &str) {
         let Some(writer) = &self.writer else { return };
-        let jobs = writer.jobs.lock().unwrap_or_else(|e| e.into_inner());
-        let Some(jobs) = jobs.as_ref() else { return };
-        let job = Job::Append {
-            device_id: device_id.to_string(),
-            public_key: public_key.to_string(),
-        };
-        match jobs.try_send(job) {
+        let line = BindingLine { d: device_id.to_string(), k: public_key.to_string() };
+        match writer.try_append(line) {
             Ok(()) => {}
-            Err(TrySendError::Full(_)) => {
-                warn!("the device binding writer is behind; a binding was kept in memory only")
-            }
-            Err(TrySendError::Disconnected(_)) => {
+            Err(NotQueued::Full(_)) => warn!("the device binding writer is behind; a binding was kept in memory only"),
+            Err(NotQueued::Stopped) => {
                 warn!("the device binding writer has stopped; bindings will not survive a restart")
             }
         }
@@ -322,14 +239,8 @@ impl DeviceBindings {
 
     /// Waits until every binding recorded so far has been written. Blocks the calling thread.
     pub fn flush(&self) {
-        let Some(writer) = &self.writer else { return };
-        let (done, wait) = mpsc::sync_channel(1);
-        let sent = {
-            let jobs = writer.jobs.lock().unwrap_or_else(|e| e.into_inner());
-            jobs.as_ref().is_some_and(|jobs| jobs.send(Job::Flush(done)).is_ok())
-        };
-        if sent {
-            let _ = wait.recv();
+        if let Some(writer) = &self.writer {
+            writer.flush();
         }
     }
 
@@ -342,6 +253,7 @@ impl DeviceBindings {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     fn scratch(name: &str) -> PathBuf {
         let path = std::env::temp_dir().join(format!("peeringd-bindings-{name}-{}", std::process::id()));
@@ -541,6 +453,18 @@ mod tests {
         }
         drop(bindings);
         assert_eq!(lines_in(&path), 200, "dropping the store drains the writer");
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn a_file_in_the_current_format_replays() {
+        let path = scratch("format");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, "{\"d\":\"mac\",\"k\":\"04aa\"}\n{\"d\":\"other\",\"k\":\"04cc\"}\n{\"d\":\"mac\",\"k\":\"04bb\"}\n").unwrap();
+        let (bindings, failure) = DeviceBindings::new(Some(path.clone()));
+        assert!(failure.is_none());
+        assert_eq!(bindings.check_and_bind("mac", Some("04bb")), Binding::Matched);
+        assert_eq!(bindings.check_and_bind("other", Some("04cc")), Binding::Matched);
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 }

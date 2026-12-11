@@ -9,7 +9,7 @@ use tracing_subscriber::EnvFilter;
 use peeringd::config::Config;
 use peeringd::limits::PeerLimiter;
 use peeringd::session::Registry;
-use peeringd::signalling::HostRegistry;
+use peeringd::stores::Stores;
 use peeringd::supervise::{self, Health, Supervisor};
 use peeringd::{signalling, stats, tcp_relay, udp_relay, web};
 
@@ -49,20 +49,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // A missing site must not stop the relay: this binds only the health endpoint then.
+    // The site is restarted in place rather than supervised, so a bug in it never drops live sessions.
     if let Some((listener, root)) = web::bind(config.web_addr, config.web_root.clone()).await {
-        tasks.spawn("web", web::serve(listener, Arc::new(root), Arc::clone(&health), Arc::clone(&limiter)));
+        let (listener, root, health, limiter) = (Arc::new(listener), Arc::new(root), Arc::clone(&health), Arc::clone(&limiter));
+        tasks.spawn(
+            "web",
+            supervise::restart_forever("web", Duration::from_secs(1), move || {
+                web::serve(Arc::clone(&listener), Arc::clone(&root), Arc::clone(&health), Arc::clone(&limiter))
+            }),
+        );
     }
 
+    let stores = Stores::new(Arc::clone(&quota), hosts.clone());
     let settings = build_settings(&config, quota, receipts, limiter, video.port());
-    let bindings = hosts.clone();
     tasks.spawn("signalling", signalling::serve(signal, Arc::clone(&registry), hosts, settings, tls));
 
-    run_until_stopped(tasks, bindings).await
+    run_until_stopped(tasks, stores).await
 }
 
 /// Every task runs for the life of the process, so one that ends takes the process down for
 /// systemd to restart rather than leaving a relay that answers health checks with a listener missing.
-async fn run_until_stopped(mut tasks: Supervisor, bindings: HostRegistry) -> Result<(), Box<dyn std::error::Error>> {
+async fn run_until_stopped(mut tasks: Supervisor, stores: Stores) -> Result<(), Box<dyn std::error::Error>> {
     let failure = tokio::select! {
         exit = tasks.next_exit() => {
             error!(task = exit.name, panicked = exit.panicked, "a relay task stopped; shutting down so it is restarted");
@@ -76,7 +83,9 @@ async fn run_until_stopped(mut tasks: Supervisor, bindings: HostRegistry) -> Res
 
     stats::TALLY.shutting_down();
     stats::TALLY.take_summary().log();
-    let _ = tokio::task::spawn_blocking(move || bindings.flush_bindings()).await;
+    if let Err(error) = tokio::task::spawn_blocking(move || stores.flush_all()).await {
+        error!(%error, "flushing the stores on shutdown failed; recent charges, invites or bindings may be lost");
+    }
 
     match failure {
         Some(name) => Err(format!("the {name} task stopped").into()),

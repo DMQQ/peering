@@ -18,11 +18,12 @@
 //! cap later does not take back time that was promised.
 
 use std::collections::HashMap;
-use std::fs::{self, OpenOptions};
-use std::io::{self, Write};
+use std::io;
 use std::net::IpAddr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+
+use crate::append_log::{self, LogFile, NotQueued, Schema, Writer};
 
 use ring::digest;
 use serde::{Deserialize, Serialize};
@@ -163,9 +164,31 @@ struct AddressCount {
     created: u64,
 }
 
+/// Lines queued for the writer before one is kept in memory only.
+const QUEUE_DEPTH: usize = 1024;
+
+/// The writer thread's side. Never compacted: a redemption is remembered for ever.
+struct ReferralLog(LogFile);
+
+impl Schema for ReferralLog {
+    type Entry = Line;
+    fn apply(&mut self, batch: Vec<Line>) {
+        let written = append_log::encode_lines(&batch).and_then(|text| {
+            if !self.0.is_open() {
+                self.0.reopen()?;
+            }
+            self.0.append(&text)
+        });
+        if let Err(error) = written {
+            warn!(%error, "could not record a referral; it will not survive a restart");
+        }
+    }
+}
+
 pub struct Referrals {
     terms: ReferralTerms,
-    store: Option<PathBuf>,
+    /// Absent when no path was configured. Owns the file so a signalling handler never waits on it.
+    store: Option<Writer<Line>>,
     inner: Mutex<Inner>,
 }
 
@@ -179,8 +202,12 @@ impl Referrals {
     /// (a relay that will not start over invites is a worse outage than invites that reset).
     pub fn open(terms: ReferralTerms, path: Option<PathBuf>) -> (Self, Option<io::Error>) {
         let Some(path) = path else { return (Self::in_memory(terms), None) };
-        match Self::replay(&path, terms.duration_secs) {
-            Ok(inner) => (Self { terms, store: Some(path), inner: Mutex::new(inner) }, None),
+        let opened = Self::replay(&path, terms.duration_secs).and_then(|inner| {
+            let writer = Writer::spawn("referrals", QUEUE_DEPTH, QUEUE_DEPTH, ReferralLog(LogFile::closed(path)))?;
+            Ok((inner, writer))
+        });
+        match opened {
+            Ok((inner, writer)) => (Self { terms, store: Some(writer), inner: Mutex::new(inner) }, None),
             Err(error) => (Self::in_memory(terms), Some(error)),
         }
     }
@@ -189,20 +216,10 @@ impl Referrals {
         self.terms
     }
 
-    fn replay(path: &PathBuf, duration: u64) -> io::Result<Inner> {
-        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
-            fs::create_dir_all(parent)?;
-        }
-        let text = match fs::read_to_string(path) {
-            Ok(text) => text,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Inner::default()),
-            Err(error) => return Err(error),
-        };
+    fn replay(path: &Path, duration: u64) -> io::Result<Inner> {
+        append_log::prepare_dir(path)?;
         let mut inner = Inner::default();
-        for line in text.lines() {
-            // A line that will not parse costs that line, not the file: a machine that died
-            // mid-append is the case this is written for.
-            let Ok(line) = serde_json::from_str::<Line>(line) else { continue };
+        for line in append_log::read_records::<Line>(path)? {
             match line {
                 Line::Code { i, c } => {
                     inner.owner_of.insert(c.clone(), i.clone());
@@ -224,7 +241,7 @@ impl Referrals {
             (inner.standing_of(identity, now, self.terms), line)
         };
         if let Some(line) = line {
-            self.write(&line);
+            self.write(line);
         }
         Ok(standing)
     }
@@ -283,7 +300,7 @@ impl Referrals {
             lines.push(Line::Redeem { r: identity.to_string(), o: owner, at: now, e: earns });
             (inner.standing_of(identity, now, self.terms), lines)
         };
-        for line in &lines {
+        for line in lines {
             self.write(line);
         }
         Ok(standing)
@@ -299,19 +316,21 @@ impl Referrals {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// Waits until every change made so far is on disk. Blocks the calling thread.
+    pub fn flush(&self) {
+        if let Some(writer) = &self.store {
+            writer.flush();
+        }
+    }
+
     /// Logged and carried on with: the change already holds in memory, and refusing an invite
     /// because the state directory filled up would turn bookkeeping into an outage.
-    fn write(&self, line: &Line) {
-        let Some(path) = &self.store else { return };
-        let Ok(mut text) = serde_json::to_string(line) else { return };
-        text.push('\n');
-        let written = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(path)
-            .and_then(|mut file| file.write_all(text.as_bytes()).and_then(|_| file.sync_data()));
-        if let Err(error) = written {
-            warn!(%error, "could not record a referral; it will not survive a restart");
+    fn write(&self, line: Line) {
+        let Some(writer) = &self.store else { return };
+        match writer.try_append(line) {
+            Ok(()) => {}
+            Err(NotQueued::Full(_)) => warn!("the referral writer is behind; a referral was kept in memory only"),
+            Err(NotQueued::Stopped) => warn!("the referral writer has stopped; referrals will not survive a restart"),
         }
     }
 }
@@ -432,6 +451,7 @@ fn normalise(raw: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     const NOW: u64 = 1_800_000_000;
 
@@ -652,5 +672,35 @@ mod tests {
         assert!(!inner.by_address.contains_key(&network(0)), "the oldest went first");
         assert!(inner.by_address.contains_key(&network(MAX_TRACKED_ADDRESSES as u32 - 1)), "recent entries stay");
         assert!(inner.by_address.contains_key(&network(MAX_TRACKED_ADDRESSES as u32)), "and the new one is counted");
+    }
+
+    #[test]
+    fn a_file_in_the_current_format_replays() {
+        let path = scratch("format");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let text = format!(
+            "{{\"t\":\"code\",\"i\":\"owner-key\",\"c\":\"ABCDEFGH\"}}\n\
+             {{\"t\":\"code\",\"i\":\"friend-key\",\"c\":\"JKMNPQRS\"}}\n\
+             {{\"t\":\"redeem\",\"r\":\"friend-key\",\"o\":\"owner-key\",\"at\":{NOW},\"e\":true}}\n"
+        );
+        fs::write(&path, text).unwrap();
+        let (store, failure) = Referrals::open(ReferralTerms::default(), Some(path.clone()));
+        assert!(failure.is_none());
+        assert_eq!(code_of(&store, "owner-key"), "ABCDEFGH");
+        assert_eq!(store.bonus_seconds("friend-key", NOW), 1800);
+        assert_eq!(store.bonus_seconds("owner-key", NOW), 1800);
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn flush_puts_a_redemption_on_disk_without_dropping_the_store() {
+        let path = scratch("flush");
+        let (store, _) = Referrals::open(ReferralTerms::default(), Some(path.clone()));
+        let owner = code_of(&store, "owner");
+        store.redeem("friend", &owner, NOW).expect("redeems");
+        store.flush();
+        let text = fs::read_to_string(&path).expect("written");
+        assert!(text.contains(&format!("{{\"t\":\"redeem\",\"r\":\"friend\",\"o\":\"owner\",\"at\":{NOW},\"e\":true}}")));
+        let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 }

@@ -391,7 +391,7 @@ impl QuotaTracker {
         // Queued to the log's writer thread, which batches the writes and does the `fsync`, so a
         // slow disk never holds this lock. The map stays the truth for this run either way; a
         // charge the file misses only costs a little after the next restart.
-        let Some(log) = log.as_ref() else { return };
+        let Some(log) = log.as_mut() else { return };
         let queued = log.charge(client_id, window, secs);
         if !queued && !*log_backlogged {
             warn!("the usage log writer is falling behind; charges are counted but not written until it catches up");
@@ -402,7 +402,7 @@ impl QuotaTracker {
     /// Waits until every charge made so far has been handed to the disk. For shutdown and tests;
     /// the metering path never waits.
     pub fn flush(&self) {
-        let flusher = self.lock().log.as_ref().map(UsageLogWriter::flusher);
+        let flusher = self.lock().log.as_mut().map(UsageLogWriter::flusher);
         if let Some(flusher) = flusher {
             flusher.flush();
         }
