@@ -3,7 +3,7 @@ import Foundation
 extension ClientConnection {
     public var isQuic: Bool { quic != nil }
 
-    /// Opens the session over QUIC through the relay's UDP port, with this end's relay token in front of every packet.
+    /// Opens the session over QUIC through the relay's UDP port, with this end's relay token in front of every packet, or over its TCP port when UDP to it is blocked.
     public func connectQuic(
         relay: RelaySession,
         identity: SelfSignedIdentity,
@@ -15,7 +15,11 @@ extension ClientConnection {
         }
         try await connectQuic(
             to: relayAddress,
-            relay: QuicEndpoint.RelayRoute(address: relayAddress, token: relay.videoToken),
+            relay: QuicEndpoint.RelayRoute(
+                address: relayAddress,
+                token: relay.videoToken,
+                stream: QuicEndpoint.StreamRoute(host: relay.controlHost, port: relay.controlPort)
+            ),
             identity: identity,
             pinnedServerKey: pinnedServerKey,
             timeout: timeout

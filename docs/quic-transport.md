@@ -182,8 +182,12 @@ device. Nothing is merged half-wired.
 - **FFI and memory.** A C API across Swift and Kotlin; every buffer's ownership is explicit and
   tested.
 - **Battery and CPU on the phone** from userspace QUIC at video rates. Measured in the spike.
-- **Networks that throttle UDP.** The TCP fallback covers blocking; throttling shows as loss and the
-  controller backs off.
+- **Networks that throttle UDP.** Throttling shows as loss and the controller backs off. Blocking is
+  covered by the relay's TCP carrier: the phone pings the relay over UDP when a relayed session
+  starts, and with no answer in 1.5 seconds (and nothing else heard from it) it carries the same
+  QUIC packets over TCP to the relay's control port, framed with a two byte length
+  (`RelayStreamCarrier`, `stream_bridge` in the relay). The relay host forwards only three IPv4
+  ports, so 443 is not available; a network that allows nothing but 80 and 443 still fails.
 - **Size of the change.** Stages 3 to 6 touch every connection path. Each stage ships working, and
   the user tests each one before the next starts.
 

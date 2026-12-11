@@ -15,17 +15,23 @@ public final class QuicEndpoint: @unchecked Sendable {
     private var source: DispatchSourceRead?
     private var timer: DispatchSourceTimer?
     private var connection: QuicConnection?
-    private var closed = false
-    private var relay: RelayRoute?
+    var closed = false
+    var relay: RelayRoute?
+    /// Set once the relay is found unreachable over UDP: packets to it go over TCP from then on.
+    var relayStream: RelayStreamCarrier?
+    var relayAnswered = false
 
     /// The relay's UDP port and this end's token: the relay forwards a datagram by the token in front of it and strips it, so the token goes on every packet sent there and never arrives on one.
     public struct RelayRoute: Sendable {
         public let address: QuicAddress
         public let token: Data
+        /// Where to carry the packets if UDP to `address` turns out to be blocked; `nil` keeps UDP.
+        public let stream: StreamRoute?
 
-        public init(address: QuicAddress, token: Data) {
+        public init(address: QuicAddress, token: Data, stream: StreamRoute? = nil) {
             self.address = address
             self.token = token
+            self.stream = stream
         }
     }
 
@@ -71,6 +77,7 @@ public final class QuicEndpoint: @unchecked Sendable {
             endpoint.connection = connection
             endpoint.startReading()
             endpoint.bindRelay()
+            endpoint.probeRelayReachability()
             endpoint.flush()
         }
         return endpoint
@@ -88,21 +95,21 @@ public final class QuicEndpoint: @unchecked Sendable {
     }
 
     /// The token alone tells the relay where this end is, so the peer's first packet has somewhere to go.
-    private func bindRelay() {
+    func bindRelay() {
         guard let relay else { return }
-        write(relay.token, to: relay.address)
+        if let relayStream { relayStream.send(Data()) } else { write(relay.token, to: relay.address) }
     }
 
     private func send(_ packet: QuicConnection.Packet) {
         guard !closed else { return }
         if let relay, packet.destination == relay.address {
-            write(relay.token + packet.bytes, to: packet.destination)
+            if let relayStream { relayStream.send(packet.bytes) } else { write(relay.token + packet.bytes, to: packet.destination) }
         } else {
             write(packet.bytes, to: packet.destination)
         }
     }
 
-    private func write(_ bytes: Data, to destination: QuicAddress) {
+    func write(_ bytes: Data, to destination: QuicAddress) {
         bytes.withUnsafeBytes { buffer in
             destination.withSockaddr { pointer, length in
                 _ = sendto(fd, buffer.baseAddress, buffer.count, 0, pointer, length)
@@ -181,6 +188,7 @@ public final class QuicEndpoint: @unchecked Sendable {
         queue.async { [self] in
             guard !closed else { return }
             closed = true
+            relayStream?.cancel()
             timer?.cancel()
             source?.cancel()
         }
@@ -206,31 +214,41 @@ public final class QuicEndpoint: @unchecked Sendable {
                 pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { recvfrom(fd, &buffer, buffer.count, MSG_DONTWAIT, $0, &length) }
             }
             guard read > 0 else { break }
-            let from = QuicAddress(storage: storage, length: length)
-            if buffer[0] == 0, DirectProbe.isReply(Data(buffer[0..<read])) {
-                let reply = Data(buffer[0..<read])
-                if probeQuestions[from]?.contains(where: { DirectProbe.reply(reply, answers: $0) }) == true { probeReplies.insert(from) }
-                continue
-            }
-            if connection == nil {
-                do {
-                    connection = try QuicConnection.accept(local: local, peer: from, configuration: configuration)
-                    quicLog.notice("a peer arrived from \(from.description, privacy: .public)")
-                } catch {
-                    continue
-                }
-            }
-            if from != relay?.address, from != lastStranger, connection?.isEstablished == true {
-                lastStranger = from
-                quicLog.notice("a packet from \(from.description, privacy: .public), not the relay")
-            }
-            // Only a packet quiche accepted counts as hearing the peer: junk with a readable connection id would otherwise keep a dead path looking alive.
-            guard connection?.receive(Data(buffer[0..<read]), from: from, to: local) == true else { continue }
-            lastHeard = .now
-            if from == relay?.address { lastHeardFromRelay = .now } else { lastHeardFromElsewhere = .now }
-            received = true
+            if receivePacket(Data(buffer[0..<read]), from: QuicAddress(storage: storage, length: length)) { received = true }
         }
-        guard received, let connection else { return }
+        if received { afterReceiving() }
+    }
+
+    /// Hands one packet to the connection, from the socket or from the relay's TCP carrier. True when quiche took it. Call on `queue`.
+    func receivePacket(_ packet: Data, from: QuicAddress) -> Bool {
+        if packet.first == 0, DirectProbe.isReply(packet) {
+            if probeQuestions[from]?.contains(where: { DirectProbe.reply(packet, answers: $0) }) == true { probeReplies.insert(from) }
+            return false
+        }
+        if packet == RelayStreamFrames.pong || packet == RelayStreamFrames.ping {
+            // A ping only reaches here from a relay too old to answer it; as a first packet quiche would take it for a connection.
+            if from == relay?.address, packet == RelayStreamFrames.pong { relayAnswered = true }
+            return false
+        }
+        if connection == nil {
+            guard let accepted = try? QuicConnection.accept(local: local, peer: from, configuration: configuration) else { return false }
+            connection = accepted
+            quicLog.notice("a peer arrived from \(from.description, privacy: .public)")
+        }
+        if from != relay?.address, from != lastStranger, connection?.isEstablished == true {
+            lastStranger = from
+            quicLog.notice("a packet from \(from.description, privacy: .public), not the relay")
+        }
+        // Only a packet quiche accepted counts as hearing the peer: junk with a readable connection id would otherwise keep a dead path looking alive.
+        guard connection?.receive(packet, from: from, to: local) == true else { return false }
+        lastHeard = .now
+        if from == relay?.address { lastHeardFromRelay = .now } else { lastHeardFromElsewhere = .now }
+        return true
+    }
+
+    /// Call on `queue` after a batch of packets was taken.
+    func afterReceiving() {
+        guard let connection else { return }
         onActivity?(connection)
         flush()
         reportIfClosed()
@@ -259,31 +277,5 @@ public final class QuicEndpoint: @unchecked Sendable {
         }
         self.timer = timer
         timer.resume()
-    }
-
-    static func openSocket(port: UInt16) throws -> (Int32, QuicAddress) {
-        let fd = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP)
-        guard fd >= 0 else { throw Failure.socket(errno) }
-        var no: Int32 = 0
-        setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, &no, socklen_t(MemoryLayout<Int32>.size))
-        var address = sockaddr_in6()
-        address.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
-        address.sin6_family = sa_family_t(AF_INET6)
-        address.sin6_port = port.bigEndian
-        address.sin6_addr = in6addr_any
-        let bound = withUnsafePointer(to: &address) { pointer in
-            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in6>.size)) }
-        }
-        guard bound == 0 else {
-            let code = errno
-            Darwin.close(fd)
-            throw Failure.socket(code)
-        }
-        var storage = sockaddr_storage()
-        var length = socklen_t(MemoryLayout<sockaddr_storage>.size)
-        _ = withUnsafeMutablePointer(to: &storage) { pointer in
-            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
-        }
-        return (fd, QuicAddress(storage: storage, length: length))
     }
 }
