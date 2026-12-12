@@ -6,10 +6,6 @@ import SwiftUI
 import UIKit
 
 extension SettingsTab {
-    func shows(_ section: SettingsSearch.Section) -> Bool {
-        SettingsSearch.matches(section, query)
-    }
-
     var deviceSection: some View {
         Controls.card(
             String(localized: "This device")

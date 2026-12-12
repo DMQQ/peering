@@ -27,7 +27,6 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.pointerControl) var pointerControl = PointerControl.joystick
     @AppStorage(PreferenceKeys.streamQuality) var streamQuality: SessionModel.StreamQuality = .auto
     @State var deviceNameDraft = ""
-    @State var query = ""
     @State var showingMailComposer = false
     @State var showsRedeemAlert = false
     @State var redeemDraft = ""
@@ -42,28 +41,24 @@ struct SettingsTab: View {
                 ScrollView {
                     // Lazy: building all sixteen sections on the first open held the main thread for over a second.
                     LazyVStack(alignment: .leading, spacing: 30) {
-                        SettingsSearchField(query: $query)
-                        if shows(.device) { deviceSection }
-                        if shows(.controls) { controlsSection }
-                        if shows(.quality) { qualitySection }
-                        if shows(.remoteAccess) { remoteAccessSection }
-                        if shows(.remoteAccess) { inviteSection }
-                        if shows(.security) { securitySection }
-                        if shows(.pip) { pipSection }
-                        if shows(.widget) { homeScreenWidgetSection }
-                        if shows(.liveActivity) { liveActivitySection }
-                        if shows(.notifications) { notificationsSection }
-                        if !model.pairedHostIDs.isEmpty, shows(.trustedMacs) { trustedMacsSection }
+                        deviceSection
+                        controlsSection
+                        qualitySection
+                        remoteAccessSection
+                        inviteSection
+                        securitySection
+                        pipSection
+                        homeScreenWidgetSection
+                        liveActivitySection
+                        notificationsSection
+                        if !model.pairedHostIDs.isEmpty { trustedMacsSection }
                         if model.pinsNeedReset { damagedPairingsSection }
-                        if shows(.identity) { identitySection }
+                        identitySection
 #if DEBUG
-                        if shows(.developer) { developerSection }
+                        developerSection
 #endif
-                        if shows(.help) { helpSection }
-                        if shows(.about) { aboutSection }
-                        if SettingsSearch.hasNoMatch(query) {
-                            SettingsSearch.noResults(query)
-                        }
+                        helpSection
+                        aboutSection
                     }
                     .adaptiveContentColumn()
                     .padding(.horizontal, 18)
