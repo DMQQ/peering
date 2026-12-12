@@ -9,7 +9,7 @@ struct HoldToDisconnectButton: View {
     @State private var isHolding = false
     @State private var isDone = false
 
-    private static let holdDuration = 0.9
+    private static let holdDuration = 0.5
     /// The finish is shown before the session ends, so the press reads as having landed rather than as the pill vanishing.
     private static let finishHold: Duration = .milliseconds(450)
     private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)

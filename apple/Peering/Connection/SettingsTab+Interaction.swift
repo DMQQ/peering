@@ -12,8 +12,7 @@ extension SettingsTab {
 
     var deviceSection: some View {
         Controls.card(
-            String(localized: "This device"),
-            footer: String(localized: "The name shown to Macs when you connect. Tap the name to edit it.")
+            String(localized: "This device")
         ) {
             Controls.row(String(localized: "Device name"), systemImage: AdaptiveLayout.deviceSymbol) {
                 TextField("Name shown to Macs", text: $deviceNameDraft)
@@ -109,8 +108,7 @@ extension SettingsTab {
     /// Here because the control otherwise exists only inside a running session, which this tab cannot be open during. It writes a preference and tells nobody: there is no connection to send it over, and ``SessionModel`` reads it back when a session arrives.
     /// A `Menu` rather than ``Controls/picker(_:systemImage:selection:options:)``: a picker prints the option on the trailing edge and wraps, and these options carry their bitrate. The row shows the short name and the popup ``StreamQuality/menuTitle``, as the speed chip does.
     var qualitySection: some View {
-        Controls.card(String(localized: "Stream quality"),
-            footer: String(localized: "The level a session starts at. Changing it during a session changes this too, so the next one starts where you left off. Ping and video stats appear in the session's status pill.")
+        Controls.card(String(localized: "Stream quality")
         ) {
             Controls.row(String(localized: "Quality"), systemImage: "speedometer") {
                 Menu {

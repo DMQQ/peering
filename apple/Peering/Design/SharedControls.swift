@@ -22,18 +22,24 @@ enum Controls {
         footer: String? = nil,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // The label sits above the card and the footer below it, as in iOS Settings.
+        VStack(alignment: .leading, spacing: 8) {
             SectionLabel(title)
-            content()
-                .font(.subheadline)
+                .padding(.horizontal, 16)
+            VStack(alignment: .leading, spacing: 12) {
+                content()
+                    .font(.subheadline)
+            }
+            .cardSurface()
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let footer {
                 Text(footer)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
             }
         }
-        .cardSurface()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

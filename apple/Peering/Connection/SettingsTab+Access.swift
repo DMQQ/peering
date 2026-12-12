@@ -95,8 +95,7 @@ extension SettingsTab {
 
     var identitySection: some View {
         Controls.card(
-            String(localized: "Device identity"),
-            footer: String(localized: "How Macs recognise this device. Created once, on first launch.")
+            String(localized: "Device identity")
         ) {
             Controls.row(String(localized: "Device ID"), systemImage: "number") {
                 Text(model.device.id)

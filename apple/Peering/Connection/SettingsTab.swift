@@ -40,11 +40,8 @@ struct SettingsTab: View {
             ZStack {
                 AppBackdrop()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        TabScreenHeader(
-                            String(localized: "Settings"),
-                            detail: String(localized: "Defaults for this device and every session.")
-                        )
+                    VStack(alignment: .leading, spacing: 30) {
+                        TabScreenHeader(String(localized: "Settings"))
                         SettingsSearchField(query: $query)
                         if shows(.device) { deviceSection }
                         if shows(.controls) { controlsSection }

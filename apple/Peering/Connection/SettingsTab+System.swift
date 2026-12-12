@@ -8,8 +8,7 @@ import UIKit
 extension SettingsTab {
     var pipSection: some View {
         Controls.card(
-            String(localized: "Picture in Picture"),
-            footer: String(localized: "Peering can keep a live view of your Mac floating over other apps.")
+            String(localized: "Picture in Picture")
         ) {
             Controls.toggle(String(localized: "Float automatically"), systemImage: "pip", isOn: $pipAutoStart)
                 .onChange(of: pipAutoStart) { _, on in model.setPiPAutoStart(on) }
@@ -32,8 +31,7 @@ extension SettingsTab {
 
     var liveActivitySection: some View {
         Controls.card(
-            String(localized: "Live Activity"),
-            footer: String(localized: "Shows session status and duration on the Lock Screen and in Dynamic Island.")
+            String(localized: "Live Activity")
         ) {
             Controls.toggle(String(localized: "Show live activity"), systemImage: "lock.fill", isOn: $liveActivitiesEnabled)
                 .onChange(of: liveActivitiesEnabled) { _, enabled in

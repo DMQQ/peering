@@ -73,10 +73,10 @@ extension SessionSurface {
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
                             .truncationMode(.tail)
-                        // The name yields to the path, which is fixed width. No latency figure here: the Sessions tab holds it.
                         Spacer(minLength: 8)
-                        connectionPathChip
                     }
+
+                    panelInfoRows
 
                     // Erased as a crash fix: the panel's mangled type grew too deep, and demangling it overflowed the main thread's stack (SIGSEGV in `decodeMangledType` under `soundButton`).
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
@@ -100,8 +100,7 @@ extension SessionSurface {
                 .transition(Self.pillContents)
             } else {
                 HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 7) {
+                    HStack(spacing: 8) {
                             // The pill's whole report on whether the session is working.
                             // Green when connected and sending, red when connected and stopped.
                             // Green because the host picker already spends green on "this Mac is reachable".
@@ -110,10 +109,10 @@ extension SessionSurface {
                                 .fill(connectionDotTint)
                                 .frame(width: 6, height: 6)
                                 .accessibilityLabel(connectionDotLabel)
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(model.shownHostName ?? "Mac")
                                 .font(.caption.weight(.semibold))
                                 .lineLimit(1)
-                        }
 
                         HStack(spacing: 6) {
                             // A Mac being put back has no source to name; leaving the last window's title up described a session no longer there.
@@ -138,7 +137,7 @@ extension SessionSurface {
                             connectionPathChip
                             statsReadout
                         }
-                        .padding(.leading, 13)
+                        }
                     }
 
                     Spacer(minLength: 0)

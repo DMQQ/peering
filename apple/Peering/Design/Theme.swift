@@ -244,9 +244,8 @@ struct SectionLabel: View {
     init(_ title: String) { self.title = title }
 
     var body: some View {
-        Text(title.uppercased())
-            .font(.system(size: 10, weight: .semibold, design: .rounded))
-            .tracking(1.1)
+        Text(title)
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(.secondary)
     }
 }
