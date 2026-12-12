@@ -187,9 +187,12 @@ extension SessionSurface {
                         portraitTray(available)
                             .padding(.bottom, -12)
                             .tourAnchor(.screenDock)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
             }
+            // Everything that could follow the keyboard hides while it is up: laid out above it, the dock came back in that raised spot and dropped down from the top.
+            .ignoresSafeArea(.keyboard, edges: .bottom)
             // The wheel goes with the keyboard, and a removed view leaves its region behind.
             .chromeFramePresence(.wheel, into: $chromeFrames, when: !model.showKeyboard && !model.isShowingMosaic)
             .chromeFramePresence(.sessionTabs, into: $chromeFrames, when: hasSeveralMacs)
