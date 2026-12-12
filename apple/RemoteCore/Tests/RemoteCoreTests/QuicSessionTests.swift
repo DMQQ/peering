@@ -156,6 +156,20 @@ extension ClientPairingTests {
             }
         }
 
+        @Test("a stream description is not held behind a large catalogue on the control stream")
+        func aDescriptionIsNotHeldBehindTheCatalogue() async throws {
+            try await withNetwork { network, _, _ in
+                let catalogue = Frame(kind: .catalog, payload: Data(repeating: 0x43, count: 60_000))
+                for _ in 0..<20 { network.mac?.send(catalogue) }
+                let description = Frame(kind: .videoConfig, payload: Data("{}".utf8))
+                network.mac?.send(description)
+                try network.run(until: { network.arrived.phone.contains(description) })
+                let catalogueFirst = network.arrived.phone.filter { $0.kind == .catalog }.count
+                #expect(network.arrived.phone.contains(description))
+                #expect(catalogueFirst < 20, "the description arrived after all \(catalogueFirst) catalogue frames")
+            }
+        }
+
         @Test("a pong is not held behind a queue of pictures waiting for the congestion window")
         func aPongIsNotHeldBehindPictures() async throws {
             try await withNetwork { network, _, _ in

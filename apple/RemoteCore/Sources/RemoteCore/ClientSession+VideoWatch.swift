@@ -200,15 +200,22 @@ extension ClientSession {
     /// Pausing and resuming the picture is what makes a Mac send its description again, and every shipped Mac answers it.
     func askForDescriptionIfMissing() {
         let now = Self.monotonicNow()
-        let asks = lock.withLock {
-            let asks = configWatch.advance(now: now, readyAt: readyAt, hasConfig: hasVideoConfig, applies: wantsPicture && state == .ready && !clientBackgrounded)
-            if asks { videoDelivery.noteDescriptionAsked() }
-            return asks
+        let step = lock.withLock {
+            let step = configWatch.advance(now: now, readyAt: readyAt, hasConfig: hasVideoConfig, applies: wantsPicture && state == .ready && !clientBackgrounded)
+            if step == .ask { videoDelivery.noteDescriptionAsked() }
+            return step
         }
-        guard asks else { return }
-        clientSessionLog.notice("no stream description from the Mac since the session became ready; asking it to send the picture again")
-        send(.setVideoEnabled(false))
-        send(.setVideoEnabled(true))
+        switch step {
+        case .wait:
+            return
+        case .ask:
+            clientSessionLog.notice("no stream description from the Mac since the session became ready; asking it to send the picture again")
+            send(.setVideoEnabled(false))
+            send(.setVideoEnabled(true))
+        case .redial:
+            clientSessionLog.error("the Mac never described the stream after being asked; failing the session so it redials")
+            fail("The Mac is connected but sends no picture.", reason: .videoLost, cause: .videoLost)
+        }
     }
 
     /// Hands the lane's counters to the watcher. Silent until there is a lane: zeros would read as a present, idle lane.

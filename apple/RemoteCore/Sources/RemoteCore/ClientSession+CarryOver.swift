@@ -74,6 +74,10 @@ extension ClientSession {
                     allocation = try await requestRelayAllocation(access)
                 } catch {
                     clientSessionLog.error("could not carry the session onto the relay: \(String(describing: error), privacy: .public)")
+                    // A spent allowance stays spent for the session; asked again it was refused every half second until the session failed.
+                    if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == "quotaExceeded" {
+                        lock.withLock { _relayAccess = nil }
+                    }
                     endMove(startedAt: now)
                     if let report = lock.withLock({ settleHandoverLocked(.noRoute, now: Self.monotonicNow(), error: error) }) { emit(.handover(report)) }
                     return

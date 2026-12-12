@@ -31,6 +31,8 @@ final class SessionLog: @unchecked Sendable {
         }
     }
 
+    var hasFailed: Bool { lock.withLock { failureLocked != nil } }
+
     private var failureLocked: String? {
         for case .phase(.failed(let message)) in events.reversed() { return message }
         return nil

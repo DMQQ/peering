@@ -37,7 +37,8 @@ public enum QuicStreamClass: Int, CaseIterable, Sendable {
         switch frame.kind {
         case .videoFrame, .videoChunk, .audioFrame, .directCommand, .pathPing, .pathPong:
             return nil
-        case .ping, .pong:
+        // The stream descriptions too: on the control stream they queued behind the capture catalogue, which a fresh LTE path takes seconds to carry, and the picture waited on them (5 s at every connect over a tailnet). Every build decodes frames from any stream, so this needs no guard.
+        case .ping, .pong, .videoConfig, .audioConfig:
             return .pulse
         case .terminalRequest, .terminalEvent:
             return StreamRouting.isFileWork(frame.payload) ? .files : .terminal

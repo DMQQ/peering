@@ -78,6 +78,24 @@ extension ClientPairingTests.Reconnect {
         }
     }
 
+    @Test func aRelayAllowanceSpentIsNotAskedForAgainInTheSameSession() async throws {
+        try await withPairedMac { mac, session, log, _ in
+            let routes = giveRelay(to: session) {
+                throw RelaySignallingError.refused(code: "quotaExceeded", message: "relay allowance exhausted for this period")
+            }
+            let (control, _) = try await bringUp(mac, session, log)
+            _ = AnsweringMac(control, answersPings: true)
+
+            session.carryOverToRelay(trigger: .silence)
+            let settled = await log.wait(within: 5) { !$0.handovers.isEmpty }
+            #expect(settled)
+            session.carryOverToRelay(trigger: .silence)
+            session.carryOverIfSilent(silentFor: 5, now: ClientSession.monotonicNow())
+            try await Task.sleep(for: .milliseconds(300))
+            #expect(routes.requests == 1, "a spent allowance was asked for again")
+        }
+    }
+
     @Test func aSessionWithoutRelayAccessIsNeverCarriedAndFailsWhenTheMacStopsAnswering() async throws {
         try await withPairedMac { mac, session, log, _ in
             let routes = FakeRelayRoutes()
