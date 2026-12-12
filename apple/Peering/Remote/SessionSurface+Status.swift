@@ -167,25 +167,6 @@ extension SessionSurface {
         .glassSurface(in: pillShape)
     }
 
-    /// Opt-in figures from Settings. Erased for the same reason as the pill's rows: one more view in this chain has overflowed the stack before.
-    var statsReadout: AnyView {
-        guard let line = SessionStatsReadout.line(
-            showsPing: showsPingInPill,
-            showsVideo: showsVideoStatsInPill,
-            latencyMilliseconds: model.perceivedLatencyMilliseconds,
-            framesPerSecond: model.videoFramesPerSecond,
-            kilobitsPerSecond: model.videoKilobitsPerSecond
-        ) else { return AnyView(EmptyView()) }
-        return AnyView(
-            Text(line)
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .fixedSize()
-                .layoutPriority(1)
-        )
-    }
-
     func actionChip(
         _ label: String,
         systemImage: String,

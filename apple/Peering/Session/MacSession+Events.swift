@@ -18,6 +18,7 @@ extension MacSession {
             latencyMilliseconds = milliseconds
             lastControlAnswerAt = .now
             logLatencyIfDue(milliseconds)
+            updateLatencyIsPoor()
             if let perceived = perceivedLatencyMilliseconds { warnIfConnectionIsVeryBad(perceived) }
         case .linkStalled(let stalled):
             linkIsStalled = stalled
@@ -25,6 +26,7 @@ extension MacSession {
         case .pathLatency(let milliseconds, let fromPeer):
             pathLatencyMilliseconds = milliseconds
             pathLatencyIsDirect = fromPeer
+            updateLatencyIsPoor()
             if let perceived = perceivedLatencyMilliseconds { warnIfConnectionIsVeryBad(perceived) }
         case .datagramCounts(let counts):
             datagramCounts = counts

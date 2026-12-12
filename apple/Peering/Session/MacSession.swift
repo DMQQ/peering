@@ -57,7 +57,6 @@ final class MacSession: Identifiable {
     /// Share of the Mac's datagrams lost in the last sample; read by auto quality, so not observed by any view.
     @ObservationIgnored var datagramLoss = 0.0
     @ObservationIgnored var parityGroupAsked = VideoChunk.parityGroupSize
-
     var latencyMilliseconds: Double?
     /// The control channel has been quiet long enough that the picture may be a frozen one: the screen says so and takes no input until it answers.
     var linkIsStalled = false
@@ -66,6 +65,7 @@ final class MacSession: Identifiable {
 
     /// ``latencyMilliseconds`` stays the relay's even then: the control connection carries input and always goes the long way.
     var pathLatencyMilliseconds: Double?
+    var latencyIsPoor = false
     var pathLatencyIsDirect = false
 
     /// A `Date`, so the view can use `Text(_:style:.timer)`; a `Timer` would wake the main actor each second.
