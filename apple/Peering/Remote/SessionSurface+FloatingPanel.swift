@@ -9,12 +9,8 @@ extension SessionSurface {
     func floatingPanel(_ available: CGSize, isLandscape: Bool, connectedWidth: CGFloat? = nil) -> some View {
         // `alignment: .bottom` is load-bearing: `maxHeight` makes a short panel grow to the ceiling, and bottom alignment keeps it sitting at the bottom.
         if let panel = openPanel {
-            // The panel's own height when its contents fit under the ceiling; the scrolling, ceiling-high one only when they do not.
             CeilingLayout(ceiling: ceiling(available, isLandscape)) {
-                ViewThatFits(in: .vertical) {
-                    panelBody(panel).fixedSize(horizontal: false, vertical: true)
-                    panelBody(panel)
-                }
+                panelBody(panel)
             }
             .matchedGeometryEffect(id: "surface", in: floatingSurface)
             .modifier(PanelSurface(isConnected: connectedWidth != nil))
@@ -280,16 +276,22 @@ nonisolated struct TrayShape: InsettableShape {
 }
 
 /// Caps its child's height without growing it. `frame(maxHeight:)` cannot: a flexible frame takes the height it is offered up to the cap, so a short panel was stretched to the ceiling and its contents floated in the empty glass.
+/// Measures one copy of the contents twice rather than building two: a `ViewThatFits` of a fixed-size copy and a capped copy built every panel twice on each open.
 private struct CeilingLayout: Layout {
     let ceiling: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let child = subviews.first else { return .zero }
-        let size = child.sizeThatFits(ProposedViewSize(width: proposal.width, height: min(proposal.height ?? ceiling, ceiling)))
-        return CGSize(width: size.width, height: min(size.height, ceiling))
+        return CGSize(width: child.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).width, height: height(of: child, width: proposal.width))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+    }
+
+    private func height(of child: LayoutSubview, width: CGFloat?) -> CGFloat {
+        PanelHeight.resolve(natural: child.sizeThatFits(ProposedViewSize(width: width, height: nil)).height, ceiling: ceiling) {
+            child.sizeThatFits(ProposedViewSize(width: width, height: ceiling)).height
+        }
     }
 }

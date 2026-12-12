@@ -84,7 +84,8 @@ extension SessionSurface {
                 // sheet, which it was not while it was a cell of the first one: opening or
                 // shutting the dock meant swiping back to that sheet first.
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 0) {
+                    // Lazy: only the sheet on screen is built, where every sheet's buttons used to be made at connect, under the connecting fade.
+                    LazyHStack(spacing: 0) {
                         ForEach(dockSheets) { sheet in
                             dockSheetView(sheet, expanded: dockShowsExpanded)
                                 .containerRelativeFrame(.horizontal)

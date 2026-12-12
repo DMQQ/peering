@@ -9,6 +9,9 @@ struct ShortcutSets: View {
     private enum Set: Hashable { case application, macros, functionKeys }
 
     @State private var chosen: Set?
+    @State private var keysHeight: CGFloat?
+
+    private static let keysMaxHeight: CGFloat = 208
 
     static let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
@@ -38,11 +41,13 @@ struct ShortcutSets: View {
             }
             .pickerStyle(.segmented)
 
-            ViewThatFits(in: .vertical) {
-                keys
-                ScrollView(.vertical, showsIndicators: false) { keys }
-                    .frame(maxHeight: 208)
+            // Built once and sized to its content: a ViewThatFits of the keys and the keys in a scroll view built every key
+            // button twice, which was most of the panel's opening hitch.
+            ScrollView(.vertical, showsIndicators: false) {
+                keys.onGeometryChange(for: CGFloat.self, of: \.size.height) { keysHeight = $0 }
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: keysHeight.map { min($0, Self.keysMaxHeight) } ?? Self.keysMaxHeight)
             .id(shown)
             .transition(.opacity)
         }
