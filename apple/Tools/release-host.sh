@@ -127,7 +127,10 @@ notarise() {
     grep -q 'status: Accepted' "$WORK/notarise.log" || fail "Apple did not accept the submission (log: $WORK/notarise.log)"
     xcrun stapler staple "$APP"
     xcrun stapler validate "$APP" >/dev/null || fail "no ticket is stapled to the app"
-    spctl -a -vv "$APP" 2>&1 | grep -q 'Notarized Developer ID' || fail "Gatekeeper does not call the app a notarised Developer ID app"
+    # Captured first: under pipefail, grep -q exiting at its match sends spctl SIGPIPE and fails a good build.
+    local assessment
+    assessment=$(spctl -a -vv "$APP" 2>&1) || true
+    [[ $assessment == *'Notarized Developer ID'* ]] || fail "Gatekeeper does not call the app a notarised Developer ID app"
 }
 
 package() {
