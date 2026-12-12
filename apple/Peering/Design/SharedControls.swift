@@ -16,14 +16,15 @@ enum Controls {
         .foregroundStyle(.secondary)
     }
 
-    @ViewBuilder
+    /// Erased as a crash fix: with the label and footer outside the card the type nested one level deeper, and
+    /// demangling Settings' controls section overflowed the main thread's stack (SIGSEGV in `decodeMangledType`).
     static func card<Content: View>(
         _ title: String,
         footer: String? = nil,
         @ViewBuilder content: () -> Content
-    ) -> some View {
+    ) -> AnyView {
         // The label sits above the card and the footer below it, as in iOS Settings.
-        VStack(alignment: .leading, spacing: 8) {
+        AnyView(VStack(alignment: .leading, spacing: 8) {
             SectionLabel(title)
                 .padding(.horizontal, 16)
             VStack(alignment: .leading, spacing: 12) {
@@ -40,7 +41,7 @@ enum Controls {
                     .padding(.horizontal, 16)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading))
     }
 
     static func row<Control: View>(
