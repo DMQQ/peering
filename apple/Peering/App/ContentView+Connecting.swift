@@ -1,12 +1,16 @@
 import PeeringKit
 import RemoteCore
 import SwiftUI
+import os
+
+private let connectingLog = Logger(subsystem: "pl.dmq.peering", category: "connecting-screen")
 
 extension ContentView {
     func beginConnecting() {
-        guard !coversPairing else { return }
+        guard !coversPairing else { return connectingLog.notice("connecting screen skipped: pairing guide covers it") }
         // A resume gets no card: a picture is already on screen.
-        guard !model.isBeingPutBack else { return }
+        guard !model.isBeingPutBack else { return connectingLog.notice("connecting screen skipped: session is being put back") }
+        connectingLog.notice("connecting screen shown, phase \(String(describing: model.phase), privacy: .public)")
         connectingPicture = nil
         loadConnectingPicture(hostID: model.currentHostID)
 

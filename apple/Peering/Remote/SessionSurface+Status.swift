@@ -82,8 +82,6 @@ extension SessionSurface {
                         Spacer(minLength: 8)
                     }
 
-                    Controls.divider
-
                     panelInfoTiles
 
                     Controls.divider

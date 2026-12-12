@@ -29,6 +29,20 @@ enum WallpaperStore {
         }.value
     }
 
+    /// A small decoded copy for a row's picture, off the main thread.
+    static func thumbnail(hostID: String, maxPixels: Int = 240) async -> CGImage? {
+        let url = fileURL(hostID: hostID)
+        return await Task.detached(priority: .utility) { () -> CGImage? in
+            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            let options = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+                kCGImageSourceShouldCacheImmediately: true,
+            ] as CFDictionary
+            return CGImageSourceCreateThumbnailAtIndex(source, 0, options)
+        }.value
+    }
+
     struct Prepared: @unchecked Sendable {
         let sharp: CGImage
         let blurred: CGImage

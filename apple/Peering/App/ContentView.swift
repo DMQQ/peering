@@ -214,7 +214,9 @@ struct ContentView: View {
     }
 
     /// `.confirming` is excluded: a pairing code is on screen by then and the session's own screen is the place for it.
+    /// Dialling counts too: a Tailscale dial races the relay, and its phase can go straight from idle to ready.
     private var isConnectingPhase: Bool {
+        if model.isDialling, model.phase != .ready { return true }
         switch model.phase {
         case .connecting, .handshaking: return true
         default: return false

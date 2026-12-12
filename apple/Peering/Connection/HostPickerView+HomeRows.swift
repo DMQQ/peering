@@ -14,30 +14,16 @@ extension HomeTab {
         return HStack(spacing: 10) {
             Button { model.connectToTrusted(hostID: hostID) } label: {
                 HStack(spacing: 12) {
-                    ZStack(alignment: .bottomTrailing) {
-                        IconTile(symbol: "macbook")
-                        // Filled for a Mac known to be up, hollow for unknown: a grey filled dot made one mark mean both off and unchecked.
-                        Circle()
-                            .fill(reach.isReachable || isActive ? Color.green : .clear)
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(
-                                        Color.white.opacity(reach.isReachable || isActive ? 0 : 0.35),
-                                        lineWidth: 1.5
-                                    )
-                            )
-                            .frame(width: 9, height: 9)
-                            .overlay(Circle().strokeBorder(ColorPalette.backdrop, lineWidth: 1.5))
-                            .offset(x: 2, y: 2)
-                    }
+                    // A dot only for a Mac known to be up: an unknown state gets none, so one mark never means both off and unchecked.
+                    MacThumbnail(hostID: hostID, status: reach.isReachable || isActive ? .green : nil)
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(model.displayName(forHostID: hostID) ?? String(localized: "A Mac"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .lineLimit(1)
                         Text(pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive))
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.secondary)
+                            .font(.footnote)
+                            .foregroundStyle(isActive ? ColorPalette.accent : .secondary)
                             .lineLimit(1)
                     }
 
@@ -125,8 +111,9 @@ extension HomeTab {
             .menuInk()
             .accessibilityLabel("More connection options")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .padding(.vertical, 12)
         .rowSurface()
     }
 
@@ -175,20 +162,13 @@ extension HomeTab {
 
     func hostRow(_ host: DiscoveredHost) -> some View {
         HStack(spacing: 12) {
-            ZStack(alignment: .bottomTrailing) {
-                IconTile(symbol: "macbook")
-                Circle()
-                    .fill(Color.green)
-                    .frame(width: 9, height: 9)
-                    .overlay(Circle().strokeBorder(ColorPalette.backdrop, lineWidth: 1.5))
-                    .offset(x: 2, y: 2)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Online")
+            MacThumbnail(hostID: host.id, status: .green)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Online")
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(model.displayName(forHostID: host.id) ?? host.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                 HStack(spacing: 6) {
                     Text(host.id.prefix(8))
                         .font(.caption2.monospaced())
@@ -212,8 +192,8 @@ extension HomeTab {
                     .background(ColorPalette.selectedFill, in: Capsule())
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .rowSurface()
         .contentShape(Rectangle())
     }
