@@ -7,7 +7,8 @@ import UIKit
 struct ClipboardPanel: View {
     @Binding var chromeFrames: [ChromeRegion: CGRect]
     @Environment(SessionModel.self) private var model
-    @State private var phone = PhoneClipboard.current()
+    /// Filled on appear: a `@State` default runs on every init, so reading the pasteboard here asked the system on each redraw of the session screen.
+    @State private var phone = PhoneClipboard(kind: .empty, changeCount: -1)
     @State private var confirmed: Side?
     @State private var refusal: String?
     @State private var showingHistory = false
@@ -40,7 +41,10 @@ struct ClipboardPanel: View {
             }
         }
         .padding(10)
-        .onAppear { model.pullClipboard() }
+        .onAppear {
+            refreshPhone()
+            model.pullClipboard()
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in
             refreshPhone()
         }
