@@ -144,7 +144,8 @@ extension SessionSurface {
                     .overlay(alignment: .bottomTrailing) {
                         if showsMacPointerHint { macPointerHint.offset(x: 44, y: 14).transition(.opacity) }
                     }
-                    .position(x: point.x + 16, y: point.y + 16)
+                    // The symbol's tip is drawn about 3 pt in from its top-left corner (measured at this size and weight), so without this the arrow pointed below and right of the Mac's pointer.
+                    .position(x: point.x + 16 - 3, y: point.y + 16 - 2.75)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
