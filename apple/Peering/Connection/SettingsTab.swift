@@ -40,7 +40,8 @@ struct SettingsTab: View {
             ZStack {
                 AppBackdrop()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 30) {
+                    // Lazy: building all sixteen sections on the first open held the main thread for over a second.
+                    LazyVStack(alignment: .leading, spacing: 30) {
                         SettingsSearchField(query: $query)
                         if shows(.device) { deviceSection }
                         if shows(.controls) { controlsSection }
