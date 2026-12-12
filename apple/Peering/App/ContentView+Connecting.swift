@@ -7,6 +7,7 @@ extension ContentView {
         guard !coversPairing else { return }
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return }
+        connectingPicture = model.currentHostID.flatMap(LastPictureStore.load(hostID:))
 
         connectingDismissTask?.cancel()
         connectingDismissTask = nil

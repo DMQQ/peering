@@ -10,6 +10,7 @@ extension SessionModel {
     /// No background mode a remote desktop can honestly claim: this only buys the few seconds that make switching away and straight back survivable.
     func enteringBackground() {
         SessionActivity.shared.enteringBackground()
+        for session in sessions where session.phase == .ready { session.rememberLastPicture() }
 
         // The Mac's detector fires once when the prompt appears and this side says nothing while the app is in front, so without this a prompt left open never reaches a banner.
         for session in sessions where session.phase == .ready {

@@ -36,13 +36,10 @@ struct ContentView: View {
         }
     }
 
-    private static let screenHandover = AnyTransition.asymmetric(
-        insertion: .opacity.combined(with: .scale(scale: 1.06, anchor: .center)),
-        removal: .opacity.combined(with: .scale(scale: 0.94, anchor: .center))
-    )
-
     /// Owned here, not by the picker: the picker is removed the moment the session is ready, which would destroy the card mid-read. Also holds the failure the picker's alert has already seen.
     @State var acknowledgedFailure: String?
+    /// Read once per connection rather than on every render: it is a file on disk.
+    @State var connectingPicture: CGImage?
     @State private var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     private static let launchHold: Duration = .seconds(1)
@@ -58,13 +55,14 @@ struct ContentView: View {
     @State var slowTask: Task<Void, Never>?
     @State var connectingDismissTask: Task<Void, Never>?
 
-    /// Deliberately longer than the connection: a LAN handshake is instant, and the card needs time to read as an arrival rather than a flicker.
-    static let connectingShownFor: TimeInterval = 2.4
+    /// A floor so an instant LAN handshake still reads as an arrival rather than a flicker.
+    static let connectingShownFor: TimeInterval = 0.8
 
     /// Not a timeout and nothing is cancelled: past this the card stops saying Connecting and offers a way out.
     static let connectingSlowAfter: TimeInterval = 12
 
-    static let connectingSuccessShownFor: TimeInterval = 0.8
+    /// Long enough for the sequence to tick its remaining steps and hold its finish; shorter cut it off mid-step.
+    static let connectingSuccessShownFor: TimeInterval = ConnectingSequence.longestFinish
 
     /// Opacity only: scaling the screen away makes the desktop behind it lurch. A timing curve rather than a spring because ``scheduleConnectingFade(after:allowFailure:celebrating:)`` sleeps for exactly this long, and a sleep outliving its animation leaves an invisible view eating taps.
     static let connectingFadeDuration: TimeInterval = 0.34
@@ -81,9 +79,8 @@ struct ContentView: View {
             if coversPairing || celebratesPairing {
                 FirstConnectionScreen(isConnected: celebratesPairing) { withAnimation(Motion.settle) { hasDismissedFirstConnection = true } }
                     .transition(.opacity)
-            } else if isRemoteScreen {
-                RemoteScreen()
-                    .transition(Self.screenHandover)
+            } else if !hasSeenWelcome, isRemoteScreen {
+                Color.clear
             } else if !hasSeenWelcome {
                 WelcomeFlow {
                     withAnimation(Motion.settle) {
@@ -98,8 +95,16 @@ struct ContentView: View {
             } else if holdsLaunch {
                 ColorPalette.backdrop.ignoresSafeArea()
             } else {
+                // Kept mounted under a session: rebuilding the tab view and its glass on every close stuttered both ways.
                 HostPickerView(acknowledgedFailure: $acknowledgedFailure)
-                    .transition(Self.screenHandover)
+                    .allowsHitTesting(!isRemoteScreen)
+                    .accessibilityHidden(isRemoteScreen)
+                    .transition(.opacity)
+            }
+
+            if isRemoteScreen, !(coversPairing || celebratesPairing) {
+                RemoteScreen()
+                    .transition(.opacity)
             }
 
             if showsConnecting {
@@ -110,19 +115,21 @@ struct ContentView: View {
                     isConnected: connectingDidSucceed,
                     onDismiss: dismissConnecting,
                     onCancel: cancelConnecting,
-                    stage: model.phase == .handshaking ? 1 : 0
+                    stage: model.phase == .handshaking ? 1 : 0,
+                    lastPicture: connectingPicture
                 )
                 .opacity(connectingIsFading ? 0 : 1)
                 // Stops taking taps as soon as it starts leaving: opacity is a paint, not a permission. While up it keeps hit testing so a tap during a handshake cannot start a second connection.
                 .allowsHitTesting(!connectingIsFading)
-                .transition(
-                    reduceMotion
-                        ? .opacity
-                        : .opacity.combined(with: .scale(scale: 1.04))
-                )
+                .transition(.opacity)
             }
         }
         // Keyed to the connecting phases, not `model.isBusy`: isBusy is also true for `.ready`, which left the card up over a session that had succeeded.
+        // The Mac being dialled can be named a moment after the phase changes; the picture follows it.
+        .onChange(of: model.currentHostID) { _, hostID in
+            guard showsConnecting, connectingPicture == nil, let hostID else { return }
+            withAnimation(.easeOut(duration: 0.2)) { connectingPicture = LastPictureStore.load(hostID: hostID) }
+        }
         .onChange(of: isConnectingPhase, initial: true) { _, connecting in
             connecting ? beginConnecting() : endConnecting()
         }

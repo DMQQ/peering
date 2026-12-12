@@ -51,6 +51,7 @@ extension SessionModel {
     func stepAwayFromSession() {
         guard isSessionOnScreen, let session = activeSession else { return }
         isSessionOnScreen = false
+        session.rememberLastPicture()
         if !session.picturePaused, !session.isWatched {
             pausedBySteppingAway = true
             session.setPicturePaused(true)

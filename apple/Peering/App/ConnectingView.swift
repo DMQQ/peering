@@ -37,12 +37,13 @@ struct ConnectingView: View {
 
     /// 0 reaching the Mac, 1 securing, 3 connected; drives the steps while nothing has gone wrong.
     var stage = 0
+    var lastPicture: CGImage?
 
     var body: some View {
         if failure == nil, !isSlow {
             ZStack {
                 ColorPalette.backdrop.ignoresSafeArea()
-                ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName) {}
+                ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName, lastPicture: lastPicture) {}
             }
         } else {
             statusScreen

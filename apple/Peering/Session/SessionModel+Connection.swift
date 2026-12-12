@@ -32,6 +32,7 @@ extension SessionModel {
 
         // Every Mac, each told on its own: a shared "the user meant this" was consumed by the first session, and the rest armed a ladder that never finished.
         for session in sessions {
+            session.rememberLastPicture()
             session.reportEnd(deliberate ? .user : endReason)
             session.endSession(deliberate: deliberate)
         }
