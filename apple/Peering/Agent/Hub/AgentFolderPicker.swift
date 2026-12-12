@@ -69,9 +69,12 @@ struct AgentFolderPicker: View {
             // Coming back from a deeper page, the model holds that page's listing, so this one asks again and shows what it had meanwhile.
             if !hasLoaded || model.agentPicker.path != shown.path { request() }
         }
-        .onChange(of: model.agentPicker.isLoading) { _, loading in
-            guard awaiting, !loading else { return }
-            shown = model.agentPicker
+        .onChange(of: ListingKey(model.agentPicker)) { _, _ in
+            let reply = model.agentPicker
+            guard awaiting, !reply.isLoading else { return }
+            let answersThisPage = AgentFolderPath.listing(reply.path, answers: directory, home: reply.startPath)
+            guard answersThisPage || reply.failure != nil else { return }
+            shown = reply
             awaiting = false
             hasLoaded = true
         }
@@ -158,7 +161,8 @@ struct AgentFolderPicker: View {
             open((path == "/" ? "" : path) + "/" + entry.name)
         } label: {
             FileEntryRow(
-                symbol: entry.isSymlink ? "folder.badge.questionmark" : "folder",
+                symbol: entry.isSymlink ? "folder.badge.questionmark" : "folder.fill",
+                tint: ColorPalette.accent,
                 name: entry.name,
                 secondary: Text(entry.isSymlink ? "Folder, through a link" : "Folder").font(.caption),
                 chevron: .right
@@ -273,5 +277,18 @@ struct AgentFolderPicker: View {
 
     private var isAtHome: Bool {
         picker.path == picker.startPath
+    }
+}
+
+/// A reply for a deeper page can leave `isLoading` false while the path changes under it, so both are watched.
+private struct ListingKey: Equatable {
+    let path: String?
+    let isLoading: Bool
+    let failure: String?
+
+    init(_ state: AgentPickerState) {
+        path = state.path
+        isLoading = state.isLoading
+        failure = state.failure
     }
 }

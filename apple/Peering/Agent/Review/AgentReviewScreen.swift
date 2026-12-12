@@ -159,10 +159,10 @@ struct AgentReviewScreen: View {
                 Button { confirmsSendAll = true } label: {
                     Label("Send all issues (\(plan.commentCount))", systemImage: "paperplane")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(ColorPalette.onInk)
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(ColorPalette.ink, in: Capsule())
+                        .background(ColorPalette.accent, in: Capsule())
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)

@@ -130,6 +130,10 @@ public struct AgentClaudeStream {
                 if truncated {
                     payloads.append(.notice(text: "Part of a reply was too long to show."))
                 }
+            case "thinking":
+                // Redacted or summarised-away blocks arrive with no text.
+                guard let text = block["thinking"] as? String, !text.isEmpty else { continue }
+                payloads.append(.thinking(text: AgentLimits.trimmed(text, to: AgentLimits.maximumToolOutputBytes).0))
             case "tool_use":
                 guard let id = block["id"] as? String, let name = block["name"] as? String else { continue }
                 payloads.append(.toolStarted(call: Self.call(id: id, name: name, input: block["input"] as? [String: Any] ?? [:])))

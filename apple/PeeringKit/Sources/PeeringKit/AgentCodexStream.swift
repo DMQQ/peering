@@ -96,8 +96,8 @@ public struct AgentCodexStream {
                 : [.textFinal(text: kept)]
 
         case "reasoning":
-            // Sent whole at completion; dropped like Claude's thinking in this version.
-            return []
+            guard !started, let text = item["text"] as? String, !text.isEmpty else { return [] }
+            return [.thinking(text: AgentLimits.trimmed(text, to: AgentLimits.maximumToolOutputBytes).0)]
 
         case "command_execution":
             let command = item["command"] as? String

@@ -188,7 +188,7 @@ extension HostSession {
     }
 
     func sendAgentEvent(_ event: AgentEvent) {
-        guard isAuthorized else { return }
+        guard isAuthorized, let event = event.deliverable(readsThinking: clientReadsAgentThinking) else { return }
         if outputGate.holdsAgentEvent(event, cost: (try? MessageCodec.encode(event))?.count ?? 1024) { return }
         send(.agentEvent, event)
     }

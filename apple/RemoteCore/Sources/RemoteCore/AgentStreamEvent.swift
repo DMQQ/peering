@@ -22,6 +22,8 @@ public struct AgentStreamEvent: Codable, Equatable, Sendable {
         case textDelta(text: String)
         /// The reply block, whole and authoritative: the client replaces what the deltas built.
         case textFinal(text: String)
+        /// A block of the model's reasoning, whole. Sent only to a client that set ``ClientHello/readsAgentThinking``: an older build fails on a case it does not know.
+        case thinking(text: String)
         case toolStarted(call: AgentToolCall)
         /// A tool call's outcome. ``output`` is truncated by the host; ``truncated`` says so.
         case toolFinished(callID: String, ok: Bool, output: String?, truncated: Bool)
@@ -36,3 +38,15 @@ public struct AgentStreamEvent: Codable, Equatable, Sendable {
         case child(parentCallID: String, event: Payload)
     }
 }
+
+extension AgentStreamEvent.Payload {
+    /// Whether this payload, or the sub-agent event it wraps, is a ``thinking(text:)``.
+    public var isThinking: Bool {
+        switch self {
+        case .thinking: return true
+        case .child(_, let event): return event.isThinking
+        default: return false
+        }
+    }
+}
+

@@ -13,19 +13,21 @@ extension AgentChatScreen {
 
     /// The one row over the composer: what to do next, this chat's model and permissions as chips that say their current value, and the context meter at the end. It scrolls sideways before it wraps, so the composer keeps the screen; the rest is behind the header's menu.
     func chipRow(_ session: RemoteAgentSession, followUps: [AgentFollowUps.Suggestion], watch: (() -> Void)?) -> some View {
-        HStack(spacing: 8) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    AgentFollowUpBar(suggestions: followUps, choose: { follow(up: $0, in: session) }, watchOnMac: watch)
-                    optionChips(session)
+        VStack(spacing: 0) {
+            if !followUps.isEmpty || watch != nil {
+                AgentFollowUpBar(suggestions: followUps, choose: { follow(up: $0, in: session) }, watchOnMac: watch)
+            }
+            HStack(spacing: 8) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) { optionChips(session) }
+                }
+                if let usage = session.usage, AgentContextBar.hasContent(usage) {
+                    AgentContextBar(usage: usage) { showsUsage = true }
                 }
             }
-            if let usage = session.usage, AgentContextBar.hasContent(usage) {
-                AgentContextBar(usage: usage) { showsUsage = true }
-            }
+            // Clear of the tray's corner curves, which the chips' own rounder ends would otherwise crowd.
+            .padding(.horizontal, Self.trayInset)
         }
-        // Clear of the tray's corner curves, which the chips' own rounder ends would otherwise crowd.
-        .padding(.horizontal, Self.trayInset)
         .padding(.bottom, 8)
     }
 

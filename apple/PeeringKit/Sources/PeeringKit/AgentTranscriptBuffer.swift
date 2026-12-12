@@ -115,7 +115,7 @@ public struct AgentTranscriptBuffer: Sendable {
 
     public static func approximateBytes(of payload: AgentStreamEvent.Payload) -> Int {
         switch payload {
-        case .userPrompt(let text), .textFinal(let text), .textDelta(let text), .notice(let text):
+        case .userPrompt(let text), .textFinal(let text), .textDelta(let text), .thinking(let text), .notice(let text):
             return text.utf8.count
         case .failure(let message):
             return message.utf8.count

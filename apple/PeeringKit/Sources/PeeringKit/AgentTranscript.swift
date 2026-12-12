@@ -26,6 +26,7 @@ public struct AgentToolItem: Equatable {
 public enum AgentTranscriptItem: Equatable, Identifiable {
     case user(id: UUID, text: String)
     case reply(id: UUID, text: String)
+    case thinking(id: UUID, text: String)
     case tool(id: UUID, item: AgentToolItem)
     case notice(id: UUID, text: String)
     case failure(id: UUID, text: String)
@@ -33,7 +34,7 @@ public enum AgentTranscriptItem: Equatable, Identifiable {
 
     public var id: UUID {
         switch self {
-        case .user(let id, _), .reply(let id, _), .tool(let id, _),
+        case .user(let id, _), .reply(let id, _), .thinking(let id, _), .tool(let id, _),
              .notice(let id, _), .failure(let id, _), .summary(let id, _):
             return id
         }
@@ -128,6 +129,16 @@ public struct AgentTranscript: Equatable {
                 append(.reply(id: UUID(), text: text), bytes: text.utf8.count)
             }
             openReplyID = nil
+
+        case .thinking(let text):
+            // Blocks in a row are one train of thought, read as one row.
+            if let last = items.indices.last, case .thinking(let id, let existing) = items[last] {
+                items[last] = .thinking(id: id, text: existing + "\n\n" + text)
+                bytes += text.utf8.count + 2
+            } else {
+                append(.thinking(id: UUID(), text: text), bytes: text.utf8.count)
+            }
+            state = .working
 
         case .toolStarted(let call):
             openReplyID = nil
@@ -238,7 +249,7 @@ public struct AgentTranscript: Equatable {
 
     private static func approximateBytes(of item: AgentTranscriptItem) -> Int {
         switch item {
-        case .user(_, let text), .reply(_, let text), .notice(_, let text), .failure(_, let text):
+        case .user(_, let text), .reply(_, let text), .thinking(_, let text), .notice(_, let text), .failure(_, let text):
             return text.utf8.count
         case .tool(_, let tool):
             return (tool.output ?? "").utf8.count + (tool.call.diff ?? "").utf8.count

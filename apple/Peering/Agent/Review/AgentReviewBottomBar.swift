@@ -69,12 +69,12 @@ struct AgentReviewActionBar: View {
             Button(action: markReviewed) {
                 Label("Reviewed", systemImage: "checkmark")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(ColorPalette.onInk)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.horizontal, 14)
                     .frame(height: InputBar.height)
-                    .background(ColorPalette.ink, in: Capsule())
+                    .background(ColorPalette.accent, in: Capsule())
                     .contentShape(Capsule())
             }
             .buttonStyle(RailButtonStyle(scale: 0.96))

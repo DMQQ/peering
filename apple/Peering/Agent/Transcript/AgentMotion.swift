@@ -31,31 +31,25 @@ struct LiveTimeline<Content: View>: View {
     }
 }
 
-/// Three dots passing a wave along, then the word. Timeline-driven: `repeatForever` started in `onAppear` dies on the first re-layout.
 struct AgentThinkingRow: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var began = Date()
+    /// White and greys: the orb's own palette is a colour wheel, and the chat has no hue but the picture's.
+    private static let palette = AssistantOrb.Palette(
+        bands: [0xFFFFFF, 0xB8B8B8, 0x8A8A8A, 0xDADADA],
+        ground: 0x0E0E0E,
+        rimCool: 0xFFFFFF,
+        rimWarm: 0xC8C8C8
+    )
 
     var body: some View {
-        HStack(spacing: 9) {
-            LiveTimeline { context in
-                let t = context.date.timeIntervalSince(began)
-                HStack(spacing: 4) {
-                    ForEach(0..<3, id: \.self) { index in
-                        let wave = reduceMotion ? 0.5 : (sin(t * 5.2 - Double(index) * 0.9) + 1) / 2
-                        Circle()
-                            .fill(ColorPalette.ink)
-                            .frame(width: 5, height: 5)
-                            .opacity(0.3 + 0.6 * wave)
-                            .offset(y: -3 * wave)
-                    }
-                }
-            }
+        HStack(spacing: 10) {
+            AssistantOrb(size: 34, palette: Self.palette)
+                .frame(width: 34, height: 34)
             Text("Working")
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.5))
         }
         .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Working")
     }

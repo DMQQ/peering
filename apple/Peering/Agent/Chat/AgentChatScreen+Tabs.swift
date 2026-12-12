@@ -9,7 +9,7 @@ extension AgentChatScreen {
     }
 
     var tabStrip: some View {
-        TabStrip(items: tabbedSessions, selection: currentID) { session, isSelected in
+        TabStrip(items: tabbedSessions, selection: currentID, isGlass: true) { session, isSelected in
             chip(session, isSelected: isSelected)
         } accessory: {
             EmptyView()
@@ -25,7 +25,12 @@ extension AgentChatScreen {
         ) {
             mark(for: session.state)
         } name: {
-            TabName(text: session.title, isSelected: isSelected, colour: .white)
+            // A chat title is prose, not a command: the terminals' monospaced name reads as code here.
+            Text(session.title)
+                .font(.footnote.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(.white.opacity(isSelected ? 1 : 0.6))
+                .lineLimit(1)
+                .truncationMode(.tail)
         }
         .simultaneousGesture(TapGesture(count: 2).onEnded { beginRename(session) })
         .contextMenu {

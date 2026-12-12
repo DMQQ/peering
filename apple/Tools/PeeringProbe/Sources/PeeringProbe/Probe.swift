@@ -1603,7 +1603,7 @@ struct Probe {
                     log("turn started")
                 case .child:
                     break
-                case .textDelta:
+                case .textDelta, .thinking:
                     break
                 case .textFinal(let text):
                     let oneLine = text.split(separator: "\n").first.map(String.init) ?? ""

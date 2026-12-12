@@ -24,7 +24,9 @@ def git(*args):
 def changed_swift_files():
     tracked = git("diff", "--name-only", "HEAD", "--", "*.swift").split()
     untracked = git("ls-files", "--others", "--exclude-standard", "--", "*.swift").split()
-    return [Path(p) for p in tracked + untracked if Path(p).exists()], set(untracked)
+    # Vendor/ holds third-party pieces kept as their authors wrote them.
+    paths = [p for p in tracked + untracked if Path(p).exists() and "/Vendor/" not in p]
+    return [Path(p) for p in paths], set(untracked)
 
 
 def added_lines(path, untracked):

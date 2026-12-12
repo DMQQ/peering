@@ -212,7 +212,8 @@ extension ClientSession {
             sessionRef: sessionRef,
             supportsDirectCandidates: true,
             supportsStreams: relayed ? true : nil,
-            supportsFrontmostApp: true
+            supportsFrontmostApp: true,
+            readsAgentThinking: true
         ))
 
         lock.withLock {

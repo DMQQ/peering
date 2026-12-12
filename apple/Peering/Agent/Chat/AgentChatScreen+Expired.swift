@@ -8,10 +8,10 @@ extension AgentChatScreen {
         Button { model.continueInNewChat(from: session) } label: {
             Label("Continue in a new chat", systemImage: "arrow.uturn.forward")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(ColorPalette.onInk)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(ColorPalette.ink, in: Capsule())
+                .background(ColorPalette.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("continue-in-new-chat")
@@ -30,10 +30,10 @@ extension AgentChatScreen {
             } label: {
                 Label("Continue this chat", systemImage: "play.fill")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(ColorPalette.onInk)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(ColorPalette.ink, in: Capsule())
+                    .background(ColorPalette.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             Text("Stopped. Continuing makes the agent read the whole conversation again, which uses tokens.")

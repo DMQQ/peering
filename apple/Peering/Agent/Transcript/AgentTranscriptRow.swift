@@ -17,9 +17,6 @@ struct AgentTranscriptRow: View {
     var subagentSteps: Int?
     /// True for the reply that has just arrived: it is shown being typed instead of appearing whole.
     var streams = false
-    var onReveal: () -> Void = {}
-    var revealedCount = 0
-    var onRevealProgress: (Int) -> Void = { _ in }
 
     var body: some View {
         switch item {
@@ -35,17 +32,8 @@ struct AgentTranscriptRow: View {
                         AgentPlainText(text: files.isEmpty ? text : rest)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
-                            .background {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(LinearGradient(
-                                        colors: [.white.opacity(0.09), .white.opacity(0.045)],
-                                        startPoint: .top, endPoint: .bottom
-                                    ))
-                            }
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(.white.opacity(0.07))
-                            }
+                            // The one blue, by request: a faint white bubble was barely visible on the backdrop.
+                            .background(ColorPalette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                 }
                 .contextMenu {
@@ -66,7 +54,8 @@ struct AgentTranscriptRow: View {
         case .reply(let id, let text):
             Group {
                 if streams {
-                    AgentStreamedMarkdown(text: text, revealed: onReveal, alreadyShown: revealedCount, progressed: onRevealProgress)
+                    // Inline markdown only while words arrive; the finished reply gets blocks, tables and code.
+                    StreamingReply(text: .constant(text), phase: .streaming, tint: .white, style: Self.replyStyle)
                 } else {
                     AgentMarkdownText(text: text)
                 }
@@ -91,9 +80,7 @@ struct AgentTranscriptRow: View {
                     openSubagent()
                     return
                 }
-                withAnimation(Motion.settle) {
-                    if expandedTools.contains(id) { expandedTools.remove(id) } else { expandedTools.insert(id) }
-                }
+                toggleExpanded(id)
             }
             .contextMenu {
                 if let output = tool.output, !output.isEmpty {
@@ -108,11 +95,19 @@ struct AgentTranscriptRow: View {
                     expandedTools.contains(id) ? "Hide details" : "Show details",
                     systemImage: expandedTools.contains(id) ? "chevron.up" : "chevron.down"
                 ) {
-                    withAnimation(Motion.settle) {
-                        if expandedTools.contains(id) { expandedTools.remove(id) } else { expandedTools.insert(id) }
-                    }
+                    toggleExpanded(id)
                 }
                 .menuInk()
+            }
+            .id(id)
+
+        case .thinking(let id, let text):
+            AgentReasoningRow(text: text, isExpanded: expandedTools.contains(id)) {
+                toggleExpanded(id)
+            }
+            .contextMenu {
+                Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+                    .menuInk()
             }
             .id(id)
 
@@ -138,4 +133,28 @@ struct AgentTranscriptRow: View {
             AgentTurnSummaryPill(summary: summary)
         }
     }
+
+    private func toggleExpanded(_ id: UUID) {
+        withAnimation(Motion.settle) {
+            if expandedTools.contains(id) { expandedTools.remove(id) } else { expandedTools.insert(id) }
+        }
+    }
+
+    /// The house palette is signal red; the chat is white on the backdrop, and the header repeats what the row says.
+    static let replyStyle: StreamingReply.Style = {
+        var style = StreamingReply.Style.standard
+        style.showsHeader = false
+        // The finished reply's type (AgentMarkdownText), so the words do not change face when the stream ends.
+        style.text = .white.opacity(0.95)
+        style.bodyFont = .system(size: 15.5)
+        style.bodyWeight = .regular
+        style.muted = .white.opacity(0.5)
+        style.cursor = .white
+        style.signal = .white
+        style.dots = [.white, .white.opacity(0.7), .white.opacity(0.45)]
+        style.mark = .white
+        style.actionInk = .white
+        style.success = .white
+        return style
+    }()
 }

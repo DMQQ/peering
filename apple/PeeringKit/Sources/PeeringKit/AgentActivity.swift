@@ -46,7 +46,7 @@ extension AgentTranscript {
                 return Self.describe(tool.call)
             case .reply:
                 return "Writing a reply"
-            case .user:
+            case .user, .thinking:
                 return "Thinking"
             case .tool, .notice, .failure, .summary:
                 continue

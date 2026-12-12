@@ -183,13 +183,13 @@ struct AgentCommitSheet: View {
     private func primaryButton(_ title: LocalizedStringKey, isBusy: Bool, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if isBusy { ProgressView().tint(ColorPalette.onInk) }
+                if isBusy { ProgressView().tint(.white) }
                 Text(title).font(.system(size: 15, weight: .semibold))
             }
-            .foregroundStyle(ColorPalette.onInk)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
-            .background(ColorPalette.ink.opacity(isEnabled ? 1 : 0.35), in: Capsule())
+            .background(ColorPalette.accent.opacity(isEnabled ? 1 : 0.35), in: Capsule())
         }
         .disabled(!isEnabled)
     }

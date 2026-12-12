@@ -47,11 +47,16 @@ struct AgentChatScreen: View {
     var body: some View {
         Group {
             if let session {
-                VStack(spacing: 0) {
-                    // One chat has nothing to switch to; its close and rename are in More.
-                    if tabbedSessions.count > 1 { tabStrip }
-                    content(session)
-                }
+                content(session)
+                    // An inset rather than a stack, so the transcript scrolls under the glass. One chat has nothing to
+                    // switch to; its close and rename are in More.
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if tabbedSessions.count > 1 { tabStrip }
+                    }
+                    // Starting to type is asking to see the end, even from partway up the conversation.
+                    .onChange(of: composerFocused) { _, focused in
+                        if focused { stickToBottom = true }
+                    }
             } else if model.phase != .ready {
                 // Opened from a card while the Mac is still being reached: the chat is there once the list arrives.
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -106,9 +111,12 @@ struct AgentChatScreen: View {
             ),
             onEnd: {
                 guard let session = pendingClose else { return }
+                let remaining = tabbedSessions.map(\.id).filter { $0 != session.id }
                 model.endAgentSession(session.id)
                 pendingClose = nil
-                dismiss()
+                // Closing another tab leaves this chat open; closing this one moves to a tab still running.
+                guard session.id == currentID else { return }
+                if let next = remaining.first { currentID = next } else { dismiss() }
             }
         )
         .onAppear {

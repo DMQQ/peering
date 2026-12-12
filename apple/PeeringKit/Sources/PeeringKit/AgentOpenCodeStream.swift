@@ -63,7 +63,9 @@ public struct AgentOpenCodeStream {
             events.append(.notice(text: Self.errorText(json["error"])))
             events.append(finishTurn(ok: false))
         case "reasoning":
-            break
+            guard let text = part["text"] as? String, !text.isEmpty else { return events }
+            events += beginTurnIfNeeded()
+            events.append(.thinking(text: AgentLimits.trimmed(text, to: AgentLimits.maximumToolOutputBytes).0))
         default:
             events += ignore("line/\(type)")
         }

@@ -122,13 +122,13 @@ struct AgentGitHubSheet: View {
         let isBusy = busy == action
         return Button { pending = action } label: {
             HStack(spacing: 8) {
-                if isBusy { ProgressView().tint(ColorPalette.onInk) }
+                if isBusy { ProgressView().tint(.white) }
                 Text(title).font(.system(size: 15, weight: .semibold))
             }
-            .foregroundStyle(ColorPalette.onInk)
+            .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
-            .background(ColorPalette.ink.opacity(busy == nil ? 1 : 0.35), in: Capsule())
+            .background(ColorPalette.accent.opacity(busy == nil ? 1 : 0.35), in: Capsule())
         }
         .disabled(busy != nil)
     }

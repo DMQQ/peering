@@ -80,7 +80,8 @@ extension AgentChangesScreen {
         if row.isFolder {
             Button { withAnimation(.easeOut(duration: 0.15)) { review.toggle(folder: row.id) } } label: {
                 FileEntryRow(
-                    symbol: "folder",
+                    symbol: "folder.fill",
+                    tint: ColorPalette.accent,
                     name: row.name,
                     indent: row.depth,
                     chevron: row.isExpanded ? .down : .right,

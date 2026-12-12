@@ -62,6 +62,15 @@ public enum AgentFolderPath {
         return "/Users/" + parts[1]
     }
 
+    /// Whether a listing of `listed` answers a page that asked for `requested` (nil asks for home). Replies carry no
+    /// request id and a slow folder (Desktop waits on a privacy check) can answer after the next page has asked.
+    public static func listing(_ listed: String?, answers requested: String?, home: String?) -> Bool {
+        guard let listed else { return false }
+        if let requested { return listed == requested }
+        if let home { return listed == home }
+        return listed == userHome(containing: listed)
+    }
+
     public static func parent(of path: String?) -> String? {
         guard let path, path.count > 1 else { return nil }
         let parent = (path as NSString).deletingLastPathComponent

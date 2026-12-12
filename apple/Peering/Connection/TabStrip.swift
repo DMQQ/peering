@@ -9,6 +9,8 @@ struct TabStrip<Item: Identifiable, Tab: View, Accessory: View>: View {
 
     /// What is drawn behind the row. The session strip floats over the picture and asks for frosted glass, hence a ``ShapeStyle`` (a material) and not a `Color`.
     var fill: AnyShapeStyle = AnyShapeStyle(Color.clear)
+    /// Glass in place of `fill`, for a strip that content scrolls under.
+    var isGlass = false
 
     @ViewBuilder let tab: (Item, _ isSelected: Bool) -> Tab
 
@@ -44,7 +46,11 @@ struct TabStrip<Item: Identifiable, Tab: View, Accessory: View>: View {
         // One layer holding both, because a second `.background` goes behind the first.
         .background {
             ZStack(alignment: .bottom) {
-                Rectangle().fill(fill)
+                if isGlass {
+                    Color.clear.glassSurface(in: Rectangle()).ignoresSafeArea(edges: .top)
+                } else {
+                    Rectangle().fill(fill)
+                }
                 hairline
             }
         }

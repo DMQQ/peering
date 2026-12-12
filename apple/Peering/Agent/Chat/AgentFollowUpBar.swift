@@ -1,41 +1,70 @@
 import PeeringKit
 import SwiftUI
 
-/// What to do next after a turn that changed the project, as chips for the row over the composer. Several views, meant to sit in that row's stack.
+/// What to do next after a turn that changed the project, as chips over the composer. The row closes once one is chosen.
 struct AgentFollowUpBar: View {
     let suggestions: [AgentFollowUps.Suggestion]
     let choose: (AgentFollowUps.Suggestion) -> Void
     /// The "Watch on Mac" chip, first in the row, when a finished turn offers it.
     var watchOnMac: (() -> Void)?
 
+    private var titles: [String] {
+        (watchOnMac == nil ? [] : [String(localized: "Watch on Mac")]) + suggestions.map(Self.title)
+    }
+
+    private var symbols: [String] {
+        (watchOnMac == nil ? [] : ["play.display"]) + suggestions.map(Self.symbol)
+    }
+
+    /// The row a chip was chosen from; a new set of suggestions is a new row, open again.
+    @State private var chosenFrom: [String]?
+
     var body: some View {
-        if let watchOnMac {
-            Button(action: watchOnMac) { chip("play.display", "Watch on Mac") }
-                .buttonStyle(.plain)
-        }
-        ForEach(suggestions, id: \.self) { suggestion in
-            Button { choose(suggestion) } label: { chip(Self.symbol(suggestion), Self.title(suggestion)) }
-                .buttonStyle(.plain)
+        if chosenFrom != titles {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
+                        Button { pick(index) } label: { chip(title, symbol: symbols[index]) }
+                            .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+                    }
+                }
+                .padding(.horizontal, AgentChatScreen.trayInset)
+            }
+            .padding(.bottom, 8)
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
 
-    private func chip(_ symbol: String, _ title: LocalizedStringKey) -> some View {
+    /// The option chips' outline and size, so suggestions read as part of the same tray; the white glyph marks them as actions rather than settings.
+    private func chip(_ title: String, symbol: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
-            Text(title).font(.system(size: 12.5, weight: .medium))
+            Text(verbatim: title)
+                .font(.system(size: 12.5, weight: .medium))
+                .lineLimit(1)
         }
-        .foregroundStyle(.white.opacity(0.85))
+        .foregroundStyle(.white.opacity(0.9))
         .padding(.horizontal, 12)
         .frame(height: ChatChips.height)
-        .overlay(Capsule().strokeBorder(.white.opacity(0.16)))
+        .background(.white.opacity(0.06), in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.22)))
         .contentShape(Capsule())
     }
 
-    private static func title(_ suggestion: AgentFollowUps.Suggestion) -> LocalizedStringKey {
+    private func pick(_ index: Int) {
+        withAnimation(Motion.settle) { chosenFrom = titles }
+        if let watchOnMac {
+            if index == 0 { watchOnMac() } else { choose(suggestions[index - 1]) }
+        } else {
+            choose(suggestions[index])
+        }
+    }
+
+    private static func title(_ suggestion: AgentFollowUps.Suggestion) -> String {
         switch suggestion {
-        case .reviewChanges: "Review changes"
-        case .runTests: "Run the tests"
-        case .summarizeChanges: "Summarize changes"
+        case .reviewChanges: String(localized: "Review changes")
+        case .runTests: String(localized: "Run the tests")
+        case .summarizeChanges: String(localized: "Summarize changes")
         }
     }
 

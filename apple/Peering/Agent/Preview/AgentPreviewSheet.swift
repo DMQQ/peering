@@ -9,23 +9,36 @@ struct AgentPreviewSheet: View {
     @State private var typed = ""
     @State private var detected: [UInt16] = []
     @State private var isProbing = false
+    /// Bars hidden so the page has the whole sheet; one floating button brings them back.
+    @State private var isImmersive = false
     @FocusState private var addressFocused: Bool
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                addressBar
+                if !isImmersive { addressBar }
                 content
+            }
+            .overlay(alignment: .topTrailing) {
+                if isImmersive { exitImmersive }
             }
             .background(ColorPalette.backdrop)
             .navigationTitle("Web preview")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar(isImmersive ? .hidden : .visible, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if isShowingPage {
+                        Button("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") { setImmersive(true) }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        .statusBarHidden(isImmersive)
+        .onChange(of: isShowingPage) { _, showing in if !showing { setImmersive(false) } }
         .preferredColorScheme(.dark)
         .presentationDragIndicator(.visible)
         .task {
@@ -94,6 +107,29 @@ struct AgentPreviewSheet: View {
         .accessibilityLabel(Text(label))
     }
 
+    private var isShowingPage: Bool {
+        browser?.phase == .loading || browser?.phase == .loaded
+    }
+
+    private func setImmersive(_ value: Bool) {
+        addressFocused = false
+        withAnimation(Motion.settle) { isImmersive = value }
+    }
+
+    private var exitImmersive: some View {
+        Button { setImmersive(false) } label: {
+            Image(systemName: "arrow.down.right.and.arrow.up.left")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(ColorPalette.ink)
+                .frame(width: 36, height: 36)
+                .glassSurface(in: Circle(), interactive: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Exit full screen"))
+        .padding(10)
+        .transition(.opacity)
+    }
+
     private func open() {
         addressFocused = false
         browser?.load(typed: typed)
@@ -153,10 +189,10 @@ struct AgentPreviewSheet: View {
                 Button { browser.reload() } label: {
                     Text("Try again")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ColorPalette.onInk)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 26)
                         .frame(height: 42)
-                        .background(ColorPalette.ink, in: Capsule())
+                        .background(ColorPalette.accent, in: Capsule())
                 }
                 .padding(.top, 6)
             }

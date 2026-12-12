@@ -34,6 +34,9 @@ public struct ClientHello: Codable, Sendable, Equatable {
     /// Whether this client reads ``MessageKind/frontmostApp``. `nil` reads as no: an older build fails on a kind it does not know.
     public var supportsFrontmostApp: Bool?
 
+    /// Whether this client decodes ``AgentStreamEvent/Payload/thinking(text:)``. `nil` reads as no: an older build fails the whole agent message on a case it does not know.
+    public var readsAgentThinking: Bool?
+
     /// Whether the Mac skips pairing for a client whose key it has pinned. The one place the rule lives, because the Mac cannot unit-test its handshake.
     public static func hostTreatsAsPaired(clientKeyIsPinned: Bool, lostPairing: Bool?) -> Bool {
         clientKeyIsPinned && lostPairing != true
@@ -52,8 +55,10 @@ public struct ClientHello: Codable, Sendable, Equatable {
         sessionRef: String? = nil,
         supportsDirectCandidates: Bool? = nil,
         supportsStreams: Bool? = nil,
-        supportsFrontmostApp: Bool? = nil
+        supportsFrontmostApp: Bool? = nil,
+        readsAgentThinking: Bool? = nil
     ) {
+        self.readsAgentThinking = readsAgentThinking
         self.supportsFrontmostApp = supportsFrontmostApp
         self.supportsDirectCandidates = supportsDirectCandidates
         self.supportsStreams = supportsStreams

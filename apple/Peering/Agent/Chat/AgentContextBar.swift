@@ -38,7 +38,7 @@ struct AgentContextBar: View {
     private var fiveHourText: some View {
         Group {
             if let limit = fiveHour {
-                Text("5h \(AgentContextMeter.percent(limit.usedFraction))%")
+                Text(verbatim: "5h \(AgentContextMeter.percent(limit.usedFraction))%")
                     .font(.system(size: 11.5, weight: .medium).monospacedDigit())
                     .foregroundStyle(.white.opacity(tone(limit.usedFraction)))
                     .fixedSize()

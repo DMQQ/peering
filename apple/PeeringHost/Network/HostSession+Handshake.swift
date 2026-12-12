@@ -128,6 +128,7 @@ extension HostSession {
         clientSupportsDirectCandidates = hello.supportsDirectCandidates == true
         clientSupportsStreams = hello.supportsStreams == true
         clientSupportsFrontmostApp = hello.supportsFrontmostApp == true
+        clientReadsAgentThinking = hello.readsAgentThinking == true
     }
 
     /// What this Mac says about itself, and which optional features it will answer.

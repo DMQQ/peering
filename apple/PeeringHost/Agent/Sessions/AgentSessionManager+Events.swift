@@ -152,7 +152,7 @@ extension AgentSessionManager {
                 applied.correctedModel = model
             }
             applied.persists = true
-        case .textDelta, .notice, .child:
+        case .textDelta, .thinking, .notice, .child:
             break
         }
 
