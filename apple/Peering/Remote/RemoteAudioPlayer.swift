@@ -38,8 +38,8 @@ final class RemoteAudioPlayer: @unchecked Sendable {
                 try session.setCategory(.playback, mode: .moviePlayback, options: .mixWithOthers)
             }
             try session.setActive(true)
-            try engine.start()
-            playerNode.play()
+            // Not started here: it starts with the first unmute (see ``isMuted``), since a running engine renders silence on its own thread.
+            engine.prepare()
             // Taking the microphone for dictation reroutes the session, which stops an engine without telling anyone: the sound stayed gone until the next connection.
             configurationObserver = NotificationCenter.default.addObserver(
                 forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -54,15 +54,20 @@ final class RemoteAudioPlayer: @unchecked Sendable {
     nonisolated(unsafe) private var configurationObserver: NSObjectProtocol?
 
     private func resumeAfterRouteChange() {
+        guard !isMuted else { return }
+        startPlaying()
+    }
+
+    private func startPlaying() {
         guard !engine.isRunning else { return }
         do {
             try AVAudioSession.sharedInstance().setActive(true)
             try engine.start()
-            engine.mainMixerNode.outputVolume = isMuted ? 0 : 1
+            engine.mainMixerNode.outputVolume = 1
             playerNode.play()
         } catch {
             Analytics.failed(error, in: .audio)
-            audioLog.error("could not restart the audio engine: \(error.localizedDescription, privacy: .public)")
+            audioLog.error("could not start the audio engine: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -77,8 +82,18 @@ final class RemoteAudioPlayer: @unchecked Sendable {
     /// injected ⌘[ is a real key press and gets the real alert, and then the phone plays it back
     /// at the person who pressed it. There is no way to ask macOS not to, so the way out is to
     /// stop playing what it says.
+    /// Muting pauses the engine rather than turning it down: at zero volume it still rendered silence for the whole session, a steady cost on a thread of its own.
     var isMuted = true {
-        didSet { engine.mainMixerNode.outputVolume = isMuted ? 0 : 1 }
+        didSet {
+            guard isMuted != oldValue else { return }
+            if isMuted {
+                engine.mainMixerNode.outputVolume = 0
+                playerNode.stop()
+                engine.pause()
+            } else {
+                startPlaying()
+            }
+        }
     }
 
     func enqueue(_ frame: EncodedAudioFrame) {
