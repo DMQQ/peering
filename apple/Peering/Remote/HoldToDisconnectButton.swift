@@ -26,8 +26,8 @@ struct HoldToDisconnectButton: View {
         }
         .foregroundStyle(isHolding || isDone ? Color.white : ColorPalette.danger)
         .frame(maxWidth: .infinity, minHeight: 46)
+        // No glass of its own: inside the pill's glass a second layer read as a grey plate.
         .background { fill }
-        .glassSurface(in: shape)
         .overlay(shape.strokeBorder(ColorPalette.danger.opacity(0.35 + 0.65 * progress), lineWidth: 1 + progress))
         .shadow(color: ColorPalette.danger.opacity(0.45 * progress), radius: 14 * progress)
         .scaleEffect(isDone && !reduceMotion ? 1.03 : (isHolding ? 0.98 : 1))
