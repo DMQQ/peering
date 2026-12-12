@@ -80,8 +80,7 @@ extension HomeTab {
 
             if model.localNetworkDenied { LocalNetworkNotice() }
 
-            // "1 Mac found" over an empty list reads as a fault when the Mac found is the paired one listed below.
-            if model.hosts.isEmpty || !unpairedHosts.isEmpty {
+            if NearbyListing.showsSearchStatus(foundCount: model.hosts.count, listedCount: unpairedHosts.count) {
                 Text(model.browseStatus)
                     .font(.caption)
                     .foregroundStyle(model.hosts.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary))
@@ -92,9 +91,9 @@ extension HomeTab {
         .animation(reduceMotion ? nil : Motion.settle, value: model.hosts)
     }
 
-    /// A paired Mac is listed under Trusted Macs, which says when it is nearby. Listed here too, it appeared above that row each time a session ended and the search restarted, pushing the row down.
     private var unpairedHosts: [DiscoveredHost] {
-        model.hosts.filter { !model.pairedHostIDs.contains($0.id) }
+        let listed = Set(NearbyListing.listed(found: model.hosts.map(\.id), paired: Set(model.pairedHostIDs)))
+        return model.hosts.filter { listed.contains($0.id) }
     }
 
     /// A fade and eight points of rise: `.move` would read as a list being rearranged rather than a name appearing.

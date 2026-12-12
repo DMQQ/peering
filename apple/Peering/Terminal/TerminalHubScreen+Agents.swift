@@ -17,8 +17,7 @@ extension TerminalHubScreen {
                     Spacer(minLength: 0)
                 }
                 .padding(.top, 20)
-            } else if model.agentCards.isEmpty, (model.resumableSessions ?? []).isEmpty {
-                // Not over conversations found on the Mac: "No chats yet" above an active chat and a history read as wrong.
+            } else if AgentsEmptyState.shows(phoneChatCount: model.agentCards.count, macConversationCount: model.resumableSessions?.count ?? 0) {
                 AgentEmptyState()
                     .padding(.top, 20)
             }
