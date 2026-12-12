@@ -83,6 +83,8 @@ extension SessionModel {
 
     func enteringForeground() {
         for session in sessions where session.isLive { session.logEvent("App came to the foreground") }
+        // The give-up window measures trying, and nothing is dialled in the background: a session put away for ten minutes was given up on 0.6 s after coming back, then a stray dial reconnected it.
+        for session in sessions where session.reconnectingSince != nil { session.reconnectingSince = .now }
         applyBackgroundNotice(backgroundNotice.becameActive())
         // If the card still shows dropped and the Mac is back in reach, jump to "reconnecting" instead of leaving "dropped" up for the round trip. `reachability(ofHost:)` keeps it in agreement with the picker's dot.
         if let session = activeSession,

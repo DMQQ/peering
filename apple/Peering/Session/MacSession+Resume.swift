@@ -114,10 +114,13 @@ extension MacSession {
         reconnectAttempt += 1
         logEvent("Reconnecting: attempt \(reconnectAttempt) of \(delays.count) in \(delay.formatted())")
         isReconnecting = true
+        let (seconds, attoseconds) = delay.components
+        nextReconnectAt = Date().addingTimeInterval(Double(seconds) + Double(attoseconds) / 1e18)
         reconnectTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard let self, !Task.isCancelled else { return }
             self.reconnectTask = nil
+            self.nextReconnectAt = nil
             // Coming back to the front dials: `SessionModel.enteringForeground()` runs `resumeIfNeeded()` for every Mac.
             guard BackgroundRedial.mayDialFromTimer(
                 appIsBackground: UIApplication.shared.applicationState == .background,
@@ -139,6 +142,7 @@ extension MacSession {
     func stopReconnecting() {
         reconnectTask?.cancel()
         reconnectTask = nil
+        nextReconnectAt = nil
         isReconnecting = false
     }
 

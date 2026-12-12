@@ -31,9 +31,27 @@ extension SessionSurface {
     @ViewBuilder
     var reconnectingCard: some View {
         // Before the first picture the placeholder already says the session is on its way.
-        if let stage = linkRecovery.stage, model.frameArrived > 0 || model.isBeingPutBack {
-            ReconnectingCard(stage: stage, hostName: model.shownHostName)
-                .transition(.opacity)
+        if let stage = linkRecovery.stage, !showsConnectingSequence, model.frameArrived > 0 || model.isBeingPutBack {
+            ReconnectingCard(
+                stage: stage,
+                hostName: model.shownHostName,
+                failure: failureBetweenAttempts,
+                attempt: model.activeSession?.reconnectAttempt ?? 0,
+                nextAttemptAt: model.activeSession?.nextReconnectAt,
+                retry: { model.activeSession?.retryNow() },
+                disconnect: endShownSession
+            )
+            .transition(.opacity)
         }
+    }
+
+    private var failureBetweenAttempts: String? {
+        guard case .failed(let message) = model.phase else { return nil }
+        return message
+    }
+
+    func endShownSession() {
+        guard let id = model.activeSession?.id else { return }
+        model.endSession(id)
     }
 }

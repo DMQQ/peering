@@ -3,9 +3,23 @@ import RemoteCore
 import SwiftUI
 import UIKit
 
-/// A flat fill rather than a material: the chips sit inside the pill's own glass.
 /// No selected state: the accent means "this one is on" elsewhere, and a blue chip read as another kind of control.
 extension View {
+    /// The expanded pill's control: a 56 pt tile, past the 44 pt touch minimum, with the whole tile taking the tap.
+    @ViewBuilder
+    func panelTile(destructive: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let tile = self
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .contentShape(shape)
+        if destructive {
+            tile.foregroundStyle(ColorPalette.onInk).background(ColorPalette.danger, in: shape)
+        } else {
+            tile.glassSurface(in: shape, interactive: true)
+        }
+    }
+
+    /// A flat fill rather than a material: the chips sit inside the pill's own glass.
     @ViewBuilder
     func pillChip(
         filling: Bool = false,
@@ -29,36 +43,23 @@ extension View {
     }
 }
 
-/// Equal slots, not a flow: a flow gave every chip its own width and rows ended ragged. Words are chosen to fit the slot.
-struct ChipSlots: Layout {
-    var spacing: CGFloat = 6
+/// Glyph over word, so a tile's width is not spent on a side-by-side label.
+struct PanelTileLabel: View {
+    let title: String
+    let systemImage: String
+    /// For a value such as "150%": read as a localized key its lone `%` is a format directive, and resolving it crashed the app (SIGSEGV in `CFStringCreateWithFormat`).
+    var isVerbatim = false
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let count = subviews.count
-        guard count > 0 else { return .zero }
-        let height = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
-        guard let width = proposal.width else {
-            let natural = subviews.reduce(CGFloat.zero) { $0 + $1.sizeThatFits(.unspecified).width }
-            return CGSize(width: natural + spacing * CGFloat(count - 1), height: height)
+    var body: some View {
+        VStack(spacing: 5) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .medium))
+                .frame(height: 22)
+            (isVerbatim ? Text(verbatim: title) : Text(LocalizedStringKey(title)))
+                .font(.system(size: 12, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(
-        in bounds: CGRect,
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout ()
-    ) {
-        let count = CGFloat(subviews.count)
-        guard count > 0 else { return }
-        let slot = (bounds.width - spacing * (count - 1)) / count
-        for (index, subview) in subviews.enumerated() {
-            subview.place(
-                at: CGPoint(x: bounds.minX + (slot + spacing) * CGFloat(index), y: bounds.minY),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: slot, height: bounds.height)
-            )
-        }
+        .padding(.horizontal, 4)
     }
 }

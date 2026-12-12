@@ -35,7 +35,21 @@ struct ConnectingView: View {
         reduceMotion ? .easeOut(duration: 0.16) : .spring(response: 0.46, dampingFraction: 0.5)
     }
 
+    /// 0 reaching the Mac, 1 securing, 3 connected; drives the steps while nothing has gone wrong.
+    var stage = 0
+
     var body: some View {
+        if failure == nil, !isSlow {
+            ZStack {
+                ColorPalette.backdrop.ignoresSafeArea()
+                ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName) {}
+            }
+        } else {
+            statusScreen
+        }
+    }
+
+    private var statusScreen: some View {
         ZStack {
             ColorPalette.backdrop.ignoresSafeArea()
 

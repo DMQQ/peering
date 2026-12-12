@@ -83,10 +83,10 @@ struct RelayAllowanceCard: View {
                 .font(.caption.weight(.bold))
         }
         .font(.subheadline.weight(.bold))
-        .foregroundStyle(ColorPalette.onInk)
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
         .frame(height: 44)
-        .background(ColorPalette.ink, in: Capsule())
+        .background(ColorPalette.accent, in: Capsule())
     }
 
     /// One near-out state rather than two ambers: the words distinguish nearly from gone and the colour only says to look. The threshold is the constant the app's offer uses. `nil` is an unmetered plan.

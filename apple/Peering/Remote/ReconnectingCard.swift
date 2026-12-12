@@ -5,41 +5,31 @@ import SwiftUI
 struct ReconnectingCard: View {
     let stage: LinkRecoveryIndicator.Stage
     let hostName: String?
+    /// The last attempt's reason, shown between attempts in place of the stage's own wording.
+    let failure: String?
+    /// Redials made so far in this episode; 0 while the link is only stalled or moving.
+    let attempt: Int
+    let nextAttemptAt: Date?
+    let retry: () -> Void
+    let disconnect: () -> Void
+
+    /// Below this the next redial is as good as a Retry, so none is offered.
+    private static let retryWorthOffering: TimeInterval = 2
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.32).ignoresSafeArea()
-            HStack(alignment: .top, spacing: 14) {
-                ProgressView()
-                    .tint(.white.opacity(0.85))
-                    .padding(.top, 2)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(.white.opacity(0.95))
-                    Text(detail)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let attemptText {
-                        Text(attemptText)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.5))
-                            .padding(.top, 2)
-                    }
-                }
-                .contentTransition(.opacity)
-                .animation(Motion.tap, value: stage)
-            }
-            .padding(.vertical, 18)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: 340, alignment: .leading)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .shadow(color: .black.opacity(0.35), radius: 18, y: 6)
-            .padding(.horizontal, 24)
-            .accessibilityElement(children: .combine)
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let wait = nextAttemptAt.map { $0.timeIntervalSince(context.date) } ?? 0
+            let offersRetry = wait >= Self.retryWorthOffering
+            SessionNoticeCard(
+                mark: .progress,
+                title: title,
+                detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
+                steps: steps,
+                retry: offersRetry ? retry : nil,
+                disconnect: disconnect
+            )
+            .animation(Motion.tap, value: offersRetry)
         }
-        .contentShape(Rectangle())
     }
 
     private var title: String {
@@ -62,8 +52,10 @@ struct ReconnectingCard: View {
         }
     }
 
-    private var attemptText: String? {
-        guard case .redialling(let attempt, _) = stage, attempt > 1 else { return nil }
-        return String(localized: "Attempt \(attempt)")
+    /// Only once a redial has been made: a stall or a move onto the relay is not an attempt, and a track parked on 1 through one read as stuck.
+    private var steps: SessionNoticeCard.Steps? {
+        guard attempt > 0 else { return nil }
+        let total = SessionModel.resumeReconnectDelays.count
+        return .init(current: min(attempt, total), total: total)
     }
 }

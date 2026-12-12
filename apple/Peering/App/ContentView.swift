@@ -109,7 +109,8 @@ struct ContentView: View {
                     isSlow: connectingIsSlow,
                     isConnected: connectingDidSucceed,
                     onDismiss: dismissConnecting,
-                    onCancel: cancelConnecting
+                    onCancel: cancelConnecting,
+                    stage: model.phase == .handshaking ? 1 : 0
                 )
                 .opacity(connectingIsFading ? 0 : 1)
                 // Stops taking taps as soon as it starts leaving: opacity is a paint, not a permission. While up it keeps hit testing so a tap during a handshake cannot start a second connection.

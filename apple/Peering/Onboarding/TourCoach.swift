@@ -110,8 +110,8 @@ struct TourCoach: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 7)
-                        .background(ColorPalette.ink, in: Capsule())
-                        .foregroundStyle(ColorPalette.onInk)
+                        .background(ColorPalette.accent, in: Capsule())
+                        .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)
             }

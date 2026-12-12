@@ -16,9 +16,9 @@ struct LocalNetworkNotice: View {
             } label: {
                 Text("Open Settings")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ColorPalette.onInk)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(ColorPalette.ink, in: Capsule())
+                    .background(ColorPalette.accent, in: Capsule())
             }
             .buttonStyle(RailButtonStyle(scale: 0.97))
         }

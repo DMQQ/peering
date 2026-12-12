@@ -14,6 +14,9 @@ extension SessionModel {
 
     var isBeingPutBack: Bool { activeSession?.isBeingPutBack ?? false }
 
+    /// A dial in flight before the session reports `.connecting`: on a tailnet that wait is the longest part of a connect.
+    var isDialling: Bool { activeSession?.connectTask != nil }
+
     /// Spread out: the usual cause is a sleeping Mac or a brief network loss, and retrying every second spends radio and battery on an unchanged answer. Five attempts over about forty seconds cover a Wi-Fi roam and a Mac waking.
     static let reconnectDelays: [Duration] = [
         .seconds(1), .seconds(2), .seconds(5), .seconds(10), .seconds(20),

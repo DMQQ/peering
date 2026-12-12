@@ -57,10 +57,10 @@ struct PlanOfferCards: View {
                         if let badge {
                             Text(badge)
                                 .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(ColorPalette.onInk)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(ColorPalette.ink, in: Capsule())
+                                .background(ColorPalette.accent, in: Capsule())
                         }
                     }
                     Text(note)

@@ -155,7 +155,7 @@ extension FileBrowserPanel {
                 onOpen(entry)
             } label: {
                 FileEntryRow(
-                    symbol: entry.isDirectory ? "folder" : "doc.text",
+                    symbol: entry.kind.symbol, tint: entry.kind.tint,
                     name: entry.name,
                     secondary: detail(for: entry),
                     chevron: .right,

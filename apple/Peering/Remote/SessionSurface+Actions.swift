@@ -60,6 +60,8 @@ extension SessionSurface {
     func adoptHostPointer() {
         if let last = lastJoystickInput, last.isWithin(seconds: 0.25) { return }
         remoteCursor = model.hostPointer.point
+        // The settled position the Mac sends after the joystick stops is the phone's own move, not a hand on the Mac.
+        if lastJoystickInput?.isWithin(seconds: 0.8) != true { macPointerMoves += 1 }
     }
 
     func advanceClientCursor(by travel: CGSize) {

@@ -43,7 +43,7 @@ enum Controls {
         @ViewBuilder control: () -> Control
     ) -> some View {
         HStack(spacing: 11) {
-            icon(systemImage)
+            icon(systemImage, tint: ColorPalette.accent)
 
             Text(title)
                 .font(.subheadline.weight(.medium))

@@ -42,9 +42,9 @@ struct GuideStepRow<Content: View>: View {
         case .done:
             Image(systemName: "checkmark")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(ColorPalette.onInk)
+                .foregroundStyle(.white)
                 .frame(width: 30, height: 30)
-                .background(ColorPalette.ink, in: Circle())
+                .background(ColorPalette.accent, in: Circle())
         case .current:
             Text("\(number)")
                 .font(.system(size: 14, weight: .bold))

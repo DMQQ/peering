@@ -63,7 +63,7 @@ extension SessionSurface {
         // A `ZStack`, not a `Group`: a `Group` is transparent, so glass, clip and corner were a shape per state and flipping the branch cross-faded two shapes instead of growing one. Top-aligned because both states are briefly present and the pill should only grow downwards.
         ZStack(alignment: .top) {
             if statusBarExpanded {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
                         // Green once the session is up, not merely connected; the same dot as the closed pill's.
                         Circle()
@@ -78,85 +78,15 @@ extension SessionSurface {
                         connectionPathChip
                     }
 
-                    // A row's chips go through `AnyView` as a crash fix: the row's mangled type grew too deep, and demangling it overflowed the main thread's stack (SIGSEGV in `decodeMangledType` under `soundButton`).
-                    actionRow(String(localized: "Stream"), systemImage: "play.rectangle") {
-                        AnyView(Group {
-                        soundButton
-                        Button { ScreenshotShare.present(hostName: model.hostName) } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "camera")
-                                Text("Screenshot")
-                            }
-                            .foregroundStyle(ColorPalette.ink)
-                            .pillChip(filling: true)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Take screenshot")
-                        })
+                    // Erased as a crash fix: the panel's mangled type grew too deep, and demangling it overflowed the main thread's stack (SIGSEGV in `decodeMangledType` under `soundButton`).
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                        AnyView(panelTiles)
                     }
+                    .padding(.top, 4)
 
-                    // Every chip is an equal slot, so "Immersive" did not fit on the four-chip row above; erased like that one for the same reason.
-                    actionRow(String(localized: "View"), systemImage: "eye") {
-                        AnyView(Group {
-                        fillChip
-                        if zoom > 1.01 {
-                            Button {
-                                resetPicture()
-                            } label: {
-                                Text("\(Int((zoom * 100).rounded()))%")
-                                    .monospacedDigit()
-                                    .pillChip(filling: true)
-                            }
-                            .buttonStyle(RailButtonStyle(scale: 0.9))
-                        }
-                        actionChip(
-                            String(localized: "Immersive"),
-                            systemImage: "arrow.up.left.and.arrow.down.right"
-                        ) {
-                            enterImmersive()
-                        }
-                        })
-                    }
-
-                    actionRow(model.hostPlatform.adapt(String(localized: "Mac")), systemImage: model.hostPlatform == .mac ? "macbook" : "desktopcomputer") {
-                        actionChip(String(localized: "Lock"), systemImage: "lock.fill") { model.lockMac() }
-                        actionChip(
-                            model.privacyModeEnabled ? String(localized: "Restore") : String(localized: "Darken"),
-                            systemImage: model.privacyModeEnabled ? "sun.max" : "sun.min"
-                        ) {
-                            model.setPrivacyMode(!model.privacyModeEnabled)
-                        }
-                    }
-
-                    actionRow(String(localized: "Session"), systemImage: "antenna.radiowaves.left.and.right") {
-                        actionChip(String(localized: "Connect"), systemImage: "macbook.and.iphone") {
-                            model.stepAwayFromSession()
-                        }
-                        actionChip(
-                            String(localized: "Terminal"),
-                            systemImage: terminalRunning > 0 ? "terminal.fill" : "terminal",
-                            tint: terminalWantsAttention ? .orange : nil
-                        ) {
-                            showsTerminals = true
-                        }
-                        actionChip(String(localized: "Mode"), systemImage: "square.grid.2x2") {
-                            openModePicker()
-                        }
-                        if canReturnToMosaic {
-                            actionChip(
-                                String(localized: "Mosaic"),
-                                systemImage: "rectangle.split.2x2",
-                                tint: ColorPalette.accent
-                            ) {
-                                animateBackToMosaic()
-                            }
-                        }
-                    }
-
-                    // Filled red: this control cannot be taken back by pressing it again.
-                    actionRow(String(localized: "End"), systemImage: "power") {
-                        actionChip(String(localized: "Quit"), isDestructive: true) { model.disconnect() }
-                    }
+                    // A hold, not a tap or a slide: a stray thumb lands on the pill, and the pill's own drag took a slider's.
+                    HoldToDisconnectButton { model.disconnect() }
+                    .padding(.top, 10)
                 }
                 // Wider on the right: a control flush against the glass reads as clipped, a label is fine at the edge.
                 .padding(.leading, 16)
@@ -251,42 +181,17 @@ extension SessionSurface {
         )
     }
 
-    /// Short words on purpose: a long label takes width from its neighbours in the equal-slot row.
     func actionChip(
         _ label: String,
-        systemImage: String? = nil,
-        isDestructive: Bool = false,
+        systemImage: String,
         tint: Color? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: 5) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                }
-                Text(LocalizedStringKey(label))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(tint ?? (isDestructive ? ColorPalette.onInk : ColorPalette.ink))
-            .pillChip(filling: true, destructive: isDestructive)
+            PanelTileLabel(title: label, systemImage: systemImage)
+                .foregroundStyle(tint ?? ColorPalette.ink)
+                .panelTile()
         }
         .buttonStyle(RailButtonStyle(scale: 0.94))
-    }
-
-    /// Wide enough for "Session" with its glyph, so that both groups' chips start on one line.
-    static let actionLabelWidth: CGFloat = 74
-
-    func actionRow<Content: View>(
-        _ title: String,
-        systemImage: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Controls.sectionLabel(title, systemImage: systemImage)
-                .frame(width: Self.actionLabelWidth, alignment: .leading)
-                // Against the first row of chips: a 28pt chip centres its 12pt line seven points down.
-                .padding(.top, 7)
-            ChipSlots { content() }
-        }
     }
 }

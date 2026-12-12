@@ -123,12 +123,12 @@ extension SessionSurface {
         Button {
             withAnimation(Motion.settle) { model.hostAudioMuted.toggle() }
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: model.hostAudioMuted ? "speaker.slash" : "speaker.wave.2")
-                Text(model.hostAudioMuted ? "Unmute" : "Mute")
-            }
+            PanelTileLabel(
+                title: model.hostAudioMuted ? "Unmute" : "Mute",
+                systemImage: model.hostAudioMuted ? "speaker.slash" : "speaker.wave.2"
+            )
             .foregroundStyle(ColorPalette.ink)
-            .pillChip(filling: true)
+            .panelTile()
         }
         .buttonStyle(RailButtonStyle(scale: 0.9))
         .menuInk()
@@ -141,14 +141,12 @@ extension SessionSurface {
         Button {
             setFill(!scalesToFill)
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: scalesToFill
-                      ? "arrow.up.left.and.arrow.down.right"
-                      : "arrow.down.right.and.arrow.up.left")
-                Text(scalesToFill ? "Fill" : "Fit")
-            }
+            PanelTileLabel(
+                title: scalesToFill ? "Fill" : "Fit",
+                systemImage: scalesToFill ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left"
+            )
             .foregroundStyle(ColorPalette.ink)
-            .pillChip(filling: true)
+            .panelTile()
         }
         .buttonStyle(RailButtonStyle(scale: 0.94))
         .accessibilityLabel("How the picture fits the screen")

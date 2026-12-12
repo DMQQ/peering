@@ -61,8 +61,8 @@ struct WelcomePrimaryButton: View {
 private struct WelcomeButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(ColorPalette.ink, in: Capsule())
-            .foregroundStyle(ColorPalette.onInk)
+            .background(ColorPalette.accent, in: Capsule())
+            .foregroundStyle(.white)
             .scaleEffect(configuration.isPressed ? 0.965 : 1)
             .opacity(configuration.isPressed ? 0.86 : 1)
             .animation(

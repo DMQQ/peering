@@ -11,6 +11,7 @@ struct FileEntryRow<Trailing: View>: View {
     }
 
     let symbol: String
+    var tint = ColorPalette.ink
     let name: String
     var secondary: Text?
     var indent = 0
@@ -22,7 +23,7 @@ struct FileEntryRow<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 11) {
-            Controls.icon(symbol)
+            Controls.icon(symbol, tint: tint)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
@@ -59,6 +60,7 @@ struct FileEntryRow<Trailing: View>: View {
 extension FileEntryRow where Trailing == EmptyView {
     init(
         symbol: String,
+        tint: Color = ColorPalette.ink,
         name: String,
         secondary: Text? = nil,
         indent: Int = 0,
@@ -68,7 +70,7 @@ extension FileEntryRow where Trailing == EmptyView {
         trailingInset: CGFloat = 16
     ) {
         self.init(
-            symbol: symbol, name: name, secondary: secondary, indent: indent, chevron: chevron,
+            symbol: symbol, tint: tint, name: name, secondary: secondary, indent: indent, chevron: chevron,
             isDimmed: isDimmed, leadingInset: leadingInset, trailingInset: trailingInset
         ) { EmptyView() }
     }

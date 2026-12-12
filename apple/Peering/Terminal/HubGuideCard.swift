@@ -37,9 +37,9 @@ struct HubGuideCard: View {
             Button(action: dismiss) {
                 Text("Got it")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ColorPalette.onInk)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(ColorPalette.ink, in: Capsule())
+                    .background(ColorPalette.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }

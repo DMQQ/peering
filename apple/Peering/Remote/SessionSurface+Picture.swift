@@ -5,7 +5,8 @@ import UIKit
 
 /// Members are `internal` because `private` is file-scoped and state and gestures live in both files.
 extension SessionSurface {
-    static let pausedCardDelay: Duration = .seconds(2)
+    /// Past the first ask for a missing description, so a slow first picture shows the connecting steps rather than "Stream paused".
+    static let pausedCardDelay: Duration = .seconds(4)
 
     // MARK: - Picture
 
@@ -49,23 +50,13 @@ extension SessionSurface {
                 // closed, app quit), and a touch then lands on whatever the Mac shows at that
                 // position rather than on what the phone is displaying.
                 if streamLooksPaused {
-                    ZStack {
-                        Color.black.opacity(0.55).ignoresSafeArea()
-                        VStack(spacing: 8) {
-                            Image(systemName: "pause.circle.fill")
-                                .font(.system(size: 44))
-                                .foregroundStyle(.white.opacity(0.85))
-                            Text("Stream paused")
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                            Text(model.videoStatus)
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.7))
-                                .multilineTextAlignment(.center)
-                        }
-                        .padding()
-                    }
-                    .allowsHitTesting(false)
+                    SessionNoticeCard(
+                        mark: .paused,
+                        title: String(localized: "Stream paused"),
+                        detail: model.videoStatus,
+                        retry: { model.activeSession?.retryNow() },
+                        disconnect: endShownSession
+                    )
                 }
             }
     }
@@ -107,10 +98,10 @@ extension SessionSurface {
                         } label: {
                             Label("Unlock", systemImage: "lock.open.fill")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(ColorPalette.onInk)
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 10)
-                                .background(ColorPalette.ink, in: Capsule())
+                                .background(ColorPalette.accent, in: Capsule())
                         }
                         .buttonStyle(RailButtonStyle(scale: 0.94, haptic: true))
                         .padding(.top, 6)
@@ -150,12 +141,34 @@ extension SessionSurface {
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.9), radius: 0, x: 1.5, y: 1.5)
                     .frame(width: 32, height: 32, alignment: .topLeading)
+                    .overlay(alignment: .bottomTrailing) {
+                        if showsMacPointerHint { macPointerHint.offset(x: 44, y: 14).transition(.opacity) }
+                    }
                     .position(x: point.x + 16, y: point.y + 16)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
         }
         .ignoresSafeArea()
+        .task(id: macPointerMoves) {
+            guard macPointerMoves > 0 else { return }
+            withAnimation(Motion.tap) { showsMacPointerHint = true }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.tap) { showsMacPointerHint = false }
+        }
+    }
+
+    /// Says the pointer is moving under a hand on the Mac, so a cursor that moves by itself is not mistaken for the phone.
+    private var macPointerHint: some View {
+        Label("Mac", systemImage: "laptopcomputer")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.9))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(.black.opacity(0.55)))
+            .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 1))
+            .fixedSize()
     }
 
     var pictureScale: PictureScale {

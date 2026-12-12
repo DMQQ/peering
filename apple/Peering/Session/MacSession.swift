@@ -133,7 +133,7 @@ final class MacSession: Identifiable {
     /// Per Mac: with a shared counter the second Mac's failure resets the first's backoff, so a Mac that is switched off is dialled every second forever.
     var reconnectAttempt = 0
     var reconnectTask: Task<Void, Never>?
-
+    var nextReconnectAt: Date?
     /// Carried across a dial like ``hasBeenReady`` and ``reconnectAttempt``, since each rung builds a new object. See ``SessionModel/reconnectWindow``.
     var reconnectingSince: ContinuousClock.Instant?
 
