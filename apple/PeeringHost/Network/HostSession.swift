@@ -123,6 +123,7 @@ final class HostSession: @unchecked Sendable {
     var clientSupportsStreams = false
     var clientSupportsFrontmostApp = false
     var clientReadsAgentThinking = false
+    var clientReadsWallpaper = false
     /// Held until the session is authorized, so a stranger's hello reaches nothing outside this session.
     var declaredVideoCodecs: [String]?
     /// Set for a relayed connection: where this session's streams meet the lane built for it.

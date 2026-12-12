@@ -31,6 +31,12 @@ extension HostSession {
         send(MessageKind.frontmostApp, app)
     }
 
+    /// Raw bytes, not JSON: a JPEG gains a third in base64 for nothing.
+    func sendWallpaper(_ jpeg: Data) {
+        guard isAuthorized, clientReadsWallpaper else { return }
+        connection.send(Frame(kind: .wallpaper, payload: jpeg))
+    }
+
     func sendFieldState(_ state: FieldState) {
         guard isAuthorized else { return }
         send(MessageKind.fieldState, state)

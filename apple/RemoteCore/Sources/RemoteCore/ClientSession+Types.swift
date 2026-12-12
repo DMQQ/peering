@@ -66,6 +66,8 @@ extension ClientSession {
         case textFocus(TextFocus)
         case fieldState(FieldState)
         case frontmostApp(FrontmostApp)
+        /// The Mac's wallpaper as JPEG bytes, for the next connection's opening screen.
+        case wallpaper(Data)
         /// The Mac's pointer moved by a hand on the Mac, not by this client.
         case pointer(NormalizedPoint)
         case audio(AudioEvent)

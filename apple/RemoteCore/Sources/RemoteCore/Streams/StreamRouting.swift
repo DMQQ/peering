@@ -9,6 +9,8 @@ public enum StreamRouting {
             return .interactive
         case .ping, .pong:
             return .pulse
+        case .wallpaper:
+            return .files
         case .terminalRequest, .terminalEvent:
             return fileCases.contains(firstKey(of: frame.payload) ?? "") ? .files : .terminal
         case .agentRequest, .agentEvent, .previewRequest, .previewEvent:

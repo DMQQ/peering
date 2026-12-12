@@ -66,6 +66,9 @@ extension ClientSession {
                 emit(.textFocus(focus))
             }
 
+        case .wallpaper:
+            emit(.wallpaper(frame.payload))
+
         case .frontmostApp:
             if let app = try? MessageCodec.decode(FrontmostApp.self, from: frame.payload) {
                 emit(.frontmostApp(app))

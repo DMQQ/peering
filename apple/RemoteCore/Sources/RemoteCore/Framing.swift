@@ -100,6 +100,9 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// The answer to ``pathPing``, carrying its payload back, also as a datagram.
     case pathPong = 0x2C
+
+    /// The Mac's desktop wallpaper, small, as raw JPEG bytes. Sent once a session is authorized, only to a client that set ``ClientHello/readsWallpaper``.
+    case wallpaper = 0x2D
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

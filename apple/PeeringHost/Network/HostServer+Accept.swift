@@ -122,6 +122,9 @@ extension HostServer {
             server.updateAdvertisement()
             if let link = controlPeer.quic { server.announceCandidates(on: link) }
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
+            if session.clientReadsWallpaper {
+                Task { @MainActor in WallpaperSnapshot.make { [weak session] jpeg in session?.sendWallpaper(jpeg) } }
+            }
         }
         // Strong in `session`: a session removed from the table while it closes must still be around to report its end.
         session.onEnded = { [weak self] in

@@ -213,7 +213,8 @@ extension ClientSession {
             supportsDirectCandidates: true,
             supportsStreams: relayed ? true : nil,
             supportsFrontmostApp: true,
-            readsAgentThinking: true
+            readsAgentThinking: true,
+            readsWallpaper: true
         ))
 
         lock.withLock {
