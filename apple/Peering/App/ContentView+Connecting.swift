@@ -11,8 +11,8 @@ extension ContentView {
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return connectingLog.notice("connecting screen skipped: session is being put back") }
         connectingLog.notice("connecting screen shown, phase \(String(describing: model.phase), privacy: .public)")
-        connectingPicture = nil
-        loadConnectingPicture(hostID: model.currentHostID)
+        connectingPicture = model.currentHostID.flatMap(WallpaperStore.cached(hostID:))
+        if connectingPicture == nil { loadConnectingPicture(hostID: model.currentHostID) }
 
         connectingDismissTask?.cancel()
         connectingDismissTask = nil

@@ -41,6 +41,7 @@ extension SessionSurface {
 
     private func loadRestoreWallpaper() {
         guard let hostID = model.currentHostID else { return }
+        if let cached = WallpaperStore.cached(hostID: hostID) { restoreWallpaper = cached; return }
         Task {
             let prepared = await WallpaperStore.loadPrepared(hostID: hostID)
             withAnimation(.easeOut(duration: 0.25)) { restoreWallpaper = prepared }

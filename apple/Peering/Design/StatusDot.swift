@@ -5,7 +5,10 @@ struct StatusDot: View {
     let tint: Color
     var size: CGFloat = 9
 
-    var body: some View {
+    /// Erased for the same reason as ``MacThumbnail``: it sits inside deep row and pill types.
+    var body: some View { AnyView(bead) }
+
+    private var bead: some View {
         Circle()
             .fill(RadialGradient(
                 colors: [tint.mix(with: .white, by: 0.45), tint, tint.mix(with: .black, by: 0.25)],
@@ -20,7 +23,7 @@ struct StatusDot: View {
                     .blur(radius: size * 0.05)
                     .offset(x: size * 0.2, y: size * 0.12)
             }
-            .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 0.5))
+            .overlay(Circle().inset(by: 0.25).stroke(.white.opacity(0.35), lineWidth: 0.5))
             .frame(width: size, height: size)
             .shadow(color: tint.opacity(0.7), radius: size * 0.45)
     }

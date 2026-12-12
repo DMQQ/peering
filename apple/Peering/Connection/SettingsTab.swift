@@ -41,7 +41,6 @@ struct SettingsTab: View {
                 AppBackdrop()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 30) {
-                        TabScreenHeader(String(localized: "Settings"))
                         SettingsSearchField(query: $query)
                         if shows(.device) { deviceSection }
                         if shows(.controls) { controlsSection }
@@ -67,11 +66,12 @@ struct SettingsTab: View {
                     }
                     .adaptiveContentColumn()
                     .padding(.horizontal, 18)
-                    .padding(.top, 16)
+                    .padding(.top, 4)
                     .padding(.bottom, 36)
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle(String(localized: "Settings"))
+            .navigationBarTitleDisplayMode(.large)
             .onAppear {
                 model.refreshPinRepairState()
                 if !deviceNameFocused {

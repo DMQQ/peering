@@ -86,12 +86,6 @@ struct HomeTab: View {
                                     reduceMotion: reduceMotion
                                 )
 
-                            ChatBoardSummary()
-                                .connectEntrance(
-                                    visible: sectionsVisible,
-                                    reduceMotion: reduceMotion
-                                )
-
                             if model.pairedHostIDs.isEmpty {
                                 firstPairingCard
                                     .connectEntrance(

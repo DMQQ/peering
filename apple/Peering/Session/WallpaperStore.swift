@@ -10,9 +10,21 @@ enum WallpaperStore {
 
     static func save(_ jpeg: Data, hostID: String) {
         let url = fileURL(hostID: hostID)
+        Task { @MainActor in prepared[hostID] = nil }
         DispatchQueue.global(qos: .utility).async {
             do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
         }
+    }
+
+    /// Prepared ahead, when a Mac's row appears, so the connecting screen opens with its picture rather than on black
+    /// while it is decoded.
+    @MainActor private static var prepared: [String: Prepared] = [:]
+
+    @MainActor static func cached(hostID: String) -> Prepared? { prepared[hostID] }
+
+    @MainActor static func prepareAhead(hostID: String) async {
+        guard prepared[hostID] == nil, let ready = await loadPrepared(hostID: hostID) else { return }
+        prepared[hostID] = ready
     }
 
     /// The wallpaper decoded, and a blurred copy made once. Off the main thread: decoding and a full-screen live blur on

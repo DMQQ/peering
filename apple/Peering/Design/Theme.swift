@@ -163,6 +163,18 @@ enum DisplayFont {
     static func display(_ style: Font.TextStyle) -> Font {
         .system(style, design: .serif).weight(.bold)
     }
+
+    /// The navigation bar is UIKit's and does not read SwiftUI fonts, so its large and inline titles are given the face here.
+    @MainActor
+    static func applyToNavigationTitles() {
+        func face(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+            let base = UIFont.systemFont(ofSize: size, weight: weight)
+            return base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
+        }
+        let bar = UINavigationBar.appearance()
+        bar.largeTitleTextAttributes = [.font: face(34, .bold)]
+        bar.titleTextAttributes = [.font: face(17, .semibold)]
+    }
 }
 
 /// `.font()` is discrete; `Animatable` re-renders at each frame's size so a resizing label glides with the rest.

@@ -14,8 +14,7 @@ extension HomeTab {
         return HStack(spacing: 10) {
             Button { model.connectToTrusted(hostID: hostID) } label: {
                 HStack(spacing: 12) {
-                    // A dot only for a Mac known to be up: an unknown state gets none, so one mark never means both off and unchecked.
-                    MacThumbnail(hostID: hostID, status: reach.isReachable || isActive ? .green : nil)
+                    MacThumbnail(hostID: hostID, status: isActive ? .connected : (reach.isReachable ? .online : .offline))
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(model.displayName(forHostID: hostID) ?? String(localized: "A Mac"))
@@ -162,7 +161,7 @@ extension HomeTab {
 
     func hostRow(_ host: DiscoveredHost) -> some View {
         HStack(spacing: 12) {
-            MacThumbnail(hostID: host.id, status: .green)
+            MacThumbnail(hostID: host.id, status: .online)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Online")
 

@@ -54,6 +54,7 @@ struct PeeringApp: App {
 
     init() {
         PostHogConfiguration.setup()
+        DisplayFont.applyToNavigationTitles()
         Analytics.observeSettings()
 
         #if DEBUG
