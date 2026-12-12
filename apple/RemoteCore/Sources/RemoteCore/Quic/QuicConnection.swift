@@ -7,6 +7,8 @@ import Security
 /// `@unchecked Sendable`: every call into quiche happens under `lock`, including in the extensions that see it.
 public final class QuicConnection: @unchecked Sendable {
     let lock = NSLock()
+    /// Guarded by `lock`. Kept, not made per call: zeroing 64 KB for every incoming packet, readable or not, was the read path's largest cost.
+    private var streamBuffer = [UInt8](repeating: 0, count: 65_536)
     let connection: OpaquePointer
     /// Kept alive for as long as the connection, which reads it.
     private let configuration: QuicConfiguration
@@ -213,16 +215,15 @@ public final class QuicConnection: @unchecked Sendable {
             guard let iterator = quiche_conn_readable(connection) else { return [] }
             defer { quiche_stream_iter_free(iterator) }
             var stream: UInt64 = 0
-            var buffer = [UInt8](repeating: 0, count: 65_536)
             while quiche_stream_iter_next(iterator, &stream) {
                 var collected = Data()
                 var finished = false
                 while true {
                     var fin = false
                     var errorCode: UInt64 = 0
-                    let read = quiche_conn_stream_recv(connection, stream, &buffer, buffer.count, &fin, &errorCode)
+                    let read = quiche_conn_stream_recv(connection, stream, &streamBuffer, streamBuffer.count, &fin, &errorCode)
                     guard read > 0 else { break }
-                    collected.append(contentsOf: buffer[0..<read])
+                    collected.append(contentsOf: streamBuffer[0..<read])
                     finished = finished || fin
                 }
                 results.append((stream, collected, finished))
