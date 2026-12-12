@@ -15,14 +15,13 @@ extension HomeTab {
                 .tourAnchor(.connectNearby)
             Divider()
                 .overlay(Color.white.opacity(0.1))
-            remotePairingEntry
-                .padding(16)
-                .tourAnchor(.connectRemote)
-            Divider()
-                .overlay(Color.white.opacity(0.1))
             pairedCardContent
                 .padding(16)
                 .tourAnchor(.connectTrusted)
+            Divider()
+                .overlay(Color.white.opacity(0.1))
+            remotePairingEntry
+                .tourAnchor(.connectRemote)
         }
         .cardBackground()
     }
@@ -64,9 +63,9 @@ extension HomeTab {
             }
 
             // The line is drawn in both states rather than inside each: as branches it was a different view either side of the first Mac arriving, and the sentences cross-faded.
-            if !model.hosts.isEmpty {
+            if !unpairedHosts.isEmpty {
                 VStack(spacing: 8) {
-                    ForEach(model.hosts) { host in
+                    ForEach(unpairedHosts) { host in
                         Button {
                             model.connect(to: model.relayIfLANIsOutOfReach(hostID: host.id) ?? .discovered(host))
                         } label: {
@@ -81,13 +80,21 @@ extension HomeTab {
 
             if model.localNetworkDenied { LocalNetworkNotice() }
 
-            Text(model.browseStatus)
-                .font(.caption)
-                .foregroundStyle(model.hosts.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary))
-                .padding(.vertical, model.hosts.isEmpty ? 4 : 0)
+            // "1 Mac found" over an empty list reads as a fault when the Mac found is the paired one listed below.
+            if model.hosts.isEmpty || !unpairedHosts.isEmpty {
+                Text(model.browseStatus)
+                    .font(.caption)
+                    .foregroundStyle(model.hosts.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary))
+                    .padding(.vertical, model.hosts.isEmpty ? 4 : 0)
+            }
         }
         // On the container, not each row: a transition cannot move a neighbour.
         .animation(reduceMotion ? nil : Motion.settle, value: model.hosts)
+    }
+
+    /// A paired Mac is listed under Trusted Macs, which says when it is nearby. Listed here too, it appeared above that row each time a session ended and the search restarted, pushing the row down.
+    private var unpairedHosts: [DiscoveredHost] {
+        model.hosts.filter { !model.pairedHostIDs.contains($0.id) }
     }
 
     /// A fade and eight points of rise: `.move` would read as a list being rearranged rather than a name appearing.
@@ -96,41 +103,32 @@ extension HomeTab {
         identity: HostArrival(progress: 1)
     )
 
+    /// Rarely needed once a Mac is paired, so a quiet line under the list rather than a card of its own.
     var remotePairingEntry: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionLabel(String(localized: "Another network"), systemImage: "globe")
-
-            Button {
-                showsRemotePairing = true
-            } label: {
-                HStack(spacing: 12) {
-                    IconTile(symbol: "number")
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Pair with a Mac elsewhere")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(ColorPalette.ink)
-                            .multilineTextAlignment(.leading)
-                        Text("Type or scan the device ID shown on it.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .multilineTextAlignment(.leading)
-                    }
-
-                    Spacer(minLength: 8)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .rowSurface()
-                .contentShape(Rectangle())
+        Button {
+            showsRemotePairing = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "globe")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ColorPalette.accent)
+                Text("Pair with a Mac elsewhere")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ColorPalette.ink)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
             }
-            .buttonStyle(.plain)
-            .disabled(model.isBusy)
-            .opacity(model.isBusy ? 0.5 : 1)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
+        .disabled(model.isBusy)
+        .opacity(model.isBusy ? 0.5 : 1)
+        .accessibilityHint(Text("Type or scan the device ID shown on it."))
     }
 
     var pairedCardContent: some View {
