@@ -226,7 +226,7 @@ struct MacUnlockSheet: View {
 }
 
 /// White capsule: glass on iOS 26, a filled button before it.
-private struct ProminentCapsule: ViewModifier {
+struct ProminentCapsule: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content.buttonStyle(.glassProminent).styled
