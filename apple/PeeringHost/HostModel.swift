@@ -43,6 +43,7 @@ final class HostModel {
             publishHostWidgetState()
             sourceResolver?.setHasAudience(!connectedClients.isEmpty)
             if connectedClients.isEmpty, !oldValue.isEmpty { releaseSessionMemory() }
+            updateLargerText()
         }
     }
     var pairedClientIDs: [String] = []
@@ -148,7 +149,11 @@ final class HostModel {
     var pendingCaptureSource: CaptureSource?
 
     /// pendingCaptureSource is the ask, not the answer; this is what is actually streamed.
-    var capturingSource: CaptureSource?
+    var capturingSource: CaptureSource? {
+        didSet { if capturingSource != oldValue { updateLargerText() } }
+    }
+
+    @ObservationIgnored let largerText = LargerTextWhileStreaming()
 
     /// The last source that was counted, so a phone replaying its source on every reconnect is not counted as a change each time.
     @ObservationIgnored var lastCountedCaptureSource: CaptureSource?

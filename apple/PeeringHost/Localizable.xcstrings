@@ -25285,6 +25285,122 @@
           }
         }
       }
+    },
+    "Larger text while streaming" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größerer Text beim Streamen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto más grande al transmitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte plus grand pendant la diffusion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo più grande durante lo streaming"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストリーミング中は文字を大きく"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스트리밍 중 더 큰 텍스트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto maior durante a transmissão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крупный текст во время трансляции"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "串流时放大文字"
+          }
+        }
+      }
+    },
+    "While an iPhone is connected, this Mac's screen is drawn larger, as with Larger Text in Displays settings, so text stays readable on the phone. The Mac's own screen changes too, and goes back when the last phone disconnects." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange ein iPhone verbunden ist, wird der Bildschirm dieses Mac größer dargestellt, wie mit „Größerer Text“ in den Displays-Einstellungen, damit Text auf dem iPhone lesbar bleibt. Der Bildschirm des Mac ändert sich ebenfalls und wird zurückgesetzt, wenn sich das letzte iPhone trennt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras haya un iPhone conectado, la pantalla de este Mac se muestra más grande, como con Texto más grande en los ajustes de Pantallas, para que el texto se lea bien en el teléfono. La pantalla del Mac también cambia y vuelve a su estado cuando se desconecta el último teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu’un iPhone est connecté, l’écran de ce Mac est affiché en plus grand, comme avec Texte plus grand dans les réglages Moniteurs, pour que le texte reste lisible sur le téléphone. L’écran du Mac change aussi et revient à la normale quand le dernier téléphone se déconnecte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché un iPhone è collegato, lo schermo di questo Mac viene mostrato più grande, come con Testo più grande nelle impostazioni Monitor, così il testo resta leggibile sul telefono. Cambia anche lo schermo del Mac, che torna com’era quando l’ultimo telefono si disconnette."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneが接続されている間、ディスプレイ設定の「文字を大きく」と同様にこのMacの画面を大きく表示し、iPhoneでも文字を読みやすくします。Mac本体の画面も変わり、最後のiPhoneが切断されると元に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone이 연결되어 있는 동안 디스플레이 설정의 '더 큰 텍스트'처럼 이 Mac의 화면을 크게 표시하여 휴대폰에서도 텍스트를 읽기 쉽게 합니다. Mac 자체 화면도 바뀌며, 마지막 휴대폰의 연결이 끊기면 원래대로 돌아갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto um iPhone estiver conectado, a tela deste Mac é exibida maior, como com Texto maior nos ajustes de Telas, para que o texto continue legível no telefone. A tela do próprio Mac também muda e volta ao normal quando o último telefone se desconecta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока подключён iPhone, экран этого Mac отображается крупнее, как с параметром «Крупный текст» в настройках мониторов, чтобы текст оставался читаемым на телефоне. Экран самого Mac тоже меняется и возвращается к прежнему виду, когда отключается последний телефон."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 连接期间，这台 Mac 的屏幕会放大显示，效果如同“显示器”设置中的“较大文字”，让文字在手机上依然清晰可读。Mac 本身的屏幕也会随之改变，并在最后一部手机断开后恢复。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
