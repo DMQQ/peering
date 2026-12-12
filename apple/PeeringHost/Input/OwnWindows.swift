@@ -5,9 +5,9 @@ import CoreGraphics
 /// off the main thread they run SwiftUI's accessibility against its view-graph lock. With the main thread inside a
 /// layout that deadlocks the host for good (the picture stops and the window freezes), so callers check here first.
 enum OwnWindows {
-    /// Read from the window server, not AppKit: NSWindow is main-thread state. The list is front to back, so the
-    /// frontmost window under the point decides. The server does not report `ignoresMouseEvents`, so windows a hit
-    /// test passes through are told apart by alpha 0 or a screen-saver layer (the privacy curtain sits there).
+    /// Read from the window server, not AppKit: NSWindow is main-thread state. Every window of ours counts, whatever its
+    /// alpha or layer: the hit test still lands on a window that clicks pass through (the privacy curtain did, and froze
+    /// the host), and which window is on top does not matter when any one of them could answer.
     static func contains(_ point: CGPoint) -> Bool {
         guard let windows = CGWindowListCopyWindowInfo(
             [.optionOnScreenOnly, .excludeDesktopElements],
@@ -15,22 +15,13 @@ enum OwnWindows {
         ) as? [[String: Any]] else { return false }
 
         let me = getpid()
-        for window in windows where takesHits(window) {
-            guard let bounds = window[kCGWindowBounds as String] as? NSDictionary,
-                  let rect = CGRect(dictionaryRepresentation: bounds),
-                  rect.contains(point)
-            else { continue }
-            return (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == me
+        return windows.contains { window in
+            guard (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == me,
+                  let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds)
+            else { return false }
+            return rect.contains(point)
         }
-        return false
-    }
-
-    private static let overlayLayer = Int(CGWindowLevelForKey(.screenSaverWindow))
-
-    private static func takesHits(_ window: [String: Any]) -> Bool {
-        let alpha = (window[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1
-        let layer = (window[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0
-        return alpha > 0 && layer < overlayLayer
     }
 
     /// True while this app is the active one, when a system-wide focus query would be answered by its own windows.

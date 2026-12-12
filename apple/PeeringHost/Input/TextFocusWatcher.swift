@@ -40,6 +40,7 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             lastField = nil
             guard timer == nil else { return }
             needsBaseline = true
+            if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier { exposeTree(of: pid) }
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .now(), repeating: .milliseconds(300), leeway: .milliseconds(50))
             timer.setEventHandler { [weak self] in self?.poll() }
@@ -50,18 +51,8 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
 
     func clicked(at location: CGPoint) {
         queue.asyncAfter(deadline: .now() + .milliseconds(150)) { [self] in
-            guard timer != nil, AXIsProcessTrusted(), !OwnWindows.contains(location) else { return }
-            var hit: AXUIElement?
-            let found = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &hit)
-            var focused: CFTypeRef?
-            if AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) == .success {
-                lastElement = focused.map { $0 as! AXUIElement }
-            }
-            let editable = if found == .success, let hit {
-                Self.isEditable(hit)
-            } else {
-                lastElement.map(Self.isEditable) ?? false
-            }
+            guard timer != nil, AXIsProcessTrusted() else { return }
+            let editable = OwnWindows.contains(location) || OwnWindows.isFrontmost ? false : editableElement(at: location)
             focusLog.debug("click · editable \(editable)")
             if editable {
                 onChange?(TextFocus(isEditable: true))
@@ -75,6 +66,20 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
                 onChange?(TextFocus(isEditable: overText))
             }
         }
+    }
+
+    /// A tap that lands in a Chromium app whose tree was never asked for finds only its web area,
+    /// so the tree is exposed first and the focused element counts as well as the one under the finger.
+    private func editableElement(at location: CGPoint) -> Bool {
+        if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier { exposeTree(of: pid) }
+        var hit: AXUIElement?
+        let found = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &hit)
+        var focused: CFTypeRef?
+        if AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) == .success {
+            lastElement = focused.map { $0 as! AXUIElement }
+        }
+        if found == .success, let hit, Self.isEditable(hit) { return true }
+        return lastElement.map(Self.isEditable) ?? false
     }
 
     func stop() {
@@ -204,13 +209,24 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
     }
 
     /// Chromium and Electron apps build their accessibility tree only for assistive software, so
-    /// their text fields are invisible here until asked. `AXManualAccessibility` is the switch they
-    /// honour without the side effects of `AXEnhancedUserInterface`; other apps ignore it.
+    /// their text fields are invisible here until asked. Electron honours `AXManualAccessibility`,
+    /// but Chrome answers it with "attribute unsupported" and exposes a page's fields only to
+    /// `AXEnhancedUserInterface`, which is kept to browsers because it slows window animations elsewhere.
     private func exposeTree(of pid: pid_t) {
         guard exposed.insert(pid).inserted else { return }
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        let bundle = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier ?? ""
+        if Self.chromiumBrowsers.contains(bundle) {
+            AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+        }
     }
+
+    private static let chromiumBrowsers: Set<String> = [
+        "com.google.Chrome", "com.google.Chrome.beta", "com.google.Chrome.canary",
+        "com.brave.Browser", "com.microsoft.edgemac", "company.thebrowser.Browser",
+        "com.vivaldi.Vivaldi", "com.operasoftware.Opera", "org.chromium.Chromium",
+    ]
 
     static func isEditable(_ element: AXUIElement) -> Bool {
         var role: CFTypeRef?
