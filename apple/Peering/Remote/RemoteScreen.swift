@@ -81,6 +81,9 @@ struct RemoteScreen: View {
                 onChoose: { chooseMode($0, source: "picker") },
                 onCancel: model.activeSession?.modeResolved == true ? { closeModePicker() } : nil
             )
+        } else if case .confirming(let code) = model.phase {
+            // The mode resolves at ready, so a first pairing never pushes the picture page that also draws this: without it the code was a blank screen.
+            PairingPrompt(code: code, hostName: model.shownHostName ?? String(localized: "this Mac"))
         } else {
             // Not the picture: it is only ever built as a pushed page, so no second display layer exists for the moment before the mode resolves.
             ColorPalette.backdrop.ignoresSafeArea()
