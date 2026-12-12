@@ -39,7 +39,7 @@ struct ContentView: View {
     /// Owned here, not by the picker: the picker is removed the moment the session is ready, which would destroy the card mid-read. Also holds the failure the picker's alert has already seen.
     @State var acknowledgedFailure: String?
     /// Read once per connection rather than on every render: it is a file on disk.
-    @State var connectingPicture: CGImage?
+    @State var connectingPicture: WallpaperStore.Prepared?
     @State private var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     private static let launchHold: Duration = .seconds(1)
@@ -127,9 +127,10 @@ struct ContentView: View {
         // Keyed to the connecting phases, not `model.isBusy`: isBusy is also true for `.ready`, which left the card up over a session that had succeeded.
         // The Mac being dialled can be named a moment after the phase changes; the picture follows it.
         .onChange(of: model.currentHostID) { _, hostID in
-            guard showsConnecting, connectingPicture == nil, let hostID else { return }
-            withAnimation(.easeOut(duration: 0.2)) { connectingPicture = LastPictureStore.load(hostID: hostID) }
+            guard showsConnecting, connectingPicture == nil else { return }
+            loadConnectingPicture(hostID: hostID)
         }
+        .onChange(of: showsConnecting, initial: true) { _, shown in model.connectingCover.isShown = shown }
         .onChange(of: isConnectingPhase, initial: true) { _, connecting in
             connecting ? beginConnecting() : endConnecting()
         }

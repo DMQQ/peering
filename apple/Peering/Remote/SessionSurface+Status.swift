@@ -63,35 +63,45 @@ extension SessionSurface {
         // A `ZStack`, not a `Group`: a `Group` is transparent, so glass, clip and corner were a shape per state and flipping the branch cross-faded two shapes instead of growing one. Top-aligned because both states are briefly present and the pill should only grow downwards.
         ZStack(alignment: .top) {
             if statusBarExpanded {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
                         // Green once the session is up, not merely connected; the same dot as the closed pill's.
-                        Circle()
-                            .fill(isReconnectingToMac ? ColorPalette.caution : (model.phase == .ready ? Color.green : ColorPalette.ink))
-                            .frame(width: 7, height: 7)
-                        Text(model.shownHostName ?? "Mac")
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                        StatusDot(tint: isReconnectingToMac ? ColorPalette.caution : (model.phase == .ready ? Color.green : ColorPalette.ink))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(model.shownHostName ?? "Mac")
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                            if let screen = model.activeSourceTitle {
+                                Text(screen)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                        }
                         Spacer(minLength: 8)
                     }
 
-                    panelInfoRows
+                    Controls.divider
+
+                    panelInfoTiles
+
+                    Controls.divider
 
                     // Erased as a crash fix: the panel's mangled type grew too deep, and demangling it overflowed the main thread's stack (SIGSEGV in `decodeMangledType` under `soundButton`).
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                         AnyView(panelTiles)
                     }
-                    .padding(.top, 4)
+
+                    Controls.divider
 
                     // A hold, not a tap or a slide: a stray thumb lands on the pill, and the pill's own drag took a slider's.
                     HoldToDisconnectButton { model.disconnect() }
-                    .padding(.top, 10)
                 }
                 // Wider on the right: a control flush against the glass reads as clipped, a label is fine at the edge.
                 .padding(.leading, 16)
                 .padding(.trailing, 20)
-                .padding(.vertical, 10)
+                .padding(.vertical, 14)
                 // Fixed rather than a floor: a panel that could grow would leave narrower rows ending short of the glass.
                 .frame(width: expandedPanelWidth(availableWidth: availableWidth), alignment: .leading)
                 .contentShape(Rectangle())
@@ -105,9 +115,7 @@ extension SessionSurface {
                             // Green when connected and sending, red when connected and stopped.
                             // Green because the host picker already spends green on "this Mac is reachable".
                             // No latency figure: a number here reads as a warning even at 90 ms and frightens people into closing a session.
-                            Circle()
-                                .fill(connectionDotTint)
-                                .frame(width: 6, height: 6)
+                            StatusDot(tint: connectionDotTint)
                                 .accessibilityLabel(connectionDotLabel)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(model.shownHostName ?? "Mac")

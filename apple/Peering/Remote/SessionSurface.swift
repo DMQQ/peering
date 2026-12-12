@@ -30,6 +30,7 @@ struct SessionSurface: View {
     @State var lastJoystickInput: MonotonicStamp?
     @State var macPointerMoves = 0
     @State var showsConnectingSequence = false
+    @State var restoreWallpaper: WallpaperStore.Prepared?
     @State var showsMacPointerHint = false
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
     @AppStorage(PreferenceKeys.showsPingInPill) var showsPingInPill = false
@@ -121,7 +122,7 @@ struct SessionSurface: View {
 
                 // `isBeingPutBack`, not `isResumingAfterDrop`: a cold launch has no `hasBeenReady`, so the narrower flag showed this over the pill's own "Reconnecting…". See ``MacSession/isBeingPutBack``.
                 if showsConnectingSequence {
-                    ConnectingSequence(reached: connectStage, hostName: model.shownHostName) {
+                    ConnectingSequence(reached: connectStage, hostName: model.shownHostName, wallpaper: restoreWallpaper) {
                         withAnimation(Motion.settle) { showsConnectingSequence = false }
                     }
                     .transition(.opacity)

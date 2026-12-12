@@ -10,6 +10,8 @@ struct ReconnectingCard: View {
     /// Redials made so far in this episode; 0 while the link is only stalled or moving.
     let attempt: Int
     let nextAttemptAt: Date?
+    /// The path the session had when it dropped, as its chip reads.
+    let previousPath: String?
     let retry: () -> Void
     let disconnect: () -> Void
 
@@ -26,10 +28,23 @@ struct ReconnectingCard: View {
                 detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
                 steps: steps,
                 retry: offersRetry ? retry : nil,
-                disconnect: disconnect
+                disconnect: disconnect,
+                route: route
             )
             .animation(Motion.tap, value: offersRetry)
         }
+    }
+
+    /// Only when the reconnect changes network: the same path on both sides says nothing.
+    private var route: (from: String, to: String)? {
+        let target: String?
+        switch stage {
+        case .movingToRelay: target = ConnectionPath.relay.rawValue
+        case .redialling(_, let overRelay): target = overRelay.map { $0 ? ConnectionPath.relay.rawValue : ConnectionPath.lan.rawValue }
+        case .waitingForMac: target = nil
+        }
+        guard let previousPath, let target, previousPath != target else { return nil }
+        return (previousPath, target)
     }
 
     private var title: String {

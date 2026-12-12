@@ -38,6 +38,7 @@ extension SessionSurface {
                 failure: failureBetweenAttempts,
                 attempt: model.activeSession?.reconnectAttempt ?? 0,
                 nextAttemptAt: model.activeSession?.nextReconnectAt,
+                previousPath: model.sessionPath?.chipTitle,
                 retry: { model.activeSession?.retryNow() },
                 disconnect: endShownSession
             )

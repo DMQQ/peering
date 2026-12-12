@@ -150,7 +150,7 @@ final class SessionModel {
             keyboardOpenedByFocus = false
         }
     }
-
+    var connectingCover = ConnectingCover()
     /// Whether the keyboard is up because a Mac text field took focus, so it may close itself when focus leaves. A keyboard the user opened is theirs to close.
     var keyboardOpenedByFocus = false
 

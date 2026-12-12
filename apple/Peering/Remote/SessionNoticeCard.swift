@@ -19,8 +19,10 @@ struct SessionNoticeCard: View {
     /// Nil while an attempt is under way or about to start: a Retry then does nothing the schedule is not already doing.
     var retry: (() -> Void)?
     let disconnect: () -> Void
+    /// The paths a reconnect is moving between; nil when it stays on the one it had.
+    var route: (from: String, to: String)?
 
-    private static let height: CGFloat = 172
+    private var height: CGFloat { route == nil ? 172 : 210 }
 
     var body: some View {
         // Centred: pinned to the bottom it sat under the dock and pill, and over a letterboxed picture it floated mid-air.
@@ -44,6 +46,11 @@ struct SessionNoticeCard: View {
                     .padding(.top, 8)
                     .contentTransition(.opacity)
                     .animation(Motion.tap, value: detail)
+                if let route {
+                    PathHandoffView(from: route.from, to: route.to)
+                        .padding(.top, 12)
+                        .transition(.opacity)
+                }
                 Spacer(minLength: 0)
                 HStack(spacing: 10) {
                     Button(action: disconnect) {
@@ -67,7 +74,7 @@ struct SessionNoticeCard: View {
             }
             .padding(18)
             .frame(maxWidth: 440)
-            .frame(height: Self.height)
+            .frame(height: height)
             .glassSurface(in: RoundedRectangle(cornerRadius: 32, style: .continuous))
             .padding(.horizontal, 12)
         }

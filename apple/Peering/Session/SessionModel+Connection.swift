@@ -1,3 +1,4 @@
+import UIKit
 import PeeringKit
 import RemoteCore
 import SwiftUI
@@ -22,6 +23,10 @@ extension SessionModel {
 
     /// `deliberate` is "did the user mean it", not "who called": a tapped disconnect is silent, one iOS forced is not, since a banner is the only way they hear of it.
     func disconnect(deliberate: Bool = true, endReason: SessionEndReason = .backgrounded) {
+        // At the tap, not when the session view unmounts: the keyboard otherwise lingered through the fade.
+        showKeyboard = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+
         // Taken first: the card that outlives a non-deliberate end needs both, and below they are nil.
         let wasStartedAt = sessionStartedAt
         let wasPath = MacSession.activityPath(connectionPath)
@@ -32,7 +37,6 @@ extension SessionModel {
 
         // Every Mac, each told on its own: a shared "the user meant this" was consumed by the first session, and the rest armed a ladder that never finished.
         for session in sessions {
-            session.rememberLastPicture()
             session.reportEnd(deliberate ? .user : endReason)
             session.endSession(deliberate: deliberate)
         }

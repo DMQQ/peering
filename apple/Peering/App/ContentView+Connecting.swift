@@ -7,7 +7,8 @@ extension ContentView {
         guard !coversPairing else { return }
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return }
-        connectingPicture = model.currentHostID.flatMap(LastPictureStore.load(hostID:))
+        connectingPicture = nil
+        loadConnectingPicture(hostID: model.currentHostID)
 
         connectingDismissTask?.cancel()
         connectingDismissTask = nil
@@ -109,6 +110,15 @@ extension ContentView {
             connectingDidSucceed = false
             connectingIsFading = false
             connectingDismissTask = nil
+        }
+    }
+
+    func loadConnectingPicture(hostID: String?) {
+        guard let hostID else { return }
+        Task {
+            let prepared = await WallpaperStore.loadPrepared(hostID: hostID)
+            guard showsConnecting, let prepared else { return }
+            withAnimation(.easeOut(duration: 0.25)) { connectingPicture = prepared }
         }
     }
 }

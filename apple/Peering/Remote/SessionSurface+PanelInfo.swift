@@ -2,40 +2,31 @@ import PeeringKit
 import SwiftUI
 
 extension SessionSurface {
-    /// The open pill's facts, one per row so each can be read at a glance. Erased for the same stack-depth reason as the tiles.
-    var panelInfoRows: AnyView {
-        let network = SessionStatsReadout.line(
-            showsPing: true,
-            showsVideo: true,
-            latencyMilliseconds: model.perceivedLatencyMilliseconds,
-            framesPerSecond: model.videoFramesPerSecond,
-            kilobitsPerSecond: model.videoKilobitsPerSecond
-        )
+    /// The open pill's figures as a row of tiles in the same grid as the controls below. Erased for the same
+    /// stack-depth reason as the tiles.
+    var panelInfoTiles: AnyView {
+        let latency = model.perceivedLatencyMilliseconds.flatMap { $0.isFinite && $0 >= 0 ? Int($0.rounded()) : nil }
+        let kbps = max(0, model.videoKilobitsPerSecond)
+        let bitrate = kbps >= 1000
+            ? (value: (kbps / 1000).formatted(.number.precision(.fractionLength(1))), unit: "Mbps")
+            : (value: "\(Int(kbps.rounded()))", unit: "kbps")
         return AnyView(
-            VStack(spacing: 4) {
-                infoRow(String(localized: "Connection"), value: model.sessionPath?.chipTitle ?? "None")
-                infoRow(String(localized: "Network"), value: network ?? "-", monospaced: true)
-                if let screen = model.activeSourceTitle {
-                    infoRow(String(localized: "Screen"), value: screen)
-                }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                infoTile(model.sessionPath?.chipTitle ?? "None", systemImage: "point.3.connected.trianglepath.dotted", caption: String(localized: "Connection"))
+                infoTile(latency.map { "\($0) ms" } ?? "-", systemImage: "stopwatch", caption: String(localized: "Ping"))
+                infoTile("\(Int(max(0, model.videoFramesPerSecond).rounded())) fps", systemImage: "film.stack", caption: "fps")
+                infoTile("\(bitrate.value) \(bitrate.unit)", systemImage: "arrow.down.circle", caption: bitrate.unit)
             }
-            .padding(.leading, 15)
         )
     }
 
-    private func infoRow(_ title: String, value: String, monospaced: Bool = false) -> some View {
-        HStack(spacing: 12) {
-            Text(title)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 8)
-            Text(verbatim: value)
-                .font(monospaced ? .footnote.weight(.medium).monospacedDigit() : .footnote.weight(.medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .truncationMode(.middle)
-        }
-        .frame(height: 20)
-        .accessibilityElement(children: .combine)
+    /// The control tiles' label without their glass: these are readings, not buttons, so nothing suggests a press.
+    private func infoTile(_ value: String, systemImage: String, caption: String) -> some View {
+        PanelTileLabel(title: value, systemImage: systemImage, isVerbatim: true)
+            .monospacedDigit()
+            .foregroundStyle(.white.opacity(0.85))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "\(caption), \(value)"))
     }
 }
