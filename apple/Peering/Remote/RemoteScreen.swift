@@ -62,10 +62,20 @@ struct RemoteScreen: View {
         .onChange(of: InAppBanner.shared.openRequest, initial: true) { _, _ in
             openFromBanner()
         }
+        // Over the stack, not as its root: the mode resolves at ready, so a first pairing never pushes the picture page that also
+        // draws this, and swapping the root at ready while the picture is pushed left a yellow triangle in place of the page.
+        .overlay { pairingCode }
         .overlay { hubSplit }
         .overlay { backToChat }
         .animation(Motion.settle, value: watching)
         .environment(\.watchOnMac, { watchOnMac(from: $0) })
+    }
+
+    @ViewBuilder
+    private var pairingCode: some View {
+        if case .confirming(let code) = model.phase, route.isEmpty {
+            PairingPrompt(code: code, hostName: model.shownHostName ?? String(localized: "this Mac"))
+        }
     }
 
     private var surface: some View {
@@ -81,9 +91,6 @@ struct RemoteScreen: View {
                 onChoose: { chooseMode($0, source: "picker") },
                 onCancel: model.activeSession?.modeResolved == true ? { closeModePicker() } : nil
             )
-        } else if case .confirming(let code) = model.phase {
-            // The mode resolves at ready, so a first pairing never pushes the picture page that also draws this: without it the code was a blank screen.
-            PairingPrompt(code: code, hostName: model.shownHostName ?? String(localized: "this Mac"))
         } else {
             // Not the picture: it is only ever built as a pushed page, so no second display layer exists for the moment before the mode resolves.
             ColorPalette.backdrop.ignoresSafeArea()
