@@ -58,9 +58,7 @@ extension HostMenuBarContent {
 
     var devicesCard: some View {
         card(title: String(localized: "Connected")) {
-            // A timeline rather than a formatted string, so the timers run while the panel is open.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack(spacing: 8) {
+            VStack(spacing: 8) {
                     ForEach(model.connectedClients) { client in
                         HStack(spacing: 9) {
                             Image(systemName: "iphone")
@@ -83,13 +81,12 @@ extension HostMenuBarContent {
                                     .contentTransition(.numericText())
                             }
                             Spacer(minLength: 0)
-                            Text(client.elapsedDescription(now: context.date))
+                            // The system's timer text counts on its own, without rebuilding the card every second.
+                            Text(timerInterval: client.since...Date.distantFuture, countsDown: false)
                                 .font(.system(size: 11, design: .monospaced))
                                 .foregroundStyle(Color.secondary)
-                                .contentTransition(.numericText())
                         }
                     }
-                }
             }
         }
         .transition(.opacity.combined(with: .move(edge: .top)))

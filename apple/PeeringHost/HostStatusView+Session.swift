@@ -84,11 +84,10 @@ extension HostStatusView {
                         .padding(.vertical, 1.5)
                         .overlay(Capsule().strokeBorder(HostPalette.ink.opacity(0.2)))
                 }
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text("Connected for \(client.elapsedDescription(now: context.date))")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(HostPalette.muted)
-                }
+                // The system's timer text counts on its own; a TimelineView re-laid the whole window out every second.
+                Text("Connected for \(Text(timerInterval: client.since...Date.distantFuture, countsDown: false))")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(HostPalette.muted)
             } else {
                 Text("Nobody connected")
                     .font(.system(size: 14, weight: .semibold))
