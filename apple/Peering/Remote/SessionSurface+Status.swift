@@ -65,8 +65,8 @@ extension SessionSurface {
             if statusBarExpanded {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
-                        // Green once the session is up, not merely connected; the same dot as the closed pill's.
-                        StatusDot(tint: isReconnectingToMac ? ColorPalette.caution : (model.phase == .ready ? Color.green : ColorPalette.ink))
+                        StatusDot(tint: connectionDotTint)
+                            .accessibilityLabel(connectionDotLabel)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(model.shownHostName ?? "Mac")
                                 .font(.subheadline.weight(.semibold))
