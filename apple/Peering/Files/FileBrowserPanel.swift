@@ -47,6 +47,8 @@ struct FileBrowserPanel: View {
 
     /// Long-press on a row: bring it to this phone, a folder as a zip. Absent where the caller cannot (an SFTP server, an ended shell).
     var onDownload: ((RemoteDirectoryEntry) -> Void)?
+    /// What a long press on a file shows above its menu. Nil for no preview.
+    var peek: ((RemoteDirectoryEntry) -> AnyView)? = nil
 
     /// Long-press on a folder: send items into that folder rather than the one being shown.
     var onUploadInto: (([URL], String) -> Void)?

@@ -127,6 +127,10 @@ struct MacFilesScreen: View {
                         model.downloadFile(target, sessionID: id)
                     }
                 },
+                peek: { entry in
+                    // Given the model explicitly: a context menu's preview is hosted outside this view's hierarchy.
+                    AnyView(MacFilePeek(entry: entry, path: childPath(entry.name, of: shownPath), sessionID: id).environment(model))
+                },
                 onUploadInto: picksToSave ? nil : { model.uploadItems($0, toFolder: $1, sessionID: id) },
                 onRun: nil,
                 deleteHint: String(localized: "It can be put back from the Trash on your Mac."),

@@ -163,46 +163,7 @@ extension FileBrowserPanel {
                 )
             }
             .buttonStyle(.plain)
-            .contextMenu {
-                if let onDownload {
-                    Button(entry.isDirectory ? "Download as zip" : "Download", systemImage: "arrow.down.circle") {
-                        onDownload(entry)
-                    }
-                    .menuInk()
-                }
-                if entry.isDirectory, onUploadInto != nil {
-                    Button("Upload here", systemImage: "arrow.up.circle") {
-                        uploadTarget = childPath(entry.name, of: path)
-                        showsImporter = true
-                    }
-                    .menuInk()
-                    Button("Upload photos here", systemImage: "photo.on.rectangle") {
-                        uploadTarget = childPath(entry.name, of: path)
-                        showsPhotos = true
-                    }
-                    .menuInk()
-                }
-
-                if onRename != nil {
-                    Button("Rename", systemImage: "character.cursor.ibeam") {
-                        nameDraft = entry.name
-                        pendingRename = entry
-                    }
-                    .menuInk()
-                    Button("Delete", systemImage: "trash", role: .destructive) {
-                        pendingDelete = entry
-                    }
-                    // `role:` colours the label and not the glyph, so a destructive item needs both (see `Theme.menuDanger`).
-                    .menuDanger()
-                }
-
-                if let onRevealPath {
-                    Button("Put path in command line", systemImage: "arrow.up.forward.square") {
-                        onRevealPath(childPath(entry.name, of: path))
-                    }
-                    .menuInk()
-                }
-            }
+            .entryMenu(for: entry, in: self)
 
             if offersRun {
                 Button { pendingRun = entry } label: {
