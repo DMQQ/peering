@@ -133,6 +133,12 @@ struct RelayReportedAllowanceTests {
         #expect(SessionOfferPolicy.lowAllowanceReason(estimate: 0, report: nil, now: received) == .quotaExhausted)
     }
 
+    @Test("each allowance reason becomes the matching offer reason")
+    func lowAllowanceMapsToItsOfferReason() {
+        #expect(SessionOfferPolicy.LowAllowance.quotaExhausted.reason == .quotaExhausted)
+        #expect(SessionOfferPolicy.LowAllowance.runningLow(remaining: 90).reason == .runningLow(remaining: 90))
+    }
+
     @Test("a drop, a long gap and a resume count only the stretches the session was connected")
     func resumedSessionDoesNotCountTheGap() {
         let firstConnect = Self.windowStart.addingTimeInterval(3_600)

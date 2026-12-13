@@ -97,19 +97,16 @@ struct RelayAllowanceCard: View {
 
     /// Two paywall reasons, the same two ``SessionModel`` picks between: one names the minutes left, the other explains the relay.
     private func openUpgradePaywall() {
-        if relayAllowanceIsLow, let remaining = model.relaySecondsRemainingEstimate {
-            switch SessionOfferPolicy.lowAllowanceReason(
-                estimate: remaining,
-                report: model.relayRemainingSecondsFromRelay,
-                now: Date()
-            ) {
-            case .quotaExhausted: model.paywallReason = .quotaExhausted
-            case .runningLow(let left): model.paywallReason = .runningLow(remaining: left)
-            case .firstSession: model.paywallReason = .upgrade
-            }
-        } else {
+        guard relayAllowanceIsLow, let remaining = model.relaySecondsRemainingEstimate else {
             model.paywallReason = .upgrade
+            return
         }
+        let lowAllowance = SessionOfferPolicy.lowAllowanceReason(
+            estimate: remaining,
+            report: model.relayRemainingSecondsFromRelay,
+            now: Date()
+        )
+        model.paywallReason = PaywallView.Reason(lowAllowance.reason)
     }
 
     /// Read off the recommended tier so the button names the rung the paywall opens on.

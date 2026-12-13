@@ -9,6 +9,15 @@ extension PaywallView {
         case firstSession
         case runningLow(remaining: TimeInterval)
 
+        /// A mapping rather than a shared enum: the policy decides, and the words live in this view, which PeeringKit cannot see.
+        init(_ reason: SessionOfferPolicy.Reason) {
+            switch reason {
+            case .firstSession: self = .firstSession
+            case .runningLow(let remaining): self = .runningLow(remaining: remaining)
+            case .quotaExhausted: self = .quotaExhausted
+            }
+        }
+
         var analyticsName: String {
             switch self {
             case .quotaExhausted: "quota_exhausted"

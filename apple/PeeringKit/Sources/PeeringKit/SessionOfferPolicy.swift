@@ -9,6 +9,19 @@ public struct SessionOfferPolicy: Sendable {
         case quotaExhausted
     }
 
+    /// The two reasons an allowance can give; the first-session offer is not about the allowance.
+    public enum LowAllowance: Equatable, Sendable {
+        case runningLow(remaining: TimeInterval)
+        case quotaExhausted
+
+        public var reason: Reason {
+            switch self {
+            case .runningLow(let remaining): .runningLow(remaining: remaining)
+            case .quotaExhausted: .quotaExhausted
+            }
+        }
+    }
+
     /// What an offer spends once it has actually been shown. The first-session offer is remembered
     /// once ever and the running-low one once per window.
     public enum Consumption: Equatable, Sendable {
@@ -100,7 +113,7 @@ public struct SessionOfferPolicy: Sendable {
         }
 
         return Decision(
-            reason: Self.lowAllowanceReason(estimate: remaining, report: state.relayReport, now: state.now),
+            reason: Self.lowAllowanceReason(estimate: remaining, report: state.relayReport, now: state.now).reason,
             consumption: .lowAllowance
         )
     }
@@ -110,7 +123,7 @@ public struct SessionOfferPolicy: Sendable {
         estimate: TimeInterval,
         report: RelayRemainingReport?,
         now: Date
-    ) -> Reason {
+    ) -> LowAllowance {
         if let report, let live = report.remaining(at: now) {
             return report.seconds <= 0 ? .quotaExhausted : .runningLow(remaining: live)
         }

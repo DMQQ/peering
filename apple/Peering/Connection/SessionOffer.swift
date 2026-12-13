@@ -62,16 +62,7 @@ extension SessionModel {
             case .firstSession: hasOfferedAfterFirstSession = true
             case .lowAllowance: lowRelayOfferWindow = relayWindowNumber
             }
-            paywallReason = Self.paywallReason(for: reason)
-        }
-    }
-
-    /// A mapping rather than a shared enum: the policy decides, ``PaywallView`` chooses words, and those live in a view this module cannot follow.
-    private static func paywallReason(for reason: SessionOfferPolicy.Reason) -> PaywallView.Reason {
-        switch reason {
-        case .firstSession: return .firstSession
-        case .runningLow(let remaining): return .runningLow(remaining: remaining)
-        case .quotaExhausted: return .quotaExhausted
+            paywallReason = PaywallView.Reason(reason)
         }
     }
 }
