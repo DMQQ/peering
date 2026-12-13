@@ -98,7 +98,7 @@ enum AgentApprovalResponder {
             known.resumeWithoutWaiting()
             model.resumeIfNeeded()
         } else {
-            model.connectToTrusted(hostID: hostID)
+            model.openMac(hostID: hostID)
         }
         return await waitFor(connectionWait) { ready() }
     }

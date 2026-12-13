@@ -7,10 +7,6 @@ extension SessionModel {
         lastLANHosts[host.id] = host
     }
 
-    func rememberedLANHost(_ hostID: String) -> DiscoveredHost? {
-        lastLANHosts[hostID]
-    }
-
     /// Not a `Bool`: "not reachable" is two facts and only one is about the Mac.
     enum Reachability: Equatable {
         case nearby

@@ -32,7 +32,7 @@ extension SessionModel {
     /// A Mac's own QR code, scanned with the system camera. A Mac on this network is dialled directly, because the relay is for a Mac that cannot be reached any other way and costs the free allowance; only a Mac that is not here goes through it.
     func openHostLink(hostID: String) {
         if pairedHostIDs.contains(hostID) {
-            connectToTrusted(hostID: hostID)
+            openMac(hostID: hostID)
         } else if let host = hosts.first(where: { $0.id == hostID }) {
             connect(to: .discovered(host))
         } else {

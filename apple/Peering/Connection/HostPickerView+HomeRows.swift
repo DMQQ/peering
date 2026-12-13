@@ -12,7 +12,7 @@ extension HomeTab {
         let reach = model.reachability(ofHost: hostID)
         let isActive = model.currentHostID == hostID && model.phase == .ready
         return HStack(spacing: 10) {
-            Button { model.connectToTrusted(hostID: hostID) } label: {
+            Button { model.openMac(hostID: hostID) } label: {
                 HStack(spacing: 12) {
                     MacThumbnail(hostID: hostID, status: isActive ? .connected : (reach.isReachable ? .online : .offline))
 
@@ -42,25 +42,25 @@ extension HomeTab {
             Menu {
                 Section("Connection") {
                     Button {
-                        model.connectToTrusted(hostID: hostID, by: .lan)
+                        model.openMac(hostID: hostID, by: .lan)
                     } label: {
                         Label("Connect via LAN", systemImage: "wifi")
                     }
-                    .disabled(!model.isRouteAvailable(.lan, hostID: hostID) || model.isBusy)
+                    .disabled(!model.offersRoute(.lan, hostID: hostID) || model.isBusy)
 
                     Button {
-                        model.connectToTrusted(hostID: hostID, by: .relay)
+                        model.openMac(hostID: hostID, by: .relay)
                     } label: {
                         Label("Connect via Relay", systemImage: "network")
                     }
-                    .disabled(!model.isRouteAvailable(.relay, hostID: hostID) || model.isBusy)
+                    .disabled(!model.offersRoute(.relay, hostID: hostID) || model.isBusy)
 
                     Button {
-                        model.connectToTrusted(hostID: hostID, by: .tailnet)
+                        model.openMac(hostID: hostID, by: .tailnet)
                     } label: {
                         Label("Connect via Tailscale", systemImage: "point.3.connected.trianglepath.dotted")
                     }
-                    .disabled(!model.isRouteAvailable(.tailnet, hostID: hostID) || model.isBusy)
+                    .disabled(!model.offersRoute(.tailnet, hostID: hostID) || model.isBusy)
 
                     // Drawn whatever the Mac's state: dropping it for a Mac with no address on file hid it in exactly the state the feature exists for.
                     let wakeRefusal = wakeRefusalReason(hostID: hostID, reach: reach)

@@ -49,17 +49,17 @@ extension MacSession {
             return
         }
 
-        let plan = model.plannedRoute(.automatic, hostID: hostID)
-        guard let dial = model.routeDial(for: plan, hostID: hostID, name: hostName) else { return scheduleReconnect() }
+        let decision = model.routeDecision(.automatic, hostID: hostID, name: hostName)
+        guard let dial = decision.dial else { return scheduleReconnect() }
         stopReconnecting()
         model.isResuming = true
-        logEvent("Redialling by \(String(describing: plan)) (interface \(model.networkContext.interface))")
+        logEvent("Redialling by \(String(describing: decision.plan)) (interface \(model.networkContext.interface))")
         model.reconnect(self, to: dial.target, timeout: dial.timeout, racingRelay: dial.racingRelay)
     }
 
     /// The wait is a wall clock and the app is not running for most of it, so a phone put away mid-resume comes back with part of a rung spent. Called as the app comes to the front.
     func resumeWithoutWaiting() {
-        guard reconnectTask != nil, let hostID, RoutePlanner.canDialNow(model.routeFacts(hostID: hostID)) else { return }
+        guard reconnectTask != nil, let hostID, model.routeAddresses(hostID: hostID).canDialNow else { return }
         stopReconnecting()
         resumeIfNeeded()
     }

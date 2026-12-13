@@ -1,7 +1,7 @@
 /// The app's only route decision. Each rule below is one named function, tested on its own and in the table in
 /// `RoutePlannerTests`.
-public enum RoutePlanner {
-    public static func plan(_ intent: RouteIntent, _ facts: RouteFacts) -> RoutePlan {
+enum RoutePlanner {
+    static func plan(_ intent: RouteIntent, _ facts: RouteFacts) -> RoutePlan {
         switch intent {
         case .automatic: automaticPlan(facts)
         case .lan: lanSource(facts).map { .lan($0, racingRelay: false) } ?? .unavailable
@@ -11,24 +11,24 @@ public enum RoutePlanner {
     }
 
     /// Whether the connection menu offers `intent` for this Mac: exactly when a dial with it would have a route.
-    public static func isAvailable(_ intent: RouteIntent, _ facts: RouteFacts) -> Bool {
+    static func isAvailable(_ intent: RouteIntent, _ facts: RouteFacts) -> Bool {
         plan(intent, facts) != .unavailable
     }
 
     /// Whether a phone coming to the front should dial at once rather than wait out a reconnect delay.
-    public static func canDialNow(_ facts: RouteFacts) -> Bool {
+    static func canDialNow(_ facts: RouteFacts) -> Bool {
         automaticPlan(facts) != .wait
     }
 
     /// Whether a session on the LAN still has a network under it: the phone's Wi-Fi or cable, or the phone's own hotspot,
     /// which reports cellular.
-    public static func lanSessionHasItsNetwork(_ facts: RouteFacts) -> Bool {
+    static func lanSessionHasItsNetwork(_ facts: RouteFacts) -> Bool {
         facts.phoneOnLocalNetwork || facts.hasHotspotAddress
     }
 
     /// A launch younger than Bonjour's first sweep holds back a remote route: dialled before the sweep, the relay won and
     /// the phone stayed on it past a Mac on its own network.
-    public static func waitsForFirstBonjourSweep(_ plan: RoutePlan, millisecondsSinceLaunch: Double, sweepMilliseconds: Double) -> Bool {
+    static func waitsForFirstBonjourSweep(_ plan: RoutePlan, millisecondsSinceLaunch: Double, sweepMilliseconds: Double) -> Bool {
         guard millisecondsSinceLaunch < sweepMilliseconds else { return false }
         switch plan {
         case .tailnet, .relay: return true

@@ -126,22 +126,10 @@ extension SessionModel {
             return
         }
         let before = activeSessionID
-        connectToTrusted(hostID: hostID)
+        openMac(hostID: hostID)
         if let sourceID, activeSessionID != before {
             activeSession?.sourceRequestedOnOpen = sourceID
         }
-    }
-
-    /// The relay, when this network cannot reach a LAN and the Mac is paired. Trap: a Bonjour entry outlives the Wi-Fi it was found on, so on cellular a tap dialled the stale LAN address, failed every time and never tried the relay.
-    func connectToTrusted(hostID: String) {
-        // Waited for rather than refused: a paired Mac not reachable yet is dialled when the browser next sees it.
-        pendingHostID = dial(.automatic, hostID: hostID) == .wait ? hostID : nil
-    }
-
-    /// The connection menu's choices: each dials only its own route, with nothing raced behind it.
-    func connectToTrusted(hostID: String, by intent: RouteIntent) {
-        pendingHostID = nil
-        dial(intent, hostID: hostID)
     }
 
     // MARK: - Quick connect
@@ -171,20 +159,11 @@ extension SessionModel {
         let hostID = defaults.string(forKey: Self.lastHostIDKey)
         let name = defaults.string(forKey: Self.lastHostNameKey)
         if let hostID {
-            dial(.automatic, hostID: hostID, name: name)
+            openMac(hostID: hostID, name: name)
         } else if let host = hosts.first(where: { $0.name == name }) {
             // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
             connect(to: .discovered(host))
         }
-    }
-
-    func addSession(hostID: String) {
-        // Brought to the front rather than opened twice: two sessions would be two clients on the Mac.
-        if let open = sessions.first(where: { $0.hostID == hostID && $0.isLive }) {
-            activateSession(open.id)
-            return
-        }
-        dial(.automatic, hostID: hostID)
     }
 
     /// Most recently connected first.

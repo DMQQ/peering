@@ -112,10 +112,10 @@ extension SessionModel {
         if browseFailed { restartBrowsing() }
 
         // A moment for the local network before the ladder leaves for the relay: the browser is suspended with the app, so an instant resume finds no Macs, dials the relay, and is handed to the LAN a beat later, costing the picture twice. Paid only when a session names a Mac the list lacks.
-        // A remembered address is dialled at once, racing the relay, so it needs no wait.
+        // A Mac with a LAN route already (listed, remembered or on the hotspot) is dialled at once, racing the relay.
         let waitingForALocalMac = sessions.contains { session in
             guard let hostID = session.hostID else { return false }
-            return !hosts.contains { $0.id == hostID } && rememberedLANHost(hostID) == nil
+            return !routeAddresses(hostID: hostID).offers(.lan)
         }
         guard waitingForALocalMac else {
             resumeEveryMac()

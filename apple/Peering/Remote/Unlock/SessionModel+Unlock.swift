@@ -14,7 +14,7 @@ extension SessionModel {
             activateSession(session.id)
             coordinator.observe(session.remoteNotice, hostID: hostID)
         } else {
-            connectToTrusted(hostID: hostID)
+            openMac(hostID: hostID)
         }
     }
 

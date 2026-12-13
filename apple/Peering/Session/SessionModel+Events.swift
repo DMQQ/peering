@@ -37,9 +37,8 @@ extension SessionModel {
                 rememberLANHost(host)
             }
             redialMacsThatCameBack(reappeared)
-            if let pending = pendingHostID, let host = hosts.first(where: { $0.id == pending }) {
-                pendingHostID = nil
-                connect(to: .discovered(host))
+            if let pending = pendingHostID, hosts.contains(where: { $0.id == pending }) {
+                openMac(hostID: pending)
             }
             // On a lost cold-launch race with Bonjour, switch relay to LAN once the Mac appears, but only while the relay has nothing on screen: once a picture is carrying, an interruption costs more than the relay.
             // "Nothing on screen yet", not "still dialling": a suspended browser finds the Mac after the dial, and the Mac was left on a relay in another country. See `hasHadPicture`.
@@ -50,7 +49,7 @@ extension SessionModel {
                session.phase != .ready || !session.hasHadPicture,
                let hostID = UserDefaults.standard.string(forKey: Self.lastHostIDKey),
                let host = hosts.first(where: { $0.id == hostID }),
-               RoutePlanner.lanSessionHasItsNetwork(routeFacts(hostID: hostID)),
+               routeAddresses(hostID: hostID).lanSessionHasItsNetwork,
                claimLANUpgradeAttempt(hostID: hostID, path: session.connectionPath) {
                 // Marked as the app's own attempt: without the flag the handover is a Mac being opened and the connecting card covers a session that is only changing path. See `isComingBack`.
                 isResuming = true

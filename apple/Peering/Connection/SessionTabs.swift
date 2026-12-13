@@ -72,7 +72,7 @@ struct SessionTabs: View {
     private var addButton: some View {
         Menu {
             ForEach(model.closedPairedMacs, id: \.id) { mac in
-                Button(mac.name) { model.addSession(hostID: mac.id) }
+                Button(mac.name) { model.openMac(hostID: mac.id) }
             }
         } label: {
             Image(systemName: "plus")

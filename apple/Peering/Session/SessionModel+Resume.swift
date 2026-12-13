@@ -56,16 +56,16 @@ extension SessionModel {
             return
         }
 
-        let plan = plannedRoute(.automatic, hostID: hostID)
+        let decision = routeDecision(.automatic, hostID: hostID, name: name)
         let elapsedMilliseconds = launchedAt.elapsedSeconds() * 1000
-        if RoutePlanner.waitsForFirstBonjourSweep(plan, millisecondsSinceLaunch: elapsedMilliseconds, sweepMilliseconds: Double(Self.localMacGrace)) {
+        if decision.holdsForFirstBonjourSweep(millisecondsSinceLaunch: elapsedMilliseconds, sweepMilliseconds: Double(Self.localMacGrace)) {
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(Self.localMacGrace - Int(elapsedMilliseconds)))
                 self?.resumeIfNeeded()
             }
             return
         }
-        guard let dial = routeDial(for: plan, hostID: hostID, name: name) else { return }
+        guard let dial = decision.dial else { return }
         isResuming = true
         connect(to: dial.target, replacing: nil, timeout: dial.timeout, racingRelay: dial.racingRelay)
     }

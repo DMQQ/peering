@@ -69,7 +69,7 @@ extension HomeTab {
                 VStack(spacing: 8) {
                     ForEach(unpairedHosts) { host in
                         Button {
-                            model.dial(.automatic, hostID: host.id)
+                            model.openMac(hostID: host.id)
                         } label: {
                             hostRow(host)
                         }

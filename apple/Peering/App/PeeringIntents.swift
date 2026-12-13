@@ -90,7 +90,7 @@ struct ConnectToMacIntent: AppIntent {
         }
 
         if let mac {
-            model.connectToTrusted(hostID: mac.id)
+            model.openMac(hostID: mac.id)
             return .result(dialog: "Connecting to \(mac.name).")
         }
 

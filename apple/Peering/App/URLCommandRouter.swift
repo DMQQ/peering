@@ -50,7 +50,7 @@ final class URLCommandRouter {
         case .connect(let requested):
             // The medium widget names a Mac per row; without an id (the small tile) it is the Mac used last.
             if let requested, model.pairedHostIDs.contains(requested) {
-                model.connectToTrusted(hostID: requested)
+                model.openMac(hostID: requested)
             } else {
                 model.reconnectToLastHost()
             }
@@ -81,7 +81,7 @@ final class URLCommandRouter {
         case .wake(let hostID):
             guard model.pairedHostIDs.contains(hostID) else { return }
             model.wakeHost(id: hostID)
-            model.connectToTrusted(hostID: hostID)
+            model.openMac(hostID: hostID)
         }
     }
 

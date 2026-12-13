@@ -23,7 +23,7 @@ extension SessionModel {
 
     var isWaitingForHost: Bool { pendingHostID != nil }
 
-    /// The one thing that can turn a feature off outright: it promises the Mac's device ID and connection times never reach a server, keepable only if this gates every dial (`connectToTrusted`, `reconnectToLastHost`, `resumeIfNeeded`, `pairWithRemoteMac`).
+    /// The one thing that can turn a feature off outright: it promises the Mac's device ID and connection times never reach a server, keepable only if this gates every dial (`openMac`, `reconnectToLastHost`, `resumeIfNeeded`, `pairWithRemoteMac`).
     /// Read through `object(forKey:)` so unset is distinguishable from off: the default is on.
     var allowsRelay: Bool {
         UserDefaults.standard.object(forKey: PreferenceKeys.allowRelay) as? Bool ?? true

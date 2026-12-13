@@ -1,6 +1,6 @@
 import Testing
 
-@testable import PeeringKit
+@testable import RemoteCore
 
 private func facts(
     local: Bool = false, bonjour: Bool = false, remembered: Bool = false,

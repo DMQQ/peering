@@ -1,21 +1,21 @@
-/// What the phone knows about one Mac at the moment it picks a route. Every route decision in the app reads these and
-/// nothing else, so the menu, a tap, a relaunch and a reconnect cannot disagree about whether the LAN is there.
-public struct RouteFacts: Equatable, Sendable {
+/// What the phone knows about one Mac at the moment it picks a route, as yes or no. Only ``RouteAddresses`` makes
+/// these, from the addresses it holds, so a fact can never claim an address the dial does not have.
+struct RouteFacts: Equatable, Sendable {
     /// The phone is on Wi-Fi or wired. A phone sharing its own connection as a hotspot reports cellular.
-    public var phoneOnLocalNetwork: Bool
+    var phoneOnLocalNetwork: Bool
     /// Bonjour lists the Mac right now. The Mac stops advertising while a phone is connected, so a missing listing
     /// right after a session is expected and not proof the Mac is gone.
-    public var macListedOnBonjour: Bool
+    var macListedOnBonjour: Bool
     /// A LAN address that reached this Mac before.
-    public var hasRememberedLANAddress: Bool
+    var hasRememberedLANAddress: Bool
     /// The Mac announced an address on this iPhone's Personal Hotspot.
-    public var hasHotspotAddress: Bool
+    var hasHotspotAddress: Bool
     /// The Mac announced a Tailscale address and this phone is on a tailnet.
-    public var hasTailnetAddress: Bool
+    var hasTailnetAddress: Bool
     /// Relay switched on and this Mac pinned to it.
-    public var relayAllowed: Bool
+    var relayAllowed: Bool
 
-    public init(
+    init(
         phoneOnLocalNetwork: Bool, macListedOnBonjour: Bool, hasRememberedLANAddress: Bool,
         hasHotspotAddress: Bool, hasTailnetAddress: Bool, relayAllowed: Bool
     ) {
