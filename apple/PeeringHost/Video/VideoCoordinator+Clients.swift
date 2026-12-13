@@ -66,6 +66,7 @@ extension VideoCoordinator {
 
             let seat = audience.pause(served)
             superseded = audience.dropPaused { $0 !== served && $0.peerPublicKey == clientKey }
+                + audience.dropStandby { $0.peerPublicKey == clientKey }
             // Left standing, the resumed picture would stay capped by a measurement taken before the pause.
             forgetTransportChoiceLocked()
             scheduleStopIfIdleLocked(generation: audience.generation)
@@ -90,20 +91,41 @@ extension VideoCoordinator {
     }
 
     func videoPeerClosed(_ peer: PeerConnection) {
-        let seat = lock.withLock { () -> VideoAudience<PeerConnection>.Seat in
+        let (seat, successor) = lock.withLock { () -> (VideoAudience<PeerConnection>.Seat, PeerConnection?) in
             let departure = audience.closed(peer)
 
             // Neither a paused nor an unrelated connection may advance the generation: that would discard
             // the served connection's queued start and leave a capture that never starts.
-            guard departure == .waiting || departure == .attached else { return departure }
+            guard departure == .waiting || departure == .attached else { return (departure, nil) }
 
-            capture.forgetChoice()
+            let successor = audience.nextStandby()
+            if !isSameClient(peer, as: successor ?? audience.served) { capture.forgetChoice() }
             // Left standing, the next client would inherit a capped picture chosen for a link that is gone.
             forgetTransportChoiceLocked()
-            scheduleStopIfIdleLocked(generation: audience.generation, after: Self.keepCapturingAfterDrop)
-            return departure
+            if successor == nil {
+                scheduleStopIfIdleLocked(generation: audience.generation, after: Self.keepCapturingAfterDrop)
+            }
+            return (departure, successor)
         }
 
+        reportDeparture(of: peer, from: seat)
+        if let successor { handOver(to: successor) }
+    }
+
+    /// A source a client chose belongs to that client: it stays chosen while another of the same client's connections is served.
+    private func isSameClient(_ peer: PeerConnection, as other: PeerConnection?) -> Bool {
+        guard let key = peer.peerPublicKey, let other else { return false }
+        return other.peerPublicKey == key
+    }
+
+    /// The connection a newer one had replaced is still open: it gets the picture back rather than waiting on a seat nobody will free.
+    private func handOver(to successor: PeerConnection) {
+        coordinatorLog.notice("served video connection closed · handing the picture back to the one it replaced")
+        reportClientChange(.handedOver)
+        serve(successor)
+    }
+
+    private func reportDeparture(of peer: PeerConnection, from seat: VideoAudience<PeerConnection>.Seat) {
         switch seat {
         case .attached:
             // Only if this connection is the one being served. See `detach(ifAttachedTo:)`.

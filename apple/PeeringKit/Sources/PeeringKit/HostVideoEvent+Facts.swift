@@ -43,6 +43,8 @@ extension HostVideoEvent {
         case waiting
         /// A waiting connection got its description, and with it the picture.
         case described
+        /// The served connection closed and the one it had replaced got the picture back.
+        case handedOver
         case closedAttached, closedWaiting, paused, resumed
     }
 
