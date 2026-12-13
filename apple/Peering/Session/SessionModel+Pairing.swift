@@ -13,7 +13,7 @@ extension SessionModel {
         pins.remove(hostID: hostID)
         SessionModeMemory().forget(hostID)
         forgetMacPassword(hostID: hostID)
-        pairedHostIDs = pins.hostIDs
+        reloadPairedHostIDs()
         publishKnownMacs()
         append(note: String(localized: "Forgot \(hostID). Unpair this device on the Mac as well."))
     }

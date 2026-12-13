@@ -99,7 +99,7 @@ extension MacSession {
     }
 
     private func announceReady() {
-        model.pairedHostIDs = model.pins.hostIDs
+        model.reloadPairedHostIDs()
         // A handshake reaching `.ready` has just established or confirmed a pin, one of the few moments the paired list can change.
         model.publishKnownMacs()
         // Also when this Mac's own ID becomes known, which the widget's list is keyed by. See ``SessionModel/publishOpenMacs()``.

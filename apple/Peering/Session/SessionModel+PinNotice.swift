@@ -8,6 +8,17 @@ extension SessionModel {
         if pins.takeUnreadableNotice() { pinsUnreadableNoticeShown = true }
         guard !pins.isUnreadable else { return }
         pinsUnreadableNoticeShown = false
+        reloadPairedHostIDs()
+    }
+
+    /// The only way the trusted list is refreshed: from the pins on file, or in a UI test's seeded state from the seed.
+    func reloadPairedHostIDs() {
+        #if DEBUG
+        if let seeded = PreviewState.requestedAtLaunch?.pairedMacIDs {
+            pairedHostIDs = seeded
+            return
+        }
+        #endif
         pairedHostIDs = pins.hostIDs
     }
 
@@ -23,7 +34,7 @@ extension SessionModel {
         }
         pinsNeedReset = false
         pinsUnreadableNoticeShown = false
-        pairedHostIDs = pins.hostIDs
+        reloadPairedHostIDs()
         publishKnownMacs()
         append(note: String(localized: "Paired Macs were reset. Pair each Mac again."))
     }

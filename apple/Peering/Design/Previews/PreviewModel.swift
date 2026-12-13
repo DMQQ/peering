@@ -31,6 +31,14 @@ extension PreviewState {
         }
     }
 
+    /// The Macs this state has paired, in the order the trusted list shows them.
+    var pairedMacIDs: [String] {
+        switch self {
+        case .noMacs: []
+        case .pairedMacsAway, .macsNearby, .connecting, .connected, .failed: [PreviewMacs.studio.id, PreviewMacs.laptop.id]
+        }
+    }
+
     /// Set by a UI test. While set, Bonjour is not browsed, so a real Mac on the network cannot change what the test sees.
     static var requestedAtLaunch: PreviewState? {
         UserDefaults.standard.string(forKey: "Peering.seedConnectState").flatMap(Self.init(launchName:))
@@ -76,7 +84,7 @@ extension SessionModel {
         for mac in [PreviewMacs.studio, PreviewMacs.laptop] {
             hostNames[mac.id] = mac.name
         }
-        pairedHostIDs = [PreviewMacs.studio.id, PreviewMacs.laptop.id]
+        pairedHostIDs = PreviewState.pairedMacsAway.pairedMacIDs
     }
 
     private func openPreviewSession(phase: ClientSession.Phase, path: ConnectionPath) {

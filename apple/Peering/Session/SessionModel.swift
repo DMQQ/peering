@@ -219,7 +219,6 @@ final class SessionModel {
 
     init() {
         device = DeviceIdentity.loadOrCreate(defaultName: Self.defaultDeviceName)
-        pairedHostIDs = pins.hostIDs
         hostNames = UserDefaults.standard.dictionary(forKey: Self.hostNamesKey) as? [String: String] ?? [:]
         customHostNames = UserDefaults.standard.dictionary(forKey: Self.customHostNamesKey) as? [String: String] ?? [:]
         let defaults = UserDefaults.standard
@@ -239,6 +238,7 @@ final class SessionModel {
         renderer.onNeedsKeyframe = { [weak self] in
             self?.activeSession?.send(.requestKeyframe)
         }
+        reloadPairedHostIDs()
         #if DEBUG
         installLaunchSeeds()
         #endif

@@ -76,28 +76,43 @@ struct ReconnectingCard: View {
 }
 
 #if DEBUG
+/// The card with nothing wired to its buttons, in `stage`.
+private func previewCard(
+    _ stage: LinkRecoveryIndicator.Stage, hostName: String? = PreviewMacs.studio.name, failure: String? = nil,
+    attempt: Int = 1, nextAttemptAt: Date? = nil, previousPath: String? = nil
+) -> some View {
+    ReconnectingCard(
+        stage: stage, hostName: hostName, failure: failure, attempt: attempt,
+        nextAttemptAt: nextAttemptAt, previousPath: previousPath, retry: {}, disconnect: {}
+    )
+    .padding()
+    .background(ColorPalette.backdrop)
+}
+
 #Preview("Moving to relay") {
-    ReconnectingCard(stage: .movingToRelay, hostName: PreviewMacs.studio.name)
-        .background(ColorPalette.backdrop)
+    previewCard(.movingToRelay, previousPath: "LAN")
 }
 
 #Preview("Waiting for the Mac") {
-    ReconnectingCard(stage: .waitingForMac, hostName: PreviewMacs.studio.name)
-        .background(ColorPalette.backdrop)
+    previewCard(.waitingForMac)
 }
 
 #Preview("Redialling, first attempt") {
-    ReconnectingCard(stage: .redialling(attempt: 1, overRelay: false), hostName: PreviewMacs.studio.name)
-        .background(ColorPalette.backdrop)
+    previewCard(.redialling(attempt: 1, overRelay: false))
 }
 
-#Preview("Redialling over relay, third attempt") {
-    ReconnectingCard(stage: .redialling(attempt: 3, overRelay: true), hostName: PreviewMacs.studio.name)
-        .background(ColorPalette.backdrop)
+#Preview("Redialling over relay, third attempt, retry offered") {
+    previewCard(.redialling(attempt: 3, overRelay: true), attempt: 3, nextAttemptAt: .now.addingTimeInterval(8))
+}
+
+#Preview("Redialling after a failure") {
+    previewCard(
+        .redialling(attempt: 2, overRelay: nil), failure: "The Mac did not answer in time.",
+        attempt: 2, nextAttemptAt: .now.addingTimeInterval(4)
+    )
 }
 
 #Preview("Redialling, no Mac name") {
-    ReconnectingCard(stage: .redialling(attempt: 2, overRelay: nil), hostName: nil)
-        .background(ColorPalette.backdrop)
+    previewCard(.redialling(attempt: 2, overRelay: nil), hostName: nil, attempt: 2)
 }
 #endif
