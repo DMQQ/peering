@@ -12,10 +12,10 @@ public struct RouteAddresses: Sendable {
     public let name: String
     /// The phone is on Wi-Fi or wired. A phone sharing its own connection as a hotspot reports cellular.
     public var phoneOnLocalNetwork: Bool
-    /// The Mac as Bonjour lists it right now.
-    public var bonjourHost: DiscoveredHost?
-    /// The LAN entry that reached this Mac before, by Bonjour name or address.
-    public var rememberedLANHost: DiscoveredHost?
+    /// The Mac as Bonjour lists it right now. Set at init only, where an entry for another Mac is dropped.
+    public let bonjourHost: DiscoveredHost?
+    /// The LAN entry that reached this Mac before, by Bonjour name or address. Set at init only, like ``bonjourHost``.
+    public let rememberedLANHost: DiscoveredHost?
     /// `host:port` the Mac announced on this phone's Personal Hotspot (see ``HotspotAddresses``).
     public var hotspotAddress: String?
     /// `host:port` of the Mac on Tailscale. Nil unless this phone is on a tailnet and the Mac is pinned.
@@ -31,8 +31,9 @@ public struct RouteAddresses: Sendable {
         self.hostID = hostID
         self.name = name
         self.phoneOnLocalNetwork = phoneOnLocalNetwork
-        self.bonjourHost = bonjourHost
-        self.rememberedLANHost = rememberedLANHost
+        // A listing for another Mac would be dialled as this one, and recorded as this one.
+        self.bonjourHost = bonjourHost?.id == hostID ? bonjourHost : nil
+        self.rememberedLANHost = rememberedLANHost?.id == hostID ? rememberedLANHost : nil
         self.hotspotAddress = hotspotAddress
         self.tailnetAddress = tailnetAddress
         self.relay = relay

@@ -13,6 +13,13 @@ extension SessionModel {
 
     func displayName(forHostID id: String) -> String? { customHostNames[id] ?? hostNames[id] }
 
+    /// What a Mac is called anywhere it must have a name: the user's, the Mac's own, or a neutral one when neither is known.
+    func macName(hostID: String) -> String {
+        displayName(forHostID: hostID) ?? Self.unnamedMacName
+    }
+
+    static var unnamedMacName: String { String(localized: "A Mac") }
+
     /// What a screen shows for a Mac that may have been renamed: the user's name, else the Mac's own.
     func shownName(hostID: String?, fallback: String) -> String {
         hostID.flatMap { customHostNames[$0] } ?? fallback
@@ -40,7 +47,7 @@ extension SessionModel {
         SharedStore.knownMacs = ordered.map {
             SharedStore.KnownMac(
                 id: $0,
-                name: displayName(forHostID: $0) ?? String(localized: "A Mac"),
+                name: macName(hostID: $0),
                 lastConnected: lastConnectedAt[$0],
                 reported: previous[$0]?.reported,
                 reportedAt: previous[$0]?.reportedAt
@@ -73,7 +80,7 @@ extension SessionModel {
         if let session = activeSession, let actual = session.hostName {
             let name = shownName(hostID: session.hostID, fallback: actual)
             SharedStore.lastHostName = name
-            UserDefaults.standard.set(name, forKey: Self.lastHostNameKey)
+            LastMacStore().recordName(name)
         }
         WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
         AgentWidgetPublisher.shared.prune(keeping: Set(openSessions.compactMap { $0.hostID ?? $0.hostName ?? $0.id.uuidString }))

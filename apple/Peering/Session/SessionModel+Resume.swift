@@ -45,9 +45,9 @@ extension SessionModel {
         guard sessions.isEmpty else { return }
         guard UserDefaults.standard.bool(forKey: Self.resumeKey) else { return }
 
-        let defaults = UserDefaults.standard
-        let hostID = defaults.string(forKey: Self.lastHostIDKey)
-        let name = defaults.string(forKey: Self.lastHostNameKey)
+        guard let last = LastMacStore().lastMac else { return }
+        let hostID = last.hostID
+        let name = last.name
         guard let hostID else {
             // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
             guard let host = hosts.first(where: { $0.name == name }) else { return }
@@ -67,6 +67,6 @@ extension SessionModel {
         }
         guard let dial = decision.dial else { return }
         isResuming = true
-        connect(to: dial.target, replacing: nil, timeout: dial.timeout, racingRelay: dial.racingRelay)
+        connect(dial)
     }
 }

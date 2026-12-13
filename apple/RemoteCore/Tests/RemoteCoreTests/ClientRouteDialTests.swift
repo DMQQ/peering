@@ -67,11 +67,11 @@ extension ClientPairingTests {
         @Test("on Wi-Fi with the Mac listed on Bonjour, the listing is dialled and the session is ready")
         func bonjourOnWiFi() async throws {
             let (plan, ready) = try await dialAndGreet(.automatic) { port in
-                addresses {
-                    $0.phoneOnLocalNetwork = true
-                    $0.bonjourHost = RouteSamples.lanHost("127.0.0.1", port: port)
-                    $0.hotspotAddress = RouteSamples.hotspotAddress
-                }
+                RouteAddresses(
+                    hostID: Self.hostID, name: "Route Mac", phoneOnLocalNetwork: true,
+                    bonjourHost: RouteSamples.lanHost("127.0.0.1", port: port, id: Self.hostID),
+                    hotspotAddress: RouteSamples.hotspotAddress
+                )
             }
             #expect(plan == .lan(.bonjour, racingRelay: false))
             #expect(ready)

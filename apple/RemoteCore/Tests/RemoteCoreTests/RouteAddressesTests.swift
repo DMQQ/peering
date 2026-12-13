@@ -17,11 +17,9 @@ struct RouteAddressesTests {
 
     @Test("each address sets exactly its own fact")
     func eachAddressSetsItsFact() {
-        var known = addresses()
-        known.bonjourHost = RouteSamples.serviceHost
+        var known = RouteAddresses(hostID: RouteSamples.hostID, name: RouteSamples.name, phoneOnLocalNetwork: false, bonjourHost: RouteSamples.serviceHost)
         #expect(known.facts == RouteFacts(phoneOnLocalNetwork: false, macListedOnBonjour: true, hasRememberedLANAddress: false, hasHotspotAddress: false, hasTailnetAddress: false, relayAllowed: false))
-        known = addresses()
-        known.rememberedLANHost = RouteSamples.serviceHost
+        known = RouteAddresses(hostID: RouteSamples.hostID, name: RouteSamples.name, phoneOnLocalNetwork: false, rememberedLANHost: RouteSamples.serviceHost)
         #expect(known.facts.hasRememberedLANAddress && !known.facts.macListedOnBonjour)
         known = addresses()
         known.hotspotAddress = RouteSamples.hotspotAddress
@@ -33,6 +31,21 @@ struct RouteAddressesTests {
         known.relay = RouteSamples.relay
         #expect(known.facts.relayAllowed)
         #expect(addresses(local: true).facts.phoneOnLocalNetwork)
+    }
+
+    @Test("a Bonjour or remembered entry for another Mac is dropped, so it is never dialled as this one")
+    func entriesForAnotherMacAreDropped() {
+        let other = DiscoveredHost(
+            id: "another-mac", name: "Another", endpoint: RouteSamples.serviceHost.endpoint,
+            protocolVersion: ProtocolInfo.version, interfaceCount: 1
+        )
+        let known = RouteAddresses(
+            hostID: RouteSamples.hostID, name: RouteSamples.name, phoneOnLocalNetwork: true,
+            bonjourHost: other, rememberedLANHost: other
+        )
+        #expect(known.bonjourHost == nil)
+        #expect(known.rememberedLANHost == nil)
+        #expect(!known.offers(.lan))
     }
 
     @Test("a hotspot address that does not parse is no hotspot address, so the planner never picks it")

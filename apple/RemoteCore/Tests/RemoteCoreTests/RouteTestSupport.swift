@@ -13,9 +13,9 @@ enum RouteSamples {
     static let tailnetAddress = "100.96.94.121:51515"
     static let malformedAddress = "not an address"
 
-    static func lanHost(_ host: String, port: UInt16) -> DiscoveredHost {
+    static func lanHost(_ host: String, port: UInt16, id: String = hostID) -> DiscoveredHost {
         DiscoveredHost(
-            id: hostID, name: name,
+            id: id, name: name,
             endpoint: .hostPort(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: port) ?? .any),
             protocolVersion: ProtocolInfo.version, interfaceCount: 1
         )

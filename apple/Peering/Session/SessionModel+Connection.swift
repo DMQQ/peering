@@ -155,12 +155,10 @@ extension SessionModel {
 
     func reconnectToLastHost() {
         guard !phase.holdsSession else { return }
-        let defaults = UserDefaults.standard
-        let hostID = defaults.string(forKey: Self.lastHostIDKey)
-        let name = defaults.string(forKey: Self.lastHostNameKey)
-        if let hostID {
-            openMac(hostID: hostID, name: name)
-        } else if let host = hosts.first(where: { $0.name == name }) {
+        guard let last = LastMacStore().lastMac else { return }
+        if let hostID = last.hostID {
+            openMac(hostID: hostID, name: last.name)
+        } else if let host = hosts.first(where: { $0.name == last.name }) {
             // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
             connect(to: .discovered(host))
         }
@@ -172,7 +170,7 @@ extension SessionModel {
         return pairedHostIDs
             .filter { !open.contains($0) }
             .sorted { (lastConnectedAt[$0] ?? .distantPast) > (lastConnectedAt[$1] ?? .distantPast) }
-            .map { (id: $0, name: displayName(forHostID: $0) ?? String(localized: "A Mac")) }
+            .map { (id: $0, name: macName(hostID: $0)) }
     }
 
     /// The old session is removed rather than pruned: leaving it shows two entries for one Mac and reads as "it connected twice".

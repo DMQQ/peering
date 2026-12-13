@@ -61,7 +61,7 @@ extension SessionModel {
             return nil
         }
 
-        connect(to: relayPairingTarget(hostID: hostID, name: String(localized: "A Mac")))
+        connect(to: relayPairingTarget(hostID: hostID, name: Self.unnamedMacName))
         return nil
     }
 

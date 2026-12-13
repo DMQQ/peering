@@ -22,7 +22,7 @@ extension SettingsTab {
         ) {
             HomeScreenWidgetPreview(
                 hostNames: model.pairedHostIDs.prefix(3).map {
-                    model.displayName(forHostID: $0) ?? String(localized: "A Mac")
+                    model.macName(hostID: $0)
                 }
             )
             .padding(.vertical, 5)

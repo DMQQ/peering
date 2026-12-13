@@ -15,12 +15,12 @@ extension SessionModel {
         timeout: TimeInterval = SessionModel.standardConnectTimeout,
         racingRelay relay: ClientSession.Target? = nil
     ) {
-        CrashLog.note("dial \(Self.hostID(of: target) ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
+        CrashLog.note("dial \(target.hostID ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
         guard let identity, identityFailure == nil else { return }
 
         // A Mac already open is brought to the front, not dialled again: two sessions would be two clients on the Mac. Every route passes here.
         // Not for a ladder putting a Mac back: `old` is how it says so.
-        if old == nil, let hostID = Self.hostID(of: target),
+        if old == nil, let hostID = target.hostID,
            let open = sessions.first(where: { $0.hostID == hostID && $0.isLive }) {
             activateSession(open.id)
             return
@@ -36,8 +36,9 @@ extension SessionModel {
             return
         }
 
+        let record = DialRecord(for: target)
         // Remembered for the widget, which can offer to connect but cannot know to what. Written twice: the app reads its own defaults, the widget only the shared container.
-        UserDefaults.standard.set(target.displayName, forKey: Self.lastHostNameKey)
+        LastMacStore().recordDial(name: target.displayName, lastMacID: record.lastMacID)
         SharedStore.lastHostName = target.displayName
         // A widget is not told anything, so without this it keeps showing the previous Mac until the system refreshes it.
         WidgetCenter.shared.reloadAllTimelines()
@@ -45,7 +46,7 @@ extension SessionModel {
         // An attempt from the backoff timer would race this one and start a second session.
         // Only the session being replaced: tearing down the active one here closed the first Mac whenever a second was opened.
         // Also a dead attempt at this same Mac, whose ladder would otherwise race this dial.
-        let targetHostID = Self.hostID(of: target)
+        let targetHostID = target.hostID
         let superseded = old ?? sessions.first { !$0.isLive && targetHostID != nil && $0.hostID == targetHostID }
         superseded?.stopReconnecting()
         // Torn down rather than replaced: assigning over it leaves the first connection running unheld, so the peer sees it drop mid-handshake, which with a retry is a loop.
@@ -57,36 +58,11 @@ extension SessionModel {
 
         let session = MacSession(model: self, renderer: renderer)
 
-        // Cleared for every new session: a punched path belongs to the session that proved it, and a stale `true` would report a direct path not in use.
-        session.movedPath = nil
-        switch target {
-        case .discovered(let host):
-            session.connectionPath = .lan
-            remotePairingHostID = nil
-            UserDefaults.standard.set(host.id, forKey: Self.lastHostIDKey)
-            rememberLANHost(host)
-        case .relay(let hostID, _, _):
-            session.connectionPath = .relay
-            remotePairingHostID = nil
-            UserDefaults.standard.set(hostID, forKey: Self.lastHostIDKey)
-        case .relayPairing(let hostID, _, _):
-            session.connectionPath = .relay
-            remotePairingHostID = hostID
-            // Nothing is proven to be this Mac yet, so nothing is remembered as the last Mac: a half-typed ID would be dialled again by the ladder.
-            UserDefaults.standard.removeObject(forKey: Self.lastHostIDKey)
-        case .tailnet(let hostID, _, _, _):
-            session.connectionPath = .direct
-            session.movedPath = .tailnet
-            remotePairingHostID = nil
-            UserDefaults.standard.set(hostID, forKey: Self.lastHostIDKey)
-        case .address(let host, _):
-            session.connectionPath = .direct
-            // The chip says Tailscale rather than Direct for an address in its range.
-            if AddressScope.isInTailnetRange(host) { session.movedPath = .tailnet }
-            remotePairingHostID = nil
-            // The handshake replaces this with the real ID; a different Mac's ID in the window could make a retry dial the relay for the wrong machine.
-            UserDefaults.standard.removeObject(forKey: Self.lastHostIDKey)
-        }
+        // Every field from the record, none left from an earlier session: a punched path belongs to the session that proved it.
+        session.connectionPath = record.connectionPath
+        session.movedPath = record.movedPath
+        remotePairingHostID = record.pairingHostID
+        if let host = record.lanHostToRemember { rememberLANHost(host) }
         if old == nil {
             switch target {
             case .discovered: Analytics.connectStarted(route: .discovered, sessionRef: session.telemetry.sessionRef)

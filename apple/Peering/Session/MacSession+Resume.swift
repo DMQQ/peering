@@ -54,7 +54,7 @@ extension MacSession {
         stopReconnecting()
         model.isResuming = true
         logEvent("Redialling by \(String(describing: decision.plan)) (interface \(model.networkContext.interface))")
-        model.reconnect(self, to: dial.target, timeout: dial.timeout, racingRelay: dial.racingRelay)
+        model.reconnect(self, by: dial)
     }
 
     /// The wait is a wall clock and the app is not running for most of it, so a phone put away mid-resume comes back with part of a rung spent. Called as the app comes to the front.

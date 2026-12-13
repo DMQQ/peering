@@ -15,7 +15,17 @@ extension SessionModel {
         let decision = routeDecision(intent, hostID: hostID, name: name)
         pendingHostID = decision.waitsForTheMac ? hostID : nil
         guard let dial = decision.dial else { return }
-        connect(to: dial.target, replacing: nil, timeout: dial.timeout, racingRelay: dial.racingRelay)
+        connect(dial)
+    }
+
+    /// A planned dial, its target, timeout and rival passed as one value so none can be swapped.
+    func connect(_ dial: RouteDial, replacing old: MacSession? = nil) {
+        connect(to: dial.target, replacing: old, timeout: dial.timeout, racingRelay: dial.racingRelay)
+    }
+
+    /// A planned redial of `session`, its fields passed as one value like ``connect(_:replacing:)``.
+    func reconnect(_ session: MacSession, by dial: RouteDial) {
+        reconnect(session, to: dial.target, timeout: dial.timeout, racingRelay: dial.racingRelay)
     }
 
     /// Whether the connection menu offers `intent` for this Mac. Agrees with what ``openMac(hostID:by:name:)`` dials.
@@ -33,7 +43,7 @@ extension SessionModel {
     /// The only place the app reads what it knows about reaching one Mac.
     func routeAddresses(hostID: String, name: String? = nil) -> RouteAddresses {
         let pinned = pins.hostIDs.contains(hostID)
-        let name = name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac")
+        let name = name ?? macName(hostID: hostID)
         return RouteAddresses(
             hostID: hostID,
             name: name,

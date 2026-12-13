@@ -89,7 +89,7 @@ struct SessionTabs: View {
     private func displayName(_ session: MacSession) -> String {
         session.hostID.flatMap { model.displayName(forHostID: $0) }
             ?? session.hostName
-            ?? String(localized: "A Mac")
+            ?? SessionModel.unnamedMacName
     }
 
     private func dotFill(_ session: MacSession) -> Color {

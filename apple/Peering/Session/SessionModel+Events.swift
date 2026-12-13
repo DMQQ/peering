@@ -47,7 +47,7 @@ extension SessionModel {
             if let session = activeSession,
                session.connectionPath == .relay,
                session.phase != .ready || !session.hasHadPicture,
-               let hostID = UserDefaults.standard.string(forKey: Self.lastHostIDKey),
+               let hostID = LastMacStore().lastMac?.hostID,
                let host = hosts.first(where: { $0.id == hostID }),
                routeAddresses(hostID: hostID).lanSessionHasItsNetwork,
                claimLANUpgradeAttempt(hostID: hostID, path: session.connectionPath) {

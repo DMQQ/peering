@@ -19,11 +19,10 @@ extension MacSession {
         )
         hostPushesTerminalAlertsWhileConnected = hello.pushesTerminalAlertsWhileConnected == true
         hostChatAgents = Set(hello.agentChatAgents ?? ["claude", "codex"])
-        UserDefaults.standard.set(hello.serverID, forKey: SessionModel.lastHostIDKey)
-        // Also the name the widget and Lock Screen card show, as the only one that came from the Mac itself; a first pairing by ID knows no name until this arrives.
-        UserDefaults.standard.set(HostRecordLimits.clippedName(hello.hostName), forKey: SessionModel.lastHostNameKey)
-        SharedStore.lastHostName = HostRecordLimits.clippedName(hello.hostName)
         let hostName = HostRecordLimits.clippedName(hello.hostName)
+        // Also the name the widget and Lock Screen card show, as the only one that came from the Mac itself; a first pairing by ID knows no name until this arrives.
+        LastMacStore().recordHandshake(hostID: hello.serverID, name: hostName)
+        SharedStore.lastHostName = hostName
         if model.hostNames[hello.serverID] != hostName {
             model.hostNames[hello.serverID] = hostName
             model.hostNames = HostRecordLimits.pruned(model.hostNames, keeping: Set(model.pairedHostIDs))

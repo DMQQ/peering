@@ -17,7 +17,7 @@ extension HomeTab {
                     MacThumbnail(hostID: hostID, status: isActive ? .connected : (reach.isReachable ? .online : .offline))
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(model.displayName(forHostID: hostID) ?? String(localized: "A Mac"))
+                        Text(model.macName(hostID: hostID))
                             .font(.body.weight(.semibold))
                             .lineLimit(1)
                         Text(pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive))
@@ -120,9 +120,9 @@ extension HomeTab {
         reach: SessionModel.Reachability,
         isActive: Bool
     ) -> String {
-        let name = model.displayName(forHostID: hostID) ?? String(localized: "A Mac")
+        let name = model.macName(hostID: hostID)
         let sharesItsName = model.pairedHostIDs.contains {
-            $0 != hostID && (model.displayName(forHostID: $0) ?? String(localized: "A Mac")) == name
+            $0 != hostID && model.macName(hostID: $0) == name
         }
         if sharesItsName { return String(hostID.prefix(8)) }
 

@@ -13,8 +13,5 @@ extension SessionModel {
 
     static let manualPortKey = "Peering.manualPort"
 
-    static let lastHostNameKey = "Peering.lastHostName"
-    static let lastHostIDKey = "Peering.lastHostID"
-
     static let resumeKey = "Peering.resumeWhenReachable"
 }

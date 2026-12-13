@@ -121,11 +121,4 @@ extension SessionModel {
     }
 
     /// Written out rather than asked of `ClientSession/Target`, whose answer is internal to `RemoteCore`.
-    static func hostID(of target: ClientSession.Target) -> String? {
-        switch target {
-        case .discovered(let host): return host.id
-        case .relay(let hostID, _, _), .relayPairing(let hostID, _, _), .tailnet(let hostID, _, _, _): return hostID
-        case .address: return nil
-        }
-    }
 }

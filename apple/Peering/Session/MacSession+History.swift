@@ -73,7 +73,7 @@ extension MacSession {
             segmentStartedAt: startedAt,
             path: ConnectionPath.recordPath(of: connectionPath),
             hostID: hostID,
-            hostName: hostName ?? String(localized: "A Mac"),
+            hostName: hostName ?? SessionModel.unnamedMacName,
             segmentBytes: activeSessionBytes,
             logs: Array((continuation.logs + activeSessionLogs).suffix(Self.sessionLogLimit)),
             usedDirectPath: sessionPath?.usedDirectPath ?? false,
