@@ -144,6 +144,7 @@ extension SSHModel {
 
     /// Both ends: the server, so the program lays out for the right columns, and the local emulator, so the grid has the same shape.
     func resize(columns: Int, rows: Int, for terminal: SSHTerminal) {
+        if !terminal.hasBeenSized { terminal.hasBeenSized = true }
         guard columns != terminal.columns || rows != terminal.rows else { return }
         terminal.columns = columns
         terminal.rows = rows

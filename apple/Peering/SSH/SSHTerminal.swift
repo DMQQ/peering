@@ -60,9 +60,11 @@ final class SSHTerminal: Identifiable {
         self.startedAt = startedAt
     }
 
-    /// Kept in step with what the server was told.
+    /// Kept in step with what the server was told: the shell opens at 80 by 24. Changed only through ``SSHModel/resize(columns:rows:for:)``.
     var columns = 80
     var rows = 24
+    /// False until a screen has measured the terminal once: its first size may be smaller than the shell's opening 24 rows.
+    var hasBeenSized = false
 
     /// Run through ``TerminalScreen`` rather than a line renderer: that throws cursor addressing away, so `htop`, `vim` and `less` collapse into a replay of every frame they painted.
     /// Kept rather than rebuilt: building from the whole session per render is valid only while the grid holds still. It is fed what is new and resized in place (see ``TerminalScreenFeed``).

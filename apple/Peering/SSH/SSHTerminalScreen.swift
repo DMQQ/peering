@@ -17,9 +17,6 @@ struct SSHTerminalScreen: View {
     @State var command = ""
     /// Not @FocusState: the field is a UITextField owning its responder status, and SwiftUI clears a @FocusState no .focused() claimed.
     @State var inputFocused = false
-    /// The last size sent, so a layout pass that changed no cell count sends no window-change request.
-    @State private var lastColumns = 0
-    @State private var lastRows = 0
     @State private var stickToBottom = true
     @State private var isEditingQuickCommands = false
 
@@ -195,11 +192,11 @@ struct SSHTerminalScreen: View {
     private func apply(_ size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
         let columns = TerminalMetrics.columns(forWidth: size.width, fontSize: fontSize)
+        let measuredRows = TerminalMetrics.rows(forHeight: size.height, fontSize: fontSize)
         // Rows only ever grow: the keyboard and key deck shorten the log without changing the server's screen.
-        let rows = max(lastRows, TerminalMetrics.rows(forHeight: size.height, fontSize: fontSize))
-        guard columns != lastColumns || rows != lastRows else { return }
-        lastColumns = columns
-        lastRows = rows
+        // Read from the terminal, not this view: the view is reused when another tab is chosen, and its own copy once kept the last shell's size, so the next was never told its own.
+        let rows = terminal.hasBeenSized ? max(terminal.rows, measuredRows) : measuredRows
+        // The model sends nothing when the cell count is unchanged.
         model.resize(columns: columns, rows: rows, for: terminal)
     }
 
