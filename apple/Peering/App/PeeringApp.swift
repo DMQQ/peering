@@ -122,6 +122,7 @@ struct PeeringApp: App {
                     // Handed over once so Siri and Shortcuts have something to reach: intents cannot read a view hierarchy (see ``IntentHost``).
                     IntentHost.model = model
                     IntentHost.servers = servers
+                    IntentHost.commands = router
                     SessionPiP.shared.onActiveChanged = { active in
                         model.pictureInPictureChanged(active: active)
                     }

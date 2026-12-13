@@ -1,4 +1,5 @@
 import AppIntents
+import PeeringKit
 import RemoteCore
 import SSHCore
 import SwiftUI
@@ -10,6 +11,9 @@ enum IntentHost {
     static weak var model: SessionModel?
 
     static weak var servers: SSHModel?
+
+    /// The same door as a `peering://` link, so an intent waits behind the app lock and names only a paired Mac.
+    static weak var commands: URLCommandRouter?
 }
 
 /// Protocol-required statics here are `let`: Swift 6 reads a stored `static var` as shared mutable state.
@@ -85,16 +89,17 @@ struct ConnectToMacIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         await MainActor.run { Analytics.featureUsed(.intentRun) }
-        guard let model = IntentHost.model else {
+        guard let model = IntentHost.model, let servers = IntentHost.servers, let commands = IntentHost.commands else {
             return .result(dialog: "Peering is not ready yet. Try again in a moment.")
         }
-
+        // The list comes from the widgets' store, which can still name a Mac unpaired since.
+        if let mac, !model.pairedHostIDs.contains(mac.id) {
+            return .result(dialog: "\(mac.name) is no longer paired with this iPhone.")
+        }
+        commands.handle(.connect(hostID: mac?.id), model: model, servers: servers)
         if let mac {
-            model.openMac(hostID: mac.id)
             return .result(dialog: "Connecting to \(mac.name).")
         }
-
-        model.reconnectToLastHost()
         return .result(dialog: "Connecting to your Mac.")
     }
 }

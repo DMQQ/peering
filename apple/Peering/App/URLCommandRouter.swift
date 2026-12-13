@@ -36,7 +36,7 @@ final class URLCommandRouter {
         gate.cancelConfirmation()
     }
 
-    private func handle(_ command: URLCommand, model: SessionModel, servers: SSHModel) {
+    func handle(_ command: URLCommand, model: SessionModel, servers: SSHModel) {
         guard let ready = gate.submit(
             command,
             hasLiveSession: model.sessions.contains { $0.isLive },

@@ -47,6 +47,31 @@ struct URLCommandGateTests {
         #expect(gate.setLocked(false) == nil)
     }
 
+    /// The Shortcuts connect intent once dialled straight past the app lock; it now goes through this gate.
+    @Test("a connect from behind the lock waits for the unlock")
+    func connectHeldBehindTheLock() {
+        var gate = URLCommandGate()
+        let connect = URLCommand.connect(hostID: "studio")
+        #expect(gate.submit(connect, hasLiveSession: false, hasLiveShells: false) == nil)
+        #expect(gate.setLocked(false) == connect)
+    }
+
+    @Test("a connect with nothing open runs at once")
+    func connectRunsWhenUnlocked() {
+        var gate = unlocked()
+        let connect = URLCommand.connect(hostID: nil)
+        #expect(gate.submit(connect, hasLiveSession: false, hasLiveShells: false) == connect)
+        #expect(gate.confirming == nil)
+    }
+
+    @Test("a connect over a live session asks first")
+    func connectOverALiveSessionAsks() {
+        var gate = unlocked()
+        let connect = URLCommand.connect(hostID: "studio")
+        #expect(gate.submit(connect, hasLiveSession: true, hasLiveShells: false) == nil)
+        #expect(gate.confirming == connect)
+    }
+
     @Test("cancelling drops the confirmation")
     func cancel() {
         var gate = unlocked()
