@@ -145,10 +145,7 @@ final class HostModel {
     var displayObserver: NSObjectProtocol?
     var privacyModeEnabled = false
 
-    /// Cleared once applied, and left set on failure: a rejected switch means client and host disagree, and the window is where that is visible.
-    var pendingCaptureSource: CaptureSource?
-
-    /// pendingCaptureSource is the ask, not the answer; this is what is actually streamed.
+    /// What is actually streamed, as the coordinator reports it; a client's ask is not this until it succeeds.
     var capturingSource: CaptureSource? {
         didSet { if capturingSource != oldValue { updateLargerText() } }
     }

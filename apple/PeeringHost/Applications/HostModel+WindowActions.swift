@@ -72,7 +72,6 @@ extension HostModel {
                 guard let self else { return }
                 if let fresh = Self.windowIDs(ofProcess: pid).first(where: { !before.contains($0) }) {
                     self.coordinator?.refreshWindowList()
-                    self.pendingCaptureSource = .window(fresh)
                     self.applyCaptureSource(.window(fresh))
                     // Once more after it has settled: a window that has just appeared can still
                     // be missing its title and picture on the first pass.

@@ -93,7 +93,7 @@ extension HostModel {
         }
         lastCountedCaptureSource = source
         guard let coordinator else {
-            // Nothing is captured, so the request is kept only for the window; a client with no video connection gets the default source.
+            // Nothing captures yet; a client that opens a video connection later gets the default source.
             record("Capture source requested before any video connection")
             return
         }
@@ -101,7 +101,6 @@ extension HostModel {
         Task { [weak self] in
             do {
                 try await coordinator.switchSource(source)
-                self?.pendingCaptureSource = nil
             } catch {
                 Analytics.failed(error, in: .capture)
                 let message = HostFailureText.resource(for: error)

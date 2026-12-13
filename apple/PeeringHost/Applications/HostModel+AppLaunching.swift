@@ -213,7 +213,6 @@ extension HostModel {
             return
         }
         let source = CaptureSource.application(application.processIdentifier)
-        pendingCaptureSource = source
 
         // Polled: a launch completion can precede the first capturable window.
         Task { [weak self, weak coordinator] in
@@ -222,7 +221,6 @@ extension HostModel {
             for attempt in 0..<20 {
                 do {
                     try await coordinator.switchSource(source)
-                    await MainActor.run { self.pendingCaptureSource = nil }
                     return
                 } catch {
                     lastError = error

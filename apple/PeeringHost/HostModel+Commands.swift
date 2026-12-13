@@ -39,7 +39,6 @@ extension HostModel {
         switch command {
         case .setCaptureSource(let source):
             Task { @MainActor [weak model] in
-                model?.pendingCaptureSource = source
                 model?.applyCaptureSource(source)
             }
         case .launchApplication(let bundleIdentifier):
