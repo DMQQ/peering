@@ -48,3 +48,19 @@ struct ModifierBar: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Modifier bar, nothing latched", traits: .sizeThatFitsLayout) {
+    ModifierBar()
+        .previewEnvironment(.connected(.lan))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Modifier bar, large", traits: .sizeThatFitsLayout) {
+    ModifierBar(large: true)
+        .previewEnvironment(.connected(.lan))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

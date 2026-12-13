@@ -44,3 +44,12 @@ struct ShortcutArrowCluster: View {
         .accessibilityLabel(label)
     }
 }
+
+#if DEBUG
+#Preview("Escape, tab, delete, return and arrows", traits: .sizeThatFitsLayout) {
+    ShortcutArrowCluster(sendKey: { _ in }, onDelete: {}, onEnter: {})
+        .padding()
+        .frame(width: 360)
+        .background(ColorPalette.backdrop)
+}
+#endif

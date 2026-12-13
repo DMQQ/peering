@@ -54,3 +54,12 @@ struct FunctionKeyGrid: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Function keys", traits: .sizeThatFitsLayout) {
+    FunctionKeyGrid(sendKey: { _ in }, sendAction: { _ in })
+        .padding()
+        .frame(width: 360)
+        .background(ColorPalette.backdrop)
+}
+#endif

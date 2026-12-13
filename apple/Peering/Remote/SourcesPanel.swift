@@ -188,3 +188,11 @@ struct SourcesPanel: View {
         .buttonStyle(.plain)
     }
 }
+
+#if DEBUG
+#Preview("Sources, connected") {
+    @Previewable @State var chromeFrames: [ChromeRegion: CGRect] = [:]
+    SourcesPanel(chromeFrames: $chromeFrames)
+        .previewEnvironment(.connected(.lan))
+}
+#endif

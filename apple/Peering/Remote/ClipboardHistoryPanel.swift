@@ -109,3 +109,10 @@ struct ClipboardHistoryPanel: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Clipboard history") {
+    ClipboardHistoryPanel(onBack: {})
+        .previewEnvironment(.connected(.lan))
+}
+#endif

@@ -97,3 +97,10 @@ struct RemoteScreen: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Remote screen, connected over LAN") {
+    RemoteScreen()
+        .previewEnvironment(.connected(.lan))
+}
+#endif

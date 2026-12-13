@@ -74,3 +74,30 @@ struct ReconnectingCard: View {
         return .init(current: min(attempt, total), total: total)
     }
 }
+
+#if DEBUG
+#Preview("Moving to relay") {
+    ReconnectingCard(stage: .movingToRelay, hostName: PreviewMacs.studio.name)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Waiting for the Mac") {
+    ReconnectingCard(stage: .waitingForMac, hostName: PreviewMacs.studio.name)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Redialling, first attempt") {
+    ReconnectingCard(stage: .redialling(attempt: 1, overRelay: false), hostName: PreviewMacs.studio.name)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Redialling over relay, third attempt") {
+    ReconnectingCard(stage: .redialling(attempt: 3, overRelay: true), hostName: PreviewMacs.studio.name)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Redialling, no Mac name") {
+    ReconnectingCard(stage: .redialling(attempt: 2, overRelay: nil), hostName: nil)
+        .background(ColorPalette.backdrop)
+}
+#endif

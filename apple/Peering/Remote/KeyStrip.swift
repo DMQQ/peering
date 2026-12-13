@@ -164,3 +164,23 @@ private struct StripKeyStyle: ButtonStyle {
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }
+
+#if DEBUG
+#Preview("Keys", traits: .sizeThatFitsLayout) {
+    KeyStrip(mode: .keys, sendKey: { _, _ in })
+        .previewEnvironment(.connected(.lan))
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Shortcuts", traits: .sizeThatFitsLayout) {
+    KeyStrip(mode: .shortcuts, sendKey: { _, _ in })
+        .previewEnvironment(.connected(.lan))
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Function keys", traits: .sizeThatFitsLayout) {
+    KeyStrip(mode: .functionKeys, sendKey: { _, _ in })
+        .previewEnvironment(.connected(.lan))
+        .background(ColorPalette.backdrop)
+}
+#endif

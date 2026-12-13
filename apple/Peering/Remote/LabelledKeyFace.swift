@@ -20,3 +20,24 @@ struct LabelledKeyFace: View {
         .keyChip()
     }
 }
+
+#if DEBUG
+#Preview("Key with caption", traits: .sizeThatFitsLayout) {
+    LabelledKeyFace(keys: "⌘ Tab", caption: "switch app")
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Key without caption", traits: .sizeThatFitsLayout) {
+    LabelledKeyFace(keys: "⌘ Q", caption: nil)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Key with long caption", traits: .sizeThatFitsLayout) {
+    LabelledKeyFace(keys: "⌃⌥⌘ Space", caption: "Move the focused window to the next display and keep it full screen")
+        .frame(width: 200)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

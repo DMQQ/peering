@@ -59,3 +59,22 @@ struct ModifierKeyCap: View {
         if readLatched() { press() }
     }
 }
+
+#if DEBUG
+#Preview("Modifier keys, unlatched and latched", traits: .sizeThatFitsLayout) {
+    HStack(spacing: 6) {
+        ModifierKeyCap(symbol: "⌘", name: "command", isLatched: false, large: false, readLatched: { false }, press: {}, keyPresses: { 0 })
+        ModifierKeyCap(symbol: "⇧", name: "shift", isLatched: true, large: false, readLatched: { true }, press: {}, keyPresses: { 0 })
+        ModifierKeyCap(symbol: "Ctrl", name: "", isLatched: false, large: false, readLatched: { false }, press: {}, keyPresses: { 0 })
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Modifier key, large", traits: .sizeThatFitsLayout) {
+    ModifierKeyCap(symbol: "⌥", name: "option", isLatched: true, large: true, readLatched: { true }, press: {}, keyPresses: { 0 })
+        .frame(width: 180)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif
