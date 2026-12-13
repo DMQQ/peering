@@ -1,3 +1,4 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
 
@@ -57,3 +58,10 @@ struct MacFilePreviewScreen: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Text file on a connected Mac") {
+    MacFilePreviewScreen(path: FilesPreviewData.folder + "/README.md")
+        .previewEnvironment(.connected(.lan))
+}
+#endif

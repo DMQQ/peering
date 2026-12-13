@@ -32,3 +32,13 @@ struct AgentReviewCheckbox: View {
         .accessibilityIdentifier(identifier)
     }
 }
+
+#if DEBUG
+#Preview("Selected and unselected") {
+    HStack(spacing: 20) {
+        AgentReviewCheckbox(isSelected: true, identifier: "preview.checkbox.on") {}
+        AgentReviewCheckbox(isSelected: false, identifier: "preview.checkbox.off") {}
+    }
+    .darkPreviewCanvas()
+}
+#endif

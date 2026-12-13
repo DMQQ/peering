@@ -43,3 +43,17 @@ struct AgentReviewRejectSheet: View {
         .preferredColorScheme(.dark)
     }
 }
+
+#if DEBUG
+#Preview("Empty reason") {
+    @Previewable @State var reason = ""
+    AgentReviewRejectSheet(reason: $reason, fileCount: 3, summary: "Claude Code · orders-service", send: {})
+        .darkPreviewCanvas()
+}
+
+#Preview("Reason written") {
+    @Previewable @State var reason = "Keep the old totals until the tests pass."
+    AgentReviewRejectSheet(reason: $reason, fileCount: 2, summary: "Codex · web-app", send: {})
+        .darkPreviewCanvas()
+}
+#endif

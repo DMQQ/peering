@@ -82,3 +82,15 @@ struct AgentReviewActionBar: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Three files chosen") {
+    AgentReviewActionBar(count: 3, clear: {}, reject: {}, markReviewed: {})
+        .darkPreviewCanvas()
+}
+
+#Preview("One file chosen") {
+    AgentReviewActionBar(count: 1, clear: {}, reject: {}, markReviewed: {})
+        .darkPreviewCanvas()
+}
+#endif

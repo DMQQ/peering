@@ -52,3 +52,12 @@ struct ChatBoardSummary: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#if DEBUG
+#Preview("Summary with chats") {
+    ChatBoardSummary()
+        .agentPreview(AgentHubPreviewData.model(chats: AgentHubPreviewData.seededChats))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

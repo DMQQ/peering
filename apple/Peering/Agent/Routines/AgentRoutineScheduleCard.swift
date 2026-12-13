@@ -86,3 +86,17 @@ struct AgentRoutineScheduleCard: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
+
+#if DEBUG
+#Preview("Daily at a set time") {
+    @Previewable @State var draft = AgentRoutineDraft(AgentHubPreviewData.nightlyRoutine)
+    AgentRoutineScheduleCard(draft: $draft)
+        .darkPreviewCanvas()
+}
+
+#Preview("Every few hours") {
+    @Previewable @State var draft = AgentRoutineDraft(AgentHubPreviewData.dependencyRoutine)
+    AgentRoutineScheduleCard(draft: $draft)
+        .darkPreviewCanvas()
+}
+#endif

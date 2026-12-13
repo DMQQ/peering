@@ -59,3 +59,13 @@ extension View {
         modifier(FolderBackButton(path: path, floor: floor, openParent: openParent))
     }
 }
+
+#if DEBUG
+#Preview("Folder below the home folder") {
+    Text("Sources")
+        .foregroundStyle(ColorPalette.ink)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .folderBackButton(of: FilesPreviewData.folder + "/Sources", floor: "/Users/demo") { _ in }
+        .darkPreviewCanvas()
+}
+#endif

@@ -160,3 +160,38 @@ extension FolderBrowserBar where Leading == EmptyView {
         )
     }
 }
+
+#if DEBUG
+#Preview("Folder bar") {
+    @Previewable @State var query = ""
+    @Previewable @State var showsHidden = false
+    @Previewable @FocusState var searchFocused: Bool
+    FolderBrowserBar(
+        prompt: "Search this folder",
+        location: FilesPreviewData.folder,
+        query: $query,
+        showsHidden: $showsHidden,
+        searchFocused: $searchFocused,
+        leading: { EmptyView() },
+        actions: { Image(systemName: "plus") }
+    )
+    .darkPreviewCanvas()
+}
+
+#Preview("Loading, search filled in") {
+    @Previewable @State var query = "orders"
+    @Previewable @State var showsHidden = true
+    @Previewable @FocusState var searchFocused: Bool
+    FolderBrowserBar(
+        prompt: "Search this folder",
+        location: FilesPreviewData.folder,
+        query: $query,
+        showsHidden: $showsHidden,
+        isLoading: true,
+        searchFocused: $searchFocused,
+        leading: { EmptyView() },
+        actions: { EmptyView() }
+    )
+    .darkPreviewCanvas()
+}
+#endif

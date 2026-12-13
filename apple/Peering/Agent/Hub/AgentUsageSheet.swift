@@ -230,3 +230,10 @@ struct AgentUsageSheet: View {
         count.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)))
     }
 }
+
+#if DEBUG
+#Preview("Usage for a seeded chat") {
+    AgentUsageSheet(sessionID: AgentHubPreviewData.seededSessionID)
+        .agentPreview(AgentHubPreviewData.model(chats: AgentHubPreviewData.seededChats))
+}
+#endif

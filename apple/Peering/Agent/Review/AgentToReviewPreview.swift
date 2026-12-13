@@ -68,3 +68,15 @@ struct AgentToReviewPlaceholder: View {
         .accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+#Preview("Files waiting, four more") {
+    AgentToReviewPreview(files: AgentHubPreviewData.changedFiles, more: 4)
+        .darkPreviewCanvas()
+}
+
+#Preview("Placeholder") {
+    AgentToReviewPlaceholder()
+        .darkPreviewCanvas()
+}
+#endif

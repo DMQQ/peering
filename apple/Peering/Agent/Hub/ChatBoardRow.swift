@@ -56,3 +56,15 @@ struct ChatBoardRow: View {
         return showsMacName ? "\(name) · \(entry.macName)" : name
     }
 }
+
+#if DEBUG
+#Preview("Unread, awaiting approval, Mac named") {
+    ChatBoardRow(entry: AgentHubPreviewData.chatBoard[0], showsMacName: true)
+        .darkPreviewCanvas()
+}
+
+#Preview("Paused, long title, no snippet") {
+    ChatBoardRow(entry: AgentHubPreviewData.chatBoard[2], showsMacName: true)
+        .darkPreviewCanvas()
+}
+#endif

@@ -113,3 +113,17 @@ struct AgentReviewFilterSheet: View {
         pattern = ""
     }
 }
+
+#if DEBUG
+#Preview("Default filter") {
+    @Previewable @State var filter = AgentReviewFilter()
+    AgentReviewFilterSheet(filter: $filter)
+        .darkPreviewCanvas()
+}
+
+#Preview("Agent rule offered") {
+    @Previewable @State var filter = AgentReviewFilter()
+    AgentReviewFilterSheet(filter: $filter, offersAgentRule: true)
+        .darkPreviewCanvas()
+}
+#endif

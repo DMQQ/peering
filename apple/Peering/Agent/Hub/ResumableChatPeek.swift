@@ -11,3 +11,21 @@ struct ResumableChatPeek: View {
             .task { model.peekResumableSession(conversation) }
     }
 }
+
+#if DEBUG
+#Preview("Earlier conversation, not loaded") {
+    ResumableChatPeek(
+        conversation: AgentResumableSession(
+            agentID: "claude",
+            cliSessionID: "preview-session",
+            directory: "/Users/demo/web-app",
+            title: "Fix the cart totals",
+            modifiedAt: .now.addingTimeInterval(-7_200),
+            mayBeOpenElsewhere: false
+        )
+    )
+    .agentPreview(AgentHubPreviewData.model())
+    .padding()
+    .background(ColorPalette.backdrop)
+}
+#endif

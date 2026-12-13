@@ -191,3 +191,10 @@ struct AgentReviewScreen: View {
 
     func commentCount(in group: AgentReviewGroup) -> Int { inbox.review(for: group.chatID).comments.count }
 }
+
+#if DEBUG
+#Preview("Review list") {
+    AgentReviewScreen(inbox: AgentReviewInbox())
+        .agentPreview(AgentHubPreviewData.model(chats: AgentHubPreviewData.seededChats))
+}
+#endif

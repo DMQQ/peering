@@ -183,3 +183,10 @@ private struct PushedFolderChrome: ViewModifier {
         }
     }
 }
+
+#if DEBUG
+#Preview("Not connected to a Mac") {
+    MacFilesScreen(path: nil, close: {}, preview: { _ in })
+        .previewEnvironment(.noMacs)
+}
+#endif

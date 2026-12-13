@@ -138,3 +138,12 @@ private struct ArrivalEffect: ViewModifier {
             .scaleEffect(0.96 + 0.04 * progress, anchor: .top)
     }
 }
+
+#if DEBUG
+#Preview("Chats with changes to review") {
+    AgentToReviewCard()
+        .agentPreview(AgentHubPreviewData.model(chats: AgentHubPreviewData.seededChats))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

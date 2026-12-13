@@ -24,3 +24,15 @@ struct AgentHiddenByFiltersRow: View {
         .accessibilityIdentifier(identifier)
     }
 }
+
+#if DEBUG
+#Preview("Three files hidden") {
+    AgentHiddenByFiltersRow(count: 3, identifier: "preview.hidden") {}
+        .darkPreviewCanvas()
+}
+
+#Preview("One file hidden") {
+    AgentHiddenByFiltersRow(count: 1, identifier: "preview.hidden.one") {}
+        .darkPreviewCanvas()
+}
+#endif

@@ -44,3 +44,11 @@ struct AgentRoutinesEntry: View {
             : String(localized: "\(count) on your Mac")
     }
 }
+
+#if DEBUG
+#Preview("Entry with two routines") {
+    AgentRoutinesEntry()
+        .agentPreview(AgentHubPreviewData.model(routines: AgentHubPreviewData.routines))
+        .darkPreviewCanvas()
+}
+#endif

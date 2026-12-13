@@ -75,3 +75,14 @@ extension FileEntryRow where Trailing == EmptyView {
         ) { EmptyView() }
     }
 }
+
+#if DEBUG
+#Preview("File, folder and dimmed entry") {
+    VStack(spacing: 0) {
+        FileEntryRow(symbol: "doc.text", name: "README.md", secondary: Text("4 KB"))
+        FileEntryRow(symbol: "folder.fill", tint: ColorPalette.accent, name: "Sources", chevron: .right)
+        FileEntryRow(symbol: "doc", name: "build.sh", isDimmed: true)
+    }
+    .darkPreviewCanvas()
+}
+#endif

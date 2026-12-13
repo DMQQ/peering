@@ -133,3 +133,17 @@ struct AgentRoutineEditor: View {
         .buttonStyle(.plain)
     }
 }
+
+#if DEBUG
+#Preview("New routine") {
+    @Previewable @State var draft = AgentRoutineDraft(agentID: "claude", modes: AgentPermissionMode.allCases)
+    AgentRoutineEditor(draft: $draft, isNew: true, chooseFolder: {}, close: {})
+        .agentPreview(AgentHubPreviewData.model(routines: AgentHubPreviewData.routines))
+}
+
+#Preview("Editing a routine") {
+    @Previewable @State var draft = AgentRoutineDraft(AgentHubPreviewData.nightlyRoutine)
+    AgentRoutineEditor(draft: $draft, isNew: false, chooseFolder: {}, close: {})
+        .agentPreview(AgentHubPreviewData.model(routines: AgentHubPreviewData.routines))
+}
+#endif

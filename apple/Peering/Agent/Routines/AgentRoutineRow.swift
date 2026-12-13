@@ -62,3 +62,17 @@ struct AgentRoutineRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Last run succeeded") {
+    AgentRoutineRow(routine: AgentHubPreviewData.nightlyRoutine) {}
+        .agentPreview(AgentHubPreviewData.model())
+        .darkPreviewCanvas()
+}
+
+#Preview("Disabled, last run failed") {
+    AgentRoutineRow(routine: AgentHubPreviewData.dependencyRoutine) {}
+        .agentPreview(AgentHubPreviewData.model())
+        .darkPreviewCanvas()
+}
+#endif

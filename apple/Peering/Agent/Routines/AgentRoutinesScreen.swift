@@ -117,3 +117,20 @@ private struct AgentRoutineEditorPage: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Two routines") {
+    AgentRoutinesScreen()
+        .agentPreview(AgentHubPreviewData.model(routines: AgentHubPreviewData.routines))
+}
+
+#Preview("No routines yet") {
+    AgentRoutinesScreen()
+        .agentPreview(AgentHubPreviewData.model(routines: []))
+}
+
+#Preview("Loading from the Mac") {
+    AgentRoutinesScreen()
+        .agentPreview(AgentHubPreviewData.model(routines: nil))
+}
+#endif

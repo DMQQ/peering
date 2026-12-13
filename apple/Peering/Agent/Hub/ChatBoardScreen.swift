@@ -85,3 +85,15 @@ extension ChatBoardGroup {
         }
     }
 }
+
+#if DEBUG
+#Preview("Chats on a connected Mac") {
+    ChatBoardScreen()
+        .agentPreview(AgentHubPreviewData.model(chats: AgentHubPreviewData.seededChats))
+}
+
+#Preview("Empty, no Mac connected") {
+    ChatBoardScreen()
+        .previewEnvironment(.noMacs)
+}
+#endif

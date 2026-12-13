@@ -66,3 +66,18 @@ struct FileBrowseBar: View {
         Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
     }
 }
+
+#if DEBUG
+#Preview("Mode buttons") {
+    HStack(spacing: 12) {
+        TerminalModeButton(isBrowsing: true) {}
+        TerminalModeButton(isBrowsing: false) {}
+    }
+    .darkPreviewCanvas()
+}
+
+#Preview("Key bar") {
+    FileBrowseBar(isEnabled: true, onInterrupt: {}, onEscape: {}, onTab: {})
+        .darkPreviewCanvas()
+}
+#endif

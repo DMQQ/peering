@@ -50,3 +50,19 @@ struct AgentChatPeek: View {
         .preferredColorScheme(.dark)
     }
 }
+
+#if DEBUG
+#Preview("Chat with a pending approval") {
+    AgentChatPeek(
+        title: "Claude Code · orders-service",
+        directory: FilesPreviewData.folder,
+        session: AgentHubPreviewData.seededChats.first
+    )
+    .darkPreviewCanvas()
+}
+
+#Preview("Transcript not loaded yet") {
+    AgentChatPeek(title: "Codex · web-app", directory: "/Users/demo/web-app", session: nil)
+        .darkPreviewCanvas()
+}
+#endif
