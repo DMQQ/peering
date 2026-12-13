@@ -26,7 +26,6 @@ extension SessionSurface {
             .allowsHitTesting(!dictation.isActive)
             dictationOverlay
         }
-        .background(alignment: .leading) { hiddenTypingField }
         .animation(Motion.settle, value: dictation.state)
         .padding(.vertical, deviceIsLandscape ? 8 : 10)
         .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
@@ -47,8 +46,9 @@ extension SessionSurface {
         }
     }
 
-    /// Kept in the hierarchy so it can hold the iPhone keyboard's focus and receive its edits, but not drawn: the strip takes the room a text field had.
-    private var hiddenTypingField: some View {
+    /// Holds the iPhone keyboard's focus and receives its edits, but is not drawn: the strip takes the room a text field had.
+    /// Installed with the surface, not inside the bar: there the keyboard could only start rising after the bar was built.
+    var hiddenTypingField: some View {
         KeyboardTypingCapture(
             model: model,
             isLarge: false,

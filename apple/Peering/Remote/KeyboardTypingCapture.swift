@@ -59,8 +59,12 @@ struct KeyboardTypingCapture: UIViewRepresentable {
             view.restore(model.typedDraft)
         }
         if isFocused, !view.isFirstResponder {
-            // A beat, because the binding is set in the same runloop turn the view is installed in, and `becomeFirstResponder` with no window yet is a silent no-op.
-            DispatchQueue.main.async { view.becomeFirstResponder() }
+            if view.window != nil {
+                view.becomeFirstResponder()
+            } else {
+                // `becomeFirstResponder` with no window yet is a silent no-op, so it waits a beat for the view to be installed.
+                DispatchQueue.main.async { view.becomeFirstResponder() }
+            }
         } else if !isFocused, view.isFirstResponder {
             view.resignFirstResponder()
         }

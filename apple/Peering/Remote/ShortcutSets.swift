@@ -33,7 +33,7 @@ struct ShortcutSets: View {
             SuggestedActionsRow()
             Picker("Shortcut set", selection: Binding(
                 get: { shown },
-                set: { set in withAnimation(Motion.tap) { chosen = set } }
+                set: { chosen = $0 }
             )) {
                 ForEach(sets, id: \.0) { set, title in
                     Text(title).tag(set)
@@ -48,8 +48,8 @@ struct ShortcutSets: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: keysHeight.map { min($0, Self.keysMaxHeight) } ?? Self.keysMaxHeight)
+            // Swapped in one step: a crossfade kept both grids alive while the panel resized under them, which stuttered.
             .id(shown)
-            .transition(.opacity)
         }
         .padding(.bottom, 6)
         .overlay(alignment: .bottom) { Hairline() }

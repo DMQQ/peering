@@ -171,10 +171,11 @@ struct SessionSurface: View {
         .onChange(of: keyboardBarTop) { _, top in
             if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
         }
+        .background(alignment: .bottomLeading) { hiddenTypingField }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
                 keyboardInputBar
-                    .transition(.blurReplace(.downUp))
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .onChange(of: connectingTrigger, initial: true) { _, _ in updateConnectingSequence() }
