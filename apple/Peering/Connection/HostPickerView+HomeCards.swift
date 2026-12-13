@@ -69,7 +69,7 @@ extension HomeTab {
                 VStack(spacing: 8) {
                     ForEach(unpairedHosts) { host in
                         Button {
-                            model.connect(to: model.relayIfLANIsOutOfReach(hostID: host.id) ?? .discovered(host))
+                            model.dial(.automatic, hostID: host.id)
                         } label: {
                             hostRow(host)
                         }

@@ -42,27 +42,25 @@ extension HomeTab {
             Menu {
                 Section("Connection") {
                     Button {
-                        model.connectToTrustedOverLAN(hostID: hostID)
+                        model.connectToTrusted(hostID: hostID, by: .lan)
                     } label: {
                         Label("Connect via LAN", systemImage: "wifi")
                     }
-                    // Only when Bonjour can see it: a Mac the relay says is up cannot necessarily be dialled on the LAN.
-                    .disabled(reach != .nearby || model.isBusy)
+                    .disabled(!model.isRouteAvailable(.lan, hostID: hostID) || model.isBusy)
 
                     Button {
-                        model.connectToTrustedOverRelay(hostID: hostID)
+                        model.connectToTrusted(hostID: hostID, by: .relay)
                     } label: {
                         Label("Connect via Relay", systemImage: "network")
                     }
-                    .disabled(!model.allowsRelay || model.isBusy)
+                    .disabled(!model.isRouteAvailable(.relay, hostID: hostID) || model.isBusy)
 
                     Button {
-                        model.connectToTrustedOverTailscale(hostID: hostID)
+                        model.connectToTrusted(hostID: hostID, by: .tailnet)
                     } label: {
                         Label("Connect via Tailscale", systemImage: "point.3.connected.trianglepath.dotted")
                     }
-                    // Only with Tailscale up on this phone and an address the Mac announced in an earlier session.
-                    .disabled(!model.canConnectOverTailscale(hostID: hostID) || model.isBusy)
+                    .disabled(!model.isRouteAvailable(.tailnet, hostID: hostID) || model.isBusy)
 
                     // Drawn whatever the Mac's state: dropping it for a Mac with no address on file hid it in exactly the state the feature exists for.
                     let wakeRefusal = wakeRefusalReason(hostID: hostID, reach: reach)

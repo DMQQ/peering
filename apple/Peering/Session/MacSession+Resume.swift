@@ -49,47 +49,17 @@ extension MacSession {
             return
         }
 
-        let relay = { self.model.relayTarget(hostID: hostID, name: self.hostName ?? String(localized: "A Mac")) }
-        let interface = model.networkContext.interface
-        let route = ResumeRoute.choose(resumeReach(hostID: hostID))
-        if route != .wait {
-            stopReconnecting()
-            model.isResuming = true
-        }
-        switch route {
-        case .tailnet(let racingRelay):
-            guard let tailnet = model.tailnetTarget(hostID: hostID) else { return scheduleReconnect() }
-            logEvent("Redialling the Mac on its Tailscale address (interface \(interface))")
-            model.reconnect(self, to: tailnet, racingRelay: racingRelay ? relay() : nil)
-        case .relay:
-            logEvent("Redialling over the relay (interface \(interface))")
-            model.reconnect(self, to: relay())
-        case .discoveredLAN:
-            guard let host = model.hosts.first(where: { $0.id == hostID }) else { return scheduleReconnect() }
-            logEvent("Redialling the Mac on the LAN (interface \(interface))")
-            model.reconnect(self, to: .discovered(host))
-        case .rememberedLAN(let racingRelay):
-            guard let remembered = model.rememberedLANHost(hostID) else { return scheduleReconnect() }
-            logEvent("Redialling the last LAN address, racing the relay")
-            model.reconnect(self, to: .discovered(remembered), timeout: SessionModel.rememberedPathTimeout, racingRelay: racingRelay ? relay() : nil)
-        case .wait:
-            scheduleReconnect()
-        }
-    }
-
-    private func resumeReach(hostID: String) -> ResumeRoute.Reach {
-        ResumeRoute.Reach(
-            lanReachable: LANUpgradePolicy.canReachLAN(interface: model.networkContext.interface),
-            relayAllowed: model.allowsRelay && model.pins.hostIDs.contains(hostID),
-            hasTailnetAddress: model.tailnetTarget(hostID: hostID) != nil,
-            macVisibleOnLAN: model.hosts.contains { $0.id == hostID },
-            hasRememberedLANAddress: model.rememberedLANHost(hostID) != nil
-        )
+        let plan = model.plannedRoute(.automatic, hostID: hostID)
+        guard let dial = model.routeDial(for: plan, hostID: hostID, name: hostName) else { return scheduleReconnect() }
+        stopReconnecting()
+        model.isResuming = true
+        logEvent("Redialling by \(String(describing: plan)) (interface \(model.networkContext.interface))")
+        model.reconnect(self, to: dial.target, timeout: dial.timeout, racingRelay: dial.racingRelay)
     }
 
     /// The wait is a wall clock and the app is not running for most of it, so a phone put away mid-resume comes back with part of a rung spent. Called as the app comes to the front.
     func resumeWithoutWaiting() {
-        guard reconnectTask != nil, let hostID, ResumeRoute.canDialWithoutWaiting(resumeReach(hostID: hostID)) else { return }
+        guard reconnectTask != nil, let hostID, RoutePlanner.canDialNow(model.routeFacts(hostID: hostID)) else { return }
         stopReconnecting()
         resumeIfNeeded()
     }

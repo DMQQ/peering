@@ -48,44 +48,25 @@ extension SessionModel {
         let defaults = UserDefaults.standard
         let hostID = defaults.string(forKey: Self.lastHostIDKey)
         let name = defaults.string(forKey: Self.lastHostNameKey)
-        if let hostID, let relay = relayIfLANIsOutOfReach(hostID: hostID, name: name) {
-            isResuming = true
-            connect(to: relay)
-            return
-        }
-        if let host = hosts.first(where: { hostID != nil ? $0.id == hostID : $0.name == name }) {
+        guard let hostID else {
+            // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
+            guard let host = hosts.first(where: { $0.name == name }) else { return }
             isResuming = true
             connect(to: .discovered(host))
             return
         }
 
-        guard let hostID else { return }
-
-        // Dialled at once and raced against the relay, so a relaunch does not wait for Bonjour.
-        if let remembered = rememberedLANHost(hostID), pins.hostIDs.contains(hostID) {
-            isResuming = true
-            let relay = allowsRelay
-                ? relayTarget(hostID: hostID, name: name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac"))
-                : nil
-            connect(to: .discovered(remembered), replacing: nil, timeout: Self.rememberedPathTimeout, racingRelay: relay)
-            return
-        }
-
-        guard allowsRelay, pins.hostIDs.contains(hostID) else { return }
-
-        // The same grace `enteringForeground()` gives, for a cold launch: dialling the relay before Bonjour's first sweep sent phones past a Mac on their own LAN, since the relay session gets a picture and the LAN handover's `!hasHadPicture` guard never fires.
+        let plan = plannedRoute(.automatic, hostID: hostID)
         let elapsedMilliseconds = launchedAt.elapsedSeconds() * 1000
-        guard elapsedMilliseconds >= Double(Self.localMacGrace) else {
+        if RoutePlanner.waitsForFirstBonjourSweep(plan, millisecondsSinceLaunch: elapsedMilliseconds, sweepMilliseconds: Double(Self.localMacGrace)) {
             Task { [weak self] in
-                try? await Task.sleep(for: .milliseconds(
-                    Self.localMacGrace - Int(elapsedMilliseconds)
-                ))
+                try? await Task.sleep(for: .milliseconds(Self.localMacGrace - Int(elapsedMilliseconds)))
                 self?.resumeIfNeeded()
             }
             return
         }
-
+        guard let dial = routeDial(for: plan, hostID: hostID, name: name) else { return }
         isResuming = true
-        connect(to: relayTarget(hostID: hostID, name: name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac")))
+        connect(to: dial.target, replacing: nil, timeout: dial.timeout, racingRelay: dial.racingRelay)
     }
 }

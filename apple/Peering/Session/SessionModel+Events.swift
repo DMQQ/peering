@@ -50,7 +50,7 @@ extension SessionModel {
                session.phase != .ready || !session.hasHadPicture,
                let hostID = UserDefaults.standard.string(forKey: Self.lastHostIDKey),
                let host = hosts.first(where: { $0.id == hostID }),
-               LANUpgradePolicy.canReachLAN(interface: networkContext.interface),
+               RoutePlanner.lanSessionHasItsNetwork(routeFacts(hostID: hostID)),
                claimLANUpgradeAttempt(hostID: hostID, path: session.connectionPath) {
                 // Marked as the app's own attempt: without the flag the handover is a Mac being opened and the connecting card covers a session that is only changing path. See `isComingBack`.
                 isResuming = true

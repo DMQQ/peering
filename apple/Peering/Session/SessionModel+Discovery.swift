@@ -66,8 +66,8 @@ extension SessionModel {
 
     /// A LAN session cannot outlive the Wi-Fi or cable it runs on, and its socket gives no sign that it died, so it is ended here rather than after a ping times out.
     func dropLANSessionsWhoseNetworkLeft() {
-        guard !LANUpgradePolicy.canReachLAN(interface: networkContext.interface) else { return }
         for session in sessions where session.phase == .ready && session.connectionPath == .lan {
+            if let hostID = session.hostID, RoutePlanner.lanSessionHasItsNetwork(routeFacts(hostID: hostID)) { continue }
             // A QUIC session that may use the relay is carried onto it instead (``restartDirectPaths()``); ending it first threw the carry-over away.
             if session.wire?.isOnQuic == true, session.wire?.relayAccess != nil {
                 session.logEvent("The Wi-Fi or cable is gone (now \(networkContext.interface)), carrying the QUIC session onto the relay")

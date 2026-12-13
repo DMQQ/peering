@@ -117,7 +117,10 @@ extension MacSession {
         case .relayQuotaExceeded:
             applyRelayQuotaExceeded()
         case .hostAddresses(let addresses):
-            if let hostID { RememberedTailnetAddresses.remember(announced: addresses, for: hostID) }
+            if let hostID {
+                RememberedTailnetAddresses.remember(announced: addresses, for: hostID)
+                RememberedHotspotAddress.remember(announced: addresses, for: hostID)
+            }
         }
     }
 }

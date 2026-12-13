@@ -133,42 +133,15 @@ extension SessionModel {
     }
 
     /// The relay, when this network cannot reach a LAN and the Mac is paired. Trap: a Bonjour entry outlives the Wi-Fi it was found on, so on cellular a tap dialled the stale LAN address, failed every time and never tried the relay.
-    func relayIfLANIsOutOfReach(hostID: String, name: String? = nil) -> ClientSession.Target? {
-        guard !LANUpgradePolicy.canReachLAN(interface: networkContext.interface), allowsRelay, pins.hostIDs.contains(hostID) else { return nil }
-        return relayTarget(hostID: hostID, name: name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac"))
-    }
-
     func connectToTrusted(hostID: String) {
-        if let relay = relayIfLANIsOutOfReach(hostID: hostID) {
-            pendingHostID = nil
-            connect(to: relay)
-            return
-        }
-        if let host = hosts.first(where: { $0.id == hostID }) {
-            pendingHostID = nil
-            connect(to: .discovered(host))
-            return
-        }
-        guard allowsRelay else {
-            // Waited for rather than refused: the Mac is paired and merely not on this network yet, a state that ends by itself when the browser next updates.
-            pendingHostID = hostID
-            return
-        }
-        pendingHostID = nil
-        connect(to: relayTarget(hostID: hostID, name: displayName(forHostID: hostID) ?? String(localized: "A Mac")))
+        // Waited for rather than refused: a paired Mac not reachable yet is dialled when the browser next sees it.
+        pendingHostID = dial(.automatic, hostID: hostID) == .wait ? hostID : nil
     }
 
-    /// Explicit route choices from the trusted-Mac row do not fall back to the other transport.
-    func connectToTrustedOverLAN(hostID: String) {
-        guard let host = hosts.first(where: { $0.id == hostID }) else { return }
+    /// The connection menu's choices: each dials only its own route, with nothing raced behind it.
+    func connectToTrusted(hostID: String, by intent: RouteIntent) {
         pendingHostID = nil
-        connect(to: .discovered(host))
-    }
-
-    func connectToTrustedOverRelay(hostID: String) {
-        guard allowsRelay, pins.hostIDs.contains(hostID) else { return }
-        pendingHostID = nil
-        connect(to: relayTarget(hostID: hostID, name: displayName(forHostID: hostID) ?? String(localized: "A Mac")), replacing: nil, allowsTailnet: false)
+        dial(intent, hostID: hostID)
     }
 
     // MARK: - Quick connect
@@ -197,12 +170,11 @@ extension SessionModel {
         let defaults = UserDefaults.standard
         let hostID = defaults.string(forKey: Self.lastHostIDKey)
         let name = defaults.string(forKey: Self.lastHostNameKey)
-        if let hostID, let relay = relayIfLANIsOutOfReach(hostID: hostID, name: name) {
-            connect(to: relay)
-        } else if let host = hosts.first(where: { hostID != nil ? $0.id == hostID : $0.name == name }) {
+        if let hostID {
+            dial(.automatic, hostID: hostID, name: name)
+        } else if let host = hosts.first(where: { $0.name == name }) {
+            // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
             connect(to: .discovered(host))
-        } else if let hostID, allowsRelay, pins.hostIDs.contains(hostID) {
-            connect(to: relayTarget(hostID: hostID, name: name ?? displayName(forHostID: hostID) ?? String(localized: "A Mac")))
         }
     }
 
@@ -212,20 +184,7 @@ extension SessionModel {
             activateSession(open.id)
             return
         }
-        let relay = allowsRelay && pins.hostIDs.contains(hostID)
-            ? relayTarget(hostID: hostID, name: displayName(forHostID: hostID) ?? String(localized: "A Mac"))
-            : nil
-        // A Bonjour entry or remembered address outlives the network it was found on: off that network a LAN-only dial could only fail, and the Mac stayed unreachable until a relaunch.
-        let lanReachable = LANUpgradePolicy.canReachLAN(interface: networkContext.interface)
-        if let relay, !lanReachable {
-            connect(to: relay)
-        } else if let host = hosts.first(where: { $0.id == hostID }) {
-            connect(to: .discovered(host), replacing: nil, racingRelay: relay)
-        } else if let remembered = rememberedLANHost(hostID) {
-            connect(to: .discovered(remembered), replacing: nil, timeout: Self.rememberedPathTimeout, racingRelay: relay)
-        } else if let relay {
-            connect(to: relay)
-        }
+        dial(.automatic, hostID: hostID)
     }
 
     /// Most recently connected first.

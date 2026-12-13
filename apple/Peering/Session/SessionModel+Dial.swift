@@ -13,13 +13,8 @@ extension SessionModel {
         to target: ClientSession.Target,
         replacing old: MacSession?,
         timeout: TimeInterval = SessionModel.standardConnectTimeout,
-        racingRelay relay: ClientSession.Target? = nil,
-        allowsTailnet: Bool = true
+        racingRelay relay: ClientSession.Target? = nil
     ) {
-        if allowsTailnet, relay == nil, let (tailnet, relay) = tailnetRace(for: target) {
-            connect(to: tailnet, replacing: old, timeout: timeout, racingRelay: relay, allowsTailnet: false)
-            return
-        }
         CrashLog.note("dial \(Self.hostID(of: target) ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
         guard let identity, identityFailure == nil else { return }
 
