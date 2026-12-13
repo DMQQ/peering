@@ -4,27 +4,33 @@ import SwiftUI
 
 extension PaywallView {
     var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(spacing: 16) {
             Image(String(localized: "Pears"))
                 .resizable()
                 .scaledToFit()
-                .frame(width: 56, height: 56)
+                .frame(width: 44, height: 44)
+                .frame(width: 84, height: 84)
+                .glassSurface(in: Circle())
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 10) {
                 Text(reason.title)
-                    .font(DisplayFont.display(28))
-                    .tracking(-1)
+                    .font(DisplayFont.display(32))
+                    .tracking(-1.1)
+                    .multilineTextAlignment(.center)
 
                 // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
                 Text(reason.detail(for: store.access.plan ?? .free))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 remainingMeter
             }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 6)
     }
 
     @ViewBuilder

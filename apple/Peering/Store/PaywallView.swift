@@ -19,17 +19,14 @@ struct PaywallView: View {
 
     var body: some View {
         ZStack {
-            ColorPalette.backdrop.ignoresSafeArea()
-            TopGlow()
-
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 22) {
                     header
                     plans
                     footer
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 24)
+                .padding(.horizontal, 20)
+                .padding(.top, 36)
                 .padding(.bottom, 24)
             }
             // The sheet is dismissed by swiping it down, so a page that fits does not bounce.
@@ -42,10 +39,9 @@ struct PaywallView: View {
 
                     legalLinks
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 20)
                 .padding(.top, 10)
                 .padding(.bottom, 12)
-                .background(.ultraThinMaterial)
             }
 
             if let tier = justBought {
@@ -54,6 +50,9 @@ struct PaywallView: View {
             }
         }
         .animation(Motion.settle, value: justBought != nil)
+        // The system's own sheet, as the pairing and unlock sheets: on iOS 26 it floats as glass.
+        .presentationDetents([.fraction(0.86), .large])
+        .presentationDragIndicator(.visible)
         .task { await store.start() }
         // An approved Ask to Buy, a renewal and a restore all land here via `Transaction.updates`: nothing left to sell.
         .onChange(of: store.activeTier) { _, tier in
