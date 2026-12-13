@@ -119,3 +119,56 @@ struct AgentChatTranscript: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Finished turn") {
+    @Previewable @State var expanded: Set<UUID> = []
+    @Previewable @State var stick = true
+    AgentChatTranscript(
+        session: AgentChatPreviewData.session(state: .idle, usage: AgentChatPreviewData.usage, payloads: AgentChatPreviewData.finishedTurn),
+        expandedTools: $expanded, stickToBottom: $stick, canSend: true, queued: [],
+        unqueue: { _ in }, resend: { _ in }, review: { _ in }, openSubagent: { _ in }
+    )
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Working, reply arriving") {
+    @Previewable @State var expanded: Set<UUID> = []
+    @Previewable @State var stick = true
+    AgentChatTranscript(
+        session: AgentChatPreviewData.session(
+            state: .working,
+            payloads: [.userPrompt(text: "Give orders over $100 a 10% discount.")] + AgentChatPreviewData.thinking + AgentChatPreviewData.replyStreaming
+        ),
+        expandedTools: $expanded, stickToBottom: $stick, canSend: false, queued: [],
+        unqueue: { _ in }, resend: { _ in }, review: { _ in }, openSubagent: { _ in }
+    )
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Waiting on a command approval") {
+    @Previewable @State var expanded: Set<UUID> = []
+    @Previewable @State var stick = true
+    AgentChatTranscript(
+        session: AgentChatPreviewData.session(
+            state: .awaitingApproval,
+            payloads: [.userPrompt(text: "Get the orders service ready to ship."), .turnStarted] + AgentChatPreviewData.toolAwaitingApproval
+        ),
+        expandedTools: $expanded, stickToBottom: $stick, canSend: true, queued: [],
+        unqueue: { _ in }, resend: { _ in }, review: { _ in }, openSubagent: { _ in }
+    )
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Messages queued behind a turn") {
+    @Previewable @State var expanded: Set<UUID> = []
+    @Previewable @State var stick = true
+    AgentChatTranscript(
+        session: AgentChatPreviewData.session(state: .working, payloads: [.userPrompt(text: "Add the discount."), .turnStarted]),
+        expandedTools: $expanded, stickToBottom: $stick, canSend: true,
+        queued: ["Then run the linter too.", "Summarise the change for the pull request."],
+        unqueue: { _ in }, resend: { _ in }, review: { _ in }, openSubagent: { _ in }
+    )
+    .background(ColorPalette.backdrop)
+}
+#endif

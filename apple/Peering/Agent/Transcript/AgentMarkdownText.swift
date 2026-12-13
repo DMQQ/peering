@@ -58,3 +58,21 @@ struct AgentMarkdownText: View {
         return Text(string)
     }
 }
+
+#if DEBUG
+#Preview("Reply with a table and code") {
+    AgentMarkdownText(text: """
+    The discount is in. Totals by route:
+
+    | Route | Total |
+    |-|-|
+    | Cart | $112.50 |
+    | Checkout | $99.00 |
+
+    ```ts
+    const discounted = gross > 100 ? gross * 0.9 : gross;
+    ```
+    """)
+    .agentPreviewCanvas()
+}
+#endif

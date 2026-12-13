@@ -70,3 +70,19 @@ struct AgentPermissionModeMenu: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Asks before each edit") {
+    AgentPermissionModeMenu(session: AgentChatPreviewData.session(permissionMode: .manual))
+        .previewEnvironment()
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Edits go through") {
+    AgentPermissionModeMenu(session: AgentChatPreviewData.session(permissionMode: .acceptEdits))
+        .previewEnvironment()
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -94,3 +94,56 @@ struct AgentComposer: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Empty, nothing to send") {
+    @Previewable @State var text = ""
+    @Previewable @FocusState var focused: Bool
+    AgentComposer(
+        text: $text, isFocused: $focused, isWorking: false, canSend: false,
+        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+
+#Preview("Typed, ready to send") {
+    @Previewable @State var text = "Add a test for an order at exactly $100."
+    @Previewable @FocusState var focused: Bool
+    AgentComposer(
+        text: $text, isFocused: $focused, isWorking: false, canSend: true,
+        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+
+#Preview("Working, nothing typed shows Stop") {
+    @Previewable @State var text = ""
+    @Previewable @FocusState var focused: Bool
+    AgentComposer(
+        text: $text, isFocused: $focused, isWorking: true, canSend: false,
+        send: {}, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+
+#Preview("Working, typed text queues") {
+    @Previewable @State var text = "Then run the linter too."
+    @Previewable @FocusState var focused: Bool
+    AgentComposer(
+        text: $text, isFocused: $focused, isWorking: true, canSend: true,
+        send: {}, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+
+#Preview("Several lines, focused") {
+    @Previewable @State var text = "Two things. First, the discount should also apply to the receipt email.\nSecond, keep the old rate for orders placed before today."
+    @Previewable @FocusState var focused: Bool
+    AgentComposer(
+        text: $text, isFocused: $focused, isWorking: false, canSend: true,
+        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+    )
+    .agentPreviewCanvas()
+    .onAppear { focused = true }
+}
+#endif

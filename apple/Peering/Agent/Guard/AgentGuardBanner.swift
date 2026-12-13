@@ -88,3 +88,11 @@ struct AgentGuardBanner: View {
         .transition(.blurReplace)
     }
 }
+
+#if DEBUG
+#Preview("Five-hour limit nearly spent") {
+    AgentGuardBanner(session: AgentChatPreviewData.session(usage: AgentChatPreviewData.nearLimitUsage), waiting: 0)
+        .previewEnvironment()
+        .agentPreviewCanvas()
+}
+#endif

@@ -88,3 +88,18 @@ struct AgentSlashList: View {
         .shadow(color: .black.opacity(0.4), radius: 14, y: 6)
     }
 }
+
+#if DEBUG
+#Preview("Slash commands") {
+    AgentSlashList(
+        items: [
+            SlashSuggestion(name: "usage", detail: .usage, kind: .app),
+            SlashSuggestion(name: "model", detail: .model, kind: .app),
+            SlashSuggestion(name: "compact", detail: .compact, kind: .builtin),
+            SlashSuggestion(name: "review-pr", detail: .thisProject, kind: .skill),
+        ],
+        pick: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+#endif

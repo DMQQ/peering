@@ -209,3 +209,10 @@ struct AgentGitHubSheet: View {
         openURL(url)
     }
 }
+
+#if DEBUG
+#Preview("Waiting for the Mac's report") {
+    AgentGitHubSheet(sessionID: UUID())
+        .previewEnvironment()
+}
+#endif

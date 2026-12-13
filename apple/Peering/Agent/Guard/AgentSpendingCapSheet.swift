@@ -70,3 +70,10 @@ struct AgentSpendingCapSheet: View {
         percentText = current?.contextPercent.map(String.init) ?? ""
     }
 }
+
+#if DEBUG
+#Preview("No limit set") {
+    AgentSpendingCapSheet(sessionID: UUID())
+        .previewEnvironment()
+}
+#endif

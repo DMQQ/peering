@@ -95,3 +95,20 @@ struct AgentContextBar: View {
         return parts.joined(separator: ". ")
     }
 }
+
+#if DEBUG
+#Preview("Context and five-hour limit") {
+    AgentContextBar(usage: AgentChatPreviewData.usage, showsUsage: {})
+        .agentPreviewCanvas()
+}
+
+#Preview("Nearly full") {
+    AgentContextBar(usage: AgentChatPreviewData.nearLimitUsage, showsUsage: {})
+        .agentPreviewCanvas()
+}
+
+#Preview("Only the five-hour limit") {
+    AgentContextBar(usage: AgentUsage(limits: [AgentUsageLimit(label: "5 hours", usedFraction: 0.5)]), showsUsage: {})
+        .agentPreviewCanvas()
+}
+#endif

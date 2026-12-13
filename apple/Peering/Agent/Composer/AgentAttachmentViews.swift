@@ -142,3 +142,27 @@ struct AgentAttachmentTray: View {
         .animation(.spring(response: 0.42, dampingFraction: 0.64), value: uploading?.id)
     }
 }
+
+#if DEBUG
+#Preview("Attachment chips") {
+    VStack(alignment: .leading, spacing: 10) {
+        AgentFileChip(name: "pricing.ts", symbol: AgentFileGlyph.symbol(for: "pricing.ts"))
+        AgentFileChip(name: "receipt.pdf", symbol: AgentFileGlyph.symbol(for: "receipt.pdf"), isUploading: true)
+        AgentFileChip(name: "checkout-error.png", symbol: AgentFileGlyph.symbol(for: "checkout-error.png"), failure: "Too large to send")
+        AgentFileChip(name: "orders.csv", symbol: AgentFileGlyph.symbol(for: "orders.csv"), remove: {})
+    }
+    .agentPreviewCanvas()
+}
+
+#Preview("Tray with an upload in progress") {
+    AgentAttachmentTray(
+        items: [
+            Attachment(name: "orders.csv", path: "/Users/demo/orders.csv"),
+            Attachment(name: "checkout-error.png", path: "/Users/demo/checkout-error.png", failure: "Too large to send"),
+        ],
+        uploading: Attachment(name: "receipt.pdf", path: "/Users/demo/receipt.pdf"),
+        remove: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+#endif

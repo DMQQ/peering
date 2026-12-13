@@ -54,3 +54,13 @@ struct AgentSubagentStrip: View {
         .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.08)).frame(height: 1) }
     }
 }
+
+#if DEBUG
+#Preview("One sub-agent running") {
+    AgentSubagentStrip(
+        running: AgentChatPreviewData.session(payloads: AgentChatPreviewData.subagent).transcript.runningSubagents,
+        open: { _ in }
+    )
+    .agentPreviewCanvas()
+}
+#endif

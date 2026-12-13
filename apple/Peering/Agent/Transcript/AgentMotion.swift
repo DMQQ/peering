@@ -143,3 +143,10 @@ struct AgentIdleFloat: ViewModifier {
         }
     }
 }
+
+#if DEBUG
+#Preview("Thinking indicator") {
+    AgentThinkingRow()
+        .agentPreviewCanvas()
+}
+#endif

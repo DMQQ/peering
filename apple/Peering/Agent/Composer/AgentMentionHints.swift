@@ -106,3 +106,34 @@ struct AgentMentionHints: View {
         .accessibilityHint(entry.isDirectory ? Text("Opens this folder") : Text("Mentions this file"))
     }
 }
+
+#if DEBUG
+#Preview("Folder contents, narrowed") {
+    if let query = MentionQuery(draft: "@src/mo") {
+        AgentMentionHints(
+            query: query, project: "orders-service",
+            directory: AgentChatPreviewData.listing([("models", true), ("routes", true), ("index.ts", false)]),
+            isLoading: false, failure: nil, pick: { _, _ in }
+        )
+        .agentPreviewCanvas()
+    }
+}
+
+#Preview("Still loading the folder") {
+    if let query = MentionQuery(draft: "@src/") {
+        AgentMentionHints(query: query, project: "orders-service", directory: nil, isLoading: true, failure: nil, pick: { _, _ in })
+            .agentPreviewCanvas()
+    }
+}
+
+#Preview("Nothing starts with the name") {
+    if let query = MentionQuery(draft: "@src/zz") {
+        AgentMentionHints(
+            query: query, project: "orders-service",
+            directory: AgentChatPreviewData.listing([("models", true), ("index.ts", false)]),
+            isLoading: false, failure: nil, pick: { _, _ in }
+        )
+        .agentPreviewCanvas()
+    }
+}
+#endif

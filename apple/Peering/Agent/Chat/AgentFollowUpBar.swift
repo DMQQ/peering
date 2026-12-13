@@ -76,3 +76,15 @@ struct AgentFollowUpBar: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Three suggestions after an edit") {
+    AgentFollowUpBar(suggestions: [.reviewChanges, .runTests, .summarizeChanges], choose: { _ in })
+        .agentPreviewCanvas()
+}
+
+#Preview("Watch on Mac first") {
+    AgentFollowUpBar(suggestions: [.reviewChanges], choose: { _ in }, watchOnMac: {})
+        .agentPreviewCanvas()
+}
+#endif

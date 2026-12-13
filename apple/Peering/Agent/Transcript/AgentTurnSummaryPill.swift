@@ -28,3 +28,20 @@ struct AgentTurnSummaryPill: View {
         .padding(.top, 2)
     }
 }
+
+#if DEBUG
+#Preview("Finished, with cost and tokens") {
+    AgentTurnSummaryPill(summary: AgentTurnSummary(ok: true, costUSD: 0.0412, inputTokens: 21_300, outputTokens: 3_900, duration: 84))
+        .agentPreviewCanvas()
+}
+
+#Preview("Stopped by the user") {
+    AgentTurnSummaryPill(summary: AgentTurnSummary(ok: true, stopped: true, duration: 12))
+        .agentPreviewCanvas()
+}
+
+#Preview("Failed") {
+    AgentTurnSummaryPill(summary: AgentTurnSummary(ok: false, duration: 9))
+        .agentPreviewCanvas()
+}
+#endif

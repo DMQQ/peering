@@ -90,3 +90,10 @@ struct AgentDiffBlock: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Diff of one edit") {
+    AgentDiffBlock(diff: AgentChatPreviewData.diff)
+        .agentPreviewCanvas()
+}
+#endif

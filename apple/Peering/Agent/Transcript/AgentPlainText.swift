@@ -13,3 +13,10 @@ struct AgentPlainText: View {
             .textSelection(.enabled)
     }
 }
+
+#if DEBUG
+#Preview("Long line, wraps") {
+    AgentPlainText(text: "Give orders over $100 a 10% discount, but only on the items that are not already on sale, and keep the old rate for anything placed before today so that nobody is charged more than they were quoted.")
+        .agentPreviewCanvas()
+}
+#endif

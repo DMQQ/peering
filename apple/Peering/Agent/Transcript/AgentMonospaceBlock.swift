@@ -48,3 +48,10 @@ struct AgentMonospaceBlock: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Command output") {
+    AgentMonospaceBlock(text: "PASS tests/orders.test.ts\n  ok discounts an order just over $100\n  ok leaves an order at $100 alone\n\nTests: 2 passed, 2 total")
+        .agentPreviewCanvas()
+}
+#endif

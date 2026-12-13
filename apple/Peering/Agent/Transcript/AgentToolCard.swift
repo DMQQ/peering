@@ -125,3 +125,26 @@ struct AgentToolCard: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Finished, collapsed") {
+    if let tool = AgentChatPreviewData.tool(AgentChatPreviewData.toolDoneWithOutput) {
+        AgentToolCard(tool: tool, isExpanded: false, toggle: {})
+            .agentPreviewCanvas()
+    }
+}
+
+#Preview("Failed, expanded") {
+    if let tool = AgentChatPreviewData.tool(AgentChatPreviewData.toolFailed) {
+        AgentToolCard(tool: tool, isExpanded: true, toggle: {})
+            .agentPreviewCanvas()
+    }
+}
+
+#Preview("Sub-agent with steps") {
+    if let tool = AgentChatPreviewData.tool(AgentChatPreviewData.subagent) {
+        AgentToolCard(tool: tool, isExpanded: false, subagentSteps: 2, toggle: {})
+            .agentPreviewCanvas()
+    }
+}
+#endif

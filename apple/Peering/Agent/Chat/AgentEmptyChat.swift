@@ -220,3 +220,15 @@ private struct Rise: ViewModifier {
             )
     }
 }
+
+#if DEBUG
+#Preview("New Claude Code chat") {
+    AgentEmptyChat(agent: TerminalAgent.all.first, session: AgentChatPreviewData.session(payloads: []), pick: { _ in })
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("New chat, compact") {
+    AgentEmptyChat(agent: TerminalAgent.all.first, session: AgentChatPreviewData.session(payloads: []), compact: true, pick: { _ in })
+        .background(ColorPalette.backdrop)
+}
+#endif

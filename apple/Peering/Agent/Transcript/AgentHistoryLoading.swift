@@ -16,3 +16,10 @@ struct AgentHistoryLoading: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#if DEBUG
+#Preview("Loading an earlier conversation") {
+    AgentHistoryLoading()
+        .agentPreviewCanvas()
+}
+#endif

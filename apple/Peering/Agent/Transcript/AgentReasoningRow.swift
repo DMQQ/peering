@@ -41,3 +41,15 @@ struct AgentReasoningRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Reasoning, collapsed") {
+    AgentReasoningRow(text: AgentChatPreviewData.thinkingText, isExpanded: false, toggle: {})
+        .agentPreviewCanvas()
+}
+
+#Preview("Reasoning, expanded") {
+    AgentReasoningRow(text: AgentChatPreviewData.thinkingText, isExpanded: true, toggle: {})
+        .agentPreviewCanvas()
+}
+#endif

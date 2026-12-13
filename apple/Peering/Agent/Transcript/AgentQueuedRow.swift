@@ -42,3 +42,18 @@ struct AgentQueuedRow: View {
         total > 1 ? "Queued, \(position) of \(total), not started" : "Queued, starts when this turn ends"
     }
 }
+
+#if DEBUG
+#Preview("First of two queued") {
+    AgentQueuedRow(text: "Then run the linter too.", position: 1, total: 2, remove: {})
+        .agentPreviewCanvas()
+}
+
+#Preview("Long message, queued") {
+    AgentQueuedRow(
+        text: "Summarise the change for the pull request, and list every route that now shows the discounted total so the reviewer can check them.",
+        position: 2, total: 2, remove: {}
+    )
+    .agentPreviewCanvas()
+}
+#endif
