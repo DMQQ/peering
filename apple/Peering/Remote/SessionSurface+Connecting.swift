@@ -29,6 +29,12 @@ extension SessionSurface {
         switch model.phase {
         case .ready:
             model.connectingCover.isReturningFromBackground = false
+            // A relaunch can reach ready before this screen is up, or pass the dialling phases between two looks, and then
+            // nothing had shown the sequence: the screen opened on a spinner over black while the first picture was on its way.
+            if isRestore, connectStage < 3, !showsConnectingSequence {
+                loadRestoreWallpaper()
+                showsConnectingSequence = true
+            }
         case .failed, .confirming:
             model.connectingCover.isReturningFromBackground = false
             showsConnectingSequence = false
