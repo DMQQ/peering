@@ -52,10 +52,8 @@ struct VideoLayerView: UIViewRepresentable {
     func updateUIView(_ view: VideoHostView, context: Context) {
         // Placement is a layer transform with implicit animation off: SwiftUI-applied offsets went through UIKit layout and got Core Animation's quarter-second implicit animation, so a pan trailed the finger.
         // Applied to the content view, not the hosted view (SwiftUI resizes it under any transform, see ``VideoHostView/contentView``) and not the display view (PiP mirrors its layer).
-        let target = CGAffineTransform(translationX: pan.width, y: pan.height)
-            .scaledBy(x: zoom, y: zoom)
-        let stillTarget = CGAffineTransform(translationX: stillPan.width, y: stillPan.height)
-            .scaledBy(x: stillZoom, y: stillZoom)
+        let target = CanvasGeometry.layerTransform(zoom: zoom, pan: pan)
+        let stillTarget = CanvasGeometry.layerTransform(zoom: stillZoom, pan: stillPan)
 
         // The hand-over is one commit: still takes the frozen picture, live layer takes the arriving transform, still takes the outgoing one, live is hidden, all in one disabled-actions transaction so no frame shows a mismatched pair.
         CATransaction.begin()

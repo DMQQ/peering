@@ -151,6 +151,8 @@ extension MacSession {
         phase = .ready
         hasBeenReady = true
         hostName = "Demo Mac"
+        // A real Mac's picture has a size, and touches are mapped onto it; 16:10 letterboxes a portrait phone as a real display does.
+        picture = PictureIdentity(sourceID: nil, pixelSize: CGSize(width: 2880, height: 1800), contentMovesOnItsOwn: false)
         refreshAgentCards()
     }
 }

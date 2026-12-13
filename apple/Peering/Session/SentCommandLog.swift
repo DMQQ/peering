@@ -24,9 +24,15 @@ final class SentCommandLog {
         switch command {
         case .keyDown(let keyCode, let modifiers): (["keyDown \(keyCode)"] + names(of: modifiers)).joined(separator: " ")
         case .keyUp(let keyCode, let modifiers): (["keyUp \(keyCode)"] + names(of: modifiers)).joined(separator: " ")
+        case .mouseMove(let point): "mouseMove \(point.x.formatted(Self.coordinate)) \(point.y.formatted(Self.coordinate))"
+        case .mouseDown(let button): "mouseDown \(button)"
+        case .mouseUp(let button): "mouseUp \(button)"
         default: String(describing: command)
         }
     }
+
+    /// Fixed digits and a point whatever the simulator's locale, for a test to parse.
+    private static let coordinate = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(4)).locale(Locale(identifier: "en_US_POSIX")).grouping(.never)
 
     private static let modifierNames: [(Modifiers, String)] = [
         (.command, "command"), (.shift, "shift"), (.option, "option"), (.control, "control"), (.topRowAction, "topRow"),

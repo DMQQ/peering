@@ -19,6 +19,11 @@ public enum CanvasGeometry {
         )
     }
 
+    /// How the picture is drawn: scaled about the canvas's centre, then moved by the pan. A view's transform applies about its centre, which is the canvas's, so this is the inverse of ``normalized(point:bounds:pixelSize:zoom:pan:)`` exactly; drawing and touch go through this one definition.
+    public static func layerTransform(zoom: CGFloat, pan: CGSize) -> CGAffineTransform {
+        CGAffineTransform(translationX: pan.width, y: pan.height).scaledBy(x: zoom, y: zoom)
+    }
+
     /// Whether a touch belongs to the window's own chrome rather than to the Mac.
     public static func isBlocked(_ point: CGPoint, regions: [CGRect]) -> Bool {
         regions.contains { $0.contains(point) }

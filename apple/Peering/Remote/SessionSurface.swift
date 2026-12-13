@@ -153,6 +153,9 @@ struct SessionSurface: View {
         // The keyboard must not resize the picture: a shrinking view moves every control being aimed at.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .macUnlockSheet()
+        #if DEBUG
+        .onChange(of: model.frameArrived > 0, initial: true) { _, arrived in if arrived { applySeededViewport() } }
+        #endif
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
                   let screen = DeviceScene.window?.screen
