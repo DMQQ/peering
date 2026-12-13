@@ -8,7 +8,7 @@ struct AgentsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringAgents", provider: AgentsProvider()) { entry in
             AgentsEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .peeringWidgetContainer()
         }
         .configurationDisplayName("Agents")
         .description("See which chat is working, which is waiting on you, and the step it is on.")
@@ -68,11 +68,11 @@ private struct AgentsEntryView: View {
             Spacer(minLength: 0)
             if let top = entry.chats.first {
                 Text(top.title)
-                    .font(.headline)
+                    .font(WidgetStyle.lead)
                     .lineLimit(1)
                 Text(line(for: top))
-                    .font(.caption)
-                    .foregroundStyle(tint(for: top).opacity(top.state == .needsYou ? 1 : 0.7))
+                    .font(WidgetStyle.detail)
+                    .foregroundStyle(tint(for: top))
                     .lineLimit(2)
                 if top.hasUnfinishedPlan, !entry.isStale {
                     PlanSegments(done: top.planDone, total: top.planTotal)
@@ -106,17 +106,14 @@ private struct AgentsEntryView: View {
 
     private func row(_ chat: AgentChatSnapshot) -> some View {
         HStack(spacing: 9) {
-            Image(systemName: chat.symbol)
-                .font(.system(size: 12, weight: .medium))
-                .frame(width: 26, height: 26)
-                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            WidgetIconTile(systemImage: chat.symbol)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
                     Text(chat.title)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(WidgetStyle.rowTitle)
                         .lineLimit(1)
                     Text(chat.folder)
-                        .font(.system(size: 10.5, design: .monospaced))
+                        .font(WidgetStyle.detail)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -125,50 +122,39 @@ private struct AgentsEntryView: View {
                         PlanSegments(done: chat.planDone, total: chat.planTotal)
                             .frame(width: 54)
                         Text(planText(chat))
-                            .font(.system(size: 10.5))
+                            .font(WidgetStyle.detail)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                 } else {
                     Text(line(for: chat))
-                        .font(.system(size: 11))
+                        .font(WidgetStyle.detail)
                         .foregroundStyle(chat.state == .needsYou ? tint(for: chat) : .secondary)
                         .lineLimit(1)
                 }
             }
             Spacer(minLength: 4)
-            Circle()
-                .fill(tint(for: chat))
-                .frame(width: 7, height: 7)
+            WidgetDot(color: tint(for: chat))
         }
     }
 
     private var header: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 10, weight: .medium))
-            Text("Agents")
-                .font(.system(size: 11, weight: .semibold))
-            Spacer(minLength: 0)
-            if entry.waiting > 0 {
-                Text("\(entry.waiting) waiting")
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(ActivityTone.pending.tint)
-            } else if entry.working > 0 {
-                Text("\(entry.working) working")
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .foregroundStyle(.secondary)
+        WidgetHeading(
+            title: String(localized: "Agents"),
+            systemImage: "sparkles",
+            trailing: entry.waiting > 0
+                ? String(localized: "\(entry.waiting) waiting")
+                : (entry.working > 0 ? String(localized: "\(entry.working) working") : nil),
+            trailingIsUrgent: entry.waiting > 0
+        )
     }
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text("No chats")
-                .font(.headline)
+                .font(WidgetStyle.lead)
             Text("Start one from Mac terminals.")
-                .font(.caption)
+                .font(WidgetStyle.detail)
                 .foregroundStyle(.secondary)
         }
     }
@@ -180,20 +166,19 @@ private struct AgentsEntryView: View {
             HStack(spacing: 4) {
                 Image(systemName: entry.waiting > 0 ? "hand.raised.fill" : "sparkles")
                 Text(summary)
-                    .fontWeight(.semibold)
             }
-            .font(.system(size: 13))
+            .font(.headline)
             if let top = entry.chats.first {
                 Text(top.title)
-                    .font(.system(size: 12))
+                    .font(.caption)
                     .lineLimit(1)
                 Text(top.hasUnfinishedPlan && !entry.isStale ? planText(top) : line(for: top))
-                    .font(.system(size: 11))
+                    .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             } else {
                 Text("No chats")
-                    .font(.system(size: 12))
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -239,10 +224,10 @@ private struct AgentsEntryView: View {
 
     private func tint(for chat: AgentChatSnapshot) -> Color {
         switch chat.state {
-        case .needsYou: ActivityTone.pending.tint
-        case .failed: ActivityTone.lost.tint
+        case .needsYou: WidgetStyle.state
+        case .failed: WidgetStyle.danger
         case .working: .white.opacity(0.9)
-        case .finished: .white.opacity(0.35)
+        case .finished: WidgetStyle.quiet
         }
     }
 

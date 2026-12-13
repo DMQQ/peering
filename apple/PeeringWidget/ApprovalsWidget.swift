@@ -6,7 +6,7 @@ struct ApprovalsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringApprovals", provider: ApprovalsProvider()) { entry in
             ApprovalsView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .peeringWidgetContainer()
         }
         .configurationDisplayName("Waiting on you")
         .description("The agent chats that are asking for an answer.")
@@ -66,11 +66,11 @@ private struct ApprovalsView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: "bell.badge").foregroundStyle(entry.waiting.isEmpty ? .secondary : WidgetTint.state)
+            heading
             Spacer(minLength: 0)
-            Text("\(entry.waiting.count)").font(.system(size: 34, weight: .semibold, design: .rounded))
+            Text("\(entry.waiting.count)").font(WidgetStyle.count)
             Text(entry.waiting.first?.title ?? String(localized: "Nothing waiting"))
-                .font(.caption)
+                .font(WidgetStyle.detail)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
                 .privacySensitive()
@@ -81,18 +81,18 @@ private struct ApprovalsView: View {
 
     private var medium: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Waiting on you").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            heading
             if entry.waiting.isEmpty {
                 Spacer(minLength: 0)
-                Text("Questions from your agents show up here.").font(.caption).foregroundStyle(.secondary)
+                Text("Questions from your agents show up here.").font(WidgetStyle.detail).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             } else {
                 ForEach(entry.waiting.prefix(3)) { chat in
                     Link(destination: chat.url) {
                         HStack(spacing: 8) {
-                            Circle().fill(WidgetTint.state).frame(width: 7, height: 7)
-                            Text(chat.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                            Text(chat.folder).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1)
+                            WidgetDot(color: WidgetStyle.state)
+                            Text(chat.title).font(WidgetStyle.rowTitle).lineLimit(1)
+                            Text(chat.folder).font(WidgetStyle.detail).foregroundStyle(.secondary).lineLimit(1)
                             Spacer(minLength: 0)
                         }
                     }
@@ -101,5 +101,9 @@ private struct ApprovalsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var heading: some View {
+        WidgetHeading(title: String(localized: "Waiting on you"), systemImage: "bell.badge")
     }
 }

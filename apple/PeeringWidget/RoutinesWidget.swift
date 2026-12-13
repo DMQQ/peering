@@ -6,7 +6,7 @@ struct RoutinesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringRoutines", provider: RoutinesProvider()) { entry in
             RoutinesView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .peeringWidgetContainer()
         }
         .configurationDisplayName("Routines")
         .description("Running and last results of your scheduled agent runs.")
@@ -55,27 +55,33 @@ private struct RoutinesView: View {
 
     private var medium: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Routines").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            WidgetHeading(title: String(localized: "Routines"), systemImage: "clock.arrow.circlepath")
             if entry.routines.isEmpty {
                 Spacer(minLength: 0)
                 Text("Open Agents and add a routine to run an agent while you are away.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(WidgetStyle.detail).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             } else {
                 ForEach(entry.routines.prefix(3)) { routine in
                     HStack(spacing: 8) {
-                        Circle()
-                            .fill(routine.outcome == .running ? WidgetTint.state : .white.opacity(0.3))
-                            .frame(width: 7, height: 7)
-                        Text(routine.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                        WidgetDot(color: dotColor(routine))
+                        Text(routine.name).font(WidgetStyle.rowTitle).lineLimit(1)
                         Spacer(minLength: 4)
-                        Text(status(routine)).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(status(routine)).font(WidgetStyle.detail).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private func dotColor(_ routine: SharedStore.RoutineSummary) -> Color {
+        switch routine.outcome {
+        case .running: WidgetStyle.state
+        case .failed: WidgetStyle.danger
+        default: WidgetStyle.quiet
+        }
     }
 
     private func status(_ routine: SharedStore.RoutineSummary) -> String {

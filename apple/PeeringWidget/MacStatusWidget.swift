@@ -6,7 +6,7 @@ struct MacStatusWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringMacStatus", provider: MacStatusProvider()) { entry in
             MacStatusView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .peeringWidgetContainer()
         }
         .configurationDisplayName("Mac status")
         .description("Shows whether your Macs are connected.")
@@ -55,10 +55,13 @@ private struct MacStatusView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "macbook").foregroundStyle(entry.connectedMacs.isEmpty ? .secondary : WidgetTint.state)
+                WidgetHeading(title: String(localized: "Mac status"), systemImage: "macbook")
                 Spacer(minLength: 0)
-                Text(headline).font(.headline).lineLimit(2)
-                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 6) {
+                    WidgetDot(color: entry.connectedMacs.isEmpty ? WidgetStyle.quiet : WidgetStyle.state)
+                    Text(headline).font(WidgetStyle.lead).lineLimit(2)
+                }
+                Text(detail).font(WidgetStyle.detail).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .widgetURL(URL(string: "peering://connect"))

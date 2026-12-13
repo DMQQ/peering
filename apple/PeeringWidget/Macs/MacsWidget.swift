@@ -8,7 +8,7 @@ struct MacsWidget: Widget {
         // The kind predates this design; keeping it keeps widgets people already placed.
         StaticConfiguration(kind: "PeeringQuickConnect", provider: MacsProvider()) { entry in
             MacsWidgetView(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .peeringWidgetContainer()
         }
         .configurationDisplayName("Your Macs")
         .description("See your Macs and connect to one in a tap.")

@@ -18,10 +18,10 @@ struct MacsWidgetView: View {
 
     private func small(_ row: MacsEntry.Row) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            MacIcon(size: 22)
+            heading
             Spacer(minLength: 6)
             Text(row.mac.name)
-                .font(.headline)
+                .font(WidgetStyle.lead)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             MacStatusDetail(status: row.status)
@@ -34,11 +34,13 @@ struct MacsWidgetView: View {
 
     private func list(_ first: MacsEntry.Row) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                MacIcon(size: 26)
+            heading
+                .padding(.bottom, 8)
+            HStack(alignment: .center, spacing: 10) {
+                WidgetIconTile(systemImage: "desktopcomputer")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(first.mac.name)
-                        .font(.headline)
+                        .font(WidgetStyle.rowTitle)
                         .lineLimit(1)
                     MacStatusDetail(status: first.status)
                 }
@@ -57,33 +59,25 @@ struct MacsWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    private var heading: some View {
+        WidgetHeading(title: String(localized: "Your Macs"), systemImage: "desktopcomputer")
+    }
+
     /// Past these the rows shrink below a comfortable tap.
     private var otherRowLimit: Int { family == .systemLarge ? 6 : 2 }
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 6) {
-            MacIcon(size: 22)
+            heading
             Spacer(minLength: 0)
             Text("No Mac yet")
-                .font(.headline)
+                .font(WidgetStyle.lead)
             Text("Pair a Mac in Peering and it appears here.")
-                .font(.caption)
+                .font(WidgetStyle.detail)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(MacsWidgetLink.connect(nil))
-    }
-}
-
-/// No Mac model reaches the phone, so every Mac draws the same desktop.
-private struct MacIcon: View {
-    let size: CGFloat
-
-    var body: some View {
-        Image(systemName: "desktopcomputer")
-            .font(.system(size: size, weight: .regular))
-            .foregroundStyle(.primary)
-            .widgetAccentable()
     }
 }
 
@@ -115,14 +109,8 @@ private struct MacActionCapsule: View {
     var body: some View {
         let action = MacWidgetAction(status: row.status, id: row.mac.id)
         Link(destination: action.url) {
-            Text(action.title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 34)
-                .background(.fill.secondary, in: Capsule())
+            WidgetActionLabel(title: action.title, systemImage: action.symbol, fullWidth: fullWidth)
         }
-        .foregroundStyle(.primary)
     }
 }
 
@@ -131,26 +119,18 @@ private struct MacCompactRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "desktopcomputer")
-                .font(.system(size: 15))
-                .frame(width: 22)
-                .widgetAccentable()
+            WidgetIconTile(systemImage: "desktopcomputer")
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.mac.name)
-                    .font(.subheadline.weight(.medium))
+                    .font(WidgetStyle.rowTitle)
                     .lineLimit(1)
-                MacStatusLine(status: row.status, font: .caption2)
+                MacStatusLine(status: row.status, font: WidgetStyle.detail)
             }
             Spacer(minLength: 8)
             let action = MacWidgetAction(status: row.status, id: row.mac.id)
             Link(destination: action.url) {
-                Image(systemName: action.symbol)
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 28, height: 28)
-                    .background(.fill.secondary, in: Circle())
-                    .accessibilityLabel(Text(verbatim: "\(action.title), \(row.mac.name)"))
+                WidgetActionLabel(title: "\(action.title), \(row.mac.name)", systemImage: action.symbol, compact: true)
             }
-            .foregroundStyle(.primary)
         }
     }
 }

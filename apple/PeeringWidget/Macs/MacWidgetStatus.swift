@@ -14,21 +14,17 @@ extension MacWidgetStatus {
     }
 }
 
-/// The small glyph before a status line; the only colours on the widget.
+/// The small glyph before a status line: state blue for a live session, the one colour on the widget.
 struct MacStatusGlyph: View {
     let status: MacWidgetStatus
 
     var body: some View {
         if status.isLive {
-            Circle()
-                .fill(.green)
-                .frame(width: 7, height: 7)
-                .widgetAccentable()
+            WidgetDot(color: WidgetStyle.state)
         } else if case .locked = status {
             Image(systemName: "lock.fill")
                 .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(.orange)
-                .widgetAccentable()
+                .foregroundStyle(.secondary)
         } else if case .offline = status {
             Image(systemName: "moon.fill")
                 .font(.system(size: 8, weight: .bold))
