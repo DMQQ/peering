@@ -106,10 +106,10 @@ struct CaptureRecordTests {
     }
 
     @Test func onlyAStartAClientAskedForGetsAReplacement() {
-        #expect(HostVideoEvent.Trigger.attach.startsReplacementOnFailure)
-        #expect(HostVideoEvent.Trigger.sourceSwitch.startsReplacementOnFailure)
-        #expect(HostVideoEvent.Trigger.rebuild.startsReplacementOnFailure == false)
-        #expect(HostVideoEvent.Trigger.fallback.startsReplacementOnFailure == false)
+        #expect(CaptureTrigger.attach.startsReplacementOnFailure)
+        #expect(CaptureTrigger.sourceSwitch.startsReplacementOnFailure)
+        #expect(CaptureTrigger.rebuild.startsReplacementOnFailure == false)
+        #expect(CaptureTrigger.fallback.startsReplacementOnFailure == false)
     }
 
     @Test func resetForgetsBothTheChoiceAndTheRunningSource() {

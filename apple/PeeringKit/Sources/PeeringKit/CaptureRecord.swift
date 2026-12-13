@@ -51,7 +51,7 @@ public struct CaptureRecord: Sendable, Equatable {
     /// A start of `attempted` failed; the answer is what to start instead, or nil. A start that tore down the previous capture first leaves the record cleared. Only a start a client asked for gets a replacement, so the phone keeps a picture: the source that ran before, else `fallback` unless that is what failed. Its failed choice is forgotten in favour of what ran before. A rebuild keeps the choice, since its own retries aim at it.
     public mutating func startFailed(
         _ attempted: CaptureSource,
-        trigger: HostVideoEvent.Trigger,
+        trigger: CaptureTrigger,
         pipelineCapturing: Bool,
         default fallback: CaptureSource
     ) -> CaptureSource? {

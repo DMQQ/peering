@@ -3,9 +3,9 @@ import RemoteCore
 
 /// Every capture and video diagnostic the Mac host sends, each with its facts. The only place an event name or property key is spelled, so the call sites cannot drift apart. The facts are closed sets and counts: see `HostVideoEvent+Facts.swift`.
 public enum HostVideoEvent: Sendable, Equatable {
-    case captureStarted(source: SourceFacts, trigger: Trigger, startMilliseconds: Int, format: CaptureFormat)
+    case captureStarted(source: SourceFacts, trigger: CaptureTrigger, startMilliseconds: Int, format: CaptureFormat)
     /// `pipelineEmpty`: the start had already torn down the previous capture, so nothing is streaming now.
-    case captureFailed(source: SourceFacts, trigger: Trigger, failure: FailureFacts, pipelineEmpty: Bool)
+    case captureFailed(source: SourceFacts, trigger: CaptureTrigger, failure: FailureFacts, pipelineEmpty: Bool)
     case captureFirstFrame(source: SourceFacts, milliseconds: Int, idleSamples: Int)
     case captureNoFrames(source: SourceFacts, verdict: NoFramesVerdict, framesDelivered: Int, idleSamples: Int)
     case captureRecovery(step: RecoveryStep, cause: CaptureRecoveryBudget.Cause?, attempts: Int?, delay: Duration?)

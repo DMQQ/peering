@@ -67,7 +67,7 @@ extension VideoCoordinator {
         return decision
     }
 
-    func startCapture(_ source: CaptureSource, trigger: HostVideoEvent.Trigger) async throws {
+    func startCapture(_ source: CaptureSource, trigger: CaptureTrigger) async throws {
         let begun = ContinuousClock.now
         // Read under one lock so a pair changed while queued is not split across two streams.
         let (resolution, frameRate) = lock.withLock { (captureResolution, captureFrameRate) }
@@ -99,7 +99,7 @@ extension VideoCoordinator {
     }
 
     /// Keeps the record true to the pipeline, and puts a picture back when the failed start took the previous one down.
-    private func startFailed(_ source: CaptureSource, trigger: HostVideoEvent.Trigger, error: Error) async {
+    private func startFailed(_ source: CaptureSource, trigger: CaptureTrigger, error: Error) async {
         let pipelineCapturing = pipeline.isCapturing
         HostTelemetry.video(.captureFailed(
             source: HostVideoEvent.SourceFacts(source), trigger: trigger,

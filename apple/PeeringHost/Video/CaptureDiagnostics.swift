@@ -17,7 +17,7 @@ final class CaptureDiagnostics: Sendable {
 
     private let timeline = OSAllocatedUnfairLock(initialState: CaptureTimeline())
 
-    func captureStarted(_ source: CaptureSource, trigger: HostVideoEvent.Trigger, begun: ContinuousClock.Instant, format: HostVideoEvent.CaptureFormat) {
+    func captureStarted(_ source: CaptureSource, trigger: CaptureTrigger, begun: ContinuousClock.Instant, format: HostVideoEvent.CaptureFormat) {
         let now = ContinuousClock.now
         timeline.withLock { $0.captureStarted(source, at: now) }
         HostTelemetry.video(.captureStarted(
