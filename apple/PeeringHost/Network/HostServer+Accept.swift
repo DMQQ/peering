@@ -127,7 +127,7 @@ extension HostServer {
             }
         }
         // Strong in `session`: a session removed from the table while it closes must still be around to report its end.
-        session.onEnded = { [weak self] in
+        session.onEnded = OneShotCallback { [weak self] in
             self?.sessionEnded(session, relayBridge: relayBridge)
         }
     }

@@ -218,7 +218,7 @@ final class HostSession: @unchecked Sendable {
             }
 
             stopStreams()
-            onEnded?()
+            onEnded.fire()
         }
         connection.onBackPressure = { [weak self] change in
             self?.onBackPressure?(change == .backedUp)
@@ -245,8 +245,9 @@ final class HostSession: @unchecked Sendable {
         }
     }
 
-    /// Called once, on the server queue, when this session's connection is gone.
-    var onEnded: (@Sendable () -> Void)?
+    /// Called once, on the server queue, when this session's connection is gone, and released then: it holds this
+    /// session strongly, and kept after it ran it held every ended session, its connection and buffers for good.
+    var onEnded = OneShotCallback()
 
     var isAuthorized: Bool {
         if case .ready = state { return true }
