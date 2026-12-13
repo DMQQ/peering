@@ -67,7 +67,6 @@ extension SessionSurface {
                                 filesButton
                                 modeButton
                                 sourcesButton
-                                settingsButton
                             }
                             .reportChromeFrame(.leadingRail, into: $chromeFrames)
                             .tourAnchor(.screenRail)

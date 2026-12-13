@@ -167,7 +167,6 @@ extension SessionSurface {
         case .files: filesButton
         case .escape: escapeButton
         case .tab: tabButton
-        case .settings: settingsButton
         case .up: RailButton(icon: "chevron.up", label: "Up") { sendKey(keyCode: 126) }
         case .down: RailButton(icon: "chevron.down", label: String(localized: "Down")) { sendKey(keyCode: 125) }
         case .left: RailButton(icon: "chevron.left", label: String(localized: "Left")) { sendKey(keyCode: 123) }

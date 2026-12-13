@@ -93,7 +93,7 @@ enum Analytics {
     }
 
     enum Panel: String {
-        case shortcuts, trackpad, clipboard, sources, settings, terminals, agents, files
+        case shortcuts, trackpad, clipboard, sources, terminals, agents, files
     }
 
     static func panelOpened(_ panel: Panel) {

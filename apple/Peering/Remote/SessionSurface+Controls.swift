@@ -193,12 +193,6 @@ extension SessionSurface {
         return ChromeMetrics.edgeInset + ChromeMetrics.panelWidth + ChromeMetrics.panelGap
     }
 
-    var settingsButton: some View {
-        RailButton(icon: "gearshape", label: String(localized: "Settings"), selected: openPanel == .settings) {
-            withAnimation(Motion.settle) { openPanel = openPanel == .settings ? nil : .settings }
-        }
-    }
-
     var returnKey: some View {
         QuickKeyButton(icon: "return", label: String(localized: "Enter"), caption: String(localized: "Enter")) { model.pressReturn() }
     }

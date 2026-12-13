@@ -29,8 +29,6 @@ extension SessionModel {
         UserDefaults.standard.object(forKey: PreferenceKeys.allowRelay) as? Bool ?? true
     }
 
-    var thisDeviceDescription: String { "\(device.name) · \(device.id)" }
-
     var allMacros: [Macro] { Macro.defaults(for: hostPlatform) + customMacros }
 
     /// The size identifies the stream, as the order a frame and its config reach the main actor cannot be relied on.

@@ -111,10 +111,6 @@ extension SessionSurface {
                 onSelect: closePanelAfterSelection,
                 onReturnToMosaic: animateBackToMosaic
             ))
-        case .settings:
-            AnyView(SettingsPanel(chromeFrames: $chromeFrames) {
-                withAnimation(Motion.settle) { openPanel = .sources }
-            })
         }
     }
 

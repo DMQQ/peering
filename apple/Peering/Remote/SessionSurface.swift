@@ -89,7 +89,6 @@ struct SessionSurface: View {
         case trackpad
         case clipboard
         case sources
-        case settings
     }
 
     var deviceIsLandscape: Bool { DeviceScene.isLandscape }
@@ -214,7 +213,6 @@ struct SessionSurface: View {
             case .trackpad: Analytics.panelOpened(.trackpad)
             case .clipboard: Analytics.panelOpened(.clipboard)
             case .sources: Analytics.panelOpened(.sources)
-            case .settings: Analytics.panelOpened(.settings)
             case nil: break
             }
             if panel == .sources { askForSourcePictures() }
