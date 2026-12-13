@@ -88,3 +88,10 @@ struct AgentEmptyState: View {
         .accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+#Preview("Agent empty state") {
+    AgentEmptyState()
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -43,3 +43,18 @@ struct TerminalPeek: View {
         .preferredColorScheme(.dark)
     }
 }
+
+#if DEBUG
+#Preview("Peek, running") {
+    TerminalPeek(terminal: TerminalCardDigest(TerminalPreviewData.terminal(
+        name: "make",
+        output: TerminalPreviewData.buildOutput
+    )))
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Peek, nothing on screen") {
+    TerminalPeek(terminal: TerminalCardDigest(TerminalPreviewData.terminal(name: "zsh", output: "")))
+        .background(ColorPalette.backdrop)
+}
+#endif

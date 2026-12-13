@@ -42,3 +42,25 @@ struct HistoryNoMatches: View {
             .padding(.vertical, 24)
     }
 }
+
+#if DEBUG
+#Preview("History search, empty") {
+    @Previewable @State var text = ""
+    HistorySearchField(text: $text)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("History search, typed") {
+    @Previewable @State var text = "docker"
+    HistorySearchField(text: $text)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("History, no matches", traits: .sizeThatFitsLayout) {
+    HistoryNoMatches()
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+#endif

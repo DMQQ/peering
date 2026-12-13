@@ -17,3 +17,18 @@ struct TerminalHideKeyboardKey: View {
         .transition(.opacity.combined(with: .scale(scale: 0.8)))
     }
 }
+
+#if DEBUG
+#Preview("Beside the command capsule", traits: .sizeThatFitsLayout) {
+    HStack(spacing: 8) {
+        Text("ls -la")
+            .font(.system(size: 15, design: .monospaced))
+            .padding(.horizontal, 12)
+            .frame(height: 36)
+            .background(Capsule().fill(.white.opacity(0.1)))
+        TerminalHideKeyboardKey()
+    }
+    .padding(12)
+    .background(ColorPalette.backdrop)
+}
+#endif

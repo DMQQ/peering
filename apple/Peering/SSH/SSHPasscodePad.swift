@@ -86,3 +86,29 @@ struct PasscodePad: View {
         .buttonStyle(.plain)
     }
 }
+
+#if DEBUG
+#Preview("Dots, empty", traits: .sizeThatFitsLayout) {
+    PasscodeDots(filled: 0, total: 6, isRejected: false)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Dots, partly entered", traits: .sizeThatFitsLayout) {
+    PasscodeDots(filled: 3, total: 6, isRejected: false)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Dots, rejected", traits: .sizeThatFitsLayout) {
+    PasscodeDots(filled: 6, total: 6, isRejected: true)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Pad") {
+    PasscodePad(onDigit: { _ in }, onDelete: {})
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+#endif

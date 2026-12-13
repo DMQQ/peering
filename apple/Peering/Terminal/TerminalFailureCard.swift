@@ -56,3 +56,28 @@ struct TerminalFailureCard: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 }
+
+#if DEBUG
+#Preview("Failure, with a fix") {
+    TerminalFailureCard(
+        explanation: TerminalPreviewData.failure,
+        typeFix: { _ in },
+        dismiss: {}
+    )
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Failure, no fix offered") {
+    TerminalFailureCard(
+        explanation: TerminalAssist.FailureExplanation(
+            cause: "The command needs a file that does not exist on this machine, and no change to the command would make it appear.",
+            fix: nil
+        ),
+        typeFix: { _ in },
+        dismiss: {}
+    )
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+#endif

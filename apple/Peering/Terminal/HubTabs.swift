@@ -71,3 +71,17 @@ struct HubTabs: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
+
+#if DEBUG
+#Preview("Hub tabs, terminals selected") {
+    @Previewable @State var selection = HubTab.terminals
+    HubTabs(selection: $selection, terminalCount: 3, agentCount: 1, agentsBusy: false)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Hub tabs, agents busy, compact") {
+    @Previewable @State var selection = HubTab.agents
+    HubTabs(selection: $selection, terminalCount: 0, agentCount: 2, agentsBusy: true, compact: true)
+        .background(ColorPalette.backdrop)
+}
+#endif

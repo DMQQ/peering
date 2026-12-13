@@ -118,3 +118,17 @@ struct SSHLockSheet: View {
         isAskingDevice = false
     }
 }
+
+#if DEBUG
+#Preview("Lock, passcode") {
+    SSHLockSheet(host: TerminalPreviewData.hosts[1])
+        .environment(TerminalPreviewData.sshModel())
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Lock, device owner") {
+    SSHLockSheet(host: TerminalPreviewData.hosts[0])
+        .environment(TerminalPreviewData.sshModel())
+        .background(ColorPalette.backdrop)
+}
+#endif

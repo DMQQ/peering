@@ -161,3 +161,21 @@ struct TerminalAllKeys: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("All keys, with quick commands") {
+    TerminalAllKeys(
+        commands: TerminalPreviewData.commands,
+        run: { _ in },
+        remove: { _ in },
+        edit: {},
+        send: { _ in }
+    )
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("All keys, nothing saved yet") {
+    TerminalAllKeys(commands: [], run: { _ in }, remove: { _ in }, edit: {}, send: { _ in })
+        .background(ColorPalette.backdrop)
+}
+#endif

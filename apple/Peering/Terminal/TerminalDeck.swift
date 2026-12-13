@@ -134,3 +134,47 @@ private extension View {
         glassSurface(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }
+
+#if DEBUG
+#Preview("Deck, with quick commands") {
+    TerminalDeck(
+        commands: TerminalPreviewData.commands,
+        run: { _ in },
+        remove: { _ in },
+        edit: {},
+        send: { _ in }
+    )
+    .padding(.top, 120)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Deck, nothing saved yet") {
+    TerminalDeck(commands: [], run: { _ in }, remove: { _ in }, edit: {}, send: { _ in })
+        .padding(.top, 120)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Deck, disabled while the shell is not ready") {
+    TerminalDeck(
+        commands: TerminalPreviewData.commands,
+        run: { _ in },
+        remove: { _ in },
+        edit: {},
+        send: { _ in },
+        isEnabled: false
+    )
+    .padding(.top, 120)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Key chips", traits: .sizeThatFitsLayout) {
+    HStack(spacing: 6) {
+        TerminalKeyChip(title: "esc", label: "Escape") {}
+        TerminalKeyChip(title: "⌃C", label: "Interrupt") {}
+        TerminalKeyChip(title: "⌥←", label: "Word left", flexible: true) {}
+        TerminalKeyChip(title: "pg↓", label: "Page down", width: 38) {}
+    }
+    .padding(12)
+    .background(ColorPalette.backdrop)
+}
+#endif

@@ -68,3 +68,10 @@ struct TerminalEmptyState: View {
         return "$ " + shown + (blink ? "▌" : " ")
     }
 }
+
+#if DEBUG
+#Preview("Empty, no terminals open") {
+    TerminalEmptyState(create: {})
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -211,3 +211,56 @@ extension TerminalState {
         }
     }
 }
+
+#if DEBUG
+#Preview("Command field, empty") {
+    @Previewable @State var text = ""
+    @Previewable @State var isFocused = false
+    TerminalCommandField(
+        text: $text,
+        isFocused: $isFocused,
+        placeholder: "Command",
+        isEnabled: true,
+        onSubmit: {}
+    )
+    .frame(height: 44)
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Command field, with flags and quotes") {
+    @Previewable @State var text = "docker ps --format '{{.Names}}' | grep api"
+    @Previewable @State var isFocused = true
+    TerminalCommandField(
+        text: $text,
+        isFocused: $isFocused,
+        placeholder: "Command",
+        isEnabled: true,
+        onSubmit: {}
+    )
+    .frame(height: 44)
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Command field, disabled") {
+    @Previewable @State var text = "make deploy"
+    @Previewable @State var isFocused = false
+    TerminalCommandField(
+        text: $text,
+        isFocused: $isFocused,
+        placeholder: "Command",
+        isEnabled: false,
+        onSubmit: {}
+    )
+    .frame(height: 44)
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Starting shell", traits: .sizeThatFitsLayout) {
+    TerminalStarting()
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+#endif

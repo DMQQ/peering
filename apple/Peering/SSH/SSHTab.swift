@@ -189,3 +189,17 @@ struct SSHTab: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+#if DEBUG
+#Preview("Servers, two saved") {
+    SSHTab()
+        .environment(TerminalPreviewData.sshModel(hosts: Array(TerminalPreviewData.hosts.prefix(2))))
+        .previewEnvironment(.macsNearby)
+}
+
+#Preview("Servers, none saved") {
+    SSHTab()
+        .environment(TerminalPreviewData.sshModel(hosts: []))
+        .previewEnvironment(.macsNearby)
+}
+#endif

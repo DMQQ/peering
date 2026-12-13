@@ -158,3 +158,20 @@ struct SSHPublicKeySheet: View {
 }
 
 // MARK: - Where a key comes from
+
+#if DEBUG
+#Preview("Key card, not copied") {
+    @Previewable @State var hasCopied = false
+    if let key = TerminalPreviewData.key {
+        SSHKeyCard(key: key, hasCopied: $hasCopied)
+            .padding(16)
+            .background(ColorPalette.backdrop)
+    }
+}
+
+#Preview("Public key sheet") {
+    if let key = TerminalPreviewData.key {
+        SSHPublicKeySheet(host: TerminalPreviewData.hosts[0], key: key)
+    }
+}
+#endif

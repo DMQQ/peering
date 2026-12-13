@@ -223,3 +223,13 @@ struct SSHKeyImportSheet: View {
         dismiss()
     }
 }
+
+#if DEBUG
+#Preview("Import a key") {
+    SSHKeyImportSheet(existing: nil, defaultLabel: "phone", onSave: { _ in })
+}
+
+#Preview("Edit a key") {
+    SSHKeyImportSheet(existing: TerminalPreviewData.key, defaultLabel: "phone", onSave: { _ in })
+}
+#endif

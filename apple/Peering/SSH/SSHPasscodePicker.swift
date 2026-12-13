@@ -79,3 +79,10 @@ struct SSHPasscodePicker: View {
         dismiss()
     }
 }
+
+#if DEBUG
+#Preview("Choosing a new passcode") {
+    SSHPasscodePicker(onChoose: { _ in })
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -32,3 +32,16 @@ struct HistoryInfoPeek: View {
         .preferredColorScheme(.dark)
     }
 }
+
+#if DEBUG
+#Preview("History peek", traits: .sizeThatFitsLayout) {
+    HistoryInfoPeek(
+        symbol: "terminal",
+        title: "make test",
+        detail: "Build server",
+        date: Date.now.addingTimeInterval(-3_600)
+    )
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+#endif

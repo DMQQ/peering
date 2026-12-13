@@ -131,3 +131,19 @@ extension HubGuideCard {
         )
     }
 }
+
+#if DEBUG
+#Preview("Guide card") {
+    HubGuideCard(
+        title: "Terminals",
+        items: [
+            .init(symbol: "terminal", title: "Shells on your Mac", detail: "Each one keeps running while you are away."),
+            .init(symbol: "rectangle.stack", title: "Cards", detail: "Press and hold a card to peek at its screen."),
+            .init(symbol: "keyboard", title: "Keys", detail: "The row above the keyboard sends the keys a shell needs.")
+        ],
+        dismiss: {}
+    )
+    .padding(16)
+    .background(ColorPalette.backdrop)
+}
+#endif

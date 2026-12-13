@@ -46,3 +46,10 @@ struct AgentsPagePlaceholder: View {
         .white.opacity(0.06 + 0.06 * (0.5 + 0.5 * sin(phase * 2 * .pi)))
     }
 }
+
+#if DEBUG
+#Preview("Agents placeholder") {
+    AgentsPagePlaceholder()
+        .background(ColorPalette.backdrop)
+}
+#endif

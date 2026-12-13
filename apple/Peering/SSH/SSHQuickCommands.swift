@@ -193,3 +193,13 @@ struct SSHQuickCommandSheet: View {
         dismiss()
     }
 }
+
+#if DEBUG
+#Preview("Quick command, new") {
+    SSHQuickCommandSheet(existing: nil, onSave: { _ in })
+}
+
+#Preview("Quick command, editing") {
+    SSHQuickCommandSheet(existing: TerminalPreviewData.commands[0], onSave: { _ in })
+}
+#endif

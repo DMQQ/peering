@@ -92,3 +92,19 @@ struct SSHForwardsCard: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Forwards, two listed") {
+    @Previewable @State var forwards = TerminalPreviewData.forwards
+    SSHForwardsCard(forwards: $forwards)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Forwards, none") {
+    @Previewable @State var forwards: [SSHPortForward] = []
+    SSHForwardsCard(forwards: $forwards)
+        .padding(16)
+        .background(ColorPalette.backdrop)
+}
+#endif

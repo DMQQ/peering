@@ -101,3 +101,9 @@ struct SSHForwardsSheet: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Forwards sheet") {
+    SSHForwardsSheet(host: TerminalPreviewData.hosts[0], model: TerminalPreviewData.sshModel())
+}
+#endif

@@ -137,3 +137,18 @@ struct SSHForwardEditor: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Forward, new") {
+    SSHForwardEditor(existing: TerminalPreviewData.forwards, editing: nil, onSave: { _ in }, onDelete: nil)
+}
+
+#Preview("Forward, editing") {
+    SSHForwardEditor(
+        existing: TerminalPreviewData.forwards,
+        editing: TerminalPreviewData.forwards[1],
+        onSave: { _ in },
+        onDelete: { _ in }
+    )
+}
+#endif
