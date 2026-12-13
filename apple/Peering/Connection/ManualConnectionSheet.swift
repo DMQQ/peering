@@ -74,3 +74,10 @@ struct ManualConnectionSheet: View {
         dismiss()
     }
 }
+
+#if DEBUG
+#Preview("Empty address") {
+    ManualConnectionSheet()
+        .previewEnvironment(.noMacs)
+}
+#endif

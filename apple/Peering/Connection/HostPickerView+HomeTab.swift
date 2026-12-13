@@ -166,3 +166,17 @@ struct HomeTab: View {
     }
 
 }
+
+#if DEBUG
+#Preview("Home tab, nothing paired") {
+    @Previewable @State var acknowledgedFailure: String?
+    HomeTab(acknowledgedFailure: $acknowledgedFailure)
+        .previewEnvironment(.noMacs)
+}
+
+#Preview("Home tab, Mac nearby") {
+    @Previewable @State var acknowledgedFailure: String?
+    HomeTab(acknowledgedFailure: $acknowledgedFailure)
+        .previewEnvironment(.macsNearby)
+}
+#endif

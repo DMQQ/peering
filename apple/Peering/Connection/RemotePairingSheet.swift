@@ -145,3 +145,10 @@ struct RemotePairingSheet: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Empty device ID") {
+    RemotePairingSheet()
+        .previewEnvironment(.pairedMacsAway)
+}
+#endif

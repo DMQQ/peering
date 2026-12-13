@@ -75,3 +75,11 @@ struct LockScreenWidgetPreview: View {
         .padding(.top, 2)
     }
 }
+
+#if DEBUG
+#Preview("Live activity") {
+    LockScreenWidgetPreview()
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

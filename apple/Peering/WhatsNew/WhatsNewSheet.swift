@@ -49,3 +49,11 @@ struct WhatsNewSheet: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#if DEBUG
+#Preview("Current release") {
+    if let release = WhatsNewRelease.current {
+        WhatsNewSheet(release: release, onDismiss: {})
+    }
+}
+#endif

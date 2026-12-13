@@ -17,3 +17,23 @@ struct PulseDot: ViewModifier {
         }
     }
 }
+
+#if DEBUG
+#Preview("Pulsing", traits: .sizeThatFitsLayout) {
+    Circle()
+        .fill(ColorPalette.accent)
+        .frame(width: 10, height: 10)
+        .modifier(PulseDot(active: true))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Still", traits: .sizeThatFitsLayout) {
+    Circle()
+        .fill(ColorPalette.accent)
+        .frame(width: 10, height: 10)
+        .modifier(PulseDot(active: false))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -102,3 +102,21 @@ struct ShakeEffect: GeometryEffect {
         ProjectionTransform(CGAffineTransform(translationX: 9 * sin(animatableData * .pi * 4), y: 0))
     }
 }
+
+#if DEBUG
+#Preview("Empty") {
+    @Previewable @State var text = ""
+    @Previewable @FocusState var focused: Bool
+    PairingCodeCells(text: $text, focus: $focused)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Four digits, wrong code") {
+    @Previewable @State var text = "4829"
+    @Previewable @FocusState var focused: Bool
+    PairingCodeCells(text: $text, isWrong: true, focus: $focused)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -106,3 +106,21 @@ struct PlanOfferCards: View {
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
+
+#if DEBUG
+#Preview("Free selected, no products loaded") {
+    @Previewable @State var selection: PlanOffer?
+    PlanOfferCards(selection: $selection, includesFree: true)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment()
+}
+
+#Preview("Nothing selected, no products loaded") {
+    @Previewable @State var selection: PlanOffer? = .subscription
+    PlanOfferCards(selection: $selection)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment()
+}
+#endif

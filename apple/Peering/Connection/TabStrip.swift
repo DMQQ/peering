@@ -130,3 +130,49 @@ struct TabName: View {
             .truncationMode(.tail)
     }
 }
+
+#if DEBUG
+private struct PreviewTab: Identifiable {
+    let id: String
+    let name: String
+}
+
+#Preview("Three tabs, middle one selected") {
+    let tabs = [
+        PreviewTab(id: "shell", name: "zsh"),
+        PreviewTab(id: "chat", name: "claude"),
+        PreviewTab(id: "office", name: PreviewMacs.office.name),
+    ]
+    TabStrip(items: tabs, selection: "chat") { tab, isSelected in
+        TabChip(isSelected: isSelected, onSelect: {}, onClose: {}, closeLabel: "End \(tab.name)") {
+            Circle().fill(.green).frame(width: 6, height: 6)
+        } name: {
+            TabName(text: tab.name, isSelected: isSelected, colour: ColorPalette.ink)
+        }
+    } accessory: {
+        Image(systemName: "plus")
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+    }
+    .frame(width: 360)
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Long names, nothing selected") {
+    let tabs = [
+        PreviewTab(id: "one", name: "npm run build, release, verbose"),
+        PreviewTab(id: "two", name: "tail -f /var/log/system.log"),
+    ]
+    TabStrip(items: tabs, selection: nil) { tab, isSelected in
+        TabChip(isSelected: isSelected, onSelect: {}, onClose: nil, closeLabel: tab.name) {
+            Circle().fill(.clear).frame(width: 6, height: 6)
+        } name: {
+            TabName(text: tab.name, isSelected: isSelected, colour: ColorPalette.ink)
+        }
+    } accessory: {
+        EmptyView()
+    }
+    .frame(width: 360)
+    .background(ColorPalette.backdrop)
+}
+#endif

@@ -38,3 +38,18 @@ struct ShimmerText: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Agent working", traits: .sizeThatFitsLayout) {
+    ShimmerText(text: "Running the test suite", active: true)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Idle, long name", traits: .sizeThatFitsLayout) {
+    ShimmerText(text: "Refactoring the connection planner across every route and every Mac in the list", active: false)
+        .frame(width: 260, alignment: .leading)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

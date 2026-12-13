@@ -130,3 +130,33 @@ enum PeeringSite {
     static let terms = URL(string: "https://getpeering.app/terms")!
     static let source = URL(string: "https://github.com/DMQQ/peering")!
 }
+
+#if DEBUG
+#Preview("Nothing paired, nothing nearby") {
+    @Previewable @State var acknowledgedFailure: String?
+    HostPickerView(acknowledgedFailure: $acknowledgedFailure)
+        .previewEnvironment(.noMacs)
+        .environment(SSHModel())
+}
+
+#Preview("Trusted Macs, none nearby") {
+    @Previewable @State var acknowledgedFailure: String?
+    HostPickerView(acknowledgedFailure: $acknowledgedFailure)
+        .previewEnvironment(.pairedMacsAway)
+        .environment(SSHModel())
+}
+
+#Preview("Nearby, one Mac listed") {
+    @Previewable @State var acknowledgedFailure: String?
+    HostPickerView(acknowledgedFailure: $acknowledgedFailure)
+        .previewEnvironment(.macsNearby)
+        .environment(SSHModel())
+}
+
+#Preview("Dial failed, relay unreachable") {
+    @Previewable @State var acknowledgedFailure: String?
+    HostPickerView(acknowledgedFailure: $acknowledgedFailure)
+        .previewEnvironment(.failed("The relay did not answer."))
+        .environment(SSHModel())
+}
+#endif

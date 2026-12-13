@@ -15,3 +15,19 @@ struct PairingApproveDetail: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Typed code, waiting for a click") {
+    PairingApproveDetail(kind: .typed, hostName: PreviewMacs.studio.name)
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Scanned code, sealing") {
+    PairingApproveDetail(kind: .scanned, hostName: PreviewMacs.studio.name)
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ColorPalette.backdrop)
+}
+#endif

@@ -15,3 +15,11 @@ struct ResetPairedMacsButton: View {
             }
     }
 }
+
+#if DEBUG
+#Preview("Damaged pairings") {
+    ResetPairedMacsButton(model: SessionModel.preview(.pairedMacsAway))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

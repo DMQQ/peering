@@ -38,3 +38,28 @@ struct ConnectingView: View {
         return nil
     }
 }
+
+#if DEBUG
+#Preview("Reaching the Mac") {
+    ConnectingView(hostName: PreviewMacs.studio.name, isSlow: false, isConnected: false, onDismiss: {}, onCancel: {})
+}
+
+#Preview("Slow, offers a way out") {
+    ConnectingView(hostName: PreviewMacs.studio.name, isSlow: true, isConnected: false, onDismiss: {}, onCancel: {})
+}
+
+#Preview("Failed, stays until read") {
+    ConnectingView(
+        hostName: PreviewMacs.studio.name,
+        failure: "The relay did not answer.",
+        isSlow: false,
+        isConnected: false,
+        onDismiss: {},
+        onCancel: {}
+    )
+}
+
+#Preview("Connected") {
+    ConnectingView(hostName: PreviewMacs.studio.name, isSlow: false, isConnected: true, onDismiss: {}, onCancel: {})
+}
+#endif

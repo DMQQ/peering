@@ -128,3 +128,13 @@ struct PairingCodeEntry: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+#if DEBUG
+#Preview("Waiting for the six digits") {
+    @Previewable @State var submitted: PairingSubmission?
+    PairingCodeEntry(code: "482931", hostName: PreviewMacs.studio.name, submitted: $submitted)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.pairedMacsAway)
+}
+#endif

@@ -68,3 +68,23 @@ struct MacThumbnail: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Open", traits: .sizeThatFitsLayout) {
+    MacThumbnail(hostID: PreviewMacs.studio.id, status: .connected)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Reachable", traits: .sizeThatFitsLayout) {
+    MacThumbnail(hostID: PreviewMacs.laptop.id, status: .online)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Not reachable", traits: .sizeThatFitsLayout) {
+    MacThumbnail(hostID: PreviewMacs.office.id, status: .offline)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

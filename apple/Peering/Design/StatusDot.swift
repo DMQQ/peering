@@ -28,3 +28,29 @@ struct StatusDot: View {
             .shadow(color: tint.opacity(0.7), radius: size * 0.45)
     }
 }
+
+#if DEBUG
+#Preview("Connected, state blue", traits: .sizeThatFitsLayout) {
+    StatusDot(tint: ColorPalette.accent)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Live, green", traits: .sizeThatFitsLayout) {
+    StatusDot(tint: .green)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Reconnecting, caution", traits: .sizeThatFitsLayout) {
+    StatusDot(tint: ColorPalette.caution)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("Small", traits: .sizeThatFitsLayout) {
+    StatusDot(tint: .green, size: 6)
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

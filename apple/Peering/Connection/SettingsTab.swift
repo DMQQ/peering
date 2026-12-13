@@ -87,3 +87,15 @@ struct SettingsTab: View {
 }
 
 // MARK: - Home Screen Widget Preview
+
+#if DEBUG
+#Preview("Two trusted Macs") {
+    SettingsTab()
+        .previewEnvironment(.pairedMacsAway)
+}
+
+#Preview("Nothing paired") {
+    SettingsTab()
+        .previewEnvironment(.noMacs)
+}
+#endif

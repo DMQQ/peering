@@ -97,3 +97,21 @@ struct SessionTabs: View {
         return session.phase == .ready ? .green : .clear
     }
 }
+
+#if DEBUG
+#Preview("One Mac open, over the relay") {
+    @Previewable @State var chromeFrames: [ChromeRegion: CGRect] = [:]
+    SessionTabs(chromeFrames: $chromeFrames)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.connected(.relay))
+}
+
+#Preview("One Mac connecting, over the LAN") {
+    @Previewable @State var chromeFrames: [ChromeRegion: CGRect] = [:]
+    SessionTabs(chromeFrames: $chromeFrames)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.connecting(.lan))
+}
+#endif

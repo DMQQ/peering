@@ -27,3 +27,11 @@ struct LocalNetworkNotice: View {
         .cardBackground()
     }
 }
+
+#if DEBUG
+#Preview("Local Network off") {
+    LocalNetworkNotice()
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

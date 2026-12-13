@@ -66,3 +66,20 @@ struct PaywallView: View {
 }
 
 // MARK: - The session the relay ended
+
+#if DEBUG
+#Preview("Upgrade") {
+    PaywallView(onDismiss: {})
+        .previewEnvironment()
+}
+
+#Preview("Quota exhausted") {
+    PaywallView(reason: .quotaExhausted, onDismiss: {})
+        .previewEnvironment()
+}
+
+#Preview("Running low, four minutes left") {
+    PaywallView(reason: .runningLow(remaining: 240), onDismiss: {})
+        .previewEnvironment()
+}
+#endif

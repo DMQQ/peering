@@ -67,3 +67,11 @@ struct ExportLogsRow: View {
         .foregroundStyle(ColorPalette.ink)
     }
 }
+
+#if DEBUG
+#Preview("Export and clear") {
+    ExportLogsRow(header: { "Preview header" })
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

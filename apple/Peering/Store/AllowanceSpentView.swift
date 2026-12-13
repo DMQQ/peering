@@ -75,3 +75,15 @@ struct AllowanceSpentView: View {
 }
 
 // MARK: - Legal
+
+#if DEBUG
+#Preview("Free allowance spent") {
+    AllowanceSpentView(plan: .free, onDismiss: {})
+        .previewEnvironment()
+}
+
+#Preview("Relay allowance spent") {
+    AllowanceSpentView(plan: .relay, onDismiss: {})
+        .previewEnvironment()
+}
+#endif

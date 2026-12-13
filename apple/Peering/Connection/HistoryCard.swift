@@ -156,3 +156,43 @@ private struct HistoryRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Today, yesterday and an older day") {
+    HistoryCard(entries: [
+        HistoryCard.Entry(
+            id: "chat-today",
+            symbol: "bubble.left.and.text.bubble.right",
+            title: "Refactor the connection planner",
+            detail: PreviewMacs.studio.name,
+            date: .now,
+            isLive: true,
+            isEnabled: true,
+            run: {}
+        ),
+        HistoryCard.Entry(
+            id: "shell-yesterday",
+            symbol: "terminal",
+            title: "npm run build",
+            detail: PreviewMacs.laptop.name,
+            date: .now.addingTimeInterval(-86_400),
+            isLive: false,
+            isEnabled: true,
+            run: {}
+        ),
+        HistoryCard.Entry(
+            id: "shell-older",
+            symbol: "terminal",
+            title: "ssh deploy@build-box",
+            detail: PreviewMacs.office.name,
+            date: .now.addingTimeInterval(-86_400 * 4),
+            isLive: false,
+            isEnabled: false,
+            run: {}
+        ),
+    ])
+    .padding()
+    .background(ColorPalette.backdrop)
+    .previewEnvironment()
+}
+#endif

@@ -58,3 +58,11 @@ struct QuicProbeRow: View {
     }
 }
 #endif
+
+#if DEBUG
+#Preview("QUIC test, idle") {
+    QuicProbeRow(model: SessionModel.preview(.pairedMacsAway))
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

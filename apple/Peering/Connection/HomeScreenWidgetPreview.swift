@@ -128,3 +128,17 @@ struct HomeScreenWidgetPreview: View {
         hostNames.isEmpty ? [String(localized: "Pair a Mac to connect")] : hostNames
     }
 }
+
+#if DEBUG
+#Preview("Three paired Macs") {
+    HomeScreenWidgetPreview(hostNames: [PreviewMacs.studio.name, PreviewMacs.laptop.name, PreviewMacs.office.name])
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+
+#Preview("No names yet") {
+    HomeScreenWidgetPreview(hostNames: [])
+        .padding()
+        .background(ColorPalette.backdrop)
+}
+#endif

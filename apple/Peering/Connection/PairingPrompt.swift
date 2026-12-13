@@ -75,3 +75,10 @@ extension Text {
         font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
+
+#if DEBUG
+#Preview("Enter the six digits") {
+    PairingPrompt(code: "482931", hostName: PreviewMacs.studio.name)
+        .previewEnvironment(.pairedMacsAway)
+}
+#endif

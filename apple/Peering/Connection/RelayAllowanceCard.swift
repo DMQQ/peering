@@ -123,3 +123,12 @@ struct RelayAllowanceCard: View {
         return RelayTime.label(remaining) + " left"
     }
 }
+
+#if DEBUG
+#Preview("Free relay time") {
+    RelayAllowanceCard()
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.pairedMacsAway)
+}
+#endif

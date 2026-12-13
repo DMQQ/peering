@@ -17,3 +17,10 @@ struct SheetCloseButton: View {
         .accessibilityLabel(String(localized: "Close"))
     }
 }
+
+#if DEBUG
+#Preview("Close", traits: .sizeThatFitsLayout) {
+    SheetCloseButton()
+        .background(ColorPalette.backdrop)
+}
+#endif
