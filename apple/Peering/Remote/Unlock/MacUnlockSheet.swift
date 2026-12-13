@@ -50,7 +50,7 @@ struct MacUnlockSheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 12)
-        .overlay(alignment: .topTrailing) { closeButton }
+        .overlay(alignment: .topTrailing) { SheetCloseButton() }
         // The system's own sheet: on iOS 26 a short detent floats as glass, which is what the rest of iOS uses for a prompt like this.
         .presentationDetents([.height(isEnteringPassword ? 450 : 350)])
         .presentationDragIndicator(.hidden)
@@ -104,19 +104,6 @@ struct MacUnlockSheet: View {
         }
         .modifier(ProminentCapsule())
         .disabled(!canSubmit || isUnlocking)
-    }
-
-    private var closeButton: some View {
-        Button { dismiss() } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.secondary)
-                .frame(width: 30, height: 30)
-                .background(.quaternary, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .padding(16)
-        .accessibilityLabel(String(localized: "Close"))
     }
 
     private var primary: MacUnlockCopy.Primary {

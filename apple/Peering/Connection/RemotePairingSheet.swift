@@ -68,7 +68,7 @@ struct RemotePairingSheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 12)
-        .overlay(alignment: .topTrailing) { closeButton }
+        .overlay(alignment: .topTrailing) { SheetCloseButton() }
         // The system's own sheet, as for unlocking a Mac: on iOS 26 a short detent floats as glass.
         .presentationDetents([.height(470)])
         .presentationDragIndicator(.hidden)
@@ -115,19 +115,6 @@ struct RemotePairingSheet: View {
             return String(localized: "Remote access is turned off in Settings. Turn it on to reach a Mac from another network.")
         }
         return nil
-    }
-
-    private var closeButton: some View {
-        Button { dismiss() } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.secondary)
-                .frame(width: 30, height: 30)
-                .background(.quaternary, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .padding(16)
-        .accessibilityLabel(String(localized: "Close"))
     }
 
     private var canPair: Bool {

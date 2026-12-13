@@ -4,62 +4,73 @@ import SwiftUI
 struct ManualConnectionSheet: View {
     @Environment(SessionModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var addressFocused: Bool
 
-    /// Named because the tint and `disabled` both read it and must not disagree.
     private var canConnect: Bool {
         !model.isBusy && !model.manualAddress.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     var body: some View {
         @Bindable var model = model
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 18) {
-                // The name in the display face, not a navigation title: an inline title is set by iOS in the system face (as ``RemotePairingSheet`` does).
-                TabScreenHeader(String(localized: "Connect by Address"))
-
-                HStack(spacing: 10) {
-                    TextField("Mac address", text: $model.manualAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .textFieldStyle(.plain)
-                        .padding(12)
-                        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    TextField("Port", text: $model.manualPort)
-                        .keyboardType(.numberPad)
-                        .textFieldStyle(.plain)
-                        .padding(12)
-                        .frame(width: 88)
-                        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-
-                Button {
-                    model.connectToManualAddress()
-                    dismiss()
-                } label: {
-                    Label("Connect", systemImage: "arrow.right")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                // Both states named: the style dims an ink fill to a grey a black label disappears into.
-                .tint(canConnect ? ColorPalette.ink : .white.opacity(0.16))
-                .foregroundStyle(canConnect ? ColorPalette.onInk : .white.opacity(0.55))
-                .disabled(!canConnect)
+        VStack(spacing: 0) {
+            header
+                .padding(.bottom, 24)
+            HStack(spacing: 10) {
+                field("Mac address", text: $model.manualAddress, keyboard: .URL)
+                    .focused($addressFocused)
+                field("Port", text: $model.manualPort, keyboard: .numberPad)
+                    .frame(width: 92)
             }
-            .padding(24)
-            .frame(maxHeight: .infinity, alignment: .top)
-            // Nothing in the bar but Cancel and its background off: a grey strip across the sheet read as stray iOS.
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Cancel") { dismiss() }
-                }
+            Spacer(minLength: 20)
+            Button(action: connect) {
+                Label("Connect", systemImage: "arrow.right")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
             }
-            .toolbarBackground(.hidden, for: .navigationBar)
+            .modifier(ProminentCapsule())
+            .disabled(!canConnect)
         }
-        .presentationDetents([.height(268)])
+        .padding(.horizontal, 24)
+        .padding(.top, 28)
+        .padding(.bottom, 12)
+        .overlay(alignment: .topTrailing) { SheetCloseButton() }
+        .presentationDetents([.height(400)])
+        .presentationDragIndicator(.hidden)
         .preferredColorScheme(.dark)
+        .onAppear { addressFocused = model.manualAddress.isEmpty }
+    }
+
+    private var header: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "network")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(.primary)
+                .frame(width: 60, height: 60)
+                .background(.quaternary, in: Circle())
+            Text(String(localized: "Connect by Address"))
+                .font(.title3.weight(.semibold))
+            Text(String(localized: "For a network where your Mac does not show up under Nearby. The address is in Peering on the Mac."))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 8)
+    }
+
+    private func field(_ title: LocalizedStringKey, text: Binding<String>, keyboard: UIKeyboardType) -> some View {
+        TextField(title, text: text)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .keyboardType(keyboard)
+            .font(.system(size: 15, design: .monospaced))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func connect() {
+        model.connectToManualAddress()
+        dismiss()
     }
 }

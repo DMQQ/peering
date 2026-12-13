@@ -122387,6 +122387,64 @@
           }
         }
       }
+    },
+    "For a network where your Mac does not show up under Nearby. The address is in Peering on the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ein Netzwerk, in dem dein Mac nicht unter „In der Nähe“ erscheint. Die Adresse steht in Peering auf dem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para una red en la que tu Mac no aparece en Cerca. La dirección está en Peering, en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour un réseau où votre Mac n’apparaît pas dans À proximité. L’adresse figure dans Peering sur le Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per una rete in cui il Mac non compare in Nelle vicinanze. L’indirizzo è in Peering sul Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macが「近く」に表示されないネットワーク向けです。アドレスはMacのPeeringに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 주변에 나타나지 않는 네트워크용입니다. 주소는 Mac의 Peering에 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para uma rede em que o Mac não aparece em Por perto. O endereço está no Peering, no Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для сети, где ваш Mac не виден в разделе «Рядом». Адрес указан в Peering на Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于 Mac 未显示在“附近”中的网络。地址显示在 Mac 上的 Peering 中。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
