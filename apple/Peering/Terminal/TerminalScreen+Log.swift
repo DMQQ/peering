@@ -113,7 +113,7 @@ extension TerminalScreen {
                             .lineLimit(1)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 5)
-                            .background(Color.white.opacity(0.08), in: Capsule())
+                            .glassSurface(in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .disabled(!(terminal?.isRunning ?? false))

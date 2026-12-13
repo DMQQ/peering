@@ -54,13 +54,13 @@ struct TerminalDeck: View {
             narrowKey("tab", label: String(localized: "Tab"), bytes: "\t")
             narrowKey("⌃C", label: String(localized: "Interrupt"), bytes: "\u{03}")
 
-            HStack(spacing: 1) {
+            HStack(spacing: 0) {
                 arrow("←", label: String(localized: "Left"), bytes: "\u{1B}[D")
                 arrow("↑", label: String(localized: "Up"), bytes: "\u{1B}[A")
                 arrow("↓", label: String(localized: "Down"), bytes: "\u{1B}[B")
                 arrow("→", label: String(localized: "Right"), bytes: "\u{1B}[C")
             }
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .terminalKeyBackground(cornerRadius: 9)
             .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 12)
@@ -75,7 +75,9 @@ struct TerminalDeck: View {
                 .foregroundStyle(ColorPalette.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
-                .background(Color.white.opacity(0.10))
+                .overlay(alignment: .trailing) {
+                    if title != "→" { Rectangle().fill(.white.opacity(0.12)).frame(width: 0.5, height: 20) }
+                }
         }
         .buttonStyle(RailButtonStyle(scale: 0.92))
         .accessibilityLabel(label)
@@ -129,13 +131,6 @@ struct TerminalKeyChip: View {
 
 private extension View {
     func terminalKeyBackground(cornerRadius: CGFloat) -> some View {
-        background {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(Color.white.opacity(0.10))
-                .overlay {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5)
-                }
-        }
+        glassSurface(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }
