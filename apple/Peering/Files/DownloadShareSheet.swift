@@ -23,7 +23,8 @@ private struct DownloadShareSheet: ViewModifier {
 
     func body(content: Content) -> some View {
         content.sheet(item: Binding(
-            get: { model.finishedDownload(sessionID: sessionID).map(ShareItem.init) },
+            // A file the Mac sent and the person saved is shared by its own card's sheet; two sheets on one download would fight.
+            get: { model.receivedFiles.isCurrentAccepted ? nil : model.finishedDownload(sessionID: sessionID).map(ShareItem.init) },
             set: { if $0 == nil { model.clearFinishedDownload(sessionID: sessionID) } }
         )) { item in
             ActivityView(url: item.url)

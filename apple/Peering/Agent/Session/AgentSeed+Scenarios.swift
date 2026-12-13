@@ -161,6 +161,10 @@ extension SessionModel {
         let session = MacSession(model: self, renderer: renderer)
         place(session, replacing: nil)
         session.becomeSeededMac()
+        if UserDefaults.standard.bool(forKey: "Peering.seedFileOffers") {
+            receiveFile(FileOffer(name: "report.pdf", path: "/Users/demo/Desktop/report.pdf", byteCount: 2_100_000, isFolder: false))
+            receiveFile(FileOffer(name: "Photos", path: "/Users/demo/Pictures/Photos", byteCount: nil, isFolder: true))
+        }
         // As a real Mac's first frame would: the connecting screen stays up until a picture arrives, and notes the count only once it is shown.
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))

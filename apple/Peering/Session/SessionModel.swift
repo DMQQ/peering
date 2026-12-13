@@ -195,7 +195,7 @@ final class SessionModel {
     // MARK: - Collaborators
 
     let renderer = VideoRenderer()
-
+    let receivedFiles = ReceivedFiles()
     let pins = ClientPinStore.standard
     let browser = HostBrowser()
 

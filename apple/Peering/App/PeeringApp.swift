@@ -85,6 +85,7 @@ struct PeeringApp: App {
             SecuredRootView(onLockChange: { router.setLocked($0, model: model, servers: servers) }) {
                 ContentView()
             }
+                .receivesFilesFromMac()
                 .exposesSentCommandsToUITests()
                 .alert(router.confirmationTitle, isPresented: confirmingBinding) {
                     Button(router.confirmationButton, role: router.confirmationIsDestructive ? .destructive : nil) {

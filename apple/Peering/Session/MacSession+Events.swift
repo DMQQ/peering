@@ -80,6 +80,9 @@ extension MacSession {
             if isActive { model.textFocusChanged(focus) }
         case .wallpaper(let jpeg):
             if let hostID { WallpaperStore.save(jpeg, hostID: hostID) }
+        case .fileOffer(let offer):
+            // Fetched through the session on screen, so an offer from another is not one it could fetch.
+            if isActive { model.receiveFile(offer) }
         case .frontmostApp(let app):
             macFocus.frontmostApp = app
         case .pointer(let point):

@@ -11,7 +11,7 @@ import XCTest
 enum SeededAgentChat {
     /// `plan` is a `RelayPlan` raw value (`free`, `relay`, `pro`).
     @MainActor
-    static func launch(scenario: String, plan: String = "pro") -> XCUIApplication {
+    static func launch(scenario: String, plan: String = "pro", extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-Peering.hasSeenWelcome", "1", "-Peering.hasDismissedFirstConnection", "1", "-Peering.hasSeenTourConnect", "1",
@@ -22,7 +22,7 @@ enum SeededAgentChat {
             "-Peering.seedAgentScenario", scenario,
             "-Peering.developerPlanOverride", plan,
             "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
-        ]
+        ] + extraArguments
         app.launch()
         return app
     }

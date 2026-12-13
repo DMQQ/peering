@@ -149,6 +149,7 @@ enum Analytics {
         case fileCreated, fileRenamed, fileDeleted, filePreviewed, fileSaved, folderUpload
         case sshHostSaved, sshHostDeleted, sshUnlocked, restorePurchases, macRenamed, macForgotten
         case remotePairingStarted, manualAddressConnect, intentRun, pipStarted
+        case receivedFileOffered, receivedFileSaved, receivedFileDeclined
     }
 
     /// `agent` is one of the built-in agents' ids, or `other`: the list comes from the Mac, so an id is not sent as it arrives.

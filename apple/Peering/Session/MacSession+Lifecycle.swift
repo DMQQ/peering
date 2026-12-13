@@ -16,6 +16,8 @@ extension MacSession {
     /// The record is filed first because everything it describes is cleared below, and the player is released because its `deinit` stops the engine.
     func endSession(deliberate: Bool) {
         userEndedDeliberately = deliberate
+        // Its paths can be fetched only through this session; a session ended to be resumed keeps them.
+        if deliberate, isActive { model.receivedFiles.clear() }
         logEvent(deliberate ? "Disconnect pressed, closing the connection" : "Session ended by the app, to be resumed")
         finishSessionHistory()
         connectTask?.cancel()
