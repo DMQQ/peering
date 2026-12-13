@@ -19,8 +19,9 @@ struct RemotePairingSheet: View {
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 0) {
             header
+                .padding(.bottom, 24)
             TextField("Paste or type the device ID", text: $identifier, axis: .vertical)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -34,20 +35,28 @@ struct RemotePairingSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
                 .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            HStack(spacing: 20) {
+            HStack {
                 fillButton(String(localized: "Paste"), systemImage: "doc.on.clipboard") {
                     if let text = UIPasteboard.general.string { identifier = text }
                 }
+                Spacer()
                 fillButton(String(localized: "Scan code"), systemImage: "qrcode.viewfinder") {
                     fieldFocused = false
                     showsScanner = true
                 }
             }
-            Text(notice)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 4)
+            .padding(.top, 12)
+            if let warning {
+                Text(warning)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 14)
+            }
+            Spacer(minLength: 20)
             Button(action: submit) {
                 Label("Pair", systemImage: "arrow.right")
                     .font(.body.weight(.semibold))
@@ -91,17 +100,22 @@ struct RemotePairingSheet: View {
                 .background(.quaternary, in: Circle())
             Text(String(localized: "Pair from Another Network"))
                 .font(.title3.weight(.semibold))
+            Text(footer)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 8)
     }
 
-    /// A refusal outranks the relay notice, which outranks the explanation: only one sentence fits under the field.
-    private var notice: String {
+    /// A refusal outranks the relay notice: only one fits under the field.
+    private var warning: String? {
         if let refusal, refusal.text == identifier { return PairingPayloadText.message(for: refusal.error) }
         if !model.allowsRelay {
             return String(localized: "Remote access is turned off in Settings. Turn it on to reach a Mac from another network.")
         }
-        return footer
+        return nil
     }
 
     private var closeButton: some View {

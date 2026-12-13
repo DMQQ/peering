@@ -59,8 +59,6 @@ struct ManualConnectionSheet: View {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
         }
-        // Painted on the presentation rather than on the content, so it reaches behind the bar too.
-        .presentationBackground(ColorPalette.backdrop)
         .presentationDetents([.height(268)])
         .preferredColorScheme(.dark)
     }
