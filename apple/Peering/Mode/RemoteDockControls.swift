@@ -11,7 +11,7 @@ struct RemoteDockControlActions {
     var onKey: (RemoteDockKey) -> Void
 }
 
-/// The trackpad's dock, built as the screen view's is: a glass card of rail buttons that pages when shut and opens into three rows from a chevron.
+/// The trackpad's dock, built as the screen view's is: a glass card of one row of rail buttons that pages sideways.
 struct RemoteDockControls: View {
     /// The Mac's desktop count and the current one (1-based), when it sent them.
     let desktops: (count: Int, current: Int?)?
@@ -21,7 +21,6 @@ struct RemoteDockControls: View {
     let panel: AnyView?
     let onClosePanel: () -> Void
 
-    @State private var expanded = false
     @State private var page: Int? = 0
 
     /// What the shut dock takes: the card, the gap and the dots.
@@ -71,71 +70,44 @@ struct RemoteDockControls: View {
             .accessibilityAction(.default, onClosePanel)
     }
 
-    private var cornerRadius: CGFloat {
-        expanded ? ChromeMetrics.dockExpandedRadius : ChromeMetrics.dockCollapsedRadius
-    }
+    private var cornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
 
     private var card: some View {
-        HStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    ForEach(Array(sheets.enumerated()), id: \.offset) { index, sheet in
-                        rows(of: sheet)
-                            .containerRelativeFrame(.horizontal)
-                            .id(index)
-                    }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                ForEach(Array(sheets.enumerated()), id: \.offset) { index, sheet in
+                    row(of: sheet)
+                        .containerRelativeFrame(.horizontal)
+                        .id(index)
                 }
-                .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $page)
-
-            toggle.frame(width: ChromeMetrics.dockToggleWidth)
+            .scrollTargetLayout()
         }
-        .frame(height: expanded ? ChromeMetrics.dockExpandedGridHeight : ChromeMetrics.buttonHeight)
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $page)
+        .frame(height: ChromeMetrics.buttonHeight)
         .padding(.vertical, ChromeMetrics.railPadding)
         .padding(.horizontal, ChromeMetrics.railSidePadding)
-        .frame(height: expanded ? ChromeMetrics.dockExpandedHeight : ChromeMetrics.dockCollapsedHeight)
+        .frame(height: ChromeMetrics.dockCollapsedHeight)
     }
 
-    private func rows(of sheet: [RemoteDockItem]) -> some View {
-        let columns = ChromeMetrics.dockColumns
-        return VStack(spacing: ChromeMetrics.buttonGap) {
-            ForEach(0..<(expanded ? ChromeMetrics.dockExpandedRows : 1), id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<columns, id: \.self) { column in
-                        if let item = sheet[safe: row * columns + column] {
-                            RailButton(icon: item.icon, label: item.label, spokenLabel: item.spokenLabel, selected: item.panel != nil && item.panel == openPanel, action: item.action)
-                        } else {
-                            Color.clear
-                                .frame(maxWidth: .infinity)
-                                .frame(height: ChromeMetrics.buttonHeight)
-                                .allowsHitTesting(false)
-                        }
-                    }
+    private func row(of sheet: [RemoteDockItem]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<ChromeMetrics.dockColumns, id: \.self) { column in
+                if let item = sheet[safe: column] {
+                    RailButton(icon: item.icon, label: item.label, spokenLabel: item.spokenLabel, selected: item.panel != nil && item.panel == openPanel, action: item.action)
+                } else {
+                    Color.clear
+                        .frame(maxWidth: .infinity)
+                        .frame(height: ChromeMetrics.buttonHeight)
+                        .allowsHitTesting(false)
                 }
             }
         }
-    }
-
-    private var toggle: some View {
-        Button {
-            withAnimation(Motion.morph) { expanded.toggle() }
-            page = 0
-        } label: {
-            Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .frame(height: ChromeMetrics.buttonHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.94, haptic: true))
-        .accessibilityLabel(expanded ? String(localized: "Hide the other controls") : String(localized: "Show the other controls"))
     }
 
     private var sheets: [[RemoteDockItem]] {
-        let capacity = ChromeMetrics.dockColumns * (expanded ? ChromeMetrics.dockExpandedRows : 1)
+        let capacity = ChromeMetrics.dockColumns
         return stride(from: 0, to: items.count, by: capacity).map {
             Array(items[$0 ..< min($0 + capacity, items.count)])
         }

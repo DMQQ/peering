@@ -27,20 +27,8 @@ extension SessionSurface {
         dockCardHeight
     }
 
-    /// Expanding adds rows, and a sheet that already fits in one row has none to add: the chevron is only offered when a sheet of controls would spill over.
-    var dockCanExpand: Bool {
-        DockControl.portrait.count > dockColumnCount || (activeApplicationProfile?.actions.count ?? 0) > dockColumnCount
-    }
-
-    var dockShowsExpanded: Bool { dockExpanded && dockCanExpand }
-
-    var dockCardHeight: CGFloat {
-        dockShowsExpanded ? ChromeMetrics.dockExpandedHeight : ChromeMetrics.dockCollapsedHeight
-    }
-
-    var dockGridHeight: CGFloat {
-        dockShowsExpanded ? ChromeMetrics.dockExpandedGridHeight : ChromeMetrics.buttonHeight
-    }
+    /// One row that pages sideways: there is no taller form to open into.
+    var dockCardHeight: CGFloat { ChromeMetrics.dockCollapsedHeight }
 
     /// The dock and, when one is open, the panel above it, as one glass surface: the panel is the dock's upper half rather than a second card resting on it.
     /// Erased: the chrome's generic type sits near the stack limit the runtime demangler has, and this subtree is deep enough to tip it over at launch.
@@ -73,67 +61,45 @@ extension SessionSurface {
         .frame(width: width))
     }
 
-    var dockCornerRadius: CGFloat {
-        dockShowsExpanded ? ChromeMetrics.dockExpandedRadius : ChromeMetrics.dockCollapsedRadius
-    }
+    var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
 
     private func dockCard(width: CGFloat) -> some View {
-        HStack(spacing: 0) {
-                // The sheets page and the chevron does not. Fixed at the trailing edge it
-                // stays under the thumb that just pressed it, and it is reachable from any
-                // sheet, which it was not while it was a cell of the first one: opening or
-                // shutting the dock meant swiping back to that sheet first.
-                ScrollView(.horizontal, showsIndicators: false) {
-                    // Lazy: only the sheet on screen is built, where every sheet's buttons used to be made at connect, under the connecting fade.
-                    LazyHStack(spacing: 0) {
-                        ForEach(dockSheets) { sheet in
-                            dockSheetView(sheet, expanded: dockShowsExpanded)
-                                .containerRelativeFrame(.horizontal)
-                                .id(sheet.id)
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                .scrollTargetBehavior(.paging)
-                .scrollPosition(id: $dockPage)
-
-                if dockCanExpand {
-                    dockToggle
-                        .frame(width: ChromeMetrics.dockToggleWidth)
+        ScrollView(.horizontal, showsIndicators: false) {
+            // Lazy: only the sheet on screen is built, where every sheet's buttons used to be made at connect, under the connecting fade.
+            LazyHStack(spacing: 0) {
+                ForEach(dockSheets) { sheet in
+                    dockSheetView(sheet)
+                        .containerRelativeFrame(.horizontal)
+                        .id(sheet.id)
                 }
             }
-            .frame(height: dockGridHeight)
-            .padding(.vertical, ChromeMetrics.railPadding)
-            .padding(.horizontal, ChromeMetrics.railSidePadding)
-            // The height as well as the width, and it is the bar's own number rather than a copy
-            // of it: ``dockHeight`` is what the pointer above is placed from, and until this was
-            // pinned it was also a number the bar could disagree with. A content-sized bar is
-            // only as tall as its contents, and the moment any cell in it is flexible in height
-            // the column hands the bar whatever it has going spare, which it did, over the
-            // picture, for the whole of the joystick's room. Fixed, the two readings of "how
-            // tall is the dock" cannot drift.
-            .frame(width: width, height: dockCardHeight)
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $dockPage)
+        .frame(height: ChromeMetrics.buttonHeight)
+        .padding(.vertical, ChromeMetrics.railPadding)
+        .padding(.horizontal, ChromeMetrics.railSidePadding)
+        // The height as well as the width, and it is the bar's own number rather than a copy
+        // of it: ``dockHeight`` is what the pointer above is placed from, and until this was
+        // pinned it was also a number the bar could disagree with. A content-sized bar is
+        // only as tall as its contents, and the moment any cell in it is flexible in height
+        // the column hands the bar whatever it has going spare, which it did, over the
+        // picture, for the whole of the joystick's room. Fixed, the two readings of "how
+        // tall is the dock" cannot drift.
+        .frame(width: width, height: dockCardHeight)
     }
 
-    @ViewBuilder
-    func dockRows<Item: Identifiable, Content: View>(
+    func dockRow<Item: Identifiable, Content: View>(
         _ items: [Item],
-        expanded: Bool,
         @ViewBuilder item: @escaping (Item) -> Content
     ) -> some View {
-        let columns = dockColumnCount
-        let rows = expanded ? ChromeMetrics.dockExpandedRows : 1
-        VStack(spacing: ChromeMetrics.buttonGap) {
-            ForEach(0..<rows, id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<columns, id: \.self) { column in
-                        let index = row * columns + column
-                        if index < items.count {
-                            item(items[index])
-                        } else {
-                            emptyDockSlot
-                        }
-                    }
+        HStack(spacing: 0) {
+            ForEach(0..<dockColumnCount, id: \.self) { index in
+                if index < items.count {
+                    item(items[index])
+                } else {
+                    emptyDockSlot
                 }
             }
         }
@@ -141,14 +107,14 @@ extension SessionSurface {
 
     /// One column per cell width the dock has, never fewer than an ordinary phone shows, so a phone is unchanged and a tablet or an unfolded foldable fills its width.
     var dockColumnCount: Int {
-        let grid = canvasSize.width * ChromeMetrics.dockWidthFraction - ChromeMetrics.dockToggleWidth - 2 * ChromeMetrics.railSidePadding
+        let grid = canvasSize.width * ChromeMetrics.dockWidthFraction - 2 * ChromeMetrics.railSidePadding
         let fit = ChromeCapacity.columns(gridWidth: grid, cellWidth: ChromeMetrics.dockCellWidth, atLeast: ChromeMetrics.dockColumns)
         // No wider than the controls there are, or they would huddle at one end of a wide dock.
         return max(ChromeMetrics.dockColumns, min(fit, DockControl.portrait.count))
     }
 
     var dockSheets: [DockSheet] {
-        let capacity = dockColumnCount * (dockShowsExpanded ? ChromeMetrics.dockExpandedRows : 1)
+        let capacity = dockColumnCount
         let controls = DockControl.portrait.chunked(into: capacity).enumerated().map { index, chunk in
             DockSheet(id: "controls-\(index)", controls: chunk, edits: [])
         }
@@ -174,11 +140,11 @@ extension SessionSurface {
     }
 
     @ViewBuilder
-    func dockSheetView(_ sheet: DockSheet, expanded: Bool) -> some View {
+    func dockSheetView(_ sheet: DockSheet) -> some View {
         if sheet.edits.isEmpty {
-            dockRows(sheet.controls, expanded: expanded) { dockControlView($0) }
+            dockRow(sheet.controls) { dockControlView($0) }
         } else {
-            dockRows(sheet.edits, expanded: expanded) { edit in
+            dockRow(sheet.edits) { edit in
                 ShortcutRailButton(
                     chord: edit.chord,
                     label: edit.label,
@@ -207,27 +173,6 @@ extension SessionSurface {
         case .right: RailButton(icon: "chevron.right", label: String(localized: "Right")) { sendKey(keyCode: 124) }
         case .delete: RailButton(icon: "delete.backward", label: "Delete") { model.handleBackspace() }
         }
-    }
-
-    var dockToggle: some View {
-        Button {
-            withAnimation(Motion.morph) { dockExpanded.toggle() }
-            // Expanding and shutting change how many sheets there are, so the one that was showing
-            // may be gone afterwards. Where it survives it is kept, which is what stops a press on
-            // the chevron from throwing away the user's place; where it does not, the dock goes
-            // back to its first sheet rather than to no sheet at all.
-            let ids = dockSheets.map(\.id)
-            if !ids.contains(dockPage ?? "") { dockPage = ids.first }
-        } label: {
-            Image(systemName: dockExpanded ? "chevron.up" : "chevron.down")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .frame(height: ChromeMetrics.buttonHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.94, haptic: true))
-        .accessibilityLabel(dockExpanded ? "Hide the other controls" : "Show the other controls")
     }
 
     /// Both keys are given the same frame whatever size they are drawn at, so the row balances

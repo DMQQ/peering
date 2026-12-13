@@ -56,7 +56,6 @@ struct SessionSurface: View {
     @State var statusBarExpanded = true
     @State var openedStatusBarForReadySession = false
     @State var collapsedBarWidth: CGFloat = 0
-    @State var dockExpanded = false
     @State var applicationDockIsUp = true
     /// How far the system keyboard reaches up from the bottom of the screen, 0 when none is showing (a hardware keyboard shows none).
     @State var keyboardOverlap: CGFloat = 0

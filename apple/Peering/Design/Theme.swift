@@ -33,25 +33,14 @@ enum ChromeMetrics {
     static let dockColumns = 5
     /// The width a dock button gets on a phone, which is what a wider dock adds one more column per.
     static let dockCellWidth: CGFloat = 60
-    static let dockExpandedRows = 3
-
-    static let dockToggleWidth: CGFloat = 52
-
     static let dockCollapsedHeight = buttonHeight + railPadding * 2
-
-    /// Split out because the pager is given exactly this much; handed the whole card it would page by the wrong amount.
-    static let dockExpandedGridHeight = buttonHeight * CGFloat(dockExpandedRows)
-        + buttonGap * CGFloat(dockExpandedRows - 1)
-
-    static let dockExpandedHeight = dockExpandedGridHeight + railPadding * 2
 
     static let dockDotsGap: CGFloat = 6
 
-    /// Card and dots together: what a panel above must stay clear of.
-    static let dockStandingHeight = dockExpandedHeight
+    /// What a panel above must stay clear of: the dock is one row and never grows.
+    static let dockStandingHeight = dockCollapsedHeight
 
     static let dockCollapsedRadius: CGFloat = dockCollapsedHeight / 2
-    static let dockExpandedRadius: CGFloat = 28
 
     static let dockWidthFraction: CGFloat = 0.9
     static let panelCornerRadius: CGFloat = 22

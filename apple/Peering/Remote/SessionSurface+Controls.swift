@@ -166,10 +166,6 @@ extension SessionSurface {
         if isLandscape {
             reserved = ChromeMetrics.edgeInset * 2 + Self.statusBarHeight
         } else {
-            // The *open* dock is reserved rather than the shut one, so that opening it while a
-            // panel is up does not push the panel's own first row off the top of the display.
-            // ``ChromeMetrics/dockStandingHeight`` rather than the card's height, because the
-            // dots under the card are part of what is standing on the picture.
             reserved = ChromeMetrics.dockStandingHeight
                 + ChromeMetrics.panelGap
                 + ChromeMetrics.edgeInset * 2
