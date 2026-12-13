@@ -11,9 +11,8 @@ extension HostSession {
     func handleCommand(_ frame: Frame, assembled: Bool = false) throws {
         switch frame.kind {
         case .command:
-            guard assembled || frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.command, SessionError.protocolMismatch(client: 0, host: 0))
-            }
+            // Reassembled from chunks on this end, so it is allowed to be larger than one message.
+            if !assembled { try requireFits(frame, as: .command) }
             // A paste sent straight after a clipboard push must find what was pushed, and the pasteboard is written on the main thread without this queue waiting for it.
             if clipboardWritesInFlight > 0, commandsHeldForClipboard.count < Self.maxCommandsHeldForClipboard {
                 commandsHeldForClipboard.append((frame, assembled))
@@ -48,63 +47,43 @@ extension HostSession {
             connection.send(Frame(kind: .pathPong, payload: frame.payload))
 
         case .directCandidates:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.directCandidates, SessionError.protocolMismatch(client: 0, host: 0))
-            }
+            try requireFits(frame, as: .directCandidates)
             // Advisory: an announcement that does not decode leaves the session as it was.
             if let candidates = try? MessageCodec.decode(DirectCandidates.self, from: frame.payload) {
                 connection.directPath?.announced(candidates)
             }
 
         case .terminalRequest:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.terminalRequest, SessionError.protocolMismatch(client: 0, host: 0))
-            }
-            let request = try decode(TerminalRequest.self, from: frame, as: .terminalRequest)
+            let request = try decodeControl(TerminalRequest.self, from: frame, as: .terminalRequest)
             onTerminalRequest?(request) { [weak self] event in
                 self?.sendTerminalEvent(event)
             }
 
         case .agentRequest:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.agentRequest, SessionError.protocolMismatch(client: 0, host: 0))
-            }
-            let request = try decode(AgentRequest.self, from: frame, as: .agentRequest)
+            let request = try decodeControl(AgentRequest.self, from: frame, as: .agentRequest)
             onAgentRequest?(request) { [weak self] event in
                 self?.sendAgentEvent(event)
             }
 
         case .previewRequest:
-            guard frame.payload.count <= PreviewProxyLimits.maxRequestFrameBytes else {
-                throw SessionError.malformedPayload(.previewRequest, SessionError.protocolMismatch(client: 0, host: 0))
-            }
-            let command = try decode(PreviewProxyCommand.self, from: frame, as: .previewRequest)
+            let command = try decodeControl(PreviewProxyCommand.self, from: frame, as: .previewRequest, limit: PreviewProxyLimits.maxRequestFrameBytes)
             onPreviewRequest?(command) { [weak self] event in
                 self?.sendPreviewEvent(event)
             }
 
         case .videoTransport:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.videoTransport, SessionError.protocolMismatch(client: 0, host: 0))
-            }
-            let request = try decode(VideoTransportRequest.self, from: frame, as: .videoTransport)
+            let request = try decodeControl(VideoTransportRequest.self, from: frame, as: .videoTransport)
             onVideoTransportRequest?(request)
 
         case .clientState:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.clientState, SessionError.protocolMismatch(client: 0, host: 0))
-            }
-            let state = try decode(ClientStatePayload.self, from: frame, as: .clientState)
+            let state = try decodeControl(ClientStatePayload.self, from: frame, as: .clientState)
             hostSessionLog.notice("client \(state.background ? "left" : "returned to", privacy: .public) the foreground")
             perform(pictureState.clientBackground(state.background))
             onClientBackground?(state.background)
             deliverWhatWasHeld(for: state.background)
 
         case .activityToken:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.activityToken, SessionError.protocolMismatch(client: 0, host: 0))
-            }
-            let tokens = try decode(ActivityTokenPayload.self, from: frame, as: .activityToken)
+            let tokens = try decodeControl(ActivityTokenPayload.self, from: frame, as: .activityToken)
             let plausible = [tokens.pushToken, tokens.pushToStartToken].compactMap { $0 }.allSatisfy(LiveActivityPushSupport.isPlausible)
             guard plausible else {
                 hostSessionLog.notice("ignored a Live Activity token that is not hex")
@@ -113,9 +92,7 @@ extension HostSession {
             onActivityToken?(tokens)
 
         case .videoKeyRequest:
-            guard frame.payload.count <= Self.maxControlPayload else {
-                throw SessionError.malformedPayload(.videoKeyRequest, SessionError.protocolMismatch(client: 0, host: 0))
-            }
+            try requireFits(frame, as: .videoKeyRequest)
             guard let secret = onVideoKeyRequest?() else { return }
             send(MessageKind.videoKey, VideoKeyGrant(secret: secret))
 

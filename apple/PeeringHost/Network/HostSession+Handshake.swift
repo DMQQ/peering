@@ -61,10 +61,7 @@ extension HostSession {
 
     func handleClientHello(_ frame: Frame) throws {
         guard frame.kind == .clientHello else { throw SessionError.unexpectedMessage(frame.kind) }
-        guard frame.payload.count <= Self.maxControlPayload else {
-            throw SessionError.malformedPayload(.clientHello, SessionError.protocolMismatch(client: 0, host: 0))
-        }
-        let hello = try decode(ClientHello.self, from: frame, as: .clientHello)
+        let hello = try decodeControl(ClientHello.self, from: frame, as: .clientHello)
 
         try checkAcceptable(hello)
 
@@ -107,8 +104,8 @@ extension HostSession {
         guard hello.protocolVersion == ProtocolInfo.version else {
             throw SessionError.protocolMismatch(client: hello.protocolVersion, host: ProtocolInfo.version)
         }
-        guard hello.clientID.utf8.count <= 256, hello.clientName.utf8.count <= 256 else {
-            throw SessionError.malformedPayload(.clientHello, SessionError.protocolMismatch(client: 0, host: 0))
+        guard ControlPayloadSize.fitsIdentifier(hello.clientID), ControlPayloadSize.fitsIdentifier(hello.clientName) else {
+            throw SessionError.oversizedIdentifier
         }
     }
 

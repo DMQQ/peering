@@ -29,6 +29,9 @@ final class HostSession: @unchecked Sendable {
         case unexpectedMessage(MessageKind)
         case protocolMismatch(client: UInt16, host: UInt16)
         case malformedPayload(MessageKind, any Error)
+        case oversizedPayload(MessageKind, bytes: Int)
+        /// A hello whose client ID or name is past ``ControlPayloadSize/identifierLimit``.
+        case oversizedIdentifier
         case clientKeyMismatch(clientID: String)
         case anotherDeviceConnected
         case commitmentMismatch
@@ -47,6 +50,10 @@ final class HostSession: @unchecked Sendable {
                 "Client speaks protocol v\(Int(client)), this host speaks v\(Int(host))."
             case .malformedPayload(let kind, let error):
                 "Malformed \(String(describing: kind)) payload: \(String(describing: error))"
+            case .oversizedPayload(let kind, let bytes):
+                "The \(String(describing: kind)) message was \(bytes) bytes, larger than this Mac accepts."
+            case .oversizedIdentifier:
+                "The device's name or identifier is too long."
             case .clientKeyMismatch(let clientID):
                 "A client claiming to be \(clientID) presented a different key."
             case .anotherDeviceConnected:

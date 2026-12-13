@@ -28,10 +28,7 @@ extension HostSession {
 
     func handleClientCommit(_ frame: Frame) throws {
         guard frame.kind == .pairCommit else { throw SessionError.unexpectedMessage(frame.kind) }
-        guard frame.payload.count <= Self.maxControlPayload else {
-            throw SessionError.malformedPayload(.pairCommit, SessionError.protocolMismatch(client: 0, host: 0))
-        }
-        let commit = try decode(PairingCommit.self, from: frame, as: .pairCommit)
+        let commit = try decodeControl(PairingCommit.self, from: frame, as: .pairCommit)
         remoteCommitment = commit.commitment
 
         // Only now, having committed to our own value, do we reveal it.
@@ -47,10 +44,7 @@ extension HostSession {
 
     func handleClientReveal(_ frame: Frame) throws {
         guard frame.kind == .pairReveal else { throw SessionError.unexpectedMessage(frame.kind) }
-        guard frame.payload.count <= Self.maxControlPayload else {
-            throw SessionError.malformedPayload(.pairReveal, SessionError.protocolMismatch(client: 0, host: 0))
-        }
-        let reveal = try decode(PairingReveal.self, from: frame, as: .pairReveal)
+        let reveal = try decodeControl(PairingReveal.self, from: frame, as: .pairReveal)
 
         guard let commitment = remoteCommitment,
               PairingSAS.verify(
@@ -90,10 +84,7 @@ extension HostSession {
 
     func handlePairConfirm(_ frame: Frame) throws {
         guard frame.kind == .pairConfirm else { throw SessionError.unexpectedMessage(frame.kind) }
-        guard frame.payload.count <= Self.maxControlPayload else {
-            throw SessionError.malformedPayload(.pairConfirm, SessionError.protocolMismatch(client: 0, host: 0))
-        }
-        let confirm = try decode(PairConfirm.self, from: frame, as: .pairConfirm)
+        let confirm = try decodeControl(PairConfirm.self, from: frame, as: .pairConfirm)
 
         guard confirm.accepted, let peerPublicKey else {
             HostTelemetry.pairingRefused(stage: .confirm)

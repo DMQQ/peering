@@ -6,6 +6,19 @@ import Security
 import os
 
 extension HostSession {
+    /// Refuses a message larger than `limit` before it is parsed.
+    func requireFits(_ frame: Frame, as kind: MessageKind, limit: Int = HostSession.maxControlPayload) throws {
+        guard ControlPayloadSize.fits(frame.payload, limit: limit) else {
+            throw SessionError.oversizedPayload(kind, bytes: frame.payload.count)
+        }
+    }
+
+    /// A control message: refused unread when oversized, then decoded.
+    func decodeControl<T: Decodable>(_ type: T.Type, from frame: Frame, as kind: MessageKind, limit: Int = HostSession.maxControlPayload) throws -> T {
+        try requireFits(frame, as: kind, limit: limit)
+        return try decode(type, from: frame, as: kind)
+    }
+
     func decode<T: Decodable>(_ type: T.Type, from frame: Frame, as kind: MessageKind) throws -> T {
         do {
             return try MessageCodec.decode(type, from: frame.payload)
