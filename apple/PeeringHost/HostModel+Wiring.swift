@@ -144,7 +144,7 @@ extension HostModel {
             if Self.dispatch(command, to: self, coordinator: coordinator) { return }
             // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
             if command.isUserInput, coordinator.isShowingMosaic { return }
-            offDesktopGate.pass(command, source: coordinator.source)
+            offDesktopGate.pass(command, source: coordinator.liveSource)
         }
         // A click or key reaches the Mac on both paths; the gate lets the first copy through.
         let gate = DuplicateInputGate()

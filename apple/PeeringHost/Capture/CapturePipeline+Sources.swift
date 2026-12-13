@@ -145,7 +145,7 @@ extension CapturePipeline {
         }
         guard let engine else { return }
         // Asking the stream to redraw took 1.5 s after a desktop switch, freezing every phone meanwhile. The held picture is current and encodes now.
-        let source = currentSource
+        let source = heldSource
         if idleRefresh.repeatNow() {
             pipelineLog.notice("no frame yet for the requested keyframe; encoding the held picture")
             CaptureHostHooks.reportKeyframe(.encodedHeldPicture, source: source)

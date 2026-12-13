@@ -26,7 +26,7 @@ extension VideoCoordinator {
             return
         }
         // A display change that left the stream running needs nothing; one that killed it has already cleared the source.
-        if cause == .displaysChanged, lock.withLock({ capture.isRunning }) { return }
+        if cause == .displaysChanged, lock.withLock({ capture.isLive }) { return }
         recover(from: cause, reporting: nil)
     }
 

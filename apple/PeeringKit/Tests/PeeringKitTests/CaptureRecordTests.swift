@@ -15,7 +15,7 @@ struct CaptureRecordTests {
         #expect(record.attachTarget(default: mainDisplay) == chrome)
     }
 
-    @Test func aRebuildPrefersTheChoiceThenWhatRanThenTheDefault() {
+    @Test func aRebuildPrefersTheChoiceThenWhatWasLiveThenTheDefault() {
         var record = CaptureRecord()
         #expect(record.rebuildTarget(default: mainDisplay) == mainDisplay)
         record.started(benq)
@@ -24,38 +24,55 @@ struct CaptureRecordTests {
         #expect(record.rebuildTarget(default: mainDisplay) == chrome)
     }
 
-    @Test func aLostCaptureIsNoLongerRecordedAsRunning() {
+    @Test func aLostCaptureIsNoLongerLive() {
         var record = CaptureRecord()
         record.started(benq)
         record.lost()
-        #expect(record.isRunning == false)
+        #expect(record.isLive == false)
         #expect(record.startDecision(for: benq, pipelineHolds: nil, formatMatches: true) == .start)
+    }
+
+    /// The pipeline alone cannot say this: a dead stream leaves its source held until the next stop, and taking that as running left the phone without a picture.
+    @Test func aStreamThatDiedIsStartedAgainThoughThePipelineStillHoldsIt() {
+        var record = CaptureRecord()
+        record.started(chrome)
+        record.lost()
+        #expect(record.startDecision(for: chrome, pipelineHolds: chrome, formatMatches: true) == .start)
+    }
+
+    @Test func aFailedSwitchAfterTheOldStreamDiedFallsBackToTheDefaultRatherThanTheDeadSource() {
+        var record = CaptureRecord()
+        record.started(chrome)
+        record.lost()
+        record.choose(benq)
+        let replacement = record.startFailed(benq, trigger: .sourceSwitch, pipelineHoldsSource: false, default: mainDisplay)
+        #expect(replacement == mainDisplay)
     }
 
     @Test func aFailedSwitchThatTookTheOldCaptureDownFallsBackToIt() {
         var record = CaptureRecord()
         record.started(benq)
         record.choose(chrome)
-        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == benq)
         #expect(record.chosen == benq)
-        #expect(record.isRunning == false)
+        #expect(record.isLive == false)
     }
 
     @Test func aFailedSwitchThatLeftTheOldCaptureRunningOnlyForgetsTheChoice() {
         var record = CaptureRecord()
         record.started(benq)
         record.choose(chrome)
-        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineCapturing: true, default: mainDisplay)
+        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineHoldsSource: true, default: mainDisplay)
         #expect(replacement == nil)
-        #expect(record.running == benq)
+        #expect(record.live == benq)
         #expect(record.chosen == benq)
     }
 
     @Test func aRestoredSourceThatFailsWithNothingBeforeItFallsBackToTheDefault() {
         var record = CaptureRecord()
         record.choose(chrome)
-        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == mainDisplay)
         #expect(record.hasChoice == false)
     }
@@ -63,14 +80,14 @@ struct CaptureRecordTests {
     @Test func aStaleRecordOfTheFailedSourceIsNotOfferedAsItsOwnReplacement() {
         var record = CaptureRecord()
         record.started(chrome)
-        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(chrome, trigger: .sourceSwitch, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == mainDisplay)
-        #expect(record.isRunning == false)
+        #expect(record.isLive == false)
     }
 
     @Test func theDefaultFailingOffersNoReplacementSoNothingLoops() {
         var record = CaptureRecord()
-        let replacement = record.startFailed(mainDisplay, trigger: .sourceSwitch, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(mainDisplay, trigger: .sourceSwitch, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == nil)
     }
 
@@ -78,7 +95,7 @@ struct CaptureRecordTests {
         var record = CaptureRecord()
         record.started(benq)
         record.choose(chrome)
-        _ = record.startFailed(mainDisplay, trigger: .sourceSwitch, pipelineCapturing: false, default: mainDisplay)
+        _ = record.startFailed(mainDisplay, trigger: .sourceSwitch, pipelineHoldsSource: false, default: mainDisplay)
         #expect(record.chosen == chrome)
     }
 
@@ -86,22 +103,22 @@ struct CaptureRecordTests {
         var record = CaptureRecord()
         record.choose(chrome)
         record.started(chrome)
-        let replacement = record.startFailed(chrome, trigger: .rebuild, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(chrome, trigger: .rebuild, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == nil)
         #expect(record.chosen == chrome)
-        #expect(record.isRunning == false)
+        #expect(record.isLive == false)
     }
 
     @Test func aFailedFallbackDoesNotChainIntoAnother() {
         var record = CaptureRecord()
-        let replacement = record.startFailed(benq, trigger: .fallback, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(benq, trigger: .fallback, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == nil)
     }
 
     @Test func aFailedAttachOfARestoredWindowFallsBackToTheDefaultDisplay() {
         var record = CaptureRecord()
         record.choose(chrome)
-        let replacement = record.startFailed(chrome, trigger: .attach, pipelineCapturing: false, default: mainDisplay)
+        let replacement = record.startFailed(chrome, trigger: .attach, pipelineHoldsSource: false, default: mainDisplay)
         #expect(replacement == mainDisplay)
     }
 
@@ -112,7 +129,7 @@ struct CaptureRecordTests {
         #expect(CaptureTrigger.fallback.startsReplacementOnFailure == false)
     }
 
-    @Test func resetForgetsBothTheChoiceAndTheRunningSource() {
+    @Test func resetForgetsBothTheChoiceAndTheLiveSource() {
         var record = CaptureRecord()
         record.choose(chrome)
         record.started(chrome)

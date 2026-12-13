@@ -1347,7 +1347,7 @@ struct CaptureProbe {
         log("""
             start(source: .display(0)) returned after \
             \(Int(started.timeIntervalSince(startBegan) * 1000)) ms · \
-            currentSource \(pipeline.currentSource?.stableID ?? "nil") · \
+            heldSource \(pipeline.heldSource?.stableID ?? "nil") · \
             inputTransform \(transform == .degenerate ? "degenerate (0×0, nothing to map into)" : "\(transform.map { "\(Int($0.pixelSize.width))×\(Int($0.pixelSize.height))" } ?? "nil")")
             """)
 

@@ -8,30 +8,35 @@ struct CaptureStartDecisionTests {
     private let benq = CaptureSource.display(2)
 
     @Test func aSourceNothingHasStartedIsStarted() {
-        let decision = CaptureStartDecision.decide(target: chrome, recorded: nil, running: nil, formatMatches: true)
+        let decision = CaptureStartDecision.decide(target: chrome, live: nil, held: nil, formatMatches: true)
         #expect(decision == .start)
         #expect(decision.startsCapture)
     }
 
     @Test func aDifferentSourceIsStartedEvenWhileAnotherRuns() {
-        let decision = CaptureStartDecision.decide(target: chrome, recorded: benq, running: benq, formatMatches: true)
+        let decision = CaptureStartDecision.decide(target: chrome, live: benq, held: benq, formatMatches: true)
         #expect(decision == .start)
     }
 
     @Test func theRunningSourceAskedForAgainIsNotRestarted() {
-        let decision = CaptureStartDecision.decide(target: chrome, recorded: chrome, running: chrome, formatMatches: true)
+        let decision = CaptureStartDecision.decide(target: chrome, live: chrome, held: chrome, formatMatches: true)
         #expect(decision == .alreadyCapturing)
         #expect(decision.startsCapture == false)
     }
 
-    @Test func aRecordedSourceThePipelineNoLongerHoldsIsRestarted() {
-        let decision = CaptureStartDecision.decide(target: chrome, recorded: chrome, running: nil, formatMatches: true)
+    @Test func aLiveSourceThePipelineNoLongerHoldsIsRestarted() {
+        let decision = CaptureStartDecision.decide(target: chrome, live: chrome, held: nil, formatMatches: true)
         #expect(decision == .restartWedged)
         #expect(decision.startsCapture)
     }
 
+    @Test func aPipelineHoldingAnotherSourceThanTheLiveOneIsRestarted() {
+        let decision = CaptureStartDecision.decide(target: chrome, live: chrome, held: benq, formatMatches: true)
+        #expect(decision == .restartWedged)
+    }
+
     @Test func theRunningSourceIsRebuiltWhenItsFormatChanged() {
-        let decision = CaptureStartDecision.decide(target: chrome, recorded: chrome, running: chrome, formatMatches: false)
+        let decision = CaptureStartDecision.decide(target: chrome, live: chrome, held: chrome, formatMatches: false)
         #expect(decision == .start)
     }
 }

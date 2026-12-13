@@ -56,12 +56,12 @@ extension VideoCoordinator {
         reportSourceRequest(source, outcome: .started)
     }
 
-    /// Compares the recorded source with what the pipeline holds. Finding the record stale is reported, since it once left phones waiting for a picture that never came.
+    /// Compares the live source with what the pipeline holds. Finding the record stale is reported, since it once left phones waiting for a picture that never came.
     private func startDecision(for target: CaptureSource, formatMatches: Bool, site: HostVideoEvent.WedgeSite) -> CaptureStartDecision {
-        let pipelineSource = pipeline.currentSource
-        let decision = lock.withLock { capture.startDecision(for: target, pipelineHolds: pipelineSource, formatMatches: formatMatches) }
+        let held = pipeline.heldSource
+        let decision = lock.withLock { capture.startDecision(for: target, pipelineHolds: held, formatMatches: formatMatches) }
         if decision == .restartWedged {
-            coordinatorLog.error("capture was recorded as running but the pipeline held none; starting it again · \(site.rawValue, privacy: .public)")
+            coordinatorLog.error("capture was recorded as live but the pipeline did not hold it; starting it again · \(site.rawValue, privacy: .public)")
             HostTelemetry.video(.captureWedged(source: HostVideoEvent.SourceFacts(target), site: site))
         }
         return decision
@@ -100,15 +100,15 @@ extension VideoCoordinator {
 
     /// Keeps the record true to the pipeline, and puts a picture back when the failed start took the previous one down.
     private func startFailed(_ source: CaptureSource, trigger: CaptureTrigger, error: Error) async {
-        let pipelineCapturing = pipeline.isCapturing
+        let pipelineHoldsSource = pipeline.holdsSource
         HostTelemetry.video(.captureFailed(
             source: HostVideoEvent.SourceFacts(source), trigger: trigger,
-            failure: HostVideoEvent.FailureFacts(error), pipelineEmpty: !pipelineCapturing
+            failure: HostVideoEvent.FailureFacts(error), pipelineEmpty: !pipelineHoldsSource
         ))
         let replacement = lock.withLock {
-            capture.startFailed(source, trigger: trigger, pipelineCapturing: pipelineCapturing, default: Self.defaultSource)
+            capture.startFailed(source, trigger: trigger, pipelineHoldsSource: pipelineHoldsSource, default: Self.defaultSource)
         }
-        if !pipelineCapturing { onSourceChanged?(nil) }
+        if !pipelineHoldsSource { onSourceChanged?(nil) }
         guard let replacement else { return }
         coordinatorLog.notice("""
             capture of \(source.description, privacy: .public) failed; \

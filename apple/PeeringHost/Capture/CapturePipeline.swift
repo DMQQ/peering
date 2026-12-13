@@ -121,12 +121,13 @@ final class CapturePipeline: @unchecked Sendable {
         _ = idleRefresh
     }
 
-    var currentSource: CaptureSource? {
+    /// What the encoder and engine are wired for, from the moment a start wires them until a stop releases them. Not proof of a picture: a stream that died stays held until the next stop. The coordinator's belief is ``CaptureRecord/live``.
+    var heldSource: CaptureSource? {
         lock.withLock { source }
     }
 
     /// False between a stop (or a start that failed after tearing down the old stream) and the next successful start.
-    var isCapturing: Bool { currentSource != nil }
+    var holdsSource: Bool { heldSource != nil }
 
     struct Statistics: Sendable, Equatable {
         /// Frames the stream delivered with a picture. Not what the client received: the overlay turns idle samples into frames, so read it alongside `framesEncoded`.

@@ -20,7 +20,7 @@ extension VideoCoordinator {
     /// Read in two steps so no lock is held while the pipeline and streamer take theirs.
     private func diagnosticReading() -> CaptureDiagnostics.Reading {
         let (watched, transport) = lock.withLock { (!audience.isIdle, videoTransport) }
-        return CaptureDiagnostics.Reading(health: healthSample(), watched: watched, transport: transport, source: pipeline.currentSource)
+        return CaptureDiagnostics.Reading(health: healthSample(), watched: watched, transport: transport, source: pipeline.heldSource)
     }
 
     private func healthSample() -> HostVideoHealth {

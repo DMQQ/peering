@@ -186,7 +186,8 @@ final class VideoCoordinator: @unchecked Sendable {
     /// What is being streamed now, or `nil` when nothing is.
     var onSourceChanged: (@Sendable (CaptureSource?) -> Void)?
 
-    var source: CaptureSource? { lock.withLock { capture.running } }
+    /// The source last started and not since lost, which is what the phone is shown.
+    var liveSource: CaptureSource? { lock.withLock { capture.live } }
 
     /// Whether what is being captured is a canvas rather than one of the Mac's sources.
     var isShowingMosaic: Bool { lock.withLock { capture.isShowingMosaic } }
