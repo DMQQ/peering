@@ -238,8 +238,8 @@ public final class QuicConnection: @unchecked Sendable {
     public func purgeQueuedLiveDatagrams() {
         lock.withLock {
             quiche_conn_dgram_purge_outgoing(connection) { bytes, length in
-                guard let bytes, length > 4 else { return false }
-                return bytes[4] == MessageKind.audioFrame.rawValue || bytes[4] == MessageKind.directCommand.rawValue
+                guard let bytes else { return false }
+                return LiveDatagram.isLive(UnsafeBufferPointer(start: bytes, count: Int(length)))
             }
         }
     }
