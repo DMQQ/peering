@@ -36,7 +36,22 @@ final class HostModel {
     var deviceID = ""
 
     var pairing: PairingPrompt?
-    var lastOutcome: PairingOutcome?
+    /// How the last pairing ended, a moment rather than a state: set only through ``showPairingOutcome(_:)``, which takes it down again.
+    private(set) var lastOutcome: PairingOutcome?
+    private var pairingOutcomeTask: Task<Void, Never>?
+    /// Long enough to read the device's name; it was once never cleared, and "Device paired" stayed in the window for good.
+    static let pairingOutcomeShownFor: Duration = .seconds(8)
+
+    /// A newer outcome replaces the one showing and restarts the time.
+    func showPairingOutcome(_ outcome: PairingOutcome) {
+        lastOutcome = outcome
+        pairingOutcomeTask?.cancel()
+        pairingOutcomeTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.pairingOutcomeShownFor)
+            guard !Task.isCancelled else { return }
+            self?.lastOutcome = nil
+        }
+    }
 
     var connectedClients: [ConnectedClient] = [] {
         didSet {

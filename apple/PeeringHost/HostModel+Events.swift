@@ -115,7 +115,7 @@ extension HostModel {
 
         case .pairingCompleted(let sessionID, let clientName, let accepted):
             if pairing?.sessionID == sessionID { pairing = nil }
-            lastOutcome = PairingOutcome(clientName: clientName, accepted: accepted)
+            showPairingOutcome(PairingOutcome(clientName: clientName, accepted: accepted))
             pairedClientIDs = pins?.peerIDs ?? []
             record(accepted ? "Paired with \(clientName)" : "Pairing with \(clientName) rejected")
 
