@@ -50,7 +50,7 @@ def run(lang):
     proc = subprocess.Popen(["xcodebuild", "test", "-project", f"{ROOT}/Peering.xcodeproj", "-scheme", "Peering",
                              "-destination", f"platform=iOS Simulator,id={SIM}", "-derivedDataPath", os.environ.get("TMPDIR", "/tmp") + "/PeeringUI",
                              "-only-testing:PeeringUITests/LockShotTests/testLockScreen", "-resultBundlePath", result],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, TEST_RUNNER_PEERING_STORE_CAPTURE="1"))
     for _ in range(600):
         if os.path.exists("/Users/Shared/peering-home"):
             break

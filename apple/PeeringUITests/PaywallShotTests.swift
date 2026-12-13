@@ -2,9 +2,8 @@
 //  PaywallShotTests.swift
 //  PeeringUITests
 //
-//  TEMPORARY. A screenshot run for the paywall rework: the cards, the period picker and the footer
-//  are all behind a tap, and a simulator driven by `simctl` alone cannot make one. Delete this file
-//  once the screens have been looked at.
+//  Settings' "Upgrade to Pro" opens the paywall for that reason, and the page reaches its
+//  footer. Screenshots of the top, middle and bottom are attached for a look at the layout.
 //
 
 import XCTest
@@ -16,34 +15,41 @@ final class PaywallShotTests: XCTestCase {
     }
 
     @MainActor
-    func testPaywallScreens() throws {
+    func testUpgradeInSettingsOpensThePaywallForThatReason() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-Peering.hasSeenWelcome", "1"]
+        // The first-connection guide covers the tabs until it is dismissed, and each tour hint covers its tab.
+        app.launchArguments = [
+            "-Peering.hasSeenWelcome", "1", "-Peering.hasDismissedFirstConnection", "1", "-Peering.hasSeenTourConnect", "1",
+            "-Peering.hasSeenTourServers", "1", "-Peering.hasSeenTourShell", "1",
+            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenTourScreen", "1",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
+        ]
         app.launch()
 
-        app.tabBars.buttons["Settings"].tap()
+        let settings = app.tabBars.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 15), "No Settings tab:\n\(app.debugDescription)")
+        settings.tap()
 
         let upgrade = app.buttons["Upgrade to Pro"]
-        for _ in 0..<10 where !upgrade.exists {
+        for _ in 0..<10 where !upgrade.isHittable {
             app.swipeUp()
         }
-        XCTAssertTrue(
-            upgrade.waitForExistence(timeout: 5),
-            "the Settings row was never reached:\n\(app.debugDescription)"
-        )
+        XCTAssertTrue(upgrade.isHittable, "The Settings row was never reached:\n\(app.debugDescription)")
         upgrade.tap()
 
         XCTAssertTrue(
-            app.buttons["See everything Peering does"].waitForExistence(timeout: 10),
-            "the paywall never opened:\n\(app.debugDescription)"
+            app.staticTexts["Connect from anywhere"].waitForExistence(timeout: 10),
+            "The paywall did not open with the upgrade reason:\n\(app.debugDescription)"
         )
         capture(app, "1-paywall-top")
 
-        app.swipeUp()
-        capture(app, "2-paywall-middle")
-
-        app.swipeUp()
-        capture(app, "3-paywall-bottom")
+        let restore = app.buttons["Restore purchases"]
+        for _ in 0..<6 where !restore.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(restore.isHittable, "The paywall's footer was never reached:\n\(app.debugDescription)")
+        capture(app, "2-paywall-bottom")
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {

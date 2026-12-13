@@ -1,6 +1,11 @@
 import XCTest
 
 final class LockShotTests: XCTestCase {
+    /// Set by marketing/appstore/capture.py and lock.py, which also stage the Mac and the labels file it reads; anywhere else it has nothing to photograph.
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["PEERING_STORE_CAPTURE"] == "1", "Run by the App Store capture scripts only")
+    }
+
     @MainActor
     func testLockScreen() throws {
         let L = (try? JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "/Users/Shared/peering-labels.json")))) as? [String: String] ?? [:]

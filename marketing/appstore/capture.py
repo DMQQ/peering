@@ -36,7 +36,7 @@ def attempt(lang):
     run_log = subprocess.run(["xcodebuild", "test", "-project", f"{ROOT}/Peering.xcodeproj", "-scheme", "Peering",
                               "-destination", f"platform=iOS Simulator,id={SIM}", "-derivedDataPath", os.environ.get("TMPDIR", "/tmp") + "/PeeringUI" + TAG,
                               "-only-testing:PeeringUITests/ListingShotTests/testScenes", "-resultBundlePath", result],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, env=dict(os.environ, TEST_RUNNER_PEERING_STORE_CAPTURE="1"))
     for line in (run_log.stdout + run_log.stderr).splitlines():
         if "error:" in line:
             print(line[:240])
