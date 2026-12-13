@@ -161,6 +161,11 @@ extension SessionModel {
         let session = MacSession(model: self, renderer: renderer)
         place(session, replacing: nil)
         session.becomeSeededMac()
+        // As a real Mac's first frame would: the connecting screen stays up until a picture arrives, and notes the count only once it is shown.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            self?.frameArrived += 1
+        }
     }
 }
 #endif
