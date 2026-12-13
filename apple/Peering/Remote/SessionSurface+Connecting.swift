@@ -35,8 +35,18 @@ extension SessionSurface {
             model.connectingCover.isReturningFromBackground = false
             // A relaunch can reach ready before this screen is up, or pass the dialling phases between two looks, and then
             // nothing had shown the sequence: the screen opened on a spinner over black while the first picture was on its way.
-            if isRestore, !showsConnectingSequence, framesAtSequenceStart == nil {
+            // No picture yet this launch means nothing is on screen to keep: a relaunch whose flags did not say so (seen
+            // on device) otherwise opened on a spinner. Not under the list's own connecting screen, which covers this.
+            let isFirstPictureOfLaunch = model.frameArrived == 0 && !model.connectingCover.isShown
+            guard !showsConnectingSequence, framesAtSequenceStart == nil else { break }
+            if isRestore || isFirstPictureOfLaunch {
                 beginSequence(phase: "ready")
+            } else {
+                sequenceLog.notice("""
+                    restore sequence not shown at ready: coming back \(model.activeSession?.isComingBack == true), \
+                    resuming after drop \(model.isResumingAfterDrop), restore \(isRestore), \
+                    frames \(model.frameArrived)
+                    """)
             }
         case .failed, .confirming:
             model.connectingCover.isReturningFromBackground = false
