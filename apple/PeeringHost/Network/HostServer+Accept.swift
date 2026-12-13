@@ -114,12 +114,11 @@ extension HostServer {
     }
 
     private func installLifecycleHandlers(on session: HostSession, relayed: Bool, picturesOnSessionConnection: Bool, relayBridge: RelayControlBridge?) {
-        // Every session: it withdraws the advertisement and hands over a relayed video connection.
+        // Every session: it hands over a relayed video connection.
         session.onAuthorized = bind(to: session) { server, session, controlPeer in
             server.evictRivals(of: session)
             server.presence.connected(clientID: session.clientID, session: session.sessionID)
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
-            server.updateAdvertisement()
             if let link = controlPeer.quic { server.announceCandidates(on: link) }
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
             if session.clientReadsWallpaper {
@@ -172,7 +171,6 @@ extension HostServer {
             closeVideoConnections(for: session.peerPublicKey)
             callbacks.onClientVideoCodecs?(session.peerPublicKey, nil)
         }
-        updateAdvertisement()
         if let relayBridge {
             relayBridge.cancel()
             connections.releaseActiveTunnel(bridge: relayBridge)

@@ -120,6 +120,7 @@ final class HostServer: @unchecked Sendable {
         FileDescriptorLimit.raise()
         wireManagers()
         let listener = try makeListener()
+        // Advertised for the listener's whole life, a session or not: withdrawn while a phone was connected, the Mac dropped out of that same phone's Nearby list, its session read as relayed, and after a disconnect it stayed missing until the phone's browser noticed it come back.
         listener.service = bonjourService
         listener.stateUpdateHandler = { [weak self] state in
             guard let self else { return }
@@ -276,17 +277,5 @@ final class HostServer: @unchecked Sendable {
                 ProtocolInfo.TXTRecordKey.protocolVersion: String(ProtocolInfo.version),
             ])
         )
-    }
-
-    func updateAdvertisement() {
-        guard let listener else { return }
-        if connections.hasAuthorizedSession {
-            guard listener.service != nil else { return }
-            listener.service = nil
-            sessionLog.notice("A device is connected; withdrawn from Bonjour")
-        } else if listener.service == nil {
-            listener.service = bonjourService
-            sessionLog.notice("No devices connected; advertising again")
-        }
     }
 }

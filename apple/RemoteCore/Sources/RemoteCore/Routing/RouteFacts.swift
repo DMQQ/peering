@@ -3,8 +3,8 @@
 struct RouteFacts: Equatable, Sendable {
     /// The phone is on Wi-Fi or wired. A phone sharing its own connection as a hotspot reports cellular.
     var phoneOnLocalNetwork: Bool
-    /// Bonjour lists the Mac right now. The Mac stops advertising while a phone is connected, so a missing listing
-    /// right after a session is expected and not proof the Mac is gone.
+    /// Bonjour lists the Mac right now. A Mac from before 2026-12-13 stops advertising while a phone is connected, so a
+    /// missing listing right after a session is not proof the Mac is gone.
     var macListedOnBonjour: Bool
     /// A LAN address that reached this Mac before.
     var hasRememberedLANAddress: Bool
