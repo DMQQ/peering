@@ -228,3 +228,15 @@ private extension View {
         tint(.white).foregroundStyle(.black).buttonBorderShape(.capsule).controlSize(.large)
     }
 }
+
+#if DEBUG
+#Preview("Locked, same Wi-Fi, no saved password") {
+    MacUnlockSheet(hostID: PreviewMacs.studio.id)
+        .previewEnvironment(.connected(.lan))
+}
+
+#Preview("Locked, over the relay") {
+    MacUnlockSheet(hostID: PreviewMacs.studio.id)
+        .previewEnvironment(.connected(.relay))
+}
+#endif

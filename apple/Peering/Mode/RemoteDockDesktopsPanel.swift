@@ -1,3 +1,4 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
 import UIKit
@@ -80,3 +81,12 @@ struct RemoteDockDesktopsPanel: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Desktops on the Mac") {
+    RemoteDockDesktopsPanel(onClose: {})
+        .frame(height: 240)
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.connected(.lan))
+}
+#endif

@@ -21,3 +21,17 @@ struct RemoteDockTouchField: View {
 final class RemoteDockEngineBox {
     var engine = TrackpadEngine()
 }
+
+#if DEBUG
+#Preview("Two fingers on the pad") {
+    let touch: RemoteDockTouch = {
+        let touch = RemoteDockTouch()
+        touch.points = [CGPoint(x: 90, y: 80), CGPoint(x: 210, y: 140)]
+        return touch
+    }()
+    RemoteDockTouchField(touch: touch, ripple: nil)
+        .frame(height: 220)
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif

@@ -66,3 +66,35 @@ struct ScreenTextChip: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Kinds of text, not yet copied") {
+    VStack(spacing: 8) {
+        ScreenTextChip(item: ScreenTextItem(kind: .code, value: "482913"), isCopied: false, copy: { _ in })
+        ScreenTextChip(item: ScreenTextItem(kind: .link, value: "https://example.com/docs/setup"), isCopied: false, copy: { _ in })
+        ScreenTextChip(item: ScreenTextItem(kind: .email, value: "team@example.com"), isCopied: false, copy: { _ in })
+        ScreenTextChip(item: ScreenTextItem(kind: .path, value: "~/Projects/Peering/apple"), isCopied: false, copy: { _ in })
+        ScreenTextChip(item: ScreenTextItem(kind: .other, value: "v2.4.1", label: "Version"), isCopied: false, copy: { _ in })
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Copied, and a long error") {
+    VStack(spacing: 8) {
+        ScreenTextChip(item: ScreenTextItem(kind: .code, value: "482913"), isCopied: true, copy: { _ in })
+        ScreenTextChip(
+            item: ScreenTextItem(
+                kind: .error,
+                value: "error: Could not find module 'PeeringKit' in the search path, so the build stopped before compiling the remote screen."
+            ),
+            isCopied: false,
+            copy: { _ in }
+        )
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+#endif

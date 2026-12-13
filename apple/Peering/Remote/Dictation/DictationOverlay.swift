@@ -173,3 +173,45 @@ private struct DictationAura: View {
             .accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+#Preview("Before listening starts") {
+    DictationOverlay(dictation: VoiceDictation(), finish: {}, cancel: {})
+        .padding()
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Waveform, live and held") {
+    let levels: [Float] = (0..<32).map { Float(0.15 + 0.85 * abs(sin(Double($0) / 3))) }
+    VStack(spacing: 24) {
+        DictationWaveform(levels: levels, isLive: true)
+            .frame(height: 46)
+        DictationWaveform(levels: levels, isLive: false)
+            .frame(height: 46)
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Notices: denied and dismissed") {
+    VStack(alignment: .leading, spacing: 16) {
+        DictationNotice(denied: true, dismiss: {})
+        DictationNotice(denied: false, dismiss: {})
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Round buttons") {
+    HStack(spacing: 16) {
+        DictationRoundButton(symbol: "xmark", filled: false, label: "Cancel", size: 40, action: {})
+        DictationRoundButton(symbol: "checkmark", filled: true, label: "Done", size: 40, action: {})
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+#endif

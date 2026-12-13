@@ -1,3 +1,4 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
 
@@ -255,3 +256,20 @@ private extension View {
             .animation(reduceMotion ? nil : Motion.arrive.delay(0.06 * Double(index)), value: arrived)
     }
 }
+
+#if DEBUG
+#Preview("Choosing, a Mac nearby") {
+    FirstConnectionScreen(onSkip: {})
+        .previewEnvironment(.macsNearby)
+}
+
+#Preview("Connecting") {
+    FirstConnectionScreen(onSkip: {})
+        .previewEnvironment(.connecting(.lan))
+}
+
+#Preview("Connected") {
+    FirstConnectionScreen(isConnected: true, onSkip: {})
+        .previewEnvironment(.connected(.lan))
+}
+#endif

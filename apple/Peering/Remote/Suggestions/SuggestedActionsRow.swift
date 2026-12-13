@@ -43,3 +43,18 @@ struct SuggestedActionsRow: View {
         model.send(.keyUp(keyCode: action.keyCode, modifiers: action.modifiers))
     }
 }
+
+#if DEBUG
+#Preview("Suggested for Safari") {
+    let model: SessionModel = {
+        let model = SessionModel.preview(.connected(.lan))
+        model.activeSession?.macFocus.frontmostApp = FrontmostApp(name: "Safari", bundleIdentifier: "com.apple.Safari")
+        return model
+    }()
+    SuggestedActionsRow()
+        .environment(model)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif

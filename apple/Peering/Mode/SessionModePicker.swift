@@ -81,3 +81,22 @@ struct SessionModePicker: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#if DEBUG
+#Preview("Three modes, the Mac's screen first") {
+    SessionModePicker(modes: SessionMode.allCases, hostName: "Studio Mac", onChoose: { _ in })
+}
+
+#Preview("Landscape, side by side") {
+    SessionModePicker(modes: SessionMode.allCases, hostName: "Studio Mac", onChoose: { _ in })
+        .previewInterfaceOrientation(.landscapeLeft)
+}
+
+#Preview("Two modes, closable") {
+    SessionModePicker(modes: [.screen, .remote], hostName: "Studio Mac", onChoose: { _ in }, onCancel: {})
+}
+
+#Preview("Long Mac name") {
+    SessionModePicker(modes: SessionMode.allCases, hostName: "Design Team Studio Mac Pro Upstairs", onChoose: { _ in })
+}
+#endif

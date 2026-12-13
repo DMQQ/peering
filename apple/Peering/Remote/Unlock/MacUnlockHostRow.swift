@@ -33,3 +33,26 @@ struct MacUnlockHostRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Same Wi-Fi") {
+    MacUnlockHostRow(name: PreviewMacs.studio.name, route: .sameNetwork)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Over the relay") {
+    MacUnlockHostRow(name: PreviewMacs.studio.name, route: .relay)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Long name") {
+    MacUnlockHostRow(name: "Design Team Studio Mac Pro Upstairs", route: .sameNetwork)
+        .padding()
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif

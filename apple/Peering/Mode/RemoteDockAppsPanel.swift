@@ -97,3 +97,12 @@ struct RemoteDockAppsPanel: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Apps on the Mac") {
+    RemoteDockAppsPanel(hostID: PreviewMacs.studio.id, onClose: {})
+        .frame(height: 320)
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.connected(.lan))
+}
+#endif

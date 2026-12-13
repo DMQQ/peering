@@ -176,3 +176,16 @@ struct RemoteDockView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Relay, shut dock") {
+    RemoteDockView()
+        .previewEnvironment(.connected(.relay))
+}
+
+#Preview("Landscape, side rail") {
+    RemoteDockView()
+        .previewEnvironment(.connected(.relay))
+        .previewInterfaceOrientation(.landscapeLeft)
+}
+#endif

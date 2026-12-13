@@ -46,3 +46,12 @@ struct WelcomeHero: View {
             .scaledToFill()
     }
 }
+
+#if DEBUG
+#Preview {
+    WelcomeHero()
+        .frame(height: 420)
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif

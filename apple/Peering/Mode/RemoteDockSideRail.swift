@@ -22,3 +22,18 @@ struct RemoteDockSideRail: View {
         .background { Color.clear.glassSurface(in: shape) }
     }
 }
+
+#if DEBUG
+#Preview("Apps open") {
+    RemoteDockSideRail(
+        items: RemoteDockItem.all(
+            desktops: (count: 4, current: 2),
+            actions: RemoteDockControlActions(onKeyboard: {}, onDesktops: {}, onApps: {}, onShortcuts: {}, onKey: { _ in })
+        ),
+        openPanel: .apps
+    )
+    .frame(height: 360)
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+#endif

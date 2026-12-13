@@ -87,3 +87,18 @@ struct WelcomeLanding: View {
         arrived = true
     }
 }
+
+#if DEBUG
+#Preview("Landing") {
+    WelcomeLanding(onStart: {}, onSkip: {})
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Landing, compact width") {
+    WelcomeLanding(onStart: {}, onSkip: {})
+        .frame(width: 375)
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif

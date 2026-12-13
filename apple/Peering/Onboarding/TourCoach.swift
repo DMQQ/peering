@@ -233,3 +233,37 @@ private nonisolated struct TourCalloutShape: InsettableShape {
         return path
     }
 }
+
+#if DEBUG
+#Preview("First step, ringed control") {
+    ZStack {
+        ColorPalette.backdrop
+        TourCoach(
+            step: TourStep(target: .connectNearby, title: "Nearby Macs", detail: "Every Mac on this Wi-Fi shows up here, ready to tap."),
+            number: 1,
+            count: 3,
+            hole: CGRect(x: 40, y: 200, width: 310, height: 64),
+            bounds: CGRect(x: 0, y: 0, width: 390, height: 844),
+            onNext: {},
+            onSkip: {}
+        )
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Last step, lower control") {
+    ZStack {
+        ColorPalette.backdrop
+        TourCoach(
+            step: TourStep(target: .connectRemote, title: "Remote from anywhere", detail: "Reach a Mac from another network through the relay."),
+            number: 3,
+            count: 3,
+            hole: CGRect(x: 40, y: 600, width: 310, height: 64),
+            bounds: CGRect(x: 0, y: 0, width: 390, height: 844),
+            onNext: {},
+            onSkip: {}
+        )
+    }
+    .preferredColorScheme(.dark)
+}
+#endif

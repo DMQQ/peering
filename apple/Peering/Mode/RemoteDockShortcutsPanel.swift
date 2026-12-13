@@ -40,3 +40,12 @@ struct RemoteDockShortcutsPanel: View {
         model.send(.keyUp(keyCode: keyCode, modifiers: modifiers))
     }
 }
+
+#if DEBUG
+#Preview("Shortcuts") {
+    RemoteDockShortcutsPanel()
+        .frame(height: 240)
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.connected(.lan))
+}
+#endif

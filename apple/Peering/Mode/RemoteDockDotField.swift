@@ -67,3 +67,22 @@ struct RemoteDockRipple {
     let point: CGPoint
     let start: Date
 }
+
+#if DEBUG
+#Preview("Idle pad") {
+    RemoteDockDotField(touches: [], ripple: nil)
+        .frame(height: 260)
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Two fingers, one ripple") {
+    RemoteDockDotField(
+        touches: [CGPoint(x: 120, y: 110), CGPoint(x: 230, y: 150)],
+        ripple: RemoteDockRipple(point: CGPoint(x: 120, y: 110), start: .now)
+    )
+    .frame(height: 260)
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+#endif

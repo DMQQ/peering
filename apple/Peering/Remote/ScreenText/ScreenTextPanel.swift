@@ -92,3 +92,12 @@ struct ScreenTextPanel: View {
         withAnimation(Motion.tap) { justCopied = item.id }
     }
 }
+
+#if DEBUG
+#Preview("No picture yet") {
+    ScreenTextPanel(onBack: {})
+        .padding()
+        .background(ColorPalette.backdrop)
+        .previewEnvironment(.connected(.lan))
+}
+#endif

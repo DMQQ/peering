@@ -1,3 +1,4 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
 
@@ -146,3 +147,35 @@ struct RemoteDockControls: View {
 private extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
+
+#if DEBUG
+private let previewDockActions = RemoteDockControlActions(
+    onKeyboard: {}, onDesktops: {}, onApps: {}, onShortcuts: {}, onKey: { _ in }
+)
+
+#Preview("Shut, first page") {
+    RemoteDockControls(
+        desktops: (count: 4, current: 2),
+        actions: previewDockActions,
+        openPanel: nil,
+        panel: nil,
+        onClosePanel: {}
+    )
+    .padding()
+    .background(ColorPalette.backdrop)
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Shortcuts panel open") {
+    RemoteDockControls(
+        desktops: nil,
+        actions: previewDockActions,
+        openPanel: .shortcuts,
+        panel: AnyView(RemoteDockShortcutsPanel()),
+        onClosePanel: {}
+    )
+    .padding()
+    .background(ColorPalette.backdrop)
+    .previewEnvironment(.connected(.lan))
+}
+#endif

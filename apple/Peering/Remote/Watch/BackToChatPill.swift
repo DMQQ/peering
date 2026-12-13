@@ -21,3 +21,12 @@ struct BackToChatPill: View {
         .accessibilityLabel(String(localized: "Back to chat"))
     }
 }
+
+#if DEBUG
+#Preview("Over the picture") {
+    BackToChatPill(back: {})
+        .padding(40)
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif

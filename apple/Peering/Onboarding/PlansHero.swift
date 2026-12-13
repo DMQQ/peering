@@ -25,3 +25,12 @@ struct PlansHero: View {
         .clipped()
     }
 }
+
+#if DEBUG
+#Preview {
+    PlansHero()
+        .frame(height: 320)
+        .background(ColorPalette.backdrop)
+        .preferredColorScheme(.dark)
+}
+#endif
