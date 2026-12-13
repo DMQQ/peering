@@ -175,7 +175,7 @@ struct SessionSurface: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
                 keyboardInputBar
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.asymmetric(insertion: .identity, removal: .move(edge: .bottom).combined(with: .opacity)))
             }
         }
         .onChange(of: connectingTrigger, initial: true) { _, _ in updateConnectingSequence() }
@@ -237,9 +237,12 @@ struct SessionSurface: View {
             if openPanel == .sources { stopWatchingSourcePictures() }
         }
         .onChange(of: model.showKeyboard, initial: true) { _, shown in
-            withAnimation(Motion.settle) {
-                showsKeyboardBar = shown
-                if shown { openPanel = nil }
+            if shown {
+                // No animation of its own: the bar sits on the keyboard's safe area, so the keyboard's movement carries it. A spring beside it lagged the keyboard.
+                showsKeyboardBar = true
+                withAnimation(Motion.settle) { openPanel = nil }
+            } else {
+                withAnimation(Motion.settle) { showsKeyboardBar = false }
             }
         }
         .task(id: openPanel) {
