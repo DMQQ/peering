@@ -9,6 +9,7 @@ extension HostServer {
 
     func broadcastNotice(_ payload: NoticePayload) {
         broadcast { $0.sendNotice(payload) }
+        HostTelemetry.video(.noticeSent(HostVideoEvent.NoticeFacts(message: payload.message, code: payload.code)))
     }
 
     func broadcastTextFocus(_ focus: TextFocus) {

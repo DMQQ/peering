@@ -2,6 +2,7 @@ import AVFoundation
 import CoreGraphics
 import CoreMedia
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -14,7 +15,7 @@ extension VideoCoordinator {
         let target = lock.withLock { chosenSource ?? Self.defaultSource }
         let codecIsRight = pipeline.codec == desiredCodec()
         guard lock.withLock({ currentSource }) != target || !codecIsRight else { return }
-        try await startCapture(target)
+        try await startCapture(target, trigger: .attach)
     }
 
     func switchSource(_ source: CaptureSource) async throws {
@@ -25,13 +26,7 @@ extension VideoCoordinator {
             let operation = Task { [weak self] in
                 if let previous { await previous.value }
                 guard let self else { return }
-                guard self.lock.withLock({ !self.audience.isIdle }) else { return }
-                if self.lock.withLock({ self.currentSource }) == source {
-                    self.pipeline.requestKeyframe()
-                    self.onSourceChanged?(source)
-                    return
-                }
-                try await self.startCapture(source)
+                try await self.applySwitch(to: source)
             }
             lifecycleTail = Task { _ = await operation.result }
             return operation
@@ -40,24 +35,52 @@ extension VideoCoordinator {
         do {
             try await operation.value
         } catch {
+            reportSourceRequest(source, outcome: .failed)
                 // A failed choice is forgotten, so the next client does not retry it.
             lock.withLock { if chosenSource == source { chosenSource = currentSource } }
             throw error
         }
     }
 
-    func startCapture(_ source: CaptureSource) async throws {
+    /// On the lifecycle queue. The source already being captured gets a fresh keyframe rather than a rebuild.
+    private func applySwitch(to source: CaptureSource) async throws {
+        guard lock.withLock({ !audience.isIdle }) else {
+            reportSourceRequest(source, outcome: .noAudience)
+            return
+        }
+        guard lock.withLock({ currentSource }) != source else {
+            reportSourceRequest(source, outcome: .alreadyCapturing)
+            pipeline.requestKeyframe()
+            onSourceChanged?(source)
+            return
+        }
+        try await startCapture(source, trigger: .sourceSwitch)
+        reportSourceRequest(source, outcome: .started)
+    }
+
+    func startCapture(_ source: CaptureSource, trigger: HostVideoEvent.Trigger) async throws {
+        let begun = ContinuousClock.now
         // Read under one lock so a pair changed while queued is not split across two streams.
         let (resolution, frameRate) = lock.withLock { (captureResolution, captureFrameRate) }
         // Before the start, because the description it holds belongs to the source being replaced:
         adapter.forget()
         pipeline.useCodec(desiredCodec())
-        try await pipeline.start(
-            source: source,
-            frameRate: frameRate.rawValue,
-            resolution: resolution,
-            budgetKbps: resolutionBudgetKbps
-        )
+        do {
+            try await pipeline.start(
+                source: source,
+                frameRate: frameRate.rawValue,
+                resolution: resolution,
+                budgetKbps: resolutionBudgetKbps
+            )
+        } catch {
+            HostTelemetry.video(.captureFailed(
+                source: HostVideoEvent.SourceFacts(source), trigger: trigger,
+                failure: HostVideoEvent.FailureFacts(error), pipelineEmpty: !pipeline.isCapturing
+            ))
+            throw error
+        }
+        let format = HostVideoEvent.CaptureFormat(resolution: resolution.rawValue, frameRate: frameRate.rawValue, codec: pipeline.codec.rawValue)
+        diagnostics.captureStarted(source, trigger: trigger, begun: begun, format: format)
         lock.withLock { currentSource = source }
         onSourceChanged?(source)
         armWatchdog(source: source)
@@ -94,6 +117,12 @@ extension VideoCoordinator {
         item?.cancel()
     }
 
+    private func reportNoFrames(_ source: CaptureSource, verdict: HostVideoEvent.NoFramesVerdict, stats: CapturePipeline.Statistics) {
+        HostTelemetry.video(.captureNoFrames(
+            source: HostVideoEvent.SourceFacts(source), verdict: verdict, framesDelivered: stats.framesDelivered, idleSamples: stats.idleSamples
+        ))
+    }
+
     func reportNoFrames(source: CaptureSource) {
         let stats = statistics
         let permission = CGPreflightScreenCaptureAccess()
@@ -107,14 +136,17 @@ extension VideoCoordinator {
 
         // Pictureless frames mean a working stream over a still screen, hence ``CaptureEngine`` counts both.
         if stats.idleSamples > 0 && stats.framesDelivered == 0 {
+            reportNoFrames(source, verdict: .stillScreen, stats: stats)
             onStatus?("Capturing \(source.description) · nothing new to send yet")
             return
         }
 
         guard permission else {
+            reportNoFrames(source, verdict: .permissionDenied, stats: stats)
             onFailure?(.screenRecordingDenied)
             return
         }
+        reportNoFrames(source, verdict: .failed, stats: stats)
 
             // Keep the window listed: minimised, hidden and off-Space windows also produce nothing.
 

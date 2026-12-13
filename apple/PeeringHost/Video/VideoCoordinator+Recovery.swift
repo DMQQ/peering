@@ -38,9 +38,11 @@ extension VideoCoordinator {
             return
         case .giveUp(let attempts):
             coordinatorLog.error("capture could not be restored after \(attempts, privacy: .public) tries")
+            HostTelemetry.video(.captureRecovery(step: .gaveUp, cause: cause, attempts: attempts, delay: nil))
             onFailure?(Self.giveUpError(for: error, attempts: attempts))
         case .schedule(let delay, let token):
             coordinatorLog.notice("capture will be rebuilt in \(Int(delay), privacy: .public)s · \(String(describing: cause), privacy: .public)")
+            HostTelemetry.video(.captureRecovery(step: .scheduled, cause: cause, attempts: nil, delay: .seconds(delay)))
             onStatus?("Capture stopped · restarting")
             let task = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(delay))
@@ -66,7 +68,8 @@ extension VideoCoordinator {
         await pipeline.stop()
         let target = lock.withLock { chosenSource ?? currentSource ?? Self.defaultSource }
         do {
-            try await startCapture(target)
+            try await startCapture(target, trigger: .rebuild)
+            HostTelemetry.video(.captureRecovery(step: .rebuilt, cause: nil, attempts: nil, delay: nil))
             HostSessionFacts.shared.noteEncoderRestart()
             pipeline.requestKeyframe()
             if let report = recovery.attemptSucceeded() {
@@ -74,6 +77,7 @@ extension VideoCoordinator {
             }
         } catch {
             coordinatorLog.error("capture rebuild failed: \(String(describing: error), privacy: .public)")
+            HostTelemetry.video(.captureRecovery(step: .rebuildFailed, cause: .startFailed, attempts: nil, delay: nil))
             recover(from: .startFailed, reporting: error as? CaptureError)
         }
     }

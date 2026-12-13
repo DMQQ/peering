@@ -141,7 +141,7 @@ extension HostStatusView {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Share anonymous usage statistics")
                     .font(.subheadline.weight(.medium))
-                Text("Counts of which screens and features are used, and crash reports. Never your screen, files, commands or names, and nothing that identifies you or this Mac.")
+                Text("Counts of which screens and features are used, how the picture and connection behave, and crash reports. Never your screen, files, commands or names, and nothing that identifies you or this Mac.")
                     .hostCaption()
             }
 

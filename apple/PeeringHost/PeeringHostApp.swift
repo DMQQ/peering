@@ -18,7 +18,10 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
             && launchEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
         CaptureHostHooks.install(
             failure: { Analytics.failed($0, in: .capture) },
-            encoderRestarted: { HostSessionFacts.shared.noteEncoderRestart() }
+            encoderRestarted: { HostSessionFacts.shared.noteEncoderRestart() },
+            keyframe: { outcome, source in
+                HostTelemetry.video(.keyframe(outcome: outcome, source: source.map(HostVideoEvent.SourceFacts.init)))
+            }
         )
         menuBar = MenuBarController(model: model, updater: updater)
         PostHogConfiguration.setup()

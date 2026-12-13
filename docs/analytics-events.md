@@ -137,6 +137,26 @@ All carry `app_version`, `app_build`, `os_major` (the Mac's macOS major version)
 | `count` | number of occurrences this event stands for. At most one event per `code` per minute is sent; the rest are counted into the next. |
 | `session_ref` | the most recent open session's tag, when there is one |
 
+### Capture and video diagnostics
+
+What the Mac did with the picture, step by step, so a session the phone saw as black can be read without the Mac's log. Every name and key is spelled once, in `PeeringKit/HostVideoEvent.swift` and `HostVideoEvent+Properties.swift`. Each event name gets at most 12 events a minute; the first one sent after a held stretch carries `held_back`, the number held. All carry `session_ref` while exactly one session is open.
+
+Source facts, on every event about a source: `source_kind` (`display`, `window`, `application`, `mosaic`), `displays` (how many displays are up), and for a display `display_builtin` and `display_main`.
+
+| Event | Properties | When |
+| --- | --- | --- |
+| `host_capture_started` | source facts, `trigger` (`attach`, `sourceSwitch`, `rebuild`), `ms` (how long the start took), `resolution`, `frame_rate`, `codec` | a capture stream started |
+| `host_capture_failed` | source facts, `trigger`, `failure` (`screenRecordingDenied`, `sourceUnavailable`, `catalogUnavailable`, `streamStopped`, `streamFailed`, `encodingFailed`, `recoveryFailed`, `other`), `error_code`, `attempts`, `pipeline_empty` | a start threw. `pipeline_empty` true means it had already torn down the previous capture, so nothing streams now |
+| `host_capture_first_frame` | source facts, `ms` from start to the first encoded frame, `idle_samples` | once per capture |
+| `host_capture_no_frames` | source facts, `verdict` (`stillScreen`, `permissionDenied`, `failed`), `frames_delivered`, `idle_samples` | nothing encoded within 5 s of a start |
+| `host_capture_recovery` | `step` (`scheduled`, `rebuilt`, `rebuildFailed`, `gaveUp`), `cause` (`streamStopped`, `encoderFailed`, `wokeFromSleep`, `displaysChanged`, `startFailed`), `error_code` (a stopped stream's SCStreamError code), `attempts`, `delay_s` | each step of rebuilding a capture that died |
+| `host_capture_stopped` | `reason` (`noViewers`, `pausedByClient`) | the idle stop ran |
+| `host_source_requested` | source facts, `outcome` (`started`, `alreadyCapturing`, `noAudience`, `failed`) | a phone chose a source |
+| `host_video_client` | `change` (`attached`, `waiting`, `described`, `closedAttached`, `closedWaiting`, `paused`, `resumed`), `viewers` (0 or 1: one connection is served at a time), `paused` | a video connection took, waited for, or left the seat. Two `attached` from one phone in a second means a dial race leg replaced the other |
+| `host_keyframe` | source facts when capturing, `outcome` (`noEncoder`, `encodedHeldPicture`, `askedStreamRedraw`) | a keyframe ask that no encoder could answer, or that needed a nudge |
+| `host_notice_sent` | `notice`: a `NoticeCode` such as `capture-recovery-failed`, or `cleared`, or `uncoded` | a notice went to the connected phones |
+| `host_video_health` | source facts, `frames_delivered`, `idle_samples`, `frames_encoded`, `encoder_dropped`, `frames_sent`, `send_dropped`, `dropped_awaiting_keyframe`, `keyframes_sent`, `kbps`, `interval_s`, `transport` (`primary`, `control`) | every minute while a phone is served, counts since the last one |
+
 ## Phone failure events
 
 Each has `reason` from a closed set, usually `stage`, and `error_code` (a POSIX, URL or Cocoa error number) when there is one. `cause` values used as `reason`: `cancelled`, `timedOut`, `offline`, `dnsFailed`, `refused`, `unreachable`, `hostClosed`, `tls`, `denied`, `notFound`, `diskFull`, `unreadable`, `hostReported`, `other`.

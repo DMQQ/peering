@@ -125,6 +125,9 @@ final class CapturePipeline: @unchecked Sendable {
         lock.withLock { source }
     }
 
+    /// False between a stop (or a start that failed after tearing down the old stream) and the next successful start.
+    var isCapturing: Bool { currentSource != nil }
+
     struct Statistics: Sendable, Equatable {
         /// Frames the stream delivered with a picture. Not what the client received: the overlay turns idle samples into frames, so read it alongside `framesEncoded`.
         let framesDelivered: Int

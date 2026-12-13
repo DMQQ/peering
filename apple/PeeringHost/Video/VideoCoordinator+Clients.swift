@@ -30,6 +30,8 @@ extension VideoCoordinator {
         if let config {
             streamer.attach(peer, config: config)
         }
+        reportClientChange(config == nil ? .waiting : .attached)
+        startHeartbeat()
     }
 
     /// A cold connection took seconds to carry a full-rate keyframe, dropping every frame behind it. The governor's first reading replaces this.
@@ -75,6 +77,7 @@ extension VideoCoordinator {
         // Only if this connection is the one being served. See `detach(ifAttachedTo:)`.
         _ = streamer.detach(ifAttachedTo: attached)
         coordinatorLog.notice("video paused by the client · its session stays up")
+        reportClientChange(.paused)
     }
 
     func resumeVideo(clientKey: Data?) {
@@ -82,6 +85,7 @@ extension VideoCoordinator {
             audience.newestPaused { $0.peerPublicKey == clientKey }
         }
         guard let resumed else { return }
+        reportClientChange(.resumed)
         serve(resumed)
     }
 
@@ -105,8 +109,10 @@ extension VideoCoordinator {
             // Only if this connection is the one being served. See `detach(ifAttachedTo:)`.
             _ = streamer.detach(ifAttachedTo: peer)
             coordinatorLog.notice("video client disconnected")
+            reportClientChange(.closedAttached)
         case .waiting:
             coordinatorLog.notice("waiting video client disconnected")
+            reportClientChange(.closedWaiting)
         case .unrelated, .paused:
             break
         }
@@ -182,6 +188,7 @@ extension VideoCoordinator {
                 let reason: LocalizedStringResource = paused
                     ? "Capture stopped · paused by the client"
                     : "Capture stopped · no video clients"
+                HostTelemetry.video(.captureStopped(paused ? .pausedByClient : .noViewers))
                 self.onStatus?(reason)
                 coordinatorLog.notice("\(reason.englishText, privacy: .public)")
             }

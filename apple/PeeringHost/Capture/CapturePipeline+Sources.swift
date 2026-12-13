@@ -121,12 +121,16 @@ extension CapturePipeline {
 
     /// Forces the next frame to be a keyframe without waiting for the interval or tearing the session down.
     func requestKeyframe() {
-        let encoder = lock.withLock { () -> VideoEncoder? in
+        let (encoder, source) = lock.withLock { () -> (VideoEncoder?, CaptureSource?) in
             awaitsKeyframe = true
             keyframeWait.asked(at: .now)
-            return self.encoder
+            return (self.encoder, self.source)
         }
-        encoder?.requestKeyframe()
+        if let encoder {
+            encoder.requestKeyframe()
+        } else {
+            CaptureHostHooks.reportKeyframe(.noEncoder, source: source)
+        }
         Task { [weak self] in
             try? await Task.sleep(for: KeyframeWait.nudgeAfter)
             self?.nudgeIfStillWaiting()
@@ -141,11 +145,14 @@ extension CapturePipeline {
         }
         guard let engine else { return }
         // Asking the stream to redraw took 1.5 s after a desktop switch, freezing every phone meanwhile. The held picture is current and encodes now.
+        let source = currentSource
         if idleRefresh.repeatNow() {
             pipelineLog.notice("no frame yet for the requested keyframe; encoding the held picture")
+            CaptureHostHooks.reportKeyframe(.encodedHeldPicture, source: source)
             return
         }
         pipelineLog.notice("no frame yet for the requested keyframe; asking the capture for a fresh one")
+        CaptureHostHooks.reportKeyframe(.askedStreamRedraw, source: source)
         engine.refreshFrame()
     }
 

@@ -53,6 +53,8 @@ final class VideoCoordinator: @unchecked Sendable {
     /// Fires if capture starts and then produces nothing at all.
     var watchdog: DispatchWorkItem?
 
+    let diagnostics = CaptureDiagnostics()
+
     var pendingCatalogPush: Task<Void, Never>?
 
     /// When the last one went out, so a burst cannot become a storm. See ``refreshCatalog()``.
@@ -216,6 +218,7 @@ final class VideoCoordinator: @unchecked Sendable {
     /// On VideoToolbox's thread.
     func deliver(_ encoded: EncodedFrame, source: CaptureSource) {
         cancelWatchdog()
+        diagnostics.frameDelivered(from: source) { statistics.idleSamples }
         if recovery.frameDelivered() { onCaptureRestored?() }
 
         let prepared = adapter.adopt(encoded, sourceID: source.stableID)
@@ -224,6 +227,7 @@ final class VideoCoordinator: @unchecked Sendable {
             let pending = lock.withLock { audience.described() }
             if let pending {
                 streamer.attach(pending, config: config)
+                reportClientChange(.described)
             } else if streamer.isAttached {
                 streamer.updateConfig(config)
             }
