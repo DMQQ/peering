@@ -22,7 +22,7 @@ struct RemotePairingSheet: View {
         VStack(spacing: 0) {
             header
                 .padding(.bottom, 24)
-            TextField("Paste or type the device ID", text: $identifier, axis: .vertical)
+            TextField("Paste or type the device ID", text: $identifier, prompt: Text("Paste or type the device ID").foregroundStyle(ColorPalette.onGlassTertiary), axis: .vertical)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.asciiCapable)
@@ -50,7 +50,7 @@ struct RemotePairingSheet: View {
             if let warning {
                 Text(warning)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ColorPalette.onGlassSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
@@ -101,7 +101,7 @@ struct RemotePairingSheet: View {
                 .font(.title3.weight(.semibold))
             Text(footer)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ColorPalette.onGlassSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

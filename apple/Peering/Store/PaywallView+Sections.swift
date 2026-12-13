@@ -22,7 +22,7 @@ extension PaywallView {
                 // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
                 Text(reason.detail(for: store.access.plan ?? .free))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ColorPalette.onGlassSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -91,7 +91,7 @@ extension PaywallView {
                 if awaitingApproval {
                     Text("Waiting for approval. This plan starts as soon as whoever has to approve it does, and nothing is charged until then.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ColorPalette.onGlassSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -115,7 +115,7 @@ extension PaywallView {
 
             Text("The App Store returned no products for this app. If you have subscribed before, restoring should bring it back. Otherwise it is usually temporary.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ColorPalette.onGlassSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -133,7 +133,7 @@ extension PaywallView {
             if let note = restoreNote ?? store.purchaseError {
                 Text(note)
                     .font(.caption)
-                    .foregroundStyle(store.purchaseError == nil ? .secondary : ColorPalette.danger)
+                    .foregroundStyle(store.purchaseError == nil ? ColorPalette.onGlassSecondary : ColorPalette.danger)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -143,7 +143,7 @@ extension PaywallView {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(ColorPalette.onGlassTertiary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
         }
@@ -167,7 +167,7 @@ extension PaywallView {
             Link("Terms of Use", destination: Legal.terms)
         }
         .font(.caption2)
-        // Brightness, not the accent (which means "on"). `.secondary` because `.tertiary` was invisible here.
-        .foregroundStyle(.secondary)
+        // Brightness, not the accent (which means "on").
+        .foregroundStyle(ColorPalette.onGlassSecondary)
     }
 }

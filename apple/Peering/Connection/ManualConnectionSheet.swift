@@ -51,7 +51,7 @@ struct ManualConnectionSheet: View {
                 .font(.title3.weight(.semibold))
             Text(String(localized: "For a network where your Mac does not show up under Nearby. The address is in Peering on the Mac."))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ColorPalette.onGlassSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -59,7 +59,7 @@ struct ManualConnectionSheet: View {
     }
 
     private func field(_ title: LocalizedStringKey, text: Binding<String>, keyboard: UIKeyboardType) -> some View {
-        TextField(title, text: text)
+        TextField(title, text: text, prompt: Text(title).foregroundStyle(ColorPalette.onGlassTertiary))
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .keyboardType(keyboard)

@@ -118,6 +118,9 @@ enum ColorPalette {
     /// Heavy on purpose: the backdrop is a picture that can be anything, and a thin frost over a blank document lands within points of ``ink``. The one number to turn if the fallback reads wrong.
     static let glassTint = backdrop.opacity(0.70)
     static let glassBlackTint = Color.black.opacity(0.25)
+    /// Supporting text on a glass sheet: the system's secondary and tertiary greys sink into the dark glass behind them.
+    static let onGlassSecondary = Color.white.opacity(0.78)
+    static let onGlassTertiary = Color.white.opacity(0.6)
 
     static func reading(_ milliseconds: Double) -> Color {
         // Hue rather than brightness, the one break from the palette's rule: three shades of white at arm's length are one shade.

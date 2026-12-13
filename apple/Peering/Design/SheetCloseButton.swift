@@ -8,7 +8,7 @@ struct SheetCloseButton: View {
         Button { dismiss() } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ColorPalette.onGlassSecondary)
                 .frame(width: 30, height: 30)
                 .background(.quaternary, in: Circle())
         }

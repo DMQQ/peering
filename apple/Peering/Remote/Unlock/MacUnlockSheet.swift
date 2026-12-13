@@ -34,7 +34,7 @@ struct MacUnlockSheet: View {
             if let failure {
                 Text(failure)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ColorPalette.onGlassSecondary)
                     .multilineTextAlignment(.center)
             }
             VStack(spacing: 6) {
@@ -42,7 +42,7 @@ struct MacUnlockSheet: View {
                 if !isEnteringPassword {
                     Button(String(localized: "Type password")) { startEntering() }
                         .font(.body.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ColorPalette.onGlassSecondary)
                         .frame(height: 40)
                 }
             }
