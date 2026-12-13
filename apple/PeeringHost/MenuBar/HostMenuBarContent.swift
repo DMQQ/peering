@@ -22,6 +22,7 @@ struct HostMenuBarContent: View {
                 if !model.connectedClients.isEmpty {
                     devicesCard
                 }
+                fileSendNoticeWithoutPhone
                 awakeCard
                 resourcesRow
             }
@@ -32,5 +33,6 @@ struct HostMenuBarContent: View {
         .frame(width: 320)
         .animation(HostMotion.state, value: model.connectedClients.count)
         .animation(HostMotion.state, value: updater.availableVersion)
+        .animation(HostMotion.state, value: model.fileSendOutcome)
     }
 }

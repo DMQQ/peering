@@ -50,6 +50,12 @@ extension HostSession {
         connection.send(Frame(kind: .wallpaper, payload: jpeg))
     }
 
+    /// A client that did not ask for it fails on the unknown kind.
+    func sendFileOffer(_ offer: FileOffer) {
+        guard isAuthorized, clientAcceptsFileOffers else { return }
+        send(MessageKind.fileOffer, offer)
+    }
+
     func sendFieldState(_ state: FieldState) {
         guard isAuthorized else { return }
         send(MessageKind.fieldState, state)

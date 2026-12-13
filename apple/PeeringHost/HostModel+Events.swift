@@ -22,10 +22,10 @@ extension HostModel {
             status = .idle
             record("Stopped listening")
 
-        case .clientConnected(let clientID, let clientName, let viaRelay, let detail):
+        case .clientConnected(let clientID, let clientName, let viaRelay, let acceptsFileOffers, let detail):
             if !isConnected(clientID) {
                 connectedClients.append(
-                    ConnectedClient(id: clientID, name: clientName, since: Date(), viaRelay: viaRelay)
+                    ConnectedClient(id: clientID, name: clientName, since: Date(), viaRelay: viaRelay, acceptsFileOffers: acceptsFileOffers)
                 )
             }
             // Recorded first so the name outlives the connection; assigned because a client may rename itself.

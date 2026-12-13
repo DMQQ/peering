@@ -87,6 +87,7 @@ extension HostMenuBarContent {
                                 .foregroundStyle(Color.secondary)
                         }
                     }
+                    fileSendRow
             }
         }
         .transition(.opacity.combined(with: .move(edge: .top)))

@@ -7,6 +7,7 @@ import SwiftUI
 final class MenuBarController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
+    private var dropTarget: StatusItemDropTarget?
 
     init(model: HostModel, updater: Updater) {
         super.init()
@@ -30,6 +31,16 @@ final class MenuBarController: NSObject {
         ])
         // The button has no intrinsic size of its own, so a variable length would collapse.
         statusItem.length = label.fittingSize.width + 8
+
+        // The popover opens on a drop so the person sees what became of it.
+        let target = StatusItemDropTarget(button: button) { [weak self, model] urls in
+            self?.reveal()
+            Task { await model.sendToPhone(urls, via: .drop) }
+        }
+        dropTarget = target
+        if !target.attach() {
+            DispatchQueue.main.async { _ = target.attach() }
+        }
     }
 
     private func configurePopover(model: HostModel, updater: Updater) {
@@ -49,7 +60,19 @@ final class MenuBarController: NSObject {
     @objc private func toggle() {
         if popover.isShown {
             popover.performClose(nil)
-        } else if let button = statusItem.button, button.window != nil {
+        } else {
+            show()
+        }
+    }
+
+    /// Opens the popover if it is shut, to show the result of something done from outside it.
+    func reveal() {
+        guard !popover.isShown else { return }
+        show()
+    }
+
+    private func show() {
+        if let button = statusItem.button, button.window != nil {
             // An accessory app is not active when its status item is clicked, and an inactive app's popover never becomes key, so text fields would not take focus.
             NSApp.activate(ignoringOtherApps: true)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)

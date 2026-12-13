@@ -5,7 +5,7 @@ enum HostEvent: Sendable {
     case listening(port: UInt16)
     case stopped
 
-    case clientConnected(clientID: String, clientName: String, viaRelay: Bool, detail: String)
+    case clientConnected(clientID: String, clientName: String, viaRelay: Bool, acceptsFileOffers: Bool, detail: String)
     case clientDisconnected(clientID: String, clientName: String)
 
     /// The six digits to show the user. Present only during a first pairing. The session id says which connection the prompt belongs to, since a name is not an identity.
@@ -48,6 +48,8 @@ struct ConnectedClient: Identifiable, Sendable, Equatable {
     let name: String
     let since: Date
     let viaRelay: Bool
+    /// A build from before file offers would fail on the message, so nothing is sent to it. See ``FileSendAvailability``.
+    let acceptsFileOffers: Bool
 
     /// Elapsed time since this device attached, for both the window and the menu bar.
     func elapsedDescription(now: Date = Date()) -> String {

@@ -44,6 +44,11 @@ enum Analytics {
         send(event.rawValue, [:])
     }
 
+    /// How a send to the phone began, how many items went and how many were refused.
+    static func filesSent(via origin: String, sent: Int, refused: Int) {
+        send("host_files_sent", ["via": origin, "sent": String(sent), "refused": String(refused)])
+    }
+
     static func settingChanged(_ name: String, to value: String) {
         send("setting_changed", ["setting": name, "value": value])
     }

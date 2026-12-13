@@ -42,6 +42,21 @@ final class HostModel {
     /// Long enough to read the device's name; it was once never cleared, and "Device paired" stayed in the window for good.
     static let pairingOutcomeShownFor: Duration = .seconds(8)
 
+    /// The last send to the phone, for the menu bar to say; set through ``showFileSendOutcome(_:)``, which takes it down again.
+    private(set) var fileSendOutcome: FileSendOutcome?
+    private var fileSendOutcomeTask: Task<Void, Never>?
+    static let fileSendOutcomeShownFor: Duration = .seconds(6)
+
+    func showFileSendOutcome(_ outcome: FileSendOutcome) {
+        fileSendOutcome = outcome
+        fileSendOutcomeTask?.cancel()
+        fileSendOutcomeTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.fileSendOutcomeShownFor)
+            guard !Task.isCancelled else { return }
+            self?.fileSendOutcome = nil
+        }
+    }
+
     /// A newer outcome replaces the one showing and restarts the time.
     func showPairingOutcome(_ outcome: PairingOutcome) {
         lastOutcome = outcome

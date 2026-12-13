@@ -8,6 +8,7 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
     let model = HostModel()
     let updater = Updater()
     private var menuBar: MenuBarController?
+    private var fileSendService: FileSendService?
 
     /// Read at launch, while the event that started the app is still the current one.
     private var launchedAtLogin = false
@@ -23,7 +24,15 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
                 HostTelemetry.video(.keyframe(outcome: outcome, source: source.map(HostVideoEvent.SourceFacts.init)))
             }
         )
-        menuBar = MenuBarController(model: model, updater: updater)
+        let menuBar = MenuBarController(model: model, updater: updater)
+        self.menuBar = menuBar
+        let service = FileSendService { [weak menuBar, model] urls in
+            menuBar?.reveal()
+            Task { await model.sendToPhone(urls, via: .service) }
+        }
+        fileSendService = service
+        NSApp.servicesProvider = service
+        NSUpdateDynamicServices()
         PostHogConfiguration.setup()
         Analytics.observeSettings()
         Analytics.hostLaunched()

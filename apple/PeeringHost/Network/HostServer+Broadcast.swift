@@ -24,6 +24,11 @@ extension HostServer {
         broadcast { $0.sendFieldState(state) }
     }
 
+    /// Each session sends only if its phone accepts offers; there is one phone at a time.
+    func offerFiles(_ offers: [FileOffer]) {
+        broadcast { session in offers.forEach(session.sendFileOffer) }
+    }
+
     func broadcastPointer(_ point: NormalizedPoint) {
         broadcast { $0.sendPointer(point) }
     }

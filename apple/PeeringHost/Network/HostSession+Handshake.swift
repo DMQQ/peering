@@ -116,6 +116,7 @@ extension HostSession {
             clientID: clientID,
             clientName: clientName,
             viaRelay: arrivedThroughRelay,
+            acceptsFileOffers: hello.acceptsFileOffers == true,
             detail: "\(connection.negotiatedTLSVersion) · \(presentedKey.count)-byte key"
         ))
     }
@@ -127,6 +128,7 @@ extension HostSession {
         clientSupportsFrontmostApp = hello.supportsFrontmostApp == true
         clientReadsAgentThinking = hello.readsAgentThinking == true
         clientReadsWallpaper = hello.readsWallpaper == true
+        clientAcceptsFileOffers = hello.acceptsFileOffers == true
     }
 
     /// What this Mac says about itself, and which optional features it will answer.
