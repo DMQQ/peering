@@ -92,7 +92,7 @@ struct KeyStrip: View {
                         sendKey(shortcut.action.keyCode, shortcut.action.modifiers)
                     }
                 }
-                .task(id: model.suggestionContext) {
+                .task(id: model.suggestionContext?.cacheKey) {
                     if let context = model.suggestionContext { await ActionSuggester.shared.refresh(context) }
                 }
             case .functionKeys:

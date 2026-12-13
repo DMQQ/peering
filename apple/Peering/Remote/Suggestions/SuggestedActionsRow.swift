@@ -33,7 +33,8 @@ struct SuggestedActionsRow: View {
             .padding(.bottom, 10)
             .overlay(alignment: .bottom) { Hairline() }
             .padding(.bottom, 4)
-            .task(id: context) { await ActionSuggester.shared.refresh(context) }
+            // Keyed on the cache key, not the context: a title that ticks restarted the wait each time, so the model was never asked.
+            .task(id: context.cacheKey) { await ActionSuggester.shared.refresh(context) }
         }
     }
 

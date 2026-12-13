@@ -16,14 +16,14 @@ final class ActionSuggester {
     private static let settleTime: Duration = .milliseconds(600)
     private static let timeLimit: Duration = .seconds(3)
 
-    private var answers: [String: [SuggestedAction]] = [:]
+    private var memory = ActionSuggestionMemory()
 
     static var isEnabled: Bool {
         UserDefaults.standard.object(forKey: PreferenceKeys.suggestsActions) as? Bool ?? true
     }
 
     func suggestions(for context: ActionSuggestionContext) -> [SuggestedAction] {
-        answers[context.cacheKey] ?? ActionSuggestionRanking.fallback(for: context)
+        memory.suggestions(for: context)
     }
 
     /// The fixed ranking as if no field had focus, so it does not change while typing.
@@ -35,14 +35,14 @@ final class ActionSuggester {
 
     /// Call from `.task(id:)`: a switch away cancels the wait, so only an app that stays frontmost reaches the model.
     func refresh(_ context: ActionSuggestionContext) async {
-        guard Self.isEnabled, OnDeviceModel.isAvailable, answers[context.cacheKey] == nil else { return }
+        guard Self.isEnabled, OnDeviceModel.isAvailable, !memory.hasAnswer(for: context) else { return }
         do { try await Task.sleep(for: Self.settleTime) } catch { return }
         let offered = SuggestedActionCatalog.offered(forBundleID: context.bundleID)
         guard let ids = await Self.askModel(context.prompt(offering: offered)) else { return }
         let accepted = ActionSuggestionRanking.accepted(ids, offered: offered)
         suggestionLog.debug("suggested \(accepted.count) of \(ids.count) for \(context.windowTitle ?? "", privacy: .private)")
         guard !accepted.isEmpty else { return }
-        answers[context.cacheKey] = accepted
+        memory.remember(accepted, for: context)
     }
 
     private static func askModel(_ prompt: String) async -> [String]? {

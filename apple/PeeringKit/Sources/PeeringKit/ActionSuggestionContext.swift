@@ -16,15 +16,21 @@ public struct ActionSuggestionContext: Sendable, Hashable {
         self.isTyping = isTyping
     }
 
-    /// Titles that differ only in counts or a document name past the first words share an answer, so a ticking unread count does not ask again.
+    /// Titles that differ only in counts, symbols or a document name past the first words share an answer, so a ticking unread count
+    /// or a terminal's spinner glyph does not ask again.
     public var cacheKey: String {
         let coarseTitle = (windowTitle ?? "")
             .lowercased()
-            .filter { !$0.isNumber }
+            .filter { $0.isLetter || $0.isWhitespace }
             .split(whereSeparator: \.isWhitespace)
-            .prefix(3)
+            .prefix(2)
             .joined(separator: " ")
         return [bundleID ?? applicationName, coarseTitle, isTyping ? "typing" : "idle"].joined(separator: "|")
+    }
+
+    /// The app and whether it is typed into, without the window: what a remembered answer still fits.
+    public var applicationKey: String {
+        [bundleID ?? applicationName, isTyping ? "typing" : "idle"].joined(separator: "|")
     }
 
     public static let instructions = """
