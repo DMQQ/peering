@@ -65,6 +65,7 @@ struct SessionSurface: View {
     @State var statusBarCollapseTask: Task<Void, Never>?
     /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once first.
     @State var confirmsQuitApplication = false
+    @State var showsMacFilePicker = false
 
     @State var speedBadge: String?
     @State var pointerPadSize = CGSize.zero
@@ -153,6 +154,7 @@ struct SessionSurface: View {
         // The keyboard must not resize the picture: a shrinking view moves every control being aimed at.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .macUnlockSheet()
+        .macFilePicker(isPresented: $showsMacFilePicker)
         #if DEBUG
         .onChange(of: model.frameArrived > 0, initial: true) { _, arrived in if arrived { applySeededViewport() } }
         #endif

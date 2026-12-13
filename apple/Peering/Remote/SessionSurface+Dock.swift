@@ -164,6 +164,7 @@ extension SessionSurface {
         case .shortcuts: shortcutsButton
         case .trackpad: trackpadButton
         case .clipboard: clipboardButton
+        case .files: filesButton
         case .escape: escapeButton
         case .tab: tabButton
         case .settings: settingsButton

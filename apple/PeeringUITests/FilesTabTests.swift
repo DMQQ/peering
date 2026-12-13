@@ -24,7 +24,9 @@ final class FilesTabTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "The home folder should be listed:\n\(app.debugDescription)")
         snap(app, "2-files-home")
-        XCTAssertTrue(app.staticTexts["/Users/demo"].exists, "The bar should name the folder Files opened in:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Home"].exists, "The top bar should name the folder Files opened in:\n\(app.debugDescription)")
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'rw'")).firstMatch.exists, "Permission bits are a developer's detail and should not be shown")
+        XCTAssertFalse(app.staticTexts[".."].exists, "The way up is the back button at the top, not a terminal's `..` row")
     }
 
     @MainActor
@@ -74,15 +76,16 @@ extension FilesTabTests {
         documents.tap()
 
         XCTAssertTrue(app.staticTexts["orders-service"].waitForExistence(timeout: 5), "The folder's own listing should replace the list:\n\(app.debugDescription)")
-        XCTAssertTrue(app.staticTexts["/Users/demo/Documents"].exists, "The bar should name the folder it moved to:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Documents"].exists, "The top bar should name the folder it moved to:\n\(app.debugDescription)")
         XCTAssertTrue(app.buttons["Files"].exists, "A folder opens in the hub's own tab: no page should have been pushed over it.")
         snap(app, "6-files-in-place")
 
-        let up = app.staticTexts[".."]
-        XCTAssertTrue(up.waitForExistence(timeout: 3), "A folder below home should offer a way up:\n\(app.debugDescription)")
-        up.tap()
-        XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "Going up should list the home folder again:\n\(app.debugDescription)")
-        XCTAssertTrue(app.staticTexts["/Users/demo"].exists, "The bar should name the folder it came back to.")
+        let back = app.buttons["Back to Home"]
+        XCTAssertTrue(back.waitForExistence(timeout: 3), "A folder below home should offer a way back at the top:\n\(app.debugDescription)")
+        back.tap()
+        XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "Going back should list the home folder again:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Home"].exists, "The top bar should name the folder it came back to.")
+        XCTAssertFalse(app.buttons["Back to Home"].exists, "Home is as far up as the browser goes")
 
         documents.tap()
         let readme = app.staticTexts["README.md"]

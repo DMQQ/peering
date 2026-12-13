@@ -71,6 +71,12 @@ extension SessionSurface {
         }
     }
 
+    var filesButton: some View {
+        RailButton(icon: "arrow.down.doc", label: String(localized: "Get file"), selected: showsMacFilePicker) {
+            showsMacFilePicker = true
+        }
+    }
+
     var escapeButton: some View {
         RailButton(icon: "escape", label: "Esc") { sendKey(keyCode: 53) }
     }

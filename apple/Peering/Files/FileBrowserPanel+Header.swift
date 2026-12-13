@@ -51,7 +51,7 @@ extension FileBrowserPanel {
         FolderBrowserBar(
             prompt: String(localized: "Search this folder"),
             // Without breadcrumbs nothing else says where the browser opened.
-            location: showsBreadcrumbs ? nil : path,
+            location: showsBreadcrumbs || !showsTechnicalDetail ? nil : path,
             query: $query,
             showsHidden: Binding(get: { showsHidden }, set: { _ in onToggleHidden?() }),
             searchFocused: $searchFocused

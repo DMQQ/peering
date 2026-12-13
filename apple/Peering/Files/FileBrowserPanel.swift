@@ -18,6 +18,9 @@ struct FileBrowserPanel: View {
     /// False where the screen puts the path in its navigation title.
     var showsBreadcrumbs = true
 
+    /// Permission bits, `..` and the raw path are a developer's view; the Mac's Files screens are for everyone and show what Finder would.
+    var showsTechnicalDetail = true
+
     /// Supplied by whoever answers the callbacks: on the Mac a slow read is usually a permission prompt, on a server the network.
     /// `var` rather than `let` for the default: a `let` with an initial value is not part of the memberwise initialiser.
     var waitingHint: String? = nil
@@ -167,11 +170,11 @@ struct FileBrowserPanel: View {
                 .clipped()
                 // Over the list rather than below it, so rows scroll under the field as on the other screens.
                 .safeAreaInset(edge: .bottom, spacing: 0) {
+                    // No band behind it: the field and its buttons are glass and float over the rows.
                     VStack(spacing: 0) {
                         aboveSearch
                         bottomBar
                     }
-                    .reviewBottomBackdrop()
                 }
                 .confirmationDialog(
                     deleteTitle,

@@ -61,7 +61,7 @@ extension FileBrowserPanel {
     /// The `..` row above a state that replaces the list, so an empty or unreadable folder is not a dead end.
     func leavable<State: View>(@ViewBuilder _ state: () -> State) -> some View {
         VStack(spacing: 0) {
-            if let parent {
+            if let parent = upRowParent {
                 upRow(parent)
                 Controls.divider
             }
@@ -124,7 +124,7 @@ extension FileBrowserPanel {
             // Lazy: a listing can be two thousand rows.
             LazyVStack(spacing: 0) {
                 // `..` rather than the parent's name, as a terminal calls up one level.
-                if let parent {
+                if let parent = upRowParent {
                     upRow(parent)
                     if !entries.isEmpty { Controls.divider }
                 }
@@ -248,31 +248,6 @@ extension FileBrowserPanel {
         guard let path, path.hasPrefix("/"), path != floor else { return nil }
         let up = (path as NSString).deletingLastPathComponent
         return up == path ? nil : up
-    }
-
-    /// The mode bits, size and date, as `ls -l` orders them; the mode bits are terminal output so they use the terminal's face. A symlink says what it is, since its size is the length of its path. The `ls` fallback has neither mode nor size, so it gets no invented numbers.
-    func detail(for entry: RemoteDirectoryEntry) -> Text {
-        guard !entry.permissions.isEmpty else {
-            let word = entry.isSymlink ? String(localized: "Symbolic link") : (entry.isDirectory ? String(localized: "Folder") : String(localized: "File"))
-            return Text(word).font(.caption)
-        }
-
-        var parts: [String] = []
-        if entry.isSymlink {
-            parts.append(String(localized: "Symbolic link"))
-        } else {
-            // The empty file is named, not counted: every `byteCount` option answers zero as "Zero kB".
-            parts.append(entry.size == 0 ? String(localized: "Zero bytes") : entry.size.formatted(.byteCount(style: .file)))
-        }
-        if let modified = entry.modified {
-            parts.append(modified.formatted(date: .abbreviated, time: .omitted))
-        }
-
-        // Fonts are set on each run: a `.font` on the concatenation would lose the difference between the two faces.
-        return Text(entry.permissions)
-            .font(.system(size: 11, design: .monospaced))
-            + Text(" · " + parts.joined(separator: " · "))
-                .font(.caption)
     }
 
     /// Hidden means a leading dot, as the shell obeys; the Finder's hidden flag does not cross the wire. The filter goes second so it narrows what is on screen. One predicate serves the check and the list, so they cannot disagree about whether a folder looks empty.

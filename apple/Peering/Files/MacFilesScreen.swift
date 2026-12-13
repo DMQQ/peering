@@ -12,6 +12,8 @@ struct MacFilesScreen: View {
     var push: ((String) -> Void)?
     let close: () -> Void
     let preview: (String) -> Void
+    /// Choosing something to bring to this phone: a file is saved rather than previewed, and nothing on the Mac can be made, renamed, deleted or uploaded to.
+    var picksToSave = false
 
     @Environment(SessionModel.self) var model
 
@@ -81,6 +83,17 @@ struct MacFilesScreen: View {
     @ViewBuilder
     private func content(_ id: UUID) -> some View {
         VStack(spacing: 0) {
+            if embedded {
+                FolderTopBar(path: shownPath, floor: floor) { navigate(to: $0, in: id) }
+            }
+            if picksToSave {
+                Text("Tap a file to save it to this iPhone. Touch and hold a folder to save it as a zip.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+            }
             FileBrowserPanel(
                 path: model.browserPath,
                 directory: model.directory(shownPath, sessionID: id),
@@ -91,6 +104,7 @@ struct MacFilesScreen: View {
                 showsHidden: showsHiddenFiles,
                 onToggleHidden: { showsHiddenFiles.toggle() },
                 showsBreadcrumbs: false,
+                showsTechnicalDetail: false,
                 // The Mac blocks inside the listing call while macOS shows a Files-and-Folders prompt, and nothing of that reaches this phone, so the wait says what it is probably waiting for.
                 waitingHint: String(localized: "Your Mac is probably asking whether Peering may open this folder. That is a normal macOS question, asked once per folder. Choose Allow on the Mac and the list appears here. Peering only reads folders you open from here."),
                 progress: model.downloadProgress(sessionID: id) ?? model.folderProgress(sessionID: id),
@@ -103,8 +117,8 @@ struct MacFilesScreen: View {
                     model.clearTransferFailures(sessionID: id)
                     model.listDirectory(shownPath, sessionID: id)
                 },
-                onUpload: { model.uploadFile($0, sessionID: id) },
-                onUploadItems: { model.uploadItems($0, sessionID: id) },
+                onUpload: picksToSave ? nil : { model.uploadFile($0, sessionID: id) },
+                onUploadItems: picksToSave ? nil : { model.uploadItems($0, sessionID: id) },
                 onDownload: { entry in
                     let target = childPath(entry.name, of: shownPath)
                     if entry.isDirectory {
@@ -113,7 +127,7 @@ struct MacFilesScreen: View {
                         model.downloadFile(target, sessionID: id)
                     }
                 },
-                onUploadInto: { model.uploadItems($0, toFolder: $1, sessionID: id) },
+                onUploadInto: picksToSave ? nil : { model.uploadItems($0, toFolder: $1, sessionID: id) },
                 onRun: nil,
                 deleteHint: String(localized: "It can be put back from the Trash on your Mac."),
                 onCreate: canMake
@@ -131,7 +145,7 @@ struct MacFilesScreen: View {
         }
     }
 
-    private var canMake: Bool { shownPath != nil }
+    private var canMake: Bool { shownPath != nil && !picksToSave }
 
     private var folder: String { shownPath ?? "" }
 
@@ -139,6 +153,8 @@ struct MacFilesScreen: View {
         let path = childPath(entry.name, of: shownPath)
         if entry.isDirectory {
             navigate(to: path, in: id)
+        } else if picksToSave {
+            model.downloadFile(path, sessionID: id)
         } else {
             preview(path)
         }
@@ -167,7 +183,7 @@ private struct PushedFolderChrome: ViewModifier {
     func body(content: Content) -> some View {
         if enabled {
             content
-                .navigationTitle(path.map { $0 == "/" ? "/" : ($0 as NSString).lastPathComponent } ?? String(localized: "Files"))
+                .navigationTitle(FolderTopBar.title(of: path, floor: floor))
                 .navigationBarTitleDisplayMode(.inline)
                 .ancestorsMenu(of: path, floor: floor) { push($0) }
                 .folderBackButton(of: path, floor: floor) { push($0) }

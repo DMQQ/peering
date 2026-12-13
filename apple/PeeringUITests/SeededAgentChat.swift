@@ -22,6 +22,8 @@ enum SeededAgentChat {
             "-Peering.seedAgentScenario", scenario,
             "-Peering.developerPlanOverride", plan,
             "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
+            // Files reopens where it was last, which a previous test may have moved; every test starts at home.
+            "-Peering.lastFilesFolders", "{}",
         ] + extraArguments
         app.launch()
         return app

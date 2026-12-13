@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 enum DockControl: String, CaseIterable, Identifiable {
-    case sources, keys, trackpad, clipboard, shortcuts, tab
+    case sources, keys, trackpad, clipboard, files, shortcuts, tab
     case left, up, down, right, delete
     case escape, mode, settings
 

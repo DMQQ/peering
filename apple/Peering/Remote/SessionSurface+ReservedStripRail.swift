@@ -39,12 +39,13 @@ extension SessionSurface {
             gap: ChromeMetrics.buttonGap,
             padding: ChromeMetrics.railPadding
         )
-        let fixed = sideways ? 0 : 6
+        let fixed = sideways ? 0 : 7
         let shown = ChromeCapacity.optionalCounts(capacity: capacity, fixed: fixed, groups: [quickActions.count, 1, 1, DockControl.navigation.count])
         if !sideways {
             keysButton
             shortcutsButton
             clipboardButton
+            filesButton
             modeButton
             sourcesButton
             settingsButton

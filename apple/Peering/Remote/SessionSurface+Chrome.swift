@@ -64,6 +64,7 @@ extension SessionSurface {
                                 keysButton
                                 shortcutsButton
                                 clipboardButton
+                                filesButton
                                 modeButton
                                 sourcesButton
                                 settingsButton
