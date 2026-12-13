@@ -4,44 +4,13 @@ import UIKit
 
 extension SessionSurface {
     var shortcutsPanel: some View {
-        VStack(spacing: 8) {
-            if model.showKeyboard, !model.typedPreview.isEmpty {
-                HStack {
-                    Text(model.typedPreview)
-                        .font(.system(.footnote, design: .monospaced))
-                        .lineLimit(1)
-                        // Head-truncate so the most-recently-typed characters stay visible
-                        // when the preview is wider than the available space.
-                        .truncationMode(.head)
-                    Spacer()
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-            }
-
-            ZStack {
-                if model.latchedModifiers.isEmpty {
-                    ShortcutSets(
-                        application: activeApplicationProfile.map { profile in
-                            (profile.name, AnyView(applicationActions(profile)))
-                        },
-                        functionKeys: AnyView(functionKeyRow)
-                    )
-                    .transition(.opacity)
-                } else {
-                    ComboKeyPicker()
-                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
-                }
-            }
-            .animation(Motion.settle, value: model.latchedModifiers.isEmpty)
-
-            ModifierBar(large: true)
-
-            arrowCluster
-        }
-        .padding(10)
+        ShortcutsPanel(
+            application: activeApplicationProfile.map { profile in
+                (profile.name, AnyView(applicationActions(profile)))
+            },
+            functionKeys: AnyView(functionKeyRow),
+            arrowCluster: AnyView(arrowCluster)
+        )
     }
 
     var activeApplicationProfile: ApplicationProfile? {

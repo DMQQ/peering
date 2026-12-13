@@ -54,7 +54,7 @@ extension View {
             }
     }
 
-    /// The app's only iOS 26 API, called in one place so moving the floor is one edit. Glass samples what is behind it and Material does not, so the fallback adds ``ColorPalette/glassTint``. `interactive` is not reproducible below 26.
+    /// Glass is the app's only iOS 26 API, called from this file alone so moving the floor is one edit. Glass samples what is behind it and Material does not, so the fallback adds ``ColorPalette/glassTint``. `interactive` is not reproducible below 26.
     @ViewBuilder
     /// `tint` colours the glass itself, so the surface still refracts what is behind it: a white tint is the primary action.
     func glassSurface<S: InsettableShape>(in shape: S, interactive: Bool = false, tint: Color? = nil) -> some View {
@@ -80,6 +80,16 @@ extension View {
                     // Pinned inside the background: on the view it would flip the content's colours as well.
                     .environment(\.colorScheme, .dark)
             }
+        }
+    }
+
+    /// Glass shapes inside share one sampling of what is behind them. Without it each key of a grid samples the live picture on its own, sixty times over for the combo keys. Spacing 0 keeps neighbouring keys from melting together.
+    @ViewBuilder
+    func glassGroup() -> some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 0) { self }
+        } else {
+            self
         }
     }
 }
