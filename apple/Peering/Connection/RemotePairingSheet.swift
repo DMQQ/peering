@@ -61,7 +61,6 @@ struct RemotePairingSheet: View {
                 Label("Pair", systemImage: "arrow.right")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 44)
             }
             .modifier(ProminentCapsule())
             .disabled(!canPair)

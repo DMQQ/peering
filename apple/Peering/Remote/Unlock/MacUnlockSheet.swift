@@ -101,7 +101,6 @@ struct MacUnlockSheet: View {
             }
                 .font(.body.weight(.semibold))
                 .frame(maxWidth: .infinity)
-                .frame(height: 44)
         }
         .modifier(ProminentCapsule())
         .disabled(!canSubmit || isUnlocking)
@@ -226,6 +225,7 @@ struct MacUnlockSheet: View {
 }
 
 /// White capsule: glass on iOS 26, a filled button before it.
+/// The large control size sets the height: a fixed label height on top of it made a capsule about 70 points tall.
 struct ProminentCapsule: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
