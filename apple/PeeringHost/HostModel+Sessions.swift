@@ -80,7 +80,9 @@ extension HostModel {
         hostLog.notice("session opened for \(id, privacy: .public)")
     }
 
-    /// Written every thirtieth screen-watch tick: UserDefaults writes cost more than half-minute staleness.
+    /// The screen watch ticks once a second, so an abandoned session's end time is at most this many seconds stale. UserDefaults writes cost more than a minute's staleness.
+    static let ticksBetweenSessionTouches = 60
+
     func touchOpenSessions() {
         guard !openSessions.isEmpty, let sent = coordinator?.streamStatistics.bytesSent else { return }
         let now = Date()
@@ -93,37 +95,24 @@ extension HostModel {
     }
 
     /// The failure is silent: a sleeping display still streams healthy black frames. Only about displays; an application or window renders regardless of panel power.
-    func screenNotice() -> NoticePayload? {
-        if Self.isScreenLocked {
-            // Said on a display too: locking often sleeps it, and a black picture with no caption reads as a broken stream.
-            if case .display(let id)? = capturingSource {
-                return NoticePayload(message: "This Mac is locked.", symbol: "lock.fill", lockedDisplayID: id, code: NoticeCode.screenLocked.rawValue)
-            }
-            return NoticePayload(
-                message: "This Mac is locked.",
-                symbol: "lock.fill",
-                lockedDisplayID: CGMainDisplayID(),
-                code: NoticeCode.screenLocked.rawValue
-            )
-        }
-        guard case .display(let id)? = capturingSource else { return nil }
+    func screenNotice() -> ScreenNotice? {
+        ScreenNotice.current(isLocked: Self.isScreenLocked, capturedDisplay: capturedDisplayID.map(Self.displayState))
+    }
 
-        // Gone rather than dark: online separates a sleeping display (a tap away) from a shut lid with no external screen.
-        if CGDisplayIsOnline(id) == 0 {
-            return NoticePayload(
-                message: "That display is no longer connected. Choose another from Sources.",
-                symbol: "display.slash",
-                code: NoticeCode.displayDisconnected.rawValue
-            )
-        }
-        if CGDisplayIsAsleep(id) != 0 || CGDisplayIsActive(id) == 0 {
-            return NoticePayload(
-                message: "This Mac's screen is asleep.",
-                symbol: "moon.zzz.fill",
-                code: NoticeCode.screenAsleep.rawValue
-            )
-        }
-        return nil
+    private var capturedDisplayID: CGDirectDisplayID? {
+        guard case .display(let id)? = capturingSource else { return nil }
+        return id
+    }
+
+    /// Gone rather than dark: online separates a sleeping display (a tap away) from a shut lid with no external screen.
+    private nonisolated static func displayState(_ id: CGDirectDisplayID) -> ScreenNotice.DisplayState {
+        guard CGDisplayIsOnline(id) != 0 else { return .offline }
+        return .online(awake: CGDisplayIsAsleep(id) == 0 && CGDisplayIsActive(id) != 0)
+    }
+
+    /// The phone's unlock sheet shows the display being captured, else the main one.
+    private func screenNoticePayload(_ notice: ScreenNotice) -> NoticePayload {
+        notice.payload(lockedDisplayID: capturedDisplayID ?? CGMainDisplayID())
     }
 
     nonisolated static var isScreenLocked: Bool {
@@ -140,40 +129,37 @@ extension HostModel {
         record("Told the connected device why there is no picture.", level: .warning)
     }
 
-    /// The notice text is the English the phone maps; the feed names the same causes in the Mac's language.
-    private static func screenNotVisible(because message: String) -> LocalizedStringResource {
-        switch message {
-        case "This Mac is locked.": "Screen not visible · This Mac is locked."
-        case "That display is no longer connected. Choose another from Sources.":
-            "Screen not visible · That display is no longer connected. Choose another from Sources."
-        case "This Mac's screen is asleep.": "Screen not visible · This Mac's screen is asleep."
-        default: "Screen not visible · \(message)"
+    /// The feed names the cause in the Mac's language; the phone is sent the wire English.
+    private static func screenNotVisible(because notice: ScreenNotice) -> LocalizedStringResource {
+        switch notice {
+        case .locked: "Screen not visible · This Mac is locked."
+        case .displayDisconnected: "Screen not visible · That display is no longer connected. Choose another from Sources."
+        case .asleep: "Screen not visible · This Mac's screen is asleep."
         }
     }
 
     func startScreenWatch() {
         guard screenWatchTask == nil else { return }
         screenWatchTask = Task { [weak self] in
-            var announced: NoticePayload?
+            var announced: ScreenNotice?
             var announcedTo = 0
             var ticks = 0
             while !Task.isCancelled {
                 guard let self else { return }
 
-                // Every sixtieth tick, so an abandoned session has a believable end time.
                 ticks += 1
-                if ticks % 60 == 0 { self.touchOpenSessions() }
+                if ticks % Self.ticksBetweenSessionTouches == 0 { self.touchOpenSessions() }
 
                 let notice = self.screenNotice()
                 // Also when a phone joins: notices are sent only on change.
                 let clients = self.connectedClients.count
                 if notice != announced || clients != announcedTo {
-                    let wasSayingSomething = announced?.message != nil
+                    let wasSayingSomething = announced != nil
                     announced = notice
                     announcedTo = clients
-                    self.server?.broadcastNotice(notice ?? NoticePayload(message: nil))
-                    if let message = notice?.message {
-                        self.record(Self.screenNotVisible(because: message), level: .warning)
+                    self.server?.broadcastNotice(notice.map(self.screenNoticePayload) ?? NoticePayload(message: nil))
+                    if let notice {
+                        self.record(Self.screenNotVisible(because: notice), level: .warning)
                     } else if wasSayingSomething {
                         self.record("Screen visible again")
                     }
