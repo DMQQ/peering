@@ -15,7 +15,8 @@ public struct VideoAudience<Peer: AnyObject> {
     public private(set) var generation: UInt64 = 0
 
     /// Who the picture is for, if anyone.
-    private enum Seating {
+    /// `@usableFromInline` rather than private: a Release build's cross-module optimisation inlines this struct's layout into PeeringKit, and a private stored enum left its metadata symbol unexported, so the host archive failed to link.
+    @usableFromInline enum Seating {
         /// Owed the picture, but no description exists yet to send it with.
         case waiting(Peer)
         case attached(Peer)
@@ -43,7 +44,7 @@ public struct VideoAudience<Peer: AnyObject> {
         }
     }
 
-    private var seating: Seating?
+    @usableFromInline var seating: Seating?
     /// Kept because a connection is the expensive thing to rebuild: a direct session's video socket
     /// costs a fresh TLS handshake, and a relayed session's is its control connection.
     private var paused: [Peer] = []
