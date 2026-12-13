@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import os
+import PeeringKit
 import RemoteCore
 
 private nonisolated let audioLog = Logger(subsystem: "pl.dmq.peering", category: "audio")
@@ -10,6 +11,9 @@ final class RemoteAudioPlayer: @unchecked Sendable {
     private let playerNode = AVAudioPlayerNode()
     private let format: AVAudioFormat
     private let channelCount: Int
+    /// Every call on the player node goes through this queue, and ``playout`` is touched only on it: "ran dry, pause" from a finished frame and "primed, play" from an arriving one must not cross, or the player is left paused with sound queued.
+    private let playoutQueue = DispatchQueue(label: "pl.dmq.peering.audio-playout")
+    private var playout = AudioPlayout()
 
     init?(config: AudioStreamConfig) {
         guard config.codec == .pcmFloat32,
@@ -54,6 +58,8 @@ final class RemoteAudioPlayer: @unchecked Sendable {
     nonisolated(unsafe) private var configurationObserver: NSObjectProtocol?
 
     private func resumeAfterRouteChange() {
+        // The route change stopped the player and flushed what it held.
+        playoutQueue.async { self.playout.reset() }
         guard !isMuted else { return }
         startPlaying()
     }
@@ -64,7 +70,7 @@ final class RemoteAudioPlayer: @unchecked Sendable {
             try AVAudioSession.sharedInstance().setActive(true)
             try engine.start()
             engine.mainMixerNode.outputVolume = 1
-            playerNode.play()
+            // Not `play()`: the player starts once enough sound is queued. See ``AudioPlayout``.
         } catch {
             Analytics.failed(error, in: .audio)
             audioLog.error("could not start the audio engine: \(error.localizedDescription, privacy: .public)")
@@ -88,7 +94,10 @@ final class RemoteAudioPlayer: @unchecked Sendable {
             guard isMuted != oldValue else { return }
             if isMuted {
                 engine.mainMixerNode.outputVolume = 0
-                playerNode.stop()
+                playoutQueue.sync {
+                    playerNode.stop()
+                    playout.reset()
+                }
                 engine.pause()
             } else {
                 startPlaying()
@@ -124,6 +133,28 @@ final class RemoteAudioPlayer: @unchecked Sendable {
             }
         }
 
-        playerNode.scheduleBuffer(buffer, completionHandler: nil)
+        schedule(buffer, lasting: Double(frameCount) / format.sampleRate)
+    }
+
+    private func schedule(_ buffer: AVAudioPCMBuffer, lasting seconds: Double) {
+        playoutQueue.async { [self] in
+            // A paused or stopping engine would throw on `play()`; a frame then is one that would have played into the mute anyway.
+            guard engine.isRunning else { return }
+            let decision = playout.arrived(lasting: seconds)
+            guard decision != .drop else { return }
+            let generation = playout.generation
+            playerNode.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                self?.finished(lasting: seconds, generation: generation)
+            }
+            if decision == .scheduleAndStart { playerNode.play() }
+        }
+    }
+
+    private func finished(lasting seconds: Double, generation: Int) {
+        playoutQueue.async { [self] in
+            guard playout.played(lasting: seconds, generation: generation) else { return }
+            playerNode.pause()
+            audioLog.debug("audio ran dry (\(self.playout.underruns, privacy: .public) so far, \(self.playout.dropped, privacy: .public) frames dropped past the ceiling); waiting to refill")
+        }
     }
 }
