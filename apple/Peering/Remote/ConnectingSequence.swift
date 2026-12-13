@@ -8,6 +8,8 @@ struct ConnectingSequence: View {
     let reached: Int
     let hostName: String?
     var wallpaper: WallpaperStore.Prepared?
+    /// A failure or a slow attempt, told on the same stage rather than on a screen of its own.
+    var notice: ConnectingNotice?
     let finished: () -> Void
 
     @State private var isFinishing = false
@@ -51,7 +53,7 @@ struct ConnectingSequence: View {
                             .overlay(Color.black.opacity(isFinishing ? 0 : 0.25))
                             .overlay(Color.white.opacity(flash))
                             .overlay {
-                                if isFinishing { ConnectedMark() } else { MacLoader(size: 44) }
+                                screenMark(loaderSize: 44)
                             }
                     }
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
@@ -60,12 +62,14 @@ struct ConnectingSequence: View {
             }
             VStack(spacing: 8) {
                 Spacer()
-                if wallpaper == nil { MacLoader().padding(.bottom, 10) }
+                if wallpaper == nil { screenMark(loaderSize: nil).padding(.bottom, 10) }
                 Text(hostName ?? String(localized: "Your Mac"))
                     .font(DisplayFont.display(28))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                HStack(spacing: 8) {
+                if let notice {
+                    noticeBlock(notice)
+                } else {
                     // Every caption laid out hidden, so the row keeps the widest one's size and a new step fades in place.
                     ZStack {
                         ForEach(Self.captions, id: \.self) { Text($0).hidden() }
@@ -77,13 +81,54 @@ struct ConnectingSequence: View {
                     .foregroundStyle(.white.opacity(0.85))
                 }
             }
+            .padding(.horizontal, 32)
             .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             .padding(.bottom, 60)
         }
         .animation(.easeInOut(duration: 0.3), value: reached)
         .animation(.easeOut(duration: 0.3), value: isFinishing)
+        .animation(Motion.settle, value: notice)
         .accessibilityElement(children: .combine)
         .task(id: reached) { await finishIfArrived() }
+    }
+
+    @ViewBuilder
+    private func screenMark(loaderSize: CGFloat?) -> some View {
+        if isFinishing {
+            ConnectedMark()
+        } else if notice?.isFailure == true {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 38, weight: .light))
+                .foregroundStyle(.white)
+                .transition(.opacity)
+        } else if let loaderSize {
+            MacLoader(size: loaderSize)
+        } else {
+            MacLoader()
+        }
+    }
+
+    private func noticeBlock(_ notice: ConnectingNotice) -> some View {
+        VStack(spacing: 18) {
+            Text(notice.text)
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.9))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            if notice.isFailure {
+                Button(notice.actionTitle, action: notice.action)
+                    .font(.subheadline.weight(.semibold))
+                    .modifier(ProminentCapsule())
+                    .accessibilityHint(notice.text)
+            } else {
+                Button(notice.actionTitle, action: notice.action)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .buttonStyle(RailButtonStyle(scale: 0.98))
+            }
+        }
+        .padding(.top, 6)
+        .transition(.opacity)
     }
 
     private func finishIfArrived() async {
@@ -95,6 +140,18 @@ struct ConnectingSequence: View {
         try? await Task.sleep(for: .seconds(Self.longestFinish))
         guard !Task.isCancelled else { return }
         finished()
+    }
+}
+
+/// What the connecting stage says when the attempt is slow or has failed, and the one way out it offers.
+struct ConnectingNotice: Equatable {
+    let text: String
+    let isFailure: Bool
+    let actionTitle: String
+    let action: () -> Void
+
+    static func == (lhs: ConnectingNotice, rhs: ConnectingNotice) -> Bool {
+        lhs.text == rhs.text && lhs.isFailure == rhs.isFailure
     }
 }
 
