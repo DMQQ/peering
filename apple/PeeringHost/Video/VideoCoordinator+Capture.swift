@@ -13,8 +13,8 @@ extension VideoCoordinator {
 
     func ensureCapturing() async throws {
         let target = lock.withLock { chosenSource ?? Self.defaultSource }
-        let codecIsRight = pipeline.codec == desiredCodec()
-        guard lock.withLock({ currentSource }) != target || !codecIsRight else { return }
+        let decision = startDecision(for: target, formatMatches: pipeline.codec == desiredCodec(), site: .attach)
+        guard decision.startsCapture else { return }
         try await startCapture(target, trigger: .attach)
     }
 
@@ -48,7 +48,7 @@ extension VideoCoordinator {
             reportSourceRequest(source, outcome: .noAudience)
             return
         }
-        guard lock.withLock({ currentSource }) != source else {
+        guard startDecision(for: source, formatMatches: true, site: .sourceSwitch).startsCapture else {
             reportSourceRequest(source, outcome: .alreadyCapturing)
             pipeline.requestKeyframe()
             onSourceChanged?(source)
@@ -56,6 +56,17 @@ extension VideoCoordinator {
         }
         try await startCapture(source, trigger: .sourceSwitch)
         reportSourceRequest(source, outcome: .started)
+    }
+
+    /// Compares the recorded source with what the pipeline holds. Finding the record stale is reported, since it once left phones waiting for a picture that never came.
+    private func startDecision(for target: CaptureSource, formatMatches: Bool, site: HostVideoEvent.WedgeSite) -> CaptureStartDecision {
+        let recorded = lock.withLock { currentSource }
+        let decision = CaptureStartDecision.decide(target: target, recorded: recorded, running: pipeline.currentSource, formatMatches: formatMatches)
+        if decision == .restartWedged {
+            coordinatorLog.error("capture was recorded as running but the pipeline held none; starting it again · \(site.rawValue, privacy: .public)")
+            HostTelemetry.video(.captureWedged(source: HostVideoEvent.SourceFacts(target), site: site))
+        }
+        return decision
     }
 
     func startCapture(_ source: CaptureSource, trigger: HostVideoEvent.Trigger) async throws {

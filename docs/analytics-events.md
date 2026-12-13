@@ -149,6 +149,7 @@ Source facts, on every event about a source: `source_kind` (`display`, `window`,
 | `host_capture_failed` | source facts, `trigger`, `failure` (`screenRecordingDenied`, `sourceUnavailable`, `catalogUnavailable`, `streamStopped`, `streamFailed`, `encodingFailed`, `recoveryFailed`, `other`), `error_code`, `attempts`, `pipeline_empty` | a start threw. `pipeline_empty` true means it had already torn down the previous capture, so nothing streams now |
 | `host_capture_first_frame` | source facts, `ms` from start to the first encoded frame, `idle_samples` | once per capture |
 | `host_capture_no_frames` | source facts, `verdict` (`stillScreen`, `permissionDenied`, `failed`), `frames_delivered`, `idle_samples` | nothing encoded within 5 s of a start |
+| `host_capture_wedged` | source facts, `site` (`attach`, `sourceSwitch`) | the coordinator recorded a running capture the pipeline did not hold. The capture is now started again; before this fix the phone waited for a picture that never came |
 | `host_capture_recovery` | `step` (`scheduled`, `rebuilt`, `rebuildFailed`, `gaveUp`), `cause` (`streamStopped`, `encoderFailed`, `wokeFromSleep`, `displaysChanged`, `startFailed`), `error_code` (a stopped stream's SCStreamError code), `attempts`, `delay_s` | each step of rebuilding a capture that died |
 | `host_capture_stopped` | `reason` (`noViewers`, `pausedByClient`) | the idle stop ran |
 | `host_source_requested` | source facts, `outcome` (`started`, `alreadyCapturing`, `noAudience`, `failed`) | a phone chose a source |
