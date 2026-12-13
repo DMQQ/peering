@@ -25,16 +25,12 @@ struct ShortcutsPanel: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
-            ZStack {
-                if model.latchedModifiers.isEmpty {
-                    ShortcutSets(application: application, functionKeys: functionKeys)
-                        .transition(.opacity)
-                } else {
-                    ComboKeyPicker()
-                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
-                }
+            // Swapped without animation: the picker is taller than the sets, and any transition read as the keys rising in from the bottom of the panel.
+            if model.latchedModifiers.isEmpty {
+                ShortcutSets(application: application, functionKeys: functionKeys)
+            } else {
+                ComboKeyPicker()
             }
-            .animation(Motion.settle, value: model.latchedModifiers.isEmpty)
 
             ModifierBar(large: true)
 

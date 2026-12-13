@@ -36,7 +36,6 @@ struct ComboKeyPicker: View {
                 }
             }
         }
-        .glassGroup()
     }
 
     private func comboKey(_ label: String, keyCode: UInt16, latched: String) -> some View {
@@ -51,7 +50,7 @@ struct ComboKeyPicker: View {
     }
 }
 
-/// Draws its own press: inside ``glassGroup()`` a scale or fade applied above the glass shrinks the glass but leaves the label full size and off its centre, so the label and the glass's shape shrink separately here.
+/// Outlined, not glass: the panel under it is already glass, and some sixty keys each with glass of their own, merged by one container that redrew them all on every frame of a press, made the keys slow to appear and slow to answer.
 private struct ComboKeyFace: View {
     let label: String
     @Environment(\.controlIsPressed) private var isPressed
@@ -60,20 +59,19 @@ private struct ComboKeyFace: View {
         let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
         Text(label)
             .font(.system(size: label.count > 1 ? 12 : 15, weight: .medium))
+            .foregroundStyle(ColorPalette.ink)
             .frame(maxWidth: .infinity, minHeight: 34)
-            .scaleEffect(isPressed ? 0.86 : 1)
-            .opacity(isPressed ? 0.6 : 1)
-            .glassSurface(in: shape.inset(by: isPressed ? 2.5 : 0))
+            .background(shape.fill(isPressed ? ColorPalette.pressedFill : .clear))
+            .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
             .contentShape(shape)
     }
 }
 
-/// ``RailButtonStyle`` without its scale and fade, which ``ComboKeyFace`` draws inside the glass.
+/// The flash and the impact of the session's other keys, without their scale: a grid of keys that each shrink reads as the grid shifting.
 private struct ComboKeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .environment(\.controlIsPressed, configuration.isPressed)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: configuration.isPressed) { _, pressed in
                 pressed
             }
