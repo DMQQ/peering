@@ -304,11 +304,8 @@ final class MacSession: Identifiable {
     var directories: [RemoteDirectoryKey: RemoteDirectory] = [:]
 
     var browsingPaths: [UUID: String] = [:]
-
     var pendingDirectories: Set<RemoteDirectoryKey> = []
-
     var browseFailures: [RemoteDirectoryKey: String] = [:]
-
     var filePreview: RemoteFilePreview?
 
     /// A terminal has no id until the Mac says it made one, so the command is remembered until ``apply(terminal:)`` sees the shell. One at a time: a second tap in that window means the second file, not both.
@@ -320,6 +317,9 @@ final class MacSession: Identifiable {
     /// Kept apart by door: a failed save is a file to correct, a failed upload a file to choose again. Read through ``saveFailure(sessionID:)`` and ``uploadFailure(sessionID:)``.
     var saveFailures: [UUID: String] = [:]
     var uploadFailures: [UUID: String] = [:]
+
+    /// Per upload path, so a screen waits on its own file. Written through ``beginUpload(_:sessionID:)`` and ``endUpload(_:_:sessionID:)``.
+    var uploadOutcomes: [UUID: FileUploadOutcomes] = [:]
 
     /// The send window of the transfer in the air per terminal, kept so the cancel button can reach it.
     var uploadWindows: [UUID: SendWindow] = [:]

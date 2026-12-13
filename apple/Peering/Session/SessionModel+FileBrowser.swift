@@ -124,6 +124,10 @@ extension SessionModel {
 
     func uploadFailure(sessionID id: UUID) -> String? { activeSession?.uploadFailure(sessionID: id) }
 
+    func uploadOutcome(_ path: String, sessionID id: UUID) -> FileUploadOutcomes.Outcome? {
+        activeSession?.uploadOutcome(path, sessionID: id)
+    }
+
     func clearTransferFailures(sessionID id: UUID) { activeSession?.clearTransferFailures(sessionID: id) }
 
     func uploadItems(_ urls: [URL], toFolder folder: String, sessionID id: UUID) {

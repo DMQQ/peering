@@ -39,7 +39,14 @@ extension MacSession {
         sessionID id: UUID,
         nextPiece: () async throws -> Data?
     ) async {
-        guard writes[id] != nil, let wire else { return }
+        guard writes[id] != nil else { return }
+        guard let wire else {
+            writes.removeValue(forKey: id)
+            let reason = String(localized: "Not connected to the Mac")
+            uploadFailures[id] = reason
+            endUpload(path, .failed(reason), sessionID: id)
+            return
+        }
         let window = SendWindow()
         uploadWindows[id] = window
         defer { if uploadWindows[id] === window { uploadWindows.removeValue(forKey: id) } }
@@ -75,8 +82,9 @@ extension MacSession {
 
     private func failTransfer(_ error: Error, stage: PhoneFailure.TransferStage, bytes: Int, path: String, sessionID id: UUID) {
         let door = writes[id]?.path == path ? writes.removeValue(forKey: id)?.door : nil
-        if error is CancellationError { return }
-        if let failure = error as? SendWindowFailure, failure.isCancelled { return }
+        let isCancelled = error is CancellationError || (error as? SendWindowFailure)?.isCancelled == true
+        if door == .upload { endUpload(path, isCancelled ? .cancelled : .failed(error.localizedDescription), sessionID: id) }
+        if isCancelled { return }
 
         Analytics.failed(error, in: .fileTransfer)
         Analytics.fileTransferFailed(error, direction: .up, stage: stage, bytes: Int64(bytes))
@@ -107,7 +115,22 @@ extension MacSession {
             stopFolderRun(sessionID: id)
             append(note: String(localized: "Upload cancelled"))
         }
-        if writes[id]?.door == .upload { writes.removeValue(forKey: id) }
+        if let write = writes[id], write.door == .upload {
+            writes.removeValue(forKey: id)
+            endUpload(write.path, .cancelled, sessionID: id)
+        }
         uploadWindows[id]?.cancel()
+    }
+
+    func beginUpload(_ path: String, sessionID id: UUID) {
+        uploadOutcomes[id, default: FileUploadOutcomes()].begin(path)
+    }
+
+    func endUpload(_ path: String, _ outcome: FileUploadOutcomes.Outcome, sessionID id: UUID) {
+        uploadOutcomes[id]?.finish(path, outcome)
+    }
+
+    func uploadOutcome(_ path: String, sessionID id: UUID) -> FileUploadOutcomes.Outcome? {
+        uploadOutcomes[id]?.outcome(for: path)
     }
 }

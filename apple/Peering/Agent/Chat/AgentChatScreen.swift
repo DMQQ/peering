@@ -276,11 +276,8 @@ struct AgentChatScreen: View {
             guard case .success(let urls) = result, let url = urls.first else { return }
             beginAttachment(url, session: session)
         }
-        .onChange(of: model.isWritingFile(sessionID: model.browserID ?? UUID())) { _, writing in
-            guard !writing, var pending = attaching else { return }
-            attaching = nil
-            pending.failure = model.uploadFailure(sessionID: model.browserID ?? UUID())
-            attached[currentID, default: []].append(pending)
+        .onChange(of: attachingOutcome) { _, outcome in
+            if let outcome { finishAttachment(outcome) }
         }
         .sheet(item: $openedSubagent) { selection in
             AgentSubagentSheet(sessionID: currentID, selectedCallID: selection.id)

@@ -106,6 +106,7 @@ extension MacSession {
         let destination = folder.hasSuffix("/") ? folder + name : folder + "/" + name
         writes[id] = FileWrite(door: .upload, path: destination)
         uploadFailures.removeValue(forKey: id)
+        beginUpload(destination, sessionID: id)
 
         Task { @MainActor in
             // Security-scoped, because a file from the picker is outside the app's sandbox and
@@ -123,11 +124,14 @@ extension MacSession {
                 Analytics.fileTransferFailed(error, direction: .up, stage: .measure, bytes: nil)
                 writes.removeValue(forKey: id)
                 uploadFailures[id] = error.localizedDescription
+                endUpload(destination, .failed(error.localizedDescription), sessionID: id)
                 return
             }
             guard size <= Self.maximumUploadBytes else {
                 writes.removeValue(forKey: id)
-                uploadFailures[id] = String(localized: "That file is too large to send from this device (the limit is \(Self.maximumUploadBytes.formatted(.byteCount(style: .file)))).")
+                let tooLarge = String(localized: "That file is too large to send from this device (the limit is \(Self.maximumUploadBytes.formatted(.byteCount(style: .file)))).")
+                uploadFailures[id] = tooLarge
+                endUpload(destination, .failed(tooLarge), sessionID: id)
                 return
             }
             await send(contentsOf: url, totalBytes: size, to: destination, sessionID: id)

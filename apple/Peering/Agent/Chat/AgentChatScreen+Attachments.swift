@@ -31,4 +31,22 @@ extension AgentChatScreen {
         attaching = Attachment(name: name, path: AgentDraft.attachmentPath(folder: folder, name: name), thumbnail: Attachment.thumbnail(of: url))
         model.uploadFile(url, toFolder: folder, sessionID: id)
     }
+
+    /// How the upload of the attachment in progress ended, read by its own path.
+    var attachingOutcome: FileUploadOutcomes.Outcome? {
+        guard let pending = attaching, let id = model.browserID else { return nil }
+        return model.uploadOutcome(pending.path, sessionID: id)
+    }
+
+    /// A cancelled upload is dropped; a failed one stays in the tray with its reason, to be removed or sent again.
+    func finishAttachment(_ outcome: FileUploadOutcomes.Outcome) {
+        guard var pending = attaching else { return }
+        attaching = nil
+        switch outcome {
+        case .written: break
+        case .failed(let reason): pending.failure = reason
+        case .cancelled: return
+        }
+        attached[currentID, default: []].append(pending)
+    }
 }

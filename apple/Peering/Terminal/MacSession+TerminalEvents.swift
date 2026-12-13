@@ -188,6 +188,7 @@ extension MacSession {
             case .save:
                 previewFile(path, sessionID: id)
             case .upload:
+                endUpload(path, .written, sessionID: id)
                 // **Unless a folder is being sent through this shell**, in which case this is one
                 // file of many and the question belongs to the end of the run: two hundred files
                 // would otherwise be two hundred listings of the same directory.
@@ -205,6 +206,7 @@ extension MacSession {
             switch write.door {
             case .save: saveFailures[id] = message
             case .upload:
+                endUpload(path, .failed(message), sessionID: id)
                 // **Not filed as the shell's upload failure while a folder is running.** That
                 // sentence is drawn over the folder as a whole, and one unreadable file inside a
                 // folder is not a failure of the folder: it is one entry's outcome, which is where
