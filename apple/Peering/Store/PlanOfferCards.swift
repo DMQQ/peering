@@ -8,7 +8,7 @@ struct PlanOfferCards: View {
     var includesFree = false
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 14) {
             if includesFree {
                 row(
                     nil,
@@ -43,58 +43,64 @@ struct PlanOfferCards: View {
 
     private func row(_ offer: PlanOffer?, title: String, note: String, price: String?, caption: String?, badge: String? = nil) -> some View {
         let isSelected = selection == offer
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         return Button { selection = offer } label: {
-            HStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 14) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(isSelected ? ColorPalette.accent : ColorPalette.ink.opacity(0.3))
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(isSelected ? ColorPalette.accent : ColorPalette.ink.opacity(0.35))
+                    .contentTransition(.symbolEffect(.replace))
 
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(ColorPalette.ink)
-                        if let badge {
-                            Text(badge)
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(ColorPalette.accent, in: Capsule())
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(DisplayFont.display(22))
+                        .tracking(-0.6)
+                        .foregroundStyle(ColorPalette.ink)
                     Text(note)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.footnote)
+                        .foregroundStyle(ColorPalette.onGlassSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: 8)
 
                 if let price, let caption {
-                    VStack(alignment: .trailing, spacing: 0) {
+                    VStack(alignment: .trailing, spacing: 2) {
                         Text(price)
-                            .font(DisplayFont.display(22))
-                            .tracking(-0.6)
+                            .font(DisplayFont.display(26))
+                            .tracking(-0.8)
                             .foregroundStyle(ColorPalette.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Text(caption)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(ColorPalette.onGlassTertiary)
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardBackground()
             .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(ColorPalette.accent, lineWidth: 1.5)
-                    .opacity(isSelected ? 1 : 0)
+                shape.strokeBorder(
+                    isSelected ? AnyShapeStyle(ColorPalette.accent) : AnyShapeStyle(.white.opacity(0.16)),
+                    lineWidth: isSelected ? 1.5 : 1
+                )
             }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                if let badge {
+                    Text(badge.uppercased())
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(0.8)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(ColorPalette.accent, in: Capsule())
+                        // Sits on the card's top edge, half outside it, like a tab.
+                        .offset(x: -18, y: -10)
+                }
+            }
+            .contentShape(shape)
         }
         .buttonStyle(RailButtonStyle(scale: 0.985))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
