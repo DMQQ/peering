@@ -17,6 +17,7 @@ extension ContentView {
         connectingDismissTask?.cancel()
         connectingDismissTask = nil
         connectingSince = MonotonicStamp()
+        framesAtConnect = model.frameArrived
         connectingFailure = nil
         connectingIsSlow = false
         connectingDidSucceed = false
@@ -51,6 +52,7 @@ extension ContentView {
     func endConnecting() {
         slowTask?.cancel()
         slowTask = nil
+        framesAtConnect = nil
 
         // `isConnectingPhase` and `model.phase` are observed separately and onChange order is not promised, so read the source of truth here.
         if case .failed(let message) = model.phase {

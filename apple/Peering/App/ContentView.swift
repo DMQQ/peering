@@ -48,6 +48,8 @@ struct ContentView: View {
     @State private var celebratesPairing = false
     @State var showsConnecting = false
     @State var connectingSince: MonotonicStamp?
+    /// The renderer's frame count when this connection began: it counts for the app's lifetime, so "no picture yet" is measured from here.
+    @State var framesAtConnect: Int?
     @State var connectingFailure: String?
     @State var connectingIsSlow = false
     @State var connectingDidSucceed = false
@@ -115,7 +117,7 @@ struct ContentView: View {
                     isConnected: connectingDidSucceed,
                     onDismiss: dismissConnecting,
                     onCancel: cancelConnecting,
-                    stage: model.phase == .handshaking ? 1 : 0,
+                    stage: model.phase == .handshaking || model.phase == .ready ? 1 : 0,
                     lastPicture: connectingPicture
                 )
                 .opacity(connectingIsFading ? 0 : 1)
@@ -217,6 +219,10 @@ struct ContentView: View {
     /// Dialling counts too: a Tailscale dial races the relay, and its phase can go straight from idle to ready.
     private var isConnectingPhase: Bool {
         if model.isDialling, model.phase != .ready { return true }
+        // Held past the handshake until the first picture: a ready session over a black screen read as not connected. Agents stream no picture.
+        if model.phase == .ready, let framesAtConnect, model.frameArrived == framesAtConnect, model.activeSession?.mode != .workspace {
+            return true
+        }
         switch model.phase {
         case .connecting, .handshaking: return true
         default: return false
