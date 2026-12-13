@@ -12,6 +12,7 @@ struct HomeTab: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @State var showsManualConnection = false
+    @State var isSearchingAgain = false
     @State var showsRemotePairing = false
     @State var markZoom: CGFloat = 0
     @State var titleReveal: CGFloat = 0

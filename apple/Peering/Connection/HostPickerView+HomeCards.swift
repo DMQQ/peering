@@ -30,11 +30,6 @@ extension HomeTab {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 sectionLabel(String(localized: "Nearby"), systemImage: "dot.radiowaves.left.and.right")
-                if model.hosts.isEmpty {
-                    ProgressView()
-                        .scaleEffect(0.65)
-                        .tint(.secondary)
-                }
                 Spacer()
 
                 Button { showsManualConnection = true } label: {
@@ -51,14 +46,21 @@ extension HomeTab {
                 }
                 .buttonStyle(RailButtonStyle())
 
-                Button { model.restartBrowsing() } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 28, height: 28)
-                        .background(ColorPalette.surface, in: Circle())
+                Button(action: searchAgain) {
+                    Group {
+                        if isSearching {
+                            ProgressView().scaleEffect(0.6).tint(.secondary)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(width: 28, height: 28)
+                    .background(ColorPalette.surface, in: Circle())
                 }
                 .buttonStyle(RailButtonStyle())
+                .disabled(isSearching)
                 .accessibilityLabel("Search again")
             }
 
@@ -80,15 +82,43 @@ extension HomeTab {
 
             if model.localNetworkDenied { LocalNetworkNotice() }
 
-            if NearbyListing.showsSearchStatus(foundCount: model.hosts.count, listedCount: unpairedHosts.count) {
+            if unpairedHosts.isEmpty {
+                nearbyEmptyState
+            } else if NearbyListing.showsSearchStatus(foundCount: model.hosts.count, listedCount: unpairedHosts.count) {
                 Text(model.browseStatus)
                     .font(.caption)
-                    .foregroundStyle(model.hosts.isEmpty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary))
-                    .padding(.vertical, model.hosts.isEmpty ? 4 : 0)
+                    .foregroundStyle(.secondary)
             }
         }
         // On the container, not each row: a transition cannot move a neighbour.
         .animation(reduceMotion ? nil : Motion.settle, value: model.hosts)
+    }
+
+    private var isSearching: Bool { isSearchingAgain || model.hosts.isEmpty }
+
+    private var nearbyEmptyState: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "laptopcomputer")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.tertiary)
+                .frame(width: 36, height: 36)
+                .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+            Text(model.hosts.isEmpty ? model.browseStatus : String(localized: "No other Macs on this network."))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A search that finds the same Macs changes nothing on screen, so the button spins for a moment to show it was heard.
+    private func searchAgain() {
+        model.restartBrowsing()
+        isSearchingAgain = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            isSearchingAgain = false
+        }
     }
 
     private var unpairedHosts: [DiscoveredHost] {
