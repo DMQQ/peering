@@ -30,6 +30,7 @@ struct SessionSurface: View {
     @State var lastJoystickInput: MonotonicStamp?
     @State var macPointerMoves = 0
     @State var showsConnectingSequence = false
+    @State var framesAtSequenceStart: Int?
     @State var restoreWallpaper: WallpaperStore.Prepared?
     @State var showsMacPointerHint = false
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
@@ -122,9 +123,7 @@ struct SessionSurface: View {
 
                 // `isBeingPutBack`, not `isResumingAfterDrop`: a cold launch has no `hasBeenReady`, so the narrower flag showed this over the pill's own "Reconnecting…". See ``MacSession/isBeingPutBack``.
                 if showsConnectingSequence {
-                    ConnectingSequence(reached: connectStage, hostName: model.shownHostName, wallpaper: restoreWallpaper) {
-                        withAnimation(Motion.settle) { showsConnectingSequence = false }
-                    }
+                    ConnectingSequence(reached: connectStage, hostName: model.shownHostName, wallpaper: restoreWallpaper) { endSequence() }
                     .transition(.opacity)
                 } else if model.phase == .ready, model.frameArrived == 0 {
                     // Ready is the handshake, not the picture: the first keyframe follows, and a bare black screen in between reads as broken.

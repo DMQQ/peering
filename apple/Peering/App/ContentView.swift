@@ -220,7 +220,7 @@ struct ContentView: View {
     private var isConnectingPhase: Bool {
         if model.isDialling, model.phase != .ready { return true }
         // Held past the handshake until the first picture: a ready session over a black screen read as not connected. Agents stream no picture.
-        if model.phase == .ready, let framesAtConnect, model.frameArrived == framesAtConnect, model.activeSession?.mode != .workspace {
+        if model.phase == .ready, framesAtConnect != nil, !PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: framesAtConnect), model.activeSession?.mode != .workspace {
             return true
         }
         switch model.phase {

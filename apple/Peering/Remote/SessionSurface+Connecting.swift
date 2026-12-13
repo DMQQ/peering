@@ -1,5 +1,9 @@
+import PeeringKit
 import RemoteCore
 import SwiftUI
+import os
+
+private let sequenceLog = Logger(subsystem: "pl.dmq.peering", category: "connecting-screen")
 
 struct ConnectingTrigger: Equatable {
     let phase: ClientSession.Phase
@@ -16,7 +20,7 @@ extension SessionSurface {
         switch model.phase {
         case .connecting: 0
         case .handshaking: 1
-        case .ready: model.frameArrived == 0 ? 2 : 3
+        case .ready: PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: framesAtSequenceStart) ? 3 : 2
         default: 0
         }
     }
@@ -31,18 +35,35 @@ extension SessionSurface {
             model.connectingCover.isReturningFromBackground = false
             // A relaunch can reach ready before this screen is up, or pass the dialling phases between two looks, and then
             // nothing had shown the sequence: the screen opened on a spinner over black while the first picture was on its way.
-            if isRestore, connectStage < 3, !showsConnectingSequence {
-                loadRestoreWallpaper()
-                showsConnectingSequence = true
+            if isRestore, !showsConnectingSequence, framesAtSequenceStart == nil {
+                beginSequence(phase: "ready")
             }
         case .failed, .confirming:
             model.connectingCover.isReturningFromBackground = false
             showsConnectingSequence = false
+            framesAtSequenceStart = nil
         default:
             let shows = isRestore && (model.isDialling || model.phase == .connecting || model.phase == .handshaking)
-            if shows, !showsConnectingSequence { loadRestoreWallpaper() }
-            showsConnectingSequence = shows
+            if shows, !showsConnectingSequence { beginSequence(phase: String(describing: model.phase)) }
+            if !shows {
+                showsConnectingSequence = false
+                framesAtSequenceStart = nil
+            }
         }
+    }
+
+    private func beginSequence(phase: String) {
+        framesAtSequenceStart = model.frameArrived
+        sequenceLog.notice("restore sequence shown at \(phase, privacy: .public), frames so far \(model.frameArrived)")
+        loadRestoreWallpaper()
+        showsConnectingSequence = true
+    }
+
+    /// Called when the sequence has played its finish, so the log shows it waited for this connection's picture.
+    func endSequence() {
+        sequenceLog.notice("restore sequence ended, frames \(model.frameArrived) against \(framesAtSequenceStart ?? -1) at its start")
+        framesAtSequenceStart = nil
+        withAnimation(Motion.settle) { showsConnectingSequence = false }
     }
 
     private func loadRestoreWallpaper() {
