@@ -1,0 +1,95 @@
+import Foundation
+import RemoteCore
+import Testing
+
+@testable import PeeringKit
+
+@Suite("The files the Mac offered this phone")
+struct FileOfferInboxTests {
+    private func offer(_ name: String) -> FileOffer {
+        FileOffer(name: name, path: "/Users/me/\(name)", byteCount: 10, isFolder: false)
+    }
+
+    @Test("offers are shown oldest first")
+    func oldestFirst() {
+        var inbox = FileOfferInbox()
+        let first = offer("a"), second = offer("b")
+        inbox.receive(first)
+        inbox.receive(second)
+        #expect(inbox.current == first)
+        inbox.dismiss(first.id)
+        #expect(inbox.current == second)
+    }
+
+    @Test("an offer received twice is held once")
+    func repeatIgnored() {
+        var inbox = FileOfferInbox()
+        let one = offer("a")
+        inbox.receive(one)
+        inbox.receive(one)
+        #expect(inbox.offers.count == 1)
+    }
+
+    @Test("past capacity the newest waiting offer gives way, never the one on screen")
+    func capacityKeepsTheShownOne() {
+        var inbox = FileOfferInbox()
+        let shown = offer("shown")
+        inbox.receive(shown)
+        for index in 1..<FileOfferInbox.capacity { inbox.receive(offer("\(index)")) }
+        let extra = offer("extra")
+        inbox.receive(extra)
+        #expect(inbox.offers.count == FileOfferInbox.capacity)
+        #expect(inbox.current == shown)
+        #expect(inbox.offers.contains(extra) == false)
+    }
+
+    @Test("only the offer on screen can be accepted")
+    func acceptOnlyCurrent() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a"), waiting = offer("b")
+        inbox.receive(shown)
+        inbox.receive(waiting)
+        let acceptedWaiting = inbox.accept(waiting.id)
+        #expect(acceptedWaiting == false)
+        #expect(inbox.isCurrentAccepted == false)
+        let acceptedShown = inbox.accept(shown.id)
+        #expect(acceptedShown)
+        #expect(inbox.isCurrentAccepted)
+    }
+
+    @Test("dismissing the accepted offer clears the acceptance, so the next one starts unaccepted")
+    func dismissClearsAcceptance() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a"), next = offer("b")
+        inbox.receive(shown)
+        inbox.receive(next)
+        inbox.accept(shown.id)
+        inbox.dismiss(shown.id)
+        #expect(inbox.current == next)
+        #expect(inbox.isCurrentAccepted == false)
+        #expect(inbox.acceptedID == nil)
+    }
+
+    @Test("dismissing a waiting offer leaves the shown one and its acceptance alone")
+    func dismissWaiting() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a"), waiting = offer("b")
+        inbox.receive(shown)
+        inbox.receive(waiting)
+        inbox.accept(shown.id)
+        inbox.dismiss(waiting.id)
+        #expect(inbox.current == shown)
+        #expect(inbox.isCurrentAccepted)
+    }
+
+    @Test("clearing for an ended session drops everything")
+    func clearDropsAll() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a")
+        inbox.receive(shown)
+        inbox.accept(shown.id)
+        inbox.clear()
+        #expect(inbox.current == nil)
+        #expect(inbox.acceptedID == nil)
+    }
+}
