@@ -97,7 +97,7 @@ extension VideoCoordinator {
             // the served connection's queued start and leave a capture that never starts.
             guard departure == .waiting || departure == .attached else { return departure }
 
-            chosenSource = nil
+            capture.forgetChoice()
             // Left standing, the next client would inherit a capped picture chosen for a link that is gone.
             forgetTransportChoiceLocked()
             scheduleStopIfIdleLocked(generation: audience.generation, after: Self.keepCapturingAfterDrop)
@@ -140,7 +140,7 @@ extension VideoCoordinator {
             // A just-attached client usually names its last source within a round trip; starting the default
             // display meanwhile shows a desktop that is replaced a moment later.
             let deadline = ContinuousClock.now + Self.firstAskGrace
-            while ContinuousClock.now < deadline, self.lock.withLock({ self.chosenSource }) == nil {
+            while ContinuousClock.now < deadline, !self.lock.withLock({ self.capture.hasChoice }) {
                 try? await Task.sleep(for: Self.firstAskPoll)
             }
             guard self.hasAudience(generation: generation) else { return }
@@ -178,7 +178,7 @@ extension VideoCoordinator {
             await self.pipeline.stop()
             self.adapter.forget()
             let remainsIdle = self.lock.withLock { () -> Bool in
-                self.currentSource = nil
+                self.capture.lost()
                 return self.audience.generation == generation && self.audience.isIdle
             }
             self.onInputTransform?(nil)

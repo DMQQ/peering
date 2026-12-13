@@ -160,15 +160,14 @@ extension VideoCoordinator {
 // Before anything else: a teardown must not be reported as a failure to capture.
         cancelWatchdog()
         lock.withLock {
-            currentSource = nil
-            chosenSource = nil
+            capture.reset()
             audience.removeAll()
             forgetTransportChoiceLocked()
             scheduleLifecycleLocked { [weak self, pipeline] in
                 await pipeline.stop()
                 guard let self else { return }
                 self.adapter.forget()
-                self.lock.withLock { self.currentSource = nil }
+                self.lock.withLock { self.capture.lost() }
             }
         }
         streamer.detach()

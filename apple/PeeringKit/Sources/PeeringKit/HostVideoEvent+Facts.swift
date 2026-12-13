@@ -19,6 +19,16 @@ extension HostVideoEvent {
     /// What asked for the capture to start.
     public enum Trigger: String, Sendable, CaseIterable {
         case attach, sourceSwitch, rebuild
+        /// A replacement started because the asked-for source failed and took the previous capture with it.
+        case fallback
+
+        /// Only a start a client asked for gets a replacement: a rebuild has its own retries, and a replacement that failed must not chain into another.
+        public var startsReplacementOnFailure: Bool {
+            switch self {
+            case .attach, .sourceSwitch: true
+            case .rebuild, .fallback: false
+            }
+        }
     }
 
     /// One per host `CaptureError` case, plus anything that is not one.

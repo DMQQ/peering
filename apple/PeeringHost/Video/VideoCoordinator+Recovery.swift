@@ -9,7 +9,7 @@ extension VideoCoordinator {
         switch error {
         case .streamStopped(let code, _):
             // The stream is gone: a later attach must not take it for the running one. See ``ensureCapturing()``.
-            lock.withLock { currentSource = nil }
+            lock.withLock { capture.lost() }
             recover(from: .streamStopped(code: code), reporting: error)
         case .encodingFailed:
             recover(from: .encoderFailed, reporting: error)
@@ -22,11 +22,11 @@ extension VideoCoordinator {
     func captureEnvironmentChanged(_ cause: CaptureRecoveryBudget.Cause) {
         // With nobody watching nothing is rebuilt, but the stream may be dead behind a source that still looks current.
         if cause == .wokeFromSleep, lock.withLock({ audience.isIdle }) {
-            lock.withLock { currentSource = nil }
+            lock.withLock { capture.lost() }
             return
         }
         // A display change that left the stream running needs nothing; one that killed it has already cleared the source.
-        if cause == .displaysChanged, lock.withLock({ currentSource }) != nil { return }
+        if cause == .displaysChanged, lock.withLock({ capture.isRunning }) { return }
         recover(from: cause, reporting: nil)
     }
 
@@ -66,7 +66,7 @@ extension VideoCoordinator {
     private func rebuildCapture() async {
         guard lock.withLock({ !audience.isIdle }) else { return }
         await pipeline.stop()
-        let target = lock.withLock { chosenSource ?? currentSource ?? Self.defaultSource }
+        let target = lock.withLock { capture.rebuildTarget(default: Self.defaultSource) }
         do {
             try await startCapture(target, trigger: .rebuild)
             HostTelemetry.video(.captureRecovery(step: .rebuilt, cause: nil, attempts: nil, delay: nil))

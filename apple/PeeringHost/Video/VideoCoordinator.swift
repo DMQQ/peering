@@ -21,7 +21,8 @@ final class VideoCoordinator: @unchecked Sendable {
     /// Where pointer movement from a client's direct datagrams is applied; set once at wiring, read under `lock`.
     var directInput: (@Sendable (RemoteCommand) -> Void)?
 
-    var currentSource: CaptureSource?
+    /// The source a client chose and the one capturing now. Read and changed under `lock`, only through its methods.
+    var capture = CaptureRecord()
     var currentAudioConfig: AudioStreamConfig?
     /// Counts for the log only, so a silent stream can say where it stopped.
     let audioProgress = OSAllocatedUnfairLock(initialState: AudioProgress())
@@ -33,9 +34,6 @@ final class VideoCoordinator: @unchecked Sendable {
 
     /// Orders asynchronous capture start/stop calls like the connection changes under `lock`, so an idle stop finishes before a replacement peer's start.
     var lifecycleTail: Task<Void, Never>?
-
-    /// The source a client chose, as opposed to the default the host fell back to.
-    var chosenSource: CaptureSource?
 
     /// By client key. Absent means it did not say.
     var declaredVideoCodecs: [Data: [String]] = [:]
@@ -188,10 +186,10 @@ final class VideoCoordinator: @unchecked Sendable {
     /// What is being streamed now, or `nil` when nothing is.
     var onSourceChanged: (@Sendable (CaptureSource?) -> Void)?
 
-    var source: CaptureSource? { lock.withLock { currentSource } }
+    var source: CaptureSource? { lock.withLock { capture.running } }
 
     /// Whether what is being captured is a canvas rather than one of the Mac's sources.
-    var isShowingMosaic: Bool { lock.withLock { currentSource?.isMosaic ?? false } }
+    var isShowingMosaic: Bool { lock.withLock { capture.isShowingMosaic } }
 
 
 
