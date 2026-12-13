@@ -3,8 +3,8 @@ import PeeringKit
 import RemoteCore
 import SwiftUI
 
-/// A state of the app a preview can ask for by name. Every preview takes its model from here, so a canvas shows the
-/// same Macs and the same wording as every other canvas.
+/// A state of the app a preview or a UI test can ask for by name. Every preview takes its model from here, and a UI
+/// test launches into the same states with `-Peering.seedConnectState <name>`, so both show the same Macs.
 enum PreviewState {
     /// A first launch: nothing paired, nothing on the network.
     case noMacs
@@ -20,29 +20,56 @@ enum PreviewState {
     case failed(String)
 }
 
+extension PreviewState {
+    /// The states a UI test can launch into: the ones with no session, which need no pretend Mac on a wire.
+    init?(launchName: String) {
+        switch launchName {
+        case "noMacs": self = .noMacs
+        case "pairedMacsAway": self = .pairedMacsAway
+        case "macsNearby": self = .macsNearby
+        default: return nil
+        }
+    }
+
+    /// Set by a UI test. While set, Bonjour is not browsed, so a real Mac on the network cannot change what the test sees.
+    static var requestedAtLaunch: PreviewState? {
+        UserDefaults.standard.string(forKey: "Peering.seedConnectState").flatMap(Self.init(launchName:))
+    }
+}
+
 extension SessionModel {
     /// A model in `state`, with nothing dialled and nothing sent.
     static func preview(_ state: PreviewState = .macsNearby) -> SessionModel {
         let model = SessionModel()
+        model.apply(state)
+        return model
+    }
+
+    /// The UI tests' launch arguments: a pretend connected Mac for the agent tests, a named state for the Connect tab.
+    func installLaunchSeeds() {
+        installSeededMac()
+        if let state = PreviewState.requestedAtLaunch { apply(state) }
+    }
+
+    private func apply(_ state: PreviewState) {
         switch state {
         case .noMacs:
             break
         case .pairedMacsAway:
-            model.pairPreviewMacs()
+            pairPreviewMacs()
         case .macsNearby:
-            model.pairPreviewMacs()
-            model.hosts = [PreviewMacs.nearby(PreviewMacs.studio), PreviewMacs.nearby(PreviewMacs.office)]
+            pairPreviewMacs()
+            hosts = [PreviewMacs.nearby(PreviewMacs.studio), PreviewMacs.nearby(PreviewMacs.office)]
         case .connecting(let path):
-            model.pairPreviewMacs()
-            model.openPreviewSession(phase: .connecting, path: path)
+            pairPreviewMacs()
+            openPreviewSession(phase: .connecting, path: path)
         case .connected(let path):
-            model.pairPreviewMacs()
-            model.openPreviewSession(phase: .ready, path: path)
+            pairPreviewMacs()
+            openPreviewSession(phase: .ready, path: path)
         case .failed(let message):
-            model.pairPreviewMacs()
-            model.openPreviewSession(phase: .failed(message), path: .relay)
+            pairPreviewMacs()
+            openPreviewSession(phase: .failed(message), path: .relay)
         }
-        return model
     }
 
     private func pairPreviewMacs() {

@@ -104,13 +104,24 @@ extension SessionModel {
     }
 
     func startBrowsing() {
+        guard browsesForMacs else { return }
         browser.start()
     }
 
     func restartBrowsing() {
         browseStatus = String(localized: "Looking for Macs on this network…")
+        guard browsesForMacs else { return }
         browser.stop()
         browser.start()
+    }
+
+    /// False only in a UI test launched into a seeded state, whose Mac list must not change under it.
+    private var browsesForMacs: Bool {
+        #if DEBUG
+        PreviewState.requestedAtLaunch == nil
+        #else
+        true
+        #endif
     }
 
     /// Any Mac, not the one on screen: gating on the active session's phase would enable the row the moment the user looked at a Mac that had finished.

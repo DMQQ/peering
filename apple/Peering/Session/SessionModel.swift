@@ -240,7 +240,7 @@ final class SessionModel {
             self?.activeSession?.send(.requestKeyframe)
         }
         #if DEBUG
-        installSeededMac()
+        installLaunchSeeds()
         #endif
     }
 

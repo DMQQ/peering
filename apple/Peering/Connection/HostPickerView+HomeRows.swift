@@ -107,6 +107,7 @@ extension HomeTab {
             .buttonStyle(RailButtonStyle())
             .menuInk()
             .accessibilityLabel("More connection options")
+            .accessibilityIdentifier("connection-options-\(hostID)")
         }
         .padding(.leading, 14)
         .padding(.trailing, 8)
