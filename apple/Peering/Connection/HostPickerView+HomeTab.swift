@@ -30,7 +30,6 @@ struct HomeTab: View {
 
     @Binding var acknowledgedFailure: String?
 
-    @AppStorage(PreferenceKeys.hasSeenWelcome) private var hasSeenWelcome = true
     @AppStorage(PreferenceKeys.requireBiometricUnlock) var requiresBiometricUnlock = false
     @AppStorage(PreferenceKeys.hasSeenTourConnect) var hasSeenTourConnect = false
 

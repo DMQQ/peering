@@ -18,7 +18,7 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.liveActivities) var liveActivitiesEnabled = true
     @AppStorage(PreferenceKeys.agentDecisionsOnly) var agentDecisionsOnly = false
     @AppStorage(PreferenceKeys.asksSessionModeOnConnect) var asksSessionModeOnConnect = false
-    @AppStorage(PreferenceKeys.hasSeenWelcome) var hasSeenWelcome = true
+    @AppStorage(PreferenceKeys.hasSeenWelcome) var hasSeenWelcome = false
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
     @AppStorage(PreferenceKeys.opensKeyboardForTextFields) var opensKeyboardForTextFields = true
     @AppStorage(PreferenceKeys.suggestsActions) var suggestsActions = true
