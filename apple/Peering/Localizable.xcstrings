@@ -123025,6 +123025,64 @@
           }
         }
       }
+    },
+    "Disconnect from your current Mac first, then pair this one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenne zuerst die Verbindung zu deinem aktuellen Mac und kopple dann diesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconéctate primero de tu Mac actual y luego enlaza este."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnectez-vous d’abord de votre Mac actuel, puis jumelez celui-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnettiti prima dal Mac attuale, poi abbina questo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず現在のMacとの接続を解除してから、このMacをペアリングしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 현재 Mac과의 연결을 끊은 다음 이 Mac을 페어링하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconecte-se primeiro do seu Mac atual e depois emparelhe este."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала отключитесь от текущего Mac, затем создайте пару с этим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先断开与当前 Mac 的连接，然后再配对这台 Mac。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

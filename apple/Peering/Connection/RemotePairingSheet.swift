@@ -114,6 +114,10 @@ struct RemotePairingSheet: View {
         if !model.allowsRelay {
             return String(localized: "Remote access is turned off in Settings. Turn it on to reach a Mac from another network.")
         }
+        // Said rather than only greying the button: pairing opens a connection of its own, so the open one has to end first.
+        if model.isBusy {
+            return String(localized: "Disconnect from your current Mac first, then pair this one.")
+        }
         return nil
     }
 

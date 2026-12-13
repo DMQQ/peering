@@ -155,8 +155,6 @@ extension HomeTab {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(model.isBusy)
-        .opacity(model.isBusy ? 0.5 : 1)
         .accessibilityHint(Text("Type or scan the device ID shown on it."))
     }
 
