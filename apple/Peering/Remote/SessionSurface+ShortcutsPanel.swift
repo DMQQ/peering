@@ -30,10 +30,7 @@ extension SessionSurface {
     var functionKeyRow: some View {
         FunctionKeyGrid(
             sendKey: { sendKey(keyCode: $0) },
-            sendAction: { code in
-                model.send(.keyDown(keyCode: code, modifiers: .topRowAction))
-                model.send(.keyUp(keyCode: code, modifiers: .topRowAction))
-            }
+            sendAction: { model.press(keyCode: $0, modifiers: .topRowAction) }
         )
     }
 

@@ -87,14 +87,8 @@ extension SessionSurface {
         model.send(.mouseUp(button: .right))
     }
 
-    /// **The latch has to be folded in here rather than left to the Mac.** It is held on the far end
-    /// as a real key-down, so an event that did not repeat it in its own flags is a Mac holding ⌃
-    /// while the key it is being told about says there is none. Latching two and pressing one key is
-    /// the whole of how a combination is sent in one action.
     func sendKey(keyCode: UInt16, modifiers: Modifiers = []) {
-        let all = modifiers.union(model.latchedModifiers)
-        model.send(.keyDown(keyCode: keyCode, modifiers: all))
-        model.send(.keyUp(keyCode: keyCode, modifiers: all))
+        model.press(keyCode: keyCode, modifiers: modifiers)
     }
 
     func compactKeyButton(

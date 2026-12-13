@@ -46,16 +46,17 @@ extension SessionModel {
 
     /// Every mode that stops the user's keys reaching the Mac must call this: the mode refuses the modifier's own key-up, so later typing would inherit Command or Shift.
     func releaseLatchedModifiers() {
-        let held: [(Modifiers, UInt16)] = [
-            (.command, 55),
-            (.shift, 56),
-            (.option, 58),
-            (.control, 59),
-        ]
-        for (modifier, keyCode) in held where latchedModifiers.contains(modifier) {
-            session?.send(.keyUp(keyCode: keyCode, modifiers: []))
-        }
+        for release in latchedModifiers.releases { session?.send(release) }
         latchedModifiers = []
+    }
+
+    /// Every tap of a key goes through here, so a modifier the user latched is never left off one.
+    func press(keyCode: UInt16, modifiers: Modifiers = []) {
+        send(KeyTap(keyCode: keyCode, modifiers: modifiers, latched: latchedModifiers))
+    }
+
+    func send(_ tap: KeyTap) {
+        for command in tap.commands { send(command) }
     }
 
     func setPrivacyMode(_ enabled: Bool) {
@@ -152,8 +153,7 @@ extension SessionModel {
     func pressReturn() {
         noteCommitted(typedDraft)
         typedPreview = ""
-        send(.keyDown(keyCode: 36, modifiers: latchedModifiers))
-        send(.keyUp(keyCode: 36, modifiers: latchedModifiers))
+        press(keyCode: MacKeyCode.returnKey)
         // The keyboard goes with the line: the bar and its field exist only while it is up, so this empties the field from every door into a commit.
         showKeyboard = false
     }
@@ -184,19 +184,15 @@ extension SessionModel {
                     continue
                 }
                 // Shifted characters share their unshifted key, so shift rides along or "Hello" arrives as "hello".
-                var modifiers = latchedModifiers
-                if KeycodeMap.characterNeedsShift(character) { modifiers.insert(.shift) }
-                send(.keyDown(keyCode: code, modifiers: modifiers))
-                send(.keyUp(keyCode: code, modifiers: modifiers))
+                press(keyCode: code, modifiers: KeycodeMap.characterNeedsShift(character) ? .shift : [])
             }
         }
     }
 
     func handleBackspace() {
         typedPreview = String(typedPreview.dropLast())
-        // 51 is Delete on every Mac layout; sent in both modes, since Unicode mode has no text to delete over.
-        send(.keyDown(keyCode: 51, modifiers: latchedModifiers))
-        send(.keyUp(keyCode: 51, modifiers: latchedModifiers))
+        // Sent in both modes, since Unicode mode has no text to delete over.
+        press(keyCode: MacKeyCode.delete)
     }
 
     func handleHardwareKey(_ usage: UIKeyboardHIDUsage, down: Bool, flags: UIKeyModifierFlags) {

@@ -14,10 +14,7 @@ struct RemoteDockShortcutsPanel: View {
                 },
                 functionKeys: AnyView(FunctionKeyGrid(
                     sendKey: { sendKey($0) },
-                    sendAction: { code in
-                        model.send(.keyDown(keyCode: code, modifiers: .topRowAction))
-                        model.send(.keyUp(keyCode: code, modifiers: .topRowAction))
-                    }
+                    sendAction: { model.press(keyCode: $0, modifiers: .topRowAction) }
                 ))
             )
             ModifierBar(large: true)
@@ -35,9 +32,7 @@ struct RemoteDockShortcutsPanel: View {
     }
 
     private func sendKey(_ keyCode: UInt16, adding extra: Modifiers = []) {
-        let modifiers = extra.union(model.latchedModifiers)
-        model.send(.keyDown(keyCode: keyCode, modifiers: modifiers))
-        model.send(.keyUp(keyCode: keyCode, modifiers: modifiers))
+        model.press(keyCode: keyCode, modifiers: extra)
     }
 }
 

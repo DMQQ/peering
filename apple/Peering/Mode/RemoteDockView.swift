@@ -147,8 +147,7 @@ struct RemoteDockView: View {
     }
 
     private func press(_ key: RemoteDockKey) {
-        model.send(.keyDown(keyCode: key.keyCode, modifiers: []))
-        model.send(.keyUp(keyCode: key.keyCode, modifiers: []))
+        model.press(keyCode: key.keyCode)
     }
 
     private var padActions: RemoteDockPadActions {

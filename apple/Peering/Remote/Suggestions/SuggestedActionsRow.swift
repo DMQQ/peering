@@ -39,8 +39,7 @@ struct SuggestedActionsRow: View {
     }
 
     private func send(_ action: SuggestedAction) {
-        model.send(.keyDown(keyCode: action.keyCode, modifiers: action.modifiers))
-        model.send(.keyUp(keyCode: action.keyCode, modifiers: action.modifiers))
+        model.press(keyCode: action.keyCode, modifiers: action.modifiers)
     }
 }
 

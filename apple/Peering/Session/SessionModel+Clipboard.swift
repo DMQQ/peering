@@ -51,8 +51,8 @@ extension SessionModel {
         Analytics.featureUsed(.clipboardPushAndPaste)
         let result = pushClipboard()
         guard result == .sent else { return result }
-        send(.keyDown(keyCode: 9, modifiers: [.command]))
-        send(.keyUp(keyCode: 9, modifiers: [.command]))
+        // Exactly ⌘V: a latched Shift would make it Paste and Match Style.
+        send(KeyTap.exactly(keyCode: MacKeyCode.v, modifiers: [.command]))
         return result
     }
 
