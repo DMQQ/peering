@@ -49,7 +49,8 @@ extension SessionSurface {
                 // The last decoded frame stays on screen when the capture stream has stopped (source
                 // closed, app quit), and a touch then lands on whatever the Mac shows at that
                 // position rather than on what the phone is displaying.
-                if streamLooksPaused {
+                // One notice slot: a reconnect explains the missing picture itself, and two cards stacked over each other.
+                if streamLooksPaused, !showsReconnectingCard {
                     SessionNoticeCard(
                         mark: .paused,
                         title: String(localized: "Stream paused"),

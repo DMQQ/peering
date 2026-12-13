@@ -28,10 +28,14 @@ extension SessionSurface {
         updateLinkRecovery()
     }
 
+    /// Before the first picture the placeholder already says the session is on its way.
+    var showsReconnectingCard: Bool {
+        linkRecovery.stage != nil && !showsConnectingSequence && (model.frameArrived > 0 || model.isBeingPutBack)
+    }
+
     @ViewBuilder
     var reconnectingCard: some View {
-        // Before the first picture the placeholder already says the session is on its way.
-        if let stage = linkRecovery.stage, !showsConnectingSequence, model.frameArrived > 0 || model.isBeingPutBack {
+        if showsReconnectingCard, let stage = linkRecovery.stage {
             ReconnectingCard(
                 stage: stage,
                 hostName: model.shownHostName,
