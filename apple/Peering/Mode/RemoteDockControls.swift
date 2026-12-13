@@ -105,7 +105,7 @@ struct RemoteDockControls: View {
                 HStack(spacing: 0) {
                     ForEach(0..<columns, id: \.self) { column in
                         if let item = sheet[safe: row * columns + column] {
-                            RailButton(icon: item.icon, label: item.label, selected: item.panel != nil && item.panel == openPanel, action: item.action)
+                            RailButton(icon: item.icon, label: item.label, spokenLabel: item.spokenLabel, selected: item.panel != nil && item.panel == openPanel, action: item.action)
                         } else {
                             Color.clear
                                 .frame(maxWidth: .infinity)

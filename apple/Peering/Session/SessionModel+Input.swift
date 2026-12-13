@@ -34,6 +34,9 @@ extension SessionModel {
         guard !isObserving || !command.isUserInput else { return }
         guard !isShowingMosaic || !command.isBlockedByMosaic else { return }
         if case .keyDown(let keyCode, _) = command, !ModifierHoldRule.isModifierKey(keyCode) { nonModifierKeyPresses += 1 }
+        #if DEBUG
+        SentCommandLog.shared.record(command)
+        #endif
         session?.send(command)
     }
 

@@ -5,6 +5,7 @@ struct RemoteDockItem: Identifiable {
     let id: String
     let icon: String
     let label: String
+    var spokenLabel: String?
     var panel: RemoteDockPanel?
     let action: () -> Void
 
@@ -19,7 +20,7 @@ struct RemoteDockItem: Identifiable {
             RemoteDockItem(id: "shortcuts", icon: "command", label: String(localized: "Shortcuts"), panel: .shortcuts, action: actions.onShortcuts),
         ]
         let keyItems = keys.map { key in
-            RemoteDockItem(id: "key-\(key.keyCode)", icon: key.symbol, label: key.shortName) { actions.onKey(key) }
+            RemoteDockItem(id: "key-\(key.keyCode)", icon: key.symbol, label: key.shortName, spokenLabel: key.label) { actions.onKey(key) }
         }
         return controls + keyItems
     }

@@ -85,6 +85,7 @@ struct PeeringApp: App {
             SecuredRootView(onLockChange: { router.setLocked($0, model: model, servers: servers) }) {
                 ContentView()
             }
+                .exposesSentCommandsToUITests()
                 .alert(router.confirmationTitle, isPresented: confirmingBinding) {
                     Button(router.confirmationButton, role: router.confirmationIsDestructive ? .destructive : nil) {
                         router.confirm(model: model, servers: servers)

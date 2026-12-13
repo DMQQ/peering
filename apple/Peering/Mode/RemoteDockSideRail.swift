@@ -12,7 +12,7 @@ struct RemoteDockSideRail: View {
         ScrollView(.vertical, showsIndicators: false) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 2), spacing: ChromeMetrics.buttonGap) {
                 ForEach(items) { item in
-                    RailButton(icon: item.icon, label: item.label, selected: item.panel != nil && item.panel == openPanel, action: item.action)
+                    RailButton(icon: item.icon, label: item.label, spokenLabel: item.spokenLabel, selected: item.panel != nil && item.panel == openPanel, action: item.action)
                 }
             }
             .padding(ChromeMetrics.railPadding)

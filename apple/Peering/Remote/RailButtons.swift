@@ -110,6 +110,8 @@ struct RailButtonStyle: ButtonStyle {
 struct RailButton: View {
     let icon: String
     let label: String
+    /// The name VoiceOver reads when the caption is shortened or empty, as on the arrow keys.
+    var spokenLabel: String?
     var selected: Bool = false
     var enabled: Bool = true
     var action: () -> Void
@@ -121,7 +123,7 @@ struct RailButton: View {
         .buttonStyle(RailButtonStyle(haptic: true))
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)
-        .accessibilityLabel(label)
+        .accessibilityLabel(spokenLabel ?? label)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }

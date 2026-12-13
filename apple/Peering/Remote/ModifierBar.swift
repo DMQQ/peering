@@ -17,17 +17,17 @@ struct ModifierBar: View {
 
     /// Left-hand virtual keycodes: the protocol collapses left and right into one bit, so the Mac cannot observe which side is pressed.
     private static let macKeys = [
-        ModifierKey(symbol: "⌘", name: String(localized: "command"), bit: .command, code: 55),
-        ModifierKey(symbol: "⇧", name: String(localized: "shift"), bit: .shift, code: 56),
-        ModifierKey(symbol: "⌥", name: String(localized: "option"), bit: .option, code: 58),
-        ModifierKey(symbol: "⌃", name: String(localized: "control"), bit: .control, code: 59),
+        ModifierKey(symbol: "⌘", name: String(localized: "command"), bit: .command, code: MacKeyCode.command),
+        ModifierKey(symbol: "⇧", name: String(localized: "shift"), bit: .shift, code: MacKeyCode.shift),
+        ModifierKey(symbol: "⌥", name: String(localized: "option"), bit: .option, code: MacKeyCode.option),
+        ModifierKey(symbol: "⌃", name: String(localized: "control"), bit: .control, code: MacKeyCode.control),
     ]
 
     /// A Windows host reads Command as Ctrl and Option as Alt, and Control is the same key as Ctrl, so it has no button of its own.
     private static let windowsKeys = [
-        ModifierKey(symbol: "Ctrl", name: "", bit: .command, code: 55),
-        ModifierKey(symbol: "Shift", name: "", bit: .shift, code: 56),
-        ModifierKey(symbol: "Alt", name: "", bit: .option, code: 58),
+        ModifierKey(symbol: "Ctrl", name: "", bit: .command, code: MacKeyCode.command),
+        ModifierKey(symbol: "Shift", name: "", bit: .shift, code: MacKeyCode.shift),
+        ModifierKey(symbol: "Alt", name: "", bit: .option, code: MacKeyCode.option),
     ]
 
     private var keys: [ModifierKey] {
