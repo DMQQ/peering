@@ -135,32 +135,6 @@ extension SessionSurface {
         .accessibilityLabel(model.hostAudioMuted ? "Unmute the Mac" : "Mute the Mac")
     }
 
-    /// A `Button` rather than a `Menu`: as a menu label it drew a visibly different shade from its neighbours, something the menu drew rather than anything set here.
-    /// The two words are one letter apart and mean opposite things, so the arrow carries as much as the word.
-    var fillChip: some View {
-        Button {
-            setFill(!scalesToFill)
-        } label: {
-            PanelTileLabel(
-                title: scalesToFill ? "Fill" : "Fit",
-                systemImage: scalesToFill ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left"
-            )
-            .foregroundStyle(ColorPalette.ink)
-            .panelTile()
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.94))
-        .accessibilityLabel("How the picture fits the screen")
-        .accessibilityValue(scalesToFill ? "Filling this screen" : "Fitting the whole screen")
-    }
-
-    func setFill(_ filled: Bool) {
-        withAnimation(Motion.settle) {
-            scalesToFill = filled
-            // The pan belongs to the old scale: a picture panned to the edge of a fitted frame is off-screen once it grows to fill.
-            pan = .zero
-        }
-    }
-
     func expandStatusBar() {
         withAnimation(Motion.morph) {
             statusBarExpanded = true
