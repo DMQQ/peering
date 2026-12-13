@@ -165,15 +165,29 @@ enum DisplayFont {
     }
 
     /// The navigation bar is UIKit's and does not read SwiftUI fonts, so its large and inline titles are given the face here.
+    /// Also inside the bar's appearances: a `toolbarBackground` (the SSH shell sets one) builds the bar a fresh appearance, and
+    /// the Servers stack's bar kept the system face after a shell had been opened in it.
     @MainActor
     static func applyToNavigationTitles() {
         func face(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
             let base = UIFont.systemFont(ofSize: size, weight: weight)
             return base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
         }
+        let large: [NSAttributedString.Key: Any] = [.font: face(34, .bold)]
+        let inline: [NSAttributedString.Key: Any] = [.font: face(17, .semibold)]
         let bar = UINavigationBar.appearance()
-        bar.largeTitleTextAttributes = [.font: face(34, .bold)]
-        bar.titleTextAttributes = [.font: face(17, .semibold)]
+        bar.largeTitleTextAttributes = large
+        bar.titleTextAttributes = inline
+        func appearance(transparent: Bool) -> UINavigationBarAppearance {
+            let appearance = UINavigationBarAppearance()
+            if transparent { appearance.configureWithTransparentBackground() } else { appearance.configureWithDefaultBackground() }
+            appearance.largeTitleTextAttributes = large
+            appearance.titleTextAttributes = inline
+            return appearance
+        }
+        bar.standardAppearance = appearance(transparent: false)
+        bar.compactAppearance = appearance(transparent: false)
+        bar.scrollEdgeAppearance = appearance(transparent: true)
     }
 }
 
