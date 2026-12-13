@@ -29,7 +29,7 @@ extension HostModel {
         keepAwakeSchedule.isInForce(
             hour: Calendar.current.component(.hour, from: Date()),
             clientConnected: !connectedClients.isEmpty,
-            releasedByHand: keepAwakeReleasedByHand,
+            release: keepAwakeRelease,
             powerAllowsHolding: KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery)
         )
     }
@@ -89,7 +89,7 @@ extension HostModel {
         Analytics.track(.keepAwakeScheduleChanged)
         keepAwakeScheduleEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: Self.keepAwakeScheduleEnabledKey)
-        keepAwakeReleasedByHand = false
+        keepAwakeRelease = .notReleased
         updateKeepAwakeScheduleWatch()
     }
 
@@ -98,18 +98,22 @@ extension HostModel {
         keepAwakeEndHour = end
         UserDefaults.standard.set(start, forKey: Self.keepAwakeScheduleStartHourKey)
         UserDefaults.standard.set(end, forKey: Self.keepAwakeScheduleEndHourKey)
-        keepAwakeReleasedByHand = false
+        keepAwakeRelease = .notReleased
         Task { await applyKeepAwakeSchedule() }
     }
 
-    /// Lets go of everything the keep-awake switches hold until the window opens again or a client connects; the switches stay where the user put them.
+    /// The user's release, from the prompt or the menu: holds again when a device connects or a switch is touched.
     func releaseKeepAwakeNow() async {
-        asksToReleaseKeepAwake = false
-        // Set before the release, so the minute clock that follows reads it and does not put it all
-        // straight back. See ``keepAwakeReleasedByHand``.
-        keepAwakeReleasedByHand = true
-        await applyKeepAwakeSchedule()
+        await releaseKeepAwake(.byUser)
         record("Let this Mac sleep on its own again; the switches are still set as you left them.")
+    }
+
+    /// Lets go of everything the keep-awake switches hold; the switches stay where the user put them.
+    func releaseKeepAwake(_ release: KeepAwakeRelease) async {
+        asksToReleaseKeepAwake = false
+        // Set before applying, so the minute clock that follows reads it and does not put it all straight back.
+        keepAwakeRelease = release
+        await applyKeepAwakeSchedule()
     }
 
     /// Asked late on purpose: the last disconnect is often not somebody leaving (an app switch, a dropped connection), so asking at once was a reaction and two hours later is a reminder.
@@ -132,14 +136,25 @@ extension HostModel {
     /// The switches stay where the user put them after a release, so the pane would show Keep Mac awake on over a sleeping Mac; this sentence explains why.
     var keepAwakeWithheldExplanation: String? {
         guard keepAwakeWithheld, preventLidCloseSleep || keepRunningWithLidClosed else { return nil }
-        if !KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery) {
+        let withholding = keepAwakeSchedule.withholding(
+            hour: Calendar.current.component(.hour, from: Date()),
+            clientConnected: !connectedClients.isEmpty,
+            release: keepAwakeRelease,
+            powerAllowsHolding: KeepAwakePowerPolicy.allowsHolding(powerSource, allowedOnBattery: keepAwakeOnBattery)
+        )
+        switch withholding {
+        case .onBattery:
             return String(localized: "On battery, so this Mac sleeps on its own. It holds again when plugged in, or when you turn on keeping awake on battery.")
-        }
-        if keepAwakeReleasedByHand {
+        case .releasedByUser:
             return String(localized: "Let go when you said so. This Mac sleeps on its own from now on, and holds again when a device connects or you touch one of these switches.")
+        case .hostStopped:
+            return String(localized: "Hosting is stopped, so this Mac sleeps on its own. It holds again when you start hosting.")
+        case .outsideHours(let resumesAtHour):
+            let start = String(format: "%02d:00", resumesAtHour)
+            return String(localized: "Outside the hours you set, so this Mac sleeps on its own. It holds again at \(start), or as soon as a device connects.")
+        case nil:
+            return nil
         }
-        let start = String(format: "%02d:00", keepAwakeStartHour)
-        return String(localized: "Outside the hours you set, so this Mac sleeps on its own. It holds again at \(start), or as soon as a device connects.")
     }
 
     func rearmKeepAwake() async {
@@ -147,8 +162,8 @@ extension HostModel {
         keepAwakePromptTask?.cancel()
         keepAwakePromptTask = nil
         asksToReleaseKeepAwake = false
-        guard keepAwakeReleasedByHand else { return }
-        keepAwakeReleasedByHand = false
+        guard keepAwakeRelease.isReleased else { return }
+        keepAwakeRelease = .notReleased
         await applyKeepAwakeSchedule()
     }
 

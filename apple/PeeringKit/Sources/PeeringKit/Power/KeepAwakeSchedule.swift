@@ -17,10 +17,20 @@ public struct KeepAwakeSchedule: Equatable, Sendable {
         return hour >= startHour || hour < endHour
     }
 
-    /// A connected client counts as inside the hours: letting go of an assertion under a live session blacks the stream (the display sleeps). The battery rule and a release by hand still win, since both are the user's explicit choice.
-    public func isInForce(hour: Int, clientConnected: Bool, releasedByHand: Bool, powerAllowsHolding: Bool) -> Bool {
-        if releasedByHand || !powerAllowsHolding { return false }
-        guard isEnabled else { return true }
-        return clientConnected || covers(hour: hour)
+    /// A connected client counts as inside the hours: letting go of an assertion under a live session blacks the stream (the display sleeps). The battery rule and a release still win, since both are an explicit choice.
+    public func isInForce(hour: Int, clientConnected: Bool, release: KeepAwakeRelease, powerAllowsHolding: Bool) -> Bool {
+        withholding(hour: hour, clientConnected: clientConnected, release: release, powerAllowsHolding: powerAllowsHolding) == nil
+    }
+
+    /// Nil while the Mac is held. Battery is named first: a release on battery would not hold again on its own anyway, and plugging in is what the user can do.
+    public func withholding(hour: Int, clientConnected: Bool, release: KeepAwakeRelease, powerAllowsHolding: Bool) -> KeepAwakeWithholding? {
+        if !powerAllowsHolding { return .onBattery }
+        switch release {
+        case .byUser: return .releasedByUser
+        case .hostStopped: return .hostStopped
+        case .notReleased: break
+        }
+        guard isEnabled, !clientConnected, !covers(hour: hour) else { return nil }
+        return .outsideHours(resumesAtHour: startHour)
     }
 }

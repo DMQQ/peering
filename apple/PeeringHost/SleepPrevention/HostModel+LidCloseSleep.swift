@@ -1,4 +1,5 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 
 extension HostModel {
@@ -9,7 +10,7 @@ extension HostModel {
     /// The stored intention is written only once the machine has actually changed.
     func setKeepRunningWithLidClosed(_ wanted: Bool) async {
         guard !lidCloseBusy else { return }
-        keepAwakeReleasedByHand = false
+        keepAwakeRelease = .notReleased
         lidCloseBusy = true
         defer {
             lidCloseBusy = false

@@ -3,6 +3,7 @@ import ApplicationServices
 import Foundation
 import IOKit.pwr_mgt
 import Observation
+import PeeringKit
 import RemoteCore
 import WidgetKit
 import os
@@ -58,8 +59,8 @@ extension HostModel {
         // Before the listener goes: a modifier held when Stop is pressed is as stuck as one from a crashed client, and the cancelled sessions may not report a disconnect.
         input.releaseAll()
         setPrivacyMode(false, counted: false)
-        // Nothing is hosted, so nobody needs the Mac held up. Released through the ordinary path, so starting again puts the keep-awake back.
-        Task { await releaseKeepAwakeNow() }
+        // Nothing is hosted, so nobody needs the Mac held up; starting again puts the keep-awake back.
+        Task { await releaseKeepAwake(.hostStopped) }
         // Before the listener goes: a monitor left behind is not repairable from the window.
         virtualDisplayCreationGeneration &+= 1
         removeAllManagedVirtualDisplays()

@@ -35,7 +35,7 @@ extension HostModel {
         Analytics.track(.lidCloseChanged)
         preventLidCloseSleep = on
         UserDefaults.standard.set(on, forKey: "preventLidCloseSleep")
-        keepAwakeReleasedByHand = false
+        keepAwakeRelease = .notReleased
         Task { await applyKeepAwakeSchedule() }
     }
 

@@ -96,8 +96,8 @@ final class HostModel {
 
     var keepAwakeScheduleTask: Task<Void, Never>?
 
-    /// Its own flag because a release would be undone within a minute: the schedule re-applies on a clock. Sticks until a client connects or a switch is touched.
-    var keepAwakeReleasedByHand = false
+    /// Kept apart from the switches because a release would be undone within a minute: the schedule re-applies on a clock.
+    var keepAwakeRelease = KeepAwakeRelease.notReleased
 
     /// pmset writes the wake into the machine schedule, which fires with nothing running; wake-on-LAN cannot help a phone arriving over the relay.
     var wakeScheduleHour: Int? =
