@@ -6,18 +6,15 @@ import os
 extension VideoStreamer {
     func attach(_ peer: PeerConnection, config: VideoStreamConfig) {
         let abandoned = lock.withLock { () -> VideoDatagramLane? in
-            generation += 1
-            keyframeFlight.reset()
-        // Cleared only when the audience changes: the client's lane request can arrive before this attach.
+            // Frames are held until the config lands: a decoder given a frame before its parameter sets cannot start.
+            gate.restart(.attached)
+            // Cleared only when the audience changes: the client's lane request can arrive before this attach.
             let abandoned = self.peer != nil && self.peer !== peer ? datagrams : nil
             if abandoned != nil { datagrams = nil }
             self.peer = peer
             pending = latestKeyframe.latest(matching: config)
             pendingAudio.reset()
             audioConfigOwed = audioConfig != nil
-            awaitingKeyframe = true
-        // Held true until the config lands: a decoder given a frame before its parameter sets cannot start.
-            sending = true
             transport = .primary
             controlPeer = nil
             return abandoned
@@ -34,19 +31,20 @@ extension VideoStreamer {
     func use(transport: VideoTransport, controlPeer: PeerConnection?) -> Bool {
         let (stopped, resend) = lock.withLock {
             () -> (DispatchSourceTimer?, (config: VideoStreamConfig, peer: PeerConnection)?) in
+            let leavesControl = self.transport == .control && transport == .primary
             self.transport = transport
             self.controlPeer = controlPeer
             pending = nil
 
             guard transport == .control, let controlPeer, let config = currentConfig else {
+                // The frame dropped above may be one the next delta refers to.
+                if leavesControl { gate.restart(.returnedToPreferredLane) }
                 let timer = transport == .primary ? probeTimer : nil
                 if transport == .primary { probeTimer = nil }
                 return (timer, nil)
             }
 
-        // The new lane's decoder needs the description then a keyframe; `sending` holds frames until the description is written.
-            awaitingKeyframe = true
-            sending = true
+            gate.restart(.movedToControl)
             // A still screen never answers the keyframe request below, so without the held one the move delivers nothing.
             pending = latestKeyframe.latest(matching: config)
             pendingAudio.removeAll()
@@ -88,8 +86,8 @@ extension VideoStreamer {
             let previous = datagrams
             datagrams = lane
             guard lane != nil else { return previous }
-        // Unlike a move to control, nothing queued is discarded: the client already has the description.
-            awaitingKeyframe = true
+            // Unlike a move to control, nothing queued is discarded: the client already has the description.
+            gate.requireKeyframe()
             return previous
         }
         guard previous !== lane else { return lane != nil }
@@ -119,8 +117,7 @@ extension VideoStreamer {
 
     func detach() {
         let (wasAttached, lane) = lock.withLock { () -> (Bool, VideoDatagramLane?) in
-            generation += 1
-            keyframeFlight.reset()
+            gate.restart(.detached)
             let had = peer != nil
             let lane = datagrams
             datagrams = nil
@@ -129,7 +126,6 @@ extension VideoStreamer {
             pendingAudio.removeAll()
             audioConfigOwed = false
             audioEnabled = true
-            sending = false
             transport = .primary
             controlPeer = nil
             currentConfig = nil
@@ -159,12 +155,9 @@ extension VideoStreamer {
     func updateConfig(_ config: VideoStreamConfig) {
         guard let peer = lock.withLock({ self.peer }) else { return }
         lock.withLock {
-            generation += 1
-            keyframeFlight.reset()
+            gate.restart(.describedAnew)
             pending = nil
             latestKeyframe.reset()
-            awaitingKeyframe = true
-            sending = true
         }
         // ``sendConfig(_:to:)`` also writes to the control channel when the picture is there.
         sendConfig(config, to: peer)

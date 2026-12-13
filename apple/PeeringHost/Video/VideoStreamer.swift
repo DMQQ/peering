@@ -31,7 +31,6 @@ final class VideoStreamer: @unchecked Sendable {
     var audioConfig: AudioStreamConfig?
     var audioConfigOwed = false
     var loggedAudioWithoutPeer = false
-    var sending = false
     var _stats = Stats()
     var sendWindow = SendWindow()
 
@@ -76,16 +75,11 @@ final class VideoStreamer: @unchecked Sendable {
 
     static let probeQueue = DispatchQueue(label: "pl.dmq.peering.host.video.probe", qos: .utility)
 
-    /// Whether the attached client is owed a keyframe before anything else reaches it.
-    var awaitingKeyframe = false
-
-    var generation = 0
+    /// When the next item may go and whether the client's decoder is owed a keyframe; under ``lock``, changed only through its methods.
+    var gate = VideoDeliveryGate()
 
     /// When a keyframe was last asked for because a delta was dropped; under ``lock``.
     var lastDropKeyframeAt: TimeInterval = 0
-
-    /// Holds keyframe asks while one is still going out; under ``lock``.
-    var keyframeFlight = KeyframeFlight()
 
     /// Whether a retry of the keyframe request is already scheduled; under ``lock``.
     var keyframeRetryScheduled = false
@@ -95,7 +89,7 @@ final class VideoStreamer: @unchecked Sendable {
     /// While a keyframe is owed, asks again every 250 ms: the first ask can be spent on a frame already in flight, and on a still screen the wait then lasted until it moved (the freeze).
     func scheduleKeyframeRetry() {
         let schedule = lock.withLock { () -> Bool in
-            guard awaitingKeyframe, !keyframeRetryScheduled else { return false }
+            guard gate.owesKeyframe, !keyframeRetryScheduled else { return false }
             keyframeRetryScheduled = true
             return true
         }
@@ -104,10 +98,10 @@ final class VideoStreamer: @unchecked Sendable {
             guard let self else { return }
             let stillOwed = self.lock.withLock { () -> Bool in
                 self.keyframeRetryScheduled = false
-                return self.awaitingKeyframe && self.peer != nil && self.keyframeFlight.shouldAsk()
+                return self.gate.owesKeyframe && self.peer != nil && self.gate.shouldAskForKeyframe()
             }
             if stillOwed { self.requestKeyframe() }
-            guard self.lock.withLock({ self.awaitingKeyframe && self.peer != nil }) else { return }
+            guard self.lock.withLock({ self.gate.owesKeyframe && self.peer != nil }) else { return }
             self.scheduleKeyframeRetry()
         }
     }
@@ -144,12 +138,9 @@ final class VideoStreamer: @unchecked Sendable {
             guard peer != nil else { return false }
 
             // The client's decoder was reset; only a keyframe can restart it.
-            if awaitingKeyframe {
-                guard frame.isKeyframe else {
-                    _stats.droppedAwaitingKeyframe += 1
-                    return false
-                }
-                awaitingKeyframe = false
+            guard gate.admit(isKeyframe: frame.isKeyframe) == .send else {
+                _stats.droppedAwaitingKeyframe += 1
+                return false
             }
 
             // Probes bypass the shared pump so a lane being probed cannot hold up the one carrying the picture.
@@ -169,16 +160,16 @@ final class VideoStreamer: @unchecked Sendable {
                 // Later deltas refer across a dropped one, smearing the picture, so nothing goes until a keyframe, asked for now.
                 if !lost.isKeyframe {
                     if !kept.isKeyframe { pending = nil }
-                    awaitingKeyframe = true
+                    gate.requireKeyframe()
                     if now - lastDropKeyframeAt >= Self.dropKeyframeInterval {
                         lastDropKeyframeAt = now
-                        wantsKeyframe = keyframeFlight.shouldAsk()
+                        wantsKeyframe = gate.shouldAskForKeyframe()
                     }
                 }
             } else {
                 pending = frame
             }
-            return !sending
+            return gate.mayStartSend
         }
 
         if let probe { send(probe.payloads, on: probe.lane) { _ in } }

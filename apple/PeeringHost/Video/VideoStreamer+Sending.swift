@@ -16,7 +16,7 @@ extension VideoStreamer {
             currentConfig = config
             let (carrying, probed) = lanesLocked(fallback: peer)
             let lanes = (probed.map { [$0] } ?? []) + [carrying]
-            return (lanes.map { ($0, encode(kind: .videoConfig, payload: json, on: $0)) }, generation)
+            return (lanes.map { ($0, encode(kind: .videoConfig, payload: json, on: $0)) }, gate.generation)
         }
 
         for (index, target) in planned.targets.enumerated() {
@@ -26,11 +26,7 @@ extension VideoStreamer {
             }
             send(target.payloads, on: target.lane) { [weak self] _ in
                 guard let self else { return }
-                let current = lock.withLock { () -> Bool in
-                    guard self.generation == planned.generation else { return false }
-                    self.sending = false
-                    return true
-                }
+                let current = lock.withLock { self.gate.descriptionWritten(generation: planned.generation) }
                 if current { pump() }
             }
         }
@@ -46,31 +42,23 @@ extension VideoStreamer {
         case video(EncodedVideoFrame)
         case audioConfig(AudioStreamConfig)
         case audio(EncodedAudioFrame)
+
+        /// Nil for audio, which the keyframe bookkeeping ignores.
+        var videoIsKeyframe: Bool? {
+            guard case .video(let frame) = self else { return nil }
+            return frame.isKeyframe
+        }
     }
 
     func pump() {
         let chosen: (payloads: [Data], item: Outgoing, lane: Lane, generation: Int)? = lock.withLock {
-            guard !sending, let lane = destinationLocked() else { return nil }
-
-            let item: Outgoing
-            if audioConfigOwed, let audioConfig {
-                audioConfigOwed = false
-                item = .audioConfig(audioConfig)
-            } else if let audio = pendingAudio.popForTurn(pictureWaiting: pending != nil) {
-                item = .audio(audio)
-            } else if let video = pending {
-                pending = nil
-                item = .video(video)
-            } else {
-                return nil
-            }
-
-            sending = true
-            if case .video(let frame) = item { keyframeFlight.sendStarted(isKeyframe: frame.isKeyframe) }
+            guard gate.mayStartSend, let lane = destinationLocked(), let item = takeNextItemLocked(),
+                  let generation = gate.beginSend(isKeyframe: item.videoIsKeyframe) else { return nil }
             return (payloadsLocked(for: item, on: lane), item, lane, generation)
         }
-        guard let outgoing = chosen, !outgoing.payloads.isEmpty else {
-            if chosen != nil { lock.withLock { sending = false } }
+        guard let outgoing = chosen else { return }
+        guard !outgoing.payloads.isEmpty else {
+            lock.withLock { gate.abandonSend(generation: outgoing.generation) }
             return
         }
 
@@ -79,37 +67,50 @@ extension VideoStreamer {
             guard let self else { return }
 
             var summary: String?
-            var keyframeDue = false
-            let stillCurrent = lock.withLock { () -> Bool in
-                guard self.generation == outgoing.generation else { return false }
-                self.sending = false
-                if case .video(let frame) = outgoing.item {
-                    keyframeDue = self.keyframeFlight.sendFinished(isKeyframe: frame.isKeyframe) && self.awaitingKeyframe
+            let completion = lock.withLock { () -> VideoDeliveryGate.SendCompletion? in
+                guard let completion = self.gate.sendFinished(generation: outgoing.generation, isKeyframe: outgoing.item.videoIsKeyframe) else {
+                    return nil
                 }
-                if error == nil {
-                    switch outgoing.item {
-                    case .video(let frame):
-                        self._stats.sent += 1
-                        summary = self.sendWindow.noteSent(tookSeconds: Self.monotonicNow() - sendStartedAt, at: Self.monotonicNow())
-                        self._stats.bytesSent += frame.data.count + EncodedVideoFrame.headerSize
-                        if frame.isKeyframe { self._stats.keyframesSent += 1 }
-                    case .audio(let frame):
-                        self._stats.audioFramesSent += 1
-        // Counted on send: a frame that never left is not bandwidth.
-                        self._stats.audioBytesSent += frame.samples.count + EncodedAudioFrame.headerSize
-                    case .audioConfig:
-                        break
-                    }
-                }
-                return true
+                if error == nil { summary = self.countSentLocked(outgoing.item, startedAt: sendStartedAt) }
+                return completion
             }
 
             if let summary { streamerLog.notice("\(summary, privacy: .public)") }
             if let error {
                 streamerLog.error("video send failed: \(error.localizedDescription, privacy: .public)")
             }
-            if keyframeDue { requestKeyframe() }
-            if stillCurrent { pump() }
+            if completion?.keyframeAskDue == true { requestKeyframe() }
+            if completion != nil { pump() }
+        }
+    }
+
+    /// Owed audio description first, then audio and picture taking turns.
+    private func takeNextItemLocked() -> Outgoing? {
+        if audioConfigOwed, let audioConfig {
+            audioConfigOwed = false
+            return .audioConfig(audioConfig)
+        }
+        if let audio = pendingAudio.popForTurn(pictureWaiting: pending != nil) { return .audio(audio) }
+        guard let video = pending else { return nil }
+        pending = nil
+        return .video(video)
+    }
+
+    /// Counted on the send that landed: an item that never left is not bandwidth. Returns the send window's periodic summary, if one is due.
+    private func countSentLocked(_ item: Outgoing, startedAt: TimeInterval) -> String? {
+        switch item {
+        case .video(let frame):
+            _stats.sent += 1
+            _stats.bytesSent += frame.data.count + EncodedVideoFrame.headerSize
+            if frame.isKeyframe { _stats.keyframesSent += 1 }
+            let now = Self.monotonicNow()
+            return sendWindow.noteSent(tookSeconds: now - startedAt, at: now)
+        case .audio(let frame):
+            _stats.audioFramesSent += 1
+            _stats.audioBytesSent += frame.samples.count + EncodedAudioFrame.headerSize
+            return nil
+        case .audioConfig:
+            return nil
         }
     }
 

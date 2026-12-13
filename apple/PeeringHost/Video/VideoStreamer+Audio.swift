@@ -9,7 +9,7 @@ extension VideoStreamer {
             audioConfig = config
             audioConfigOwed = peer != nil
             pendingAudio.removeAll()
-            return peer != nil && !sending
+            return peer != nil && gate.mayStartSend
         }
         if shouldPump { pump() }
     }
@@ -72,7 +72,7 @@ extension VideoStreamer {
                 return false
             }
             if pendingAudio.push(frame) { _stats.audioFramesDropped += 1 }
-            return !sending
+            return gate.mayStartSend
         }
         if shouldPump { pump() }
     }
