@@ -7,15 +7,18 @@ import UIKit
 extension SessionModel {
     // MARK: - The mosaic
 
-    /// The canvas is the phone's screen in pixels: a smaller one makes every tile soft before the encoder sees it, and the Mac trims a larger one.
+    /// The user asking for a mosaic, the only call counted as one shown.
     func showMosaic(_ sources: [CaptureSource]) {
         Analytics.featureUsed(.mosaicShown)
-        showMosaic(sources.map { MosaicChoice(source: $0) })
+        // A tile that opened nothing last time gets another try: this is the user asking, not the app re-using the arrangement.
+        sourcesThatOpenedNothing = []
+        arrangeMosaic(sources.map { MosaicChoice(source: $0) })
     }
 
+    /// Asks the Mac for `choices`: a new mosaic, or one already showing laid out again after a resize, removal, rotation or restore.
+    /// The canvas is the phone's screen in pixels: a smaller one makes every tile soft before the encoder sees it, and the Mac trims a larger one.
     /// - Parameter remembering: false when restoring, which must not write what it thinned: a window the catalogue merely failed to list would be lost from the store.
-    func showMosaic(_ choices: [MosaicChoice], remembering: Bool = true) {
-        Analytics.featureUsed(.mosaicShown)
+    func arrangeMosaic(_ choices: [MosaicChoice], remembering: Bool = true) {
         // Shaped by the choices being asked for, not those on screen: a restore runs before the new choices are stored and would shape its canvas from the fallback aspect.
         guard let layout = MosaicGrid.layout(
             choices: choices,
@@ -26,8 +29,6 @@ extension SessionModel {
         }
         // Anything held down is let go first: the picture is about to take no input, and nothing could release a modifier latched before.
         releaseLatchedModifiers()
-        // A tile that opened nothing last time gets another try: this is the user asking, not the app re-using the arrangement.
-        sourcesThatOpenedNothing = []
         mosaicChoices = choices
         // Remembered as the choices, not the rectangles sent: the windows survive a restart and a rotation.
         if remembering, let hostID = currentHostID {
@@ -62,7 +63,7 @@ extension SessionModel {
 
         var choices = mosaicChoices
         choices[index].weight = next
-        showMosaic(choices)
+        arrangeMosaic(choices)
     }
 
     /// A window rather than a slot: a reorder makes the Mac's answer describe the arrangement just left, so resolving an index here would open the wrong window.
@@ -80,7 +81,7 @@ extension SessionModel {
         var choices = mosaicChoices
         let moved = choices.remove(at: source)
         choices.insert(moved, at: destination)
-        showMosaic(choices)
+        arrangeMosaic(choices)
     }
 
     func removeMosaicTile(at index: Int) {
@@ -99,7 +100,7 @@ extension SessionModel {
             if let only = choices.first { selectSource(only.source) }
             return
         }
-        showMosaic(choices)
+        arrangeMosaic(choices)
     }
 
     /// The rotation changes a layout's identifier while the Mac's capture keeps the old one, which this end reads as "not showing a mosaic" and the borders vanish.
@@ -112,7 +113,7 @@ extension SessionModel {
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled, let self else { return }
             guard activeSession?.isAskingForMosaic == true, !mosaicChoicesList.isEmpty else { return }
-            showMosaic(mosaicChoicesList)
+            arrangeMosaic(mosaicChoicesList)
         }
     }
 
@@ -156,7 +157,7 @@ extension SessionModel {
         guard living.count > 1, living.count != mosaicChoices.count else { return }
 
         if isShowingMosaic || isAskingForMosaic {
-            showMosaic(living)
+            arrangeMosaic(living)
         } else {
             mosaicChoices = living
         }

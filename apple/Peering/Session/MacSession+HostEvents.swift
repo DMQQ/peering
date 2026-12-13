@@ -55,7 +55,7 @@ extension MacSession {
             let remembered = model.mosaicToRestore(hostID: hostID, catalog: catalog)
             if !remembered.isEmpty {
                 // Asked for, not remembered: the store holds the arrangement, thinned here by what this catalogue can see, and writing the thinned version back would lose a window the catalogue merely failed to list.
-                model.showMosaic(remembered, remembering: false)
+                model.arrangeMosaic(remembered, remembering: false)
             } else if let source = model.sourceToRestore(hostID: hostID, catalog: catalog) {
                 // After the arrangement, before the first display. Through the door rather than assigned here: a remembered source is one the Mac has to be told about, else the session would describe a picture the Mac is not sending.
                 model.selectSource(source)
@@ -68,7 +68,7 @@ extension MacSession {
             // Read from `activeSourceID`, not `isAskingForMosaic`: the session object is new and only `activeSourceID` and `mosaicChoices` were carried (see ``SessionModel/connect(to:replacing:)``).
             // Matched by prefix, not by recomputing the layout hash: the `stableID` hashes the exact canvas size, which depends on window sizes a re-enumerated catalogue may report in a different order or precision, so a hash comparison never matched and the reassertion silently did nothing. The prefix is the part of the id that does not move. See ``CaptureSource/stableID``.
             if !mosaicChoices.isEmpty, activeSourceID?.hasPrefix("mosaic:") == true {
-                model.showMosaic(mosaicChoices, remembering: false)
+                model.arrangeMosaic(mosaicChoices, remembering: false)
             } else if let activeSourceID,
                       let descriptor = catalog.all.first(where: { $0.id == activeSourceID }) {
                 model.selectSource(descriptor.source)
