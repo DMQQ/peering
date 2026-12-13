@@ -40,6 +40,9 @@ public struct ClientHello: Codable, Sendable, Equatable {
     /// Whether this client reads ``MessageKind/wallpaper``. `nil` reads as no: an older build fails on a kind it does not know.
     public var readsWallpaper: Bool?
 
+    /// Whether this client reads ``MessageKind/fileOffer``. `nil` reads as no: an older build fails on a kind it does not know.
+    public var acceptsFileOffers: Bool?
+
     /// Whether the Mac skips pairing for a client whose key it has pinned. The one place the rule lives, because the Mac cannot unit-test its handshake.
     public static func hostTreatsAsPaired(clientKeyIsPinned: Bool, lostPairing: Bool?) -> Bool {
         clientKeyIsPinned && lostPairing != true
@@ -60,9 +63,11 @@ public struct ClientHello: Codable, Sendable, Equatable {
         supportsStreams: Bool? = nil,
         supportsFrontmostApp: Bool? = nil,
         readsAgentThinking: Bool? = nil,
-        readsWallpaper: Bool? = nil
+        readsWallpaper: Bool? = nil,
+        acceptsFileOffers: Bool? = nil
     ) {
         self.readsWallpaper = readsWallpaper
+        self.acceptsFileOffers = acceptsFileOffers
         self.readsAgentThinking = readsAgentThinking
         self.supportsFrontmostApp = supportsFrontmostApp
         self.supportsDirectCandidates = supportsDirectCandidates

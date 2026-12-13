@@ -69,6 +69,14 @@ extension ClientSession {
         case .wallpaper:
             emit(.wallpaper(frame.payload))
 
+        case .fileOffer:
+            // Lenient like a notice: an offer this build cannot read costs that file, not the connection.
+            if let offer = try? MessageCodec.decode(FileOffer.self, from: frame.payload) {
+                emit(.fileOffer(offer))
+            } else {
+                clientSessionLog.error("could not decode a file offer, so it is being dropped")
+            }
+
         case .frontmostApp:
             if let app = try? MessageCodec.decode(FrontmostApp.self, from: frame.payload) {
                 emit(.frontmostApp(app))

@@ -214,7 +214,8 @@ extension ClientSession {
             supportsStreams: relayed ? true : nil,
             supportsFrontmostApp: true,
             readsAgentThinking: true,
-            readsWallpaper: true
+            readsWallpaper: true,
+            acceptsFileOffers: true
         ))
 
         lock.withLock {

@@ -50,6 +50,12 @@ final class SessionLog: @unchecked Sendable {
         }
     }
 
+    var fileOffers: [FileOffer] {
+        lock.withLock {
+            events.compactMap { if case .fileOffer(let offer) = $0 { return offer } else { return nil } }
+        }
+    }
+
     var phases: [ClientSession.Phase] {
         lock.withLock {
             events.compactMap { if case .phase(let phase) = $0 { return phase } else { return nil } }

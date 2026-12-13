@@ -103,6 +103,9 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// The Mac's desktop wallpaper, small, as raw JPEG bytes. Sent once a session is authorized, only to a client that set ``ClientHello/readsWallpaper``.
     case wallpaper = 0x2D
+
+    /// A file someone on the Mac sent to the phone. JSON-encoded ``FileOffer``. Sent only to a client that set ``ClientHello/acceptsFileOffers``.
+    case fileOffer = 0x2E
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

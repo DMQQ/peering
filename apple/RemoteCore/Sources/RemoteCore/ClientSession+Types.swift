@@ -68,6 +68,8 @@ extension ClientSession {
         case frontmostApp(FrontmostApp)
         /// The Mac's wallpaper as JPEG bytes, for the next connection's opening screen.
         case wallpaper(Data)
+        /// Someone on the Mac sent this file to the phone.
+        case fileOffer(FileOffer)
         /// The Mac's pointer moved by a hand on the Mac, not by this client.
         case pointer(NormalizedPoint)
         case audio(AudioEvent)
