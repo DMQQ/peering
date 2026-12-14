@@ -14,11 +14,13 @@ import kotlin.time.Duration.Companion.seconds
 
 /** Turns a [ConnectTarget] into an open control connection, asking the relay or the local network as the target needs. */
 internal class RouteOpener(
-    private val target: ConnectTarget,
+    given: ConnectTarget,
     private val ports: SessionPorts,
     private val log: SessionLog = ports.log,
     private val reuseDiscovered: Boolean = true,
 ) {
+    private val target = ports.currentTarget(given)
+
     suspend fun open(): OpenedRoute = guarded { openRoute() }
 
     private suspend fun openRoute(): OpenedRoute = when (target) {

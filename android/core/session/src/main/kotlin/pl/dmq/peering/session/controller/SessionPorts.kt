@@ -16,7 +16,7 @@ import pl.dmq.peering.session.ports.VideoSink
  * Everything a [SessionController] reaches outside itself. [relay] is needed only for relay targets, and [discovery] only
  * for pairing, since a QR code names a host but not where it is. [videoCodecs] are the codecs this device decodes, best first; null
  * declares none, which the host reads as both. [lanReached] hears the address of each host a session
- * opened to on the local network, so the next dial can start there before discovery has answered; [tailnetReached] hears the Tailscale address of each host a session opened to.
+ * opened to on the local network, so the next dial can start there before discovery has answered; [tailnetReached] hears the Tailscale address of each host a session opened to. [currentTarget] is read at every dial, so a reconnect after the phone changed networks uses the addresses and network the phone has now, not the ones the session began with.
  * [clipboardHistory] outlives a session when the owner passes the same one to each. [readerContext] is where the control
  * stream is cut into frames, so a large frame is not copied on the thread that draws.
  * [acceptsFileOffers] is true only where a screen shows the files the computer offers.
@@ -41,4 +41,5 @@ class SessionPorts(
     val readerContext: CoroutineContext = EmptyCoroutineContext,
     val acceptsFileOffers: Boolean = false,
     val tailnetReached: (hostId: String, address: PeerAddress) -> Unit = { _, _ -> },
+    val currentTarget: (given: ConnectTarget) -> ConnectTarget = { it },
 )

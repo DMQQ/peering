@@ -61,6 +61,9 @@ class ControllerRig(
     /** The Tailscale addresses the controller reported reaching hosts at. */
     val reachedOnTailnet = mutableMapOf<String, PeerAddress>()
 
+    /** What the phone knows now about the target it was given, as the app reads it at each dial. */
+    var targetNow: (ConnectTarget) -> ConnectTarget = { it }
+
     /** The routes dialled for control connections: every one except the picture lane. */
     val controlRoutes: List<ControlRoute> get() = routes.filter { it !is ControlRoute.Video }
 
@@ -127,6 +130,7 @@ class ControllerRig(
         timing = { timed += it },
         lanReached = { hostId, address -> reachedOnLan[hostId] = address },
         tailnetReached = { hostId, address -> reachedOnTailnet[hostId] = address },
+        currentTarget = { given -> targetNow(given) },
     )
 
     val controller = SessionController(scope, target, ports, history)

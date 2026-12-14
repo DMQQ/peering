@@ -54,6 +54,7 @@ import pl.dmq.peering.ui.wiring.sessionPhases
 import pl.dmq.peering.ui.wiring.WifiLatencyKeeper
 import pl.dmq.peering.platform.net.WifiLatencyLock
 import android.net.wifi.WifiManager
+import pl.dmq.peering.ui.wiring.FreshTargets
 import pl.dmq.peering.ui.wiring.SessionPortsFactory
 import pl.dmq.peering.ui.wiring.SessionPresence
 import pl.dmq.peering.ui.wiring.SurfacePicture
@@ -122,6 +123,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             tailnetAddresses,
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
+            currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,
         scope,

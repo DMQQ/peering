@@ -35,6 +35,7 @@ internal class SessionPortsFactory(
     private val clipboardHistory: ClipboardHistory,
     private val onRelayRemainingSeconds: (Long) -> Unit,
     private val foreground: Flow<Boolean> = processForeground(),
+    private val currentTarget: (ConnectTarget) -> ConnectTarget,
     private val deviceName: () -> String,
 ) : SessionOpener {
     override fun open(target: ConnectTarget, scope: CoroutineScope): ActiveSession {
@@ -61,6 +62,7 @@ internal class SessionPortsFactory(
                 if (TailnetRange.contains(address.host)) tailnetAddresses.remember(hostId, address) else lanAddresses.remember(hostId, address)
             },
             tailnetReached = tailnetAddresses::remember,
+            currentTarget = currentTarget,
             clipboardHistory = clipboardHistory,
             readerContext = Dispatchers.Default,
             acceptsFileOffers = true,

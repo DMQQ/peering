@@ -90,4 +90,31 @@ class TailnetDialTest {
         advanceTimeBy(4_000)
         runCurrent()
     }
+
+    @Test
+    fun aRedialAfterTheNetworkChangedUsesWhatThePhoneKnowsThenNotWhatTheSessionBeganWith() = runTest {
+        val mac = ScriptedMac()
+        val rig = ControllerRig(
+            backgroundScope,
+            testScheduler,
+            ConnectTarget.Paired(ScriptedPairingHost.HOST_ID, discovered = ControllerRig.LAN_ADDRESS, remembered = null, relayAllowed = false),
+            mac,
+            nobodyDiscovered = true,
+        )
+        rig.controller.connect()
+        settle()
+        assertEquals(listOf<ControlRoute>(ControlRoute.Direct(ControllerRig.LAN_ADDRESS)), rig.controlRoutes)
+
+        val onCellular = ConnectTarget.Paired(
+            ScriptedPairingHost.HOST_ID, discovered = null, remembered = null, relayAllowed = false,
+            tailnet = hotspot, phoneOnLocalNetwork = false,
+        )
+        rig.targetNow = { onCellular }
+        mac.answersPings = false
+        advanceTimeBy(14_000)
+        runCurrent()
+
+        assertTrue(rig.controlRoutes.size >= 2)
+        assertEquals(ControlRoute.Direct(hotspot), rig.controlRoutes[1])
+    }
 }
