@@ -1,6 +1,7 @@
 package pl.dmq.peering.session.controller
 
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -83,6 +84,7 @@ internal class ConnectedLink(
     private var movedAtSeconds: Double? = null
     @Volatile
     private var lastPictureAtSeconds: Double? = null
+    private val pictureCount = AtomicLong()
     private val readyAtSeconds = clock.monotonicSeconds()
     val commands = SessionCommands(hello)
     private var firstPictureMarked = false
@@ -94,6 +96,7 @@ internal class ConnectedLink(
         // Told once per picture that starts, not per frame: publishing copies the whole session state, and the tick publishes the rest within a quarter of a second.
         val first = !picture.hasSeenPicture
         lastPictureAtSeconds = clock.monotonicSeconds()
+        pictureCount.incrementAndGet()
         noteSeen()
         if (first) onPicture()
     }
@@ -187,6 +190,23 @@ internal class ConnectedLink(
     private fun requestKeyframe() {
         commands.send(SetVideoEnabled(false))?.let(writer::enqueue)
         commands.send(SetVideoEnabled(true))?.let(writer::enqueue)
+    }
+
+    /** Pictures delivered on this link so far. */
+    val picturesDelivered: Long get() = pictureCount.get()
+
+    /** When the host last answered a ping, or null before it did. */
+    val lastAnswerAtSeconds: Double? get() = liveness.lastPongAtSeconds
+
+    /** Whether the control channel has been quiet long enough that taps may be going nowhere, though a moving picture can hide a short gap. */
+    fun controlStalled(): Boolean {
+        val now = clock.monotonicSeconds()
+        val reply = liveness.lastPongAtSeconds
+        val restarted = liveness.restartedAtSeconds
+        if (!foregroundSilence.isStalled(true, readyAtSeconds, reply, restarted, now)) return false
+        val quietFor = now - listOfNotNull(reply ?: readyAtSeconds, restarted).max()
+        val pictureRecent = lastPictureAtSeconds?.let { now - it < ControlSilence.STALL_AFTER_SECONDS } == true
+        return ControlSilence.showsStall(routeAnswering = pictureRecent, quietFor = quietFor)
     }
 
     /** Ends the link when the control channel has been quiet past what pictures and a move in progress excuse. */

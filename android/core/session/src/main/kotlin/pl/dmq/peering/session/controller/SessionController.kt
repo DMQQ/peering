@@ -61,6 +61,7 @@ class SessionController(
     private val runner = LinkRunner(target, ports, selection, services, recorder, prompt, ::update, ::pictureArrived, ::publish, ::linkReady) { backgrounded }
     private val handover = LanHandover(target, ports)
     private val link: ConnectedLink? get() = runner.link
+    private val recovery = SessionRecovery(ports.clock)
 
     /** The agent chat, present once a session has been ready. */
     val agentChat: AgentChat? get() = services.agentChat
@@ -225,6 +226,7 @@ class SessionController(
         handoverJob?.cancel()
         recorder.end(SessionRecord.EndReason.USER_ENDED)
         update { it.copy(phase = phase) }
+        refreshRecovery()
     }
 
     private suspend fun lifecycle() {
@@ -242,6 +244,7 @@ class SessionController(
             }
             val step = reconnect.nextStep() ?: return fail(SessionFailure.ConnectionLost)
             update { it.copy(phase = SessionPhase.Reconnecting(reconnect.attempt)) }
+            refreshRecovery()
             reconnect.waitFor(step)
         }
     }
@@ -257,9 +260,16 @@ class SessionController(
         link?.let(::publish)
     }
 
+    private fun refreshRecovery() {
+        val stage = recovery.refresh(state.value.phase, link, reconnect.attempt, target.path == SessionRecord.Path.RELAY)
+        update { it.copy(recovery = stage) }
+    }
+
     private fun publish(live: ConnectedLink) {
+        val stage = recovery.refresh(state.value.phase, live, reconnect.attempt, target.path == SessionRecord.Path.RELAY)
         update {
             it.copy(
+                recovery = stage,
                 catalogue = live.commands.latestCatalog ?: it.catalogue,
                 activeSource = selection.chosen,
                 rememberedMosaic = selection.rememberedMosaic,
@@ -288,6 +298,7 @@ class SessionController(
     private fun stopped() {
         recorder.end(SessionRecord.EndReason.HOST_STOPPED)
         update { it.copy(phase = SessionPhase.Ended) }
+        refreshRecovery()
     }
 
     private fun fail(failure: SessionFailure) {
@@ -298,6 +309,7 @@ class SessionController(
         }
         recorder.end(reason)
         update { it.copy(phase = SessionPhase.Failed(failure, failure.canRetry)) }
+        refreshRecovery()
     }
 
     private fun SessionPhase.withPath(path: SessionRecord.Path): SessionPhase =

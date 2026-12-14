@@ -5,6 +5,7 @@ import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.MosaicLayout
+import pl.dmq.peering.session.recovery.LinkRecoveryIndicator
 import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.wire.QualityTier
 import pl.dmq.peering.wire.VideoStreamConfig
@@ -32,6 +33,8 @@ data class SessionUiState(
     val qualityCeiling: QualityTier = QualityTier.HIGH,
     /** How the attempt at a direct path stands, or null when this link makes none (a session on the local network). */
     val directPath: DirectPathState? = null,
+    /** What the reconnect card says, or null while the link is healthy. Held up from the first stall until the host answers and a picture is back. */
+    val recovery: LinkRecoveryIndicator.Stage? = null,
     /** Files the computer offered the phone and the person has not answered; empty unless the ports accept offers. */
     val fileOffers: List<FileOffer> = emptyList(),
     /** The codec and size of the stream last configured, or null before the computer sent one. */
