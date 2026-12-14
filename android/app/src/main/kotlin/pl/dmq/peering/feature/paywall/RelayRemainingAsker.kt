@@ -15,7 +15,7 @@ class RelayRemainingAsker(
     private val nowSeconds: () -> Double,
     private val ask: suspend (hostId: String) -> Long?,
     private val onRemaining: (Long) -> Unit,
-    private val onFailure: (Exception) -> Unit = {},
+    private val onFailure: (Exception) -> Unit,
 ) {
     private var lastAskedAt: Double? = null
 

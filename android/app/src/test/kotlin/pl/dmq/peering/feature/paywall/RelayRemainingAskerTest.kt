@@ -20,6 +20,7 @@ class RelayRemainingAskerTest {
         nowSeconds = { now },
         ask = { host -> asked += host; answer },
         onRemaining = { heard += it },
+        onFailure = { failure -> throw failure },
     )
 
     @Test

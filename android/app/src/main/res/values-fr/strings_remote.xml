@@ -9,6 +9,8 @@
     <string name="remote_pill_open">Afficher les commandes de la session</string>
     <string name="remote_dot_connected">Connecté</string>
     <string name="remote_dot_degraded">Reconnexion ou pas de flux</string>
+    <string name="remote_dot_slow">La connexion est lente</string>
+    <string name="remote_slow_short">Tr\u00e8s lente</string>
     <string name="remote_dot_broken">Pas de diffusion</string>
     <string name="remote_dot_waiting">En attente de l\'image</string>
     <string name="remote_row_view">Affichage</string>

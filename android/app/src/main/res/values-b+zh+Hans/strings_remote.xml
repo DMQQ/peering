@@ -10,6 +10,8 @@
     <string name="remote_pill_open">显示会话控件</string>
     <string name="remote_dot_connected">已连接</string>
     <string name="remote_dot_degraded">正在重新连接或未在串流</string>
+    <string name="remote_dot_slow">\u8fde\u63a5\u5f88\u6162</string>
+    <string name="remote_slow_short">\u975e\u5e38\u6162</string>
     <string name="remote_dot_broken">未在串流</string>
     <string name="remote_dot_waiting">正在等待画面</string>
 

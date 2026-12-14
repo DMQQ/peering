@@ -10,6 +10,8 @@
     <string name="remote_pill_open">Mostrar os controles da sessão</string>
     <string name="remote_dot_connected">Conectado</string>
     <string name="remote_dot_degraded">Reconectando ou sem transmitir</string>
+    <string name="remote_dot_slow">A conex\u00e3o est\u00e1 lenta</string>
+    <string name="remote_slow_short">Muito lenta</string>
     <string name="remote_dot_broken">Sem transmitir</string>
     <string name="remote_dot_waiting">Aguardando a imagem</string>
 

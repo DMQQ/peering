@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="received_file_title">%1$s ha inviato un file</string>
+    <string name="received_folder_title">%1$s ha inviato una cartella</string>
+    <string name="received_detail_size">\u201C%1$s\u201D, %2$s</string>
+    <string name="received_detail_folder">\u201C%1$s\u201D, compressa al salvataggio</string>
+    <string name="received_fetching">Recupero di \u201C%1$s\u201D\u2026</string>
+    <string name="received_saved">\u201C%1$s\u201D \u00e8 pronto da condividere.</string>
+    <string name="received_failed">Non \u00e8 stato possibile recuperare il file.</string>
+    <string name="received_unavailable">Questo computer non pu\u00f2 inviare file in questo momento.</string>
+    <string name="received_destination_failed">Non c\u2019\u00e8 spazio per tenere il file su questo telefono.</string>
+    <string name="received_no_app">Nessuna app pu\u00f2 aprire questo file.</string>
+    <string name="received_share_title">Salva o condividi</string>
+    <string name="received_not_now">Non ora</string>
+    <string name="received_save">Salva</string>
+    <string name="received_close">Chiudi</string>
+    <string name="received_try_again">Riprova</string>
+    <string name="received_done">Fine</string>
+    <string name="password_prompt_message">Questo computer chiede una password in una finestra che questa immagine non mostra.</string>
+    <string name="password_prompt_show">Mostra tutto lo schermo</string>
+</resources>

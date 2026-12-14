@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="received_file_title">%1$s\uc5d0\uc11c \ud30c\uc77c\uc744 \ubcf4\ub0c8\uc2b5\ub2c8\ub2e4</string>
+    <string name="received_folder_title">%1$s\uc5d0\uc11c \ud3f4\ub354\ub97c \ubcf4\ub0c8\uc2b5\ub2c8\ub2e4</string>
+    <string name="received_detail_size">\u201C%1$s\u201D, %2$s</string>
+    <string name="received_detail_folder">\u201C%1$s\u201D, \uc800\uc7a5\ud560 \ub54c \uc555\ucd95\ub429\ub2c8\ub2e4</string>
+    <string name="received_fetching">\u201C%1$s\u201D \uac00\uc838\uc624\ub294 \uc911\u2026</string>
+    <string name="received_saved">\u201C%1$s\u201D\uc744(\ub97c) \uacf5\uc720\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.</string>
+    <string name="received_failed">\ud30c\uc77c\uc744 \uac00\uc838\uc624\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4.</string>
+    <string name="received_unavailable">\uc774 \ceec\ud4e8\ud130\ub294 \uc9c0\uae08 \ud30c\uc77c\uc744 \ubcf4\ub0bc \uc218 \uc5c6\uc2b5\ub2c8\ub2e4.</string>
+    <string name="received_destination_failed">\uc774 \ud734\ub300\ud3f0\uc5d0 \ud30c\uc77c\uc744 \ub458 \uacf5\uac04\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.</string>
+    <string name="received_no_app">\uc774 \ud30c\uc77c\uc744 \uc5f4 \uc218 \uc788\ub294 \uc571\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.</string>
+    <string name="received_share_title">\uc800\uc7a5 \ub610\ub294 \uacf5\uc720</string>
+    <string name="received_not_now">\ub098\uc911\uc5d0</string>
+    <string name="received_save">\uc800\uc7a5</string>
+    <string name="received_close">\ub2eb\uae30</string>
+    <string name="received_try_again">\ub2e4\uc2dc \uc2dc\ub3c4</string>
+    <string name="received_done">\uc644\ub8cc</string>
+    <string name="password_prompt_message">\uc774 \ceec\ud4e8\ud130\uac00 \uc774 \ud654\uba74\uc5d0 \ubcf4\uc774\uc9c0 \uc54a\ub294 \ucc3d\uc5d0\uc11c \ube44\ubc00\ubc88\ud638\ub97c \uc694\uccad\ud558\uace0 \uc788\uc2b5\ub2c8\ub2e4.</string>
+    <string name="password_prompt_show">\uc804\uccb4 \ud654\uba74 \ubcf4\uae30</string>
+</resources>

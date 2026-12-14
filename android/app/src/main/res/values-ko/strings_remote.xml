@@ -9,6 +9,8 @@
     <string name="remote_pill_open">세션 컨트롤 보기</string>
     <string name="remote_dot_connected">연결됨</string>
     <string name="remote_dot_degraded">다시 연결 중이거나 스트리밍 안 됨</string>
+    <string name="remote_dot_slow">\uc5f0\uacb0\uc774 \ub290\ub9bd\ub2c8\ub2e4</string>
+    <string name="remote_slow_short">\ub9e4\uc6b0 \ub290\ub9bc</string>
     <string name="remote_dot_broken">스트리밍 안 함</string>
     <string name="remote_dot_waiting">화면을 기다리는 중</string>
     <string name="remote_row_view">보기</string>

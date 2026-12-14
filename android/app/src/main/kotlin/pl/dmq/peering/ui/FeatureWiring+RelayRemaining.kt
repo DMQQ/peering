@@ -38,6 +38,6 @@ internal fun FeatureWiring.followRelayRemaining(sessions: SessionFactory, scope:
         .runningFold(false to false) { (_, before), now -> before to now }
         .filter { (before, now) -> before && !now }
     scope.launch {
-        merge(processForeground().filter { it }.map { }, ended.map { }).collect { asker.askIfDue() }
+        merge(processForeground().filter { it }.map { Unit }, ended.map { Unit }).collect { asker.askIfDue() }
     }
 }

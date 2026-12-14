@@ -9,6 +9,8 @@
     <string name="remote_pill_open">Sitzungssteuerung anzeigen</string>
     <string name="remote_dot_connected">Verbunden</string>
     <string name="remote_dot_degraded">Verbinde erneut oder kein Stream</string>
+    <string name="remote_dot_slow">Die Verbindung ist langsam</string>
+    <string name="remote_slow_short">Sehr langsam</string>
     <string name="remote_dot_broken">Kein Streaming</string>
     <string name="remote_dot_waiting">Warte auf das Bild</string>
     <string name="remote_row_view">Ansicht</string>

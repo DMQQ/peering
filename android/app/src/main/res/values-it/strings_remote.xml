@@ -9,6 +9,8 @@
     <string name="remote_pill_open">Mostra i controlli della sessione</string>
     <string name="remote_dot_connected">Connesso</string>
     <string name="remote_dot_degraded">Riconnessione o nessuno streaming</string>
+    <string name="remote_dot_slow">La connessione \u00e8 lenta</string>
+    <string name="remote_slow_short">Molto lenta</string>
     <string name="remote_dot_broken">Nessuno streaming</string>
     <string name="remote_dot_waiting">In attesa dell\'immagine</string>
     <string name="remote_row_view">Vista</string>

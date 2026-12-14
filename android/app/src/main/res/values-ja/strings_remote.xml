@@ -9,6 +9,8 @@
     <string name="remote_pill_open">セッションのコントロールを表示</string>
     <string name="remote_dot_connected">接続済み</string>
     <string name="remote_dot_degraded">再接続中、またはストリーミングしていません</string>
+    <string name="remote_dot_slow">\u63a5\u7d9a\u304c\u9045\u3044\u3067\u3059</string>
+    <string name="remote_slow_short">\u975e\u5e38\u306b\u9045\u3044</string>
     <string name="remote_dot_broken">ストリーミングなし</string>
     <string name="remote_dot_waiting">映像を待っています</string>
     <string name="remote_row_view">表示</string>

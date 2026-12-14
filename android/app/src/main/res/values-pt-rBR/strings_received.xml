@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="received_file_title">%1$s enviou um arquivo</string>
+    <string name="received_folder_title">%1$s enviou uma pasta</string>
+    <string name="received_detail_size">\u201C%1$s\u201D, %2$s</string>
+    <string name="received_detail_folder">\u201C%1$s\u201D, compactada ao salvar</string>
+    <string name="received_fetching">Baixando \u201C%1$s\u201D\u2026</string>
+    <string name="received_saved">\u201C%1$s\u201D est\u00e1 pronto para compartilhar.</string>
+    <string name="received_failed">N\u00e3o foi poss\u00edvel baixar o arquivo.</string>
+    <string name="received_unavailable">Este computador n\u00e3o pode enviar arquivos agora.</string>
+    <string name="received_destination_failed">N\u00e3o h\u00e1 espa\u00e7o para guardar o arquivo neste telefone.</string>
+    <string name="received_no_app">Nenhum app pode abrir este arquivo.</string>
+    <string name="received_share_title">Salvar ou compartilhar</string>
+    <string name="received_not_now">Agora n\u00e3o</string>
+    <string name="received_save">Salvar</string>
+    <string name="received_close">Fechar</string>
+    <string name="received_try_again">Tentar de novo</string>
+    <string name="received_done">Conclu\u00eddo</string>
+    <string name="password_prompt_message">Este computador pede uma senha em uma janela que esta imagem n\u00e3o mostra.</string>
+    <string name="password_prompt_show">Mostrar a tela inteira</string>
+</resources>

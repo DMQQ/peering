@@ -10,6 +10,8 @@
     <string name="remote_pill_open">Показать элементы управления сеансом</string>
     <string name="remote_dot_connected">Подключено</string>
     <string name="remote_dot_degraded">Повторное подключение или нет потока</string>
+    <string name="remote_dot_slow">\u0421\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u043e\u0435</string>
+    <string name="remote_slow_short">\u041e\u0447\u0435\u043d\u044c \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u043e</string>
     <string name="remote_dot_broken">Нет трансляции</string>
     <string name="remote_dot_waiting">Ожидание картинки</string>
 

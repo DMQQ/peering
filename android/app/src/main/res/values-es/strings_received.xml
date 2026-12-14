@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="received_file_title">%1$s envi\u00f3 un archivo</string>
+    <string name="received_folder_title">%1$s envi\u00f3 una carpeta</string>
+    <string name="received_detail_size">\u201C%1$s\u201D, %2$s</string>
+    <string name="received_detail_folder">\u201C%1$s\u201D, se comprime al guardarla</string>
+    <string name="received_fetching">Descargando \u201C%1$s\u201D\u2026</string>
+    <string name="received_saved">\u201C%1$s\u201D est\u00e1 lista para compartir.</string>
+    <string name="received_failed">No se pudo descargar el archivo.</string>
+    <string name="received_unavailable">Este ordenador no puede enviar archivos ahora.</string>
+    <string name="received_destination_failed">No hay espacio para guardar el archivo en este tel\u00e9fono.</string>
+    <string name="received_no_app">Ninguna app puede abrir este archivo.</string>
+    <string name="received_share_title">Guardar o compartir</string>
+    <string name="received_not_now">Ahora no</string>
+    <string name="received_save">Guardar</string>
+    <string name="received_close">Cerrar</string>
+    <string name="received_try_again">Reintentar</string>
+    <string name="received_done">Listo</string>
+    <string name="password_prompt_message">Este ordenador pide una contrase\u00f1a en una ventana que esta imagen no muestra.</string>
+    <string name="password_prompt_show">Mostrar toda la pantalla</string>
+</resources>
