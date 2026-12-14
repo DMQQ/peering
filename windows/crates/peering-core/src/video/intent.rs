@@ -53,7 +53,6 @@ impl VideoIntent {
                 | Self::SetFrameRate(_)
                 | Self::SetQuality(_)
                 | Self::SetBitrateCeiling(_)
-                | Self::SetVideoEnabled(_)
                 | Self::SetWatched(_)
                 | Self::Resync
                 | Self::ResetAfterPanic
@@ -69,7 +68,14 @@ pub struct IntentQueue {
 
 impl IntentQueue {
     pub fn push(&mut self, intent: VideoIntent) {
-        if intent.replaced_by_later() {
+        if let VideoIntent::SetVideoEnabled(enabled) = intent {
+            // A pause followed by a resume is how a phone asks for the stream description again. Keeping only the resume
+            // would find the picture already on and send nothing, so only a repeat of the same value is merged.
+            let last = self.pending.iter().rposition(|earlier| matches!(earlier, VideoIntent::SetVideoEnabled(_)));
+            if let Some(index) = last.filter(|index| self.pending[*index] == VideoIntent::SetVideoEnabled(enabled)) {
+                self.pending.remove(index);
+            }
+        } else if intent.replaced_by_later() {
             self.pending.retain(|earlier| std::mem::discriminant(earlier) != std::mem::discriminant(&intent));
         }
         self.pending.push(intent);

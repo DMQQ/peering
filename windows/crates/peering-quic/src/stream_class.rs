@@ -16,11 +16,12 @@ pub enum StreamClass {
 impl StreamClass {
     pub const ALL: [StreamClass; 5] = [Self::Control, Self::Pulse, Self::Terminal, Self::Agent, Self::Files];
 
-    /// RFC 9218 urgency: lower goes first.
+    /// RFC 9218 urgency: lower goes first. Pings and pongs ahead of control: a pong is a few bytes, and one queued behind a
+    /// catalogue picture made the phone end a live session.
     pub fn urgency(self) -> u8 {
         match self {
-            Self::Control => 0,
-            Self::Pulse => 1,
+            Self::Pulse => 0,
+            Self::Control => 1,
             Self::Terminal => 3,
             Self::Agent => 4,
             Self::Files => 6,
@@ -55,7 +56,9 @@ impl StreamClass {
                 Some(MessageKind::Command | MessageKind::ClipboardContent) => Some(Self::Control),
                 _ => None,
             },
-            MessageKind::Ping | MessageKind::Pong => Some(Self::Pulse),
+            // The stream descriptions too: on the control stream they queued behind the capture catalogue, which a fresh LTE
+            // path takes seconds to carry, and the picture waited on them. Every build decodes frames from any stream.
+            MessageKind::Ping | MessageKind::Pong | MessageKind::VideoConfig | MessageKind::AudioConfig => Some(Self::Pulse),
             MessageKind::TerminalRequest | MessageKind::TerminalEvent => {
                 Some(if is_file_work(&frame.payload) { Self::Files } else { Self::Terminal })
             }
@@ -113,9 +116,9 @@ mod tests {
     }
 
     #[test]
-    fn urgency_puts_commands_before_pings_before_transfers_and_only_files_are_incremental() {
+    fn urgency_puts_pings_before_commands_before_transfers_and_only_files_are_incremental() {
         let urgencies: Vec<u8> = StreamClass::ALL.iter().map(|class| class.urgency()).collect();
-        assert_eq!(urgencies, [0, 1, 3, 4, 6]);
+        assert_eq!(urgencies, [1, 0, 3, 4, 6]);
         assert!(StreamClass::ALL.iter().all(|class| class.is_incremental() == (*class == StreamClass::Files)));
     }
 
@@ -143,6 +146,13 @@ mod tests {
         assert_eq!(StreamClass::of(&chunk_of(MessageKind::VideoFrame)), None);
         assert_eq!(StreamClass::of(&chunk_of(MessageKind::AudioFrame)), None);
         assert_eq!(StreamClass::of(&Frame::new(MessageKind::VideoChunk, vec![MessageKind::Command as u8; 8])), None);
+    }
+
+    #[test]
+    fn the_stream_descriptions_ride_the_pulse_stream_not_behind_the_catalogue() {
+        assert_eq!(StreamClass::of(&Frame::empty(MessageKind::VideoConfig)), Some(StreamClass::Pulse));
+        assert_eq!(StreamClass::of(&Frame::empty(MessageKind::AudioConfig)), Some(StreamClass::Pulse));
+        assert_eq!(StreamClass::of(&Frame::empty(MessageKind::Catalog)), Some(StreamClass::Control));
     }
 
     #[test]

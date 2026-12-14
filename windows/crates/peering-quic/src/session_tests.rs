@@ -231,6 +231,35 @@ fn a_clipboard_of_many_pieces_arrives_whole_in_both_directions() {
 }
 
 #[test]
+fn a_stream_description_overtakes_a_large_catalogue_already_queued() {
+    let mut pair = Pair::established();
+    let catalogue = Frame::new(MessageKind::Catalog, vec![0x43; 60_000]);
+    for _ in 0..20 {
+        pair.server.send(&catalogue);
+    }
+    let description = Frame::new(MessageKind::VideoConfig, b"{}".to_vec());
+    pair.server.send(&description);
+
+    let mut catalogues_before_it = 0;
+    'moving: for _ in 0..10_000 {
+        pair.server.write_unsent();
+        while let Some(packet) = pair.server.connection.poll_send() {
+            Pair::deliver(&mut pair.client, packet);
+        }
+        while let Some(packet) = pair.client.connection.poll_send() {
+            Pair::deliver(&mut pair.server, packet);
+        }
+        for frame in pair.client.take_frames().unwrap() {
+            if frame == description {
+                break 'moving;
+            }
+            catalogues_before_it += 1;
+        }
+    }
+    assert!(catalogues_before_it < 20, "the description arrived after {catalogues_before_it} of 20 catalogue frames");
+}
+
+#[test]
 fn a_small_sound_frame_goes_as_one_datagram() {
     let mut pair = Pair::established();
     let sound = Frame::new(MessageKind::AudioFrame, vec![7; 300]);

@@ -129,3 +129,20 @@ fn a_coordinator_that_replaces_an_abandoned_pass_tells_the_clients_at_once_and_r
     assert_eq!(fresh.capture_condition(), Some(CaptureCondition::Recovering));
     assert!(fresh.pump(10.2).expect("the backoff is not over").is_empty());
 }
+
+#[test]
+fn a_pause_then_a_resume_waiting_together_still_makes_the_host_describe_the_stream_again() {
+    let mut queue = IntentQueue::default();
+    queue.push(VideoIntent::SetVideoEnabled(false));
+    queue.push(VideoIntent::SetVideoEnabled(true));
+    assert_eq!(queue.take(), vec![VideoIntent::SetVideoEnabled(false), VideoIntent::SetVideoEnabled(true)]);
+}
+
+#[test]
+fn a_repeated_pause_or_resume_is_merged_so_the_queue_stays_short() {
+    let mut queue = IntentQueue::default();
+    for enabled in [true, true, false, false, false, true] {
+        queue.push(VideoIntent::SetVideoEnabled(enabled));
+    }
+    assert_eq!(queue.take(), vec![VideoIntent::SetVideoEnabled(true), VideoIntent::SetVideoEnabled(false), VideoIntent::SetVideoEnabled(true)]);
+}
