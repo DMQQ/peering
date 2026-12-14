@@ -585,7 +585,7 @@ fn a_forged_packet_with_a_real_id_through_a_relay_port_adopts_nothing() {
 }
 
 #[test]
-fn a_refused_packet_on_a_live_connection_still_serves_it() {
+fn a_packet_quiche_does_not_take_on_a_live_connection_still_lets_it_be_served() {
     let (mut listener, _) = listener_with(Limits::default());
     let now = Instant::now();
     let mut phone = client_at("10.0.24.2:40000");
@@ -601,10 +601,12 @@ fn a_refused_packet_on_a_live_connection_still_serves_it() {
     entry.session.connection.receive(&mut carried, phone.address, SERVER.parse().unwrap()).unwrap();
     let real_id = entry.session.connection.source_id();
 
-    let mut unknown_version = vec![0xc0, 0xde, 0xad, 0xbe, 0xef, CONNECTION_ID_LENGTH as u8];
-    unknown_version.extend_from_slice(&real_id);
-    unknown_version.extend_from_slice(&[0, 0, 0, 5, 1, 2, 3, 4, 5]);
-    listener.receive(&mut unknown_version, phone.address, None, now);
+    // quiche drops nearly every malformed packet on an established connection without an error, so this is Unread; an error
+    // (Refused) takes the same path, but no packet reachable from outside the connection's keys produces one to test with.
+    let mut unread = vec![0xc0, 0xde, 0xad, 0xbe, 0xef, CONNECTION_ID_LENGTH as u8];
+    unread.extend_from_slice(&real_id);
+    unread.extend_from_slice(&[0, 0, 0, 5, 1, 2, 3, 4, 5]);
+    listener.receive(&mut unread, phone.address, None, now);
 
     let frames: Vec<Frame> = listener
         .drain_events()
