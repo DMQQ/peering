@@ -47,8 +47,8 @@ class ConnectPresenter(
         pendingForgetId,
         message,
         entry.state,
-        combine(network.onLocalNetwork(), searching, ::Pair),
-    ) { current, pending, failure, entryState, (onNetwork, stillSearching) ->
+        combine(network.onLocalNetwork(), searching, presence.hasOpenSession(), ::Triple),
+    ) { current, pending, failure, entryState, (onNetwork, stillSearching, sessionOpen) ->
         ConnectUiState(
             listing = current,
             nearbyPhase = NearbyPhase.of(onNetwork, current.nearby.size, stillSearching),
@@ -56,6 +56,7 @@ class ConnectPresenter(
             message = failure,
             entry = entryState,
             loaded = true,
+            sessionOpen = sessionOpen,
         )
     }.stateIn(scope, SharingStarted.Eagerly, initial?.copy(entry = entry.state.value) ?: ConnectUiState(entry = entry.state.value))
 

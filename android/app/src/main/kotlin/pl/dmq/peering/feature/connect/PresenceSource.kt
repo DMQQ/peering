@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.connect
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** What the relay and the live session say about the hosts. */
 interface PresenceSource {
@@ -9,4 +10,7 @@ interface PresenceSource {
 
     /** The host this device is connected to now, or null. */
     fun connectedHostId(): Flow<String?>
+
+    /** Whether any session is open, connecting included, which is when pairing a second computer would collide with it. */
+    fun hasOpenSession(): Flow<Boolean> = flowOf(false)
 }

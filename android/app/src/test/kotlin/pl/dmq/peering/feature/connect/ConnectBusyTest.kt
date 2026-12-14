@@ -19,3 +19,11 @@ class ConnectBusyTest {
         assertFalse(ConnectUiState().isBusy)
     }
 }
+
+class ConnectBusyWhileConnectingTest {
+    @Test
+    fun `a session that is still connecting keeps pairing closed`() {
+        assertTrue(ConnectUiState(sessionOpen = true).isBusy)
+        assertFalse(ConnectUiState(sessionOpen = false).isBusy)
+    }
+}

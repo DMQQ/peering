@@ -70,3 +70,13 @@ class PairingPhasesTest {
         assertEquals(PairingPhase.ConnectionFailed(ConnectFailureKind.TlsFailed, "SSLHandshakeException: x"), failed.toPairingPhase())
     }
 }
+
+class OpenSessionTest {
+    @org.junit.Test
+    fun `connecting and reconnecting sessions are open and failed or ended ones are not`() {
+        org.junit.Assert.assertTrue(isOpenSession(pl.dmq.peering.session.controller.SessionPhase.Connecting(pl.dmq.peering.session.history.SessionRecord.Path.LAN)))
+        org.junit.Assert.assertTrue(isOpenSession(pl.dmq.peering.session.controller.SessionPhase.Reconnecting(1)))
+        org.junit.Assert.assertFalse(isOpenSession(pl.dmq.peering.session.controller.SessionPhase.Idle))
+        org.junit.Assert.assertFalse(isOpenSession(pl.dmq.peering.session.controller.SessionPhase.Ended))
+    }
+}

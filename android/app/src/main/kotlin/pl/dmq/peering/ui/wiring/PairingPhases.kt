@@ -25,6 +25,12 @@ internal fun SessionFailure.toFailureReason(): FailureReason = when (this) {
     else -> FailureReason.Unreachable
 }
 
+/** A session that is connecting, connected or coming back; one that failed, ended or never started is not open. */
+internal fun isOpenSession(phase: SessionPhase): Boolean = when (phase) {
+    SessionPhase.Idle, SessionPhase.Ended, is SessionPhase.Failed -> false
+    else -> true
+}
+
 /** The host a session is on while it is connected or may come back connected. */
 internal fun connectedHostId(phase: SessionPhase, hostId: String?): String? = when (phase) {
     is SessionPhase.Ready, is SessionPhase.Reconnecting -> hostId

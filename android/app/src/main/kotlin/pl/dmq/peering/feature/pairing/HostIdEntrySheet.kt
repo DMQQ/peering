@@ -64,7 +64,7 @@ fun HostIdEntrySheet(
                 ControlRow(stringResource(R.string.pairing_entry_paste), AppIcons.copy, Modifier.tappable({ clipboard.getText()?.text?.let(onTextChanged) }))
                 if (onScan != null) {
                     ControlsDivider()
-                    ControlRow(stringResource(R.string.pairing_entry_scan), AppIcons.qrScanner, Modifier.tappable(onScan))
+                    ControlRow(stringResource(R.string.pairing_entry_scan), AppIcons.qrScanner, Modifier.tappable(onScan, enabled = !busy))
                 }
             }
             state.error?.let { Text(stringResource(it.messageRes()), style = PeeringText.caption, color = PeeringColors.danger) }

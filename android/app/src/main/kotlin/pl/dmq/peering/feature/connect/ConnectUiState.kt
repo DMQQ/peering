@@ -11,9 +11,11 @@ data class ConnectUiState(
     val entry: HostIdEntryState = HostIdEntryState(),
     /** False until the stored hosts have been read: an empty list before that is not a first run. */
     val loaded: Boolean = false,
+    /** True while any session is open, connecting included. */
+    val sessionOpen: Boolean = false,
 ) {
-    /** True while a computer is connected: pairing opens a connection of its own, so the open one has to end first. */
-    val isBusy: Boolean get() = (listing.paired + listing.nearby).any { it.status == HostStatus.Connected }
+    /** True while a computer is connecting or connected: pairing opens a connection of its own, so the open one has to end first. */
+    val isBusy: Boolean get() = sessionOpen || (listing.paired + listing.nearby).any { it.status == HostStatus.Connected }
 }
 
 /** A note under the Connect header. [isFailure] says whether it reports something that went wrong or something that was done. */

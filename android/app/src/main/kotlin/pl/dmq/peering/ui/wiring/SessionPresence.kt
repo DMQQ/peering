@@ -22,6 +22,8 @@ internal class SessionPresence(
         }
     }
 
+    override fun hasOpenSession(): Flow<Boolean> = sessionPhases(holder.active).map { it != null && isOpenSession(it) }
+
     fun setShown(visible: Boolean) {
         relay.setShown(visible)
     }
