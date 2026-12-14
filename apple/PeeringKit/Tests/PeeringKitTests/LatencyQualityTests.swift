@@ -10,8 +10,8 @@ struct LatencyQualityTests {
         #expect(LatencyQuality.of(milliseconds: 8) == .good)
         #expect(LatencyQuality.of(milliseconds: 39) == .good)
         #expect(LatencyQuality.of(milliseconds: 40) == .fair)
-        #expect(LatencyQuality.of(milliseconds: 119) == .fair)
-        #expect(LatencyQuality.of(milliseconds: 120) == .poor)
+        #expect(LatencyQuality.of(milliseconds: 199) == .fair)
+        #expect(LatencyQuality.of(milliseconds: 200) == .poor)
         #expect(LatencyQuality.of(milliseconds: 812) == .poor)
     }
 

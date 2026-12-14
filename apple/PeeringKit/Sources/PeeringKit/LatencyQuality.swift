@@ -9,7 +9,7 @@ public enum LatencyQuality: Sendable, Equatable, CaseIterable {
     public static func of(milliseconds: Double) -> LatencyQuality {
         switch milliseconds {
         case ..<40: return .good
-        case ..<120: return .fair
+        case ..<200: return .fair
         default: return .poor
         }
     }
