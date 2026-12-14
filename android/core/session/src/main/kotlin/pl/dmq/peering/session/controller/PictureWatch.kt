@@ -34,6 +34,9 @@ internal class PictureWatch(private val clock: Clock, private val lane: LanVideo
 
     val isPausedOnPurpose: Boolean get() = pausedOnPurpose
 
+    /** A local session's picture has a lane of its own, which retries and fails by its own rules. */
+    val hasLane: Boolean get() = lane != null
+
     /** Whether a picture has arrived since the watch started or was last restarted. */
     val hasSeenPicture: Boolean get() = seen
 

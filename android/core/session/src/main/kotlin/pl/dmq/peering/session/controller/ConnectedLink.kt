@@ -179,12 +179,20 @@ internal class ConnectedLink(
     }
 
     /** Pausing and resuming the picture makes the host describe the stream again, and every shipped host answers it. */
-    private fun askForMissingDescription() {
+    private fun askForMissingDescription(ended: CompletableDeferred<LinkEnd>) {
         val applies = !picture.isPausedOnPurpose && !backgrounded
         val step = configWatch.advance(clock.monotonicSeconds(), readyAtSeconds, streamRecord.config != null, applies)
-        if (step == VideoConfigWatch.Step.Ask) {
-            mark("no stream description since the session became ready, asking the computer to send the picture again")
-            requestKeyframe()
+        when (step) {
+            VideoConfigWatch.Step.Wait -> Unit
+            VideoConfigWatch.Step.Ask -> {
+                mark("no stream description since the session became ready, asking the computer to send the picture again")
+                requestKeyframe()
+            }
+            // A lane that never opened is the lane's own failure, shown on the picture and retried by the person.
+            VideoConfigWatch.Step.Redial -> if (!picture.hasLane) {
+                mark("the computer never described the stream after being asked, replacing the connection")
+                ended.complete(LinkEnd.Lost)
+            }
         }
     }
 
@@ -253,7 +261,7 @@ internal class ConnectedLink(
                 // QUIC has no second lane to watch or fall back from.
                 if (!route.quic) for (event in lanes.tick(clock.monotonicSeconds()).asEvents()) applyEvent(event, ended)
                 steerAutomatic()
-                askForMissingDescription()
+                askForMissingDescription(ended)
                 when (picture.takeEscalation()) {
                     PictureEscalation.NONE -> Unit
                     PictureEscalation.KEYFRAME -> {

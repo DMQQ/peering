@@ -58,6 +58,46 @@ class MissingDescriptionSessionTest {
     }
 
     @Test
+    fun aHostThatNeverDescribesTheStreamIsRedialledAfterTheAsks() = runTest {
+        val mac = ScriptedMac(quic = true)
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(0.1)
+
+        passSeconds(VideoConfigWatch.WAIT_BEFORE_ASKING_SECONDS * VideoConfigWatch.ASKS_ALLOWED + VideoConfigWatch.WAIT_BEFORE_REDIALLING_SECONDS + 1)
+
+        assertEquals(2, mac.connections.size)
+    }
+
+    @Test
+    fun aLocalSessionWhosePictureLaneIsStillTryingIsNotRedialledForTheMissingDescription() = runTest {
+        val mac = ScriptedMac()
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(0.1)
+
+        passSeconds(20.0)
+
+        assertEquals(1, mac.connections.size)
+    }
+
+    @Test
+    fun aNetworkChangeAfterThePersonHungUpLeavesTheSessionEnded() = runTest {
+        val mac = ScriptedMac()
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(0.1)
+        rig.controller.disconnect()
+        passSeconds(0.1)
+
+        rig.controller.networkChanged()
+        passSeconds(5.0)
+
+        assertEquals(SessionPhase.Ended, rig.controller.state.value.phase)
+        assertEquals(1, mac.connections.size)
+    }
+
+    @Test
     fun aPictureThePersonPausedIsNotAskedFor() = runTest {
         val mac = ScriptedMac()
         val rig = rig(mac)

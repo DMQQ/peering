@@ -41,6 +41,25 @@ class VideoConfigWatchTest {
     }
 
     @Test
+    fun unansweredAsksEndInOneRedial() {
+        val watch = VideoConfigWatch()
+        val steps = (0 until 60).map { watch.at(10 + it * 0.5) }.filter { it != Step.Wait }
+
+        assertEquals(listOf(Step.Ask, Step.Ask, Step.Redial), steps)
+    }
+
+    @Test
+    fun aDescriptionBeforeTheRedialCancelsIt() {
+        val watch = VideoConfigWatch()
+        watch.at(13.0)
+        watch.at(16.0)
+        watch.at(17.0, hasConfig = true)
+
+        assertEquals(Step.Wait, watch.at(40.0, readyAt = null))
+        assertEquals(Step.Ask, watch.at(40.0))
+    }
+
+    @Test
     fun aDescriptionThatArrivesStartsTheCountOverForTheNextStream() {
         val watch = VideoConfigWatch()
         repeat(40) { watch.at(10 + it * 0.5) }
