@@ -19,6 +19,12 @@ import kotlinx.serialization.json.buildJsonObject
 sealed class CaptureSource {
     abstract val stableId: String
 
+    /**
+     * Whether the captured content changes size without the source changing: an application or window being dragged or
+     * resized. A display does not, and neither does a mosaic, since a tile resizing must not reset where the user was looking.
+     */
+    val contentMovesOnItsOwn: Boolean get() = this is Application || this is Window
+
     data class Display(val id: Long) : CaptureSource() {
         override val stableId: String get() = "display:$id"
     }
