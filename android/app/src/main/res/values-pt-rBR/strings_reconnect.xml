@@ -2,13 +2,11 @@
 <resources>
     <string name="reconnect_title">Reconectando</string>
     <string name="reconnect_recovered">Reconectado</string>
-    <string name="reconnect_detail_relay_move">Esta rede deixou de alcançar o Mac. Movendo a sessão para o Relay.</string>
     <string name="reconnect_detail_waiting">Aguardando a resposta do Mac. O que você vê pode estar desatualizado, então a entrada está retida.</string>
     <string name="reconnect_detail_relay">Conectando novamente via Relay.</string>
     <string name="reconnect_detail_lan">Conectando novamente nesta rede.</string>
     <string name="reconnect_detail_again">Conectando novamente.</string>
     <string name="reconnect_step_lost">Conexão perdida</string>
-    <string name="reconnect_step_move_relay">Movendo a sessão para o Relay</string>
     <string name="reconnect_step_wait_mac">Aguardando a resposta do Mac</string>
     <string name="reconnect_step_reach_relay">Alcançando o Mac via Relay</string>
     <string name="reconnect_step_reach_relay_attempt">Alcançando o Mac via Relay, tentativa %1$d</string>

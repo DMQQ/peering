@@ -19,17 +19,6 @@ class ReconnectChecklistTest {
     }
 
     @Test
-    fun aMoveOntoTheRelayIsFollowedByReachingTheHostOverIt() {
-        val list = ReconnectChecklist(Stage.MovingToRelay)
-
-        assertEquals(
-            listOf(Step.LinkLost, Step.MoveToRelay, Step.ReachHost(true), Step.Secure, Step.ResumePicture),
-            list.rows.map { it.step },
-        )
-        assertEquals(1, list.rows.count { it.state == State.Current })
-    }
-
-    @Test
     fun waitingForTheHostHasExactlyOneStepUnderWay() {
         val list = ReconnectChecklist(Stage.WaitingForHost)
 

@@ -140,7 +140,6 @@ private fun title(recovered: Boolean, hostName: String?): String = when {
 }
 
 private fun detail(stage: Stage): Int = when (stage) {
-    Stage.MovingToRelay -> R.string.reconnect_detail_relay_move
     Stage.WaitingForHost -> R.string.reconnect_detail_waiting
     is Stage.Redialling -> when (stage.overRelay) {
         true -> R.string.reconnect_detail_relay

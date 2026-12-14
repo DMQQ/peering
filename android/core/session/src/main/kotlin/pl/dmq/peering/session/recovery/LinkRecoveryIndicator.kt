@@ -7,9 +7,6 @@ package pl.dmq.peering.session.recovery
  */
 class LinkRecoveryIndicator {
     sealed interface Stage {
-        /** The local network went quiet and the session is being moved onto the relay. */
-        data object MovingToRelay : Stage
-
         /** The connection is up but the host has not answered yet. */
         data object WaitingForHost : Stage
 
@@ -21,7 +18,6 @@ class LinkRecoveryIndicator {
         val isReady: Boolean,
         val isStalled: Boolean,
         val isBeingPutBack: Boolean,
-        val canMoveToRelay: Boolean,
         val attempt: Int,
         val overRelay: Boolean?,
         val lastAnswerAt: Double?,
@@ -42,7 +38,7 @@ class LinkRecoveryIndicator {
             return null
         }
         if (signals.isReady && signals.isStalled) {
-            raise(if (signals.canMoveToRelay) Stage.MovingToRelay else Stage.WaitingForHost, signals, now)
+            raise(Stage.WaitingForHost, signals, now)
             return null
         }
         val raised = raisedAt

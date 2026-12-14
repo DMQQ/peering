@@ -19,7 +19,6 @@ class ReconnectProgressTest {
     @Test
     fun `a stall has nothing to advance until the host answers`() {
         assertEquals(Reached.NothingYet, ReconnectProgress.reached(Stage.WaitingForHost, sessionReady = true))
-        assertEquals(Reached.NothingYet, ReconnectProgress.reached(Stage.MovingToRelay, sessionReady = true))
     }
 
     @Test

@@ -11,12 +11,11 @@ class LinkRecoveryIndicatorTest {
         ready: Boolean = true,
         stalled: Boolean = false,
         putBack: Boolean = false,
-        canMove: Boolean = false,
         attempt: Int = 0,
         overRelay: Boolean? = null,
         answeredAt: Double? = null,
         frames: Long? = null,
-    ) = LinkRecoveryIndicator.Signals(ready, stalled, putBack, canMove, attempt, overRelay, answeredAt, frames)
+    ) = LinkRecoveryIndicator.Signals(ready, stalled, putBack, attempt, overRelay, answeredAt, frames)
 
     @Test
     fun aHealthySessionShowsNothing() {
@@ -29,7 +28,7 @@ class LinkRecoveryIndicatorTest {
     @Test
     fun anAnswerWithNoNewPictureKeepsTheIndicatorUpAndAPictureBringsItDown() {
         val indicator = LinkRecoveryIndicator()
-        indicator.update(signals(stalled = true, canMove = true, answeredAt = 0.0, frames = 100), now = 1.0)
+        indicator.update(signals(stalled = true, answeredAt = 0.0, frames = 100), now = 1.0)
         indicator.update(signals(answeredAt = 1.5, frames = 100), now = 2.0)
         indicator.update(signals(answeredAt = 1.5, frames = 100), now = 3.0)
         assertNotNull(indicator.stage)
@@ -43,7 +42,7 @@ class LinkRecoveryIndicatorTest {
     @Test
     fun aLinkThatAnswersButSendsNoPictureIsLetGoAfterThePictureWait() {
         val indicator = LinkRecoveryIndicator()
-        indicator.update(signals(stalled = true, canMove = true, answeredAt = 0.0, frames = 100), now = 1.0)
+        indicator.update(signals(stalled = true, answeredAt = 0.0, frames = 100), now = 1.0)
         indicator.update(signals(answeredAt = 1.5, frames = 100), now = 2.0)
         indicator.update(signals(answeredAt = 1.5, frames = 100), now = 6.5)
 
@@ -51,17 +50,9 @@ class LinkRecoveryIndicatorTest {
     }
 
     @Test
-    fun aQuietLocalSessionThatTheRelayCanTakeSaysItIsMovingThere() {
-        val indicator = LinkRecoveryIndicator()
-        indicator.update(signals(stalled = true, canMove = true), now = 1.0)
-
-        assertEquals(Stage.MovingToRelay, indicator.stage)
-    }
-
-    @Test
     fun theStallClearingOnAPictureWithNoAnswerKeepsTheIndicatorUp() {
         val indicator = LinkRecoveryIndicator()
-        indicator.update(signals(stalled = true, canMove = true, answeredAt = 0.0), now = 1.0)
+        indicator.update(signals(stalled = true, answeredAt = 0.0), now = 1.0)
         indicator.update(signals(answeredAt = 0.0), now = 2.4)
 
         assertEquals(Stage.WaitingForHost, indicator.stage)
@@ -70,7 +61,7 @@ class LinkRecoveryIndicatorTest {
     @Test
     fun aStallAFailedMoveAndARedialReadAsOneReconnect() {
         val indicator = LinkRecoveryIndicator()
-        indicator.update(signals(stalled = true, canMove = true), now = 1.0)
+        indicator.update(signals(stalled = true), now = 1.0)
         indicator.update(signals(), now = 2.4)
         indicator.update(signals(stalled = true), now = 3.0)
         indicator.update(signals(ready = false, putBack = true, attempt = 1, overRelay = true), now = 7.0)

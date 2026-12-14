@@ -91,7 +91,6 @@ private fun title(row: ReconnectChecklist.Row, attempt: Int): String {
     val numbered = row.state == State.Current && attempt > 1
     return when (val step = row.step) {
         Step.LinkLost -> stringResource(R.string.reconnect_step_lost)
-        Step.MoveToRelay -> stringResource(R.string.reconnect_step_move_relay)
         Step.WaitForHost -> stringResource(R.string.reconnect_step_wait_mac)
         Step.Secure -> stringResource(R.string.connecting_securing)
         Step.ResumePicture -> stringResource(R.string.reconnect_step_resume)

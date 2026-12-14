@@ -2,13 +2,11 @@
 <resources>
     <string name="reconnect_title">再接続中</string>
     <string name="reconnect_recovered">再接続しました</string>
-    <string name="reconnect_detail_relay_move">このネットワークからMacに届かなくなりました。セッションをリレーに移しています。</string>
     <string name="reconnect_detail_waiting">Macの応答を待っています。表示が古い可能性があるため、入力を保留しています。</string>
     <string name="reconnect_detail_relay">リレー経由で再接続しています。</string>
     <string name="reconnect_detail_lan">このネットワークで再接続しています。</string>
     <string name="reconnect_detail_again">再接続しています。</string>
     <string name="reconnect_step_lost">接続が切れました</string>
-    <string name="reconnect_step_move_relay">セッションをリレーに移しています</string>
     <string name="reconnect_step_wait_mac">Macの応答を待っています</string>
     <string name="reconnect_step_reach_relay">リレー経由でMacに接続中</string>
     <string name="reconnect_step_reach_relay_attempt">リレー経由でMacに接続中、試行 %1$d</string>

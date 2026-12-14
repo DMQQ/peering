@@ -18,7 +18,6 @@ internal class SessionRecovery(private val clock: Clock) {
                 isReady = ready,
                 isStalled = ready && live?.controlStalled() == true,
                 isBeingPutBack = phase is SessionPhase.Reconnecting,
-                canMoveToRelay = false,
                 attempt = attempt,
                 overRelay = overRelay,
                 lastAnswerAt = live?.lastAnswerAtSeconds,

@@ -7,8 +7,6 @@ class ReconnectChecklist(stage: Stage, reached: Reached = Reached.NothingYet) {
     sealed interface Step {
         data object LinkLost : Step
 
-        data object MoveToRelay : Step
-
         data object WaitForHost : Step
 
         data class ReachHost(val overRelay: Boolean?) : Step
@@ -29,12 +27,10 @@ class ReconnectChecklist(stage: Stage, reached: Reached = Reached.NothingYet) {
 
     init {
         val current: Step = when (stage) {
-            Stage.MovingToRelay -> Step.MoveToRelay
             Stage.WaitingForHost -> Step.WaitForHost
             is Stage.Redialling -> Step.ReachHost(stage.overRelay)
         }
         val after = buildList {
-            if (current == Step.MoveToRelay) add(Step.ReachHost(overRelay = true))
             if (current == Step.WaitForHost) add(Step.ReachHost(overRelay = null))
             add(Step.Secure)
             add(Step.ResumePicture)
