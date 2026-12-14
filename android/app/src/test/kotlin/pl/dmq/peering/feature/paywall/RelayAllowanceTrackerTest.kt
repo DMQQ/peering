@@ -52,6 +52,27 @@ class RelayAllowanceTrackerTest {
     }
 
     @Test
+    fun relayCountsAndStretchesArrivingFromManyThreadsAreAllKept() = runTest {
+        val clock = SettableClock(noon)
+        val store = MemoryUsageStore()
+        val tracker = tracker(backgroundScope, store = store, clock = clock)
+        val threads = (1..8).map { index ->
+            Thread {
+                repeat(50) {
+                    tracker.relayReportedRemaining(1000L + index)
+                    tracker.relayChanged(true)
+                    tracker.relayChanged(false)
+                }
+            }
+        }
+        threads.forEach(Thread::start)
+        threads.forEach(Thread::join)
+
+        assertTrue(store.stored.report != null)
+        assertEquals(store.stored, tracker.currentRecord())
+    }
+
+    @Test
     fun aLiveStretchShowsInTheFigureBeforeItEnds() = runTest {
         val clock = SettableClock(noon)
         val tracker = tracker(backgroundScope, clock = clock)

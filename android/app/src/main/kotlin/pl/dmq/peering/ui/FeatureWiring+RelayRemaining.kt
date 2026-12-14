@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
 import pl.dmq.peering.DebugLog
 import pl.dmq.peering.SessionFactory
@@ -12,7 +11,8 @@ import pl.dmq.peering.feature.paywall.RelayRemainingAsker
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.ui.wiring.processForeground
-import pl.dmq.peering.ui.wiring.relayInUse
+import pl.dmq.peering.ui.wiring.RelayEndDetector
+import pl.dmq.peering.ui.wiring.relayStanding
 
 private const val MILLIS_PER_SECOND = 1_000.0
 
@@ -34,9 +34,8 @@ internal fun FeatureWiring.followRelayRemaining(sessions: SessionFactory, scope:
         onRemaining = relayAllowance::relayReportedRemaining,
         onFailure = { DebugLog.d("RelayRemaining") { "no figure from the relay: $it" } },
     )
-    val ended = relayInUse(holder.active)
-        .runningFold(false to false) { (_, before), now -> before to now }
-        .filter { (before, now) -> before && !now }
+    val detector = RelayEndDetector()
+    val ended = relayStanding(holder.active).filter(detector::endedWith)
     scope.launch {
         merge(processForeground().filter { it }.map { Unit }, ended.map { Unit }).collect { asker.askIfDue() }
     }

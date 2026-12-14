@@ -24,9 +24,9 @@ class RelayAllowanceTracker(
     paid: StateFlow<Boolean>,
     scope: CoroutineScope,
 ) {
-    private var record = store.load()
-    private var liveSince: Double? = null
-    private var paidNow = paid.value
+    @Volatile private var record = store.load()
+    @Volatile private var liveSince: Double? = null
+    @Volatile private var paidNow = paid.value
 
     private val mutableAllowance = MutableStateFlow(current())
     val allowance: StateFlow<RelayAllowance> = mutableAllowance.asStateFlow()
@@ -53,13 +53,18 @@ class RelayAllowanceTracker(
 
     internal fun relayChanged(active: Boolean) {
         val now = now()
-        val since = liveSince
-        if (active && since == null) liveSince = now
-        if (!active && since != null) {
-            liveSince = null
-            save(record.copy(spans = prune(record.spans + RelaySpan(since, now), now)))
+        val changed = synchronized(this) {
+            val since = liveSince
+            when {
+                active && since == null -> liveSince = now
+                !active && since != null -> {
+                    liveSince = null
+                    record = record.copy(spans = prune(record.spans + RelaySpan(since, now), now))
+                }
+            }
+            !active && since != null
         }
-        refresh()
+        if (changed) persist() else refresh()
     }
 
     /** The relay answered that the allowance is spent: the window is taken, whatever this phone counted. */
@@ -67,17 +72,20 @@ class RelayAllowanceTracker(
 
     /** The relay said how much is left in the window, which is truer than what this phone counted. */
     fun relayReportedRemaining(seconds: Long) {
-        save(record.copy(report = RelayRemainingReport(seconds.toDouble(), now())))
+        synchronized(this) { record = record.copy(report = RelayRemainingReport(seconds.toDouble(), now())) }
+        persist()
     }
+
+    internal fun currentRecord(): RelayUsageRecord = record
 
     /** Publishes the figure as of now, so a window that has just turned over shows as unused. */
     fun refresh() {
         mutableAllowance.value = current()
     }
 
-    private fun save(next: RelayUsageRecord) {
-        record = next
-        store.save(next)
+    /** Writes the latest record, whichever thread changed it, so a slower writer never leaves an older one stored. */
+    private fun persist() {
+        store.save(record)
         refresh()
     }
 
