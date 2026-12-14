@@ -159,7 +159,13 @@ struct ContentView: View {
             switch phase {
             case .ready:
                 isLaunchRestore = false
-                holdsLaunch = false
+                // Not at once: the screen fades in over the cover, and dropping the cover then shows the tabs through the fade.
+                Task {
+                    try? await Task.sleep(for: .seconds(Motion.settleResponse * 2 + 0.2))
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { holdsLaunch = false }
+                }
             case .failed(let message):
                 // Told on the cover the person is already looking at, not on the tabs behind it.
                 launchFailure = message
