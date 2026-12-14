@@ -140,6 +140,8 @@ final class HostSession: @unchecked Sendable {
     /// Whether `.clientConnected` has been emitted, so a disconnect is only ever reported
     /// for a connection the UI was told about in the first place.
     var announced = false
+    /// The hello of a device that is still pairing, kept to announce it once it has paired.
+    var helloAwaitingPairing: ClientHello?
 
     var clipboardChunks = ClipboardTransfer.reassembler()
     var clipboardFrameID: UInt32 = 0
@@ -176,6 +178,7 @@ final class HostSession: @unchecked Sendable {
     let sessionID = UUID()
 
     var isAwaitingApproval: Bool { state == .awaitingApproval }
+    var isAwaitingConfirmation: Bool { state == .awaitingConfirmation }
 
     // Pairing ephemerals: per attempt, never persisted.
     var localEphemeral: P256.KeyAgreement.PrivateKey?
@@ -261,6 +264,9 @@ final class HostSession: @unchecked Sendable {
         if case .ready = state { return true }
         return false
     }
+
+    /// Stays true after a failure, which `isAuthorized` does not: a session that was ready and then failed still has a Live Activity to end.
+    var wasAuthorized = false
 
     /// Whether this connection asked for the video role and was handed to the video pipeline.
     var isVideoConnection = false

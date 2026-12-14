@@ -82,10 +82,9 @@ extension HostSession {
         let takesOver = hello.takesOver == true && existingPin != nil
         if let admitsClient, !admitsClient(hello.clientID, takesOver) { throw SessionError.anotherDeviceConnected }
 
-        // Only after the key check, so a rejected client never appears in the session list.
-        announce(hello, presentedKey: presentedKey)
-
         let alreadyPaired = ClientHello.hostTreatsAsPaired(clientKeyIsPinned: existingPin != nil, lostPairing: hello.lostPairing)
+        // Only a device that has proved a pinned key; one still pairing waits for ``finishPairing``. Announced at its hello, any device on the network stood in the session list, woke the display and held this Mac awake without pairing.
+        if alreadyPaired { announce(hello, presentedKey: presentedKey) } else { helloAwaitingPairing = hello }
         // Before the hello goes out: the phone's first frame after it may already be on a stream.
         startStreamsIfAsked()
         send(.serverHello, serverHello(alreadyPaired: alreadyPaired))
@@ -109,7 +108,7 @@ extension HostSession {
         }
     }
 
-    private func announce(_ hello: ClientHello, presentedKey: Data) {
+    func announce(_ hello: ClientHello, presentedKey: Data) {
         announced = true
         HostTelemetry.sessionOpened(clientID: clientID, sessionRef: hello.sessionRef, clientPlatform: hello.clientPlatform, viaRelay: arrivedThroughRelay)
         emit(.clientConnected(
@@ -133,7 +132,8 @@ extension HostSession {
 
     /// What this Mac says about itself, and which optional features it will answer.
     private func serverHello(alreadyPaired: Bool) -> ServerHello {
-        ServerHello(
+        let build = HostBuild.ofThisApp()
+        return ServerHello(
             serverID: device.id,
             hostName: device.name,
             protocolVersion: ProtocolInfo.version,
@@ -148,7 +148,10 @@ extension HostSession {
             supportsDirectInput: true,
             supportsStreams: streams != nil ? true : nil,
             answersPathPings: true,
-            acceptsClientCandidates: true
+            acceptsClientCandidates: true,
+            hostAppVersion: build.appVersion,
+            hostAppBuild: build.appBuild,
+            hostSystemVersion: build.systemVersion
         )
     }
 }

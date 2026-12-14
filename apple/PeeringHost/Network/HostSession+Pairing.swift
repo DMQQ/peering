@@ -149,6 +149,8 @@ extension HostSession {
         send(.pairResult, PairResult(accepted: true))
         _ = releasePairingPrompt?()
         emit(.pairingCompleted(sessionID: id, clientName: clientName, accepted: true))
+        if let hello = helloAwaitingPairing { announce(hello, presentedKey: peerPublicKey) }
+        helloAwaitingPairing = nil
         becomeReady()
     }
 
@@ -156,6 +158,7 @@ extension HostSession {
     func becomeReady() {
         connection.limitFrames(to: nil)
         state = .ready
+        wasAuthorized = true
         onVideoCodecsDeclared?(declaredVideoCodecs)
         onAuthorized?(connection)
     }
