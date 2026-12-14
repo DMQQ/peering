@@ -72,7 +72,8 @@ final class RelayHostRegistration: @unchecked Sendable {
     }
 
     func notifyDevice(token: String, title: String, body: String, source: String? = nil, action: RelayPushAction? = nil) {
-        let item = PendingNotification(token: token, title: title, body: body, source: source, action: action)
+        let fitted = RelayPushLimits.fit(title: title, body: body, source: source, action: action)
+        let item = PendingNotification(token: token, title: fitted.title, body: fitted.body, source: fitted.source, action: fitted.action)
         let outcome = lock.withLock { () -> (dropped: Int?, batch: (RelaySignallingConnection, [NotificationHoldQueue<PendingNotification>.Entry])?) in
             let now = ContinuousClock.now
             let dropped = pending.add(item, token: token, source: source, answerable: action != nil, now: now)
@@ -185,7 +186,7 @@ final class RelayHostRegistration: @unchecked Sendable {
             do {
                 try await register(over: connection, policy: &policy)
             } catch {
-                Analytics.failed(error, in: .relay)
+                Analytics.failed(error, in: .relay, context: Self.refusalContext(error, stage: "registration"))
                 HostTelemetry.relay(error)
                 connection.cancel()
                 guard !Task.isCancelled else { break }
@@ -208,6 +209,18 @@ final class RelayHostRegistration: @unchecked Sendable {
             return "Secure connection to the relay failed; check for a VPN or proxy and the Mac's date and time"
         }
         return "Relay unavailable; retrying"
+    }
+
+    /// One request the relay would not take: the registration stays up. The code is the relay's own short identifier; its message can name things.
+    private func noteRefusedRequest(code: String) {
+        relayLog.error("the relay refused one request (\(code, privacy: .public)); the registration stays up")
+        let refusal = RelaySignallingError.refused(code: code, message: "")
+        Analytics.failed(refusal, in: .relay, context: Self.refusalContext(refusal, stage: "request"))
+    }
+
+    private static func refusalContext(_ error: Error, stage: String) -> [String: String] {
+        guard case RelaySignallingError.refused(let code, _) = error else { return [:] }
+        return ["relay_code": code, "relay_stage": stage]
     }
 
     /// Registers and then serves the socket until it fails. Returns only by throwing.
@@ -257,8 +270,11 @@ final class RelayHostRegistration: @unchecked Sendable {
                 onSession(session)
             case .pong:
                 break
-            case .error(_, let message):
-                throw RelaySignallingError.refused(code: "relay", message: message)
+            case .error(let code, let message):
+                switch RelayErrorDisposition.decide(code: code, registered: registered) {
+                case .registrationRefused: throw RelaySignallingError.refused(code: code, message: message)
+                case .requestRefused: noteRefusedRequest(code: code)
+                }
             case .hostOffline:
                 break
             case .sessionEnded(let reason):
