@@ -43,7 +43,8 @@ pub struct OfferView {
 pub struct ApprovalView {
     pub id: u64,
     pub client_name: String,
-    pub requested_at_unix: u64,
+    /// Whole seconds left to answer, as of the snapshot.
+    pub seconds_left: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,7 +145,7 @@ pub(super) struct ControlChannel {
 
 impl HostState {
     /// The snapshot as the UI shows it. `host_id` is this host's device id.
-    pub fn snapshot(&self, host_id: &str) -> HostSnapshot {
+    pub fn snapshot(&self, host_id: &str, now: f64) -> HostSnapshot {
         HostSnapshot {
             hosting: self.hosting,
             relay: self.relay,
@@ -160,7 +161,7 @@ impl HostState {
                 .pairing
                 .pending_approvals()
                 .iter()
-                .map(|pending| ApprovalView { id: pending.id, client_name: pending.client_name.clone(), requested_at_unix: pending.requested_at_unix })
+                .map(|pending| ApprovalView { id: pending.id, client_name: pending.client_name.clone(), seconds_left: pending.seconds_left(now) })
                 .collect(),
             devices: self
                 .pairing

@@ -165,7 +165,7 @@ impl HostRuntime {
 
     /// The snapshot as of now, for tests and for the first draw of the window.
     pub fn snapshot(&self) -> HostSnapshot {
-        self.shared.lock().snapshot(&self.profile.host_id)
+        self.shared.lock().snapshot(&self.profile.host_id, self.profile.clock.now_seconds())
     }
 
     /// Serves one connection over any byte stream. The TCP listener calls this after TLS; tests call it over in-memory

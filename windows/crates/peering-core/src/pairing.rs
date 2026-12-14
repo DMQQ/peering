@@ -25,26 +25,28 @@ pub struct PairingOffer {
     pub holder: Option<AddressKey>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct PendingApproval {
     pub id: u64,
     /// The caller's handle for the session waiting on this answer.
     pub session: u64,
     pub client_name: String,
-    /// When the prompt was queued, in unix seconds.
-    pub requested_at_unix: u64,
+    /// When the prompt was queued, on the monotonic clock the session's own limit is timed on, so a step of the wall clock
+    /// cannot show a wrong figure.
+    pub requested_at: f64,
 }
 
 impl PendingApproval {
     /// Seconds until the session waiting on this answer is ended and the request lapses, counted down on the prompt.
-    pub fn seconds_left(&self, now_unix: u64) -> u64 {
-        approval_seconds_left(self.requested_at_unix, now_unix)
+    pub fn seconds_left(&self, now: f64) -> u64 {
+        approval_seconds_left(self.requested_at, now)
     }
 }
 
-/// Seconds left to answer a prompt queued at `requested_at_unix`. Zero once it has lapsed.
-pub fn approval_seconds_left(requested_at_unix: u64, now_unix: u64) -> u64 {
-    APPROVAL_SECONDS.saturating_sub(now_unix.saturating_sub(requested_at_unix))
+/// Seconds left to answer a prompt queued at `requested_at`. Zero once it has lapsed.
+pub fn approval_seconds_left(requested_at: f64, now: f64) -> u64 {
+    let elapsed = (now - requested_at).max(0.0);
+    (APPROVAL_SECONDS as f64 - elapsed).max(0.0).ceil() as u64
 }
 
 /// How long a person has to answer a pairing prompt: the limit the session itself holds to
@@ -133,13 +135,13 @@ impl PairingService {
     }
 
     /// Queues a prompt for the user. When too many are waiting the answer comes back as a refusal for the caller to deliver.
-    pub fn request_approval(&mut self, session: u64, client_name: &str, now_unix: u64) -> Result<u64, ApprovalDecision> {
+    pub fn request_approval(&mut self, session: u64, client_name: &str, now: f64) -> Result<u64, ApprovalDecision> {
         if self.approvals.len() >= MAXIMUM_PENDING_APPROVALS {
             return Err(ApprovalDecision { session, approved: false });
         }
         let id = self.next_approval_id;
         self.next_approval_id += 1;
-        self.approvals.push(PendingApproval { id, session, client_name: client_name.to_owned(), requested_at_unix: now_unix });
+        self.approvals.push(PendingApproval { id, session, client_name: client_name.to_owned(), requested_at: now });
         Ok(id)
     }
 

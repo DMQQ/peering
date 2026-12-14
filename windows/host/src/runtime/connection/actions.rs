@@ -35,7 +35,7 @@ impl Connection {
                 return self.attach_video();
             }
             SessionAction::RequestApproval { client_name } => {
-                let refused = self.shared.lock().pairing.request_approval(self.session_id, &client_name, self.profile.clock.unix_seconds()).err();
+                let refused = self.shared.lock().pairing.request_approval(self.session_id, &client_name, self.profile.clock.now_seconds()).err();
                 if let Some(decision) = refused {
                     // This connection hears its own refusal on the approvals channel and answers the client.
                     let _delivered = self.shared.approvals.send(decision);

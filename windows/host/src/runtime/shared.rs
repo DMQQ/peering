@@ -266,4 +266,14 @@ mod tests {
         assert!(state.resync_if_video_was_dropped(), "dropped video asks for a keyframe");
         assert!(!state.resync_if_video_was_dropped(), "and only once");
     }
+
+    #[test]
+    fn a_snapshot_counts_an_approval_down_on_the_monotonic_clock_it_is_given() {
+        let runtime = runtime();
+        let mut state = runtime.shared.lock();
+        state.pairing.request_approval(1, "Pixel 9", 10.0).expect("room");
+        assert_eq!(state.snapshot("host", 10.0).approvals[0].seconds_left, 120);
+        assert_eq!(state.snapshot("host", 70.5).approvals[0].seconds_left, 60);
+        assert_eq!(state.snapshot("host", 500.0).approvals[0].seconds_left, 0);
+    }
 }

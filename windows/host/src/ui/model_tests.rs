@@ -154,8 +154,8 @@ mod pairing {
     #[test]
     fn each_approval_row_carries_the_command_for_its_own_request() {
         let mut data = snapshot(true, None);
-        data.approvals = vec![ApprovalView { id: 4, client_name: "Pixel 9".to_owned(), requested_at_unix: 1_000 }];
-        let rows = UiModel::new(data).approvals(1_055);
+        data.approvals = vec![ApprovalView { id: 4, client_name: "Pixel 9".to_owned(), seconds_left: 65 }];
+        let rows = UiModel::new(data).approvals();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].approve, RuntimeCommand::Approve(4));
         assert_eq!(rows[0].decline, RuntimeCommand::Decline(4));
@@ -166,8 +166,8 @@ mod pairing {
     #[test]
     fn a_lapsed_approval_reads_zero_not_a_negative_time() {
         let mut data = snapshot(true, None);
-        data.approvals = vec![ApprovalView { id: 4, client_name: "Pixel 9".to_owned(), requested_at_unix: 1_000 }];
-        assert_eq!(UiModel::new(data).approvals(9_000)[0].countdown, "Declined automatically in 0:00");
+        data.approvals = vec![ApprovalView { id: 4, client_name: "Pixel 9".to_owned(), seconds_left: 0 }];
+        assert_eq!(UiModel::new(data).approvals()[0].countdown, "Declined automatically in 0:00");
     }
 
     #[test]
