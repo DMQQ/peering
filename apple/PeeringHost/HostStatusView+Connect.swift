@@ -59,11 +59,7 @@ extension HostStatusView {
 
     @ViewBuilder
     var pairingSection: some View {
-        if let pairing = model.pairing, pairing.needsApproval {
-            PairingApprovalCard(clientName: pairing.clientName, isRemote: pairing.isRemote) { model.resolvePairing(approved: $0) }
-                .padding(16)
-                .priorityPanel()
-        } else if let pairing = model.pairing {
+        if let pairing = model.pairing, !pairing.needsApproval {
             HStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 12) {
                     Label("Pair a new iPhone", systemImage: "iphone.and.arrow.forward")

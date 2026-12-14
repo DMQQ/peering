@@ -56,6 +56,7 @@ struct FirstConnectionOnboardingView: View {
         .onChange(of: model.connectedClients.isEmpty) { _, isEmpty in
             if !isEmpty { onContinue() }
         }
+        .pairingApprovalSheet(model.pairing) { model.resolvePairing(approved: $0) }
     }
 
     private var header: some View {
@@ -81,11 +82,7 @@ struct FirstConnectionOnboardingView: View {
 
     @ViewBuilder
     private var livePairingCard: some View {
-        if let pairing = model.pairing, pairing.needsApproval {
-            PairingApprovalCard(clientName: pairing.clientName, isRemote: pairing.isRemote) { model.resolvePairing(approved: $0) }
-                .padding(16)
-                .priorityPanel()
-        } else if let pairing = model.pairing {
+        if let pairing = model.pairing, !pairing.needsApproval {
             VStack(spacing: 14) {
                 Text(pairing.isRemote
                      ? String(localized: "\(pairing.clientName) reached this Mac over the relay. Read the six digits out to whoever is holding it.")

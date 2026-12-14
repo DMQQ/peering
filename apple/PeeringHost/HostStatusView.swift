@@ -102,6 +102,7 @@ struct HostStatusView: View {
         // The ideal is load-bearing: windowResizability(.contentSize) sizes the window to what content asks for, and a minimum alone gave a 900 wide window despite defaultSize 1200.
         .frame(minWidth: 900, idealWidth: 1200, minHeight: 620, idealHeight: 870)
         .task { model.start() }
+        .pairingApprovalSheet(model.pairing) { model.resolvePairing(approved: $0) }
         // Keyed on the source so a switch refreshes at once, and on the switch so turning the preview off cancels the loop (the only way to stop taking screenshots).
         .task(id: PreviewKey(source: model.capturingSource, enabled: showsPreview, isWatched: previewIsWatched)) {
             // capturingSource is the gate: with no device there is no coordinator and snapshot() answers nil, and writing that nil every two seconds invalidated the whole window.
