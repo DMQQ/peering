@@ -266,6 +266,7 @@ class SessionController(
                 latencyMillis = live.latencyMillis,
                 picture = live.pictureState(paused = !pictureEnabled),
                 notice = live.notice,
+                passwordPromptDisplayId = live.passwordPromptDisplayId,
                 hostClipboard = live.hostClipboard,
                 hostPointer = live.hostPointer,
                 hostTextFocus = live.hostTextFocus,

@@ -19,6 +19,8 @@ data class SessionUiState(
     val latencyMillis: Int? = null,
     val picture: PictureState = PictureState.Connecting,
     val notice: String? = null,
+    /** The display a password prompt is open on that the picture does not show; the screen offers the whole display. Null when none stands. */
+    val passwordPromptDisplayId: Long? = null,
     /** What the computer's clipboard held when last asked, or null before it answered. */
     val hostClipboard: ClipboardContent? = null,
     /** The computer's own report of its pointer, or null before one arrived. */

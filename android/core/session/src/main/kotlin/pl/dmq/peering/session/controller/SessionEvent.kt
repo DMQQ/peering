@@ -24,6 +24,9 @@ sealed interface SessionEvent {
     /** A standing notice from the host. A null [message] clears it. */
     data class Notice(val message: String?) : SessionEvent
 
+    /** The display a password prompt is open on that the picture does not show, or null when no such prompt stands. */
+    data class HostPasswordPrompt(val displayId: Long?) : SessionEvent
+
     /** The host answered a clipboard request. Empty text means its clipboard held nothing the phone can take. */
     data class HostClipboard(val content: ClipboardContent) : SessionEvent
 

@@ -20,6 +20,7 @@ import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.NormalizedPoint
+import pl.dmq.peering.wire.NoticeCode
 import pl.dmq.peering.wire.NoticePayload
 import pl.dmq.peering.wire.PreviewProxyEvent
 import pl.dmq.peering.wire.FieldStatePayload
@@ -137,8 +138,12 @@ internal class FrameRouter(
 
     private fun onNotice(frame: Frame): List<SessionEvent> {
         val notice = HandshakeFrames.decode(frame, NoticePayload.serializer()) ?: return emptyList()
-        return listOf(SessionEvent.Notice(notice.message))
+        return listOf(SessionEvent.Notice(notice.message), SessionEvent.HostPasswordPrompt(passwordPromptDisplay(notice)))
     }
+
+    /** A notice replaces the one before it, so any other notice, or none, ends a prompt. */
+    private fun passwordPromptDisplay(notice: NoticePayload): Long? =
+        notice.promptDisplayID.takeIf { notice.knownCode == NoticeCode.PromptOutsidePicture }
 
     private companion object {
         /** The relay's code for a session that has used up the day's free time. */

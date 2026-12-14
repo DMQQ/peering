@@ -80,7 +80,14 @@ data class NoticePayload(
     val message: String? = null,
     val symbol: String? = null,
     val lockedDisplayID: Long? = null,
-)
+    /** A stable name for the condition, so a phone can act on it without reading the sentence. Absent from an older host. */
+    val code: String? = null,
+    /** Set with a system prompt the picture does not show: the display it is on. */
+    val promptDisplayID: Long? = null,
+) {
+    /** Null for a payload with no code, and for a code a newer host invented. */
+    val knownCode: NoticeCode? get() = NoticeCode.of(code)
+}
 
 /** What the host's clipboard holds. An older host sends only [text], with no [kind]: absent means text. [image] is padded base64 PNG. */
 @Serializable

@@ -119,6 +119,10 @@ internal class ConnectedLink(
     var notice: String? = null
         private set
 
+    /** The display a password prompt outside the picture is on, or null when none stands. */
+    var passwordPromptDisplayId: Long? = null
+        private set
+
     /** What the host last sent for a clipboard request, or null before one answered. */
     var hostClipboard: ClipboardContent? = null
         private set
@@ -295,6 +299,7 @@ internal class ConnectedLink(
                 tally.addSent(event.bytes.size)
             }
             is SessionEvent.Notice -> notice = event.message
+            is SessionEvent.HostPasswordPrompt -> passwordPromptDisplayId = event.displayId
             is SessionEvent.HostClipboard -> {
                 hostClipboard = event.content
                 clipboard.record(event.content, ClipboardDirection.FROM_COMPUTER)
