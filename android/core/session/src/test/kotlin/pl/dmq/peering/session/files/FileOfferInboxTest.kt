@@ -34,4 +34,27 @@ class FileOfferInboxTest {
         assertEquals(FileOfferInbox.MAX_OFFERS, inbox.offers.size)
         assertEquals("f1", inbox.offers.first().id)
     }
+
+    @Test
+    fun anOfferTheHostSendsAgainAfterItWasDismissedStaysGone() {
+        val inbox = FileOfferInbox()
+        inbox.add(offer("a"))
+        inbox.dismiss("a")
+        inbox.add(offer("a"))
+
+        assertEquals(emptyList<FileOffer>(), inbox.offers)
+    }
+
+    @Test
+    fun offersAddedAndDismissedFromTwoThreadsAreNeitherLostNorDuplicated() {
+        val inbox = FileOfferInbox()
+        val adding = Thread { repeat(15) { inbox.add(offer("keep$it")) } }
+        val dismissing = Thread { repeat(500) { inbox.dismiss("never$it") } }
+        adding.start()
+        dismissing.start()
+        adding.join()
+        dismissing.join()
+
+        assertEquals(15, inbox.offers.size)
+    }
 }
