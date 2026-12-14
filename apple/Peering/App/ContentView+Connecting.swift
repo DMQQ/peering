@@ -12,7 +12,7 @@ extension ContentView {
             hostName: model.shownHostName ?? LastMacStore().lastMac?.name,
             failure: HostWireText.localized(launchFailure),
             isSlow: false,
-            isConnected: false,
+            isConnected: model.phase == .ready,
             onDismiss: {
                 acknowledgedFailure = launchFailure
                 withAnimation(Motion.settle) { holdsLaunch = false }

@@ -97,8 +97,6 @@ struct ContentView: View {
                 }
                     .environment(model.storeManager)
                     .transition(.opacity)
-            } else if holdsLaunch {
-                launchCover
             } else {
                 // Kept mounted under a session: rebuilding the tab view and its glass on every close stuttered both ways.
                 HostPickerView(acknowledgedFailure: $acknowledgedFailure)
@@ -110,6 +108,11 @@ struct ContentView: View {
             if isRemoteScreen, !(coversPairing || celebratesPairing) {
                 RemoteScreen()
                     .transition(.opacity)
+            }
+
+            // Over the screen, not in place of the tabs: the Screen page is pushed while the stack appears, and only an opaque cover hides that slide, as the connecting card does on a tap.
+            if holdsLaunch, hasSeenWelcome, !(coversPairing || celebratesPairing) {
+                launchCover
             }
 
             if showsConnecting {
@@ -159,12 +162,10 @@ struct ContentView: View {
             switch phase {
             case .ready:
                 isLaunchRestore = false
-                // Not at once: the screen fades in over the cover, and dropping the cover then shows the tabs through the fade.
+                // The cover shows its check, then fades like the connecting card, once the page under it has been pushed.
                 Task {
-                    try? await Task.sleep(for: .seconds(Motion.settleResponse * 2 + 0.2))
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { holdsLaunch = false }
+                    try? await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
+                    withAnimation(Self.connectingFade) { holdsLaunch = false }
                 }
             case .failed(let message):
                 // Told on the cover the person is already looking at, not on the tabs behind it.
