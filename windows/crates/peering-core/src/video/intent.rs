@@ -72,7 +72,7 @@ impl IntentQueue {
             // A pause followed by a resume is how a phone asks for the stream description again: keeping only the resume would
             // find the picture already on and send nothing. So a resume after any queued pause keeps one pause in front of
             // it, and everything else is merged, which bounds the queue however often the phone alternates.
-            let paused_before = self.pending.iter().any(|earlier| *earlier == VideoIntent::SetVideoEnabled(false));
+            let paused_before = self.pending.contains(&VideoIntent::SetVideoEnabled(false));
             self.pending.retain(|earlier| !matches!(earlier, VideoIntent::SetVideoEnabled(_)));
             if enabled && paused_before {
                 self.pending.push(VideoIntent::SetVideoEnabled(false));

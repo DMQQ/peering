@@ -76,10 +76,8 @@ impl Connection {
                 drop(state.privacy.request(false));
             }
             state.refresh_keep_awake();
-            if last_of_client {
-                if !state.terminals.disconnect(&slot.client_id) {
-                    super::super::diagnostics::last_seen_unsaved();
-                }
+            if last_of_client && !state.terminals.disconnect(&slot.client_id) {
+                super::super::diagnostics::last_seen_unsaved();
             }
         }
         state.pairing.forget_session(self.session_id);
