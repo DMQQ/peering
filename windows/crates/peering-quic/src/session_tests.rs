@@ -256,7 +256,7 @@ fn a_stream_description_overtakes_a_large_catalogue_already_queued() {
             catalogues_before_it += 1;
         }
     }
-    assert!(catalogues_before_it < 20, "the description arrived after {catalogues_before_it} of 20 catalogue frames");
+    assert!(catalogues_before_it <= 1, "the description arrived after {catalogues_before_it} of 20 catalogue frames");
 }
 
 #[test]

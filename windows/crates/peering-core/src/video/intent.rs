@@ -69,11 +69,13 @@ pub struct IntentQueue {
 impl IntentQueue {
     pub fn push(&mut self, intent: VideoIntent) {
         if let VideoIntent::SetVideoEnabled(enabled) = intent {
-            // A pause followed by a resume is how a phone asks for the stream description again. Keeping only the resume
-            // would find the picture already on and send nothing, so only a repeat of the same value is merged.
-            let last = self.pending.iter().rposition(|earlier| matches!(earlier, VideoIntent::SetVideoEnabled(_)));
-            if let Some(index) = last.filter(|index| self.pending[*index] == VideoIntent::SetVideoEnabled(enabled)) {
-                self.pending.remove(index);
+            // A pause followed by a resume is how a phone asks for the stream description again: keeping only the resume would
+            // find the picture already on and send nothing. So a resume after any queued pause keeps one pause in front of
+            // it, and everything else is merged, which bounds the queue however often the phone alternates.
+            let paused_before = self.pending.iter().any(|earlier| *earlier == VideoIntent::SetVideoEnabled(false));
+            self.pending.retain(|earlier| !matches!(earlier, VideoIntent::SetVideoEnabled(_)));
+            if enabled && paused_before {
+                self.pending.push(VideoIntent::SetVideoEnabled(false));
             }
         } else if intent.replaced_by_later() {
             self.pending.retain(|earlier| std::mem::discriminant(earlier) != std::mem::discriminant(&intent));

@@ -144,5 +144,24 @@ fn a_repeated_pause_or_resume_is_merged_so_the_queue_stays_short() {
     for enabled in [true, true, false, false, false, true] {
         queue.push(VideoIntent::SetVideoEnabled(enabled));
     }
-    assert_eq!(queue.take(), vec![VideoIntent::SetVideoEnabled(true), VideoIntent::SetVideoEnabled(false), VideoIntent::SetVideoEnabled(true)]);
+    assert_eq!(queue.take(), vec![VideoIntent::SetVideoEnabled(false), VideoIntent::SetVideoEnabled(true)]);
+}
+
+#[test]
+fn a_phone_alternating_pause_and_resume_cannot_grow_the_queue() {
+    let mut queue = IntentQueue::default();
+    for round in 0..10_000 {
+        queue.push(VideoIntent::SetVideoEnabled(round % 2 == 1));
+    }
+    assert!(queue.len() <= 2);
+    assert_eq!(queue.take().last(), Some(&VideoIntent::SetVideoEnabled(true)));
+}
+
+#[test]
+fn a_pause_that_ends_the_run_is_not_followed_by_a_resume() {
+    let mut queue = IntentQueue::default();
+    for enabled in [false, true, false] {
+        queue.push(VideoIntent::SetVideoEnabled(enabled));
+    }
+    assert_eq!(queue.take(), vec![VideoIntent::SetVideoEnabled(false)]);
 }
