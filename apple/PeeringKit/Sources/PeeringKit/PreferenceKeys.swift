@@ -42,6 +42,8 @@ public enum PreferenceKeys {
     public static let interactionMode = "Peering.interactionMode"
     /// On: the mode picker shows on every connect instead of opening the mode last chosen for that Mac.
     public static let asksSessionModeOnConnect = "Peering.asksSessionModeOnConnect"
+    /// Set once the dock has shown, by a short nudge, that it scrolls sideways.
+    public static let dockNudgeShown = "Peering.dockNudgeShown"
     public static let scalesToFill = "Peering.scalesToFill"
     /// Whether the keyboard bar shows its shortcut keys. Off by default: most typing needs only the field, which is then larger.
     public static let pointerSpeed = "Peering.pointerSpeed"

@@ -64,19 +64,30 @@ extension SessionSurface {
     var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
 
     private func dockCard(width: CGFloat) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let sheets = dockSheets
+        // The next page's first button shows at the edge so the row reads as scrollable; a lone page fills the width.
+        let peek = sheets.count > 1 ? ChromeMetrics.dockPeek : 0
+        return ScrollView(.horizontal, showsIndicators: false) {
             // Lazy: only the sheet on screen is built, where every sheet's buttons used to be made at connect, under the connecting fade.
             LazyHStack(spacing: 0) {
-                ForEach(dockSheets) { sheet in
+                ForEach(sheets) { sheet in
                     dockSheetView(sheet)
-                        .containerRelativeFrame(.horizontal)
+                        .containerRelativeFrame(.horizontal) { length, _ in length - peek }
                         .id(sheet.id)
                 }
             }
             .scrollTargetLayout()
+            .padding(.trailing, peek)
+            .offset(x: dockNudge)
         }
-        .scrollTargetBehavior(.paging)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $dockPage)
+        .dockPagingHint(
+            DockPagingHint(pageIDs: sheets.map(\.id), current: dockPage),
+            pageCount: sheets.count,
+            isOnFirstPage: dockPage == nil || dockPage == sheets.first?.id,
+            nudge: $dockNudge
+        )
         .frame(height: ChromeMetrics.buttonHeight)
         .padding(.vertical, ChromeMetrics.railPadding)
         .padding(.horizontal, ChromeMetrics.railSidePadding)

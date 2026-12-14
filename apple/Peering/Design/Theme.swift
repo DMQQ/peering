@@ -36,6 +36,8 @@ enum ChromeMetrics {
     static let dockCollapsedHeight = buttonHeight + railPadding * 2
 
     static let dockDotsGap: CGFloat = 6
+    /// How much of the next dock page shows at the edge of a dock that pages sideways.
+    static let dockPeek: CGFloat = 26
 
     /// What a panel above must stay clear of: the dock is one row and never grows.
     static let dockStandingHeight = dockCollapsedHeight

@@ -62,6 +62,7 @@ struct SessionSurface: View {
     @State var isImmersive = false
     @State var dockPreviews = ThumbnailImages()
     @State var dockPage: String?
+    @State var dockNudge: CGFloat = 0
     @State var statusBarCollapseTask: Task<Void, Never>?
     /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once first.
     @State var confirmsQuitApplication = false
