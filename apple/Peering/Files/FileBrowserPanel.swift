@@ -180,6 +180,7 @@ struct FileBrowserPanel: View {
                         bottomBar
                     }
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { barHeight = $0 }
+                    .reviewBottomBackdrop()
                 }
                 .confirmationDialog(
                     deleteTitle,

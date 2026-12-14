@@ -71,7 +71,7 @@ struct AgentReviewScreen: View {
         }
         .preferredColorScheme(.dark)
         .analyticsScreen(.agentReview)
-        .sheet(isPresented: $showsFilters) { AgentReviewFilterSheet(filter: $inbox.filter) }
+        .sheet(isPresented: $showsFilters) { AgentReviewFilterSheet(filter: $inbox.filter).formSheetBackground() }
         .confirmationDialog("Send issues to the chats?", isPresented: $confirmsSendAll, titleVisibility: .visible) {
             Button("Send \(plan.commentCount) comments") { sendAll() }
             Button("Cancel", role: .cancel) {}
@@ -82,6 +82,7 @@ struct AgentReviewScreen: View {
             AgentReviewRejectSheet(
                 reason: $rejectionReason, fileCount: rejection.fileCount, summary: rejection.summary
             ) { rejectSelected() }
+            .formSheetBackground()
         }
         .onChange(of: current.selectableTargets) { selection = current.retaining(selection) }
         .onAppear { refreshAll() }

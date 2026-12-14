@@ -105,6 +105,8 @@ enum ColorPalette {
     static let surface = Color.white.opacity(0.07)
     /// Near-black rather than black: pure #000 next to a video's blacks makes the picture look inset.
     static let backdrop = Color(red: 0.04, green: 0.04, blue: 0.045)
+    /// A sheet sits over the screen it was opened from, which is already ``backdrop``: on the same colour its edge and its content vanish into the page. A step lighter, still dark and tinted, keeps it apart without turning it grey.
+    static let sheetBackdrop = Color(red: 0.095, green: 0.095, blue: 0.105)
 
     /// Heavy on purpose: the backdrop is a picture that can be anything, and a thin frost over a blank document lands within points of ``ink``. The one number to turn if the fallback reads wrong.
     static let glassTint = backdrop.opacity(0.70)

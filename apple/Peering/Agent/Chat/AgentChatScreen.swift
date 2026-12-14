@@ -69,18 +69,10 @@ struct AgentChatScreen: View {
         .navigationTitle(session?.title ?? String(localized: "Chat"))
         .navigationBarTitleDisplayMode(.inline)
         .chatBarBackground()
-        .sheet(isPresented: $showsUsage) {
-            AgentUsageSheet(sessionID: currentID)
-        }
-        .sheet(isPresented: $showsPreview) {
-            AgentPreviewSheet()
-        }
-        .sheet(isPresented: $showsChanges) {
-            AgentChangesScreen(sessionID: currentID)
-        }
-        .sheet(isPresented: $showsSpendingCap) {
-            AgentSpendingCapSheet(sessionID: currentID)
-        }
+        .sheet(isPresented: $showsUsage) { AgentUsageSheet(sessionID: currentID).formSheetBackground() }
+        .sheet(isPresented: $showsPreview) { AgentPreviewSheet().formSheetBackground() }
+        .sheet(isPresented: $showsChanges) { AgentChangesScreen(sessionID: currentID).formSheetBackground() }
+        .sheet(isPresented: $showsSpendingCap) { AgentSpendingCapSheet(sessionID: currentID).formSheetBackground() }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 if let session {
@@ -282,6 +274,7 @@ struct AgentChatScreen: View {
         .sheet(item: $openedSubagent) { selection in
             AgentSubagentSheet(sessionID: currentID, selectedCallID: selection.id)
                 .presentationDragIndicator(.visible)
+                .formSheetBackground()
         }
         .sheet(item: $answering) { approval in
             AgentApprovalSheet(approval: approval, answer: { decision in

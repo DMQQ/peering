@@ -74,6 +74,7 @@ struct SSHTerminalScreen: View {
         .firstRunTours(dueTours) { $0.markSeen() }
         .sheet(isPresented: $isEditingQuickCommands) {
             SSHQuickCommandsEditor(commands: quickCommands)
+                .formSheetBackground()
         }
         .background(ColorPalette.backdrop)
         // No tab bar: this is the Servers tab's root, and the bar would sit a few points under the line the cursor is on.

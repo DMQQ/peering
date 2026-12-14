@@ -225,6 +225,7 @@ struct ContentView: View {
             )
             .environment(model.storeManager)
             .preferredColorScheme(.dark)
+            .formSheetBackground()
         }
     }
 

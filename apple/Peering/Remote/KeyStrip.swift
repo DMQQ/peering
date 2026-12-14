@@ -78,10 +78,10 @@ struct KeyStrip: View {
                         model.toggleModifier(key.bit, keyCode: key.keyCode)
                     }
                 }
-                StripKey(label: .symbol("arrowtriangle.left.fill"), name: String(localized: "Left")) { sendKey(123, []) }
-                StripKey(label: .symbol("arrowtriangle.up.fill"), name: String(localized: "Up")) { sendKey(126, []) }
-                StripKey(label: .symbol("arrowtriangle.down.fill"), name: String(localized: "Down")) { sendKey(125, []) }
-                StripKey(label: .symbol("arrowtriangle.right.fill"), name: String(localized: "Right")) { sendKey(124, []) }
+                StripKey(label: .symbol("chevron.left"), name: String(localized: "Left")) { sendKey(123, []) }
+                StripKey(label: .symbol("chevron.up"), name: String(localized: "Up")) { sendKey(126, []) }
+                StripKey(label: .symbol("chevron.down"), name: String(localized: "Down")) { sendKey(125, []) }
+                StripKey(label: .symbol("chevron.right"), name: String(localized: "Right")) { sendKey(124, []) }
                 StripKey(label: .text("home")) { sendKey(115, []) }
                 StripKey(label: .text("end")) { sendKey(119, []) }
                 StripKey(label: .text("pg up")) { sendKey(116, []) }
@@ -133,13 +133,13 @@ struct StripKey: View {
                         }
                         Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(1)
                     }
-                case .symbol(let icon): Image(systemName: icon).font(.system(size: 15, weight: .semibold))
+                case .symbol(let icon): Image(systemName: icon).font(.system(size: 15, weight: .medium))
                 }
             }
-            .foregroundStyle(isOn ? ColorPalette.onInk : .white)
+            .foregroundStyle(ColorPalette.ink)
             .padding(.horizontal, 12)
             .frame(minWidth: Self.height, minHeight: Self.height, maxHeight: Self.height)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: isOn ? ColorPalette.ink : nil)
+            .glassSurface(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: isOn ? ColorPalette.selectedFill : nil)
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(StripKeyStyle())

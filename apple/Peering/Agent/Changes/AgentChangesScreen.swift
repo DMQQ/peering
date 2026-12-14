@@ -45,46 +45,40 @@ struct AgentChangesScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            // Close and Commit balance the title; the view controls (filters, refresh) are at the thumb in the bottom bar rather than a third and fourth icon beside Commit.
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Commit") { showsCommit = true }
+                        .buttonStyle(.borderedProminent)
+                        .tint(ColorPalette.accent)
                         .disabled(report?.isRepository != true)
                 }
-                ToolbarItemGroup(placement: .bottomBar) {
-                    Button { showsFilters = true } label: {
-                        Label("Filters", systemImage: filters.filter.isDefault
-                            ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
-                    }
-                    Spacer()
-                    if report?.isRepository == true {
-                        Button { showsGitHub = true } label: {
-                            Label("GitHub", systemImage: "arrow.triangle.pull")
-                        }
-                        Spacer()
-                    }
-                    Button { model.loadAgentChanges(sessionID) } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
-                }
             }
-            .toolbarBackground(ColorPalette.backdrop, for: .bottomBar)
-            .toolbarBackground(.visible, for: .bottomBar)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search files"))
             .navigationDestination(for: String.self) { path in
                 if let entry = overview.entry(at: path) {
                     AgentChangeFileScreen(entry: entry, review: review)
                 }
             }
-            .safeAreaInset(edge: .bottom) { sendBar }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    sendBar
+                    AgentChangesBottomBar(
+                        search: $search,
+                        filtersAreActive: !filters.filter.isDefault,
+                        offersGitHub: report?.isRepository == true,
+                        showFilters: { showsFilters = true },
+                        showGitHub: { showsGitHub = true }
+                    )
+                }
+            }
         }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showsCommit) {
             AgentCommitSheet(sessionID: sessionID, filter: filters.filter, agentEditedPaths: Set(edits.map(\.path)))
+                .formSheetBackground()
         }
-        .sheet(isPresented: $showsGitHub) { AgentGitHubSheet(sessionID: sessionID) }
-        .sheet(isPresented: $showsFilters) { AgentReviewFilterSheet(filter: $filters.filter, offersAgentRule: true) }
+        .sheet(isPresented: $showsGitHub) { AgentGitHubSheet(sessionID: sessionID).formSheetBackground() }
+        .sheet(isPresented: $showsFilters) { AgentReviewFilterSheet(filter: $filters.filter, offersAgentRule: true).formSheetBackground() }
         .onAppear {
             model.loadAgentChanges(sessionID)
             refreshEdits()

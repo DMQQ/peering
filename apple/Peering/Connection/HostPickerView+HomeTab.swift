@@ -132,9 +132,11 @@ struct HomeTab: View {
             }
             .sheet(isPresented: $showsManualConnection) {
                 ManualConnectionSheet()
+                    .formSheetBackground()
             }
             .sheet(isPresented: $showsRemotePairing) {
                 RemotePairingSheet()
+                    .formSheetBackground()
             }
             .alert("Forget this Mac?", isPresented: Binding(
                 get: { forgetTarget != nil },

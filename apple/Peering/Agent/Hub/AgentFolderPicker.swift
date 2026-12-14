@@ -40,10 +40,7 @@ struct AgentFolderPicker: View {
     }
 
     private var recents: [AgentFolderHistory.Entry] {
-        AgentFolderHistory.load()
-            .filter { $0.agentID == agentID && $0.path != picker.path }
-            .prefix(3)
-            .map { $0 }
+        Array(AgentFolderHistory.load().filter { $0.agentID == agentID && $0.path != picker.path }.prefix(3))
     }
 
     var body: some View {
@@ -69,15 +66,24 @@ struct AgentFolderPicker: View {
             // Coming back from a deeper page, the model holds that page's listing, so this one asks again and shows what it had meanwhile.
             if !hasLoaded || model.agentPicker.path != shown.path { request() }
         }
-        .onChange(of: ListingKey(model.agentPicker)) { _, _ in
-            let reply = model.agentPicker
-            guard awaiting, !reply.isLoading else { return }
-            let answersThisPage = AgentFolderPath.listing(reply.path, answers: directory, home: reply.startPath)
-            guard answersThisPage || reply.failure != nil else { return }
-            shown = reply
-            awaiting = false
-            hasLoaded = true
+        .onChange(of: ListingKey(model.agentPicker)) { _, _ in adoptReplyIfItAnswers() }
+        // A reply that never arrived, or that was dropped for another page's sake, left this page blank under the app's name until the person went back and tried again.
+        .task(id: awaiting) {
+            for _ in 0..<3 where awaiting {
+                try? await Task.sleep(for: .seconds(3))
+                if awaiting { adoptReplyIfItAnswers() }
+                if awaiting { request() }
+            }
         }
+    }
+
+    private func adoptReplyIfItAnswers() {
+        let reply = model.agentPicker
+        guard awaiting, !reply.isLoading else { return }
+        guard AgentFolderPath.listing(reply.path, answers: directory, home: reply.startPath) || reply.failure != nil else { return }
+        shown = reply
+        awaiting = false
+        hasLoaded = true
     }
 
     // MARK: - List
@@ -187,8 +193,7 @@ struct AgentFolderPicker: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.leading, 16)
-            .padding(.trailing, 16)
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
@@ -226,8 +231,7 @@ struct AgentFolderPicker: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.tertiary)
                     }
-                    .padding(.leading, 16)
-                    .padding(.trailing, 16)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())
                 }

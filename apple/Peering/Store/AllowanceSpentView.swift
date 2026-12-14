@@ -51,6 +51,7 @@ struct AllowanceSpentView: View {
             PaywallView(reason: .upgrade, onDismiss: { showsPlans = false })
                 .environment(store)
                 .preferredColorScheme(.dark)
+                .formSheetBackground()
         }
     }
 

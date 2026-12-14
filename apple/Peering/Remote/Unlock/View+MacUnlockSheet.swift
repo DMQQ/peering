@@ -22,6 +22,7 @@ private struct MacUnlockSheetPresenter: ViewModifier {
             )) {
                 if let hostID = model.currentHostID {
                     MacUnlockSheet(hostID: hostID)
+                        .formSheetBackground()
                 }
             }
     }

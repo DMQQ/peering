@@ -37,6 +37,7 @@ struct ChatBoardSummary: View {
             .sheet(isPresented: $showsBoard) {
                 ChatBoardScreen()
                     .environment(model)
+                    .formSheetBackground()
             }
         }
     }

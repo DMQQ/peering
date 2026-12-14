@@ -37,5 +37,7 @@ struct ShortcutsPanel: View {
             arrowCluster
         }
         .padding(10)
+        // The picker is taller than the sets, so the swap moved the modifier keys, and the glass under them followed with a slide that read as the buttons animating for no reason.
+        .transaction(value: model.latchedModifiers.isEmpty) { $0.disablesAnimations = true }
     }
 }

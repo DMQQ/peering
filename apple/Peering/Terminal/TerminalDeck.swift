@@ -31,7 +31,7 @@ struct TerminalDeck: View {
                 )
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(ColorPalette.backdrop)
+                .formSheetBackground()
             }
     }
 

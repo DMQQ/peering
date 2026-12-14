@@ -40,6 +40,7 @@ struct SSHForwardsCard: View {
             SSHForwardEditor(existing: forwards, editing: nil) { forward in
                 forwards.append(forward)
             } onDelete: { _ in }
+            .formSheetBackground()
         }
         .sheet(item: $editing) { forward in
             SSHForwardEditor(existing: forwards, editing: forward) { updated in
@@ -49,6 +50,7 @@ struct SSHForwardsCard: View {
             } onDelete: { removed in
                 forwards.removeAll { $0.id == removed.id }
             }
+            .formSheetBackground()
         }
     }
 

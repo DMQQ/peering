@@ -66,9 +66,23 @@ public enum AgentFolderPath {
     /// request id and a slow folder (Desktop waits on a privacy check) can answer after the next page has asked.
     public static func listing(_ listed: String?, answers requested: String?, home: String?) -> Bool {
         guard let listed else { return false }
-        if let requested { return listed == requested }
-        if let home { return listed == home }
+        if let requested { return sameFolder(listed, requested) }
+        if let home { return sameFolder(listed, home) }
         return listed == userHome(containing: listed)
+    }
+
+    /// The Mac answers with the path it standardised: no trailing slash, no `/private` in front of `/tmp`, `/var` or `/etc`, and names in its own Unicode form. Comparing the raw strings left a page waiting forever for a reply it had already received.
+    static func sameFolder(_ listed: String, _ requested: String) -> Bool {
+        canonical(listed) == canonical(requested)
+    }
+
+    private static func canonical(_ path: String) -> String {
+        var result = path.precomposedStringWithCanonicalMapping
+        while result.count > 1, result.hasSuffix("/") { result.removeLast() }
+        for prefix in ["/private/tmp", "/private/var", "/private/etc"] where result == prefix || result.hasPrefix(prefix + "/") {
+            result.removeFirst("/private".count)
+        }
+        return result
     }
 
     public static func parent(of path: String?) -> String? {

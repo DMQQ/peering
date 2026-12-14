@@ -50,7 +50,7 @@ struct ComboKeyPicker: View {
     }
 }
 
-/// Outlined, not glass: the panel under it is already glass, and some sixty keys each with glass of their own, merged by one container that redrew them all on every frame of a press, made the keys slow to appear and slow to answer.
+/// Each key carries its own plain glass, like the modifier keys under it. A shared container that merged them redrew all sixty on every frame of a press and made the keys slow, so there is none, and the glass is not interactive.
 private struct ComboKeyFace: View {
     let label: String
     @Environment(\.controlIsPressed) private var isPressed
@@ -61,8 +61,8 @@ private struct ComboKeyFace: View {
             .font(.system(size: label.count > 1 ? 12 : 15, weight: .medium))
             .foregroundStyle(ColorPalette.ink)
             .frame(maxWidth: .infinity, minHeight: 34)
-            .background(shape.fill(isPressed ? ColorPalette.pressedFill : .clear))
-            .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+            .glassSurface(in: shape)
+            .overlay(shape.fill(isPressed ? ColorPalette.pressedFill : .clear))
             .contentShape(shape)
     }
 }

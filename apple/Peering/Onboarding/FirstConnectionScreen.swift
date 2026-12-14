@@ -81,7 +81,7 @@ struct FirstConnectionScreen: View {
         .onChange(of: model.phase) { _, phase in
             if case .confirming = phase {} else { submitted = nil }
         }
-        .sheet(isPresented: $showsManualConnection) { ManualConnectionSheet() }
+        .sheet(isPresented: $showsManualConnection) { ManualConnectionSheet().formSheetBackground() }
         .sheet(isPresented: $showsScanner) { scanner }
     }
 

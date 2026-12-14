@@ -164,6 +164,7 @@ struct TerminalScreen: View {
         }
         .sheet(isPresented: $isEditingQuickCommands) {
             SSHQuickCommandsEditor(commands: quickCommands)
+                .formSheetBackground()
         }
     }
 

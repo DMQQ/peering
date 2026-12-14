@@ -11,6 +11,11 @@ extension View {
         tint(ColorPalette.danger)
     }
 
+    /// Every form sheet carries this on its content, so they share one dark tint that stands off the page behind them.
+    func formSheetBackground() -> some View {
+        presentationBackground(ColorPalette.sheetBackdrop)
+    }
+
     func cardSurface() -> some View {
         self
             .padding(16)

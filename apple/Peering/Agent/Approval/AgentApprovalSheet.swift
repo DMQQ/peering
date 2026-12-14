@@ -64,7 +64,7 @@ struct AgentApprovalSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         // Measured rather than `.fitted`, which left a screen-tall sheet with the system's tint around the content.
         .presentationDetents([.height(height), .large])
-        .presentationBackground(ColorPalette.backdrop)
+        .formSheetBackground()
     }
 
     private var isPlan: Bool { call.name == "ExitPlanMode" }

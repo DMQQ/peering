@@ -55,9 +55,11 @@ struct SSHQuickCommandsEditor: View {
             }
             .sheet(isPresented: $isAdding) {
                 SSHQuickCommandSheet(existing: nil) { commands.save($0) }
+                    .formSheetBackground()
             }
             .sheet(item: $editing) { quick in
                 SSHQuickCommandSheet(existing: quick) { commands.save($0) }
+                    .formSheetBackground()
             }
         }
         .preferredColorScheme(.dark)

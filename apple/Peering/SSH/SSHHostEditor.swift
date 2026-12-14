@@ -172,9 +172,8 @@ struct SSHHostEditor: View {
         }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $isChoosingPasscode) {
-            SSHPasscodePicker { passcode in
-                chosenPasscode = passcode
-            }
+            SSHPasscodePicker { chosenPasscode = $0 }
+                .formSheetBackground()
         }
         .sheet(isPresented: $isChoosingKey) {
             SSHKeyImportSheet(existing: key, defaultLabel: keyLabel) { chosen in
@@ -183,6 +182,7 @@ struct SSHHostEditor: View {
                 // Cleared so switching back to Key does not show a stale "Copied" tick.
                 hasCopiedKey = false
             }
+            .formSheetBackground()
         }
     }
 

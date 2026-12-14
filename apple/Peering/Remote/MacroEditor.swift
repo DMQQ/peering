@@ -136,6 +136,7 @@ struct MacroEditorView: View {
                 MacroEditorSheet { macro in
                     model.addCustomMacro(macro)
                 }
+                .formSheetBackground()
             }
         }
     }

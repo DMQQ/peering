@@ -44,6 +44,7 @@ struct MacroBar: View {
         }
         .sheet(isPresented: $showingMacroEditor) {
             MacroEditorView(model: model)
+                .formSheetBackground()
         }
     }
 }

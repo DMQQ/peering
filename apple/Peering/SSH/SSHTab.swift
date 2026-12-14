@@ -48,6 +48,7 @@ struct SSHTab: View {
                 model.save(host, passcode: secrets.passcode)
                 model.apply(secrets.credential, to: host, rememberPassword: secrets.rememberPassword)
             }
+            .formSheetBackground()
         }
         .sheet(item: $editingHost) { host in
             SSHHostEditor(
@@ -58,10 +59,12 @@ struct SSHTab: View {
                 model.save(updated, passcode: secrets.passcode)
                 model.apply(secrets.credential, to: updated, rememberPassword: secrets.rememberPassword)
             }
+            .formSheetBackground()
         }
         .sheet(item: $showingPublicKey) { host in
             if case .key(let key) = model.storedCredential(for: host) {
                 SSHPublicKeySheet(host: host, key: key)
+                    .formSheetBackground()
             }
         }
         .forgetCredentialPrompt(
@@ -78,16 +81,19 @@ struct SSHTab: View {
         .sheet(isPresented: isAskingForPassword) {
             if let host = model.pendingPasswordHost {
                 passwordSheet(for: host)
+                    .formSheetBackground()
             }
         }
         .sheet(isPresented: isLocked) {
             if let host = model.lockedHost {
                 SSHLockSheet(host: host)
+                    .formSheetBackground()
             }
         }
         .sheet(isPresented: hasKeyPrompt) {
             if let prompt = model.keyPrompt {
                 keyPromptSheet(prompt)
+                    .formSheetBackground()
             }
         }
     }

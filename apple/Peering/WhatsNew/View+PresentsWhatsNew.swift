@@ -35,6 +35,7 @@ private struct WhatsNewPresenter: ViewModifier {
             }
             .sheet(item: Binding(get: { release.map(Presented.init) }, set: { if $0 == nil { release = nil } })) { presented in
                 WhatsNewSheet(release: presented.release) { release = nil }
+                    .formSheetBackground()
             }
     }
 

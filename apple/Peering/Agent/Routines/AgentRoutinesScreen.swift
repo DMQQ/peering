@@ -32,7 +32,7 @@ struct AgentRoutinesScreen: View {
                 .navigationDestination(for: AgentRoutineRoute.self, destination: page)
         }
         .preferredColorScheme(.dark)
-        .presentationBackground(ColorPalette.backdrop)
+        .formSheetBackground()
         .onAppear { model.refreshAgentRoutines() }
     }
 
