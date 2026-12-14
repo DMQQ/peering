@@ -37,6 +37,10 @@ extension SessionModel {
         #if DEBUG
         SentCommandLog.shared.record(command)
         #endif
+        switch command {
+        case .switchSpace, .switchToSpace: viewResetRequests += 1
+        default: break
+        }
         session?.send(command)
     }
 
@@ -102,6 +106,7 @@ extension SessionModel {
         Analytics.featureUsed(.sourceSelected)
         // Read before the write below: it answers "was this end showing an arrangement a moment ago".
         let wasArrangement = activeSourceID?.hasPrefix("mosaic:") == true
+        if activeSourceID != source.stableID, !source.isMosaic, !wasArrangement { viewResetRequests += 1 }
         activeSourceID = source.stableID
         activeSession?.isAskingForMosaic = source.isMosaic
         // The ask as made is what the Mac builds; the arrangement computed later is not.

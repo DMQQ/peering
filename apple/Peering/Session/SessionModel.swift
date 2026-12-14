@@ -137,6 +137,8 @@ final class SessionModel {
         rawValue: UserDefaults.standard.string(forKey: PreferenceKeys.keyboardMode) ?? "unicode"
     ) ?? .unicode
     var isObserving = false
+    /// Counts the taps that move the picture to another screen, window or desktop, so the view can ease its zoom back at the tap and not when the Mac's answer lands.
+    var viewResetRequests = 0
     var latchedModifiers: Modifiers = []
     @ObservationIgnored var nonModifierKeyPresses = 0 // lets a held modifier tell a combo from a tap, see ``ModifierHoldRule``
     /// A number rather than an index so label and arithmetic agree; persisted as a property of the hand.

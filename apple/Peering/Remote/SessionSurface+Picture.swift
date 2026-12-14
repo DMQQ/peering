@@ -34,6 +34,7 @@ extension SessionSurface {
             } ?? 1
         )
             .ignoresSafeArea()
+            .background { ViewResetWatcher(requests: model.viewResetRequests, onRequest: resetViewForSwitch) }
             // The bar's insertion animates the safe area this view ignores, and the hosted layer
             // glided with it, so the picture moved a little each time the keyboard came or went.
             .transaction { $0.disablesAnimations = true }

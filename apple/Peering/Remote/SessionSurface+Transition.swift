@@ -66,11 +66,20 @@ extension SessionSurface {
         // nobody froze would put an older picture on screen for the whole of it.
         guard model.renderer.freezeCurrentFrame() else { return }
         let current = (zoom: effectiveZoom, pan: pan)
+        var end = current
         if resetZoom {
             zoom = 1
             pan = .zero
+            // Walked to the fit rather than snapped, behind the frozen picture, so the old view eases out as the new one arrives.
+            end = (zoom: pictureBaseScale, pan: .zero)
         }
-        startTransition(to: sourceID, from: current, to: current, carry: nil)
+        startTransition(to: sourceID, from: current, to: end, carry: nil)
+    }
+
+    /// A zoom and pan belong to one screen, window or desktop: at the tap that moves to another, the view eases back to the fit while the Mac is still answering.
+    func resetViewForSwitch() {
+        guard zoom != 1 || pan != .zero, let sourceID = model.activeSourceID else { return }
+        beginPlainTransition(to: sourceID, resetZoom: true)
     }
 
     @discardableResult
@@ -205,5 +214,15 @@ extension SessionSurface {
         heldTile = nil
         targetTile = nil
         heldPoint = nil
+    }
+}
+
+/// Calls back when a tap asked for another screen, window or desktop; kept out of the surface's own modifier chain, which the compiler cannot type-check any longer.
+struct ViewResetWatcher: View {
+    let requests: Int
+    let onRequest: () -> Void
+
+    var body: some View {
+        Color.clear.onChange(of: requests) { onRequest() }
     }
 }
