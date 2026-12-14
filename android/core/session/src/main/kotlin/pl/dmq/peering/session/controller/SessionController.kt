@@ -140,6 +140,13 @@ class SessionController(
         return sent
     }
 
+    /** The person answered a file offer, by fetching it or by dismissing it. */
+    fun dismissFileOffer(id: String) {
+        val live = link ?: return
+        live.fileOffers.dismiss(id)
+        publish(live)
+    }
+
     /** Reopens the picture after it stalled or failed. False when no session is running. */
     fun retryPicture(): Boolean {
         val live = link ?: return false
@@ -267,6 +274,7 @@ class SessionController(
                 qualityCeiling = QualityCeiling.of(live.path, ports.quality.unlimitedRelay(), ports.quality.powerSaving()),
                 directPath = live.directPathState,
                 videoStream = live.videoStream,
+                fileOffers = live.fileOffers.offers,
             )
         }
     }

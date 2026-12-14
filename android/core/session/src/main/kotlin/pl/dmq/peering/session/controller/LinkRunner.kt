@@ -167,6 +167,7 @@ internal class LinkRunner(
             resumeSource = selection.resumeSourceJson(),
             clientPlatform = CLIENT_PLATFORM,
             videoCodecs = ports.videoCodecs,
+            acceptsFileOffers = ports.acceptsFileOffers,
         )
         val shaking = SessionHandshake(
             config = config,
@@ -246,6 +247,7 @@ internal class LinkRunner(
         note = recorder::note,
         mark = recorder::mark,
         lanPeerKey = ports.pins.pin(hello.serverID) ?: route.transport.peerPublicKey(),
+        acceptsFileOffers = ports.acceptsFileOffers,
     )
 
     private companion object {

@@ -3,6 +3,7 @@ package pl.dmq.peering.session.controller
 import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
+import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.MosaicLayout
 import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.wire.QualityTier
@@ -29,6 +30,8 @@ data class SessionUiState(
     val qualityCeiling: QualityTier = QualityTier.HIGH,
     /** How the attempt at a direct path stands, or null when this link makes none (a session on the local network). */
     val directPath: DirectPathState? = null,
+    /** Files the computer offered the phone and the person has not answered; empty unless the ports accept offers. */
+    val fileOffers: List<FileOffer> = emptyList(),
     /** The codec and size of the stream last configured, or null before the computer sent one. */
     val videoStream: VideoStreamConfig? = null,
 )

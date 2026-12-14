@@ -19,6 +19,7 @@ import pl.dmq.peering.session.ports.VideoSink
  * opened to on the local network, so the next dial can start there before discovery has answered.
  * [clipboardHistory] outlives a session when the owner passes the same one to each. [readerContext] is where the control
  * stream is cut into frames, so a large frame is not copied on the thread that draws.
+ * [acceptsFileOffers] is true only where a screen shows the files the computer offers.
  */
 class SessionPorts(
     val identity: DeviceIdentity,
@@ -38,4 +39,5 @@ class SessionPorts(
     val lanReached: (hostId: String, address: PeerAddress) -> Unit = { _, _ -> },
     val clipboardHistory: ClipboardHistory = ClipboardHistory(),
     val readerContext: CoroutineContext = EmptyCoroutineContext,
+    val acceptsFileOffers: Boolean = false,
 )

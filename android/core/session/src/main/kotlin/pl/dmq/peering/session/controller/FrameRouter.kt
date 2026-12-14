@@ -16,6 +16,7 @@ import pl.dmq.peering.wire.ClipboardPayload
 import pl.dmq.peering.wire.MAX_CLIPBOARD_REASSEMBLED_BYTES
 import pl.dmq.peering.wire.VideoChunkReassembler
 import pl.dmq.peering.wire.ErrorPayload
+import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.NormalizedPoint
@@ -35,6 +36,7 @@ internal class FrameRouter(
     private val files: FileBrowser?,
     private val terminals: TerminalSessions?,
     private val preview: PreviewProxyClient? = null,
+    private val acceptsFileOffers: Boolean = false,
 ) {
     private val clipboardChunks = VideoChunkReassembler(MAX_CLIPBOARD_REASSEMBLED_BYTES)
 
@@ -68,7 +70,15 @@ internal class FrameRouter(
         MessageKind.PointerReport -> onPointerReport(frame)
         MessageKind.TextFocus -> HandshakeFrames.decode(frame, TextFocusPayload.serializer())?.let { listOf(SessionEvent.HostTextFocus(it)) }.orEmpty()
         MessageKind.FieldState -> HandshakeFrames.decode(frame, FieldStatePayload.serializer())?.let { listOf(SessionEvent.HostFieldState(it)) }.orEmpty()
+        MessageKind.FileOffer -> onFileOffer(frame)
         else -> emptyList()
+    }
+
+    /** Read only when the hello asked for them. An offer this build cannot read costs that file, not the session. */
+    private fun onFileOffer(frame: Frame): List<SessionEvent> {
+        if (!acceptsFileOffers) return emptyList()
+        val offer = HandshakeFrames.decode(frame, FileOffer.serializer()) ?: return emptyList()
+        return listOf(SessionEvent.HostFileOffer(offer))
     }
 
     private fun onPointerReport(frame: Frame): List<SessionEvent> {

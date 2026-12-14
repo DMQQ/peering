@@ -14,6 +14,7 @@ import pl.dmq.peering.session.clipboard.ClipboardPush
 import pl.dmq.peering.session.connection.LivenessMonitor
 import pl.dmq.peering.session.connection.SessionCommands
 import pl.dmq.peering.session.files.FileBrowser
+import pl.dmq.peering.session.files.FileOfferInbox
 import pl.dmq.peering.session.preview.PreviewProxyClient
 import pl.dmq.peering.session.terminal.TerminalSessions
 import pl.dmq.peering.session.history.ByteTally
@@ -69,6 +70,7 @@ internal class ConnectedLink(
     private val note: (String) -> Unit,
     lanPeerKey: ByteArray?,
     private val mark: (String) -> Unit = {},
+    acceptsFileOffers: Boolean = false,
 ) {
     private val liveness = LivenessMonitor(clock)
     val commands = SessionCommands(hello)
@@ -87,7 +89,7 @@ internal class ConnectedLink(
     private val keyframeWanted = AtomicBoolean(false)
     private val streamRecord = StreamRecord(sink).also { it.onNeedsKeyframe = { keyframeWanted.set(true) } }
     private val lanes = VideoLanes(PictureSink(streamRecord, onPicture = seen), clock, route.videoPeer, route.videoToken)
-    private val router = FrameRouter(liveness, commands, lanes, selection, agent, files, terminals, preview)
+    private val router = FrameRouter(liveness, commands, lanes, selection, agent, files, terminals, preview, acceptsFileOffers)
     private val picture: PictureWatch = PictureWatch(
         clock,
         lane = route.path.takeIf { it == SessionRecord.Path.LAN && !route.quic }?.let {
@@ -132,6 +134,9 @@ internal class ConnectedLink(
     /** What the focused field last held, or null before the computer said. */
     var hostField: HostField? = null
         private set
+
+    /** The files the computer offered that the person has not answered. */
+    val fileOffers = FileOfferInbox()
 
     private var clipboardFrameId = 0L
 
@@ -302,6 +307,7 @@ internal class ConnectedLink(
             }
             is SessionEvent.HostFieldState ->
                 hostField = HostField(event.state.clamped(), (hostField?.serial ?: 0) + 1)
+            is SessionEvent.HostFileOffer -> fileOffers.add(event.offer)
             is SessionEvent.Finish -> ended.complete(event.end)
         }
     }

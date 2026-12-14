@@ -4,6 +4,7 @@ import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.session.video.LaneOutput
 import pl.dmq.peering.wire.FieldStatePayload
+import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.NormalizedPoint
 import pl.dmq.peering.wire.RemoteCommand
@@ -34,6 +35,9 @@ sealed interface SessionEvent {
 
     /** What the focused text field holds and where its caret is. */
     data class HostFieldState(val state: FieldStatePayload) : SessionEvent
+
+    /** The Mac offered the phone a file. */
+    data class HostFileOffer(val offer: FileOffer) : SessionEvent
 
     /** The link must end with [end]. */
     data class Finish(val end: LinkEnd) : SessionEvent
