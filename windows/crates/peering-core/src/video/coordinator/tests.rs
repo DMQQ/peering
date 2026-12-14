@@ -777,3 +777,18 @@ fn the_no_frames_condition_does_not_flicker_through_the_rebuilds_that_follow() {
     }
     assert!(coordinator.capture.starts() > 1, "the capture was rebuilt meanwhile");
 }
+
+#[test]
+fn a_failed_switch_keeps_the_choice_before_it_whether_or_not_a_fallback_ran() {
+    let mut coordinator = coordinator();
+    coordinator.set_source(display_source(2), 0.0).unwrap();
+    coordinator.capture.fail_starts(1);
+    assert!(coordinator.set_source(display_source(1), 1.0).is_err());
+    assert_eq!(coordinator.chosen_source(), Some(&display_source(2)), "the failed choice is forgotten for the one before");
+
+    coordinator.capture.fail_starts(1);
+    assert!(coordinator.set_source(display_source(1), 2.0).is_err());
+    coordinator.capture.fail_starts(2);
+    assert!(coordinator.set_source(display_source(9), 3.0).is_err());
+    assert_eq!(coordinator.chosen_source(), Some(&display_source(2)));
+}

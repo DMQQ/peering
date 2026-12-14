@@ -62,16 +62,13 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         };
         if self.source.is_none() && !matches!(failure, CoordinatorError::UnsupportedSource(_)) {
             let earlier = previous.filter(|earlier| *earlier != source);
-            let replacement = earlier.clone().or_else(|| self.default_source().filter(|main| *main != source));
-            if let Some(replacement) = replacement {
+            if let Some(replacement) = earlier.or_else(|| self.default_source().filter(|main| *main != source)) {
                 // The error to report is the switch's own; a replacement that fails too leaves the capture to the recovery.
-                let restored = self.begin_source(replacement, now).is_ok();
-                // The default is what a client with no choice gets, so putting it back records no choice.
-                if earlier.is_none() || !restored {
-                    self.chosen_source = chosen_before;
-                }
+                let _ = self.begin_source(replacement, now);
             }
         }
+        // A fallback is never the person's choice, and a choice that failed is forgotten in favour of the one before it.
+        self.chosen_source = chosen_before;
         Err(failure)
     }
 
