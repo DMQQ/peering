@@ -10,6 +10,8 @@ struct JoystickView: View {
     var onRightClick: (() -> Void)?
     /// Fired on a second tap inside the double-tap window: the host's own control, not a Mac gesture (steps the pointer speed).
     var onDoubleTap: (() -> Void)?
+    /// True while a finger is on the stick, so the surface does not adopt a Mac report mid-drag.
+    var onTouchChange: ((Bool) -> Void)?
     var speedText: String?
     var pointSize: CGSize
     var radius: CGFloat = 54
@@ -67,6 +69,7 @@ struct JoystickView: View {
                 .onChanged { value in
                     if touchStart == nil {
                         touchStart = MonotonicStamp()
+                        onTouchChange?(true)
                         startDraining()
                         let task = Task { @MainActor in
                             try? await Task.sleep(for: .seconds(Self.longPressDuration))
@@ -100,6 +103,7 @@ struct JoystickView: View {
                     withAnimation(Motion.settle) { knob = .zero }
                     lastSample = nil
                     touchStart = nil
+                    onTouchChange?(false)
                     isLongPress = false
 
                     let displacement = hypot(value.translation.width, value.translation.height)
@@ -112,6 +116,13 @@ struct JoystickView: View {
                     }
                 }
         )
+        // A gesture the system cancels may never reach onEnded; a stuck flag would ignore the Mac's reports for the session.
+        .onDisappear {
+            guard touchStart != nil else { return }
+            touchStart = nil
+            stopDraining()
+            onTouchChange?(false)
+        }
         .accessibilityLabel("Relative pointer")
         .accessibilityHint("Drag to nudge the cursor, tap for left click, hold for right click, tap twice to change speed")
     }

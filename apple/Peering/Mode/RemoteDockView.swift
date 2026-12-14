@@ -27,7 +27,11 @@ struct RemoteDockView: View {
         .background(ColorPalette.backdrop.ignoresSafeArea())
         // A report lags the moves just sent, so adopting it mid-swipe snapped the pointer back. Only a move made on the Mac while the pad is idle is adopted.
         .onChange(of: model.hostPointer, initial: true) { _, reported in
-            guard touch.points.isEmpty, Date.now.timeIntervalSince(touch.lastMoveAt) > 0.5 else { return }
+            guard HostPointerAdoption.adopts(
+                isTouched: !touch.points.isEmpty,
+                sinceLastMove: Date.now.timeIntervalSince(touch.lastMoveAt),
+                quiet: HostPointerAdoption.trackpadQuiet
+            ) else { return }
             engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)
         }
         .onDisappear {

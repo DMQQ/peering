@@ -2,6 +2,9 @@ import PeeringKit
 import RemoteCore
 import SwiftUI
 import UIKit
+import os
+
+private let adoptionLog = Logger(subsystem: "pl.dmq.peering", category: "pointer-adoption")
 
 extension SessionSurface {
     func sendScroll(dy: Double) {
@@ -58,8 +61,18 @@ extension SessionSurface {
 
     /// The Mac's watcher reports any pointer move it did not post itself, and while the joystick drives it a few of its own steps look like a hand. Applied, one pulls the drawn cursor to a position from mid-drag. The Mac sends the pointer's true position once the joystick has been still for 0.3 s, which is what lands after this window and corrects the estimate.
     func adoptHostPointer() {
-        if let last = lastJoystickInput, last.isWithin(seconds: 0.25) { return }
-        remoteCursor = model.hostPointer.point
+        let age = lastJoystickInput?.elapsedSeconds()
+        guard HostPointerAdoption.adopts(
+            isTouched: isJoystickTouched || !pointerPadTouches.isEmpty,
+            sinceLastMove: age,
+            quiet: HostPointerAdoption.joystickQuiet
+        ) else { return }
+        let reported = model.hostPointer.point
+        let jump = hypot(reported.x - remoteCursor.x, reported.y - remoteCursor.y)
+        if jump > 0.02, let age, age < 1 {
+            adoptionLog.debug("adopted a report \(jump, format: .fixed(precision: 3)) of the picture away, last move \(age, format: .fixed(precision: 2)) s ago")
+        }
+        remoteCursor = reported
         // The settled position the Mac sends after the joystick stops is the phone's own move, not a hand on the Mac.
         if lastJoystickInput?.isWithin(seconds: 0.8) != true { macPointerMoves += 1 }
     }

@@ -18,7 +18,7 @@ extension SessionSurface {
 
     var sourcesButton: some View {
         RailButton(
-            icon: "rectangle.on.rectangle",
+            icon: "square.grid.2x2",
             label: String(localized: "Apps"),
             selected: openPanel == .sources
         ) {
@@ -72,7 +72,7 @@ extension SessionSurface {
     }
 
     var filesButton: some View {
-        RailButton(icon: "arrow.down.doc", label: String(localized: "Get file"), selected: showsMacFilePicker) {
+        RailButton(icon: "folder", label: String(localized: "Files"), selected: showsMacFilePicker) {
             showsMacFilePicker = true
         }
     }
@@ -233,6 +233,7 @@ extension SessionSurface {
             onTap: sendJoystickClick,
             onRightClick: sendJoystickRightClick,
             onDoubleTap: changePointerSpeed,
+            onTouchChange: { isJoystickTouched = $0 },
             speedText: speedBadge,
             pointSize: model.capturePointSize,
             radius: radius
