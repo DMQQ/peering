@@ -6,6 +6,7 @@ pub mod config;
 pub mod connection;
 pub mod session;
 pub mod listener;
+pub mod relay_stream;
 
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
