@@ -40,8 +40,12 @@ if [ "${1:-}" != "--quick" ]; then
     step "iPhone app builds" xcodebuild -project Peering.xcodeproj -scheme Peering \
         -configuration Debug -destination 'generic/platform=iOS' \
         -derivedDataPath "$DERIVED_DATA_DIR" CODE_SIGNING_ALLOWED=NO build
-    step "Mac host builds" xcodebuild -project Peering.xcodeproj -scheme PeeringHost \
-        -configuration Debug -destination 'platform=macOS' \
+    # Release, as the archives are: cross-module optimisation once failed the host's link only there.
+    step "iPhone app builds for release" xcodebuild -project Peering.xcodeproj -scheme Peering \
+        -configuration Release -destination 'generic/platform=iOS' \
+        -derivedDataPath "$DERIVED_DATA_DIR" CODE_SIGNING_ALLOWED=NO build
+    step "Mac host builds for release" xcodebuild -project Peering.xcodeproj -scheme PeeringHost \
+        -configuration Release -destination 'platform=macOS' \
         -derivedDataPath "$DERIVED_DATA_DIR" CODE_SIGNING_ALLOWED=NO build
 
     # The probes compile the host's own sources, so a host change can break them without touching the apps.
