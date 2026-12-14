@@ -11,8 +11,8 @@ struct ConnectingStage<Mark: View>: View {
     @ViewBuilder var mark: () -> Mark
 
     /// The room the loaders keep above and below the Mac for their text. Both loaders use these, so the frame stays put when one replaces the other.
-    static var textTop: CGFloat { 110 }
-    static var textBottom: CGFloat { 244 }
+    static var textTop: CGFloat { 150 }
+    static var textBottom: CGFloat { 200 }
     /// The gap from the bottom edge to the lowest control.
     static var bottomInset: CGFloat { 24 }
 

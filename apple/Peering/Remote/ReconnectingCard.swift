@@ -40,8 +40,16 @@ struct ReconnectingCard: View {
                         .padding(.top, 64)
                         .contentTransition(.opacity)
                         .animation(.easeInOut(duration: 0.3), value: title)
+                    // Under the name, where it is read first; a fixed two-line slot so nothing below it moves when the wording changes.
+                    Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.75))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2, reservesSpace: true)
+                        .contentTransition(.opacity)
+                        .padding(.top, 8)
                     Spacer(minLength: 0)
-                    details(offersRetry: offersRetry, wait: wait)
+                    details(offersRetry: offersRetry)
                         .frame(height: ConnectingStage<EmptyView>.textBottom - ConnectingStage<EmptyView>.bottomInset)
                         .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
                 }
@@ -54,16 +62,10 @@ struct ReconnectingCard: View {
     }
 
     /// A fixed block: the steps start at the same place however many there are, and the buttons rest on the bottom edge, so nothing above them shifts when the stage changes.
-    private func details(offersRetry: Bool, wait: TimeInterval) -> some View {
+    private func details(offersRetry: Bool) -> some View {
         VStack(spacing: 10) {
             ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
                 .frame(maxWidth: 340)
-            Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
-                .font(.footnote)
-                .foregroundStyle(.white.opacity(0.7))
-                .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
-                .contentTransition(.opacity)
             Spacer(minLength: 0)
             buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
         }
@@ -77,7 +79,7 @@ struct ReconnectingCard: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
-                    .glassSurface(in: Capsule(), interactive: true, tint: ColorPalette.danger.opacity(0.55))
+                    .glassSurface(in: Capsule(), interactive: true, tint: Color(red: 0.93, green: 0.18, blue: 0.16).opacity(0.9))
             }
             .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
             if offersRetry {
