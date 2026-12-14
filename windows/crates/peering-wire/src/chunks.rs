@@ -143,6 +143,13 @@ impl ChunkHeader {
     }
 }
 
+impl Reassembler {
+    /// Changes the largest frame it will put together. A frame already part way keeps the limit it started under.
+    pub fn set_max_reassembled(&mut self, limit: usize) {
+        self.max_reassembled = limit;
+    }
+}
+
 impl Default for Reassembler {
     fn default() -> Self {
         Self::new(MAX_REASSEMBLED)

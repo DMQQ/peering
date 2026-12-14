@@ -319,6 +319,21 @@ fn a_small_sound_frame_goes_as_one_datagram() {
 }
 
 #[test]
+fn a_stranger_cannot_have_the_host_assemble_a_large_picture_from_datagram_chunks() {
+    let mut pair = Pair::established();
+    pair.server.set_frame_limit(peering_wire::framing::UNPROVEN_PEER_FRAME_LIMIT);
+    let big = Frame::new(MessageKind::VideoFrame, vec![5; 200_000]);
+    assert!(pair.client.send(&big));
+    pair.pump();
+    assert!(pair.server.take_frames().map_or(true, |frames| frames.is_empty()), "an unproven peer's 200 KB frame was assembled");
+
+    pair.server.set_frame_limit(peering_wire::framing::MAX_FRAME_LENGTH);
+    assert!(pair.client.send(&big));
+    pair.pump();
+    assert_eq!(pair.server.take_frames().unwrap(), vec![big]);
+}
+
+#[test]
 fn a_path_ping_and_its_pong_cross_as_datagrams_and_no_stream_opens_for_them() {
     let mut pair = Pair::established();
     let ping = Frame::new(MessageKind::PathPing, br#"{"sequence":1}"#.to_vec());

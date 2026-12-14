@@ -46,9 +46,11 @@ impl Session {
         }
     }
 
-    /// The largest frame any stream will buffer; datagrams are not bound by it. Lowering it applies to streams already open.
+    /// The largest frame any stream will buffer, and the largest a picture or clipboard is put together from datagram chunks
+    /// (up to the reassembly limit). Lowering it applies to streams already open.
     pub fn set_frame_limit(&mut self, limit: u32) {
         self.frame_limit = limit;
+        self.reassembler.set_max_reassembled((limit as usize).min(MAX_REASSEMBLED));
         for decoder in self.decoders.values_mut() {
             decoder.set_limit(limit);
         }
