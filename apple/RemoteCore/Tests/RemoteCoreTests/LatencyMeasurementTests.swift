@@ -216,6 +216,13 @@ struct ControlSilenceTests {
         #expect(!silence.isStalled(isReady: true, readyAt: 0, lastReplyAt: 99, restartedAt: nil, now: 100))
     }
 
+    @Test("a session still waiting for its first answer is not called stale in the first seconds")
+    func firstAnswerIsGivenTime() {
+        let silence = ControlSilence()
+        #expect(!silence.isStalled(isReady: true, readyAt: 0, lastReplyAt: nil, restartedAt: nil, now: 3))
+        #expect(silence.isStalled(isReady: true, readyAt: 0, lastReplyAt: nil, restartedAt: nil, now: 5))
+    }
+
     @Test func aLinkThatIsNotReadyIsNeverStale() {
         #expect(!silence.isStalled(isReady: false, readyAt: 0, lastReplyAt: 1, restartedAt: nil, now: 100))
     }

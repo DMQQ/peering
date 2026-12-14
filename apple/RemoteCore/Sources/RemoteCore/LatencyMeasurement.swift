@@ -90,8 +90,13 @@ public struct ControlSilence: Sendable {
     /// Whether the link has been quiet long enough to say so, by the same baseline as ``judge(isReady:readyAt:lastReplyAt:restartedAt:previousCheckAt:now:)``.
     public func isStalled(isReady: Bool, readyAt: TimeInterval?, lastReplyAt: TimeInterval?, restartedAt: TimeInterval?, now: TimeInterval) -> Bool {
         guard isReady, let since = [lastReplyAt ?? readyAt, restartedAt].compactMap({ $0 }).max() else { return false }
-        return now - since > Self.stallAfter
+        // The Mac starts its capture and encoder as the session opens, which can hold the first pong back past `stallAfter`; the reconnect card showed right after a healthy connect. A link that is truly dead still ends at `limit`.
+        let allowed = lastReplyAt == nil && restartedAt == nil ? Self.firstAnswerGrace : Self.stallAfter
+        return now - since > allowed
     }
+
+    /// How long a session that has not been answered even once may stay quiet before it is called stale.
+    public static let firstAnswerGrace: TimeInterval = 4
 
     /// A moving picture hides a short pong delay, not a long one: past this the control channel is stuck and taps go nowhere, so the screen says so though the picture moves.
     public static let stallDespitePictures: TimeInterval = 3
