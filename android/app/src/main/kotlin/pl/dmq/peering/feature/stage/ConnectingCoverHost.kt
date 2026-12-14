@@ -1,0 +1,81 @@
+package pl.dmq.peering.feature.stage
+
+import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.delay
+import pl.dmq.peering.R
+import pl.dmq.peering.session.controller.SessionPhase
+import pl.dmq.peering.ui.wiring.ActiveSession
+import pl.dmq.peering.ui.wiring.messageRes
+
+/**
+ * Covers the session screen until the first picture of this session is up, and no shorter than the floor. A failure
+ * before that is told on the same stage and stays until dismissed; a slow attempt offers a way out. A session whose
+ * cover has finished once is not covered again when its screen is reopened.
+ */
+@Composable
+internal fun ConnectingCoverHost(
+    active: ActiveSession,
+    phase: SessionPhase,
+    pictureArrived: Boolean,
+    hostName: String?,
+    onDismiss: () -> Unit,
+    onGiveUp: () -> Unit,
+) {
+    var covering by remember(active) { mutableStateOf(!active.coverFinished) }
+    var finishing by remember(active) { mutableStateOf(false) }
+    var slow by remember(active) { mutableStateOf(false) }
+    val startedAt = remember(active) { SystemClock.elapsedRealtime() }
+    val flash = remember(active) { Animatable(0f) }
+    val reached = ConnectingCover.reached(sessionReady = phase is SessionPhase.Ready, pictureArrived = pictureArrived)
+    val failed = phase is SessionPhase.Failed
+
+    LaunchedEffect(active) {
+        delay(ConnectingCover.SLOW_AFTER_MS)
+        slow = true
+    }
+    LaunchedEffect(reached, failed, phase == SessionPhase.Ended) {
+        if (phase == SessionPhase.Ended) {
+            covering = false
+            active.coverFinished = true
+            return@LaunchedEffect
+        }
+        if (reached != ConnectingCover.Reached.PICTURE) finishing = false
+        val wait = ConnectingCover.finishDelayMs(reached, SystemClock.elapsedRealtime() - startedAt)
+        if (failed || wait == null || !covering) return@LaunchedEffect
+        delay(wait)
+        finishing = true
+        flash.animateTo(FLASH_PEAK, tween(FLASH_IN_MS))
+        flash.animateTo(0f, tween(FLASH_OUT_MS))
+        delay((ConnectingCover.FINISH_MS - FLASH_IN_MS - FLASH_OUT_MS).coerceAtLeast(0L))
+        covering = false
+        delay(FADE_MS.toLong())
+        active.coverFinished = true
+    }
+
+    val notice = when {
+        phase is SessionPhase.Failed -> ConnectingNotice(stringResource(phase.reason.messageRes()), true, stringResource(R.string.connecting_dismiss), onDismiss)
+        slow && !finishing && reached != ConnectingCover.Reached.PICTURE ->
+            ConnectingNotice(stringResource(R.string.connecting_slow), false, stringResource(R.string.connecting_give_up), onGiveUp)
+        else -> null
+    }
+    val wallpaper = LocalMacWallpapers.current.let { wallpapers -> active.target.hostId?.let(wallpapers::cached) }
+    AnimatedVisibility(visible = covering, exit = fadeOut(tween(FADE_MS))) {
+        ConnectingSequence(reached, finishing, hostName, wallpaper, notice, flash.value)
+    }
+}
+
+private const val FLASH_PEAK = 0.35f
+private const val FLASH_IN_MS = 120
+private const val FLASH_OUT_MS = 500
+private const val FADE_MS = 340

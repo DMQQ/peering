@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting_your_mac">Votre Mac</string>
+    <string name="connecting_reaching">Connexion à votre Mac</string>
+    <string name="connecting_securing">Sécurisation de la connexion</string>
+    <string name="connecting_connected">Connecté</string>
+    <string name="connecting_slow">Toujours en cours. Le Mac n\'a pas encore répondu.</string>
+    <string name="connecting_give_up">Abandonner</string>
+    <string name="connecting_dismiss">Fermer</string>
+</resources>

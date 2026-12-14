@@ -1,0 +1,35 @@
+package pl.dmq.peering.feature.stage
+
+/** The timing rules of the connecting stage: how long it stays at least, when it says the attempt is slow, and what the caption reads. */
+internal object ConnectingCover {
+    /** The stage stays this long even when the picture is already there, so it can be read and the screen under it has loaded. */
+    const val FLOOR_MS = 1_500L
+
+    const val SLOW_AFTER_MS = 12_000L
+
+    /** From the moment the session is up until the live picture takes over. */
+    const val FINISH_MS = 850L
+
+    enum class Caption { REACHING, SECURING, CONNECTED }
+
+    /** Where the connection has got: nothing yet, the Mac reached and a picture awaited, or the first picture here. */
+    enum class Reached { NOTHING, MAC, PICTURE }
+
+    fun reached(sessionReady: Boolean, pictureArrived: Boolean): Reached = when {
+        !sessionReady -> Reached.NOTHING
+        pictureArrived -> Reached.PICTURE
+        else -> Reached.MAC
+    }
+
+    fun caption(reached: Reached, finishing: Boolean): Caption = when {
+        finishing -> Caption.CONNECTED
+        reached == Reached.NOTHING -> Caption.REACHING
+        else -> Caption.SECURING
+    }
+
+    /** How long to wait before the finish may begin: the first picture is here and the floor has passed. Null while no picture has arrived. */
+    fun finishDelayMs(reached: Reached, elapsedMs: Long): Long? =
+        if (reached == Reached.PICTURE) (FLOOR_MS - elapsedMs).coerceAtLeast(0L) else null
+
+    fun isSlow(elapsedMs: Long): Boolean = elapsedMs >= SLOW_AFTER_MS
+}

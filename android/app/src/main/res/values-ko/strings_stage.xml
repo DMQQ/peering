@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting_your_mac">내 Mac</string>
+    <string name="connecting_reaching">Mac에 연결하는 중</string>
+    <string name="connecting_securing">연결 보호 중</string>
+    <string name="connecting_connected">연결됨</string>
+    <string name="connecting_slow">계속 시도하는 중입니다. Mac이 아직 응답하지 않았습니다.</string>
+    <string name="connecting_give_up">포기</string>
+    <string name="connecting_dismiss">닫기</string>
+</resources>

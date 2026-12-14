@@ -14,6 +14,9 @@ internal class ActiveSession(
     private val networkWatch: Job? = null,
     private val foregroundWatch: Job? = null,
 ) {
+    /** Set once the connecting stage has played for this session, so reopening its screen does not cover a running picture again. */
+    var coverFinished = false
+
     fun close() {
         controller.disconnect()
         networkWatch?.cancel()

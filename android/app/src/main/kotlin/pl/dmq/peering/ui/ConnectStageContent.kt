@@ -91,6 +91,7 @@ private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: Acti
         relayAllowance = wiring.relayAllowance,
         modeMemory = wiring.sessionModes,
         favouritesStore = wiring.applicationFavourites,
+        hostName = current.target.hostId?.let { id -> wiring.aliases.names.value[id] ?: wiring.hostNames.known.value[id]?.name },
         onClose = { flow.showingSession = false },
         onDisconnect = {
             flow.showingSession = false

@@ -47,7 +47,9 @@ import pl.dmq.peering.billing.PlayBilling
 import pl.dmq.peering.feature.paywall.PaywallRoute
 import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.feature.remote.MacroStore
+import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
+import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.remote.RemoteRoute
 import pl.dmq.peering.feature.settings.DevicePreferences
 import pl.dmq.peering.feature.settings.SettingsStore
@@ -89,6 +91,7 @@ internal fun SessionScreens(
     relayAllowance: RelayAllowanceTracker,
     modeMemory: SessionModeMemory,
     favouritesStore: KeyValueStore,
+    hostName: String?,
     onClose: () -> Unit,
     onDisconnect: () -> Unit,
 ) {
@@ -121,7 +124,7 @@ internal fun SessionScreens(
         label = "sessionRoute",
     ) { shown ->
         when (shown) {
-            SessionRoute.REMOTE -> RemoteWithNotice(remote, session.phase)
+            SessionRoute.REMOTE -> RemoteWithNotice(remote, active, session.phase, hostName, onClose, onDisconnect)
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
             SessionRoute.PICKER -> ModePicker(modes.available, modes.mode, (session.phase as? SessionPhase.Ready)?.hostName, modes::choose)
             SessionRoute.DOCK -> RemoteDock(remote, favourites, onShowScreen = { modes.choose(SessionMode.SCREEN) }, onChangeMode = modes::ask)
@@ -185,8 +188,31 @@ private fun SessionPaywall(billing: PlayBilling, relayAllowance: RelayAllowanceT
 }
 
 @Composable
-private fun RemoteWithNotice(remote: RemoteModel, phase: SessionPhase) {
-    RemoteRoute(remote)
+private fun RemoteWithNotice(
+    remote: RemoteModel,
+    active: ActiveSession,
+    phase: SessionPhase,
+    hostName: String?,
+    onClose: () -> Unit,
+    onDisconnect: () -> Unit,
+) {
+    val picture by remote.state.collectAsState()
+    Box(Modifier.fillMaxSize()) {
+        RemoteRoute(remote)
+        ConnectingCoverHost(
+            active = active,
+            phase = phase,
+            pictureArrived = picture.pictureState != PictureState.WAITING,
+            hostName = hostName ?: (phase as? SessionPhase.Ready)?.hostName,
+            onDismiss = onClose,
+            onGiveUp = onDisconnect,
+        )
+        if (active.coverFinished || phase is SessionPhase.Ended) SessionEndedNotice(phase)
+    }
+}
+
+@Composable
+private fun SessionEndedNotice(phase: SessionPhase) {
     val notice = when (phase) {
         is SessionPhase.Failed -> stringResource(phase.reason.messageRes())
         SessionPhase.Ended -> stringResource(R.string.session_ended)

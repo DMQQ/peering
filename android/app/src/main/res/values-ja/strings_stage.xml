@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting_your_mac">あなたのMac</string>
+    <string name="connecting_reaching">Macに接続中</string>
+    <string name="connecting_securing">接続を保護中</string>
+    <string name="connecting_connected">接続済み</string>
+    <string name="connecting_slow">まだ試行中です。Macがまだ応答していません。</string>
+    <string name="connecting_give_up">あきらめる</string>
+    <string name="connecting_dismiss">閉じる</string>
+</resources>
