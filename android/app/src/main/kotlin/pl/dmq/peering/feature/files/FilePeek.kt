@@ -53,3 +53,10 @@ internal class FilePeeker(private val port: FileBrowsingPort, private val list: 
         row = null
     }
 }
+
+/** The first characters of a text file, enough to fill the peek; drawing a whole large file only slows the press. */
+object PeekText {
+    const val LIMIT = 4_000
+
+    fun of(lines: List<String>): String = lines.joinToString("\n").take(LIMIT)
+}

@@ -58,7 +58,14 @@ internal fun FilePeekDialog(row: FileRowUi, path: String, preview: FilePreviewUi
             Box(Modifier.fillMaxWidth().height(PEEK_HEIGHT).cardBackground().clip(CardShape)) {
                 val shown = preview?.takeIf { it.path == path && FilePeek.of(row.entry) == FilePeek.CONTENTS }
                 when (val content = shown?.content) {
-                    is PreviewContent.Text, is PreviewContent.Markdown, is PreviewContent.Image, is PreviewContent.Pdf, is PreviewContent.Loading ->
+                    is PreviewContent.Text -> Text(
+                        PeekText.of(content.lines),
+                        style = PeeringText.footnote,
+                        color = PeeringColors.ink,
+                        overflow = TextOverflow.Clip,
+                        modifier = Modifier.fillMaxSize().padding(12.dp),
+                    )
+                    is PreviewContent.Markdown, is PreviewContent.Image, is PreviewContent.Pdf, is PreviewContent.Loading ->
                         PreviewBody(shown, Modifier.fillMaxSize())
                     else -> PeekCard(row)
                 }

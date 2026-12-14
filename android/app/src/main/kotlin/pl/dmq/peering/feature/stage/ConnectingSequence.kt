@@ -55,7 +55,7 @@ internal fun ConnectingSequence(
         MacStage(wallpaper, screenDim = if (finishing) 0f else 0.3f, flash = flash) { StageMark(finishing, notice, wallpaper != null) }
         if (wallpaper != null) {
             Column(
-                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(start = 32.dp, end = 32.dp, top = 48.dp, bottom = MacStageLayout.BOTTOM_INSET_DP.dp),
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(start = 32.dp, end = 32.dp, top = 64.dp, bottom = MacStageLayout.BOTTOM_INSET_DP.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

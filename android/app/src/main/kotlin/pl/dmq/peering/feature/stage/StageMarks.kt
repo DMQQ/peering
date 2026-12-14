@@ -110,7 +110,7 @@ internal fun ConnectedMark(modifier: Modifier = Modifier) {
     }
 }
 
-private const val SHAKES = 6
+private const val SHAKES = 5
 private const val SHAKE_MS = 60
 private const val SHAKE_DELAY_MS = 200
 private const val SHAKE_DP = 5f

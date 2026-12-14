@@ -124,6 +124,6 @@ private fun detail(stage: Stage): Int = when (stage) {
     }
 }
 
-private val TITLE_TOP = 48.dp
+private val TITLE_TOP = 64.dp
 private val DETAILS_WIDTH = 340.dp
 private const val TEXT_FADE_MS = 300
