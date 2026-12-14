@@ -49,11 +49,17 @@ pub enum MessageKind {
     ControlPipe = 0x27,
     Stream = 0x28,
     Goodbye = 0x29,
+    /// The host's frontmost application changed. JSON `FrontmostApp`. Sent only to a client that set `supports_frontmost_app`.
+    FrontmostApp = 0x2A,
     /// A ping on the datagram path, not a stream: its answer proves the route both ways whatever a stream is waiting on.
     /// Payload as `Ping`. Sent only to a host that set `ServerHello::answers_path_pings`.
     PathPing = 0x2B,
     /// The answer to `PathPing`, carrying its payload back, also as a datagram.
     PathPong = 0x2C,
+    /// The desktop wallpaper, small, as raw JPEG bytes. Sent once a session is authorised, only to a client that set `reads_wallpaper`.
+    Wallpaper = 0x2D,
+    /// A file someone on this PC sent to the phone. JSON `FileOffer`. Sent only to a client that set `accepts_file_offers`.
+    FileOffer = 0x2E,
 }
 
 impl MessageKind {
@@ -100,8 +106,11 @@ impl MessageKind {
             0x27 => ControlPipe,
             0x28 => Stream,
             0x29 => Goodbye,
+            0x2A => FrontmostApp,
             0x2B => PathPing,
             0x2C => PathPong,
+            0x2D => Wallpaper,
+            0x2E => FileOffer,
             _ => return None,
         })
     }

@@ -13,13 +13,16 @@ fn knows_every_kind_the_iphone_sends_over_quic() {
         (0x27, MessageKind::ControlPipe),
         (0x28, MessageKind::Stream),
         (0x29, MessageKind::Goodbye),
+        (0x2A, MessageKind::FrontmostApp),
         (0x2B, MessageKind::PathPing),
         (0x2C, MessageKind::PathPong),
+        (0x2D, MessageKind::Wallpaper),
+        (0x2E, MessageKind::FileOffer),
     ] {
         assert_eq!(MessageKind::from_byte(byte), Some(kind));
         assert_eq!(kind as u8, byte);
     }
-    assert_eq!(MessageKind::from_byte(0x2A), None);
+    assert_eq!(MessageKind::from_byte(0x2F), None);
 }
 
 #[test]

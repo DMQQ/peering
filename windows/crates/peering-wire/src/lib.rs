@@ -8,6 +8,7 @@ pub mod command;
 pub mod direct_candidates;
 pub mod drop_policy;
 pub mod fallback;
+pub mod file_offer;
 pub mod files;
 pub mod frame_budget;
 pub mod framing;

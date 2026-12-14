@@ -227,6 +227,16 @@ fn a_path_ping_with_a_large_payload_is_not_answered() {
 }
 
 #[test]
+fn the_kinds_the_host_does_not_act_on_yet_are_read_and_set_aside_not_a_reason_to_close() {
+    let mut input = RecordingInput::default();
+    let mut source = RecordingSource::default();
+    let mut ctx = DispatchContext { observe_mode: false, transform: transform(), input: &mut input, source: &mut source };
+    for kind in [MessageKind::FrontmostApp, MessageKind::Wallpaper, MessageKind::FileOffer] {
+        assert_eq!(on_ready_frame(&Frame::empty(kind), &mut ctx), ReadyOutcome::Unhandled(kind));
+    }
+}
+
+#[test]
 fn other_kinds_are_left_unhandled_rather_than_closing_the_session() {
     let mut input = RecordingInput::default();
     let mut source = RecordingSource::default();

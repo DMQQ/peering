@@ -127,6 +127,13 @@ mod tests {
     }
 
     #[test]
+    fn the_desktop_notices_ride_the_control_stream() {
+        for kind in [MessageKind::FrontmostApp, MessageKind::Wallpaper, MessageKind::FileOffer] {
+            assert_eq!(StreamClass::of(&Frame::empty(kind)), Some(StreamClass::Control), "{kind:?}");
+        }
+    }
+
+    #[test]
     fn picture_sound_and_direct_input_never_ride_a_stream() {
         for kind in [MessageKind::VideoFrame, MessageKind::AudioFrame, MessageKind::DirectCommand, MessageKind::PathPing, MessageKind::PathPong] {
             assert_eq!(StreamClass::of(&Frame::empty(kind)), None, "{kind:?}");
