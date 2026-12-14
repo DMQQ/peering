@@ -221,8 +221,9 @@ public struct QuicDirectPathPolicy: Sendable {
         case (.dialer, .validated(_, let peer)) where relayPending && peer == relay:
             relayPending = false
             return [.migrate(to: relay), .onPath(.relay)]
-        case (.dialer, .validated(_, let peer)) where peer != relay && beats(peer, direct):
+        case (.dialer, .validated(_, let peer)) where peer != relay:
             probing.remove(peer)
+            guard beats(peer, direct) else { return [] }
             direct = peer
             return [.migrate(to: peer), .report(.open(peer: Self.text(peer))), .onPath(kind(of: peer))]
         case (.listener, .peerMigrated(_, let peer)):
@@ -271,8 +272,10 @@ public struct QuicDirectPathPolicy: Sendable {
 
     /// The relay is told this phone's current address first, so the move back lands on a route that is not pinned to an old one.
     private mutating func fallBack(now: ContinuousClock.Instant) -> [Action] {
-        guard direct != nil else { return [] }
+        guard let left = direct else { return [] }
         direct = nil
+        echoed.remove(left)
+        probing.remove(left)
         guard role == .dialer else { return [.onPath(.relay)] }
         fellBackAt = now
         lastRefresh = now

@@ -51,7 +51,6 @@ public final class QuicDirectPath: @unchecked Sendable {
 
     public var isDirect: Bool { lock.withLock { policy.direct != nil } }
     public var isMovingToRelay: Bool { lock.withLock { policy.isMovingToRelay(now: .now) } }
-    /// The direct path goes to an address on this network: a session that arrived through the relay and found its way back to the LAN.
     /// The kind of path in use, nil while on the relay.
     public var directKind: PathKind? { lock.withLock { policy.directKind } }
     public var lastKnownPeer: QuicAddress? { lock.withLock { policy.lastKnownPeer } }
@@ -142,7 +141,12 @@ public final class QuicDirectPath: @unchecked Sendable {
             switch action {
             case .askRelay: asksRelay = true
             case .probe(let peer):
-                if let context, !context.connection.probePath(local: context.local, peer: peer) {
+                // quiche raises Validated only when a path becomes validated, so probing one it already validated would never answer.
+                if let context, context.connection.isPathValidated(local: context.local, peer: peer) {
+                    directPathLog.notice("(\(self.roleName, privacy: .public)) \(peer.description, privacy: .public) is already validated, no probe needed")
+                    let followUp = lock.withLock { policy.handle(.validated(local: context.local, peer: peer)) }
+                    asksRelay = perform(followUp, context) || asksRelay
+                } else if let context, !context.connection.probePath(local: context.local, peer: peer) {
                     let firstRefusal = lock.withLock { () -> Bool in
                         policy.probeRefused(peer, now: .now)
                         defer { reportedRefusal = true }
