@@ -37,6 +37,8 @@ public final class QuicFrameLink: @unchecked Sendable {
     let endpoint: QuicEndpoint?
     let lock = NSLock()
     var session: QuicSession?
+    /// Held here because the session is made by the first packet; applied to it then and on every change.
+    private var frameLimit = FrameDecoder.maxFrameLength
     private var _onFrame: (@Sendable (Frame) -> Void)?
     private var _onClose: (@Sendable (String?) -> Void)?
     private var _onEstablished: (@Sendable () -> Void)?
@@ -109,6 +111,7 @@ public final class QuicFrameLink: @unchecked Sendable {
         self.carrier = carrier
         self.peerAddress = peerAddress
         endpoint = nil
+        frameLimit = FrameDecoder.unprovenPeerFrameLimit
     }
 
     private init(endpoint: QuicEndpoint) {
@@ -152,6 +155,14 @@ public final class QuicFrameLink: @unchecked Sendable {
         return QuicFrameLink(endpoint: endpoint)
     }
 
+    /// Caps the frame size any stream will buffer, or lifts the cap with nil. A link a listener accepted starts capped, since its peer has proved nothing yet.
+    public func limitFrames(to limit: UInt32?) {
+        lock.withLock {
+            frameLimit = limit ?? FrameDecoder.maxFrameLength
+            session?.frameLimit = frameLimit
+        }
+    }
+
     // MARK: - Sending
 
     /// `completion` runs once quiche has taken the frame (see ``QuicSession/send(_:completion:)``), or with an error if the link closes first.
@@ -192,39 +203,6 @@ public final class QuicFrameLink: @unchecked Sendable {
 
     public var isEstablished: Bool { lock.withLock { session }?.connection.isEstablished ?? false }
 
-    /// Lets what was sent before it leave first, up to ``closeDrainLimit``, then sends the close at once and reports it here.
-    /// A fixed 0.2 s cancel lost the last frames (the phone's "forget me" among them) on a slow link: once a close is queued quiche emits only the close.
-    public func close(reason: String = "closed") {
-        let current = lock.withLock { () -> QuicSession? in self.session }
-        carrier.queue.async { [self] in
-            guard let current else { return closed() }
-            drainThenClose(current, reason: reason, deadline: .now + Self.closeDrainLimit, graceUntil: nil)
-        }
-    }
-
-    static let closeDrainLimit: Duration = .seconds(3)
-
-    /// On the carrier's queue. Drained means quiche took every frame and the pacer wrote every packet; one round trip more lets a lost last packet be repaired.
-    private func drainThenClose(_ session: QuicSession, reason: String, deadline: ContinuousClock.Instant, graceUntil: ContinuousClock.Instant?) {
-        carrier.flush()
-        let now = ContinuousClock.now
-        var grace = graceUntil
-        if grace == nil, session.unsentBytes == 0, !carrier.hasPacedPackets() {
-            let roundTrip = session.connection.pathSample?.roundTrip ?? .milliseconds(100)
-            grace = now + min(roundTrip, .milliseconds(500))
-        }
-        if now < deadline, grace.map({ now < $0 }) ?? true, !session.connection.isClosed {
-            carrier.queue.asyncAfter(deadline: .now() + .milliseconds(20)) { [self] in
-                drainThenClose(session, reason: reason, deadline: deadline, graceUntil: grace)
-            }
-            return
-        }
-        session.connection.close(reason: reason)
-        carrier.flush()
-        carrier.writePacedNow()
-        closed()
-    }
-
     // MARK: - On the carrier's queue
 
     /// After the carrier has sent what was queued.
@@ -235,6 +213,7 @@ public final class QuicFrameLink: @unchecked Sendable {
     func activity(on connection: QuicConnection) {
         let (session, established, held) = lock.withLock { () -> (QuicSession, (@Sendable () -> Void)?, [(frame: Frame, completion: QuicSession.Completion?)]) in
             let session = self.session ?? QuicSession(connection: connection, isClient: !connection.isServer)
+            session.frameLimit = frameLimit
             self.session = session
             let held = early
             early = []

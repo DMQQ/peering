@@ -9,6 +9,18 @@ public final class QuicSession: @unchecked Sendable {
     public let isClient: Bool
     private let lock = NSLock()
     private var decoders: [UInt64: FrameDecoder] = [:]
+    private var _frameLimit = FrameDecoder.maxFrameLength
+
+    /// The largest frame any stream will buffer. Lowering it applies to streams already open; datagrams are not bound by it.
+    public var frameLimit: UInt32 {
+        get { lock.withLock { _frameLimit } }
+        set {
+            lock.withLock {
+                _frameLimit = newValue
+                for stream in decoders.keys { decoders[stream]?.frameLimit = newValue }
+            }
+        }
+    }
     /// Bytes quiche has not taken yet (flow control, or the congestion window), in order.
     private var unsent: [UInt64: Data] = [:]
     private var reassemblers = ChunkReassemblers()
@@ -93,7 +105,6 @@ public final class QuicSession: @unchecked Sendable {
         for completion in due { completion(nil) }
     }
 
-    /// About 40 ms of the path's measured capacity, so the wait tracks the link rather than a constant.
     /// A datagram queue that has not emptied for this long holds sound and pointer moves that are already late. A byte threshold missed sound alone: three seconds of it is smaller than any sensible floor.
     static let liveDatagramStaleAfter: Duration = .milliseconds(200)
 
@@ -114,6 +125,7 @@ public final class QuicSession: @unchecked Sendable {
         }
     }
 
+    /// About 40 ms of the path's measured capacity, so the wait tracks the link rather than a constant.
     private func datagramBacklogLimitLocked() -> Int {
         let bandwidth = connection.pathSample?.bandwidthBytesPerSecond ?? 0
         return min(2_000_000, max(32_768, Int(bandwidth / 25)))
@@ -169,7 +181,12 @@ public final class QuicSession: @unchecked Sendable {
         var frames: [Frame] = []
         for read in connection.readStreams() where QuicStreamClass(streamID: read.stream) != nil {
             try lock.withLock {
-                var decoder = decoders[read.stream] ?? FrameDecoder()
+                // Taken out, not copied: a copy shares its buffer with the one left behind, so every append duplicated all of a large frame received so far (800 ms of this queue for 8 MiB).
+                var decoder = decoders.removeValue(forKey: read.stream) ?? {
+                    var fresh = FrameDecoder()
+                    fresh.frameLimit = _frameLimit
+                    return fresh
+                }()
                 defer { decoders[read.stream] = decoder }
                 decoder.append(read.bytes)
                 while let frame = try decoder.next() { frames.append(frame) }

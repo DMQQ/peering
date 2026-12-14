@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 
 /// Whether a new connection from `address` may start a handshake, given the ones that have not authenticated yet.
 public enum PreAuthAdmission {
@@ -28,5 +29,5 @@ public enum PreAuthAdmission {
     }
 
     /// Control frames before the session is ready are hellos and pairing steps, a few hundred bytes each.
-    public static let maximumFrameBeforeReady: UInt32 = 64 * 1024
+    public static let maximumFrameBeforeReady: UInt32 = FrameDecoder.unprovenPeerFrameLimit
 }

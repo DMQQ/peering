@@ -150,6 +150,9 @@ public struct FrameDecoder {
     /// Enforced on the declared length before buffering.
     public static let maxFrameLength: UInt32 = 16 * 1024 * 1024
 
+    /// Control frames before a peer has proved who it is are hellos and pairing steps, a few hundred bytes each.
+    public static let unprovenPeerFrameLimit: UInt32 = 64 * 1024
+
     private var buffer: [UInt8] = []
     private var readIndex = 0
 

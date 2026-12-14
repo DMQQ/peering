@@ -50,7 +50,7 @@ extension HostSession {
             try requireFits(frame, as: .directCandidates)
             // Advisory: an announcement that does not decode leaves the session as it was.
             if let candidates = try? MessageCodec.decode(DirectCandidates.self, from: frame.payload) {
-                connection.directPath?.announced(candidates)
+                connection.phoneAnnounced(candidates)
             }
 
         case .terminalRequest:

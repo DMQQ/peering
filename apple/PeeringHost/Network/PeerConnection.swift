@@ -3,6 +3,9 @@ import PeeringKit
 import Network
 import RemoteCore
 import Security
+import os
+
+private let slowFrameLog = Logger(subsystem: "pl.dmq.peering.host", category: "session")
 
 /// One framed connection to a peer: TLS over TCP, or a whole session over QUIC.
 final class PeerConnection: @unchecked Sendable {
@@ -19,10 +22,18 @@ final class PeerConnection: @unchecked Sendable {
     /// For a relayed QUIC session: moves it onto a path straight to the phone when one opens. Runs from ``start()`` until the connection ends.
     var directPath: QuicDirectPath? {
         get { lock.withLock { _directPath } }
-        set { lock.withLock { _directPath = newValue } }
+        set {
+            let remembered = lock.withLock { () -> DirectCandidates? in
+                _directPath = newValue
+                return phoneCandidates
+            }
+            if let remembered { newValue?.announced(remembered) }
+        }
     }
     private var _directPath: QuicDirectPath?
     private var directPathTask: Task<Void, Never>?  // guarded by lock
+    /// The phone's last announcement, kept so a mover started later (a new relay route) knocks without waiting for the phone to repeat it.
+    private var phoneCandidates: DirectCandidates?  // guarded by lock
     private let lock = NSLock()
     private var decoder = FrameDecoder()
     private var closed = false
@@ -41,11 +52,24 @@ final class PeerConnection: @unchecked Sendable {
         self.queue = queue
     }
 
+    /// Every session's frames share the server's one queue, so a slow handler delays every pong behind it: the phone shows that as ping while the link itself is fast.
+    private static func noteIfSlow(_ kind: MessageKind, arrived: DispatchTime, began: DispatchTime, ended: DispatchTime) {
+        let waited = Double(began.uptimeNanoseconds - arrived.uptimeNanoseconds) / 1_000_000
+        let took = Double(ended.uptimeNanoseconds - began.uptimeNanoseconds) / 1_000_000
+        guard waited > 200 || took > 200 else { return }
+        slowFrameLog.notice("frame kind \(kind.rawValue, privacy: .public) waited \(Int(waited), privacy: .public) ms for the session queue and took \(Int(took), privacy: .public) ms to handle")
+    }
+
     func start() {
         if let quic {
             quic.onFrame = { [weak self] frame in
                 guard let self else { return }
-                queue.async { self.onFrame?(frame) }
+                let arrived = DispatchTime.now()
+                queue.async {
+                    let began = DispatchTime.now()
+                    self.onFrame?(frame)
+                    Self.noteIfSlow(frame.kind, arrived: arrived, began: began, ended: .now())
+                }
             }
             quic.onClose = { [weak self] _ in
                 guard let self else { return }
@@ -121,15 +145,25 @@ final class PeerConnection: @unchecked Sendable {
         quic?.close(reason: "cancelled")
     }
 
+    /// The phone's announced addresses: remembered, and given to the mover now running if there is one.
+    func phoneAnnounced(_ candidates: DirectCandidates) {
+        let mover = lock.withLock { () -> QuicDirectPath? in
+            phoneCandidates = candidates
+            return _directPath
+        }
+        mover?.announced(candidates)
+    }
+
     /// Starts moving this session between paths, replacing any mover already running.
     func run(_ mover: QuicDirectPath) {
         let task = Task { await mover.run() }
-        let previous = lock.withLock { () -> Task<Void, Never>? in
-            guard !closed else { return task }
+        let (previous, remembered) = lock.withLock { () -> (Task<Void, Never>?, DirectCandidates?) in
+            guard !closed else { return (task, nil) }
             _directPath = mover
             defer { directPathTask = task }
-            return directPathTask
+            return (directPathTask, phoneCandidates)
         }
+        if let remembered { mover.announced(remembered) }
         previous?.cancel()
     }
 
@@ -140,6 +174,7 @@ final class PeerConnection: @unchecked Sendable {
     /// Caps the frame size this connection will buffer, or lifts the cap with nil. A peer that has not proved who it is gets a small one.
     func limitFrames(to limit: UInt32?) {
         lock.withLock { decoder.frameLimit = limit ?? FrameDecoder.maxFrameLength }
+        quic?.limitFrames(to: limit)
     }
 
     private func receiveNext() {
