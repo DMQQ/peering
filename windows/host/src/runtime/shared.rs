@@ -52,6 +52,9 @@ pub type SettingsSaver = Arc<dyn Fn(&HostSettings) -> Result<(), String> + Send 
 /// `datagram_outbound` feeds the session's relayed UDP lane; it is set only for a session that has one.
 pub struct SessionSlot {
     pub client_id: String,
+    pub client_name: String,
+    /// The phone reads file offers, so one may be sent to it.
+    pub accepts_file_offers: bool,
     pub peer_key: Option<Vec<u8>>,
     pub outbound: FrameSender,
     pub video_outbound: Option<FrameSender>,

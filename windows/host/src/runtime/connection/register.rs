@@ -59,6 +59,8 @@ impl Connection {
             self.session_id,
             SessionSlot {
                 client_id: client_id.to_owned(),
+                client_name: self.session.client_name().to_owned(),
+                accepts_file_offers: self.session.accepts_file_offers(),
                 peer_key: self.peer.public_key.clone(),
                 outbound: self.outbound.clone(),
                 video_outbound: None,

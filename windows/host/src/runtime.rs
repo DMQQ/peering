@@ -22,6 +22,7 @@ mod control;
 mod diagnostics;
 mod disk;
 mod error;
+mod file_send;
 mod file_writer;
 mod files;
 mod focus_pump;

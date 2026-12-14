@@ -97,6 +97,8 @@ pub enum RuntimeCommand {
     NoteStartAtLogin(bool),
     /// Move the unreadable paired list aside and start an empty one.
     ResetPairedDevices,
+    /// Offer these files and folders to the phone using this PC, which fetches them once the person accepts.
+    SendFiles(Vec<std::path::PathBuf>),
 }
 
 /// The UI's end of the channel. Clone it freely; it can be used from any thread.
@@ -253,6 +255,10 @@ impl HostState {
                     }
                 }
                 RuntimeCommand::ResetPairedDevices => self.reset_paired_list(),
+                RuntimeCommand::SendFiles(paths) => {
+                    let outcome = self.send_files(&super::file_send::read_items(&paths));
+                    super::diagnostics::log(&super::file_send::describe(&outcome));
+                }
             }
         }
         decisions

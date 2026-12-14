@@ -62,6 +62,7 @@ pub struct HostSession {
     client_id: String,
     client_name: String,
     client_platform: Option<String>,
+    accepts_file_offers: bool,
     video_codecs: Option<Vec<String>>,
     peer_key: Vec<u8>,
     exchange: Option<Exchange>,
@@ -77,6 +78,7 @@ impl HostSession {
             client_id: String::new(),
             client_name: String::new(),
             client_platform: None,
+            accepts_file_offers: false,
             video_codecs: None,
             peer_key: Vec::new(),
             exchange: None,
@@ -98,6 +100,11 @@ impl HostSession {
 
     pub fn client_platform(&self) -> Option<&str> {
         self.client_platform.as_deref()
+    }
+
+    /// The client reads file offers. Without it an offer would fail on a message the phone does not know.
+    pub fn accepts_file_offers(&self) -> bool {
+        self.accepts_file_offers
     }
 
     /// The codecs the client decodes, or `None` when it did not say.
@@ -174,6 +181,7 @@ impl HostSession {
         self.client_id = hello.client_id;
         self.client_name = hello.client_name;
         self.client_platform = hello.client_platform;
+        self.accepts_file_offers = hello.accepts_file_offers.unwrap_or(false);
         self.video_codecs = hello.video_codecs;
         self.peer_key = peer_key;
         // Only a device that holds a pin: one still pairing is announced once it has paired, since any device on the network

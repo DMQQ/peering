@@ -126,6 +126,17 @@ fn the_hello_says_the_host_answers_path_pings() {
 }
 
 #[test]
+fn a_client_that_says_it_reads_file_offers_is_remembered_and_one_that_does_not_say_is_not() {
+    let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, r#","acceptsFileOffers":true"#));
+    assert!(session.accepts_file_offers());
+
+    let mut silent = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    open_with_hello(&mut silent, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, ""));
+    assert!(!silent.accepts_file_offers());
+}
+
+#[test]
 fn the_hello_before_pairing_names_the_build_too() {
     let mut session = unpaired();
     let server = server_hello_of(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, "")));

@@ -35,6 +35,8 @@ pub(super) fn slot(client_id: &str) -> SessionSlot {
     let (sender, _receiver) = outbound();
     SessionSlot {
         client_id: client_id.to_owned(),
+        client_name: client_id.to_owned(),
+        accepts_file_offers: false,
         peer_key: None,
         outbound: sender,
         video_outbound: None,
