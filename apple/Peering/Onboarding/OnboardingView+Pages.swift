@@ -22,7 +22,7 @@ extension OnboardingView {
                 """
         ),
         Page(
-            content: .feature(icon: "point.3.connected.trianglepath.dotted"),
+            content: .tailscale,
             title: String(localized: "Prefer your own network? Use Tailscale."),
             body: String(localized: "Peering already reaches your Mac from anywhere through its relay. If you would rather not use it, install Tailscale on your Mac and your iPhone and sign in with your own account. It is free and uses no relay time.")
         ),
@@ -62,11 +62,12 @@ extension OnboardingView {
         enum Content {
             case feature(icon: String, screenshot: String? = nil, tabletScreenshot: String? = nil)
             case notification
+            case tailscale
             case plans
 
             var wordsAreHeld: Bool {
                 switch self {
-                case .feature, .notification: return true
+                case .feature, .notification, .tailscale: return true
                 case .plans: return false
                 }
             }

@@ -185,6 +185,10 @@ extension OnboardingView {
             NotificationBanner()
                 .id(index)
                 .transition(Self.pageZoom)
+        case .tailscale:
+            TailscalePicture()
+                .id(index)
+                .transition(Self.pageZoom)
         case .plans:
             Color.black
         }
@@ -198,6 +202,9 @@ extension OnboardingView {
 
         case .notification:
             NotificationBanner()
+
+        case .tailscale:
+            TailscalePicture()
 
         case .plans:
             // Never drawn, the last page takes the device away, but the switch has to answer.
