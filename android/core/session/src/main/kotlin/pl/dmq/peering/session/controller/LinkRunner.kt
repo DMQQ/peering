@@ -122,7 +122,7 @@ internal class LinkRunner(
         currentEnd = ended
         val frames = ReaderLoop.inbound()
         val handshakeDone = AtomicBoolean(false)
-        val writer = WriterLoop(route.transport, recorder.tally)
+        val writer = WriterLoop(route.transport, recorder.tally) { recorder.note("dropped a ${it.kind} frame of ${it.payload.size} bytes, over the control limit") }
         launchLinkTask(ended, recorder::note) { writer.run() }
         launchLinkTask(ended, recorder::note) {
             withContext(ports.readerContext) {

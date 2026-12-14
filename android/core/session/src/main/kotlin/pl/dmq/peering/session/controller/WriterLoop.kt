@@ -5,6 +5,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
 import pl.dmq.peering.session.history.ByteTally
 import pl.dmq.peering.session.ports.ControlTransport
+import pl.dmq.peering.wire.ControlPayloadSize
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.FrameEncoder
 import kotlin.time.Duration.Companion.seconds
@@ -13,10 +14,16 @@ import kotlin.time.Duration.Companion.seconds
  * Writes frames to the control connection in the order they were queued. Queueing never waits, so the handshake, the
  * pings and the coalesced commands can all queue from one thread. A frame queued after the link ends is dropped with it.
  */
-internal class WriterLoop(private val transport: ControlTransport, private val tally: ByteTally) {
+internal class WriterLoop(
+    private val transport: ControlTransport,
+    private val tally: ByteTally,
+    private val onDropped: (Frame) -> Unit = {},
+) {
     private val outbound = Channel<Frame>(Channel.UNLIMITED)
 
+    /** A payload over the control limit is dropped here: the Mac treats it as malformed and ends the session, and the resume then replays it. */
     fun enqueue(frame: Frame) {
+        if (!ControlPayloadSize.fits(frame.payload)) return onDropped(frame)
         outbound.trySend(frame)
     }
 

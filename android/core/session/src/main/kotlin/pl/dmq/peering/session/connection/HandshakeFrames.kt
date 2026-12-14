@@ -3,6 +3,7 @@ package pl.dmq.peering.session.connection
 import kotlinx.serialization.KSerializer
 import pl.dmq.peering.wire.ClientHello
 import pl.dmq.peering.wire.ConnectionRole
+import pl.dmq.peering.wire.ControlPayloadSize
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.PROTOCOL_VERSION
@@ -16,8 +17,8 @@ internal object HandshakeFrames {
         MessageKind.ClientHello,
         ClientHello.serializer(),
         ClientHello(
-            clientID = config.clientId,
-            clientName = config.clientName,
+            clientID = ControlPayloadSize.clampedIdentifier(config.clientId),
+            clientName = ControlPayloadSize.clampedIdentifier(config.clientName),
             protocolVersion = PROTOCOL_VERSION,
             wantsPairing = !knowsHost,
             lostPairing = if (config.dialledHostId != null && !knowsHost) true else null,
