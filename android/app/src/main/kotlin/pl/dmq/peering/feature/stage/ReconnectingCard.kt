@@ -95,10 +95,10 @@ private fun Details(stage: Stage, reached: ReconnectChecklist.Reached, attempt: 
             modifier = Modifier.fillMaxWidth().height(46.dp),
             shape = PillShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = PeeringColors.danger,
-                contentColor = PeeringColors.onInk,
-                disabledContainerColor = PeeringColors.danger.copy(alpha = 0f),
-                disabledContentColor = PeeringColors.onInk.copy(alpha = 0f),
+                containerColor = PeeringColors.destructive,
+                contentColor = PeeringColors.ink,
+                disabledContainerColor = PeeringColors.destructive.copy(alpha = 0f),
+                disabledContentColor = PeeringColors.ink.copy(alpha = 0f),
             ),
         ) {
             Icon(AppIcons.close, contentDescription = null)

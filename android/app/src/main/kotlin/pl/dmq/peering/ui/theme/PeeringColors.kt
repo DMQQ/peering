@@ -8,6 +8,9 @@ object PeeringColors {
     val onInk = Color(0xFF000000)
     val accent = Color(0xFF0A84FF)
     val danger = Color(0xFFFA7366)
+
+    /** A strong red for a button that ends something, with white text on it; [danger] is the softer red for text and icons. */
+    val destructive = Color(0xFFED2E29)
     val caution = Color(0xFFF7BF59)
     val added = Color(0xFF5CD182)
     val sheet = Color(0xFF141416)
