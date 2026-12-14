@@ -19,11 +19,12 @@ fn value_of<'a>(dump: &'a str, name: &str) -> Option<&'a str> {
     })
 }
 
-/// Runs `reg query` once at start up, a few milliseconds. `None` when it cannot run, which leaves the field out of the hello.
+/// Runs `reg query` once at start up, without a console window and for at most two seconds. `None` when it cannot run or
+/// does not finish, which leaves the field out of the hello.
 #[cfg(windows)]
 pub fn current_system_version() -> Option<String> {
-    let output = std::process::Command::new(crate::tools::system_tool("reg")).args(["query", CURRENT_VERSION_KEY]).output().ok()?;
-    system_version_from_registry_dump(&String::from_utf8_lossy(&output.stdout))
+    let dump = crate::tools::run_capture(&crate::tools::system_tool("reg"), &["query", CURRENT_VERSION_KEY], std::time::Duration::from_secs(2))?;
+    system_version_from_registry_dump(&dump)
 }
 
 #[cfg(not(windows))]
