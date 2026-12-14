@@ -9,25 +9,31 @@ struct ReconnectingOverlay<Card: View>: View {
     @ViewBuilder let card: (LinkRecoveryIndicator.Stage, _ isRecovered: Bool) -> Card
 
     private static var finishHold: Duration { .milliseconds(900) }
+    private static var fadeDuration: TimeInterval { 0.4 }
 
     @State private var recovered: LinkRecoveryIndicator.Stage?
+    @State private var isVisible = false
 
     var body: some View {
         ZStack {
-            if let stage {
-                card(stage, false).transition(.opacity)
-            } else if let recovered {
-                card(recovered, true).transition(.opacity)
+            if let shown = stage ?? recovered {
+                // Opacity driven by state, not a transition: the screen this sits in animates nothing of its own, so a transition arrived at full strength.
+                card(shown, stage == nil).opacity(isVisible ? 1 : 0)
             }
         }
-        .animation(Motion.settle, value: stage == nil)
         .onChange(of: stage) { old, new in
             guard new == nil, linkRecovered, let old else { recovered = nil; return }
             recovered = old
         }
+        .onChange(of: stage != nil || recovered != nil, initial: true) { _, present in
+            withAnimation(.easeOut(duration: Self.fadeDuration)) { isVisible = present }
+        }
         .task(id: recovered) {
             guard recovered != nil else { return }
             try? await Task.sleep(for: Self.finishHold)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: Self.fadeDuration)) { isVisible = false }
+            try? await Task.sleep(for: .seconds(Self.fadeDuration))
             guard !Task.isCancelled else { return }
             recovered = nil
         }

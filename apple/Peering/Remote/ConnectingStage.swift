@@ -12,7 +12,9 @@ struct ConnectingStage<Mark: View>: View {
 
     /// The room the loaders keep above and below the Mac for their text. Both loaders use these, so the frame stays put when one replaces the other.
     static var textTop: CGFloat { 110 }
-    static var textBottom: CGFloat { 330 }
+    static var textBottom: CGFloat { 244 }
+    /// The gap from the bottom edge to the lowest control.
+    static var bottomInset: CGFloat { 24 }
 
     var body: some View {
         if let wallpaper {
@@ -29,8 +31,9 @@ struct ConnectingStage<Mark: View>: View {
                     .ignoresSafeArea()
                 GeometryReader { proxy in
                     // The display inside the site's MacBook frame, sized to the screen's width with room for the bezel and base.
-                    let region = max(proxy.size.height - bottomReserve - topReserve, 0)
-                    let height = min(proxy.size.width * 0.84 / MacStageMetrics.aspect, region * (bottomReserve == 0 && topReserve == 0 ? 0.45 : 0.7))
+                    // Always centred: the room the text needs above and below only limits how big the Mac may be, so it never moves between loaders.
+                    let halfRoom = max(min(proxy.size.height / 2 - topReserve, proxy.size.height / 2 - bottomReserve), 0)
+                    let height = min(proxy.size.width * 0.84 / MacStageMetrics.aspect, halfRoom * 2 / 1.12)
                     MacDrawing(displayHeight: height) {
                         Image(decorative: wallpaper.sharp, scale: 1)
                             .resizable()
@@ -39,7 +42,7 @@ struct ConnectingStage<Mark: View>: View {
                             .overlay(Color.white.opacity(flash))
                             .overlay { mark() }
                     }
-                    .position(x: proxy.size.width / 2, y: topReserve + region / 2)
+                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                 }
             }
             .transition(.opacity)

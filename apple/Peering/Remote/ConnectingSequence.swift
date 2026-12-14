@@ -46,7 +46,7 @@ struct ConnectingSequence: View {
                 }
                 .padding(.horizontal, 32)
                 .padding(.top, 64)
-                .padding(.bottom, 60)
+                .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
                 .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             } else {
                 VStack(spacing: 8) {
@@ -56,7 +56,7 @@ struct ConnectingSequence: View {
                     if let notice { noticeBlock(notice) } else { captionRow }
                 }
                 .padding(.horizontal, 32)
-                .padding(.bottom, 60)
+                .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
                 .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             }
         }

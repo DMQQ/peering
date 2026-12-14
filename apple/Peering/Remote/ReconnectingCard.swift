@@ -10,8 +10,6 @@ struct ReconnectingCard: View {
     /// Redials made so far in this episode; 0 while the link is only stalled or moving.
     let attempt: Int
     let nextAttemptAt: Date?
-    /// The path the session had when it dropped, as its chip reads.
-    let previousPath: String?
     var reached: ReconnectChecklist.Reached = .nothingYet
     let retry: () -> Void
     let disconnect: () -> Void
@@ -29,35 +27,33 @@ struct ReconnectingCard: View {
             ZStack {
                 // Opaque and over the whole picture: it is stale, and the stage says so better than a frozen frame behind glass.
                 Color.black.ignoresSafeArea()
-                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: ConnectingStage<EmptyView>.textBottom, topReserve: ConnectingStage<EmptyView>.textTop) { MacLoader(size: 44) }
+                ConnectingStage(
+                    wallpaper: wallpaper, screenDim: 0.3,
+                    bottomReserve: ConnectingStage<EmptyView>.textBottom, topReserve: ConnectingStage<EmptyView>.textTop
+                ) { MacLoader(size: 44) }
                 VStack(spacing: 0) {
                     Text(title)
                         .font(DisplayFont.display(28))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 28)
                         .padding(.top, 64)
-                        .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
                     Spacer(minLength: 0)
-                    content(offersRetry: offersRetry, wait: wait)
-                        .padding(.horizontal, 28)
-                        .padding(.bottom, 60)
+                    details(offersRetry: offersRetry, wait: wait)
+                        .frame(height: ConnectingStage<EmptyView>.textBottom - ConnectingStage<EmptyView>.bottomInset)
+                        .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
                 }
+                .padding(.horizontal, 28)
+                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             }
             .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
     }
 
-    private func content(offersRetry: Bool, wait: TimeInterval) -> some View {
-        VStack(spacing: 14) {
-            if wallpaper == nil { MacLoader().padding(.bottom, 4) }
-            Text(title)
-                .font(DisplayFont.display(26))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+    /// A fixed block: the steps start at the same place however many there are, and the buttons rest on the bottom edge, so nothing above them shifts when the stage changes.
+    private func details(offersRetry: Bool, wait: TimeInterval) -> some View {
+        VStack(spacing: 10) {
             ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
                 .frame(maxWidth: 340)
             Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
@@ -66,10 +62,9 @@ struct ReconnectingCard: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2, reservesSpace: true)
                 .contentTransition(.opacity)
-            if let route { PathHandoffView(from: route.from, to: route.to) }
+            Spacer(minLength: 0)
             buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
         }
-        .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
     }
 
     private func buttons(offersRetry: Bool) -> some View {
@@ -99,18 +94,6 @@ struct ReconnectingCard: View {
         .frame(maxWidth: 340)
     }
 
-    /// Only when the reconnect changes network: the same path on both sides says nothing.
-    private var route: (from: String, to: String)? {
-        let target: String?
-        switch stage {
-        case .movingToRelay: target = ConnectionPath.relay.rawValue
-        case .redialling(_, let overRelay): target = overRelay.map { $0 ? ConnectionPath.relay.rawValue : ConnectionPath.lan.rawValue }
-        case .waitingForMac: target = nil
-        }
-        guard let previousPath, let target, previousPath != target else { return nil }
-        return (previousPath, target)
-    }
-
     private var title: String {
         if reached == .recovered { return String(localized: "Reconnected") }
         guard let hostName else { return String(localized: "Reconnecting") }
@@ -137,18 +120,18 @@ struct ReconnectingCard: View {
 /// The card with nothing wired to its buttons, in `stage`.
 private func previewCard(
     _ stage: LinkRecoveryIndicator.Stage, hostName: String? = PreviewMacs.studio.name, failure: String? = nil,
-    attempt: Int = 1, nextAttemptAt: Date? = nil, previousPath: String? = nil
+    attempt: Int = 1, nextAttemptAt: Date? = nil
 ) -> some View {
     ReconnectingCard(
         stage: stage, hostName: hostName, failure: failure, attempt: attempt,
-        nextAttemptAt: nextAttemptAt, previousPath: previousPath, retry: {}, disconnect: {}
+        nextAttemptAt: nextAttemptAt, retry: {}, disconnect: {}
     )
     .padding()
     .background(ColorPalette.backdrop)
 }
 
 #Preview("Moving to relay") {
-    previewCard(.movingToRelay, previousPath: "LAN")
+    previewCard(.movingToRelay)
 }
 
 #Preview("Waiting for the Mac") {

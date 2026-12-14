@@ -3,11 +3,14 @@ import SwiftUI
 
 /// The reconnect's own steps, finished ones ticked, the one under way breathing, the rest faint.
 struct ReconnectingSteps: View {
+    /// Five rows of 18 with 6 between.
+    static let fullListHeight: CGFloat = 5 * 18 + 4 * 6
+
     let checklist: ReconnectChecklist
     let attempt: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 6) {
             ForEach(Array(checklist.rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 10) {
                     mark(row.state).frame(width: 18, height: 18)
@@ -18,7 +21,8 @@ struct ReconnectingSteps: View {
                 .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Room for the longest list, top aligned, so a shorter one leaves the first rows where they are.
+        .frame(maxWidth: .infinity, minHeight: Self.fullListHeight, alignment: .topLeading)
         .animation(Motion.settle, value: checklist)
     }
 
