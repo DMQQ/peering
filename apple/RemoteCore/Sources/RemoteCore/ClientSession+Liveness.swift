@@ -131,6 +131,8 @@ extension ClientSession {
 
     /// For a session whose network has gone: there is nothing to ask, so waiting out a ping would only delay the redial.
     public func abandonBecauseNetworkLeft() {
+        // The path monitor can report after the person hung up; failing then put a failure card over a session they ended.
+        guard lock.withLock({ state != .idle }) else { return }
         fail("The network this connection used is gone.", reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
     }
 }
