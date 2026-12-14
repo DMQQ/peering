@@ -31,8 +31,16 @@ struct ReconnectingCard: View {
             ZStack {
                 // Opaque and over the whole picture: it is stale, and the stage says so better than a frozen frame behind glass.
                 Color.black.ignoresSafeArea()
-                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: contentHeight) { MacLoader(size: 44) }
+                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: contentHeight, topReserve: 110) { MacLoader(size: 44) }
                 VStack(spacing: 0) {
+                    Text(title)
+                        .font(DisplayFont.display(28))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 28)
+                        .padding(.top, 64)
+                        .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
                     Spacer(minLength: 0)
                     content(offersRetry: offersRetry, wait: wait)
                         .padding(.horizontal, 28)

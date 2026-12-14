@@ -31,39 +31,57 @@ struct ConnectingSequence: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.25, flash: flash) {
+            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.25, flash: flash, topReserve: wallpaper == nil ? 0 : 110) {
                 screenMark(loaderSize: 44)
             }
-            VStack(spacing: 8) {
-                Spacer()
-                if wallpaper == nil { screenMark(loaderSize: nil).padding(.bottom, 10) }
-                Text(hostName ?? String(localized: "Your Mac"))
-                    .font(DisplayFont.display(28))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                if let notice {
-                    noticeBlock(notice)
-                } else {
-                    // Every caption laid out hidden, so the row keeps the widest one's size and a new step fades in place.
-                    ZStack {
-                        ForEach(Self.captions, id: \.self) { Text($0).hidden() }
-                        Text(caption)
-                            .id(caption)
-                            .transition(.opacity)
-                    }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.85))
+            // The name and the one line under it ride above the Mac, where they are read first; a failure or a slow attempt keeps the bottom, next to its button.
+            if wallpaper != nil {
+                VStack(spacing: 8) {
+                    heading
+                    if notice == nil { captionRow }
+                    Spacer()
+                    if let notice { noticeBlock(notice) }
                 }
+                .padding(.horizontal, 32)
+                .padding(.top, 64)
+                .padding(.bottom, 60)
+                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
+            } else {
+                VStack(spacing: 8) {
+                    Spacer()
+                    screenMark(loaderSize: nil).padding(.bottom, 10)
+                    heading
+                    if let notice { noticeBlock(notice) } else { captionRow }
+                }
+                .padding(.horizontal, 32)
+                .padding(.bottom, 60)
+                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             }
-            .padding(.horizontal, 32)
-            .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
-            .padding(.bottom, 60)
         }
         .animation(.easeInOut(duration: 0.3), value: reached)
         .animation(.easeOut(duration: 0.3), value: isFinishing)
         .animation(Motion.settle, value: notice)
         .accessibilityElement(children: .combine)
         .task(id: reached) { await finishIfArrived() }
+    }
+
+    private var heading: some View {
+        Text(hostName ?? String(localized: "Your Mac"))
+            .font(DisplayFont.display(28))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+    }
+
+    private var captionRow: some View {
+        // Every caption laid out hidden, so the row keeps the widest one's size and a new step fades in place.
+        ZStack {
+            ForEach(Self.captions, id: \.self) { Text($0).hidden() }
+            Text(caption)
+                .id(caption)
+                .transition(.opacity)
+        }
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(.white.opacity(0.85))
     }
 
     @ViewBuilder
