@@ -181,12 +181,13 @@ mod tests {
         tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(async {
             let runtime = runtime();
             let (slot, mut receiver) = phone("Pixel 9", true);
-            let mut state = runtime.shared.lock();
-            state.sessions.insert(1, slot);
-            let never_read = PathBuf::from(r"Z:\nowhere\unreachable.txt");
-            let commands = vec![RuntimeCommand::SendFiles(vec![never_read])];
-            state.apply_commands(commands, vec![vec![item(r"C:\a\prepared.txt")]]);
-            drop(state);
+            {
+                let mut state = runtime.shared.lock();
+                state.sessions.insert(1, slot);
+                let never_read = PathBuf::from(r"Z:\nowhere\unreachable.txt");
+                let commands = vec![RuntimeCommand::SendFiles(vec![never_read])];
+                state.apply_commands(commands, vec![vec![item(r"C:\a\prepared.txt")]]);
+            }
             assert_eq!(next_offer(&mut receiver).await.name, "prepared.txt");
         });
     }
