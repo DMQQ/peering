@@ -6,6 +6,7 @@ import pl.dmq.peering.session.controller.HostPointer
 import pl.dmq.peering.session.controller.HostTextFocus
 import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.session.relay.DirectPathState
+import pl.dmq.peering.session.video.PictureIdentity
 import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.MosaicLayout
@@ -51,6 +52,8 @@ data class RemoteUiState(
     val directPath: DirectPathState? = null,
     /** The stream the computer last configured, or null before it did. */
     val videoStream: VideoStreamConfig? = null,
+    /** What the picture on screen is, so a resize of the same source keeps the zoom and another source resets it. */
+    val pictureIdentity: PictureIdentity? = null,
 ) {
     val showsMosaic: Boolean get() = chosenSource is CaptureSource.Mosaic
 

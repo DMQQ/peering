@@ -8,6 +8,7 @@ import pl.dmq.peering.session.connection.HostCapability
 import pl.dmq.peering.session.controller.PictureState as SessionPictureState
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.controller.SessionUiState
+import pl.dmq.peering.session.video.PictureIdentity
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.PixelSize
 
@@ -49,6 +50,7 @@ internal fun remoteUiState(
         hostField = session.hostField,
         directPath = session.directPath,
         videoStream = session.videoStream,
+        pictureIdentity = session.videoStream?.let { PictureIdentity.forStream(it, catalogue, session.activeSource) },
     )
 }
 

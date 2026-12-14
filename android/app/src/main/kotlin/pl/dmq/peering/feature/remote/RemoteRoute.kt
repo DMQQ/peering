@@ -177,10 +177,12 @@ private fun SessionEffects(
             keyboard.releaseHostField()
         }
     }
-    LaunchedEffect(state.picturePixels, prefs.fillsScreen) {
-        canvas.onPictureChanged(state.picturePixels)
-        if (prefs.fillsScreen) canvas.fillCanvas() else canvas.fitToCanvas()
+    val fillsScreen = rememberUpdatedState(prefs.fillsScreen)
+    LaunchedEffect(state.picturePixels, state.pictureIdentity) {
+        val keepsZoom = canvas.onPictureChanged(state.picturePixels, state.pictureIdentity)
+        if (!keepsZoom) canvas.fit(fillsScreen.value)
     }
+    LaunchedEffect(prefs.fillsScreen) { canvas.fit(prefs.fillsScreen) }
 }
 
 /** Copies the picture and hands it to the system's share sheet, which also offers saving it. Stays on the phone. */

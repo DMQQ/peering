@@ -9,6 +9,7 @@ import pl.dmq.peering.feature.sessionmode.TrackpadSwipe
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.MosaicLayout
 import pl.dmq.peering.wire.NormalizedPoint
+import pl.dmq.peering.session.video.PictureIdentity
 import pl.dmq.peering.wire.PixelSize
 import pl.dmq.peering.wire.PointerAction
 import pl.dmq.peering.wire.Scroll
@@ -46,6 +47,7 @@ class RemoteCanvasPresenter(
     private var canvas: CanvasSize? = null
     private var trackpad: TrackpadModel? = null
     private var picture: PixelSize? = null
+    private var pictureIdentity: PictureIdentity? = null
     private var viewport = CanvasViewport()
     private val pointers = LinkedHashMap<Int, CanvasPoint>()
     private var pinching = false
@@ -108,10 +110,22 @@ class RemoteCanvasPresenter(
         publish()
     }
 
-    fun onPictureChanged(next: PixelSize?) {
+    /**
+     * Takes the picture now on screen. Returns whether the zoom survives it: it does for the same source at the same
+     * shape, only encoded larger or smaller, and not for another source or shape, which the caller then fits again.
+     */
+    fun onPictureChanged(next: PixelSize?, identity: PictureIdentity? = null): Boolean {
+        val before = pictureIdentity
         picture = next
+        pictureIdentity = identity
+        val change = if (before != null && identity != null) before.change(identity) else PictureIdentity.Change.Replaced
+        if (change == PictureIdentity.Change.Resized) viewport = viewport.pannedBy(0.0, 0.0, canvas ?: CanvasSize(1.0, 1.0))
         publish()
+        return change != PictureIdentity.Change.Replaced
     }
+
+    /** Fills the canvas or fits the picture to it, as the screen's fill setting says. */
+    fun fit(fillsScreen: Boolean) = if (fillsScreen) fillCanvas() else fitToCanvas()
 
     /** Returns the view to fitted and unzoomed, as the fit control does. */
     fun fitToCanvas() {
