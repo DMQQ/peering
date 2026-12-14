@@ -33,6 +33,16 @@ class ScriptedMac(
 
     var answersPings = true
 
+    /** While set, pongs are kept back instead of delivered, as a host whose answer is late; [releasePongs] delivers them. */
+    var holdsPongs = false
+    private val heldPongs = mutableListOf<Pair<MacConnection, Frame>>()
+
+    fun releasePongs() {
+        holdsPongs = false
+        heldPongs.forEach { (connection, pong) -> connection.deliverPong(pong) }
+        heldPongs.clear()
+    }
+
     /** A frame kind the Mac reads and never answers, as a host that hangs at that step does. */
     var silentOn: MessageKind? = null
 
@@ -102,12 +112,17 @@ class ScriptedMac(
             if (frame.kind == silentOn) return
             if (frame.kind == dropsOn) return hostCloses()
             when (frame.kind) {
-                MessageKind.Ping -> if (answersPings) deliver(Frame(MessageKind.Pong, frame.payload))
+                MessageKind.Ping -> if (answersPings) {
+                    val pong = Frame(MessageKind.Pong, frame.payload)
+                    if (holdsPongs) heldPongs += this to pong else deliver(pong)
+                }
                 MessageKind.VideoKeyRequest -> deliver(videoKey())
                 MessageKind.ClientHello -> if (garbledHandshake) deliverBytes(UNKNOWN_KIND_FRAME) else relayHandshake(frame)
                 else -> relayHandshake(frame)
             }
         }
+
+        fun deliverPong(pong: Frame) = deliver(pong)
 
         private fun relayHandshake(frame: Frame) {
             host.receive(FrameEncoder.encode(frame.kind, frame.payload)).forEach { deliver(declared(it)) }

@@ -35,7 +35,7 @@ class UnansweredMoveSessionTest {
 
         mac.answersPings = false
         rig.controller.networkChanged()
-        passSeconds(CarryOverPolicy.ANSWER_AFTER_MOVE_SECONDS + 1.2)
+        passSeconds(CarryOverPolicy.ANSWER_AFTER_DIRECT_MOVE_SECONDS + 1.0)
 
         assertTrue(2 <= mac.connections.size)
     }
@@ -52,5 +52,37 @@ class UnansweredMoveSessionTest {
 
         assertEquals(1, mac.connections.size)
         assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
+    }
+
+    @Test
+    fun aHostThatAnswersAfterOneAndAHalfSecondsKeepsTheSession() = runTest {
+        val mac = ScriptedMac(quic = true)
+        val rig = quicRig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+
+        mac.holdsPongs = true
+        rig.controller.networkChanged()
+        passSeconds(1.5)
+        mac.releasePongs()
+        passSeconds(3.0)
+
+        assertEquals(1, mac.connections.size)
+        assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
+    }
+
+    @Test
+    fun theMoveSendsAPingAtOnceInsteadOfWaitingForTheNextOne() = runTest {
+        val mac = ScriptedMac(quic = true)
+        val rig = quicRig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+        val before = mac.connections.single().phoneFrames.count { it.kind == pl.dmq.peering.wire.MessageKind.Ping }
+
+        rig.controller.networkChanged()
+        runCurrent()
+
+        val after = mac.connections.single().phoneFrames.count { it.kind == pl.dmq.peering.wire.MessageKind.Ping }
+        assertEquals(before + 1, after)
     }
 }

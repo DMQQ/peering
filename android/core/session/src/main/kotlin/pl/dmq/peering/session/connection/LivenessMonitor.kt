@@ -18,10 +18,12 @@ class LivenessMonitor(private val clock: Clock) {
     private var lastReplyAtSeconds: Double = clock.monotonicSeconds()
 
     /** When a pong last arrived, or null before the first one: [ControlSilence] judges a session never answered by a different rule. */
+    @Volatile
     var lastPongAtSeconds: Double? = null
         private set
 
     /** When silence last started counting afresh, after the phone was away or the app was frozen; null before. */
+    @Volatile
     var restartedAtSeconds: Double? = null
         private set
 

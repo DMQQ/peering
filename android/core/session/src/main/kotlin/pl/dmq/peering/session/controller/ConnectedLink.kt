@@ -12,12 +12,9 @@ import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.clipboard.ClipboardImageFrames
 import pl.dmq.peering.session.clipboard.ClipboardPush
-import pl.dmq.peering.session.connection.CarryOverPolicy
-import pl.dmq.peering.session.connection.ControlSilence
 import pl.dmq.peering.session.connection.LivenessMonitor
 import pl.dmq.peering.session.connection.SessionCommands
 import pl.dmq.peering.session.files.FileBrowser
-import pl.dmq.peering.session.files.FileOfferInbox
 import pl.dmq.peering.session.preview.PreviewProxyClient
 import pl.dmq.peering.session.terminal.TerminalSessions
 import pl.dmq.peering.session.history.ByteTally
@@ -28,9 +25,7 @@ import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.session.relay.RelayConnect
 import pl.dmq.peering.session.video.LanVideoLane
 import pl.dmq.peering.session.video.SourceSelection
-import pl.dmq.peering.session.video.VideoConfigWatch
 import pl.dmq.peering.session.video.VideoLanes
-import pl.dmq.peering.wire.AutoQualityPolicy
 import pl.dmq.peering.wire.ClientStatePayload
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
@@ -38,7 +33,6 @@ import pl.dmq.peering.wire.RequestKeyframe
 import pl.dmq.peering.wire.WireJson
 import pl.dmq.peering.wire.ServerHello
 import pl.dmq.peering.wire.QualityTier
-import pl.dmq.peering.wire.SetStreamQuality
 import pl.dmq.peering.wire.SetVideoEnabled
 import pl.dmq.peering.wire.VideoStreamConfig
 import pl.dmq.peering.wire.VideoTransportKind
@@ -77,16 +71,12 @@ internal class ConnectedLink(
     acceptsFileOffers: Boolean = false,
 ) {
     private val liveness = LivenessMonitor(clock)
-    private val configWatch = VideoConfigWatch()
-    private val foregroundSilence = ControlSilence(SilencePolicy.limitSeconds(backgrounded = false))
-    private val backgroundSilence = ControlSilence(SilencePolicy.limitSeconds(backgrounded = true))
-    private var previousCheckAtSeconds: Double? = null
-    private var movedAtSeconds: Double? = null
-    @Volatile
-    private var lastPictureAtSeconds: Double? = null
     private val pictureCount = AtomicLong()
     private val readyAtSeconds = clock.monotonicSeconds()
+    private val silence = SilenceWatch(clock, liveness, readyAtSeconds)
+    private val descriptionAsk = DescriptionAsk(clock, readyAtSeconds, mark, ::requestKeyframe)
     val commands = SessionCommands(hello)
+    @Volatile
     private var firstPictureMarked = false
     private val seen: () -> Unit = {
         if (!firstPictureMarked) {
@@ -95,9 +85,9 @@ internal class ConnectedLink(
         }
         // Told once per picture that starts, not per frame: publishing copies the whole session state, and the tick publishes the rest within a quarter of a second.
         val first = !picture.hasSeenPicture
-        lastPictureAtSeconds = clock.monotonicSeconds()
+        silence.notePicture()
         pictureCount.incrementAndGet()
-        noteSeen()
+        picture.noteSeen()
         if (first) onPicture()
     }
     /** Set from the decoder's thread and read by the command tick, which owns [commands]. */
@@ -111,14 +101,12 @@ internal class ConnectedLink(
             LanVideoLane(videoConnector, route.videoPeer, lanPeerKey, PictureSink(streamRecord, selection::onVideoConfig, seen), tally, mark)
         },
     )
-    private var automatic: AutoQualityPolicy? = null
-    private var fpsCapped = false
+    private val steering = QualitySteering(route.path, commands)
+    @Volatile
     private var backgrounded = false
     private val direct: DirectPathRunner? = route.datagrams?.let { datagrams ->
         relay?.let { DirectPathRunner(lanes, datagrams, it, route.videoToken) }
     }
-
-    private fun noteSeen() = picture.noteSeen()
 
     /** The route the picture is on: [SessionRecord.Path.DIRECT] once the Mac's own address has authenticated. */
     val path: SessionRecord.Path
@@ -130,32 +118,8 @@ internal class ConnectedLink(
     /** The stream the computer last configured, or null before it did. */
     val videoStream: VideoStreamConfig? get() = streamRecord.config
 
-    /** The notice the host last set, or null when none stands. */
-    var notice: String? = null
-        private set
-
-    /** The display a password prompt outside the picture is on, or null when none stands. */
-    var passwordPromptDisplayId: Long? = null
-        private set
-
-    /** What the host last sent for a clipboard request, or null before one answered. */
-    var hostClipboard: ClipboardContent? = null
-        private set
-
-    /** Where the computer last said its pointer is, or null before it said. The serial counts reports, so a repeat still registers. */
-    var hostPointer: HostPointer? = null
-        private set
-
-    /** Whether the computer's focus is on a text field, or null before it said. */
-    var hostTextFocus: HostTextFocus? = null
-        private set
-
-    /** What the focused field last held, or null before the computer said. */
-    var hostField: HostField? = null
-        private set
-
-    /** The files the computer offered that the person has not answered. */
-    val fileOffers = FileOfferInbox()
+    /** What the host last reported: notice, prompt, clipboard, pointer, focus, field and file offers. */
+    val reports = HostReports(clipboard)
 
     private var clipboardFrameId = 0L
 
@@ -174,7 +138,10 @@ internal class ConnectedLink(
 
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
     fun followNetwork(): Boolean = route.transport.followNetwork().also { followed ->
-        if (followed) movedAtSeconds = clock.monotonicSeconds()
+        if (!followed) return@also
+        silence.noteMove(ontoRelay = route.path == SessionRecord.Path.RELAY)
+        // The answer to this ping is what the move is judged by, so it must not wait for the next ping tick.
+        writer.enqueue(liveness.nextPing())
     }
 
     val latencyMillis: Int? get() = liveness.smoothedLatencyMillis()?.roundToInt()
@@ -186,7 +153,6 @@ internal class ConnectedLink(
 
     fun notePictureEnabled(enabled: Boolean) = picture.notePaused(!enabled)
 
-    /** Pausing and resuming the video makes the host send a keyframe, which starts a stream that is open but showing nothing. */
     private fun requestKeyframe() {
         commands.send(SetVideoEnabled(false))?.let(writer::enqueue)
         commands.send(SetVideoEnabled(true))?.let(writer::enqueue)
@@ -198,66 +164,22 @@ internal class ConnectedLink(
     /** When the host last answered a ping, or null before it did. */
     val lastAnswerAtSeconds: Double? get() = liveness.lastPongAtSeconds
 
-    /** Whether the control channel has been quiet long enough that taps may be going nowhere, though a moving picture can hide a short gap. */
-    fun controlStalled(): Boolean {
-        val now = clock.monotonicSeconds()
-        val reply = liveness.lastPongAtSeconds
-        val restarted = liveness.restartedAtSeconds
-        if (!foregroundSilence.isStalled(true, readyAtSeconds, reply, restarted, now)) return false
-        val quietFor = now - listOfNotNull(reply ?: readyAtSeconds, restarted).max()
-        val pictureRecent = lastPictureAtSeconds?.let { now - it < ControlSilence.STALL_AFTER_SECONDS } == true
-        return ControlSilence.showsStall(routeAnswering = pictureRecent, quietFor = quietFor)
-    }
+    fun controlStalled(): Boolean = silence.isStalled()
 
-    /** Ends the link when the control channel has been quiet past what pictures and a move in progress excuse. */
     private fun judgeSilence(ended: CompletableDeferred<LinkEnd>) {
-        val now = clock.monotonicSeconds()
-        val silence = if (backgrounded) backgroundSilence else foregroundSilence
-        val verdict = silence.judge(
-            isReady = true,
-            readyAt = readyAtSeconds,
-            lastReplyAt = liveness.lastPongAtSeconds,
-            restartedAt = liveness.restartedAtSeconds,
-            previousCheckAt = previousCheckAtSeconds,
-            lastPictureAt = lastPictureAtSeconds,
-            now = now,
-        )
-        previousCheckAtSeconds = now
-        val moveUnanswered = CarryOverPolicy.moveWentUnanswered(
-            movedAt = movedAtSeconds,
-            restartedAt = liveness.restartedAtSeconds,
-            lastReplyAt = liveness.lastPongAtSeconds,
-            now = now,
-            windowSeconds = CarryOverPolicy.answerWindowSeconds(ontoDirectPath = path == SessionRecord.Path.DIRECT),
-        )
-        if (moveUnanswered) {
-            mark("the computer never answered after the connection moved, replacing it")
-            ended.complete(LinkEnd.Lost)
-            return
-        }
-        when (verdict) {
-            ControlSilence.Verdict.Healthy -> Unit
-            ControlSilence.Verdict.ResumedFromFreeze -> liveness.resetSilence()
-            ControlSilence.Verdict.Expired -> ended.complete(LinkEnd.Lost)
-        }
-    }
-
-    /** Pausing and resuming the picture makes the host describe the stream again, and every shipped host answers it. */
-    private fun askForMissingDescription(ended: CompletableDeferred<LinkEnd>) {
-        val applies = !picture.isPausedOnPurpose && !backgrounded
-        val step = configWatch.advance(clock.monotonicSeconds(), readyAtSeconds, streamRecord.config != null, applies)
-        when (step) {
-            VideoConfigWatch.Step.Wait -> Unit
-            VideoConfigWatch.Step.Ask -> {
-                mark("no stream description since the session became ready, asking the computer to send the picture again")
-                requestKeyframe()
-            }
-            // A lane that never opened is the lane's own failure, shown on the picture and retried by the person.
-            VideoConfigWatch.Step.Redial -> if (!picture.hasLane) {
-                mark("the computer never described the stream after being asked, replacing the connection")
+        when (silence.check(backgrounded)) {
+            SilenceWatch.Outcome.Healthy -> Unit
+            SilenceWatch.Outcome.Quiet -> ended.complete(LinkEnd.Lost)
+            SilenceWatch.Outcome.MoveUnanswered -> {
+                mark("the computer never answered after the connection moved, replacing it")
                 ended.complete(LinkEnd.Lost)
             }
         }
+    }
+
+    private fun askForMissingDescription(ended: CompletableDeferred<LinkEnd>) {
+        val applies = !picture.isPausedOnPurpose && !backgrounded
+        if (descriptionAsk.tick(streamRecord.config != null, applies, picture.hasLane)) ended.complete(LinkEnd.Lost)
     }
 
     /** Reopens the picture. A relayed session has no lane of its own, so pausing and resuming makes the host send a keyframe. */
@@ -347,33 +269,11 @@ internal class ConnectedLink(
         }
     }
 
-    /**
-     * Holds the rate the user chose, or starts the policy that moves it, capped at [ceiling]. While [powerSaving] the
-     * frame rate is capped as well, and once it ends the cap is lifted, since the computer keeps the last one it was given.
-     */
-    fun applyQuality(choice: QualityChoice, ceiling: QualityTier, powerSaving: Boolean) {
-        val fps = PowerSaving.framesPerSecond(powerSaving, wasCapped = fpsCapped)
-        fpsCapped = powerSaving
-        when (choice) {
-            QualityChoice.Automatic -> {
-                val policy = AutoQualityPolicy(route.path.qualityPath(), ceiling)
-                automatic = policy
-                commands.offer(SetStreamQuality(fps = fps, bitrateKbps = policy.tier.kbps))
-            }
-            is QualityChoice.Fixed -> {
-                automatic = null
-                commands.offer(SetStreamQuality(fps = fps, bitrateKbps = minOf(choice.tier, ceiling).kbps))
-            }
-        }
-    }
+    fun applyQuality(choice: QualityChoice, ceiling: QualityTier, powerSaving: Boolean) = steering.apply(choice, ceiling, powerSaving)
 
-    /** The policy reads latency only: the decoder's dropped-frame count is not carried to this layer. */
     private fun steerAutomatic() {
-        val policy = automatic ?: return
         if (lanes.delivery.transport == VideoTransportKind.CONTROL) return
-        val latency = liveness.smoothedLatencyMillis() ?: return
-        val tier = policy.observe(latency, newDroppedFrames = 0) ?: return
-        commands.offer(SetStreamQuality(fps = 0, bitrateKbps = tier.kbps))
+        steering.steer(liveness.smoothedLatencyMillis())
     }
 
     private suspend fun applyEvent(event: SessionEvent, ended: CompletableDeferred<LinkEnd>) {
@@ -384,22 +284,8 @@ internal class ConnectedLink(
                 it.send(event.bytes, event.destination)
                 tally.addSent(event.bytes.size)
             }
-            is SessionEvent.Notice -> notice = event.message
-            is SessionEvent.HostPasswordPrompt -> passwordPromptDisplayId = event.displayId
-            is SessionEvent.HostClipboard -> {
-                hostClipboard = event.content
-                clipboard.record(event.content, ClipboardDirection.FROM_COMPUTER)
-            }
-            is SessionEvent.HostPointerMoved ->
-                hostPointer = HostPointer(event.point, (hostPointer?.serial ?: 0) + 1)
-            is SessionEvent.HostTextFocus -> {
-                hostTextFocus = HostTextFocus(event.focus.isEditable, (hostTextFocus?.serial ?: 0) + 1)
-                hostField = null
-            }
-            is SessionEvent.HostFieldState ->
-                hostField = HostField(event.state.clamped(), (hostField?.serial ?: 0) + 1)
-            is SessionEvent.HostFileOffer -> fileOffers.add(event.offer)
             is SessionEvent.Finish -> ended.complete(event.end)
+            else -> reports.apply(event)
         }
     }
 
@@ -411,12 +297,6 @@ internal class ConnectedLink(
     }
 
     private companion object {
-        fun SessionRecord.Path.qualityPath(): AutoQualityPolicy.Path = when (this) {
-            SessionRecord.Path.LAN -> AutoQualityPolicy.Path.LAN
-            SessionRecord.Path.RELAY -> AutoQualityPolicy.Path.RELAY
-            SessionRecord.Path.DIRECT -> AutoQualityPolicy.Path.DIRECT
-        }
-
         val COMMAND_INTERVAL = 16.milliseconds
         val PROBE_INTERVAL = 250.milliseconds
         val LANE_INTERVAL = 250.milliseconds

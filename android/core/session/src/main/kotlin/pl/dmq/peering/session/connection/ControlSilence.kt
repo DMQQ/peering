@@ -32,7 +32,6 @@ class ControlSilence(private val limitSeconds: Double = DEFAULT_LIMIT_SECONDS) {
         restartedAt: Double?,
         previousCheckAt: Double?,
         lastPictureAt: Double? = null,
-        moveUnderway: Boolean = false,
         now: Double,
     ): Verdict {
         if (!isReady) return Verdict.Healthy
@@ -40,9 +39,8 @@ class ControlSilence(private val limitSeconds: Double = DEFAULT_LIMIT_SECONDS) {
         val quiet = now - since
         if (quiet <= limitSeconds) return Verdict.Healthy
         if (previousCheckAt != null && now - previousCheckAt > FREEZE_GAP_SECONDS) return Verdict.ResumedFromFreeze
-        // Pongs queue behind a burst on the same connection while pictures keep arriving, and a move is silent until it lands.
+        // Pongs queue behind a burst on the same connection while pictures keep arriving. Android never moves onto the relay, so unlike Apple there is no move in progress that excuses silence.
         if (quiet > CEILING_SECONDS) return Verdict.Expired
-        if (moveUnderway) return Verdict.Healthy
         if (quiet <= PICTURE_CEILING_SECONDS && lastPictureAt != null && now - lastPictureAt <= PICTURE_EVIDENCE_SECONDS) return Verdict.Healthy
         return Verdict.Expired
     }

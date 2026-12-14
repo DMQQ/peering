@@ -144,7 +144,7 @@ class SessionController(
     /** The person answered a file offer, by fetching it or by dismissing it. */
     fun dismissFileOffer(id: String) {
         val live = link ?: return
-        live.fileOffers.dismiss(id)
+        live.reports.fileOffers.dismiss(id)
         publish(live)
     }
 
@@ -275,17 +275,17 @@ class SessionController(
                 rememberedMosaic = selection.rememberedMosaic,
                 latencyMillis = live.latencyMillis,
                 picture = live.pictureState(paused = !pictureEnabled),
-                notice = live.notice,
-                passwordPromptDisplayId = live.passwordPromptDisplayId,
-                hostClipboard = live.hostClipboard,
-                hostPointer = live.hostPointer,
-                hostTextFocus = live.hostTextFocus,
-                hostField = live.hostField,
+                notice = live.reports.notice,
+                passwordPromptDisplayId = live.reports.passwordPromptDisplayId,
+                hostClipboard = live.reports.clipboard,
+                hostPointer = live.reports.pointer,
+                hostTextFocus = live.reports.textFocus,
+                hostField = live.reports.field,
                 phase = it.phase.withPath(live.path),
                 qualityCeiling = QualityCeiling.of(live.path, ports.quality.unlimitedRelay(), ports.quality.powerSaving()),
                 directPath = live.directPathState,
                 videoStream = live.videoStream,
-                fileOffers = live.fileOffers.offers,
+                fileOffers = live.reports.fileOffers.offers,
             )
         }
     }
