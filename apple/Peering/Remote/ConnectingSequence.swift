@@ -97,10 +97,7 @@ struct ConnectingSequence: View {
         if isFinishing {
             ConnectedMark()
         } else if notice?.isFailure == true {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 38, weight: .light))
-                .foregroundStyle(.white)
-                .transition(.opacity)
+            ConnectingFailureMark()
         } else if let loaderSize {
             MacLoader(size: loaderSize)
         } else {
@@ -111,10 +108,19 @@ struct ConnectingSequence: View {
     private func noticeBlock(_ notice: ConnectingNotice) -> some View {
         VStack(spacing: 18) {
             Text(notice.text)
-                .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.9))
+                .font(notice.isFailure ? .subheadline.weight(.semibold) : .subheadline)
+                .foregroundStyle(.white.opacity(notice.isFailure ? 1 : 0.9))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(notice.isFailure ? 16 : 0)
+                .background {
+                    if notice.isFailure {
+                        // Outlined, with a dark backing only so the message stays legible over any wallpaper.
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(.black.opacity(0.4))
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.7), lineWidth: 1.5))
+                    }
+                }
             if notice.isFailure {
                 Button(notice.actionTitle, action: notice.action)
                     .font(.subheadline.weight(.semibold))

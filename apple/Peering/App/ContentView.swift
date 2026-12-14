@@ -40,9 +40,12 @@ struct ContentView: View {
     @State var acknowledgedFailure: String?
     /// Read once per connection rather than on every render: it is a file on disk.
     @State var connectingPicture: WallpaperStore.Prepared?
-    @State private var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
+    @State var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
-    private static let launchHold: Duration = .seconds(1)
+    /// Past this the cover gives way to the tabs even if the Mac has not answered, so a dead Mac cannot hold the app on a loading screen.
+    private static let launchHoldCap: Duration = .seconds(12)
+    @State var launchPicture: WallpaperStore.Prepared?
+    @State var launchFailure: String?
     /// Whether the pairing now under way is the first Mac's, noted when the code is asked for because by the time it ends the pin is written and the guide no longer covers it.
     @State private var pairingIsFirst = false
     @State private var celebratesPairing = false
@@ -95,7 +98,7 @@ struct ContentView: View {
                     .environment(model.storeManager)
                     .transition(.opacity)
             } else if holdsLaunch {
-                ColorPalette.backdrop.ignoresSafeArea()
+                launchCover
             } else {
                 // Kept mounted under a session: rebuilding the tab view and its glass on every close stuttered both ways.
                 HostPickerView(acknowledgedFailure: $acknowledgedFailure)
@@ -138,7 +141,10 @@ struct ContentView: View {
         }
         .task {
             guard holdsLaunch else { return }
-            try? await Task.sleep(for: Self.launchHold)
+            await loadLaunchPicture()
+            // A cap, not the normal end: the cover leaves when the session is ready, or when a failure on it is dismissed.
+            try? await Task.sleep(for: Self.launchHoldCap)
+            guard launchFailure == nil else { return }
             withAnimation(Motion.settle) { holdsLaunch = false }
         }
         .onChange(of: model.phase) { old, new in
@@ -153,10 +159,11 @@ struct ContentView: View {
             switch phase {
             case .ready:
                 isLaunchRestore = false
+                holdsLaunch = false
             case .failed(let message):
-                acknowledgedFailure = message
+                // Told on the cover the person is already looking at, not on the tabs behind it.
+                launchFailure = message
                 isLaunchRestore = false
-                withAnimation(Motion.settle) { holdsLaunch = false }
             default:
                 break
             }

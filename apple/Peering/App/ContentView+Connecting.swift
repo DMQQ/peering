@@ -6,7 +6,39 @@ import os
 private let connectingLog = Logger(subsystem: "pl.dmq.peering", category: "connecting-screen")
 
 extension ContentView {
+    /// The cold-launch resume: the wallpaper of the Mac that was open when the app was killed, shown at once instead of the tabs.
+    var launchCover: some View {
+        ConnectingView(
+            hostName: model.shownHostName ?? LastMacStore().lastMac?.name,
+            failure: HostWireText.localized(launchFailure),
+            isSlow: false,
+            isConnected: false,
+            onDismiss: {
+                acknowledgedFailure = launchFailure
+                withAnimation(Motion.settle) { holdsLaunch = false }
+                launchFailure = nil
+            },
+            onCancel: {
+                model.disconnect()
+                withAnimation(Motion.settle) { holdsLaunch = false }
+            },
+            stage: model.phase == .handshaking || model.phase == .ready ? 1 : 0,
+            lastPicture: launchPicture
+        )
+        .transition(.opacity)
+    }
+
+    func loadLaunchPicture() async {
+        guard let hostID = LastMacStore().lastMac?.hostID else { return }
+        if let cached = WallpaperStore.cached(hostID: hostID) {
+            launchPicture = cached
+            return
+        }
+        launchPicture = await WallpaperStore.loadPrepared(hostID: hostID)
+    }
+
     func beginConnecting() {
+        guard !holdsLaunch else { return connectingLog.notice("connecting screen skipped: the launch cover is up") }
         guard !coversPairing else { return connectingLog.notice("connecting screen skipped: pairing guide covers it") }
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return connectingLog.notice("connecting screen skipped: session is being put back") }
