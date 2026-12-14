@@ -22,4 +22,18 @@ struct ReconnectChecklistTests {
         #expect(list.rows[1] == .init(step: .waitForMac, state: .current))
         #expect(list.rows.first?.state == .done)
     }
+
+    @Test("a redial moves on to securing at the handshake and to the picture once ready")
+    func progress() {
+        let handshake = ReconnectChecklist(stage: .redialling(attempt: 1, overRelay: nil), reached: .handshake)
+        #expect(handshake.rows.map(\.state) == [.done, .done, .current, .pending])
+        let ready = ReconnectChecklist(stage: .redialling(attempt: 1, overRelay: nil), reached: .ready)
+        #expect(ready.rows.map(\.state) == [.done, .done, .done, .current])
+    }
+
+    @Test("a recovered link has every step done")
+    func recovered() {
+        let list = ReconnectChecklist(stage: .waitingForMac, reached: .recovered)
+        #expect(list.rows.allSatisfy { $0.state == .done })
+    }
 }

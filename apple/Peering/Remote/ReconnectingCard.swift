@@ -12,11 +12,14 @@ struct ReconnectingCard: View {
     let nextAttemptAt: Date?
     /// The path the session had when it dropped, as its chip reads.
     let previousPath: String?
+    var reached: ReconnectChecklist.Reached = .nothingYet
     let retry: () -> Void
     let disconnect: () -> Void
 
     /// The Mac's wallpaper as last sent, so the screen the connection is coming back to is the one shown.
     var wallpaper: WallpaperStore.Prepared?
+
+    @State private var contentHeight: CGFloat = 0
 
     /// Below this the next redial is as good as a Retry, so none is offered.
     private static let retryWorthOffering: TimeInterval = 2
@@ -28,33 +31,40 @@ struct ReconnectingCard: View {
             ZStack {
                 // Opaque and over the whole picture: it is stale, and the stage says so better than a frozen frame behind glass.
                 Color.black.ignoresSafeArea()
-                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3) { MacLoader(size: 44) }
-                VStack(spacing: 14) {
-                    Spacer()
-                    if wallpaper == nil { MacLoader().padding(.bottom, 4) }
-                    Text(title)
-                        .font(DisplayFont.display(26))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    ReconnectingSteps(checklist: ReconnectChecklist(stage: stage), attempt: attempt)
-                        .frame(maxWidth: 340)
-                    Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
-                        .font(.footnote)
-                        .foregroundStyle(.white.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2, reservesSpace: true)
-                        .contentTransition(.opacity)
-                    if let route { PathHandoffView(from: route.from, to: route.to) }
-                    buttons(offersRetry: offersRetry)
+                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: contentHeight) { MacLoader(size: 44) }
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    content(offersRetry: offersRetry, wait: wait)
+                        .padding(.horizontal, 28)
+                        .padding(.bottom, 60)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
                 }
-                .padding(.horizontal, 28)
-                .padding(.bottom, 60)
-                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             }
             .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
+    }
+
+    private func content(offersRetry: Bool, wait: TimeInterval) -> some View {
+        VStack(spacing: 14) {
+            if wallpaper == nil { MacLoader().padding(.bottom, 4) }
+            Text(title)
+                .font(DisplayFont.display(26))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
+                .frame(maxWidth: 340)
+            Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.7))
+                .multilineTextAlignment(.center)
+                .lineLimit(2, reservesSpace: true)
+                .contentTransition(.opacity)
+            if let route { PathHandoffView(from: route.from, to: route.to) }
+            buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
+        }
+        .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
     }
 
     private func buttons(offersRetry: Bool) -> some View {
@@ -62,10 +72,10 @@ struct ReconnectingCard: View {
             Button(action: disconnect) {
                 Label("Disconnect", systemImage: "xmark")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
-                    .glassSurface(in: Capsule(), interactive: true)
+                    .glassSurface(in: Capsule(), interactive: true, tint: ColorPalette.danger.opacity(0.55))
             }
             .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
             if offersRetry {
@@ -97,6 +107,7 @@ struct ReconnectingCard: View {
     }
 
     private var title: String {
+        if reached == .recovered { return String(localized: "Reconnected") }
         guard let hostName else { return String(localized: "Reconnecting") }
         return String(localized: "Reconnecting to \(hostName)")
     }

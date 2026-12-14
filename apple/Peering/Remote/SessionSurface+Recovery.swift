@@ -35,7 +35,10 @@ extension SessionSurface {
 
     @ViewBuilder
     var reconnectingCard: some View {
-        if showsReconnectingCard, let stage = linkRecovery.stage {
+        ReconnectingOverlay(
+            stage: showsReconnectingCard ? linkRecovery.stage : nil,
+            linkRecovered: model.phase == .ready && !model.isBeingPutBack
+        ) { stage, isRecovered in
             ReconnectingCard(
                 stage: stage,
                 hostName: model.shownHostName,
@@ -43,11 +46,22 @@ extension SessionSurface {
                 attempt: model.activeSession?.reconnectAttempt ?? 0,
                 nextAttemptAt: model.activeSession?.nextReconnectAt,
                 previousPath: model.sessionPath?.chipTitle,
+                reached: reachedStep(for: stage, isRecovered: isRecovered),
                 retry: { model.activeSession?.retryNow() },
                 disconnect: endShownSession,
                 wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:))
             )
-            .transition(.opacity)
+        }
+    }
+
+    /// A redial passes through a handshake and a first picture the stage does not name; a stall has only the Mac's answer to wait for.
+    private func reachedStep(for stage: LinkRecoveryIndicator.Stage, isRecovered: Bool) -> ReconnectChecklist.Reached {
+        if isRecovered { return .recovered }
+        guard case .redialling = stage else { return .nothingYet }
+        switch model.phase {
+        case .handshaking: return .handshake
+        case .ready: return .ready
+        default: return .nothingYet
         }
     }
 

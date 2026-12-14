@@ -5,6 +5,8 @@ struct ConnectingStage<Mark: View>: View {
     let wallpaper: WallpaperStore.Prepared?
     var screenDim = 0.25
     var flash = 0.0
+    /// Room kept clear under the Mac for content drawn over the stage, so the two do not overlap.
+    var bottomReserve: CGFloat = 0
     @ViewBuilder var mark: () -> Mark
 
     var body: some View {
@@ -22,7 +24,8 @@ struct ConnectingStage<Mark: View>: View {
                     .ignoresSafeArea()
                 GeometryReader { proxy in
                     // The display inside the site's MacBook frame, sized to the screen's width with room for the bezel and base.
-                    let height = min(proxy.size.width * 0.84 / MacStageMetrics.aspect, proxy.size.height * 0.45)
+                    let region = max(proxy.size.height - bottomReserve, 0)
+                    let height = min(proxy.size.width * 0.84 / MacStageMetrics.aspect, region * (bottomReserve == 0 ? 0.45 : 0.7))
                     MacDrawing(displayHeight: height) {
                         Image(decorative: wallpaper.sharp, scale: 1)
                             .resizable()
@@ -31,7 +34,7 @@ struct ConnectingStage<Mark: View>: View {
                             .overlay(Color.white.opacity(flash))
                             .overlay { mark() }
                     }
-                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                    .position(x: proxy.size.width / 2, y: region / 2)
                 }
             }
             .transition(.opacity)
