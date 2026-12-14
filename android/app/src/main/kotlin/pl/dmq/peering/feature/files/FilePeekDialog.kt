@@ -63,7 +63,7 @@ internal fun FilePeekDialog(row: FileRowUi, path: String, preview: FilePreviewUi
                     else -> PeekCard(row)
                 }
             }
-            PeekMenu(actions)
+            PeekMenu(actions, row.isFolder)
         }
     }
 }
@@ -90,10 +90,10 @@ private fun PeekCard(row: FileRowUi) {
 }
 
 @Composable
-private fun PeekMenu(actions: PeekActions) {
+private fun PeekMenu(actions: PeekActions, isFolder: Boolean) {
     Column(Modifier.fillMaxWidth().cardBackground().clip(CardShape)) {
         MenuRow(Icons.Outlined.OpenInNew, stringResource(R.string.files_peek_open), actions.open)
-        MenuRow(AppIcons.download, stringResource(R.string.files_download), actions.download)
+        MenuRow(AppIcons.download, stringResource(if (isFolder) R.string.files_download_zip else R.string.files_download), actions.download)
         actions.select?.let { MenuRow(AppIcons.check, stringResource(R.string.files_peek_select), it) }
         actions.rename?.let { MenuRow(AppIcons.edit, stringResource(R.string.files_rename), it) }
         actions.delete?.let { MenuRow(AppIcons.delete, stringResource(R.string.files_delete), it, PeeringColors.danger) }
