@@ -4,6 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import pl.dmq.peering.feature.files.ReceivedFileCard
+import pl.dmq.peering.feature.files.ReceivedFilePresenter
+import pl.dmq.peering.feature.remote.PasswordPromptNotice
+import pl.dmq.peering.ui.wiring.ControllerReceivedFiles
+import pl.dmq.peering.wire.CaptureSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,8 +53,18 @@ internal fun RemoteWithCover(
     val lastName = remember(active) { mutableStateOf<String?>(null) }
     shownName?.let { lastName.value = it }
     val wallpaper = active.target.hostId?.let(LocalMacWallpapers.current::cached)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val received = remember(active) { ReceivedFilePresenter(ControllerReceivedFiles(active.controller, active.downloads, context, scope), scope) }
+    val receivedFile by received.current.collectAsState()
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalFilesPanel provides filesPanel) { RemoteRoute(remote) }
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            receivedFile?.let { ReceivedFileCard(it, shownName, received) }
+            session.passwordPromptDisplayId?.let { display ->
+                PasswordPromptNotice(onShowWholeDisplay = { active.controller.chooseSource(CaptureSource.Display(display)) })
+            }
+        }
         ReconnectingOverlay(
             stage = session.recovery.takeIf { active.coverFinished },
             linkRecovered = phase is SessionPhase.Ready,

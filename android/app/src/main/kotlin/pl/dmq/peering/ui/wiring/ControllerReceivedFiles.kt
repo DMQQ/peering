@@ -1,0 +1,71 @@
+package pl.dmq.peering.ui.wiring
+
+import android.content.Context
+import android.net.Uri
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import pl.dmq.peering.DebugLog
+import pl.dmq.peering.R
+import pl.dmq.peering.feature.files.FileShare
+import pl.dmq.peering.feature.files.MimeTypes
+import pl.dmq.peering.feature.files.ReceivedFilesPort
+import pl.dmq.peering.session.controller.SessionController
+import pl.dmq.peering.session.files.FileTransfer
+import pl.dmq.peering.wire.FileOffer
+import java.io.File
+import java.io.IOException
+
+/** The files the computer offered, fetched through the session's file browser into the cache and handed to the share sheet. */
+internal class ControllerReceivedFiles(
+    private val controller: SessionController,
+    private val downloads: SessionDownloads,
+    private val context: Context,
+    scope: CoroutineScope,
+) : ReceivedFilesPort {
+    override val offers: StateFlow<List<FileOffer>> =
+        controller.state.map { it.fileOffers }.stateIn(scope, SharingStarted.Eagerly, controller.state.value.fileOffers)
+
+    override suspend fun fetchAndShare(offer: FileOffer): String? {
+        val browser = controller.files ?: return context.getString(R.string.received_unavailable)
+        val name = if (offer.isFolder) "${offer.name}.zip" else offer.name
+        val target = FileShare.receivedFile(context, offer.id, name)
+        try {
+            downloads.begin(SafDownloadSink.open(context.contentResolver, Uri.fromFile(target)))
+        } catch (failure: IOException) {
+            return context.getString(R.string.received_destination_failed)
+        }
+        val before = browser.state.value.transfer
+        if (offer.isFolder) browser.downloadFolder(offer.path) else browser.download(offer.path)
+        try {
+            val ended = browser.state.map { it.transfer }.first { it !== before && (it is FileTransfer.Finished || it is FileTransfer.Failed) }
+            downloads.settled()
+            if (ended is FileTransfer.Failed || downloads.destinationFailed.value || downloads.corrupt.value) return discard(target)
+        } catch (cancelled: CancellationException) {
+            discard(target)
+            throw cancelled
+        }
+        val shared = FileShare.shareCached(context, target, MimeTypes.of(name), context.getString(R.string.received_share_title))
+        return if (shared) null else context.getString(R.string.received_no_app)
+    }
+
+    override fun cancelFetch() {
+        controller.files?.cancelDownload()
+        downloads.discard()
+    }
+
+    override fun dismiss(id: String) = controller.dismissFileOffer(id)
+
+    private fun discard(file: File): String {
+        if (!file.delete()) DebugLog.w(TAG, { "could not remove the unfinished file" }, null)
+        return ""
+    }
+
+    private companion object {
+        const val TAG = "ReceivedFiles"
+    }
+}

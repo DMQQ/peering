@@ -26,6 +26,28 @@ object FileShare {
         return true
     }
 
+    /** Hands a file already in the cache's shared folder to the share sheet. False when no app can take it. */
+    fun shareCached(context: Context, file: File, mimeType: String, chooserTitle: String): Boolean {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.shared", file)
+        val send = Intent(Intent.ACTION_SEND)
+            .setType(mimeType)
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        return try {
+            context.startActivity(Intent.createChooser(send, chooserTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (none: android.content.ActivityNotFoundException) {
+            false
+        }
+    }
+
+    /** Where a received file is written before it is shared: its own folder per offer, under the cache the provider serves. */
+    fun receivedFile(context: Context, offerId: String, name: String): File {
+        val directory = File(File(context.cacheDir, SHARED_DIRECTORY), "received-" + offerId.filter { it.isLetterOrDigit() }.take(MAX_EXTENSION * 4))
+        directory.mkdirs()
+        return File(directory, name.replace('/', '_'))
+    }
+
     private fun extensionOf(name: String): String =
         name.substringAfterLast('.', "").filter { it.isLetterOrDigit() }.take(MAX_EXTENSION).ifEmpty { "bin" }
 

@@ -76,6 +76,13 @@ internal class SessionDownloads : DownloadWriter {
         submit { settle { cancel() } }
     }
 
+    /** Returns once everything queued before the call is written, which a finished transfer's commit is. */
+    suspend fun settled() {
+        val done = kotlinx.coroutines.CompletableDeferred<Unit>()
+        if (!submit { done.complete(Unit) }) return
+        done.await()
+    }
+
     /** Ends the writer after the work already queued. */
     fun close() {
         closed = true

@@ -63,6 +63,7 @@ internal class SessionPortsFactory(
             tailnetReached = tailnetAddresses::remember,
             clipboardHistory = clipboardHistory,
             readerContext = Dispatchers.Default,
+            acceptsFileOffers = true,
         )
         val controller = SessionController(scope, target, ports, history)
         val networkWatch = sessions.networkChanges.followMoves(scope, controller::networkChanged)

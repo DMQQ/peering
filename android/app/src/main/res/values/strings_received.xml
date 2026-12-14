@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="received_file_title">%1$s sent a file</string>
+    <string name="received_folder_title">%1$s sent a folder</string>
+    <string name="received_detail_size">“%1$s”, %2$s</string>
+    <string name="received_detail_folder">“%1$s”, zipped when you save it</string>
+    <string name="received_fetching">Fetching “%1$s”…</string>
+    <string name="received_saved">“%1$s” is ready to share.</string>
+    <string name="received_failed">The file could not be fetched.</string>
+    <string name="received_unavailable">This computer cannot send files right now.</string>
+    <string name="received_destination_failed">There is no room to keep the file on this phone.</string>
+    <string name="received_no_app">No app can take this file.</string>
+    <string name="received_share_title">Save or share</string>
+    <string name="received_not_now">Not now</string>
+    <string name="received_save">Save</string>
+    <string name="received_close">Close</string>
+    <string name="received_try_again">Try again</string>
+    <string name="received_done">Done</string>
+    <string name="password_prompt_message">This computer is asking for a password in a window this picture does not show.</string>
+    <string name="password_prompt_show">Show the whole screen</string>
+</resources>
