@@ -31,7 +31,25 @@ pub struct PendingApproval {
     /// The caller's handle for the session waiting on this answer.
     pub session: u64,
     pub client_name: String,
+    /// When the prompt was queued, in unix seconds.
+    pub requested_at_unix: u64,
 }
+
+impl PendingApproval {
+    /// Seconds until the session waiting on this answer is ended and the request lapses, counted down on the prompt.
+    pub fn seconds_left(&self, now_unix: u64) -> u64 {
+        approval_seconds_left(self.requested_at_unix, now_unix)
+    }
+}
+
+/// Seconds left to answer a prompt queued at `requested_at_unix`. Zero once it has lapsed.
+pub fn approval_seconds_left(requested_at_unix: u64, now_unix: u64) -> u64 {
+    APPROVAL_SECONDS.saturating_sub(now_unix.saturating_sub(requested_at_unix))
+}
+
+/// How long a person has to answer a pairing prompt: the limit the session itself holds to
+/// (`AWAITING_APPROVAL_ABSOLUTE_SECONDS`), so the countdown on the prompt ends when the session does.
+pub const APPROVAL_SECONDS: u64 = crate::session::liveness::AWAITING_APPROVAL_ABSOLUTE_SECONDS as u64;
 
 /// The answer to route back to the session that asked for it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -115,13 +133,13 @@ impl PairingService {
     }
 
     /// Queues a prompt for the user. When too many are waiting the answer comes back as a refusal for the caller to deliver.
-    pub fn request_approval(&mut self, session: u64, client_name: &str) -> Result<u64, ApprovalDecision> {
+    pub fn request_approval(&mut self, session: u64, client_name: &str, now_unix: u64) -> Result<u64, ApprovalDecision> {
         if self.approvals.len() >= MAXIMUM_PENDING_APPROVALS {
             return Err(ApprovalDecision { session, approved: false });
         }
         let id = self.next_approval_id;
         self.next_approval_id += 1;
-        self.approvals.push(PendingApproval { id, session, client_name: client_name.to_owned() });
+        self.approvals.push(PendingApproval { id, session, client_name: client_name.to_owned(), requested_at_unix: now_unix });
         Ok(id)
     }
 

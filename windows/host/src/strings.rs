@@ -92,6 +92,11 @@ pub fn approval_prompt(client_name: &str) -> String {
     format!("{client_name} wants to pair without scanning the code")
 }
 
+/// "Declined automatically in 1:05", counted down to the moment the host ends the request.
+pub fn approval_countdown(seconds_left: u64) -> String {
+    format!("Declined automatically in {}:{:02}", seconds_left / 60, seconds_left % 60)
+}
+
 pub fn pairing_with(client_name: &str) -> String {
     format!("{client_name} is pairing")
 }

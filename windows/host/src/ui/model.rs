@@ -1,5 +1,6 @@
 //! The state the tray menu shows and what each menu choice asks the host to do. No toolkit types appear here.
 
+use peering_core::pairing::approval_seconds_left;
 use peering_core::settings::ALLOWED_FRAME_RATES;
 
 use super::settings::{firewall_note, FirewallOutcome, SettingsChoice, SettingsJob, SettingsState};
@@ -84,6 +85,8 @@ pub enum PairingPanel {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApprovalRow {
     pub prompt: String,
+    /// What the countdown under the prompt says, as of the time the rows were made.
+    pub countdown: String,
     pub approve: RuntimeCommand,
     pub decline: RuntimeCommand,
 }
@@ -129,12 +132,13 @@ impl UiModel {
         }
     }
 
-    pub fn approvals(&self) -> Vec<ApprovalRow> {
+    pub fn approvals(&self, now_unix: u64) -> Vec<ApprovalRow> {
         self.snapshot
             .approvals
             .iter()
             .map(|pending| ApprovalRow {
                 prompt: strings::approval_prompt(&pending.client_name),
+                countdown: strings::approval_countdown(approval_seconds_left(pending.requested_at_unix, now_unix)),
                 approve: RuntimeCommand::Approve(pending.id),
                 decline: RuntimeCommand::Decline(pending.id),
             })

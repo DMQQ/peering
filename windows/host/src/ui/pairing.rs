@@ -17,8 +17,8 @@ pub fn show(ui: &mut egui::Ui, model: &UiModel, now_unix: u64, reset_asked: &mut
         theme::title(ui, strings::PAIRING_TITLE);
         show_panel(ui, model);
     });
-    if !model.approvals().is_empty() {
-        theme::card(ui, |ui| show_approvals(ui, model, commands));
+    if !model.approvals(now_unix).is_empty() {
+        theme::card(ui, |ui| show_approvals(ui, model, now_unix, commands));
     }
     theme::card(ui, |ui| {
         show_devices(ui, model, now_unix, commands);
@@ -53,10 +53,13 @@ fn centered(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui)) {
     ui.vertical_centered(add_contents);
 }
 
-fn show_approvals(ui: &mut egui::Ui, model: &UiModel, commands: &mut Vec<RuntimeCommand>) {
+fn show_approvals(ui: &mut egui::Ui, model: &UiModel, now_unix: u64, commands: &mut Vec<RuntimeCommand>) {
     theme::title(ui, strings::APPROVALS_HEADING);
-    for approval in model.approvals() {
+    // The countdown moves each second, and nothing else on this screen changes to repaint it.
+    ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
+    for approval in model.approvals(now_unix) {
         ui.label(approval.prompt);
+        theme::hint(ui, &approval.countdown);
         ui.horizontal(|ui| {
             if theme::primary_button(ui, strings::APPROVE).clicked() {
                 commands.push(approval.approve);

@@ -61,7 +61,7 @@ fn a_client_connecting_leaves_the_offer_alone() {
 #[test]
 fn approving_returns_the_session_and_removes_the_request() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
-    let id = pairing.request_approval(7, "Pixel 9").expect("room");
+    let id = pairing.request_approval(7, "Pixel 9", 0).expect("room");
     assert_eq!(pairing.pending_approvals().len(), 1);
     assert_eq!(pairing.pending_approvals()[0].client_name, "Pixel 9");
 
@@ -73,7 +73,7 @@ fn approving_returns_the_session_and_removes_the_request() {
 #[test]
 fn declining_returns_the_session_as_refused() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
-    let id = pairing.request_approval(3, "Pixel 9").expect("room");
+    let id = pairing.request_approval(3, "Pixel 9", 0).expect("room");
     assert_eq!(pairing.decline(id), Some(ApprovalDecision { session: 3, approved: false }));
     assert!(pairing.pending_approvals().is_empty());
 }
@@ -81,7 +81,7 @@ fn declining_returns_the_session_as_refused() {
 #[test]
 fn an_unknown_approval_id_changes_nothing() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
-    let kept = pairing.request_approval(1, "Pixel 9").expect("room");
+    let kept = pairing.request_approval(1, "Pixel 9", 0).expect("room");
     assert_eq!(pairing.approve(kept + 100), None);
     assert_eq!(pairing.pending_approvals().len(), 1);
 }
@@ -89,8 +89,8 @@ fn an_unknown_approval_id_changes_nothing() {
 #[test]
 fn approvals_keep_arrival_order_and_distinct_ids() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
-    let first = pairing.request_approval(1, "First").expect("room");
-    let second = pairing.request_approval(2, "Second").expect("room");
+    let first = pairing.request_approval(1, "First", 0).expect("room");
+    let second = pairing.request_approval(2, "Second", 0).expect("room");
     assert_ne!(first, second);
     let names: Vec<&str> = pairing.pending_approvals().iter().map(|a| a.client_name.as_str()).collect();
     assert_eq!(names, ["First", "Second"]);
@@ -99,8 +99,8 @@ fn approvals_keep_arrival_order_and_distinct_ids() {
 #[test]
 fn forgetting_a_session_drops_only_its_approvals() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
-    pairing.request_approval(1, "Gone").expect("room");
-    let kept = pairing.request_approval(2, "Still here").expect("room");
+    pairing.request_approval(1, "Gone", 0).expect("room");
+    let kept = pairing.request_approval(2, "Still here", 0).expect("room");
     pairing.forget_session(1);
     assert_eq!(pairing.pending_approvals().len(), 1);
     assert_eq!(pairing.approve(kept), Some(ApprovalDecision { session: 2, approved: true }));
@@ -207,21 +207,21 @@ fn forgetting_another_session_keeps_the_offer() {
 fn approvals_past_the_cap_are_refused_for_the_asking_session() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
     for session in 0..MAXIMUM_PENDING_APPROVALS as u64 {
-        pairing.request_approval(session, "Phone").expect("room");
+        pairing.request_approval(session, "Phone", 0).expect("room");
     }
-    assert_eq!(pairing.request_approval(99, "Flood"), Err(ApprovalDecision { session: 99, approved: false }));
+    assert_eq!(pairing.request_approval(99, "Flood", 0), Err(ApprovalDecision { session: 99, approved: false }));
     assert_eq!(pairing.pending_approvals().len(), MAXIMUM_PENDING_APPROVALS);
 }
 
 #[test]
 fn answering_an_approval_makes_room_for_the_next() {
     let mut pairing = service(Arc::new(MemoryPins::default()));
-    let first = pairing.request_approval(0, "Phone").expect("room");
+    let first = pairing.request_approval(0, "Phone", 0).expect("room");
     for session in 1..MAXIMUM_PENDING_APPROVALS as u64 {
-        pairing.request_approval(session, "Phone").expect("room");
+        pairing.request_approval(session, "Phone", 0).expect("room");
     }
     pairing.decline(first);
-    assert!(pairing.request_approval(50, "Next").is_ok());
+    assert!(pairing.request_approval(50, "Next", 0).is_ok());
 }
 
 fn address(text: &str) -> Option<AddressKey> {
@@ -281,4 +281,17 @@ fn an_ipv4_address_and_its_mapped_ipv6_form_are_the_same_neighbour() {
     pairing.apply_event(1, address("192.168.1.10"), &code_event_for("111111"), 0.0);
     pairing.apply_event(2, address("::ffff:192.168.1.10"), &code_event_for("222222"), 5.0);
     assert_eq!(pairing.offer().map(|offer| offer.code.as_str()), Some("222222"));
+}
+
+#[test]
+fn an_approval_counts_down_from_two_minutes_to_the_moment_the_session_is_ended() {
+    let mut pairing = service(Arc::new(MemoryPins::default()));
+    let id = pairing.request_approval(1, "Pixel 9", 1_000).expect("room");
+    let pending = pairing.pending_approvals().iter().find(|approval| approval.id == id).expect("queued").clone();
+    assert_eq!(pending.seconds_left(1_000), 120);
+    assert_eq!(pending.seconds_left(1_045), 75);
+    assert_eq!(pending.seconds_left(1_120), 0);
+    assert_eq!(pending.seconds_left(5_000), 0, "never negative once it has lapsed");
+    assert_eq!(pending.seconds_left(900), 120, "a clock that stepped back does not give extra time");
+    assert_eq!(APPROVAL_SECONDS as f64, crate::session::liveness::AWAITING_APPROVAL_ABSOLUTE_SECONDS);
 }

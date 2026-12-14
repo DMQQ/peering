@@ -42,6 +42,7 @@ pub struct OfferView {
 pub struct ApprovalView {
     pub id: u64,
     pub client_name: String,
+    pub requested_at_unix: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -156,7 +157,7 @@ impl HostState {
                 .pairing
                 .pending_approvals()
                 .iter()
-                .map(|pending| ApprovalView { id: pending.id, client_name: pending.client_name.clone() })
+                .map(|pending| ApprovalView { id: pending.id, client_name: pending.client_name.clone(), requested_at_unix: pending.requested_at_unix })
                 .collect(),
             devices: self
                 .pairing
