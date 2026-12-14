@@ -40,7 +40,7 @@ internal class ControllerReceivedFiles(
 
     override suspend fun fetchAndShare(offer: FileOffer): String? {
         val browser = controller.files ?: return context.getString(R.string.received_unavailable)
-        if (browser.state.value.transfer is FileTransfer.Running || !downloads.claimForOffer()) return context.getString(R.string.received_busy)
+        if (!downloads.claimForOffer { browser.state.value.transfer is FileTransfer.Running }) return context.getString(R.string.received_busy)
         try {
             return fetch(browser, offer)
         } finally {

@@ -46,13 +46,26 @@ internal class SessionDownloads : DownloadWriter {
 
     private val offerFetching = AtomicBoolean(false)
 
-    /** Reserves the one download slot for a file the computer offered; false when that fetch is already under way. */
-    fun claimForOffer(): Boolean = offerFetching.compareAndSet(false, true)
+    private val slot = Any()
+
+    /**
+     * Reserves the one download slot for a file the computer offered; false when that fetch is already under way or
+     * [transferRunning] says another download is. Checked and taken under one lock, before any sink is opened.
+     */
+    fun claimForOffer(transferRunning: () -> Boolean): Boolean = synchronized(slot) {
+        if (offerFetching.get() || transferRunning()) return false
+        offerFetching.set(true)
+        true
+    }
+
+    /** Runs [start] only when no offered file is being fetched and no transfer is running, under the lock the offer's claim takes. */
+    fun startIfFree(transferRunning: () -> Boolean, start: () -> Unit): Boolean = synchronized(slot) {
+        if (offerFetching.get() || transferRunning()) return false
+        start()
+        true
+    }
 
     fun releaseOffer() = offerFetching.set(false)
-
-    /** Whether a file the computer offered is being fetched, so the Files panel starts nothing beside it. */
-    val isFetchingOffer: Boolean get() = offerFetching.get()
 
     /** Routes the next download's bytes to [sink]. Call it before the request for the download is sent. */
     fun begin(sink: DownloadSink) {

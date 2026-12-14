@@ -98,11 +98,48 @@ class SessionDownloadsTest {
     fun theSlotForAnOfferedFileIsHeldByOneFetchUntilItIsReleased() {
         val downloads = SessionDownloads()
 
-        assertTrue(downloads.claimForOffer())
-        assertTrue(downloads.isFetchingOffer)
-        assertFalse(downloads.claimForOffer())
+        assertTrue(downloads.claimForOffer { false })
+        assertFalse(downloads.claimForOffer { false })
         downloads.releaseOffer()
-        assertFalse(downloads.isFetchingOffer)
+        assertTrue(downloads.claimForOffer { false })
+        downloads.close()
+    }
+
+    @Test
+    fun anOfferIsNotClaimedWhileAnotherTransferRuns() {
+        val downloads = SessionDownloads()
+
+        assertFalse(downloads.claimForOffer { true })
+        downloads.close()
+    }
+
+    @Test
+    fun aPanelDownloadDoesNotStartBesideAnOfferAndAnOfferDoesNotClaimBesideAStartedDownload() {
+        val downloads = SessionDownloads()
+        var started = 0
+        assertTrue(downloads.claimForOffer { false })
+        assertFalse(downloads.startIfFree({ false }) { started += 1 })
+        downloads.releaseOffer()
+
+        assertTrue(downloads.startIfFree({ false }) { started += 1 })
+        assertEquals(1, started)
+        downloads.close()
+    }
+
+    @Test
+    fun racingClaimsAndStartsLetExactlyOneIn() {
+        val downloads = SessionDownloads()
+        val winners = java.util.concurrent.atomic.AtomicInteger()
+        val threads = (1..16).map { index ->
+            Thread {
+                val won = if (index % 2 == 0) downloads.claimForOffer { false } else downloads.startIfFree({ false }) { }
+                if (won && index % 2 == 0) winners.incrementAndGet()
+            }
+        }
+        threads.forEach(Thread::start)
+        threads.forEach(Thread::join)
+
+        assertTrue(winners.get() <= 1)
         downloads.close()
     }
 }

@@ -74,7 +74,11 @@ internal class SessionFileBrowsing(
 
     override fun download(path: String, destination: String, isFolder: Boolean) {
         val uri = Uri.parse(destination)
-        if (downloads.isFetchingOffer || browser.state.value.transfer is FileTransfer.Running) return refuse(uri, destinationFailed = false)
+        val started = downloads.startIfFree({ browser.state.value.transfer is FileTransfer.Running }) { startDownload(path, uri, isFolder) }
+        if (!started) refuse(uri, destinationFailed = false)
+    }
+
+    private fun startDownload(path: String, uri: Uri, isFolder: Boolean) {
         val sink = try {
             SafDownloadSink.open(resolver, uri)
         } catch (failure: IOException) {
