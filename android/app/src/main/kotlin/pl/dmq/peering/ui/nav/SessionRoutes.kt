@@ -50,6 +50,9 @@ import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
+import pl.dmq.peering.feature.stage.LocalMacWallpapers
+import pl.dmq.peering.feature.stage.ReconnectTracker
+import pl.dmq.peering.feature.stage.ReconnectingOverlay
 import pl.dmq.peering.feature.remote.RemoteRoute
 import pl.dmq.peering.feature.settings.DevicePreferences
 import pl.dmq.peering.feature.settings.SettingsStore
@@ -196,13 +199,36 @@ private fun RemoteWithNotice(
     onDisconnect: () -> Unit,
 ) {
     val picture by remote.state.collectAsState()
+    val shownName = hostName ?: (phase as? SessionPhase.Ready)?.hostName
+    val tracker = remember(active) { ReconnectTracker() }
+    val lastName = remember(active) { mutableStateOf<String?>(null) }
+    shownName?.let { lastName.value = it }
+    val wallpaper = active.target.hostId?.let(LocalMacWallpapers.current::cached)
+    val link = tracker.observe(
+        phase = when (phase) {
+            is SessionPhase.Ready -> ReconnectTracker.Phase.READY
+            is SessionPhase.Reconnecting -> ReconnectTracker.Phase.RECONNECTING
+            else -> ReconnectTracker.Phase.OTHER
+        },
+        path = (phase as? SessionPhase.Ready)?.path,
+        redialAttempt = (phase as? SessionPhase.Reconnecting)?.attempt ?: 0,
+        picture = picture.pictureState,
+    )
     Box(Modifier.fillMaxSize()) {
         RemoteRoute(remote)
+        ReconnectingOverlay(
+            stage = link.stage.takeIf { active.coverFinished },
+            linkRecovered = phase is SessionPhase.Ready,
+            reached = link.reached,
+            hostName = lastName.value,
+            wallpaper = wallpaper,
+            onDisconnect = onDisconnect,
+        )
         ConnectingCoverHost(
             active = active,
             phase = phase,
             pictureArrived = picture.pictureState != PictureState.WAITING,
-            hostName = hostName ?: (phase as? SessionPhase.Ready)?.hostName,
+            hostName = shownName,
             onDismiss = onDisconnect,
             onGiveUp = onDisconnect,
         )

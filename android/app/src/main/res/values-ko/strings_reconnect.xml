@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reconnect_title">다시 연결 중</string>
+    <string name="reconnect_recovered">다시 연결됨</string>
+    <string name="reconnect_detail_relay_move">이 네트워크에서 더 이상 Mac에 연결할 수 없습니다. 세션을 릴레이로 옮기는 중입니다.</string>
+    <string name="reconnect_detail_waiting">Mac의 응답을 기다리는 중입니다. 보이는 화면이 최신이 아닐 수 있어 입력을 보류합니다.</string>
+    <string name="reconnect_detail_relay">릴레이를 통해 다시 연결하는 중입니다.</string>
+    <string name="reconnect_detail_lan">이 네트워크에서 다시 연결하는 중입니다.</string>
+    <string name="reconnect_detail_again">다시 연결하는 중입니다.</string>
+    <string name="reconnect_step_lost">연결이 끊김</string>
+    <string name="reconnect_step_move_relay">세션을 릴레이로 옮기는 중</string>
+    <string name="reconnect_step_wait_mac">Mac의 응답을 기다리는 중</string>
+    <string name="reconnect_step_reach_relay">릴레이를 통해 Mac에 연결하는 중</string>
+    <string name="reconnect_step_reach_relay_attempt">릴레이를 통해 Mac에 연결하는 중, 시도 %1$d</string>
+    <string name="reconnect_step_reach_lan">이 네트워크에서 Mac에 연결하는 중</string>
+    <string name="reconnect_step_reach_lan_attempt">이 네트워크에서 Mac에 연결하는 중, 시도 %1$d</string>
+    <string name="reconnect_step_reach">Mac에 연결하는 중</string>
+    <string name="reconnect_step_reach_attempt">Mac에 연결하는 중, 시도 %1$d</string>
+    <string name="reconnect_step_resume">화면을 다시 시작하는 중</string>
+</resources>

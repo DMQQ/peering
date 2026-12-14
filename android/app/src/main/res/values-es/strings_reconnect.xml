@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reconnect_title">Reconectando</string>
+    <string name="reconnect_recovered">Reconectado</string>
+    <string name="reconnect_detail_relay_move">Esta red dejó de llegar al Mac. Moviendo la sesión a Relay.</string>
+    <string name="reconnect_detail_waiting">Esperando respuesta del Mac. Lo que ves puede estar desactualizado, así que la entrada queda en espera.</string>
+    <string name="reconnect_detail_relay">Conectando de nuevo a través de Relay.</string>
+    <string name="reconnect_detail_lan">Conectando de nuevo en esta red.</string>
+    <string name="reconnect_detail_again">Conectando de nuevo.</string>
+    <string name="reconnect_step_lost">Conexión perdida</string>
+    <string name="reconnect_step_move_relay">Moviendo la sesión a Relay</string>
+    <string name="reconnect_step_wait_mac">Esperando respuesta del Mac</string>
+    <string name="reconnect_step_reach_relay">Contactando con el Mac a través de Relay</string>
+    <string name="reconnect_step_reach_relay_attempt">Contactando con el Mac a través de Relay, intento %1$d</string>
+    <string name="reconnect_step_reach_lan">Contactando con el Mac en esta red</string>
+    <string name="reconnect_step_reach_lan_attempt">Contactando con el Mac en esta red, intento %1$d</string>
+    <string name="reconnect_step_reach">Contactando con el Mac</string>
+    <string name="reconnect_step_reach_attempt">Contactando con el Mac, intento %1$d</string>
+    <string name="reconnect_step_resume">Reanudando la imagen</string>
+</resources>

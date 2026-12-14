@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reconnect_title">Переподключение</string>
+    <string name="reconnect_recovered">Подключение восстановлено</string>
+    <string name="reconnect_detail_relay_move">Эта сеть больше не достаёт до Mac. Переводим сеанс на релей.</string>
+    <string name="reconnect_detail_waiting">Ждём ответа от Mac. Картинка может быть устаревшей, поэтому ввод придержан.</string>
+    <string name="reconnect_detail_relay">Повторное подключение через релей.</string>
+    <string name="reconnect_detail_lan">Повторное подключение в этой сети.</string>
+    <string name="reconnect_detail_again">Повторное подключение.</string>
+    <string name="reconnect_step_lost">Соединение потеряно</string>
+    <string name="reconnect_step_move_relay">Перенос сеанса на релей</string>
+    <string name="reconnect_step_wait_mac">Ожидание ответа Mac</string>
+    <string name="reconnect_step_reach_relay">Связь с Mac через релей</string>
+    <string name="reconnect_step_reach_relay_attempt">Связь с Mac через релей, попытка %1$d</string>
+    <string name="reconnect_step_reach_lan">Связь с Mac в этой сети</string>
+    <string name="reconnect_step_reach_lan_attempt">Связь с Mac в этой сети, попытка %1$d</string>
+    <string name="reconnect_step_reach">Связь с Mac</string>
+    <string name="reconnect_step_reach_attempt">Связь с Mac, попытка %1$d</string>
+    <string name="reconnect_step_resume">Возобновление картинки</string>
+</resources>

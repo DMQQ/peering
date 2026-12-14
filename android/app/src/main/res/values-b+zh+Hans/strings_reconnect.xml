@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reconnect_title">正在重新连接</string>
+    <string name="reconnect_recovered">已重新连接</string>
+    <string name="reconnect_detail_relay_move">此网络已无法连接到 Mac。正在将会话转到中继。</string>
+    <string name="reconnect_detail_waiting">正在等待 Mac 响应。你看到的内容可能已过时，因此输入暂缓。</string>
+    <string name="reconnect_detail_relay">正在通过中继重新连接。</string>
+    <string name="reconnect_detail_lan">正在此网络上重新连接。</string>
+    <string name="reconnect_detail_again">正在重新连接。</string>
+    <string name="reconnect_step_lost">连接已断开</string>
+    <string name="reconnect_step_move_relay">正在将会话转到中继</string>
+    <string name="reconnect_step_wait_mac">正在等待 Mac 响应</string>
+    <string name="reconnect_step_reach_relay">正在通过中继连接 Mac</string>
+    <string name="reconnect_step_reach_relay_attempt">正在通过中继连接 Mac，第 %1$d 次尝试</string>
+    <string name="reconnect_step_reach_lan">正在此网络上连接 Mac</string>
+    <string name="reconnect_step_reach_lan_attempt">正在此网络上连接 Mac，第 %1$d 次尝试</string>
+    <string name="reconnect_step_reach">正在连接 Mac</string>
+    <string name="reconnect_step_reach_attempt">正在连接 Mac，第 %1$d 次尝试</string>
+    <string name="reconnect_step_resume">正在恢复画面</string>
+</resources>
