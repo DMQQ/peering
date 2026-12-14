@@ -6,6 +6,8 @@ import SwiftUI
 struct FirstConnectionScreen: View {
     /// True for the beat after the Mac approves, before the picture: every step shows done and the heading says so.
     var isConnected = false
+    /// The beat after that, when the picture has not arrived yet: said out loud so the wait does not read as a hang.
+    var waitsForPicture = false
     var onSkip: () -> Void
 
     @Environment(SessionModel.self) var model
@@ -47,7 +49,7 @@ struct FirstConnectionScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .contentTransition(.opacity)
                         Text(isConnected
-                             ? "Opening your Mac…"
+                             ? (waitsForPicture ? "Waiting for the picture to arrive…" : "Opening your Mac…")
                              : "Peering needs a small app running on your Mac. It takes a minute, and you only do it once.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

@@ -51,6 +51,7 @@ struct ContentView: View {
     /// Whether the pairing now under way is the first Mac's, noted when the code is asked for because by the time it ends the pin is written and the guide no longer covers it.
     @State private var pairingIsFirst = false
     @State private var celebratesPairing = false
+    @State private var waitsForFirstPicture = false
     @State var showsConnecting = false
     @State var connectingSince: MonotonicStamp?
     /// The renderer's frame count when this connection began: it counts for the app's lifetime, so "no picture yet" is measured from here.
@@ -84,7 +85,7 @@ struct ContentView: View {
             // A session outranks the introduction (load-bearing order): the widget URL and automatic resume connect without a tap, so a first launch that is also a resume would otherwise land on welcome with a live session behind it.
             // One branch for the guide and its last beat, so the same view carries on rather than being replaced by another: its steps stay where they are and tick to done.
             if coversPairing || celebratesPairing {
-                FirstConnectionScreen(isConnected: celebratesPairing) { withAnimation(Motion.settle) { hasDismissedFirstConnection = true } }
+                FirstConnectionScreen(isConnected: celebratesPairing, waitsForPicture: waitsForFirstPicture) { withAnimation(Motion.settle) { hasDismissedFirstConnection = true } }
                     .transition(.opacity)
             } else if !hasSeenWelcome, isRemoteScreen {
                 Color.clear
@@ -244,9 +245,18 @@ struct ContentView: View {
     private func celebratePairing() {
         hasDismissedFirstConnection = true
         withAnimation(Motion.settle) { celebratesPairing = true }
+        let framesAtStart = model.frameArrived
         Task {
             try? await Task.sleep(for: .milliseconds(1700))
+            // The Screen page under the guide shows a spinner until the first picture; the guide waits for it (and says so) rather than handing over to a spinner.
+            withAnimation(Motion.settle) { waitsForFirstPicture = true }
+            let giveUp = ContinuousClock.now + .seconds(4)
+            while !PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: framesAtStart),
+                  model.activeSession?.mode != .workspace, ContinuousClock.now < giveUp {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
             withAnimation(Motion.settle) { celebratesPairing = false }
+            waitsForFirstPicture = false
         }
     }
 }
