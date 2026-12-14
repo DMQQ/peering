@@ -5,77 +5,24 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::{IpAddr, SocketAddr};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use peering_wire::framing::{Frame, MAX_FRAME_LENGTH, UNPROVEN_PEER_FRAME_LIMIT};
 
 use crate::config::{ConfigError, Identity};
-use crate::connection::{random_connection_id, Connection, Packet, Receipt, CONNECTION_ID_LENGTH};
+use crate::connection::{random_connection_id, Connection, Packet, CONNECTION_ID_LENGTH};
 use crate::session::Session;
 
-/// Handshakes that have not finished hold TLS state for a stranger; without caps a flood of Initials exhausts the host.
-#[derive(Debug, Clone, Copy)]
-pub struct Limits {
-    pub half_open: usize,
-    pub half_open_per_source: usize,
-    /// A handshake not done in this is dropped, rather than living out the idle timeout, which is long for a backgrounded phone's sake.
-    pub handshake_deadline: Duration,
-    /// What a peer may make the host hold before anything is listening: the opening frames are small.
-    pub held_frames: usize,
-    pub held_bytes: usize,
-}
-
-impl Default for Limits {
-    fn default() -> Self {
-        Self { half_open: 64, half_open_per_source: 8, handshake_deadline: Duration::from_secs(10), held_frames: 64, held_bytes: 256 * 1024 }
-    }
-}
-
-pub type ConnectionKey = u64;
-pub type PortId = u64;
-
-
-/// A datagram to send: through `via` when it is a relay port's socket, otherwise the listener's own. `key` is `None` for a
-/// bare-token bind, which belongs to no connection. The token is already in front of `bytes` where the relay needs it.
-#[derive(Debug)]
-pub struct Transmit {
-    pub key: Option<ConnectionKey>,
-    pub via: Option<PortId>,
-    pub to: SocketAddr,
-    pub bytes: Vec<u8>,
-    pub at: Instant,
-}
-
-/// Where a connection's packets come from, for the half-open allowance: behind a relay every stranger shares the relay's
-/// address, so the port is what is counted.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Source {
-    Address(IpAddr),
-    Port(PortId),
-}
-
+mod arrival;
 mod readings;
 mod relay;
+mod timers;
+mod types;
 
 pub use relay::{RelayRoute, RELAY_ARRIVAL_WINDOW, RELAY_DISUSE_LIMIT, RELAY_REFRESH_INTERVAL};
+pub use types::{ConnectionKey, Event, Limits, PortId, Transmit};
 use relay::RelayPort;
-
-#[derive(Debug)]
-pub enum Event {
-    /// A new connection, before its handshake finishes.
-    Opened { key: ConnectionKey, from: SocketAddr, via: Option<PortId> },
-    /// The handshake is done; the peer's certificate is known (DER), and the caller checks it against its pins. `relay` is
-    /// the route the connection came through, `None` on the LAN.
-    Established { key: ConnectionKey, peer_certificate: Option<Vec<u8>>, relay: Option<RelayRoute> },
-    /// A connection that already existed arrived through a relay port for the first time: a session carried from the LAN
-    /// onto the relay.
-    RelayAdopted { key: ConnectionKey, route: RelayRoute },
-    /// The port's route is given up; the caller closes its socket.
-    PortClosed { port: PortId },
-    Frames { key: ConnectionKey, frames: Vec<Frame> },
-    /// Once, with the reason when the peer or quiche gave one.
-    Closed { key: ConnectionKey, reason: Option<String> },
-}
+use types::Source;
 
 struct Entry {
     session: Session,
@@ -153,17 +100,14 @@ impl Listener {
         // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket
         // carried a packet is this type's business, kept in `reply_via`.
         let receipt = entry.session.connection.receive_counted(packet, from, self.local);
-        if existing.is_none() && receipt != Receipt::Taken {
-            self.remove(key, None);
-            return;
+        match arrival::decide(existing.is_some(), receipt) {
+            arrival::Arrival::Drop => self.remove(key, None),
+            arrival::Arrival::Serve => self.serve(key),
+            arrival::Arrival::NoteAndServe => {
+                self.note_arrival(key, from, via, existing.is_some(), now);
+                self.serve(key);
+            }
         }
-        // Only a packet quiche decrypted shows the peer at that address and route: junk and forgeries carry readable ids, and
-        // learning from one would redirect replies or adopt a relay port. A refused or unread packet on a live connection may still
-        // have closed it (an error, a stateless reset), so the connection is served either way.
-        if receipt == Receipt::Taken {
-            self.note_arrival(key, from, via, existing.is_some(), now);
-        }
-        self.serve(key);
     }
 
     fn accept(&mut self, from: SocketAddr, via: Option<PortId>, original_destination: &[u8], now: Instant) -> Option<ConnectionKey> {
@@ -307,58 +251,6 @@ impl Listener {
         Transmit { key: Some(key), via, to: packet.to, bytes, at: packet.at }
     }
 
-    /// How long until `handle_timeout` has something to do.
-    pub fn next_timeout(&self, now: Instant) -> Option<Duration> {
-        let connections = self.entries.values().filter_map(|entry| entry.session.connection.timeout());
-        let deadlines = self
-            .entries
-            .values()
-            .filter(|entry| !entry.session.connection.is_established())
-            .map(|entry| (entry.opened + self.limits.handshake_deadline).saturating_duration_since(now));
-        connections.chain(deadlines).min()
-    }
-
-    /// Runs quiche's timers and drops handshakes past their deadline.
-    pub fn handle_timeout(&mut self, now: Instant) {
-        self.tend_ports(now);
-        let expired: Vec<ConnectionKey> = self
-            .entries
-            .iter()
-            .filter(|(_, entry)| !entry.session.connection.is_established() && now.saturating_duration_since(entry.opened) > self.limits.handshake_deadline)
-            .map(|(key, _)| *key)
-            .collect();
-        for key in expired {
-            self.remove(key, Some("handshake not finished".to_owned()));
-        }
-        let keys: Vec<ConnectionKey> = self.entries.keys().copied().collect();
-        for key in keys {
-            if let Some(entry) = self.entries.get_mut(&key) {
-                entry.session.connection.on_timeout();
-            }
-            self.serve(key);
-        }
-    }
-
-    fn remove(&mut self, key: ConnectionKey, reason: Option<String>) {
-        let owned: Vec<PortId> = self.ports.iter().filter(|(_, port)| port.owner == Some(key)).map(|(id, _)| *id).collect();
-        for id in owned {
-            self.close_port(id);
-        }
-        let Some(entry) = self.entries.remove(&key) else { return };
-        for id in &entry.ids {
-            if self.by_id.get(id) == Some(&key) {
-                self.by_id.remove(id);
-            }
-        }
-        self.events.push_back(Event::Closed { key, reason });
-    }
-
-    /// Closes every connection, for a host that is switching off.
-    pub fn close_all(&mut self, reason: &str) {
-        for entry in self.entries.values_mut() {
-            entry.session.connection.close(reason);
-        }
-    }
 }
 
 #[cfg(test)]
