@@ -6,9 +6,12 @@ use crate::push_tokens::PushTokenStore;
 pub trait PushTokens {
     /// Stores the token for a client, or forgets it when `bytes` is empty. False when the change was not saved.
     fn register(&self, client_id: &str, bytes: &[u8]) -> bool;
-    fn token_for(&self, client_id: &str) -> Option<String>;
-    /// Every stored token, for a notification that is for whichever phone is paired.
-    fn all_tokens(&self) -> Vec<String>;
+    /// The phone was connected, or has just left.
+    fn seen(&self, client_id: &str, now: u64);
+    /// The phone's token, only if it is connected or was seen in the last day.
+    fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String>;
+    /// The tokens of every phone that is connected or was seen in the last day, for a notification that is for whichever phone is paired.
+    fn pushable_tokens(&self, connected: &dyn Fn(&str) -> bool, now: u64) -> Vec<String>;
 }
 
 impl<S: SecretStore> PushTokens for PushTokenStore<S> {
@@ -16,12 +19,16 @@ impl<S: SecretStore> PushTokens for PushTokenStore<S> {
         PushTokenStore::register(self, client_id, bytes)
     }
 
-    fn token_for(&self, client_id: &str) -> Option<String> {
-        PushTokenStore::token_for(self, client_id)
+    fn seen(&self, client_id: &str, now: u64) {
+        PushTokenStore::seen(self, client_id, now);
     }
 
-    fn all_tokens(&self) -> Vec<String> {
-        PushTokenStore::all(self).into_values().collect()
+    fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String> {
+        PushTokenStore::pushable_token_for(self, client_id, connected, now)
+    }
+
+    fn pushable_tokens(&self, connected: &dyn Fn(&str) -> bool, now: u64) -> Vec<String> {
+        PushTokenStore::pushable_tokens(self, connected, now)
     }
 }
 
@@ -30,12 +37,16 @@ impl<T: PushTokens + ?Sized> PushTokens for std::sync::Arc<T> {
         (**self).register(client_id, bytes)
     }
 
-    fn token_for(&self, client_id: &str) -> Option<String> {
-        (**self).token_for(client_id)
+    fn seen(&self, client_id: &str, now: u64) {
+        (**self).seen(client_id, now);
     }
 
-    fn all_tokens(&self) -> Vec<String> {
-        (**self).all_tokens()
+    fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String> {
+        (**self).pushable_token_for(client_id, connected, now)
+    }
+
+    fn pushable_tokens(&self, connected: &dyn Fn(&str) -> bool, now: u64) -> Vec<String> {
+        (**self).pushable_tokens(connected, now)
     }
 }
 

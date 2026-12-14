@@ -37,9 +37,10 @@ pub(super) fn manager(
     secrets: Arc<dyn SecretStore + Send + Sync>,
     clock: Arc<dyn Clock>,
 ) -> Result<TerminalSessionManager, StoreError> {
+    let tokens = PushTokenStore::open(SharedSecrets(secrets), clock.unix_seconds())?;
     let deps = TerminalDeps {
         spawner: services.spawner,
-        tokens: Box::new(PushTokenStore::open(SharedSecrets(secrets))?),
+        tokens: Box::new(tokens),
         agents: Box::new(PathAgents),
         clock,
         new_id: Box::new(session_id_source()),

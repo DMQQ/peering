@@ -71,6 +71,7 @@ impl Connection {
             },
         );
         state.refresh_keep_awake();
+        state.terminals.connected(client_id);
         state.video.request(VideoIntent::Attach(client_id.to_owned()));
         let capture_failure = state.video.apply(VideoIntent::EnsureCapturing, now).err().map(|error| error.to_string());
         let mut frames = state.catalogue_frames_for(self.session_id);

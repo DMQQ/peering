@@ -2,7 +2,7 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use peering_wire::terminal::{TerminalAttentionKind, TerminalEvent, TerminalRequest};
 
-use super::tests::{create, events, input, rig, ALICE, BOB};
+use super::tests::{create, events, input, rig, Rig, ALICE, BOB};
 use super::*;
 
 fn outputs(poll: &Poll) -> Vec<&[u8]> {
@@ -205,4 +205,46 @@ fn dropping_the_manager_ends_the_running_shells() {
     create(&mut rig, ALICE);
     drop(rig);
     assert!(shells.shell(0).state().killed);
+}
+
+const DAY_SECONDS: f64 = 24.0 * 60.0 * 60.0;
+
+fn left_with_a_token_and_a_prompt_waiting(rig: &mut Rig) {
+    create(rig, ALICE);
+    rig.manager.handle(ALICE, &TerminalRequest::RegisterPushToken { token: vec![0xBE, 0xEF] });
+    rig.manager.disconnect(ALICE);
+    rig.shells.shell(0).print(b"[sudo] password for me: ");
+}
+
+#[test]
+fn a_phone_that_left_within_a_day_is_still_pushed_to() {
+    let mut rig = rig();
+    left_with_a_token_and_a_prompt_waiting(&mut rig);
+    rig.clock.advance(DAY_SECONDS);
+    assert_eq!(rig.manager.poll().pushes.len(), 1);
+}
+
+#[test]
+fn a_phone_gone_for_more_than_a_day_is_pushed_nothing() {
+    let mut rig = rig();
+    left_with_a_token_and_a_prompt_waiting(&mut rig);
+    rig.clock.advance(DAY_SECONDS + 1.0);
+    assert!(rig.manager.poll().pushes.is_empty(), "an uninstalled app would be notified for ever");
+    assert!(rig.manager.push_tokens().is_empty());
+    assert_eq!(rig.manager.push_token_for(ALICE), None);
+    assert!(rig.tokens.token_for(ALICE).is_some(), "the token is kept so a later session can forget it");
+}
+
+#[test]
+fn coming_back_after_a_long_absence_makes_the_phone_pushable_again() {
+    let mut rig = rig();
+    left_with_a_token_and_a_prompt_waiting(&mut rig);
+    rig.clock.advance(3.0 * DAY_SECONDS);
+    rig.manager.connected(ALICE);
+    assert_eq!(rig.manager.push_tokens(), ["beef"]);
+    rig.clock.advance(3.0 * DAY_SECONDS);
+    assert_eq!(rig.manager.push_token_for(ALICE).as_deref(), Some("beef"), "still connected");
+    rig.manager.disconnect(ALICE);
+    rig.clock.advance(DAY_SECONDS + 1.0);
+    assert_eq!(rig.manager.push_token_for(ALICE), None);
 }

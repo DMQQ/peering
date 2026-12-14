@@ -34,6 +34,7 @@ impl TerminalSessionManager {
     /// Reads every running shell without waiting. The caller calls this often and sends what it returns.
     pub fn poll(&mut self) -> Poll {
         let mut poll = Poll::default();
+        let (deps, connected) = (&self.deps, &self.connected);
         for session in self.sessions.values_mut() {
             if !session.running {
                 continue;
@@ -44,7 +45,7 @@ impl TerminalSessionManager {
             for notice in notices {
                 if listening {
                     events.push(notice.event(&session.id));
-                } else if let Some(token) = self.deps.tokens.token_for(&session.owner) {
+                } else if let Some(token) = deps.tokens.pushable_token_for(&session.owner, connected.contains(&session.owner), deps.clock.unix_seconds()) {
                     poll.pushes.push(notice.alert(token));
                 }
             }

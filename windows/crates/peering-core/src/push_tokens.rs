@@ -6,6 +6,17 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use crate::ports::secret_store::{SecretStore, StoreError};
 
 const STORAGE_NAME: &str = "pushTokens";
+/// When each phone was last connected, in unix seconds, apart from the tokens so a build from before the stamps still reads them.
+const LAST_SEEN_NAME: &str = "pushTokenLastSeen";
+
+/// A phone silent for longer than this is not pushed to: an uninstalled or abandoned app would otherwise be notified for ever.
+pub const SILENCE_LIMIT_SECONDS: u64 = 24 * 60 * 60;
+
+/// Whether a phone's token may be used at all: the phone is connected, or was seen within [`SILENCE_LIMIT_SECONDS`]. A phone
+/// with no stamp is not reachable.
+pub fn may_reach(connected: bool, last_seen: Option<u64>, now: u64) -> bool {
+    connected || last_seen.is_some_and(|seen| now.saturating_sub(seen) <= SILENCE_LIMIT_SECONDS)
+}
 
 /// Tokens by client id, as lowercase hex of the bytes the phone sent.
 ///
@@ -15,22 +26,37 @@ const STORAGE_NAME: &str = "pushTokens";
 pub struct PushTokenStore<S: SecretStore> {
     secrets: S,
     tokens: Mutex<BTreeMap<String, String>>,
+    last_seen: Mutex<BTreeMap<String, u64>>,
     change_order: Mutex<()>,
 }
 
 impl<S: SecretStore> PushTokenStore<S> {
     /// Loads the saved tokens. A value that does not decode as a map of strings is treated as none saved; a read
     /// that fails is an error, because continuing would overwrite the saved tokens on the next change.
-    pub fn open(secrets: S) -> Result<Self, StoreError> {
+    ///
+    /// A token with no stamp counts as seen `now`, so tokens saved by a build without stamps start their 24 hours at the
+    /// first load. The stamps are saved at once so that day does not restart at every launch.
+    pub fn open(secrets: S, now: u64) -> Result<Self, StoreError> {
         let tokens = secrets
             .read(STORAGE_NAME)?
             .and_then(|bytes| serde_json::from_slice::<BTreeMap<String, String>>(&bytes).ok())
             .unwrap_or_default();
-        Ok(Self {
+        let saved: BTreeMap<String, u64> = secrets
+            .read(LAST_SEEN_NAME)
+            .ok()
+            .flatten()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default();
+        let last_seen: BTreeMap<String, u64> = tokens.keys().map(|id| (id.clone(), saved.get(id).copied().unwrap_or(now))).collect();
+        let store = Self {
             secrets,
             tokens: Mutex::new(tokens),
+            last_seen: Mutex::new(last_seen),
             change_order: Mutex::new(()),
-        })
+        };
+        // A stamp that does not save is given the same `now` at the next load, so the day starts again rather than the phone being dropped.
+        let _ = store.save_last_seen(&lock(&store.last_seen));
+        Ok(store)
     }
 
     /// Stores the token for a client, or forgets it when `bytes` is empty. Returns false, changing nothing,
@@ -65,6 +91,43 @@ impl<S: SecretStore> PushTokenStore<S> {
         lock(&self.tokens).clone()
     }
 
+    /// The phone was connected, or has just left. Ignored for a phone with no token, since there is nothing to keep alive.
+    pub fn seen(&self, client_id: &str, now: u64) {
+        if !lock(&self.tokens).contains_key(client_id) {
+            return;
+        }
+        let updated = {
+            let mut stamps = lock(&self.last_seen);
+            stamps.insert(client_id.to_owned(), now);
+            stamps.clone()
+        };
+        // A stamp that does not save leaves the older one on disk, which only makes the phone age sooner after a restart.
+        let _ = self.save_last_seen(&updated);
+    }
+
+    /// The token, only if the phone may be pushed to. This is how a push site gets one: the plain [`Self::token_for`] is for
+    /// finding a token to forget.
+    pub fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String> {
+        let token = lock(&self.tokens).get(client_id).cloned()?;
+        let last_seen = lock(&self.last_seen).get(client_id).copied();
+        may_reach(connected, last_seen, now).then_some(token)
+    }
+
+    /// The tokens of every phone that may be pushed to.
+    pub fn pushable_tokens(&self, connected: &dyn Fn(&str) -> bool, now: u64) -> Vec<String> {
+        let tokens = lock(&self.tokens).clone();
+        let stamps = lock(&self.last_seen).clone();
+        tokens
+            .into_iter()
+            .filter(|(id, _)| may_reach(connected(id), stamps.get(id).copied(), now))
+            .map(|(_, token)| token)
+            .collect()
+    }
+
+    fn save_last_seen(&self, stamps: &BTreeMap<String, u64>) -> bool {
+        serde_json::to_vec(stamps).is_ok_and(|encoded| self.secrets.write(LAST_SEEN_NAME, &encoded))
+    }
+
     fn change(&self, edit: impl FnOnce(&mut BTreeMap<String, String>)) -> bool {
         let _order = lock(&self.change_order);
         let mut updated = lock(&self.tokens).clone();
@@ -76,6 +139,8 @@ impl<S: SecretStore> PushTokenStore<S> {
             return false;
         }
         *lock(&self.tokens) = updated;
+        let kept: Vec<String> = lock(&self.tokens).keys().cloned().collect();
+        lock(&self.last_seen).retain(|id, _| kept.contains(id));
         true
     }
 }
@@ -89,129 +154,5 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::sync::Arc;
-
-    use super::*;
-    use crate::fakes::secret_store::InMemorySecretStore;
-
-    /// Lets a test reopen the store over the same saved values, as a restart of the Mac does.
-    struct SharedSecrets(Arc<InMemorySecretStore>);
-
-    impl SecretStore for SharedSecrets {
-        fn read(&self, name: &str) -> Result<Option<Vec<u8>>, StoreError> {
-            self.0.read(name)
-        }
-        fn write(&self, name: &str, value: &[u8]) -> bool {
-            self.0.write(name, value)
-        }
-        fn remove(&self, name: &str) -> bool {
-            self.0.remove(name)
-        }
-    }
-
-    fn empty_store() -> (Arc<InMemorySecretStore>, PushTokenStore<SharedSecrets>) {
-        let secrets = Arc::new(InMemorySecretStore::default());
-        let store = PushTokenStore::open(SharedSecrets(Arc::clone(&secrets))).expect("store opens");
-        (secrets, store)
-    }
-
-    fn decode_hex(text: &str) -> Vec<u8> {
-        (0..text.len())
-            .step_by(2)
-            .map(|index| u8::from_str_radix(&text[index..index + 2], 16).expect("hex digits"))
-            .collect()
-    }
-
-    #[test]
-    fn registered_bytes_are_kept_as_lowercase_hex() {
-        let (_, store) = empty_store();
-        assert!(store.register("phone-a", &[0x0a, 0xff, 0x00]));
-        assert_eq!(store.token_for("phone-a").as_deref(), Some("0aff00"));
-    }
-
-    #[test]
-    fn registering_empty_bytes_forgets_the_client() {
-        let (_, store) = empty_store();
-        assert!(store.register("phone-a", b"token"));
-        assert!(store.register("phone-a", &[]));
-        assert_eq!(store.token_for("phone-a"), None);
-    }
-
-    #[test]
-    fn a_later_registration_replaces_the_earlier_token() {
-        let (_, store) = empty_store();
-        assert!(store.register("phone-a", &[1]));
-        assert!(store.register("phone-a", &[2]));
-        assert_eq!(store.token_for("phone-a").as_deref(), Some("02"));
-    }
-
-    #[test]
-    fn an_android_token_sent_as_fcm_prefixed_bytes_round_trips_to_the_same_text() {
-        let (_, store) = empty_store();
-        let sent = b"fcm:dGVzdC10b2tlbg";
-        assert!(store.register("android-phone", sent));
-        let stored = store.token_for("android-phone").expect("token is stored");
-        assert_eq!(decode_hex(&stored), sent);
-    }
-
-    #[test]
-    fn forget_all_clears_every_client() {
-        let (_, store) = empty_store();
-        assert!(store.register("phone-a", &[1]));
-        assert!(store.register("phone-b", &[2]));
-        assert!(store.forget_all());
-        assert!(store.all().is_empty());
-    }
-
-    #[test]
-    fn tokens_survive_reopening_the_store() {
-        let (secrets, store) = empty_store();
-        assert!(store.register("phone-a", &[0xab]));
-        drop(store);
-        let reopened = PushTokenStore::open(SharedSecrets(secrets)).expect("store opens");
-        assert_eq!(reopened.token_for("phone-a").as_deref(), Some("ab"));
-    }
-
-    #[test]
-    fn a_failed_write_leaves_the_memory_unchanged() {
-        let (secrets, store) = empty_store();
-        assert!(store.register("phone-a", &[1]));
-        secrets.set_fail_writes(true);
-        assert!(!store.register("phone-a", &[2]));
-        assert!(!store.register("phone-b", &[3]));
-        assert!(!store.forget("phone-a"));
-        assert!(!store.forget_all());
-        assert_eq!(store.all().len(), 1);
-        assert_eq!(store.token_for("phone-a").as_deref(), Some("01"));
-    }
-
-    #[test]
-    fn a_failed_write_is_not_visible_after_a_restart() {
-        let (secrets, store) = empty_store();
-        secrets.set_fail_writes(true);
-        assert!(!store.register("phone-a", &[1]));
-        drop(store);
-        let reopened = PushTokenStore::open(SharedSecrets(secrets)).expect("store opens");
-        assert!(reopened.all().is_empty());
-    }
-
-    #[test]
-    fn a_saved_value_that_is_not_a_token_map_is_read_as_none() {
-        let secrets = Arc::new(InMemorySecretStore::default());
-        assert!(secrets.write(STORAGE_NAME, b"not json"));
-        let store = PushTokenStore::open(SharedSecrets(secrets)).expect("store opens");
-        assert!(store.all().is_empty());
-    }
-
-    #[test]
-    fn a_failed_read_refuses_to_open_so_saved_tokens_are_not_overwritten() {
-        let secrets = Arc::new(InMemorySecretStore::default());
-        assert!(secrets.write(STORAGE_NAME, br#"{"phone-a":"0a"}"#));
-        secrets.set_fail_reads(true);
-        assert!(PushTokenStore::open(SharedSecrets(Arc::clone(&secrets))).is_err());
-        secrets.set_fail_reads(false);
-        let store = PushTokenStore::open(SharedSecrets(secrets)).expect("store opens");
-        assert_eq!(store.token_for("phone-a").as_deref(), Some("0a"));
-    }
-}
+#[path = "push_tokens_tests.rs"]
+mod tests;

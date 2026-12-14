@@ -61,13 +61,15 @@ pub struct TerminalSessionManager {
     config: TerminalConfig,
     sessions: BTreeMap<String, Session>,
     attached: BTreeSet<String>,
+    /// Phones with a live session, whichever tab they are on: a phone not attached to the terminal is still there to be told.
+    connected: BTreeSet<String>,
     /// File-browsing scopes that are not shells, by the id the phone made for each.
     browsers: BTreeMap<String, String>,
 }
 
 impl TerminalSessionManager {
     pub fn new(deps: TerminalDeps, config: TerminalConfig) -> Self {
-        Self { deps, config, sessions: BTreeMap::new(), attached: BTreeSet::new(), browsers: BTreeMap::new() }
+        Self { deps, config, sessions: BTreeMap::new(), attached: BTreeSet::new(), connected: BTreeSet::new(), browsers: BTreeMap::new() }
     }
 
     pub fn handle(&mut self, client_id: &str, request: &TerminalRequest) -> Outcome {
@@ -91,24 +93,37 @@ impl TerminalSessionManager {
         }
     }
 
-    /// The push token of every phone that registered one.
+    /// The push token of every phone that registered one and is connected or was seen in the last day.
     pub fn push_tokens(&self) -> Vec<String> {
-        self.deps.tokens.all_tokens()
+        self.deps.tokens.pushable_tokens(&|client_id| self.connected.contains(client_id), self.deps.clock.unix_seconds())
     }
 
-    /// The push token this phone registered, if it did.
+    /// The push token this phone registered, if it did and may still be pushed to.
     pub fn push_token_for(&self, client_id: &str) -> Option<String> {
-        self.deps.tokens.token_for(client_id)
+        self.pushable_token(client_id)
+    }
+
+    fn pushable_token(&self, client_id: &str) -> Option<String> {
+        self.deps.tokens.pushable_token_for(client_id, self.connected.contains(client_id), self.deps.clock.unix_seconds())
+    }
+
+    /// The phone has an authorised session.
+    pub fn connected(&mut self, client_id: &str) {
+        self.connected.insert(client_id.to_owned());
+        self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
     }
 
     /// Forgets that the client is listening. Its shells keep running and keep their history.
     pub fn disconnect(&mut self, client_id: &str) {
+        self.connected.remove(client_id);
+        self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
         self.attached.remove(client_id);
         self.browsers.retain(|_, owner| owner != client_id);
     }
 
     fn register_push_token(&mut self, client_id: &str, token: &[u8]) -> Outcome {
         if self.deps.tokens.register(client_id, token) {
+            self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
             return Outcome::Events(Vec::new());
         }
         failed(None, "The notification token could not be saved.")

@@ -24,17 +24,19 @@ pub(super) struct Rig {
     pub(super) manager: TerminalSessionManager,
     pub(super) shells: FakeSpawner,
     pub(super) tokens: Arc<PushTokenStore<InMemorySecretStore>>,
+    pub(super) clock: Arc<FakeClock>,
 }
 
 pub(super) fn rig() -> Rig {
     let shells = FakeSpawner::default();
-    let tokens = Arc::new(PushTokenStore::open(InMemorySecretStore::default()).expect("the store opens"));
+    let tokens = Arc::new(PushTokenStore::open(InMemorySecretStore::default(), 0).expect("the store opens"));
+    let clock = Arc::new(FakeClock::new(0.0, 978_307_200 + 1_000));
     let mut next = 0;
     let deps = TerminalDeps {
         spawner: Box::new(shells.clone()),
         tokens: Box::new(tokens.clone()),
         agents: Box::new(InstalledAgents(vec!["claude", "aider"])),
-        clock: Arc::new(FakeClock::new(0.0, 978_307_200 + 1_000)),
+        clock: clock.clone(),
         new_id: Box::new(move || {
             next += 1;
             format!("00000000-0000-4000-8000-{next:012X}")
@@ -42,7 +44,7 @@ pub(super) fn rig() -> Rig {
     };
     let shell = Shell { kind: ShellKind::Cmd, program: "cmd.exe".to_owned(), arguments: Vec::new() };
     let config = TerminalConfig { shells: vec![shell], directory: "C:\\Users\\me".to_owned(), environment: Vec::new() };
-    Rig { manager: TerminalSessionManager::new(deps, config), shells, tokens }
+    Rig { manager: TerminalSessionManager::new(deps, config), shells, tokens, clock }
 }
 
 pub(super) fn events(outcome: Outcome) -> Vec<TerminalEvent> {
