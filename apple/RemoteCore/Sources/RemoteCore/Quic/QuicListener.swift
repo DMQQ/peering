@@ -20,7 +20,7 @@ public final class QuicListener: @unchecked Sendable {
     var ports: [Int32: RelayPort] = [:]
     var housekeeping: DispatchSourceTimer?
     /// This Mac's global IPv6 addresses, each knocked from: the phone may check any of them. Refreshed by housekeeping.
-    var ownIPv6: [in6_addr] = []
+    var ownIPv6 = OwnIPv6Sources()
     private var closed = false
 
     static let relayArrivalWindow: Duration = .seconds(30)
@@ -33,44 +33,6 @@ public final class QuicListener: @unchecked Sendable {
     static let halfOpenPerSourceLimit = 8
     /// Shorter than the idle timeout, which is long for a backgrounded phone's sake.
     static let handshakeDeadline: Duration = .seconds(10)
-
-    final class Entry {
-        let connection: QuicConnection
-        let link: QuicFrameLink
-        var timer: DispatchSourceTimer?
-        var ids: Set<Data> = []
-        let opened = ContinuousClock.now
-        let source: String
-        var pacer: QuicPacer?
-        /// The relay port each peer address was last heard through; an address absent here is answered from the listener's own socket.
-        var replyVia: [QuicAddress: Int32] = [:]
-        /// The local address each peer address last sent to on the listener's own socket, so the reply comes from it.
-        var replyFrom: [QuicAddress: in6_addr] = [:]
-        var lastHeard: ContinuousClock.Instant?
-
-        init(connection: QuicConnection, link: QuicFrameLink, source: String) {
-            self.connection = connection
-            self.link = link
-            self.source = source
-        }
-
-        var isHalfOpen: Bool { !connection.isEstablished }
-    }
-
-    final class RelayPort {
-        let fd: Int32
-        let route: QuicEndpoint.RelayRoute
-        let opened = ContinuousClock.now
-        var source: DispatchSourceRead?
-        var owner: ObjectIdentifier?
-        var lastHeard: ContinuousClock.Instant?
-        var lastBound = ContinuousClock.now
-
-        init(fd: Int32, route: QuicEndpoint.RelayRoute) {
-            self.fd = fd
-            self.route = route
-        }
-    }
 
     /// A new connection's link, before its handshake finishes, with the relay route it came through (nil on the LAN); called on `queue`.
     public var onLink: (@Sendable (QuicFrameLink, QuicEndpoint.RelayRoute?) -> Void)?
@@ -164,16 +126,22 @@ public final class QuicListener: @unchecked Sendable {
             }
             guard let header = QuicConnection.header(of: packet) else { continue }
             let existing = byID[header.destinationID]
-            guard let key = existing ?? (header.isInitial ? accept(from: from, port: port) : nil),
+            let opensConnection = existing == nil && header.isInitial
+            guard let key = existing ?? (opensConnection ? accept(from: from, port: port) : nil),
                   let entry = entries[key] else { continue }
+            // A client repeats its first Initial under its own random id until it hears a reply; that repeat must reach this connection and not open another.
+            if opensConnection { entry.initialID = header.destinationID; byID[header.destinationID] = key }
             // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket carried a packet is this class's business, kept in `replyVia`.
-            guard entry.connection.receive(packet, from: from, to: local) else {
+            let receipt = entry.connection.receive(packet, from: from, to: local)
+            if receipt == .refused || (receipt == .unread && existing == nil) {
                 if existing == nil { remove(key) }
                 continue
             }
+            // An unread packet may still have closed the connection (a stateless reset), so serve looks, but nothing about the path is learned from it.
+            touched.insert(key)
+            guard receipt == .taken else { continue }
             entry.lastHeard = .now
             noteArrival(of: entry, key: key, from: from, to: received.to, port: port, wasKnown: existing != nil)
-            touched.insert(key)
         }
         for key in touched {
             guard let entry = entries[key] else { continue }
@@ -238,6 +206,7 @@ public final class QuicListener: @unchecked Sendable {
     private func serve(_ entry: Entry, key: ObjectIdentifier) {
         entry.link.activity(on: entry.connection)
         registerIDs(of: entry, key: key)
+        if entry.connection.isEstablished { releaseInitialID(of: entry, key: key) }
         flush(entry)
         if entry.connection.isClosed {
             remove(key)
@@ -251,6 +220,12 @@ public final class QuicListener: @unchecked Sendable {
         for id in entry.ids.subtracting(ids) where byID[id] == key { byID[id] = nil }
         for id in ids { byID[id] = key }
         entry.ids = ids
+    }
+
+    private func releaseInitialID(of entry: Entry, key: ObjectIdentifier) {
+        guard let id = entry.initialID else { return }
+        if byID[id] == key { byID[id] = nil }
+        entry.initialID = nil
     }
 
     private func flush(_ entry: Entry) {
@@ -270,7 +245,9 @@ public final class QuicListener: @unchecked Sendable {
         entry.timer = nil
         guard let timeout = entry.connection.timeout else { return }
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + .milliseconds(Int(timeout.components.seconds * 1000 + timeout.components.attoseconds / 1_000_000_000_000_000)))
+        let (seconds, attoseconds) = timeout.components
+        let nanoseconds = Int(seconds) * 1_000_000_000 + Int(attoseconds / 1_000_000_000)
+        timer.schedule(deadline: .now() + .nanoseconds(max(0, nanoseconds)))
         let key = ObjectIdentifier(entry)
         timer.setEventHandler { [weak self] in
             guard let self, let entry = self.entries[key] else { return }
@@ -285,6 +262,7 @@ public final class QuicListener: @unchecked Sendable {
         guard let entry = entries.removeValue(forKey: key) else { return }
         entry.timer?.cancel()
         for id in entry.ids where byID[id] == key { byID[id] = nil }
+        releaseInitialID(of: entry, key: key)
         for port in ports.values where port.owner == key { close(port) }
     }
 }

@@ -54,12 +54,10 @@ extension HostServer {
         start(peer, address: address, tunnel: nil, relayed: relayed)
     }
 
-    /// This Mac's own addresses, as ICE host candidates: private ones, the way back to the LAN for a session on the relay (most routers will not loop the public address back), and global IPv6 ones, which need no NAT punched.
-    /// Sent only once the session is authorized: a stranger through the relay has no business knowing this network's layout.
-    /// This Mac's own addresses, and the router's forward to it after the global IPv6 ones, where a punched IPv4 path ranks.
+    /// This Mac's own addresses (private, global IPv6, Tailscale) on the listener's port, then the router's forward if there is one, at most eight in all.
     func currentCandidates() -> [String]? {
         guard let port = quicListener?.localPort else { return nil }
-        return HostCandidates.current(port: port, includeLocal: true) + [quicPortMapping.mapped].compactMap { $0 }
+        return HostCandidates.current(port: port, includeLocal: true, forward: quicPortMapping.mapped)
     }
 
     func announceCandidates(on link: QuicFrameLink) {
@@ -69,7 +67,6 @@ extension HostServer {
         link.send(Frame(kind: .directCandidates, payload: payload))
     }
 
-    /// This Mac's network changed: every authorized session hears its new addresses, which replace the old ones.
     /// From a session's periodic recheck: only a changed list is worth sending, and every session hears it.
     func announceCandidatesIfChanged() {
         guard let current = currentCandidates(), current != lastAnnouncedCandidates else { return }
@@ -77,6 +74,7 @@ extension HostServer {
         announceCandidatesAgain()
     }
 
+    /// This Mac's network changed: every authorized session hears its new addresses, which replace the old ones. A stranger through the relay has no business knowing this network's layout.
     func announceCandidatesAgain() {
         for peer in quicPeers.values.compactMap(\.peer) where connections.isAuthorized(key: peer.peerPublicKey) {
             if let link = peer.quic { announceCandidates(on: link) }

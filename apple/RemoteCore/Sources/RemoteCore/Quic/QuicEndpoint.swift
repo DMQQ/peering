@@ -235,12 +235,13 @@ public final class QuicEndpoint: @unchecked Sendable {
             connection = accepted
             quicLog.notice("a peer arrived from \(from.description, privacy: .public)")
         }
+        guard let receipt = connection?.receive(packet, from: from, to: local), receipt != .refused else { return false }
+        // Only a packet quiche counted is hearing the peer; junk, knocks and forgeries must not keep a dead path looking alive. An unread one still returns true: a stateless reset closes the connection without counting a packet.
+        guard receipt == .taken else { return true }
         if from != relay?.address, from != lastStranger, connection?.isEstablished == true {
             lastStranger = from
             quicLog.notice("a packet from \(from.description, privacy: .public), not the relay")
         }
-        // Only a packet quiche accepted counts as hearing the peer: junk with a readable connection id would otherwise keep a dead path looking alive.
-        guard connection?.receive(packet, from: from, to: local) == true else { return false }
         lastHeard = .now
         if from == relay?.address { lastHeardFromRelay = .now } else { lastHeardFromElsewhere = .now }
         return true

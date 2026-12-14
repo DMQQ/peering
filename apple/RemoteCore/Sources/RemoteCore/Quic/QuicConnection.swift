@@ -91,9 +91,19 @@ public final class QuicConnection: @unchecked Sendable {
 
     // MARK: - Packets
 
-    /// Hands one received packet to quiche. Returns false for a packet it refused (not this connection's, damaged, forged): nothing about the path may be learned from one, since the ids in its header are readable by anyone on the path.
+    /// What quiche made of one datagram.
+    public enum Receipt: Sendable {
+        /// quiche returned an error: not this connection's, or a first packet that is not a valid Initial.
+        case refused
+        /// quiche returned success but counted no packet. It drops anything it cannot parse or decrypt that way, so a forged packet carrying a real id lands here, as does a stateless reset.
+        case unread
+        /// A packet that decrypted and was processed. Only this may teach anything about the path.
+        case taken
+    }
+
+    /// Hands one received packet to quiche. Ids in a packet header are readable by anyone on the path, so only `.taken` shows the peer is there.
     @discardableResult
-    public func receive(_ packet: Data, from: QuicAddress, to: QuicAddress) -> Bool {
+    public func receive(_ packet: Data, from: QuicAddress, to: QuicAddress) -> Receipt {
         var bytes = [UInt8](packet)
         return lock.withLock {
             var from = from
@@ -103,7 +113,12 @@ public final class QuicConnection: @unchecked Sendable {
                     fromStorage.withMemoryRebound(to: sockaddr.self, capacity: 1) { fromPointer in
                         toStorage.withMemoryRebound(to: sockaddr.self, capacity: 1) { toPointer in
                             var info = quiche_recv_info(from: fromPointer, from_len: from.length, to: toPointer, to_len: to.length)
-                            return quiche_conn_recv(connection, &bytes, bytes.count, &info) >= 0
+                            var before = quiche_stats()
+                            quiche_conn_stats(connection, &before)
+                            guard quiche_conn_recv(connection, &bytes, bytes.count, &info) >= 0 else { return .refused }
+                            var after = quiche_stats()
+                            quiche_conn_stats(connection, &after)
+                            return after.recv > before.recv ? .taken : .unread
                         }
                     }
                 }
@@ -134,8 +149,8 @@ public final class QuicConnection: @unchecked Sendable {
 
     /// When quiche next needs ``onTimeout()``, or nil when it needs nothing.
     public var timeout: Duration? {
-        let milliseconds = lock.withLock { quiche_conn_timeout_as_millis(connection) }
-        return milliseconds == UInt64.max ? nil : .milliseconds(Int64(milliseconds))
+        let nanoseconds = lock.withLock { quiche_conn_timeout_as_nanos(connection) }
+        return nanoseconds == UInt64.max ? nil : .nanoseconds(Int64(min(nanoseconds, UInt64(Int64.max))))
     }
 
     public func onTimeout() {

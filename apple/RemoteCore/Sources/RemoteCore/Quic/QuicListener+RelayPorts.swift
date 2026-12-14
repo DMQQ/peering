@@ -17,8 +17,8 @@ extension QuicListener {
                 // IPv6 from the listener's own socket: the phone checks this Mac's announced address, whose port is that socket's, and the firewall admits only the pair the knock went out on.
                 // From each of this Mac's addresses: the phone checks every one announced, and each needs its own opening.
                 if QuicDirectPathPolicy.isNativeIPv6(address) {
-                    if ownIPv6.isEmpty { write(Data([0]), to: address, through: fd) }
-                    for source in ownIPv6 { write(Data([0]), to: address, from: source, through: fd) }
+                    if ownIPv6.addresses.isEmpty { write(Data([0]), to: address, through: fd) }
+                    for source in ownIPv6.addresses { write(Data([0]), to: address, from: source, through: fd) }
                     entry.replyVia[address] = nil
                     return
                 }
@@ -74,7 +74,7 @@ extension QuicListener {
 
     /// Drops handshakes past their deadline, keeps a port's relay route alive while its connection uses it, and closes ports nobody came to or that have fallen out of use.
     func tendPorts(now: ContinuousClock.Instant = .now) {
-        ownIPv6 = HostCandidates.globalIPv6Addresses()
+        ownIPv6.refresh(now: now)
         for (key, entry) in entries where entry.isHalfOpen && now - entry.opened > Self.handshakeDeadline {
             remove(key)
             entry.link.closed()
