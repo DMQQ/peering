@@ -30,8 +30,7 @@ public enum AgentNotificationText {
             AgentTurnDigest.detail(editedFiles: 0, duration: duration, words: words).map { "\(recap) · \($0)" } ?? recap
         } ?? AgentTurnDigest.detail(editedFiles: editedFiles, duration: duration, words: words)
         let headline: String
-        if let lastReply, !lastReply.isEmpty {
-            let firstLine = lastReply.split(separator: "\n").first.map(String.init) ?? lastReply
+        if let firstLine = lastReply?.split(whereSeparator: \.isNewline).first(where: { !$0.allSatisfy(\.isWhitespace) }) {
             headline = String(firstLine.prefix(140))
         } else {
             headline = words.turn(outcome)
