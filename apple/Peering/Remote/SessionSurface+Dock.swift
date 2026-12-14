@@ -110,12 +110,12 @@ extension SessionSurface {
         let grid = canvasSize.width * ChromeMetrics.dockWidthFraction - 2 * ChromeMetrics.railSidePadding
         let fit = ChromeCapacity.columns(gridWidth: grid, cellWidth: ChromeMetrics.dockCellWidth, atLeast: ChromeMetrics.dockColumns)
         // No wider than the controls there are, or they would huddle at one end of a wide dock.
-        return max(ChromeMetrics.dockColumns, min(fit, DockControl.portrait.count))
+        return max(ChromeMetrics.dockColumns, min(fit, DockControl.portraitCore.count))
     }
 
     var dockSheets: [DockSheet] {
         let capacity = dockColumnCount
-        let controls = DockControl.portrait.chunked(into: capacity).enumerated().map { index, chunk in
+        let controls = DockControl.portrait(columns: capacity).chunked(into: capacity).enumerated().map { index, chunk in
             DockSheet(id: "controls-\(index)", controls: chunk, edits: [])
         }
         // The app on screen gets the second place: the first sheet never moves, and what the app
@@ -167,6 +167,8 @@ extension SessionSurface {
         case .files: filesButton
         case .escape: escapeButton
         case .tab: tabButton
+        case .spotlight: spotlightButton
+        case .missionControl: missionControlButton
         case .up: RailButton(icon: "chevron.up", label: "Up") { sendKey(keyCode: 126) }
         case .down: RailButton(icon: "chevron.down", label: String(localized: "Down")) { sendKey(keyCode: 125) }
         case .left: RailButton(icon: "chevron.left", label: String(localized: "Left")) { sendKey(keyCode: 123) }

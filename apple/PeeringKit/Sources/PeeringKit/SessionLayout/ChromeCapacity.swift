@@ -8,6 +8,13 @@ public enum ChromeCapacity {
         return max(atLeast, Int(gridWidth / cellWidth))
     }
 
+    /// How many spare controls close the gap a last page would otherwise show, so a dock of any width pages in full rows.
+    public static func fillers(toCompletePagesOf columns: Int, fixed: Int, available: Int) -> Int {
+        guard columns > 0, fixed >= 0 else { return 0 }
+        let holes = (columns - fixed % columns) % columns
+        return min(holes, max(0, available))
+    }
+
     /// Whole buttons a column of this height holds, between its own top and bottom padding.
     public static func rows(height: CGFloat, buttonHeight: CGFloat, gap: CGFloat, padding: CGFloat) -> Int {
         let room = height - 2 * padding + gap
