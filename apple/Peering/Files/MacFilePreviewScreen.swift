@@ -42,8 +42,9 @@ struct MacFilePreviewScreen: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         // The scope first, as the folder page does: the Mac keeps one only for the connection that made it, so after a reconnect a read sent without it is never answered.
         // A read that has not finished after a few seconds is asked for again, up to twice, since a lost request looks exactly like a slow one.
-        .task(id: path) {
-            guard let id = model.browserID else { return }
+        // Keyed on readiness too: a read sent over a connection that then dropped is never answered, so coming back from the background asks again.
+        .task(id: PreviewRequest(path: path, isReady: model.phase == .ready, session: model.browserID)) {
+            guard model.phase == .ready, let id = model.browserID else { return }
             if let shown = model.filePreview, shown.terminalID == id, shown.path == path, shown.isComplete { return }
             for _ in 0..<3 {
                 model.openFileScope()
@@ -60,6 +61,12 @@ struct MacFilePreviewScreen: View {
             retainedSession = nil
         }
     }
+}
+
+private struct PreviewRequest: Equatable {
+    let path: String
+    let isReady: Bool
+    let session: UUID?
 }
 
 /// The Download button and the share sheet it ends in, for a preview opened from the Get file sheet.

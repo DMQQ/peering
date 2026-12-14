@@ -205,12 +205,14 @@ struct FilePreviewPanel: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if preview.kind == .pdf {
                 RemotePDFView(data: preview.data, identity: preview.path)
+                    .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
             } else {
                 RemoteImageView(
                     data: preview.data,
                     kind: preview.kind,
                     identity: preview.path
                 )
+                .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
             }
         } else {
             reader
