@@ -42,7 +42,7 @@ internal fun ConnectingCoverHost(
 
     LaunchedEffect(active) {
         delay(ConnectingCover.SLOW_AFTER_MS)
-        slow = true
+        slow = ConnectingCover.isSlow(SystemClock.elapsedRealtime() - startedAt)
     }
     LaunchedEffect(reached, failed, phase == SessionPhase.Ended) {
         if (phase == SessionPhase.Ended) {
@@ -59,7 +59,6 @@ internal fun ConnectingCoverHost(
         flash.animateTo(0f, tween(FLASH_OUT_MS))
         delay((ConnectingCover.FINISH_MS - FLASH_IN_MS - FLASH_OUT_MS).coerceAtLeast(0L))
         covering = false
-        delay(FADE_MS.toLong())
         active.coverFinished = true
     }
 

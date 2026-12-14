@@ -1,5 +1,8 @@
 package pl.dmq.peering.ui.wiring
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Job
 import pl.dmq.peering.platform.net.UdpLane
 import pl.dmq.peering.session.controller.ConnectTarget
@@ -15,7 +18,7 @@ internal class ActiveSession(
     private val foregroundWatch: Job? = null,
 ) {
     /** Set once the connecting stage has played for this session, so reopening its screen does not cover a running picture again. */
-    var coverFinished = false
+    var coverFinished by mutableStateOf(false)
 
     fun close() {
         controller.disconnect()
