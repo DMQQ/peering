@@ -9,6 +9,7 @@
     <string name="received_failed">Die Datei konnte nicht geladen werden.</string>
     <string name="received_unavailable">Dieser Computer kann gerade keine Dateien senden.</string>
     <string name="received_destination_failed">Auf diesem Telefon ist kein Platz f\u00fcr die Datei.</string>
+    <string name="received_busy">Ein anderer Download l\u00e4uft. Versuche es erneut, wenn er fertig ist.</string>
     <string name="received_no_app">Keine App kann diese Datei \u00f6ffnen.</string>
     <string name="received_share_title">Sichern oder teilen</string>
     <string name="received_not_now">Nicht jetzt</string>

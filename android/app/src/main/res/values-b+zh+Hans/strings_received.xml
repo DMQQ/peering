@@ -9,6 +9,7 @@
     <string name="received_failed">\u65e0\u6cd5\u83b7\u53d6\u8be5\u6587\u4ef6\u3002</string>
     <string name="received_unavailable">\u8fd9\u53f0\u7535\u8111\u73b0\u5728\u65e0\u6cd5\u53d1\u9001\u6587\u4ef6\u3002</string>
     <string name="received_destination_failed">\u8fd9\u90e8\u624b\u673a\u4e0a\u6ca1\u6709\u7a7a\u95f4\u4fdd\u5b58\u8be5\u6587\u4ef6\u3002</string>
+    <string name="received_busy">正在进行另一项下载。完成后再试一次。</string>
     <string name="received_no_app">\u6ca1\u6709\u5e94\u7528\u53ef\u4ee5\u6253\u5f00\u8fd9\u4e2a\u6587\u4ef6\u3002</string>
     <string name="received_share_title">\u4fdd\u5b58\u6216\u5206\u4eab</string>
     <string name="received_not_now">\u4ee5\u540e\u518d\u8bf4</string>

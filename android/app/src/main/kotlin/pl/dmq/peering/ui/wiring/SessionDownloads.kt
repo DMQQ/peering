@@ -18,6 +18,7 @@ import pl.dmq.peering.session.files.FileTransfer
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -42,6 +43,16 @@ internal class SessionDownloads : DownloadWriter {
 
     /** True once a finished download did not match the Mac's checksum and was discarded. */
     val corrupt: StateFlow<Boolean> = mutableCorrupt.asStateFlow()
+
+    private val offerFetching = AtomicBoolean(false)
+
+    /** Reserves the one download slot for a file the computer offered; false when that fetch is already under way. */
+    fun claimForOffer(): Boolean = offerFetching.compareAndSet(false, true)
+
+    fun releaseOffer() = offerFetching.set(false)
+
+    /** Whether a file the computer offered is being fetched, so the Files panel starts nothing beside it. */
+    val isFetchingOffer: Boolean get() = offerFetching.get()
 
     /** Routes the next download's bytes to [sink]. Call it before the request for the download is sent. */
     fun begin(sink: DownloadSink) {
@@ -70,6 +81,16 @@ internal class SessionDownloads : DownloadWriter {
 
     fun commit(expectedMd5: String? = null) {
         submit { settle { complete(expectedMd5) } }
+    }
+
+    /** Commits the finished download and returns once its checksum has been judged, so [corrupt] and [destinationFailed] are final. */
+    suspend fun commitAndAwait(expectedMd5: String?) {
+        val done = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val queued = submit {
+            settle { complete(expectedMd5) }
+            done.complete(Unit)
+        }
+        if (queued) done.await()
     }
 
     fun discard() {

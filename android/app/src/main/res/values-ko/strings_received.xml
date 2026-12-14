@@ -9,6 +9,7 @@
     <string name="received_failed">\ud30c\uc77c\uc744 \uac00\uc838\uc624\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4.</string>
     <string name="received_unavailable">\uc774 \ceec\ud4e8\ud130\ub294 \uc9c0\uae08 \ud30c\uc77c\uc744 \ubcf4\ub0bc \uc218 \uc5c6\uc2b5\ub2c8\ub2e4.</string>
     <string name="received_destination_failed">\uc774 \ud734\ub300\ud3f0\uc5d0 \ud30c\uc77c\uc744 \ub458 \uacf5\uac04\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.</string>
+    <string name="received_busy">다른 다운로드가 진행 중입니다. 끝난 뒤에 다시 시도하세요.</string>
     <string name="received_no_app">\uc774 \ud30c\uc77c\uc744 \uc5f4 \uc218 \uc788\ub294 \uc571\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.</string>
     <string name="received_share_title">\uc800\uc7a5 \ub610\ub294 \uacf5\uc720</string>
     <string name="received_not_now">\ub098\uc911\uc5d0</string>

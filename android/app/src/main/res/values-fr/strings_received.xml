@@ -9,6 +9,7 @@
     <string name="received_failed">Le fichier n\u2019a pas pu \u00eatre r\u00e9cup\u00e9r\u00e9.</string>
     <string name="received_unavailable">Cet ordinateur ne peut pas envoyer de fichiers pour le moment.</string>
     <string name="received_destination_failed">Pas assez de place pour garder le fichier sur ce t\u00e9l\u00e9phone.</string>
+    <string name="received_busy">Un autre t\u00e9l\u00e9chargement est en cours. R\u00e9essayez lorsqu\u2019il sera termin\u00e9.</string>
     <string name="received_no_app">Aucune app ne peut ouvrir ce fichier.</string>
     <string name="received_share_title">Enregistrer ou partager</string>
     <string name="received_not_now">Plus tard</string>

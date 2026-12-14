@@ -17,6 +17,7 @@ import pl.dmq.peering.feature.files.GalleryStore
 import pl.dmq.peering.feature.files.InputChunks
 import pl.dmq.peering.feature.files.ShellActions
 import pl.dmq.peering.session.files.FileBrowser
+import pl.dmq.peering.session.files.FileTransfer
 import pl.dmq.peering.session.files.FileBrowserState
 import pl.dmq.peering.session.files.FileUpload
 import pl.dmq.peering.session.files.ShellPath
@@ -73,6 +74,7 @@ internal class SessionFileBrowsing(
 
     override fun download(path: String, destination: String, isFolder: Boolean) {
         val uri = Uri.parse(destination)
+        if (downloads.isFetchingOffer || browser.state.value.transfer is FileTransfer.Running) return refuse(uri, destinationFailed = false)
         val sink = try {
             SafDownloadSink.open(resolver, uri)
         } catch (failure: IOException) {
@@ -85,7 +87,7 @@ internal class SessionFileBrowsing(
     }
 
     /** A gallery item reserved for this download would otherwise stay pending. */
-    private fun refuse(uri: Uri) {
+    private fun refuse(uri: Uri, destinationFailed: Boolean = true) {
         if (GalleryStore.isGalleryItem(uri)) {
             try {
                 GalleryStore.remove(resolver, uri)
@@ -93,7 +95,7 @@ internal class SessionFileBrowsing(
                 DebugLog.w(TAG, { "deleting the unopened gallery item failed" }, failure)
             }
         }
-        downloads.refuse()
+        if (destinationFailed) downloads.refuse()
     }
 
     override fun cancelDownload() {

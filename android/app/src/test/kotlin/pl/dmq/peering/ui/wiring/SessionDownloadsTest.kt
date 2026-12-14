@@ -2,6 +2,8 @@ package pl.dmq.peering.ui.wiring
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import pl.dmq.peering.feature.files.DownloadSink
 import java.io.IOException
@@ -47,5 +49,60 @@ class SessionDownloadsTest {
         downloads.discard()
         downloads.begin(ThrowingSink(SecurityException()))
         assertEquals(0, downloads.backlog)
+    }
+
+    private class RecordingSink : DownloadSink {
+        var committed = false
+        var discarded = false
+
+        override fun write(bytes: ByteArray) = Unit
+
+        override fun commit() {
+            committed = true
+        }
+
+        override fun discard() {
+            discarded = true
+        }
+    }
+
+    @Test
+    fun aChecksumThatDoesNotMatchIsJudgedByTheTimeCommitAndAwaitReturns() = runTest {
+        val downloads = SessionDownloads()
+        val sink = RecordingSink()
+        downloads.begin(sink)
+        downloads.writeRange(0, byteArrayOf(1, 2, 3))
+
+        downloads.commitAndAwait("00000000000000000000000000000000")
+
+        assertTrue(downloads.corrupt.value)
+        assertTrue(sink.discarded)
+        assertFalse(sink.committed)
+        downloads.close()
+    }
+
+    @Test
+    fun aMatchingChecksumIsCommittedByTheTimeCommitAndAwaitReturns() = runTest {
+        val downloads = SessionDownloads()
+        val sink = RecordingSink()
+        downloads.begin(sink)
+
+        downloads.commitAndAwait(null)
+
+        assertTrue(sink.committed)
+        assertFalse(downloads.corrupt.value)
+        downloads.close()
+    }
+
+    @Test
+    fun theSlotForAnOfferedFileIsHeldByOneFetchUntilItIsReleased() {
+        val downloads = SessionDownloads()
+
+        assertTrue(downloads.claimForOffer())
+        assertTrue(downloads.isFetchingOffer)
+        assertFalse(downloads.claimForOffer())
+        downloads.releaseOffer()
+        assertFalse(downloads.isFetchingOffer)
+        downloads.close()
     }
 }

@@ -9,6 +9,7 @@
     <string name="received_failed">No se pudo descargar el archivo.</string>
     <string name="received_unavailable">Este ordenador no puede enviar archivos ahora.</string>
     <string name="received_destination_failed">No hay espacio para guardar el archivo en este tel\u00e9fono.</string>
+    <string name="received_busy">Hay otra descarga en curso. Vuelve a intentarlo cuando termine.</string>
     <string name="received_no_app">Ninguna app puede abrir este archivo.</string>
     <string name="received_share_title">Guardar o compartir</string>
     <string name="received_not_now">Ahora no</string>

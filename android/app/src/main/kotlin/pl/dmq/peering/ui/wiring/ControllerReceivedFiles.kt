@@ -15,6 +15,7 @@ import pl.dmq.peering.feature.files.FileShare
 import pl.dmq.peering.feature.files.MimeTypes
 import pl.dmq.peering.feature.files.ReceivedFilesPort
 import pl.dmq.peering.session.controller.SessionController
+import pl.dmq.peering.session.files.FileBrowser
 import pl.dmq.peering.session.files.FileTransfer
 import pl.dmq.peering.wire.FileOffer
 import java.io.File
@@ -32,6 +33,15 @@ internal class ControllerReceivedFiles(
 
     override suspend fun fetchAndShare(offer: FileOffer): String? {
         val browser = controller.files ?: return context.getString(R.string.received_unavailable)
+        if (browser.state.value.transfer is FileTransfer.Running || !downloads.claimForOffer()) return context.getString(R.string.received_busy)
+        try {
+            return fetch(browser, offer)
+        } finally {
+            downloads.releaseOffer()
+        }
+    }
+
+    private suspend fun fetch(browser: FileBrowser, offer: FileOffer): String? {
         val name = if (offer.isFolder) "${offer.name}.zip" else offer.name
         val target = FileShare.receivedFile(context, offer.id, name)
         try {
@@ -42,8 +52,8 @@ internal class ControllerReceivedFiles(
         val before = browser.state.value.transfer
         if (offer.isFolder) browser.downloadFolder(offer.path) else browser.download(offer.path)
         try {
-            val ended = browser.state.map { it.transfer }.first { it !== before && (it is FileTransfer.Finished || it is FileTransfer.Failed) }
-            downloads.settled()
+            val ended = browser.state.map { it.transfer }.first { OfferTransfer.ends(it, before, offer.path) }
+            if (ended is FileTransfer.Finished) downloads.commitAndAwait(ended.expectedMd5) else downloads.settled()
             if (ended is FileTransfer.Failed || downloads.destinationFailed.value || downloads.corrupt.value) return discard(target)
         } catch (cancelled: CancellationException) {
             discard(target)
