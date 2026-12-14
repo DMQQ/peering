@@ -26,14 +26,14 @@ public enum InteractionMode: CaseIterable, Identifiable, RawRepresentable {
 
     public var label: String {
         switch self {
-        case .control: return String(localized: "Control & zoom")
-        case .observe: return String(localized: "Observe")
+        case .control: return String(localized: "Control")
+        case .observe: return String(localized: "View only")
         }
     }
 
     public var symbol: String {
         switch self {
-        case .control: return "hand.point.up.left"
+        case .control: return "cursorarrow"
         case .observe: return "eye"
         }
     }

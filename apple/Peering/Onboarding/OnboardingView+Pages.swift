@@ -10,7 +10,7 @@ extension OnboardingView {
             title: String(localized: "Your Mac, under your fingers"),
             body: """
                 Tap, type, scroll, zoom, use shortcuts, or steer the pointer with the joystick. \
-                Switch to Observe whenever you only want to look.
+                Switch to View only when you just want to watch.
                 """
         ),
         Page(

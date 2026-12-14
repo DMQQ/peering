@@ -38,7 +38,7 @@ extension SettingsTab {
     @ViewBuilder private var controlsPictureRows: some View {
         Controls.picker(String(localized: "Interaction"), systemImage: "hand.point.up.left", selection: $interactionMode) {
             ForEach(InteractionMode.allCases) { mode in
-                Text(mode == .control ? "Control" : "Observe").tag(mode)
+                Text(mode.label).tag(mode)
             }
         }
 
