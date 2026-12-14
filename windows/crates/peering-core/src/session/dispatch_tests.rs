@@ -216,6 +216,17 @@ fn a_path_ping_is_answered_with_a_path_pong_echoing_its_payload() {
 }
 
 #[test]
+fn a_path_ping_with_a_large_payload_is_not_answered() {
+    let mut input = RecordingInput::default();
+    let mut source = RecordingSource::default();
+    let mut ctx = DispatchContext { observe_mode: false, transform: transform(), input: &mut input, source: &mut source };
+    let at_limit = Frame::new(MessageKind::PathPing, vec![b'x'; 1024]);
+    assert!(matches!(on_ready_frame(&at_limit, &mut ctx), ReadyOutcome::Reply(_)));
+    let past = Frame::new(MessageKind::PathPing, vec![b'x'; 1025]);
+    assert_eq!(on_ready_frame(&past, &mut ctx), ReadyOutcome::Unhandled(MessageKind::PathPing));
+}
+
+#[test]
 fn other_kinds_are_left_unhandled_rather_than_closing_the_session() {
     let mut input = RecordingInput::default();
     let mut source = RecordingSource::default();

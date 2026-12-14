@@ -12,6 +12,9 @@ use super::liveness::{path_pong_for, pong_for};
 use crate::ports::input::{InputSink, TransformSnapshot};
 
 /// The most a command put back together from chunks may be.
+/// A path ping carries a small sequence number; a larger one is not answered, so it cannot be used to make this host send
+/// back as much as it was sent.
+const MAX_PATH_PING_PAYLOAD: usize = 1024;
 const MAX_ASSEMBLED_COMMAND: usize = 12 * 1024 * 1024;
 
 /// Capture and encoder controls the host performs. `None` for a quality value means keep the current one.
@@ -86,7 +89,8 @@ pub fn on_ready_frame(frame: &Frame, ctx: &mut DispatchContext<'_>) -> ReadyOutc
             Err(reason) => ReadyOutcome::Close(reason),
         },
         MessageKind::Ping => ReadyOutcome::Reply(pong_for(frame)),
-        MessageKind::PathPing => ReadyOutcome::Reply(path_pong_for(frame)),
+        MessageKind::PathPing if frame.payload.len() <= MAX_PATH_PING_PAYLOAD => ReadyOutcome::Reply(path_pong_for(frame)),
+        MessageKind::PathPing => ReadyOutcome::Unhandled(MessageKind::PathPing),
         MessageKind::Goodbye => ReadyOutcome::PeerLeft,
         other => ReadyOutcome::Unhandled(other),
     }
