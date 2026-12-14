@@ -75,7 +75,7 @@ fn the_advert_uses_the_device_id_as_host_name_and_the_host_port() {
     let advert = advert();
     assert_eq!(advert.host_name, "0f6b2c1e-8d4a-4b7e-9c3d-1a2b3c4d5e6f.local.");
     assert_eq!(advert.port, 51515);
-    assert_eq!(advert.txt.last().map(|(key, value)| (key.as_str(), value.as_str())), Some(("v", "20")));
+    assert_eq!(advert.txt.last().map(|(key, value)| (key.as_str(), value.as_str())), Some(("v", "21")));
 }
 
 #[test]

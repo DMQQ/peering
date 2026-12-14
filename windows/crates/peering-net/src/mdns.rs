@@ -8,7 +8,7 @@ use thiserror::Error;
 pub use registry::MdnsRegistry;
 
 pub const SERVICE_TYPE: &str = "_remotedesktop._tcp.local.";
-pub const ADVERTISED_VERSION: &str = "20";
+pub const ADVERTISED_VERSION: &str = "21";
 
 const MAX_INSTANCE_BYTES: usize = 63;
 const FALLBACK_INSTANCE_NAME: &str = "Peering";

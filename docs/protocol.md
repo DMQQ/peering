@@ -1,4 +1,4 @@
-# Peering wire protocol, version 20
+# Peering wire protocol, version 21
 
 This is the contract between a Peering client (phone), a Peering host (computer) and the relay. The
 Swift code in `apple/RemoteCore` is the reference implementation; where this document and that code
