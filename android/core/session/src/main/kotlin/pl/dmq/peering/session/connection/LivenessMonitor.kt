@@ -17,6 +17,14 @@ class LivenessMonitor(private val clock: Clock) {
     private val recentRoundTripsMillis = ArrayDeque<Double>()
     private var lastReplyAtSeconds: Double = clock.monotonicSeconds()
 
+    /** When a pong last arrived, or null before the first one: [ControlSilence] judges a session never answered by a different rule. */
+    var lastPongAtSeconds: Double? = null
+        private set
+
+    /** When silence last started counting afresh, after the phone was away or the app was frozen; null before. */
+    var restartedAtSeconds: Double? = null
+        private set
+
     fun nextPing(): Frame {
         val ping = ledger.record(clock.monotonicSeconds())
         val payload = WireJson.encodeToString(PingPayload.serializer(), PingPayload(ping.sequence))
@@ -31,6 +39,7 @@ class LivenessMonitor(private val clock: Clock) {
         if (frame.kind != MessageKind.Pong) return null
         val now = clock.monotonicSeconds()
         lastReplyAtSeconds = now
+        lastPongAtSeconds = now
 
         val sequence = HandshakeFrames.decode(frame, PingPayload.serializer())?.sequence
         val ping = ledger.answered(sequence) ?: return null
@@ -51,6 +60,7 @@ class LivenessMonitor(private val clock: Clock) {
     /** Counts the silence from now, for a phone that was away and could not have heard anything. */
     fun resetSilence() {
         lastReplyAtSeconds = clock.monotonicSeconds()
+        restartedAtSeconds = lastReplyAtSeconds
     }
 
     fun silenceSeconds(nowSeconds: Double): Double = nowSeconds - lastReplyAtSeconds

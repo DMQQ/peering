@@ -6,8 +6,8 @@ import org.junit.Test
 
 class SilencePolicyTest {
     @Test
-    fun theForegroundKeepsTheTightLimit() {
-        assertEquals(3.0, SilencePolicy.limitSeconds(backgrounded = false), 0.0)
+    fun theForegroundLimitIsTheControlSilenceDefault() {
+        assertEquals(6.0, SilencePolicy.limitSeconds(backgrounded = false), 0.0)
     }
 
     @Test

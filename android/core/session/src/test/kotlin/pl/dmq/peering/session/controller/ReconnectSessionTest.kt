@@ -29,7 +29,7 @@ class ReconnectSessionTest {
         settle()
         rig.controller.chooseSource(CaptureSource.Display(7))
 
-        advanceTimeBy(3_000)
+        advanceTimeBy(6_000)
         runCurrent()
         assertEquals(1, mac.connections.size)
         advanceTimeBy(300)
@@ -55,7 +55,7 @@ class ReconnectSessionTest {
         rig.controller.setPictureEnabled(false)
         mac.answersPings = false
 
-        advanceTimeBy(3_300)
+        advanceTimeBy(6_300)
         runCurrent()
         mac.answersPings = true
         advanceTimeBy(500)
@@ -73,7 +73,7 @@ class ReconnectSessionTest {
         rig.controller.connect()
         settle()
         mac.answersPings = false
-        advanceTimeBy(3_300)
+        advanceTimeBy(6_300)
         runCurrent()
         assertEquals(SessionPhase.Reconnecting(1), rig.controller.state.value.phase)
 

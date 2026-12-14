@@ -55,7 +55,7 @@ class NetworkMoveTest {
 
         rig.hostAddress = ControllerRig.LAN_ADDRESS
         rig.mac.answersPings = false
-        advanceTimeBy(3_300)
+        advanceTimeBy(6_300)
         runCurrent()
         rig.mac.answersPings = true
         advanceTimeBy(5_000)
@@ -92,7 +92,7 @@ class NetworkMoveTest {
         rig.controller.connect()
         settle()
         rig.mac.answersPings = false
-        advanceTimeBy(3_300)
+        advanceTimeBy(6_300)
         runCurrent()
         rig.reachable = false
         advanceTimeBy(24_000)
@@ -105,7 +105,7 @@ class NetworkMoveTest {
 
         rig.mac.answersPings = false
         rig.reachable = false
-        advanceTimeBy(5_000)
+        advanceTimeBy(7_000)
         runCurrent()
 
         assertTrue(rig.controller.state.value.phase.toString(), rig.controller.state.value.phase is SessionPhase.Reconnecting)

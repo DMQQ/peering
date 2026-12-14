@@ -30,14 +30,14 @@ class ReturnProbeTest {
     }
 
     @Test
-    fun theSilenceCountedFromReturnIsJudgedByTheThreeSecondLimit() {
+    fun theSilenceCountedFromReturnIsJudgedByTheSixSecondLimit() {
         val liveness = LivenessMonitor(object : Clock {
             override fun monotonicSeconds() = 0.0
             override fun unixSeconds() = 0L
         })
         liveness.resetSilence()
 
-        assertFalse(liveness.isSilent(nowSeconds = 3.0, limitSeconds = SilencePolicy.limitSeconds(backgrounded = false)))
-        assertTrue(liveness.isSilent(nowSeconds = 3.1, limitSeconds = SilencePolicy.limitSeconds(backgrounded = false)))
+        assertFalse(liveness.isSilent(nowSeconds = 6.0, limitSeconds = SilencePolicy.limitSeconds(backgrounded = false)))
+        assertTrue(liveness.isSilent(nowSeconds = 6.1, limitSeconds = SilencePolicy.limitSeconds(backgrounded = false)))
     }
 }

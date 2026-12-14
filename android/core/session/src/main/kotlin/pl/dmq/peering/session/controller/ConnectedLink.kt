@@ -11,6 +11,7 @@ import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.clipboard.ClipboardImageFrames
 import pl.dmq.peering.session.clipboard.ClipboardPush
+import pl.dmq.peering.session.connection.ControlSilence
 import pl.dmq.peering.session.connection.LivenessMonitor
 import pl.dmq.peering.session.connection.SessionCommands
 import pl.dmq.peering.session.files.FileBrowser
@@ -75,6 +76,11 @@ internal class ConnectedLink(
 ) {
     private val liveness = LivenessMonitor(clock)
     private val configWatch = VideoConfigWatch()
+    private val foregroundSilence = ControlSilence(SilencePolicy.limitSeconds(backgrounded = false))
+    private val backgroundSilence = ControlSilence(SilencePolicy.limitSeconds(backgrounded = true))
+    private var previousCheckAtSeconds: Double? = null
+    @Volatile
+    private var lastPictureAtSeconds: Double? = null
     private val readyAtSeconds = clock.monotonicSeconds()
     val commands = SessionCommands(hello)
     private var firstPictureMarked = false
@@ -85,6 +91,7 @@ internal class ConnectedLink(
         }
         // Told once per picture that starts, not per frame: publishing copies the whole session state, and the tick publishes the rest within a quarter of a second.
         val first = !picture.hasSeenPicture
+        lastPictureAtSeconds = clock.monotonicSeconds()
         noteSeen()
         if (first) onPicture()
     }
@@ -176,6 +183,27 @@ internal class ConnectedLink(
     private fun requestKeyframe() {
         commands.send(SetVideoEnabled(false))?.let(writer::enqueue)
         commands.send(SetVideoEnabled(true))?.let(writer::enqueue)
+    }
+
+    /** Ends the link when the control channel has been quiet past what pictures and a move in progress excuse. */
+    private fun judgeSilence(ended: CompletableDeferred<LinkEnd>) {
+        val now = clock.monotonicSeconds()
+        val silence = if (backgrounded) backgroundSilence else foregroundSilence
+        val verdict = silence.judge(
+            isReady = true,
+            readyAt = readyAtSeconds,
+            lastReplyAt = liveness.lastPongAtSeconds,
+            restartedAt = liveness.restartedAtSeconds,
+            previousCheckAt = previousCheckAtSeconds,
+            lastPictureAt = lastPictureAtSeconds,
+            now = now,
+        )
+        previousCheckAtSeconds = now
+        when (verdict) {
+            ControlSilence.Verdict.Healthy -> Unit
+            ControlSilence.Verdict.ResumedFromFreeze -> liveness.resetSilence()
+            ControlSilence.Verdict.Expired -> ended.complete(LinkEnd.Lost)
+        }
     }
 
     /** Pausing and resuming the picture makes the host describe the stream again, and every shipped host answers it. */
@@ -277,7 +305,7 @@ internal class ConnectedLink(
                         ended.complete(LinkEnd.Lost)
                     }
                 }
-                if (liveness.isSilent(clock.monotonicSeconds(), SilencePolicy.limitSeconds(backgrounded))) ended.complete(LinkEnd.Lost)
+                judgeSilence(ended)
                 onTick()
             }
         }
