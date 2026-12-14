@@ -9,10 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import pl.dmq.peering.R
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.ui.wiring.ActiveSession
@@ -68,7 +72,12 @@ internal fun ConnectingCoverHost(
             ConnectingNotice(stringResource(R.string.connecting_slow), false, stringResource(R.string.connecting_give_up), onGiveUp)
         else -> null
     }
-    val wallpaper = LocalMacWallpapers.current.let { wallpapers -> active.target.hostId?.let(wallpapers::cached) }
+    val wallpapers = LocalMacWallpapers.current
+    val hostId = active.target.hostId
+    // Reading and decoding the picture is disk work, which must not run in composition on every frame of the flash.
+    val wallpaper by produceState<ImageBitmap?>(null, wallpapers, hostId) {
+        value = hostId?.let { withContext(Dispatchers.IO) { wallpapers.cached(it) } }
+    }
     AnimatedVisibility(visible = covering, exit = fadeOut(tween(FADE_MS))) {
         ConnectingSequence(reached, finishing, hostName, wallpaper, notice, flash.value)
     }
