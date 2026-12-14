@@ -175,7 +175,7 @@ extension TerminalSessionManager {
     }
 
     func push(session: Session, title: String, message: String) {
-        guard let token = PushTokenStore.shared.token(for: session.ownerClientID) else { return }
+        guard let token = pushableToken(for: session.ownerClientID) else { return }
         onPushNeeded?(token, title, message)
     }
 

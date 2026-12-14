@@ -38,9 +38,20 @@ final class TerminalSessionManager: @unchecked Sendable {
 
     /// The tokens of phones that are not looking at the app: no connection, or one that left the foreground.
     func allPushTokens() -> [String] {
-        PushTokenStore.shared.tokensByClient().compactMap { clientID, token in
+        let presence = presence
+        return PushTokenStore.shared.pushableTokens(presence: { presence?($0) ?? .gone }).compactMap { clientID, token in
             PushPolicy.shouldPush(presence: presence?(clientID) ?? .gone, hasToken: true) ? token : nil
         }
+    }
+
+    /// A phone's token if it may be pushed to at all: connected, or seen in the last day. See ``PushTokenBook``.
+    func pushableToken(for clientID: String) -> String? {
+        PushTokenStore.shared.pushableToken(for: clientID, presence: presence?(clientID) ?? .gone)
+    }
+
+    /// A phone's session began: its token is alive as long as it stays connected, and a day after it ends.
+    func connected(clientID: String) {
+        PushTokenStore.shared.seen(clientID: clientID)
     }
 
     /// Every token this Mac holds, whether or not the phone that gave it is connected.
@@ -238,6 +249,7 @@ final class TerminalSessionManager: @unchecked Sendable {
     }
 
     func disconnect(clientID: String) {
+        PushTokenStore.shared.seen(clientID: clientID)
         // An unfinished transfer cannot be resumed: the client that would claim it has gone.
         let abandoned = lock.withLock { () -> [PendingWrite] in
             let mine = writes.values.filter { $0.ownerClientID == clientID }

@@ -17,6 +17,13 @@ public enum PushPolicy {
         guard hasToken else { return false }
         return presence != .foreground
     }
+
+    /// Whether a phone's token may be used at all: the phone is connected, or was seen within ``PushTokenBook/silenceLimit``. A phone with no stamp is not reachable.
+    public static func mayReach(presence: PhonePresence, lastSeen: Date?, now: Date) -> Bool {
+        if presence != .gone { return true }
+        guard let lastSeen else { return false }
+        return now.timeIntervalSince(lastSeen) <= PushTokenBook.silenceLimit
+    }
 }
 
 /// The connections each phone has, and which of them left the foreground.

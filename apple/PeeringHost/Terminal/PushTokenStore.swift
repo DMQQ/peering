@@ -1,33 +1,53 @@
 import Foundation
+import PeeringKit
 
-/// The APNs tokens phones have registered with this Mac, kept across a restart of it.
+/// The APNs tokens phones have registered with this Mac, kept across a restart of it. The rules live in ``PushTokenBook``; this holds one and saves it.
 final class PushTokenStore: @unchecked Sendable {
     static let shared = PushTokenStore()
 
-    private static let key = "Peering.pushTokens"
+    private static let tokensKey = "Peering.pushTokens"
+    private static let lastSeenKey = "Peering.pushTokenLastSeen"
 
     private let lock = NSLock()
-    private var tokens: [String: String]
+    private var book: PushTokenBook
 
     init() {
-        tokens = Self.load()
+        let defaults = UserDefaults.standard
+        book = PushTokenBook(
+            tokensData: defaults.data(forKey: Self.tokensKey),
+            lastSeenData: defaults.data(forKey: Self.lastSeenKey),
+            now: Date()
+        )
+        // Saved at once so the day an unstamped token is given at first load does not restart at every launch.
+        Self.save(book)
     }
 
-    /// One phone's token, or `nil` for a phone that has never registered or has asked to be forgotten.
+    /// One phone's token whatever its age, or `nil` for a phone that has never registered or has asked to be forgotten. For unpairing, which must find a token that may no longer be pushable.
     func token(for clientID: String) -> String? {
-        lock.withLock { tokens[clientID] }
+        lock.withLock { book.token(for: clientID) }
     }
 
+    /// Every stored token, pushable or not.
     func tokensByClient() -> [String: String] {
-        lock.withLock { tokens }
+        lock.withLock { book.allTokens }
+    }
+
+    /// The only way a push site gets a token: `nil` for a phone that is neither connected nor seen in the last 24 hours.
+    func pushableToken(for clientID: String, presence: PhonePresence) -> String? {
+        lock.withLock { book.pushableToken(for: clientID, presence: presence, now: Date()) }
+    }
+
+    func pushableTokens(presence: (String) -> PhonePresence) -> [String: String] {
+        lock.withLock { book.pushableTokens(presence: presence, now: Date()) }
     }
 
     func set(_ token: String?, for clientID: String) {
-        let updated = lock.withLock { () -> [String: String] in
-            tokens[clientID] = token
-            return tokens
-        }
-        Self.save(updated)
+        update { $0.set(token, for: clientID, now: Date()) }
+    }
+
+    /// A phone's session began or ended.
+    func seen(clientID: String) {
+        update { $0.seen(clientID: clientID, now: Date()) }
     }
 
     func forget(clientID: String) {
@@ -35,22 +55,20 @@ final class PushTokenStore: @unchecked Sendable {
     }
 
     func forgetAll() {
-        let emptied = lock.withLock { () -> [String: String] in
-            tokens = [:]
-            return tokens
+        update { $0.forgetAll() }
+    }
+
+    private func update(_ change: (inout PushTokenBook) -> Void) {
+        let updated = lock.withLock { () -> PushTokenBook in
+            change(&book)
+            return book
         }
-        Self.save(emptied)
+        Self.save(updated)
     }
 
-    private static func load() -> [String: String] {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let decoded = try? JSONDecoder().decode([String: String].self, from: data)
-        else { return [:] }
-        return decoded
-    }
-
-    private static func save(_ tokens: [String: String]) {
-        guard let data = try? JSONEncoder().encode(tokens) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+    private static func save(_ book: PushTokenBook) {
+        let defaults = UserDefaults.standard
+        if let tokens = book.encodedTokens() { defaults.set(tokens, forKey: tokensKey) }
+        if let lastSeen = book.encodedLastSeen() { defaults.set(lastSeen, forKey: lastSeenKey) }
     }
 }

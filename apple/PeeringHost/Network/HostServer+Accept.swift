@@ -70,6 +70,7 @@ extension HostServer {
             handler(payload, done)
         }
         session.onTerminalRequest = bind(to: session) { server, session, request, sink in
+            if case .registerPushToken(let token) = request, token.isEmpty { server.activityPublisher.forget(clientID: session.clientID) }
             server.terminalManager.handle(clientID: session.clientID, request: request, sink: sink)
         }
         session.onBackPressure = bind(to: session) { server, session, backedUp in
@@ -118,6 +119,7 @@ extension HostServer {
         session.onAuthorized = bind(to: session) { server, session, controlPeer in
             server.evictRivals(of: session)
             server.presence.connected(clientID: session.clientID, session: session.sessionID)
+            server.terminalManager.connected(clientID: session.clientID)
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
             if let link = controlPeer.quic { server.announceCandidates(on: link) }
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
@@ -159,7 +161,7 @@ extension HostServer {
         presence.disconnected(clientID: session.clientID, session: session.sessionID)
         releaseHeldInput(of: session)
         if connections.authorizedCount(clientID: session.clientID) == 0 {
-            if session.isAuthorized {
+            if session.wasAuthorized {
                 activityPublisher.sessionEnded(clientID: session.clientID, byHost: session.closedByHost && !session.endedForSilence)
             }
             terminalManager.disconnect(clientID: session.clientID)

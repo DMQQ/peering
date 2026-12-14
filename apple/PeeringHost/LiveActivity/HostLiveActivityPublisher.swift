@@ -20,6 +20,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         var startedAt: Date?
         var viaRelay = false
         var phase = LiveActivityTruth.Phase.dropped
+        var lastSeen: Date?
         var timer: DispatchWorkItem?
     }
 
@@ -37,6 +38,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
     private let decisionsOnly: @Sendable (String) -> Bool
     private let send: Send
     private let flushTimeout: TimeInterval
+    private let clock: @Sendable () -> Date
 
     private var clients: [String: Client] = [:]
     private var directPathKind: PathKind?
@@ -51,6 +53,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         presence: @escaping @Sendable (String) -> PhonePresence,
         observedChats: @escaping @Sendable (String) -> [LiveActivityChatTracker.Observed],
         decisionsOnly: @escaping @Sendable (String) -> Bool = { _ in false },
+        clock: @escaping @Sendable () -> Date = { Date() },
         send: @escaping Send
     ) {
         self.hostID = hostID
@@ -58,6 +61,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         self.presence = presence
         self.observedChats = observedChats
         self.decisionsOnly = decisionsOnly
+        self.clock = clock
         self.send = send
     }
 
@@ -68,6 +72,7 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
             refresh(clientID) {
                 $0.phase = .active
                 $0.startedAt = Date()
+                $0.lastSeen = clock()
                 $0.viaRelay = viaRelay
             }
         }
@@ -76,8 +81,19 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
     /// `byHost` is a session this Mac ended (unpaired, stopped, reaped); anything else is a connection lost, which the card shows as dropped.
     func sessionEnded(clientID: String, byHost: Bool) {
         queue.async { [self] in
-            refresh(clientID) { $0.phase = byHost ? .ended : .dropped }
+            refresh(clientID) {
+                $0.phase = byHost ? .ended : .dropped
+                $0.lastSeen = clock()
+            }
             if byHost { clients[clientID] = nil }
+        }
+    }
+
+    /// The phone asked to be forgotten. Its start token would otherwise raise a new card, with an alert, for as long as this Mac runs.
+    func forget(clientID: String) {
+        queue.async { [self] in
+            clients[clientID]?.timer?.cancel()
+            clients[clientID] = nil
         }
     }
 
@@ -152,6 +168,11 @@ final class HostLiveActivityPublisher: @unchecked Sendable {
         client.timer = nil
         change(&client)
 
+        // The same limit an alert has: a phone gone for longer is pushed nothing, and one never seen is not kept.
+        guard PushPolicy.mayReach(presence: presence(clientID), lastSeen: client.lastSeen, now: clock()) else {
+            clients[clientID] = nil
+            return []
+        }
         if let until = suspendedUntil, ContinuousClock.now < until {
             clients[clientID] = client
             schedule(clientID, after: ContinuousClock.now.duration(to: until))

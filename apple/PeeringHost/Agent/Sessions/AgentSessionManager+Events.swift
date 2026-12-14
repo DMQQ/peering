@@ -28,8 +28,8 @@ extension AgentSessionManager {
 
     func append(_ payload: AgentStreamEvent.Payload, to session: AgentSession) {
         // Read before the lock: one lock order everywhere avoids deadlock with the token store.
-        let token = Self.mayPush(payload) ? PushTokenStore.shared.tokensByClient()[session.ownerClientID] : nil
         let phone = presence?(session.ownerClientID) ?? .gone
+        let token = Self.mayPush(payload) ? PushTokenStore.shared.pushableToken(for: session.ownerClientID, presence: phone) : nil
         let decisionsOnly = Self.mayPush(payload) && AgentAlertPreferences.shared.decisionsOnly(for: session.ownerClientID)
         let applied = lock.withLock {
             apply(payload, to: session, push: PushContext(token: token, presence: phone, decisionsOnly: decisionsOnly))
