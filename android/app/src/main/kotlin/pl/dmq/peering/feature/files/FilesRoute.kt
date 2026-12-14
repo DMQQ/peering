@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +49,15 @@ fun FilesRoute(
         if (online && open != null && (open.content is PreviewContent.Loading || open.content is PreviewContent.Failed)) port.preview(open.path)
     }
     FileLaunchers(list, preview)
+    // The Get file panel shares the browser's one preview slot with the Files tab, so leaving it must not leave a file open there.
+    if (picksToSave) {
+        DisposableEffect(port) {
+            onDispose {
+                peeker.dismiss()
+                preview.close()
+            }
+        }
+    }
     if (!picksToSave) ReportHubPage(HubTab.FILES, atRoot = previewUi == null)
 
     fun goBack() {
