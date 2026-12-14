@@ -40,6 +40,9 @@ sealed interface SessionEvent {
     data class HostFieldState(val state: FieldStatePayload) : SessionEvent
 
     /** The Mac offered the phone a file. */
+    /** Where the host says it can be reached on its own networks, each `host:port`. */
+    data class HostAddresses(val addresses: List<String>) : SessionEvent
+
     data class HostFileOffer(val offer: FileOffer) : SessionEvent
 
     /** The link must end with [end]. */

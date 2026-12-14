@@ -252,6 +252,7 @@ internal class LinkRunner(
         mark = recorder::mark,
         lanPeerKey = ports.pins.pin(hello.serverID) ?: route.transport.peerPublicKey(),
         acceptsFileOffers = ports.acceptsFileOffers,
+        onHostAddresses = { ports.hostAnnounced(hello.serverID, it) },
     )
 
     private companion object {

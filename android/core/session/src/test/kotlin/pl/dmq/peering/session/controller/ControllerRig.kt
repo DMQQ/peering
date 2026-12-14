@@ -61,6 +61,9 @@ class ControllerRig(
     /** The Tailscale addresses the controller reported reaching hosts at. */
     val reachedOnTailnet = mutableMapOf<String, PeerAddress>()
 
+    /** The addresses each host announced, as the controller reported them. */
+    val announced = mutableMapOf<String, List<String>>()
+
     /** What the phone knows now about the target it was given, as the app reads it at each dial. */
     var targetNow: (ConnectTarget) -> ConnectTarget = { it }
 
@@ -131,6 +134,7 @@ class ControllerRig(
         lanReached = { hostId, address -> reachedOnLan[hostId] = address },
         tailnetReached = { hostId, address -> reachedOnTailnet[hostId] = address },
         currentTarget = { given -> targetNow(given) },
+        hostAnnounced = { hostId, addresses -> announced[hostId] = addresses },
     )
 
     val controller = SessionController(scope, target, ports, history)

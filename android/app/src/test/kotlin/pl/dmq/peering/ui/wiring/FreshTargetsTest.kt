@@ -21,7 +21,8 @@ class FreshTargetsTest {
     private val tailnet = RememberedLanAddresses.tailnet(store)
     private var phone = PhoneNetwork.Unknown
     private var seen: PeerAddress? = null
-    private val fresh = FreshTargets({ seen }, lan, tailnet) { phone }
+    private val hotspot = RememberedLanAddresses.hotspot(store)
+    private val fresh = FreshTargets({ seen }, lan, tailnet, hotspot) { phone }
     private val tailnetAddress = PeerAddress("100.64.0.7", 51515)
 
     private fun began() = ConnectTarget.Paired("host", null, null, relayAllowed = true)
@@ -56,5 +57,16 @@ class FreshTargetsTest {
         val lanTarget = ConnectTarget.Lan(PeerAddress("192.168.1.9", 51515))
 
         assertSame(lanTarget, fresh.refresh(lanTarget))
+    }
+
+    @Test
+    fun aHotspotAddressTheMacAnnouncedIsDialledWhenThePhoneIsTheHotspot() {
+        val announced = PeerAddress("172.20.10.2", 51515)
+        hotspot.remember("host", announced)
+        phone = PhoneNetwork(onLocalNetwork = false, onTailnet = false, hotspotSubnets = listOfNotNull(Ipv4Subnet.of("172.20.10.1", 28)))
+
+        val target = fresh.refresh(began()) as ConnectTarget.Paired
+
+        assertEquals(announced, target.hotspot)
     }
 }

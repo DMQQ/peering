@@ -18,6 +18,7 @@ internal fun FeatureWiring.connectPaired(hostId: String) {
             devicePrefs.prefs.value.allowsRelay,
             phoneNetwork.current(),
             tailnetAddresses.addressOf(hostId),
+            hotspotAddresses.addressOf(hostId),
         ),
     )
 }
@@ -59,7 +60,7 @@ internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
 /** Dials a paired Mac over the one route the user chose. */
 internal fun FeatureWiring.connectPairedVia(hostId: String, via: ConnectVia) {
     val target = when (via) {
-        ConnectVia.Lan -> pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false, phone = phoneNetwork.current())
+        ConnectVia.Lan -> pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false, phone = phoneNetwork.current(), rememberedHotspot = hotspotAddresses.addressOf(hostId))
         ConnectVia.Relay -> ConnectTarget.Paired(hostId, null, null, relayAllowed = true)
     }
     holder.connect(target)

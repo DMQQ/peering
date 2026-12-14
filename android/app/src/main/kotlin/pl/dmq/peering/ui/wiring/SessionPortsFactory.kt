@@ -20,6 +20,7 @@ import pl.dmq.peering.session.controller.RelayPorts
 import pl.dmq.peering.session.controller.SessionController
 import pl.dmq.peering.session.controller.SessionPorts
 import pl.dmq.peering.session.history.SessionHistory
+import pl.dmq.peering.session.hosts.HostAddressBook
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.ports.VideoSink
 
@@ -32,12 +33,15 @@ internal class SessionPortsFactory(
     private val billing: Billing,
     private val lanAddresses: RememberedLanAddresses,
     private val tailnetAddresses: RememberedLanAddresses,
+    hotspotAddresses: RememberedLanAddresses,
     private val clipboardHistory: ClipboardHistory,
     private val onRelayRemainingSeconds: (Long) -> Unit,
     private val foreground: Flow<Boolean> = processForeground(),
     private val currentTarget: (ConnectTarget) -> ConnectTarget,
     private val deviceName: () -> String,
 ) : SessionOpener {
+    private val hostAddresses = HostAddressBook(tailnetAddresses, hotspotAddresses)
+
     override fun open(target: ConnectTarget, scope: CoroutineScope): ActiveSession {
         val lane = if (target.mayUseRelay()) UdpLane.bind() else null
         val relay = lane?.let { RelayPorts(sessions.newRelaySignalling(), it, onRelayRemainingSeconds, billing::entitlement) }
@@ -63,6 +67,7 @@ internal class SessionPortsFactory(
             },
             tailnetReached = tailnetAddresses::remember,
             currentTarget = currentTarget,
+            hostAnnounced = hostAddresses::record,
             clipboardHistory = clipboardHistory,
             readerContext = Dispatchers.Default,
             acceptsFileOffers = true,

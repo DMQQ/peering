@@ -12,6 +12,7 @@ internal class FreshTargets(
     private val discoveredAddress: (hostId: String) -> PeerAddress?,
     private val lanAddresses: RememberedLanAddresses,
     private val tailnetAddresses: RememberedLanAddresses,
+    private val hotspotAddresses: RememberedLanAddresses,
     private val phoneNetwork: () -> PhoneNetwork,
 ) {
     fun refresh(given: ConnectTarget): ConnectTarget {
@@ -23,6 +24,7 @@ internal class FreshTargets(
             given.relayAllowed,
             phoneNetwork(),
             tailnetAddresses.addressOf(given.hostId),
+            hotspotAddresses.addressOf(given.hostId),
         )
     }
 }

@@ -69,6 +69,7 @@ internal class ConnectedLink(
     lanPeerKey: ByteArray?,
     private val mark: (String) -> Unit = {},
     acceptsFileOffers: Boolean = false,
+    private val onHostAddresses: (List<String>) -> Unit = {},
 ) {
     private val liveness = LivenessMonitor(clock)
     private val pictureCount = AtomicLong()
@@ -285,6 +286,7 @@ internal class ConnectedLink(
                 tally.addSent(event.bytes.size)
             }
             is SessionEvent.Finish -> ended.complete(event.end)
+            is SessionEvent.HostAddresses -> onHostAddresses(event.addresses)
             else -> reports.apply(event)
         }
     }

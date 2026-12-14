@@ -117,4 +117,23 @@ class TailnetDialTest {
         assertTrue(rig.controlRoutes.size >= 2)
         assertEquals(ControlRoute.Direct(hotspot), rig.controlRoutes[1])
     }
+
+    @Test
+    fun anAnnouncementTheMacSendsReachesThePortsAndItsVersionsReachTheState() = runTest {
+        val mac = ScriptedMac(declare = { it.copy(hostAppVersion = "1.4.2", hostAppBuild = "88", hostSystemVersion = "26.1") })
+        val rig = ControllerRig(
+            backgroundScope,
+            testScheduler,
+            ConnectTarget.Lan(ControllerRig.LAN_ADDRESS, ScriptedPairingHost.HOST_ID),
+            mac,
+        )
+        rig.controller.connect()
+        settle()
+
+        mac.connections.single().deliver(pl.dmq.peering.wire.Frame(pl.dmq.peering.wire.MessageKind.DirectCandidates, """{"addresses":["100.64.0.7:51515"]}""".toByteArray()))
+        runCurrent()
+
+        assertEquals(listOf("100.64.0.7:51515"), rig.announced[ScriptedPairingHost.HOST_ID])
+        assertEquals(HostVersions("1.4.2", "88", "26.1"), rig.controller.state.value.hostVersions)
+    }
 }

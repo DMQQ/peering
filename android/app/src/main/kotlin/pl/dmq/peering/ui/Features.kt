@@ -100,6 +100,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val hostMacs = HostMacAddresses(PreferencesKeyValueStore(preferences, writes))
     val lanAddresses = RememberedLanAddresses(PreferencesKeyValueStore(preferences, writes))
     val tailnetAddresses = RememberedLanAddresses.tailnet(PreferencesKeyValueStore(preferences, writes))
+    val hotspotAddresses = RememberedLanAddresses.hotspot(PreferencesKeyValueStore(preferences, writes))
     val phoneNetwork = ConnectivityPhoneNetwork(graph.applicationContext)
     val aliases = HostAliases(PreferencesKeyValueStore(preferences, writes)) { graph.sessions.pins.hostIds().toSet() }
     val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs)
@@ -121,9 +122,10 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             billing,
             lanAddresses,
             tailnetAddresses,
+            hotspotAddresses,
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
-            currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, phoneNetwork::current)::refresh,
+            currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,
         scope,

@@ -15,12 +15,13 @@ internal fun pairedTarget(
     relayAllowed: Boolean,
     phone: PhoneNetwork = PhoneNetwork.Unknown,
     rememberedTailnet: PeerAddress? = null,
+    rememberedHotspot: PeerAddress? = null,
 ): ConnectTarget = ConnectTarget.Paired(
     hostId,
     discovered,
     remembered,
     relayAllowed = relayAllowed,
-    hotspot = phone.hotspotAddress(remembered),
+    hotspot = phone.hotspotAddress(rememberedHotspot ?: remembered),
     tailnet = rememberedTailnet.takeIf { phone.onTailnet },
     phoneOnLocalNetwork = phone.onLocalNetwork,
 )

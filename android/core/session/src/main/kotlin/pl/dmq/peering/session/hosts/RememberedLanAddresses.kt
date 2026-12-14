@@ -19,6 +19,14 @@ class RememberedLanAddresses(private val store: KeyValueStore, private val key: 
         store.write(key, (entries + (hostId to text)).entries.joinToString("\n") { "${it.key}$SEPARATOR${it.value}" })
     }
 
+    /** Drops what was kept for [hostId], so a network the host has left is not dialled again. */
+    @Synchronized
+    fun forget(hostId: String) {
+        val entries = read()
+        if (hostId !in entries) return
+        store.write(key, (entries - hostId).entries.joinToString("\n") { "${it.key}$SEPARATOR${it.value}" })
+    }
+
     private fun read(): Map<String, String> = store.read(key).orEmpty().lines()
         .mapNotNull { line -> line.split(SEPARATOR, limit = 2).takeIf { it.size == 2 } }
         .associate { it[0] to it[1] }
@@ -32,8 +40,11 @@ class RememberedLanAddresses(private val store: KeyValueStore, private val key: 
     companion object {
         private const val LAN_KEY = "remembered-lan-addresses"
         private const val TAILNET_KEY = "remembered-tailnet-addresses"
+        private const val HOTSPOT_KEY = "remembered-hotspot-addresses"
         private const val SEPARATOR = "|"
 
         fun tailnet(store: KeyValueStore) = RememberedLanAddresses(store, TAILNET_KEY)
+
+        fun hotspot(store: KeyValueStore) = RememberedLanAddresses(store, HOTSPOT_KEY)
     }
 }

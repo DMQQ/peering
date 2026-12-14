@@ -15,6 +15,7 @@ import pl.dmq.peering.wire.ChunkException
 import pl.dmq.peering.wire.ClipboardPayload
 import pl.dmq.peering.wire.MAX_CLIPBOARD_REASSEMBLED_BYTES
 import pl.dmq.peering.wire.VideoChunkReassembler
+import pl.dmq.peering.wire.DirectCandidates
 import pl.dmq.peering.wire.ErrorPayload
 import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
@@ -72,6 +73,8 @@ internal class FrameRouter(
         MessageKind.TextFocus -> HandshakeFrames.decode(frame, TextFocusPayload.serializer())?.let { listOf(SessionEvent.HostTextFocus(it)) }.orEmpty()
         MessageKind.FieldState -> HandshakeFrames.decode(frame, FieldStatePayload.serializer())?.let { listOf(SessionEvent.HostFieldState(it)) }.orEmpty()
         MessageKind.FileOffer -> onFileOffer(frame)
+        MessageKind.DirectCandidates ->
+            HandshakeFrames.decode(frame, DirectCandidates.serializer())?.let { listOf(SessionEvent.HostAddresses(it.addresses)) }.orEmpty()
         else -> emptyList()
     }
 

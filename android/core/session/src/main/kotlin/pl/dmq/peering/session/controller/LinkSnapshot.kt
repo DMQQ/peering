@@ -28,6 +28,7 @@ internal fun SessionUiState.showingLink(
     qualityCeiling = QualityCeiling.of(live.path, quality.unlimitedRelay(), quality.powerSaving()),
     directPath = live.directPathState,
     videoStream = live.videoStream,
+    hostVersions = HostVersions.of(live.hello),
     fileOffers = live.reports.fileOffers.offers,
 )
 

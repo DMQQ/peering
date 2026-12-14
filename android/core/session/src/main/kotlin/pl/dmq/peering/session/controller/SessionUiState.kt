@@ -43,6 +43,8 @@ data class SessionUiState(
     val handshaking: Boolean = false,
     /** Files the computer offered the phone and the person has not answered; empty unless the ports accept offers. */
     val fileOffers: List<FileOffer> = emptyList(),
+    /** The host's app, build and system versions from its hello, for support logs; null before the hello or for a host that sends none. */
+    val hostVersions: HostVersions? = null,
     /** The codec and size of the stream last configured, or null before the computer sent one. */
     val videoStream: VideoStreamConfig? = null,
 )
