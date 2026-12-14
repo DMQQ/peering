@@ -184,4 +184,30 @@ struct QuicRateGovernorTests {
         _ = governor.decide(swollen(95))
         #expect(governor.targetKbps > 8_000)
     }
+
+    @Test("a shared network's floor keeps a cut from starving the picture")
+    func sharedNetworkFloorHolds() {
+        var governor = QuicRateGovernor(startingKbps: 3_000, floorKbps: QuicRateGovernor.sharedNetworkFloorKbps)
+        for _ in 0..<3 { _ = governor.decide(reading()) }
+        for _ in 0..<6 { _ = governor.decide(reading(backlog: 400_000, delivered: 50_000, bandwidth: 50_000)) }
+        #expect(governor.targetKbps == QuicRateGovernor.sharedNetworkFloorKbps)
+    }
+
+    @Test("a round trip that stays swollen cannot pin the picture at the floor for good")
+    func swollenRoundTripIsProbed() {
+        var governor = warmedUp(400)
+        let swollen = QuicRateGovernor.Reading(
+            ceilingKbps: 20_000, backlogBytes: 0, deliveryRateBytesPerSecond: 0, bandwidthBytesPerSecond: 0,
+            roundTrip: .milliseconds(140), minimumRoundTrip: .milliseconds(11)
+        )
+        for _ in 0..<QuicRateGovernor.probeEveryDecisions * 3 { _ = governor.decide(swollen) }
+        #expect(governor.targetKbps > 400)
+    }
+
+    @Test("decisions are counted for the log of a held rate")
+    func decisionsAreCounted() {
+        var governor = QuicRateGovernor(startingKbps: 3_000)
+        for _ in 0..<5 { _ = governor.decide(reading()) }
+        #expect(governor.decisionCount == 5)
+    }
 }

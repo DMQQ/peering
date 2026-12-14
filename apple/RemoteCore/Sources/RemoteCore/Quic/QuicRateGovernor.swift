@@ -4,6 +4,8 @@ import Foundation
 public struct QuicRateGovernor: Sendable, Equatable {
     /// Low enough for a link that carries a few hundred kilobits: at 1 Mbit/s a relayed session through a congested network queued seconds of picture and was redialled in a loop.
     public static let floorKbps = 400
+    /// A path both devices share carries a desktop at this rate or better, so a cut there bottomed out at 400 kbps and left the picture smeared for a minute.
+    public static let sharedNetworkFloorKbps = 3_000
     /// Waiting datagrams worth more than this much sending time count as a queue.
     static let queueTolerance: Duration = .milliseconds(40)
     /// Fraction of the measured delivery rate the picture is allowed after a queue.
@@ -31,6 +33,8 @@ public struct QuicRateGovernor: Sendable, Equatable {
     static let kneeLifetimeDecisions = 40
     /// Growth per decision above the knee.
     static let cautiousClimb = 1.03
+    /// While the round trip stays swollen the climb is withheld, but a rate far below the ceiling is probed upward this often: a swollen reading that outlives the stream's own queue otherwise pins the picture at the floor.
+    static let probeEveryDecisions = 8
     private var decisions = 0
     private var previousQueueDelay: Duration = .zero
     private var risingDecisions = 0
@@ -38,11 +42,15 @@ public struct QuicRateGovernor: Sendable, Equatable {
     private var holdRemaining = 0
     private var kneeKbps: Int?
     private var decisionsSinceCut = 0
+    private var swollenHolds = 0
+    private let floorKbps: Int
 
     public private(set) var targetKbps: Int
+    public private(set) var decisionCount = 0
 
-    public init(startingKbps: Int) {
-        targetKbps = max(Self.floorKbps, startingKbps)
+    public init(startingKbps: Int, floorKbps: Int = QuicRateGovernor.floorKbps) {
+        self.floorKbps = floorKbps
+        targetKbps = max(floorKbps, startingKbps)
     }
 
     public struct Reading: Sendable {
@@ -67,10 +75,11 @@ public struct QuicRateGovernor: Sendable, Equatable {
 
     /// One decision. Returns the new target when it changed enough to be worth telling the encoder.
     public mutating func decide(_ reading: Reading) -> Int? {
-        let ceiling = max(Self.floorKbps, reading.ceilingKbps)
+        let ceiling = max(floorKbps, reading.ceilingKbps)
         let pathBytesPerSecond = max(reading.bandwidthBytesPerSecond, reading.deliveryRateBytesPerSecond)
         let tolerated = Double(pathBytesPerSecond) * Self.queueTolerance.seconds
         decisions += 1
+        decisionCount = decisions
         let backlogged = reading.backlogBytes > max(16_384, Int(tolerated))
         let swollen = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
         swollenDecisions = swollen ? swollenDecisions + 1 : 0
@@ -80,7 +89,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
         let rising = noteQueueTrend(reading)
         let queued = !warmingUp && (backlogged || networkQueued || rising)
 
-        let next: Int
+        var next: Int
         if queued {
             next = cut(reading)
         } else if swollen, !warmingUp {
@@ -93,7 +102,13 @@ public struct QuicRateGovernor: Sendable, Equatable {
             next = climbed(reading, warmingUp: warmingUp)
         }
         let previous = targetKbps
-        targetKbps = min(ceiling, max(Self.floorKbps, next))
+        let pushedBack = queued || swollen
+        swollenHolds = pushedBack && !warmingUp ? swollenHolds + 1 : 0
+        // A queue that outlives the cuts is not the stream's own: with the rate already far below the ceiling, probe upward rather than sit at the floor.
+        if pushedBack, swollenHolds % Self.probeEveryDecisions == 0, previous * 2 < ceiling {
+            next = max(next, Int(Double(previous) * Self.climb) + 100)
+        }
+        targetKbps = min(ceiling, max(floorKbps, next))
         // Small steps are not worth reconfiguring the encoder for.
         return abs(targetKbps - previous) * 20 >= previous ? targetKbps : nil
     }
@@ -120,7 +135,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
         }
         let delivered = Int(Double(reading.deliveryRateBytesPerSecond) * 8 / 1000 * Self.backoffShare)
         let measuredCap = delivered > 0 ? delivered : targetKbps / 2
-        return max(Self.floorKbps, min(Int(Double(targetKbps) * share), measuredCap))
+        return max(floorKbps, min(Int(Double(targetKbps) * share), measuredCap))
     }
 
     private mutating func climbed(_ reading: Reading, warmingUp: Bool) -> Int {

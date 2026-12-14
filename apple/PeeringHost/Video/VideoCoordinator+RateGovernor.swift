@@ -39,16 +39,28 @@ extension VideoCoordinator {
             // Per link: a governor left from the previous session skipped the new one's warm-up, and the relay's first keyframe sent it to the floor.
             let linkID = ObjectIdentifier(link)
             let first = rateGovernor == nil || governedLink != linkID
-            var governor = (first ? nil : rateGovernor) ?? QuicRateGovernor(startingKbps: Self.startingKbps)
+            let floor = streamer.directPathKind == .lan ? QuicRateGovernor.sharedNetworkFloorKbps : QuicRateGovernor.floorKbps
+            var governor = (first ? nil : rateGovernor) ?? QuicRateGovernor(startingKbps: Self.startingKbps, floorKbps: floor)
             defer { rateGovernor = governor; governedLink = linkID }
             let decided = governor.decide(reading)
             guard decided != nil || first else { return nil }
             linkCapKbps = governor.targetKbps
             return governor.targetKbps
         }
+        logStallIfHeld(reading, sample: sample)
         guard let changed else { return }
         rateLog.notice("link carries the picture at \(changed, privacy: .public) kbps · backlog \(reading.backlogBytes, privacy: .public) B · delivered \(sample.deliveryRateBytesPerSecond * 8 / 1000, privacy: .public) kbps · rtt \(Self.milliseconds(sample.roundTrip), privacy: .public) ms (min \(Self.milliseconds(sample.minimumRoundTrip), privacy: .public))")
         applyStreamShape()
+    }
+
+    /// A rate far under what was asked is silent in the log between changes, which hid an 80 s stretch at the floor.
+    private func logStallIfHeld(_ reading: QuicRateGovernor.Reading, sample: QuicConnection.PathSample) {
+        let held = lock.withLock { () -> (target: Int, count: Int)? in
+            guard let governor = rateGovernor, governor.targetKbps * 2 < reading.ceilingKbps, governor.decisionCount % 20 == 0 else { return nil }
+            return (governor.targetKbps, governor.decisionCount)
+        }
+        guard let held else { return }
+        rateLog.notice("picture held at \(held.target, privacy: .public) kbps of \(reading.ceilingKbps, privacy: .public) · backlog \(reading.backlogBytes, privacy: .public) B · rtt \(Self.milliseconds(sample.roundTrip), privacy: .public) ms (min \(Self.milliseconds(sample.minimumRoundTrip), privacy: .public))")
     }
 
     private static func milliseconds(_ duration: Duration) -> Int64 {
