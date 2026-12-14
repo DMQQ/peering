@@ -14,6 +14,8 @@ final class OnboardingShotTests: XCTestCase {
     private let titles = [
         "Your Mac, under your fingers",
         "Pair once. Stay connected.",
+        "Away from home? Use Tailscale.",
+        "Away from home? Use Tailscale",
         "Add Peering to your Mac",
         "Start free. Go farther when you need.",
     ]

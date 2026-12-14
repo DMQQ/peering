@@ -21,6 +21,19 @@ extension OnboardingView {
                 reconnect nearby or from another network without pairing again.
                 """
         ),
+        Page(
+            content: .feature(icon: "point.3.connected.trianglepath.dotted"),
+            title: String(localized: "Away from home? Use Tailscale"),
+            body: String(localized: """
+                Install Tailscale on your Mac and on your iPhone, then sign in with your own \
+                account. Peering connects through your private network, and it is free.
+                """)
+        ),
+        Page(
+            content: .feature(icon: "point.3.connected.trianglepath.dotted"),
+            title: String(localized: "Away from home? Use Tailscale."),
+            body: String(localized: "Install Tailscale on your Mac and your iPhone and sign in with your own account. Peering connects through it for free, with no relay time used.")
+        ),
         // Just before the plans: installing the Mac half is the step people missed most, so it is the last thing they read before the offer.
         Page(
             content: .feature(icon: "macwindow", screenshot: "AppMac"),

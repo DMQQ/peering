@@ -123199,6 +123199,134 @@
           }
         }
       }
+    },
+    "Away from home? Use Tailscale." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Away from home? Use Tailscale."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterwegs? Nutze Tailscale."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Fuera de casa? Usa Tailscale."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loin de chez vous ? Utilisez Tailscale."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuori casa? Usa Tailscale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外出先では Tailscale を使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외출 중이라면 Tailscale을 사용하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fora de casa? Use o Tailscale."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не дома? Используйте Tailscale."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不在家？使用 Tailscale。"
+          }
+        }
+      }
+    },
+    "Install Tailscale on your Mac and your iPhone and sign in with your own account. Peering connects through it for free, with no relay time used." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Tailscale on your Mac and your iPhone and sign in with your own account. Peering connects through it for free, with no relay time used."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiere Tailscale auf deinem Mac und deinem iPhone und melde dich mit deinem eigenen Konto an. Peering verbindet sich darüber kostenlos, ohne Relay-Zeit zu verbrauchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instala Tailscale en tu Mac y en tu iPhone e inicia sesión con tu propia cuenta. Peering se conecta a través de él gratis, sin gastar tiempo de relé."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installez Tailscale sur votre Mac et votre iPhone et connectez-vous avec votre propre compte. Peering s’y connecte gratuitement, sans consommer de temps de relais."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installa Tailscale sul tuo Mac e sul tuo iPhone e accedi con il tuo account. Peering si collega tramite Tailscale gratis, senza consumare tempo di relay."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacとiPhoneにTailscaleをインストールし、ご自身のアカウントでサインインしてください。Peeringは無料でそれを通じて接続し、リレー時間を使いません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac과 iPhone에 Tailscale을 설치하고 본인 계정으로 로그인하세요. Peering이 이를 통해 무료로 연결되며 릴레이 시간을 쓰지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instale o Tailscale no seu Mac e no seu iPhone e entre com a sua própria conta. O Peering se conecta por ele de graça, sem gastar tempo de relay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установите Tailscale на Mac и iPhone и войдите в свой аккаунт. Peering подключается через него бесплатно, не расходуя время ретранслятора."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 和 iPhone 上安装 Tailscale，并使用你自己的账号登录。Peering 通过它免费连接，不消耗中继时间。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
