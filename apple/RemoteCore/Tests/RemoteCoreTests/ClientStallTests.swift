@@ -34,7 +34,8 @@ extension ClientPairingTests.Reconnect {
     func aMacThatNeverAnswersEndsTheSession() async throws {
         try await withPairedMac { mac, session, log, _ in
             try await bringUp(mac, session, log)
-            let stalled = await log.wait(within: 4) { $0.stalls.contains(true) }
+            // A session not yet answered even once is given ControlSilence.firstAnswerGrace (4 s) before it reads as stale.
+            let stalled = await log.wait(within: 5.5) { $0.stalls.contains(true) }
             let failed = await log.wait(within: 8) { $0.failure != nil }
             #expect(stalled, "no stall shown: \(log.stalls)")
             #expect(failed, "the session stayed up with nothing answering: \(log.phases)")
