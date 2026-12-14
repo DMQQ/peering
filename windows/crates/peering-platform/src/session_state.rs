@@ -13,6 +13,10 @@ const LOCKED_MESSAGE: &str = "This PC is locked";
 const SECURE_DESKTOP_MESSAGE: &str = "A Windows security prompt is on screen";
 const LOCKED_SYMBOL: &str = "lock.fill";
 const SECURE_DESKTOP_SYMBOL: &str = "exclamationmark.shield.fill";
+/// The codes a client matches to show its own wording, as `NoticeCode` names them on the Mac. A window prompt outside the
+/// picture is the Mac's name for what the secure desktop is here: a password or UAC prompt the capture cannot show.
+const LOCKED_CODE: &str = "screen-locked";
+const SECURE_DESKTOP_CODE: &str = "prompt-outside-picture";
 const WTS_SESSION_LOCKED: i32 = 0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,16 +45,16 @@ pub fn from_signals(input_desktop_is_default: bool, session_locked: bool, access
 /// The notice to send for `state`, or None when there is nothing to show. A client that is still showing a notice
 /// must be sent a payload with no message to clear it.
 pub fn notice_for(state: SessionState) -> Option<NoticePayload> {
-    let (message, symbol) = match state {
-        SessionState::Locked => (LOCKED_MESSAGE, LOCKED_SYMBOL),
-        SessionState::SecureDesktop => (SECURE_DESKTOP_MESSAGE, SECURE_DESKTOP_SYMBOL),
+    let (message, symbol, code) = match state {
+        SessionState::Locked => (LOCKED_MESSAGE, LOCKED_SYMBOL, LOCKED_CODE),
+        SessionState::SecureDesktop => (SECURE_DESKTOP_MESSAGE, SECURE_DESKTOP_SYMBOL, SECURE_DESKTOP_CODE),
         SessionState::Normal | SessionState::Unknown => return None,
     };
     Some(NoticePayload {
         message: Some(message.to_string()),
         symbol: Some(symbol.to_string()),
         locked_display_id: None,
-        code: None,
+        code: Some(code.to_string()),
     })
 }
 
@@ -120,6 +124,12 @@ mod tests {
     fn the_secure_desktop_notice_names_the_security_prompt() {
         let notice = notice_for(SessionState::SecureDesktop).expect("the secure desktop has a notice");
         assert_eq!(notice.message.as_deref(), Some("A Windows security prompt is on screen"));
+    }
+
+    #[test]
+    fn the_notices_carry_the_codes_the_phone_matches_on() {
+        assert_eq!(notice_for(SessionState::Locked).and_then(|notice| notice.code).as_deref(), Some("screen-locked"));
+        assert_eq!(notice_for(SessionState::SecureDesktop).and_then(|notice| notice.code).as_deref(), Some("prompt-outside-picture"));
     }
 
     #[test]

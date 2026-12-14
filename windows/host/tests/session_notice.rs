@@ -7,12 +7,7 @@ use peering_wire::handshake::NoticePayload;
 use support::*;
 
 fn security_prompt() -> NoticePayload {
-    NoticePayload {
-        message: Some("A Windows security prompt is on screen".to_owned()),
-        symbol: Some("exclamationmark.shield.fill".to_owned()),
-        locked_display_id: None,
-        code: None,
-    }
+    peering_platform::session_state::notice_for(peering_platform::session_state::SessionState::SecureDesktop).expect("a prompt has a notice")
 }
 
 fn set_notice(harness: &Harness, notice: Option<NoticePayload>) {
@@ -33,6 +28,7 @@ fn a_security_prompt_is_sent_to_the_phone_and_cleared_when_it_goes() {
 
         let shown: NoticePayload = decode_json(&phone.next_of(MessageKind::Notice).await);
         assert_eq!(shown, security_prompt());
+        assert_eq!(shown.code.as_deref(), Some("prompt-outside-picture"), "the phone shows its own wording for this code");
 
         set_notice(&harness, None);
         harness.clock.advance(1.0);
