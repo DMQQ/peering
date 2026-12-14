@@ -19,8 +19,6 @@ struct ReconnectingCard: View {
     /// The Mac's wallpaper as last sent, so the screen the connection is coming back to is the one shown.
     var wallpaper: WallpaperStore.Prepared?
 
-    @State private var contentHeight: CGFloat = 0
-
     /// Below this the next redial is as good as a Retry, so none is offered.
     private static let retryWorthOffering: TimeInterval = 2
 
@@ -31,7 +29,7 @@ struct ReconnectingCard: View {
             ZStack {
                 // Opaque and over the whole picture: it is stale, and the stage says so better than a frozen frame behind glass.
                 Color.black.ignoresSafeArea()
-                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: contentHeight, topReserve: 110) { MacLoader(size: 44) }
+                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: ConnectingStage<EmptyView>.textBottom, topReserve: ConnectingStage<EmptyView>.textTop) { MacLoader(size: 44) }
                 VStack(spacing: 0) {
                     Text(title)
                         .font(DisplayFont.display(28))
@@ -45,7 +43,6 @@ struct ReconnectingCard: View {
                     content(offersRetry: offersRetry, wait: wait)
                         .padding(.horizontal, 28)
                         .padding(.bottom, 60)
-                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
                 }
             }
             .contentShape(Rectangle())

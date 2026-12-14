@@ -10,6 +10,10 @@ struct ConnectingStage<Mark: View>: View {
     var topReserve: CGFloat = 0
     @ViewBuilder var mark: () -> Mark
 
+    /// The room the loaders keep above and below the Mac for their text. Both loaders use these, so the frame stays put when one replaces the other.
+    static var textTop: CGFloat { 110 }
+    static var textBottom: CGFloat { 330 }
+
     var body: some View {
         if let wallpaper {
             ZStack {

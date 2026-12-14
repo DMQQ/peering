@@ -31,7 +31,9 @@ struct ConnectingSequence: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.25, flash: flash, topReserve: wallpaper == nil ? 0 : 110) {
+            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash,
+                            bottomReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textBottom,
+                            topReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textTop) {
                 screenMark(loaderSize: 44)
             }
             // The name and the one line under it ride above the Mac, where they are read first; a failure or a slow attempt keeps the bottom, next to its button.
