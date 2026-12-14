@@ -470,7 +470,7 @@
     <string name="chip_any_space">Qualsiasi Space</string>
     <string name="chip_joystick">Puntatore con joystick</string>
     <string name="chip_shortcuts">Scorciatoie</string>
-    <string name="chip_observe">Modalità osserva</string>
+    <string name="chip_observe">Solo vista</string>
     <string name="chip_pip">Picture in Picture</string>
     <string name="chip_notification">Notifica</string>
     <string name="chip_live_tiles">Riquadri live</string>
@@ -487,7 +487,7 @@
     <string name="tour_sources_title">Vedi esattamente ciò che ti serve</string>
     <string name="tour_sources_body">Porta con te un intero display, una sola app, una singola finestra o uno qualsiasi dei tuoi Spazi. Passa dall\'uno all\'altro quando vuoi, senza terminare la sessione.</string>
     <string name="tour_controls_title">Il tuo computer, sotto le dita</string>
-    <string name="tour_controls_body">Tocca, scrivi, scorri, ingrandisci, usa le scorciatoie o guida il puntatore con il joystick. Passa a Osserva quando vuoi solo guardare.</string>
+    <string name="tour_controls_body">Tocca, scrivi, scorri, ingrandisci, usa le scorciatoie o guida il puntatore con il joystick. Passa a Solo vista quando vuoi solo guardare.</string>
     <string name="tour_follows_title">La tua sessione ti segue</string>
     <string name="tour_follows_body">Esci dall\'app o blocca il telefono senza perdere la connessione. Picture in Picture tiene il computer in vista, mentre una notifica mantiene la sessione a portata di mano.</string>
     <string name="tour_mosaic_title">Vedi tutto insieme</string>

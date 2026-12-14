@@ -20,8 +20,7 @@
     <string name="settings_controls_heading">Sitzungssteuerung</string>
     <string name="settings_interaction">Interaktion</string>
     <string name="settings_interaction_control">Steuern</string>
-    <string name="settings_interaction_touch">Touch</string>
-    <string name="settings_interaction_observe">Beobachten</string>
+    <string name="settings_interaction_observe">Nur ansehen</string>
     <string name="settings_picture">Bild</string>
     <string name="settings_picture_fit">An Bildschirm anpassen</string>
     <string name="settings_picture_fill">Bildschirm füllen</string>

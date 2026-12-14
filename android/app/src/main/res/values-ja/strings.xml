@@ -461,7 +461,7 @@
     <string name="chip_any_space">どのSpaceでも</string>
     <string name="chip_joystick">ジョイスティックポインタ</string>
     <string name="chip_shortcuts">ショートカット</string>
-    <string name="chip_observe">観察モード</string>
+    <string name="chip_observe">閲覧のみ</string>
     <string name="chip_pip">ピクチャインピクチャ</string>
     <string name="chip_notification">通知</string>
     <string name="chip_live_tiles">ライブタイル</string>

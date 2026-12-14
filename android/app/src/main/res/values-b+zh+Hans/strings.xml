@@ -468,7 +468,7 @@
     <string name="chip_any_space">任意空间</string>
     <string name="chip_joystick">摇杆指针</string>
     <string name="chip_shortcuts">快捷键</string>
-    <string name="chip_observe">观看模式</string>
+    <string name="chip_observe">仅查看</string>
     <string name="chip_pip">画中画</string>
     <string name="chip_notification">通知</string>
     <string name="chip_live_tiles">实时平铺</string>
@@ -485,7 +485,7 @@
     <string name="tour_sources_title">只看你需要的</string>
     <string name="tour_sources_body">可以传输整个显示器、单个 App、单个窗口，或你的任意空间。随时在它们之间切换，无需结束会话。</string>
     <string name="tour_controls_title">你的电脑，就在指尖</string>
-    <string name="tour_controls_body">轻点、输入、滚动、缩放、使用快捷键，或用摇杆操控指针。只想看看时，随时切换到观看模式。</string>
+    <string name="tour_controls_body">轻点、输入、滚动、缩放、使用快捷键，或用摇杆操控指针。只想看看时，随时切换到仅查看。</string>
     <string name="tour_follows_title">会话跟着你走</string>
     <string name="tour_follows_body">离开 App 或锁定手机，连接也不会中断。画中画让你的电脑始终在视野中，通知则让会话随手可及。</string>
     <string name="tour_mosaic_title">一眼看全</string>

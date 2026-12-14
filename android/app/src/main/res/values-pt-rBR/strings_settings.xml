@@ -23,8 +23,7 @@
     <string name="settings_controls_heading">Controles da sessão</string>
     <string name="settings_interaction">Interação</string>
     <string name="settings_interaction_control">Controlar</string>
-    <string name="settings_interaction_touch">Toque</string>
-    <string name="settings_interaction_observe">Observar</string>
+    <string name="settings_interaction_observe">Somente ver</string>
     <string name="settings_picture">Imagem</string>
     <string name="settings_picture_fit">Ajustar à tela</string>
     <string name="settings_picture_fill">Preencher a tela</string>

@@ -477,7 +477,7 @@
     <string name="chip_any_space">Any Space</string>
     <string name="chip_joystick">Joystick pointer</string>
     <string name="chip_shortcuts">Shortcuts</string>
-    <string name="chip_observe">Observe mode</string>
+    <string name="chip_observe">View only</string>
     <string name="chip_pip">Picture in Picture</string>
     <string name="chip_notification">Notification</string>
     <string name="chip_live_tiles">Live tiles</string>
@@ -494,7 +494,7 @@
     <string name="tour_sources_title">See exactly what you need</string>
     <string name="tour_sources_body">Bring over a whole display, one app, a single window, or any of your Spaces. Jump between them whenever you like without ending the session.</string>
     <string name="tour_controls_title">Your computer, under your fingers</string>
-    <string name="tour_controls_body">Tap, type, scroll, zoom, use shortcuts, or steer the pointer with the joystick. Switch to Observe whenever you only want to look.</string>
+    <string name="tour_controls_body">Tap, type, scroll, zoom, use shortcuts, or steer the pointer with the joystick. Switch to View only when you just want to watch.</string>
     <string name="tour_follows_title">Your session follows you</string>
     <string name="tour_follows_body">Leave the app or lock your phone without losing the connection. Picture in Picture keeps your computer in view, while a notification keeps the session close at hand.</string>
     <string name="tour_mosaic_title">See everything at once</string>

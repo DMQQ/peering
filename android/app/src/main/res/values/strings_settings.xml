@@ -6,7 +6,7 @@
     <string name="settings_preference_save_failed">That setting could not be saved. Try again.</string>
 
     <string name="settings_keywords_device">this device name phone</string>
-    <string name="settings_keywords_controls">session controls interaction observe control touch picture fit fill keyboard unicode keycode close panels after selecting</string>
+    <string name="settings_keywords_controls">session controls interaction observe view control touch picture fit fill keyboard unicode keycode close panels after selecting</string>
     <string name="settings_keywords_quality">stream quality bitrate resolution video auto automatic</string>
     <string name="settings_keywords_remote">remote access relay internet away upgrade pro</string>
     <string name="settings_keywords_invite">invite friend code share redeem referral gift extra time</string>
@@ -23,8 +23,7 @@
     <string name="settings_controls_heading">Session controls</string>
     <string name="settings_interaction">Interaction</string>
     <string name="settings_interaction_control">Control</string>
-    <string name="settings_interaction_touch">Touch</string>
-    <string name="settings_interaction_observe">Observe</string>
+    <string name="settings_interaction_observe">View only</string>
     <string name="settings_picture">Picture</string>
     <string name="settings_picture_fit">Fit screen</string>
     <string name="settings_picture_fill">Fill screen</string>

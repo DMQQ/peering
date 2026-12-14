@@ -470,7 +470,7 @@
     <string name="chip_any_space">Cualquier Space</string>
     <string name="chip_joystick">Puntero con joystick</string>
     <string name="chip_shortcuts">Atajos</string>
-    <string name="chip_observe">Modo observar</string>
+    <string name="chip_observe">Solo ver</string>
     <string name="chip_pip">Imagen en imagen</string>
     <string name="chip_notification">Notificación</string>
     <string name="chip_live_tiles">Mosaicos en vivo</string>
@@ -487,7 +487,7 @@
     <string name="tour_sources_title">Ve exactamente lo que necesitas</string>
     <string name="tour_sources_body">Trae una pantalla entera, una app, una sola ventana o cualquiera de tus Spaces. Salta entre ellos cuando quieras sin terminar la sesión.</string>
     <string name="tour_controls_title">Tu ordenador, al alcance de tus dedos</string>
-    <string name="tour_controls_body">Toca, escribe, desplázate, haz zoom, usa atajos o dirige el puntero con el joystick. Cambia a Observar cuando solo quieras mirar.</string>
+    <string name="tour_controls_body">Toca, escribe, desplázate, haz zoom, usa atajos o dirige el puntero con el joystick. Cambia a Solo ver cuando solo quieras mirar.</string>
     <string name="tour_follows_title">Tu sesión te sigue</string>
     <string name="tour_follows_body">Sal de la app o bloquea el teléfono sin perder la conexión. Imagen en imagen mantiene tu ordenador a la vista y una notificación mantiene la sesión a mano.</string>
     <string name="tour_mosaic_title">Míralo todo a la vez</string>

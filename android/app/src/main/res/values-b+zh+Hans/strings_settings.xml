@@ -23,8 +23,7 @@
     <string name="settings_controls_heading">会话控制</string>
     <string name="settings_interaction">交互</string>
     <string name="settings_interaction_control">控制</string>
-    <string name="settings_interaction_touch">触控</string>
-    <string name="settings_interaction_observe">观看</string>
+    <string name="settings_interaction_observe">仅查看</string>
     <string name="settings_picture">画面</string>
     <string name="settings_picture_fit">适合屏幕</string>
     <string name="settings_picture_fill">填满屏幕</string>

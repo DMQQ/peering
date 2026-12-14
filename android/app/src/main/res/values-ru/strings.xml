@@ -495,7 +495,7 @@
     <string name="chip_any_space">Любой Space</string>
     <string name="chip_joystick">Указатель джойстиком</string>
     <string name="chip_shortcuts">Сочетания</string>
-    <string name="chip_observe">Режим наблюдения</string>
+    <string name="chip_observe">Только просмотр</string>
     <string name="chip_pip">Картинка в картинке</string>
     <string name="chip_notification">Уведомление</string>
     <string name="chip_live_tiles">Живые плитки</string>
@@ -512,7 +512,7 @@
     <string name="tour_sources_title">Видите именно то, что нужно</string>
     <string name="tour_sources_body">Выводите весь дисплей, одно приложение, отдельное окно или любой из ваших Space. Переключайтесь между ними когда угодно, не завершая сеанс.</string>
     <string name="tour_controls_title">Ваш компьютер под вашими пальцами</string>
-    <string name="tour_controls_body">Касайтесь, печатайте, прокручивайте, масштабируйте, используйте быстрые клавиши или управляйте указателем джойстиком. Переключайтесь в режим наблюдения, когда нужно только смотреть.</string>
+    <string name="tour_controls_body">Касайтесь, печатайте, прокручивайте, масштабируйте, используйте быстрые клавиши или управляйте указателем джойстиком. Переключайтесь на «Только просмотр», когда нужно только смотреть.</string>
     <string name="tour_follows_title">Ваш сеанс следует за вами</string>
     <string name="tour_follows_body">Выходите из приложения или блокируйте телефон, не теряя соединения. «Картинка в картинке» держит компьютер в поле зрения, а уведомление держит сеанс под рукой.</string>
     <string name="tour_mosaic_title">Всё сразу</string>

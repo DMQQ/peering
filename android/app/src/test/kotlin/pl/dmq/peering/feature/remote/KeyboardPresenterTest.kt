@@ -118,6 +118,17 @@ class KeyboardPresenterTest {
     }
 
     @Test
+    fun `an exact key press ignores a latched modifier and leaves it held`() {
+        presenter.onModifierTap(StickyModifier.SHIFT, timeMs = 0)
+        sink.sent.clear()
+
+        presenter.sendExactKey(9, Modifiers.COMMAND)
+
+        assertEquals(listOf<RemoteCommand>(KeyDown(9, Modifiers(Modifiers.COMMAND)), KeyUp(9, Modifiers(Modifiers.COMMAND))), sink.sent)
+        assertEquals(ModifierLatch.LATCHED, presenter.latches.value.getValue(StickyModifier.SHIFT))
+    }
+
+    @Test
     fun `a latched shift types a capital letter through its key`() {
         presenter.onModifierTap(StickyModifier.SHIFT, timeMs = 0)
         sink.sent.clear()

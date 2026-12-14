@@ -23,8 +23,7 @@
     <string name="settings_controls_heading">Управление сеансом</string>
     <string name="settings_interaction">Взаимодействие</string>
     <string name="settings_interaction_control">Управление</string>
-    <string name="settings_interaction_touch">Касание</string>
-    <string name="settings_interaction_observe">Наблюдение</string>
+    <string name="settings_interaction_observe">Только просмотр</string>
     <string name="settings_picture">Картинка</string>
     <string name="settings_picture_fit">Вписать в экран</string>
     <string name="settings_picture_fill">Заполнить экран</string>

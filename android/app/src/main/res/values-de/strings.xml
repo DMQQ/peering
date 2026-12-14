@@ -470,7 +470,7 @@
     <string name="chip_any_space">Jeder Space</string>
     <string name="chip_joystick">Joystick-Zeiger</string>
     <string name="chip_shortcuts">Kurzbefehle</string>
-    <string name="chip_observe">Beobachtungsmodus</string>
+    <string name="chip_observe">Nur ansehen</string>
     <string name="chip_pip">Bild-in-Bild</string>
     <string name="chip_notification">Mitteilung</string>
     <string name="chip_live_tiles">Live-Kacheln</string>
@@ -487,7 +487,7 @@
     <string name="tour_sources_title">Genau das sehen, was du brauchst</string>
     <string name="tour_sources_body">Hole ein ganzes Display, eine App, ein einzelnes Fenster oder jeden deiner Schreibtische herüber. Wechsle jederzeit zwischen ihnen, ohne die Sitzung zu beenden.</string>
     <string name="tour_controls_title">Dein Computer, unter deinen Fingern</string>
-    <string name="tour_controls_body">Tippen, schreiben, scrollen, zoomen, Kurzbefehle nutzen oder den Zeiger mit dem Joystick lenken. Wechsle zu „Beobachten“, wenn du nur zusehen willst.</string>
+    <string name="tour_controls_body">Tippen, schreiben, scrollen, zoomen, Kurzbefehle nutzen oder den Zeiger mit dem Joystick lenken. Wechsle zu „Nur ansehen“, wenn du nur zuschauen willst.</string>
     <string name="tour_follows_title">Deine Sitzung folgt dir</string>
     <string name="tour_follows_body">Verlasse die App oder sperre dein Smartphone, ohne die Verbindung zu verlieren. Bild-in-Bild hält deinen Computer im Blick, und eine Mitteilung hält die Sitzung griffbereit.</string>
     <string name="tour_mosaic_title">Alles auf einmal sehen</string>

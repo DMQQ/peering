@@ -95,6 +95,12 @@ class KeyboardPresenter(
         endKeyPress()
     }
 
+    /** Presses [macKeyCode] with exactly [modifiers]: a latched Shift would turn Paste into Paste and Match Style, so the latch is neither added nor spent. */
+    fun sendExactKey(macKeyCode: Int, modifiers: Long) {
+        sink.send(KeyDown(macKeyCode, Modifiers(modifiers)))
+        sink.send(KeyUp(macKeyCode, Modifiers(modifiers)))
+    }
+
     fun pressEnter() {
         mirror.onLocalEdit(nowMillis())
         preview.value = ""

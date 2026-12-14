@@ -486,7 +486,7 @@
     <string name="chip_any_space">Qualquer Space</string>
     <string name="chip_joystick">Ponteiro com joystick</string>
     <string name="chip_shortcuts">Atalhos</string>
-    <string name="chip_observe">Modo observar</string>
+    <string name="chip_observe">Somente ver</string>
     <string name="chip_pip">Picture in Picture</string>
     <string name="chip_notification">Notificação</string>
     <string name="chip_live_tiles">Blocos ao vivo</string>
@@ -503,7 +503,7 @@
     <string name="tour_sources_title">Veja exatamente o que precisa</string>
     <string name="tour_sources_body">Traga uma tela inteira, um app, uma única janela ou qualquer um dos seus Spaces. Alterne entre eles quando quiser, sem encerrar a sessão.</string>
     <string name="tour_controls_title">Seu computador na ponta dos dedos</string>
-    <string name="tour_controls_body">Toque, digite, role, dê zoom, use atalhos ou conduza o ponteiro com o joystick. Mude para Observar quando quiser só olhar.</string>
+    <string name="tour_controls_body">Toque, digite, role, dê zoom, use atalhos ou conduza o ponteiro com o joystick. Mude para Somente ver quando quiser só olhar.</string>
     <string name="tour_follows_title">Sua sessão te acompanha</string>
     <string name="tour_follows_body">Saia do app ou bloqueie o telefone sem perder a conexão. O Picture in Picture mantém seu computador à vista, e uma notificação deixa a sessão à mão.</string>
     <string name="tour_mosaic_title">Veja tudo de uma vez</string>

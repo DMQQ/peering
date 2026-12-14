@@ -20,7 +20,6 @@
     <string name="settings_controls_heading">セッションのコントロール</string>
     <string name="settings_interaction">操作</string>
     <string name="settings_interaction_control">操作</string>
-    <string name="settings_interaction_touch">タッチ</string>
     <string name="settings_interaction_observe">閲覧のみ</string>
     <string name="settings_picture">映像</string>
     <string name="settings_picture_fit">画面に合わせる</string>

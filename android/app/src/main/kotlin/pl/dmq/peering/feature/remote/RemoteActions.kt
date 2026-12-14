@@ -83,7 +83,7 @@ class RemoteActions(
 
     fun paste(text: String) {
         input.send(PushClipboard(text))
-        keyboard.sendKey(PASTE_KEY, Modifiers.COMMAND)
+        keyboard.sendExactKey(PASTE_KEY, Modifiers.COMMAND)
     }
 
     fun send(text: String) = input.send(PushClipboard(text))
@@ -92,7 +92,7 @@ class RemoteActions(
     fun sendImage(png: ByteArray, paste: Boolean): ClipboardPush {
         if (prefs().interaction == InputMode.OBSERVE) return ClipboardPush.NotReady
         val result = model.clipboard.sendImage(png)
-        if (paste && result == ClipboardPush.Sent) keyboard.sendKey(PASTE_KEY, Modifiers.COMMAND)
+        if (paste && result == ClipboardPush.Sent) keyboard.sendExactKey(PASTE_KEY, Modifiers.COMMAND)
         return result
     }
 
