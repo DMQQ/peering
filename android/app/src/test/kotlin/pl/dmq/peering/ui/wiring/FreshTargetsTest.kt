@@ -69,4 +69,13 @@ class FreshTargetsTest {
 
         assertEquals(announced, target.hotspot)
     }
+
+    @Test
+    fun aRelayChosenForTheSessionStaysTheRelayOnARedialEvenWithALanAddressKnown() {
+        lan.remember("host", PeerAddress("192.168.1.9", 51515))
+        seen = PeerAddress("192.168.1.9", 51515)
+        val chosen = ConnectTarget.Paired("host", null, null, relayAllowed = true, relayChosen = true)
+
+        assertSame(chosen, fresh.refresh(chosen))
+    }
 }

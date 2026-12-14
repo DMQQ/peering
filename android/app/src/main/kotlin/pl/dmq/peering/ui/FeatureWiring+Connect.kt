@@ -61,7 +61,7 @@ internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
 internal fun FeatureWiring.connectPairedVia(hostId: String, via: ConnectVia) {
     val target = when (via) {
         ConnectVia.Lan -> pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false, phone = phoneNetwork.current(), rememberedHotspot = hotspotAddresses.addressOf(hostId))
-        ConnectVia.Relay -> ConnectTarget.Paired(hostId, null, null, relayAllowed = true)
+        ConnectVia.Relay -> ConnectTarget.Paired(hostId, null, null, relayAllowed = true, relayChosen = true)
     }
     holder.connect(target)
 }

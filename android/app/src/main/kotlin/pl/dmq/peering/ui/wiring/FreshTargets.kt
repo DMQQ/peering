@@ -16,7 +16,7 @@ internal class FreshTargets(
     private val phoneNetwork: () -> PhoneNetwork,
 ) {
     fun refresh(given: ConnectTarget): ConnectTarget {
-        if (given !is ConnectTarget.Paired) return given
+        if (given !is ConnectTarget.Paired || given.relayChosen) return given
         return pairedTarget(
             given.hostId,
             discoveredAddress(given.hostId),

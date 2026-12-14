@@ -44,6 +44,8 @@ sealed interface ConnectTarget {
         val tailnet: PeerAddress? = null,
         /** Wi-Fi or wired; a phone sharing its connection as a hotspot reports cellular, which makes [hotspot] the local route. */
         val phoneOnLocalNetwork: Boolean = true,
+        /** The person chose the relay for this session, so no redial turns to a local address. */
+        val relayChosen: Boolean = false,
     ) : ConnectTarget {
         override val path: SessionRecord.Path
             get() = if (discovered != null || remembered != null || hotspot != null || tailnet != null) SessionRecord.Path.LAN else SessionRecord.Path.RELAY
