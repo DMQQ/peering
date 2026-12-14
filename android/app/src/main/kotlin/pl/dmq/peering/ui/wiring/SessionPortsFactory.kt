@@ -31,6 +31,7 @@ internal class SessionPortsFactory(
     private val quality: QualitySource,
     private val billing: Billing,
     private val lanAddresses: RememberedLanAddresses,
+    private val tailnetAddresses: RememberedLanAddresses,
     private val clipboardHistory: ClipboardHistory,
     private val onRelayRemainingSeconds: (Long) -> Unit,
     private val foreground: Flow<Boolean> = processForeground(),
@@ -55,7 +56,11 @@ internal class SessionPortsFactory(
             videoCodecs = codecSupport(),
             log = { message -> DebugLog.d(TAG) { message } },
             timing = { line -> Log.i(TIMING_TAG, line) },
-            lanReached = lanAddresses::remember,
+            lanReached = { hostId, address ->
+                // A Tailscale address typed by hand reaches the host from any network, so it is kept for the tailnet route and not as a local address.
+                if (TailnetRange.contains(address.host)) tailnetAddresses.remember(hostId, address) else lanAddresses.remember(hostId, address)
+            },
+            tailnetReached = tailnetAddresses::remember,
             clipboardHistory = clipboardHistory,
             readerContext = Dispatchers.Default,
         )

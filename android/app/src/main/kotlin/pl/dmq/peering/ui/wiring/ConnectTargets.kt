@@ -3,6 +3,24 @@ package pl.dmq.peering.ui.wiring
 import pl.dmq.peering.session.controller.ConnectTarget
 import pl.dmq.peering.session.ports.PeerAddress
 
-/** A paired Mac is dialled on the local network when it is, or was, seen there, with the relay only behind that and only when [relayAllowed]. */
-internal fun pairedTarget(hostId: String, discovered: PeerAddress?, remembered: PeerAddress?, relayAllowed: Boolean): ConnectTarget =
-    ConnectTarget.Paired(hostId, discovered, remembered, relayAllowed = relayAllowed)
+/**
+ * A paired Mac is dialled on the local network when it is, or was, seen there, with the relay only behind that and only
+ * when [relayAllowed]. [phone] decides which of the remembered addresses can be used: the hotspot one only when the phone
+ * is sharing its connection, the Tailscale one only while the phone is on a tailnet.
+ */
+internal fun pairedTarget(
+    hostId: String,
+    discovered: PeerAddress?,
+    remembered: PeerAddress?,
+    relayAllowed: Boolean,
+    phone: PhoneNetwork = PhoneNetwork.Unknown,
+    rememberedTailnet: PeerAddress? = null,
+): ConnectTarget = ConnectTarget.Paired(
+    hostId,
+    discovered,
+    remembered,
+    relayAllowed = relayAllowed,
+    hotspot = phone.hotspotAddress(remembered),
+    tailnet = rememberedTailnet.takeIf { phone.onTailnet },
+    phoneOnLocalNetwork = phone.onLocalNetwork,
+)

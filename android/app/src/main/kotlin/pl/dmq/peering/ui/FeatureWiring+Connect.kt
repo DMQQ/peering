@@ -11,7 +11,14 @@ import pl.dmq.peering.widget.WidgetLink
 /** Starts a session with a paired Mac, over the local network when it is seen there. */
 internal fun FeatureWiring.connectPaired(hostId: String) {
     holder.connect(
-        pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), devicePrefs.prefs.value.allowsRelay),
+        pairedTarget(
+            hostId,
+            discovery.addressOf(hostId),
+            lanAddresses.addressOf(hostId),
+            devicePrefs.prefs.value.allowsRelay,
+            phoneNetwork.current(),
+            tailnetAddresses.addressOf(hostId),
+        ),
     )
 }
 
@@ -52,7 +59,7 @@ internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
 /** Dials a paired Mac over the one route the user chose. */
 internal fun FeatureWiring.connectPairedVia(hostId: String, via: ConnectVia) {
     val target = when (via) {
-        ConnectVia.Lan -> ConnectTarget.Paired(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false)
+        ConnectVia.Lan -> pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false, phone = phoneNetwork.current())
         ConnectVia.Relay -> ConnectTarget.Paired(hostId, null, null, relayAllowed = true)
     }
     holder.connect(target)

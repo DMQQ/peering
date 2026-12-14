@@ -31,6 +31,7 @@ import pl.dmq.peering.ui.nav.ScreenRegistry
 import pl.dmq.peering.platform.audio.ComputerSound
 import pl.dmq.peering.ui.wiring.ComputerSoundSink
 import pl.dmq.peering.ui.wiring.ConnectivityNetworkSource
+import pl.dmq.peering.ui.wiring.ConnectivityPhoneNetwork
 import pl.dmq.peering.ui.wiring.follow
 import pl.dmq.peering.ui.wiring.processForeground
 import pl.dmq.peering.feature.whatsnew.WhatsNewStore
@@ -98,6 +99,8 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val trusted = PinTrustedHosts(graph.sessions.pins, hostNames)
     val hostMacs = HostMacAddresses(PreferencesKeyValueStore(preferences, writes))
     val lanAddresses = RememberedLanAddresses(PreferencesKeyValueStore(preferences, writes))
+    val tailnetAddresses = RememberedLanAddresses.tailnet(PreferencesKeyValueStore(preferences, writes))
+    val phoneNetwork = ConnectivityPhoneNetwork(graph.applicationContext)
     val aliases = HostAliases(PreferencesKeyValueStore(preferences, writes)) { graph.sessions.pins.hostIds().toSet() }
     val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs)
     val billing = PlayBilling(graph.applicationContext, scope) { graph.sessions.identity.publicKey }.also { it.connect() }
@@ -118,6 +121,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             PeeringQualitySource(settings, billing, power),
             billing,
             lanAddresses,
+            tailnetAddresses,
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
         ) { devicePrefs.prefs.value.deviceName },
