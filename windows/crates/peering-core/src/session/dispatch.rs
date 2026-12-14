@@ -11,10 +11,10 @@ use super::handshake::MAX_CONTROL_PAYLOAD;
 use super::liveness::{path_pong_for, pong_for};
 use crate::ports::input::{InputSink, TransformSnapshot};
 
-/// The most a command put back together from chunks may be.
 /// A path ping carries a small sequence number; a larger one is not answered, so it cannot be used to make this host send
 /// back as much as it was sent.
 const MAX_PATH_PING_PAYLOAD: usize = 1024;
+/// The most a command put back together from chunks may be.
 const MAX_ASSEMBLED_COMMAND: usize = 12 * 1024 * 1024;
 
 /// Capture and encoder controls the host performs. `None` for a quality value means keep the current one.
