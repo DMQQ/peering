@@ -5,6 +5,7 @@
 use peering_wire::file_offer::FileOffer;
 
 use crate::files::archive::MAXIMUM_ARCHIVE_BYTES;
+use crate::files::path::{parse, virtual_of, VirtualPath};
 
 /// Past what the phone downloads, the same limit as the Files screen's.
 pub const MAXIMUM_OFFER_BYTES: u64 = MAXIMUM_ARCHIVE_BYTES;
@@ -44,13 +45,17 @@ impl FileSendPlan {
         let mut plan = Self::default();
         for item in items {
             let name = item.name().to_owned();
-            if !item.is_readable {
+            let native = item.path.replace('/', "\\");
+            let wire_path = virtual_of(&native);
+            // The Files protocol only takes the wire form, and a drive or share root has no name to show.
+            let names_a_place = !name.ends_with(':') && parse(&wire_path) == Ok(VirtualPath::Native(native.trim_end_matches('\\').to_owned()));
+            if !item.is_readable || !names_a_place {
                 plan.refusals.push(Refusal::Unreadable { name });
             } else if !item.is_folder && item.byte_count.is_some_and(|bytes| bytes > MAXIMUM_OFFER_BYTES) {
                 plan.refusals.push(Refusal::TooLarge { name });
             } else {
                 let byte_count = if item.is_folder { None } else { item.byte_count.and_then(|bytes| i64::try_from(bytes).ok()) };
-                plan.offers.push(FileOffer { id: make_id(), name, path: item.path.clone(), byte_count, is_folder: item.is_folder });
+                plan.offers.push(FileOffer { id: make_id(), name, path: wire_path, byte_count, is_folder: item.is_folder });
             }
         }
         plan

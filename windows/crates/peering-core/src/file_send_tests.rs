@@ -17,7 +17,7 @@ fn a_readable_file_becomes_an_offer_named_after_its_last_component() {
     let result = plan(&[file(r"C:\Users\me\Desktop\report.pdf", Some(2_100_000), true)]);
     assert_eq!(
         result.offers,
-        vec![FileOffer { id: id(), name: "report.pdf".into(), path: r"C:\Users\me\Desktop\report.pdf".into(), byte_count: Some(2_100_000), is_folder: false }]
+        vec![FileOffer { id: id(), name: "report.pdf".into(), path: "/C:/Users/me/Desktop/report.pdf".into(), byte_count: Some(2_100_000), is_folder: false }]
     );
     assert!(result.refusals.is_empty());
 }
@@ -104,4 +104,21 @@ fn offers_go_out_only_to_a_ready_phone_and_only_when_something_is_left() {
         assert!(!FileSendOutcome::decide(&availability, &good).sends_offers(), "{availability:?}");
     }
     assert_eq!(FileSendOutcome::decide(&FileSendAvailability::NoPhone, &good), FileSendOutcome::NoPhone);
+}
+
+#[test]
+fn an_offer_carries_the_path_in_the_wire_form_that_reads_back_as_the_native_one() {
+    let result = plan(&[file(r"C:\Users\me\x.txt", Some(1), true), file("C:/a/y.txt", Some(1), true)]);
+    assert_eq!(result.offers[0].path, "/C:/Users/me/x.txt");
+    assert_eq!(parse(&result.offers[0].path), Ok(VirtualPath::Native(r"C:\Users\me\x.txt".to_owned())));
+    assert_eq!(parse(&result.offers[1].path), Ok(VirtualPath::Native(r"C:\a\y.txt".to_owned())));
+}
+
+#[test]
+fn a_drive_root_a_share_and_a_path_the_files_protocol_refuses_are_not_offered() {
+    for path in [r"C:\", "C:", r"\\server\share\x.txt", r"C:\a\CON", r"relative\x.txt"] {
+        let result = plan(&[file(path, Some(1), true)]);
+        assert!(result.offers.is_empty(), "{path}");
+        assert_eq!(result.refusals.len(), 1, "{path}");
+    }
 }
