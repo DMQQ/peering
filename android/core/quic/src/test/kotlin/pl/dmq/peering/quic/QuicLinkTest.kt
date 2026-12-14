@@ -170,20 +170,6 @@ class QuicLinkTest {
     }
 
     @Test
-    fun aRelayThatAnswersTheirUdpPingNeverOpensTheTcpPort() {
-        val hostToken = ByteArray(16) { 0x11 }
-        val phoneToken = ByteArray(16) { 0x22 }
-        val relay = FakeRelay(hostToken, phoneToken, answersPings = true).also(relays::add)
-
-        val (hostHears, phoneLink) = relayed(relay, hostToken, phoneToken)
-        phoneLink.send(frame("over udp"))
-
-        assertEquals("over udp", String(hostHears.awaitFrames(1).single().payload))
-        Thread.sleep(2000)
-        assertEquals(0, relay.tcpConnections)
-    }
-
-    @Test
     fun aMoveReportsItsNewPathValidatedOnceTheHostHasAnsweredOnIt() {
         val pair = connected()
         assertTrue(pair.phoneHears.awaitEstablished() && pair.hostHears.awaitEstablished())

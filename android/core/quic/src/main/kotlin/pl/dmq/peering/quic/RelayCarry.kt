@@ -11,10 +11,12 @@ internal class RelayCarry(
     private val route: RelayRoute,
     private val sendUdp: (ByteArray) -> Unit,
     private val wake: () -> Unit,
+    private val openCarrier: (address: java.net.InetSocketAddress, token: ByteArray, onPacket: (ByteArray) -> Unit, onFailed: () -> Unit) -> PacketCarrier =
+        { address, token, onPacket, onFailed -> RelayStreamCarrier(address, token, onPacket, onFailed) },
 ) {
     private val arrived = ConcurrentLinkedQueue<ByteArray>()
     private var probe: RelayReachability? = null
-    private var carrier: RelayStreamCarrier? = null
+    private var carrier: PacketCarrier? = null
 
     /** Whether packets for the relay go over TCP now. */
     val carrying: Boolean get() = carrier != null
@@ -71,14 +73,15 @@ internal class RelayCarry(
 
     private fun carryOverTcp() {
         val stream = route.stream ?: return
-        val made = RelayStreamCarrier(
+        val made = openCarrier(
             stream,
             route.token,
-            onPacket = { packet ->
-                arrived += packet
+            { packet ->
+                // An empty frame is the relay's keepalive, not a packet for the connection.
+                if (packet.isNotEmpty()) arrived += packet
                 wake()
             },
-            onFailed = { wake() },
+            { wake() },
         )
         carrier = made
         made.send(ByteArray(0))

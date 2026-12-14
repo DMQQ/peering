@@ -60,7 +60,7 @@ class QuicLink internal constructor(
     private var unvalidated: Pair<String, String>? = null
 
     private val carry: RelayCarry? = relay?.let { route ->
-        RelayCarry(route, sendUdp = { send(ByteBuffer.wrap(it), route.address) }, wake = { selector.wakeup() })
+        RelayCarry(route, sendUdp = { send(ByteBuffer.wrap(it), route.address) }, wake = { runCatching { selector.wakeup() } })
     }
 
     @Volatile private var finished = false

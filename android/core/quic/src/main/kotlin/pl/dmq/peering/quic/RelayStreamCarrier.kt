@@ -5,6 +5,16 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.LinkedBlockingQueue
 
+/** One way of carrying this end's packets to the relay besides UDP. */
+internal interface PacketCarrier {
+    val isClosed: Boolean
+
+    /** Queues one packet; an empty one is the bare-token bind. */
+    fun send(packet: ByteArray)
+
+    fun close()
+}
+
 /**
  * The relay's TCP port carrying this end's QUIC packets, for a network that blocks UDP to the relay. It presents the token once, then
  * each direction is a run of frames. Connecting, reading and writing happen on threads of its own, so the link's thread never waits
@@ -15,7 +25,7 @@ internal class RelayStreamCarrier(
     private val token: ByteArray,
     private val onPacket: (ByteArray) -> Unit,
     private val onFailed: () -> Unit,
-) {
+) : PacketCarrier {
     private val outgoing = LinkedBlockingQueue<ByteArray>()
     private val socket = Socket()
 
@@ -25,14 +35,13 @@ internal class RelayStreamCarrier(
         Thread(::read, "peering-relay-tcp-read").apply { isDaemon = true }.start()
     }
 
-    val isClosed: Boolean get() = closed
+    override val isClosed: Boolean get() = closed
 
-    /** Queues one packet; an empty one is the bare-token bind. */
-    fun send(packet: ByteArray) {
+    override fun send(packet: ByteArray) {
         if (!closed) outgoing += RelayStreamFrames.frame(packet)
     }
 
-    fun close() {
+    override fun close() {
         closed = true
         runCatching { socket.close() }
         outgoing.clear()
