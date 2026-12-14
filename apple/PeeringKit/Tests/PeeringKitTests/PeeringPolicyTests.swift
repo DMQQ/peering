@@ -177,10 +177,10 @@ final class PeeringPolicyTests: XCTestCase {
         )
     }
 
-    /// A display's surface is fixed for a stream, so a new size is a different display or mode, not a resize.
-    func testADisplayAtANewSizeIsNotThePictureTheZoomWasChosenFor() {
+    /// A display at another shape is a different display or mode, so the zoom chosen for the old one no longer applies.
+    func testADisplayAtANewShapeIsNotThePictureTheZoomWasChosenFor() {
         XCTAssertEqual(
-            picture("display:1", 3024, 1964).change(to: picture("display:1", 1512, 982)),
+            picture("display:1", 3024, 1964).change(to: picture("display:1", 1920, 1080)),
             .replaced
         )
     }

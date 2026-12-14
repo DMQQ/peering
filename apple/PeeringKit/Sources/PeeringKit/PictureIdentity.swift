@@ -27,8 +27,17 @@ public struct PictureIdentity: Equatable {
         // catalogue arrived is nameless, and the name catching up with it is not a source change.
         if let mine = sourceID, let theirs = next.sourceID, mine != theirs { return .replaced }
         if pixelSize == next.pixelSize { return .unchanged }
+        // The same source at the same shape, only encoded larger or smaller (a lane or quality switch): what the person was looking at is unchanged, so their zoom stays.
+        if let mine = sourceID, mine == next.sourceID, hasSameShape(as: next) { return .resized }
 
         return contentMovesOnItsOwn ? .resized : .replaced
+    }
+
+    private func hasSameShape(as other: PictureIdentity) -> Bool {
+        guard pixelSize.height > 0, other.pixelSize.height > 0 else { return false }
+        let mine = pixelSize.width / pixelSize.height
+        let theirs = other.pixelSize.width / other.pixelSize.height
+        return abs(mine - theirs) / mine < 0.01
     }
 }
 
