@@ -33,8 +33,19 @@ class ReceivedFilesTest {
     }
 
     @Test
-    fun aNameIsCutToAboutAHundredAndTwentyCharacters() {
-        assertEquals(120, ReceivedFiles.safeName("n".repeat(400)).length)
+    fun aNameIsCutToTwoHundredAndFortyBytesWhateverTheScript() {
+        assertEquals(240, ReceivedFiles.safeName("n".repeat(400)).toByteArray().size)
+        assertTrue(ReceivedFiles.safeName("\u6f22".repeat(200)).toByteArray().size <= 240)
+    }
+
+    @Test
+    fun aCutNeverSplitsASurrogatePairAndKeepsAShortExtension() {
+        val name = "\uD83D\uDE00".repeat(100) + ".pdf"
+        val safe = ReceivedFiles.safeName(name)
+
+        assertTrue(safe.endsWith(".pdf"))
+        assertTrue(safe.toByteArray().size <= 240)
+        assertEquals(safe, String(safe.toByteArray(), Charsets.UTF_8))
     }
 
     @Test
