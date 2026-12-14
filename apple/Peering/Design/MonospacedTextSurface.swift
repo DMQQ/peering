@@ -69,6 +69,8 @@ struct MonospacedTextSurface: UIViewRepresentable {
     fileprivate static func applyWrapping(_ wraps: Bool, to view: UITextView) {
         let container = view.textContainer
         let unbounded = CGFloat.greatestFiniteMagnitude
+        // Laid out lazily, a text view keeps re-estimating its content size while it scrolls, and each estimate resizes the view that draws the text: sideways, lines were cut short until the next pass. Unwrapped text is laid out whole below anyway.
+        view.layoutManager.allowsNonContiguousLayout = wraps
         if wraps {
             container.widthTracksTextView = true
             container.size = CGSize(width: view.bounds.width, height: unbounded)
