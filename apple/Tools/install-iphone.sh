@@ -96,4 +96,25 @@ echo "==> installed. Relaunch the app on the phone so it picks up the new build.
 echo "    An install does not restart a running app, and neither does a plain launch:"
 echo "    devicectl brings the old process forward, still running the old binary."
 echo "    So it is relaunched here, with the running copy terminated first."
-xcrun devicectl device process launch --terminate-existing --device "$TARGET" pl.dmq.peering
+# An install that never ran proves nothing: a broken incremental build once crashed on every launch.
+LAUNCHED_AT="$(date +%Y-%m-%d-%H%M%S)"
+if ! xcrun devicectl device process launch --terminate-existing --device "$TARGET" pl.dmq.peering; then
+    echo >&2
+    echo "Installed, but the app did not launch, so nothing shows it runs. If the phone is locked," >&2
+    echo "unlock it and run this again." >&2
+    exit 1
+fi
+
+echo "==> watching the first seconds for a crash"
+sleep 10
+CRASHES="$(xcrun devicectl device info files --device "$TARGET" --domain-type systemCrashLogs 2>/dev/null \
+    | grep -oE '^Peering-[0-9-]+\.ips' \
+    | awk -v since="Peering-$LAUNCHED_AT" '$0 >= since')"
+if [ -n "$CRASHES" ]; then
+    echo >&2
+    echo "The app crashed right after launch: $CRASHES" >&2
+    echo "Pull it with: xcrun devicectl device copy from --device $TARGET --domain-type systemCrashLogs --source <name> --destination <file>" >&2
+    echo "A retain crash inside SwiftUI on a view nobody changed is a stale build: remove $DERIVED_DATA_DIR and run this again." >&2
+    exit 1
+fi
+echo "==> running, no crash in the first 10 seconds"
