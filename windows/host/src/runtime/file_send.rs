@@ -40,24 +40,31 @@ fn read_item(path: &Path) -> SendItem {
 
 impl HostState {
     /// One phone uses the PC at a time, so the newest session is the one sent to.
-    pub(super) fn send_files(&mut self, items: &[SendItem]) -> FileSendOutcome {
+    /// The outcome, and how many offers could not be queued because the phone's session was already ending.
+    pub(super) fn send_files(&mut self, items: &[SendItem]) -> (FileSendOutcome, usize) {
         let newest = self.sessions.iter().max_by_key(|(id, _)| **id).map(|(_, slot)| slot);
         let phone = newest.map(|slot| Phone { name: slot.client_name.clone(), accepts_file_offers: slot.accepts_file_offers });
         let plan = FileSendPlan::new(items, session_id_source());
         let outcome = FileSendOutcome::decide(&FileSendAvailability::of(phone.as_ref()), &plan);
+        let mut unqueued = 0;
         if let (true, Some(slot)) = (outcome.sends_offers(), newest) {
-            for frame in plan.offers.iter().filter_map(|offer| offer.frame()) {
-                // A queue that is full or gone means the phone is leaving; the offers are not queued for a later one.
-                let _ = slot.outbound.send(frame);
+            for offer in &plan.offers {
+                // A queue that is full or gone means the phone is leaving; the offers are not kept for a later one.
+                if offer.frame().is_none_or(|frame| slot.outbound.send(frame).is_err()) {
+                    unqueued += 1;
+                }
             }
         }
-        outcome
+        (outcome, unqueued)
     }
 }
 
 /// The log line for what happened to one send.
-pub(super) fn describe(outcome: &FileSendOutcome) -> String {
+pub(super) fn describe(outcome: &FileSendOutcome, unqueued: usize) -> String {
     match outcome {
+        FileSendOutcome::Sent { names, phone_name, .. } if unqueued > 0 => {
+            format!("{unqueued} of {} item(s) could not be queued for {phone_name}, which is disconnecting", names.len())
+        }
         FileSendOutcome::Sent { names, phone_name, refusals } if refusals.is_empty() => format!("offered {} item(s) to {phone_name}", names.len()),
         FileSendOutcome::Sent { names, phone_name, refusals } => {
             format!("offered {} item(s) to {phone_name}; {} could not be sent", names.len(), refusals.len())
@@ -101,7 +108,7 @@ mod tests {
             let runtime = runtime();
             let (slot, mut receiver) = phone("Pixel 9", true);
             runtime.shared.lock().sessions.insert(1, slot);
-            let outcome = runtime.shared.lock().send_files(&[item(r"C:\a\one.txt"), item(r"C:\a\two.txt")]);
+            let (outcome, _) = runtime.shared.lock().send_files(&[item(r"C:\a\one.txt"), item(r"C:\a\two.txt")]);
             assert!(outcome.sends_offers());
             assert_eq!(next_offer(&mut receiver).await.name, "one.txt");
             assert_eq!(next_offer(&mut receiver).await.name, "two.txt");
@@ -114,7 +121,7 @@ mod tests {
             let runtime = runtime();
             let (slot, mut receiver) = phone("Old phone", false);
             runtime.shared.lock().sessions.insert(1, slot);
-            let outcome = runtime.shared.lock().send_files(&[item(r"C:\a\one.txt")]);
+            let (outcome, _) = runtime.shared.lock().send_files(&[item(r"C:\a\one.txt")]);
             assert_eq!(outcome, FileSendOutcome::PhoneNeedsUpdate { phone_name: "Old phone".into() });
             drop(runtime);
             assert!(receiver.recv().await.is_none(), "no frame was queued for it");
@@ -124,7 +131,17 @@ mod tests {
     #[test]
     fn with_no_phone_connected_nothing_is_sent() {
         let runtime = runtime();
-        assert_eq!(runtime.shared.lock().send_files(&[item("C:/a/b")]), FileSendOutcome::NoPhone);
+        assert_eq!(runtime.shared.lock().send_files(&[item("C:/a/b")]).0, FileSendOutcome::NoPhone);
+    }
+
+    #[test]
+    fn an_offer_that_cannot_be_queued_is_counted_and_not_reported_as_offered() {
+        let runtime = runtime();
+        let (slot, receiver) = phone("Pixel 9", true);
+        drop(receiver);
+        runtime.shared.lock().sessions.insert(1, slot);
+        let (_, unqueued) = runtime.shared.lock().send_files(&[item("C:/a/x.txt"), item("C:/a/y.txt")]);
+        assert_eq!(unqueued, 2);
     }
 
     #[test]
@@ -137,7 +154,7 @@ mod tests {
                 let mut state = runtime.shared.lock();
                 state.sessions.insert(1, first);
                 state.sessions.insert(2, second);
-                let outcome = state.send_files(&[item("C:/a/x.txt")]);
+                let (outcome, _) = state.send_files(&[item("C:/a/x.txt")]);
                 assert!(matches!(outcome, FileSendOutcome::Sent { ref phone_name, .. } if phone_name == "Second"));
             }
             assert_eq!(next_offer(&mut second_receiver).await.name, "x.txt");
@@ -186,8 +203,9 @@ mod tests {
 
     #[test]
     fn the_log_line_says_what_happened() {
-        assert_eq!(describe(&FileSendOutcome::NoPhone), "nothing was sent: no phone is connected");
+        assert_eq!(describe(&FileSendOutcome::NoPhone, 0), "nothing was sent: no phone is connected");
         let sent = FileSendOutcome::Sent { names: vec!["a".into()], phone_name: "Pixel".into(), refusals: vec![Refusal::Unreadable { name: "b".into() }] };
-        assert_eq!(describe(&sent), "offered 1 item(s) to Pixel; 1 could not be sent");
+        assert_eq!(describe(&sent, 0), "offered 1 item(s) to Pixel; 1 could not be sent");
+        assert_eq!(describe(&sent, 1), "1 of 1 item(s) could not be queued for Pixel, which is disconnecting");
     }
 }

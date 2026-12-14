@@ -260,8 +260,8 @@ impl HostState {
                 RuntimeCommand::ResetPairedDevices => self.reset_paired_list(),
                 RuntimeCommand::SendFiles(_) => {
                     let items = sends.next().unwrap_or_default();
-                    let outcome = self.send_files(&items);
-                    super::diagnostics::log(&super::file_send::describe(&outcome));
+                    let (outcome, unqueued) = self.send_files(&items);
+                    super::diagnostics::log(&super::file_send::describe(&outcome, unqueued));
                 }
             }
         }
