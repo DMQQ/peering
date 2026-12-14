@@ -7,8 +7,17 @@ import RemoteCore
 import os
 
 extension VideoCoordinator {
+    /// The built-in display when there is one, else the main: the first connect showed the external screen and the phone then moved itself to the built-in one, so the picture changed with nobody asking.
     static var defaultSource: CaptureSource {
-        .display(UInt32(CGMainDisplayID()))
+        .display(UInt32(builtInDisplayID() ?? CGMainDisplayID()))
+    }
+
+    private static func builtInDisplayID() -> CGDirectDisplayID? {
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return nil }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetActiveDisplayList(count, &ids, &count) == .success else { return nil }
+        return ids.first { CGDisplayIsBuiltin($0) != 0 }
     }
 
     func ensureCapturing() async throws {
