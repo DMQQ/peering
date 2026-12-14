@@ -2,6 +2,9 @@ import PeeringKit
 import Observation
 import RemoteCore
 import SwiftUI
+import os
+
+private let linkLog = Logger(subsystem: "pl.dmq.peering", category: "link")
 
 /// Runs `peering://` commands under ``URLCommandPolicy``: nothing runs behind the app lock, and ending a live session or its shells asks first.
 /// The widget and Live Activity End buttons arrive by the same links, so they ask too.
@@ -37,17 +40,22 @@ final class URLCommandRouter {
     }
 
     func handle(_ command: URLCommand, model: SessionModel, servers: SSHModel) {
+        let open = liveSession(for: command, in: model)
+        linkLog.notice("link \(String(describing: command), privacy: .private): live Macs \(model.sessions.filter(\.isLive).count, privacy: .public), target open \(open != nil, privacy: .public)")
         guard let ready = gate.submit(
             command,
             hasLiveSession: model.sessions.contains { $0.isLive },
             hasLiveShells: !servers.openShells.isEmpty,
-            targetIsOpen: liveSession(for: command, in: model) != nil
+            targetIsOpen: open != nil
         ) else { return }
         perform(ready, model: model, servers: servers)
     }
 
+    /// A link without a Mac (the small widget tile) means the one used last, which is very often the one already open: left unresolved it read as a different Mac and asked for confirmation over a session it would only have shown.
     private func liveSession(for command: URLCommand, in model: SessionModel) -> MacSession? {
-        guard let hostID = command.hostID else { return nil }
+        var target = command.hostID
+        if target == nil, case .connect = command { target = LastMacStore().lastMac?.hostID }
+        guard let hostID = target else { return nil }
         return model.sessions.first { $0.isLive && $0.hostID == hostID }
     }
 
