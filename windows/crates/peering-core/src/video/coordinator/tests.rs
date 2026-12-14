@@ -128,12 +128,51 @@ fn selecting_the_running_source_again_changes_nothing() {
 }
 
 #[test]
-fn an_unknown_display_is_refused_and_leaves_nothing_running() {
+fn an_unknown_display_is_refused_and_the_main_display_is_shown_instead_without_being_chosen() {
     let mut coordinator = coordinator();
     let error = coordinator.set_source(display_source(9), 0.0).unwrap_err();
     assert!(matches!(error, CoordinatorError::Capture(CaptureError::DisplayNotFound(9))));
-    assert_eq!(coordinator.running_source(), None);
+    assert_eq!(coordinator.running_source(), Some(&display_source(1)));
     assert_eq!(coordinator.chosen_source(), None);
+}
+
+#[test]
+fn a_switch_that_fails_after_taking_the_old_capture_down_goes_back_to_it() {
+    let mut coordinator = coordinator();
+    coordinator.set_source(display_source(2), 0.0).unwrap();
+    coordinator.capture.fail_starts(1);
+    let error = coordinator.set_source(display_source(1), 1.0).unwrap_err();
+    assert!(matches!(error, CoordinatorError::Capture(CaptureError::Failed(_))), "the phone is still told the switch failed");
+    assert_eq!(coordinator.running_source(), Some(&display_source(2)));
+    assert_eq!(coordinator.chosen_source(), Some(&display_source(2)));
+    assert_eq!(coordinator.capture.running_display(), Some(2));
+}
+
+#[test]
+fn a_first_start_that_fails_falls_back_to_the_main_display_and_forgets_the_choice() {
+    let mut coordinator = coordinator();
+    coordinator.capture.fail_starts(1);
+    assert!(coordinator.set_source(display_source(2), 0.0).is_err());
+    assert_eq!(coordinator.running_source(), Some(&display_source(1)));
+    assert_eq!(coordinator.chosen_source(), None);
+}
+
+#[test]
+fn the_main_display_failing_offers_no_replacement_so_nothing_loops() {
+    let mut coordinator = coordinator();
+    coordinator.capture.fail_starts(2);
+    assert!(coordinator.set_source(display_source(1), 0.0).is_err());
+    assert_eq!(coordinator.running_source(), None);
+    assert_eq!(coordinator.capture.starts(), 1, "no second start was tried");
+}
+
+#[test]
+fn a_switch_to_a_missing_display_leaves_the_running_capture_alone() {
+    let mut coordinator = coordinator();
+    coordinator.set_source(display_source(2), 0.0).unwrap();
+    assert!(coordinator.set_source(display_source(9), 1.0).is_err());
+    assert_eq!(coordinator.running_source(), Some(&display_source(2)));
+    assert_eq!(coordinator.capture.starts(), 1);
 }
 
 #[test]

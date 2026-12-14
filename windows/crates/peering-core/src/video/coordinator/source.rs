@@ -50,8 +50,38 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         self.recovery = Recovery::default();
     }
 
-    /// Switches capture to a display. A switch to the source already running changes nothing.
+    /// Switches capture to a display or window. A switch to the source already running changes nothing. A start that fails
+    /// after taking the running capture down puts the previous source back, else the primary display, so the phone keeps a
+    /// picture; the failure is still returned so the phone is told.
     pub fn set_source(&mut self, source: CaptureSource, now: f64) -> Result<(), CoordinatorError> {
+        let previous = self.source.clone();
+        let chosen_before = self.chosen_source.clone();
+        let failure = match self.begin_source(source.clone(), now) {
+            Ok(()) => return Ok(()),
+            Err(error) => error,
+        };
+        if self.source.is_none() && !matches!(failure, CoordinatorError::UnsupportedSource(_)) {
+            let earlier = previous.filter(|earlier| *earlier != source);
+            let replacement = earlier.clone().or_else(|| self.default_source().filter(|main| *main != source));
+            if let Some(replacement) = replacement {
+                // The error to report is the switch's own; a replacement that fails too leaves the capture to the recovery.
+                let restored = self.begin_source(replacement, now).is_ok();
+                // The default is what a client with no choice gets, so putting it back records no choice.
+                if earlier.is_none() || !restored {
+                    self.chosen_source = chosen_before;
+                }
+            }
+        }
+        Err(failure)
+    }
+
+    /// The display a client with no choice gets: the primary one, else the first.
+    fn default_source(&self) -> Option<CaptureSource> {
+        let displays = self.capture.list_displays();
+        displays.iter().find(|display| display.is_primary).or_else(|| displays.first()).map(|display| CaptureSource::Display { id: display.id })
+    }
+
+    fn begin_source(&mut self, source: CaptureSource, now: f64) -> Result<(), CoordinatorError> {
         if !matches!(source, CaptureSource::Display { .. } | CaptureSource::Window { .. }) {
             return Err(CoordinatorError::UnsupportedSource(source.stable_id()));
         }
