@@ -7,6 +7,7 @@ pub mod admission;
 pub mod audio;
 pub mod calendar;
 pub mod catalogue;
+pub mod file_send;
 pub mod files;
 pub mod http;
 pub mod focus;
