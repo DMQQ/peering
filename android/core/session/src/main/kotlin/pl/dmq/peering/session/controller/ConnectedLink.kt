@@ -25,6 +25,7 @@ import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.session.relay.RelayConnect
 import pl.dmq.peering.session.video.LanVideoLane
 import pl.dmq.peering.session.video.SourceSelection
+import pl.dmq.peering.session.video.VideoConfigWatch
 import pl.dmq.peering.session.video.VideoLanes
 import pl.dmq.peering.wire.AutoQualityPolicy
 import pl.dmq.peering.wire.ClientStatePayload
@@ -73,6 +74,8 @@ internal class ConnectedLink(
     acceptsFileOffers: Boolean = false,
 ) {
     private val liveness = LivenessMonitor(clock)
+    private val configWatch = VideoConfigWatch()
+    private val readyAtSeconds = clock.monotonicSeconds()
     val commands = SessionCommands(hello)
     private var firstPictureMarked = false
     private val seen: () -> Unit = {
@@ -175,6 +178,16 @@ internal class ConnectedLink(
         commands.send(SetVideoEnabled(true))?.let(writer::enqueue)
     }
 
+    /** Pausing and resuming the picture makes the host describe the stream again, and every shipped host answers it. */
+    private fun askForMissingDescription() {
+        val applies = !picture.isPausedOnPurpose && !backgrounded
+        val step = configWatch.advance(clock.monotonicSeconds(), readyAtSeconds, streamRecord.config != null, applies)
+        if (step == VideoConfigWatch.Step.Ask) {
+            mark("no stream description since the session became ready, asking the computer to send the picture again")
+            requestKeyframe()
+        }
+    }
+
     /** Reopens the picture. A relayed session has no lane of its own, so pausing and resuming makes the host send a keyframe. */
     fun retryPicture() = reopenPicture(automatic = false)
 
@@ -240,6 +253,7 @@ internal class ConnectedLink(
                 // QUIC has no second lane to watch or fall back from.
                 if (!route.quic) for (event in lanes.tick(clock.monotonicSeconds()).asEvents()) applyEvent(event, ended)
                 steerAutomatic()
+                askForMissingDescription()
                 when (picture.takeEscalation()) {
                     PictureEscalation.NONE -> Unit
                     PictureEscalation.KEYFRAME -> {

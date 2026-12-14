@@ -32,6 +32,8 @@ internal class PictureWatch(private val clock: Clock, private val lane: LanVideo
         pausedOnPurpose = paused
     }
 
+    val isPausedOnPurpose: Boolean get() = pausedOnPurpose
+
     /** Whether a picture has arrived since the watch started or was last restarted. */
     val hasSeenPicture: Boolean get() = seen
 
