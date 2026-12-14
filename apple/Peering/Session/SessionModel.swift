@@ -102,7 +102,6 @@ final class SessionModel {
 
     /// The relay answers for whatever holds the ID, so "not registered" and a mistyped digit look the same; only the ID asked for tells them apart. Cleared by every other connect.
     var remotePairingHostID: String?
-
     var lastConnectedAt: [String: Date] = {
         guard let data = UserDefaults.standard.data(forKey: "hostLastConnectedAt"),
               let decoded = try? JSONDecoder().decode([String: Date].self, from: data) else {
@@ -137,9 +136,9 @@ final class SessionModel {
         rawValue: UserDefaults.standard.string(forKey: PreferenceKeys.keyboardMode) ?? "unicode"
     ) ?? .unicode
     var isObserving = false
+    var latchedModifiers: Modifiers = []
     /// Counts the taps that move the picture to another screen, window or desktop, so the view can ease its zoom back at the tap and not when the Mac's answer lands.
     var viewResetRequests = 0
-    var latchedModifiers: Modifiers = []
     @ObservationIgnored var nonModifierKeyPresses = 0 // lets a held modifier tell a combo from a tap, see ``ModifierHoldRule``
     /// A number rather than an index so label and arithmetic agree; persisted as a property of the hand.
     var pointerSpeed: Double =
@@ -192,7 +191,8 @@ final class SessionModel {
     var relaySessionDropped = false
 
     /// The relay's own count of what is left today, as of the last relayed session it set up or refused. Outranks ``relaySecondsRemainingEstimate`` wherever a screen would claim the allowance is spent.
-    var relayRemainingSecondsFromRelay: RelayRemainingReport?
+    var relayRemainingSecondsFromRelay: RelayRemainingReport? = SessionModel.storedRelayReport() { didSet { Self.storeRelayReport(relayRemainingSecondsFromRelay) } }
+    var lastRelayRemainingAskAt: Date?
 
     // MARK: - Collaborators
 

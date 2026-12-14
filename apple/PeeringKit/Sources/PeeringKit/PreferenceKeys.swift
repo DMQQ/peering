@@ -35,6 +35,7 @@ public enum PreferenceKeys {
     public static let offeredAfterFirstSession = "Peering.offeredAfterFirstSession"
     /// A JSON ``ReviewPromptPolicy/Tally``: sessions worth counting, when the first was, and when the system was last asked to show the rating prompt.
     public static let reviewPromptTally = "Peering.reviewPromptTally"
+    public static let relayRemainingReport = "Peering.relayRemainingReport"
     /// The relay's day bucket (epoch seconds divided into days, see `Relay/src/quota.rs`), not a moment.
     public static let lowRelayOfferWindow = "Peering.lowRelayOfferWindow"
     /// Persisted so observe mode's no-input promise survives a relaunch.
@@ -49,6 +50,8 @@ public enum PreferenceKeys {
     public static let terminalHistory = "Peering.terminalHistory"
     public static let terminalTextSize = "Peering.terminalTextSize"
     public static let customMacros = "Peering.customMacros"
+    /// A JSON array of host IDs that were never told to forget this phone's push token. See ``PushForgetDebt``.
+    public static let pendingPushForgets = "Peering.pendingPushForgets"
 
     // One flag per tour; read and written through ``Tour``.
     public static let hasSeenTourConnect = "Peering.hasSeenTourConnect"

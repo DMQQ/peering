@@ -54,7 +54,7 @@ public enum RelayAllowance {
 }
 
 /// What the relay said was left in the day's window when it set up a session. It is the relay's own counter, so it outranks the phone's sum of session clocks.
-public struct RelayRemainingReport: Equatable, Sendable {
+public struct RelayRemainingReport: Equatable, Sendable, Codable {
     public let seconds: TimeInterval
     public let receivedAt: Date
 

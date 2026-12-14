@@ -20,24 +20,21 @@ extension SessionModel {
 
     /// Only relayed sessions: a LAN session spends no allowance, and an idle relayed one still does.
     /// A stretch rather than seconds: a session open at day turnover is charged against two allowances, which needs the times.
-    private var relayLiveSegments: [DateInterval] {
+    var relayLiveSegments: [DateInterval] {
         sessions
             .filter { $0.connectionPath == .relay }
             .compactMap(\.activeSessionConnectedSegment)
     }
 
-    /// The local sum misses what this device never recorded (a session cut mid-way, a killed app, another device on the same client ID), so the relay's own figure outranks it. A positive one is trusted only while no relayed session is open, since it describes the moment it was taken and nothing spends time after a close; zero holds for the rest of the window.
+    /// The local sum misses what this device never recorded (a session cut mid-way, a killed app, another device on the same client ID), so the relay's own figure outranks it; see ``RelayAllowance/secondsRemaining(allowance:report:records:windowStart:liveRelaySegments:now:)``.
     var relaySecondsRemainingEstimate: TimeInterval? {
-        if relayAllowanceSeconds != nil, let report = relayRemainingSecondsFromRelay,
-           RelayAllowance.windowNumber(at: report.receivedAt) == RelayAllowance.windowNumber(at: Date()) {
-            if report.seconds == 0 { return 0 }
-            if relayLiveSegments.isEmpty { return report.seconds }
-        }
-        return RelayAllowance.secondsRemaining(
+        RelayAllowance.secondsRemaining(
             allowance: relayAllowanceSeconds,
+            report: relayRemainingSecondsFromRelay,
             records: sessionHistory,
             windowStart: relayPeriodStart,
-            liveRelaySegments: relayLiveSegments
+            liveRelaySegments: relayLiveSegments,
+            now: Date()
         )
     }
 
