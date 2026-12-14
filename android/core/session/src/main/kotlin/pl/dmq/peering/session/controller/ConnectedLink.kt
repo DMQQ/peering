@@ -132,11 +132,17 @@ internal class ConnectedLink(
     fun sendClipboardImage(png: ByteArray): ClipboardPush = clipboardImages.send(png)
 
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
-    fun followNetwork(): Boolean = route.transport.followNetwork().also { followed ->
-        if (!followed) return@also
+    fun followNetwork(): Boolean {
+        // Noted first: the link thread may report the new path validated before followNetwork returns.
         silence.noteMove(ontoRelay = route.path == SessionRecord.Path.RELAY, awaitsValidation = route.transport.reportsPathValidation)
+        val followed = route.transport.followNetwork()
+        if (!followed) {
+            silence.cancelMove()
+            return false
+        }
         // The answer to this ping is what the move is judged by, so it must not wait for the next ping tick.
         writer.enqueue(liveness.nextPing())
+        return true
     }
 
     val latencyMillis: Int? get() = liveness.smoothedLatencyMillis()?.roundToInt()

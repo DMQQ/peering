@@ -30,6 +30,8 @@ class ScriptedMac(
     private val quic: Boolean = false,
     /** Whether its QUIC connections say when a moved path validates, as the real transport does. */
     private val reportsValidation: Boolean = false,
+    /** Whether a connection validates its new path before it returns from following the network, as the link thread may. */
+    private val validatesWhileFollowing: Boolean = false,
 ) {
     val connections = mutableListOf<MacConnection>()
 
@@ -87,6 +89,7 @@ class ScriptedMac(
 
         override fun followNetwork(): Boolean {
             networkFollows += 1
+            if (validatesWhileFollowing) validatePath()
             return quic
         }
 

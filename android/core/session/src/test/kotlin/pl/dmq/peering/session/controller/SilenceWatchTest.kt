@@ -68,4 +68,23 @@ class SilenceWatchTest {
         assertEquals(Outcome.Healthy, check(1.0))
         assertEquals(Outcome.MoveUnanswered, check(0.5))
     }
+
+    @Test
+    fun aMoveWhosePathNeverValidatesIsJudgedOnceTheGraceHasPassed() {
+        check(0.25)
+        watch.noteMove(ontoRelay = true, awaitsValidation = true)
+
+        assertEquals(Outcome.Healthy, check(2.0))
+        assertEquals(Outcome.Healthy, check(1.1))
+        assertEquals(Outcome.MoveUnanswered, check(CarryOverPolicy.ANSWER_AFTER_MOVE_SECONDS + 0.1))
+    }
+
+    @Test
+    fun aMoveTheConnectionRefusedOwesNoAnswer() {
+        check(0.25)
+        watch.noteMove(ontoRelay = true, awaitsValidation = true)
+        watch.cancelMove()
+
+        assertEquals(Outcome.Healthy, check(5.0))
+    }
 }

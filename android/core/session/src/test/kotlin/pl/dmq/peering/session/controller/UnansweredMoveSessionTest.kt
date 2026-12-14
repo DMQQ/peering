@@ -120,4 +120,32 @@ class UnansweredMoveSessionTest {
 
         assertTrue(2 <= mac.connections.size)
     }
+
+    @Test
+    fun aPathValidatedBeforeTheFollowReturnsStillStartsTheMoveClock() = runTest {
+        val mac = ScriptedMac(quic = true, reportsValidation = true, validatesWhileFollowing = true)
+        val rig = quicRig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+
+        mac.answersPings = false
+        rig.controller.networkChanged()
+        passSeconds(CarryOverPolicy.ANSWER_AFTER_DIRECT_MOVE_SECONDS + 1.0)
+
+        assertTrue(2 <= mac.connections.size)
+    }
+
+    @Test
+    fun aMoveWhosePathNeverValidatesIsReplacedAfterTheGraceAndTheWindow() = runTest {
+        val mac = ScriptedMac(quic = true, reportsValidation = true)
+        val rig = quicRig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+
+        mac.answersPings = false
+        rig.controller.networkChanged()
+        passSeconds(3.0 + CarryOverPolicy.ANSWER_AFTER_DIRECT_MOVE_SECONDS + 1.0)
+
+        assertTrue(2 <= mac.connections.size)
+    }
 }
