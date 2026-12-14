@@ -87,6 +87,7 @@ extension ClientSession {
                     // Moved again before the Mac answered the carry-over: the ping in flight was lost in the switch, and the Mac answered this path's validation, so it gets its own wait.
                     silenceRestartedAt = Self.monotonicNow()
                 }
+                if previous == .relay, path != .relay { movedOffRelayAt = Self.monotonicNow() }
                 return (true, previous)
             }
             guard changed else { return }

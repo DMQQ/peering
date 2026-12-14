@@ -52,6 +52,7 @@ extension ClientSession {
         silenceRestartedAt = nil
         moveStartedAt = nil
         carriedOntoRelayAt = nil
+        movedOffRelayAt = nil
         pendingHandover = nil
         preparedRelay = nil
         videoChunks = VideoChunkReassembler()
@@ -105,6 +106,7 @@ extension ClientSession {
         let quietFor = silentSince.map { now - $0 } ?? 0
         let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietFor) && Self.controlSilence.isStalled(isReady: state == .ready, readyAt: readyAt, lastReplyAt: lastControlReplyAt, restartedAt: silenceRestartedAt, now: now)
         let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: carriedOntoRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, now: now)
+            || CarryOverPolicy.moveWentUnanswered(movedAt: movedOffRelayAt, restartedAt: silenceRestartedAt, lastReplyAt: lastControlReplyAt, now: now, after: CarryOverPolicy.answerAfterDirectMove)
         let stallChanged = stalled != reportedStall
         reportedStall = stalled
         let followed = HandoverReport.macFollowed(movedAt: carriedOntoRelayAt, lastReplyAt: lastControlReplyAt)

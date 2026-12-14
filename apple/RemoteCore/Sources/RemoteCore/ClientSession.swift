@@ -125,6 +125,8 @@ public final class ClientSession: @unchecked Sendable {
     var moveStartedAt: TimeInterval?
     /// When a carry-over's path onto the relay validated. See ``CarryOverPolicy/moveWentUnanswered(movedAt:restartedAt:lastReplyAt:now:)``.
     var carriedOntoRelayAt: TimeInterval?
+    /// When the path last moved from the relay onto a direct one. See ``CarryOverPolicy/answerAfterDirectMove``.
+    var movedOffRelayAt: TimeInterval?
     /// A carry-over not yet reported. See ``HandoverReport``.
     var pendingHandover: HandoverReport.Pending?
     /// A relay allocation asked for ahead of a carry-over and not bound yet. See ``prepareRelayRoute()``.

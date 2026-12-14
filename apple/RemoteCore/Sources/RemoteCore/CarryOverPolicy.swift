@@ -12,6 +12,8 @@ public enum CarryOverPolicy {
     public static let preparedRouteLifetime: TimeInterval = 20
     /// From the moment the moved path validates, when a ping goes at once: several relay round trips with no reply is a move the Mac did not follow, and a fresh relay dial (well under a second) beats waiting out the session's silence limit.
     public static let answerAfterMove: TimeInterval = 1.2
+    /// The same wait after a move from the relay onto a direct path, a little longer because the first ping can be lost in the switch and a mobile round trip is slow. On 2026-12-14 the Mac stopped answering the control channel after such a move while its route kept answering, and the phone waited out the 8 s picture ceiling before redialling.
+    public static let answerAfterDirectMove: TimeInterval = 2.0
 
     public enum SilentCheck: Equatable, Sendable {
         case fail
@@ -38,9 +40,9 @@ public enum CarryOverPolicy {
     /// Whether a carry-over reached the relay but the Mac has not answered since, for long enough to give up on it and redial.
     /// Only a reply counts: a keyframe the Mac had queued before the move can still arrive through the relay while its pongs never do, and a session in that state takes no input either.
     /// The wait runs from `restartedAt` when that is later: time the app spent frozen in the background is not the Mac's silence.
-    public static func moveWentUnanswered(movedAt: TimeInterval?, restartedAt: TimeInterval?, lastReplyAt: TimeInterval?, now: TimeInterval) -> Bool {
+    public static func moveWentUnanswered(movedAt: TimeInterval?, restartedAt: TimeInterval?, lastReplyAt: TimeInterval?, now: TimeInterval, after window: TimeInterval = answerAfterMove) -> Bool {
         guard let movedAt, (lastReplyAt ?? 0) < movedAt else { return false }
-        return now - max(movedAt, restartedAt ?? movedAt) >= answerAfterMove
+        return now - max(movedAt, restartedAt ?? movedAt) >= window
     }
 
     /// A session dialled on the LAN has no mover and still reads `.relay`, the default; left so, its move looked like no change and the unanswered-move check never armed.

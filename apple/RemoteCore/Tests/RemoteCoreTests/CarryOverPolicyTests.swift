@@ -86,4 +86,12 @@ struct CarryOverPolicyTests {
         #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 51.877, restartedAt: 52.914, lastReplyAt: 50, now: 53.216))
         #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 51.877, restartedAt: 52.914, lastReplyAt: 50, now: 54.2))
     }
+
+    /// From a phone log of 2026-12-14: onto the relay at 09.9, onto a direct path at 10.4, control channel dead from then on, redialled at 18.2.
+    @Test func aMoveOffTheRelayThatTheMacNeverAnswersIsGivenUpAfterTwoSeconds() {
+        let after = CarryOverPolicy.answerAfterDirectMove
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 10.4, restartedAt: nil, lastReplyAt: 10.2, now: 12.3, after: after))
+        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 10.4, restartedAt: nil, lastReplyAt: 10.2, now: 12.5, after: after))
+        #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 10.4, restartedAt: nil, lastReplyAt: 11, now: 30, after: after))
+    }
 }
