@@ -140,11 +140,15 @@ public struct NoticePayload: Codable, Sendable, Equatable {
     /// A stable name for the condition, so a client can act on it without reading the sentence. Optional on the wire: a peer built before it neither sends nor needs it.
     public let code: String?
 
-    public init(message: String?, symbol: String? = nil, lockedDisplayID: UInt32? = nil, code: String? = nil) {
+    /// Set with a system prompt the picture does not show: the display it is on. Optional on the wire, so a phone from before it ignores it.
+    public let promptDisplayID: UInt32?
+
+    public init(message: String?, symbol: String? = nil, lockedDisplayID: UInt32? = nil, code: String? = nil, promptDisplayID: UInt32? = nil) {
         self.message = message
         self.symbol = symbol
         self.lockedDisplayID = lockedDisplayID
         self.code = code
+        self.promptDisplayID = promptDisplayID
     }
 }
 

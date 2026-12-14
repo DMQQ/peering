@@ -7614,6 +7614,64 @@
         }
       }
     },
+    "Screen not visible · This Mac is asking for a password in a window this picture does not show. Choose the whole screen from Sources." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm nicht sichtbar · Dieser Mac fragt in einem Fenster nach einem Passwort, das dieses Bild nicht zeigt. Wähle in „Quellen“ den ganzen Bildschirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla no visible · Este Mac pide una contraseña en una ventana que esta imagen no muestra. Elige la pantalla completa en Fuentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écran non visible · Ce Mac demande un mot de passe dans une fenêtre que cette image ne montre pas. Choisissez l'écran entier dans Sources."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schermo non visibile · Questo Mac sta chiedendo una password in una finestra che questa immagine non mostra. Scegli lo schermo intero da Sorgenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面が見えません · このMacがパスワードを求めていますが、そのウインドウはこの映像に映っていません。ソースから画面全体を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면이 보이지 않음 · 이 Mac이 이 화면에 보이지 않는 윈도우에서 암호를 요청하고 있습니다. 소스에서 전체 화면을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tela não visível · Este Mac está pedindo uma senha em uma janela que esta imagem não mostra. Escolha a tela inteira em Fontes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран не виден · Этот Mac запрашивает пароль в окне, которого нет в этой картинке. Выберите весь экран в разделе «Источники»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕不可见 · 这台 Mac 正在一个此画面未显示的窗口中要求输入密码。请从“来源”中选择整个屏幕。"
+          }
+        }
+      }
+    },
     "Screen visible again" : {
       "localizations" : {
         "de" : {

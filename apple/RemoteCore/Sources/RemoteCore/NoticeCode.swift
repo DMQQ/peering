@@ -7,6 +7,7 @@ public enum NoticeCode: String, Sendable, CaseIterable {
     case screenLocked = "screen-locked"
     case displayDisconnected = "display-disconnected"
     case screenAsleep = "screen-asleep"
+    case promptOutsidePicture = "prompt-outside-picture"
     case privacyModeFailed = "privacy-mode-failed"
     case privacyModeUncovered = "privacy-mode-uncovered"
 }

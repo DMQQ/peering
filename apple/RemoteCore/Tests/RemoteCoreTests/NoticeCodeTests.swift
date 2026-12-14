@@ -28,4 +28,16 @@ struct NoticeCodeTests {
         #expect(notice.code == nil)
         #expect(notice.message == "This Mac is locked.")
     }
+
+    @Test("the prompt code has a stable wire name")
+    func promptCode() {
+        #expect(NoticeCode.promptOutsidePicture.rawValue == "prompt-outside-picture")
+        #expect(NoticePayload(message: "m", code: "prompt-outside-picture").knownCode == .promptOutsidePicture)
+    }
+
+    @Test("a notice without the prompt display still decodes")
+    func noPromptDisplayKey() throws {
+        let data = Data(#"{"message":"m","code":"screen-asleep"}"#.utf8)
+        #expect(try MessageCodec.decode(NoticePayload.self, from: data).promptDisplayID == nil)
+    }
 }

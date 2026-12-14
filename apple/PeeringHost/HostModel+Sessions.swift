@@ -96,7 +96,11 @@ extension HostModel {
 
     /// The failure is silent: a sleeping display still streams healthy black frames. Only about displays; an application or window renders regardless of panel power.
     func screenNotice() -> ScreenNotice? {
-        ScreenNotice.current(isLocked: Self.isScreenLocked, capturedDisplay: capturedDisplayID.map(Self.displayState))
+        let locked = Self.isScreenLocked
+        let capturedDisplay = capturedDisplayID.map(Self.displayState)
+        // The window list is read only when nothing above it already decides the notice.
+        let prompt = !locked && capturedDisplay == nil && promptOutsidePictureWindow != nil
+        return ScreenNotice.current(isLocked: locked, capturedDisplay: capturedDisplay, promptOutsidePicture: prompt)
     }
 
     private var capturedDisplayID: CGDirectDisplayID? {
@@ -110,9 +114,12 @@ extension HostModel {
         return .online(awake: CGDisplayIsAsleep(id) == 0 && CGDisplayIsActive(id) != 0)
     }
 
-    /// The phone's unlock sheet shows the display being captured, else the main one.
+    /// The phone's unlock sheet shows the display being captured, else the main one. A prompt's display is where its window is.
     private func screenNoticePayload(_ notice: ScreenNotice) -> NoticePayload {
-        notice.payload(lockedDisplayID: capturedDisplayID ?? CGMainDisplayID())
+        notice.payload(
+            lockedDisplayID: capturedDisplayID ?? CGMainDisplayID(),
+            promptDisplayID: notice == .promptOutsidePicture ? promptOutsidePictureWindow.map(Self.display(containing:)) : nil
+        )
     }
 
     nonisolated static var isScreenLocked: Bool {
@@ -135,6 +142,7 @@ extension HostModel {
         case .locked: "Screen not visible · This Mac is locked."
         case .displayDisconnected: "Screen not visible · That display is no longer connected. Choose another from Sources."
         case .asleep: "Screen not visible · This Mac's screen is asleep."
+        case .promptOutsidePicture: "Screen not visible · This Mac is asking for a password in a window this picture does not show. Choose the whole screen from Sources."
         }
     }
 

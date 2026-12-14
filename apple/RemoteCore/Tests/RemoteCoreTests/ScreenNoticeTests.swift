@@ -58,4 +58,36 @@ struct ScreenNoticeTests {
         #expect(payload.message == notice.wireMessage)
         #expect(payload.symbol == notice.symbol)
     }
+
+    @Test("a system prompt is said only when no display is captured")
+    func promptOnlyWithoutDisplay() {
+        #expect(ScreenNotice.current(isLocked: false, capturedDisplay: nil, promptOutsidePicture: true) == .promptOutsidePicture)
+        #expect(ScreenNotice.current(isLocked: false, capturedDisplay: .online(awake: true), promptOutsidePicture: true) == nil)
+        #expect(ScreenNotice.current(isLocked: false, capturedDisplay: nil, promptOutsidePicture: false) == nil)
+    }
+
+    @Test("a lock and a display's state both outrank the prompt")
+    func promptComesLast() {
+        #expect(ScreenNotice.current(isLocked: true, capturedDisplay: nil, promptOutsidePicture: true) == .locked)
+        #expect(ScreenNotice.current(isLocked: false, capturedDisplay: .offline, promptOutsidePicture: true) == .displayDisconnected)
+        #expect(ScreenNotice.current(isLocked: false, capturedDisplay: .online(awake: false), promptOutsidePicture: true) == .asleep)
+    }
+
+    @Test("the prompt notice names its display and never a locked one")
+    func promptPayload() {
+        let payload = ScreenNotice.promptOutsidePicture.payload(lockedDisplayID: 7, promptDisplayID: 3)
+        #expect(payload.promptDisplayID == 3)
+        #expect(payload.lockedDisplayID == nil)
+        #expect(payload.symbol == "key.fill")
+        #expect(payload.message == "This Mac is asking for a password in a window this picture does not show. Choose the whole screen from Sources.")
+        #expect(ScreenNotice.locked.payload(lockedDisplayID: 7, promptDisplayID: 3).promptDisplayID == nil)
+    }
+
+    @Test("the prompt display is left out of the wire when there is none")
+    func promptDisplayOmitted() throws {
+        let plain = try MessageCodec.encode(NoticePayload(message: "m"))
+        #expect(!String(decoding: plain, as: UTF8.self).contains("promptDisplayID"))
+        let withDisplay = try MessageCodec.encode(NoticePayload(message: "m", promptDisplayID: 2))
+        #expect(try MessageCodec.decode(NoticePayload.self, from: withDisplay).promptDisplayID == 2)
+    }
 }

@@ -93,20 +93,15 @@ extension SessionSurface {
                     .allowsHitTesting(false)
 
                     if let displayID = notice.lockedDisplayID {
-                        Button {
+                        NoticeActionButton(title: "Unlock", systemImage: "lock.open.fill") {
                             // The sheet first: the keyboard checks for it, and the lock screen's focused password field opened it a moment before.
                             if let hostID = model.currentHostID { MacUnlockCoordinator.shared.show(hostID: hostID) }
                             withAnimation(Motion.settle) { model.showLockScreen(on: displayID) }
-                        } label: {
-                            Label("Unlock", systemImage: "lock.open.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 18)
-                                .padding(.vertical, 10)
-                                .background(ColorPalette.accent, in: Capsule())
                         }
-                        .buttonStyle(RailButtonStyle(scale: 0.94, haptic: true))
-                        .padding(.top, 6)
+                    } else if let displayID = notice.promptDisplayID {
+                        NoticeActionButton(title: "Show whole screen", systemImage: "display") {
+                            withAnimation(Motion.settle) { model.selectSource(.display(displayID)) }
+                        }
                     }
                 }
                 .padding(32)

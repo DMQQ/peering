@@ -17,6 +17,8 @@ enum HostNoticeText {
             return String(localized: "That display is no longer connected. Choose another from Sources.")
         case .screenAsleep:
             return String(localized: "This Mac's screen is asleep.")
+        case .promptOutsidePicture:
+            return String(localized: "This Mac is asking for a password in a window this picture does not show.")
         case .privacyModeFailed:
             return String(localized: "Privacy Mode could not darken this Mac's displays.")
         case .privacyModeUncovered:
