@@ -12,7 +12,7 @@ struct MacFilesScreen: View {
     var push: ((String) -> Void)?
     let close: () -> Void
     let preview: (String) -> Void
-    /// Choosing something to bring to this phone: a file is saved rather than previewed, and nothing on the Mac can be made, renamed, deleted or uploaded to.
+    /// Choosing something to bring to this phone: a file opens its preview, which offers the download, and nothing on the Mac can be made, renamed, deleted or uploaded to.
     var picksToSave = false
 
     @Environment(SessionModel.self) var model
@@ -87,7 +87,7 @@ struct MacFilesScreen: View {
                 FolderTopBar(path: shownPath, floor: floor) { navigate(to: $0, in: id) }
             }
             if picksToSave {
-                Text("Tap a file to save it to this iPhone. Touch and hold a folder to save it as a zip.")
+                Text("Tap a file to look at it before saving it to this iPhone. Touch and hold a folder to save it as a zip.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,8 +157,6 @@ struct MacFilesScreen: View {
         let path = childPath(entry.name, of: shownPath)
         if entry.isDirectory {
             navigate(to: path, in: id)
-        } else if picksToSave {
-            model.downloadFile(path, sessionID: id)
         } else {
             preview(path)
         }
@@ -189,6 +187,22 @@ private struct PushedFolderChrome: ViewModifier {
             content
                 .navigationTitle(FolderTopBar.title(of: path, floor: floor))
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        VStack(spacing: 1) {
+                            Text(FolderTopBar.title(of: path, floor: floor))
+                                .font(.headline)
+                                .lineLimit(1)
+                            if let trail = FolderTopBar.trail(of: path, floor: floor) {
+                                Text(trail)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.head)
+                            }
+                        }
+                    }
+                }
                 .ancestorsMenu(of: path, floor: floor) { push($0) }
                 .folderBackButton(of: path, floor: floor) { push($0) }
                 .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
