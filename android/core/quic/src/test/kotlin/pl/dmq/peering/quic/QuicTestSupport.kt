@@ -47,12 +47,19 @@ class Recorder : QuicLink.Listener {
     @Volatile var peerCertificate: ByteArray? = null
     @Volatile var closedReason: String? = null
     private val established = CountDownLatch(1)
+    private val pathValidated = CountDownLatch(1)
     private val closed = CountDownLatch(1)
 
     override fun onEstablished(peerCertificate: ByteArray?) {
         this.peerCertificate = peerCertificate
         established.countDown()
     }
+
+    override fun onPathValidated() {
+        pathValidated.countDown()
+    }
+
+    fun awaitPathValidated(): Boolean = pathValidated.await(PATIENCE, TimeUnit.SECONDS)
 
     override fun onFrame(frame: Frame) {
         frames += frame

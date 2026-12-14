@@ -145,6 +145,21 @@ class QuicLinkTest {
     }
 
     @Test
+    fun aMoveReportsItsNewPathValidatedOnceTheHostHasAnsweredOnIt() {
+        val pair = connected()
+        assertTrue(pair.phoneHears.awaitEstablished() && pair.hostHears.awaitEstablished())
+        pair.phone.send(frame("before"))
+        pair.host.send(frame("hello"))
+        pair.hostHears.awaitFrames(1)
+        pair.phoneHears.awaitFrames(1)
+
+        pair.phone.moveTo(loopbackChannel())
+        pair.phone.send(frame("after"))
+
+        assertTrue(pair.phoneHears.awaitPathValidated())
+    }
+
+    @Test
     fun theLinkReportsWhatTheConnectionHasMeasuredOnceThereHasBeenTraffic() {
         val pair = connected()
         assertTrue(pair.phoneHears.awaitEstablished())

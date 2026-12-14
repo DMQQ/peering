@@ -32,6 +32,7 @@ internal object QuicNative {
     external fun closeReason(handle: Long): String?
     external fun pathSample(handle: Long): LongArray?
     external fun migrateSource(handle: Long, local: String): Boolean
+    external fun isPathValidated(handle: Long, local: String, peer: String): Boolean
     external fun spareIds(handle: Long): Int
     external fun unsentBytes(handle: Long): Long
 

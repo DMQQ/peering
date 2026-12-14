@@ -85,4 +85,39 @@ class UnansweredMoveSessionTest {
         val after = mac.connections.single().phoneFrames.count { it.kind == pl.dmq.peering.wire.MessageKind.Ping }
         assertEquals(before + 1, after)
     }
+
+    @Test
+    fun theMoveClockWaitsForTheNewPathToValidateSoALateValidationIsNotAnUnansweredMove() = runTest {
+        val mac = ScriptedMac(quic = true, reportsValidation = true)
+        val rig = quicRig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+
+        mac.answersPings = false
+        rig.controller.networkChanged()
+        passSeconds(3.0)
+        assertEquals(1, mac.connections.size)
+
+        mac.answersPings = true
+        mac.connections.single().validatePath()
+        passSeconds(1.0)
+        assertEquals(1, mac.connections.size)
+        assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
+    }
+
+    @Test
+    fun aPathThatValidatesAndIsNeverAnsweredIsReplacedAfterTheWindowFromValidation() = runTest {
+        val mac = ScriptedMac(quic = true, reportsValidation = true)
+        val rig = quicRig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+
+        mac.answersPings = false
+        rig.controller.networkChanged()
+        passSeconds(1.0)
+        mac.connections.single().validatePath()
+        passSeconds(CarryOverPolicy.ANSWER_AFTER_DIRECT_MOVE_SECONDS + 1.0)
+
+        assertTrue(2 <= mac.connections.size)
+    }
 }

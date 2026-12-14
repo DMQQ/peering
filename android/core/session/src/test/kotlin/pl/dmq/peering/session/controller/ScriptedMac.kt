@@ -28,6 +28,8 @@ class ScriptedMac(
     private val garbledHandshake: Boolean = false,
     /** Whether its connections are QUIC: the picture and sound come on them, and no second connection or relay lane is opened. */
     private val quic: Boolean = false,
+    /** Whether its QUIC connections say when a moved path validates, as the real transport does. */
+    private val reportsValidation: Boolean = false,
 ) {
     val connections = mutableListOf<MacConnection>()
 
@@ -69,6 +71,19 @@ class ScriptedMac(
         /** How many times the phone asked this connection to follow it onto a new network. */
         var networkFollows = 0
             private set
+
+        private var validated: (() -> Unit)? = null
+
+        override val reportsPathValidation: Boolean = quic && reportsValidation
+
+        override fun onPathValidated(listener: () -> Unit) {
+            validated = listener
+        }
+
+        /** The path the phone moved onto validates. */
+        fun validatePath() {
+            validated?.invoke()
+        }
 
         override fun followNetwork(): Boolean {
             networkFollows += 1

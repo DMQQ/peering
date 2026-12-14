@@ -26,6 +26,10 @@ internal class SilenceWatch(
     @Volatile
     private var pendingMoveWindowSeconds: Double? = null
 
+    /** The window of a move whose clock waits for the transport to say the new path validated. */
+    @Volatile
+    private var awaitingValidationWindowSeconds: Double? = null
+
     @Volatile
     private var movedAtSeconds: Double? = null
 
@@ -40,8 +44,17 @@ internal class SilenceWatch(
     }
 
     /** The connection moved onto the phone's new network. The window depends on whether it went onto the relay or a direct path. */
-    fun noteMove(ontoRelay: Boolean) {
-        pendingMoveWindowSeconds = CarryOverPolicy.answerWindowSeconds(ontoDirectPath = !ontoRelay)
+    fun noteMove(ontoRelay: Boolean, awaitsValidation: Boolean) {
+        val window = CarryOverPolicy.answerWindowSeconds(ontoDirectPath = !ontoRelay)
+        if (awaitsValidation) awaitingValidationWindowSeconds = window else pendingMoveWindowSeconds = window
+    }
+
+    /** The moved path validated: the answer clock starts now, since a path that has not validated cannot be asked anything. */
+    fun pathValidated() {
+        val window = awaitingValidationWindowSeconds ?: return
+        awaitingValidationWindowSeconds = null
+        moveWindowSeconds = window
+        movedAtSeconds = clock.monotonicSeconds()
     }
 
     /** Whether the control channel has been quiet long enough that taps may be going nowhere, though a moving picture can hide a short gap. */

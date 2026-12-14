@@ -20,7 +20,7 @@ class SilenceWatchTest {
     @Test
     fun theMoveWaitStartsAtTheNextCheckNotAtTheMove() {
         check(0.25)
-        watch.noteMove(ontoRelay = true)
+        watch.noteMove(ontoRelay = true, awaitsValidation = false)
         clock.advance(1.0)
 
         assertEquals(Outcome.Healthy, watch.check(backgrounded = false))
@@ -31,7 +31,7 @@ class SilenceWatchTest {
     @Test
     fun aMoveOntoADirectPathWaitsLongerThanOneOntoTheRelay() {
         check(0.25)
-        watch.noteMove(ontoRelay = false)
+        watch.noteMove(ontoRelay = false, awaitsValidation = false)
         check(0.25)
 
         assertEquals(Outcome.Healthy, check(CarryOverPolicy.ANSWER_AFTER_MOVE_SECONDS + 0.1))
@@ -41,7 +41,7 @@ class SilenceWatchTest {
     @Test
     fun anAppFrozenAfterAMoveIsNotCountedAsTheHostsSilence() {
         check(0.25)
-        watch.noteMove(ontoRelay = true)
+        watch.noteMove(ontoRelay = true, awaitsValidation = false)
         check(0.25)
 
         assertEquals(Outcome.Healthy, check(4.0))
@@ -56,5 +56,16 @@ class SilenceWatchTest {
         repeat(27) { outcome = check(0.25) }
 
         assertEquals(Outcome.Quiet, outcome)
+    }
+
+    @Test
+    fun aMoveThatAwaitsValidationStartsNoClockUntilThePathValidates() {
+        check(0.25)
+        watch.noteMove(ontoRelay = true, awaitsValidation = true)
+
+        assertEquals(Outcome.Healthy, check(3.0))
+        watch.pathValidated()
+        assertEquals(Outcome.Healthy, check(1.0))
+        assertEquals(Outcome.MoveUnanswered, check(0.5))
     }
 }

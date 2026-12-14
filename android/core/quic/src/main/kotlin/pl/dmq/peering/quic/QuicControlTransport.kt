@@ -63,6 +63,15 @@ class QuicControlTransport private constructor(
      * Moves the connection onto a socket on the phone's new network, keeping the session, its streams and its keys. A network
      * with no usable socket is not a failure of the session: the connection carries on where it was.
      */
+    @Volatile
+    private var pathValidated: (() -> Unit)? = null
+
+    override val reportsPathValidation: Boolean get() = true
+
+    override fun onPathValidated(listener: () -> Unit) {
+        pathValidated = listener
+    }
+
     override fun followNetwork(): Boolean {
         val open = newSocket ?: return false
         val channel = try {
@@ -98,6 +107,10 @@ class QuicControlTransport private constructor(
             override fun onEstablished(peerCertificate: ByteArray?) {
                 certificate = peerCertificate
                 if (resumed.compareAndSet(false, true)) continuation.resume(Unit)
+            }
+
+            override fun onPathValidated() {
+                pathValidated?.invoke()
             }
 
             override fun onFrame(frame: Frame) {

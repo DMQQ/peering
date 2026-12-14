@@ -25,6 +25,12 @@ interface ControlTransport {
      */
     fun followNetwork(): Boolean = false
 
+    /** Whether [onPathValidated] will be called after a move; a transport that cannot tell leaves the caller to judge the move by time alone. */
+    val reportsPathValidation: Boolean get() = false
+
+    /** Calls [listener] from the transport's thread each time the path a [followNetwork] moved onto is validated: the new route carries traffic both ways. */
+    fun onPathValidated(listener: () -> Unit) {}
+
     /** The 65-byte P-256 point from the certificate the peer presented, or null before the TLS handshake finished. */
     fun peerPublicKey(): ByteArray?
 }

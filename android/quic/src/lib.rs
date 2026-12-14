@@ -195,6 +195,13 @@ pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_migrateSource(mut env
     flag(link.migrate_source(&local))
 }
 
+/// Whether the path from `local` to `peer`, each `host:port`, has been validated.
+#[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_isPathValidated(mut env: JNIEnv, _class: JClass, handle: jlong, local: JString, peer: JString) -> jboolean {
+    let (Some(link), Some(local), Some(peer)) = (link(handle), text(&mut env, &local), text(&mut env, &peer)) else { return JNI_FALSE };
+    flag(link.is_path_validated(&local, &peer))
+}
+
 #[no_mangle]
 pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_spareIds(_env: JNIEnv, _class: JClass, handle: jlong) -> jint {
     link(handle).map_or(0, |link| jint::try_from(link.spare_ids()).unwrap_or(jint::MAX))

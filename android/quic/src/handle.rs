@@ -14,23 +14,26 @@ use crate::keystore::KotlinSigner;
 pub struct Link {
     session: Session,
     last_destination: Option<SocketAddr>,
+    peer: SocketAddr,
 }
 
 impl Link {
     pub fn client(certificate: &[u8], signer: KotlinSigner, local: &str, peer: &str) -> Option<Self> {
         let mut config = Identity::with_signer(certificate, Arc::new(signer)).quic_config().ok()?;
-        let connection = Connection::connect(local.parse().ok()?, peer.parse().ok()?, &mut config).ok()?;
-        Some(Self::new(connection))
+        let peer = peer.parse().ok()?;
+        let connection = Connection::connect(local.parse().ok()?, peer, &mut config).ok()?;
+        Some(Self::new(connection, peer))
     }
 
     pub fn server(certificate: &[u8], pkcs8: &[u8], local: &str, peer: &str) -> Option<Self> {
         let mut config = Identity::from_pkcs8(certificate, pkcs8).ok()?.quic_config().ok()?;
-        let connection = Connection::accept(random_connection_id().ok()?, None, local.parse().ok()?, peer.parse().ok()?, &mut config).ok()?;
-        Some(Self::new(connection))
+        let peer = peer.parse().ok()?;
+        let connection = Connection::accept(random_connection_id().ok()?, None, local.parse().ok()?, peer, &mut config).ok()?;
+        Some(Self::new(connection, peer))
     }
 
-    fn new(connection: Connection) -> Self {
-        Self { session: Session::new(connection), last_destination: None }
+    fn new(connection: Connection, peer: SocketAddr) -> Self {
+        Self { session: Session::new(connection), last_destination: None, peer }
     }
 
     pub fn receive(&mut self, packet: &mut [u8], from: &str, to: &str) -> bool {
@@ -109,8 +112,23 @@ impl Link {
         ])
     }
 
+    /// Moves sending to `local` and starts validating that path too: a move alone leaves this end's own check of the path
+    /// unanswered, so a caller could not tell that the new route carries traffic both ways.
     pub fn migrate_source(&mut self, local: &str) -> bool {
-        local.parse().ok().is_some_and(|local| self.session.connection.migrate_source(local).is_ok())
+        let Ok(local) = local.parse::<SocketAddr>() else { return false };
+        if self.session.connection.migrate_source(local).is_err() {
+            return false;
+        }
+        let _ = self.session.connection.probe_path(local, self.peer);
+        true
+    }
+
+    /// Whether quiche already validated the path from `local` to `peer`. A move onto a path it validated earlier raises no event.
+    pub fn is_path_validated(&self, local: &str, peer: &str) -> bool {
+        match (local.parse(), peer.parse()) {
+            (Ok(local), Ok(peer)) => self.session.connection.is_path_validated(local, peer),
+            _ => false,
+        }
     }
 
     pub fn spare_ids(&self) -> usize {

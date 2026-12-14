@@ -57,6 +57,9 @@ class QuicLink internal constructor(
 
         fun onFrame(frame: Frame)
 
+        /** The path a move went onto is validated, at once for one quiche had validated before. Called once per move. */
+        fun onPathValidated() {}
+
         /** Once: the peer or the connection ended it, or [close] did. [reason] is what was said, when anything was. */
         fun onClosed(reason: String?)
     }
@@ -78,6 +81,9 @@ class QuicLink internal constructor(
     private val thread = Thread(::run, label).apply { isDaemon = true }
 
     @Volatile private var sample: PathSample? = null
+
+    /** The path a move is waiting to see validated, as local and peer text; only the link thread touches it. */
+    private var unvalidated: Pair<String, String>? = null
 
     @Volatile private var finished = false
 
@@ -141,6 +147,7 @@ class QuicLink internal constructor(
                     listener?.onEstablished(QuicNative.peerCertificate(handle))
                 }
                 deliverFrames()
+                reportValidation()
                 val now = System.nanoTime()
                 if (announced && now >= nextSample) {
                     sample = sampleOf()
@@ -180,10 +187,18 @@ class QuicLink internal constructor(
         channels += channel
         if (QuicNative.migrateSource(handle, channel.localText())) {
             sending = channel
+            unvalidated = channel.localText() to (relay?.address ?: peer).text()
         } else {
             channels -= channel
             channel.close()
         }
+    }
+
+    private fun reportValidation() {
+        val (local, remote) = unvalidated ?: return
+        if (!QuicNative.isPathValidated(handle, local, remote)) return
+        unvalidated = null
+        listener?.onPathValidated()
     }
 
     private fun bindRelay() {

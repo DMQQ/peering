@@ -79,6 +79,13 @@ internal class ConnectedLink(
     private val silence = SilenceWatch(clock, liveness, readyAtSeconds)
     private val descriptionAsk = DescriptionAsk(clock, readyAtSeconds, mark, ::requestKeyframe)
     val commands = SessionCommands(hello)
+
+    init {
+        route.transport.onPathValidated {
+            silence.pathValidated()
+            writer.enqueue(liveness.nextPing())
+        }
+    }
     @Volatile
     private var firstPictureMarked = false
     private val seen: () -> Unit = {
@@ -142,7 +149,7 @@ internal class ConnectedLink(
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
     fun followNetwork(): Boolean = route.transport.followNetwork().also { followed ->
         if (!followed) return@also
-        silence.noteMove(ontoRelay = route.path == SessionRecord.Path.RELAY)
+        silence.noteMove(ontoRelay = route.path == SessionRecord.Path.RELAY, awaitsValidation = route.transport.reportsPathValidation)
         // The answer to this ping is what the move is judged by, so it must not wait for the next ping tick.
         writer.enqueue(liveness.nextPing())
     }
