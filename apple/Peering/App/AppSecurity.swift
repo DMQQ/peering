@@ -48,6 +48,13 @@ enum DeviceAuthentication {
         return context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
     }
 
+    /// Told when one of our own sheets goes up or down: each makes the scene inactive for as long as the person takes, which the Mac must not read as the phone leaving.
+    @MainActor static var onPromptChange: ((Bool) -> Void)?
+
+    @MainActor private static func promptChanged(_ isUp: Bool) {
+        onPromptChange?(isUp)
+    }
+
     /// Same policy for the same reason: a lock stored on a server must stay openable when biometry fails.
     static func unlock(reason: String) async -> Bool {
         let context = LAContext()
@@ -56,11 +63,15 @@ enum DeviceAuthentication {
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
             return false
         }
+        await promptChanged(true)
+        let accepted: Bool
         do {
-            return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
+            accepted = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
         } catch {
-            return false
+            accepted = false
         }
+        await promptChanged(false)
+        return accepted
     }
 }
 
@@ -87,7 +98,6 @@ struct SecuredRootView<Content: View>: View {
     var body: some View {
         ZStack {
             content
-                .privacySensitive(isProtectionEnabled)
                 .allowsHitTesting(!isProtectionEnabled || isUnlocked)
 
             if isProtectionEnabled && !isUnlocked {

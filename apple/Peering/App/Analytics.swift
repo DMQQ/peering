@@ -176,6 +176,7 @@ enum Analytics {
         let scrubbed = NSError(domain: nsError.domain, code: nsError.code)
         var properties: [String: Any] = ErrorDetail.properties(for: error).merging(context) { $1 }
         properties["area"] = area.rawValue
+        properties.merge(hostBuildProperties()) { own, _ in own }
         properties["$process_person_profile"] = false
         PostHogSDK.shared.captureException(scrubbed, properties: properties)
     }
@@ -196,6 +197,8 @@ enum Analytics {
         props["app_version"] = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         props["app_build"] = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
         props["internal_build"] = isInternalBuild
+        // A session's own event has already named its Mac, which may no longer be the open one.
+        props.merge(hostBuildProperties()) { own, _ in own }
         props["os_major"] = UIDevice.current.systemVersion.split(separator: ".").first.map(String.init) ?? ""
         PostHogSDK.shared.capture(event, properties: props)
     }

@@ -54,7 +54,8 @@ extension SessionModel {
             backgroundNoticeTask = nil
             tellMacsAppIsBackground(background)
         case .wait(let deadline):
-            guard backgroundNoticeTask == nil else { return }
+            // Replaced, not kept: a wait restarted after a prompt has a later deadline, and the old task would wake early to nothing.
+            backgroundNoticeTask?.cancel()
             backgroundNoticeTask = Task { [weak self] in
                 try? await Task.sleep(until: deadline, clock: .continuous)
                 guard !Task.isCancelled, let self else { return }
@@ -79,6 +80,18 @@ extension SessionModel {
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: String(localized: "Peering session")) { [weak self] in
             Task { @MainActor in self?.backgroundTimeExpired() }
         }
+    }
+
+    /// An `.active` that follows only an `.inactive` (a Face ID prompt, Control Center) is not a return: the sessions never stopped, and checking them restarted the picture each time.
+    func becameActiveAgain() {
+        applyBackgroundNotice(backgroundNotice.becameActive())
+        // Begun by `becameInactive()`; only a full return ended it, so a prompt left the task held while the app was in front.
+        endBackgroundAssertion()
+    }
+
+    /// The app's own Face ID or passcode sheet is up or gone: the scene goes inactive for it, which is not the person leaving.
+    func lockPromptChanged(isUp: Bool) {
+        applyBackgroundNotice(backgroundNotice.ownPromptChanged(isUp: isUp, now: ContinuousClock.now))
     }
 
     func enteringForeground() {

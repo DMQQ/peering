@@ -73,7 +73,11 @@ struct PeeringApp: App {
     /// The pin store is read when the model is built, which happens before `init` runs, so the alarm is wired here.
     private static func makeModel() -> SessionModel {
         PinStoreAlarm.install { status in Task { @MainActor in Analytics.pinStoreUnreadable(status: status) } }
-        return SessionModel()
+        let model = SessionModel()
+        Analytics.hostBuildSource = { [weak model] in model?.hostBuildForEvents }
+        // Before the first view: the lock's launch prompt starts from `SecuredRootView.task`.
+        DeviceAuthentication.onPromptChange = { [weak model] isUp in model?.lockPromptChanged(isUp: isUp) }
+        return model
     }
 
     private var confirmingBinding: Binding<Bool> {
@@ -145,6 +149,10 @@ struct PeeringApp: App {
                     switch phase {
                     case .active:
                         CrashLog.setForeground(true)
+                        guard model.backgroundNotice.takesBackgroundReturn() else {
+                            model.becameActiveAgain()
+                            break
+                        }
                         SessionPiP.shared.stop()
                         SessionNotifier.shared.retractAll()
                         model.enteringForeground()
