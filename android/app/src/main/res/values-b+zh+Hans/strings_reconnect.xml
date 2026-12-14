@@ -17,4 +17,6 @@
     <string name="reconnect_step_reach">正在连接 Mac</string>
     <string name="reconnect_step_reach_attempt">正在连接 Mac，第 %1$d 次尝试</string>
     <string name="reconnect_step_resume">正在恢复画面</string>
+    <string name="reconnect_retry_in">%1$d 秒后重试。</string>
+    <string name="reconnect_retry_now">立即重试</string>
 </resources>

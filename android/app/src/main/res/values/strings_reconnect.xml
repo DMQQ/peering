@@ -17,4 +17,6 @@
     <string name="reconnect_step_reach">Reaching the Mac</string>
     <string name="reconnect_step_reach_attempt">Reaching the Mac, attempt %1$d</string>
     <string name="reconnect_step_resume">Resuming the picture</string>
+    <string name="reconnect_retry_in">Trying again in %1$d s.</string>
+    <string name="reconnect_retry_now">Retry now</string>
 </resources>

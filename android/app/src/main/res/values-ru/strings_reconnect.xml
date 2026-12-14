@@ -17,4 +17,6 @@
     <string name="reconnect_step_reach">Связь с Mac</string>
     <string name="reconnect_step_reach_attempt">Связь с Mac, попытка %1$d</string>
     <string name="reconnect_step_resume">Возобновление картинки</string>
+    <string name="reconnect_retry_in">Повторная попытка через %1$d с.</string>
+    <string name="reconnect_retry_now">Повторить сейчас</string>
 </resources>

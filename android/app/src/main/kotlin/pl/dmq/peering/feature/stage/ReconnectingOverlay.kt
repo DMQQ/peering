@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import pl.dmq.peering.session.controller.SessionFailure
 import pl.dmq.peering.session.recovery.LinkRecoveryIndicator.Stage
 import pl.dmq.peering.session.recovery.ReconnectChecklist
 import pl.dmq.peering.ui.kit.Motion
@@ -29,6 +30,9 @@ internal fun ReconnectingOverlay(
     reached: ReconnectChecklist.Reached,
     hostName: String?,
     wallpaper: ImageBitmap?,
+    failure: SessionFailure?,
+    nextAttemptAtSeconds: Double?,
+    onRetry: () -> Unit,
     onDisconnect: () -> Unit,
 ) {
     val gate = remember { ReconnectCardGate() }
@@ -50,6 +54,6 @@ internal fun ReconnectingOverlay(
     )
     val shown = gate.stage
     if (version >= 0 && gate.present && shown != null) {
-        ReconnectingCard(shown, gate.recovered, reached, hostName, wallpaper, onDisconnect, Modifier.graphicsLayer { this.alpha = alpha })
+        ReconnectingCard(shown, gate.recovered, reached, hostName, wallpaper, failure, nextAttemptAtSeconds, onRetry, onDisconnect, Modifier.graphicsLayer { this.alpha = alpha })
     }
 }

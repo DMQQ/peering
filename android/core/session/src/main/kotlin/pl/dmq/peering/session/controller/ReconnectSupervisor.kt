@@ -1,12 +1,14 @@
 package pl.dmq.peering.session.controller
 
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.wire.ReconnectLadder
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 /**
  * Paces the attempts to reopen a dropped session on the iPhone's ladder, long enough to outlast the Mac app restarting.
@@ -16,7 +18,13 @@ import kotlin.time.Duration.Companion.seconds
 internal class ReconnectSupervisor(private val clock: Clock) {
     private val ladder = ReconnectLadder(DELAYS)
     private val networkChanges = Channel<Unit>(Channel.CONFLATED)
+    private val retryRequests = Channel<Unit>(Channel.CONFLATED)
     private var windowStartedAt: Double? = null
+
+    /** When the wait now running ends, in the clock's monotonic seconds, or null between waits. */
+    @Volatile
+    var nextAttemptAtSeconds: Double? = null
+        private set
 
     /** Attempts made since the ladder last restarted. */
     var attempt: Int = 0
@@ -30,10 +38,23 @@ internal class ReconnectSupervisor(private val clock: Clock) {
         return ladder.next()?.also { attempt += 1 }
     }
 
-    /** Waits out [step], or returns early when the network changes. */
-    suspend fun waitFor(step: Duration) {
+    /** Waits out [step], or returns early when the network changes or [retryNow] is called. */
+    suspend fun waitFor(step: Duration, onScheduled: (dueAtSeconds: Double) -> Unit = {}) {
         networkChanges.tryReceive()
-        withTimeoutOrNull(step) { networkChanges.receive() }
+        retryRequests.tryReceive()
+        val dueAt = clock.monotonicSeconds() + step.toDouble(DurationUnit.SECONDS)
+        nextAttemptAtSeconds = dueAt
+        onScheduled(dueAt)
+        try {
+            withTimeoutOrNull(step) { select<Unit> { networkChanges.onReceive {}; retryRequests.onReceive {} } }
+        } finally {
+            nextAttemptAtSeconds = null
+        }
+    }
+
+    /** Ends the wait that is running, so the next attempt starts now. Does nothing between waits. */
+    fun retryNow() {
+        retryRequests.trySend(Unit)
     }
 
     fun pictureArrived() = restartLadder()

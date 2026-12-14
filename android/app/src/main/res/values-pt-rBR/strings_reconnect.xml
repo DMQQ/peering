@@ -17,4 +17,6 @@
     <string name="reconnect_step_reach">Alcançando o Mac</string>
     <string name="reconnect_step_reach_attempt">Alcançando o Mac, tentativa %1$d</string>
     <string name="reconnect_step_resume">Retomando a imagem</string>
+    <string name="reconnect_retry_in">Tentando novamente em %1$d s.</string>
+    <string name="reconnect_retry_now">Tentar agora</string>
 </resources>

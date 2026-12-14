@@ -17,4 +17,6 @@
     <string name="reconnect_step_reach">Macに接続中</string>
     <string name="reconnect_step_reach_attempt">Macに接続中、試行 %1$d</string>
     <string name="reconnect_step_resume">映像を再開しています</string>
+    <string name="reconnect_retry_in">%1$d 秒後に再試行します。</string>
+    <string name="reconnect_retry_now">今すぐ再試行</string>
 </resources>

@@ -17,4 +17,6 @@
     <string name="reconnect_step_reach">Connexion au Mac</string>
     <string name="reconnect_step_reach_attempt">Connexion au Mac, tentative %1$d</string>
     <string name="reconnect_step_resume">Reprise de l’image</string>
+    <string name="reconnect_retry_in">Nouvel essai dans %1$d s.</string>
+    <string name="reconnect_retry_now">Réessayer maintenant</string>
 </resources>

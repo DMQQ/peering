@@ -68,9 +68,12 @@ internal fun RemoteWithCover(
         ReconnectingOverlay(
             stage = session.recovery.takeIf { active.coverFinished },
             linkRecovered = phase is SessionPhase.Ready,
-            reached = ReconnectProgress.reached(session.recovery, sessionReady = phase is SessionPhase.Ready),
+            reached = ReconnectProgress.reached(session.recovery, sessionReady = phase is SessionPhase.Ready, handshaking = session.handshaking),
             hostName = lastName.value,
             wallpaper = wallpaper,
+            failure = session.lastFailure,
+            nextAttemptAtSeconds = session.nextAttemptAtSeconds,
+            onRetry = active.controller::retryNow,
             onDisconnect = onDisconnect,
         )
         ConnectingCoverHost(

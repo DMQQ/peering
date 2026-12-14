@@ -26,4 +26,10 @@ class ReconnectProgressTest {
     fun `no stage means nothing to show`() {
         assertEquals(Reached.NothingYet, ReconnectProgress.reached(null, sessionReady = true))
     }
+
+    @Test
+    fun aRedialWhoseHandshakeIsRunningIsAtTheSecuringStep() {
+        assertEquals(Reached.Handshake, ReconnectProgress.reached(Stage.Redialling(1, overRelay = false), sessionReady = false, handshaking = true))
+        assertEquals(Reached.NothingYet, ReconnectProgress.reached(Stage.WaitingForHost, sessionReady = false, handshaking = true))
+    }
 }

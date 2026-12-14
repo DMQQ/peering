@@ -63,6 +63,54 @@ class ReconnectSupervisorTest {
     }
 
     @Test
+    fun aWaitReportsWhenItEndsAndClearsItAfterwards() = runTest {
+        nowSeconds = 12.0
+        val supervisor = ReconnectSupervisor(clock)
+        var reported: Double? = null
+        backgroundScope.launch { supervisor.waitFor(8.seconds) { reported = it } }
+        runCurrent()
+
+        assertEquals(20.0, reported!!, 0.0)
+        assertEquals(20.0, supervisor.nextAttemptAtSeconds!!, 0.0)
+
+        supervisor.retryNow()
+        runCurrent()
+
+        assertNull(supervisor.nextAttemptAtSeconds)
+    }
+
+    @Test
+    fun retryNowEndsTheWaitThatIsRunningAtOnce() = runTest {
+        val supervisor = ReconnectSupervisor(clock)
+        var finished = false
+        backgroundScope.launch {
+            supervisor.waitFor(10.seconds)
+            finished = true
+        }
+        runCurrent()
+
+        supervisor.retryNow()
+        runCurrent()
+
+        assertTrue(finished)
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun aRetryAskedBetweenWaitsDoesNotCutTheNextOneShort() = runTest {
+        val supervisor = ReconnectSupervisor(clock)
+        supervisor.retryNow()
+        var finished = false
+        backgroundScope.launch {
+            supervisor.waitFor(10.seconds)
+            finished = true
+        }
+        runCurrent()
+
+        assertFalse(finished)
+    }
+
+    @Test
     fun theWindowClosesTheLadderThirtySecondsAfterTheFirstDrop() {
         val supervisor = ReconnectSupervisor(clock)
         supervisor.nextStep()

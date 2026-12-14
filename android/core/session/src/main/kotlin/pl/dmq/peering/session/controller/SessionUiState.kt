@@ -35,6 +35,12 @@ data class SessionUiState(
     val directPath: DirectPathState? = null,
     /** What the reconnect card says, or null while the link is healthy. Held up from the first stall until the host answers and a picture is back. */
     val recovery: LinkRecoveryIndicator.Stage? = null,
+    /** While reconnecting between attempts, when the next one starts, in the session clock's monotonic seconds; null otherwise. */
+    val nextAttemptAtSeconds: Double? = null,
+    /** Why the last reconnect attempt failed, or null when the link was lost without one or the session is healthy. */
+    val lastFailure: SessionFailure? = null,
+    /** Whether a control connection is open and the handshake runs on it: the "securing" step of a reconnect. */
+    val handshaking: Boolean = false,
     /** Files the computer offered the phone and the person has not answered; empty unless the ports accept offers. */
     val fileOffers: List<FileOffer> = emptyList(),
     /** The codec and size of the stream last configured, or null before the computer sent one. */

@@ -91,10 +91,14 @@ internal class LinkRunner(
         }
         recorder.note("control connection open over ${route.path}")
         recorder.mark("dial finished")
-        update { if (it.phase is SessionPhase.Connecting) it.copy(phase = SessionPhase.Connecting(route.path)) else it }
+        update {
+            val phase = if (it.phase is SessionPhase.Connecting) SessionPhase.Connecting(route.path) else it.phase
+            it.copy(phase = phase, handshaking = true)
+        }
         try {
             serveRoute(route)
         } finally {
+            update { it.copy(handshaking = false) }
             coroutineContext.cancelChildren()
             if (link != null) ports.sink.onStop()
             link = null

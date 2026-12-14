@@ -148,6 +148,9 @@ class SessionController(
         publish(live)
     }
 
+    /** Starts the next reconnect attempt now; does nothing unless the phone is waiting between attempts. */
+    fun retryNow() = reconnect.retryNow()
+
     /** Reopens the picture after it stalled or failed. False when no session is running. */
     fun retryPicture(): Boolean {
         val live = link ?: return false
@@ -184,11 +187,7 @@ class SessionController(
         setQuality(ports.quality.choice())
     }
 
-    /**
-     * The network moved, so the reconnect ladder starts again from its shortest step and a dial in flight starts over
-     * on the new network. A session on the relay or a punched hole is dialled
-     * again when the host turns out to be on this network, so the picture moves to the local path.
-     */
+    /** The network moved: the ladder starts again from its shortest step and a dial in flight starts over on the new network. */
     fun networkChanged() {
         returnProbe.networkMoved(backgrounded)
         reconnect.networkChanged()
@@ -235,23 +234,25 @@ class SessionController(
                 LinkOutcome.Cancelled -> return
                 LinkOutcome.Redial -> continue
                 is LinkOutcome.Refused -> return fail(outcome.failure)
-                is LinkOutcome.Unreachable -> if (!runner.everReady) return fail(outcome.failure)
+                is LinkOutcome.Unreachable -> if (runner.everReady) update { it.copy(lastFailure = outcome.failure) } else return fail(outcome.failure)
                 is LinkOutcome.Ended -> when (val end = outcome.end) {
                     LinkEnd.HostStopped -> return stopped()
                     is LinkEnd.Terminal -> return fail(end.failure)
-                    LinkEnd.Lost -> Unit
+                    LinkEnd.Lost -> update { it.copy(lastFailure = null) }
                 }
             }
             val step = reconnect.nextStep() ?: return fail(SessionFailure.ConnectionLost)
             update { it.copy(phase = SessionPhase.Reconnecting(reconnect.attempt)) }
             refreshRecovery()
-            reconnect.waitFor(step)
+            reconnect.waitFor(step) { due -> update { it.copy(nextAttemptAtSeconds = due) } }
+            update { it.copy(nextAttemptAtSeconds = null) }
         }
     }
 
     /** A new link starts with the host's video on, so a pause chosen on an earlier link is sent again, or forgotten when this host cannot pause. */
     private fun linkReady() {
         reconnect.linkReady()
+        update { it.copy(lastFailure = null, handshaking = false) }
         if (!pictureEnabled && !setPictureEnabled(false)) pictureEnabled = true
     }
 

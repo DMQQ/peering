@@ -47,6 +47,48 @@ class ReconnectSessionTest {
     }
 
     @Test
+    fun aSessionWaitingBetweenAttemptsPublishesWhenTheNextOneStartsAndRetryNowStartsItAtOnce() = runTest {
+        val mac = ScriptedMac()
+        val rig = lanRig(mac)
+        rig.controller.connect()
+        settle()
+        mac.answersPings = false
+        rig.reachable = false
+        advanceTimeBy(7_000)
+        runCurrent()
+        val waiting = rig.controller.state.value
+        assertTrue(waiting.phase is SessionPhase.Reconnecting)
+        val dueAt = waiting.nextAttemptAtSeconds
+        assertTrue("a wait is published", dueAt != null)
+        assertTrue(waiting.lastFailure != null)
+
+        val before = mac.connections.size
+        rig.reachable = true
+        mac.answersPings = true
+        rig.controller.retryNow()
+        runCurrent()
+
+        assertEquals(before + 1, mac.connections.size)
+        assertEquals(null, rig.controller.state.value.lastFailure)
+    }
+
+    @Test
+    fun aConnectionWhoseHandshakeIsStillRunningIsPublishedAsHandshaking() = runTest {
+        val mac = ScriptedMac()
+        mac.silentOn = MessageKind.ClientHello
+        val rig = lanRig(mac)
+        rig.controller.connect()
+        advanceTimeBy(500)
+        runCurrent()
+        assertTrue(rig.controller.state.value.handshaking)
+
+        mac.silentOn = null
+        rig.controller.disconnect()
+        runCurrent()
+        assertTrue(!rig.controller.state.value.handshaking)
+    }
+
+    @Test
     fun aPicturePausedBeforeAReconnectIsPausedAgainOnTheNewLink() = runTest {
         val mac = ScriptedMac()
         val rig = lanRig(mac)
