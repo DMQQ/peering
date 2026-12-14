@@ -57,11 +57,13 @@ pub struct LivenessTracker {
     background: bool,
     /// When the session entered a wait that has an absolute limit of its own.
     awaiting_since: Option<f64>,
+    /// The phase `awaiting_since` was started for: each wait has its own clock.
+    awaiting_phase: Option<HostPhase>,
 }
 
 impl LivenessTracker {
     pub fn started_at(now: f64) -> Self {
-        Self { last_heard: now, background: false, awaiting_since: None }
+        Self { last_heard: now, background: false, awaiting_since: None, awaiting_phase: None }
     }
 
     pub fn heard(&mut self, now: f64) {
@@ -71,9 +73,13 @@ impl LivenessTracker {
     /// Tells the tracker which phase the session is in, so it can time how long approval has been awaited.
     pub fn note_phase(&mut self, phase: HostPhase, now: f64) {
         if matches!(phase, HostPhase::AwaitingApproval | HostPhase::ComparingCode) {
-            self.awaiting_since.get_or_insert(now);
+            if self.awaiting_phase != Some(phase) {
+                self.awaiting_since = Some(now);
+                self.awaiting_phase = Some(phase);
+            }
         } else {
             self.awaiting_since = None;
+            self.awaiting_phase = None;
         }
     }
 

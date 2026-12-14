@@ -182,3 +182,16 @@ fn the_phase_of_a_session_awaiting_the_phones_confirmation_is_comparing_the_code
     assert_eq!(crate::session::state::HandshakeState::AwaitingConfirmation.phase(), HostPhase::ComparingCode);
     assert_eq!(crate::session::state::HandshakeState::AwaitingClientReveal.phase(), HostPhase::Unauthenticated);
 }
+
+#[test]
+fn the_approval_wait_is_timed_from_its_own_start_not_from_the_digit_comparison() {
+    let clock = FakeClock::new(0.0, 0);
+    let mut tracker = tracker_at_clock_start(&clock);
+    tracker.note_phase(HostPhase::ComparingCode, clock.now_seconds());
+    clock.advance(100.0);
+    tracker.note_phase(HostPhase::AwaitingApproval, clock.now_seconds());
+    clock.advance(50.0);
+    tracker.heard(clock.now_seconds());
+    tracker.note_phase(HostPhase::AwaitingApproval, clock.now_seconds());
+    assert_eq!(tracker.verdict(clock.now_seconds(), HostPhase::AwaitingApproval), Verdict::Keep);
+}
