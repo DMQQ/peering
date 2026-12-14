@@ -60,7 +60,7 @@ struct WallpaperBackdrop: View {
                     Image(decorative: wallpaper, scale: 1)
                         .resizable()
                         .scaledToFill()
-                        .blur(radius: style == .ambient ? 26 : 0)
+                        .blur(radius: style == .ambient ? 14 : 0)
                         .scaleEffect(style == .ambient ? 1.2 : 1)
                         .saturation(isAsleep ? 0.15 : 1)
                         .opacity(isAsleep ? 0.6 : 1)

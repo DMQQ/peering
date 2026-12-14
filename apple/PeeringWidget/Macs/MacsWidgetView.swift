@@ -59,7 +59,7 @@ struct MacsWidgetView: View {
             WidgetHero(figure: row.mac.name, detail: row.status.label)
         } rows: {
             HStack(alignment: .bottom, spacing: 10) {
-                MacFigure(wallpaper: row.wallpaper, width: 88, isAsleep: row.status.isAsleep)
+                MacFigure(wallpaper: row.wallpaper, width: 106, isAsleep: row.status.isAsleep)
                     .frame(maxWidth: .infinity)
                 actionLink(row, compact: true)
             }
@@ -73,17 +73,17 @@ struct MacsWidgetView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if others.isEmpty {
                 Spacer(minLength: 0)
-                MacFigure(wallpaper: row.wallpaper, width: 210, isAsleep: row.status.isAsleep)
+                MacFigure(wallpaper: row.wallpaper, width: 236, isAsleep: row.status.isAsleep)
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 20)
                 hero(row, nameSize: 26)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: 20) {
-                    MacFigure(wallpaper: row.wallpaper, width: 150, isAsleep: row.status.isAsleep)
+                    MacFigure(wallpaper: row.wallpaper, width: 158, isAsleep: row.status.isAsleep)
                     hero(row, nameSize: 24)
                 }
-                .frame(height: 150)
+                .frame(height: 158)
                 Spacer(minLength: 14)
                 Rectangle().fill(WidgetStyle.hairline).frame(height: 0.5)
                 Spacer(minLength: 14)
