@@ -40,6 +40,18 @@ class RelayAllowanceTrackerTest {
     }
 
     @Test
+    fun aStretchThatEndsAfterTheRelaysCountKeepsComingOffItsFigure() = runTest {
+        val clock = SettableClock(noon)
+        val tracker = tracker(backgroundScope, clock = clock)
+        tracker.relayReportedRemaining(1000)
+        tracker.relayChanged(true)
+        clock.unixTime = noon + 600
+        tracker.relayChanged(false)
+
+        assertEquals(400L, tracker.allowance.value.remainingSeconds)
+    }
+
+    @Test
     fun aLiveStretchShowsInTheFigureBeforeItEnds() = runTest {
         val clock = SettableClock(noon)
         val tracker = tracker(backgroundScope, clock = clock)
