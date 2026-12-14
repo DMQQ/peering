@@ -108,8 +108,9 @@ async fn run_video_pass(shared: &Shared, profile: &HostProfile, now: f64) -> std
             let mut control = lock_ignoring_poison(&shared.control);
             (take_commands(&mut control), control.publish_due(now))
         };
+        let sends = super::file_send::read_requested(&commands);
         let mut state = shared.lock();
-        let decisions = state.apply_commands(commands);
+        let decisions = state.apply_commands(commands, sends);
         let snapshot = publish_slot.as_ref().map(|_| state.snapshot(&profile.host_id));
         let prepared = state.begin_video_pass(now);
         drop(state);

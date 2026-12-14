@@ -5,12 +5,25 @@ use std::path::{Path, PathBuf};
 
 use peering_core::file_send::{FileSendAvailability, FileSendOutcome, FileSendPlan, Phone, SendItem};
 
+use super::control::RuntimeCommand;
 use super::shared::HostState;
 use super::terminal::session_id_source;
 
 /// What the disk says about each path. A size that cannot be read is left out, and the phone's fetch refuses it if it must.
 pub(super) fn read_items(paths: &[PathBuf]) -> Vec<SendItem> {
     paths.iter().map(|path| read_item(path)).collect()
+}
+
+/// What the disk says about the paths of each `SendFiles`, read before the shared lock is taken since a dead network share can
+/// stall a read for a long time.
+pub(super) fn read_requested(commands: &[RuntimeCommand]) -> Vec<Vec<SendItem>> {
+    commands
+        .iter()
+        .filter_map(|command| match command {
+            RuntimeCommand::SendFiles(paths) => Some(read_items(paths)),
+            _ => None,
+        })
+        .collect()
 }
 
 fn read_item(path: &Path) -> SendItem {
@@ -144,6 +157,31 @@ mod tests {
         assert_eq!((items[1].is_folder, items[1].byte_count, items[1].is_readable), (true, None, true));
         assert!(!items[2].is_readable);
         std::fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn the_command_sends_what_was_read_before_the_lock_and_does_not_read_the_disk_itself() {
+        tokio::runtime::Builder::new_current_thread().build().unwrap().block_on(async {
+            let runtime = runtime();
+            let (slot, mut receiver) = phone("Pixel 9", true);
+            let mut state = runtime.shared.lock();
+            state.sessions.insert(1, slot);
+            let never_read = PathBuf::from(r"Z:\nowhere\unreachable.txt");
+            let commands = vec![RuntimeCommand::SendFiles(vec![never_read])];
+            state.apply_commands(commands, vec![vec![item(r"C:\a\prepared.txt")]]);
+            drop(state);
+            assert_eq!(next_offer(&mut receiver).await.name, "prepared.txt");
+        });
+    }
+
+    #[test]
+    fn each_send_command_is_read_in_order_and_other_commands_are_skipped() {
+        let first = PathBuf::from("a-missing-first");
+        let second = PathBuf::from("a-missing-second");
+        let read = read_requested(&[RuntimeCommand::SendFiles(vec![first]), RuntimeCommand::SetHosting(true), RuntimeCommand::SendFiles(vec![second])]);
+        assert_eq!(read.len(), 2);
+        assert_eq!(read[0][0].name(), "a-missing-first");
+        assert_eq!(read[1][0].name(), "a-missing-second");
     }
 
     #[test]

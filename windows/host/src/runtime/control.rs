@@ -4,6 +4,7 @@
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 
+use peering_core::file_send::SendItem;
 use peering_core::paired_list::ResetOutcome;
 use peering_core::pairing::ApprovalDecision;
 use peering_core::ports::input::InputSink;
@@ -225,9 +226,11 @@ pub(super) fn take_commands(control: &mut ControlChannel) -> Vec<RuntimeCommand>
 }
 
 impl HostState {
+    /// `sends` is what the disk said about each `SendFiles` command, in order, read before the state lock was taken.
     /// Applies taken commands. Approvals are returned, to be delivered to the waiting sessions after the lock is released.
-    pub(super) fn apply_commands(&mut self, commands: Vec<RuntimeCommand>) -> Vec<ApprovalDecision> {
+    pub(super) fn apply_commands(&mut self, commands: Vec<RuntimeCommand>, sends: Vec<Vec<SendItem>>) -> Vec<ApprovalDecision> {
         let mut decisions = Vec::new();
+        let mut sends = sends.into_iter();
         for command in commands {
             match command {
                 RuntimeCommand::SetHosting(hosting) => {
@@ -255,8 +258,9 @@ impl HostState {
                     }
                 }
                 RuntimeCommand::ResetPairedDevices => self.reset_paired_list(),
-                RuntimeCommand::SendFiles(paths) => {
-                    let outcome = self.send_files(&super::file_send::read_items(&paths));
+                RuntimeCommand::SendFiles(_) => {
+                    let items = sends.next().unwrap_or_default();
+                    let outcome = self.send_files(&items);
                     super::diagnostics::log(&super::file_send::describe(&outcome));
                 }
             }
