@@ -129,3 +129,14 @@ One line per Apple change that needs a port, newest first. Format: `date | chang
 - 2026-12-14 | Redial two seconds after an unanswered move off the relay | SYNC-021 | todo
 - 2026-12-14 | Slow ping from 200 ms | SYNC-044 | todo
 - 2026-12-14 | Zoom kept across a re-encode of the same shape | SYNC-042 | todo
+
+## Status, 2026-12-14 evening
+
+Done and reviewed by an independent reader: SYNC-002 to 004, 006 to 008, 010 to 015, 020 to 023, 030 to 033, 040 to 048, 050, 052 to 054 (Windows host also: 005 notice code, 051 countdown on the existing approval card, 056 send logic and a tray picker). Android gaps closed in the app: route inputs, slow ping, picture identity, recovery consumed from core, relay time, file offers, password prompt, wallpapers, relay TCP fallback, path validation and path ping.
+
+Not done:
+
+- SYNC-051 as a native modal (an egui card with the countdown is accepted), SYNC-055 (Windows has no telemetry sink at all), the Explorer Send to entry and sending a folder from the tray (SYNC-056).
+- Windows does not send FrontmostApp or Wallpaper frames, only the wire kinds exist.
+- Nothing here ran on a Windows machine or an Android device: the Windows-only code (`cfg(windows)`) cannot compile on a Mac, and the relay TCP carrier has only run against a fake relay.
+- Translations in the nine non-English locales were written by the agents and need a native check.
