@@ -34,26 +34,30 @@ extension RelaySignallingConnection {
     public static func referralStatus(
         at url: URL,
         clientID: String,
-        identity: SelfSignedIdentity
+        identity: SelfSignedIdentity,
+        deadline: TimeInterval = ConnectDeadlines.relayRequest
     ) async throws -> RelayReferral {
         let proof = try RelayDeviceProof.makeReferralStatusProof(clientID: clientID, identity: identity)
-        return try await referralExchange(at: url, .referralStatus(clientID: clientID, proof: proof))
+        return try await referralExchange(at: url, .referralStatus(clientID: clientID, proof: proof), deadline: deadline)
     }
 
     public static func redeemReferral(
         at url: URL,
         clientID: String,
         code: String,
-        identity: SelfSignedIdentity
+        identity: SelfSignedIdentity,
+        deadline: TimeInterval = ConnectDeadlines.relayRequest
     ) async throws -> RelayReferral {
         let proof = try RelayDeviceProof.makeRedeemReferralProof(clientID: clientID, code: code, identity: identity)
-        return try await referralExchange(at: url, .redeemReferral(clientID: clientID, code: code, proof: proof))
+        return try await referralExchange(
+            at: url, .redeemReferral(clientID: clientID, code: code, proof: proof), deadline: deadline
+        )
     }
 
-    private static func referralExchange(at url: URL, _ request: RelayClientMessage) async throws -> RelayReferral {
-        let connection = RelaySignallingConnection(url: url)
-        return try await withTaskCancellationHandler {
-            defer { connection.cancel() }
+    private static func referralExchange(
+        at url: URL, _ request: RelayClientMessage, deadline: TimeInterval
+    ) async throws -> RelayReferral {
+        try await ask(at: url, deadline: deadline) { connection in
             try await connection.send(request)
             while true {
                 try Task.checkCancellation()
@@ -63,8 +67,6 @@ extension RelaySignallingConnection {
                 default: continue
                 }
             }
-        } onCancel: {
-            connection.cancel()
         }
     }
 }

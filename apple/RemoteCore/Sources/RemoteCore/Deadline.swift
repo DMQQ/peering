@@ -10,7 +10,7 @@ public enum ConnectDeadlines {
 public enum Deadline {
     public struct Exceeded: Error, Equatable, Sendable {}
 
-    /// Races `operation` against a timer; the loser is cancelled. `sleep` is a parameter so a test decides which one wins without waiting.
+    /// Races `operation` against a timer; the loser is cancelled. `sleep` is a parameter so a test decides which one wins without waiting. Trap: a task group waits for its loser, so an operation that ignores cancellation (a socket `receive()`) holds the deadline past its time unless something wakes it.
     public static func run<T: Sendable>(
         seconds: TimeInterval,
         sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },

@@ -56,27 +56,7 @@ public final class RelaySignallingConnection: @unchecked Sendable {
         clientProof: RelayDeviceProof? = nil,
         deadline: TimeInterval = ConnectDeadlines.relayRequest
     ) async throws -> RelaySession {
-        do {
-            return try await Deadline.run(seconds: deadline) {
-                try await exchangeSession(
-                    at: url, hostID: hostID, clientID: clientID, entitlement: entitlement, clientProof: clientProof
-                )
-            }
-        } catch is Deadline.Exceeded {
-            throw RelaySignallingError.timedOut
-        }
-    }
-
-    private static func exchangeSession(
-        at url: URL,
-        hostID: String,
-        clientID: String,
-        entitlement: RelayEntitlement,
-        clientProof: RelayDeviceProof?
-    ) async throws -> RelaySession {
-        let connection = RelaySignallingConnection(url: url)
-        return try await withTaskCancellationHandler {
-            defer { connection.cancel() }
+        try await ask(at: url, deadline: deadline) { connection in
             try await connection.send(.connectToHost(
                 hostID: hostID,
                 clientID: clientID,
@@ -97,9 +77,6 @@ public final class RelaySignallingConnection: @unchecked Sendable {
                 case .peerAddress, .hostPresence, .sessionEnded, .relayRemaining: continue
                 }
             }
-        } onCancel: {
-            // `receive()` ignores cancellation, so the socket is closed explicitly to wake it.
-            connection.cancel()
         }
     }
 
@@ -112,9 +89,7 @@ public final class RelaySignallingConnection: @unchecked Sendable {
         clientProof: RelayDeviceProof?,
         deadline: TimeInterval = 4
     ) async -> RelayRemainingAnswer? {
-        let connection = RelaySignallingConnection(url: url)
-        defer { connection.cancel() }
-        return try? await Deadline.run(seconds: deadline) { () -> RelayRemainingAnswer? in
+        try? await ask(at: url, deadline: deadline) { connection -> RelayRemainingAnswer? in
             try await connection.send(.relayRemaining(
                 hostID: hostID,
                 clientID: clientID,
@@ -136,49 +111,42 @@ public final class RelaySignallingConnection: @unchecked Sendable {
     }
 
     /// A Mac that never answered is absent from the result (a dictionary, not a set, for that third state).
+    /// The deadline defaults to 6 seconds: the Connect tab refreshes presence in the background, so a slow relay should cost a short wait and leave the Macs unknown.
     /// - Returns: `(presence, reachable)` where `reachable` is `true` when at least one round-trip
     ///   completed, distinguishing "relay down" from "relay up but Mac not registered".
     public static func hostPresence(
         at url: URL,
-        hostIDs: [String]
+        hostIDs: [String],
+        deadline: TimeInterval = 6
     ) async -> (presence: [String: Bool], reachable: Bool) {
         guard !hostIDs.isEmpty else { return ([:], true) }
 
-        let connection = RelaySignallingConnection(url: url)
-        return await withTaskCancellationHandler {
-            defer { connection.cancel() }
-
-            var presence: [String: Bool] = [:]
-            var reachable = false
-            do {
-                for hostID in hostIDs {
-                    try Task.checkCancellation()
-                    try await connection.send(.hostPresence(hostID: hostID))
-                }
-
-                // Bounded so an unexpected relay reply cannot spin here; an older relay answers an error, leaving every Mac unknown.
-                var outstanding = Set(hostIDs)
-                for _ in 0..<(hostIDs.count * 2 + 4) where !outstanding.isEmpty {
-                    try Task.checkCancellation()
-                    let msg = try await connection.receive()
-                    reachable = true
-                    switch msg {
-                    case .hostPresence(let id, let online):
-                        presence[id] = online
-                        outstanding.remove(id)
-                    case .error:
-                        return (presence, reachable)
-                    default:
-                        continue
-                    }
-                }
-            } catch {
-                return (presence, reachable)
+        let tally = PresenceTally()
+        // Any failure, a deadline included, ends the wait with what was heard.
+        try? await ask(at: url, deadline: deadline) { connection in
+            for hostID in hostIDs {
+                try Task.checkCancellation()
+                try await connection.send(.hostPresence(hostID: hostID))
             }
-            return (presence, reachable)
-        } onCancel: {
-            connection.cancel()
+
+            // Bounded so an unexpected relay reply cannot spin here; an older relay answers an error, leaving every Mac unknown.
+            var outstanding = Set(hostIDs)
+            for _ in 0..<(hostIDs.count * 2 + 4) where !outstanding.isEmpty {
+                try Task.checkCancellation()
+                let message = try await connection.receive()
+                tally.heardAnything()
+                switch message {
+                case .hostPresence(let id, let online):
+                    tally.record(id, online: online)
+                    outstanding.remove(id)
+                case .error:
+                    return
+                default:
+                    continue
+                }
+            }
         }
+        return tally.snapshot
     }
 
     /// `nil` means only that the asking ran out. A peer not yet heard from is the ordinary first answer, so it asks again.
@@ -189,42 +157,32 @@ public final class RelaySignallingConnection: @unchecked Sendable {
         interval: Duration = .milliseconds(150),
         deadline: TimeInterval = ConnectDeadlines.peerDiscovery
     ) async throws -> RelayPeerAddress? {
-        do {
-            return try await Deadline.run(seconds: deadline) {
-                try await askForPeer(at: url, videoToken: videoToken, attempts: attempts, interval: interval)
-            }
-        } catch is Deadline.Exceeded {
-            throw RelaySignallingError.timedOut
+        try await ask(at: url, deadline: deadline) { connection in
+            try await askForPeer(over: connection, videoToken: videoToken, attempts: attempts, interval: interval)
         }
     }
 
     private static func askForPeer(
-        at url: URL, videoToken: Data, attempts: Int, interval: Duration
+        over connection: RelaySignallingConnection, videoToken: Data, attempts: Int, interval: Duration
     ) async throws -> RelayPeerAddress? {
-        let connection = RelaySignallingConnection(url: url)
-        return try await withTaskCancellationHandler {
-            defer { connection.cancel() }
-            try await connection.send(.requestPeerAddress(videoToken: videoToken))
+        try await connection.send(.requestPeerAddress(videoToken: videoToken))
 
-            for attempt in 0..<max(1, attempts) {
-                try Task.checkCancellation()
-                // Read before sleeping so an already-waiting answer is not delayed.
-                switch try await connection.receive() {
-                case .peerAddress(let address): return address
-                case .error(let code, _) where code == "peerAddressUnknown":
-                    guard attempt < attempts - 1 else { return nil }
-                    try await Task.sleep(for: interval)
-                case .error(let code, let message):
-                    throw RelaySignallingError.refused(code: code, message: message)
-                case .pong, .registered, .referral, .activityRefused: continue
-                case .hostPresence, .sessionEnded, .relayRemaining: continue
-                case .sessionReady, .hostOffline:
-                    throw RelaySignallingError.unexpectedResponse
-                }
+        for attempt in 0..<max(1, attempts) {
+            try Task.checkCancellation()
+            // Read before sleeping so an already-waiting answer is not delayed.
+            switch try await connection.receive() {
+            case .peerAddress(let address): return address
+            case .error(let code, _) where code == "peerAddressUnknown":
+                guard attempt < attempts - 1 else { return nil }
+                try await Task.sleep(for: interval)
+            case .error(let code, let message):
+                throw RelaySignallingError.refused(code: code, message: message)
+            case .pong, .registered, .referral, .activityRefused: continue
+            case .hostPresence, .sessionEnded, .relayRemaining: continue
+            case .sessionReady, .hostOffline:
+                throw RelaySignallingError.unexpectedResponse
             }
-            return nil
-        } onCancel: {
-            connection.cancel()
         }
+        return nil
     }
 }
