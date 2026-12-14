@@ -101,7 +101,11 @@ pub fn run_capture<S: AsRef<OsStr>>(program: &Path, arguments: &[S], timeout: Du
                 break false;
             }
             Ok(None) => std::thread::sleep(POLL),
-            Err(_) => break false,
+            Err(_) => {
+                let _killed = child.kill();
+                let _reaped = child.wait();
+                break false;
+            }
         }
     };
     let bytes = reader.join().ok()?;
