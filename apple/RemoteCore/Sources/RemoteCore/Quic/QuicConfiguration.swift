@@ -1,12 +1,14 @@
 import Foundation
 import PeeringQuicFFI
 import Security
+import os
+
+private let quicConfigurationLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 
 /// The settings both ends of a Peering QUIC connection use, with this device's keychain identity as its TLS identity.
 public final class QuicConfiguration: @unchecked Sendable {
     /// Immutable once built; quiche only reads it when a connection is made.
     let pointer: OpaquePointer
-    private let udpPayload: Int
 
     public static let applicationProtocol = "peering/\(ProtocolInfo.version)"
 
@@ -22,18 +24,11 @@ public final class QuicConfiguration: @unchecked Sendable {
         }
     }
 
-    /// The packet size QUIC uses everywhere it can.
-    public static let standardUDPPayload = 1350
-    /// Tailscale's tunnel carries 1280-byte packets; less an IPv6 and a UDP header, this is the largest that crosses it whole. At 1350 every full video packet was split in two on the way, and losing either half cost a frame and a keyframe.
-    public static let tailnetUDPPayload = 1232
+    /// The one packet size, and the smallest QUIC allows (RFC 9000 section 14): a path that finished the handshake has carried packets this big, so no tunnel or VPN on it drops a full one. It is advertised too, which caps what an older peer sends.
+    /// Trap: at 1350 a path that carried 1200 connected and then froze, and Tailscale split every full packet in two. quiche's size discovery was tried for the 150 bytes: it probes past the peer's limit and searches only a connection's first path.
+    public static let udpPayload = 1200
 
-    /// What to tell the peer this end receives: it is also the cap the peer sends under, so a phone dialling a Tailscale address shrinks the Mac's packets with no change on the Mac.
-    public static func udpPayloadLimit(peerHost: String, thisDeviceOnTailnet: Bool) -> Int {
-        AddressScope.isTailnet(peerHost, thisDeviceOnTailnet: thisDeviceOnTailnet) ? tailnetUDPPayload : standardUDPPayload
-    }
-
-    public init(identity: SelfSignedIdentity, udpPayload: Int = QuicConfiguration.standardUDPPayload) throws {
-        self.udpPayload = udpPayload
+    public init(identity: SelfSignedIdentity) throws {
         var key: SecKey?
         guard SecIdentityCopyPrivateKey(identity.secIdentity, &key) == errSecSuccess, let key,
               let external = SecKeyCopyExternalRepresentation(key, nil) as Data?
@@ -58,8 +53,8 @@ public final class QuicConfiguration: @unchecked Sendable {
         alpn.withUnsafeBytes { _ = quiche_config_set_application_protos(pointer, $0.bindMemory(to: UInt8.self).baseAddress, $0.count) }
         // Past the session's own silence limits, which know when the phone said it went to the background: at 15 s QUIC ended every session iOS froze, long before the 180 s a backgrounded phone is allowed.
         quiche_config_set_max_idle_timeout(pointer, UInt64(SessionSilenceLimits.backgrounded * 1000) + 10_000)
-        quiche_config_set_max_recv_udp_payload_size(pointer, udpPayload)
-        quiche_config_set_max_send_udp_payload_size(pointer, udpPayload)
+        quiche_config_set_max_recv_udp_payload_size(pointer, Self.udpPayload)
+        quiche_config_set_max_send_udp_payload_size(pointer, Self.udpPayload)
         quiche_config_set_initial_max_data(pointer, 32 * 1024 * 1024)
         quiche_config_set_initial_max_stream_data_bidi_local(pointer, 4 * 1024 * 1024)
         quiche_config_set_initial_max_stream_data_bidi_remote(pointer, 4 * 1024 * 1024)
@@ -70,7 +65,10 @@ public final class QuicConfiguration: @unchecked Sendable {
         // Every probe spends one of the peer's ids and a failed one keeps it until the path is dropped: at 4 (three spares) a phone on cellular spent them on two unreachable LAN candidates and the relay, and quiche refused to probe the punched address.
         quiche_config_set_active_connection_id_limit(pointer, 8)
         quiche_config_enable_dgram(pointer, true, 4096, 4096)
-        quiche_config_set_cc_algorithm(pointer, QUICHE_CC_BBR2)
+        // By name: the header's QUICHE_CC_BBR2 is 3, which this quiche does not know, so the call was refused and the loss-based default filled router queues (seconds of picture delay on a slow link, and no bandwidth figure for the bitrate governor).
+        if quiche_config_set_cc_algorithm_name(pointer, "bbr2") != 0 {
+            quicConfigurationLog.error("quiche refused the bbr2 congestion controller; the loss-based default is in use")
+        }
     }
 
     deinit {
