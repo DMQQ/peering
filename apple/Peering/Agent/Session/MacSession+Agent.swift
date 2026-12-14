@@ -165,6 +165,9 @@ extension MacSession {
         agentPicker.isLoading = true
         agentPicker.waitingNote = nil
         agentPicker.failure = nil
+        #if DEBUG
+        if AgentSeed.wantsFakeMac { return answerSeededBrowse(path) }
+        #endif
         wire?.sendAgent(.browse(path: path))
     }
 }

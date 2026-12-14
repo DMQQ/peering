@@ -138,6 +138,19 @@ extension MacSession {
         if browsingPaths[id] == nil { browsingPaths[id] = resolved }
     }
 
+    /// The Mac's answer to the chat folder picker, one runloop turn after the request like a fast local network: three levels of folders under the demo home.
+    func answerSeededBrowse(_ path: String?) {
+        let resolved = path ?? "/Users/demo"
+        let folder = { (name: String) in
+            RemoteDirectoryEntry(name: name, isDirectory: true, isSymlink: false, size: 0, permissions: "drwxr-xr-x", modified: nil)
+        }
+        let names = resolved == "/Users/demo" ? ["Documents", "Downloads", "Projects"] : ["alpha", "beta", "gamma"]
+        let start = agentPicker.startPath ?? "/Users/demo"
+        Task { @MainActor in
+            self.agentPicker = AgentPickerState(path: resolved, startPath: start, entries: names.map(folder), isLoading: false, failure: nil)
+        }
+    }
+
     /// A file whose first line is far wider than the screen, so wrapping can be told from scrolling.
     func answerSeededPreview(_ path: String, sessionID id: UUID) {
         let wide = "const readings = [" + (1...40).map { "\($0 * 137)" }.joined(separator: ", ") + "];"
