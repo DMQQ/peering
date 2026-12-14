@@ -53,18 +53,17 @@ class RelayAllowanceTracker(
 
     internal fun relayChanged(active: Boolean) {
         val now = now()
-        val changed = synchronized(this) {
+        synchronized(this) {
             val since = liveSince
             when {
                 active && since == null -> liveSince = now
                 !active && since != null -> {
                     liveSince = null
-                    record = record.copy(spans = prune(record.spans + RelaySpan(since, now), now))
+                    replaceRecord(record.copy(spans = prune(record.spans + RelaySpan(since, now), now)))
                 }
             }
-            !active && since != null
         }
-        if (changed) persist() else refresh()
+        refresh()
     }
 
     /** The relay answered that the allowance is spent: the window is taken, whatever this phone counted. */
@@ -72,8 +71,8 @@ class RelayAllowanceTracker(
 
     /** The relay said how much is left in the window, which is truer than what this phone counted. */
     fun relayReportedRemaining(seconds: Long) {
-        synchronized(this) { record = record.copy(report = RelayRemainingReport(seconds.toDouble(), now())) }
-        persist()
+        synchronized(this) { replaceRecord(record.copy(report = RelayRemainingReport(seconds.toDouble(), now()))) }
+        refresh()
     }
 
     internal fun currentRecord(): RelayUsageRecord = record
@@ -83,10 +82,10 @@ class RelayAllowanceTracker(
         mutableAllowance.value = current()
     }
 
-    /** Writes the latest record, whichever thread changed it, so a slower writer never leaves an older one stored. */
-    private fun persist() {
-        store.save(record)
-        refresh()
+    /** Keeps and stores the record under the lock, so two writers can never leave the older one stored. The store only queues the write. */
+    private fun replaceRecord(next: RelayUsageRecord) {
+        record = next
+        store.save(next)
     }
 
     private fun current(): RelayAllowance {
