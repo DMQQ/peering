@@ -23,6 +23,8 @@ struct SessionTelemetry {
     var decodeFailuresAtStart: Int?
     /// The path that won when the dial was a race, as `ConnectionPath`'s raw value.
     var raceWinner: String?
+    /// What the Mac's hello said about its app, kept across retries so a drop's events still name the Mac that dropped.
+    var hostBuild: HostBuild?
 
     /// For an automatic retry: the session continues, so its tallies do. The streak goes too, which is what lets the cap see consecutive drops.
     func carriedToRetry() -> SessionTelemetry {
@@ -165,7 +167,8 @@ extension MacSession {
             network: network,
             networkChangesDuringSession: network.changes(since: telemetry.networkChangesAtStart),
             hostPlatform: wire?.serverHello?.hostPlatform,
-            quotaBucket: quotaBucket()
+            quotaBucket: quotaBucket(),
+            hostBuild: telemetry.hostBuild
         )
     }
 

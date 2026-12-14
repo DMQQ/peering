@@ -13,6 +13,11 @@ extension SessionModel {
 
     var hasOpenSession: Bool { !openSessions.isEmpty }
 
+    /// The Mac on screen, for events that are not about one session in particular. See ``HostBuild/carriedByEvents(ofActiveSession:isOpen:)``.
+    var hostBuildForEvents: HostBuild? {
+        HostBuild.carriedByEvents(ofActiveSession: activeSession?.telemetry.hostBuild, isOpen: activeSession?.isLive == true)
+    }
+
     /// The phase carries it, and the picker needs it: otherwise an instantly failed connection looks like a button that did nothing.
     var failureCause: ClientSession.FailureCause? { activeSession?.failureCause }
 

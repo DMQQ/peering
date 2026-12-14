@@ -33,6 +33,15 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// Whether this host reads the phone's own ``Frame/Kind/directCandidates`` on a QUIC session and knocks toward them. `nil` reads as no: an older host ends the session on a kind it does not expect.
     public var acceptsClientCandidates: Bool?
 
+    /// The host app's `CFBundleShortVersionString`, so a report from the field says which build was on the other end. `nil` is a host from before this field, or one that has no version to give.
+    public var hostAppVersion: String?
+
+    /// The host app's `CFBundleVersion`. `nil` as ``hostAppVersion``.
+    public var hostAppBuild: String?
+
+    /// The host's operating system version (`"15.2.1"`). `nil` as ``hostAppVersion``.
+    public var hostSystemVersion: String?
+
     public init(
         serverID: String,
         hostName: String,
@@ -46,7 +55,10 @@ public struct ServerHello: Codable, Sendable, Equatable {
         supportsDirectInput: Bool? = nil,
         supportsStreams: Bool? = nil,
         answersPathPings: Bool? = nil,
-        acceptsClientCandidates: Bool? = nil
+        acceptsClientCandidates: Bool? = nil,
+        hostAppVersion: String? = nil,
+        hostAppBuild: String? = nil,
+        hostSystemVersion: String? = nil
     ) {
         self.serverID = serverID
         self.hostName = hostName
@@ -61,5 +73,8 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.supportsStreams = supportsStreams
         self.answersPathPings = answersPathPings
         self.acceptsClientCandidates = acceptsClientCandidates
+        self.hostAppVersion = hostAppVersion
+        self.hostAppBuild = hostAppBuild
+        self.hostSystemVersion = hostSystemVersion
     }
 }

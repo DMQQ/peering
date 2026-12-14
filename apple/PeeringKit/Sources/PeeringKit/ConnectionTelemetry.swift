@@ -10,8 +10,14 @@ public enum ConnectionTelemetry {
         /// The hello's `hostPlatform`.
         public var hostPlatform: String?
         public var quotaBucket: String?
+        /// The Mac this session is with, carried by the session itself so a failure event still names it after the session is no longer the open one.
+        public var hostBuild: HostBuild?
 
-        public init(routes: String, network: NetworkContext, networkChangesDuringSession: Int, hostPlatform: String?, quotaBucket: String?) {
+        public init(
+            routes: String, network: NetworkContext, networkChangesDuringSession: Int, hostPlatform: String?, quotaBucket: String?,
+            hostBuild: HostBuild? = nil
+        ) {
+            self.hostBuild = hostBuild
             self.routes = routes
             self.network = network
             self.networkChangesDuringSession = networkChangesDuringSession
@@ -20,7 +26,7 @@ public enum ConnectionTelemetry {
         }
     }
 
-    /// The host app version and OS are not in the hello, so the host is described by its platform alone.
+    /// The host's platform, as a closed set.
     public static func hostPlatformName(_ platform: String?) -> String {
         switch platform {
         case "macos": "mac"
@@ -39,6 +45,7 @@ public enum ConnectionTelemetry {
             "host_platform": hostPlatformName(context.hostPlatform),
         ]
         if let bucket = context.quotaBucket { properties["quota_remaining_bucket"] = bucket }
+        if let build = context.hostBuild { properties.merge(build.analyticsProperties) { _, new in new } }
         guard let diagnosis else { return properties }
         properties["stage"] = diagnosis.stage.rawValue
         if let detail = diagnosis.detail {

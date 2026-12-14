@@ -12,6 +12,7 @@ extension MacSession {
         hostName = hello.hostName
         hostID = hello.serverID
         hostPlatform = HostPlatform(wireName: hello.hostPlatform)
+        telemetry.hostBuild = HostBuild(hello: hello)
         HostPlatformMemory().remember(hostPlatform, forHostID: hello.serverID)
         logHello(hello)
         hostSupportsVirtualDisplayManagement = VirtualDisplayManagementSupport.maySend(
