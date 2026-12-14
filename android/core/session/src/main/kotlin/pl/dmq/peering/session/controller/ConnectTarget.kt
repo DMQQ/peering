@@ -38,8 +38,14 @@ sealed interface ConnectTarget {
         val discovered: PeerAddress?,
         val remembered: PeerAddress?,
         val relayAllowed: Boolean,
+        /** The address the host announced on this phone's own hotspot. */
+        val hotspot: PeerAddress? = null,
+        /** The host's remembered Tailscale address, dialled with the pin while this phone is on a tailnet and raced with the relay. */
+        val tailnet: PeerAddress? = null,
+        /** Wi-Fi or wired; a phone sharing its connection as a hotspot reports cellular, which makes [hotspot] the local route. */
+        val phoneOnLocalNetwork: Boolean = true,
     ) : ConnectTarget {
         override val path: SessionRecord.Path
-            get() = if (discovered != null || remembered != null) SessionRecord.Path.LAN else SessionRecord.Path.RELAY
+            get() = if (discovered != null || remembered != null || hotspot != null || tailnet != null) SessionRecord.Path.LAN else SessionRecord.Path.RELAY
     }
 }

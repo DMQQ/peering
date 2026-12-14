@@ -3,8 +3,11 @@ package pl.dmq.peering.session.hosts
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.session.ports.PeerAddress
 
-/** The last local address each paired host was seen at, so a dial can start before discovery has answered. */
-class RememberedLanAddresses(private val store: KeyValueStore) {
+/**
+ * The last address each paired host was reached at, so a dial can start before discovery has answered. A second instance
+ * made with [tailnet] keeps the Tailscale addresses, which are dialled with the pin and raced with the relay.
+ */
+class RememberedLanAddresses(private val store: KeyValueStore, private val key: String = LAN_KEY) {
     @Synchronized
     fun addressOf(hostId: String): PeerAddress? = read()[hostId]?.let(::parse)
 
@@ -13,10 +16,10 @@ class RememberedLanAddresses(private val store: KeyValueStore) {
         val entries = read()
         val text = "${address.host}$SEPARATOR${address.port}"
         if (entries[hostId] == text) return
-        store.write(KEY, (entries + (hostId to text)).entries.joinToString("\n") { "${it.key}$SEPARATOR${it.value}" })
+        store.write(key, (entries + (hostId to text)).entries.joinToString("\n") { "${it.key}$SEPARATOR${it.value}" })
     }
 
-    private fun read(): Map<String, String> = store.read(KEY).orEmpty().lines()
+    private fun read(): Map<String, String> = store.read(key).orEmpty().lines()
         .mapNotNull { line -> line.split(SEPARATOR, limit = 2).takeIf { it.size == 2 } }
         .associate { it[0] to it[1] }
 
@@ -26,8 +29,11 @@ class RememberedLanAddresses(private val store: KeyValueStore) {
         return if (at > 0) PeerAddress(text.substring(0, at), port) else null
     }
 
-    private companion object {
-        const val KEY = "remembered-lan-addresses"
-        const val SEPARATOR = "|"
+    companion object {
+        private const val LAN_KEY = "remembered-lan-addresses"
+        private const val TAILNET_KEY = "remembered-tailnet-addresses"
+        private const val SEPARATOR = "|"
+
+        fun tailnet(store: KeyValueStore) = RememberedLanAddresses(store, TAILNET_KEY)
     }
 }

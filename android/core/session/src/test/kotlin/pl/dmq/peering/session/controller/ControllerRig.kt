@@ -58,6 +58,9 @@ class ControllerRig(
     /** The local addresses the controller reported reaching hosts at. */
     val reachedOnLan = mutableMapOf<String, PeerAddress>()
 
+    /** The Tailscale addresses the controller reported reaching hosts at. */
+    val reachedOnTailnet = mutableMapOf<String, PeerAddress>()
+
     /** The routes dialled for control connections: every one except the picture lane. */
     val controlRoutes: List<ControlRoute> get() = routes.filter { it !is ControlRoute.Video }
 
@@ -123,6 +126,7 @@ class ControllerRig(
         log = { logged += it },
         timing = { timed += it },
         lanReached = { hostId, address -> reachedOnLan[hostId] = address },
+        tailnetReached = { hostId, address -> reachedOnTailnet[hostId] = address },
     )
 
     val controller = SessionController(scope, target, ports, history)

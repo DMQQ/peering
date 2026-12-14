@@ -34,6 +34,9 @@ internal class RouteOpener(
                 discovered = target.discovered.takeIf { reuseDiscovered } ?: seenSoon(target),
                 remembered = target.remembered,
                 relayAllowed = target.relayAllowed && ports.relay != null,
+                hotspot = target.hotspot,
+                tailnet = target.tailnet,
+                phoneOnLocalNetwork = target.phoneOnLocalNetwork,
             ),
         )
     }
@@ -49,12 +52,22 @@ internal class RouteOpener(
         is DialStep.Lan -> withTimeoutOrNull(step.timeout) { direct(step.address) } ?: throw ConnectFailure(
             SessionFailure.ConnectionFailed(ConnectFailureKind.Timeout, "No answer from ${step.address.host} on the local network"),
         )
+        is DialStep.Tailnet -> withTimeoutOrNull(step.timeout) { direct(step.address) }?.also { rememberTailnet(it.videoPeer) }
+            ?: throw ConnectFailure(
+                SessionFailure.ConnectionFailed(ConnectFailureKind.Timeout, "No answer from ${step.address.host} on Tailscale"),
+            )
         is DialStep.Relay -> relayed(target.hostId ?: error("a relay dial needs a host"))
+    }
+
+    private fun rememberTailnet(reached: PeerAddress) {
+        target.hostId?.let { ports.tailnetReached(it, reached) }
     }
 
     /** With nothing known about where the host is, discovery gets a moment before the relay is dialled past a host on this network. */
     private suspend fun seenSoon(target: ConnectTarget.Paired): PeerAddress? =
-        if (reuseDiscovered && target.remembered != null) null else lookUp(target.hostId, LOCAL_GRACE)
+        if (reuseDiscovered && target.knowsAnAddress()) null else lookUp(target.hostId, LOCAL_GRACE)
+
+    private fun ConnectTarget.Paired.knowsAnAddress() = remembered != null || hotspot != null || tailnet != null
 
     private suspend fun direct(address: PeerAddress): OpenedRoute {
         log.log("dialling ${address.host}:${address.port} on the local network")

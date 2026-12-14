@@ -66,4 +66,48 @@ class DialPlannerTest {
             }
         }
     }
+
+    private val tailnet = PeerAddress("100.64.0.7", 51515)
+    private val hotspot = PeerAddress("172.20.10.2", 51515)
+
+    @Test
+    fun aTailnetAddressIsDialledWithTheRelayRacingBehindAShortHeadStart() {
+        val steps = DialPlanner.plan(DialInputs(null, null, relayAllowed = true, tailnet = tailnet, phoneOnLocalNetwork = false))
+
+        assertEquals(
+            listOf(DialStep.Tailnet(tailnet, DialPlanner.TAILNET_TIMEOUT), DialStep.Relay(DialPlanner.TAILNET_RELAY_HEAD_START)),
+            steps,
+        )
+    }
+
+    @Test
+    fun aTailnetAddressWithNoRelayAllowedIsTheOnlyStep() {
+        val steps = DialPlanner.plan(DialInputs(null, null, relayAllowed = false, tailnet = tailnet))
+
+        assertEquals(listOf<DialStep>(DialStep.Tailnet(tailnet, DialPlanner.TAILNET_TIMEOUT)), steps)
+    }
+
+    @Test
+    fun theHotspotAddressBeatsTailscaleWhenThePhoneIsTheHotspot() {
+        val steps = DialPlanner.plan(DialInputs(null, null, relayAllowed = true, hotspot = hotspot, tailnet = tailnet, phoneOnLocalNetwork = false))
+
+        assertEquals(
+            listOf(DialStep.Lan(hotspot, DialPlanner.REMEMBERED_TIMEOUT), DialStep.Relay(DialPlanner.RELAY_HEAD_START)),
+            steps,
+        )
+    }
+
+    @Test
+    fun aRememberedAddressIsNotDialledFromCellular() {
+        val steps = DialPlanner.plan(DialInputs(null, earlier, relayAllowed = true, phoneOnLocalNetwork = false))
+
+        assertEquals(listOf<DialStep>(DialStep.Relay(Duration.ZERO)), steps)
+    }
+
+    @Test
+    fun anExplicitRelayChoiceIgnoresTailscale() {
+        val steps = DialPlanner.plan(DialInputs(seen, earlier, relayAllowed = true, pairElsewhere = true, tailnet = tailnet))
+
+        assertEquals(listOf<DialStep>(DialStep.Relay(Duration.ZERO)), steps)
+    }
 }
