@@ -65,7 +65,7 @@ struct AgentsEntryView: View {
     // MARK: Home Screen
 
     private var small: some View {
-        WidgetSmall(heading: header) {
+        WidgetSmall {
             if let top = entry.chats.first {
                 WidgetHero(
                     figure: top.title,
@@ -80,7 +80,7 @@ struct AgentsEntryView: View {
     }
 
     private var medium: some View {
-        WidgetSplit(heading: header) {
+        WidgetSplit {
             if entry.chats.isEmpty {
                 emptyHero
             } else {
@@ -99,10 +99,6 @@ struct AgentsEntryView: View {
                 }
             }
         }
-    }
-
-    private var header: WidgetHeading {
-        WidgetHeading(title: String(localized: "Agents"), systemImage: "sparkles")
     }
 
     private var headlineCount: Int {
@@ -186,7 +182,7 @@ struct AgentsEntryView: View {
 
     private func tint(for chat: AgentChatSnapshot) -> Color {
         switch chat.state {
-        case .needsYou: WidgetStyle.state
+        case .needsYou: WidgetStyle.stateOnDark
         case .failed: WidgetStyle.danger
         case .working: .white.opacity(0.9)
         case .finished: WidgetStyle.quiet

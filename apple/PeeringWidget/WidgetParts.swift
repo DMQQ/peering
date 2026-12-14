@@ -1,29 +1,17 @@
 import SwiftUI
 import WidgetKit
 
-/// The line a Home Screen widget starts with: its symbol in blue, its name, and at most one short fact on the right.
-struct WidgetHeading: View {
-    let title: String
-    let systemImage: String
-    var trailing: String?
-    var trailingIsUrgent = false
+/// The one short fact a medium widget may carry top right. The widget's name is not repeated: the system and the hero already say it.
+struct WidgetNote: View {
+    let text: String
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .foregroundStyle(WidgetStyle.state)
-                .widgetAccentable()
-            Text(title)
-                .foregroundStyle(.white.opacity(0.7))
-            Spacer(minLength: 4)
-            if let trailing {
-                Text(trailing)
-                    .foregroundStyle(trailingIsUrgent ? WidgetStyle.state : .white.opacity(0.55))
-            }
-        }
-        .font(WidgetStyle.heading)
-        .tracking(0.2)
-        .lineLimit(1)
+        Text(text)
+            .font(WidgetStyle.heading)
+            .tracking(0.2)
+            .foregroundStyle(.white.opacity(0.55))
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 
@@ -67,7 +55,7 @@ struct ProgressRing: View {
             Circle().stroke(.white.opacity(0.12), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(WidgetStyle.state, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(WidgetStyle.stateOnDark, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .widgetAccentable()
         }
@@ -125,7 +113,8 @@ struct WidgetHero: View {
             Text(detail)
                 .font(WidgetStyle.detail)
                 .foregroundStyle(detailColor)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -156,15 +145,15 @@ struct WidgetRow: View {
     }
 }
 
-/// Every medium widget: the heading across the top, the hero on the left, a hairline, then up to two rows, which is all the height allows.
+/// Every medium widget: an optional note across the top, the hero on the left, a hairline, then up to two rows, which is all the height allows.
 struct WidgetSplit<Hero: View, Rows: View>: View {
-    let heading: WidgetHeading
+    var note: String?
     @ViewBuilder let hero: Hero
     @ViewBuilder let rows: Rows
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            heading
+            if let note { WidgetNote(text: note) }
             HStack(alignment: .top, spacing: 16) {
                 hero
                     .frame(width: 118, alignment: .leading)
@@ -181,14 +170,12 @@ struct WidgetSplit<Hero: View, Rows: View>: View {
     }
 }
 
-/// Every small widget: the heading, then the hero at the bottom.
+/// Every small widget: the hero at the bottom.
 struct WidgetSmall<Hero: View>: View {
-    let heading: WidgetHeading
     @ViewBuilder let hero: Hero
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            heading
             Spacer(minLength: 6)
             hero
         }

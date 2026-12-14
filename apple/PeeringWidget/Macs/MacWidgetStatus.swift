@@ -34,7 +34,7 @@ struct MacStatusGlyph: View {
     var body: some View {
         switch status {
         case .inUse, .connected:
-            WidgetDot(color: WidgetStyle.state)
+            WidgetDot(color: WidgetStyle.stateOnDark)
         case .locked:
             Image(systemName: "lock.fill").font(.system(size: 8, weight: .bold))
         case .offline:

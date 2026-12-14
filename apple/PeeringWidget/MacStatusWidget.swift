@@ -61,7 +61,7 @@ struct MacStatusView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         default:
-            WidgetSmall(heading: WidgetHeading(title: String(localized: "Mac"), systemImage: "macbook")) {
+            WidgetSmall {
                 WidgetHero(figure: headline, figureSize: 22, detail: detail)
             }
             .widgetURL(URL(string: "peering://connect"))

@@ -6,6 +6,8 @@ import WidgetKit
 /// and the app's serif display face for whatever a widget leads with.
 enum WidgetStyle {
     static let state = Color(red: 10 / 255, green: 132 / 255, blue: 1)
+    /// State blue for a glyph, text, dot or arc on the near-black backdrop, where the app's own blue is too dark to read at widget sizes. Fills keep ``state`` so white text on them stays legible.
+    static let stateOnDark = Color(red: 0.40, green: 0.65, blue: 1.0)
     static let danger = Color(red: 0.98, green: 0.45, blue: 0.40)
     static let backdrop = Color(red: 0.04, green: 0.04, blue: 0.045)
     /// A dot or glyph for something at rest.

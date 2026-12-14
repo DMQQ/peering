@@ -67,7 +67,7 @@ struct ApprovalsView: View {
     }
 
     private var small: some View {
-        WidgetSmall(heading: heading) {
+        WidgetSmall {
             WidgetHero(
                 figure: "\(entry.waiting.count)",
                 figureSize: 44,
@@ -79,7 +79,7 @@ struct ApprovalsView: View {
     }
 
     private var medium: some View {
-        WidgetSplit(heading: heading) {
+        WidgetSplit {
             WidgetHero(
                 figure: "\(entry.waiting.count)",
                 figureSize: 44,
@@ -93,15 +93,11 @@ struct ApprovalsView: View {
             } else {
                 ForEach(entry.waiting.prefix(2)) { chat in
                     Link(destination: chat.url) {
-                        WidgetRow(title: chat.title, subtitle: chat.folder, dot: WidgetStyle.state, isPrivate: true)
+                        WidgetRow(title: chat.title, subtitle: chat.folder, dot: WidgetStyle.stateOnDark, isPrivate: true)
                     }
                 }
             }
         }
-    }
-
-    private var heading: WidgetHeading {
-        WidgetHeading(title: String(localized: "Waiting on you"), systemImage: "bell.badge.fill")
     }
 
     private var summary: String {

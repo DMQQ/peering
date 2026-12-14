@@ -56,7 +56,7 @@ struct RoutinesView: View {
     }
 
     private var medium: some View {
-        WidgetSplit(heading: WidgetHeading(title: String(localized: "Routines"), systemImage: "clock.arrow.circlepath")) {
+        WidgetSplit {
             if let lead {
                 WidgetHero(figure: lead.name, detail: status(lead))
             } else {
@@ -78,7 +78,7 @@ struct RoutinesView: View {
 
     private func dotColor(_ routine: SharedStore.RoutineSummary) -> Color {
         switch routine.outcome {
-        case .running: WidgetStyle.state
+        case .running: WidgetStyle.stateOnDark
         case .failed: WidgetStyle.danger
         default: WidgetStyle.quiet
         }

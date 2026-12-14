@@ -55,11 +55,7 @@ struct MacsWidgetView: View {
     }
 
     private func medium(_ row: MacsEntry.Row) -> some View {
-        WidgetSplit(heading: WidgetHeading(
-            title: String(localized: "Mac"),
-            systemImage: "macbook",
-            trailing: row.status.date.map { $0.formatted(.relative(presentation: .named)) }
-        )) {
+        WidgetSplit(note: row.status.date.map { $0.formatted(.relative(presentation: .named)) }) {
             WidgetHero(figure: row.mac.name, detail: row.status.label)
         } rows: {
             HStack(alignment: .bottom, spacing: 10) {
