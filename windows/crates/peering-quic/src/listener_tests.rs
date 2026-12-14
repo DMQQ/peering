@@ -585,6 +585,37 @@ fn a_forged_packet_with_a_real_id_through_a_relay_port_adopts_nothing() {
 }
 
 #[test]
+fn a_refused_packet_on_a_live_connection_still_serves_it() {
+    let (mut listener, _) = listener_with(Limits::default());
+    let now = Instant::now();
+    let mut phone = client_at("10.0.24.2:40000");
+    exchange(&mut listener, &mut [&mut phone], now);
+    let key = first_established(&listener.drain_events()).unwrap().0;
+    listener.attach(key);
+    settle(&mut listener, &mut phone, now);
+    listener.drain_events();
+
+    phone.session.send(&ping("waiting to be read"));
+    let mut carried = phone.session.connection.poll_send().expect("the ping goes out").bytes;
+    let entry = listener.entries.get_mut(&key).unwrap();
+    entry.session.connection.receive(&mut carried, phone.address, SERVER.parse().unwrap()).unwrap();
+    let real_id = entry.session.connection.source_id();
+
+    let mut unknown_version = vec![0xc0, 0xde, 0xad, 0xbe, 0xef, CONNECTION_ID_LENGTH as u8];
+    unknown_version.extend_from_slice(&real_id);
+    unknown_version.extend_from_slice(&[0, 0, 0, 5, 1, 2, 3, 4, 5]);
+    listener.receive(&mut unknown_version, phone.address, None, now);
+
+    let frames: Vec<Frame> = listener
+        .drain_events()
+        .into_iter()
+        .flat_map(|event| if let Event::Frames { frames, .. } = event { frames } else { Vec::new() })
+        .collect();
+    assert_eq!(frames, vec![ping("waiting to be read")], "the connection was served after a packet quiche refused");
+    assert_eq!(listener.connection_count(), 1);
+}
+
+#[test]
 fn a_junk_first_packet_that_names_a_new_id_opens_no_connection() {
     let (mut listener, _) = listener_with(Limits::default());
     let from: SocketAddr = "10.0.8.1:4000".parse().unwrap();

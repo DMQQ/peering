@@ -169,15 +169,13 @@ impl Listener {
         // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket
         // carried a packet is this type's business, kept in `reply_via`.
         let receipt = entry.session.connection.receive_counted(packet, from, self.local);
-        if receipt == Receipt::Refused || (receipt == Receipt::Unread && existing.is_none()) {
-            if existing.is_none() {
-                self.remove(key, None);
-            }
+        if existing.is_none() && receipt != Receipt::Taken {
+            self.remove(key, None);
             return;
         }
         // Only a packet quiche decrypted shows the peer at that address and route: junk and forgeries carry readable ids, and
-        // learning from one would redirect replies or adopt a relay port. An unread packet may still have closed the connection
-        // (a stateless reset), so the connection is served either way.
+        // learning from one would redirect replies or adopt a relay port. A refused or unread packet on a live connection may still
+        // have closed it (an error, a stateless reset), so the connection is served either way.
         if receipt == Receipt::Taken {
             self.note_arrival(key, from, via, existing.is_some(), now);
         }
