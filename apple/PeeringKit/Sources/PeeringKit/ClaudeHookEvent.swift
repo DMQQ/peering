@@ -24,11 +24,10 @@ public struct ClaudeHookEvent: Equatable, Sendable {
     public let notificationType: String?
     /// True when Claude is already continuing because a Stop hook asked it to; a push for that would repeat the last one.
     public let stopHookActive: Bool
-    /// Claude's closing reply, read from the transcript by the Mac: the hook names the file but does not carry the text.
+    /// Claude's closing reply. The Stop hook carries it; the transcript is only a fallback, since the hook can fire before the reply is written there.
     public let lastAssistantMessage: String?
     public let transcriptPath: String?
 
-    /// The folder's name, which is what tells two terminals apart.
     public init(kind: Kind, sessionID: String, directory: String?, toolName: String?, detail: String?, message: String?, notificationType: String? = nil, stopHookActive: Bool = false, lastAssistantMessage: String? = nil, transcriptPath: String? = nil) {
         self.kind = kind
         self.sessionID = sessionID
@@ -42,6 +41,11 @@ public struct ClaudeHookEvent: Equatable, Sendable {
         self.transcriptPath = transcriptPath
     }
 
+    /// True for a finished turn whose hook carried no reply, as a Claude Code from before the field existed sends it.
+    public var needsReplyFromTranscript: Bool {
+        kind == .stop && (lastAssistantMessage ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     public func with(lastAssistantMessage reply: String?) -> ClaudeHookEvent {
         ClaudeHookEvent(
             kind: kind, sessionID: sessionID, directory: directory, toolName: toolName, detail: detail, message: message,
@@ -49,6 +53,7 @@ public struct ClaudeHookEvent: Equatable, Sendable {
         )
     }
 
+    /// The folder's name, which is what tells two terminals apart.
     public var projectName: String? {
         directory.map { ($0 as NSString).lastPathComponent }.flatMap { $0.isEmpty ? nil : $0 }
     }
@@ -76,6 +81,7 @@ public struct ClaudeHookEvent: Equatable, Sendable {
             message: object["message"] as? String,
             notificationType: object["notification_type"] as? String,
             stopHookActive: object["stop_hook_active"] as? Bool ?? false,
+            lastAssistantMessage: object["last_assistant_message"] as? String,
             transcriptPath: object["transcript_path"] as? String
         )
     }
