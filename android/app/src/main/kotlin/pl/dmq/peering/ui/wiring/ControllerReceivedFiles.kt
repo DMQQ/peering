@@ -3,6 +3,9 @@ package pl.dmq.peering.ui.wiring
 import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -28,6 +31,10 @@ internal class ControllerReceivedFiles(
     private val context: Context,
     scope: CoroutineScope,
 ) : ReceivedFilesPort {
+    init {
+        scope.launch(Dispatchers.IO) { FileShare.pruneReceived(context) }
+    }
+
     override val offers: StateFlow<List<FileOffer>> =
         controller.state.map { it.fileOffers }.stateIn(scope, SharingStarted.Eagerly, controller.state.value.fileOffers)
 
@@ -43,9 +50,12 @@ internal class ControllerReceivedFiles(
 
     private suspend fun fetch(browser: FileBrowser, offer: FileOffer): String? {
         val name = if (offer.isFolder) "${offer.name}.zip" else offer.name
-        val target = FileShare.receivedFile(context, offer.id, name)
-        try {
-            downloads.begin(SafDownloadSink.open(context.contentResolver, Uri.fromFile(target)))
+        val target = try {
+            withContext(Dispatchers.IO) {
+                val file = FileShare.receivedFile(context, offer.id, name)
+                downloads.begin(SafDownloadSink.open(context.contentResolver, Uri.fromFile(file)))
+                file
+            }
         } catch (failure: IOException) {
             return context.getString(R.string.received_destination_failed)
         }
@@ -68,7 +78,10 @@ internal class ControllerReceivedFiles(
         downloads.discard()
     }
 
-    override fun dismiss(id: String) = controller.dismissFileOffer(id)
+    override fun dismiss(id: String) {
+        controller.dismissFileOffer(id)
+        FileShare.forgetReceived(context, id)
+    }
 
     private fun discard(file: File): String {
         if (!file.delete()) DebugLog.w(TAG, { "could not remove the unfinished file" }, null)
