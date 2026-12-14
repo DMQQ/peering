@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_entry_busy">Desconecte primeiro do computador atual e depois pareie este.</string>
+</resources>

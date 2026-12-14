@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_entry_busy">먼저 현재 컴퓨터와의 연결을 끊은 다음 이 컴퓨터를 페어링하세요.</string>
+</resources>

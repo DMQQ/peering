@@ -77,6 +77,7 @@ internal fun ConnectEntrySheets(
             onSubmit = actions.onEntrySubmit,
             onScan = actions.onScan?.let { scan -> { setEntryOpen(false); scan() } },
             onDismiss = { setEntryOpen(false) },
+            busy = state.isBusy,
         )
     }
     if (addressOpen) {

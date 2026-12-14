@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_entry_busy">Disconnect from your current computer first, then pair this one.</string>
+</resources>
