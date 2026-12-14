@@ -19,6 +19,8 @@ const MINIMUM_RECONNECT_DELAY: f64 = 0.25;
 /// host does not keep it at one second.
 pub const STABLE_REGISTRATION: f64 = 60.0;
 const PROOF_STALE: &str = "proofStale";
+/// The one error that says a registered socket no longer counts as this host.
+const UNAUTHORIZED: &str = "unauthorized";
 const MAXIMUM_PENDING: usize = 16;
 
 /// Where a session's two connections go, as the relay describes them in `sessionReady`.
@@ -48,14 +50,38 @@ impl RelayNotification {
     fn into_message(self) -> RelayClientMessage {
         RelayClientMessage::NotifyDevice {
             device_token: self.device_token,
-            title: self.title,
-            body: self.body,
-            source: self.source,
+            title: cut_to_bytes(self.title, TITLE_BYTES),
+            body: cut_to_bytes(self.body, BODY_BYTES),
+            source: self.source.map(|source| cut_to_bytes(source, SOURCE_BYTES)),
             category: self.category,
             session_id: self.session_id,
             approval_id: self.approval_id,
         }
     }
+}
+
+/// What the relay takes in a notification (relay/src/signalling/notify.rs, `DeviceNotice::fits`), in UTF-8 bytes.
+/// One byte over and it answers `error` and delivers none of it.
+const TITLE_BYTES: usize = 256;
+const BODY_BYTES: usize = 512;
+const SOURCE_BYTES: usize = 128;
+
+/// Cut on a character boundary, ending in an ellipsis, so the text still fits `limit` bytes.
+fn cut_to_bytes(text: String, limit: usize) -> String {
+    const ELLIPSIS: char = '\u{2026}';
+    if text.len() <= limit {
+        return text;
+    }
+    let mut kept = String::new();
+    for character in text.chars() {
+        if kept.len() + character.len_utf8() + ELLIPSIS.len_utf8() > limit {
+            break;
+        }
+        kept.push(character);
+    }
+    let mut cut = kept.trim_end().to_owned();
+    cut.push(ELLIPSIS);
+    cut
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -175,6 +201,11 @@ impl RelayRegistration {
             RelayServerMessage::Error { code, .. } => {
                 if code == PROOF_STALE {
                     self.fault = Some(RelayFault::ClockSkew);
+                }
+                // Once registered the relay uses `error` for one request it would not take (a notification too long,
+                // too many requests). Closing for it took the host off the relay, and every phone waiting on it.
+                if self.is_registered() && code != UNAUTHORIZED {
+                    return Vec::new();
                 }
                 self.on_disconnect(clock);
                 vec![RegAction::Close]

@@ -253,12 +253,12 @@ fn a_session_ready_asks_for_the_session_to_be_dialled() {
 }
 
 #[test]
-fn an_error_closes_the_connection_and_reconnects_after_one_second() {
+fn the_relay_disowning_a_registered_host_closes_the_connection_and_reconnects_after_one_second() {
     let clock = clock();
     let mut registration = registration();
     registered(&mut registration, &clock);
     let actions = registration.on_message(
-        RelayServerMessage::Error { code: "refused".to_owned(), message: "no".to_owned() },
+        RelayServerMessage::Error { code: "unauthorized".to_owned(), message: "no".to_owned() },
         &clock,
     );
     assert_eq!(actions, vec![RegAction::Close]);

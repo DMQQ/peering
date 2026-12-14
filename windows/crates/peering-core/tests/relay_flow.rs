@@ -234,6 +234,34 @@ fn notifications_queued_before_registration_are_sent_in_order_once_registered() 
 }
 
 #[test]
+fn a_notification_longer_than_the_relay_takes_is_cut_to_fit() {
+    let clock = FakeClock::new(0.0, UNIX_NOW);
+    let mut reg = registration();
+    registered(&mut reg, &clock);
+    let mut long = notification(&"t".repeat(300));
+    long.body = "\u{17c}".repeat(400);
+    long.source = Some("s".repeat(200));
+    let sent = reg.notify_device(long);
+
+    let [RegAction::Send(RelayClientMessage::NotifyDevice { title, body, source, .. })] = sent.as_slice() else {
+        panic!("expected one notification, got {sent:?}");
+    };
+    assert_eq!(title.len(), 256);
+    assert!(title.ends_with('\u{2026}'));
+    assert!(body.len() <= 512 && body.ends_with('\u{2026}'), "the body is {} bytes", body.len());
+    assert!(source.as_deref().is_some_and(|source| source.len() <= 128));
+}
+
+#[test]
+fn a_notification_that_fits_is_sent_as_written() {
+    let clock = FakeClock::new(0.0, UNIX_NOW);
+    let mut reg = registration();
+    registered(&mut reg, &clock);
+    let sent = reg.notify_device(notification("Build finished"));
+    assert!(matches!(sent.as_slice(), [RegAction::Send(RelayClientMessage::NotifyDevice { title, .. })] if title == "Build finished"));
+}
+
+#[test]
 fn only_the_newest_sixteen_queued_notifications_are_kept() {
     let clock = FakeClock::new(0.0, UNIX_NOW);
     let mut reg = registration();
@@ -257,12 +285,40 @@ fn a_registered_host_sends_a_notification_at_once() {
 }
 
 #[test]
-fn a_relay_error_drops_the_link_and_asks_the_caller_to_close_it() {
+fn an_error_before_registration_drops_the_link_and_asks_the_caller_to_close_it() {
+    let clock = FakeClock::new(0.0, UNIX_NOW);
+    let mut reg = registration();
+    open_link(&mut reg, &clock);
+    let actions = reg.on_message(
+        RelayServerMessage::Error { code: "badProof".to_owned(), message: "refused".to_owned() },
+        &clock,
+    );
+    assert_eq!(actions, vec![RegAction::Close]);
+    assert!(!reg.is_registered());
+}
+
+#[test]
+fn an_error_for_one_request_leaves_a_registered_host_on_the_relay() {
+    let clock = FakeClock::new(0.0, UNIX_NOW);
+    let mut reg = registration();
+    registered(&mut reg, &clock);
+    for code in ["invalid", "protocol", "tooManyRequests"] {
+        let actions = reg.on_message(
+            RelayServerMessage::Error { code: code.to_owned(), message: "refused".to_owned() },
+            &clock,
+        );
+        assert_eq!(actions, Vec::new(), "{code} closed the link");
+        assert!(reg.is_registered(), "{code} ended the registration");
+    }
+}
+
+#[test]
+fn a_registered_host_the_relay_no_longer_recognises_registers_again() {
     let clock = FakeClock::new(0.0, UNIX_NOW);
     let mut reg = registration();
     registered(&mut reg, &clock);
     let actions = reg.on_message(
-        RelayServerMessage::Error { code: "badProof".to_owned(), message: "refused".to_owned() },
+        RelayServerMessage::Error { code: "unauthorized".to_owned(), message: "refused".to_owned() },
         &clock,
     );
     assert_eq!(actions, vec![RegAction::Close]);
