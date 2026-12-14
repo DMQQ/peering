@@ -3,8 +3,8 @@
 Status: on `main`, protocol 21. Every session is one QUIC connection on the Mac's single listener;
 relay allocations join it as extra sockets. A session moves between LAN, direct paths and the relay
 on that connection (ranked as in [Direct path](#direct-path), `QuicDirectPathPolicy`), including a
-LAN session carried onto the relay when the phone leaves the network. Open: the TCP fallback (not
-built) and the stage 6 deletions (`ControlPipe`, the datagram lane's own crypto and the video
+LAN session carried onto the relay when the phone leaves the network. A TCP carrier covers the relay
+path only. Open: the stage 6 deletions (`ControlPipe`, the datagram lane's own crypto and the video
 fallback are still in the tree).
 
 ## Why
@@ -58,8 +58,8 @@ first stream, unchanged above the transport.
 
 | Stream | Carries | Urgency |
 | --- | --- | --- |
-| control | hello, pairing, commands, input that is not direct, notices, clipboard, client state | 0 |
-| pulse | ping and pong (the shown ping, and liveness) | 1 |
+| pulse | ping and pong (the shown ping, and liveness), and the video and audio stream descriptions | 0 |
+| control | hello, pairing, commands, input that is not direct, notices, clipboard, client state | 1 |
 | terminal | terminal requests and events | 3 |
 | agent | agent and web preview | 4 |
 | files | listing, reads, writes, archives | 6, incremental |
