@@ -11,6 +11,7 @@ import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.clipboard.ClipboardImageFrames
 import pl.dmq.peering.session.clipboard.ClipboardPush
+import pl.dmq.peering.session.connection.CarryOverPolicy
 import pl.dmq.peering.session.connection.ControlSilence
 import pl.dmq.peering.session.connection.LivenessMonitor
 import pl.dmq.peering.session.connection.SessionCommands
@@ -79,6 +80,7 @@ internal class ConnectedLink(
     private val foregroundSilence = ControlSilence(SilencePolicy.limitSeconds(backgrounded = false))
     private val backgroundSilence = ControlSilence(SilencePolicy.limitSeconds(backgrounded = true))
     private var previousCheckAtSeconds: Double? = null
+    private var movedAtSeconds: Double? = null
     @Volatile
     private var lastPictureAtSeconds: Double? = null
     private val readyAtSeconds = clock.monotonicSeconds()
@@ -168,7 +170,9 @@ internal class ConnectedLink(
     }
 
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
-    fun followNetwork(): Boolean = route.transport.followNetwork()
+    fun followNetwork(): Boolean = route.transport.followNetwork().also { followed ->
+        if (followed) movedAtSeconds = clock.monotonicSeconds()
+    }
 
     val latencyMillis: Int? get() = liveness.smoothedLatencyMillis()?.roundToInt()
 
@@ -199,6 +203,18 @@ internal class ConnectedLink(
             now = now,
         )
         previousCheckAtSeconds = now
+        val moveUnanswered = CarryOverPolicy.moveWentUnanswered(
+            movedAt = movedAtSeconds,
+            restartedAt = liveness.restartedAtSeconds,
+            lastReplyAt = liveness.lastPongAtSeconds,
+            now = now,
+            windowSeconds = CarryOverPolicy.answerWindowSeconds(ontoDirectPath = path == SessionRecord.Path.DIRECT),
+        )
+        if (moveUnanswered) {
+            mark("the computer never answered after the connection moved, replacing it")
+            ended.complete(LinkEnd.Lost)
+            return
+        }
         when (verdict) {
             ControlSilence.Verdict.Healthy -> Unit
             ControlSilence.Verdict.ResumedFromFreeze -> liveness.resetSilence()
