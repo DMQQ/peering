@@ -46,8 +46,9 @@ public enum SessionModeFlow {
     }
 
     /// The picker is the stack's root once a mode is resolved, or while one is being asked for. Before that the root is an empty backdrop, because the picture is only ever built as a pushed page.
-    public static func rootIsPicker(modeResolved: Bool, asking: Bool) -> Bool {
-        modeResolved || asking
+    /// A resolved mode counts only once the stack is ready: until then the page for that mode has not been pushed yet, and the picker showed for a frame between the loading screen and the picture.
+    public static func rootIsPicker(modeResolved: Bool, stackIsReady: Bool, asking: Bool) -> Bool {
+        (modeResolved && stackIsReady) || asking
     }
 
     /// What the stack is resting on, from its first page. A hub pushed over the picture is still resting on the picture.

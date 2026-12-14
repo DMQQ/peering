@@ -38,9 +38,10 @@ struct SessionModeFlowTests {
 
     @Test("the picker is the root once a mode is resolved or while one is asked for, and not while connecting")
     func rootIsPicker() {
-        #expect(SessionModeFlow.rootIsPicker(modeResolved: true, asking: false))
-        #expect(SessionModeFlow.rootIsPicker(modeResolved: false, asking: true))
-        #expect(!SessionModeFlow.rootIsPicker(modeResolved: false, asking: false))
+        #expect(SessionModeFlow.rootIsPicker(modeResolved: true, stackIsReady: true, asking: false))
+        #expect(SessionModeFlow.rootIsPicker(modeResolved: false, stackIsReady: false, asking: true))
+        #expect(!SessionModeFlow.rootIsPicker(modeResolved: false, stackIsReady: true, asking: false))
+        #expect(!SessionModeFlow.rootIsPicker(modeResolved: true, stackIsReady: false, asking: false))
     }
 
     @Test("the stack rests on the picker when empty, the picture when it starts with it, and the hub otherwise")

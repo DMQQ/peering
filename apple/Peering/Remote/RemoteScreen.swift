@@ -84,7 +84,7 @@ struct RemoteScreen: View {
 
     @ViewBuilder
     private var modeRoot: some View {
-        if SessionModeFlow.rootIsPicker(modeResolved: model.activeSession?.modeResolved == true, asking: showsModePicker) {
+        if SessionModeFlow.rootIsPicker(modeResolved: model.activeSession?.modeResolved == true, stackIsReady: stackIsReady, asking: showsModePicker) {
             SessionModePicker(
                 modes: SessionMode.allCases,
                 hostName: model.shownHostName ?? String(localized: "this Mac"),
