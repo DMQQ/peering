@@ -124,7 +124,7 @@ internal fun SessionScreens(
         label = "sessionRoute",
     ) { shown ->
         when (shown) {
-            SessionRoute.REMOTE -> RemoteWithNotice(remote, active, session.phase, hostName, onClose, onDisconnect)
+            SessionRoute.REMOTE -> RemoteWithNotice(remote, active, session.phase, hostName, onDisconnect)
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
             SessionRoute.PICKER -> ModePicker(modes.available, modes.mode, (session.phase as? SessionPhase.Ready)?.hostName, modes::choose)
             SessionRoute.DOCK -> RemoteDock(remote, favourites, onShowScreen = { modes.choose(SessionMode.SCREEN) }, onChangeMode = modes::ask)
@@ -193,7 +193,6 @@ private fun RemoteWithNotice(
     active: ActiveSession,
     phase: SessionPhase,
     hostName: String?,
-    onClose: () -> Unit,
     onDisconnect: () -> Unit,
 ) {
     val picture by remote.state.collectAsState()
@@ -204,7 +203,7 @@ private fun RemoteWithNotice(
             phase = phase,
             pictureArrived = picture.pictureState != PictureState.WAITING,
             hostName = hostName ?: (phase as? SessionPhase.Ready)?.hostName,
-            onDismiss = onClose,
+            onDismiss = onDisconnect,
             onGiveUp = onDisconnect,
         )
         if (active.coverFinished || phase is SessionPhase.Ended) SessionEndedNotice(phase)
