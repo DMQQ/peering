@@ -1,6 +1,7 @@
 //! The QUIC streams a session carries, one per kind of traffic, so a loss or a large transfer in one never delays another.
 //! Mirrors `QuicStreamClass.swift`.
 
+use peering_wire::chunks;
 use peering_wire::framing::{Frame, MessageKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -47,7 +48,13 @@ impl StreamClass {
     /// input), which are never retransmitted.
     pub fn of(frame: &Frame) -> Option<Self> {
         match frame.kind {
-            MessageKind::VideoFrame | MessageKind::VideoChunk | MessageKind::AudioFrame | MessageKind::DirectCommand => None,
+            MessageKind::VideoFrame | MessageKind::AudioFrame | MessageKind::DirectCommand => None,
+            // A clipboard arrives here already in pieces. As datagrams each piece would be split again, and the receiver
+            // refuses a chunk of a chunk, so any clipboard over one piece (16 KB) was lost.
+            MessageKind::VideoChunk => match chunks::inner_kind(frame) {
+                Some(MessageKind::Command | MessageKind::ClipboardContent) => Some(Self::Control),
+                _ => None,
+            },
             MessageKind::Ping | MessageKind::Pong => Some(Self::Pulse),
             MessageKind::TerminalRequest | MessageKind::TerminalEvent => {
                 Some(if is_file_work(&frame.payload) { Self::Files } else { Self::Terminal })
@@ -114,9 +121,28 @@ mod tests {
 
     #[test]
     fn picture_sound_and_direct_input_never_ride_a_stream() {
-        for kind in [MessageKind::VideoFrame, MessageKind::VideoChunk, MessageKind::AudioFrame, MessageKind::DirectCommand] {
+        for kind in [MessageKind::VideoFrame, MessageKind::AudioFrame, MessageKind::DirectCommand] {
             assert_eq!(StreamClass::of(&Frame::empty(kind)), None, "{kind:?}");
         }
+    }
+
+    fn chunk_of(inner: MessageKind) -> Frame {
+        let mut body = vec![inner as u8, 0, 0, 0, 7, 0, 0, 0, 2];
+        body.extend_from_slice(b"piece");
+        Frame::new(MessageKind::VideoChunk, body)
+    }
+
+    #[test]
+    fn a_piece_of_a_clipboard_or_a_command_rides_the_control_stream() {
+        assert_eq!(StreamClass::of(&chunk_of(MessageKind::ClipboardContent)), Some(StreamClass::Control));
+        assert_eq!(StreamClass::of(&chunk_of(MessageKind::Command)), Some(StreamClass::Control));
+    }
+
+    #[test]
+    fn a_piece_of_a_picture_or_a_chunk_too_short_to_name_its_kind_stays_a_datagram() {
+        assert_eq!(StreamClass::of(&chunk_of(MessageKind::VideoFrame)), None);
+        assert_eq!(StreamClass::of(&chunk_of(MessageKind::AudioFrame)), None);
+        assert_eq!(StreamClass::of(&Frame::new(MessageKind::VideoChunk, vec![MessageKind::Command as u8; 8])), None);
     }
 
     #[test]

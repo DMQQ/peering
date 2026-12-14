@@ -216,6 +216,21 @@ fn a_picture_larger_than_a_datagram_arrives_whole_by_chunks() {
 }
 
 #[test]
+fn a_clipboard_of_many_pieces_arrives_whole_in_both_directions() {
+    let mut pair = Pair::established();
+    let text: Vec<u8> = (0..70_000u32).map(|n| (n % 251) as u8).collect();
+    let pieces = peering_wire::chunks::encode(MessageKind::ClipboardContent, &text, 9, peering_wire::chunks::CONTROL_CHUNK_SIZE);
+    assert!(pieces.len() > 3);
+    for piece in &pieces {
+        assert!(pair.server.send(piece));
+        assert!(pair.client.send(piece));
+    }
+    pair.pump();
+    assert_eq!(pair.client.take_frames().unwrap(), pieces);
+    assert_eq!(pair.server.take_frames().unwrap(), pieces);
+}
+
+#[test]
 fn a_small_sound_frame_goes_as_one_datagram() {
     let mut pair = Pair::established();
     let sound = Frame::new(MessageKind::AudioFrame, vec![7; 300]);

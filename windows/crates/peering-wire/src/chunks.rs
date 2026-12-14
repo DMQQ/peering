@@ -28,6 +28,15 @@ pub enum ChunkError {
     Oversized(usize),
 }
 
+/// What a chunk carries, read from its first byte: the picture's chunks and the clipboard's share one frame kind and are told
+/// apart only by it. `None` for a payload too short to be a chunk.
+pub fn inner_kind(frame: &Frame) -> Option<MessageKind> {
+    if frame.payload.len() < HEADER_SIZE {
+        return None;
+    }
+    MessageKind::from_byte(frame.payload[0])
+}
+
 /// A payload that fits one piece goes out as itself, not as a chunk. Returns nothing for a payload needing more than 65535 pieces.
 pub fn encode(kind: MessageKind, payload: &[u8], frame_id: u32, chunk_size: usize) -> Vec<Frame> {
     let size = chunk_size.max(1);
