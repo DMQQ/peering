@@ -74,4 +74,20 @@ class PathPingSessionTest {
 
         assertTrue(2 <= mac.connections.size)
     }
+
+    @Test
+    fun pathPongsDoNotHideAControlStreamThatStaysSilentPastTheCeiling() = runTest {
+        val mac = ScriptedMac(quic = true, declare = { it.copy(answersPathPings = true) })
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(2.5)
+
+        mac.answersPings = false
+        repeat(10) {
+            passSeconds(1.0)
+            mac.connections.last().deliver(Frame(MessageKind.PathPong, byteArrayOf(1)))
+        }
+
+        assertTrue(2 <= mac.connections.size)
+    }
 }
