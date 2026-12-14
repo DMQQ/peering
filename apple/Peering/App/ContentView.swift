@@ -46,6 +46,8 @@ struct ContentView: View {
     private static let launchHoldCap: Duration = .seconds(12)
     @State var launchPicture: WallpaperStore.Prepared?
     @State var launchFailure: String?
+    @State var launchConnected = false
+    let launchStartedAt = MonotonicStamp()
     /// Whether the pairing now under way is the first Mac's, noted when the code is asked for because by the time it ends the pin is written and the guide no longer covers it.
     @State private var pairingIsFirst = false
     @State private var celebratesPairing = false
@@ -61,7 +63,7 @@ struct ContentView: View {
     @State var connectingDismissTask: Task<Void, Never>?
 
     /// A floor so an instant LAN handshake still reads as an arrival rather than a flicker.
-    static let connectingShownFor: TimeInterval = 0.8
+    static let connectingShownFor: TimeInterval = 1.5
 
     /// Not a timeout and nothing is cancelled: past this the card stops saying Connecting and offers a way out.
     static let connectingSlowAfter: TimeInterval = 12
@@ -162,11 +164,7 @@ struct ContentView: View {
             switch phase {
             case .ready:
                 isLaunchRestore = false
-                // The cover shows its check, then fades like the connecting card, once the page under it has been pushed.
-                Task {
-                    try? await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
-                    withAnimation(Self.connectingFade) { holdsLaunch = false }
-                }
+                Task { await finishLaunchCover() }
             case .failed(let message):
                 // Told on the cover the person is already looking at, not on the tabs behind it.
                 launchFailure = message

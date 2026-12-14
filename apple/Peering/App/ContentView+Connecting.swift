@@ -12,7 +12,7 @@ extension ContentView {
             hostName: model.shownHostName ?? LastMacStore().lastMac?.name,
             failure: HostWireText.localized(launchFailure),
             isSlow: false,
-            isConnected: model.phase == .ready,
+            isConnected: launchConnected,
             onDismiss: {
                 acknowledgedFailure = launchFailure
                 withAnimation(Motion.settle) { holdsLaunch = false }
@@ -26,6 +26,19 @@ extension ContentView {
             lastPicture: launchPicture
         )
         .transition(.opacity)
+    }
+
+    /// The same floor as a tap, from the launch, then the first picture, then the check and the fade, so the screen under the cover has loaded before it goes.
+    func finishLaunchCover() async {
+        try? await Task.sleep(for: .seconds(max(0, Self.connectingShownFor - launchStartedAt.elapsedSeconds())))
+        let giveUp = ContinuousClock.now + .seconds(Self.connectingSlowAfter / 4)
+        while !PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: 0),
+              model.activeSession?.mode != .workspace, ContinuousClock.now < giveUp {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        withAnimation(.easeOut(duration: 0.12)) { launchConnected = true }
+        try? await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
+        withAnimation(Self.connectingFade) { holdsLaunch = false }
     }
 
     func loadLaunchPicture() async {
