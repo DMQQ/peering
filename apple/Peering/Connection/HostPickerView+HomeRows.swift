@@ -63,23 +63,13 @@ extension HomeTab {
                     .disabled(!model.offersRoute(.tailnet, hostID: hostID) || model.isBusy)
 
                     // Drawn whatever the Mac's state: dropping it for a Mac with no address on file hid it in exactly the state the feature exists for.
-                    let wakeRefusal = wakeRefusalReason(hostID: hostID, reach: reach)
+                    let wake = wakeRow(hostID: hostID, reach: reach)
                     Button {
                         model.wakeHost(id: hostID)
                     } label: {
-                        // "on LAN" is in the name because the packet is a broadcast that never leaves the network; a Mac the relay sees is usually elsewhere.
-                        Label("Wake Mac on LAN", systemImage: "power")
+                        Label(wake.title, systemImage: "power")
                     }
-                    // A Mac known to be up needs no waking; one of unknown state is what this is for, so refusal is never about being switched off.
-                    .disabled(wakeRefusal != nil)
-
-                    if let wakeRefusal {
-                        // An item of its own, not a Section footer: a menu drops captions and disabled items cannot carry subtitles. A `Button` because buttons are what a menu always draws; disabled so tapping closes the menu.
-                        Button {} label: {
-                            Text(wakeRefusal)
-                        }
-                        .disabled(true)
-                    }
+                    .disabled(!wake.isOffered)
                 }
 
                 Section {
@@ -151,11 +141,11 @@ extension HomeTab {
         }
     }
 
-    /// Two refusals with different fixes: a Mac seen up needs no wake (it passes on its own); a Mac with no address on file needs a connection first, as the address arrives in the host's hello. The address is asked first, so a Mac that falls asleep with no stored address does not show the item enabled with nothing to send.
-    func wakeRefusalReason(hostID: String, reach: SessionModel.Reachability) -> String? {
-        if model.hostMACAddresses[hostID]?.isEmpty ?? true { return String(localized: "No MAC address on file yet.") }
-        if reach.isReachable { return String(localized: "That Mac is already awake.") }
-        return nil
+    /// A disabled menu item cannot carry a subtitle, so a reason worth giving takes the title's place. A Mac seen up gets none: its row is simply off.
+    func wakeRow(hostID: String, reach: SessionModel.Reachability) -> (title: String, isOffered: Bool) {
+        if model.hostMACAddresses[hostID]?.isEmpty ?? true { return (String(localized: "No MAC address on file yet."), false) }
+        // "on LAN" is in the name because the packet is a broadcast that never leaves the network; a Mac the relay sees is usually elsewhere.
+        return (String(localized: "Wake Mac on LAN"), !reach.isReachable)
     }
 
     func hostRow(_ host: DiscoveredHost) -> some View {
