@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use peering_wire::chunks::{self, Reassembler, MAX_REASSEMBLED, PARITY_GROUP_SIZE};
-use peering_wire::framing::{Frame, FrameDecoder, FramingError, MessageKind};
+use peering_wire::framing::{Frame, FrameDecoder, FramingError, MessageKind, MAX_FRAME_LENGTH};
 
 use crate::connection::{Connection, PathEvent};
 use crate::stream_class::StreamClass;
@@ -18,6 +18,7 @@ pub struct Session {
     pub connection: Connection,
     is_client: bool,
     decoders: HashMap<u64, FrameDecoder>,
+    frame_limit: u32,
     /// Bytes quiche has not taken yet (flow control, or the congestion window), in order.
     unsent: HashMap<u64, Vec<u8>>,
     prioritised: Vec<u64>,
@@ -35,12 +36,21 @@ impl Session {
             connection,
             is_client,
             decoders: HashMap::new(),
+            frame_limit: MAX_FRAME_LENGTH,
             unsent: HashMap::new(),
             prioritised: Vec::new(),
             reassembler: Reassembler::new(MAX_REASSEMBLED),
             chunk_frame_id: 0,
             path_events: Vec::new(),
             parity_group: PARITY_GROUP_SIZE,
+        }
+    }
+
+    /// The largest frame any stream will buffer; datagrams are not bound by it. Lowering it applies to streams already open.
+    pub fn set_frame_limit(&mut self, limit: u32) {
+        self.frame_limit = limit;
+        for decoder in self.decoders.values_mut() {
+            decoder.set_limit(limit);
         }
     }
 
@@ -121,7 +131,8 @@ impl Session {
             if StreamClass::from_stream_id(read.stream).is_none() {
                 continue;
             }
-            let decoder = self.decoders.entry(read.stream).or_default();
+            let limit = self.frame_limit;
+            let decoder = self.decoders.entry(read.stream).or_insert_with(|| FrameDecoder::with_limit(limit));
             decoder.push(&read.bytes);
             while let Some(frame) = decoder.next_frame().map_err(NotFrames)? {
                 frames.push(frame);

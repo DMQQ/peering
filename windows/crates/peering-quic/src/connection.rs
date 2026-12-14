@@ -29,6 +29,18 @@ pub enum ConnectionError {
     Random,
 }
 
+/// What quiche made of one received datagram.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Receipt {
+    /// quiche returned an error: not this connection's, or a first packet that is not a valid Initial.
+    Refused,
+    /// quiche returned success but counted no packet. It drops anything it cannot parse or decrypt that way, so a forged
+    /// packet carrying a real id lands here, as does a stateless reset.
+    Unread,
+    /// A packet that decrypted and was processed.
+    Taken,
+}
+
 /// What quiche has measured about the path in use now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PathSample {
@@ -124,6 +136,20 @@ impl Connection {
     /// Feeds one received packet in. The packet is decrypted in place.
     pub fn receive(&mut self, packet: &mut [u8], from: SocketAddr, to: SocketAddr) -> Result<usize, quiche::Error> {
         self.inner.recv(packet, quiche::RecvInfo { from, to })
+    }
+
+    /// Like [`Self::receive`], and says what quiche made of the datagram. Ids in a packet header are readable by anyone on the
+    /// path, so only [`Receipt::Taken`] shows the peer is there: a forged packet carrying a real id is dropped without an error.
+    pub fn receive_counted(&mut self, packet: &mut [u8], from: SocketAddr, to: SocketAddr) -> Receipt {
+        let before = self.inner.stats().recv;
+        if self.receive(packet, from, to).is_err() {
+            return Receipt::Refused;
+        }
+        if self.inner.stats().recv > before {
+            Receipt::Taken
+        } else {
+            Receipt::Unread
+        }
     }
 
     /// The next packet to send, or `None` when there is nothing to send.

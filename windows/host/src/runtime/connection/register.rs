@@ -18,6 +18,9 @@ impl Connection {
     pub(super) fn register(&mut self) {
         self.registered = true;
         self.pre_auth = None;
+        if let Some(link) = &self.link {
+            link.prove_peer();
+        }
         let client_id = self.session.client_id().to_owned();
         let video_token = self.peer.video_token.unwrap_or([0u8; TOKEN_SIZE]);
         let relay_lane = self.relay_video().map(|(endpoint, token)| (endpoint, token, outbound::<Vec<u8>>()));

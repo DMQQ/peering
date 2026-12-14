@@ -13,7 +13,8 @@ use super::pre_auth::{PreAuthGate, MAXIMUM_PRE_AUTH_CONNECTIONS};
 use super::shared::Shared;
 use super::{HostProfile, PeerInfo};
 
-/// Where on this PC's networks a phone could reach it: private IPv4 addresses, asked for each time since adapters come and go.
+/// Where on this PC's networks a phone could reach it: private and Tailscale IPv4 addresses, asked for each time since
+/// adapters come and go.
 pub type LanAddresses = Arc<dyn Fn() -> Vec<std::net::Ipv4Addr> + Send + Sync>;
 
 pub async fn serve_quic_listener(shared: Shared, profile: Arc<HostProfile>, mut listener: QuicHostListener, lan_addresses: LanAddresses) {

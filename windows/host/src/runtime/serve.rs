@@ -104,11 +104,11 @@ pub(super) fn task_end_text(outcome: &Result<(), tokio::task::JoinError>) -> Str
     }
 }
 
-/// The private IPv4 addresses of this PC's reachable adapters. Off Windows there are no adapters to ask.
+/// The addresses a phone is told to try, fitted to its limit by kind. Off Windows there are no adapters to ask.
 fn platform_lan_addresses() -> super::quic_listener::LanAddresses {
     #[cfg(windows)]
     {
-        Arc::new(|| peering_platform::addresses::lan_candidates(&peering_platform::addresses::adapter_addresses()))
+        Arc::new(|| peering_platform::addresses::announced_candidates(&peering_platform::addresses::adapter_addresses()))
     }
     #[cfg(not(windows))]
     {

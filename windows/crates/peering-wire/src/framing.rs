@@ -3,6 +3,8 @@
 use thiserror::Error;
 
 pub const MAX_FRAME_LENGTH: u32 = 16 * 1024 * 1024;
+/// Control frames before a peer has proved who it is are hellos and pairing steps, a few hundred bytes each.
+pub const UNPROVEN_PEER_FRAME_LIMIT: u32 = 64 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
@@ -155,15 +157,32 @@ pub fn encode(kind: MessageKind, payload: &[u8]) -> Vec<u8> {
 }
 
 /// Accumulates bytes from any read size and yields whole frames. The declared length is checked before the payload is buffered.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct FrameDecoder {
     buffer: Vec<u8>,
     read: usize,
+    limit: u32,
+}
+
+impl Default for FrameDecoder {
+    fn default() -> Self {
+        Self::with_limit(MAX_FRAME_LENGTH)
+    }
 }
 
 impl FrameDecoder {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A decoder that refuses a frame declared larger than `limit`, before buffering any of it.
+    pub fn with_limit(limit: u32) -> Self {
+        Self { buffer: Vec::new(), read: 0, limit }
+    }
+
+    /// Applies from the next frame on, and to one already partly buffered.
+    pub fn set_limit(&mut self, limit: u32) {
+        self.limit = limit;
     }
 
     pub fn buffered(&self) -> usize {
@@ -184,7 +203,7 @@ impl FrameDecoder {
         if length == 0 {
             return Err(FramingError::ZeroLength);
         }
-        if length > MAX_FRAME_LENGTH {
+        if length > self.limit {
             return Err(FramingError::FrameTooLarge { declared: length });
         }
         let total = 4 + length as usize;
@@ -279,6 +298,25 @@ mod tests {
             };
             assert_eq!(name, case["error"].as_str().unwrap(), "{}", case["name"]);
         }
+    }
+
+    #[test]
+    fn a_frame_declared_past_the_limit_is_refused_before_it_is_buffered() {
+        let mut decoder = FrameDecoder::with_limit(UNPROVEN_PEER_FRAME_LIMIT);
+        decoder.push(&(UNPROVEN_PEER_FRAME_LIMIT + 1).to_be_bytes());
+        assert_eq!(decoder.next_frame(), Err(FramingError::FrameTooLarge { declared: UNPROVEN_PEER_FRAME_LIMIT + 1 }));
+    }
+
+    #[test]
+    fn a_frame_at_the_limit_is_read_and_lifting_the_limit_admits_a_larger_one() {
+        let mut decoder = FrameDecoder::with_limit(UNPROVEN_PEER_FRAME_LIMIT);
+        decoder.push(&encode(MessageKind::Command, &vec![1; UNPROVEN_PEER_FRAME_LIMIT as usize - 1]));
+        assert_eq!(decoder.next_frame().unwrap().unwrap().payload.len(), UNPROVEN_PEER_FRAME_LIMIT as usize - 1);
+
+        decoder.push(&encode(MessageKind::Command, &vec![2; 200_000]));
+        assert!(decoder.next_frame().is_err());
+        decoder.set_limit(MAX_FRAME_LENGTH);
+        assert_eq!(decoder.next_frame().unwrap().unwrap().payload.len(), 200_000);
     }
 
     #[test]

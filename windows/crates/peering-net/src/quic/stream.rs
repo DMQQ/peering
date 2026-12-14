@@ -22,6 +22,8 @@ pub(super) enum Command {
     /// Wait behind this relay allocation as well.
     AttachRelay(RelayRoute),
     SetParity(ConnectionKey, usize),
+    /// The peer proved who it is: lift the cap on the frames its streams may carry.
+    LiftFrameLimit(ConnectionKey),
 }
 
 /// A writer is held back once this much is queued and not yet taken by quiche, so a slow path pushes back on the sender
@@ -162,5 +164,9 @@ impl LinkControl for QuicLink {
 
     fn set_parity_group(&self, group: usize) {
         let _ = self.commands.send(Command::SetParity(self.key, group));
+    }
+
+    fn prove_peer(&self) {
+        let _ = self.commands.send(Command::LiftFrameLimit(self.key));
     }
 }

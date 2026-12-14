@@ -7,10 +7,10 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::{IpAddr, SocketAddr};
 use std::time::{Duration, Instant};
 
-use peering_wire::framing::Frame;
+use peering_wire::framing::{Frame, MAX_FRAME_LENGTH, UNPROVEN_PEER_FRAME_LIMIT};
 
 use crate::config::{ConfigError, Identity};
-use crate::connection::{random_connection_id, Connection, Packet, CONNECTION_ID_LENGTH};
+use crate::connection::{random_connection_id, Connection, Packet, Receipt, CONNECTION_ID_LENGTH};
 use crate::session::Session;
 
 /// Handshakes that have not finished hold TLS state for a stranger; without caps a flood of Initials exhausts the host.
@@ -168,11 +168,19 @@ impl Listener {
         let Some(entry) = self.entries.get_mut(&key) else { return };
         // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket
         // carried a packet is this type's business, kept in `reply_via`.
-        if entry.session.connection.receive(packet, from, self.local).is_err() && existing.is_none() {
-            self.remove(key, None);
+        let receipt = entry.session.connection.receive_counted(packet, from, self.local);
+        if receipt == Receipt::Refused || (receipt == Receipt::Unread && existing.is_none()) {
+            if existing.is_none() {
+                self.remove(key, None);
+            }
             return;
         }
-        self.note_arrival(key, from, via, existing.is_some(), now);
+        // Only a packet quiche decrypted shows the peer at that address and route: junk and forgeries carry readable ids, and
+        // learning from one would redirect replies or adopt a relay port. An unread packet may still have closed the connection
+        // (a stateless reset), so the connection is served either way.
+        if receipt == Receipt::Taken {
+            self.note_arrival(key, from, via, existing.is_some(), now);
+        }
         self.serve(key);
     }
 
@@ -185,6 +193,9 @@ impl Listener {
         }
         let source_id = random_connection_id().ok()?;
         let connection = Connection::accept(source_id, None, self.local, from, &mut self.config).ok()?;
+        let mut session = Session::new(connection);
+        // A peer that has proved nothing makes the host buffer a few hundred bytes a frame, not the 16 MiB a stream may declare.
+        session.set_frame_limit(UNPROVEN_PEER_FRAME_LIMIT);
         let key = self.next_key;
         self.next_key += 1;
         // A client that has not yet heard from us repeats its Initial to the id it first chose; the entry answers to that too, or each repeat would open another connection.
@@ -196,7 +207,7 @@ impl Listener {
         self.entries.insert(
             key,
             Entry {
-                session: Session::new(connection),
+                session,
                 source,
                 address: from.ip(),
                 opened_via: via.and_then(|port| self.ports.get(&port)).map(|port| port.route),
@@ -253,6 +264,13 @@ impl Listener {
             let frames = std::mem::take(&mut entry.held);
             entry.held_bytes = 0;
             self.events.push_back(Event::Frames { key, frames });
+        }
+    }
+
+    /// Lets the connection's streams carry large frames, once the peer has proved who it is.
+    pub fn lift_frame_limit(&mut self, key: ConnectionKey) {
+        if let Some(entry) = self.entries.get_mut(&key) {
+            entry.session.set_frame_limit(MAX_FRAME_LENGTH);
         }
     }
 

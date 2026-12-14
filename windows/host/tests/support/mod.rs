@@ -348,6 +348,11 @@ impl Phone {
         self.writer.write_all(&frame.encode()).await.expect("the host reads what the phone writes");
     }
 
+    /// Bytes as they are, for a test that sends half a frame.
+    pub async fn send_raw(&mut self, bytes: &[u8]) {
+        self.writer.write_all(bytes).await.expect("the host reads what the phone writes");
+    }
+
     /// The next frame, or None once the host has closed the connection.
     pub async fn try_next(&mut self) -> Option<Frame> {
         let read_frames = async {

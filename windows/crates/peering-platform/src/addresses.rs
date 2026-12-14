@@ -3,9 +3,11 @@
 
 use std::net::{IpAddr, Ipv4Addr};
 
+mod share;
 #[cfg(windows)]
 mod sys;
 
+pub use share::{announced_candidates, share_by_kind, tailnet_candidates, Pools, ANNOUNCED_LIMIT};
 #[cfg(windows)]
 pub use sys::adapter_addresses;
 

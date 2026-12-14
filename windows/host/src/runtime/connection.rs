@@ -11,7 +11,7 @@ use peering_core::session::deps::{HostDeps, Random};
 use peering_core::session::handshake::{HostConfig, HostSession};
 use peering_core::session::liveness::{counts_as_life, LivenessTracker};
 use peering_wire::chunks::Reassembler;
-use peering_wire::framing::{Frame, FrameDecoder};
+use peering_wire::framing::{Frame, FrameDecoder, MAX_FRAME_LENGTH, UNPROVEN_PEER_FRAME_LIMIT};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::sync::broadcast;
 use tokio::task::spawn_local;
@@ -154,7 +154,7 @@ async fn write_frames<W: AsyncWrite + Unpin>(mut writer: W, mut frames: Outbound
 
 impl Connection {
     async fn run<R: AsyncRead + Unpin>(&mut self, reader: &mut R) {
-        let mut decoder = FrameDecoder::new();
+        let mut decoder = FrameDecoder::with_limit(UNPROVEN_PEER_FRAME_LIMIT);
         let mut chunk = vec![0u8; READ_CHUNK_BYTES];
         let mut ticks = interval(TICK);
         let mut governor_ticks = interval(GOVERNOR_TICK);
@@ -196,6 +196,10 @@ impl Connection {
                 Ok(Some(frame)) => {
                     if self.on_frame(frame) == Flow::Closed {
                         return Flow::Closed;
+                    }
+                    // Hellos and pairing steps are small; once the session is authorised, files and clipboards are not.
+                    if self.registered {
+                        decoder.set_limit(MAX_FRAME_LENGTH);
                     }
                 }
                 Ok(None) => return Flow::Open,

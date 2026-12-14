@@ -20,4 +20,6 @@ pub trait LinkControl: Send + Sync {
     fn reading(&self) -> Option<LinkReading>;
     /// Parity chunks per this many picture chunks from now on. The caller has already clamped it.
     fn set_parity_group(&self, group: usize);
+    /// The peer has proved who it is: the connection may now carry the large frames it held back from a stranger.
+    fn prove_peer(&self) {}
 }

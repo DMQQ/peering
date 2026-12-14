@@ -120,6 +120,7 @@ impl Driver {
             }
             Command::AttachRelay(route) => self.attach_relay(route),
             Command::SetParity(key, group) => self.listener.set_parity_group(key, group),
+            Command::LiftFrameLimit(key) => self.listener.lift_frame_limit(key),
         }
     }
 
