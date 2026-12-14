@@ -79,43 +79,8 @@ fn the_advert_uses_the_device_id_as_host_name_and_the_host_port() {
 }
 
 #[test]
-fn starting_registers_once_and_reports_advertising() {
+fn starting_registers_once_and_the_advertisement_is_never_withdrawn_while_the_host_runs() {
     let registry = FakeRegistry::default();
-    let advertiser = Advertiser::start(registry.clone(), advert()).expect("starts");
-    assert!(advertiser.is_advertising());
-    assert_eq!(registry.calls(), vec!["register Studio Mac".to_owned()]);
-}
-
-#[test]
-fn a_connected_client_withdraws_and_the_last_disconnect_re_advertises() {
-    let registry = FakeRegistry::default();
-    let mut advertiser = Advertiser::start(registry.clone(), advert()).expect("starts");
-
-    advertiser.set_connected_clients(1).expect("withdraws");
-    assert!(!advertiser.is_advertising());
-
-    advertiser.set_connected_clients(0).expect("re-advertises");
-    assert!(advertiser.is_advertising());
-
-    assert_eq!(
-        registry.calls(),
-        vec![
-            "register Studio Mac".to_owned(),
-            "unregister Studio Mac._remotedesktop._tcp.local.".to_owned(),
-            "register Studio Mac".to_owned(),
-        ]
-    );
-}
-
-#[test]
-fn further_client_counts_do_not_repeat_the_registry_calls() {
-    let registry = FakeRegistry::default();
-    let mut advertiser = Advertiser::start(registry.clone(), advert()).expect("starts");
-
-    advertiser.set_connected_clients(1).expect("withdraws");
-    advertiser.set_connected_clients(2).expect("stays withdrawn");
-    advertiser.set_connected_clients(0).expect("re-advertises");
-    advertiser.set_connected_clients(0).expect("stays advertised");
-
-    assert_eq!(registry.calls().len(), 3);
+    let _advertiser = Advertiser::start(registry.clone(), advert()).expect("starts");
+    assert_eq!(registry.calls(), vec!["register Studio Mac".to_owned()], "no unregister: a connected phone still sees the host");
 }

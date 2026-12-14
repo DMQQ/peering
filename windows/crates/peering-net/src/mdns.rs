@@ -1,5 +1,5 @@
-//! DNS-SD advertisement of the host on `_remotedesktop._tcp`. The advertisement is withdrawn while a client is
-//! connected and returns when the last client leaves, as the Mac host does.
+//! DNS-SD advertisement of the host on `_remotedesktop._tcp`. It stays up for the host's whole life, a session or not:
+//! withdrawn while a phone was connected, the host dropped out of that same phone's Nearby list and its session read as relayed.
 
 mod registry;
 
@@ -73,43 +73,21 @@ fn truncate_to_bytes(text: &str, limit: usize) -> &str {
     &text[..end]
 }
 
-/// The registration side of the advertisement, so the withdrawal rule can be tested without a network.
+/// The registration side of the advertisement, so it can be tested without a network.
 pub trait ServiceRegistry {
     /// Returns the full name the registry will use to withdraw the service.
     fn register(&mut self, advert: &ServiceAdvert) -> Result<String, MdnsError>;
     fn unregister(&mut self, fullname: &str) -> Result<(), MdnsError>;
 }
 
+/// Holds the registration for as long as it lives. Dropping it withdraws the service.
 pub struct Advertiser<R: ServiceRegistry> {
-    registry: R,
-    advert: ServiceAdvert,
-    registered_as: Option<String>,
+    _registry: R,
 }
 
 impl<R: ServiceRegistry> Advertiser<R> {
     pub fn start(mut registry: R, advert: ServiceAdvert) -> Result<Self, MdnsError> {
-        let registered_as = Some(registry.register(&advert)?);
-        Ok(Self {
-            registry,
-            advert,
-            registered_as,
-        })
-    }
-
-    pub fn is_advertising(&self) -> bool {
-        self.registered_as.is_some()
-    }
-
-    /// Withdraws the advertisement while any client is connected and re-advertises when none is.
-    pub fn set_connected_clients(&mut self, count: usize) -> Result<(), MdnsError> {
-        if count == 0 {
-            if self.registered_as.is_none() {
-                self.registered_as = Some(self.registry.register(&self.advert)?);
-            }
-        } else if let Some(fullname) = &self.registered_as {
-            self.registry.unregister(fullname)?;
-            self.registered_as = None;
-        }
-        Ok(())
+        registry.register(&advert)?;
+        Ok(Self { _registry: registry })
     }
 }
