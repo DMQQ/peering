@@ -12,7 +12,8 @@ extension SessionSurface {
             canMoveToRelay: session?.connectionPath == .lan && session?.wire?.relayAccess != nil,
             attempt: model.reconnectAttempt,
             overRelay: session?.connectionPath.map { $0 != .lan },
-            lastAnswerAt: session?.lastControlAnswerAt
+            lastAnswerAt: session?.lastControlAnswerAt,
+            framesDelivered: model.frameArrived
         )
     }
 

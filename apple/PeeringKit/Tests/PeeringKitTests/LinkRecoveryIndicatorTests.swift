@@ -9,14 +9,35 @@ struct LinkRecoveryIndicatorTests {
 
     private func at(_ seconds: Double) -> ContinuousClock.Instant { start + .milliseconds(Int(seconds * 1000)) }
 
-    private func signals(ready: Bool = true, stalled: Bool = false, putBack: Bool = false, canMove: Bool = false, attempt: Int = 0, overRelay: Bool? = nil, answeredAt: Double? = nil) -> LinkRecoveryIndicator.Signals {
-        LinkRecoveryIndicator.Signals(isReady: ready, isStalled: stalled, isBeingPutBack: putBack, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: answeredAt.map(at))
+    private func signals(ready: Bool = true, stalled: Bool = false, putBack: Bool = false, canMove: Bool = false, attempt: Int = 0, overRelay: Bool? = nil, answeredAt: Double? = nil, frames: Int? = nil) -> LinkRecoveryIndicator.Signals {
+        LinkRecoveryIndicator.Signals(isReady: ready, isStalled: stalled, isBeingPutBack: putBack, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: answeredAt.map(at), framesDelivered: frames)
     }
 
     @Test("a healthy session shows nothing")
     func quietWhenHealthy() {
         var indicator = LinkRecoveryIndicator()
         #expect(indicator.update(signals(answeredAt: 0), now: at(1)) == nil)
+        #expect(indicator.stage == nil)
+    }
+
+    @Test("an answer with no new picture keeps the indicator up, and a picture brings it down")
+    func anAnswerWithoutAPictureIsNotRecovery() {
+        var indicator = LinkRecoveryIndicator()
+        _ = indicator.update(signals(stalled: true, canMove: true, answeredAt: 0, frames: 100), now: at(1))
+        _ = indicator.update(signals(answeredAt: 1.5, frames: 100), now: at(2))
+        _ = indicator.update(signals(answeredAt: 1.5, frames: 100), now: at(3))
+        #expect(indicator.stage != nil)
+        _ = indicator.update(signals(answeredAt: 1.5, frames: 101), now: at(3.1))
+        _ = indicator.update(signals(answeredAt: 1.5, frames: 101), now: at(3.8))
+        #expect(indicator.stage == nil)
+    }
+
+    @Test("a link that answers but sends no picture is let go after the picture wait")
+    func aStillScreenIsNotHeldForever() {
+        var indicator = LinkRecoveryIndicator()
+        _ = indicator.update(signals(stalled: true, canMove: true, answeredAt: 0, frames: 100), now: at(1))
+        _ = indicator.update(signals(answeredAt: 1.5, frames: 100), now: at(2))
+        _ = indicator.update(signals(answeredAt: 1.5, frames: 100), now: at(6.5))
         #expect(indicator.stage == nil)
     }
 

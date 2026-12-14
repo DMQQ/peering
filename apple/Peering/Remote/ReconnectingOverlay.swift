@@ -22,7 +22,6 @@ struct ReconnectingOverlay<Card: View>: View {
                 // Opacity driven by state, not a transition: the screen this sits in animates nothing of its own, so a transition arrived at full strength.
                 card(shown, stage == nil)
                     .opacity(isVisible ? 1 : 0)
-                    .scaleEffect(isVisible ? 1 : 0.985)
             }
         }
         .onChange(of: stage) { old, new in

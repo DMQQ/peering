@@ -19,8 +19,10 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         public var attempt: Int
         public var overRelay: Bool?
         public var lastAnswerAt: ContinuousClock.Instant?
+        /// Pictures delivered so far, for judging whether one has arrived since the indicator went up; nil when that is not known.
+        public var framesDelivered: Int?
 
-        public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?) {
+        public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?, framesDelivered: Int? = nil) {
             self.isReady = isReady
             self.isStalled = isStalled
             self.isBeingPutBack = isBeingPutBack
@@ -28,13 +30,18 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
             self.attempt = attempt
             self.overRelay = overRelay
             self.lastAnswerAt = lastAnswerAt
+            self.framesDelivered = framesDelivered
         }
     }
 
     /// Pongs come every second, so this is long enough to see the stall come back and short enough not to hold a working picture behind a card.
     public static let healthyHold: Duration = .milliseconds(600)
 
+    /// How long a link that answers but shows no picture is waited on before the indicator comes down anyway: a still screen sends nothing until it is asked.
+    public static let pictureWait: Duration = .seconds(4)
+
     public private(set) var stage: Stage?
+    private var framesAtRaise: Int?
     private var raisedAt: ContinuousClock.Instant?
     private var healthySince: ContinuousClock.Instant?
 
@@ -43,11 +50,11 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
     /// - Returns: when to call again to let the indicator come down, or nil when nothing is pending.
     public mutating func update(_ signals: Signals, now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
         if signals.isBeingPutBack {
-            raise(.redialling(attempt: signals.attempt, overRelay: signals.overRelay), now: now)
+            raise(.redialling(attempt: signals.attempt, overRelay: signals.overRelay), signals: signals, now: now)
             return nil
         }
         if signals.isReady, signals.isStalled {
-            raise(signals.canMoveToRelay ? .movingToRelay : .waitingForMac, now: now)
+            raise(signals.canMoveToRelay ? .movingToRelay : .waitingForMac, signals: signals, now: now)
             return nil
         }
         guard stage != nil, let raisedAt else { return nil }
@@ -65,12 +72,24 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         let since = healthySince ?? now
         healthySince = since
         guard now - since >= Self.healthyHold else { return since + Self.healthyHold }
+        // An answer with no picture behind it is not recovery either: a move onto the relay answered pings while the picture stayed dead, the indicator came down, and went up again seconds later.
+        let pictureBack = Self.pictureReturned(now: signals.framesDelivered, atRaise: framesAtRaise)
+        guard pictureBack || now - since >= Self.pictureWait else { return since + Self.pictureWait }
         clear()
         return nil
     }
 
-    private mutating func raise(_ next: Stage, now: ContinuousClock.Instant) {
-        if stage == nil { raisedAt = now }
+    /// Unknown counts on either side read as a picture having returned, so a caller that cannot count pictures is not held.
+    private static func pictureReturned(now: Int?, atRaise: Int?) -> Bool {
+        guard let now, let atRaise else { return true }
+        return now > atRaise
+    }
+
+    private mutating func raise(_ next: Stage, signals: Signals, now: ContinuousClock.Instant) {
+        if stage == nil {
+            raisedAt = now
+            framesAtRaise = signals.framesDelivered
+        }
         stage = next
         healthySince = nil
     }
@@ -78,6 +97,7 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
     private mutating func clear() {
         stage = nil
         raisedAt = nil
+        framesAtRaise = nil
         healthySince = nil
     }
 }
