@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import pl.dmq.peering.session.recovery.LinkRecoveryIndicator.Stage
+import pl.dmq.peering.session.recovery.ReconnectChecklist
 import pl.dmq.peering.ui.kit.Motion
 
 /**
@@ -22,7 +24,7 @@ import pl.dmq.peering.ui.kit.Motion
  */
 @Composable
 internal fun ReconnectingOverlay(
-    stage: ReconnectStage?,
+    stage: Stage?,
     linkRecovered: Boolean,
     reached: ReconnectChecklist.Reached,
     hostName: String?,

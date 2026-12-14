@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
+import pl.dmq.peering.session.recovery.LinkRecoveryIndicator.Stage
+import pl.dmq.peering.session.recovery.ReconnectChecklist
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -39,7 +41,7 @@ import pl.dmq.peering.ui.theme.PillShape
  */
 @Composable
 internal fun ReconnectingCard(
-    stage: ReconnectStage,
+    stage: Stage,
     recovered: Boolean,
     reached: ReconnectChecklist.Reached,
     hostName: String?,
@@ -47,7 +49,7 @@ internal fun ReconnectingCard(
     onDisconnect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val attempt = (stage as? ReconnectStage.Redialling)?.attempt ?: 0
+    val attempt = (stage as? Stage.Redialling)?.attempt ?: 0
     Box(modifier.fillMaxSize().background(PeeringColors.onInk).consumeTouches()) {
         MacStage(wallpaper, screenDim = 0.3f) { MacLoader(size = 44.dp) }
         if (wallpaper == null) Box(Modifier.align(Alignment.Center)) { MacLoader() }
@@ -80,12 +82,12 @@ internal fun ReconnectingCard(
 
 /** A fixed block: the steps start at the same place however many there are and the button rests on the bottom edge, so nothing above it shifts when the stage changes. */
 @Composable
-private fun Details(stage: ReconnectStage, reached: ReconnectChecklist.Reached, attempt: Int, recovered: Boolean, onDisconnect: () -> Unit) {
+private fun Details(stage: Stage, reached: ReconnectChecklist.Reached, attempt: Int, recovered: Boolean, onDisconnect: () -> Unit) {
     Column(
         Modifier.height((MacStageLayout.TEXT_BOTTOM_DP - MacStageLayout.BOTTOM_INSET_DP).dp).widthIn(max = DETAILS_WIDTH),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ReconnectingSteps(ReconnectChecklist(stage, if (recovered) ReconnectChecklist.Reached.RECOVERED else reached), attempt)
+        ReconnectingSteps(ReconnectChecklist(stage, if (recovered) ReconnectChecklist.Reached.Recovered else reached), attempt)
         Spacer(Modifier.weight(1f))
         Button(
             onClick = onDisconnect,
@@ -112,9 +114,10 @@ private fun title(recovered: Boolean, hostName: String?): String = when {
     else -> stringResource(R.string.remote_reconnecting, hostName)
 }
 
-private fun detail(stage: ReconnectStage): Int = when (stage) {
-    ReconnectStage.WaitingForMac -> R.string.reconnect_detail_waiting
-    is ReconnectStage.Redialling -> when (stage.overRelay) {
+private fun detail(stage: Stage): Int = when (stage) {
+    Stage.MovingToRelay -> R.string.reconnect_detail_relay_move
+    Stage.WaitingForHost -> R.string.reconnect_detail_waiting
+    is Stage.Redialling -> when (stage.overRelay) {
         true -> R.string.reconnect_detail_relay
         false -> R.string.reconnect_detail_lan
         null -> R.string.reconnect_detail_again

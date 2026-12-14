@@ -1,5 +1,7 @@
 package pl.dmq.peering.feature.stage
 
+import pl.dmq.peering.session.recovery.LinkRecoveryIndicator.Stage
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReconnectCardGateTest {
-    private val stall = ReconnectStage.WaitingForMac
+    private val stall = Stage.WaitingForHost
 
     @Test
     fun aBlipShorterThanTheDebounceNeverShowsTheCard() {

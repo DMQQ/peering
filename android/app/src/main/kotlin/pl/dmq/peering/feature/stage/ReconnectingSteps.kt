@@ -29,8 +29,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
-import pl.dmq.peering.feature.stage.ReconnectChecklist.State
-import pl.dmq.peering.feature.stage.ReconnectChecklist.Step
+import pl.dmq.peering.session.recovery.ReconnectChecklist
+import pl.dmq.peering.session.recovery.ReconnectChecklist.State
+import pl.dmq.peering.session.recovery.ReconnectChecklist.Step
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.Motion
 import pl.dmq.peering.ui.kit.PeeringSpinner
@@ -70,8 +71,8 @@ private fun StepRow(index: Int, row: ReconnectChecklist.Row, attempt: Int) {
         }
         Text(
             text = title(row, attempt),
-            style = if (row.state == State.CURRENT) PeeringText.subheadlineSemibold else PeeringText.subheadline,
-            color = PeeringColors.ink.copy(alpha = if (row.state == State.PENDING) 0.4f else 0.95f),
+            style = if (row.state == State.Current) PeeringText.subheadlineSemibold else PeeringText.subheadline,
+            color = PeeringColors.ink.copy(alpha = if (row.state == State.Pending) 0.4f else 0.95f),
         )
     }
 }
@@ -79,21 +80,22 @@ private fun StepRow(index: Int, row: ReconnectChecklist.Row, attempt: Int) {
 @Composable
 private fun StepMark(state: State) {
     when (state) {
-        State.DONE -> Icon(AppIcons.checkCircleFilled, contentDescription = null, tint = PeeringColors.ink.copy(alpha = 0.85f), modifier = Modifier.size(ROW_HEIGHT))
-        State.CURRENT -> PeeringSpinner(size = 16.dp, color = PeeringColors.ink)
-        State.PENDING -> Box(Modifier.padding(2.dp).size(14.dp).border(1.5.dp, PeeringColors.ink.copy(alpha = 0.25f), CircleShape))
+        State.Done -> Icon(AppIcons.checkCircleFilled, contentDescription = null, tint = PeeringColors.ink.copy(alpha = 0.85f), modifier = Modifier.size(ROW_HEIGHT))
+        State.Current -> PeeringSpinner(size = 16.dp, color = PeeringColors.ink)
+        State.Pending -> Box(Modifier.padding(2.dp).size(14.dp).border(1.5.dp, PeeringColors.ink.copy(alpha = 0.25f), CircleShape))
     }
 }
 
 @Composable
 private fun title(row: ReconnectChecklist.Row, attempt: Int): String {
-    val numbered = row.state == State.CURRENT && attempt > 1
+    val numbered = row.state == State.Current && attempt > 1
     return when (val step = row.step) {
         Step.LinkLost -> stringResource(R.string.reconnect_step_lost)
-        Step.WaitForMac -> stringResource(R.string.reconnect_step_wait_mac)
+        Step.MoveToRelay -> stringResource(R.string.reconnect_step_move_relay)
+        Step.WaitForHost -> stringResource(R.string.reconnect_step_wait_mac)
         Step.Secure -> stringResource(R.string.connecting_securing)
         Step.ResumePicture -> stringResource(R.string.reconnect_step_resume)
-        is Step.ReachMac -> when (step.overRelay) {
+        is Step.ReachHost -> when (step.overRelay) {
             true -> if (numbered) stringResource(R.string.reconnect_step_reach_relay_attempt, attempt) else stringResource(R.string.reconnect_step_reach_relay)
             false -> if (numbered) stringResource(R.string.reconnect_step_reach_lan_attempt, attempt) else stringResource(R.string.reconnect_step_reach_lan)
             null -> if (numbered) stringResource(R.string.reconnect_step_reach_attempt, attempt) else stringResource(R.string.reconnect_step_reach)

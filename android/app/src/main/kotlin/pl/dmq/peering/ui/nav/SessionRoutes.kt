@@ -52,7 +52,6 @@ import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
-import pl.dmq.peering.feature.stage.ReconnectTracker
 import pl.dmq.peering.feature.stage.ReconnectingOverlay
 import pl.dmq.peering.feature.remote.RemoteRoute
 import pl.dmq.peering.feature.settings.DevicePreferences
@@ -129,7 +128,7 @@ internal fun SessionScreens(
         label = "sessionRoute",
     ) { shown ->
         when (shown) {
-            SessionRoute.REMOTE -> RemoteWithNotice(remote, active, session.phase, hostName, onDisconnect)
+            SessionRoute.REMOTE -> RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
             SessionRoute.PICKER -> ModePicker(modes.available, modes.mode, (session.phase as? SessionPhase.Ready)?.hostName, modes::choose)
             SessionRoute.DOCK -> RemoteDock(remote, favourites, onShowScreen = { modes.choose(SessionMode.SCREEN) }, onChangeMode = modes::ask)
@@ -193,72 +192,6 @@ private fun SessionPaywall(billing: PlayBilling, relayAllowance: RelayAllowanceT
 }
 
 @Composable
-private fun RemoteWithNotice(
-    remote: RemoteModel,
-    active: ActiveSession,
-    phase: SessionPhase,
-    hostName: String?,
-    onDisconnect: () -> Unit,
-) {
-    val picture by remote.state.collectAsState()
-    val shownName = hostName ?: (phase as? SessionPhase.Ready)?.hostName
-    val tracker = remember(active) { ReconnectTracker() }
-    val filesPanel = remember(active) { filesPanelFor(active) }
-    val lastName = remember(active) { mutableStateOf<String?>(null) }
-    shownName?.let { lastName.value = it }
-    val wallpaper = active.target.hostId?.let(LocalMacWallpapers.current::cached)
-    val link = tracker.observe(
-        phase = when (phase) {
-            is SessionPhase.Ready -> ReconnectTracker.Phase.READY
-            is SessionPhase.Reconnecting -> ReconnectTracker.Phase.RECONNECTING
-            else -> ReconnectTracker.Phase.OTHER
-        },
-        path = (phase as? SessionPhase.Ready)?.path,
-        redialAttempt = (phase as? SessionPhase.Reconnecting)?.attempt ?: 0,
-        picture = picture.pictureState,
-    )
-    Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalFilesPanel provides filesPanel) { RemoteRoute(remote) }
-        ReconnectingOverlay(
-            stage = link.stage.takeIf { active.coverFinished },
-            linkRecovered = phase is SessionPhase.Ready,
-            reached = link.reached,
-            hostName = lastName.value,
-            wallpaper = wallpaper,
-            onDisconnect = onDisconnect,
-        )
-        ConnectingCoverHost(
-            active = active,
-            phase = phase,
-            pictureArrived = picture.pictureState != PictureState.WAITING,
-            hostName = shownName,
-            onDismiss = onDisconnect,
-            onGiveUp = onDisconnect,
-        )
-        if (active.coverFinished || phase is SessionPhase.Ended) SessionEndedNotice(phase)
-    }
-}
-
-@Composable
-private fun SessionEndedNotice(phase: SessionPhase) {
-    val notice = when (phase) {
-        is SessionPhase.Failed -> stringResource(phase.reason.messageRes())
-        SessionPhase.Ended -> stringResource(R.string.session_ended)
-        else -> null
-    }
-    val details = (phase as? SessionPhase.Failed)?.reason?.cause
-    if (notice != null) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Bottom,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            FailureNotice(message = notice, details = details)
-        }
-    }
-}
-
-@Composable
 internal fun AgentsScreen(
     active: ActiveSession,
     drafts: ComposerDraftStore,
@@ -287,9 +220,6 @@ internal fun AgentsScreen(
         attachments = attachments,
     )
 }
-
-private fun filesPanelFor(active: ActiveSession): (@Composable (onClose: () -> Unit) -> Unit)? =
-    if (active.controller.files == null) null else { onClose -> FilesScreen(active, onClose, picksToSave = true) }
 
 @Composable
 internal fun FilesScreen(active: ActiveSession, onBack: () -> Unit, hosted: Boolean = false, picksToSave: Boolean = false) {

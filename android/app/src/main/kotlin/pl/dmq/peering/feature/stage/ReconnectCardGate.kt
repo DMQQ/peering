@@ -1,5 +1,7 @@
 package pl.dmq.peering.feature.stage
 
+import pl.dmq.peering.session.recovery.LinkRecoveryIndicator.Stage
+
 /**
  * When the reconnect card shows, without letting it flicker: a blip too short to matter never shows it, and once it
  * has shown it finishes its steps and fades out as one piece, a stall that returns meanwhile carrying on the same card.
@@ -10,10 +12,10 @@ internal class ReconnectCardGate {
 
     private var step = Step.HIDDEN
     private var since = 0L
-    private var last: ReconnectStage? = null
+    private var last: Stage? = null
 
     /** The stage the card is worded for: the live one, or the last one while it finishes. */
-    val stage: ReconnectStage? get() = last.takeIf { step >= Step.SHOWN }
+    val stage: Stage? get() = last.takeIf { step >= Step.SHOWN }
 
     /** Whether the card is on screen at all, including while it fades out. */
     val present: Boolean get() = step >= Step.SHOWN
@@ -24,7 +26,7 @@ internal class ReconnectCardGate {
     /** True once the stage has ended and the card is only finishing its steps. */
     val recovered: Boolean get() = step == Step.FINISHING || step == Step.FADING
 
-    fun update(live: ReconnectStage?, linkRecovered: Boolean, nowMs: Long) {
+    fun update(live: Stage?, linkRecovered: Boolean, nowMs: Long) {
         if (live != null) {
             last = live
             when (step) {
