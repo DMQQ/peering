@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_dock_spotlight">聚焦</string>
+    <string name="remote_dock_mission_control">调度中心</string>
+</resources>

@@ -1,6 +1,8 @@
 package pl.dmq.peering.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import pl.dmq.peering.feature.remote.LocalDockNudge
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import pl.dmq.peering.feature.connect.ConnectPresenter
@@ -81,23 +83,25 @@ internal fun ConnectStageContent(
 
 @Composable
 private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: ActiveSession) {
-    SessionScreens(
-        active = current,
-        picture = wiring.picture,
-        settings = wiring.settings,
-        devicePrefs = wiring.devicePrefs,
-        macros = wiring.macros,
-        billing = wiring.billing,
-        relayAllowance = wiring.relayAllowance,
-        modeMemory = wiring.sessionModes,
-        favouritesStore = wiring.applicationFavourites,
-        hostName = current.target.hostId?.let { id -> wiring.aliases.names.value[id] ?: wiring.hostNames.known.value[id]?.name },
-        onClose = { flow.showingSession = false },
-        onDisconnect = {
-            flow.showingSession = false
-            wiring.holder.end()
-        },
-    )
+    CompositionLocalProvider(LocalDockNudge provides wiring.dockNudge) {
+        SessionScreens(
+            active = current,
+            picture = wiring.picture,
+            settings = wiring.settings,
+            devicePrefs = wiring.devicePrefs,
+            macros = wiring.macros,
+            billing = wiring.billing,
+            relayAllowance = wiring.relayAllowance,
+            modeMemory = wiring.sessionModes,
+            favouritesStore = wiring.applicationFavourites,
+            hostName = current.target.hostId?.let { id -> wiring.aliases.names.value[id] ?: wiring.hostNames.known.value[id]?.name },
+            onClose = { flow.showingSession = false },
+            onDisconnect = {
+                flow.showingSession = false
+                wiring.holder.end()
+            },
+        )
+    }
 }
 
 /** Ends the session that was being paired unless the pairing asked to keep it, in which case it opens as the session. */

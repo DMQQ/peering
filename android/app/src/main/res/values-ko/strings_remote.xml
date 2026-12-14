@@ -37,8 +37,6 @@
     <string name="remote_dock_up">위로</string>
     <string name="remote_dock_down">아래</string>
     <string name="remote_dock_right">오른쪽</string>
-    <string name="remote_dock_hide">다른 컨트롤 숨기기</string>
-    <string name="remote_dock_show">다른 컨트롤 보기</string>
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_back">뒤로</string>
     <string name="remote_key_escape">Esc</string>

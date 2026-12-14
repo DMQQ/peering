@@ -37,8 +37,6 @@
     <string name="remote_dock_up">上へ</string>
     <string name="remote_dock_down">下</string>
     <string name="remote_dock_right">右</string>
-    <string name="remote_dock_hide">ほかのコントロールを隠す</string>
-    <string name="remote_dock_show">ほかのコントロールを表示</string>
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_back">戻る</string>
     <string name="remote_key_escape">Esc</string>

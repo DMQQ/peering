@@ -40,8 +40,6 @@
     <string name="remote_dock_up">Up</string>
     <string name="remote_dock_down">Down</string>
     <string name="remote_dock_right">Right</string>
-    <string name="remote_dock_hide">Hide the other controls</string>
-    <string name="remote_dock_show">Show the other controls</string>
 
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_back">Back</string>

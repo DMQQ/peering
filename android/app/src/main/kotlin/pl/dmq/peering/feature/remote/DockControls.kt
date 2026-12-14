@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.SessionIcons
+import pl.dmq.peering.wire.Modifiers
 
 /** One control of the dock or a rail, drawn as the phone draws it and wired to the chrome's handlers. */
 @Composable
@@ -34,6 +35,14 @@ internal fun DockControlButton(control: DockControl, state: ChromeState, handler
         DockControl.RIGHT -> RailButton(SessionIcons.right, stringResource(R.string.remote_dock_right), { handlers.onKey(RIGHT, 0L) }, modifier)
         DockControl.DELETE -> RailButton(SessionIcons.delete, stringResource(R.string.remote_key_delete), handlers.onDelete, modifier)
         DockControl.ESCAPE -> RailButton(SessionIcons.escape, stringResource(R.string.remote_key_escape_short), { handlers.onKey(ESCAPE, 0L) }, modifier)
+        DockControl.SPOTLIGHT -> RailButton(
+            SessionIcons.search, stringResource(R.string.remote_dock_spotlight), { handlers.onKey(SPACE, Modifiers.COMMAND) },
+            modifier, enabled = state.macChords,
+        )
+        DockControl.MISSION_CONTROL -> RailButton(
+            SessionIcons.missionControl, stringResource(R.string.remote_dock_mission_control), { handlers.onKey(UP, Modifiers.CONTROL) },
+            modifier, enabled = state.macChords,
+        )
         DockControl.MODE -> RailButton(
             state.interaction.icon(), stringResource(state.interaction.labelRes()), handlers.onMode, modifier,
             selected = state.interaction == InputMode.OBSERVE,

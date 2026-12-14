@@ -149,6 +149,7 @@ private const val TYPED_VISIBLE = 60
 
 internal const val ESCAPE = 53
 internal const val TAB = 48
+internal const val SPACE = 49
 internal const val LEFT = 123
 internal const val RIGHT = 124
 internal const val DOWN = 125

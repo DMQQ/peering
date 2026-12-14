@@ -12,6 +12,13 @@ object DockPaging {
     const val MAX_PER_PAGE = 5
     const val MIN_PER_PAGE = 3
 
+    /** How many spare controls close the gap a last page would otherwise show, so a dock of any width pages in full rows. */
+    fun fillers(columns: Int, fixed: Int, available: Int): Int {
+        if (columns <= 0 || fixed < 0) return 0
+        val holes = (columns - fixed % columns) % columns
+        return minOf(holes, maxOf(0, available))
+    }
+
     /** Slots a page of [availableWidthDp] holds when each must be at least [slotMinDp] wide. */
     fun perPage(availableWidthDp: Float, slotMinDp: Float): Int =
         (availableWidthDp / slotMinDp).toInt().coerceIn(MIN_PER_PAGE, MAX_PER_PAGE)

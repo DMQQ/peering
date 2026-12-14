@@ -132,8 +132,6 @@ if step connect-trusted connect trusted phase 'Ready' 60; then
       && record PASS "panel-$panel-close" "closed" || record FAIL "panel-$panel-close" "openPanel=$(get openPanel) keyboardShown=$(get keyboardShown)"
   done
 
-  step dock-expand dock expand dockExpanded true 8 && shot dock-expanded
-  step dock-collapse dock collapse dockExpanded false 8
   pages=$(get dockPages)
   if [ "$pages" != null ] && [ "$pages" -gt 1 ] 2>/dev/null; then step dock-page dock 'page 1' dockPage 1 8
   else record SKIP dock-page "dockPages=$pages"; fi

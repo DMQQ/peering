@@ -40,8 +40,6 @@
     <string name="remote_dock_up">上</string>
     <string name="remote_dock_down">下</string>
     <string name="remote_dock_right">右</string>
-    <string name="remote_dock_hide">隐藏其他控件</string>
-    <string name="remote_dock_show">显示其他控件</string>
 
     <string name="remote_key_enter">回车</string>
     <string name="remote_key_back">返回</string>

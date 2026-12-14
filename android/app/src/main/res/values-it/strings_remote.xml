@@ -37,8 +37,6 @@
     <string name="remote_dock_up">Su</string>
     <string name="remote_dock_down">Giù</string>
     <string name="remote_dock_right">Destra</string>
-    <string name="remote_dock_hide">Nascondi gli altri controlli</string>
-    <string name="remote_dock_show">Mostra gli altri controlli</string>
     <string name="remote_key_enter">Invio</string>
     <string name="remote_key_back">Indietro</string>
     <string name="remote_key_escape">Esc</string>

@@ -40,8 +40,6 @@
     <string name="remote_dock_up">Cima</string>
     <string name="remote_dock_down">Baixo</string>
     <string name="remote_dock_right">Direita</string>
-    <string name="remote_dock_hide">Ocultar os outros controles</string>
-    <string name="remote_dock_show">Mostrar os outros controles</string>
 
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_back">Voltar</string>

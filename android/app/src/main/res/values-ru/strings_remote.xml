@@ -40,8 +40,6 @@
     <string name="remote_dock_up">Вверх</string>
     <string name="remote_dock_down">Вниз</string>
     <string name="remote_dock_right">Вправо</string>
-    <string name="remote_dock_hide">Скрыть остальные элементы</string>
-    <string name="remote_dock_show">Показать остальные элементы</string>
 
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_back">Назад</string>

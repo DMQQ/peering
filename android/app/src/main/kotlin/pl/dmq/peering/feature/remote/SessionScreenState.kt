@@ -17,7 +17,6 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
         private set
     var keyboardShown by mutableStateOf(keyboardShown)
         private set
-    var dockExpanded by mutableStateOf(false)
     var immersive by mutableStateOf(false)
         private set
     var darkened by mutableStateOf(false)
@@ -68,18 +67,17 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
         /** Reads a saved bundle leniently: a field that is missing or no longer fits falls back to its default. */
         internal fun restored(saved: List<Any?>): SessionScreenState {
             val panel = (saved.getOrNull(0) as? String)?.let { name -> SessionPanel.entries.firstOrNull { it.name == name } }
-            val control = (saved.getOrNull(6) as? String)?.let { name -> InputMode.entries.firstOrNull { it.name == name } }
+            val control = (saved.getOrNull(5) as? String)?.let { name -> InputMode.entries.firstOrNull { it.name == name } }
             return SessionScreenState(openPanel = panel, keyboardShown = saved.getOrNull(1) as? Boolean ?: false).also {
-                it.dockExpanded = saved.getOrNull(2) as? Boolean ?: false
-                it.immersive = saved.getOrNull(3) as? Boolean ?: false
-                it.darkened = saved.getOrNull(4) as? Boolean ?: false
-                it.speed = saved.getOrNull(5) as? Double ?: JoystickMath.SPEEDS.first()
+                it.immersive = saved.getOrNull(2) as? Boolean ?: false
+                it.darkened = saved.getOrNull(3) as? Boolean ?: false
+                it.speed = saved.getOrNull(4) as? Double ?: JoystickMath.SPEEDS.first()
                 it.lastControl = if (control == null || control == InputMode.TRACKPAD) InputMode.DIRECT else control
             }
         }
 
         val Saver: Saver<SessionScreenState, Any> = listSaver(
-            save = { listOf(it.openPanel?.name, it.keyboardShown, it.dockExpanded, it.immersive, it.darkened, it.speed, it.lastControl.name) },
+            save = { listOf(it.openPanel?.name, it.keyboardShown, it.immersive, it.darkened, it.speed, it.lastControl.name) },
             restore = ::restored,
         )
     }

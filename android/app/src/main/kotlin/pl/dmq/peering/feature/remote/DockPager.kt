@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import pl.dmq.peering.ui.kit.Motion
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +40,8 @@ internal fun DockPager(
 ) {
     HorizontalPager(
         state = state,
-        modifier = modifier.fillMaxWidth().height(ChromeMetrics.dockSlotHeight),
+        contentPadding = PaddingValues(end = if (paging.pages.size > 1) DockPeek else 0.dp),
+        modifier = modifier.dockEdgeFade(state).fillMaxWidth().height(ChromeMetrics.dockSlotHeight),
         flingBehavior = PagerDefaults.flingBehavior(state, pagerSnapDistance = PagerSnapDistance.atMost(1)),
         key = { it },
     ) { index ->
@@ -68,28 +69,6 @@ internal fun rememberDockPagerState(paging: DockPages, applicationId: String?): 
     return state
 }
 
-/** Tiny dots for where the pager is: drawn, not composed, so a swipe does not recompose the dock. */
-@Composable
-internal fun DockPageDots(state: PagerState, count: Int, modifier: Modifier = Modifier) {
-    val color = PeeringColors.muted
-    val active = PeeringColors.ink
-    val width = remember(count) { (DOT_SIZE + DOT_GAP) * count - DOT_GAP }
-    Box(
-        modifier
-            .width(width)
-            .height(DOT_SIZE)
-            .drawBehind {
-                val size = DOT_SIZE.toPx()
-                val step = size + DOT_GAP.toPx()
-                val position = state.currentPage + state.currentPageOffsetFraction
-                repeat(count) { index ->
-                    val near = (1f - kotlin.math.abs(index - position)).coerceIn(0f, 1f)
-                    drawCircle(if (near > 0.5f) active else color, size / 2f, Offset(index * step + size / 2f, size / 2f))
-                }
-            },
-    )
-}
-
 private fun Modifier.groupEdge(visible: Boolean): Modifier =
     if (!visible) this else drawBehind {
         drawLine(
@@ -97,5 +76,3 @@ private fun Modifier.groupEdge(visible: Boolean): Modifier =
         )
     }
 
-private val DOT_SIZE = 6.dp
-private val DOT_GAP = 6.dp

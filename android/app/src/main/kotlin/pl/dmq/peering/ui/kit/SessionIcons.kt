@@ -70,6 +70,7 @@ object SessionIcons {
     val dim: ImageVector get() = Icons.Outlined.BrightnessLow
     val bright: ImageVector get() = Icons.Outlined.LightMode
     val search: ImageVector get() = Icons.Outlined.Search
+    val missionControl: ImageVector get() = Icons.Outlined.Dashboard
     val clearSearch: ImageVector get() = Icons.Outlined.Cancel
     val unfold: ImageVector get() = Icons.Outlined.UnfoldMore
     val phone: ImageVector get() = Icons.Outlined.PhoneAndroid

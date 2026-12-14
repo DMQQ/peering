@@ -37,8 +37,6 @@
     <string name="remote_dock_up">Nach oben</string>
     <string name="remote_dock_down">Runter</string>
     <string name="remote_dock_right">Rechts</string>
-    <string name="remote_dock_hide">Übrige Bedienelemente ausblenden</string>
-    <string name="remote_dock_show">Übrige Bedienelemente einblenden</string>
     <string name="remote_key_enter">Eingabe</string>
     <string name="remote_key_back">Zurück</string>
     <string name="remote_key_escape">Esc</string>

@@ -19,7 +19,7 @@ private val panels = mapOf(
     "settings" to SessionPanel.SETTINGS,
 )
 
-/** The remote screen's panels, pill, dock, immersive and keyboard flags, driven through the screen state the buttons write to. */
+/** The remote screen's panels, pill, immersive and keyboard flags, driven through the screen state the buttons write to. */
 @Composable
 internal fun RemoteBridge(screen: SessionScreenState, pill: StatusPillPresenter, actions: RemoteActions, clipboard: ClipboardPort) {
     BridgeRegistration("remote", screen, pill, actions, clipboard) {
@@ -28,7 +28,6 @@ internal fun RemoteBridge(screen: SessionScreenState, pill: StatusPillPresenter,
                 mapOf(
                     "openPanel" to (panels.entries.firstOrNull { it.value == screen.openPanel }?.key ?: "none"),
                     "pillExpanded" to pill.expanded,
-                    "dockExpanded" to screen.dockExpanded,
                     "immersive" to screen.immersive,
                     "keyboardShown" to screen.keyboardShown,
                     "clipboardHistory" to clipboard.history.value.size,
@@ -37,7 +36,6 @@ internal fun RemoteBridge(screen: SessionScreenState, pill: StatusPillPresenter,
             actions = mapOf(
                 "panel" to { arg -> panel(screen, arg) },
                 "pill" to { arg -> if (pill.expanded != (arg == "open")) pill.onTap() },
-                "dock" to { arg -> screen.dockExpanded = arg == "expand" },
                 "clipboard-send" to { arg -> arg?.let(actions::send) },
                 "clipboard-history" to { Log.i("PEERTEST", "clipboardHistory size=" + clipboard.history.value.size) },
             ),
@@ -56,7 +54,7 @@ private fun panel(screen: SessionScreenState, arg: String?) {
     }
 }
 
-/** The dock's page, which only the collapsed dock has; "dock-page" scrolls it the way a swipe would. */
+/** The dock's page; "dock-page" scrolls it the way a swipe would. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun DockBridge(state: PagerState) {

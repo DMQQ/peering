@@ -32,12 +32,12 @@ internal fun chromeState(
     statusExpanded = pill.expanded,
     openPanel = screen.openPanel,
     keyboardShown = screen.keyboardShown,
-    dockExpanded = screen.dockExpanded,
     interaction = prefs.interaction,
     profile = ApplicationProfiles.forBundle(state.sourceBundleId),
     wheelPosition = if (prefs.interaction == InputMode.OBSERVE) zoomPosition(zoom) else null,
     speedText = screen.speedBadge,
     mosaic = state.showsMosaic,
+    macChords = state.sourcesFeatures.desktops,
 )
 
 @Composable
@@ -77,7 +77,6 @@ internal fun chromeHandlers(
         follower.keyboardToggledByHand()
         screen.toggleKeyboard()
     },
-    onDockExpanded = { screen.dockExpanded = it },
     onKey = actions::sendKey,
     onDelete = keyboard::onSoftKeyboardDelete,
     onChord = { action -> if (action.confirms) screen.quitAsked = true else actions.sendKey(action.keyCode, action.modifiers) },

@@ -12,13 +12,14 @@ class ChromeState(
     val statusExpanded: Boolean,
     val openPanel: SessionPanel?,
     val keyboardShown: Boolean,
-    val dockExpanded: Boolean,
     val interaction: InputMode,
     val profile: ApplicationProfile?,
     /** The zoom as a fraction of its range while observing, which turns the wheel into a gauge; null while controlling. */
     val wheelPosition: Float?,
     val speedText: String?,
     val mosaic: Boolean = false,
+    /** Whether the computer is a Mac, whose Spotlight and Mission Control chords the dock sends. */
+    val macChords: Boolean = false,
 ) {
     val pointerControlsShown: Boolean get() = ChromePolicy.pointerControlsShown(keyboardShown, mosaic)
 }
@@ -31,7 +32,6 @@ class ChromeHandlers(
     val onRetry: () -> Unit,
     val onPanel: (SessionPanel) -> Unit,
     val onKeyboard: () -> Unit,
-    val onDockExpanded: (Boolean) -> Unit,
     val onKey: (keyCode: Int, modifiers: Long) -> Unit,
     val onDelete: () -> Unit,
     val onChord: (QuickAction) -> Unit,

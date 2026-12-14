@@ -33,7 +33,7 @@ internal fun PortraitChrome(
     val density = LocalDensity.current
     var dockHeight by remember { mutableStateOf(DOCK_ESTIMATE) }
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val standing = DOCK_EXPANDED_HEIGHT + ChromeMetrics.panelGap + ChromeMetrics.edgeInset * 2 + STATUS_BAR_HEIGHT
+        val standing = dockHeight + ChromeMetrics.panelGap + ChromeMetrics.edgeInset * 2 + STATUS_BAR_HEIGHT
         val panelHeight = (maxHeight - standing).coerceAtLeast(MIN_PANEL_HEIGHT)
         val pointerLift = dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap
         if (state.pointerControlsShown) {
@@ -56,9 +56,7 @@ internal fun PortraitChrome(
                 KeyboardBar(handlers.keyboardKeys, Modifier.padding(horizontal = ChromeMetrics.edgeInset))
             } else {
                 SessionDock(
-                    groups = DockGroups.of(state.profile),
-                    expanded = state.dockExpanded,
-                    onExpandedChange = handlers.onDockExpanded,
+                    profile = state.profile,
                     control = { control, modifier -> DockControlButton(control, state, handlers, modifier) },
                     onChord = handlers.onChord,
                     modifier = Modifier
@@ -72,6 +70,5 @@ internal fun PortraitChrome(
 }
 
 private val DOCK_ESTIMATE: Dp = 80.dp
-private val DOCK_EXPANDED_HEIGHT: Dp = ChromeMetrics.buttonHeight * 3 + ChromeMetrics.buttonGap * 2 + ChromeMetrics.railPadding * 2 + 6.dp + 10.dp
 private val STATUS_BAR_HEIGHT: Dp = 44.dp
 private val MIN_PANEL_HEIGHT: Dp = 140.dp
