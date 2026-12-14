@@ -30,7 +30,7 @@ extension MacSession {
         if deliberate {
             // The push-to-start token outlives the card, and a Mac that keeps it can raise a new one with an alert for a phone that said goodbye.
             LiveActivityTokens.shared.release(leaving)
-            leaving?.disconnectAfterForgettingPushToken()
+            tellMacToForgetPushToken(through: leaving)
         } else {
             leaving?.disconnect()
         }
@@ -46,6 +46,21 @@ extension MacSession {
         previewViewers = 0
         filePreview = nil
         phase = .disconnected
+    }
+
+    /// A Mac that was not told, because the session had already dropped or the request did not get out, is owed the forget and told later by a quiet connection. See ``SessionModel/deliverOwedPushForgets()``.
+    private func tellMacToForgetPushToken(through leaving: ClientSession?) {
+        guard let hostID, model.pins.hostIDs.contains(hostID) else {
+            leaving?.disconnectAfterForgettingPushToken()
+            return
+        }
+        guard let leaving else {
+            model.pushForgetFinished(hostID: hostID, outcome: .notTold(.notReady))
+            return
+        }
+        leaving.disconnectAfterForgettingPushToken { [weak model] outcome in
+            Task { @MainActor in model?.pushForgetFinished(hostID: hostID, outcome: outcome) }
+        }
     }
 
     /// Everything goes through the session's coalescer, so the rules about what may be merged and what must never be dropped live in one place.

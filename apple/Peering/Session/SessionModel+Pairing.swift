@@ -11,6 +11,7 @@ extension SessionModel {
             session.wire?.sendTerminal(.registerPushToken(Data()))
         }
         pins.remove(hostID: hostID)
+        PushForgetDebtStore.shared.clear(hostID)
         SessionModeMemory().forget(hostID)
         forgetMacPassword(hostID: hostID)
         reloadPairedHostIDs()

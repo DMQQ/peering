@@ -18,6 +18,13 @@ extension ClientSession {
         }
         emit(.phase(.ready))
 
+        if lock.withLock({ isQuiet }) {
+            // The Mac starts a picture for any QUIC session; this is the earliest the client can say it wants none.
+            lock.withLock { wantsPicture = false }
+            connection()?.send(.setVideoEnabled(false))
+            return
+        }
+
         if lock.withLock({ usesRelayedSingleStream }) {
             emit(.video(.connecting))
             lock.withLock { wantsVideoDatagrams = true }
@@ -89,7 +96,8 @@ extension ClientSession {
 
         case .pointerReport:
             if let point = try? MessageCodec.decode(NormalizedPoint.self, from: frame.payload) {
-                emit(.pointer(point))
+                // A hand on the Mac can take the pointer to another display, which reports a point outside this picture: unpinned, the phone drew its cursor off the screen.
+                emit(.pointer(point.clamped))
             }
 
         case .terminalEvent:

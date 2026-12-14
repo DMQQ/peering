@@ -131,32 +131,51 @@ extension ClientSession {
     }
 }
 
+/// Whether the Mac was asked to forget this phone's push token.
+public enum PushTokenForgetOutcome: Sendable, Equatable {
+    case told
+    case notTold(Reason)
+
+    public enum Reason: Sendable, Equatable {
+        case notReady
+        case notSent
+        case timedOut
+        case couldNotConnect
+    }
+}
+
 extension ClientSession {
     /// How long a pressed Disconnect waits for the network to take the forget request. A link carrying a picture can hold a ping for seconds, and the request is the only thing that stops the Mac pushing to this phone.
     static let forgetPushTokenWait: TimeInterval = 3
 
     /// For a person who pressed Disconnect: the Mac is told to forget this phone's push token first, so nothing it has to say reaches the phone until it connects again. Closed once the network has taken the request, or after a short wait if it never does.
     /// The closures hold the session on purpose: the caller drops its reference at once, and a session that deallocates first cancels its connection before the request has left.
-    public func disconnectAfterForgettingPushToken() {
+    /// - Parameter settle: a pause between the request leaving and the goodbye. The terminal and interactive traffic travel on separate QUIC streams, and the Mac closes the session on the goodbye, so on a connection whose terminal stream is new the goodbye can overtake the request and the forget is lost.
+    /// - Parameter completion: called once, when the session is closed, with whether the Mac was told.
+    public func disconnectAfterForgettingPushToken(settle: TimeInterval = 0, completion: (@Sendable (PushTokenForgetOutcome) -> Void)? = nil) {
         guard isReady else {
             clientSessionLog.notice("Disconnect pressed on a session that was not ready; the Mac was not told to forget the push token")
             disconnect()
+            completion?(.notTold(.notReady))
             return
         }
         let once = OSAllocatedUnfairLock(initialState: false)
-        let close: @Sendable (String) -> Void = { outcome in
+        let close: @Sendable (PushTokenForgetOutcome) -> Void = { outcome in
             let first = once.withLock { done -> Bool in
                 defer { done = true }
                 return !done
             }
             guard first else { return }
-            clientSessionLog.notice("asked the Mac to forget the push token: \(outcome, privacy: .public)")
+            clientSessionLog.notice("asked the Mac to forget the push token: \(String(describing: outcome), privacy: .public)")
             self.disconnect()
+            completion?(outcome)
         }
         sendTerminal(.registerPushToken(Data())) { error in
-            guard error == nil, let connection = self.connection() else { return close("not sent") }
-            connection.send(Frame(kind: .goodbye), completion: { _ in close("sent") })
+            guard error == nil, let connection = self.connection() else { return close(.notTold(.notSent)) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + settle) {
+                connection.send(Frame(kind: .goodbye), completion: { _ in close(.told) })
+            }
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + Self.forgetPushTokenWait) { close("timed out") }
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.forgetPushTokenWait) { close(.notTold(.timedOut)) }
     }
 }

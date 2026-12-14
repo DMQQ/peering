@@ -199,6 +199,7 @@ extension ClientSession {
         // QUIC carries independent streams itself, so the hand-built ones are not asked for.
         let relayed = target.usesRelayLane && !connection.isQuic
         lock.withLock { streamsAdvertised = relayed }
+        let quiet = lock.withLock { isQuiet }
         let knowsHost = hostID.map { pins.pin(for: $0) != nil } ?? false
         connection.send(.clientHello, ClientHello(
             clientID: clientID,
@@ -210,11 +211,11 @@ extension ClientSession {
             lostPairing: hostID != nil && !knowsHost ? true : nil,
             takesOver: knowsHost && takesOver ? true : nil,
             sessionRef: sessionRef,
-            supportsDirectCandidates: true,
+            supportsDirectCandidates: quiet ? nil : true,
             supportsStreams: relayed ? true : nil,
             supportsFrontmostApp: true,
             readsAgentThinking: true,
-            readsWallpaper: true,
+            readsWallpaper: quiet ? nil : true,
             acceptsFileOffers: true
         ))
 

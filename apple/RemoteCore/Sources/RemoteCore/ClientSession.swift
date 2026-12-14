@@ -53,6 +53,8 @@ public final class ClientSession: @unchecked Sendable {
     var videoReconnectLadder = VideoReconnectLadder()
     /// Whether this client wants a picture at all. Set by `.setVideoEnabled`: a client that asked the Mac to stop capturing must not open the socket that restarts it.
     var wantsPicture = true
+    /// Set by ``forgetPushTokenQuietly(on:timeout:)`` before the dial: this connection shows and registers nothing.
+    var isQuiet = false
     /// Set while the app has told the Mac it left the foreground: the Mac stops the picture on purpose, which the transport watch must not read as a blocked path.
     var clientNotice = ClientStateNotice()
     var clientBackgrounded: Bool { clientNotice.sent }
