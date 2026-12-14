@@ -31,34 +31,8 @@ struct ConnectingSequence: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if let wallpaper {
-                // Inside a clear overlay so the filled image takes the screen's size instead of setting it.
-                Color.clear
-                    .overlay {
-                        Image(decorative: wallpaper.blurred, scale: 1)
-                            .resizable()
-                            .scaledToFill()
-                    }
-                    .overlay(Color.black.opacity(0.45))
-                    .clipped()
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-                GeometryReader { proxy in
-                    // The display inside the site's MacBook frame, sized to the screen's width with room for the bezel and base.
-                    let height = min(proxy.size.width * 0.84 / MacStageMetrics.aspect, proxy.size.height * 0.45)
-                    MacDrawing(displayHeight: height) {
-                        Image(decorative: wallpaper.sharp, scale: 1)
-                            .resizable()
-                            .scaledToFill()
-                            .overlay(Color.black.opacity(isFinishing ? 0 : 0.25))
-                            .overlay(Color.white.opacity(flash))
-                            .overlay {
-                                screenMark(loaderSize: 44)
-                            }
-                    }
-                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
-                }
-                .transition(.opacity)
+            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.25, flash: flash) {
+                screenMark(loaderSize: 44)
             }
             VStack(spacing: 8) {
                 Spacer()

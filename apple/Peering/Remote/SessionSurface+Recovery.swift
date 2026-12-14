@@ -44,7 +44,8 @@ extension SessionSurface {
                 nextAttemptAt: model.activeSession?.nextReconnectAt,
                 previousPath: model.sessionPath?.chipTitle,
                 retry: { model.activeSession?.retryNow() },
-                disconnect: endShownSession
+                disconnect: endShownSession,
+                wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:))
             )
             .transition(.opacity)
         }

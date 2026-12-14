@@ -15,6 +15,9 @@ struct ReconnectingCard: View {
     let retry: () -> Void
     let disconnect: () -> Void
 
+    /// The Mac's wallpaper as last sent, so the screen the connection is coming back to is the one shown.
+    var wallpaper: WallpaperStore.Prepared?
+
     /// Below this the next redial is as good as a Retry, so none is offered.
     private static let retryWorthOffering: TimeInterval = 2
 
@@ -22,17 +25,63 @@ struct ReconnectingCard: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let wait = nextAttemptAt.map { $0.timeIntervalSince(context.date) } ?? 0
             let offersRetry = wait >= Self.retryWorthOffering
-            SessionNoticeCard(
-                mark: .progress,
-                title: title,
-                detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
-                steps: steps,
-                retry: offersRetry ? retry : nil,
-                disconnect: disconnect,
-                route: route
-            )
+            ZStack {
+                // Opaque and over the whole picture: it is stale, and the stage says so better than a frozen frame behind glass.
+                Color.black.ignoresSafeArea()
+                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3) { MacLoader(size: 44) }
+                VStack(spacing: 14) {
+                    Spacer()
+                    if wallpaper == nil { MacLoader().padding(.bottom, 4) }
+                    Text(title)
+                        .font(DisplayFont.display(26))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    ReconnectingSteps(checklist: ReconnectChecklist(stage: stage), attempt: attempt)
+                        .frame(maxWidth: 340)
+                    Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2, reservesSpace: true)
+                        .contentTransition(.opacity)
+                    if let route { PathHandoffView(from: route.from, to: route.to) }
+                    buttons(offersRetry: offersRetry)
+                }
+                .padding(.horizontal, 28)
+                .padding(.bottom, 60)
+                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
+            }
+            .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
+    }
+
+    private func buttons(offersRetry: Bool) -> some View {
+        HStack(spacing: 10) {
+            Button(action: disconnect) {
+                Label("Disconnect", systemImage: "xmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .glassSurface(in: Capsule(), interactive: true)
+            }
+            .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+            if offersRetry {
+                Button(action: retry) {
+                    Label("Retry now", systemImage: "arrow.clockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                        .background(ColorPalette.accent, in: Capsule())
+                }
+                .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+                .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: 340)
     }
 
     /// Only when the reconnect changes network: the same path on both sides says nothing.
@@ -65,13 +114,6 @@ struct ReconnectingCard: View {
             case nil: String(localized: "Connecting again.")
             }
         }
-    }
-
-    /// Only once a redial has been made: a stall or a move onto the relay is not an attempt, and a track parked on 1 through one read as stuck.
-    private var steps: SessionNoticeCard.Steps? {
-        guard attempt > 0 else { return nil }
-        let total = SessionModel.resumeReconnectDelays.count
-        return .init(current: min(attempt, total), total: total)
     }
 }
 
