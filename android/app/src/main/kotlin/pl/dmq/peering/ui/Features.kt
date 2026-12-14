@@ -10,7 +10,6 @@ import pl.dmq.peering.feature.sessionmode.SessionModeMemory
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
-import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import pl.dmq.peering.AppGraph
@@ -108,7 +107,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val relayAllowance = RelayAllowanceTracker(
         PreferencesRelayUsageStore(preferences, writes),
         graph.sessions.clock,
-        ZoneId.systemDefault(),
         billing.paidRelay,
         scope,
     )
@@ -134,6 +132,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
 
     init {
         scope.launch { relayAllowance.trackSessions(relayInUse(holder.active)) }
+        followRelayRemaining(graph.sessions, scope)
         WifiLatencyKeeper(sessionPhases(holder.active), processForeground(), wifiLatency::acquire, wifiLatency::release).start(scope)
         scope.launch {
             power.saving.drop(1).collect { holder.active.value?.controller?.powerSavingChanged() }

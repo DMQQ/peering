@@ -1,30 +1,22 @@
 package pl.dmq.peering.ui.wiring
 
 import android.content.SharedPreferences
-import pl.dmq.peering.feature.paywall.DailyRelayUsage
+import pl.dmq.peering.feature.paywall.RelayUsageCodec
+import pl.dmq.peering.feature.paywall.RelayUsageRecord
 import pl.dmq.peering.feature.paywall.RelayUsageStore
-import java.time.LocalDate
 
-/** The day's relay use in preferences, as "yyyy-mm-dd;seconds". A value that does not parse counts as no use. */
+/** The relay time record in preferences, as one line. A value that does not parse counts as no record. */
 internal class PreferencesRelayUsageStore(
     private val preferences: SharedPreferences,
     private val writes: PreferenceWrites,
 ) : RelayUsageStore {
-    override fun load(): DailyRelayUsage? {
-        val stored = preferences.getString(KEY_USAGE, null) ?: return null
-        val parts = stored.split(SEPARATOR)
-        if (parts.size != 2) return null
-        val day = runCatching { LocalDate.parse(parts[0]) }.getOrNull() ?: return null
-        val seconds = parts[1].toLongOrNull() ?: return null
-        return DailyRelayUsage(day, seconds)
-    }
+    override fun load(): RelayUsageRecord = RelayUsageCodec.decode(preferences.getString(KEY_USAGE, null))
 
-    override fun save(usage: DailyRelayUsage) {
-        writes.save(preferences) { putString(KEY_USAGE, "${usage.day}$SEPARATOR${usage.seconds}") }
+    override fun save(record: RelayUsageRecord) {
+        writes.save(preferences) { putString(KEY_USAGE, RelayUsageCodec.encode(record)) }
     }
 
     private companion object {
-        const val KEY_USAGE = "relay_usage"
-        const val SEPARATOR = ";"
+        const val KEY_USAGE = "relay_usage_v2"
     }
 }

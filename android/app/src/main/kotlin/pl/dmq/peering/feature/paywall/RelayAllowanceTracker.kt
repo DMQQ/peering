@@ -6,25 +6,26 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import pl.dmq.peering.session.ports.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import pl.dmq.peering.session.relay.RelayAllowance as RelayWindow
+import pl.dmq.peering.session.relay.RelayRemainingReport
+import pl.dmq.peering.session.relay.RelaySpan
 
 /**
- * The relay time this phone has used today, for the paywall and the session overlay. Session time on a relayed path is
- * recorded in steps; the day rolls over at midnight in [zone], and the record survives relaunches in [store].
+ * The relay time left today, for the paywall and the session overlay. The figure is the session layer's own rule
+ * ([RelayWindow]): the relay's count when it has given one this window, else the phone's sum of relayed stretches. The
+ * record survives relaunches in [store].
  */
 class RelayAllowanceTracker(
     private val store: RelayUsageStore,
     private val clock: Clock,
-    private val zone: ZoneId,
     paid: StateFlow<Boolean>,
     scope: CoroutineScope,
 ) {
-    private var usage: DailyRelayUsage? = store.load()
+    private var record = store.load()
+    private var liveSince: Double? = null
     private var paidNow = paid.value
 
     private val mutableAllowance = MutableStateFlow(current())
@@ -45,53 +46,63 @@ class RelayAllowanceTracker(
         }
     }
 
-    /** Records session time on a relayed path, for as long as [relayActive] is true. */
+    /** Counts the time while [relayActive] is true: a stretch that ends is kept, and the figure moves while it runs. */
     suspend fun trackSessions(relayActive: Flow<Boolean>) {
-        relayActive.collectLatest { active ->
-            if (!active) return@collectLatest
-            while (true) {
-                delay(RECORD_EVERY_MILLIS)
-                recordRelaySeconds(RECORD_EVERY_MILLIS / MILLIS_PER_SECOND)
-            }
-        }
+        relayActive.collect { relayChanged(it) }
     }
 
-    /** The relay answered that the allowance is spent: the day is taken, whatever this phone counted. */
-    fun relayRefusedQuota() {
-        save(RelayUsageLedger.spent(today()))
+    internal fun relayChanged(active: Boolean) {
+        val now = now()
+        val since = liveSince
+        if (active && since == null) liveSince = now
+        if (!active && since != null) {
+            liveSince = null
+            save(record.copy(spans = prune(record.spans + RelaySpan(since, now), now)))
+        }
+        refresh()
     }
+
+    /** The relay answered that the allowance is spent: the window is taken, whatever this phone counted. */
+    fun relayRefusedQuota() = relayReportedRemaining(0)
 
     /** The relay said how much is left in the window, which is truer than what this phone counted. */
     fun relayReportedRemaining(seconds: Long) {
-        save(RelayUsageLedger.fromRemaining(today(), seconds))
+        save(record.copy(report = RelayRemainingReport(seconds.toDouble(), now())))
     }
 
-    /** Publishes the allowance as of now, so a day that has just rolled over shows as unused. */
+    /** Publishes the figure as of now, so a window that has just turned over shows as unused. */
     fun refresh() {
         mutableAllowance.value = current()
     }
 
-    /** Adds [seconds] of relay time to today. */
-    fun recordRelaySeconds(seconds: Long) {
-        save(RelayUsageLedger.added(usage, today(), seconds))
-    }
-
-    private fun save(next: DailyRelayUsage) {
-        usage = next
+    private fun save(next: RelayUsageRecord) {
+        record = next
         store.save(next)
         refresh()
     }
 
-    private fun current(): RelayAllowance = RelayAllowance(
-        usedSeconds = RelayUsageLedger.usedOn(usage, today()),
-        paid = paidNow,
-    )
+    private fun current(): RelayAllowance {
+        val now = now()
+        val live = liveSince?.let { listOf(RelaySpan(it, now)) }.orEmpty()
+        val remaining = RelayWindow.secondsRemaining(
+            allowanceSeconds = if (paidNow) null else FREE_DAILY_RELAY_SECONDS.toDouble(),
+            report = record.report,
+            finishedRelaySpans = record.spans,
+            liveRelaySpans = live,
+            nowSeconds = now,
+        )
+        return RelayAllowance(usedSeconds = (FREE_DAILY_RELAY_SECONDS - (remaining?.toLong() ?: FREE_DAILY_RELAY_SECONDS)).coerceAtLeast(0L), paid = remaining == null)
+    }
 
-    private fun today(): LocalDate = Instant.ofEpochSecond(clock.unixSeconds()).atZone(zone).toLocalDate()
+    /** Stretches older than the window can never count again. */
+    private fun prune(spans: List<RelaySpan>, now: Double): List<RelaySpan> {
+        val start = RelayWindow.windowStart(RelayWindow.windowNumber(now))
+        return spans.filter { it.endSeconds >= start }
+    }
+
+    private fun now(): Double = clock.unixSeconds().toDouble()
 
     private companion object {
-        const val REFRESH_MILLIS = 60_000L
-        const val RECORD_EVERY_MILLIS = 10_000L
-        const val MILLIS_PER_SECOND = 1_000L
+        const val REFRESH_MILLIS = 10_000L
     }
 }
