@@ -91,7 +91,8 @@ class FingerAndCursorTest {
     fun `a touch drag follows zoom and pan`() {
         presenter.setMode(InputMode.DIRECT)
         presenter.fillCanvas()
-        val shown = presenter.state.value.picture!!
+        // The published rectangle is the unzoomed fit; the viewport moves it to where the picture is drawn.
+        val shown = presenter.state.value.viewport.displayed(presenter.state.value.picture!!)
         presenter.onPointerDown(1, 500.0, 500.0, 0)
         presenter.onPointerMove(1, 1000.0, 500.0, 10)
 
