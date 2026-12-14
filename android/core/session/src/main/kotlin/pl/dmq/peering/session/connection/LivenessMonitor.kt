@@ -22,6 +22,15 @@ class LivenessMonitor(private val clock: Clock) {
     var lastPongAtSeconds: Double? = null
         private set
 
+    /** When the host last answered a datagram path ping, which proves the route works while a stuck control stream cannot be told apart from it; null before. */
+    @Volatile
+    var lastPathPongAtSeconds: Double? = null
+        private set
+
+    fun onPathPong() {
+        lastPathPongAtSeconds = clock.monotonicSeconds()
+    }
+
     /** When silence last started counting afresh, after the phone was away or the app was frozen; null before. */
     @Volatile
     var restartedAtSeconds: Double? = null

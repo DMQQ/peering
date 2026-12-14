@@ -64,8 +64,8 @@ internal class SilenceWatch(
         val restarted = liveness.restartedAtSeconds
         if (!foreground.isStalled(true, readyAtSeconds, reply, restarted, now)) return false
         val quietFor = now - listOfNotNull(reply ?: readyAtSeconds, restarted).max()
-        val pictureRecent = lastPictureAtSeconds?.let { now - it < ControlSilence.STALL_AFTER_SECONDS } == true
-        return ControlSilence.showsStall(routeAnswering = pictureRecent, quietFor = quietFor)
+        val routeAnswering = routeAnsweredAt()?.let { now - it < ControlSilence.STALL_AFTER_SECONDS } == true
+        return ControlSilence.showsStall(routeAnswering = routeAnswering, quietFor = quietFor)
     }
 
     fun check(backgrounded: Boolean): Outcome {
@@ -79,7 +79,7 @@ internal class SilenceWatch(
             lastReplyAt = liveness.lastPongAtSeconds,
             restartedAt = liveness.restartedAtSeconds,
             previousCheckAt = previousCheckAtSeconds,
-            lastPictureAt = lastPictureAtSeconds,
+            lastPictureAt = routeAnsweredAt(),
             now = now,
         )
         previousCheckAtSeconds = now
@@ -99,6 +99,9 @@ internal class SilenceWatch(
             }
         }
     }
+
+    /** A picture or a path pong: either proves the host is sending to this phone, and the pong does on a still screen where no picture comes. */
+    private fun routeAnsweredAt(): Double? = listOfNotNull(lastPictureAtSeconds, liveness.lastPathPongAtSeconds).maxOrNull()
 
     private fun startMoveClock(now: Double) {
         val window = pendingMoveWindowSeconds ?: return

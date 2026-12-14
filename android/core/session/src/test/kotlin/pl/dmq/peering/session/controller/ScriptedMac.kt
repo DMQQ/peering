@@ -118,6 +118,9 @@ class ScriptedMac(
             deliverBytes(FrameEncoder.encode(frame.kind, frame.payload))
         }
 
+        /** The datagram path pings the phone sent on this connection. */
+        val pathPings = mutableListOf<Frame>()
+
         /** Writes bytes that are not a well-formed frame, as a broken host would. */
         fun deliverBytes(bytes: ByteArray) {
             inbound.trySend(bytes)
@@ -131,6 +134,7 @@ class ScriptedMac(
                     val pong = Frame(MessageKind.Pong, frame.payload)
                     if (holdsPongs) heldPongs += this to pong else deliver(pong)
                 }
+                MessageKind.PathPing -> pathPings += frame
                 MessageKind.VideoKeyRequest -> deliver(videoKey())
                 MessageKind.ClientHello -> if (garbledHandshake) deliverBytes(UNKNOWN_KIND_FRAME) else relayHandshake(frame)
                 else -> relayHandshake(frame)

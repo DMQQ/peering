@@ -48,6 +48,10 @@ internal class FrameRouter(
             liveness.onPong(frame)
             laneEvents(frame)
         }
+        MessageKind.PathPong -> {
+            liveness.onPathPong()
+            emptyList()
+        }
         MessageKind.Catalog -> onCatalog(frame)
         MessageKind.VideoConfig -> {
             selection.onVideoConfig()

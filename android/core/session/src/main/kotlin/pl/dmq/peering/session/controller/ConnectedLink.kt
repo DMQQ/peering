@@ -7,10 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
 import pl.dmq.peering.session.agent.AgentChat
-import pl.dmq.peering.session.clipboard.ClipboardContent
-import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
-import pl.dmq.peering.session.clipboard.ClipboardImageFrames
 import pl.dmq.peering.session.clipboard.ClipboardPush
 import pl.dmq.peering.session.connection.LivenessMonitor
 import pl.dmq.peering.session.connection.SessionCommands
@@ -122,29 +119,17 @@ internal class ConnectedLink(
     val path: SessionRecord.Path
         get() = if (direct?.prober?.state is DirectPathState.Open) SessionRecord.Path.DIRECT else route.path
 
-    /** How the direct path attempt stands, or null when this link makes none. */
     val directPathState: DirectPathState? get() = direct?.prober?.state
 
-    /** The stream the computer last configured, or null before it did. */
     val videoStream: VideoStreamConfig? get() = streamRecord.config
 
     /** What the host last reported: notice, prompt, clipboard, pointer, focus, field and file offers. */
     val reports = HostReports(clipboard)
 
-    private var clipboardFrameId = 0L
+    private val clipboardImages = ClipboardImageSender(writer, clipboard)
 
     /** Sends a picture to the computer's clipboard and keeps it in the history when it went. */
-    fun sendClipboardImage(png: ByteArray): ClipboardPush {
-        clipboardFrameId += 1
-        return when (val built = ClipboardImageFrames.build(png, clipboardFrameId)) {
-            is ClipboardImageFrames.Refused -> built.reason
-            is ClipboardImageFrames.Ready -> {
-                built.frames.forEach(writer::enqueue)
-                clipboard.record(ClipboardContent.Image(png), ClipboardDirection.TO_COMPUTER)
-                ClipboardPush.Sent
-            }
-        }
-    }
+    fun sendClipboardImage(png: ByteArray): ClipboardPush = clipboardImages.send(png)
 
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
     fun followNetwork(): Boolean = route.transport.followNetwork().also { followed ->
@@ -168,10 +153,8 @@ internal class ConnectedLink(
         commands.send(SetVideoEnabled(true))?.let(writer::enqueue)
     }
 
-    /** Pictures delivered on this link so far. */
     val picturesDelivered: Long get() = pictureCount.get()
 
-    /** When the host last answered a ping, or null before it did. */
     val lastAnswerAtSeconds: Double? get() = liveness.lastPongAtSeconds
 
     fun controlStalled(): Boolean = silence.isStalled()
@@ -190,6 +173,15 @@ internal class ConnectedLink(
     private fun askForMissingDescription(ended: CompletableDeferred<LinkEnd>) {
         val applies = !picture.isPausedOnPurpose && !backgrounded
         if (descriptionAsk.tick(streamRecord.config != null, applies, picture.hasLane)) ended.complete(LinkEnd.Lost)
+    }
+
+    private fun escalatePicture(ended: CompletableDeferred<LinkEnd>) {
+        when (picture.takeEscalation()) {
+            PictureEscalation.NONE -> Unit
+            PictureEscalation.KEYFRAME -> mark("no picture yet, asking the computer for a keyframe").also { requestKeyframe() }
+            PictureEscalation.REOPEN -> mark("still no picture, reopening it").also { reopenPicture(automatic = true) }
+            PictureEscalation.RECONNECT -> mark("still no picture, replacing the connection").also { ended.complete(LinkEnd.Lost) }
+        }
     }
 
     /** Reopens the picture. A relayed session has no lane of its own, so pausing and resuming makes the host send a keyframe. */
@@ -251,28 +243,14 @@ internal class ConnectedLink(
                 commands.drain().forEach(writer::enqueue)
             }
         }
-        launchLinkTask(ended, note) { every(PING_INTERVAL) { writer.enqueue(liveness.nextPing()) } }
+        launchLinkTask(ended, note) { every(PING_INTERVAL) { sendPings() } }
         launchLinkTask(ended, note) {
             every(LANE_INTERVAL) {
                 // QUIC has no second lane to watch or fall back from.
                 if (!route.quic) for (event in lanes.tick(clock.monotonicSeconds()).asEvents()) applyEvent(event, ended)
                 steerAutomatic()
                 askForMissingDescription(ended)
-                when (picture.takeEscalation()) {
-                    PictureEscalation.NONE -> Unit
-                    PictureEscalation.KEYFRAME -> {
-                        mark("no picture yet, asking the computer for a keyframe")
-                        requestKeyframe()
-                    }
-                    PictureEscalation.REOPEN -> {
-                        mark("still no picture, reopening it")
-                        reopenPicture(automatic = true)
-                    }
-                    PictureEscalation.RECONNECT -> {
-                        mark("still no picture, replacing the connection")
-                        ended.complete(LinkEnd.Lost)
-                    }
-                }
+                escalatePicture(ended)
                 judgeSilence(ended)
                 onTick()
             }
@@ -299,6 +277,13 @@ internal class ConnectedLink(
             is SessionEvent.HostWallpaper -> onWallpaper(event.jpeg)
             else -> reports.apply(event)
         }
+    }
+
+    /** The control ping, and over QUIC the same question as a datagram: together they tell a stuck stream from a dead route. */
+    private fun sendPings() {
+        val ping = liveness.nextPing()
+        writer.enqueue(ping)
+        if (route.quic && hello.answersPathPings == true) writer.enqueue(Frame(MessageKind.PathPing, ping.payload))
     }
 
     private suspend fun every(interval: Duration, step: suspend () -> Unit) {
