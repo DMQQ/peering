@@ -106,7 +106,7 @@ extension SessionModel {
         Analytics.featureUsed(.sourceSelected)
         // Read before the write below: it answers "was this end showing an arrangement a moment ago".
         let wasArrangement = activeSourceID?.hasPrefix("mosaic:") == true
-        if activeSourceID != source.stableID, !source.isMosaic, !wasArrangement { viewResetRequests += 1 }
+        if ViewResetRule.sourceChangeResets(from: activeSourceID, to: source.stableID) { viewResetRequests += 1 }
         activeSourceID = source.stableID
         activeSession?.isAskingForMosaic = source.isMosaic
         // The ask as made is what the Mac builds; the arrangement computed later is not.

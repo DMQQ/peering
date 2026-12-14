@@ -204,6 +204,7 @@ struct FilePreviewPanel: View {
                 .padding(.horizontal, 32)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if preview.kind == .pdf {
+                // Under the bars like the text below: inside the safe area a picture left black strips behind the glass.
                 RemotePDFView(data: preview.data, identity: preview.path)
                     .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
             } else {
