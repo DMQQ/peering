@@ -18,6 +18,8 @@ pub enum HostPhase {
     Authorized,
     Unauthenticated,
     AwaitingApproval,
+    /// The person is comparing the six digits, and the phone sends nothing meanwhile.
+    ComparingCode,
 }
 
 impl HandshakeState {
@@ -25,6 +27,7 @@ impl HandshakeState {
         match self {
             Self::Ready => HostPhase::Authorized,
             Self::AwaitingApproval => HostPhase::AwaitingApproval,
+            Self::AwaitingConfirmation => HostPhase::ComparingCode,
             _ => HostPhase::Unauthenticated,
         }
     }

@@ -11,6 +11,9 @@ pub const AWAITING_APPROVAL_SILENCE_SECONDS: f64 = 120.0;
 /// The most time a session may spend waiting for the user's answer, whatever it sends meanwhile. Pings keep a session alive,
 /// so without this a peer could hold the approval slot for as long as it liked.
 pub const AWAITING_APPROVAL_ABSOLUTE_SECONDS: f64 = 120.0;
+/// The most time a session may spend while the person compares the six digits, whatever it sends meanwhile. The handshake's
+/// 30 s cut off anyone slower to read the code; this is the pairing gate's hold limit on the Mac.
+pub const COMPARING_CODE_ABSOLUTE_SECONDS: f64 = 180.0;
 pub const REAPER_INTERVAL_SECONDS: f64 = 5.0;
 /// An authorised client the OS has frozen in the background says nothing, so it is given longer before it is reaped.
 pub const BACKGROUND_SILENCE_SECONDS: f64 = 180.0;
@@ -20,6 +23,7 @@ pub fn silence_limit_seconds(phase: HostPhase) -> f64 {
         HostPhase::Authorized => AUTHORISED_SILENCE_SECONDS,
         HostPhase::Unauthenticated => UNAUTHENTICATED_SILENCE_SECONDS,
         HostPhase::AwaitingApproval => AWAITING_APPROVAL_SILENCE_SECONDS,
+        HostPhase::ComparingCode => COMPARING_CODE_ABSOLUTE_SECONDS,
     }
 }
 
@@ -30,7 +34,7 @@ pub fn counts_as_life(phase: HostPhase, kind: MessageKind) -> bool {
     match phase {
         HostPhase::Authorized => true,
         HostPhase::AwaitingApproval => matches!(kind, MessageKind::Ping | MessageKind::Pong),
-        HostPhase::Unauthenticated => matches!(
+        HostPhase::Unauthenticated | HostPhase::ComparingCode => matches!(
             kind,
             MessageKind::ConnectionRole
                 | MessageKind::ClientHello
@@ -51,6 +55,7 @@ pub enum Verdict {
 pub struct LivenessTracker {
     last_heard: f64,
     background: bool,
+    /// When the session entered a wait that has an absolute limit of its own.
     awaiting_since: Option<f64>,
 }
 
@@ -65,7 +70,7 @@ impl LivenessTracker {
 
     /// Tells the tracker which phase the session is in, so it can time how long approval has been awaited.
     pub fn note_phase(&mut self, phase: HostPhase, now: f64) {
-        if phase == HostPhase::AwaitingApproval {
+        if matches!(phase, HostPhase::AwaitingApproval | HostPhase::ComparingCode) {
             self.awaiting_since.get_or_insert(now);
         } else {
             self.awaiting_since = None;
@@ -92,8 +97,11 @@ impl LivenessTracker {
 
     /// A session is ended only once its silence is longer than the limit, so a frame exactly at the limit keeps it.
     pub fn verdict(&self, now: f64, phase: HostPhase) -> Verdict {
-        let waited_too_long = self.awaiting_since.is_some_and(|since| now - since > AWAITING_APPROVAL_ABSOLUTE_SECONDS);
-        if waited_too_long || now - self.last_heard > self.limit_seconds(phase) {
+        let absolute = if phase == HostPhase::ComparingCode { COMPARING_CODE_ABSOLUTE_SECONDS } else { AWAITING_APPROVAL_ABSOLUTE_SECONDS };
+        let waited_too_long = self.awaiting_since.is_some_and(|since| now - since > absolute);
+        // The digits are compared in silence, so only the absolute limit ends that wait.
+        let silent_too_long = phase != HostPhase::ComparingCode && now - self.last_heard > self.limit_seconds(phase);
+        if waited_too_long || silent_too_long {
             Verdict::End
         } else {
             Verdict::Keep

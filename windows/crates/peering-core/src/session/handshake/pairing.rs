@@ -138,6 +138,7 @@ impl HostSession {
             client_name: self.client_name.clone(),
             accepted: true,
         }));
+        self.announce(out);
         self.state = HandshakeState::Ready;
         out.push(SessionAction::Authorized);
         Ok(())

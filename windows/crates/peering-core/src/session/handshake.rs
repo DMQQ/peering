@@ -176,11 +176,11 @@ impl HostSession {
         self.client_platform = hello.client_platform;
         self.video_codecs = hello.video_codecs;
         self.peer_key = peer_key;
-        out.push(SessionAction::Emit(HostEvent::ClientConnected {
-            client_id: self.client_id.clone(),
-            client_name: self.client_name.clone(),
-            via_relay: self.config.arrived_through_relay,
-        }));
+        // Only a device that holds a pin: one still pairing is announced once it has paired, since any device on the network
+        // could otherwise stand in the session list without proving anything.
+        if already_paired {
+            self.announce(out);
+        }
         send_json(out, MessageKind::ServerHello, &self.server_hello(already_paired));
 
         if already_paired {
@@ -189,6 +189,14 @@ impl HostSession {
         } else {
             self.begin_pairing(out)
         }
+    }
+
+    pub(super) fn announce(&self, out: &mut Vec<SessionAction>) {
+        out.push(SessionAction::Emit(HostEvent::ClientConnected {
+            client_id: self.client_id.clone(),
+            client_name: self.client_name.clone(),
+            via_relay: self.config.arrived_through_relay,
+        }));
     }
 
     /// The Mac addresses go out only to a paired client, since the hello precedes pairing and would otherwise

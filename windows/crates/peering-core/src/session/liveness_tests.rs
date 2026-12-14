@@ -153,3 +153,32 @@ fn leaving_the_approval_wait_forgets_how_long_it_lasted() {
     tracker.heard(clock.now_seconds());
     assert_eq!(tracker.verdict(clock.now_seconds(), HostPhase::Authorized), Verdict::Keep);
 }
+
+#[test]
+fn a_session_comparing_the_six_digits_is_not_cut_off_by_the_thirty_second_silence_limit() {
+    let clock = FakeClock::new(0.0, 0);
+    let mut tracker = tracker_at_clock_start(&clock);
+    tracker.note_phase(HostPhase::ComparingCode, clock.now_seconds());
+    clock.advance(UNAUTHENTICATED_SILENCE_SECONDS * 3.0);
+    tracker.note_phase(HostPhase::ComparingCode, clock.now_seconds());
+    assert_eq!(tracker.verdict(clock.now_seconds(), HostPhase::ComparingCode), Verdict::Keep);
+}
+
+#[test]
+fn the_digits_wait_ends_at_the_hold_limit_however_much_the_phone_sends() {
+    let clock = FakeClock::new(0.0, 0);
+    let mut tracker = tracker_at_clock_start(&clock);
+    tracker.note_phase(HostPhase::ComparingCode, clock.now_seconds());
+    clock.advance(COMPARING_CODE_ABSOLUTE_SECONDS);
+    tracker.heard(clock.now_seconds());
+    assert_eq!(tracker.verdict(clock.now_seconds(), HostPhase::ComparingCode), Verdict::Keep, "exactly the limit is allowed");
+    clock.advance(1.0);
+    tracker.heard(clock.now_seconds());
+    assert_eq!(tracker.verdict(clock.now_seconds(), HostPhase::ComparingCode), Verdict::End);
+}
+
+#[test]
+fn the_phase_of_a_session_awaiting_the_phones_confirmation_is_comparing_the_code() {
+    assert_eq!(crate::session::state::HandshakeState::AwaitingConfirmation.phase(), HostPhase::ComparingCode);
+    assert_eq!(crate::session::state::HandshakeState::AwaitingClientReveal.phase(), HostPhase::Unauthenticated);
+}

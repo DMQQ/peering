@@ -125,6 +125,36 @@ fn the_hello_before_pairing_names_the_build_too() {
     assert_eq!(server.host_app_version.as_deref(), Some("1.4.2"));
 }
 
+fn announced(actions: &[SessionAction]) -> bool {
+    actions.iter().any(|action| matches!(action, SessionAction::Emit(HostEvent::ClientConnected { .. })))
+}
+
+#[test]
+fn a_paired_device_is_announced_at_its_hello() {
+    let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    assert!(announced(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, ""))));
+}
+
+#[test]
+fn a_device_still_pairing_is_not_announced_until_it_has_paired() {
+    let mut session = unpaired();
+    let hello_actions = open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, ""));
+    assert!(!announced(&hello_actions), "any device on the network could otherwise stand in the session list");
+    assert!(!announced(&reach_code(&mut session)));
+
+    let paired = session.on_frame(confirm_frame(true, Some(client_transcript().proof(&SECRET))));
+    assert!(announced(&paired));
+}
+
+#[test]
+fn a_device_whose_pairing_is_declined_is_never_announced() {
+    let mut session = unpaired();
+    open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, ""));
+    reach_code(&mut session);
+    session.on_frame(confirm_frame(true, None));
+    assert!(!announced(&session.resolve_approval(false)));
+}
+
 #[test]
 fn resume_source_is_forwarded_only_to_a_paired_client() {
     let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
