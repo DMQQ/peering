@@ -12,8 +12,8 @@ public struct URLCommandGate: Equatable, Sendable {
     public init() {}
 
     /// - Returns: the command to run now, if any.
-    public mutating func submit(_ command: URLCommand, hasLiveSession: Bool, hasLiveShells: Bool) -> URLCommand? {
-        switch URLCommandPolicy.decide(command, isLocked: isLocked, hasLiveSession: hasLiveSession, hasLiveShells: hasLiveShells) {
+    public mutating func submit(_ command: URLCommand, hasLiveSession: Bool, hasLiveShells: Bool, targetIsOpen: Bool = false) -> URLCommand? {
+        switch URLCommandPolicy.decide(command, isLocked: isLocked, hasLiveSession: hasLiveSession, hasLiveShells: hasLiveShells, targetIsOpen: targetIsOpen) {
         case .run: return command
         case .confirm: confirming = command
         case .holdUntilUnlock: held = command

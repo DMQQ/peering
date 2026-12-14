@@ -72,9 +72,25 @@ struct URLCommandPolicyTests {
         #expect(decide(.connect(hostID: "mac"), session: true) == .confirm)
     }
 
-    @Test func aMacLinkAlwaysAsks() {
-        #expect(decide(.openHost(hostID: "mac")) == .confirm)
-        #expect(decide(.openHost(hostID: "mac"), session: true, shells: true) == .confirm)
+    @Test func aMacLinkWithNothingLiveJustRuns() {
+        #expect(decide(.openHost(hostID: "mac")) == .run)
+        #expect(decide(.openHost(hostID: "mac"), shells: true) == .run)
+    }
+
+    @Test func aMacLinkOverAnotherLiveMacAsksFirst() {
+        #expect(decide(.openHost(hostID: "mac"), session: true) == .confirm)
+    }
+
+    @Test func aLinkToTheMacAlreadyOpenJustRuns() {
+        for command in [URLCommand.connect(hostID: "mac"), .openHost(hostID: "mac"), .wake(hostID: "mac")] {
+            #expect(decide(command, session: true, targetIsOpen: true) == .run)
+        }
+    }
+
+    @Test func aCommandNamesItsMac() {
+        #expect(URLCommand.openHost(hostID: "mac").hostID == "mac")
+        #expect(URLCommand.connect(hostID: nil).hostID == nil)
+        #expect(URLCommand.disconnect.hostID == nil)
     }
 
     @Test func everythingWaitsBehindTheLock() {
@@ -87,8 +103,9 @@ struct URLCommandPolicyTests {
         _ command: URLCommand,
         locked: Bool = false,
         session: Bool = false,
-        shells: Bool = false
+        shells: Bool = false,
+        targetIsOpen: Bool = false
     ) -> URLCommandPolicy.Decision {
-        URLCommandPolicy.decide(command, isLocked: locked, hasLiveSession: session, hasLiveShells: shells)
+        URLCommandPolicy.decide(command, isLocked: locked, hasLiveSession: session, hasLiveShells: shells, targetIsOpen: targetIsOpen)
     }
 }

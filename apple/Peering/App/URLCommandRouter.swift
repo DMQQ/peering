@@ -40,12 +40,27 @@ final class URLCommandRouter {
         guard let ready = gate.submit(
             command,
             hasLiveSession: model.sessions.contains { $0.isLive },
-            hasLiveShells: !servers.openShells.isEmpty
+            hasLiveShells: !servers.openShells.isEmpty,
+            targetIsOpen: liveSession(for: command, in: model) != nil
         ) else { return }
         perform(ready, model: model, servers: servers)
     }
 
+    private func liveSession(for command: URLCommand, in model: SessionModel) -> MacSession? {
+        guard let hostID = command.hostID else { return nil }
+        return model.sessions.first { $0.isLive && $0.hostID == hostID }
+    }
+
     private func perform(_ command: URLCommand, model: SessionModel, servers: SSHModel) {
+        // A Mac that is already open is shown, not dialled again: a second dial replaced the live session with a new one.
+        switch command {
+        case .connect, .openHost, .wake:
+            if let open = liveSession(for: command, in: model) {
+                model.activateSession(open.id)
+                return
+            }
+        default: break
+        }
         switch command {
         case .connect(let requested):
             // The medium widget names a Mac per row; without an id (the small tile) it is the Mac used last.

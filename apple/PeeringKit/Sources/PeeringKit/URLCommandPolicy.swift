@@ -14,6 +14,16 @@ public enum URLCommand: Equatable, Sendable {
     case unlock(hostID: String)
     /// Sends a paired Mac a wake packet, then connects to it.
     case wake(hostID: String)
+
+    /// The Mac a command is about, when it names one.
+    public var hostID: String? {
+        switch self {
+        case .connect(let hostID): hostID
+        case .openHost(let hostID), .unlock(let hostID), .wake(let hostID): hostID
+        case .chat(_, let hostID): hostID
+        case .pairingCode, .disconnect, .endShells: nil
+        }
+    }
 }
 
 public enum URLCommandPolicy {
@@ -54,19 +64,19 @@ public enum URLCommandPolicy {
     }
 
     /// Nothing runs behind the lock. Ending a session or shells asks only when there is something to end.
-    /// Any page can open these links, so a Mac link always asks, and a connect asks when a session is already live.
+    /// A link to a Mac asks only when it would pull the phone off another Mac that is live: connecting to a paired Mac costs nothing, and pairing a new one still needs the six digits compared on the Mac. A Mac already open is just shown.
     public static func decide(
         _ command: URLCommand,
         isLocked: Bool,
         hasLiveSession: Bool,
-        hasLiveShells: Bool
+        hasLiveShells: Bool,
+        targetIsOpen: Bool = false
     ) -> Decision {
         if isLocked { return .holdUntilUnlock }
         switch command {
         case .disconnect: return hasLiveSession ? .confirm : .run
         case .endShells: return hasLiveShells ? .confirm : .run
-        case .connect, .unlock, .wake: return hasLiveSession ? .confirm : .run
-        case .openHost: return .confirm
+        case .connect, .openHost, .unlock, .wake: return hasLiveSession && !targetIsOpen ? .confirm : .run
         case .chat, .pairingCode: return .run
         }
     }
