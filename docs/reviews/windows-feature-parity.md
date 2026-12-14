@@ -82,7 +82,7 @@ Headlines (as audited; the counts and the item lines above carry the fixes of 20
 ## 3. LAN advertisement
 
 * [PRESENT] DNS-SD `_remotedesktop._tcp` with `id`, `name`, `v` TXT keys. Win: `crates/peering-net/src/mdns.rs:9,41`, `host/src/runtime/advertise.rs:8`, `host/src/runtime/serve.rs:54`. Mac: `Network/HostServer.swift` (Bonjour).
-* [PARTIAL] Withdraw the advertisement while a client is connected. `Advertiser::set_connected_clients` exists (`crates/peering-net/src/mdns.rs:96`) but nothing calls it, so the host stays advertised during a session. Mac: withdraws.
+* [DONE] Keep the advertisement while a client is connected. The host stays advertised for its whole life, as the Mac now does (it used to withdraw); the unused withdraw rule was removed.
 * [PARTIAL] Re-advertise on network change or wake. Win: no observer; the registry is created once at start (`host/src/runtime/serve.rs:54`). Mac: `Network/NetworkChangeObserver.swift`.
 * [PARTIAL] Firewall. Win: `host/src/firewall.rs:15,20` adds an inbound TCP rule and an mDNS rule on private networks, only after the user presses Fix firewall; the UDP video and probe sockets are not covered. Mac: not needed.
 * [PRESENT] Choosing the port. Win: fixed `DEFAULT_PORT` (`host/src/main.rs:65`), `HostSettings.port` is not read. Mac: `HostStatusView+Settings.swift` `portRow`. STATUS 2026-10-13: Fixed: the port comes from `settings.txt` (`host/src/main.rs`, `host/src/settings_store.rs`); the window has no control for it, so it is changed in the file. Not run on Windows.

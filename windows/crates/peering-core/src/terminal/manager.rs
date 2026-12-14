@@ -107,23 +107,28 @@ impl TerminalSessionManager {
         self.deps.tokens.pushable_token_for(client_id, self.connected.contains(client_id), self.deps.clock.unix_seconds())
     }
 
-    /// The phone has an authorised session.
-    pub fn connected(&mut self, client_id: &str) {
+    /// The phone has an authorised session. False when its last-seen stamp could not be saved.
+    #[must_use]
+    pub fn connected(&mut self, client_id: &str) -> bool {
         self.connected.insert(client_id.to_owned());
-        self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
+        self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds())
     }
 
-    /// Forgets that the client is listening. Its shells keep running and keep their history.
-    pub fn disconnect(&mut self, client_id: &str) {
+    /// Forgets that the client is listening. Its shells keep running and keep their history. False when the phone's
+    /// last-seen stamp could not be saved.
+    #[must_use]
+    pub fn disconnect(&mut self, client_id: &str) -> bool {
         self.connected.remove(client_id);
-        self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
+        let saved = self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
         self.attached.remove(client_id);
         self.browsers.retain(|_, owner| owner != client_id);
+        saved
     }
 
     fn register_push_token(&mut self, client_id: &str, token: &[u8]) -> Outcome {
         if self.deps.tokens.register(client_id, token) {
-            self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
+            // The stamp is best effort: without it the token reads as unseen until the phone next connects.
+            let _unsaved = self.deps.tokens.seen(client_id, self.deps.clock.unix_seconds());
             return Outcome::Events(Vec::new());
         }
         failed(None, "The notification token could not be saved.")

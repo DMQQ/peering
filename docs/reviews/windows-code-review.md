@@ -111,7 +111,7 @@ Wire models (commands, handshake, relay messages, source and catalogue, terminal
     over sessions, reset on close.
 12. **Low-medium.** Firewall coverage is thin: TCP only, `profile=private`, nothing runs until the user clicks Fix firewall, and
     mDNS UDP 5353 is not covered. Failure: a new Wi-Fi network defaults to Public and LAN connections time out.
-13. **Low.** Unwired or unrequested pieces: `Advertiser::set_connected_clients` is never called, hooks are test-only, codec and
+13. **Low.** Unwired or unrequested pieces: hooks are test-only, codec and
     platform hints from the hello are stored but unused, frame rate is not persisted (`settings.rs` unused), `topRowAction` is
     not implemented, bind is `0.0.0.0` only (no IPv6 listener), relay notifications are lost on a mid-send failure.
 

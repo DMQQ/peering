@@ -148,7 +148,7 @@ fn a_token_registered_and_seen_is_pushable_until_a_day_after_the_phone_left() {
     let (_, store) = empty_store();
     assert!(store.register("phone-a", &[1]));
     assert_eq!(store.pushable_token_for("phone-a", false, NOW), None, "registered but never seen");
-    store.seen("phone-a", NOW);
+    assert!(store.seen("phone-a", NOW));
     assert_eq!(store.pushable_token_for("phone-a", false, NOW + DAY).as_deref(), Some("01"));
     assert_eq!(store.pushable_token_for("phone-a", false, NOW + DAY + 1), None);
     assert_eq!(store.pushable_token_for("phone-a", true, NOW + 10 * DAY).as_deref(), Some("01"));
@@ -158,7 +158,7 @@ fn a_token_registered_and_seen_is_pushable_until_a_day_after_the_phone_left() {
 #[test]
 fn seeing_a_phone_with_no_token_stores_nothing() {
     let (secrets, store) = empty_store();
-    store.seen("stranger", NOW);
+    assert!(store.seen("stranger", NOW));
     drop(store);
     let reopened = PushTokenStore::open(SharedSecrets(secrets), NOW + 5 * DAY).expect("store opens");
     assert!(reopened.all().is_empty());
@@ -171,9 +171,9 @@ fn pushable_tokens_are_those_of_connected_or_recent_phones() {
     for (id, byte) in [("recent", 1), ("old", 2), ("here", 3)] {
         assert!(store.register(id, &[byte]));
     }
-    store.seen("recent", NOW);
-    store.seen("old", NOW - 2 * DAY);
-    store.seen("here", NOW - 2 * DAY);
+    assert!(store.seen("recent", NOW));
+    assert!(store.seen("old", NOW - 2 * DAY));
+    assert!(store.seen("here", NOW - 2 * DAY));
     let mut tokens = store.pushable_tokens(&|id| id == "here", NOW);
     tokens.sort();
     assert_eq!(tokens, ["01", "03"]);
@@ -194,7 +194,7 @@ fn tokens_saved_before_stamps_existed_start_their_day_at_the_first_load() {
 fn a_forgotten_phone_loses_its_stamp_and_a_new_registration_starts_unstamped() {
     let (secrets, store) = empty_store();
     assert!(store.register("phone-a", &[1]));
-    store.seen("phone-a", NOW);
+    assert!(store.seen("phone-a", NOW));
     assert!(store.register("phone-a", &[]));
     assert!(store.register("phone-a", &[2]));
     assert_eq!(store.pushable_token_for("phone-a", false, NOW), None);
@@ -207,8 +207,18 @@ fn a_forgotten_phone_loses_its_stamp_and_a_new_registration_starts_unstamped() {
 fn the_tokens_are_still_stored_as_a_plain_map_a_build_without_stamps_can_read() {
     let (secrets, store) = empty_store();
     assert!(store.register("phone-a", &[0xab]));
-    store.seen("phone-a", NOW);
+    assert!(store.seen("phone-a", NOW));
     let saved = secrets.read(STORAGE_NAME).unwrap().expect("tokens saved");
     let map: BTreeMap<String, String> = serde_json::from_slice(&saved).expect("a map of strings");
     assert_eq!(map.get("phone-a").map(String::as_str), Some("ab"));
+}
+
+#[test]
+fn a_stamp_that_cannot_be_saved_is_reported_and_still_counts_in_memory() {
+    let (secrets, store) = empty_store();
+    assert!(store.register("phone-a", &[1]));
+    secrets.set_fail_writes(true);
+    assert!(!store.seen("phone-a", NOW), "the caller is told so it can log it");
+    assert_eq!(store.pushable_token_for("phone-a", false, NOW).as_deref(), Some("01"));
+    assert!(store.seen("stranger", NOW), "a phone with no token needs no stamp, so nothing failed");
 }

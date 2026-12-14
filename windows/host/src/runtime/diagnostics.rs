@@ -8,3 +8,8 @@ pub fn log(message: &str) {
     let _ignored = writeln!(std::io::stderr(), "peering-host: {message}");
     crate::logfile::record(message);
 }
+
+/// A phone's last-seen stamp did not save, so its push token may age out sooner after a restart than it should.
+pub fn last_seen_unsaved() {
+    log("could not save when this phone was last seen; its notifications may stop sooner after a restart");
+}

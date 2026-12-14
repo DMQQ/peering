@@ -92,17 +92,19 @@ impl<S: SecretStore> PushTokenStore<S> {
     }
 
     /// The phone was connected, or has just left. Ignored for a phone with no token, since there is nothing to keep alive.
-    pub fn seen(&self, client_id: &str, now: u64) {
+    /// False when the stamp could not be saved: the older one stays on disk, which only makes the phone age sooner after a
+    /// restart, so the caller logs it and carries on.
+    #[must_use]
+    pub fn seen(&self, client_id: &str, now: u64) -> bool {
         if !lock(&self.tokens).contains_key(client_id) {
-            return;
+            return true;
         }
         let updated = {
             let mut stamps = lock(&self.last_seen);
             stamps.insert(client_id.to_owned(), now);
             stamps.clone()
         };
-        // A stamp that does not save leaves the older one on disk, which only makes the phone age sooner after a restart.
-        let _ = self.save_last_seen(&updated);
+        self.save_last_seen(&updated)
     }
 
     /// The token, only if the phone may be pushed to. This is how a push site gets one: the plain [`Self::token_for`] is for

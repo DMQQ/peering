@@ -188,7 +188,9 @@ impl HostState {
         self.video.request(VideoIntent::StopWhenIdle);
         self.refresh_bitrate_ceiling();
         self.input.release_all();
-        self.terminals.disconnect(client_id);
+        if !self.terminals.disconnect(client_id) {
+            super::diagnostics::last_seen_unsaved();
+        }
         self.refresh_keep_awake();
     }
 

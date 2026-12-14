@@ -6,8 +6,8 @@ use crate::push_tokens::PushTokenStore;
 pub trait PushTokens {
     /// Stores the token for a client, or forgets it when `bytes` is empty. False when the change was not saved.
     fn register(&self, client_id: &str, bytes: &[u8]) -> bool;
-    /// The phone was connected, or has just left.
-    fn seen(&self, client_id: &str, now: u64);
+    /// The phone was connected, or has just left. False when the stamp could not be saved.
+    fn seen(&self, client_id: &str, now: u64) -> bool;
     /// The phone's token, only if it is connected or was seen in the last day.
     fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String>;
     /// The tokens of every phone that is connected or was seen in the last day, for a notification that is for whichever phone is paired.
@@ -19,8 +19,8 @@ impl<S: SecretStore> PushTokens for PushTokenStore<S> {
         PushTokenStore::register(self, client_id, bytes)
     }
 
-    fn seen(&self, client_id: &str, now: u64) {
-        PushTokenStore::seen(self, client_id, now);
+    fn seen(&self, client_id: &str, now: u64) -> bool {
+        PushTokenStore::seen(self, client_id, now)
     }
 
     fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String> {
@@ -37,8 +37,8 @@ impl<T: PushTokens + ?Sized> PushTokens for std::sync::Arc<T> {
         (**self).register(client_id, bytes)
     }
 
-    fn seen(&self, client_id: &str, now: u64) {
-        (**self).seen(client_id, now);
+    fn seen(&self, client_id: &str, now: u64) -> bool {
+        (**self).seen(client_id, now)
     }
 
     fn pushable_token_for(&self, client_id: &str, connected: bool, now: u64) -> Option<String> {

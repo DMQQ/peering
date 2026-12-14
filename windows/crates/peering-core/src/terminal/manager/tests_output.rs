@@ -57,7 +57,7 @@ fn a_reconnecting_client_is_sent_its_snapshot_then_the_history() {
     let id = create(&mut rig, ALICE);
     rig.shells.shell(0).print(b"hello\r\n");
     rig.manager.poll();
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     rig.shells.shell(0).print(b"while away\r\n");
     assert!(rig.manager.poll().events.is_empty(), "nobody is listening");
     let replay = events(rig.manager.handle(ALICE, &TerminalRequest::List {}));
@@ -166,7 +166,7 @@ fn a_prompt_while_nobody_is_connected_is_pushed_to_the_registered_phone() {
     let mut rig = rig();
     let id = create(&mut rig, ALICE);
     rig.manager.handle(ALICE, &TerminalRequest::RegisterPushToken { token: vec![0xBE, 0xEF] });
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     rig.shells.shell(0).print(b"[sudo] password for me: ");
     let poll = rig.manager.poll();
     assert!(poll.events.is_empty());
@@ -190,9 +190,9 @@ fn nothing_is_pushed_to_a_connected_phone_or_to_one_without_a_token() {
     rig.manager.handle(ALICE, &TerminalRequest::RegisterPushToken { token: vec![1] });
     rig.shells.shell(0).print(b"Password: ");
     assert!(rig.manager.poll().pushes.is_empty());
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     rig.manager.handle(ALICE, &TerminalRequest::RegisterPushToken { token: Vec::new() });
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     rig.shells.shell(0).print(b"Password: ");
     assert!(rig.manager.poll().pushes.is_empty());
 }
@@ -212,7 +212,7 @@ const DAY_SECONDS: f64 = 24.0 * 60.0 * 60.0;
 fn left_with_a_token_and_a_prompt_waiting(rig: &mut Rig) {
     create(rig, ALICE);
     rig.manager.handle(ALICE, &TerminalRequest::RegisterPushToken { token: vec![0xBE, 0xEF] });
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     rig.shells.shell(0).print(b"[sudo] password for me: ");
 }
 
@@ -240,11 +240,11 @@ fn coming_back_after_a_long_absence_makes_the_phone_pushable_again() {
     let mut rig = rig();
     left_with_a_token_and_a_prompt_waiting(&mut rig);
     rig.clock.advance(3.0 * DAY_SECONDS);
-    rig.manager.connected(ALICE);
+    assert!(rig.manager.connected(ALICE));
     assert_eq!(rig.manager.push_tokens(), ["beef"]);
     rig.clock.advance(3.0 * DAY_SECONDS);
     assert_eq!(rig.manager.push_token_for(ALICE).as_deref(), Some("beef"), "still connected");
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     rig.clock.advance(DAY_SECONDS + 1.0);
     assert_eq!(rig.manager.push_token_for(ALICE), None);
 }

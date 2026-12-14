@@ -210,7 +210,7 @@ fn file_requests_are_allowed_for_a_live_terminal_or_a_browsing_scope_and_nothing
     rig.manager.handle(ALICE, &TerminalRequest::StartBrowser { id: "scope".to_owned() });
     assert_eq!(rig.manager.handle(ALICE, &list("scope")), Outcome::Browse);
     assert_eq!(failure_message(&events(rig.manager.handle(BOB, &list("scope")))), GONE);
-    rig.manager.disconnect(ALICE);
+    assert!(rig.manager.disconnect(ALICE));
     assert_eq!(failure_message(&events(rig.manager.handle(ALICE, &list("scope")))), GONE);
 }
 
