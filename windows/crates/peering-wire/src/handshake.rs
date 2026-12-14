@@ -8,7 +8,7 @@ use serde_json::Value;
 
 pub use crate::video_transport::{VideoKeyGrant, VideoTransportKind, VideoTransportRequest};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClientHello {
     #[serde(rename = "clientID")]
@@ -28,6 +28,30 @@ pub struct ClientHello {
     /// Codec names the client decodes, such as `h264`. Absent means the client takes only H.264.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub video_codecs: Option<Vec<String>>,
+    /// The phone chose to displace the phone using this host. Honoured only for a pinned key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub takes_over: Option<bool>,
+    /// The client probes addresses the host announces on the datagram lane. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_direct_candidates: Option<bool>,
+    /// The client sends the frame protocol over independent streams. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_streams: Option<bool>,
+    /// A random tag of one connection attempt, so the phone's and the host's records can be joined.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_ref: Option<String>,
+    /// The client reads the frontmost app kind. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_frontmost_app: Option<bool>,
+    /// The client decodes agent thinking events. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reads_agent_thinking: Option<bool>,
+    /// The client reads the wallpaper kind. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reads_wallpaper: Option<bool>,
+    /// The client reads the file offer kind. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepts_file_offers: Option<bool>,
 }
 
 impl ClientHello {
@@ -37,7 +61,7 @@ impl ClientHello {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerHello {
     #[serde(rename = "serverID")]
@@ -55,6 +79,29 @@ pub struct ServerHello {
     /// `windows` from this host. Absent from a host that predates the field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host_platform: Option<String>,
+    /// Absent reads as no: the host has no virtual display to manage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_virtual_display_management: Option<bool>,
+    /// The host reads pointer movement from a direct datagram. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_direct_input: Option<bool>,
+    /// The host answers a client that asked for streams with streams. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports_streams: Option<bool>,
+    /// The host answers a path ping on a QUIC session. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answers_path_pings: Option<bool>,
+    /// The host reads the phone's own direct candidates on a QUIC session. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepts_client_candidates: Option<bool>,
+    /// The host app's version, so a report from the field names the build on the other end.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_app_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_app_build: Option<String>,
+    /// The host's operating system version, such as `10.0.22631`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_system_version: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -226,6 +273,44 @@ mod tests {
     }
 
     #[test]
+    fn the_host_version_build_and_system_survive_the_wire() {
+        let json = r#"{"serverID":"s","hostName":"h","protocolVersion":21,"alreadyPaired":true,"hostAppVersion":"1.4.2","hostAppBuild":"87","hostSystemVersion":"10.0.22631"}"#;
+        let server: ServerHello = serde_json::from_str(json).unwrap();
+        assert_eq!(server.host_app_version.as_deref(), Some("1.4.2"));
+        assert_eq!(server.host_app_build.as_deref(), Some("87"));
+        assert_eq!(server.host_system_version.as_deref(), Some("10.0.22631"));
+        assert_eq!(serde_json::to_value(&server).unwrap(), serde_json::from_str::<Value>(json).unwrap());
+    }
+
+    #[test]
+    fn a_hello_without_the_host_build_fields_sends_no_keys_for_them() {
+        let server = ServerHello { server_id: "s".into(), host_name: "h".into(), protocol_version: 21, already_paired: true, ..ServerHello::default() };
+        let json = serde_json::to_string(&server).unwrap();
+        assert!(!json.contains("hostApp") && !json.contains("hostSystem"), "{json}");
+    }
+
+    #[test]
+    fn the_capability_flags_the_apple_client_reads_use_apple_names() {
+        let json = r#"{"serverID":"s","hostName":"h","protocolVersion":21,"alreadyPaired":true,"supportsVirtualDisplayManagement":true,"supportsDirectInput":true,"supportsStreams":true,"answersPathPings":true,"acceptsClientCandidates":true}"#;
+        let server: ServerHello = serde_json::from_str(json).unwrap();
+        assert_eq!(
+            [server.supports_virtual_display_management, server.supports_direct_input, server.supports_streams, server.answers_path_pings, server.accepts_client_candidates],
+            [Some(true); 5]
+        );
+        assert_eq!(serde_json::to_value(&server).unwrap(), serde_json::from_str::<Value>(json).unwrap());
+    }
+
+    #[test]
+    fn a_client_hello_carries_the_capability_flags_the_apple_host_reads() {
+        let json = r#"{"clientID":"c","clientName":"p","protocolVersion":21,"wantsPairing":false,"takesOver":true,"supportsDirectCandidates":true,"supportsStreams":false,"sessionRef":"r","supportsFrontmostApp":true,"readsAgentThinking":true,"readsWallpaper":true,"acceptsFileOffers":true}"#;
+        let hello: ClientHello = serde_json::from_str(json).unwrap();
+        assert_eq!(hello.reads_wallpaper, Some(true));
+        assert_eq!(hello.accepts_file_offers, Some(true));
+        assert_eq!(hello.session_ref.as_deref(), Some("r"));
+        assert_eq!(serde_json::to_value(&hello).unwrap(), serde_json::from_str::<Value>(json).unwrap());
+    }
+
+    #[test]
     fn unset_optional_fields_are_absent_when_serialised() {
         let hello = ClientHello {
             client_id: "c".into(),
@@ -234,8 +319,7 @@ mod tests {
             wants_pairing: false,
             resume_source: None,
             lost_pairing: None,
-            client_platform: None,
-            video_codecs: None,
+            ..ClientHello::default()
         };
         let value = serde_json::to_value(&hello).unwrap();
         let keys: Vec<&str> = value.as_object().unwrap().keys().map(String::as_str).collect();
@@ -251,6 +335,7 @@ mod tests {
             pushes_terminal_alerts_while_connected: None,
             agent_chat_agents: None,
             host_platform: None,
+            ..ServerHello::default()
         };
         let value = serde_json::to_value(&server).unwrap();
         assert_eq!(value.as_object().unwrap().len(), 4);

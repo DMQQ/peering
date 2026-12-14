@@ -4,6 +4,7 @@ use std::net::IpAddr;
 use std::sync::Arc;
 
 use peering_core::ports::clock::Clock;
+use peering_core::session::handshake::HostBuild;
 use peering_net::identity::HostIdentity;
 
 /// What the host says about itself in its hello, shared by every connection.
@@ -14,6 +15,8 @@ pub struct HostProfile {
     pub identity_public_key: Vec<u8>,
     /// Wake-on-LAN addresses for paired clients. `HostRuntime::new` fills them from the adapters when none are given.
     pub mac_addresses: Vec<String>,
+    /// The app, build and OS version the hello reports.
+    pub build: HostBuild,
     pub clock: Arc<dyn Clock>,
 }
 
@@ -24,6 +27,11 @@ impl HostProfile {
             host_name: host_name.to_owned(),
             identity_public_key: identity.public_key_bytes(),
             mac_addresses: Vec::new(),
+            build: HostBuild {
+                app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+                app_build: option_env!("PEERING_BUILD").map(str::to_owned),
+                system_version: None,
+            },
             clock,
         }
     }

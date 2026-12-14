@@ -94,7 +94,8 @@ fn run_host(ready: mpsc::Sender<HostHandle>) -> Result<(), RuntimeError> {
     let services = platform_services(home_directory.clone())?;
     let identity = HostIdentity::load(services.secrets.as_ref(), &host_name)
         .map_err(|error| RuntimeError::Identity(error.to_string()))?;
-    let profile = HostProfile::from_identity(&identity, &host_name, Arc::new(SystemClock::new()));
+    let mut profile = HostProfile::from_identity(&identity, &host_name, Arc::new(SystemClock::new()));
+    profile.build.system_version = peering_host::os_version::current_system_version();
     let relay = RelayConfig {
         url: RELAY_URL.to_owned(),
         device_id: identity.device_id().to_owned(),

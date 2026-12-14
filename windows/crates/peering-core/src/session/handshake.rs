@@ -22,7 +22,16 @@ pub const MAX_CONTROL_PAYLOAD: usize = 64 * 1024;
 const HOST_PLATFORM: &str = "windows";
 const MAX_IDENTIFIER_BYTES: usize = 256;
 
+/// What the host says about its own build, so a field report names the host on the other end.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HostBuild {
+    pub app_version: Option<String>,
+    pub app_build: Option<String>,
+    pub system_version: Option<String>,
+}
+
 pub struct HostConfig {
+    pub build: HostBuild,
     pub host_id: String,
     pub host_name: String,
     /// The 65 byte point of this Mac's identity key, as it appears in its certificate.
@@ -194,6 +203,10 @@ impl HostSession {
             pushes_terminal_alerts_while_connected: None,
             agent_chat_agents: None,
             host_platform: Some(HOST_PLATFORM.to_owned()),
+            host_app_version: self.config.build.app_version.clone(),
+            host_app_build: self.config.build.app_build.clone(),
+            host_system_version: self.config.build.system_version.clone(),
+            ..ServerHello::default()
         }
     }
 

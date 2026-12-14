@@ -49,6 +49,7 @@ impl PairingClient {
             lost_pairing: None,
             client_platform: Some("android".to_owned()),
             video_codecs: None,
+            ..ClientHello::default()
         };
         encode_json(MessageKind::ClientHello, &edit(hello))
     }

@@ -6,7 +6,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use super::actions::SessionAction;
 use super::deps::{PairedDevice, PinStore, Random};
-use super::handshake::{HostConfig, HostSession};
+use super::handshake::{HostBuild, HostConfig, HostSession};
 use crate::fakes::clock::FakeClock;
 use crate::ports::clock::Clock;
 use peering_wire::framing::{Frame, MessageKind};
@@ -96,6 +96,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 pub fn host_config(peer_public_key: Option<Vec<u8>>) -> HostConfig {
     HostConfig {
+        build: HostBuild { app_version: Some("1.4.2".to_owned()), app_build: Some("87".to_owned()), system_version: Some("10.0.22631".to_owned()) },
         host_id: HOST_ID.to_owned(),
         host_name: "Studio Mac".to_owned(),
         identity_public_key: HOST_KEY.to_vec(),

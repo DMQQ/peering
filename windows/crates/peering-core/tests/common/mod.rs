@@ -7,7 +7,7 @@ use peering_core::fakes::clock::FakeClock;
 use peering_core::ports::clock::Clock;
 use peering_core::session::actions::{CloseReason, SessionAction};
 use peering_core::session::deps::{HostDeps, PairedDevice, PinStore, Random};
-use peering_core::session::handshake::{HostConfig, HostSession};
+use peering_core::session::handshake::{HostBuild, HostConfig, HostSession};
 use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::handshake::PairResult;
 use serde::de::DeserializeOwned;
@@ -54,6 +54,7 @@ pub fn paired_device(public_key: &[u8]) -> PairedDevice {
 
 pub fn host_config(peer_public_key: Option<Vec<u8>>) -> HostConfig {
     HostConfig {
+        build: HostBuild { app_version: Some("1.4.2".to_owned()), app_build: Some("87".to_owned()), system_version: Some("10.0.22631".to_owned()) },
         host_id: HOST_ID.to_owned(),
         host_name: HOST_NAME.to_owned(),
         identity_public_key: HOST_KEY.to_vec(),

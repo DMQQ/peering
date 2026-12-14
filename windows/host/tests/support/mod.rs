@@ -286,6 +286,7 @@ fn harness_with(
         extras: Default::default(),
     };
     let profile = HostProfile {
+        build: Default::default(),
         host_id: HOST_ID.to_owned(),
         host_name: HOST_NAME.to_owned(),
         identity_public_key: HOST_KEY.to_vec(),
@@ -442,6 +443,7 @@ pub fn hello_from(client_id: &str) -> Frame {
         lost_pairing: None,
         client_platform: Some("android".to_owned()),
         video_codecs: None,
+        ..ClientHello::default()
     };
     encode_json(MessageKind::ClientHello, &hello)
 }

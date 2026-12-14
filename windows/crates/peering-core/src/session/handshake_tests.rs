@@ -110,6 +110,22 @@ fn already_paired_client_is_authorised_without_pairing() {
 }
 
 #[test]
+fn the_hello_carries_the_host_app_build_and_system_version() {
+    let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    let server = server_hello_of(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, "")));
+    assert_eq!(server.host_app_version.as_deref(), Some("1.4.2"));
+    assert_eq!(server.host_app_build.as_deref(), Some("87"));
+    assert_eq!(server.host_system_version.as_deref(), Some("10.0.22631"));
+}
+
+#[test]
+fn the_hello_before_pairing_names_the_build_too() {
+    let mut session = unpaired();
+    let server = server_hello_of(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, "")));
+    assert_eq!(server.host_app_version.as_deref(), Some("1.4.2"));
+}
+
+#[test]
 fn resume_source_is_forwarded_only_to_a_paired_client() {
     let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
     let hello = client_hello_json(PROTOCOL_VERSION, CLIENT_ID, r#","resumeSource":{"display":{"_0":7}}"#);

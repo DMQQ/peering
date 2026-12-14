@@ -15,6 +15,7 @@ fn runtime_with(focus: &ScriptedFocus) -> HostRuntime {
     let mut services = platform_services(String::new()).expect("the stand-in adapters build");
     services.extras.focus = Box::new(focus.clone());
     let profile = HostProfile {
+        build: Default::default(),
         host_id: "host".to_owned(),
         host_name: "PC".to_owned(),
         identity_public_key: Vec::new(),

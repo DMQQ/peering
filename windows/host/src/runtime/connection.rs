@@ -106,6 +106,7 @@ pub async fn serve_linked<S>(
         clock: profile.clock.clone(),
     };
     let config = HostConfig {
+        build: profile.build.clone(),
         host_id: profile.host_id.clone(),
         host_name: profile.host_name.clone(),
         identity_public_key: profile.identity_public_key.clone(),

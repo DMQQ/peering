@@ -20,6 +20,7 @@ pub(super) fn runtime() -> HostRuntime {
     // On Windows the adapters are the real ones, whose secret store is a file every test shares: a token one test registers would be found by the next.
     services.secrets = Arc::new(InMemorySecretStore::default());
     let profile = HostProfile {
+        build: Default::default(),
         host_id: "host".to_owned(),
         host_name: "PC".to_owned(),
         identity_public_key: Vec::new(),
