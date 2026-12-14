@@ -23,6 +23,8 @@ extension HostServer {
                 if session.silence > SessionSilenceLimits.approval { session.resolveApproval(approved: false) }
                 continue
             }
+            // The person is comparing six digits and the phone sends nothing meanwhile. The pairing gate's hold limit ends this wait: the handshake's 30 s cut off anyone who took longer to read the code.
+            if session.isAwaitingConfirmation { continue }
             guard session.silence > session.silenceLimit else { continue }
             if session.isAuthorized {
                 session.endedForSilence = true
