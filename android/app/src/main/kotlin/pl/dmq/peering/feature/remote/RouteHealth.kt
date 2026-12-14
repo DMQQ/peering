@@ -10,7 +10,7 @@ enum class RouteHealth {
 
     companion object {
         fun of(state: SessionOverlayState): RouteHealth = when {
-            state.reconnecting || state.picture == PictureState.STALLED || state.picture == PictureState.PAUSED -> DEGRADED
+            state.reconnecting || state.slowConnection || state.picture == PictureState.STALLED || state.picture == PictureState.PAUSED -> DEGRADED
             state.picture == PictureState.FAILED -> BROKEN
             state.picture == PictureState.LIVE -> GOOD
             else -> UNKNOWN

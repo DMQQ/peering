@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.remote
 
+import pl.dmq.peering.session.connection.LatencyQuality
 import pl.dmq.peering.session.history.SessionRecord
 
 /** What the status pill over the picture says. A null path or latency is not shown. */
@@ -11,6 +12,11 @@ data class SessionOverlayState(
     val reconnecting: Boolean,
     val quota: QuotaNotice?,
 ) {
+    /** Only the poor band speaks: a word that is on screen for most relayed sessions is not a warning. */
+    val slowConnection: Boolean
+        get() = picture == PictureState.LIVE && !reconnecting && latencyMs != null &&
+            LatencyQuality.of(latencyMs.toDouble()) == LatencyQuality.Poor
+
     companion object {
         fun of(
             hostName: String?,

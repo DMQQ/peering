@@ -10,6 +10,8 @@
     <string name="remote_pill_open">Show the session controls</string>
     <string name="remote_dot_connected">Connected</string>
     <string name="remote_dot_degraded">Reconnecting or not streaming</string>
+    <string name="remote_dot_slow">The connection is slow</string>
+    <string name="remote_slow_short">Very slow</string>
     <string name="remote_dot_broken">Not streaming</string>
     <string name="remote_dot_waiting">Waiting for the picture</string>
 

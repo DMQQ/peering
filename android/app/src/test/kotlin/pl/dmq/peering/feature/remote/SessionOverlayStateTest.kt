@@ -47,3 +47,27 @@ class SessionOverlayStateTest {
         assertNull(state.quota)
     }
 }
+
+class SlowConnectionTest {
+    private fun overlay(latency: Int?, picture: PictureState = PictureState.LIVE, reconnecting: Boolean = false) =
+        SessionOverlayState.of(null, latency, SessionRecord.Path.RELAY, picture, reconnecting, relayMinutesLeft = null)
+
+    @Test
+    fun `a round trip of 200 ms is slow and 199 ms is not`() {
+        assertEquals(true, overlay(200).slowConnection)
+        assertEquals(false, overlay(199).slowConnection)
+        assertEquals(false, overlay(null).slowConnection)
+    }
+
+    @Test
+    fun `the dot turns to caution for a slow connection and stays good at 40 ms`() {
+        assertEquals(RouteHealth.DEGRADED, RouteHealth.of(overlay(350)))
+        assertEquals(RouteHealth.GOOD, RouteHealth.of(overlay(120)))
+    }
+
+    @Test
+    fun `slow says nothing while reconnecting or without a picture`() {
+        assertEquals(false, overlay(500, reconnecting = true).slowConnection)
+        assertEquals(false, overlay(500, picture = PictureState.WAITING).slowConnection)
+    }
+}

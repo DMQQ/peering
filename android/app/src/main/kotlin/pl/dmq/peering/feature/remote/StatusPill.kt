@@ -153,12 +153,17 @@ private fun CollapsedPill(ui: StatusUi, onOpen: () -> Unit) {
             }
             Row(Modifier.padding(start = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val mosaicLabel = ui.mosaicWindows?.let { pluralStringResource(R.plurals.sources_windows, it, it) }
-                val line = if (ui.overlay.reconnecting) stringResource(R.string.remote_reconnecting_short) else sourceLine(ui.sourceTitle, mosaicLabel)
+                val line = when {
+                    ui.overlay.reconnecting -> stringResource(R.string.remote_reconnecting_short)
+                    ui.overlay.slowConnection -> stringResource(R.string.remote_slow_short)
+                    else -> sourceLine(ui.sourceTitle, mosaicLabel)
+                }
+                val warns = ui.overlay.reconnecting || ui.overlay.slowConnection
                 if (line != null) {
                     Text(
                         line,
                         style = PeeringText.caption2,
-                        color = if (ui.overlay.reconnecting) PeeringColors.caution else PeeringColors.muted,
+                        color = if (warns) PeeringColors.caution else PeeringColors.muted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -200,7 +205,7 @@ internal fun StatusDot(overlay: SessionOverlayState, size: Int) {
         RouteHealth.UNKNOWN -> PeeringColors.muted
     }
     val description = stringResource(
-        when (RouteHealth.of(overlay)) {
+        if (overlay.slowConnection) R.string.remote_dot_slow else when (RouteHealth.of(overlay)) {
             RouteHealth.GOOD -> R.string.remote_dot_connected
             RouteHealth.DEGRADED -> R.string.remote_dot_degraded
             RouteHealth.BROKEN -> R.string.remote_dot_broken
