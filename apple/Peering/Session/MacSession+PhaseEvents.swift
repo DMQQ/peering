@@ -110,6 +110,8 @@ extension MacSession {
         // Every arrival at `.ready`: the Mac keeps a scope only for the connection that made it, so a reconnect must announce this phone's id again.
         openFileScope()
         model.sendPushToken()
+        // This session registers the token afresh, so a forget still owed to this Mac would undo it.
+        if let hostID { PushForgetDebtStore.shared.clear(hostID) }
         // Every arrival at `.ready`, a reconnect included: the Mac on the other end has no memory of the one before. See ``pendingSourceReassertion``.
         pendingSourceReassertion = true
         hostAudioAsked = nil
@@ -128,6 +130,11 @@ extension MacSession {
         // The episode is over, so its clock goes with it: kept, the next drop would be judged against an expired window.
         reconnectingSince = nil
         sessionStartedAt = Date()
+        // The figure the last connection ended on (seconds, when it was measured as the link died or the app was frozen) stood as this one's ping until the first answer, a second in.
+        latencyMilliseconds = nil
+        pathLatencyMilliseconds = nil
+        pathLatencyIsDirect = false
+        latencyIsPoor = false
         noteReady(hadBeenReady: hadBeenReady)
         beginSessionHistory(resuming: hadBeenReady)
         UserDefaults.standard.set(true, forKey: SessionModel.resumeKey)
