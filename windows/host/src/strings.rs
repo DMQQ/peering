@@ -5,6 +5,7 @@ pub const STOP_HOSTING: &str = "Stop hosting";
 pub const SHOW_PAIRING_CODE: &str = "Show pairing code";
 pub const DEVICES: &str = "Devices";
 pub const SETTINGS: &str = "Settings";
+pub const SEND_FILE: &str = "Send a file to the phone";
 pub const QUIT: &str = "Quit";
 
 pub const HOSTING_ON: &str = "Hosting";

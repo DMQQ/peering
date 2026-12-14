@@ -12,6 +12,8 @@ pub enum MenuAction {
     ShowPairingCode,
     ShowDevices,
     OpenSettings,
+    /// Choose files and offer them to the phone using this PC.
+    SendFile,
     Quit,
 }
 
@@ -58,6 +60,7 @@ impl MenuModel {
             MenuEntry { action: MenuAction::ShowPairingCode, label: strings::SHOW_PAIRING_CODE, enabled: hosting },
             MenuEntry { action: MenuAction::ShowDevices, label: strings::DEVICES, enabled: true },
             MenuEntry { action: MenuAction::OpenSettings, label: strings::SETTINGS, enabled: true },
+            MenuEntry { action: MenuAction::SendFile, label: strings::SEND_FILE, enabled: hosting && self.snapshot.connected_clients > 0 },
             MenuEntry { action: MenuAction::Quit, label: strings::QUIT, enabled: true },
         ]
     }
@@ -66,7 +69,7 @@ impl MenuModel {
     pub fn command_for(&self, action: MenuAction) -> Option<RuntimeCommand> {
         match action {
             MenuAction::ToggleHosting => Some(RuntimeCommand::SetHosting(!self.snapshot.hosting)),
-            MenuAction::ShowPairingCode | MenuAction::ShowDevices | MenuAction::OpenSettings | MenuAction::Quit => None,
+            MenuAction::ShowPairingCode | MenuAction::ShowDevices | MenuAction::OpenSettings | MenuAction::SendFile | MenuAction::Quit => None,
         }
     }
 }

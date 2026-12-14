@@ -3,11 +3,14 @@
 
 pub mod jobs;
 pub mod model;
+pub mod picked;
 pub mod qr;
 pub mod settings;
 
 #[cfg(windows)]
 mod app;
+#[cfg(windows)]
+mod file_picker;
 #[cfg(windows)]
 mod icon;
 #[cfg(windows)]

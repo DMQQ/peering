@@ -40,6 +40,17 @@ mod menu {
     }
 
     #[test]
+    fn sending_a_file_is_offered_only_while_a_phone_is_connected() {
+        let enabled = |hosting: bool, clients: usize| {
+            let model = MenuModel::new(snapshot(hosting, RelayStatus::Off, clients));
+            model.entries().into_iter().find(|entry| entry.action == MenuAction::SendFile).expect("present").enabled
+        };
+        assert!(enabled(true, 1));
+        assert!(!enabled(true, 0));
+        assert!(!enabled(false, 1));
+    }
+
+    #[test]
     fn the_pairing_code_is_offered_only_while_hosting() {
         let hosting = MenuModel::new(snapshot(true, RelayStatus::Off, 0));
         let stopped = MenuModel::new(snapshot(false, RelayStatus::Off, 0));
@@ -58,7 +69,7 @@ mod menu {
     }
 
     #[test]
-    fn the_menu_lists_the_five_entries_in_order() {
+    fn the_menu_lists_its_entries_in_order() {
         let actions: Vec<MenuAction> =
             MenuModel::new(snapshot(true, RelayStatus::Off, 0)).entries().iter().map(|entry| entry.action).collect();
         assert_eq!(
@@ -68,6 +79,7 @@ mod menu {
                 MenuAction::ShowPairingCode,
                 MenuAction::ShowDevices,
                 MenuAction::OpenSettings,
+                MenuAction::SendFile,
                 MenuAction::Quit,
             ]
         );
@@ -84,7 +96,7 @@ mod menu {
     #[test]
     fn navigation_and_quit_send_no_command() {
         let model = MenuModel::new(snapshot(true, RelayStatus::Off, 0));
-        for action in [MenuAction::ShowPairingCode, MenuAction::ShowDevices, MenuAction::OpenSettings, MenuAction::Quit] {
+        for action in [MenuAction::ShowPairingCode, MenuAction::ShowDevices, MenuAction::OpenSettings, MenuAction::SendFile, MenuAction::Quit] {
             assert_eq!(model.command_for(action), None);
         }
     }
