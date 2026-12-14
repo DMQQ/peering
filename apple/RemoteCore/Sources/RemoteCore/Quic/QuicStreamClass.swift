@@ -35,8 +35,14 @@ public enum QuicStreamClass: Int, CaseIterable, Sendable {
     /// Where a frame goes: a stream, or nil for the kinds that travel as datagrams (picture, sound, direct pointer input, path pings), which are never retransmitted.
     static func of(_ frame: Frame) -> QuicStreamClass? {
         switch frame.kind {
-        case .videoFrame, .videoChunk, .audioFrame, .directCommand, .pathPing, .pathPong:
+        case .videoFrame, .audioFrame, .directCommand, .pathPing, .pathPong:
             return nil
+        // A clipboard arrives here already in pieces. As datagrams each piece was split again, and the receiver refuses a chunk of a chunk, so any clipboard over one piece (16 KB) was lost.
+        case .videoChunk:
+            switch VideoChunk.innerKind(of: frame) {
+            case .command, .clipboardContent: return .control
+            default: return nil
+            }
         // The stream descriptions too: on the control stream they queued behind the capture catalogue, which a fresh LTE path takes seconds to carry, and the picture waited on them (5 s at every connect over a tailnet). Every build decodes frames from any stream, so this needs no guard.
         case .ping, .pong, .videoConfig, .audioConfig:
             return .pulse
