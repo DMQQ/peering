@@ -38,6 +38,8 @@ struct ReconnectingCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.top, 64)
+                        .contentTransition(.opacity)
+                        .animation(.easeInOut(duration: 0.3), value: title)
                     Spacer(minLength: 0)
                     details(offersRetry: offersRetry, wait: wait)
                         .frame(height: ConnectingStage<EmptyView>.textBottom - ConnectingStage<EmptyView>.bottomInset)
