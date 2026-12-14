@@ -64,10 +64,16 @@ private val NARROW_BAR = 400.dp
 
 /**
  * The one bottom row of the folder browser, as on the iPhone: where you are above it, then new, a search field with the
- * hidden-files switch inside it, and send. A long press on the switch opens the order, which the iPhone does not offer.
+ * hidden-files switch inside it, and send. A picker that only saves files to the phone has the search alone. A long press on the switch opens the order, which the iPhone does not offer.
  */
 @Composable
-fun FilesBottomBar(ui: FileListUi, presenter: FileListPresenter, onUpload: () -> Unit, modifier: Modifier = Modifier) {
+fun FilesBottomBar(
+    ui: FileListUi,
+    presenter: FileListPresenter,
+    onUpload: () -> Unit,
+    modifier: Modifier = Modifier,
+    picksToSave: Boolean = false,
+) {
     Column(
         modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -76,9 +82,9 @@ fun FilesBottomBar(ui: FileListUi, presenter: FileListPresenter, onUpload: () ->
         BoxWithConstraints {
             val height = if (maxWidth < NARROW_BAR) COMPACT_BAR_HEIGHT else BAR_HEIGHT
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                NewButton(ui.canChange, presenter, height)
+                if (!picksToSave) NewButton(ui.canChange, presenter, height)
                 SearchCapsule(ui, presenter, height, Modifier.weight(1f))
-                CircleButton(Icons.Outlined.FileUpload, stringResource(R.string.files_upload), ui.canChange, height, onUpload)
+                if (!picksToSave) CircleButton(Icons.Outlined.FileUpload, stringResource(R.string.files_upload), ui.canChange, height, onUpload)
             }
         }
     }

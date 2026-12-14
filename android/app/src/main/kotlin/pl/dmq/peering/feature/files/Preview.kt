@@ -41,7 +41,7 @@ fun FilePreviewScreen(presenter: FilePreviewPresenter, modifier: Modifier = Modi
 }
 
 @Composable
-private fun PreviewBody(ui: FilePreviewUi, modifier: Modifier) {
+internal fun PreviewBody(ui: FilePreviewUi, modifier: Modifier) {
     when (val content = ui.content) {
         is PreviewContent.Loading -> Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.Center) {
             content.fraction?.let { fraction ->

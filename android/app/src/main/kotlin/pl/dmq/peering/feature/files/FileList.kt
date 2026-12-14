@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.files
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,7 +27,13 @@ import pl.dmq.peering.ui.theme.PeeringColors
 /** The folder's rows, pulled down to list again, or the reason there are none. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FileList(ui: FileListUi, presenter: FileListPresenter, modifier: Modifier = Modifier) {
+fun FileList(
+    ui: FileListUi,
+    presenter: FileListPresenter,
+    onPeek: (FileRowUi) -> Unit,
+    modifier: Modifier = Modifier,
+    bottomInset: Dp = 0.dp,
+) {
     val slide = rememberFolderSlide(ui.path)
     Box(modifier.fillMaxSize().clipToBounds()) {
         PullToRefreshBox(
@@ -34,15 +41,15 @@ fun FileList(ui: FileListUi, presenter: FileListPresenter, modifier: Modifier = 
             onRefresh = presenter::refresh,
             modifier = Modifier.fillMaxSize().onSizeChanged(slide.onWidth).graphicsLayer(slide.layer),
         ) {
-            FileListContent(ui, presenter)
+            FileListContent(ui, presenter, onPeek, bottomInset)
         }
     }
 }
 
 @Composable
-private fun FileListContent(ui: FileListUi, presenter: FileListPresenter) {
+private fun FileListContent(ui: FileListUi, presenter: FileListPresenter, onPeek: (FileRowUi) -> Unit, bottomInset: Dp) {
     if (ui.status == FileListStatus.CONTENT) {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomInset)) {
             if (ui.canGoUp) {
                 item(key = UP_KEY) {
                     UpRow(onClick = { presenter.up() })
@@ -51,7 +58,7 @@ private fun FileListContent(ui: FileListUi, presenter: FileListPresenter) {
             }
             itemsIndexed(ui.entries, key = { _, row -> row.name }) { index, row ->
                 if (index > 0) RowDivider()
-                FileEntryRow(row, onClick = { presenter.tap(row) }, onLongClick = { presenter.toggleSelected(row) })
+                FileEntryRow(row, onClick = { presenter.tap(row) }, onLongClick = { if (ui.isSelecting) presenter.toggleSelected(row) else onPeek(row) })
             }
             if (ui.isTruncated) {
                 item {
@@ -66,7 +73,7 @@ private fun FileListContent(ui: FileListUi, presenter: FileListPresenter) {
             }
         }
     } else {
-        FileListMessage(ui, onRetry = presenter::refresh, modifier = Modifier.verticalScroll(rememberScrollState()))
+        FileListMessage(ui, onRetry = presenter::refresh, modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = bottomInset))
     }
 }
 

@@ -43,6 +43,10 @@ internal fun DockControlButton(control: DockControl, state: ChromeState, handler
             SessionIcons.missionControl, stringResource(R.string.remote_dock_mission_control), { handlers.onKey(UP, Modifiers.CONTROL) },
             modifier, enabled = state.macChords,
         )
+        DockControl.FILES -> RailButton(
+            AppIcons.download, stringResource(R.string.files_get_file), { handlers.onPanel(SessionPanel.FILES) },
+            modifier, enabled = state.filesAvailable, selected = state.openPanel == SessionPanel.FILES,
+        )
         DockControl.MODE -> RailButton(
             state.interaction.icon(), stringResource(state.interaction.labelRes()), handlers.onMode, modifier,
             selected = state.interaction == InputMode.OBSERVE,

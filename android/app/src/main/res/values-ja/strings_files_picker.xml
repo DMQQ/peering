@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_get_file">ファイルを取得</string>
+    <string name="files_peek_open">開く</string>
+    <string name="files_peek_select">選択</string>
+    <string name="files_picker_hint">ファイルをタップすると、このスマートフォンに保存する前に内容を確認できます。フォルダを長押しすると、zipとして保存できます。</string>
+</resources>

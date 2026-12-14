@@ -18,10 +18,10 @@ import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.theme.PeeringColors
 
-/** The open file's name, with line wrapping, share, save to Photos and download. */
+/** The open file's name, with line wrapping, share, save to Photos and download. A [floating] bar lies over the picture, so it gets a veil to stay readable. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter) {
+fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: Boolean = false) {
     TopAppBar(
         title = { Text(FilePath.name(ui.path), maxLines = 1) },
         navigationIcon = {
@@ -54,10 +54,12 @@ fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter) {
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
+            containerColor = if (floating) PeeringColors.backdrop.copy(alpha = FLOATING_BAR_ALPHA) else Color.Transparent,
             titleContentColor = PeeringColors.ink,
             navigationIconContentColor = PeeringColors.ink,
             actionIconContentColor = PeeringColors.ink,
         ),
     )
 }
+
+private const val FLOATING_BAR_ALPHA = 0.6f

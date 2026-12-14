@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_get_file">Получить файл</string>
+    <string name="files_peek_open">Открыть</string>
+    <string name="files_peek_select">Выбрать</string>
+    <string name="files_picker_hint">Коснитесь файла, чтобы посмотреть его перед сохранением на этот телефон. Удерживайте папку, чтобы сохранить её как zip.</string>
+</resources>

@@ -69,7 +69,7 @@ fun RemoteRoute(model: RemoteModel) {
     RemoteBackHandler(screen)
     val pictureView = remember { PictureViewHolder() }
     val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, typed, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
-    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom)
+    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom, filesAvailable = LocalFilesPanel.current != null)
     val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.quality, customMacros, overlay)
 
     CompositionLocalProvider(LocalBorderless provides true) {

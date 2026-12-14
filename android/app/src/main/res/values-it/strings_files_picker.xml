@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_get_file">Prendi file</string>
+    <string name="files_peek_open">Apri</string>
+    <string name="files_peek_select">Seleziona</string>
+    <string name="files_picker_hint">Tocca un file per guardarlo prima di salvarlo su questo telefono. Tieni premuta una cartella per salvarla come zip.</string>
+</resources>

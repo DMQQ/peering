@@ -1,7 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 /** The panels that open over the picture, one at a time. */
-enum class SessionPanel { SHORTCUTS, CLIPBOARD, SOURCES, SETTINGS }
+enum class SessionPanel { SHORTCUTS, CLIPBOARD, SOURCES, SETTINGS, FILES }
 
 /** Everything the session chrome draws from. */
 class ChromeState(
@@ -20,6 +20,8 @@ class ChromeState(
     val mosaic: Boolean = false,
     /** Whether the computer is a Mac, whose Spotlight and Mission Control chords the dock sends. */
     val macChords: Boolean = false,
+    /** Whether the computer offers its files, which the dock's Get file opens. */
+    val filesAvailable: Boolean = false,
 ) {
     val pointerControlsShown: Boolean get() = ChromePolicy.pointerControlsShown(keyboardShown, mosaic)
 }

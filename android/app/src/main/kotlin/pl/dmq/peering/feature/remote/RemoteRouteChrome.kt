@@ -15,6 +15,7 @@ internal fun chromeState(
     overlay: SessionOverlayState,
     pill: StatusPillPresenter,
     zoom: Double,
+    filesAvailable: Boolean,
 ): ChromeState = ChromeState(
     shown = ChromePolicy.shown(screen.immersive, state.pictureState, state.reconnecting),
     immersive = screen.immersive,
@@ -38,6 +39,7 @@ internal fun chromeState(
     speedText = screen.speedBadge,
     mosaic = state.showsMosaic,
     macChords = state.sourcesFeatures.desktops,
+    filesAvailable = filesAvailable,
 )
 
 @Composable

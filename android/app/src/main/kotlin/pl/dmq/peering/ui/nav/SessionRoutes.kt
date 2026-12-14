@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -73,6 +74,7 @@ import pl.dmq.peering.ui.wiring.SurfacePicture
 import pl.dmq.peering.ui.wiring.findActivity
 import pl.dmq.peering.testing.SessionBridge
 import pl.dmq.peering.feature.remote.HubEntry
+import pl.dmq.peering.feature.remote.LocalFilesPanel
 import pl.dmq.peering.ui.theme.FailureNotice
 import pl.dmq.peering.ui.wiring.messageRes
 
@@ -201,6 +203,7 @@ private fun RemoteWithNotice(
     val picture by remote.state.collectAsState()
     val shownName = hostName ?: (phase as? SessionPhase.Ready)?.hostName
     val tracker = remember(active) { ReconnectTracker() }
+    val filesPanel = remember(active) { filesPanelFor(active) }
     val lastName = remember(active) { mutableStateOf<String?>(null) }
     shownName?.let { lastName.value = it }
     val wallpaper = active.target.hostId?.let(LocalMacWallpapers.current::cached)
@@ -215,7 +218,7 @@ private fun RemoteWithNotice(
         picture = picture.pictureState,
     )
     Box(Modifier.fillMaxSize()) {
-        RemoteRoute(remote)
+        CompositionLocalProvider(LocalFilesPanel provides filesPanel) { RemoteRoute(remote) }
         ReconnectingOverlay(
             stage = link.stage.takeIf { active.coverFinished },
             linkRecovered = phase is SessionPhase.Ready,
@@ -285,15 +288,18 @@ internal fun AgentsScreen(
     )
 }
 
+private fun filesPanelFor(active: ActiveSession): (@Composable (onClose: () -> Unit) -> Unit)? =
+    if (active.controller.files == null) null else { onClose -> FilesScreen(active, onClose, picksToSave = true) }
+
 @Composable
-internal fun FilesScreen(active: ActiveSession, onBack: () -> Unit, hosted: Boolean = false) {
+internal fun FilesScreen(active: ActiveSession, onBack: () -> Unit, hosted: Boolean = false, picksToSave: Boolean = false) {
     val browser = active.controller.files
     if (browser == null) {
         Unavailable(R.string.session_unavailable_files)
         return
     }
     val port = rememberFileBrowsing(active, browser)
-    FilesRoute(port = port, onBack = onBack, hosted = hosted)
+    FilesRoute(port = port, onBack = onBack, hosted = hosted, picksToSave = picksToSave)
 }
 
 @Composable

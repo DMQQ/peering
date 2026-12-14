@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_get_file">Datei holen</string>
+    <string name="files_peek_open">Öffnen</string>
+    <string name="files_peek_select">Auswählen</string>
+    <string name="files_picker_hint">Tippe auf eine Datei, um sie dir anzusehen, bevor du sie auf dem Handy sicherst. Halte einen Ordner gedrückt, um ihn als Zip zu sichern.</string>
+</resources>

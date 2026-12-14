@@ -33,6 +33,7 @@ internal fun RemotePanel(panel: SessionPanel, context: PanelContext) {
         SessionPanel.CLIPBOARD -> ClipboardPanelContent(context)
         SessionPanel.SOURCES -> SourcesPanelContent(context)
         SessionPanel.SETTINGS -> SettingsPanelContent(context, ui, macros)
+        SessionPanel.FILES -> LocalFilesPanel.current?.invoke { context.screen.closePanel() }
     }
 }
 
