@@ -17,14 +17,31 @@ object RelayAllowance {
 
     fun windowNumber(atSeconds: Double): Double = floor(atSeconds / WINDOW_SECONDS)
 
+    /** Unix seconds the window numbered [windowNumber] starts at. Not local midnight, which agrees only in UTC. */
+    fun windowStart(windowNumber: Double): Double = windowNumber * WINDOW_SECONDS
+
+    /** Relayed seconds inside the window containing [nowSeconds]: finished sessions and live ones, clipped to it. A direct path still counts, since the relay splices the control channel. */
+    fun secondsUsed(relaySpans: List<RelaySpan>, nowSeconds: Double): Double {
+        val start = windowStart(windowNumber(nowSeconds))
+        return relaySpans.sumOf { it.overlapWith(start, start + WINDOW_SECONDS) }
+    }
+
     /**
-     * The figure to show. The relay's number is a baseline taken at one moment, so only relayed time after it comes off. Null
-     * when the plan is unmetered ([allowanceSeconds] null) or when the relay has not spoken this window, which leaves the
-     * phone's own sum to answer.
+     * The figure to show, or null for an unmetered plan ([allowanceSeconds] null). The relay's number is a baseline taken at
+     * one moment, so only live relayed time after it comes off. When the relay has not spoken this window the phone's own
+     * sum of [finishedRelaySpans] and [liveRelaySpans] answers.
      */
-    fun secondsRemaining(allowanceSeconds: Double?, report: RelayRemainingReport?, liveRelaySpans: List<RelaySpan>, nowSeconds: Double): Double? {
+    fun secondsRemaining(
+        allowanceSeconds: Double?,
+        report: RelayRemainingReport?,
+        finishedRelaySpans: List<RelaySpan>,
+        liveRelaySpans: List<RelaySpan>,
+        nowSeconds: Double,
+    ): Double? {
         if (allowanceSeconds == null) return null
-        if (report == null || windowNumber(report.receivedAtSeconds) != windowNumber(nowSeconds)) return null
+        if (report == null || windowNumber(report.receivedAtSeconds) != windowNumber(nowSeconds)) {
+            return maxOf(0.0, allowanceSeconds - secondsUsed(finishedRelaySpans + liveRelaySpans, nowSeconds))
+        }
         // A spent allowance stays spent for its window.
         if (report.seconds == 0.0) return 0.0
         if (nowSeconds <= report.receivedAtSeconds) return report.seconds

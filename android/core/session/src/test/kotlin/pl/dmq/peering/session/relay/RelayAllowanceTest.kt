@@ -9,8 +9,13 @@ import org.junit.Test
 class RelayAllowanceTest {
     private val noon = 20_000 * 86_400.0 + 12 * 3_600
 
-    private fun remaining(report: RelayRemainingReport?, spans: List<RelaySpan>, now: Double, allowance: Double? = 1_800.0) =
-        RelayAllowance.secondsRemaining(allowance, report, spans, now)
+    private fun remaining(
+        report: RelayRemainingReport?,
+        spans: List<RelaySpan>,
+        now: Double,
+        allowance: Double? = 1_800.0,
+        finished: List<RelaySpan> = emptyList(),
+    ) = RelayAllowance.secondsRemaining(allowance, report, finished, spans, now)
 
     @Test
     fun aReportReadAtThisVeryMomentIsShownAsItWas() {
@@ -50,7 +55,37 @@ class RelayAllowanceTest {
 
     @Test
     fun aReportFromYesterdayLeavesThePhonesOwnSumToAnswer() {
-        assertNull(remaining(RelayRemainingReport(10.0, noon - 86_400), emptyList(), noon))
+        val finished = listOf(RelaySpan(noon - 900, noon - 300))
+
+        assertEquals(1_200.0, remaining(RelayRemainingReport(10.0, noon - 86_400), emptyList(), noon, finished = finished)!!, 0.0)
+    }
+
+    @Test
+    fun withoutAReportThePhonesOwnSumOfFinishedAndLiveSessionsAnswers() {
+        val finished = listOf(RelaySpan(noon - 900, noon - 300))
+        val live = listOf(RelaySpan(noon - 100, noon))
+
+        assertEquals(1_100.0, remaining(null, live, noon, finished = finished)!!, 0.0)
+    }
+
+    @Test
+    fun theOwnSumCountsOnlyTimeInsideTheWindow() {
+        val straddlingMidnight = RelaySpan(RelayAllowance.windowStart(20_000.0) - 600, RelayAllowance.windowStart(20_000.0) + 300)
+
+        assertEquals(1_500.0, remaining(null, emptyList(), noon, finished = listOf(straddlingMidnight))!!, 0.0)
+    }
+
+    @Test
+    fun aPositiveRelayNumberBeatsAnEstimateThatSaysZero() {
+        val spentByOurOwnSum = listOf(RelaySpan(noon - 7_200, noon - 600))
+        val report = RelayRemainingReport(300.0, noon)
+
+        assertEquals(260.0, remaining(report, listOf(RelaySpan(noon, noon + 40)), noon + 40, finished = spentByOurOwnSum)!!, 0.0)
+    }
+
+    @Test
+    fun aPositiveReportThatRanDownIsFlooredAtZeroNotNegative() {
+        assertEquals(0.0, remaining(RelayRemainingReport(100.0, noon), listOf(RelaySpan(noon, noon + 500)), noon + 500)!!, 0.0)
     }
 
     @Test
