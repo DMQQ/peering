@@ -300,6 +300,16 @@ fn the_sender_measures_the_paths_bandwidth_as_the_bandwidth_based_controller_doe
 }
 
 #[test]
+fn the_path_a_handshake_used_is_already_validated_and_an_unknown_address_is_not() {
+    let pair = Pair::established();
+    let local: SocketAddr = CLIENT.parse().unwrap();
+    let peer: SocketAddr = SERVER.parse().unwrap();
+    assert!(pair.client.connection.is_path_validated(local, peer));
+    let elsewhere: SocketAddr = "203.0.113.7:50000".parse().unwrap();
+    assert!(!pair.client.connection.is_path_validated(local, elsewhere));
+}
+
+#[test]
 fn a_small_sound_frame_goes_as_one_datagram() {
     let mut pair = Pair::established();
     let sound = Frame::new(MessageKind::AudioFrame, vec![7; 300]);

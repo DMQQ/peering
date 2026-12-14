@@ -249,6 +249,12 @@ impl Connection {
         self.inner.probe_path(local, peer).map(|_| ())
     }
 
+    /// Whether quiche already validated the path. It raises `Validated` once, so a caller that probes a path it validated
+    /// earlier waits for an event that never comes: it asks this first and settles on the path instead.
+    pub fn is_path_validated(&self, local: SocketAddr, peer: SocketAddr) -> bool {
+        self.inner.is_path_validated(local, peer).unwrap_or(false)
+    }
+
     /// Moves sending to a path, validated or not. Client only.
     pub fn migrate(&mut self, local: SocketAddr, peer: SocketAddr) -> Result<(), quiche::Error> {
         self.inner.migrate(local, peer).map(|_| ())
