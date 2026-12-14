@@ -10,12 +10,13 @@ import pl.dmq.peering.wire.WireJson
 /**
  * Keeps the control connection honest: each ping is numbered, each pong is timed against its own ping, and the time
  * since the last pong says whether the connection has gone silent. The baseline is the moment the monitor was made,
- * so a host that never answers the first ping is still judged.
+ * so a host that never answers the first ping is still judged. The ping, pong, latency and reset calls come from several
+ * threads (the ping timer, the reader, the controller and the QUIC link), so each takes the monitor's lock.
  */
 class LivenessMonitor(private val clock: Clock) {
     private val ledger = PingLedger()
     private val recentRoundTripsMillis = ArrayDeque<Double>()
-    private var lastReplyAtSeconds: Double = clock.monotonicSeconds()
+    @Volatile private var lastReplyAtSeconds: Double = clock.monotonicSeconds()
 
     /** When a pong last arrived, or null before the first one: [ControlSilence] judges a session never answered by a different rule. */
     @Volatile
@@ -36,6 +37,7 @@ class LivenessMonitor(private val clock: Clock) {
     var restartedAtSeconds: Double? = null
         private set
 
+    @Synchronized
     fun nextPing(): Frame {
         val ping = ledger.record(clock.monotonicSeconds())
         val payload = WireJson.encodeToString(PingPayload.serializer(), PingPayload(ping.sequence))
@@ -46,6 +48,7 @@ class LivenessMonitor(private val clock: Clock) {
      * Returns the round trip in milliseconds when the pong answers a ping still in flight, and null otherwise. Any pong
      * counts as proof the connection is alive, even one that is late or unknown.
      */
+    @Synchronized
     fun onPong(frame: Frame): Double? {
         if (frame.kind != MessageKind.Pong) return null
         val now = clock.monotonicSeconds()
@@ -61,6 +64,7 @@ class LivenessMonitor(private val clock: Clock) {
     }
 
     /** The median of the last eight round trips, or null before the first. A median keeps one stalled ping from dominating. */
+    @Synchronized
     fun smoothedLatencyMillis(): Double? {
         if (recentRoundTripsMillis.isEmpty()) return null
         val sorted = recentRoundTripsMillis.sorted()
@@ -69,6 +73,7 @@ class LivenessMonitor(private val clock: Clock) {
     }
 
     /** Counts the silence from now, for a phone that was away and could not have heard anything. */
+    @Synchronized
     fun resetSilence() {
         lastReplyAtSeconds = clock.monotonicSeconds()
         restartedAtSeconds = lastReplyAtSeconds
