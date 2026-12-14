@@ -55,15 +55,19 @@ struct MacsWidgetView: View {
     }
 
     private func medium(_ row: MacsEntry.Row) -> some View {
-        WidgetSplit(note: row.status.date.map { $0.formatted(.relative(presentation: .named)) }) {
-            WidgetHero(figure: row.mac.name, detail: row.status.label)
+        WidgetSplit {
+            VStack(alignment: .leading, spacing: 3) {
+                WidgetHero(figure: row.mac.name, detail: row.status.label)
+                MacStatusTime(status: row.status)
+            }
         } rows: {
-            HStack(alignment: .bottom, spacing: 10) {
-                MacFigure(wallpaper: row.wallpaper, width: 106, isAsleep: row.status.isAsleep)
-                    .frame(maxWidth: .infinity)
+            // The action sits in the corner above the Mac, so the Mac takes the width the button used to share.
+            ZStack(alignment: .topTrailing) {
+                MacFigure(wallpaper: row.wallpaper, width: 120, isAsleep: row.status.isAsleep)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 actionLink(row, compact: true)
             }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            .frame(maxHeight: .infinity)
         }
         .widgetURL(MacWidgetAction(status: row.status, id: row.mac.id).url)
     }
@@ -73,7 +77,7 @@ struct MacsWidgetView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if others.isEmpty {
                 Spacer(minLength: 0)
-                MacFigure(wallpaper: row.wallpaper, width: 236, isAsleep: row.status.isAsleep)
+                MacFigure(wallpaper: row.wallpaper, width: 250, isAsleep: row.status.isAsleep)
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 20)
                 hero(row, nameSize: 26)
