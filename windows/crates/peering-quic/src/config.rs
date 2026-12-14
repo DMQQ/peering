@@ -17,7 +17,10 @@ pub const APPLICATION_PROTOCOL: &str = "peering/21";
 /// Past the session's own silence limits (a backgrounded phone is allowed 180 s) so QUIC never ends a session first.
 pub const IDLE_TIMEOUT_MS: u64 = 190_000;
 
-pub const MAX_UDP_PAYLOAD: usize = 1350;
+/// The smallest packet QUIC allows (RFC 9000 section 14): a path that finished the handshake has carried packets this big,
+/// so no tunnel or VPN on it drops a full one. It is advertised too, which caps what an older peer sends. At 1350 a path that
+/// carried 1200 connected and then froze, and Tailscale split every full packet in two.
+pub const MAX_UDP_PAYLOAD: usize = 1200;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum ConfigError {

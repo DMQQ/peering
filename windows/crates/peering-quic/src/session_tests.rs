@@ -260,6 +260,46 @@ fn a_stream_description_overtakes_a_large_catalogue_already_queued() {
 }
 
 #[test]
+fn every_packet_of_a_large_picture_fits_the_smallest_path_and_the_picture_arrives_whole() {
+    let mut pair = Pair::established();
+    let picture = Frame::new(MessageKind::VideoFrame, (0..60_000u32).map(|n| (n * 13) as u8).collect());
+    pair.server.send(&picture);
+
+    let mut largest = 0;
+    for _ in 0..10_000 {
+        pair.server.write_unsent();
+        let mut moved = false;
+        while let Some(packet) = pair.server.connection.poll_send() {
+            moved = true;
+            largest = largest.max(packet.bytes.len());
+            Pair::deliver(&mut pair.client, packet);
+        }
+        while let Some(packet) = pair.client.connection.poll_send() {
+            moved = true;
+            Pair::deliver(&mut pair.server, packet);
+        }
+        if !moved {
+            break;
+        }
+    }
+    assert_eq!(pair.client.take_frames().unwrap(), vec![picture]);
+    assert!(largest <= crate::config::MAX_UDP_PAYLOAD && largest <= 1200, "a packet of {largest} bytes");
+    assert!(largest > 1_000, "the picture went as packets too small to tell anything: {largest}");
+}
+
+#[test]
+fn the_sender_measures_the_paths_bandwidth_as_the_bandwidth_based_controller_does() {
+    let mut pair = Pair::established();
+    let burst = Frame::new(MessageKind::TerminalEvent, vec![7; 48 * 1024]);
+    for _ in 0..16 {
+        pair.server.send(&burst);
+    }
+    pair.pump();
+    assert_eq!(pair.client.take_frames().unwrap().len(), 16);
+    assert!(pair.server.connection.path_sample().unwrap().bandwidth_bytes_per_second > 0);
+}
+
+#[test]
 fn a_small_sound_frame_goes_as_one_datagram() {
     let mut pair = Pair::established();
     let sound = Frame::new(MessageKind::AudioFrame, vec![7; 300]);
