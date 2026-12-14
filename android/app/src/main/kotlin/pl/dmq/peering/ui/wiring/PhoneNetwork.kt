@@ -7,7 +7,7 @@ internal data class NetworkReading(val isLocal: Boolean, val isVpn: Boolean, val
 
 /**
  * What the phone knows about its own networks when it picks a route. [Unknown] is the answer before the system has
- * reported anything: on a local network, no hotspot, no tailnet, which is what dials assumed before these inputs existed.
+ * reported any network: on a local network, no hotspot, no tailnet, which is what dials assumed before these inputs existed.
  */
 internal data class PhoneNetwork(val onLocalNetwork: Boolean, val onTailnet: Boolean, val hotspotSubnets: List<Ipv4Subnet>) {
     /** The host's remembered address when it lies on a network this phone is sharing as a hotspot. */
@@ -18,11 +18,15 @@ internal data class PhoneNetwork(val onLocalNetwork: Boolean, val onTailnet: Boo
         val Unknown = PhoneNetwork(onLocalNetwork = true, onTailnet = false, hotspotSubnets = emptyList())
 
         /** A phone is on a tailnet when a VPN holds one of Tailscale's addresses, which a plain VPN does not. */
-        fun read(networks: Collection<NetworkReading>, hotspotSubnets: List<Ipv4Subnet>): PhoneNetwork = PhoneNetwork(
-            onLocalNetwork = networks.any { it.isLocal && !it.isVpn },
-            onTailnet = networks.any { reading -> reading.isVpn && reading.addresses.any(TailnetRange::contains) },
-            hotspotSubnets = hotspotSubnets,
-        )
+        fun read(networks: Collection<NetworkReading>, hotspotSubnets: List<Ipv4Subnet>): PhoneNetwork {
+            // Right after launch no callback has arrived yet, and "no local network" would skip the remembered LAN address.
+            if (networks.isEmpty()) return Unknown.copy(hotspotSubnets = hotspotSubnets)
+            return PhoneNetwork(
+                onLocalNetwork = networks.any { it.isLocal && !it.isVpn },
+                onTailnet = networks.any { reading -> reading.isVpn && reading.addresses.any(TailnetRange::contains) },
+                hotspotSubnets = hotspotSubnets,
+            )
+        }
     }
 }
 
@@ -56,7 +60,7 @@ internal data class Ipv4Subnet(val network: Int, val prefixLength: Int) {
 internal fun isTetheringInterface(name: String): Boolean =
     TETHER_PREFIXES.any { name.startsWith(it) }
 
-private val TETHER_PREFIXES = listOf("ap", "swlan", "softap", "wlan1", "rndis", "ncm", "bt-pan", "eth_tether")
+private val TETHER_PREFIXES = listOf("ap", "swlan", "softap", "rndis", "ncm", "bt-pan", "eth_tether")
 
 private fun ipv4Octets(text: String): IntArray? {
     val parts = text.split('.')

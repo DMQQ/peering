@@ -21,6 +21,20 @@ class PhoneNetworkTest {
     }
 
     @Test
+    fun aPhoneThatHasReportedNoNetworkYetIsTakenAsLocalSoTheRememberedLanAddressIsTried() {
+        val subnet = Ipv4Subnet.of("172.20.10.1", 28)!!
+        val phone = PhoneNetwork.read(emptyList(), listOf(subnet))
+
+        assertTrue(phone.onLocalNetwork)
+        assertEquals(listOf(subnet), phone.hotspotSubnets)
+    }
+
+    @Test
+    fun aSecondWifiInterfaceIsNotATetheringInterface() {
+        assertFalse(isTetheringInterface("wlan1"))
+    }
+
+    @Test
     fun aVpnOverWifiDoesNotMakeAPhoneLocalByItself() {
         val vpnOverWifi = NetworkReading(isLocal = true, isVpn = true, addresses = listOf("10.8.0.2"))
         assertFalse(PhoneNetwork.read(listOf(vpnOverWifi, cellular), emptyList()).onLocalNetwork)
