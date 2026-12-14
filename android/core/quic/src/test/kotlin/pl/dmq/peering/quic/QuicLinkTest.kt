@@ -144,6 +144,45 @@ class QuicLinkTest {
         assertEquals("and back", String(pair.phoneHears.awaitFrames(2).last().payload))
     }
 
+    private fun relayed(relay: FakeRelay, hostToken: ByteArray, phoneToken: ByteArray): kotlin.Pair<Recorder, QuicLink> {
+        val hostHears = Recorder()
+        val hostChannel = loopbackChannel()
+        QuicLink.serve(hostChannel, relay.address, RelayRoute(relay.address, hostToken), host.certificate, host.pkcs8).also(links::add).start(hostHears)
+        val phoneHears = Recorder()
+        val route = RelayRoute(relay.address, phoneToken, relay.streamAddress)
+        val phoneLink = QuicLink.dial(loopbackChannel(), relay.address, route, phone.certificate, phone.signer()).also(links::add)
+        phoneLink.start(phoneHears)
+        assertTrue(phoneHears.awaitEstablished())
+        return kotlin.Pair(hostHears, phoneLink)
+    }
+
+    @Test
+    fun aRelayThatDropsTheirUdpCarriesTheSessionOverItsTcpPort() {
+        val hostToken = ByteArray(16) { 0x11 }
+        val phoneToken = ByteArray(16) { 0x22 }
+        val relay = FakeRelay(hostToken, phoneToken, blocksPhoneUdp = true, answersPings = true).also(relays::add)
+
+        val (hostHears, phoneLink) = relayed(relay, hostToken, phoneToken)
+        phoneLink.send(frame("over tcp"))
+
+        assertEquals("over tcp", String(hostHears.awaitFrames(1).single().payload))
+        assertEquals(1, relay.tcpConnections)
+    }
+
+    @Test
+    fun aRelayThatAnswersTheirUdpPingNeverOpensTheTcpPort() {
+        val hostToken = ByteArray(16) { 0x11 }
+        val phoneToken = ByteArray(16) { 0x22 }
+        val relay = FakeRelay(hostToken, phoneToken, answersPings = true).also(relays::add)
+
+        val (hostHears, phoneLink) = relayed(relay, hostToken, phoneToken)
+        phoneLink.send(frame("over udp"))
+
+        assertEquals("over udp", String(hostHears.awaitFrames(1).single().payload))
+        Thread.sleep(2000)
+        assertEquals(0, relay.tcpConnections)
+    }
+
     @Test
     fun aMoveReportsItsNewPathValidatedOnceTheHostHasAnsweredOnIt() {
         val pair = connected()

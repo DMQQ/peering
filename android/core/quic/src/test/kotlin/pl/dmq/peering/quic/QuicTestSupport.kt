@@ -89,12 +89,27 @@ class Recorder : QuicLink.Listener {
 }
 
 /** A relay for one pair of ends: a datagram with a token in front goes to the other end with the token stripped. */
-class FakeRelay(private val hostToken: ByteArray, private val phoneToken: ByteArray) : AutoCloseable {
+class FakeRelay(
+    private val hostToken: ByteArray,
+    private val phoneToken: ByteArray,
+    /** A network that drops the phone's UDP: only its TCP carrier reaches the relay. */
+    private val blocksPhoneUdp: Boolean = false,
+    private val answersPings: Boolean = false,
+) : AutoCloseable {
     private val channel = loopbackChannel()
     val address: InetSocketAddress = channel.address
     @Volatile private var host: java.net.SocketAddress? = null
     @Volatile private var phone: java.net.SocketAddress? = null
     @Volatile private var running = true
+    private val tcp = java.net.ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+    val streamAddress: InetSocketAddress = InetSocketAddress(InetAddress.getLoopbackAddress(), tcp.localPort)
+    @Volatile private var phoneStream: java.net.Socket? = null
+    @Volatile var tcpConnections = 0
+        private set
+    private val tcpThread = Thread(::serveTcp).apply {
+        isDaemon = true
+        start()
+    }
     private val thread = Thread {
         val buffer = ByteBuffer.allocate(4096)
         while (running) {
@@ -108,12 +123,22 @@ class FakeRelay(private val hostToken: ByteArray, private val phoneToken: ByteAr
             if (buffer.remaining() < TOKEN) continue
             val token = ByteArray(TOKEN).also(buffer::get)
             val fromHost = token.contentEquals(hostToken)
+            if (!fromHost && blocksPhoneUdp) continue
+            if (answersPings && isPing(buffer)) {
+                channel.send(ByteBuffer.wrap("PEERPONG".toByteArray()), from)
+                continue
+            }
             when {
                 fromHost -> host = from
                 token.contentEquals(phoneToken) -> phone = from
                 else -> continue
             }
             if (!buffer.hasRemaining()) continue
+            if (fromHost && phone == null && phoneStream != null) {
+                val bytes = ByteArray(buffer.remaining()).also(buffer::get)
+                runCatching { phoneStream?.getOutputStream()?.apply { write(RelayStreamFrames.frame(bytes)); flush() } }
+                continue
+            }
             (if (fromHost) phone else host)?.let { channel.send(buffer, it) }
         }
     }.apply {
@@ -121,8 +146,37 @@ class FakeRelay(private val hostToken: ByteArray, private val phoneToken: ByteAr
         start()
     }
 
+    private fun isPing(buffer: ByteBuffer): Boolean {
+        val rest = ByteArray(buffer.remaining()).also { buffer.duplicate().get(it) }
+        return rest.contentEquals(RelayStreamFrames.PING)
+    }
+
+    private fun serveTcp() {
+        try {
+            val socket = tcp.accept()
+            tcpConnections += 1
+            val input = socket.getInputStream()
+            val token = input.readNBytes(TOKEN)
+            if (!token.contentEquals(phoneToken)) return socket.close()
+            phoneStream = socket
+            val decoder = RelayStreamFrames.Decoder()
+            val bytes = ByteArray(4096)
+            while (running) {
+                val count = input.read(bytes)
+                if (count < 0) break
+                for (packet in decoder.append(bytes, count)) {
+                    val to = host
+                    if (packet.isNotEmpty() && to != null) channel.send(ByteBuffer.wrap(packet), to)
+                }
+            }
+        } catch (_: java.io.IOException) {
+        }
+    }
+
     override fun close() {
         running = false
+        runCatching { tcp.close() }
+        runCatching { phoneStream?.close() }
         channel.close()
         thread.join(1000)
     }

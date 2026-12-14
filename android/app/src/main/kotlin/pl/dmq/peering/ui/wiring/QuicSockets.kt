@@ -25,7 +25,7 @@ class QuicSockets(
     /** The connection straight to [address], or through the relay at [address] when [relay] is given. Throws [IOException]. */
     suspend fun open(address: PeerAddress, relay: RelayRoute?, timeoutMillis: Long): ControlTransport {
         val peer = InetSocketAddress(address.host, address.port)
-        val route = relay?.let { RelayRoute(peer, it.token) }
+        val route = relay?.let { RelayRoute(peer, it.token, it.stream) }
         val link = QuicLink.dial(newChannel(), peer, route, certificate(), signer())
         return QuicControlTransport.open(link, timeoutMillis, newSocket = ::newChannel)
     }

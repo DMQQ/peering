@@ -1,7 +1,6 @@
 package pl.dmq.peering.quic
 
 import java.io.IOException
-import java.net.Inet6Address
 import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.channels.DatagramChannel
@@ -10,31 +9,6 @@ import java.nio.channels.Selector
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
 import pl.dmq.peering.wire.Frame
-
-/** The relay's UDP port and this end's 16 byte token, which the relay forwards by and strips: it goes on every packet sent there. */
-class RelayRoute(val address: InetSocketAddress, token: ByteArray) {
-    val token: ByteArray = token.copyOf()
-
-    init {
-        require(token.size == TOKEN_SIZE) { "a relay token is $TOKEN_SIZE bytes" }
-    }
-
-    private companion object {
-        const val TOKEN_SIZE = 16
-    }
-}
-
-/** What the connection has measured about the path in use now. */
-data class PathSample(
-    val roundTripNanos: Long,
-    val minimumRoundTripNanos: Long,
-    val congestionWindowBytes: Long,
-    val deliveryRateBytesPerSecond: Long,
-    val bandwidthBytesPerSecond: Long,
-    val lostBytes: Long,
-    val sentBytes: Long,
-    val datagramBacklogBytes: Long,
-)
 
 internal fun interface HandleFactory {
     fun open(local: String, peer: String): Long
@@ -85,6 +59,10 @@ class QuicLink internal constructor(
     /** The path a move is waiting to see validated, as local and peer text; only the link thread touches it. */
     private var unvalidated: Pair<String, String>? = null
 
+    private val carry: RelayCarry? = relay?.let { route ->
+        RelayCarry(route, sendUdp = { send(ByteBuffer.wrap(it), route.address) }, wake = { selector.wakeup() })
+    }
+
     @Volatile private var finished = false
 
     /** Starts the connection. [listener] hears from the link's thread. */
@@ -133,13 +111,17 @@ class QuicLink internal constructor(
             handle = factory.open(channels.first().localText(), peer.text())
             check(handle != 0L) { "the connection could not be created" }
             bindRelay()
+            carry?.probe(seconds())
             val packet = ByteArray(PACKET)
             var nextSample = 0L
             while (!QuicNative.isEnded(handle)) {
                 drainCommands()
+                carry?.tick(seconds())
+                receiveCarried()
                 flush()
                 if (QuicNative.isEnded(handle)) break
-                val waitMillis = TimeUnit.NANOSECONDS.toMillis(QuicNative.timeoutNanos(handle).takeIf { it >= 0 } ?: MAX_WAIT_NANOS).coerceIn(1, MAX_WAIT_MILLIS)
+                val timer = TimeUnit.NANOSECONDS.toMillis(QuicNative.timeoutNanos(handle).takeIf { it >= 0 } ?: MAX_WAIT_NANOS).coerceIn(1, MAX_WAIT_MILLIS)
+                val waitMillis = if (carry?.needsTimer(seconds()) == true) minOf(timer, PROBE_TICK_MILLIS) else timer
                 val ready = selector.select(waitMillis)
                 if (ready == 0) QuicNative.onTimeout(handle) else readAll(packet)
                 if (!announced && QuicNative.isEstablished(handle)) {
@@ -187,6 +169,7 @@ class QuicLink internal constructor(
         channels += channel
         if (QuicNative.migrateSource(handle, channel.localText())) {
             sending = channel
+            carry?.probe(seconds())
             unvalidated = channel.localText() to (relay?.address ?: peer).text()
         } else {
             channels -= channel
@@ -212,8 +195,12 @@ class QuicLink internal constructor(
             val length = QuicNative.pollSend(handle, out)
             if (length < 0) return
             val destination = QuicNative.sendDestination(handle)
-            val bytes = if (relay != null && destination == relay.address.text()) relay.token + out.copyOf(length) else out.copyOf(length)
-            send(ByteBuffer.wrap(bytes), parse(destination) ?: peer)
+            val toRelay = relay != null && destination == relay.address.text()
+            when {
+                toRelay && carry?.carrying == true -> carry.send(out.copyOf(length))
+                toRelay -> send(ByteBuffer.wrap(relay!!.token + out.copyOf(length)), relay.address)
+                else -> send(ByteBuffer.wrap(out.copyOf(length)), parse(destination) ?: peer)
+            }
         }
     }
 
@@ -238,11 +225,22 @@ class QuicLink internal constructor(
                     null
                 }
                 val from = received as? InetSocketAddress ?: break
+                if (from == relay?.address && carry?.consumes(buffer, wrapped.position()) == true) continue
                 QuicNative.receive(handle, buffer, wrapped.position(), from.text(), local)
             }
         }
         keys.clear()
     }
+
+    /** Packets the relay's TCP port delivered, handed to the connection as if they had come from the relay's UDP address. */
+    private fun receiveCarried() {
+        val route = relay ?: return
+        carry?.takeArrived { packet ->
+            QuicNative.receive(handle, packet, packet.size, route.address.text(), sending.localText())
+        }
+    }
+
+    private fun seconds(): Double = System.nanoTime() / 1e9
 
     private fun deliverFrames() {
         val packed = try {
@@ -264,6 +262,7 @@ class QuicLink internal constructor(
         val reason = if (handle != 0L) QuicNative.closeReason(handle) else null
         if (handle != 0L) QuicNative.free(handle)
         handle = 0
+        carry?.close()
         channels.forEach { runCatching { it.close() } }
         runCatching { selector.close() }
         commands.clear()
@@ -274,6 +273,7 @@ class QuicLink internal constructor(
         private const val PACKET = 2048
         private const val MAX_WAIT_MILLIS = 1000L
         private const val MAX_WAIT_NANOS = 1_000_000_000L
+        private const val PROBE_TICK_MILLIS = 100L
         private const val SAMPLE_EVERY_NANOS = 250_000_000L
 
         /** The phone's end: dials [peer], which is the relay when [relay] is given. [signer] signs with the Keystore's key. */
@@ -284,20 +284,4 @@ class QuicLink internal constructor(
         internal fun serve(channel: DatagramChannel, peer: InetSocketAddress, relay: RelayRoute?, certificate: ByteArray, pkcs8: ByteArray): QuicLink =
             QuicLink(channel, peer, relay, HandleFactory { local, remote -> QuicNative.createServer(certificate, pkcs8, local, remote) }, "peering-quic-host")
     }
-}
-
-/** `host:port` as the native side parses it: an IPv6 literal in brackets, no scope. */
-internal fun InetSocketAddress.text(): String {
-    val host = address?.hostAddress?.substringBefore('%') ?: hostString
-    return if (address is Inet6Address) "[$host]:$port" else "$host:$port"
-}
-
-private fun DatagramChannel.localText(): String = (localAddress as InetSocketAddress).text()
-
-private fun parse(text: String): InetSocketAddress? {
-    val separator = text.lastIndexOf(':')
-    if (separator <= 0) return null
-    val port = text.substring(separator + 1).toIntOrNull() ?: return null
-    val host = text.substring(0, separator).removePrefix("[").removeSuffix("]")
-    return runCatching { InetSocketAddress(java.net.InetAddress.getByName(host), port) }.getOrNull()
 }

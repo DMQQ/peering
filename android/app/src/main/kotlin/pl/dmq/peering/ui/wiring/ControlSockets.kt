@@ -24,7 +24,13 @@ internal class ControlSockets(private val tls: TlsFactory, private val quic: Qui
             is ControlRoute.Direct -> quicOrElse("directly") { quic.open(route.address, relay = null, QUIC_DIRECT_TIMEOUT_MS) } ?: openDirect(route.address)
             is ControlRoute.Video -> openDirect(route.address)
             is ControlRoute.Relayed -> quicOrElse("through the relay") {
-                quic.open(route.video, RelayRoute(InetSocketAddress(route.video.host, route.video.port), route.videoToken), QUIC_RELAY_TIMEOUT_MS)
+                quic.open(route.video, RelayRoute(
+                    InetSocketAddress(route.video.host, route.video.port),
+                    route.videoToken,
+                    stream = InetSocketAddress(route.handoff.address.host, route.handoff.address.port),
+                ),
+                QUIC_RELAY_TIMEOUT_MS,
+            )
             } ?: openRelayed(route)
         }
         // A blocking connect cannot be interrupted, so a session ended meanwhile would otherwise leave this socket open.
