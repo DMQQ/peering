@@ -19,8 +19,14 @@ extension SessionSurface {
     /// Delayed on the way in, so the contents land into a shape that has already started to open.
     /// Leaving is not animated: a view being removed stays in its parent's layout for its removal transition, so the pill would sit at its open size through the fade. The clip closes over the content instead.
     static let pillContents = AnyTransition.asymmetric(
-        insertion: .opacity.animation(.easeOut(duration: 0.22).delay(0.06)),
+        insertion: .opacity.animation(.easeOut(duration: 0.22).delay(0.10)),
         removal: .identity
+    )
+
+    /// The closed bar's own exit: it is the smaller of the two, so fading it out cannot hold the pill at the wrong size, and it is gone before the open panel's text arrives. Cut instantly, its name and detail line still showed over the panel's own name and screen for the first frames of the spring.
+    static let closedPillContents = AnyTransition.asymmetric(
+        insertion: .opacity.animation(.easeOut(duration: 0.22).delay(0.06)),
+        removal: .opacity.animation(.easeIn(duration: 0.08))
     )
 
     /// Portrait opens nearly to the glass: tied to the closed bar's measured width it came out short whenever the names were short.
@@ -165,7 +171,7 @@ extension SessionSurface {
                 .frame(height: 56)
                 .contentShape(pillShape)
                 .onTapGesture { expandStatusBar() }
-                .transition(Self.pillContents)
+                .transition(Self.closedPillContents)
             }
         }
         // Clipped to the shape, not the bounds: `.clipped()` left contents showing outside the rounded edge. It also covers mid-flight, since content is laid out at final size from the first frame of the spring.
