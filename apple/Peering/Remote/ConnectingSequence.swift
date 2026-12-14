@@ -165,7 +165,6 @@ private struct ConnectedMark: View {
         ZStack {
             Circle()
                 .fill(ColorPalette.accent)
-                .shadow(color: ColorPalette.accent.opacity(0.8), radius: 14)
             CheckShape()
                 .trim(from: 0, to: drawn)
                 .stroke(.white, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))

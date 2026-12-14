@@ -184,12 +184,9 @@ struct AgentCommitSheet: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if isBusy { ProgressView().tint(.white) }
-                Text(title).font(.system(size: 15, weight: .semibold))
+                Text(title)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background(ColorPalette.accent.opacity(isEnabled ? 1 : 0.35), in: Capsule())
+            .primaryCapsule(isEnabled: isEnabled)
         }
         .disabled(!isEnabled)
     }

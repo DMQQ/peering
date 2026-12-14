@@ -42,7 +42,6 @@ struct PathHandoffView: View {
             .frame(height: 26)
             .background(lit ? ColorPalette.accent : .white.opacity(0.06), in: Capsule())
             .overlay(Capsule().strokeBorder(.white.opacity(lit ? 0 : 0.14)))
-            .shadow(color: ColorPalette.accent.opacity(lit ? 0.5 : 0), radius: 8)
             .contentTransition(.opacity)
     }
 }

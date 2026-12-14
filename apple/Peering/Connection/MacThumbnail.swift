@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A paired Mac as a small MacBook showing its own wallpaper. Its state is carried by the machine itself: lit and
-/// ringed in the accent while open, lit with a green light while reachable, and dimmed to grey while it is not.
+/// A paired Mac as a small MacBook showing its own wallpaper. Its state is carried by the machine itself: lit with
+/// an accent light while open, a green one while reachable, and dimmed to grey while it is not.
 struct MacThumbnail: View {
     enum Status { case connected, online, offline }
 
@@ -32,14 +32,6 @@ struct MacThumbnail: View {
                 .frame(width: lidWidth * MacStageMetrics.baseOverhang, height: 2.5)
         }
         .padding(4)
-        .background {
-            if status == .connected {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(ColorPalette.accent.opacity(0.16))
-                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).inset(by: 0.5).stroke(ColorPalette.accent.opacity(0.7), lineWidth: 1))
-                    .shadow(color: ColorPalette.accent.opacity(0.45), radius: 8)
-            }
-        }
         .overlay(alignment: .bottomTrailing) {
             if status != .offline {
                 StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 9)

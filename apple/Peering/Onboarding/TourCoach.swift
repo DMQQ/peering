@@ -47,7 +47,6 @@ struct TourCoach: View {
                 // White rather than the accent: blue means on in this app, and a ring says look here.
                 .strokeBorder(ColorPalette.ink, lineWidth: 2)
                 .frame(width: ring.width, height: ring.height)
-                .shadow(color: ColorPalette.ink.opacity(0.45), radius: 12)
                 .position(x: ring.midX, y: ring.midY)
                 .allowsHitTesting(false)
 

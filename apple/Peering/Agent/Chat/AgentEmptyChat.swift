@@ -130,7 +130,6 @@ struct AgentEmptyChat: View {
                     Circle()
                         .fill(.white)
                         .frame(width: 5, height: 5)
-                        .shadow(color: ColorPalette.ink, radius: 6)
                         .offset(x: 66 * cos(t * 0.9), y: 66 * sin(t * 0.9) * 0.55)
                 }
             }
