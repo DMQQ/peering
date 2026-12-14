@@ -53,6 +53,12 @@ extension SessionModel {
         return ChosenSource.restored(ChosenSourceStore.load(hostID: hostID), into: catalog)
     }
 
+    /// Sent with the hello so the Mac starts on it rather than on its default display and jumps when the first catalogue arrives. A display only: a window or app may be gone, and a stale display id is corrected by ``sourceToRestore(hostID:catalog:)`` once the catalogue is known.
+    func rememberedDisplay(hostID: String?) -> CaptureSource? {
+        guard let hostID, case .display? = ChosenSourceStore.load(hostID: hostID) else { return nil }
+        return ChosenSourceStore.load(hostID: hostID)
+    }
+
     /// A weight, not a size: it survives a seventh window being added.
     func stepMosaicTileSize(at index: Int, by step: Int) {
         Analytics.featureUsed(.mosaicTileResized)

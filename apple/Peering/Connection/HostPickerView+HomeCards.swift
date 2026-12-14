@@ -65,9 +65,9 @@ extension HomeTab {
             }
 
             // The line is drawn in both states rather than inside each: as branches it was a different view either side of the first Mac arriving, and the sentences cross-faded.
-            if !unpairedHosts.isEmpty {
+            if !model.hosts.isEmpty {
                 VStack(spacing: 8) {
-                    ForEach(unpairedHosts) { host in
+                    ForEach(model.hosts) { host in
                         Button {
                             model.openMac(hostID: host.id)
                         } label: {
@@ -82,9 +82,9 @@ extension HomeTab {
 
             if model.localNetworkDenied { LocalNetworkNotice() }
 
-            if unpairedHosts.isEmpty {
+            if model.hosts.isEmpty {
                 nearbyEmptyState
-            } else if NearbyListing.showsSearchStatus(foundCount: model.hosts.count, listedCount: unpairedHosts.count) {
+            } else {
                 Text(model.browseStatus)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -103,7 +103,7 @@ extension HomeTab {
                 .foregroundStyle(.tertiary)
                 .frame(width: 36, height: 36)
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
-            Text(model.hosts.isEmpty ? model.browseStatus : String(localized: "No other Macs on this network."))
+            Text(model.browseStatus)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -119,11 +119,6 @@ extension HomeTab {
             try? await Task.sleep(for: .seconds(1.2))
             isSearchingAgain = false
         }
-    }
-
-    private var unpairedHosts: [DiscoveredHost] {
-        let listed = Set(NearbyListing.listed(found: model.hosts.map(\.id), paired: Set(model.pairedHostIDs)))
-        return model.hosts.filter { listed.contains($0.id) }
     }
 
     /// A fade and eight points of rise: `.move` would read as a list being rearranged rather than a name appearing.

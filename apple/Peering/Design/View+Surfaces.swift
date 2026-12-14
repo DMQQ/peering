@@ -83,6 +83,25 @@ extension View {
         }
     }
 
+    /// The filled blue capsule of a screen's one main action.
+    func primaryCapsule(isEnabled: Bool = true) -> some View {
+        font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .background(ColorPalette.accent.opacity(isEnabled ? 1 : 0.35), in: Capsule())
+    }
+
+    /// A small light of tinted glass. Below iOS 26 a plain fill: a material this small reads as mud.
+    @ViewBuilder
+    func glassLight(tint: Color) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.tint(tint), in: Circle())
+        } else {
+            background(tint, in: Circle())
+        }
+    }
+
     /// Glass shapes inside share one sampling of what is behind them. Without it each key of a grid samples the live picture on its own, sixty times over for the combo keys. Spacing 0 keeps neighbouring keys from melting together.
     @ViewBuilder
     func glassGroup() -> some View {

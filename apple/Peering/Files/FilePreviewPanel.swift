@@ -227,7 +227,7 @@ struct FilePreviewPanel: View {
 
     var reader: some View {
         MonospacedTextSurface(text: preview.text, wraps: wraps)
-            .ignoresSafeArea(.container, edges: usesToolbars ? .bottom : [])
+            .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
     }
 
     /// Smart quotes and dashes are system keyboard settings that SwiftUI's `TextEditor` cannot turn off, and a curled quote silently changes a config file.
@@ -254,7 +254,7 @@ struct FilePreviewPanel: View {
                 onEdit: { edited = $0 },
                 wraps: wraps
             )
-            .ignoresSafeArea(.container, edges: usesToolbars ? .bottom : [])
+            .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
         }
     }
 

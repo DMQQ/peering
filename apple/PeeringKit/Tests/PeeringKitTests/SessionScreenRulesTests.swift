@@ -28,30 +28,6 @@ struct PanelHeightTests {
     }
 }
 
-@Suite("Nearby listing")
-struct NearbyListingTests {
-    @Test("a paired Mac found nearby is listed only under Trusted Macs")
-    func pairedMacsAreLeftOut() {
-        #expect(NearbyListing.listed(found: ["mac-a", "mac-b"], paired: ["mac-a"]) == ["mac-b"])
-    }
-
-    @Test("unpaired Macs keep the order the search found them in")
-    func orderIsKept() {
-        #expect(NearbyListing.listed(found: ["c", "a", "b"], paired: []) == ["c", "a", "b"])
-    }
-
-    @Test("the search line shows while searching and while something is listed")
-    func statusShows() {
-        #expect(NearbyListing.showsSearchStatus(foundCount: 0, listedCount: 0))
-        #expect(NearbyListing.showsSearchStatus(foundCount: 2, listedCount: 1))
-    }
-
-    @Test("the search line hides when every Mac found is already paired")
-    func statusHidesOverEmptyList() {
-        #expect(!NearbyListing.showsSearchStatus(foundCount: 1, listedCount: 0))
-    }
-}
-
 @Suite("Agents empty state")
 struct AgentsEmptyStateTests {
     @Test("shown when neither the phone nor the Mac has a conversation")

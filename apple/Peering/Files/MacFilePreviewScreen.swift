@@ -5,6 +5,8 @@ import SwiftUI
 /// A file opened from the Mac's folders, as a page of its own so the system back button is the way out. Leaving it drops the preview the model holds.
 struct MacFilePreviewScreen: View {
     let path: String
+    /// Adds a Download button: the Get file sheet previews first and saves on request.
+    var offersDownload = false
 
     @Environment(SessionModel.self) private var model
     @State private var retainedSession: MacSession?
@@ -33,10 +35,11 @@ struct MacFilePreviewScreen: View {
             }
         }
         .background(ColorPalette.backdrop)
+        .modifier(DownloadOffer(enabled: offersDownload, path: path))
         .navigationTitle((path as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        // Hidden, so the text scrolls behind the bar and the system's glass edge softens it, as at the bottom.
+        .toolbarBackground(.hidden, for: .navigationBar)
         // The scope first, as the folder page does: the Mac keeps one only for the connection that made it, so after a reconnect a read sent without it is never answered.
         // A read that has not finished after a few seconds is asked for again, up to twice, since a lost request looks exactly like a slow one.
         .task(id: path) {
@@ -55,6 +58,38 @@ struct MacFilePreviewScreen: View {
         .onDisappear {
             retainedSession?.releasePreview()
             retainedSession = nil
+        }
+    }
+}
+
+/// The Download button and the share sheet it ends in, for a preview opened from the Get file sheet.
+private struct DownloadOffer: ViewModifier {
+    let enabled: Bool
+    let path: String
+    @Environment(SessionModel.self) private var model
+
+    func body(content: Content) -> some View {
+        if enabled, let id = model.browserID {
+            content
+                .downloadShareSheet(sessionID: id)
+                .safeAreaInset(edge: .bottom) {
+                    let progress = model.downloadProgress(sessionID: id)
+                    Button {
+                        model.downloadFile(path, sessionID: id)
+                    } label: {
+                        HStack(spacing: 8) {
+                            if progress == nil { Image(systemName: "arrow.down.to.line") }
+                            Text(progress ?? String(localized: "Download to this iPhone"))
+                        }
+                        .primaryCapsule(isEnabled: progress == nil)
+                    }
+                    .buttonStyle(RailButtonStyle(scale: 0.97))
+                    .disabled(progress != nil)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                }
+        } else {
+            content
         }
     }
 }

@@ -123,7 +123,7 @@ extension SessionModel {
         let race = relay == nil ? nil : DialRace(session: session)
         session.dialRace = race
         let (wire, gate) = makeWire(for: session, identity: identity, race: race)
-        let resumeSource = old?.hostID == target.hostID ? old?.sourceToResume : nil
+        let resumeSource = (old?.hostID == target.hostID ? old?.sourceToResume : nil) ?? rememberedDisplay(hostID: target.hostID)
         wire.resumeSource = resumeSource
         wire.takesOver = takesOverNextDial
         let takesOver = takesOverNextDial
