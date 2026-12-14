@@ -34,20 +34,6 @@ impl Default for Limits {
 pub type ConnectionKey = u64;
 pub type PortId = u64;
 
-/// A relay allocation: the relay's UDP address and this end's 16 byte token. The relay forwards a datagram by the token in
-/// front of it and strips it, so the token goes on every packet sent there and never arrives on one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct RelayRoute {
-    pub address: SocketAddr,
-    pub token: [u8; 16],
-}
-
-/// A relay port nobody arrived on within this is given up.
-pub const RELAY_ARRIVAL_WINDOW: Duration = Duration::from_secs(30);
-/// The relay forgets a route it has not heard from; a port in use repeats its bind this often.
-pub const RELAY_REFRESH_INTERVAL: Duration = Duration::from_secs(10);
-/// A port its connection has stopped using (it moved back to the LAN) is closed after this.
-pub const RELAY_DISUSE_LIMIT: Duration = Duration::from_secs(120);
 
 /// A datagram to send: through `via` when it is a relay port's socket, otherwise the listener's own. `key` is `None` for a
 /// bare-token bind, which belongs to no connection. The token is already in front of `bytes` where the relay needs it.
@@ -68,13 +54,11 @@ enum Source {
     Port(PortId),
 }
 
-struct RelayPort {
-    route: RelayRoute,
-    opened: Instant,
-    owner: Option<ConnectionKey>,
-    last_heard: Option<Instant>,
-    last_bound: Instant,
-}
+mod readings;
+mod relay;
+
+pub use relay::{RelayRoute, RELAY_ARRIVAL_WINDOW, RELAY_DISUSE_LIMIT, RELAY_REFRESH_INTERVAL};
+use relay::RelayPort;
 
 #[derive(Debug)]
 pub enum Event {
@@ -291,37 +275,6 @@ impl Listener {
         }
     }
 
-    /// Stream bytes queued for the connection that quiche has not taken yet: how far a sender is running ahead of the path.
-    pub fn unsent_bytes(&self, key: ConnectionKey) -> usize {
-        self.entries.get(&key).map_or(0, |entry| entry.session.unsent_bytes())
-    }
-
-    /// What quiche measures about the connection's path, once it exists.
-    pub fn path_sample(&self, key: ConnectionKey) -> Option<crate::connection::PathSample> {
-        self.entries.get(&key)?.session.connection.path_sample()
-    }
-
-    /// quiche's loss and resend counters for the connection, for a log line when it goes quiet.
-    pub fn transfer_summary(&self, key: ConnectionKey) -> Option<String> {
-        self.entries.get(&key).map(|entry| entry.session.connection.transfer_summary())
-    }
-
-    /// The peer's address on the path in use, unless that path runs through a relay, where the address is the relay's.
-    pub fn direct_peer_address(&self, key: ConnectionKey) -> Option<IpAddr> {
-        let entry = self.entries.get(&key)?;
-        let peer = entry.session.connection.path_sample()?.peer;
-        (!entry.reply_via.contains_key(&peer)).then_some(peer.ip())
-    }
-
-    /// Datagram bytes queued for the connection and not yet sent.
-    pub fn datagram_backlog_bytes(&self, key: ConnectionKey) -> usize {
-        self.entries.get(&key).map_or(0, |entry| entry.session.connection.datagram_backlog_bytes())
-    }
-
-    pub fn peer_address(&self, key: ConnectionKey) -> Option<IpAddr> {
-        self.entries.get(&key).map(|entry| entry.address)
-    }
-
     /// The next datagram to send: a bind first, then any connection's packet.
     pub fn poll_transmit(&mut self) -> Option<Transmit> {
         if let Some(bind) = self.binds.pop_front() {
@@ -354,40 +307,6 @@ impl Listener {
         Transmit { key: Some(key), via, to: packet.to, bytes, at: packet.at }
     }
 
-    /// Waits behind the relay as well: the allocation becomes one more route into the same connections. Sends the bare token
-    /// so the relay knows where this end is and the phone's first packet has somewhere to go.
-    pub fn attach_relay(&mut self, route: RelayRoute, now: Instant) -> PortId {
-        let port = self.next_port;
-        self.next_port += 1;
-        self.ports.insert(port, RelayPort { route, opened: now, owner: None, last_heard: None, last_bound: now });
-        self.bind(port);
-        port
-    }
-
-    fn bind(&mut self, port: PortId) {
-        let Some(relay) = self.ports.get(&port) else { return };
-        self.binds.push_back(Transmit { key: None, via: Some(port), to: relay.route.address, bytes: relay.route.token.to_vec(), at: Instant::now() });
-    }
-
-    fn note_arrival(&mut self, key: ConnectionKey, from: SocketAddr, via: Option<PortId>, was_known: bool, now: Instant) {
-        let Some(entry) = self.entries.get_mut(&key) else { return };
-        let Some(port_id) = via else {
-            entry.reply_via.remove(&from);
-            return;
-        };
-        entry.reply_via.insert(from, port_id);
-        let Some(port) = self.ports.get_mut(&port_id) else { return };
-        port.last_heard = Some(now);
-        if port.owner.is_some() {
-            return;
-        }
-        port.owner = Some(key);
-        if was_known {
-            let route = port.route;
-            self.events.push_back(Event::RelayAdopted { key, route });
-        }
-    }
-
     /// How long until `handle_timeout` has something to do.
     pub fn next_timeout(&self, now: Instant) -> Option<Duration> {
         let connections = self.entries.values().filter_map(|entry| entry.session.connection.timeout());
@@ -417,44 +336,6 @@ impl Listener {
                 entry.session.connection.on_timeout();
             }
             self.serve(key);
-        }
-    }
-
-    /// Keeps a port's relay route alive while its connection uses it, and closes ports nobody came to or that have fallen out of use.
-    fn tend_ports(&mut self, now: Instant) {
-        let mut close = Vec::new();
-        let mut rebind = Vec::new();
-        for (id, port) in &self.ports {
-            if port.owner.is_none() {
-                if now.saturating_duration_since(port.opened) > RELAY_ARRIVAL_WINDOW {
-                    close.push(*id);
-                }
-                continue;
-            }
-            let idle = now.saturating_duration_since(port.last_heard.unwrap_or(port.opened));
-            if idle > RELAY_DISUSE_LIMIT {
-                close.push(*id);
-            } else if idle < RELAY_REFRESH_INTERVAL * 2 && now.saturating_duration_since(port.last_bound) >= RELAY_REFRESH_INTERVAL {
-                rebind.push(*id);
-            }
-        }
-        for id in rebind {
-            if let Some(port) = self.ports.get_mut(&id) {
-                port.last_bound = now;
-            }
-            self.bind(id);
-        }
-        for id in close {
-            self.close_port(id);
-        }
-    }
-
-    fn close_port(&mut self, id: PortId) {
-        if self.ports.remove(&id).is_some() {
-            for entry in self.entries.values_mut() {
-                entry.reply_via.retain(|_, via| *via != id);
-            }
-            self.events.push_back(Event::PortClosed { port: id });
         }
     }
 

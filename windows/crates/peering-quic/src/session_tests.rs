@@ -207,15 +207,6 @@ fn a_command_overtakes_a_file_transfer_already_queued() {
 }
 
 #[test]
-fn a_picture_larger_than_a_datagram_arrives_whole_by_chunks() {
-    let mut pair = Pair::established();
-    let picture = Frame::new(MessageKind::VideoFrame, (0..20_000u32).map(|n| (n % 251) as u8).collect());
-    assert!(pair.server.send(&picture));
-    pair.pump();
-    assert_eq!(pair.client.take_frames().unwrap(), vec![picture]);
-}
-
-#[test]
 fn a_clipboard_of_many_pieces_arrives_whole_in_both_directions() {
     let mut pair = Pair::established();
     let text: Vec<u8> = (0..70_000u32).map(|n| (n % 251) as u8).collect();
@@ -257,111 +248,6 @@ fn a_stream_description_overtakes_a_large_catalogue_already_queued() {
         }
     }
     assert!(catalogues_before_it <= 1, "the description arrived after {catalogues_before_it} of 20 catalogue frames");
-}
-
-#[test]
-fn every_packet_of_a_large_picture_fits_the_smallest_path_and_the_picture_arrives_whole() {
-    let mut pair = Pair::established();
-    let picture = Frame::new(MessageKind::VideoFrame, (0..60_000u32).map(|n| (n * 13) as u8).collect());
-    pair.server.send(&picture);
-
-    let mut largest = 0;
-    for _ in 0..10_000 {
-        pair.server.write_unsent();
-        let mut moved = false;
-        while let Some(packet) = pair.server.connection.poll_send() {
-            moved = true;
-            largest = largest.max(packet.bytes.len());
-            Pair::deliver(&mut pair.client, packet);
-        }
-        while let Some(packet) = pair.client.connection.poll_send() {
-            moved = true;
-            Pair::deliver(&mut pair.server, packet);
-        }
-        if !moved {
-            break;
-        }
-    }
-    assert_eq!(pair.client.take_frames().unwrap(), vec![picture]);
-    assert!(largest <= crate::config::MAX_UDP_PAYLOAD && largest <= 1200, "a packet of {largest} bytes");
-    assert!(largest > 1_000, "the picture went as packets too small to tell anything: {largest}");
-}
-
-#[test]
-fn the_sender_measures_the_paths_bandwidth_as_the_bandwidth_based_controller_does() {
-    let mut pair = Pair::established();
-    let burst = Frame::new(MessageKind::TerminalEvent, vec![7; 48 * 1024]);
-    for _ in 0..16 {
-        pair.server.send(&burst);
-    }
-    pair.pump();
-    assert_eq!(pair.client.take_frames().unwrap().len(), 16);
-    assert!(pair.server.connection.path_sample().unwrap().bandwidth_bytes_per_second > 0);
-}
-
-#[test]
-fn the_path_a_handshake_used_is_already_validated_and_an_unknown_address_is_not() {
-    let pair = Pair::established();
-    let local: SocketAddr = CLIENT.parse().unwrap();
-    let peer: SocketAddr = SERVER.parse().unwrap();
-    assert!(pair.client.connection.is_path_validated(local, peer));
-    let elsewhere: SocketAddr = "203.0.113.7:50000".parse().unwrap();
-    assert!(!pair.client.connection.is_path_validated(local, elsewhere));
-}
-
-#[test]
-fn a_small_sound_frame_goes_as_one_datagram() {
-    let mut pair = Pair::established();
-    let sound = Frame::new(MessageKind::AudioFrame, vec![7; 300]);
-    assert!(pair.server.send(&sound));
-    pair.pump();
-    assert_eq!(pair.client.take_frames().unwrap(), vec![sound]);
-}
-
-#[test]
-fn a_stranger_cannot_have_the_host_assemble_a_large_picture_from_datagram_chunks() {
-    let mut pair = Pair::established();
-    pair.server.set_frame_limit(peering_wire::framing::UNPROVEN_PEER_FRAME_LIMIT);
-    let big = Frame::new(MessageKind::VideoFrame, vec![5; 200_000]);
-    assert!(pair.client.send(&big));
-    pair.pump();
-    assert!(pair.server.take_frames().map_or(true, |frames| frames.is_empty()), "an unproven peer's 200 KB frame was assembled");
-
-    pair.server.set_frame_limit(peering_wire::framing::MAX_FRAME_LENGTH);
-    assert!(pair.client.send(&big));
-    pair.pump();
-    assert_eq!(pair.server.take_frames().unwrap(), vec![big]);
-}
-
-#[test]
-fn a_path_ping_and_its_pong_cross_as_datagrams_and_no_stream_opens_for_them() {
-    let mut pair = Pair::established();
-    let ping = Frame::new(MessageKind::PathPing, br#"{"sequence":1}"#.to_vec());
-    let pong = Frame::new(MessageKind::PathPong, br#"{"sequence":1}"#.to_vec());
-    assert!(pair.client.send(&ping));
-    pair.pump();
-    assert_eq!(pair.server.take_frames().unwrap(), vec![ping]);
-    assert!(pair.server.send(&pong));
-    pair.pump();
-    assert_eq!(pair.client.take_frames().unwrap(), vec![pong]);
-    assert!(pair.client.connection.transfer_summary().contains("datagrams in 1, out 1"), "{}", pair.client.connection.transfer_summary());
-}
-
-#[test]
-fn one_lost_packet_of_a_picture_is_repaired_by_parity() {
-    let mut pair = Pair::established();
-    pair.server.parity_group = 4;
-    let picture = Frame::new(MessageKind::VideoFrame, (0..12_000u32).map(|n| (n % 241) as u8).collect());
-    pair.server.send(&picture);
-
-    let mut lost = 0;
-    pair.pump_with(|from_client, index| {
-        let drop = !from_client && index == 3;
-        lost += usize::from(drop);
-        drop
-    });
-    assert_eq!(lost, 1);
-    assert_eq!(pair.client.take_frames().unwrap(), vec![picture]);
 }
 
 #[test]
@@ -408,72 +294,9 @@ fn a_stream_that_is_not_one_of_the_classes_is_ignored() {
     assert_eq!(pair.server.take_frames().unwrap(), vec![]);
 }
 
-#[test]
-fn once_established_each_end_gives_the_other_spare_connection_ids_to_move_with() {
-    let mut pair = Pair::established();
-    assert_eq!(pair.client.connection.spare_ids_available(), 0, "none before the ends have looked at what arrived");
-
-    pair.client.take_frames().unwrap();
-    pair.server.take_frames().unwrap();
-    pair.pump();
-    pair.client.take_frames().unwrap();
-    pair.server.take_frames().unwrap();
-
-    assert!(pair.client.connection.spare_ids_available() > 0);
-    assert!(pair.server.connection.spare_ids_available() > 0);
-}
-
-#[test]
-fn a_measured_path_reports_its_round_trip_capacity_and_the_datagrams_still_queued() {
-    let mut pair = Pair::established();
-    assert_eq!(pair.server.connection.path_sample().map(|sample| sample.round_trip.is_zero()), Some(false));
-
-    pair.server.send(&Frame::new(MessageKind::VideoFrame, vec![3; 200_000]));
-    assert!(pair.server.connection.datagram_backlog_bytes() > 0, "queued before any packet has gone out");
-    pair.pump();
-
-    let sample = pair.server.connection.path_sample().expect("the path was measured");
-    assert!(sample.minimum_round_trip <= sample.round_trip);
-    assert!(sample.sent_bytes > 100_000, "sent {}", sample.sent_bytes);
-    assert!(sample.congestion_window_bytes > 0);
-}
-
-#[test]
-fn a_path_sample_is_none_for_a_connection_that_has_not_sent_anything() {
-    let client_material = make("phone");
-    let mut config = identity(&client_material).quic_config().unwrap();
-    let connection = Connection::connect(CLIENT.parse().unwrap(), SERVER.parse().unwrap(), &mut config).unwrap();
-    assert_eq!(connection.path_sample().map(|sample| sample.sent_bytes), Some(0));
-}
-
-#[test]
-fn a_phone_whose_key_stays_in_a_keystore_completes_the_handshake_and_the_host_verifies_its_signature() {
-    let material = make("phone");
-    let key = boring::pkey::PKey::private_key_from_pkcs8(&material.pkcs8).expect("the test key parses");
-    let mut pair = pair_with_client_signer(Arc::new(SoftwareSigner(key)), &material);
-
-    pair.pump();
-
-    assert!(pair.client.connection.is_established() && pair.server.connection.is_established());
-    assert_eq!(pair.server.connection.peer_certificate().unwrap(), material.certificate, "the host saw the keystore identity's certificate");
-}
-
-#[test]
-fn a_signature_that_does_not_verify_does_not_establish_a_connection() {
-    let material = make("phone");
-    let mut pair = pair_with_client_signer(Arc::new(CheatingSigner), &material);
-
-    pair.pump();
-
-    assert!(!pair.server.connection.is_established());
-}
-
-#[test]
-fn a_keystore_that_refuses_to_sign_does_not_establish_a_connection() {
-    let material = make("phone");
-    let mut pair = pair_with_client_signer(Arc::new(Refusing), &material);
-
-    pair.pump();
-
-    assert!(!pair.client.connection.is_established() && !pair.server.connection.is_established());
-}
+#[path = "session_tests/datagrams.rs"]
+mod datagrams;
+#[path = "session_tests/paths.rs"]
+mod paths;
+#[path = "session_tests/keystore.rs"]
+mod keystore;
