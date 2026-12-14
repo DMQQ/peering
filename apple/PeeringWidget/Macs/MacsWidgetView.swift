@@ -55,11 +55,21 @@ struct MacsWidgetView: View {
     }
 
     private func medium(_ row: MacsEntry.Row) -> some View {
-        HStack(spacing: 18) {
-            MacFigure(wallpaper: row.wallpaper, width: 128, isAsleep: row.status.isAsleep)
-            hero(row, nameSize: 21)
+        WidgetSplit(heading: WidgetHeading(
+            title: String(localized: "Mac"),
+            systemImage: "macbook",
+            trailing: row.status.date.map { $0.formatted(.relative(presentation: .named)) }
+        )) {
+            WidgetHero(figure: row.mac.name, detail: row.status.label)
+        } rows: {
+            HStack(alignment: .bottom, spacing: 10) {
+                MacFigure(wallpaper: row.wallpaper, width: 88, isAsleep: row.status.isAsleep)
+                    .frame(maxWidth: .infinity)
+                actionLink(row, compact: true)
+            }
+            .frame(maxHeight: .infinity, alignment: .bottom)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .widgetURL(MacWidgetAction(status: row.status, id: row.mac.id).url)
     }
 
     private func large(_ row: MacsEntry.Row) -> some View {
