@@ -3,21 +3,68 @@ import CoreImage
 import Foundation
 import ImageIO
 import os
+import PeeringKit
+import WidgetKit
 
 /// Each Mac's wallpaper as it last sent it, so the next connection can open on it before the Mac answers.
 enum WallpaperStore {
-    private static let log = Logger(subsystem: "pl.dmq.peering", category: "wallpaper")
+    private nonisolated static let log = Logger(subsystem: "pl.dmq.peering", category: "wallpaper")
 
     static func save(_ jpeg: Data, hostID: String) {
         let url = fileURL(hostID: hostID)
-        Task { @MainActor in prepared[hostID] = nil }
         DispatchQueue.global(qos: .utility).async {
+            // A Mac sends its wallpaper on every connection. An unchanged one keeps its prepared copy: dropping it left the next connecting screen on black until the picture was decoded again.
+            guard (try? Data(contentsOf: url)) != jpeg else { return }
             do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
+            Task { @MainActor in
+                prepared[hostID] = nil
+                await prepareAhead(hostID: hostID)
+            }
+            if shareWithWidgets(jpeg, hostID: hostID) { reloadMacWidgets() }
         }
     }
 
-    /// Prepared ahead, when a Mac's row appears, so the connecting screen opens with its picture rather than on black
-    /// while it is decoded.
+    /// Copies wallpapers kept before the widgets drew them, once for each Mac.
+    static func shareSavedWithWidgets(hostIDs: [String]) {
+        let missing = hostIDs.compactMap { hostID -> (hostID: String, source: URL)? in
+            guard let target = WidgetWallpaper.fileURL(hostID: hostID), !FileManager.default.fileExists(atPath: target.path()) else { return nil }
+            return (hostID, fileURL(hostID: hostID))
+        }
+        guard !missing.isEmpty else { return }
+        DispatchQueue.global(qos: .utility).async {
+            var sharedAny = false
+            for item in missing {
+                guard let jpeg = try? Data(contentsOf: item.source) else { continue }
+                sharedAny = shareWithWidgets(jpeg, hostID: item.hostID) || sharedAny
+            }
+            if sharedAny { reloadMacWidgets() }
+        }
+    }
+
+    /// The widgets cannot read this app's caches, so each wallpaper is also kept small in the app group.
+    private nonisolated static func shareWithWidgets(_ jpeg: Data, hostID: String) -> Bool {
+        guard let target = WidgetWallpaper.fileURL(hostID: hostID) else { return false }
+        guard let small = ImageDownsampling.jpeg(from: jpeg, maxPixels: WidgetWallpaper.maxPixels) else {
+            log.error("a Mac's wallpaper could not be shrunk for the widgets")
+            return false
+        }
+        do {
+            try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try small.write(to: target, options: .atomic)
+            return true
+        } catch {
+            log.error("could not share a Mac's wallpaper with the widgets: \(error)")
+            return false
+        }
+    }
+
+    private nonisolated static func reloadMacWidgets() {
+        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
+        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringMacStatus")
+    }
+
+    /// Prepared ahead, at launch for the Mac used last and when a Mac's row appears, so the connecting screen opens
+    /// with its picture rather than on black while it is decoded.
     @MainActor private static var prepared: [String: Prepared] = [:]
 
     @MainActor static func cached(hostID: String) -> Prepared? { prepared[hostID] }

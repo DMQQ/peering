@@ -25,6 +25,8 @@
 		AF0100000000000000000000 /* AgentChatSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000AA /* AgentChatSnapshot.swift */; };
 		B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
 		B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */; };
+		C8D5E2F3A41B5C6D7E8F9A01 /* WidgetWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */; };
+		C8D5E2F3A41B5C6D7E8F9A02 /* WidgetWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */; };
 		BB1F692B39A6A762AEAD4567 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7885FA979AEF3E8D6828D066 /* Foundation.framework */; };
 		C2B2281E306093ED008FB38C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = E1A00002305B000100ABF943 /* Sparkle */; };
 		C2C039EF30574AB600ABF943 /* RemoteCore in Frameworks */ = {isa = PBXBuildFile; productRef = C2C039EC30574AB600ABF943 /* RemoteCore */; };
@@ -141,6 +143,7 @@
 		AD0000000000000000000000 /* AgentChatActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChatActivityAttributes.swift; sourceTree = "<group>"; };
 		AE0000000000000000000000 /* HostKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostKey.swift; sourceTree = "<group>"; };
 		B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownMacState.swift; sourceTree = "<group>"; };
+		C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetWallpaper.swift; sourceTree = "<group>"; };
 		C2C039BF30574AB400ABF943 /* Peering.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Peering.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C2C039CE30574AB600ABF943 /* PeeringTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeeringTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C2C039D830574AB600ABF943 /* PeeringUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeeringUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -369,6 +372,7 @@
 				AD0000000000000000000000 /* AgentChatActivityAttributes.swift */,
 				AE0000000000000000000000 /* HostKey.swift */,
 				B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */,
+				C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -770,6 +774,7 @@
 				AD0100000000000000000000 /* AgentChatActivityAttributes.swift in Sources */,
 				AE0100000000000000000000 /* HostKey.swift in Sources */,
 				B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */,
+				C8D5E2F3A41B5C6D7E8F9A01 /* WidgetWallpaper.swift in Sources */,
 				C2C03B16305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00001000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00001000000000000000AA /* AgentChatSnapshot.swift in Sources */,
@@ -808,6 +813,7 @@
 				AD0200000000000000000000 /* AgentChatActivityAttributes.swift in Sources */,
 				AE0200000000000000000000 /* HostKey.swift in Sources */,
 				B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */,
+				C8D5E2F3A41B5C6D7E8F9A02 /* WidgetWallpaper.swift in Sources */,
 				C2C03B15305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00002000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00002000000000000000AA /* AgentChatSnapshot.swift in Sources */,

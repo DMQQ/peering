@@ -54,6 +54,13 @@ extension SessionModel {
             )
         }
         WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
+        WallpaperStore.shareSavedWithWidgets(hostIDs: pairedHostIDs)
+    }
+
+    /// A launch that puts the last Mac back, a widget or a link connects before any row has appeared to prepare its picture.
+    func prepareRecentMacWallpaper() {
+        guard let recent = RelayRemainingAskPolicy.macToAsk(paired: pairedHostIDs, lastConnected: lastConnectedAt) else { return }
+        Task { await WallpaperStore.prepareAhead(hostID: recent) }
     }
 
     /// Stores what was learned about each Mac for the widget, publishing only when something changed.
