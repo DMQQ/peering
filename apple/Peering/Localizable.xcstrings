@@ -123200,130 +123200,130 @@
         }
       }
     },
-    "Away from home? Use Tailscale." : {
+    "Prefer your own network? Use Tailscale." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Away from home? Use Tailscale."
+            "value" : "Prefer your own network? Use Tailscale."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unterwegs? Nutze Tailscale."
+            "value" : "Lieber dein eigenes Netzwerk? Nutze Tailscale."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Fuera de casa? Usa Tailscale."
+            "value" : "¿Prefieres tu propia red? Usa Tailscale."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loin de chez vous ? Utilisez Tailscale."
+            "value" : "Vous préférez votre propre réseau ? Utilisez Tailscale."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuori casa? Usa Tailscale."
+            "value" : "Preferisci la tua rete? Usa Tailscale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "外出先では Tailscale を使えます。"
+            "value" : "自分のネットワークを使いたいなら Tailscale"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "외출 중이라면 Tailscale을 사용하세요."
+            "value" : "내 네트워크를 쓰고 싶다면 Tailscale"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fora de casa? Use o Tailscale."
+            "value" : "Prefere a sua própria rede? Use o Tailscale."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не дома? Используйте Tailscale."
+            "value" : "Хотите свою сеть? Используйте Tailscale."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不在家？使用 Tailscale。"
+            "value" : "想用自己的网络？使用 Tailscale。"
           }
         }
       }
     },
-    "Install Tailscale on your Mac and your iPhone and sign in with your own account. Peering connects through it for free, with no relay time used." : {
+    "Peering already reaches your Mac from anywhere through its relay. If you would rather not use it, install Tailscale on your Mac and your iPhone and sign in with your own account. It is free and uses no relay time." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install Tailscale on your Mac and your iPhone and sign in with your own account. Peering connects through it for free, with no relay time used."
+            "value" : "Peering already reaches your Mac from anywhere through its relay. If you would rather not use it, install Tailscale on your Mac and your iPhone and sign in with your own account. It is free and uses no relay time."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installiere Tailscale auf deinem Mac und deinem iPhone und melde dich mit deinem eigenen Konto an. Peering verbindet sich darüber kostenlos, ohne Relay-Zeit zu verbrauchen."
+            "value" : "Peering erreicht deinen Mac schon jetzt von überall über sein Relay. Wenn du es lieber nicht nutzen möchtest, installiere Tailscale auf deinem Mac und deinem iPhone und melde dich mit deinem eigenen Konto an. Es ist kostenlos und verbraucht keine Relay-Zeit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instala Tailscale en tu Mac y en tu iPhone e inicia sesión con tu propia cuenta. Peering se conecta a través de él gratis, sin gastar tiempo de relé."
+            "value" : "Peering ya llega a tu Mac desde cualquier lugar a través de su relé. Si prefieres no usarlo, instala Tailscale en tu Mac y en tu iPhone e inicia sesión con tu propia cuenta. Es gratis y no gasta tiempo de relé."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installez Tailscale sur votre Mac et votre iPhone et connectez-vous avec votre propre compte. Peering s’y connecte gratuitement, sans consommer de temps de relais."
+            "value" : "Peering atteint déjà votre Mac de partout grâce à son relais. Si vous préférez ne pas l’utiliser, installez Tailscale sur votre Mac et votre iPhone et connectez-vous avec votre propre compte. C’est gratuit et cela ne consomme pas de temps de relais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installa Tailscale sul tuo Mac e sul tuo iPhone e accedi con il tuo account. Peering si collega tramite Tailscale gratis, senza consumare tempo di relay."
+            "value" : "Peering raggiunge già il tuo Mac da ovunque tramite il suo relay. Se preferisci non usarlo, installa Tailscale sul tuo Mac e sul tuo iPhone e accedi con il tuo account. È gratis e non consuma tempo di relay."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacとiPhoneにTailscaleをインストールし、ご自身のアカウントでサインインしてください。Peeringは無料でそれを通じて接続し、リレー時間を使いません。"
+            "value" : "Peeringはすでにリレー経由でどこからでもMacに接続できます。リレーを使いたくない場合は、MacとiPhoneにTailscaleをインストールし、ご自身のアカウントでサインインしてください。無料で、リレー時間も使いません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac과 iPhone에 Tailscale을 설치하고 본인 계정으로 로그인하세요. Peering이 이를 통해 무료로 연결되며 릴레이 시간을 쓰지 않습니다."
+            "value" : "Peering은 이미 릴레이를 통해 어디서든 Mac에 연결됩니다. 릴레이를 쓰고 싶지 않다면 Mac과 iPhone에 Tailscale을 설치하고 본인 계정으로 로그인하세요. 무료이며 릴레이 시간을 쓰지 않습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instale o Tailscale no seu Mac e no seu iPhone e entre com a sua própria conta. O Peering se conecta por ele de graça, sem gastar tempo de relay."
+            "value" : "O Peering já alcança o seu Mac de qualquer lugar pelo relay. Se preferir não usá-lo, instale o Tailscale no seu Mac e no seu iPhone e entre com a sua própria conta. É grátis e não gasta tempo de relay."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установите Tailscale на Mac и iPhone и войдите в свой аккаунт. Peering подключается через него бесплатно, не расходуя время ретранслятора."
+            "value" : "Peering уже подключается к вашему Mac откуда угодно через свой ретранслятор. Если не хотите им пользоваться, установите Tailscale на Mac и iPhone и войдите в свой аккаунт. Это бесплатно и не расходует время ретранслятора."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Mac 和 iPhone 上安装 Tailscale，并使用你自己的账号登录。Peering 通过它免费连接，不消耗中继时间。"
+            "value" : "Peering 已经可以通过中继从任何地方连接你的 Mac。如果你不想使用中继，可以在 Mac 和 iPhone 上安装 Tailscale，并用你自己的账号登录。它免费，也不消耗中继时间。"
           }
         }
       }

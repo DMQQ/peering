@@ -23,16 +23,8 @@ extension OnboardingView {
         ),
         Page(
             content: .feature(icon: "point.3.connected.trianglepath.dotted"),
-            title: String(localized: "Away from home? Use Tailscale"),
-            body: String(localized: """
-                Install Tailscale on your Mac and on your iPhone, then sign in with your own \
-                account. Peering connects through your private network, and it is free.
-                """)
-        ),
-        Page(
-            content: .feature(icon: "point.3.connected.trianglepath.dotted"),
-            title: String(localized: "Away from home? Use Tailscale."),
-            body: String(localized: "Install Tailscale on your Mac and your iPhone and sign in with your own account. Peering connects through it for free, with no relay time used.")
+            title: String(localized: "Prefer your own network? Use Tailscale."),
+            body: String(localized: "Peering already reaches your Mac from anywhere through its relay. If you would rather not use it, install Tailscale on your Mac and your iPhone and sign in with your own account. It is free and uses no relay time.")
         ),
         // Just before the plans: installing the Mac half is the step people missed most, so it is the last thing they read before the offer.
         Page(
