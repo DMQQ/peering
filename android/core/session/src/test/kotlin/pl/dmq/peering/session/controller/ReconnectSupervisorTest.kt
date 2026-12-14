@@ -63,7 +63,7 @@ class ReconnectSupervisorTest {
     }
 
     @Test
-    fun aWaitReportsWhenItEndsAndClearsItAfterwards() = runTest {
+    fun aWaitReportsWhenItEnds() = runTest {
         nowSeconds = 12.0
         val supervisor = ReconnectSupervisor(clock)
         var reported: Double? = null
@@ -71,12 +71,6 @@ class ReconnectSupervisorTest {
         runCurrent()
 
         assertEquals(20.0, reported!!, 0.0)
-        assertEquals(20.0, supervisor.nextAttemptAtSeconds!!, 0.0)
-
-        supervisor.retryNow()
-        runCurrent()
-
-        assertNull(supervisor.nextAttemptAtSeconds)
     }
 
     @Test

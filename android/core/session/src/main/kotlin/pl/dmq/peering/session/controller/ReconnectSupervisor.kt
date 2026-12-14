@@ -21,11 +21,6 @@ internal class ReconnectSupervisor(private val clock: Clock) {
     private val retryRequests = Channel<Unit>(Channel.CONFLATED)
     private var windowStartedAt: Double? = null
 
-    /** When the wait now running ends, in the clock's monotonic seconds, or null between waits. */
-    @Volatile
-    var nextAttemptAtSeconds: Double? = null
-        private set
-
     /** Attempts made since the ladder last restarted. */
     var attempt: Int = 0
         private set
@@ -43,13 +38,8 @@ internal class ReconnectSupervisor(private val clock: Clock) {
         networkChanges.tryReceive()
         retryRequests.tryReceive()
         val dueAt = clock.monotonicSeconds() + step.toDouble(DurationUnit.SECONDS)
-        nextAttemptAtSeconds = dueAt
         onScheduled(dueAt)
-        try {
-            withTimeoutOrNull(step) { select<Unit> { networkChanges.onReceive {}; retryRequests.onReceive {} } }
-        } finally {
-            nextAttemptAtSeconds = null
-        }
+        withTimeoutOrNull(step) { select<Unit> { networkChanges.onReceive {}; retryRequests.onReceive {} } }
     }
 
     /** Ends the wait that is running, so the next attempt starts now. Does nothing between waits. */

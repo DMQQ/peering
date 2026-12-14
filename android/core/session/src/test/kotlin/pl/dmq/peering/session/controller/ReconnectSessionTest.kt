@@ -73,6 +73,24 @@ class ReconnectSessionTest {
     }
 
     @Test
+    fun endingTheSessionDuringAWaitClearsTheCountdown() = runTest {
+        val mac = ScriptedMac()
+        val rig = lanRig(mac)
+        rig.controller.connect()
+        settle()
+        mac.answersPings = false
+        rig.reachable = false
+        advanceTimeBy(7_000)
+        runCurrent()
+        assertTrue(rig.controller.state.value.nextAttemptAtSeconds != null)
+
+        rig.controller.disconnect()
+        runCurrent()
+
+        assertEquals(null, rig.controller.state.value.nextAttemptAtSeconds)
+    }
+
+    @Test
     fun aConnectionWhoseHandshakeIsStillRunningIsPublishedAsHandshaking() = runTest {
         val mac = ScriptedMac()
         mac.silentOn = MessageKind.ClientHello

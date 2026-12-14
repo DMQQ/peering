@@ -59,10 +59,7 @@ class QuicControlTransport private constructor(
     /** The link's measurements, for the session to adapt to and report. */
     fun pathSample(): PathSample? = link.pathSample()
 
-    /**
-     * Moves the connection onto a socket on the phone's new network, keeping the session, its streams and its keys. A network
-     * with no usable socket is not a failure of the session: the connection carries on where it was.
-     */
+    /** What to call when the path a move went onto validates. */
     @Volatile
     private var pathValidated: (() -> Unit)? = null
 
@@ -72,6 +69,10 @@ class QuicControlTransport private constructor(
         pathValidated = listener
     }
 
+    /**
+     * Moves the connection onto a socket on the phone's new network, keeping the session, its streams and its keys. A network
+     * with no usable socket is not a failure of the session: the connection carries on where it was.
+     */
     override fun followNetwork(): Boolean {
         val open = newSocket ?: return false
         val channel = try {

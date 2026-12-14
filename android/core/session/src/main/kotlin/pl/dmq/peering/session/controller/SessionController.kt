@@ -244,8 +244,11 @@ class SessionController(
             val step = reconnect.nextStep() ?: return fail(SessionFailure.ConnectionLost)
             update { it.copy(phase = SessionPhase.Reconnecting(reconnect.attempt)) }
             refreshRecovery()
-            reconnect.waitFor(step) { due -> update { it.copy(nextAttemptAtSeconds = due) } }
-            update { it.copy(nextAttemptAtSeconds = null) }
+            try {
+                reconnect.waitFor(step) { due -> update { it.copy(nextAttemptAtSeconds = due) } }
+            } finally {
+                update { it.copy(nextAttemptAtSeconds = null) }
+            }
         }
     }
 
