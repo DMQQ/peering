@@ -28,6 +28,7 @@ struct SessionSurface: View {
     @State var canvasSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
     @State var lastJoystickInput: MonotonicStamp?
+    @State var isJoystickTouched = false
     @State var macPointerMoves = 0
     @State var showsConnectingSequence = false
     @State var framesAtSequenceStart: Int?
@@ -53,8 +54,7 @@ struct SessionSurface: View {
     /// How far the picture is moved up for the open keyboard, given back when it closes.
     @State var keyboardLiftApplied: CGFloat = 0
     @Namespace var floatingSurface
-    @State var statusBarExpanded = true
-    @State var openedStatusBarForReadySession = false
+    @State var statusBarExpanded = false
     @State var collapsedBarWidth: CGFloat = 0
     @State var applicationDockIsUp = true
     /// How far the system keyboard reaches up from the bottom of the screen, 0 when none is showing (a hardware keyboard shows none).
@@ -194,17 +194,6 @@ struct SessionSurface: View {
         .onChange(of: deviceIsLandscape) { _, isLandscape in
             model.refreshMosaicForViewport()
             model.send(.reportDeviceOrientation(isLandscape: isLandscape))
-        }
-        // Here, not on the pill, which is rebuilt per orientation. Remembered per ready session, since a task also restarts when the screen reappears.
-        .task(id: model.phase) {
-            guard model.phase == .ready else {
-                // Only a connection that has never been ready re-arms it: a drop and its redial (a network change, a move to the LAN) is the same session, and opening the pill each time reads as the app announcing every switch.
-                if model.activeSession?.hasBeenReady != true { openedStatusBarForReadySession = false }
-                return
-            }
-            guard !openedStatusBarForReadySession else { return }
-            openedStatusBarForReadySession = true
-            expandStatusBar()
         }
         .onChange(of: openPanel) { previous, panel in
             if panel == nil { chromeFrames[.panel] = nil }

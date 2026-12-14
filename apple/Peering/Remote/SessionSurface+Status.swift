@@ -59,6 +59,31 @@ extension SessionSurface {
         .reportChromeFrame(.statusBar, into: $chromeFrames))
     }
 
+    /// The closed pill's second line: what is on screen, the path, and the opt-in figures. Kept whole and slid by ``Ticker`` when it is wider than the pill, where squeezing it wrapped the chip and cut the figures.
+    private var pillDetailLine: some View {
+        HStack(spacing: 6) {
+            // A Mac being put back has no source to name; leaving the last window's title up described a session no longer there.
+            if isReconnectingToMac {
+                Text("Reconnecting…")
+                    .font(.caption2)
+                    .foregroundStyle(ColorPalette.caution)
+            } else if let slowLabel = slowConnectionLabel {
+                Text(slowLabel)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(ColorPalette.caution)
+            } else if let sourceTitle = model.activeSourceTitle {
+                Text(sourceTitle)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    // A window's title is unbounded, and the figures after it should come round in a few seconds.
+                    .frame(maxWidth: 220, alignment: .leading)
+            }
+            connectionPathChip
+            statsReadout
+        }
+        .lineLimit(1)
+    }
+
     func statusPill(availableWidth: CGFloat) -> some View {
         // A `ZStack`, not a `Group`: a `Group` is transparent, so glass, clip and corner were a shape per state and flipping the branch cross-faded two shapes instead of growing one. Top-aligned because both states are briefly present and the pill should only grow downwards.
         ZStack(alignment: .top) {
@@ -120,39 +145,20 @@ extension SessionSurface {
                                 .font(.caption.weight(.semibold))
                                 .lineLimit(1)
 
-                        HStack(spacing: 6) {
-                            // A Mac being put back has no source to name; leaving the last window's title up described a session no longer there.
-                            if isReconnectingToMac {
-                                Text("Reconnecting…")
-                                    .font(.caption2)
-                                    .foregroundStyle(ColorPalette.caution)
-                                    .lineLimit(1)
-                            } else if let slowLabel = slowConnectionLabel {
-                                Text(slowLabel)
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(ColorPalette.caution)
-                                    .lineLimit(1)
-                            } else if let sourceTitle = model.activeSourceTitle {
-                                Text(sourceTitle)
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    // The name yields and the control does not: a window's title is unbounded, and laid out as equals it squeezed the way back out of the mosaic to nothing.
-                                    .layoutPriority(0)
-                            }
-                            connectionPathChip
-                            statsReadout
-                        }
+                        Ticker(content: AnyView(pillDetailLine))
                         }
                     }
 
                     Spacer(minLength: 0)
+                    // Drawn as a button, not made one: the whole pill is the target.
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 30, height: 30)
+                        .background(ColorPalette.ink.opacity(0.12), in: Circle())
                 }
                 .padding(.leading, 16)
-                .padding(.trailing, 20)
+                .padding(.trailing, 13)
                 .padding(.vertical, 8)
                 // A fixed size: a pill that resized itself to the window's title would move the picture under a finger aiming at it, and a short title made it a small button.
                 .frame(maxWidth: .infinity, alignment: .leading)
