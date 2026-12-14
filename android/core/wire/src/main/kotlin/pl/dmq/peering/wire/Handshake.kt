@@ -16,6 +16,10 @@ data class ClientHello(
     val clientPlatform: String? = null,
     /** Codec names this phone decodes, best first. Absent means the phone decodes both. */
     val videoCodecs: List<String>? = null,
+    /** Whether this phone reads [MessageKind.Wallpaper]. Absent means no: an older build fails on a kind it does not know. */
+    val readsWallpaper: Boolean? = null,
+    /** Whether this phone reads [MessageKind.FileOffer]. Absent means no. */
+    val acceptsFileOffers: Boolean? = null,
 ) {
     companion object {
         /** The host skips pairing for a pinned key unless the phone says it lost the pin for this Mac. */
@@ -33,6 +37,20 @@ data class ServerHello(
     val pushesTerminalAlertsWhileConnected: Boolean? = null,
     val agentChatAgents: List<String>? = null,
     val hostPlatform: String? = null,
+    /** Whether the host reads pointer movement from a direct datagram. Absent means no. */
+    val supportsDirectInput: Boolean? = null,
+    /** Whether the host answers a phone that asked for streams with streams. Absent means no. */
+    val supportsStreams: Boolean? = null,
+    /** Whether the host answers [MessageKind.PathPing] on a QUIC session. Absent means no: an older host cannot read the kind. */
+    val answersPathPings: Boolean? = null,
+    /** Whether the host reads the phone's own [MessageKind.DirectCandidates] on a QUIC session. Absent means no. */
+    val acceptsClientCandidates: Boolean? = null,
+    /** The host app's short version, so a report says which build was on the other end. Absent from an older host. */
+    val hostAppVersion: String? = null,
+    /** The host app's build number. Absent as [hostAppVersion]. */
+    val hostAppBuild: String? = null,
+    /** The host's operating system version. Absent as [hostAppVersion]. */
+    val hostSystemVersion: String? = null,
 )
 
 @Serializable

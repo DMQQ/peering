@@ -24,6 +24,8 @@ internal object HandshakeFrames {
             resumeSource = config.resumeSource.takeIf { knowsHost },
             clientPlatform = config.clientPlatform,
             videoCodecs = config.videoCodecs,
+            readsWallpaper = true.takeIf { config.readsWallpaper },
+            acceptsFileOffers = true.takeIf { config.acceptsFileOffers },
         ),
     )
 
