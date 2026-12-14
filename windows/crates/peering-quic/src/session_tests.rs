@@ -319,6 +319,20 @@ fn a_small_sound_frame_goes_as_one_datagram() {
 }
 
 #[test]
+fn a_path_ping_and_its_pong_cross_as_datagrams_and_no_stream_opens_for_them() {
+    let mut pair = Pair::established();
+    let ping = Frame::new(MessageKind::PathPing, br#"{"sequence":1}"#.to_vec());
+    let pong = Frame::new(MessageKind::PathPong, br#"{"sequence":1}"#.to_vec());
+    assert!(pair.client.send(&ping));
+    pair.pump();
+    assert_eq!(pair.server.take_frames().unwrap(), vec![ping]);
+    assert!(pair.server.send(&pong));
+    pair.pump();
+    assert_eq!(pair.client.take_frames().unwrap(), vec![pong]);
+    assert!(pair.client.connection.transfer_summary().contains("datagrams in 1, out 1"), "{}", pair.client.connection.transfer_summary());
+}
+
+#[test]
 fn one_lost_packet_of_a_picture_is_repaired_by_parity() {
     let mut pair = Pair::established();
     pair.server.parity_group = 4;

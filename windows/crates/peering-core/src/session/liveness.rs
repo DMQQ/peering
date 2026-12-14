@@ -125,6 +125,11 @@ pub fn pong_for(ping: &Frame) -> Frame {
     Frame::new(MessageKind::Pong, ping.payload.clone())
 }
 
+/// The answer to a datagram path ping: the same payload, back as a datagram.
+pub fn path_pong_for(ping: &Frame) -> Frame {
+    Frame::new(MessageKind::PathPong, ping.payload.clone())
+}
+
 #[cfg(test)]
 #[path = "liveness_tests.rs"]
 mod tests;

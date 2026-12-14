@@ -490,6 +490,35 @@ fn a_phone_that_changes_network_stays_on_its_connection_and_is_answered_at_its_n
 }
 
 #[test]
+fn a_move_sends_a_packet_at_once_without_waiting_for_anything_to_say() {
+    let (mut listener, _) = listener_with(Limits::default());
+    let now = Instant::now();
+    let mut phone = client_at("10.0.22.2:40000");
+    exchange(&mut listener, &mut [&mut phone], now);
+    let key = first_established(&listener.drain_events()).unwrap().0;
+    listener.attach(key);
+    settle(&mut listener, &mut phone, now);
+    assert!(phone.session.connection.poll_send().is_none(), "nothing is queued before the move");
+
+    phone.session.connection.migrate_source("192.168.7.31:41000".parse().unwrap()).unwrap();
+    assert!(phone.session.connection.poll_send().is_some(), "the move asks for an acknowledgement on the new path");
+}
+
+#[test]
+fn a_connection_reports_its_loss_and_resend_counters_for_a_log_line() {
+    let (mut listener, _) = listener_with(Limits::default());
+    let now = Instant::now();
+    let mut phone = client_at("10.0.23.2:40000");
+    exchange(&mut listener, &mut [&mut phone], now);
+    let key = first_established(&listener.drain_events()).unwrap().0;
+    let summary = listener.transfer_summary(key).expect("the connection is there");
+    for part in ["packets in", "lost", "spurious", "resent", "datagrams in", "paths 1"] {
+        assert!(summary.contains(part), "{part} missing from {summary}");
+    }
+    assert_eq!(listener.transfer_summary(key + 100), None);
+}
+
+#[test]
 fn a_phone_can_move_as_many_times_as_the_host_issued_ids_and_then_is_refused_cleanly() {
     let (mut listener, _) = listener_with(Limits::default());
     let now = Instant::now();

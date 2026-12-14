@@ -13,6 +13,8 @@ fn knows_every_kind_the_iphone_sends_over_quic() {
         (0x27, MessageKind::ControlPipe),
         (0x28, MessageKind::Stream),
         (0x29, MessageKind::Goodbye),
+        (0x2B, MessageKind::PathPing),
+        (0x2C, MessageKind::PathPong),
     ] {
         assert_eq!(MessageKind::from_byte(byte), Some(kind));
         assert_eq!(kind as u8, byte);

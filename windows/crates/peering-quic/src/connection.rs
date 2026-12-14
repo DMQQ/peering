@@ -262,7 +262,11 @@ impl Connection {
                 quiche::PathEvent::Validated(local, peer) => events.push(PathEvent::Validated { local, peer }),
                 quiche::PathEvent::FailedValidation(local, peer) => events.push(PathEvent::FailedValidation { local, peer }),
                 quiche::PathEvent::Closed(local, peer) => events.push(PathEvent::Closed { local, peer }),
-                quiche::PathEvent::PeerMigrated(local, peer) => events.push(PathEvent::PeerMigrated { local, peer }),
+                quiche::PathEvent::PeerMigrated(local, peer) => {
+                    // The end that is followed asks too, so its losses in the switch show as quickly as the mover's.
+                    self.ask_for_acknowledgement();
+                    events.push(PathEvent::PeerMigrated { local, peer });
+                }
                 // The peer reusing an id on a second path is not something Peering acts on.
                 quiche::PathEvent::ReusedSourceConnectionId(..) => {}
             }
@@ -283,7 +287,35 @@ impl Connection {
 
     /// Moves sending to a path, validated or not. Client only.
     pub fn migrate(&mut self, local: SocketAddr, peer: SocketAddr) -> Result<(), quiche::Error> {
-        self.inner.migrate(local, peer).map(|_| ())
+        self.inner.migrate(local, peer)?;
+        self.ask_for_acknowledgement();
+        Ok(())
+    }
+
+    /// An ack-eliciting packet at once, so the peer's acknowledgement shows within one round trip what a path switch lost,
+    /// instead of after a retransmit timeout. Nothing to send before the handshake is done.
+    fn ask_for_acknowledgement(&mut self) {
+        if self.inner.is_established() {
+            let _ = self.inner.send_ack_eliciting();
+        }
+    }
+
+    /// quiche's counters for the whole connection, for a log line when the control channel goes quiet: a ping that went
+    /// missing over a route that carried everything else shows here as losses or resends.
+    pub fn transfer_summary(&self) -> String {
+        let stats = self.inner.stats();
+        format!(
+            "packets in {}, out {}, lost {} ({} spurious), resent {} with {} B of stream data, datagrams in {}, out {}, paths {}",
+            stats.recv,
+            stats.sent,
+            stats.lost,
+            stats.spurious_lost,
+            stats.retrans,
+            stats.stream_retrans_bytes,
+            stats.dgram_recv,
+            stats.dgram_sent,
+            stats.paths_count,
+        )
     }
 
     /// Moves sending to a new local address, keeping the peer's. For a phone that changed network.

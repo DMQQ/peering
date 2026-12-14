@@ -303,6 +303,11 @@ impl Listener {
         self.entries.get(&key)?.session.connection.path_sample()
     }
 
+    /// quiche's loss and resend counters for the connection, for a log line when it goes quiet.
+    pub fn transfer_summary(&self, key: ConnectionKey) -> Option<String> {
+        self.entries.get(&key).map(|entry| entry.session.connection.transfer_summary())
+    }
+
     /// Datagram bytes queued for the connection and not yet sent.
     pub fn datagram_backlog_bytes(&self, key: ConnectionKey) -> usize {
         self.entries.get(&key).map_or(0, |entry| entry.session.connection.datagram_backlog_bytes())

@@ -119,6 +119,13 @@ fn the_hello_carries_the_host_app_build_and_system_version() {
 }
 
 #[test]
+fn the_hello_says_the_host_answers_path_pings() {
+    let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    let server = server_hello_of(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, "")));
+    assert_eq!(server.answers_path_pings, Some(true));
+}
+
+#[test]
 fn the_hello_before_pairing_names_the_build_too() {
     let mut session = unpaired();
     let server = server_hello_of(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, "")));

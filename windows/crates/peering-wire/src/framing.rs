@@ -49,6 +49,11 @@ pub enum MessageKind {
     ControlPipe = 0x27,
     Stream = 0x28,
     Goodbye = 0x29,
+    /// A ping on the datagram path, not a stream: its answer proves the route both ways whatever a stream is waiting on.
+    /// Payload as `Ping`. Sent only to a host that set `ServerHello::answers_path_pings`.
+    PathPing = 0x2B,
+    /// The answer to `PathPing`, carrying its payload back, also as a datagram.
+    PathPong = 0x2C,
 }
 
 impl MessageKind {
@@ -95,6 +100,8 @@ impl MessageKind {
             0x27 => ControlPipe,
             0x28 => Stream,
             0x29 => Goodbye,
+            0x2B => PathPing,
+            0x2C => PathPong,
             _ => return None,
         })
     }

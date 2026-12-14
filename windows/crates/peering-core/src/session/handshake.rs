@@ -214,6 +214,7 @@ impl HostSession {
             host_app_version: self.config.build.app_version.clone(),
             host_app_build: self.config.build.app_build.clone(),
             host_system_version: self.config.build.system_version.clone(),
+            answers_path_pings: Some(true),
             ..ServerHello::default()
         }
     }

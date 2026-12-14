@@ -8,7 +8,7 @@ use peering_wire::source::CaptureSource;
 
 use super::actions::CloseReason;
 use super::handshake::MAX_CONTROL_PAYLOAD;
-use super::liveness::pong_for;
+use super::liveness::{path_pong_for, pong_for};
 use crate::ports::input::{InputSink, TransformSnapshot};
 
 /// The most a command put back together from chunks may be.
@@ -86,6 +86,7 @@ pub fn on_ready_frame(frame: &Frame, ctx: &mut DispatchContext<'_>) -> ReadyOutc
             Err(reason) => ReadyOutcome::Close(reason),
         },
         MessageKind::Ping => ReadyOutcome::Reply(pong_for(frame)),
+        MessageKind::PathPing => ReadyOutcome::Reply(path_pong_for(frame)),
         MessageKind::Goodbye => ReadyOutcome::PeerLeft,
         other => ReadyOutcome::Unhandled(other),
     }

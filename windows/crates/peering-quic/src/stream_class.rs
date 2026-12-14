@@ -46,10 +46,14 @@ impl StreamClass {
     }
 
     /// Where a frame goes: a stream, or `None` for the kinds that travel as datagrams (picture, sound, direct pointer
-    /// input), which are never retransmitted.
+    /// input, path pings), which are never retransmitted.
     pub fn of(frame: &Frame) -> Option<Self> {
         match frame.kind {
-            MessageKind::VideoFrame | MessageKind::AudioFrame | MessageKind::DirectCommand => None,
+            MessageKind::VideoFrame
+            | MessageKind::AudioFrame
+            | MessageKind::DirectCommand
+            | MessageKind::PathPing
+            | MessageKind::PathPong => None,
             // A clipboard arrives here already in pieces. As datagrams each piece would be split again, and the receiver
             // refuses a chunk of a chunk, so any clipboard over one piece (16 KB) was lost.
             MessageKind::VideoChunk => match chunks::inner_kind(frame) {
@@ -124,7 +128,7 @@ mod tests {
 
     #[test]
     fn picture_sound_and_direct_input_never_ride_a_stream() {
-        for kind in [MessageKind::VideoFrame, MessageKind::AudioFrame, MessageKind::DirectCommand] {
+        for kind in [MessageKind::VideoFrame, MessageKind::AudioFrame, MessageKind::DirectCommand, MessageKind::PathPing, MessageKind::PathPong] {
             assert_eq!(StreamClass::of(&Frame::empty(kind)), None, "{kind:?}");
         }
     }

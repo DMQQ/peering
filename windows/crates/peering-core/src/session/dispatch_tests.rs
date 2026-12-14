@@ -207,6 +207,15 @@ fn a_ping_is_answered_with_a_pong_echoing_its_payload() {
 }
 
 #[test]
+fn a_path_ping_is_answered_with_a_path_pong_echoing_its_payload() {
+    let mut input = RecordingInput::default();
+    let mut source = RecordingSource::default();
+    let mut ctx = DispatchContext { observe_mode: false, transform: transform(), input: &mut input, source: &mut source };
+    let ping = Frame::new(MessageKind::PathPing, b"{\"sequence\":3}".to_vec());
+    assert_eq!(on_ready_frame(&ping, &mut ctx), ReadyOutcome::Reply(Frame::new(MessageKind::PathPong, b"{\"sequence\":3}".to_vec())));
+}
+
+#[test]
 fn other_kinds_are_left_unhandled_rather_than_closing_the_session() {
     let mut input = RecordingInput::default();
     let mut source = RecordingSource::default();
