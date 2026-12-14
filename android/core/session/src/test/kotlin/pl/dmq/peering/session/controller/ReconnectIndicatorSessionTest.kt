@@ -13,6 +13,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.flows.ScriptedPairingHost
 import pl.dmq.peering.session.recovery.LinkRecoveryIndicator.Stage
+import pl.dmq.peering.wire.EncodedVideoFrame
+import pl.dmq.peering.wire.Frame
+import pl.dmq.peering.wire.MessageKind
+import pl.dmq.peering.wire.VideoCodec
+import pl.dmq.peering.wire.VideoStreamConfig
+import pl.dmq.peering.wire.VideoTimestamp
+import pl.dmq.peering.wire.WireJson
 
 class ReconnectIndicatorSessionTest {
     private fun TestScope.rig(mac: ScriptedMac) = ControllerRig(
@@ -21,6 +28,14 @@ class ReconnectIndicatorSessionTest {
         ConnectTarget.Lan(ControllerRig.LAN_ADDRESS, ScriptedPairingHost.HOST_ID),
         mac,
     )
+
+    private fun showPicture(mac: ScriptedMac, seed: Int) {
+        val connection = mac.connections.last()
+        val config = VideoStreamConfig("display-1", VideoCodec.H264, 1_920, 1_080, listOf("Z0IAHo="))
+        connection.deliver(Frame(MessageKind.VideoConfig, WireJson.encodeToString(VideoStreamConfig.serializer(), config).toByteArray(Charsets.UTF_8)))
+        val frame = EncodedVideoFrame(true, 1_920, 1_080, VideoTimestamp(seed.toLong(), 90_000), ByteArray(200) { seed.toByte() })
+        connection.deliver(Frame(MessageKind.VideoFrame, frame.encode()))
+    }
 
     private suspend fun TestScope.passSeconds(seconds: Double) {
         advanceTimeBy((seconds * 1000).toLong())
@@ -66,6 +81,27 @@ class ReconnectIndicatorSessionTest {
 
         assertNull(rig.controller.state.value.recovery)
         assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
+    }
+
+    @Test
+    fun afterARedialTheCardComesDownAtTheHoldOnceTheNewLinkShowsAPicture() = runTest {
+        val mac = ScriptedMac(quic = true)
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(2.0)
+        repeat(3) { showPicture(mac, it) }
+        mac.answersPings = false
+        passSeconds(6.5)
+        assertTrue(rig.controller.state.value.recovery != null)
+
+        mac.answersPings = true
+        passSeconds(1.5)
+        showPicture(mac, 9)
+        val answeredAt = rig.controller.state.value.recovery
+        passSeconds(0.9)
+
+        assertTrue("card was up while the link redialled: $answeredAt", answeredAt != null)
+        assertNull(rig.controller.state.value.recovery)
     }
 
     @Test
