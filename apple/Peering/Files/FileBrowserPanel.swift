@@ -113,6 +113,7 @@ struct FileBrowserPanel: View {
     /// Not a transition: a leaving view keeps the direction it was drawn with, which made every second move slide the wrong way. This view stays, and is moved aside and eased back, so the direction is the one known at that moment.
     @State private var slide: CGFloat = 0
     @State private var panelWidth: CGFloat = 0
+    @State private var barHeight: CGFloat = 0
 
     private static func depth(of path: String?) -> Int {
         path?.split(separator: "/").count ?? 0
@@ -170,13 +171,15 @@ struct FileBrowserPanel: View {
                 .opacity(slide == 0 ? 1 : 0.5)
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { panelWidth = $0 }
                 .clipped()
-                // Over the list rather than below it, so rows scroll under the field as on the other screens.
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    // No band behind it: the field and its buttons are glass and float over the rows.
+                // The scroll view's own end is moved up by the bar's height, so the last row can be lifted clear of it while the rows underneath still show through.
+                .contentMargins(.bottom, barHeight, for: .scrollContent)
+                // An overlay and not a safe-area inset: the inset left a strip of the page's colour under the field, where the other screens have glass floating over the content.
+                .overlay(alignment: .bottom) {
                     VStack(spacing: 0) {
                         aboveSearch
                         bottomBar
                     }
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { barHeight = $0 }
                 }
                 .confirmationDialog(
                     deleteTitle,
