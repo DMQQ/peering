@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use peering_core::ports::link::{LinkControl, LinkReading};
+use peering_host::runtime::PeerInfo;
 use peering_wire::command::RemoteCommand;
 use support::*;
 
@@ -38,7 +39,11 @@ fn clear_path(megabytes_per_second: u64) -> LinkReading {
 }
 
 async fn linked_phone(harness: &Harness, link: &Arc<FakeLink>) -> Phone {
-    let phone = Phone::connect_linked(&harness.runtime, direct_peer(), link.clone());
+    linked_phone_at(harness, link, direct_peer()).await
+}
+
+async fn linked_phone_at(harness: &Harness, link: &Arc<FakeLink>, peer: PeerInfo) -> Phone {
+    let phone = Phone::connect_linked(&harness.runtime, peer, link.clone());
     let (phone, result, _offer) = pair_over(phone, &harness.runtime, |client, secret| client.proof(secret)).await;
     assert!(result.accepted);
     phone
@@ -104,6 +109,27 @@ fn a_queue_on_the_link_drops_the_encoder_below_what_was_delivered() {
         assert!(after < before, "{after} not below {before}");
         // 500 kB/s is 4 Mbit/s; the backoff keeps 70 % of what was delivered.
         assert_eq!(after, 2_800);
+    });
+}
+
+#[test]
+fn a_queue_on_a_shared_network_never_cuts_the_picture_below_three_megabits() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(4)));
+        let _phone = linked_phone_at(&harness, &link, direct_peer_at("192.168.1.20")).await;
+        let_governor_run(3).await;
+
+        link.set(Some(LinkReading {
+            backlog_bytes: 2_000_000,
+            delivery_rate_bytes_per_second: 50_000,
+            bandwidth_bytes_per_second: 50_000,
+            ..LinkReading::default()
+        }));
+        let_governor_run(4).await;
+
+        assert!(harness.runtime.bitrate_ceiling_kbps().is_some_and(|kbps| kbps >= 3_000));
     });
 }
 

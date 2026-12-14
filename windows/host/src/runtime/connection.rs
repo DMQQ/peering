@@ -115,6 +115,7 @@ pub async fn serve_linked<S>(
         arrived_through_relay: peer.via_relay,
     };
     let now = profile.clock.now_seconds();
+    let governor_floor = RateGovernor::floor_for_peer(peer.address);
     let mut connection = Connection {
         shared,
         profile,
@@ -129,7 +130,7 @@ pub async fn serve_linked<S>(
         clipboard_frame_id: 0,
         pre_auth,
         previews: PreviewTransfers::default(),
-        governor: link.as_ref().map(|_| RateGovernor::new(GOVERNOR_STARTING_KBPS)),
+        governor: link.as_ref().map(|_| RateGovernor::with_floor(GOVERNOR_STARTING_KBPS, governor_floor)),
         link,
         after_authorisation,
     };
