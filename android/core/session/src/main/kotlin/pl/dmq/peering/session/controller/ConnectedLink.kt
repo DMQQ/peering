@@ -70,6 +70,8 @@ internal class ConnectedLink(
     private val mark: (String) -> Unit = {},
     acceptsFileOffers: Boolean = false,
     private val onHostAddresses: (List<String>) -> Unit = {},
+    readsWallpaper: Boolean = false,
+    private val onWallpaper: (ByteArray) -> Unit = {},
 ) {
     private val liveness = LivenessMonitor(clock)
     private val pictureCount = AtomicLong()
@@ -95,7 +97,7 @@ internal class ConnectedLink(
     private val keyframeWanted = AtomicBoolean(false)
     private val streamRecord = StreamRecord(sink).also { it.onNeedsKeyframe = { keyframeWanted.set(true) } }
     private val lanes = VideoLanes(PictureSink(streamRecord, onPicture = seen), clock, route.videoPeer, route.videoToken)
-    private val router = FrameRouter(liveness, commands, lanes, selection, agent, files, terminals, preview, acceptsFileOffers)
+    private val router = FrameRouter(liveness, commands, lanes, selection, agent, files, terminals, preview, acceptsFileOffers, readsWallpaper)
     private val picture: PictureWatch = PictureWatch(
         clock,
         lane = route.path.takeIf { it == SessionRecord.Path.LAN && !route.quic }?.let {
@@ -287,6 +289,7 @@ internal class ConnectedLink(
             }
             is SessionEvent.Finish -> ended.complete(event.end)
             is SessionEvent.HostAddresses -> onHostAddresses(event.addresses)
+            is SessionEvent.HostWallpaper -> onWallpaper(event.jpeg)
             else -> reports.apply(event)
         }
     }

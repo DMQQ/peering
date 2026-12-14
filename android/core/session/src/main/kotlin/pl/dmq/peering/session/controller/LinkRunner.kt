@@ -172,6 +172,7 @@ internal class LinkRunner(
             clientPlatform = CLIENT_PLATFORM,
             videoCodecs = ports.videoCodecs,
             acceptsFileOffers = ports.acceptsFileOffers,
+            readsWallpaper = ports.readsWallpaper,
         )
         val shaking = SessionHandshake(
             config = config,
@@ -253,6 +254,8 @@ internal class LinkRunner(
         lanPeerKey = ports.pins.pin(hello.serverID) ?: route.transport.peerPublicKey(),
         acceptsFileOffers = ports.acceptsFileOffers,
         onHostAddresses = { ports.hostAnnounced(hello.serverID, it) },
+        readsWallpaper = ports.readsWallpaper,
+        onWallpaper = { ports.wallpaperReceived(hello.serverID, it) },
     )
 
     private companion object {

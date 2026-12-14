@@ -40,6 +40,9 @@ sealed interface SessionEvent {
     data class HostFieldState(val state: FieldStatePayload) : SessionEvent
 
     /** The Mac offered the phone a file. */
+    /** The host's desktop wallpaper as JPEG bytes, sent only to a phone whose hello asked for it. */
+    class HostWallpaper(val jpeg: ByteArray) : SessionEvent
+
     /** Where the host says it can be reached on its own networks, each `host:port`. */
     data class HostAddresses(val addresses: List<String>) : SessionEvent
 

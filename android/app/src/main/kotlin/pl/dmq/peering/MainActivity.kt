@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,8 @@ import pl.dmq.peering.ui.OutsideLinkPrompt
 import pl.dmq.peering.ui.hasLiveSession
 import pl.dmq.peering.ui.openFromWidget
 import pl.dmq.peering.ui.theme.PeeringTheme
+import pl.dmq.peering.feature.stage.LocalMacWallpapers
+import pl.dmq.peering.feature.stage.NoWallpapers
 import pl.dmq.peering.ui.wiring.AppLock
 import pl.dmq.peering.ui.wiring.DeviceUnlock
 import pl.dmq.peering.ui.wiring.PreferencesFirstRunStore
@@ -85,15 +88,18 @@ class MainActivity : FragmentActivity(), PermissionHost {
         followNotificationPermission()
         val preview = if (BuildConfig.DEBUG) intent.getStringExtra(PREVIEW_EXTRA) else null
         if (savedInstanceState == null) openWidgetLink(intent)
+        val wiring = (application as PeeringApplication).wiring
         setContent {
             PeeringTheme {
-                when {
-                    preview != null -> DebugPreview(preview)
-                    locked -> LockScreen(onUnlock = ::requestUnlock)
-                    else -> PeeringScaffold(connectRequests)
+                CompositionLocalProvider(LocalMacWallpapers provides (wiring?.wallpapers ?: NoWallpapers)) {
+                    when {
+                        preview != null -> DebugPreview(preview)
+                        locked -> LockScreen(onUnlock = ::requestUnlock)
+                        else -> PeeringScaffold(connectRequests)
+                    }
+                    if (!locked) notificationPermission?.let { NotificationExplanation(it) }
+                    confirmingLink?.let { OutsideLinkPrompt(it, onConfirm = ::confirmLink, onCancel = ::cancelLink) }
                 }
-                if (!locked) notificationPermission?.let { NotificationExplanation(it) }
-                confirmingLink?.let { OutsideLinkPrompt(it, onConfirm = ::confirmLink, onCancel = ::cancelLink) }
             }
         }
     }

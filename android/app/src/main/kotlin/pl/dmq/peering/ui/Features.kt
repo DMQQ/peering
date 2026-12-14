@@ -11,7 +11,11 @@ import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
 import kotlinx.coroutines.CoroutineScope
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import pl.dmq.peering.feature.stage.CachedMacWallpapers
+import pl.dmq.peering.feature.stage.WallpaperFiles
 import pl.dmq.peering.AppGraph
 import pl.dmq.peering.background.BackgroundWiring
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -73,6 +77,7 @@ import pl.dmq.peering.feature.remote.DockNudgeMemory
 internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences: SharedPreferences) {
     private val writes = graph.preferenceWrites
     val picture = SurfacePicture()
+    val wallpapers = CachedMacWallpapers(WallpaperFiles(File(graph.applicationContext.cacheDir, "wallpapers")))
     private val power = DevicePower(graph.applicationContext)
 
     /** Built when the Servers tab first opens: it reads sealed storage, which the first screen has no use for. */
@@ -125,6 +130,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             hotspotAddresses,
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
+            wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,

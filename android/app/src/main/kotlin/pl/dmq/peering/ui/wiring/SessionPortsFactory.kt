@@ -38,6 +38,7 @@ internal class SessionPortsFactory(
     private val onRelayRemainingSeconds: (Long) -> Unit,
     private val foreground: Flow<Boolean> = processForeground(),
     private val currentTarget: (ConnectTarget) -> ConnectTarget,
+    private val wallpaperReceived: (hostId: String, jpeg: ByteArray) -> Unit,
     private val deviceName: () -> String,
 ) : SessionOpener {
     private val hostAddresses = HostAddressBook(tailnetAddresses, hotspotAddresses)
@@ -68,6 +69,8 @@ internal class SessionPortsFactory(
             tailnetReached = tailnetAddresses::remember,
             currentTarget = currentTarget,
             hostAnnounced = hostAddresses::record,
+            readsWallpaper = true,
+            wallpaperReceived = wallpaperReceived,
             clipboardHistory = clipboardHistory,
             readerContext = Dispatchers.Default,
             acceptsFileOffers = true,

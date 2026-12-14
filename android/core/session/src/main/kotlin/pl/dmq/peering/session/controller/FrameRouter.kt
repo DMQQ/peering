@@ -39,6 +39,7 @@ internal class FrameRouter(
     private val terminals: TerminalSessions?,
     private val preview: PreviewProxyClient? = null,
     private val acceptsFileOffers: Boolean = false,
+    private val readsWallpaper: Boolean = false,
 ) {
     private val clipboardChunks = VideoChunkReassembler(MAX_CLIPBOARD_REASSEMBLED_BYTES)
 
@@ -73,6 +74,8 @@ internal class FrameRouter(
         MessageKind.TextFocus -> HandshakeFrames.decode(frame, TextFocusPayload.serializer())?.let { listOf(SessionEvent.HostTextFocus(it)) }.orEmpty()
         MessageKind.FieldState -> HandshakeFrames.decode(frame, FieldStatePayload.serializer())?.let { listOf(SessionEvent.HostFieldState(it)) }.orEmpty()
         MessageKind.FileOffer -> onFileOffer(frame)
+        MessageKind.Wallpaper ->
+            if (readsWallpaper && frame.payload.size in 1..MAX_WALLPAPER_BYTES) listOf(SessionEvent.HostWallpaper(frame.payload)) else emptyList()
         MessageKind.DirectCandidates ->
             HandshakeFrames.decode(frame, DirectCandidates.serializer())?.let { listOf(SessionEvent.HostAddresses(it.addresses)) }.orEmpty()
         else -> emptyList()
@@ -153,3 +156,6 @@ internal class FrameRouter(
         const val QUOTA_CODE = "quotaExceeded"
     }
 }
+
+/** The Mac sends a small picture; anything larger is not what the opening screen was built for. */
+internal const val MAX_WALLPAPER_BYTES = 1_048_576

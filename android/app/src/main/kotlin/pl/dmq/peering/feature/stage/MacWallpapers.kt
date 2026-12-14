@@ -8,7 +8,7 @@ fun interface MacWallpapers {
     fun cached(hostId: String): ImageBitmap?
 }
 
-/** Until the wallpaper is carried in the handshake and cached per Mac, every Mac gets the dark stage. */
+/** The stage before the app provides the cache: every Mac gets the dark stage. */
 internal object NoWallpapers : MacWallpapers {
     override fun cached(hostId: String): ImageBitmap? = null
 }

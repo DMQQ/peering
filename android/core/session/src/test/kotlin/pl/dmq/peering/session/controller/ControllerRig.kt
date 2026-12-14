@@ -33,6 +33,7 @@ class ControllerRig(
     val entitlement: RelayEntitlement = RelayEntitlement(),
     nobodyDiscovered: Boolean = false,
     discoveryDelayMillis: Long = 0,
+    readsWallpaper: Boolean = false,
 ) {
     val routes = mutableListOf<ControlRoute>()
 
@@ -60,6 +61,9 @@ class ControllerRig(
 
     /** The Tailscale addresses the controller reported reaching hosts at. */
     val reachedOnTailnet = mutableMapOf<String, PeerAddress>()
+
+    /** The wallpapers each host sent, as the controller reported them. */
+    val wallpapers = mutableMapOf<String, ByteArray>()
 
     /** The addresses each host announced, as the controller reported them. */
     val announced = mutableMapOf<String, List<String>>()
@@ -134,6 +138,8 @@ class ControllerRig(
         lanReached = { hostId, address -> reachedOnLan[hostId] = address },
         tailnetReached = { hostId, address -> reachedOnTailnet[hostId] = address },
         currentTarget = { given -> targetNow(given) },
+        readsWallpaper = readsWallpaper,
+        wallpaperReceived = { hostId, jpeg -> wallpapers[hostId] = jpeg },
         hostAnnounced = { hostId, addresses -> announced[hostId] = addresses },
     )
 
