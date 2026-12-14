@@ -68,4 +68,14 @@ class DockPagingTest {
         assertEquals(4, DockPaging.perPage(278f, 64f))
         assertEquals(3, DockPaging.perPage(120f, 64f))
     }
+
+    @Test
+    fun atFourPerPageEveryPageButTheLastIsFullAndNoSlotIsLost() {
+        val laid = DockPaging.layout(groups(app = 3, edits = 5), 4)
+        val slots = laid.pages.flatten()
+
+        assertTrue(laid.pages.dropLast(1).all { it.size == 4 })
+        assertTrue(laid.pages.last().size in 1..4)
+        assertEquals(slots.size, groups(app = 3, edits = 5).sumOf { it.controls.size + it.actions.size })
+    }
 }

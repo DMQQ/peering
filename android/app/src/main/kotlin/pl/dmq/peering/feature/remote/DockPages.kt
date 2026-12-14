@@ -23,7 +23,11 @@ object DockPaging {
     fun perPage(availableWidthDp: Float, slotMinDp: Float): Int =
         (availableWidthDp / slotMinDp).toInt().coerceIn(MIN_PER_PAGE, MAX_PER_PAGE)
 
-    /** Fills pages in order, [perPage] to a page; a group that begins mid page simply continues where the last one stopped. */
+    /**
+     * Fills pages in order, [perPage] to a page; a group that begins mid page simply continues where the last one stopped.
+     * Only the controls group is padded to full rows (see [fillers]): chords are the person's own, so the last page may show
+     * empty cells rather than invented buttons.
+     */
     fun layout(groups: List<DockGroup>, perPage: Int): DockPages {
         val slots = groups.flatMap { group ->
             val all = group.controls.map { DockSlot(group.id, it, null, false) } + group.actions.map { DockSlot(group.id, null, it, false) }
