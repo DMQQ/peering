@@ -218,6 +218,7 @@ impl Connection {
         }
         let Some(reading) = link.reading() else { return };
         // The first decision is always applied, so a new session starts at the governor's figure and not at the encoder's own.
+        governor.set_floor_for_peer(reading.peer);
         let uncapped = self.shared.lock().sessions.get(&self.session_id).is_some_and(|slot| slot.link_cap_kbps.is_none());
         let decided = governor.decide(&Reading { ceiling_kbps: GOVERNOR_CEILING_KBPS, link: reading });
         if decided.is_some() || uncapped {

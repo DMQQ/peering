@@ -65,6 +65,13 @@ impl RateGovernor {
         }
     }
 
+    /// The floor follows the path in use: a session that moves from the relay onto the LAN, or from Wi-Fi to cellular, changes
+    /// what the link can be expected to carry. A higher floor lifts the target at once; a lower one lets it fall as it is cut.
+    pub fn set_floor_for_peer(&mut self, peer: Option<IpAddr>) {
+        self.floor_kbps = Self::floor_for_peer(peer);
+        self.target_kbps = self.target_kbps.max(self.floor_kbps);
+    }
+
     pub fn decision_count(&self) -> u32 {
         self.decisions
     }
@@ -269,6 +276,23 @@ mod tests {
             governor.decide(&reading(30_000, 0, 0, 0));
         }
         assert_eq!(governor.decision_count(), 5);
+    }
+
+    #[test]
+    fn the_floor_follows_the_session_from_the_relay_onto_the_lan_and_off_it_again() {
+        let mut governor = RateGovernor::with_floor(2_000, FLOOR_KBPS);
+        governor.set_floor_for_peer("192.168.1.9".parse().ok());
+        assert_eq!(governor.target_kbps(), SHARED_NETWORK_FLOOR_KBPS, "moving onto the LAN lifts a target below its floor");
+        governor.set_floor_for_peer("203.0.113.5".parse().ok());
+        let queued = Reading {
+            ceiling_kbps: 10_000,
+            link: LinkReading { backlog_bytes: 3_000_000, delivery_rate_bytes_per_second: 10_000, ..LinkReading::default() },
+        };
+        for _ in 0..10 {
+            governor.decide(&queued);
+        }
+        assert!(governor.target_kbps() < SHARED_NETWORK_FLOOR_KBPS, "off the LAN a cut is no longer held at 3 Mbit/s");
+        assert!(governor.target_kbps() >= FLOOR_KBPS);
     }
 
     #[test]

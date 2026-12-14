@@ -121,15 +121,51 @@ fn a_queue_on_a_shared_network_never_cuts_the_picture_below_three_megabits() {
         let _phone = linked_phone_at(&harness, &link, direct_peer_at("192.168.1.20")).await;
         let_governor_run(3).await;
 
-        link.set(Some(LinkReading {
-            backlog_bytes: 2_000_000,
-            delivery_rate_bytes_per_second: 50_000,
-            bandwidth_bytes_per_second: 50_000,
-            ..LinkReading::default()
-        }));
+        link.set(Some(LinkReading { peer: "192.168.1.20".parse().ok(), ..queued_path() }));
         let_governor_run(4).await;
 
         assert!(harness.runtime.bitrate_ceiling_kbps().is_some_and(|kbps| kbps >= 3_000));
+    });
+}
+
+fn queued_path() -> LinkReading {
+    LinkReading {
+        backlog_bytes: 2_000_000,
+        delivery_rate_bytes_per_second: 50_000,
+        bandwidth_bytes_per_second: 50_000,
+        ..LinkReading::default()
+    }
+}
+
+#[test]
+fn a_session_that_moves_from_the_relay_onto_the_lan_gets_the_lan_floor() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(4)));
+        let _phone = linked_phone_at(&harness, &link, PeerInfo { via_relay: true, ..direct_peer() }).await;
+        let_governor_run(3).await;
+
+        link.set(Some(LinkReading { peer: "192.168.1.20".parse().ok(), ..queued_path() }));
+        let_governor_run(4).await;
+
+        assert!(harness.runtime.bitrate_ceiling_kbps().is_some_and(|kbps| kbps >= 3_000), "a floor chosen at the first packet kept 400");
+    });
+}
+
+#[test]
+fn a_session_that_moves_from_wifi_to_cellular_loses_the_lan_floor() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(4)));
+        let _phone = linked_phone_at(&harness, &link, direct_peer_at("192.168.1.20")).await;
+        let_governor_run(3).await;
+
+        link.set(Some(LinkReading { peer: "203.0.113.9".parse().ok(), ..queued_path() }));
+        let_governor_run(8).await;
+
+        assert!(harness.runtime.bitrate_ceiling_kbps().is_some_and(|kbps| kbps < 3_000), "a floor chosen at the first packet kept 3000");
     });
 }
 

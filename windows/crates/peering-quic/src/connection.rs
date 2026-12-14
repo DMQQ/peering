@@ -53,6 +53,8 @@ pub struct PathSample {
     pub bandwidth_bytes_per_second: u64,
     pub lost_bytes: u64,
     pub sent_bytes: u64,
+    /// The peer's address on this path.
+    pub peer: SocketAddr,
 }
 
 /// A change to the paths a connection can use, as quiche reported it.
@@ -233,6 +235,7 @@ impl Connection {
             bandwidth_bytes_per_second: stats.max_bandwidth.unwrap_or(0),
             lost_bytes: stats.lost_bytes,
             sent_bytes: stats.sent_bytes,
+            peer: stats.peer_addr,
         })
     }
 

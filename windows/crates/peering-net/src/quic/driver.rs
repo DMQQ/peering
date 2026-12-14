@@ -152,6 +152,7 @@ impl Driver {
             bandwidth_bytes_per_second: sample.bandwidth_bytes_per_second,
             round_trip: sample.round_trip,
             minimum_round_trip: sample.minimum_round_trip,
+            peer: self.listener.direct_peer_address(key),
         })
     }
 

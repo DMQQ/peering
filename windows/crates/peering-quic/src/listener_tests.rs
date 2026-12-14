@@ -505,6 +505,26 @@ fn a_move_sends_a_packet_at_once_without_waiting_for_anything_to_say() {
 }
 
 #[test]
+fn the_direct_peer_address_follows_the_phone_to_its_new_network() {
+    let (mut listener, _) = listener_with(Limits::default());
+    let now = Instant::now();
+    let mut phone = client_at("10.0.25.2:40000");
+    exchange(&mut listener, &mut [&mut phone], now);
+    let key = first_established(&listener.drain_events()).unwrap().0;
+    listener.attach(key);
+    settle(&mut listener, &mut phone, now);
+    assert_eq!(listener.direct_peer_address(key), Some("10.0.25.2".parse().unwrap()));
+
+    let new_address: SocketAddr = "203.0.113.40:41000".parse().unwrap();
+    phone.session.connection.migrate_source(new_address).unwrap();
+    phone.address = new_address;
+    phone.session.send(&ping("moved"));
+    exchange(&mut listener, &mut [&mut phone], now);
+    assert_eq!(listener.direct_peer_address(key), Some("203.0.113.40".parse().unwrap()));
+    assert_eq!(listener.direct_peer_address(key + 100), None);
+}
+
+#[test]
 fn a_connection_reports_its_loss_and_resend_counters_for_a_log_line() {
     let (mut listener, _) = listener_with(Limits::default());
     let now = Instant::now();
