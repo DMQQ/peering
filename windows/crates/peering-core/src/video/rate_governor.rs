@@ -58,7 +58,7 @@ impl RateGovernor {
     /// The floor for a session from `peer`: a peer on a network this PC shares gets the high one. A relayed session has no
     /// address, and a public or Tailscale one is a path that may carry little.
     pub fn floor_for_peer(peer: Option<IpAddr>) -> u32 {
-        if peer.is_some_and(is_shared_network) {
+        if peer.is_some_and(|address| is_shared_network(address.to_canonical())) {
             SHARED_NETWORK_FLOOR_KBPS
         } else {
             FLOOR_KBPS
@@ -276,6 +276,12 @@ mod tests {
             governor.decide(&reading(30_000, 0, 0, 0));
         }
         assert_eq!(governor.decision_count(), 5);
+    }
+
+    #[test]
+    fn a_lan_peer_seen_as_a_v4_mapped_address_still_gets_the_lan_floor() {
+        assert_eq!(RateGovernor::floor_for_peer("::ffff:192.168.1.9".parse().ok()), SHARED_NETWORK_FLOOR_KBPS);
+        assert_eq!(RateGovernor::floor_for_peer("::ffff:203.0.113.5".parse().ok()), FLOOR_KBPS);
     }
 
     #[test]
