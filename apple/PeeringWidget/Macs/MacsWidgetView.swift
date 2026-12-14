@@ -1,130 +1,152 @@
 import SwiftUI
 import WidgetKit
 
+/// Your Macs as themselves: the small widget is the Mac's wallpaper, the larger ones draw the Mac showing it.
 struct MacsWidgetView: View {
-    @Environment(\.widgetFamily) private var family
     let entry: MacsEntry
+    let family: WidgetFamily
 
     var body: some View {
         if let first = entry.rows.first {
             switch family {
             case .systemSmall: small(first)
-            default: list(first)
+            case .systemLarge: large(first)
+            default: medium(first)
             }
         } else {
             empty
         }
     }
 
+    struct Background: View {
+        let entry: MacsEntry
+        let family: WidgetFamily
+
+        var body: some View {
+            if let first = entry.rows.first {
+                WallpaperBackdrop(
+                    wallpaper: first.wallpaper,
+                    style: family == .systemSmall ? .photo : .ambient,
+                    isAsleep: first.status.isAsleep
+                )
+            } else {
+                WidgetBackdrop()
+            }
+        }
+    }
+
     private func small(_ row: MacsEntry.Row) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            heading
-            Spacer(minLength: 6)
-            Text(row.mac.name)
-                .font(WidgetStyle.lead)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            MacStatusDetail(status: row.status)
-                .padding(.top, 2)
+            HStack(alignment: .top) {
+                if row.status.isWorthAChip { MacStatusChip(status: row.status) }
+                Spacer(minLength: 4)
+                actionLink(row, compact: true)
+            }
             Spacer(minLength: 8)
-            MacActionCapsule(row: row, fullWidth: true)
+            Text(row.mac.name)
+                .font(WidgetStyle.display(21)).tracking(WidgetStyle.tracking(for: 21))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+            MacStatusTime(status: row.status)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .widgetURL(MacWidgetAction(status: row.status, id: row.mac.id).url)
+    }
+
+    private func medium(_ row: MacsEntry.Row) -> some View {
+        HStack(spacing: 18) {
+            MacFigure(wallpaper: row.wallpaper, width: 128, isAsleep: row.status.isAsleep)
+            hero(row, nameSize: 21)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private func list(_ first: MacsEntry.Row) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            heading
-                .padding(.bottom, 8)
-            HStack(alignment: .center, spacing: 10) {
-                WidgetIconTile(systemImage: "desktopcomputer")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(first.mac.name)
-                        .font(WidgetStyle.rowTitle)
-                        .lineLimit(1)
-                    MacStatusDetail(status: first.status)
+    private func large(_ row: MacsEntry.Row) -> some View {
+        let others = entry.rows.dropFirst().prefix(4)
+        return VStack(alignment: .leading, spacing: 0) {
+            if others.isEmpty {
+                Spacer(minLength: 0)
+                MacFigure(wallpaper: row.wallpaper, width: 210, isAsleep: row.status.isAsleep)
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: 20)
+                hero(row, nameSize: 26)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(spacing: 20) {
+                    MacFigure(wallpaper: row.wallpaper, width: 150, isAsleep: row.status.isAsleep)
+                    hero(row, nameSize: 24)
                 }
-                Spacer(minLength: 8)
-                MacActionCapsule(row: first, fullWidth: false)
-            }
-            let others = entry.rows.dropFirst().prefix(otherRowLimit)
-            if !others.isEmpty {
-                Divider().padding(.vertical, 10)
-                VStack(spacing: 8) {
-                    ForEach(others) { MacCompactRow(row: $0) }
+                .frame(height: 150)
+                Spacer(minLength: 14)
+                Rectangle().fill(WidgetStyle.hairline).frame(height: 0.5)
+                Spacer(minLength: 14)
+                VStack(spacing: 0) {
+                    ForEach(others) { other in
+                        MacListRow(row: other)
+                        if other.id != others.last?.id { Spacer(minLength: 12) }
+                    }
                 }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var heading: some View {
-        WidgetHeading(title: String(localized: "Your Macs"), systemImage: "desktopcomputer")
+    /// The first Mac's name, its status and its action, beside or under its picture.
+    private func hero(_ row: MacsEntry.Row, nameSize: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            MacStatusChip(status: row.status)
+                .padding(.bottom, 3)
+            Text(row.mac.name)
+                .font(WidgetStyle.display(nameSize)).tracking(WidgetStyle.tracking(for: nameSize))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            MacStatusTime(status: row.status)
+            Spacer(minLength: 4)
+            actionLink(row, compact: false)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    /// Past these the rows shrink below a comfortable tap.
-    private var otherRowLimit: Int { family == .systemLarge ? 6 : 2 }
+    private func actionLink(_ row: MacsEntry.Row, compact: Bool) -> some View {
+        let action = MacWidgetAction(status: row.status, id: row.mac.id)
+        return Link(destination: action.url) {
+            WidgetActionLabel(title: compact ? "\(action.title), \(row.mac.name)" : action.title, systemImage: action.symbol, compact: compact)
+        }
+    }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            heading
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 4) {
+            MacFigure(wallpaper: nil, width: family == .systemSmall ? 64 : 96)
+            Spacer(minLength: 10)
             Text("No Mac yet")
-                .font(WidgetStyle.lead)
+                .font(WidgetStyle.display(19)).tracking(WidgetStyle.tracking(for: 19))
+                .foregroundStyle(.white)
             Text("Pair a Mac in Peering and it appears here.")
                 .font(WidgetStyle.detail)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.6))
+                .lineLimit(2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(MacsWidgetLink.connect(nil))
     }
 }
 
-/// Status on one line and its time on the next, for the narrow places.
-private struct MacStatusDetail: View {
-    let status: MacWidgetStatus
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 5) {
-                MacStatusGlyph(status: status)
-                Text(status.label)
-            }
-            .foregroundStyle(.secondary)
-            if let date = status.date {
-                Text(date, format: .relative(presentation: .named))
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .font(.caption)
-        .lineLimit(1)
-    }
-}
-
-private struct MacActionCapsule: View {
-    let row: MacsEntry.Row
-    let fullWidth: Bool
-
-    var body: some View {
-        let action = MacWidgetAction(status: row.status, id: row.mac.id)
-        Link(destination: action.url) {
-            WidgetActionLabel(title: action.title, systemImage: action.symbol, fullWidth: fullWidth)
-        }
-    }
-}
-
-private struct MacCompactRow: View {
+/// One more Mac under the first: its picture, name and status, and its action as a round button.
+private struct MacListRow: View {
     let row: MacsEntry.Row
 
     var body: some View {
-        HStack(spacing: 10) {
-            WidgetIconTile(systemImage: "desktopcomputer")
-            VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 12) {
+            MacFigure(wallpaper: row.wallpaper, width: 56, isAsleep: row.status.isAsleep)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(row.mac.name)
                     .font(WidgetStyle.rowTitle)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
-                MacStatusLine(status: row.status, font: WidgetStyle.detail)
+                MacStatusLine(status: row.status)
             }
             Spacer(minLength: 8)
             let action = MacWidgetAction(status: row.status, id: row.mac.id)

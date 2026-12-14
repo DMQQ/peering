@@ -7,8 +7,10 @@ struct MacsWidget: Widget {
     var body: some WidgetConfiguration {
         // The kind predates this design; keeping it keeps widgets people already placed.
         StaticConfiguration(kind: "PeeringQuickConnect", provider: MacsProvider()) { entry in
-            MacsWidgetView(entry: entry)
-                .peeringWidgetContainer()
+            FamilyReader { family in
+                MacsWidgetView(entry: entry, family: family)
+                    .peeringWidgetContainer { MacsWidgetView.Background(entry: entry, family: family) }
+            }
         }
         .configurationDisplayName("Your Macs")
         .description("See your Macs and connect to one in a tap.")
@@ -20,6 +22,7 @@ struct MacsEntry: TimelineEntry {
     struct Row: Identifiable {
         let mac: SharedStore.KnownMac
         let status: MacWidgetStatus
+        var wallpaper: CGImage?
         var id: String { mac.id }
     }
 
@@ -29,8 +32,13 @@ struct MacsEntry: TimelineEntry {
     static func current(at date: Date = Date()) -> MacsEntry {
         let connected = Set(SharedStore.connectedMacIDs)
         let active = SharedStore.activeMacID
-        let rows = SharedStore.knownMacs.map {
-            Row(mac: $0, status: MacWidgetStatus(mac: $0, connectedIDs: connected, activeID: active))
+        // Past the rows a large widget shows, a wallpaper is never drawn; past the first, only small.
+        let rows = SharedStore.knownMacs.enumerated().map { index, mac in
+            Row(
+                mac: mac,
+                status: MacWidgetStatus(mac: mac, connectedIDs: connected, activeID: active),
+                wallpaper: index < 6 ? WidgetWallpaper.image(hostID: mac.id, maxPixels: index == 0 ? WidgetWallpaper.maxPixels : 200) : nil
+            )
         }
         return MacsEntry(date: date, rows: rows)
     }

@@ -5,8 +5,10 @@ import WidgetKit
 struct ApprovalsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringApprovals", provider: ApprovalsProvider()) { entry in
-            ApprovalsView(entry: entry)
-                .peeringWidgetContainer()
+            FamilyReader { family in
+                ApprovalsView(entry: entry, family: family)
+                    .peeringWidgetContainer { WidgetBackdrop() }
+            }
         }
         .configurationDisplayName("Waiting on you")
         .description("The agent chats that are asking for an answer.")
@@ -30,14 +32,14 @@ private struct ApprovalsProvider: TimelineProvider {
     }
 }
 
-private struct ApprovalsEntry: TimelineEntry {
+struct ApprovalsEntry: TimelineEntry {
     let date: Date
     let waiting: [AgentChatSnapshot]
 }
 
-private struct ApprovalsView: View {
-    @Environment(\.widgetFamily) private var family
+struct ApprovalsView: View {
     let entry: ApprovalsEntry
+    let family: WidgetFamily
 
     var body: some View {
         switch family {
@@ -49,12 +51,12 @@ private struct ApprovalsView: View {
     }
 
     private var inline: some View {
-        Text(entry.waiting.isEmpty ? String(localized: "Nothing waiting") : String(localized: "\(entry.waiting.count) waiting on you"))
+        Text(summary)
     }
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(entry.waiting.isEmpty ? String(localized: "Nothing waiting") : String(localized: "\(entry.waiting.count) waiting on you"))
+            Text(summary)
                 .font(.headline)
             if let top = entry.waiting.first {
                 Text(top.title).font(.caption).lineLimit(1).privacySensitive()
@@ -65,45 +67,44 @@ private struct ApprovalsView: View {
     }
 
     private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            heading
-            Spacer(minLength: 0)
-            Text("\(entry.waiting.count)").font(WidgetStyle.count)
-            Text(entry.waiting.first?.title ?? String(localized: "Nothing waiting"))
-                .font(WidgetStyle.detail)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .privacySensitive()
+        WidgetSmall(heading: heading) {
+            WidgetHero(
+                figure: "\(entry.waiting.count)",
+                figureSize: 44,
+                detail: entry.waiting.first?.title ?? String(localized: "Nothing waiting")
+            )
+            .privacySensitive()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(entry.waiting.first?.url)
     }
 
     private var medium: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            heading
+        WidgetSplit(heading: heading) {
+            WidgetHero(
+                figure: "\(entry.waiting.count)",
+                figureSize: 44,
+                detail: entry.waiting.isEmpty ? String(localized: "Nothing waiting") : String(localized: "Waiting on you")
+            )
+        } rows: {
             if entry.waiting.isEmpty {
-                Spacer(minLength: 0)
-                Text("Questions from your agents show up here.").font(WidgetStyle.detail).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+                Text("Questions from your agents show up here.")
+                    .font(WidgetStyle.detail)
+                    .foregroundStyle(.white.opacity(0.55))
             } else {
-                ForEach(entry.waiting.prefix(3)) { chat in
+                ForEach(entry.waiting.prefix(2)) { chat in
                     Link(destination: chat.url) {
-                        HStack(spacing: 8) {
-                            WidgetDot(color: WidgetStyle.state)
-                            Text(chat.title).font(WidgetStyle.rowTitle).lineLimit(1)
-                            Text(chat.folder).font(WidgetStyle.detail).foregroundStyle(.secondary).lineLimit(1)
-                            Spacer(minLength: 0)
-                        }
+                        WidgetRow(title: chat.title, subtitle: chat.folder, dot: WidgetStyle.state, isPrivate: true)
                     }
                 }
-                Spacer(minLength: 0)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private var heading: some View {
-        WidgetHeading(title: String(localized: "Waiting on you"), systemImage: "bell.badge")
+    private var heading: WidgetHeading {
+        WidgetHeading(title: String(localized: "Waiting on you"), systemImage: "bell.badge.fill")
+    }
+
+    private var summary: String {
+        entry.waiting.isEmpty ? String(localized: "Nothing waiting") : String(localized: "\(entry.waiting.count) waiting on you")
     }
 }

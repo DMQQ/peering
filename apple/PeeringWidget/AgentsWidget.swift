@@ -7,8 +7,10 @@ import WidgetKit
 struct AgentsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringAgents", provider: AgentsProvider()) { entry in
-            AgentsEntryView(entry: entry)
-                .peeringWidgetContainer()
+            FamilyReader { family in
+                AgentsEntryView(entry: entry, family: family)
+                    .peeringWidgetContainer { WidgetBackdrop() }
+            }
         }
         .configurationDisplayName("Agents")
         .description("See which chat is working, which is waiting on you, and the step it is on.")
@@ -37,7 +39,7 @@ private struct AgentsProvider: TimelineProvider {
     }
 }
 
-private struct AgentsEntry: TimelineEntry {
+struct AgentsEntry: TimelineEntry {
     let date: Date
     let chats: [AgentChatSnapshot]
     let updatedAt: Date?
@@ -47,9 +49,9 @@ private struct AgentsEntry: TimelineEntry {
     var isStale: Bool { updatedAt.map { date.timeIntervalSince($0) > 600 } ?? false }
 }
 
-private struct AgentsEntryView: View {
-    @Environment(\.widgetFamily) private var family
+struct AgentsEntryView: View {
     let entry: AgentsEntry
+    let family: WidgetFamily
 
     var body: some View {
         switch family {
@@ -63,100 +65,60 @@ private struct AgentsEntryView: View {
     // MARK: Home Screen
 
     private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            header
-            Spacer(minLength: 0)
+        WidgetSmall(heading: header) {
             if let top = entry.chats.first {
-                Text(top.title)
-                    .font(WidgetStyle.lead)
-                    .lineLimit(1)
-                Text(line(for: top))
-                    .font(WidgetStyle.detail)
-                    .foregroundStyle(tint(for: top))
-                    .lineLimit(2)
-                if top.hasUnfinishedPlan, !entry.isStale {
-                    PlanSegments(done: top.planDone, total: top.planTotal)
-                        .padding(.top, 2)
-                }
+                WidgetHero(
+                    figure: top.title,
+                    detail: detail(for: top),
+                    detailColor: top.state == .working ? .white.opacity(0.6) : tint(for: top)
+                )
             } else {
-                empty
+                emptyHero
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(entry.chats.first?.url ?? Self.openURL)
     }
 
     private var medium: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            header
+        WidgetSplit(heading: header) {
             if entry.chats.isEmpty {
-                Spacer(minLength: 0)
-                empty
-                Spacer(minLength: 0)
+                emptyHero
             } else {
-                // Three rows: a fourth shrinks them past readability.
-                ForEach(entry.chats.prefix(3)) { chat in
-                    Link(destination: chat.url) { row(chat) }
+                WidgetHero(figure: "\(headlineCount)", figureSize: 44, detail: headlineWords)
+            }
+        } rows: {
+            // Two rows: a third pushes the heading out of its place.
+            ForEach(entry.chats.prefix(2)) { chat in
+                Link(destination: chat.url) {
+                    WidgetRow(
+                        title: chat.title,
+                        subtitle: detail(for: chat),
+                        subtitleColor: chat.state == .needsYou || chat.state == .failed ? tint(for: chat) : .white.opacity(0.5),
+                        dot: tint(for: chat)
+                    )
                 }
-                Spacer(minLength: 0)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private func row(_ chat: AgentChatSnapshot) -> some View {
-        HStack(spacing: 9) {
-            WidgetIconTile(systemImage: chat.symbol)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 5) {
-                    Text(chat.title)
-                        .font(WidgetStyle.rowTitle)
-                        .lineLimit(1)
-                    Text(chat.folder)
-                        .font(WidgetStyle.detail)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                if chat.hasUnfinishedPlan, !entry.isStale {
-                    HStack(spacing: 6) {
-                        PlanSegments(done: chat.planDone, total: chat.planTotal)
-                            .frame(width: 54)
-                        Text(planText(chat))
-                            .font(WidgetStyle.detail)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                } else {
-                    Text(line(for: chat))
-                        .font(WidgetStyle.detail)
-                        .foregroundStyle(chat.state == .needsYou ? tint(for: chat) : .secondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: 4)
-            WidgetDot(color: tint(for: chat))
-        }
+    private var header: WidgetHeading {
+        WidgetHeading(title: String(localized: "Agents"), systemImage: "sparkles")
     }
 
-    private var header: some View {
-        WidgetHeading(
-            title: String(localized: "Agents"),
-            systemImage: "sparkles",
-            trailing: entry.waiting > 0
-                ? String(localized: "\(entry.waiting) waiting")
-                : (entry.working > 0 ? String(localized: "\(entry.working) working") : nil),
-            trailingIsUrgent: entry.waiting > 0
-        )
+    private var headlineCount: Int {
+        entry.waiting > 0 ? entry.waiting : (entry.working > 0 ? entry.working : entry.chats.count)
     }
 
-    private var empty: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("No chats")
-                .font(WidgetStyle.lead)
-            Text("Start one from Mac terminals.")
-                .font(WidgetStyle.detail)
-                .foregroundStyle(.secondary)
-        }
+    private var headlineWords: String {
+        entry.waiting > 0 ? String(localized: "Waiting on you") : (entry.working > 0 ? String(localized: "Working") : String(localized: "Finished"))
+    }
+
+    private var emptyHero: some View {
+        WidgetHero(figure: String(localized: "No chats"), detail: String(localized: "Start one from Mac terminals."))
+    }
+
+    private func detail(for chat: AgentChatSnapshot) -> String {
+        chat.hasUnfinishedPlan && !entry.isStale ? planText(chat) : line(for: chat)
     }
 
     // MARK: Lock Screen

@@ -5,8 +5,10 @@ import WidgetKit
 struct MacStatusWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringMacStatus", provider: MacStatusProvider()) { entry in
-            MacStatusView(entry: entry)
-                .peeringWidgetContainer()
+            FamilyReader { family in
+                MacStatusView(entry: entry, family: family)
+                    .peeringWidgetContainer { WidgetBackdrop() }
+            }
         }
         .configurationDisplayName("Mac status")
         .description("Shows whether your Macs are connected.")
@@ -14,8 +16,8 @@ struct MacStatusWidget: Widget {
     }
 }
 
-private struct MacStatusProvider: TimelineProvider {
-    func placeholder(in context: Context) -> MacStatusEntry { MacStatusEntry(date: Date(), macs: [], connected: []) }
+struct MacStatusProvider: TimelineProvider {
+    func placeholder(in context: Context) -> MacStatusEntry { MacStatusEntry(date: Date(), macs: [], connected: [], wallpaper: nil) }
 
     func getSnapshot(in context: Context, completion: @escaping (MacStatusEntry) -> Void) { completion(current()) }
 
@@ -24,21 +26,26 @@ private struct MacStatusProvider: TimelineProvider {
     }
 
     private func current() -> MacStatusEntry {
-        MacStatusEntry(date: Date(), macs: SharedStore.knownMacs, connected: Set(SharedStore.connectedMacIDs))
+        let macs = SharedStore.knownMacs
+        let connected = Set(SharedStore.connectedMacIDs)
+        let shown = macs.first { connected.contains($0.id) } ?? macs.first
+        return MacStatusEntry(date: Date(), macs: macs, connected: connected, wallpaper: shown.flatMap { WidgetWallpaper.image(hostID: $0.id, maxPixels: 400) })
     }
 }
 
-private struct MacStatusEntry: TimelineEntry {
+struct MacStatusEntry: TimelineEntry {
     let date: Date
     let macs: [SharedStore.KnownMac]
     let connected: Set<String>
+    /// The wallpaper of the Mac the widget names: the connected one, or else the one used last.
+    let wallpaper: CGImage?
 
     var connectedMacs: [SharedStore.KnownMac] { macs.filter { connected.contains($0.id) } }
 }
 
-private struct MacStatusView: View {
-    @Environment(\.widgetFamily) private var family
+struct MacStatusView: View {
     let entry: MacStatusEntry
+    let family: WidgetFamily
 
     var body: some View {
         switch family {
@@ -54,16 +61,9 @@ private struct MacStatusView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         default:
-            VStack(alignment: .leading, spacing: 6) {
-                WidgetHeading(title: String(localized: "Mac status"), systemImage: "macbook")
-                Spacer(minLength: 0)
-                HStack(spacing: 6) {
-                    WidgetDot(color: entry.connectedMacs.isEmpty ? WidgetStyle.quiet : WidgetStyle.state)
-                    Text(headline).font(WidgetStyle.lead).lineLimit(2)
-                }
-                Text(detail).font(WidgetStyle.detail).foregroundStyle(.secondary).lineLimit(1)
+            WidgetSmall(heading: WidgetHeading(title: String(localized: "Mac"), systemImage: "macbook")) {
+                WidgetHero(figure: headline, figureSize: 22, detail: detail)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .widgetURL(URL(string: "peering://connect"))
         }
     }

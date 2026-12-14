@@ -5,8 +5,10 @@ import WidgetKit
 struct RoutinesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PeeringRoutines", provider: RoutinesProvider()) { entry in
-            RoutinesView(entry: entry)
-                .peeringWidgetContainer()
+            FamilyReader { family in
+                RoutinesView(entry: entry, family: family)
+                    .peeringWidgetContainer { WidgetBackdrop() }
+            }
         }
         .configurationDisplayName("Routines")
         .description("Running and last results of your scheduled agent runs.")
@@ -26,14 +28,14 @@ private struct RoutinesProvider: TimelineProvider {
     }
 }
 
-private struct RoutinesEntry: TimelineEntry {
+struct RoutinesEntry: TimelineEntry {
     let date: Date
     let routines: [SharedStore.RoutineSummary]
 }
 
-private struct RoutinesView: View {
-    @Environment(\.widgetFamily) private var family
+struct RoutinesView: View {
     let entry: RoutinesEntry
+    let family: WidgetFamily
 
     var body: some View {
         if family == .accessoryRectangular { rectangular } else { medium }
@@ -54,26 +56,24 @@ private struct RoutinesView: View {
     }
 
     private var medium: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            WidgetHeading(title: String(localized: "Routines"), systemImage: "clock.arrow.circlepath")
-            if entry.routines.isEmpty {
-                Spacer(minLength: 0)
-                Text("Open Agents and add a routine to run an agent while you are away.")
-                    .font(WidgetStyle.detail).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+        WidgetSplit(heading: WidgetHeading(title: String(localized: "Routines"), systemImage: "clock.arrow.circlepath")) {
+            if let lead {
+                WidgetHero(figure: lead.name, detail: status(lead))
             } else {
-                ForEach(entry.routines.prefix(3)) { routine in
-                    HStack(spacing: 8) {
-                        WidgetDot(color: dotColor(routine))
-                        Text(routine.name).font(WidgetStyle.rowTitle).lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text(status(routine)).font(WidgetStyle.detail).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 0)
+                WidgetHero(figure: String(localized: "None yet"), detail: String(localized: "Open Agents and add a routine to run an agent while you are away."))
+            }
+        } rows: {
+            ForEach(entry.routines.filter { $0.id != lead?.id }.prefix(2)) { routine in
+                WidgetRow(title: routine.name, subtitle: status(routine), dot: dotColor(routine))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    /// The routine running now, or else the enabled one due soonest, or else the first.
+    private var lead: SharedStore.RoutineSummary? {
+        entry.routines.first { $0.outcome == .running }
+            ?? entry.routines.filter { $0.isEnabled && $0.nextRunAt != nil }.min { ($0.nextRunAt ?? .distantFuture) < ($1.nextRunAt ?? .distantFuture) }
+            ?? entry.routines.first
     }
 
     private func dotColor(_ routine: SharedStore.RoutineSummary) -> Color {
