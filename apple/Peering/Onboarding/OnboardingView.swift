@@ -219,7 +219,7 @@ struct OnboardingView: View {
                 title: primaryTitle,
                 action: primaryAction
             )
-            .disabled(store.isPurchasing)
+            .disabled(!OnboardingPlanButton.isEnabled(isPurchasing: store.isPurchasing, choosesPaidPlan: showsPlans && chosen != nil))
         }
         .padding(.horizontal, 18)
         .padding(.bottom, 18)
@@ -251,9 +251,10 @@ struct OnboardingView: View {
             return
         }
 
+        let pageAtStart = index
         Task {
             await store.purchase(product)
-            if store.isPro { advance() }
+            if OnboardingPlanButton.shouldAdvanceAfterPurchase(isPro: store.isPro, pageAtStart: pageAtStart, pageNow: index) { advance() }
         }
     }
 
