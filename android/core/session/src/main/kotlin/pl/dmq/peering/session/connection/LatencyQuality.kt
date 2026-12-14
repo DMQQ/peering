@@ -1,11 +1,14 @@
 package pl.dmq.peering.session.connection
 
-/** How a round trip reads to a person. Good is silent: a line that is always occupied cannot be told apart from a warning. */
+/** How a round trip reads to a person. The words are string resources of the screen that shows them. */
 enum class LatencyQuality {
     Good,
     Fair,
     Poor,
     ;
+
+    /** Good says nothing: a line that is always occupied cannot be told apart from a warning. */
+    val isSilent: Boolean get() = this == Good
 
     companion object {
         const val FAIR_FROM_MILLISECONDS = 40.0

@@ -37,11 +37,11 @@ class VideoConfigWatch {
     enum class Step { Wait, Ask, Redial }
 
     companion object {
-        /** Not shorter: the host answers an ask by restarting its capture, which over a mobile link took longer than 1.5 s, so each ask cut short the answer to the one before. */
+        /** Not shorter: a host answers an ask by restarting its capture, and a shorter wait cut short the answer to the one before. */
         const val WAIT_BEFORE_ASKING_SECONDS = 3.0
         const val ASKS_ALLOWED = 2
 
-        /** After the last ask goes unanswered this long the host is not going to describe it: a host whose network queue answers while its app is stuck held a phone on "no video" for most of a minute. */
+        /** A host whose network queue answers while its app is stuck held a phone on "no video" for most of a minute. */
         const val WAIT_BEFORE_REDIALLING_SECONDS = 6.0
     }
 }

@@ -267,27 +267,7 @@ class SessionController(
 
     private fun publish(live: ConnectedLink) {
         val stage = recovery.refresh(state.value.phase, live, reconnect.attempt, target.path == SessionRecord.Path.RELAY)
-        update {
-            it.copy(
-                recovery = stage,
-                catalogue = live.commands.latestCatalog ?: it.catalogue,
-                activeSource = selection.chosen,
-                rememberedMosaic = selection.rememberedMosaic,
-                latencyMillis = live.latencyMillis,
-                picture = live.pictureState(paused = !pictureEnabled),
-                notice = live.reports.notice,
-                passwordPromptDisplayId = live.reports.passwordPromptDisplayId,
-                hostClipboard = live.reports.clipboard,
-                hostPointer = live.reports.pointer,
-                hostTextFocus = live.reports.textFocus,
-                hostField = live.reports.field,
-                phase = it.phase.withPath(live.path),
-                qualityCeiling = QualityCeiling.of(live.path, ports.quality.unlimitedRelay(), ports.quality.powerSaving()),
-                directPath = live.directPathState,
-                videoStream = live.videoStream,
-                fileOffers = live.reports.fileOffers.offers,
-            )
-        }
+        update { it.showingLink(live, stage, selection, !pictureEnabled, ports.quality) }
     }
 
     private fun accepts(live: ConnectedLink, command: RemoteCommand): Boolean {
@@ -311,9 +291,6 @@ class SessionController(
         update { it.copy(phase = SessionPhase.Failed(failure, failure.canRetry)) }
         refreshRecovery()
     }
-
-    private fun SessionPhase.withPath(path: SessionRecord.Path): SessionPhase =
-        if (this is SessionPhase.Ready && this.path != path) copy(path = path) else this
 
     private fun update(transform: (SessionUiState) -> SessionUiState) {
         mutableState.update(transform)

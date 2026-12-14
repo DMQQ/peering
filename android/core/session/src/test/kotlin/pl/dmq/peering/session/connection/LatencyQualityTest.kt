@@ -16,4 +16,9 @@ class LatencyQualityTest {
         assertEquals(Poor, LatencyQuality.of(200.0))
         assertEquals(Poor, LatencyQuality.of(812.0))
     }
+
+    @Test
+    fun aConnectionThatIsBehavingSaysNothingAtAll() {
+        assertEquals(listOf(true, false, false), LatencyQuality.entries.map { it.isSilent })
+    }
 }
