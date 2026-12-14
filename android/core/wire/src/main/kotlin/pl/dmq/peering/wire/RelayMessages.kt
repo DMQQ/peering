@@ -96,6 +96,31 @@ sealed interface RelayClientMessage {
         }
     }
 
+    /** Asks how much relay time is left, without asking for a session. Carries the identity and receipt fields of [ConnectToHost], since the answer depends on the same things. */
+    data class RelayRemaining(
+        val hostId: String,
+        val clientId: String,
+        val plan: String? = null,
+        val playPurchaseToken: String? = null,
+        val playProductId: String? = null,
+        val publicKey: String? = null,
+        val proof: String? = null,
+        val proofTime: Long? = null,
+    ) : RelayClientMessage {
+        override val type = "relayRemaining"
+
+        override fun fields(): Map<String, JsonElement> = buildMap {
+            put("hostId", JsonPrimitive(hostId))
+            put("clientId", JsonPrimitive(clientId))
+            plan?.let { put("plan", JsonPrimitive(it)) }
+            playPurchaseToken?.let { put("playPurchaseToken", JsonPrimitive(it)) }
+            playProductId?.let { put("playProductId", JsonPrimitive(it)) }
+            publicKey?.let { put("publicKey", JsonPrimitive(it)) }
+            proof?.let { put("proof", JsonPrimitive(it)) }
+            proofTime?.let { put("proofTime", JsonPrimitive(it)) }
+        }
+    }
+
     data class RequestPeerAddress(val videoToken: Token) : RelayClientMessage {
         override val type = "requestPeerAddress"
 
@@ -188,6 +213,9 @@ sealed interface RelayServerMessage {
 
     data class HostOffline(val deviceId: String) : RelayServerMessage
 
+    /** Seconds of relay time left in the current window, or null when the plan is unmetered. */
+    data class RelayRemaining(val remainingSeconds: Long?) : RelayServerMessage
+
     data class PeerAddress(val host: String, val port: Int) : RelayServerMessage
 
     data class HostPresence(val hostId: String, val online: Boolean) : RelayServerMessage
@@ -221,6 +249,7 @@ sealed interface RelayServerMessage {
                     remainingSeconds = fields.optionalLong("remainingSeconds"),
                 )
                 "hostOffline" -> HostOffline(fields.string("deviceId"))
+                "relayRemaining" -> RelayRemaining(fields.optionalLong("remainingSeconds"))
                 "peerAddress" -> PeerAddress(fields.string("host"), fields.port("port"))
                 "hostPresence" -> HostPresence(fields.string("hostId"), fields.boolean("online"))
                 "referral" -> Referral(

@@ -43,6 +43,35 @@ class RelayConnect(
         awaitSession(hostId)
     }
 
+    /**
+     * The relay time left in the current window, or null when the plan is unmetered or the relay did not answer with it.
+     * Asked without asking for a session, so it spends nothing; an older relay answers an error, which reads as no figure.
+     */
+    suspend fun remainingSeconds(hostId: String, clientId: String, entitlement: RelayEntitlement = RelayEntitlement()): Long? =
+        signalling.exchange {
+            val proof = makeClientProof(IdentityProofSigner(identity), clientId, clock.unixSeconds())
+            send(
+                RelayClientMessage.RelayRemaining(
+                    hostId = hostId,
+                    clientId = clientId,
+                    plan = entitlement.plan,
+                    playPurchaseToken = entitlement.playPurchaseToken,
+                    playProductId = entitlement.playProductId,
+                    publicKey = proof.publicKey,
+                    proof = proof.signature,
+                    proofTime = proof.proofTime,
+                ),
+            )
+            repeat(REMAINING_REPLY_LIMIT) {
+                when (val reply = receive()) {
+                    is RelayServerMessage.RelayRemaining -> return@exchange reply.remainingSeconds
+                    is RelayServerMessage.Error -> return@exchange null
+                    else -> Unit
+                }
+            }
+            null
+        }
+
     /** Presence the relay knows for each host. A host that does not answer is absent from the map. */
     suspend fun hostPresence(hostIds: List<String>): Map<String, Boolean> {
         if (hostIds.isEmpty()) return emptyMap()
@@ -120,6 +149,9 @@ class RelayConnect(
 
     private companion object {
         const val PEER_ADDRESS_UNKNOWN = "peerAddressUnknown"
+
+        /** Bounded, so an unexpected stream of replies cannot keep this read going. */
+        const val REMAINING_REPLY_LIMIT = 4
     }
 }
 

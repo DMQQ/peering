@@ -229,4 +229,20 @@ class RelayMessagesTest {
 
         assertThrows(RelayMessageException::class.java) { RelayServerMessage.parse(text) }
     }
+
+    @Test
+    fun aRelayRemainingAskCarriesTheIdentityFieldsOfASessionRequestWithSortedKeys() {
+        val json = RelayClientMessage.RelayRemaining(hostId = "mac-1", clientId = "phone-1", plan = "relay").toJson()
+
+        assertEquals("""{"clientId":"phone-1","hostId":"mac-1","plan":"relay","type":"relayRemaining"}""", json)
+    }
+
+    @Test
+    fun aRelayRemainingAnswerReadsTheSecondsLeftAndAnUnmeteredAnswerHasNone() {
+        assertEquals(
+            RelayServerMessage.RelayRemaining(1_800),
+            RelayServerMessage.parse("""{"type":"relayRemaining","remainingSeconds":1800}"""),
+        )
+        assertEquals(RelayServerMessage.RelayRemaining(null), RelayServerMessage.parse("""{"type":"relayRemaining"}"""))
+    }
 }

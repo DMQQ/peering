@@ -201,4 +201,27 @@ class RelayConnectTest {
         fail("expected ${T::class.simpleName}")
         throw IllegalStateException("unreachable")
     }
+
+    @Test
+    fun askingForTheTimeLeftSendsAProofedAskWithNoSessionRequestAndReturnsTheSeconds() = runTest {
+        signalling.reply(RelayServerMessage.Pong)
+        signalling.reply(RelayServerMessage.RelayRemaining(1_200))
+
+        val seconds = relay.remainingSeconds("host-1", "client-1", RelayEntitlement(plan = "paid"))
+
+        val sent = signalling.sent.single() as RelayClientMessage.RelayRemaining
+        assertEquals("host-1", sent.hostId)
+        assertEquals("paid", sent.plan)
+        assertTrue(sent.proof != null)
+        assertEquals(1_200L, seconds)
+    }
+
+    @Test
+    fun anUnmeteredPlanAndAnOlderRelayBothLeaveNoFigure() = runTest {
+        signalling.reply(RelayServerMessage.RelayRemaining(null))
+        assertNull(relay.remainingSeconds("host-1", "client-1"))
+
+        signalling.reply(RelayServerMessage.Error("unknownMessage", "not a message"))
+        assertNull(relay.remainingSeconds("host-1", "client-1"))
+    }
 }
