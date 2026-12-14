@@ -23,6 +23,9 @@ struct MacsEntry: TimelineEntry {
         let mac: SharedStore.KnownMac
         let status: MacWidgetStatus
         var wallpaper: CGImage?
+        /// Agent chats on this Mac waiting on the person and busy, so the widget can say so beside the Mac.
+        var waitingChats = 0
+        var workingChats = 0
         var id: String { mac.id }
     }
 
@@ -33,11 +36,14 @@ struct MacsEntry: TimelineEntry {
         let connected = Set(SharedStore.connectedMacIDs)
         let active = SharedStore.activeMacID
         // Past the rows a large widget shows, a wallpaper is never drawn; past the first, only small.
+        let chats = SharedStore.agentChats
         let rows = SharedStore.knownMacs.enumerated().map { index, mac in
             Row(
                 mac: mac,
                 status: MacWidgetStatus(mac: mac, connectedIDs: connected, activeID: active),
-                wallpaper: index < 6 ? WidgetWallpaper.image(hostID: mac.id, maxPixels: index == 0 ? WidgetWallpaper.maxPixels : 200) : nil
+                wallpaper: index < 6 ? WidgetWallpaper.image(hostID: mac.id, maxPixels: index == 0 ? WidgetWallpaper.maxPixels : 200) : nil,
+                waitingChats: chats.filter { $0.hostID == mac.id && $0.state == .needsYou }.count,
+                workingChats: chats.filter { $0.hostID == mac.id && $0.state == .working }.count
             )
         }
         return MacsEntry(date: date, rows: rows)

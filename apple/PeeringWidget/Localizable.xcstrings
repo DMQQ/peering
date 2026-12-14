@@ -488,10 +488,16 @@
     },
     "%lld working" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld working"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in Arbeit"
+            "value" : "%lld arbeiten"
           }
         },
         "es" : {
@@ -515,7 +521,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件 作業中"
+            "value" : "%lld 件作業中"
           }
         },
         "ko" : {
@@ -533,13 +539,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В работе: %lld"
+            "value" : "%lld в работе"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 个工作中"
+            "value" : "%lld 个进行中"
           }
         }
       }
