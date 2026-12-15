@@ -22,6 +22,8 @@ struct HubTabs: View {
     private static let inset: CGFloat = 4
     private static let height: CGFloat = 52
     private static let itemWidth: CGFloat = 100
+    /// How many tab widths of finger travel it takes to cross one tab, so a slight move never skips two.
+    private static let dragResistance: CGFloat = 2.5
     private var count: Int { HubTab.allCases.count }
     private var selectedIndex: Int { HubTab.allCases.firstIndex(of: selection) ?? 0 }
     private var position: CGFloat { progress ?? CGFloat(selectedIndex) }
@@ -38,7 +40,8 @@ struct HubTabs: View {
     }
 
     private var pan: some Gesture {
-        DragGesture(minimumDistance: 0)
+        // Global, because the capsule widens and recentres under the finger, which would move a local origin and jump the pan.
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged { drag in
                 if startPosition == nil {
                     startPosition = position
@@ -46,7 +49,7 @@ struct HubTabs: View {
                 }
                 guard abs(drag.translation.width) > 4 else { return }
                 expand()
-                let moved = (startPosition ?? 0) - drag.translation.width / Self.itemWidth
+                let moved = (startPosition ?? 0) - drag.translation.width / (Self.itemWidth * Self.dragResistance)
                 let proposed = min(max(-0.3, moved), last + 0.3)
                 progress = proposed
                 let nearest = HubTab.allCases[min(count - 1, max(0, Int(proposed.rounded())))]
