@@ -89,3 +89,16 @@ private final class MemoryBacking: MacPasswordBacking, @unchecked Sendable {
     #expect(!MacUnlockGate.isAskingForPassword(nil))
 }
 
+@Test func aPasswordWindowOpensTheSheetOncePerPrompt() {
+    var gate = MacUnlockGate()
+    let prompt = ScreenNotice.promptOutsidePicture.payload(lockedDisplayID: nil, promptDisplayID: 1)
+    let first = gate.observePrompt(prompt)
+    let repeated = gate.observePrompt(prompt)
+    let cleared = gate.observePrompt(nil)
+    let next = gate.observePrompt(prompt)
+    #expect(first)
+    #expect(!repeated)
+    #expect(!cleared)
+    #expect(next)
+}
+

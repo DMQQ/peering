@@ -4,6 +4,7 @@ import RemoteCore
 /// Decides when the Unlock sheet appears: once per lock, whether the person closes it or not, and again only after the Mac has been seen unlocked.
 public struct MacUnlockGate: Equatable, Sendable {
     private var shownForThisLock = false
+    private var shownForThisPrompt = false
 
     public init() {}
 
@@ -15,6 +16,17 @@ public struct MacUnlockGate: Equatable, Sendable {
         }
         guard !shownForThisLock else { return false }
         shownForThisLock = true
+        return true
+    }
+
+    /// The same rule for a password window: once per prompt, and again for the next one after the Mac has stopped asking.
+    public mutating func observePrompt(_ notice: NoticePayload?) -> Bool {
+        guard Self.isAskingForPassword(notice) else {
+            shownForThisPrompt = false
+            return false
+        }
+        guard !shownForThisPrompt else { return false }
+        shownForThisPrompt = true
         return true
     }
 

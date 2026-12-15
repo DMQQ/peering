@@ -20,7 +20,12 @@ final class MacUnlockCoordinator {
             requestedHostID = nil
             shows = true
         }
+        let promptShows = gate.observePrompt(notice)
         gates[hostID] = gate
+        if promptShows, !shows {
+            presentedHostID = hostID
+            presentedPurpose = .authorize
+        }
         if shows {
             presentedHostID = hostID
             presentedPurpose = .unlock

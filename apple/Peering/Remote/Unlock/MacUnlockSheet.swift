@@ -20,10 +20,11 @@ struct MacUnlockSheet: View {
     @State private var failure: String?
     @State private var remembersPassword = true
     @State private var isUnlocking = false
+    @State private var contentHeight: CGFloat = 300
     @FocusState private var passwordFocused: Bool
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 18) {
             header
             if isEnteringPassword {
                 passwordField
@@ -43,16 +44,17 @@ struct MacUnlockSheet: View {
                     Button(String(localized: "Type password")) { startEntering() }
                         .font(.body.weight(.medium))
                         .foregroundStyle(ColorPalette.onGlassSecondary)
-                        .frame(height: 40)
+                        .frame(height: 36)
                 }
             }
         }
         .padding(.horizontal, 24)
-        .padding(.top, 30)
-        .padding(.bottom, 12)
+        .padding(.top, 28)
+        .padding(.bottom, 14)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .overlay(alignment: .topTrailing) { SheetCloseButton() }
         // The system's own sheet: on iOS 26 a short detent floats as glass, which is what the rest of iOS uses for a prompt like this.
-        .presentationDetents([.height(isEnteringPassword ? 390 : 300)])
+        .presentationDetents([.height(max(contentHeight, 220))])
         .presentationDragIndicator(.hidden)
         .animation(Motion.settle, value: isEnteringPassword)
         // Closed with its button only: a stray swipe lost the prompt while the Mac stayed locked.
