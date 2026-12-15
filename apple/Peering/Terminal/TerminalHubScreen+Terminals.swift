@@ -17,22 +17,28 @@ extension TerminalHubScreen {
                     path.append(.terminalFolder(nil))
                 }
             } else {
-                ForEach(Array(shells.enumerated()), id: \.element.id) { index, terminal in
-                    terminalRow(terminal, index: index)
+                LazyVGrid(columns: hubTileColumns, spacing: 12) {
+                    ForEach(shells) { terminalRow($0) }
                 }
             }
         }
         .padding(.top, 20)
     }
 
-    private func terminalRow(_ terminal: TerminalCardDigest, index: Int) -> some View {
+    private func terminalRow(_ terminal: TerminalCardDigest) -> some View {
         Button {
             model.selectTerminal(terminal.id)
             path.append(.terminal(terminal.id))
         } label: {
-            TerminalWindowCard(terminal: terminal, index: index, host: model.shownHostName)
+            HubTile(id: terminal.id, title: terminal.name) {
+                HubTerminalFace(terminal: terminal)
+            } mark: {
+                Circle()
+                    .fill(terminal.isRunning ? ColorPalette.accent : .white.opacity(0.3))
+                    .frame(width: 8, height: 8)
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RailButtonStyle(scale: 0.97))
         .contextMenu {
             Button("Rename", systemImage: "character.cursor.ibeam") { beginRename(terminal) }
                 .menuInk()

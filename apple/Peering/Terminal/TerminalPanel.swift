@@ -9,8 +9,6 @@ enum TerminalFlowStep: Hashable {
     case files(String?)
     case terminalFolder(String?)
     case filePreview(String)
-    /// Every open chat as a card, under the chats it opens.
-    case chats
 }
 
 /// Where the remote screen's navigation stack is: the hub is the first page, and everything the hub opens is a step above it.
@@ -38,28 +36,13 @@ struct TerminalPanel: View {
 
     private var pathBinding: Binding<[TerminalFlowStep]> {
         Binding(get: { path }, set: { proposed in
-            path = picksForPane ? SidebarSelection.detailPath(current: path, proposed: proposed) : withChatsGrid(proposed)
+            path = picksForPane ? SidebarSelection.detailPath(current: path, proposed: proposed) : proposed
         })
     }
 
-    /// A chat opened while others are open gets the Chats grid beneath it, so going back lands on the cards.
-    func withChatsGrid(_ proposed: [TerminalFlowStep]) -> [TerminalFlowStep] {
-        AgentChatsPath.insertingGrid(
-            into: proposed,
-            from: path,
-            grid: .chats,
-            isChat: { if case .chat = $0 { true } else { false } },
-            openChats: model.agentSessions.filter { !AgentPause.isPaused($0.transcript) }.count
-        )
-    }
-
-    /// Back to the grid under this chat, or the grid in this chat's place when it was opened without one.
+    /// Back to the cards the chat opened from.
     private func showChats() {
-        if path.dropLast().last == .chats {
-            path.removeLast()
-        } else {
-            path = Array(path.dropLast()) + [.chats]
-        }
+        if case .chat? = path.last { path.removeLast() }
     }
 
     /// One page per depth, so the swipe back is one level up. A folder already in the stack is returned to rather than stacked again, and the home folder counts: the first page names it as nil, and a ".." from its child names it by path.
@@ -83,14 +66,14 @@ struct TerminalPanel: View {
         switch page {
         case .files(let folder): folder ?? model.browserPath
         case .folder(_, let folder), .terminalFolder(let folder): folder ?? model.agentPicker.path ?? home
-        case .terminal, .chat, .filePreview, .chats: nil
+        case .terminal, .chat, .filePreview: nil
         }
     }
 
     private static func concreteFolder(of page: TerminalFlowStep, home: String?) -> String? {
         switch page {
         case .folder(_, let folder), .files(let folder), .terminalFolder(let folder): folder ?? home
-        case .terminal, .chat, .filePreview, .chats: nil
+        case .terminal, .chat, .filePreview: nil
         }
     }
 
@@ -151,8 +134,6 @@ struct TerminalPanel: View {
             AgentChatScreen(sessionID: id, showChats: showChats)
                 // What arrived while the chat was open has been read.
                 .onDisappear { ChatBoardLedger.shared.markSeen(id) }
-        case .chats:
-            AgentChatsScreen(open: { path.append(.chat($0)) })
         case .folder(let agent, let directory):
             AgentFolderPicker(
                 title: agent.name,

@@ -129,6 +129,7 @@ struct TerminalScreen: View {
             model.noteOpenedTerminal(currentID)
         }
         .onDisappear { InAppBanner.shared.leave(.terminal(currentID)) }
+        .chatZoomDestination(id: currentID)
         .onChange(of: InAppBanner.shared.openRequest) { _, target in
             guard case .terminal(let id) = target, id != currentID, model.terminals.contains(where: { $0.id == id }) else { return }
             currentID = id
