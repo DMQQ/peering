@@ -18,6 +18,19 @@ struct HubTabs: View {
 
     @State private var startPosition: CGFloat?
     @State private var holdTask: Task<Void, Never>?
+    /// The first of the two names in view when compact. It stays put until the bubble reaches an edge, so the strip keeps showing where you were instead of starting over at the first tab.
+    @State private var windowStart: CGFloat
+
+    init(selection: Binding<HubTab>, progress: Binding<CGFloat?>, isExpanded: Binding<Bool>, terminalCount: Int, agentCount: Int, agentsBusy: Bool) {
+        _selection = selection
+        _progress = progress
+        _isExpanded = isExpanded
+        self.terminalCount = terminalCount
+        self.agentCount = agentCount
+        self.agentsBusy = agentsBusy
+        let index = HubTab.allCases.firstIndex(of: selection.wrappedValue) ?? 0
+        _windowStart = State(initialValue: CGFloat(min(index, HubTab.allCases.count - 2)))
+    }
 
     private static let inset: CGFloat = 4
     private static let height: CGFloat = 52
@@ -31,12 +44,12 @@ struct HubTabs: View {
 
     /// Where the strip sits behind the bubble, in tabs. Compact keeps two names in view, so it stops one short of the end; widened, the bubble sits in the middle slot of the three.
     private var stripOrigin: CGFloat {
-        isExpanded ? position - 1 : min(max(position, 0), last - 1)
+        isExpanded ? position - 1 : windowStart
     }
 
     /// The bubble's slot, which moves only in compact mode while the last tab is reached, as the strip has run out.
     private var bubbleSlot: CGFloat {
-        isExpanded ? 1 : min(max(position, 0), last) - stripOrigin
+        isExpanded ? 1 : min(max(position, 0), last) - windowStart
     }
 
     private var pan: some Gesture {
@@ -64,6 +77,12 @@ struct HubTabs: View {
                     isExpanded = false
                 }
             }
+    }
+
+    private func keepBubbleInWindow() {
+        let clamped = min(max(position, 0), last)
+        windowStart = min(max(windowStart, clamped - 1), clamped)
+        windowStart = min(max(windowStart, 0), last - 1)
     }
 
     private func expandAfterHold() async {
@@ -95,6 +114,8 @@ struct HubTabs: View {
         .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
         .simultaneousGesture(pan)
         .animation(.snappy(duration: 0.34), value: selection)
+        .onChange(of: position) { _, _ in keepBubbleInWindow() }
+        .onChange(of: isExpanded) { _, _ in keepBubbleInWindow() }
         .sensoryFeedback(.selection, trigger: selection)
     }
 
