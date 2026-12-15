@@ -1,3 +1,4 @@
+import RemoteCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -42,7 +43,7 @@ private struct RawFileDocument: FileDocument {
         data = configuration.file.regularFileContents ?? Data()
     }
 
-    func fileWrapper(configuration: WriteConfigurationType) throws -> FileWrapper {
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
     }
 }
