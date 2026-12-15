@@ -14,9 +14,11 @@ struct AgentChatLiveActivity: Widget {
                 tone: tone(chat),
                 name: chat.title,
                 status: status(context.state),
-                action: ActivityCardAction(title: chat.state == .needsYou ? String(localized: "Review") : String(localized: "Open"), url: chat.url),
+                action: ActivityCardAction(title: chat.state == .needsYou ? String(localized: "Review") : String(localized: "Open"), url: chat.url, isProminent: chat.state == .needsYou),
                 statusSymbol: mark(chat),
-                plan: plan(chat)
+                // A question waiting makes the plan beside it noise, and the Lock Screen caps the card's height.
+                plan: chat.state == .needsYou ? nil : plan(chat),
+                ask: chat.ask
             )
             .activityBackgroundTint(ActivityCard.backgroundTint)
             .activitySystemActionForegroundColor(.white)
@@ -49,7 +51,26 @@ struct AgentChatLiveActivity: Widget {
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.8))
                             .lineLimit(2)
-                        if chat.hasUnfinishedPlan {
+                        if let ask = chat.ask {
+                            Text(ask)
+                                .font(.system(.footnote, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.92))
+                                .lineLimit(2)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(tone(chat).tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .padding(.top, 2)
+                            Link(destination: chat.url) {
+                                Text("Review")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.black.opacity(0.85))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(tone(chat).tint, in: Capsule())
+                            }
+                            .padding(.top, 4)
+                        } else if chat.hasUnfinishedPlan {
                             PlanSegments(done: chat.planDone, total: chat.planTotal)
                                 .padding(.top, 2)
                         }
@@ -74,7 +95,7 @@ struct AgentChatLiveActivity: Widget {
                 Image(systemName: glyph(chat))
                     .foregroundStyle(tone(chat).tint)
             }
-            .keylineTint(.white)
+            .keylineTint(tone(chat).tint)
             .widgetURL(chat.url)
         }
     }

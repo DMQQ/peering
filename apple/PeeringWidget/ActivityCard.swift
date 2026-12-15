@@ -15,6 +15,8 @@ struct ActivityCard: View {
 
     var work: [SessionActivityAttributes.ContentState.Work] = []
     var plan: ActivityCardPlan?
+    /// What the card is asking the person to approve, shown as a quoted block under the header.
+    var ask: String?
     /// Up to three small readings under the header, so a card with no plan and no work is not half empty.
     var facts: [ActivityFact] = []
 
@@ -35,6 +37,9 @@ struct ActivityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             sessionRow
+            if let ask {
+                ActivityAsk(text: ask, tone: tone)
+            }
             // Pending work takes the tiles' place: the Lock Screen caps the card's height, and both did not fit.
             if work.isEmpty, !facts.isEmpty {
                 HStack(spacing: 8) {
@@ -148,7 +153,7 @@ struct ActivityCard: View {
 
                     if let action {
                         Link(destination: action.url) {
-                            Text(action.title).activityAction()
+                            Text(action.title).activityAction(prominentIn: action.isProminent ? tone : nil)
                         }
                         .fixedSize()
                     }
@@ -163,6 +168,31 @@ struct ActivityCard: View {
 struct ActivityCardAction {
     let title: String
     let url: URL
+    /// The thing the card exists to get done, drawn in the state's colour instead of the quiet white capsule.
+    var isProminent = false
+}
+
+/// The command or edit an agent is waiting to run, in the monospaced face of the chat, with a bar in the waiting colour.
+private struct ActivityAsk: View {
+    let text: String
+    let tone: ActivityTone
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(tone.tint)
+                .frame(width: 3)
+            Text(text)
+                .font(.system(.footnote, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.92))
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(tone.tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
 }
 
 /// The subject of the card: a glyph in a rounded tile with the state in a dot on its corner.
@@ -194,11 +224,11 @@ private struct ActivityTile: View {
 }
 
 private extension View {
-    func activityAction() -> some View {
+    func activityAction(prominentIn tone: ActivityTone? = nil) -> some View {
         font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(tone == nil ? Color.white.opacity(0.9) : .black.opacity(0.85))
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            .background(.white.opacity(0.18), in: Capsule())
+            .background(tone?.tint ?? .white.opacity(0.18), in: Capsule())
     }
 }

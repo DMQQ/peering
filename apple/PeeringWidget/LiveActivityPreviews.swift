@@ -46,7 +46,7 @@ private extension PreviewFixture {
 
     static var chatStates: [AgentChatActivityState] {
         [
-            chat(.needsYou, waiting: 1, working: 2),
+            chat(.needsYou, activity: "Waiting to run xcodebuild -scheme Peering test", waiting: 1, working: 2),
             chat(.working, activity: "Editing RemoteScreen+PointerPad.swift"),
             chat(.finished, activity: "Finished the pad", done: 5),
             chat(.failed, done: 3),

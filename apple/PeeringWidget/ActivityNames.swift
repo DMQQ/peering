@@ -16,6 +16,8 @@ extension AgentChatActivityState {
         let stored = SharedStore.agentChats.first { $0.id == chat.id }
         if resolved.title.isEmpty { resolved.title = stored?.title ?? "" }
         if resolved.folder.isEmpty { resolved.folder = stored?.folder ?? "" }
+        // A card pushed by the Mac carries no words, and what the agent is waiting to do is the point of one that needs an answer.
+        if resolved.activity == nil, resolved.state == .needsYou { resolved.activity = stored?.activity }
         if resolved.hostID == nil {
             resolved.hostID = stored?.hostID ?? knownMac?.id
         }
@@ -28,5 +30,15 @@ extension AgentChatActivityState {
     private var knownMac: SharedStore.KnownMac? {
         guard let hostKey else { return nil }
         return SharedStore.knownMacs.first { HostKey.of($0.id) == hostKey }
+    }
+}
+
+extension AgentChatSnapshot {
+    /// What the agent is waiting to do, from the line the app writes ("Waiting to run npm test"), as the thing to approve.
+    var ask: String? {
+        guard state == .needsYou, let activity, !activity.isEmpty else { return nil }
+        let prefix = "Waiting to "
+        let action = activity.hasPrefix(prefix) ? String(activity.dropFirst(prefix.count)) : activity
+        return action.prefix(1).uppercased() + action.dropFirst()
     }
 }
