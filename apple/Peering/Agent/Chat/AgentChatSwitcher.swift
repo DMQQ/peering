@@ -58,7 +58,7 @@ struct AgentChatSwitcher: View {
                     .allowsHitTesting(false)
             }
         }
-        .onAppear { withAnimation(Motion.settle) { expanded = nil } }
+        .onAppear { withAnimation(Self.zoom) { expanded = nil } }
         .preferredColorScheme(.dark)
     }
 
@@ -85,14 +85,17 @@ struct AgentChatSwitcher: View {
     /// The chosen card grows to fill the screen, and only then is the chat swapped in beneath it.
     private func open(_ id: UUID) {
         guard expanded == nil else { return }
-        withAnimation(Motion.settle) { expanded = id }
+        withAnimation(Self.zoom) { expanded = id }
         Task {
-            try? await Task.sleep(for: .milliseconds(340))
+            try? await Task.sleep(for: .milliseconds(300))
             if id == current { done() } else { select(id) }
         }
     }
 
-    private static let tileHeight: CGFloat = 190
+    private static let tileHeight: CGFloat = 250
+    /// The display's own corner radius, so a card grown to fill the screen is cut like the screen.
+    private static let screenCorner: CGFloat = 48
+    private static let zoom = Animation.spring(duration: 0.32, bounce: 0)
 
     private func tile(_ card: AgentCardDigest) -> some View {
         Button { open(card.id) } label: { tileBody(card, isExpanded: false) }
@@ -107,27 +110,19 @@ struct AgentChatSwitcher: View {
     }
 
     private func tileBody(_ card: AgentCardDigest, isExpanded: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: isExpanded ? 0 : 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: isExpanded ? Self.screenCorner : 22, style: .continuous)
         let waits = card.state == .awaitingApproval
         let isCurrent = card.id == current
-        return VStack(alignment: .leading, spacing: 10) {
-            header(card)
-            page(card)
-            footer(card, waits: waits)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: isExpanded ? .infinity : nil, alignment: .topLeading)
-        .frame(minHeight: Self.tileHeight, alignment: .topLeading)
-        .background {
-            ZStack {
-                isExpanded ? ColorPalette.backdrop : Color.black.opacity(0.35)
-                LinearGradient(
-                    colors: [ColorPalette.accent.opacity(waits ? 0.34 : isCurrent ? 0.2 : 0.07), .clear],
-                    startPoint: .top, endPoint: .center
-                )
+        let snapshot = ChatSnapshots.shared.image(for: card.id)
+        return Group {
+            if let snapshot {
+                snapshotFace(snapshot, card, waits: waits, isExpanded: isExpanded)
+            } else {
+                textFace(card, waits: waits, isCurrent: isCurrent, isExpanded: isExpanded)
             }
-            .clipShape(shape)
         }
+        .frame(maxWidth: .infinity, maxHeight: isExpanded ? .infinity : Self.tileHeight)
+        .clipShape(shape)
         .overlay {
             shape.strokeBorder(
                 waits || isCurrent ? AnyShapeStyle(ColorPalette.accent.opacity(waits ? 1 : 0.6)) : AnyShapeStyle(.white.opacity(0.14)),
@@ -136,6 +131,47 @@ struct AgentChatSwitcher: View {
             .opacity(isExpanded ? 0 : 1)
         }
         .contentShape(shape)
+    }
+
+    /// The chat as it looked, width-fitted and top aligned the way a browser shows a page, under a title strip. Expanded it is the bare picture, so the end of the zoom is the chat.
+    private func snapshotFace(_ image: UIImage, _ card: AgentCardDigest, waits: Bool, isExpanded: Bool) -> some View {
+        Color.clear
+            .overlay(alignment: .top) {
+                Image(uiImage: image).resizable().scaledToFill()
+            }
+            .overlay(alignment: .top) {
+                header(card)
+                    .padding(10)
+                    .frame(maxWidth: .infinity)
+                    .background(LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom))
+                    .opacity(isExpanded ? 0 : 1)
+            }
+            .overlay(alignment: .bottom) {
+                footer(card, waits: waits)
+                    .padding(10)
+                    .background(LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom))
+                    .opacity(isExpanded ? 0 : 1)
+            }
+    }
+
+    /// A chat not seen yet this session has no picture, so its card shows the last thing it said.
+    private func textFace(_ card: AgentCardDigest, waits: Bool, isCurrent: Bool, isExpanded: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            header(card)
+            page(card)
+            footer(card, waits: waits)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            ZStack {
+                isExpanded ? ColorPalette.backdrop : Color.black.opacity(0.35)
+                LinearGradient(
+                    colors: [ColorPalette.accent.opacity(waits ? 0.34 : isCurrent ? 0.2 : 0.07), .clear],
+                    startPoint: .top, endPoint: .center
+                )
+            }
+        }
     }
 
     private func header(_ card: AgentCardDigest) -> some View {
