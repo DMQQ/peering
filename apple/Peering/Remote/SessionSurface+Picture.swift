@@ -39,7 +39,8 @@ extension SessionSurface {
             // glided with it, so the picture moved a little each time the keyboard came or went.
             .transaction { $0.disablesAnimations = true }
             // Not at once: every reconnect is ready a moment before its first picture, and the card would flash over each one.
-            .task(id: model.phase == .ready && !model.isVideoStreaming) {
+            // Keyed on the connection too: a redial can arrive ready without the phase ever leaving it, and the card raised for the old stream then stayed up over the new one ("0 frames, waiting for a keyframe") until its first picture.
+            .task(id: PausedCardKey(isWaitingForPicture: model.phase == .ready && !model.isVideoStreaming, connection: model.activeSession.map(ObjectIdentifier.init))) {
                 streamLooksPaused = false
                 guard model.phase == .ready, !model.isVideoStreaming else { return }
                 try? await Task.sleep(for: Self.pausedCardDelay)
@@ -190,4 +191,9 @@ extension SessionSurface {
         zoom = 1
         pan = .zero
     }
+}
+
+struct PausedCardKey: Equatable {
+    let isWaitingForPicture: Bool
+    let connection: ObjectIdentifier?
 }
