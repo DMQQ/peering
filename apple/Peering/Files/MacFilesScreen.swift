@@ -136,7 +136,8 @@ struct MacFilesScreen: View {
                     ? { model.deleteEntry($0, in: folder, sessionID: id) }
                     : nil,
                 isChanging: model.isChangingFile(sessionID: id),
-                changeFailure: model.changeFailure(sessionID: id)
+                changeFailure: model.changeFailure(sessionID: id),
+                searchOnTop: embedded
             )
         }
     }

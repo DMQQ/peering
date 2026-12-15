@@ -78,8 +78,10 @@ struct TerminalHubScreen: View {
                 terminalHistorySection
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
-            filesPage
-                .frame(width: geometry.size.width, height: geometry.size.height)
+            Group {
+                if isBuilt(.files) { filesPage } else { Color.clear }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .frame(width: geometry.size.width * 3, height: geometry.size.height, alignment: .leading)
             .offset(x: -geometry.size.width * (pageProgress ?? CGFloat(HubTab.allCases.firstIndex(of: tab) ?? 0)))

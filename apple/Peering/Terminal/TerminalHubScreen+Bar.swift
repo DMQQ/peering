@@ -80,7 +80,7 @@ extension TerminalHubScreen {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
-                    .background(ColorPalette.accent, in: Circle())
+                    .glassSurface(in: Circle(), interactive: true, tint: ColorPalette.accent)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
