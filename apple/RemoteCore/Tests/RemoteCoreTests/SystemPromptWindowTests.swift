@@ -28,4 +28,23 @@ struct SystemPromptWindowTests {
     func empty() {
         #expect(SystemPromptWindow.first(in: []) == nil)
     }
+
+    @Test("the dialog's lines become one passage, in order, each once and without blanks")
+    func promptText() {
+        let lines = ["  1Password is trying to unlock.  ", "", "Touch ID or enter your password to allow this.", "1Password is trying to unlock."]
+        #expect(SystemPromptWindow.text(from: lines) == "1Password is trying to unlock.\nTouch ID or enter your password to allow this.")
+    }
+
+    @Test("a dialog with no words gives no text, and a long reason is cut short")
+    func promptTextEdges() {
+        #expect(SystemPromptWindow.text(from: ["", "  "]) == nil)
+        let long = String(repeating: "a", count: SystemPromptWindow.maximumTextLength + 50)
+        #expect(SystemPromptWindow.text(from: [long])?.count == SystemPromptWindow.maximumTextLength)
+    }
+
+    @Test("a prompt's words travel only with the prompt notice")
+    func promptTextRidesOnlyWithThePrompt() {
+        #expect(ScreenNotice.promptOutsidePicture.payload(lockedDisplayID: nil, promptText: "asks").promptText == "asks")
+        #expect(ScreenNotice.locked.payload(lockedDisplayID: 1, promptText: "asks").promptText == nil)
+    }
 }

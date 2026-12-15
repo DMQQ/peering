@@ -10,6 +10,11 @@ extension HostModel {
         return SystemPromptWindow.first(in: Self.onScreenWindows())
     }
 
+    /// What that dialog says, for the phone's password sheet.
+    var promptOutsidePictureText: String? {
+        promptOutsidePictureWindow.flatMap { SystemPromptText.read(ownerPID: $0.ownerPID) }
+    }
+
     /// The display holding the window's centre, else the main one.
     nonisolated static func display(containing window: WindowFacts) -> CGDirectDisplayID {
         var display: CGDirectDisplayID = 0
@@ -23,10 +28,13 @@ extension HostModel {
         guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return [] }
         return list.compactMap { info in
             guard let owner = info[kCGWindowOwnerName as String] as? String,
+                  let pid = info[kCGWindowOwnerPID as String] as? pid_t,
                   let boundsDictionary = info[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: boundsDictionary)
             else { return nil }
-            return WindowFacts(ownerName: owner, width: bounds.width, height: bounds.height, centerX: bounds.midX, centerY: bounds.midY)
+            return WindowFacts(
+                ownerName: owner, ownerPID: pid, width: bounds.width, height: bounds.height, centerX: bounds.midX, centerY: bounds.midY
+            )
         }
     }
 }

@@ -116,9 +116,11 @@ extension HostModel {
 
     /// The phone's unlock sheet shows the display being captured, else the main one. A prompt's display is where its window is.
     private func screenNoticePayload(_ notice: ScreenNotice) -> NoticePayload {
-        notice.payload(
+        let isPrompt = notice == .promptOutsidePicture
+        return notice.payload(
             lockedDisplayID: capturedDisplayID ?? CGMainDisplayID(),
-            promptDisplayID: notice == .promptOutsidePicture ? promptOutsidePictureWindow.map(Self.display(containing:)) : nil
+            promptDisplayID: isPrompt ? promptOutsidePictureWindow.map(Self.display(containing:)) : nil,
+            promptText: isPrompt ? promptOutsidePictureText : nil
         )
     }
 
@@ -150,6 +152,7 @@ extension HostModel {
         guard screenWatchTask == nil else { return }
         screenWatchTask = Task { [weak self] in
             var announced: ScreenNotice?
+            var announcedPayload: NoticePayload?
             var announcedTo = 0
             var ticks = 0
             while !Task.isCancelled {
@@ -159,16 +162,20 @@ extension HostModel {
                 if ticks % Self.ticksBetweenSessionTouches == 0 { self.touchOpenSessions() }
 
                 let notice = self.screenNotice()
+                // By payload, not notice: a prompt's words can be read only a moment after its window appears.
+                let payload = notice.map(self.screenNoticePayload)
                 // Also when a phone joins: notices are sent only on change.
                 let clients = self.connectedClients.count
-                if notice != announced || clients != announcedTo {
+                if payload != announcedPayload || clients != announcedTo {
                     let wasSayingSomething = announced != nil
+                    let isNewNotice = notice != announced
                     announced = notice
+                    announcedPayload = payload
                     announcedTo = clients
-                    self.server?.broadcastNotice(notice.map(self.screenNoticePayload) ?? NoticePayload(message: nil))
-                    if let notice {
+                    self.server?.broadcastNotice(payload ?? NoticePayload(message: nil))
+                    if isNewNotice, let notice {
                         self.record(Self.screenNotVisible(because: notice), level: .warning)
-                    } else if wasSayingSomething {
+                    } else if isNewNotice, wasSayingSomething {
                         self.record("Screen visible again")
                     }
                 }

@@ -26,6 +26,7 @@ struct MacUnlockSheet: View {
     var body: some View {
         VStack(spacing: 18) {
             header
+            promptWords
             if isEnteringPassword {
                 passwordField
                 Toggle(String(localized: "Remember on this iPhone"), isOn: $remembersPassword)

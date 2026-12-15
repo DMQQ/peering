@@ -143,12 +143,19 @@ public struct NoticePayload: Codable, Sendable, Equatable {
     /// Set with a system prompt the picture does not show: the display it is on. Optional on the wire, so a phone from before it ignores it.
     public let promptDisplayID: UInt32?
 
-    public init(message: String?, symbol: String? = nil, lockedDisplayID: UInt32? = nil, code: String? = nil, promptDisplayID: UInt32? = nil) {
+    /// Set with a system prompt the picture does not show: its words, as the Mac's dialog puts them, so the phone can say what the password approves. Optional on the wire.
+    public let promptText: String?
+
+    public init(
+        message: String?, symbol: String? = nil, lockedDisplayID: UInt32? = nil, code: String? = nil,
+        promptDisplayID: UInt32? = nil, promptText: String? = nil
+    ) {
         self.message = message
         self.symbol = symbol
         self.lockedDisplayID = lockedDisplayID
         self.code = code
         self.promptDisplayID = promptDisplayID
+        self.promptText = promptText
     }
 }
 

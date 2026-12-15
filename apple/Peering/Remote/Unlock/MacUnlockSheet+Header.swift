@@ -1,4 +1,5 @@
 import PeeringKit
+import RemoteCore
 import SwiftUI
 
 extension MacUnlockSheet {
@@ -26,6 +27,20 @@ extension MacUnlockSheet {
             Spacer(minLength: 36)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// What the Mac's dialog says, in its own words, so the password is not given to something unread. Only a Mac that reads the dialog sends it.
+    @ViewBuilder
+    var promptWords: some View {
+        if purpose == .authorize, let words = model.remoteNotice?.promptText {
+            Text(verbatim: words)
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
     }
 
     private var status: String {

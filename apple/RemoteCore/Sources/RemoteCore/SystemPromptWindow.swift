@@ -3,13 +3,15 @@ import Foundation
 /// A window on the Mac's screen, reduced to what deciding whether it is a system prompt needs.
 public struct WindowFacts: Sendable, Equatable {
     public let ownerName: String
+    public let ownerPID: Int32
     public let width: Double
     public let height: Double
     public let centerX: Double
     public let centerY: Double
 
-    public init(ownerName: String, width: Double, height: Double, centerX: Double, centerY: Double) {
+    public init(ownerName: String, ownerPID: Int32 = 0, width: Double, height: Double, centerX: Double, centerY: Double) {
         self.ownerName = ownerName
+        self.ownerPID = ownerPID
         self.width = width
         self.height = height
         self.centerX = centerX
@@ -28,5 +30,17 @@ public enum SystemPromptWindow {
         windows.first {
             owners.contains($0.ownerName) && $0.width >= minimumWidth && $0.height >= minimumHeight
         }
+    }
+
+    static let maximumTextLength = 400
+
+    /// The dialog's lines of text as one passage for the phone: in order, each once, blank ones dropped. Capped, because the reason is written by whichever app asked.
+    public static func text(from lines: [String]) -> String? {
+        var seen: Set<String> = []
+        let kept = lines
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
+        guard !kept.isEmpty else { return nil }
+        return String(kept.joined(separator: "\n").prefix(maximumTextLength))
     }
 }

@@ -60,13 +60,15 @@ public enum ScreenNotice: Sendable, CaseIterable, Equatable {
     /// - Parameters:
     ///   - lockedDisplayID: the display the phone's unlock sheet should show; used only by ``locked``. Never sent with another notice: the phone reads it as "the Mac is locked".
     ///   - promptDisplayID: the display the prompt is on; used only by ``promptOutsidePicture``.
-    public func payload(lockedDisplayID: UInt32?, promptDisplayID: UInt32? = nil) -> NoticePayload {
+    ///   - promptText: what the prompt says; used only by ``promptOutsidePicture``.
+    public func payload(lockedDisplayID: UInt32?, promptDisplayID: UInt32? = nil, promptText: String? = nil) -> NoticePayload {
         NoticePayload(
             message: wireMessage,
             symbol: symbol,
             lockedDisplayID: self == .locked ? lockedDisplayID : nil,
             code: code.rawValue,
-            promptDisplayID: self == .promptOutsidePicture ? promptDisplayID : nil
+            promptDisplayID: self == .promptOutsidePicture ? promptDisplayID : nil,
+            promptText: self == .promptOutsidePicture ? promptText : nil
         )
     }
 }
