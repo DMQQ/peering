@@ -78,6 +78,11 @@ struct FileBrowserPanel: View {
     /// Room kept clear under the last row for a control floating over the page's bottom edge.
     var bottomClearance: CGFloat = 0
 
+    /// The folder's name as the page's large title, scrolling with the list, for a browser drawn as a hub tab.
+    var largeTitle: String?
+    var goUp: (() -> Void)?
+    var scrollOffset: Binding<CGFloat>?
+
     /// The Mac blocks inside the listing call while macOS shows a Files-and-Folders prompt, so a permission question and a slow disk look the same. There is no API to detect the prompt, so this is a delayed guess.
     @State var waitingLongEnough = false
 
@@ -178,13 +183,6 @@ struct FileBrowserPanel: View {
                 // The scroll view's own end is moved up by the bar's height, so the last row can be lifted clear of it while the rows underneath still show through.
                 .contentMargins(.bottom, barHeight + bottomClearance, for: .scrollContent)
                 // An overlay and not a safe-area inset: the inset left a strip of the page's colour under the field, where the other screens have glass floating over the content.
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    if searchOnTop {
-                        bottomBar
-                            .padding(.top, 4)
-                            .background(ColorPalette.backdrop)
-                    }
-                }
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 0) {
                         aboveSearch

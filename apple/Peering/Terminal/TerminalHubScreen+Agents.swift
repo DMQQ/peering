@@ -144,12 +144,16 @@ extension TerminalHubScreen {
     private func pageScroll<Content: View>(_ which: HubTab, @ViewBuilder content: () -> Content) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                HubLargeTitle(text: which.title)
                 if isBuilt(which) { content() }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
-            .padding(.top, 12)
+            .padding(.top, 4)
             .padding(.bottom, 28)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
+            scrollOffsets[which] = offset
         }
         .scrollBounceBehavior(.basedOnSize)
         // Room for the dock, which floats over the pages instead of shrinking them.
@@ -167,7 +171,8 @@ extension TerminalHubScreen {
             embedded: true,
             close: {},
             preview: { path.append(.filePreview($0)) },
-            command: $filesCommand
+            command: $filesCommand,
+            scrollOffset: Binding(get: { scrollOffsets[.files] ?? 0 }, set: { scrollOffsets[.files] = $0 })
         )
         // The slide's animation stops here: a page laid out inside it grew from a small box.
         .transaction(value: tab) { $0.animation = nil }

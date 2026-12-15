@@ -16,6 +16,8 @@ struct MacFilesScreen: View {
     var picksToSave = false
     /// What the hub's + asks of this page while it is the Files tab.
     var command: Binding<FilesCommand?>?
+    /// How far the embedded list has scrolled, which the hub's bar follows.
+    var scrollOffset: Binding<CGFloat>?
     /// Set when the sheet is choosing a destination: the top bar then carries this blue action in place of Done.
     var destinationAction: DestinationAction?
 
@@ -44,9 +46,6 @@ struct MacFilesScreen: View {
             }
         }
         .pageBackdrop(isPushed: path != nil)
-        .modifier(EmbeddedTitle(enabled: embedded, path: shownPath, floor: floor) { target in
-            if let id = model.browserID { navigate(to: target, in: id) }
-        })
         .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close, destinationAction: destinationAction))
         .onAppear {
             guard let id = model.browserID else { return }
@@ -141,7 +140,10 @@ struct MacFilesScreen: View {
                 changeFailure: model.changeFailure(sessionID: id),
                 searchOnTop: embedded,
                 command: command,
-                bottomClearance: embedded ? 96 : 0
+                bottomClearance: embedded ? 96 : 0,
+                largeTitle: embedded ? FolderTopBar.title(of: shownPath, floor: floor) : nil,
+                goUp: embedded ? upAction(id) : nil,
+                scrollOffset: scrollOffset
             )
         }
     }
@@ -227,19 +229,11 @@ private struct PushedFolderChrome: ViewModifier {
 }
 #endif
 
-/// The large title only for the Files tab; a page pushed on the stack has its own bar.
-private struct EmbeddedTitle: ViewModifier {
-    let enabled: Bool
-    let path: String?
-    let floor: String?
-    let openParent: (String) -> Void
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if enabled {
-            content.modifier(FilesLargeHeader(path: path, floor: floor, openParent: openParent))
-        } else {
-            content
-        }
+extension MacFilesScreen {
+    /// The folder above the one on screen, or nil at the home folder, which has nothing above it to offer.
+    fileprivate func upAction(_ id: UUID) -> (() -> Void)? {
+        guard let path = shownPath, path.hasPrefix("/"), path != "/", path != floor else { return nil }
+        let up = (path as NSString).deletingLastPathComponent
+        return { navigate(to: up.isEmpty ? "/" : up, in: id) }
     }
 }

@@ -5,6 +5,8 @@ enum HubTab: String, CaseIterable {
     case terminals
     case files
 
+    var index: Int { HubTab.allCases.firstIndex(of: self) ?? 0 }
+
     var title: String {
         switch self {
         case .agents: String(localized: "Agents")

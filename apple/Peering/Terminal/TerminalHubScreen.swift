@@ -14,6 +14,10 @@ struct TerminalHubScreen: View {
     @State var showsTerminalHistory = false
     /// Where the pages sit, in tabs, while a finger is moving them; nil when they rest on `tab`.
     @State var pageProgress: CGFloat?
+    /// The pages' place in tabs. Driven on its own, not read off `tab`, so the slide that finishes a drag is animated whether or not the tab changed.
+    @State var pagePosition: CGFloat = CGFloat((HubTab(rawValue: UserDefaults.standard.string(forKey: "Peering.hubTab") ?? "") ?? .agents).index)
+    /// How far each page has scrolled, for the bar's blur and inline title.
+    @State var scrollOffsets: [HubTab: CGFloat] = [:]
     @State var stripIsExpanded = false
     @State var asksToDisconnect = false
     @State var filesCommand: FilesCommand?
@@ -72,25 +76,38 @@ struct TerminalHubScreen: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .frame(width: geometry.size.width * 3, height: geometry.size.height, alignment: .leading)
-            .offset(x: -geometry.size.width * (pageProgress ?? CGFloat(HubTab.allCases.firstIndex(of: tab) ?? 0)))
-            .animation(pageProgress == nil ? HubTabs.settle : nil, value: tab)
+            .offset(x: -geometry.size.width * pagePosition)
         }
         .clipped()
-        .onChange(of: pageProgress.map { $0 > 0.6 }) { _, near in
-            if near == true { visitedTabs.insert(.terminals) }
-        }
-        .onChange(of: pageProgress.map { $0 > 1.4 }) { _, near in
-            if near == true { visitedTabs.insert(.files) }
-        }
         .onChange(of: tab) { old, tab in
             visitedTabs.formUnion([old, tab])
             tabChanged(to: tab)
+            if pageProgress == nil { withAnimation(HubTabs.settle) { pagePosition = CGFloat(tab.index) } }
         }
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
-        .navigationTitle(navigationTitleText)
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar { guideButton }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(verbatim: navigationTitleText)
+                    .font(.headline)
+                    .opacity(HubBarBackdrop.inlineTitle(forOffset: scrollOffsets[tab] ?? 0))
+            }
+            guideButton
+        }
+        .overlay(alignment: .top) { HubBarBackdrop(offset: scrollOffsets[tab] ?? 0) }
+        .task { await buildEveryPage() }
+        .onChange(of: pageProgress) { _, progress in
+            if let progress {
+                var instant = Transaction()
+                instant.disablesAnimations = true
+                withTransaction(instant) { pagePosition = progress }
+            } else {
+                withAnimation(HubTabs.settle) { pagePosition = CGFloat(tab.index) }
+            }
+        }
         .overlay { agentPicker }
         .overlay(alignment: .top) {
             if model.isBeingPutBack {
@@ -153,6 +170,12 @@ struct TerminalHubScreen: View {
     }
 
     func isBuilt(_ page: HubTab) -> Bool { tab == page || visitedTabs.contains(page) }
+
+    /// Every page is there once the hub has settled, so a drag toward one shows it and not an empty screen that fills in on release.
+    private func buildEveryPage() async {
+        do { try await Task.sleep(for: Self.pushSettle) } catch { return }
+        visitedTabs = Set(HubTab.allCases)
+    }
 
     /// The hub is pushed onto the remote screen's stack. Every request below answers by changing observed state, and a re-render in the middle of the slide is the stutter, so they wait for it to land.
     private func refreshOnceSettled() async {

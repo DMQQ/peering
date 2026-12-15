@@ -11,7 +11,26 @@ extension FileBrowserPanel {
     var content: some View {
         VStack(spacing: 0) {
             changeFailureBanner
+            if !showsList { scrollHeader }
             contentBody
+        }
+        .onChange(of: showsList) { _, _ in scrollOffset?.wrappedValue = 0 }
+    }
+
+    var showsList: Bool {
+        guard failure == nil, let directory else { return false }
+        return hasVisibleEntries(directory)
+    }
+
+    /// The title and, for a hub tab, the search field: the first things in the list, so they scroll away with it.
+    @ViewBuilder
+    var scrollHeader: some View {
+        if largeTitle != nil || searchOnTop {
+            VStack(alignment: .leading, spacing: 8) {
+                if let largeTitle { HubLargeTitle(text: largeTitle, up: goUp).padding(.horizontal, 16) }
+                if searchOnTop { bottomBar }
+            }
+            .padding(.bottom, 4)
         }
     }
 
@@ -99,6 +118,7 @@ extension FileBrowserPanel {
         // Filtered once for the whole list, not at each of its three uses.
         let entries = visible(directory)
         return ScrollView(.vertical, showsIndicators: false) {
+            scrollHeader
             // Lazy: a listing can be two thousand rows.
             LazyVStack(spacing: 0) {
                 // `..` rather than the parent's name, as a terminal calls up one level.
@@ -122,6 +142,9 @@ extension FileBrowserPanel {
             }
         }
         .scrollDismissesKeyboard(.immediately)
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
+            scrollOffset?.wrappedValue = offset
+        }
     }
 
     func row(_ entry: RemoteDirectoryEntry) -> some View {
