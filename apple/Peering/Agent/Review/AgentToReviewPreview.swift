@@ -2,36 +2,17 @@ import PeeringKit
 import RemoteCore
 import SwiftUI
 
-extension AgentReviewQueue {
-    /// The few files the card names, so it shows what is waiting rather than only how much.
-    var pendingPreview: [AgentChangedFile] {
-        Array(groups.flatMap { $0.status == .current ? $0.pendingFiles.map(\.file) : [] }.prefix(3))
-    }
-}
-
-/// The card's screen: the first pending files as mono lines on the dark pane a terminal's output sits on.
+/// The card's screen: every folder with files waiting, each with its first few files, as mono lines on the dark pane a terminal's output sits on.
 struct AgentToReviewPreview: View {
-    let files: [AgentChangedFile]
-    let more: Int
+    let folders: [AgentReviewFolder]
     var note: String?
 
+    private static let filesPerFolder = 4
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            ForEach(Array(files.enumerated()), id: \.element.path) { offset, file in
-                HStack(spacing: 8) {
-                    Text(verbatim: (file.path as NSString).lastPathComponent)
-                        .font(.system(size: 11.5, design: .monospaced))
-                        .foregroundStyle(.white.opacity(offset == 0 ? 0.85 : 0.5))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Spacer(minLength: 8)
-                    DiffCounts(added: file.added, removed: file.removed, font: .system(size: 10.5, weight: .semibold, design: .monospaced))
-                }
-            }
-            if more > 0 {
-                Text("+\(more) more")
-                    .font(.system(size: 11.5, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.35))
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(folders) { folder in
+                section(folder)
             }
             if let note {
                 Text(verbatim: note)
@@ -43,6 +24,43 @@ struct AgentToReviewPreview: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
         .background(.black.opacity(0.35))
+    }
+
+    private func section(_ folder: AgentReviewFolder) -> some View {
+        let more = folder.files.count - Self.filesPerFolder
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Image(systemName: "folder")
+                    .font(.system(size: 10, weight: .semibold))
+                Text(verbatim: (folder.directory as NSString).lastPathComponent)
+                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: 8)
+                // With one folder the title bar's totals are already this folder's.
+                if folders.count > 1 {
+                    let stats = folder.stats
+                    DiffCounts(added: stats.added, removed: stats.removed, font: .system(size: 10.5, weight: .semibold, design: .monospaced))
+                }
+            }
+            .foregroundStyle(.white.opacity(0.85))
+            ForEach(folder.files.prefix(Self.filesPerFolder), id: \.path) { file in
+                HStack(spacing: 8) {
+                    Text(verbatim: (file.path as NSString).lastPathComponent)
+                        .font(.system(size: 11.5, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.5))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: 8)
+                    DiffCounts(added: file.added, removed: file.removed, font: .system(size: 10.5, weight: .semibold, design: .monospaced))
+                }
+            }
+            if more > 0 {
+                Text("+\(more) more")
+                    .font(.system(size: 11.5, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.35))
+            }
+        }
     }
 }
 
@@ -70,9 +88,14 @@ struct AgentToReviewPlaceholder: View {
 }
 
 #if DEBUG
-#Preview("Files waiting, four more") {
-    AgentToReviewPreview(files: AgentHubPreviewData.changedFiles, more: 4)
-        .darkPreviewCanvas()
+#Preview("Two folders, one with more") {
+    AgentToReviewPreview(folders: [
+        AgentReviewFolder(directory: "/Users/me/shop", files: AgentHubPreviewData.changedFiles + [
+            AgentChangedFile(path: "Sources/Orders/Checkout.swift", kind: .modified, added: 6, removed: 2, diff: nil),
+        ]),
+        AgentReviewFolder(directory: "/Users/me/site", files: Array(AgentHubPreviewData.changedFiles.suffix(1))),
+    ])
+    .darkPreviewCanvas()
 }
 
 #Preview("Placeholder") {

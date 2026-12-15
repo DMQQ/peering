@@ -67,15 +67,12 @@ struct AgentToReviewCard: View {
     }
 
     private func row(_ queue: AgentReviewQueue) -> some View {
-        Button { showsList = true } label: {
+        let folders = queue.pendingFolders
+        return Button { showsList = true } label: {
             VStack(spacing: 0) {
-                titleBar(queue)
+                titleBar(folders)
                 Rectangle().fill(.white.opacity(0.08)).frame(height: 1)
-                AgentToReviewPreview(
-                    files: model.isAgentHostReachable ? queue.pendingPreview : [],
-                    more: queue.pendingFileCount - queue.pendingPreview.count,
-                    note: screenNote(queue)
-                )
+                AgentToReviewPreview(folders: folders, note: screenNote(queue))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -90,21 +87,22 @@ struct AgentToReviewCard: View {
     }
 
     /// The same title bar as a terminal's window: three dots, the name with a line under it, and what is there to see on the right.
-    private func titleBar(_ queue: AgentReviewQueue) -> some View {
+    private func titleBar(_ folders: [AgentReviewFolder]) -> some View {
         HStack(spacing: 10) {
+            let files = folders.flatMap(\.files)
             WindowDots()
             VStack(alignment: .leading, spacing: 1) {
                 Text("To review")
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(ColorPalette.ink)
-                Text("^[\(queue.pendingFileCount) file](inflect: true) in ^[\(queue.pendingChatCount) chat](inflect: true)")
+                Text("^[\(files.count) file](inflect: true) in ^[\(folders.count) folder](inflect: true)")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
             if model.isAgentHostReachable {
-                let stats = queue.pendingStats
+                let stats = AgentChangeStats(files: files)
                 DiffCounts(added: stats.added, removed: stats.removed, font: .system(size: 11, weight: .semibold, design: .monospaced))
             }
             Image(systemName: "chevron.right")

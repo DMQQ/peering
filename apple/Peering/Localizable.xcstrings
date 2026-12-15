@@ -121607,60 +121607,60 @@
         }
       }
     },
-    "^[%lld file](inflect: true) in ^[%lld chat](inflect: true)" : {
+    "^[%lld file](inflect: true) in ^[%lld folder](inflect: true)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld Datei](inflect: true) in ^[%lld Chat](inflect: true)"
+            "value" : "^[%lld Datei](inflect: true) in ^[%lld Ordner](inflect: true)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld archivo](inflect: true) en ^[%lld chat](inflect: true)"
+            "value" : "^[%lld archivo](inflect: true) en ^[%lld carpeta](inflect: true)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld fichier](inflect: true) dans ^[%lld chat](inflect: true)"
+            "value" : "^[%lld fichier](inflect: true) dans ^[%lld dossier](inflect: true)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld file](inflect: true) in ^[%lld chat](inflect: true)"
+            "value" : "^[%lld file](inflect: true) in ^[%lld cartella](inflect: true)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件のチャットにファイル%lld件"
+            "value" : "%2$lld件のフォルダにファイル%1$lld件"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "채팅 %lld개에 파일 %lld개"
+            "value" : "폴더 %2$lld개에 파일 %1$lld개"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld arquivo](inflect: true) em ^[%lld chat](inflect: true)"
+            "value" : "^[%lld arquivo](inflect: true) em ^[%lld pasta](inflect: true)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файлов: %lld, чатов: %lld"
+            "value" : "Файлов: %1$lld, папок: %2$lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 个聊天中有 %lld 个文件"
+            "value" : "%2$lld 个文件夹中有 %1$lld 个文件"
           }
         }
       }

@@ -103,7 +103,8 @@ struct AgentReviewQueueFilteringTests {
 
     @Test func aChatWithOnlyHiddenFilesIsNotListedOrCounted() {
         let q = queue([file(".claude/x", kind: .untracked)])
-        #expect(q.pendingChatCount == 0)
+        #expect(q.pendingFileCount == 0)
+        #expect(q.pendingFolders.isEmpty)
         #expect(q.visibleGroups.isEmpty)
     }
 

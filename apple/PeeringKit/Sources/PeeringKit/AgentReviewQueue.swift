@@ -56,6 +56,20 @@ public struct AgentReviewGroup: Equatable, Identifiable {
     }
 }
 
+/// The files waiting in one folder, however many chats work there.
+public struct AgentReviewFolder: Equatable, Identifiable {
+    public var id: String { directory }
+    public let directory: String
+    public let files: [AgentChangedFile]
+
+    public init(directory: String, files: [AgentChangedFile]) {
+        self.directory = directory
+        self.files = files
+    }
+
+    public var stats: AgentChangeStats { AgentChangeStats(files: files) }
+}
+
 /// The files across all open chats that await a look, grouped by chat.
 public struct AgentReviewQueue: Equatable {
     public let groups: [AgentReviewGroup]
@@ -89,9 +103,27 @@ public struct AgentReviewQueue: Equatable {
         AgentChangeStats(files: groups.filter { $0.status == .current }.flatMap { $0.pendingFiles.map(\.file) })
     }
     public var hiddenFileCount: Int { groups.reduce(0) { $0 + $1.hiddenCount } }
-    public var pendingChatCount: Int { groups.filter { $0.pendingCount > 0 }.count }
     /// Chats whose count is missing, so the total may be short.
     public var unansweredChatCount: Int { groups.filter { $0.status == .unreachable || $0.status == .unknown }.count }
+
+    /// The pending files by the folder they were changed in, folders in the order of their first chat.
+    /// Chats in one folder read the same git state, so a file two of them report is one file, waiting while either has not had it looked at.
+    public var pendingFolders: [AgentReviewFolder] {
+        var directories: [String] = []
+        var filesByDirectory: [String: [AgentChangedFile]] = [:]
+        for group in groups where group.status == .current {
+            if filesByDirectory[group.directory] == nil { directories.append(group.directory) }
+            var files = filesByDirectory[group.directory, default: []]
+            let named = Set(files.map(\.path))
+            files += group.pendingFiles.map(\.file).filter { !named.contains($0.path) }
+            filesByDirectory[group.directory] = files
+        }
+        return directories.compactMap { directory in
+            guard let files = filesByDirectory[directory], !files.isEmpty else { return nil }
+            let ordered = files.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+            return AgentReviewFolder(directory: directory, files: ordered)
+        }
+    }
 
     private static func status(of source: AgentReviewSource) -> AgentReviewGroup.Status {
         guard source.isReachable else { return .unreachable }

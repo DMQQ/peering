@@ -12,8 +12,10 @@ private func report(_ files: [AgentChangedFile], isRepository: Bool = true) -> A
     AgentChangesReport(isRepository: isRepository, files: files, paths: [], truncated: false)
 }
 
-private func source(_ chat: UUID, _ report: AgentChangesReport?, reachable: Bool = true, loading: Bool = false) -> AgentReviewSource {
-    AgentReviewSource(chatID: chat, title: "Chat", directory: "/p", report: report, isReachable: reachable, isLoading: loading)
+private func source(
+    _ chat: UUID, _ report: AgentChangesReport?, directory: String = "/p", reachable: Bool = true, loading: Bool = false
+) -> AgentReviewSource {
+    AgentReviewSource(chatID: chat, title: "Chat", directory: directory, report: report, isReachable: reachable, isLoading: loading)
 }
 
 struct AgentReviewMarksTests {
@@ -86,7 +88,7 @@ struct AgentReviewMarksTests {
 }
 
 struct AgentReviewQueueTests {
-    @Test func countsPendingFilesAndChatsAndSkipsReviewedOnes() {
+    @Test func countsPendingFilesAndSkipsReviewedOnes() {
         let first = UUID()
         let second = UUID()
         var marks = AgentReviewMarks()
@@ -96,7 +98,6 @@ struct AgentReviewQueueTests {
             marks: marks
         )
         #expect(queue.pendingFileCount == 2)
-        #expect(queue.pendingChatCount == 2)
         #expect(queue.visibleGroups.count == 2)
         #expect(queue.groups[0].files.map(\.isReviewed) == [false, true])
     }
@@ -125,6 +126,55 @@ struct AgentReviewQueueTests {
     @Test func filesAreOrderedByPath() {
         let queue = AgentReviewQueue(sources: [source(UUID(), report([file("b10"), file("b2")]))], marks: AgentReviewMarks())
         #expect(queue.groups[0].files.map(\.id) == ["b2", "b10"])
+    }
+}
+
+struct AgentReviewFolderTests {
+    @Test func everyFolderWithWaitingFilesIsListedNotOnlyTheFirstChats() {
+        let queue = AgentReviewQueue(
+            sources: [
+                source(UUID(), report([file("a"), file("b"), file("c"), file("d")]), directory: "/app"),
+                source(UUID(), report([file("e")]), directory: "/site"),
+                source(UUID(), report([]), directory: "/empty"),
+            ],
+            marks: AgentReviewMarks()
+        )
+        #expect(queue.pendingFolders.map(\.directory) == ["/app", "/site"])
+        #expect(queue.pendingFolders.map { $0.files.map(\.path) } == [["a", "b", "c", "d"], ["e"]])
+    }
+
+    @Test func twoChatsInOneFolderNameASharedFileOnce() {
+        let queue = AgentReviewQueue(
+            sources: [
+                source(UUID(), report([file("shared"), file("b")]), directory: "/app"),
+                source(UUID(), report([file("a"), file("shared")]), directory: "/app"),
+            ],
+            marks: AgentReviewMarks()
+        )
+        #expect(queue.pendingFolders.count == 1)
+        #expect(queue.pendingFolders.first?.files.map(\.path) == ["a", "b", "shared"])
+    }
+
+    @Test func aFileStillWaitsWhileAnotherChatInItsFolderHasNotSeenIt() {
+        let reviewer = UUID()
+        var marks = AgentReviewMarks()
+        marks.setReviewed(true, file("shared"), in: reviewer)
+        marks.setReviewed(true, file("only"), in: reviewer)
+        let queue = AgentReviewQueue(
+            sources: [
+                source(reviewer, report([file("shared"), file("only")]), directory: "/app"),
+                source(UUID(), report([file("shared")]), directory: "/app"),
+            ],
+            marks: marks
+        )
+        #expect(queue.pendingFolders.first?.files.map(\.path) == ["shared"])
+    }
+
+    @Test func aFolderWhoseAnswerIsOldIsNotListed() {
+        let queue = AgentReviewQueue(
+            sources: [source(UUID(), report([file("a")]), directory: "/app", reachable: false)], marks: AgentReviewMarks()
+        )
+        #expect(queue.pendingFolders.isEmpty)
     }
 }
 
