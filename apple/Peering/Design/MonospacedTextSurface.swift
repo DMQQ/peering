@@ -30,6 +30,8 @@ struct MonospacedTextSurface: UIViewRepresentable {
         view.textColor = UIColor(ColorPalette.ink)
         view.tintColor = UIColor(ColorPalette.accent)
         view.backgroundColor = .clear
+        // Under the glass bars the view is told it has a safe area, and UIKit would add it to the inset set from `barInsets`, doubling the gap above the text.
+        view.contentInsetAdjustmentBehavior = .never
         view.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
         view.textContainer.lineFragmentPadding = 0
         view.keyboardAppearance = .dark
