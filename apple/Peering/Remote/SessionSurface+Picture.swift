@@ -100,6 +100,9 @@ extension SessionSurface {
                             withAnimation(Motion.settle) { model.showLockScreen(on: displayID) }
                         }
                     } else if let displayID = notice.promptDisplayID {
+                        NoticeActionButton(title: "Enter password", systemImage: "key.fill") {
+                            if let hostID = model.currentHostID { MacUnlockCoordinator.shared.showAuthorization(hostID: hostID) }
+                        }
                         NoticeActionButton(title: "Show whole screen", systemImage: "display") {
                             withAnimation(Motion.settle) { model.selectSource(.display(displayID)) }
                         }

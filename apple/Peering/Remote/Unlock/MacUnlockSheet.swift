@@ -9,8 +9,9 @@ private let unlockSheetLog = Logger(subsystem: "pl.dmq.peering", category: "unlo
 /// Types the Mac's login password on its lock screen, from the keychain behind Face ID or typed once and saved.
 struct MacUnlockSheet: View {
     let hostID: String
+    var purpose = MacPasswordPurpose.unlock
 
-    @Environment(SessionModel.self) private var model
+    @Environment(SessionModel.self) var model
     @Environment(\.dismiss) private var dismiss
     @State private var biometry = MacBiometry.none
     @State private var hasSavedPassword = false
@@ -24,7 +25,6 @@ struct MacUnlockSheet: View {
     var body: some View {
         VStack(spacing: 20) {
             header
-            MacUnlockHostRow(name: model.shownHostName ?? String(localized: "This Mac"), route: MacUnlockCopy.route(for: model.connectionPath))
             if isEnteringPassword {
                 passwordField
                 Toggle(String(localized: "Remember on this iPhone"), isOn: $remembersPassword)
@@ -48,11 +48,11 @@ struct MacUnlockSheet: View {
             }
         }
         .padding(.horizontal, 24)
-        .padding(.top, 28)
+        .padding(.top, 30)
         .padding(.bottom, 12)
         .overlay(alignment: .topTrailing) { SheetCloseButton() }
         // The system's own sheet: on iOS 26 a short detent floats as glass, which is what the rest of iOS uses for a prompt like this.
-        .presentationDetents([.height(isEnteringPassword ? 450 : 350)])
+        .presentationDetents([.height(isEnteringPassword ? 390 : 300)])
         .presentationDragIndicator(.hidden)
         .animation(Motion.settle, value: isEnteringPassword)
         // Closed with its button only: a stray swipe lost the prompt while the Mac stayed locked.
@@ -61,19 +61,6 @@ struct MacUnlockSheet: View {
             model.showKeyboard = false
             load()
         }
-    }
-
-    private var header: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(.primary)
-                .frame(width: 60, height: 60)
-                .background(.quaternary, in: Circle())
-            Text(String(localized: "Unlock your Mac"))
-                .font(.title3.weight(.semibold))
-        }
-        .padding(.top, 8)
     }
 
     private var passwordField: some View {
@@ -178,7 +165,7 @@ struct MacUnlockSheet: View {
     private func unlockWithSavedPassword() {
         failure = nil
         let hostID = hostID
-        let reason = String(localized: "Unlock your Mac")
+        let reason = title
         Task {
             let result = await Task.detached { try MacPasswordStore().password(hostID: hostID, reason: reason) }.result
             switch result {
@@ -200,12 +187,17 @@ struct MacUnlockSheet: View {
         isUnlocking = true
         passwordFocused = false
         Task {
-            await model.typeMacPassword(secret, lockedDisplayID: displayID)
+            switch purpose {
+            case .unlock: await model.typeMacPassword(secret, lockedDisplayID: displayID)
+            case .authorize: model.typeAuthorizationPassword(secret)
+            }
             try? await Task.sleep(for: .seconds(5))
             guard isUnlocking else { return }
             isUnlocking = false
             password = ""
-            failure = String(localized: "The Mac is still locked. Check the password and try again.")
+            failure = purpose == .unlock
+                ? String(localized: "The Mac is still locked. Check the password and try again.")
+                : String(localized: "The Mac is still asking. Check the password and try again.")
             startEntering()
         }
     }
@@ -232,6 +224,11 @@ private extension View {
 #if DEBUG
 #Preview("Locked, same Wi-Fi, no saved password") {
     MacUnlockSheet(hostID: PreviewMacs.studio.id)
+        .previewEnvironment(.connected(.lan))
+}
+
+#Preview("Password prompt") {
+    MacUnlockSheet(hostID: PreviewMacs.studio.id, purpose: .authorize)
         .previewEnvironment(.connected(.lan))
 }
 

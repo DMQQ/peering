@@ -9,6 +9,7 @@ final class MacUnlockCoordinator {
     static let shared = MacUnlockCoordinator()
 
     private(set) var presentedHostID: String?
+    private(set) var presentedPurpose = MacPasswordPurpose.unlock
     private var gates: [String: MacUnlockGate] = [:]
     private var requestedHostID: String?
 
@@ -20,8 +21,13 @@ final class MacUnlockCoordinator {
             shows = true
         }
         gates[hostID] = gate
-        if shows { presentedHostID = hostID }
-        if !MacUnlockGate.isLocked(notice), presentedHostID == hostID { presentedHostID = nil }
+        if shows {
+            presentedHostID = hostID
+            presentedPurpose = .unlock
+        }
+        // Each purpose ends with its own notice going away: a prompt answered is not an unlocked Mac.
+        let finished = presentedPurpose == .authorize ? !MacUnlockGate.isAskingForPassword(notice) : !MacUnlockGate.isLocked(notice)
+        if finished, presentedHostID == hostID { presentedHostID = nil }
     }
 
     func request(hostID: String) {
@@ -31,6 +37,13 @@ final class MacUnlockCoordinator {
     /// The lock overlay's Unlock button: the sheet again, however many times it was closed.
     func show(hostID: String) {
         presentedHostID = hostID
+        presentedPurpose = .unlock
+    }
+
+    /// The password prompt's own button: the same sheet, typing into the window that asked rather than waking the lock screen.
+    func showAuthorization(hostID: String) {
+        presentedHostID = hostID
+        presentedPurpose = .authorize
     }
 
     func dismiss() {

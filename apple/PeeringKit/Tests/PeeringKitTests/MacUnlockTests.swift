@@ -81,3 +81,11 @@ private final class MemoryBacking: MacPasswordBacking, @unchecked Sendable {
     #expect(try store.password(hostID: "A", reason: "") == nil)
     #expect(try store.password(hostID: "B", reason: "") == "two")
 }
+
+@Test func aPromptOutsideThePictureIsAskingForAPasswordButIsNotALock() {
+    let prompt = ScreenNotice.promptOutsidePicture.payload(lockedDisplayID: nil, promptDisplayID: 1)
+    #expect(MacUnlockGate.isAskingForPassword(prompt))
+    #expect(!MacUnlockGate.isLocked(prompt))
+    #expect(!MacUnlockGate.isAskingForPassword(nil))
+}
+

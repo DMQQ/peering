@@ -3,9 +3,9 @@ import PeeringKit
 import RemoteCore
 
 extension SessionModel {
-    /// The app whose window or windows the picture is showing, if it is showing one.
+    /// The app whose picture has arrived, if it is one: the source the phone chose is not enough, since the Mac may not have built that stream yet.
     var shownApplicationBundleID: String? {
-        guard let id = activeSourceID else { return nil }
+        guard let id = picture?.sourceID else { return nil }
         return catalog?.all.first { $0.id == id }?.bundleIdentifier
     }
 

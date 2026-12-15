@@ -21,7 +21,7 @@ private struct MacUnlockSheetPresenter: ViewModifier {
                 set: { if !$0 { coordinator.dismiss() } }
             )) {
                 if let hostID = model.currentHostID {
-                    MacUnlockSheet(hostID: hostID)
+                    MacUnlockSheet(hostID: hostID, purpose: coordinator.presentedPurpose)
                         .formSheetBackground()
                 }
             }

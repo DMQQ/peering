@@ -49,6 +49,16 @@ extension SessionModel {
         } catch {
             return
         }
+        sendPasswordKeystrokes(password)
+    }
+
+    /// A password window already has the focus and the Mac is awake, so the keys go straight in: no wake, no waiting, no change of what the picture shows.
+    func typeAuthorizationPassword(_ password: String) {
+        releaseLatchedModifiers()
+        sendPasswordKeystrokes(password)
+    }
+
+    private func sendPasswordKeystrokes(_ password: String) {
         let commands = MacUnlockKeystrokes.typing(password) { character in
             KeycodeMap.macOSKeycode(forCharacter: character).map { ($0, KeycodeMap.characterNeedsShift(character)) }
         }

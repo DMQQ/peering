@@ -25,11 +25,22 @@ public struct MacUnlockGate: Equatable, Sendable {
         return true
     }
 
+    /// A password window the picture does not show. Only the Mac's own notice says so: the phone cannot tell a prompt from any other window.
+    public static func isAskingForPassword(_ notice: NoticePayload?) -> Bool {
+        notice?.knownCode == .promptOutsidePicture
+    }
+
     /// A Mac built before notice codes names only the locked display.
     public static func isLocked(_ notice: NoticePayload?) -> Bool {
         guard let notice else { return false }
         return notice.knownCode == .screenLocked || notice.lockedDisplayID != nil
     }
+}
+
+/// Why the password sheet is up: the Mac's lock screen, or a window on an unlocked Mac asking for the password (an admin prompt, a keychain unlock).
+public enum MacPasswordPurpose: Equatable, Sendable {
+    case unlock
+    case authorize
 }
 
 public enum MacBiometry: Equatable, Sendable {
