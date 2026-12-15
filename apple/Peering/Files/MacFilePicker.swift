@@ -22,7 +22,7 @@ struct MacFilePicker: View {
     private func destination(_ page: Page) -> some View {
         switch page {
         case .folder(let path): self.page(path)
-        case .file(let path): MacFilePreviewScreen(path: path, offersDownload: true)
+        case .file(let path): MacFilePreviewScreen(path: path)
         }
     }
 

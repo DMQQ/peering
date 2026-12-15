@@ -5,8 +5,6 @@ import SwiftUI
 /// A file opened from the Mac's folders, as a page of its own so the system back button is the way out. Leaving it drops the preview the model holds.
 struct MacFilePreviewScreen: View {
     let path: String
-    /// Adds a Download button: the Get file sheet previews first and saves on request.
-    var offersDownload = false
 
     @Environment(SessionModel.self) private var model
     @State private var retainedSession: MacSession?
@@ -35,7 +33,6 @@ struct MacFilePreviewScreen: View {
             }
         }
         .pageBackdrop()
-        .modifier(DownloadOffer(enabled: offersDownload, path: path))
         .navigationTitle((path as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
         // Hidden, so the text scrolls behind the bar and the system's glass edge softens it, as at the bottom.
@@ -67,45 +64,6 @@ private struct PreviewRequest: Equatable {
     let path: String
     let isReady: Bool
     let session: UUID?
-}
-
-/// The Download button and the share sheet it ends in, for a preview opened from the Get file sheet.
-private struct DownloadOffer: ViewModifier {
-    let enabled: Bool
-    let path: String
-    @Environment(SessionModel.self) private var model
-
-    func body(content: Content) -> some View {
-        if enabled, let id = model.browserID {
-            content
-                .downloadShareSheet(sessionID: id)
-                .safeAreaInset(edge: .bottom) {
-                    let progress = model.downloadProgress(sessionID: id)
-                    Button {
-                        model.downloadFile(path, sessionID: id)
-                    } label: {
-                        HStack(spacing: 8) {
-                            if progress == nil { Image(systemName: "arrow.down.to.line") } else { ProgressView().controlSize(.small) }
-                            Text(progress ?? String(localized: "Download to this iPhone"))
-                        }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 22)
-                        .frame(height: 46)
-                        .glassSurface(in: Capsule(), interactive: true, tint: ColorPalette.accent.opacity(progress == nil ? 1 : 0.5))
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(RailButtonStyle(scale: 0.96))
-                    .disabled(progress != nil)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 10)
-                    .padding(.bottom, 8)
-                    .reviewBottomBackdrop()
-                }
-        } else {
-            content
-        }
-    }
 }
 
 #if DEBUG
