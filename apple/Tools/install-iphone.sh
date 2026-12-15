@@ -107,9 +107,12 @@ fi
 
 echo "==> watching the first seconds for a crash"
 sleep 10
-CRASHES="$(xcrun devicectl device info files --device "$TARGET" --domain-type systemCrashLogs 2>/dev/null \
-    | grep -oE '^Peering-[0-9-]+\.ips' \
-    | awk -v since="Peering-$LAUNCHED_AT" '$0 >= since')"
+if ! CRASH_LOGS="$(xcrun devicectl device info files --device "$TARGET" --domain-type systemCrashLogs 2>/dev/null)"; then
+    echo "Could not list the phone's crash logs, so a crash at launch cannot be ruled out." >&2
+    exit 1
+fi
+# awk filters instead of grep: under pipefail a grep that finds no crash fails the script in the one case that is good news.
+CRASHES="$(printf '%s\n' "$CRASH_LOGS" | awk -v since="Peering-$LAUNCHED_AT" '/^Peering-[0-9-]+\.ips/ && $1 >= since { print $1 }')"
 if [ -n "$CRASHES" ]; then
     echo >&2
     echo "The app crashed right after launch: $CRASHES" >&2
