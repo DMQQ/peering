@@ -49,7 +49,7 @@ extension SessionSurface {
     }
 
     /// Where the keyboard bar's top will come to rest. The keyboard's end frame is known as it starts to rise, so the picture moves with it rather than after it; the bar's own top passes through every point on the way.
-    var restingKeyboardBarTop: CGFloat {
+    private var restingKeyboardBarTop: CGFloat {
         guard keyboardOverlap > 0, keyboardBarHeight > 0 else { return keyboardBarTop }
         return canvasSize.height - keyboardOverlap - keyboardBarHeight
     }
@@ -73,26 +73,35 @@ extension SessionSurface {
         followCaret()
     }
 
-    /// Shown only while the user's own move holds following off and the keyboard is up, just above the keyboard's bar.
-    @ViewBuilder
-    var caretResumeButton: some View {
-        if caretFollow?.isReleased == true, showsKeyboardBar {
-            Button {
-                withAnimation(Motion.settle) { resumeCaretFollow() }
-            } label: {
-                Label(String(localized: "Follow cursor"), systemImage: "text.cursor")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .frame(height: 36)
-                    .glassSurface(in: Capsule(), interactive: true)
-                    .contentShape(Capsule())
+    /// The button sits just above the keyboard bar, found from the bar's own position on screen so it holds wherever this view's edges are. The layer takes no touches itself: the picture below stays under the fingers.
+    var caretResumeLayer: some View {
+        GeometryReader { proxy in
+            let barTop = keyboardBarTop - proxy.frame(in: .global).minY
+            if caretFollow?.isReleased == true, showsKeyboardBar, keyboardBarTop > 0 {
+                caretResumeButton
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(.top, max(0, barTop - Self.caretResumeHeight - 10))
             }
-            .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
-            .padding(.trailing, ChromeMetrics.edgeInset)
-            .padding(.bottom, max(0, canvasSize.height - restingKeyboardBarTop) + 8)
-            .transition(.opacity.combined(with: .scale(scale: 0.9)))
         }
+    }
+
+    private static var caretResumeHeight: CGFloat { 40 }
+
+    private var caretResumeButton: some View {
+        Button {
+            withAnimation(Motion.settle) { resumeCaretFollow() }
+        } label: {
+            Label(String(localized: "Follow cursor"), systemImage: "text.cursor")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .frame(height: Self.caretResumeHeight)
+                .glassSurface(in: Capsule(), interactive: true)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+        .padding(.trailing, ChromeMetrics.edgeInset)
+        .transition(.opacity.combined(with: .scale(scale: 0.9)))
     }
 
     private func followCaret() {

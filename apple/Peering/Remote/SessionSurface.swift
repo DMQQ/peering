@@ -179,7 +179,7 @@ struct SessionSurface: View {
             if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
         }
         .background(alignment: .bottomLeading) { hiddenTypingFieldWithCaretFollower }
-        .overlay(alignment: .bottomTrailing) { caretResumeButton }
+        .overlay(alignment: .topLeading) { caretResumeLayer }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
                 keyboardInputBar

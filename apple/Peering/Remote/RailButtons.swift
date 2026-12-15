@@ -17,10 +17,10 @@ struct RailButtonLabel: View {
     var body: some View {
         VStack(spacing: 2) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
+                .font(.system(size: 23, weight: .medium))
                 .foregroundStyle(selected ? ColorPalette.ink : (enabled ? Color.primary : Color.secondary))
             Text(label)
-                .font(.system(size: 9, weight: selected ? .semibold : .regular))
+                .font(.system(size: 10, weight: selected ? .semibold : .regular))
                 .foregroundStyle(selected ? ColorPalette.ink : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
