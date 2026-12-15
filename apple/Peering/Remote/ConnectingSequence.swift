@@ -17,7 +17,7 @@ struct ConnectingSequence: View {
     @State private var flash = 0.0
 
     /// From the moment the session is up until the live picture takes over.
-    static let longestFinish: TimeInterval = 0.85
+    static let longestFinish: TimeInterval = 1.05
 
     private static var captions: [String] {
         [String(localized: "Reaching your Mac"), String(localized: "Securing the connection"), String(localized: "Connected")]
@@ -31,7 +31,7 @@ struct ConnectingSequence: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash,
+            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash, zoomsIn: isFinishing,
                             bottomReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textBottom,
                             topReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textTop) {
                 screenMark(loaderSize: 44)
@@ -48,6 +48,8 @@ struct ConnectingSequence: View {
                 .padding(.top, 64)
                 .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
                 .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
+                .opacity(isFinishing ? 0 : 1)
+                .animation(.easeIn(duration: 0.3).delay(0.25), value: isFinishing)
             } else {
                 VStack(spacing: 8) {
                     Spacer()

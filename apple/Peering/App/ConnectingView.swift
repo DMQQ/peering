@@ -22,7 +22,7 @@ struct ConnectingView: View {
             ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName, wallpaper: lastPicture, notice: notice) {}
         }
         .overlay(alignment: .bottom) {
-            if failure == nil, !isConnected { ConnectingDisconnectButton(action: onCancel) }
+            if failure == nil { ConnectingDisconnectButton(action: onCancel) }
         }
     }
 

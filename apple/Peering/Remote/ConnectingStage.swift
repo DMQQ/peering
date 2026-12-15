@@ -5,6 +5,8 @@ struct ConnectingStage<Mark: View>: View {
     let wallpaper: WallpaperStore.Prepared?
     var screenDim = 0.25
     var flash = 0.0
+    /// Grows the Mac until its screen fills the phone's, the last beat of a connect: the picture that replaces it then reads as the Mac opening to full screen.
+    var zoomsIn = false
     /// Room kept clear under the Mac for content drawn over the stage, so the two do not overlap.
     var bottomReserve: CGFloat = 0
     var topReserve: CGFloat = 0
@@ -42,10 +44,27 @@ struct ConnectingStage<Mark: View>: View {
                             .overlay(Color.white.opacity(flash))
                             .overlay { mark() }
                     }
+                    .scaleEffect(zoomsIn ? Self.fillScale(of: proxy.size, displayHeight: height) : 1, anchor: Self.displayCentre(displayHeight: height))
+                    .animation(.timingCurve(0.55, 0, 0.85, 0.4, duration: 0.8).delay(0.15), value: zoomsIn)
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                 }
             }
             .transition(.opacity)
         }
+    }
+
+    /// Enough to carry the display past every edge of the screen, with a little over.
+    private static func fillScale(of screen: CGSize, displayHeight: CGFloat) -> CGFloat {
+        let displayWidth = displayHeight * MacStageMetrics.aspect
+        return max(screen.width / displayWidth, screen.height / displayHeight) * 1.12
+    }
+
+    /// The display's centre within the drawing, which the base also fills below it: growing about it keeps the screen, not the machine, in the middle of the phone.
+    private static func displayCentre(displayHeight: CGFloat) -> UnitPoint {
+        let displayWidth = displayHeight * MacStageMetrics.aspect
+        let bezel = displayWidth * MacStageMetrics.bezel
+        let lidHeight = displayHeight + bezel * 2
+        let baseHeight = (displayWidth + bezel * 2) * MacStageMetrics.baseHeight
+        return UnitPoint(x: 0.5, y: (lidHeight / 2) / (lidHeight + baseHeight))
     }
 }
