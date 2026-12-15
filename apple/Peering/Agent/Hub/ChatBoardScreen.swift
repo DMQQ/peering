@@ -29,7 +29,7 @@ struct ChatBoardScreen: View {
                 .padding(.bottom, 24)
                 .adaptiveContentColumn()
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(String(localized: "All chats"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -44,11 +44,10 @@ struct AgentUsageSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(session.map(agentName) ?? String(localized: "Usage"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .pageToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

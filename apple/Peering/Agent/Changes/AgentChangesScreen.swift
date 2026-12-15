@@ -40,11 +40,10 @@ struct AgentChangesScreen: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Changes")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .pageToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

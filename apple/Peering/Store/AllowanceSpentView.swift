@@ -14,7 +14,7 @@ struct AllowanceSpentView: View {
 
     var body: some View {
         ZStack {
-            ColorPalette.backdrop.ignoresSafeArea()
+            Color.clear.pageBackdrop().ignoresSafeArea()
             TopGlow()
 
             VStack(alignment: .leading, spacing: 16) {

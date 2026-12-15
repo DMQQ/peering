@@ -113,6 +113,7 @@ struct SessionSurface: View {
                 // Above the gesture surface, which otherwise takes every tap meant for the window's buttons.
                 windowControls
                 remoteNoticeLayer
+                streamPausedLayer
                 mosaicDismissButtons
                 sessionChrome(isLandscape: isLandscape, available: proxy.size)
                 remoteDock

@@ -31,11 +31,10 @@ struct AgentChangeFileScreen: View {
             .padding(.top, 8)
             .padding(.bottom, target == nil ? 28 : 120)
         }
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
         .navigationTitle((entry.path as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .pageToolbarBackground()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { begin(.file) } label: { Image(systemName: "text.bubble") }

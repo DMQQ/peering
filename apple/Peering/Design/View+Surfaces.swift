@@ -11,9 +11,24 @@ extension View {
         tint(ColorPalette.danger)
     }
 
-    /// Every form sheet carries this on its content, so they share one dark tint that stands off the page behind them.
+    /// Every form sheet carries this on its content: dark frosted glass, the page behind showing through softly, so a sheet reads as a layer and not as a grey slab. Inside it ``pageBackdrop()`` and ``pageToolbarBackground()`` paint nothing, or the sheet's own page colour would sit on top of the glass.
     func formSheetBackground() -> some View {
-        presentationBackground(ColorPalette.sheetBackdrop)
+        environment(\.insideFormSheet, true)
+            .presentationBackground {
+                ZStack {
+                    Rectangle().fill(.ultraThinMaterial).environment(\.colorScheme, .dark)
+                    ColorPalette.sheetBackdrop.opacity(0.74)
+                }
+            }
+    }
+
+    /// The page colour of a screen, which a screen shown in a form sheet leaves to the sheet's glass.
+    func pageBackdrop() -> some View {
+        modifier(PageBackdrop())
+    }
+
+    func pageToolbarBackground(for bar: ToolbarPlacement = .navigationBar) -> some View {
+        modifier(PageToolbarBackground(bar: bar))
     }
 
     func cardSurface() -> some View {
@@ -114,6 +129,40 @@ extension View {
             GlassEffectContainer(spacing: 0) { self }
         } else {
             self
+        }
+    }
+}
+
+private struct InsideFormSheetKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var insideFormSheet: Bool {
+        get { self[InsideFormSheetKey.self] }
+        set { self[InsideFormSheetKey.self] = newValue }
+    }
+}
+
+private struct PageBackdrop: ViewModifier {
+    @Environment(\.insideFormSheet) private var insideFormSheet
+
+    func body(content: Content) -> some View {
+        content.background(insideFormSheet ? Color.clear : ColorPalette.backdrop)
+    }
+}
+
+private struct PageToolbarBackground: ViewModifier {
+    let bar: ToolbarPlacement
+    @Environment(\.insideFormSheet) private var insideFormSheet
+
+    func body(content: Content) -> some View {
+        if insideFormSheet {
+            content.toolbarBackground(.hidden, for: bar)
+        } else {
+            content
+                .toolbarBackground(ColorPalette.backdrop, for: bar)
+                .toolbarBackground(.visible, for: bar)
         }
     }
 }

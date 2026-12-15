@@ -7,7 +7,7 @@ struct AgentChatPeek: View {
     let directory: String
     let session: RemoteAgentSession?
 
-    @State private var expandedTools: Set<UUID> = []
+    @State private var expansion = ExpansionMemory()
     @State private var stickToBottom = true
 
     var body: some View {
@@ -28,7 +28,7 @@ struct AgentChatPeek: View {
             if let session, !session.transcript.isEmpty {
                 AgentChatTranscript(
                     session: session,
-                    expandedTools: $expandedTools,
+                    expansion: expansion,
                     stickToBottom: $stickToBottom,
                     canSend: false,
                     queued: [],

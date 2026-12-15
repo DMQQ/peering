@@ -39,7 +39,7 @@ struct MacFilesScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
         .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close))
         .onAppear {
             guard let id = model.browserID else { return }
@@ -117,8 +117,8 @@ struct MacFilesScreen: View {
                     model.clearTransferFailures(sessionID: id)
                     model.listDirectory(shownPath, sessionID: id)
                 },
-                onUpload: picksToSave ? nil : { model.uploadFile($0, sessionID: id) },
-                onUploadItems: picksToSave ? nil : { model.uploadItems($0, sessionID: id) },
+                onUpload: { model.uploadFile($0, sessionID: id) },
+                onUploadItems: { model.uploadItems($0, sessionID: id) },
                 onDownload: { entry in
                     let target = childPath(entry.name, of: shownPath)
                     if entry.isDirectory {
@@ -131,7 +131,7 @@ struct MacFilesScreen: View {
                     // Given the model explicitly: a context menu's preview is hosted outside this view's hierarchy.
                     AnyView(MacFilePeek(entry: entry, path: childPath(entry.name, of: shownPath), sessionID: id).environment(model))
                 },
-                onUploadInto: picksToSave ? nil : { model.uploadItems($0, toFolder: $1, sessionID: id) },
+                onUploadInto: { model.uploadItems($0, toFolder: $1, sessionID: id) },
                 onRun: nil,
                 deleteHint: String(localized: "It can be put back from the Trash on your Mac."),
                 onCreate: canMake
@@ -205,8 +205,7 @@ private struct PushedFolderChrome: ViewModifier {
                 }
                 .ancestorsMenu(of: path, floor: floor) { push($0) }
                 .folderBackButton(of: path, floor: floor) { push($0) }
-                .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
+                .pageToolbarBackground()
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(String(localized: "Done"), action: close)

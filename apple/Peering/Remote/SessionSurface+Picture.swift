@@ -46,21 +46,21 @@ extension SessionSurface {
                 guard !Task.isCancelled else { return }
                 streamLooksPaused = true
             }
-            .overlay {
-                // The last decoded frame stays on screen when the capture stream has stopped (source
-                // closed, app quit), and a touch then lands on whatever the Mac shows at that
-                // position rather than on what the phone is displaying.
-                // One notice slot: a reconnect explains the missing picture itself, and two cards stacked over each other.
-                if streamLooksPaused, !showsReconnectingCard {
-                    SessionNoticeCard(
-                        mark: .paused,
-                        title: String(localized: "Stream paused"),
-                        detail: model.videoStatus,
-                        retry: { model.activeSession?.retryNow() },
-                        disconnect: endShownSession
-                    )
-                }
-            }
+    }
+
+    /// The last decoded frame stays on screen when the capture stream has stopped (source closed, app quit), and a touch then lands on whatever the Mac shows at that position rather than on what the phone is displaying.
+    /// Above the gesture surface: drawn on the picture, the card's Retry and Disconnect were covered by it and every tap panned or clicked the Mac instead.
+    /// One notice slot: a reconnect explains the missing picture itself, and two cards stacked over each other.
+    @ViewBuilder var streamPausedLayer: some View {
+        if streamLooksPaused, !showsReconnectingCard {
+            SessionNoticeCard(
+                mark: .paused,
+                title: String(localized: "Stream paused"),
+                detail: model.videoStatus,
+                retry: { model.activeSession?.retryNow() },
+                disconnect: endShownSession
+            )
+        }
     }
 
     /// Above the gesture surface, or the surface takes the tap meant for Unlock.

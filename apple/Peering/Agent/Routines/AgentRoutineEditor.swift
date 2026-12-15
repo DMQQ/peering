@@ -29,7 +29,7 @@ struct AgentRoutineEditor: View {
             .padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(ColorPalette.backdrop.ignoresSafeArea())
+        .pageBackdrop()
         .navigationTitle(isNew ? Text("New routine") : Text(verbatim: draft.name))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -34,6 +34,7 @@ struct AgentRoutinesEntry: View {
         .sheet(isPresented: $showsRoutines) {
             AgentRoutinesScreen()
                 .environment(model)
+                .formSheetBackground()
         }
     }
 

@@ -228,9 +228,19 @@ struct FilePreviewPanel: View {
         }
     }
 
+    /// Draws the text under the glass bars and hands it their height, read before the safe area is ignored.
+    private func underBars(@ViewBuilder _ surface: @escaping (UIEdgeInsets) -> some View) -> some View {
+        GeometryReader { proxy in
+            let insets = usesToolbars
+                ? UIEdgeInsets(top: proxy.safeAreaInsets.top, left: 0, bottom: proxy.safeAreaInsets.bottom, right: 0)
+                : .zero
+            surface(insets)
+                .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
+        }
+    }
+
     var reader: some View {
-        MonospacedTextSurface(text: preview.text, wraps: wraps)
-            .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
+        underBars { MonospacedTextSurface(text: preview.text, wraps: wraps, barInsets: $0) }
     }
 
     /// Smart quotes and dashes are system keyboard settings that SwiftUI's `TextEditor` cannot turn off, and a curled quote silently changes a config file.
@@ -252,12 +262,9 @@ struct FilePreviewPanel: View {
                 .background(ColorPalette.caution.opacity(0.12))
             }
 
-            MonospacedTextSurface(
-                text: edited ?? preview.text,
-                onEdit: { edited = $0 },
-                wraps: wraps
-            )
-            .ignoresSafeArea(.container, edges: usesToolbars ? .vertical : [])
+            underBars {
+                MonospacedTextSurface(text: edited ?? preview.text, onEdit: { edited = $0 }, wraps: wraps, barInsets: $0)
+            }
         }
     }
 

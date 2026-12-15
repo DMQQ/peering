@@ -73,7 +73,7 @@ struct AgentRoutinesScreen: View {
             }
             .padding(16)
         }
-        .background(ColorPalette.backdrop.ignoresSafeArea())
+        .pageBackdrop()
         .refreshable { model.refreshAgentRoutines() }
     }
 
@@ -113,7 +113,7 @@ private struct AgentRoutineEditorPage: View {
                 chooseFolder(binding.wrappedValue.directory)
             }, close: close)
         } else {
-            ColorPalette.backdrop.ignoresSafeArea()
+            Color.clear
         }
     }
 }

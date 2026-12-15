@@ -4,7 +4,9 @@ import SwiftUI
 
 struct AgentTranscriptRow: View {
     let item: AgentTranscriptItem
-    @Binding var expandedTools: Set<UUID>
+    let expansion: ExpansionMemory
+    /// This row's own flag, so opening it redraws it and nothing else; nil until first touched, when the memory answers.
+    @State private var openOverride: Bool?
     let canSend: Bool
     let resend: (String) -> Void
     /// Nil where the transcript cannot be answered from: the peek and the sub-agent sheet.
@@ -71,7 +73,7 @@ struct AgentTranscriptRow: View {
             .id(id)
 
         case .tool(let id, let tool):
-            AgentToolCard(tool: tool, isExpanded: expandedTools.contains(id), subagentSteps: subagentSteps) {
+            AgentToolCard(tool: tool, isExpanded: isExpanded, subagentSteps: subagentSteps) {
                 if let approval {
                     review(approval)
                     return
@@ -92,8 +94,8 @@ struct AgentTranscriptRow: View {
                         .menuInk()
                 }
                 Button(
-                    expandedTools.contains(id) ? "Hide details" : "Show details",
-                    systemImage: expandedTools.contains(id) ? "chevron.up" : "chevron.down"
+                    isExpanded ? "Hide details" : "Show details",
+                    systemImage: isExpanded ? "chevron.up" : "chevron.down"
                 ) {
                     toggleExpanded(id)
                 }
@@ -102,7 +104,7 @@ struct AgentTranscriptRow: View {
             .id(id)
 
         case .thinking(let id, let text):
-            AgentReasoningRow(text: text, isExpanded: expandedTools.contains(id)) {
+            AgentReasoningRow(text: text, isExpanded: isExpanded) {
                 toggleExpanded(id)
             }
             .contextMenu {
@@ -134,10 +136,12 @@ struct AgentTranscriptRow: View {
         }
     }
 
+    private var isExpanded: Bool { openOverride ?? expansion.contains(item.id) }
+
     private func toggleExpanded(_ id: UUID) {
-        withAnimation(Motion.settle) {
-            if expandedTools.contains(id) { expandedTools.remove(id) } else { expandedTools.insert(id) }
-        }
+        let opening = !isExpanded
+        expansion.set(id, open: opening)
+        withAnimation(Motion.settle) { openOverride = opening }
     }
 
     /// The house palette is signal red; the chat is white on the backdrop, and the header repeats what the row says.

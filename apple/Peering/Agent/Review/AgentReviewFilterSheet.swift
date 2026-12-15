@@ -34,11 +34,10 @@ struct AgentReviewFilterSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .pageToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 if !(offersAgentRule ? filter.isDefault : filter.isDefaultIgnoringAgentRule) {

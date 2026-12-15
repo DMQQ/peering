@@ -25,7 +25,7 @@ struct AgentReviewRejectSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Send back to fix")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

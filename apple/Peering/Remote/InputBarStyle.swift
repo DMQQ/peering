@@ -37,7 +37,7 @@ private struct CapsuleSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: InputBar.height / 2, style: .continuous)
         if insideGlass {
-            content.overlay { shape.strokeBorder(.white.opacity(0.14)) }
+            content.background(shape.fill(.white.opacity(0.07)))
         } else {
             content.glassSurface(in: shape)
         }

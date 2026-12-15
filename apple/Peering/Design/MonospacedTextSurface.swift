@@ -19,6 +19,8 @@ struct MonospacedTextSurface: UIViewRepresentable {
     var onEdit: ((String) -> Void)?
     var wraps: Bool = true
     var fontSize: CGFloat = 12
+    /// The bars the surface is drawn under. A text view whose SwiftUI parent ignores the safe area measures none of it, so the first line sat behind the header until the file was scrolled.
+    var barInsets: UIEdgeInsets = .zero
 
     func makeUIView(context: Context) -> UITextView {
         let view = SidewaysTextView(usingTextLayoutManager: false)
@@ -54,6 +56,13 @@ struct MonospacedTextSurface: UIViewRepresentable {
         if view.text != text {
             view.text = text
             if !wraps { Self.applyWrapping(false, to: view) }
+        }
+
+        if view.contentInset != barInsets {
+            let atTop = view.contentOffset.y <= -view.contentInset.top + 1
+            view.contentInset = barInsets
+            view.verticalScrollIndicatorInsets = barInsets
+            if atTop { view.contentOffset.y = -barInsets.top }
         }
 
         let editable = onEdit != nil

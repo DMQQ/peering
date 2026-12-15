@@ -36,8 +36,9 @@ extension SessionSurface {
             // A relaunch can reach ready before this screen is up, or pass the dialling phases between two looks, and then
             // nothing had shown the sequence: the screen opened on a spinner over black while the first picture was on its way.
             // No picture yet this launch means nothing is on screen to keep: a relaunch whose flags did not say so (seen
-            // on device) otherwise opened on a spinner. Not under the list's own connecting screen, which covers this.
-            let isFirstPictureOfLaunch = model.frameArrived == 0 && !model.connectingCover.isShown
+            // on device) otherwise opened on a spinner. Also under the list's own connecting screen: it goes away at ready,
+            // and a first pairing then sat on a faint spinner until the first frame, with no sign of what was happening.
+            let isFirstPictureOfLaunch = model.frameArrived == 0
             guard !showsConnectingSequence, framesAtSequenceStart == nil else { break }
             if isRestore || isFirstPictureOfLaunch {
                 beginSequence(phase: "ready")

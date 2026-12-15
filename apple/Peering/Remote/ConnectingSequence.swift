@@ -100,27 +100,15 @@ struct ConnectingSequence: View {
     }
 
     private func noticeBlock(_ notice: ConnectingNotice) -> some View {
-        VStack(spacing: 18) {
-            Text(notice.text)
-                .font(notice.isFailure ? .subheadline.weight(.semibold) : .subheadline)
-                .foregroundStyle(.white.opacity(notice.isFailure ? 1 : 0.9))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(notice.isFailure ? 16 : 0)
-                .background {
-                    if notice.isFailure {
-                        // Outlined, with a dark backing only so the message stays legible over any wallpaper.
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(.black.opacity(0.4))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.7), lineWidth: 1.5))
-                    }
-                }
+        VStack(spacing: 16) {
             if notice.isFailure {
-                Button(notice.actionTitle, action: notice.action)
-                    .font(.subheadline.weight(.semibold))
-                    .modifier(ProminentCapsule())
-                    .accessibilityHint(notice.text)
+                failureCard(notice)
             } else {
+                Text(notice.text)
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.9))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button(notice.actionTitle, action: notice.action)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white.opacity(0.85))
@@ -129,6 +117,35 @@ struct ConnectingSequence: View {
         }
         .padding(.top, 6)
         .transition(.opacity)
+    }
+
+    /// Glass over any wallpaper, the reason in plain type beside a small mark, and a quiet way out: the message is the content, so the button is not the loudest thing on the screen.
+    private func failureCard(_ notice: ConnectingNotice) -> some View {
+        VStack(spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(ColorPalette.caution)
+                    .padding(.top, 1)
+                Text(notice.text)
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(16)
+            .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Button(notice.actionTitle, action: notice.action)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 28)
+                .frame(height: 44)
+                .glassSurface(in: Capsule(), interactive: true)
+                .contentShape(Capsule())
+                .buttonStyle(RailButtonStyle(scale: 0.96))
+                .accessibilityHint(notice.text)
+        }
     }
 
     private func finishIfArrived() async {

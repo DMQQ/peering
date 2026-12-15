@@ -39,11 +39,10 @@ struct AgentReviewScreen: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("To review")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .pageToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {

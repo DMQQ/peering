@@ -35,7 +35,7 @@ struct AgentGitHubSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("GitHub")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -17,7 +17,7 @@ struct AgentChatScreen: View {
 
     @State var drafts: [UUID: String] = [:]
     @State var dictation = VoiceDictation()
-    @State var expandedTools: Set<UUID> = []
+    @State var expansion = ExpansionMemory()
     @State var pendingClose: RemoteAgentSession?
     @State var renamingID: UUID?
     @State var renameText = ""
@@ -39,6 +39,8 @@ struct AgentChatScreen: View {
     @State var showsPreview = false
     @State var showsChanges = false
     @State var showsSpendingCap = false
+    @State var showsSwitcher = false
+    @State var closeAfterSwitcher: RemoteAgentSession?
 
     var session: RemoteAgentSession? {
         model.agentSessions.first { $0.id == currentID }
@@ -48,11 +50,6 @@ struct AgentChatScreen: View {
         Group {
             if let session {
                 content(session)
-                    // An inset rather than a stack, so the transcript scrolls under the glass. One chat has nothing to
-                    // switch to; its close and rename are in More.
-                    .safeAreaInset(edge: .top, spacing: 0) {
-                        if tabbedSessions.count > 1 { tabStrip }
-                    }
                     // Starting to type is asking to see the end, even from partway up the conversation.
                     .onChange(of: composerFocused) { _, focused in
                         if focused { stickToBottom = true }
@@ -69,6 +66,11 @@ struct AgentChatScreen: View {
         .navigationTitle(session?.title ?? String(localized: "Chat"))
         .navigationBarTitleDisplayMode(.inline)
         .chatBarBackground()
+        .sheet(isPresented: $showsSwitcher, onDismiss: {
+            // A close asked for inside the sheet is confirmed here, once the sheet is gone: a dialog cannot present over it.
+            pendingClose = closeAfterSwitcher
+            closeAfterSwitcher = nil
+        }) { switcher }
         .sheet(isPresented: $showsUsage) { AgentUsageSheet(sessionID: currentID).formSheetBackground() }
         .sheet(isPresented: $showsPreview) { AgentPreviewSheet().formSheetBackground() }
         .sheet(isPresented: $showsChanges) { AgentChangesScreen(sessionID: currentID).formSheetBackground() }
@@ -89,7 +91,8 @@ struct AgentChatScreen: View {
                     }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if tabbedSessions.count > 1 { switcherButton }
                 if let session { moreMenu(session) }
             }
             // No keyboard accessory bar: with the composer on the bottom safe-area inset the bar's height is counted twice and the field floats a row too high.
@@ -218,7 +221,7 @@ struct AgentChatScreen: View {
             case .conversation:
                 AgentChatTranscript(
                     session: session,
-                    expandedTools: $expandedTools,
+                    expansion: expansion,
                     stickToBottom: $stickToBottom,
                     canSend: true,
                     queued: model.agentQueue(for: session.id),
@@ -285,6 +288,7 @@ struct AgentChatScreen: View {
                 answering = nil
             })
             .presentationDragIndicator(.visible)
+            .formSheetBackground()
         }
     }
 }

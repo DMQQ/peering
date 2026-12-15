@@ -5,7 +5,7 @@ import UIKit
 
 extension AgentChatScreen {
     /// The same gap on every side, and the tray's corner radius is the capsule's plus it, so the two curves share a centre.
-    static let trayInset: CGFloat = 10
+    static let trayInset: CGFloat = 8
 
     /// From the screen's edge to the tray, on the sides and at the bottom alike.
     static let trayMargin: CGFloat = 16

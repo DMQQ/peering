@@ -45,7 +45,7 @@ struct AgentSpendingCapSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(String(localized: "Spending cap"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -53,6 +53,7 @@ extension View {
         sheet(isPresented: isPresented) {
             MacFilePicker()
                 .presentationDragIndicator(.visible)
+                .formSheetBackground()
         }
     }
 }

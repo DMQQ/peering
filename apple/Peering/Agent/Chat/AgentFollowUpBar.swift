@@ -19,19 +19,29 @@ struct AgentFollowUpBar: View {
     /// The row a chip was chosen from; a new set of suggestions is a new row, open again.
     @State private var chosenFrom: [String]?
 
+    /// True when the chips sit in the option chips' own scrolling row, so the two are one line of the tray and not two.
+    var embedded = false
+
     var body: some View {
         if chosenFrom != titles {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                        Button { pick(index) } label: { chip(title, symbol: symbols[index]) }
-                            .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
-                    }
+            if embedded {
+                chips
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    chips.padding(.horizontal, AgentChatScreen.trayInset)
                 }
-                .padding(.horizontal, AgentChatScreen.trayInset)
+                .padding(.bottom, 8)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
-            .padding(.bottom, 8)
-            .transition(.opacity.combined(with: .move(edge: .bottom)))
+        }
+    }
+
+    private var chips: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
+                Button { pick(index) } label: { chip(title, symbol: symbols[index]) }
+                    .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+            }
         }
     }
 

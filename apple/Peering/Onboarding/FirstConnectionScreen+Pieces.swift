@@ -66,7 +66,7 @@ extension FirstConnectionScreen {
                     model.connect(to: .discovered(host))
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: "macbook").font(.title3).foregroundStyle(ColorPalette.ink)
+                        MacThumbnail(hostID: host.id, status: .online)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(host.name).font(.subheadline.weight(.semibold)).foregroundStyle(ColorPalette.ink)
                             Text("Tap to connect").font(.caption).foregroundStyle(.secondary)

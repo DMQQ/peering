@@ -13,6 +13,7 @@ extension View {
                 .environment(model.storeManager)
                 .preferredColorScheme(.dark)
                 .presentationSizing(.form)
+                .formSheetBackground()
         }
     }
 }

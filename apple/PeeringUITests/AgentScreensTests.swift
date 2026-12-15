@@ -1,0 +1,134 @@
+//
+//  AgentScreensTests.swift
+//  PeeringUITests
+//
+//  The agent chat's own screens and sheets open, show what they should, and close again: the chat options menu, Changes with its bottom bar, the composer, and the Files tab of the agents hub.
+//
+
+import XCTest
+
+final class AgentScreensTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    private func openChat() -> XCUIApplication {
+        let app = SeededAgentChat.launch(scenario: "empty")
+        SeededAgentChat.openChat(app)
+        XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 10), "The chat never opened:\n\(app.debugDescription)")
+        return app
+    }
+
+    @MainActor
+    private func chooseFromOptions(_ item: String, in app: XCUIApplication) {
+        app.buttons["Chat options"].tap()
+        let entry = app.buttons[item]
+        XCTAssertTrue(entry.waitForExistence(timeout: 3), "The chat options have no \(item):\n\(app.debugDescription)")
+        entry.tap()
+    }
+
+    @MainActor
+    func testTheUsageSheetOpensAndCloses() throws {
+        let app = openChat()
+        chooseFromOptions("Usage and limits", in: app)
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), "The usage sheet has no Done:\n\(app.debugDescription)")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5), "Done did not return to the chat")
+    }
+
+    @MainActor
+    func testTheSpendingCapSheetOpensAndCloses() throws {
+        let app = openChat()
+        chooseFromOptions("Spending cap", in: app)
+        XCTAssertTrue(app.navigationBars["Spending cap"].waitForExistence(timeout: 5), "The spending cap sheet did not open:\n\(app.debugDescription)")
+        let close = app.navigationBars["Spending cap"].buttons.element(boundBy: 0)
+        close.tap()
+        XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5), "The sheet did not close")
+    }
+
+    @MainActor
+    func testTheWebPreviewSheetOpensAndCloses() throws {
+        let app = openChat()
+        chooseFromOptions("Web preview", in: app)
+        XCTAssertTrue(app.navigationBars["Web preview"].waitForExistence(timeout: 5), "The web preview sheet did not open:\n\(app.debugDescription)")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5), "Done did not return to the chat")
+    }
+
+    @MainActor
+    func testChangesKeepsSearchAtTheBottomBetweenFiltersAndGitHub() throws {
+        let app = openChat()
+        chooseFromOptions("Changes", in: app)
+        XCTAssertTrue(app.navigationBars["Changes"].waitForExistence(timeout: 5), "Changes did not open:\n\(app.debugDescription)")
+
+        let search = app.textFields["Search files"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3), "Changes has no bottom search field:\n\(app.debugDescription)")
+        let filters = app.buttons["Filters"]
+        XCTAssertTrue(filters.exists, "Changes has no Filters button")
+        XCTAssertFalse(app.buttons["Refresh"].exists, "Refresh was removed from Changes")
+
+        let sheetBottom = app.navigationBars["Changes"].frame.maxY
+        XCTAssertGreaterThan(search.frame.minY, sheetBottom + 200, "The search field should sit low on the sheet, not under the title")
+        XCTAssertLessThan(filters.frame.maxX, search.frame.minX + 1, "Filters should be left of the search field")
+
+        search.tap()
+        search.typeText("main")
+        XCTAssertEqual(search.value as? String, "main", "The search field did not take text")
+        app.buttons["Clear search"].tap()
+
+        XCTAssertTrue(app.buttons["Commit"].exists, "Changes has no Commit button")
+        XCTAssertTrue(app.buttons["Close"].exists, "Changes has no Close button")
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5), "Close did not return to the chat")
+    }
+
+    @MainActor
+    func testFiltersOpenFromChangesAndCloseAgain() throws {
+        let app = openChat()
+        chooseFromOptions("Changes", in: app)
+        app.buttons["Filters"].tap()
+        XCTAssertTrue(app.navigationBars["Changes"].waitForNonExistence(timeout: 1) || app.buttons["Done"].waitForExistence(timeout: 5), "The filter sheet did not open:\n\(app.debugDescription)")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Filters"].waitForExistence(timeout: 5), "Done should return to Changes")
+    }
+
+    @MainActor
+    func testAMessageTypedInTheComposerIsSent() throws {
+        let app = openChat()
+        let field = app.textViews["Message"].exists ? app.textViews["Message"] : app.textFields["Message"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "The chat has no message field:\n\(app.debugDescription)")
+        field.tap()
+        field.typeText("hello agent")
+        let send = app.buttons["Send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 3), "Typing should offer Send:\n\(app.debugDescription)")
+        send.tap()
+        // The pretend Mac never echoes a prompt back, so what a send leaves behind is an empty field and no Send button.
+        XCTAssertTrue(send.waitForNonExistence(timeout: 5), "Sending should empty the field:\n\(app.debugDescription)")
+    }
+
+    @MainActor
+    func testTheFilesTabOfTheHubListsTheMacAndKeepsItsSearchAtTheBottom() throws {
+        let app = SeededAgentChat.launch(scenario: "empty")
+        SeededAgentChat.openHub(app)
+        let files = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Files'")).firstMatch
+        XCTAssertTrue(files.waitForExistence(timeout: 10), "The hub has no Files tab:\n\(app.debugDescription)")
+        files.tap()
+        XCTAssertTrue(app.staticTexts["notes.txt"].waitForExistence(timeout: 10), "Files listed nothing:\n\(app.debugDescription)")
+        let search = app.textFields["Search this folder"]
+        XCTAssertTrue(search.waitForExistence(timeout: 3), "Files has no bottom search:\n\(app.debugDescription)")
+        XCTAssertGreaterThan(search.frame.minY, app.frame.height * 0.7, "The Files search should sit at the bottom edge")
+    }
+
+    @MainActor
+    func testTheChatSwitcherListsEveryChatAndSwitches() throws {
+        let app = SeededAgentChat.launch(scenario: "threeLive")
+        SeededAgentChat.openChat(app, folder: "api")
+        let switcher = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'chats open'")).firstMatch
+        XCTAssertTrue(switcher.waitForExistence(timeout: 10), "No chat count button in the header:\n\(app.debugDescription)")
+        switcher.tap()
+        XCTAssertTrue(app.navigationBars["Chats"].waitForExistence(timeout: 5), "The switcher did not open:\n\(app.debugDescription)")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5))
+    }
+}

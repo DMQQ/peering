@@ -8,65 +8,52 @@ extension AgentChatScreen {
         model.agentSessions.filter { $0.id == currentID || !AgentPause.isPaused($0.transcript) }
     }
 
-    var tabStrip: some View {
-        TabStrip(items: tabbedSessions, selection: currentID, isGlass: true) { session, isSelected in
-            chip(session, isSelected: isSelected)
-        } accessory: {
-            EmptyView()
-        }
-    }
-
-    func chip(_ session: RemoteAgentSession, isSelected: Bool) -> some View {
-        TabChip(
-            isSelected: isSelected,
-            onSelect: { withAnimation(Motion.tap) { currentID = session.id } },
-            onClose: { pendingClose = session },
-            closeLabel: String(localized: "Close \(session.title)")
-        ) {
-            mark(for: session.state)
-        } name: {
-            // A chat title is prose, not a command: the terminals' monospaced name reads as code here.
-            Text(session.title)
-                .font(.footnote.weight(isSelected ? .semibold : .regular))
-                .foregroundStyle(.white.opacity(isSelected ? 1 : 0.6))
-                .lineLimit(1)
-                .truncationMode(.tail)
-        }
-        .simultaneousGesture(TapGesture(count: 2).onEnded { beginRename(session) })
-        .contextMenu {
-            Button("Rename", systemImage: "character.cursor.ibeam") { beginRename(session) }
-                .menuInk()
-            Button("Close", systemImage: "xmark", role: .destructive) { pendingClose = session }
-                .menuDanger()
-        }
-    }
-
     func beginRename(_ session: RemoteAgentSession) {
         renameText = session.title
         renamingID = session.id
     }
+}
 
-    @ViewBuilder
-    func mark(for state: AgentSessionState) -> some View {
-        switch state {
-        case .working:
-            Image(systemName: "sparkles")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.8))
-                .symbolEffect(.variableColor.iterative.reversing)
-        case .awaitingApproval:
-            Image(systemName: "hand.raised.fill")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(ColorPalette.caution)
-                .symbolEffect(.pulse)
-        case .failed:
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(ColorPalette.danger)
-        case .idle, .exited:
-            Image(systemName: "sparkles")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
+extension AgentChatScreen {
+    /// A browser's tab button: the number of open chats in a rounded square, with a blue dot while one of the others needs an answer.
+    var switcherButton: some View {
+        let othersWait = tabbedSessions.contains { $0.id != currentID && $0.state == .awaitingApproval }
+        return Button { showsSwitcher = true } label: {
+            Text("\(tabbedSessions.count)")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(ColorPalette.ink)
+                .frame(width: 24, height: 24)
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(ColorPalette.ink.opacity(0.85), lineWidth: 1.5))
+                .overlay(alignment: .topTrailing) {
+                    if othersWait { Circle().fill(ColorPalette.accent).frame(width: 9, height: 9).offset(x: 4, y: -4) }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .accessibilityLabel(Text("\(tabbedSessions.count) chats open"))
+    }
+
+    var switcher: some View {
+        let ids = Set(tabbedSessions.map(\.id))
+        return AgentChatSwitcher(
+            cards: model.agentCards.filter { ids.contains($0.id) },
+            current: currentID,
+            select: { id in
+                withAnimation(Motion.tap) { currentID = id }
+                showsSwitcher = false
+            },
+            rename: { id in
+                if let session = tabbedSessions.first(where: { $0.id == id }) {
+                    showsSwitcher = false
+                    beginRename(session)
+                }
+            },
+            close: { id in
+                closeAfterSwitcher = tabbedSessions.first { $0.id == id }
+                showsSwitcher = false
+            },
+            done: { showsSwitcher = false }
+        )
+        .formSheetBackground()
     }
 }

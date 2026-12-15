@@ -75,9 +75,6 @@ struct AgentComposer: View {
                 }
                 .accessibilityLabel(String(localized: "Dictate", table: "Dictation"))
             }
-            .overlay {
-                shape.strokeBorder(.white.opacity(isFocused ? 0.32 : 0), lineWidth: 1)
-            }
             .runningEdge(isWorking, radius: InputBar.height / 2)
             .contentShape(shape)
             .onTapGesture { isFocused = true }

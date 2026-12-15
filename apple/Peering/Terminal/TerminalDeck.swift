@@ -18,7 +18,7 @@ struct TerminalDeck: View {
 
     var body: some View {
         mainRow
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .overlay(alignment: .top) { hairline }
             .disabled(!isEnabled)
             .sheet(isPresented: $showsAllKeys) {

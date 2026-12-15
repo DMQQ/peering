@@ -65,6 +65,7 @@ struct MacroEditorSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("New Macro")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { dismiss() }, confirm: "Add") {
@@ -117,6 +118,7 @@ struct MacroEditorView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("Macros")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

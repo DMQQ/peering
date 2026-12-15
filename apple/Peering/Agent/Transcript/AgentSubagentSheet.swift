@@ -11,7 +11,7 @@ struct AgentSubagentSheet: View {
     let sessionID: UUID
     @State var selectedCallID: String
     @Environment(SessionModel.self) private var model
-    @State private var expandedTools: Set<UUID> = []
+    @State private var expansion = ExpansionMemory()
 
     private var subagents: [(call: AgentToolCall, transcript: AgentTranscript)] {
         model.agentSessions.first { $0.id == sessionID }?.transcript.subagents ?? []
@@ -30,7 +30,7 @@ struct AgentSubagentSheet: View {
                         ForEach(selected.items) { item in
                             AgentTranscriptRow(
                                 item: item,
-                                expandedTools: $expandedTools,
+                                expansion: expansion,
                                 canSend: false,
                                 resend: { _ in }
                             )
@@ -43,7 +43,7 @@ struct AgentSubagentSheet: View {
             }
             .defaultScrollAnchor(.bottom)
         }
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
     }
 
     private var strip: some View {

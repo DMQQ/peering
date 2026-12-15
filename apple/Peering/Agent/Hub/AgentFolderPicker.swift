@@ -58,7 +58,7 @@ struct AgentFolderPicker: View {
         }
         .ancestorsMenu(of: picker.path, floor: picker.startPath) { open($0) }
         .folderBackButton(of: shown.path, floor: picker.startPath) { open($0) }
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
         .navigationTitle(shown.path.map(AgentFolderPath.name(of:)) ?? title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

@@ -34,7 +34,7 @@ struct MacFilePreviewScreen: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
         .modifier(DownloadOffer(enabled: offersDownload, path: path))
         .navigationTitle((path as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
@@ -85,15 +85,22 @@ private struct DownloadOffer: ViewModifier {
                         model.downloadFile(path, sessionID: id)
                     } label: {
                         HStack(spacing: 8) {
-                            if progress == nil { Image(systemName: "arrow.down.to.line") }
+                            if progress == nil { Image(systemName: "arrow.down.to.line") } else { ProgressView().controlSize(.small) }
                             Text(progress ?? String(localized: "Download to this iPhone"))
                         }
-                        .primaryCapsule(isEnabled: progress == nil)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 22)
+                        .frame(height: 46)
+                        .glassSurface(in: Capsule(), interactive: true, tint: ColorPalette.accent.opacity(progress == nil ? 1 : 0.5))
+                        .contentShape(Capsule())
                     }
-                    .buttonStyle(RailButtonStyle(scale: 0.97))
+                    .buttonStyle(RailButtonStyle(scale: 0.96))
                     .disabled(progress != nil)
-                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 10)
                     .padding(.bottom, 8)
+                    .reviewBottomBackdrop()
                 }
         } else {
             content

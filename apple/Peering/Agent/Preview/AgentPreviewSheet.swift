@@ -22,11 +22,10 @@ struct AgentPreviewSheet: View {
             .overlay(alignment: .topTrailing) {
                 if isImmersive { exitImmersive }
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Web preview")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .pageToolbarBackground()
             .toolbar(isImmersive ? .hidden : .visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
