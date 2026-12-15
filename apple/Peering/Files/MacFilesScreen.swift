@@ -86,14 +86,6 @@ struct MacFilesScreen: View {
             if embedded {
                 FolderTopBar(path: shownPath, floor: floor) { navigate(to: $0, in: id) }
             }
-            if picksToSave {
-                Text("Tap a file to look at it before saving it to this iPhone. Touch and hold a folder to save it as a zip.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-            }
             FileBrowserPanel(
                 path: model.browserPath,
                 directory: model.directory(shownPath, sessionID: id),
