@@ -20,6 +20,8 @@ struct TerminalHubScreen: View {
     /// How far each page has scrolled, for the bar's blur and inline title.
     @State var scrollOffsets: [HubTab: CGFloat] = [:]
     @State var stripIsExpanded = false
+    /// The bar's height, the room each page keeps at its top now that the pages run under it.
+    @State var barInset: CGFloat = 0
     @State var keyboardIsUp = false
     @State var asksToDisconnect = false
     @State var filesCommand: FilesCommand?
@@ -48,39 +50,7 @@ struct TerminalHubScreen: View {
     }
 
     var body: some View {
-        // A visited page stays built. The pages sit side by side and slide with the strip, so a drag on it shows the next screen coming in.
-        GeometryReader { geometry in
-            HStack(spacing: 0) {
-            page(.agents) {
-                guide(.agents)
-                AgentToReviewCard()
-                if agentsSettled {
-                    chatsSection
-                    activeOnMacSection
-                    agentsNotice
-                    historySection
-                } else {
-                    AgentsPagePlaceholder()
-                }
-                AgentRoutinesEntry()
-                    .padding(.top, 20)
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            page(.terminals) {
-                guide(.terminals)
-                terminalsSection
-                terminalHistorySection
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            Group {
-                if isBuilt(.files) { filesPage } else { Color.clear }
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            }
-            .frame(width: geometry.size.width * 3, height: geometry.size.height, alignment: .leading)
-            .offset(x: -geometry.size.width * pagePosition)
-        }
-        .clipped()
+        pager
         .onChange(of: tab) { old, tab in
             visitedTabs.formUnion([old, tab])
             tabChanged(to: tab)
@@ -91,6 +61,7 @@ struct TerminalHubScreen: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .clearNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(verbatim: navigationTitleText)
@@ -125,6 +96,7 @@ struct TerminalHubScreen: View {
             if !keyboardIsUp { tabSwitcher.reviewBottomBackdrop().transition(.opacity) }
         }
         .animation(.easeOut(duration: 0.2), value: keyboardIsUp)
+        .overlay { disconnectPopover }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsUp = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsUp = false }
         .background(ColorPalette.backdrop)

@@ -77,6 +77,7 @@ struct FileBrowserPanel: View {
 
     /// Room kept clear under the last row for a control floating over the page's bottom edge.
     var bottomClearance: CGFloat = 0
+    var topClearance: CGFloat = 0
 
     /// The folder's name as the page's large title, scrolling with the list, for a browser drawn as a hub tab.
     var largeTitle: String?
@@ -182,6 +183,7 @@ struct FileBrowserPanel: View {
                 .clipped()
                 // The scroll view's own end is moved up by the bar's height, so the last row can be lifted clear of it while the rows underneath still show through.
                 .contentMargins(.bottom, barHeight + bottomClearance, for: .scrollContent)
+                .contentMargins(.top, topClearance, for: .scrollContent)
                 // An overlay and not a safe-area inset: the inset left a strip of the page's colour under the field, where the other screens have glass floating over the content.
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 0) {

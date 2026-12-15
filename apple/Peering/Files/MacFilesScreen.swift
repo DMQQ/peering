@@ -16,6 +16,8 @@ struct MacFilesScreen: View {
     var picksToSave = false
     /// What the hub's + asks of this page while it is the Files tab.
     var command: Binding<FilesCommand?>?
+    /// Room kept clear at the top for a bar the list scrolls under.
+    var topClearance: CGFloat = 0
     /// How far the embedded list has scrolled, which the hub's bar follows.
     var scrollOffset: Binding<CGFloat>?
     /// Set when the sheet is choosing a destination: the top bar then carries this blue action in place of Done.
@@ -142,6 +144,7 @@ struct MacFilesScreen: View {
                 searchOnTop: embedded,
                 command: command,
                 bottomClearance: embedded ? 96 : 0,
+                topClearance: topClearance,
                 largeTitle: embedded ? FolderTopBar.title(of: shownPath, floor: floor) : nil,
                 goUp: embedded ? upAction(id) : nil,
                 scrollOffset: scrollOffset

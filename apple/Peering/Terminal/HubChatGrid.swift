@@ -37,7 +37,7 @@ struct HubChatGrid: View {
     private func faceContent(_ card: AgentCardDigest) -> some View {
         Group {
             if let session = model.agentSessions.first(where: { $0.id == card.id }), !session.transcript.isEmpty {
-                AgentChatMiniature(session: session)
+                AgentChatMiniature(session: session).padding(8)
             } else {
                 HubChatDigestFace(card: card)
             }

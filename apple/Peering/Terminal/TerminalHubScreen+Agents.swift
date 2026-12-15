@@ -155,9 +155,11 @@ extension TerminalHubScreen {
         .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
             scrollOffsets[which] = offset
         }
+        .hidingTopScrollEdgeEffect()
         .scrollBounceBehavior(.basedOnSize)
         // Room for the dock, which floats over the pages instead of shrinking them.
         .contentMargins(.bottom, 90, for: .scrollContent)
+        .contentMargins(.top, barInset, for: .scrollContent)
         .transaction(value: tab) { $0.animation = nil }
         .environment(\.animationsPaused, tab != which)
         .allowsHitTesting(tab == which)
@@ -172,6 +174,7 @@ extension TerminalHubScreen {
             close: {},
             preview: { path.append(.filePreview($0)) },
             command: $filesCommand,
+            topClearance: barInset,
             scrollOffset: Binding(get: { scrollOffsets[.files] ?? 0 }, set: { scrollOffsets[.files] = $0 })
         )
         // The slide's animation stops here: a page laid out inside it grew from a small box.
