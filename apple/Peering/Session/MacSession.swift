@@ -174,7 +174,7 @@ final class MacSession: Identifiable {
     var mosaicViewportTask: Task<Void, Never>?
 
     /// On the session for the same reason: it is a question about this Mac's windows.
-    var mosaicGapTask: Task<Void, Never>?
+    var catalogGapTask: Task<Void, Never>?
 
     /// A tile the Mac cannot capture looks like one it can: ScreenCaptureKit keeps listing a window it will not render, so the tap is the only way to learn it. Emptied by ``SessionModel/showMosaic(_:)``.
     var sourcesThatOpenedNothing: Set<String> = []

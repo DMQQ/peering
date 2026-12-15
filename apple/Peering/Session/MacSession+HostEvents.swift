@@ -41,8 +41,8 @@ extension MacSession {
 
     func apply(catalog: CaptureCatalog) {
         self.catalog = catalog
-        // A changed catalogue may have lost a window (an app quit, a stale arrangement, a tile stopped). The reaction is not immediate: see ``scheduleMosaicGapCheck()``.
-        if !mosaicChoices.isEmpty { model.scheduleMosaicGapCheck() }
+        // A changed catalogue may have lost a window (an app quit, a stale arrangement, a tile stopped, the window shown closed). The reaction is not immediate: see ``SessionModel/scheduleCatalogGapCheck()``.
+        if !mosaicChoices.isEmpty || activeSourceID.map(catalog.hasLost) == true { model.scheduleCatalogGapCheck() }
         // Consumed here, the first catalogue this connection receives, before the branch below decides between a session with nothing chosen and one repeating a choice the Mac forgot. See ``pendingSourceReassertion``.
         let reasserting = pendingSourceReassertion
         pendingSourceReassertion = false

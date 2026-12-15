@@ -47,8 +47,8 @@ extension SessionModel {
                 if let hostID = session.hostID { MosaicArrangementStore.save([], hostID: hostID) }
                 session.mosaicViewportTask?.cancel()
                 session.mosaicViewportTask = nil
-                session.mosaicGapTask?.cancel()
-                session.mosaicGapTask = nil
+                session.catalogGapTask?.cancel()
+                session.catalogGapTask = nil
                 session.mosaicChoices = []
                 session.isAskingForMosaic = false
                 session.pictureMosaicLayout = nil

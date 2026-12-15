@@ -136,4 +136,30 @@ struct CaptureRecordTests {
         record.reset()
         #expect(record == CaptureRecord())
     }
+
+    @Test func aRebuildOfAWindowThatClosedFallsBackToTheDefaultAndForgetsTheWindow() {
+        var record = CaptureRecord()
+        record.choose(chrome)
+        record.started(chrome)
+        record.lost()
+        let replacement = record.startFailed(chrome, trigger: .rebuild, pipelineHoldsSource: false, sourceGone: true, default: mainDisplay)
+        #expect(replacement == mainDisplay)
+        #expect(record.chosen == nil)
+    }
+
+    @Test func aRebuildThatFailedForAnotherReasonKeepsRetryingTheSameSource() {
+        var record = CaptureRecord()
+        record.choose(chrome)
+        let replacement = record.startFailed(chrome, trigger: .rebuild, pipelineHoldsSource: false, sourceGone: false, default: mainDisplay)
+        #expect(replacement == nil)
+        #expect(record.chosen == chrome)
+    }
+
+    @Test func aRebuildOfADisplayThatWentIsLeftToItsOwnNotice() {
+        var record = CaptureRecord()
+        record.choose(benq)
+        let replacement = record.startFailed(benq, trigger: .rebuild, pipelineHoldsSource: false, sourceGone: true, default: mainDisplay)
+        #expect(replacement == nil)
+        #expect(record.chosen == benq)
+    }
 }

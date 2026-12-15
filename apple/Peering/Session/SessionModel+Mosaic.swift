@@ -128,11 +128,6 @@ extension SessionModel {
         set { activeSession?.mosaicViewportTask = newValue }
     }
 
-    private var mosaicGapTask: Task<Void, Never>? {
-        get { activeSession?.mosaicGapTask }
-        set { activeSession?.mosaicGapTask = newValue }
-    }
-
     var sourcesThatOpenedNothing: Set<String> {
         get { activeSession?.sourcesThatOpenedNothing ?? [] }
         set { activeSession?.sourcesThatOpenedNothing = newValue }
@@ -141,16 +136,6 @@ extension SessionModel {
     var tileOpeningWatch: Task<Void, Never>? {
         get { activeSession?.tileOpeningWatch }
         set { activeSession?.tileOpeningWatch = newValue }
-    }
-
-    /// A catalogue is rebuilt from a fresh enumeration each time, so a window can be missing from one and back in the next; thinning on the first would lose the tile and re-ask for a smaller canvas.
-    func scheduleMosaicGapCheck() {
-        mosaicGapTask?.cancel()
-        mosaicGapTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled, let self else { return }
-            self.dropClosedMosaicTiles()
-        }
     }
 
     /// Thinned rather than discarded, so order and sizes survive.

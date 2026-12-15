@@ -114,8 +114,12 @@ extension VideoCoordinator {
             source: HostVideoEvent.SourceFacts(source), trigger: trigger,
             failure: HostVideoEvent.FailureFacts(error), pipelineEmpty: !pipelineHoldsSource
         ))
+        var sourceGone = false
+        if case .sourceUnavailable? = error as? CaptureError { sourceGone = true }
         let replacement = lock.withLock {
-            capture.startFailed(source, trigger: trigger, pipelineHoldsSource: pipelineHoldsSource, default: Self.defaultSource)
+            capture.startFailed(
+                source, trigger: trigger, pipelineHoldsSource: pipelineHoldsSource, sourceGone: sourceGone, default: Self.defaultSource
+            )
         }
         if !pipelineHoldsSource { onSourceChanged?(nil) }
         guard let replacement else { return }

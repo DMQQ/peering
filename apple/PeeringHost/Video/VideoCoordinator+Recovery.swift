@@ -78,6 +78,11 @@ extension VideoCoordinator {
         } catch {
             coordinatorLog.error("capture rebuild failed: \(String(describing: error), privacy: .public)")
             HostTelemetry.video(.captureRecovery(step: .rebuildFailed, cause: .startFailed, attempts: nil, delay: nil))
+            // Live after a failed rebuild only when a closed window was replaced by the default: nothing is left to retry.
+            if lock.withLock({ capture.isLive }) {
+                _ = recovery.attemptSucceeded()
+                return
+            }
             recover(from: .startFailed, reporting: error as? CaptureError)
         }
     }

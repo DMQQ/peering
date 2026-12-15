@@ -49,18 +49,35 @@ public struct CaptureRecord: Sendable, Equatable {
         live = nil
     }
 
-    /// A start of `attempted` failed; the answer is what to start instead, or nil. A start that tore down the previous capture first leaves the record cleared. Only a start a client asked for gets a replacement, so the phone keeps a picture: the source that ran before, else `fallback` unless that is what failed. Its failed choice is forgotten in favour of what ran before. A rebuild keeps the choice, since its own retries aim at it.
+    /// A start of `attempted` failed; the answer is what to start instead, or nil. A start that tore down the previous capture first leaves the record cleared. Only a start a client asked for gets a replacement, so the phone keeps a picture: the source that ran before, else `fallback` unless that is what failed. Its failed choice is forgotten in favour of what ran before. A rebuild keeps the choice, since its own retries aim at it, unless the window or app it aims at has gone.
+    /// - Parameter sourceGone: the Mac no longer has `attempted` at all, as when its window closed or its app quit.
     public mutating func startFailed(
         _ attempted: CaptureSource,
         trigger: CaptureTrigger,
         pipelineHoldsSource: Bool,
+        sourceGone: Bool = false,
         default fallback: CaptureSource
     ) -> CaptureSource? {
         let previous = live == attempted ? nil : live
         if !pipelineHoldsSource { live = nil }
+        if trigger == .rebuild, sourceGone, attempted.canClose {
+            // Retried, the closed window failed for a minute while the phone showed its last frame.
+            if chosen == attempted { chosen = nil }
+            return pipelineHoldsSource || attempted == fallback ? nil : fallback
+        }
         guard trigger.startsReplacementOnFailure else { return nil }
         if chosen == attempted { chosen = previous }
         guard !pipelineHoldsSource else { return nil }
         return previous ?? (attempted == fallback ? nil : fallback)
+    }
+}
+
+private extension CaptureSource {
+    /// A source that can stop existing while the Mac runs. A display that goes has its own notice; an arrangement thins itself.
+    var canClose: Bool {
+        switch self {
+        case .window, .application: true
+        case .display, .mosaic: false
+        }
     }
 }
