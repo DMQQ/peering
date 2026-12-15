@@ -152,60 +152,9 @@ extension TerminalHubScreen {
         .scrollBounceBehavior(.basedOnSize)
         // Room for the dock, which floats over the pages instead of shrinking them.
         .contentMargins(.bottom, 12, for: .scrollContent)
-        .opacity(tab == which ? 1 : 0)
         .environment(\.animationsPaused, tab != which)
         .allowsHitTesting(tab == which)
         .accessibilityHidden(tab != which)
-    }
-
-    /// Safari's bottom bar: a menu on the left, the tab strip in the middle and the + on the right, in blue.
-    var tabSwitcher: some View {
-        HStack(spacing: 10) {
-            disconnectMenu
-            Spacer(minLength: 0)
-            HubTabs(
-                selection: $tab,
-                terminalCount: shellCards.filter(\.isRunning).count,
-                agentCount: model.agentCards.filter(\.isLive).count,
-                agentsBusy: model.agentCards.contains { $0.state == .working }
-            )
-            Spacer(minLength: 0)
-            addButton
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-        .padding(.bottom, 6)
-    }
-
-    private var disconnectMenu: some View {
-        Menu {
-            Button(String(localized: "Disconnect"), systemImage: "power", role: .destructive) { model.disconnect() }
-        } label: {
-            Image(systemName: "power")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 52, height: 52)
-                .glassSurface(in: Circle(), interactive: true)
-        }
-        .accessibilityLabel(String(localized: "Disconnect"))
-    }
-
-    @ViewBuilder
-    private var addButton: some View {
-        if showsAddButton {
-            Button(action: addTapped) {
-                Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .background(ColorPalette.accent, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
-            .accessibilityIdentifier("hub-add")
-        } else {
-            Color.clear.frame(width: 52, height: 52)
-        }
     }
 
     /// The folder browser draws and scrolls its own list, so it is not wrapped in the pages' scroll view.
@@ -216,10 +165,6 @@ extension TerminalHubScreen {
             close: {},
             preview: { path.append(.filePreview($0)) }
         )
-        // The tab switch animates layout, and a page built mid-switch lays its bottom bar out from the top and slides it down. Only the fade below may animate.
-        .transaction { $0.animation = nil }
-        .opacity(tab == .files ? 1 : 0)
-        .animation(tab == .files ? Self.tabFade : Self.tabFadeOut, value: tab)
         .environment(\.animationsPaused, tab != .files)
         .allowsHitTesting(tab == .files)
         .accessibilityHidden(tab != .files)

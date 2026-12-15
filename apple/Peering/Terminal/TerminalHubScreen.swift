@@ -12,6 +12,10 @@ struct TerminalHubScreen: View {
     @State var terminalHistoryRevision = 0
     @State var showsHistory = false
     @State var showsTerminalHistory = false
+    /// Where the pages sit, in tabs, while a finger is moving them; nil when they rest on `tab`.
+    @State var pageProgress: CGFloat?
+    @State var stripIsExpanded = false
+    @State var asksToDisconnect = false
     @State var pickerOpen = false
     /// A page is built on first visit and kept after: Files lists a folder on the Mac as soon as it appears, and tearing a page down on each switch was the lag.
     @State var visitedTabs: Set<HubTab> = []
@@ -37,8 +41,9 @@ struct TerminalHubScreen: View {
     }
 
     var body: some View {
-        // A visited page stays built, so a switch only changes opacity.
-        ZStack {
+        // A visited page stays built. The pages sit side by side and slide with the strip, so a drag on it shows the next screen coming in.
+        GeometryReader { geometry in
+            HStack(spacing: 0) {
             page(.agents) {
                 pageHeading(
                     "Agents",
@@ -60,6 +65,7 @@ struct TerminalHubScreen: View {
                 AgentRoutinesEntry()
                     .padding(.top, 20)
             }
+            .frame(width: geometry.size.width)
             page(.terminals) {
                 pageHeading(
                     "Terminals",
@@ -71,9 +77,23 @@ struct TerminalHubScreen: View {
                 terminalsSection
                 terminalHistorySection
             }
-            if isBuilt(.files) { filesPage.transition(.identity) }
+            .frame(width: geometry.size.width)
+            Group {
+                if isBuilt(.files) { filesPage } else { Color.clear }
+            }
+            .frame(width: geometry.size.width)
+            }
+            .frame(width: geometry.size.width * 3, height: geometry.size.height, alignment: .leading)
+            .offset(x: -geometry.size.width * (pageProgress ?? CGFloat(HubTab.allCases.firstIndex(of: tab) ?? 0)))
+            .animation(pageProgress == nil ? .snappy(duration: 0.34) : nil, value: tab)
         }
-        .animation(Self.tabFade, value: tab)
+        .clipped()
+        .onChange(of: pageProgress.map { $0 > 0.6 }) { _, near in
+            if near == true { visitedTabs.insert(.terminals) }
+        }
+        .onChange(of: pageProgress.map { $0 > 1.4 }) { _, near in
+            if near == true { visitedTabs.insert(.files) }
+        }
         .onChange(of: tab) { old, tab in
             visitedTabs.formUnion([old, tab])
             tabChanged(to: tab)
