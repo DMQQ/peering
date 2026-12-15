@@ -54,7 +54,7 @@ struct HubTabs: View {
         isExpanded ? 1 : min(max(position, 0), last) - visibleStart
     }
 
-    /// The strip follows the finger by up to one tab either way and, on lifting, settles on the next or previous tab depending on how far it was dragged or thrown. It never skips two.
+    /// The strip follows the finger and, on lifting, settles on the tab it was carried to: a short drag or throw moves one tab, a long one several.
     private var pan: some Gesture {
         // Global, because the capsule widens and recentres under the finger, which would move a local origin and jump the pan.
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
@@ -65,18 +65,18 @@ struct HubTabs: View {
                 }
                 guard abs(drag.translation.width) > 4 else { return }
                 expand()
-                let start = startPosition ?? 0
-                let travelled = -drag.translation.width / (Self.itemWidth * Self.dragResistance)
-                progress = min(max(start - 1, start + travelled), start + 1).clamped(0, last)
+                progress = ((startPosition ?? 0) + Self.tabs(travelled: drag.translation.width)).clamped(0, last)
             }
             .onEnded { drag in
                 holdTask?.cancel()
                 holdTask = nil
                 let start = startPosition ?? position.rounded()
                 startPosition = nil
-                let thrown = -drag.predictedEndTranslation.width / (Self.itemWidth * Self.dragResistance)
-                let step: CGFloat = thrown > Self.snapFraction ? 1 : (thrown < -Self.snapFraction ? -1 : 0)
-                let target = Int((start + step).clamped(0, last))
+                // The throw only counts when it points the way the finger went, so a slowing drag never flips back.
+                let thrown = drag.predictedEndTranslation.width * drag.translation.width > 0 ? drag.predictedEndTranslation.width : drag.translation.width
+                let tabs = Self.tabs(travelled: thrown)
+                let steps = abs(tabs) > Self.snapFraction ? (abs(tabs) + 0.7).rounded(.down) : 0
+                let target = Int((start + (tabs < 0 ? -steps : steps)).clamped(0, last))
                 withAnimation(.snappy(duration: 0.34)) {
                     selection = HubTab.allCases[target]
                     progress = nil
@@ -84,6 +84,9 @@ struct HubTabs: View {
                 }
             }
     }
+
+    /// Finger travel as tabs: dragging left moves on.
+    private static func tabs(travelled width: CGFloat) -> CGFloat { -width / (itemWidth * dragResistance) }
 
     /// The window as it must be for this position, worked out in the same pass as the bubble so the names and the bubble move together, not one a frame after the other.
     private var visibleStart: CGFloat {
