@@ -168,10 +168,7 @@ struct SSHQuickCommandSheet: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .tint(ColorPalette.accent)
-                .foregroundStyle(.white)
+                .buttonStyle(.sheetPrimary)
                 .disabled(!canSave)
 
                 Spacer(minLength: 0)

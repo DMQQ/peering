@@ -22,7 +22,7 @@ struct AgentChangesBottomBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(ColorPalette.backdrop.opacity(0.94))
+        .reviewBottomBackdrop()
     }
 
     private var field: some View {
@@ -43,7 +43,7 @@ struct AgentChangesBottomBar: View {
         .font(.system(size: 16))
         .padding(.horizontal, 14)
         .frame(height: 44)
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+        .glassSurface(in: Capsule())
     }
 
     private func roundButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -52,7 +52,7 @@ struct AgentChangesBottomBar: View {
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(ColorPalette.ink)
                 .frame(width: 44, height: 44)
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+                .glassSurface(in: Circle(), interactive: true)
                 .contentShape(Circle())
         }
         .accessibilityLabel(label)

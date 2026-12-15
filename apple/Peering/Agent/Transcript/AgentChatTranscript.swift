@@ -78,7 +78,8 @@ struct AgentChatTranscript: View {
         muted: .white.opacity(0.5),
         spacing: 10,
         horizontalPadding: 14,
-        verticalPadding: 12
+        verticalPadding: 12,
+        shortListsStartAtTop: true
     )
 
     @ViewBuilder

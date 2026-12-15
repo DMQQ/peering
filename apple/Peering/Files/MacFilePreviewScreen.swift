@@ -32,7 +32,7 @@ struct MacFilePreviewScreen: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .pageBackdrop()
+        .pageBackdrop(isPushed: true)
         .navigationTitle((path as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
         // Hidden, so the text scrolls behind the bar and the system's glass edge softens it, as at the bottom.

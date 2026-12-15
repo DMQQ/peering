@@ -57,6 +57,7 @@ struct AgentSpendingCapSheet: View {
                         model.setAgentSpendingCap(cap.isEmpty ? nil : cap, for: sessionID)
                         dismiss()
                     }
+                    .buttonStyle(.sheetPrimary)
                 }
             }
         }

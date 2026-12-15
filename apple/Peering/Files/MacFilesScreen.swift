@@ -39,7 +39,7 @@ struct MacFilesScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .pageBackdrop()
+        .pageBackdrop(isPushed: path != nil)
         .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close))
         .onAppear {
             guard let id = model.browserID else { return }

@@ -54,6 +54,8 @@ extension AgentChatScreen {
             },
             done: { showsSwitcher = false }
         )
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .formSheetBackground()
     }
 }

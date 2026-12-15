@@ -127,9 +127,9 @@ struct SSHKeyImportSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if pending == nil {
-                        Button("Read key") { read() }.fontWeight(.semibold)
+                        Button("Read key") { read() }.buttonStyle(.sheetPrimary)
                     } else {
-                        Button("Save") { commit() }.fontWeight(.semibold)
+                        Button("Save") { commit() }.buttonStyle(.sheetPrimary)
                     }
                 }
             }

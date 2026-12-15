@@ -79,6 +79,7 @@ struct FileBrowserPanel: View {
 
     /// The folder a long-press chose for the next pick of files. Nil sends them to the folder on screen, as the header's button does.
     @State var uploadTarget: String?
+    @State var showsReading = false
     @Environment(SessionModel.self) var model
 
     /// Filtered locally: a round trip per letter would flicker behind the keyboard, and both browsers narrow the same way.
@@ -219,7 +220,11 @@ struct FileBrowserPanel: View {
         // Keyed to the wait itself, including one that ends in failure, which has its own message and should not be talked over.
         .task(id: isLoading) {
             waitingLongEnough = false
+            showsReading = false
             guard isLoading else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            showsReading = true
             try? await Task.sleep(for: Self.slowReadInterval)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) { waitingLongEnough = true }

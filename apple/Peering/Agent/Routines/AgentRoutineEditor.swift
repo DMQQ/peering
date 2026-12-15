@@ -38,6 +38,7 @@ struct AgentRoutineEditor: View {
                     model.saveAgentRoutine(draft.routine)
                     close()
                 }
+                .buttonStyle(.sheetPrimary)
                 .disabled(draft.problem != nil)
             }
         }

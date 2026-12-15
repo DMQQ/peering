@@ -48,8 +48,7 @@ struct AgentChangesScreen: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Commit") { showsCommit = true }
-                        .buttonStyle(.borderedProminent)
-                        .tint(ColorPalette.accent)
+                        .buttonStyle(.sheetPrimary)
                         .disabled(report?.isRepository != true)
                 }
             }

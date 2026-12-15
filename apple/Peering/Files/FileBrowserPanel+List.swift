@@ -90,7 +90,8 @@ extension FileBrowserPanel {
         if waitingLongEnough, let waitingHint {
             state(symbol: "desktopcomputer", message: String(localized: "Waiting for your Mac"), detail: waitingHint)
         } else {
-            state(symbol: "folder", message: String(localized: "Reading…"))
+            // Nothing for the first moment: most folders answer at once, and a flash of the word and its icon read as a glitch.
+            if showsReading { state(symbol: "folder", message: String(localized: "Reading…")) }
         }
     }
 

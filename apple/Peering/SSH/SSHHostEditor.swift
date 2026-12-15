@@ -163,10 +163,7 @@ struct SSHHostEditor: View {
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .tint(ColorPalette.accent)
-                    .foregroundStyle(.white)
+                    .buttonStyle(.sheetPrimary)
                     .disabled(!canSave)
                     .padding(.top, 4)
                 }

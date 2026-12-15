@@ -23,8 +23,9 @@ extension View {
     }
 
     /// The page colour of a screen, which a screen shown in a form sheet leaves to the sheet's glass.
-    func pageBackdrop() -> some View {
-        modifier(PageBackdrop())
+    /// A page pushed on a sheet's stack passes `isPushed`: left clear, the page it slides over showed through it for the length of the push, as grey ghosts of the old rows.
+    func pageBackdrop(isPushed: Bool = false) -> some View {
+        modifier(PageBackdrop(isPushed: isPushed))
     }
 
     func pageToolbarBackground(for bar: ToolbarPlacement = .navigationBar) -> some View {
@@ -145,10 +146,11 @@ extension EnvironmentValues {
 }
 
 private struct PageBackdrop: ViewModifier {
+    let isPushed: Bool
     @Environment(\.insideFormSheet) private var insideFormSheet
 
     func body(content: Content) -> some View {
-        content.background(insideFormSheet ? Color.clear : ColorPalette.backdrop)
+        content.background(insideFormSheet ? (isPushed ? ColorPalette.sheetBackdrop : Color.clear) : ColorPalette.backdrop)
     }
 }
 

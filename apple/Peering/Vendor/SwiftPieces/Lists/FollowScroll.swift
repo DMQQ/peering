@@ -48,9 +48,11 @@ public struct FollowScrollStyle: Sendable {
     public var followThreshold: CGFloat
     /// Shows a compact jump button when the reader is more than most of a screen above the latest, even with nothing new.
     public var showsJumpButton: Bool
+    /// A list shorter than the screen starts at the top instead of sitting against the bottom edge. It still opens at, and follows, the latest once it fills.
+    public var shortListsStartAtTop: Bool
 
     /// Pass only what you want to change; `nil` keeps the house palette value.
-    public init(label: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, surface: Color? = nil, muted: Color? = nil, spacing: CGFloat = 8, horizontalPadding: CGFloat = 16, verticalPadding: CGFloat = 12, followThreshold: CGFloat = 48, showsJumpButton: Bool = true) {
+    public init(label: Color? = nil, signal: Color? = nil, signalInk: Color? = nil, surface: Color? = nil, muted: Color? = nil, spacing: CGFloat = 8, horizontalPadding: CGFloat = 16, verticalPadding: CGFloat = 12, followThreshold: CGFloat = 48, showsJumpButton: Bool = true, shortListsStartAtTop: Bool = false) {
         self.label = label ?? adaptive(light: 0x141414, dark: 0xF4F3EF)
         self.signal = signal ?? Color(red: 1, green: 0, blue: 0)
         self.signalInk = signalInk ?? adaptive(light: 0x141414, dark: 0x141414)
@@ -61,6 +63,7 @@ public struct FollowScrollStyle: Sendable {
         self.verticalPadding = max(verticalPadding, 0)
         self.followThreshold = max(followThreshold, 1)
         self.showsJumpButton = showsJumpButton
+        self.shortListsStartAtTop = shortListsStartAtTop
     }
 
     public static let standard = FollowScrollStyle()
@@ -217,7 +220,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         // Margins rather than padding, so aligning the last row to the bottom shows the space under it.
         .contentMargins(.vertical, style.verticalPadding, for: .scrollContent)
         .scrollPosition(id: $anchorID, anchor: .bottom)
-        .modifier(BottomAnchored())
+        .modifier(BottomAnchored(shortListsStartAtTop: style.shortListsStartAtTop))
         .modifier(ScrollTracking(tracker: tracker, margin: style.verticalPadding, onMetrics: { metricsChanged($0, proxy: proxy) }, onInteractionEnd: { interactionEnded(proxy) }))
     }
 
@@ -671,11 +674,13 @@ private struct LegacyContentProbe<ID: Hashable>: ViewModifier {
 /// Opens at the bottom, and a short list sits at the bottom. iOS 18+ leaves size changes to the follow logic, so
 /// following animates smoothly instead of snapping.
 private struct BottomAnchored: ViewModifier {
+    let shortListsStartAtTop: Bool
+
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content
                 .defaultScrollAnchor(.bottom, for: .initialOffset)
-                .defaultScrollAnchor(.bottom, for: .alignment)
+                .defaultScrollAnchor(shortListsStartAtTop ? .top : .bottom, for: .alignment)
         } else {
             content.defaultScrollAnchor(.bottom)
         }

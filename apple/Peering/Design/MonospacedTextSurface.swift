@@ -82,8 +82,14 @@ struct MonospacedTextSurface: UIViewRepresentable {
         view.layoutManager.allowsNonContiguousLayout = wraps
         if wraps {
             container.widthTracksTextView = true
-            container.size = CGSize(width: view.bounds.width, height: unbounded)
+            container.size = CGSize(width: max(view.bounds.width - view.textContainerInset.left - view.textContainerInset.right, 0), height: unbounded)
             (view as? SidewaysTextView)?.minimumContentWidth = 0
+            // Going back from no wrap: the text view keeps the wide layout and content size it had until told to throw them away, so the lines stayed long and the toggle seemed to work once.
+            view.layoutManager.invalidateLayout(forCharacterRange: NSRange(location: 0, length: view.textStorage.length), actualCharacterRange: nil)
+            view.contentSize = CGSize(width: view.bounds.width, height: view.contentSize.height)
+            view.contentOffset.x = 0
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
             return
         }
         container.widthTracksTextView = false
