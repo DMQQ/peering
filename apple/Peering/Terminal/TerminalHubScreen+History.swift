@@ -101,10 +101,6 @@ extension TerminalHubScreen {
     var terminalHistorySection: some View {
         let _ = terminalHistoryRevision
         let all = AgentFolderHistory.load().filter { $0.agentID == AgentFolderHistory.terminalAgentID }
-        let query = terminalHistoryQuery.trimmingCharacters(in: .whitespaces)
-        let folders = query.isEmpty ? all : all.filter {
-            $0.path.localizedCaseInsensitiveContains(query)
-        }
         if !all.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -117,12 +113,12 @@ extension TerminalHubScreen {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                 }
-                HistorySearchField(text: $terminalHistoryQuery)
-                if folders.isEmpty {
-                    HistoryNoMatches()
-                } else {
-                    HistoryCard(entries: folders.prefix(AgentFolderHistory.limit).map(terminalEntry))
+                LazyVGrid(columns: hubTileColumns, spacing: 12) {
+                    HistoryFolderCard(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry)) { showsTerminalHistory = true }
                 }
+            }
+            .sheet(isPresented: $showsTerminalHistory) {
+                HistoryFolderSheet(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry))
             }
             .padding(.top, 20)
         }

@@ -24,12 +24,6 @@ extension TerminalHubScreen {
         }
     }
 
-    /// Nothing is chosen until the person chooses, unless there is only one agent to choose.
-    private var selectedAgent: TerminalAgent? {
-        model.availableAgents.first { $0.id == selectedAgentID }
-            ?? (model.availableAgents.count == 1 ? model.availableAgents.first : nil)
-    }
-
     /// The agents as a panel rising out of the bar, which a menu is too small to be. Always built, so the way out animates as well as the way in: a parent removed with its children never plays their transitions.
     var agentPicker: some View {
         ZStack(alignment: .bottom) {
@@ -81,13 +75,13 @@ extension TerminalHubScreen {
             agent: agent,
             status: status,
             index: index,
-            isSelected: selectedAgentID == agent.id,
+            isSelected: false,
             select: {
-                selectedAgentID = agent.id
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { choosing = agent.id }
                 Task {
                     try? await Task.sleep(for: .milliseconds(240))
                     closePicker()
+                    begin(agent)
                 }
             }
         )
@@ -157,7 +151,7 @@ extension TerminalHubScreen {
         }
         .scrollBounceBehavior(.basedOnSize)
         // Room for the dock, which floats over the pages instead of shrinking them.
-        .contentMargins(.bottom, which == .terminals || !model.availableAgents.isEmpty ? 70 : 0, for: .scrollContent)
+        .contentMargins(.bottom, 12, for: .scrollContent)
         .opacity(tab == which ? 1 : 0)
         .environment(\.animationsPaused, tab != which)
         .allowsHitTesting(tab == which)
@@ -190,7 +184,23 @@ extension TerminalHubScreen {
         .accessibilityHidden(tab != .files)
     }
 
-    var dockIsShown: Bool {
+    /// The + in the corner: an agent's chat on the Agents page (asking which agent when there is a choice), a new shell on Terminals.
+    func addTapped() {
+        switch tab {
+        case .terminals:
+            path.append(.terminalFolder(nil))
+        case .agents:
+            if model.availableAgents.count == 1, let agent = model.availableAgents.first {
+                begin(agent)
+            } else {
+                withAnimation(Self.pickerSpring) { pickerOpen = true }
+            }
+        case .files:
+            break
+        }
+    }
+
+    var showsAddButton: Bool {
         switch tab {
         case .agents: !model.availableAgents.isEmpty
         case .terminals: true
@@ -198,18 +208,8 @@ extension TerminalHubScreen {
         }
     }
 
-    var dock: some View {
-        HubDock(
-            tab: tab,
-            agent: selectedAgent,
-            agentCount: model.availableAgents.count,
-            openPicker: { withAnimation(Self.pickerSpring) { pickerOpen = true } },
-            canChat: selectedAgent.map(chatCapable) ?? false,
-            chat: { if let agent = selectedAgent { path.append(.folder(agent, nil)) } },
-            terminal: { if let agent = selectedAgent { start(agent) } },
-            files: { tab = .files },
-            newTerminal: { path.append(.terminalFolder(nil)) }
-        )
+    private func begin(_ agent: TerminalAgent) {
+        if chatCapable(agent) { path.append(.folder(agent, nil)) } else { start(agent) }
     }
 
     func start(_ agent: TerminalAgent, restarting entry: AgentLaunch? = nil) {

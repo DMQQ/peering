@@ -10,24 +10,26 @@ struct HubTile<Face: View, Mark: View>: View {
     @ViewBuilder let face: Face
     @ViewBuilder let mark: Mark
 
-    static var height: CGFloat { 250 }
+    static var height: CGFloat { 230 }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        face
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.height)
-            .overlay(alignment: .bottom) { footer }
-            .clipShape(shape)
-            .overlay {
-                shape.strokeBorder(waitsOnYou ? AnyShapeStyle(ColorPalette.accent) : AnyShapeStyle(.white.opacity(0.14)), lineWidth: waitsOnYou ? 1.5 : 1)
-            }
-            .overlay { if isTargeted { shape.fill(.white.opacity(0.08)) } }
-            .contentShape(shape)
-            .modifier(OptionalChatZoomSource(id: id, isOn: isZoomSource))
+        VStack(alignment: .leading, spacing: 8) {
+            face
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.height)
+                .clipShape(shape)
+                .overlay {
+                    shape.strokeBorder(waitsOnYou ? AnyShapeStyle(ColorPalette.accent) : AnyShapeStyle(.white.opacity(0.14)), lineWidth: waitsOnYou ? 1.5 : 1)
+                }
+                .overlay { if isTargeted { shape.fill(.white.opacity(0.08)) } }
+                .contentShape(shape)
+                .modifier(OptionalChatZoomSource(id: id, isOn: isZoomSource))
+            label
+        }
     }
 
-    private var footer: some View {
+    private var label: some View {
         HStack(spacing: 6) {
             mark.frame(width: 18, height: 18)
             Text(verbatim: title)
@@ -42,10 +44,7 @@ struct HubTile<Face: View, Mark: View>: View {
                     .accessibilityLabel(Text("Waiting on you"))
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.top, 22)
-        .padding(.bottom, 9)
-        .background(LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .top, endPoint: .bottom))
+        .padding(.horizontal, 6)
     }
 }
 

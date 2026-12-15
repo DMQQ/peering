@@ -11,8 +11,7 @@ struct TerminalHubScreen: View {
     /// Bumped when the terminal history is cleared, so the section reads the store again.
     @State var terminalHistoryRevision = 0
     @State var showsHistory = false
-    @State var terminalHistoryQuery = ""
-    @State var selectedAgentID: String?
+    @State var showsTerminalHistory = false
     @State var pickerOpen = false
     /// A page is built on first visit and kept after: Files lists a folder on the Mac as soon as it appears, and tearing a page down on each switch was the lag.
     @State var visitedTabs: Set<HubTab> = []
@@ -49,7 +48,6 @@ struct TerminalHubScreen: View {
                     guideSeen: $agentsGuideSeen
                 )
                 guide(.agents)
-                allChatsEntry
                 AgentToReviewCard()
                 if agentsSettled {
                     chatsSection
@@ -83,13 +81,13 @@ struct TerminalHubScreen: View {
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
         .navigationTitle(model.shownHostName ?? String(localized: "Your Mac"))
-        // An overlay and not a bottom inset: an inset resizes every page, including the hidden Files page, so each tab switch re-laid out its search row against the dock.
-        .overlay(alignment: .bottom) {
-            if dockIsShown {
-                dock
-                    .reviewBottomBackdrop()
-                    // Leaving Files, the Files bar goes first and this one fades in behind it, so the two are never on screen together. Going to Files it leaves at once.
-                    .transition(.asymmetric(insertion: .opacity.animation(Self.tabFade.delay(0.1)), removal: .identity))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if showsAddButton {
+                    Button(action: addTapped) { Image(systemName: "plus") }
+                        .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
+                        .accessibilityIdentifier("hub-add")
+                }
             }
         }
         .overlay { agentPicker }

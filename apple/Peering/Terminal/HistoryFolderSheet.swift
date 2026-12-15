@@ -95,7 +95,7 @@ private struct HistoryEntryFace: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 14)
-        .padding(.bottom, 40)
+        .padding(.bottom, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(ColorPalette.backdrop)
     }
@@ -123,7 +123,7 @@ struct HistoryFolderCard: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 14)
-                .padding(.bottom, 40)
+                .padding(.bottom, 14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(ColorPalette.backdrop)
             } mark: {

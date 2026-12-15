@@ -107,16 +107,6 @@ struct TerminalPanel: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button(String(localized: "Disconnect"), systemImage: "power", role: .destructive) { model.disconnect() }
-                    } label: {
-                        Image(systemName: "power")
-                    }
-                    .accessibilityLabel(String(localized: "Disconnect"))
-                }
-            }
             .preferredColorScheme(.dark)
             .onAppear {
                 // A shell or chat made while the hub was away was already opened by its maker; do not jump to it.

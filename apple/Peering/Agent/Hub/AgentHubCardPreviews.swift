@@ -31,34 +31,4 @@ import SwiftUI
     ) {}
     .darkPreviewCanvas()
 }
-
-#Preview("Dock on the chat tab") {
-    HubDock(
-        tab: .agents,
-        agent: TerminalAgent.all[0],
-        agentCount: 3,
-        openPicker: {},
-        canChat: true,
-        chat: {},
-        terminal: {},
-        files: {},
-        newTerminal: {}
-    )
-    .darkPreviewCanvas()
-}
-
-#Preview("Dock on the terminal tab, no agent picked") {
-    HubDock(
-        tab: .terminals,
-        agent: nil,
-        agentCount: 0,
-        openPicker: {},
-        canChat: false,
-        chat: {},
-        terminal: {},
-        files: {},
-        newTerminal: {}
-    )
-    .darkPreviewCanvas()
-}
 #endif
