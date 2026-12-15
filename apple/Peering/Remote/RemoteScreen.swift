@@ -18,7 +18,8 @@ struct RemoteScreen: View {
 
     var body: some View {
         NavigationStack(path: pushedRoute) {
-            modeRoot
+            // A stable container: `modeRoot` swaps between the picker and the session at ready, and a destination attached to the swapped view is registered again each time, so a route pushed in that frame found none.
+            ZStack { modeRoot }
                 .onAppear(perform: markStackReady)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: RemoteRoute.self) { route in

@@ -25,6 +25,7 @@ extension RemoteScreen {
 
     /// A shell or chat the Mac has just made opens on top of the pages that asked for it. Handled here, on the stack's owner, because the hub and its pages are covered by whatever is pushed above them and a covered page is not reliably told of a change.
     func openCreated(_ step: TerminalFlowStep) {
+        guard stackIsReady else { return }
         let steps = route.steps
         // Only from the list or from the picker that asked: never over a page the person is reading.
         switch steps.last {
