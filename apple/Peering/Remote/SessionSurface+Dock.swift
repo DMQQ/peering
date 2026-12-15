@@ -128,12 +128,15 @@ extension SessionSurface {
 
     var dockSheets: [DockSheet] {
         let capacity = dockColumnCount
-        let controls = DockControl.portrait(columns: capacity).chunked(into: capacity).enumerated().map { index, chunk in
-            DockSheet(id: "controls-\(index)", controls: chunk, edits: [])
-        }
+        let appPages = dockAppSheets(columns: capacity)
+        // The apps page already has Apps and Keyboard, so the controls do not offer them a second time.
+        let repeated: Set<DockControl> = appPages.isEmpty ? [] : [.sources, .keys]
+        let controls = DockControl.portrait(columns: capacity).filter { !repeated.contains($0) }
+            .chunked(into: capacity).enumerated().map { index, chunk in
+                DockSheet(id: "controls-\(index)", controls: chunk, edits: [])
+            }
         // The app on screen gets the second place: the first sheet never moves, and what the app
         // offers is one swipe away rather than behind every other control.
-        let appPages = dockAppSheets(columns: capacity)
         guard let profile = activeApplicationProfile, let first = controls.first else {
             return appPages + controls
         }

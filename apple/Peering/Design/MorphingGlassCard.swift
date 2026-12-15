@@ -28,7 +28,7 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @State private var heightIsOpen = false
 
     /// Lands with some give, as a menu does. The frame fallback keeps stiffer springs of its own: two of them at this softness read as a wobble.
-    static var morph: Animation { .spring(response: 0.42, dampingFraction: 0.78) }
+    static var morph: Animation { .spring(response: 0.34, dampingFraction: 0.8) }
 
     var alignment: Alignment {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
@@ -45,10 +45,10 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
                 guard #unavailable(iOS 26.0) else { return }
                 // The same springs both ways, the exit a touch stiffer so it is away as fast as it came: a slower close read as lag.
                 if open {
-                    withAnimation(.spring(response: 0.36, dampingFraction: 0.92)) { widthIsOpen = true }
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.92)) { heightIsOpen = true }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.92)) { widthIsOpen = true }
+                    withAnimation(.spring(response: 0.33, dampingFraction: 0.92)) { heightIsOpen = true }
                 } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.96)) {
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.96)) {
                         widthIsOpen = false
                         heightIsOpen = false
                     }

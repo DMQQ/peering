@@ -69,11 +69,13 @@ struct AgentToReviewCard: View {
     private func row(_ queue: AgentReviewQueue) -> some View {
         let folders = queue.pendingFolders
         return Button { showsList = true } label: {
-            WindowFrame {
+            WindowFrame(cornerRadius: 22) {
                 titleBar(folders)
             } content: {
                 AgentToReviewPreview(folders: folders, note: screenNote(queue))
             }
+            // The chat tiles' own glass and corner, so the two read as one family on the same page.
+            .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("to-review-card")

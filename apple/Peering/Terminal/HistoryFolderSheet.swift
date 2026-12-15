@@ -105,7 +105,7 @@ private struct HistoryEntryFace: View {
     }
 }
 
-/// The History card on the Agents page: the newest few conversations stacked as lines, and how many there are.
+/// The History card on the Agents page: how many conversations there are, and the newest few stacked as lines.
 struct HistoryFolderCard: View {
     let entries: [HistoryCard.Entry]
     let open: () -> Void
@@ -114,9 +114,12 @@ struct HistoryFolderCard: View {
         Button(action: open) {
             HubTile(id: UUID(), title: String(localized: "History"), isZoomSource: false, faceHeight: 168) {
                 VStack(alignment: .leading, spacing: 7) {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.7))
+                    Text("\(entries.count)")
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.85))
+                        .padding(.horizontal, 10)
+                        .frame(height: 26)
+                        .background(.white.opacity(0.12), in: Capsule())
                     Spacer(minLength: 0)
                     ForEach(entries.prefix(4)) { entry in
                         Text(verbatim: entry.title)
@@ -129,9 +132,9 @@ struct HistoryFolderCard: View {
                 .padding(.top, 18)
                 .padding(.bottom, 18)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    } mark: {
-                Text("\(entries.count)")
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+            } mark: {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
         }

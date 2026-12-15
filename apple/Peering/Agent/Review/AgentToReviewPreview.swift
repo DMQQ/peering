@@ -23,7 +23,6 @@ struct AgentToReviewPreview: View {
         .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(.black.opacity(0.35))
     }
 
     private func section(_ folder: AgentReviewFolder) -> some View {
