@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import RemoteCore
+import os
 
 /// Holds input until what it is for is ready: a window on a desktop the Mac is not showing, until the Mac has gone there; keys for the Touch ID dialog, until it has a password field.
 final class OffDesktopInputGate: @unchecked Sendable {
@@ -9,6 +10,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
     private let deliver: @Sendable (RemoteCommand) -> Void
 
     private static let arrivalTimeout: Duration = .milliseconds(1500)
+    private static let passwordFieldDelay: Duration = .milliseconds(600)
 
     init(deliver: @escaping @Sendable (RemoteCommand) -> Void) {
         self.deliver = deliver
@@ -43,15 +45,25 @@ final class OffDesktopInputGate: @unchecked Sendable {
         }
     }
 
-    /// A typed key with the Touch ID dialog up: press its password button first, and hold the keys until the dialog has made its field.
+    /// A typed key with the Touch ID dialog up: press its password button first, and hold the keys until the dialog has made its field and taken the keyboard.
     private func holdForTouchIDDialog(_ command: RemoteCommand) {
-        guard command.isTyping, TouchIDPromptAdvance.pressUsePassword() else {
+        guard command.isTyping, let dialog = TouchIDPromptAdvance.pressUsePassword() else {
             deliver(command)
             return
         }
         lock.withLock { held = [command] }
         Task.detached { [self] in
-            try? await Task.sleep(for: .milliseconds(600))
+            let clock = ContinuousClock()
+            let deadline = clock.now + Self.arrivalTimeout
+            try? await Task.sleep(for: Self.passwordFieldDelay)
+            while !TouchIDPromptAdvance.hasKeyboard(dialog), clock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            if !TouchIDPromptAdvance.hasKeyboard(dialog) {
+                // What was typed is likely a password: sent on, it would land in whichever app has the keyboard.
+                inputLog.warning("Touch ID dialog never took the keyboard; dropped the keys typed for it")
+                lock.withLock { held?.removeAll(where: \.isKeystroke) }
+            }
             flush()
         }
     }
