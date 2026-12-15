@@ -113,4 +113,23 @@ struct PairingGateTests {
         #expect(gate.release(session: impostor) == false)
         #expect(gate.holds(real))
     }
+
+    @Test func aPhoneAskingAgainTakesOverItsOwnAbandonedPrompt() {
+        var gate = PairingGate()
+        let start = ContinuousClock.now
+        let first = UUID()
+        let second = UUID()
+        let key = Data([1, 2, 3])
+        _ = gate.claim(session: first, address: "10.0.0.2", key: key, now: start)
+        #expect(gate.evictHolder(key: key) == first)
+        #expect(gate.claim(session: second, address: "10.0.0.2", key: key, now: start) == nil)
+    }
+
+    @Test func anotherKeyCannotEvictThePromptHolder() {
+        var gate = PairingGate()
+        let first = UUID()
+        _ = gate.claim(session: first, address: "10.0.0.2", key: Data([1]), now: .now)
+        #expect(gate.evictHolder(key: Data([2])) == nil)
+        #expect(gate.holds(first))
+    }
 }

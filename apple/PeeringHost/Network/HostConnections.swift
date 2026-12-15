@@ -60,8 +60,12 @@ struct HostConnections {
 
     // MARK: - Pairing prompt
 
-    mutating func claimPairingPrompt(session: UUID, address: String, now: ContinuousClock.Instant) -> PairingGate.Refusal? {
-        pairingGate.claim(session: session, address: address, now: now)
+    mutating func claimPairingPrompt(session: UUID, address: String, key: Data?, now: ContinuousClock.Instant) -> PairingGate.Refusal? {
+        pairingGate.claim(session: session, address: address, key: key, now: now)
+    }
+
+    mutating func evictPairingHolder(key: Data) -> UUID? {
+        pairingGate.evictHolder(key: key)
     }
 
     mutating func releasePairingPrompt(session: UUID) -> Bool {

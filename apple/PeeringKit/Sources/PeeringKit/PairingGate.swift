@@ -25,6 +25,7 @@ public struct PairingGate: Sendable {
 
     private let limits: Limits
     private var holder: UUID?
+    private var holderKey: Data?
     private var heldSince: ContinuousClock.Instant?
     private var attempts: [Attempt] = []
 
@@ -33,7 +34,7 @@ public struct PairingGate: Sendable {
     }
 
     /// Takes the prompt for `session`, or says why it cannot have it. A session that already holds it keeps it without counting again.
-    public mutating func claim(session: UUID, address: String, now: ContinuousClock.Instant) -> Refusal? {
+    public mutating func claim(session: UUID, address: String, key: Data? = nil, now: ContinuousClock.Instant) -> Refusal? {
         if holder == session { return nil }
         if holder != nil { return .anotherPairingInProgress }
 
@@ -45,6 +46,7 @@ public struct PairingGate: Sendable {
         }
         attempts.append(Attempt(address: address, at: now))
         holder = session
+        holderKey = key
         heldSince = now
         return nil
     }
@@ -58,6 +60,7 @@ public struct PairingGate: Sendable {
     public mutating func release(session: UUID) -> Bool {
         guard holder == session else { return false }
         holder = nil
+        holderKey = nil
         heldSince = nil
         return true
     }
@@ -66,6 +69,16 @@ public struct PairingGate: Sendable {
     public mutating func evictStaleHolder(now: ContinuousClock.Instant) -> UUID? {
         guard let stale = holder, let since = heldSince, now - since > .seconds(limits.holdLimit) else { return nil }
         holder = nil
+        holderKey = nil
+        heldSince = nil
+        return stale
+    }
+
+    /// Frees the prompt when `key` is the one that holds it, for the caller to end that connection. The same phone asking again means its earlier attempt is dead (the app was killed mid-pairing), and without this the Mac refused it as another pairing until the hold limit.
+    public mutating func evictHolder(key: Data) -> UUID? {
+        guard let stale = holder, holderKey == key else { return nil }
+        holder = nil
+        holderKey = nil
         heldSince = nil
         return stale
     }

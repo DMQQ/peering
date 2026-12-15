@@ -14,7 +14,11 @@ extension HostServer {
     func installPairingPrompt(on session: HostSession, address: String) {
         session.claimPairingPrompt = { [weak self, weak session] in
             guard let self, let session else { return .anotherPairingInProgress }
-            return connections.claimPairingPrompt(session: session.id, address: address, now: .now)
+            if let key = session.peerPublicKey, let stale = connections.evictPairingHolder(key: key), stale != session.id {
+                emit(.pairingAbandoned(sessionID: stale))
+                connections.session(id: stale)?.cancel()
+            }
+            return connections.claimPairingPrompt(session: session.id, address: address, key: session.peerPublicKey, now: .now)
         }
         session.releasePairingPrompt = { [weak self, weak session] in
             guard let self, let session else { return false }
