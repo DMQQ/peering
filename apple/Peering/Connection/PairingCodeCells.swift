@@ -1,3 +1,4 @@
+import PeeringKit
 import SwiftUI
 
 /// Six digits as six boxes, the way a code is read off a Mac and typed. Any filled box can be tapped and retyped, so one wrong digit does not mean starting again.
@@ -55,25 +56,18 @@ struct PairingCodeCells: View {
         let digits = value.replacingOccurrences(of: Self.placeholder, with: "").filter(\.isNumber)
         onEdit()
 
+        var editing = PairingCodeEditing(text: text, selected: selected)
         if value.isEmpty {
-            guard !text.isEmpty else { return }
-            var chars = Array(text)
-            let index = min(selected, chars.count - 1)
-            chars.remove(at: index)
-            text = String(chars)
-            selected = max(0, index - (index == chars.count ? 1 : 0))
+            editing.deleteBackward()
+        } else if digits.count > 1 {
+            editing.replace(with: digits)
+        } else if let digit = digits.first {
+            editing.type(digit)
+        } else {
             return
         }
-        if digits.count > 1 {
-            text = String(digits.prefix(Self.count))
-            selected = min(text.count, Self.count - 1)
-            return
-        }
-        guard let digit = digits.first else { return }
-        var chars = Array(text)
-        if selected < chars.count { chars[selected] = digit } else { chars.append(digit) }
-        text = String(chars.prefix(Self.count))
-        selected = min(selected + 1, Self.count - 1, text.count)
+        text = editing.text
+        selected = editing.selected
     }
 
     private func cell(at index: Int) -> some View {
