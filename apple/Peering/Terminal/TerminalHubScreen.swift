@@ -10,7 +10,7 @@ struct TerminalHubScreen: View {
     @State var history: [AgentLaunch] = []
     /// Bumped when the terminal history is cleared, so the section reads the store again.
     @State var terminalHistoryRevision = 0
-    @State var agentHistoryQuery = ""
+    @State var showsHistory = false
     @State var terminalHistoryQuery = ""
     @State var selectedAgentID: String?
     @State var pickerOpen = false
@@ -83,7 +83,6 @@ struct TerminalHubScreen: View {
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
         .navigationTitle(model.shownHostName ?? String(localized: "Your Mac"))
-        .safeAreaInset(edge: .top, spacing: 0) { tabSwitcher.background(ColorPalette.backdrop) }
         // An overlay and not a bottom inset: an inset resizes every page, including the hidden Files page, so each tab switch re-laid out its search row against the dock.
         .overlay(alignment: .bottom) {
             if dockIsShown {
@@ -95,6 +94,7 @@ struct TerminalHubScreen: View {
         }
         .overlay { agentPicker }
         .onChange(of: tab) { _, _ in pickerOpen = false }
+        .safeAreaInset(edge: .bottom, spacing: 0) { tabSwitcher }
         .background(ColorPalette.backdrop)
         .terminalEndPrompt(
             name: pendingEndName,

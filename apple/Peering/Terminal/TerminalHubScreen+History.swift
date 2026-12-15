@@ -26,7 +26,11 @@ extension TerminalHubScreen {
         if !sessions.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Controls.sectionLabel(String(localized: "Active on your Mac"), systemImage: "laptopcomputer")
-                HistoryCard(entries: sessions.map(macEntry))
+                LazyVGrid(columns: hubTileColumns, spacing: 12) {
+                    ForEach(sessions.map(macEntry)) { entry in
+                        HistoryEntryCard(entry: entry, symbol: "laptopcomputer", run: entry.run)
+                    }
+                }
             }
             .padding(.top, 20)
         }
@@ -35,13 +39,14 @@ extension TerminalHubScreen {
     @ViewBuilder
     var historySection: some View {
         let all = historyEntries
-        let entries = all.filter { $0.matches(agentHistoryQuery) }
         if !all.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Controls.sectionLabel(String(localized: "History"), systemImage: "clock.arrow.circlepath")
-                HistorySearchField(text: $agentHistoryQuery)
-                if entries.isEmpty { HistoryNoMatches() } else { HistoryCard(entries: entries) }
+                LazyVGrid(columns: hubTileColumns, spacing: 12) {
+                    HistoryFolderCard(entries: all) { showsHistory = true }
+                }
             }
+            .sheet(isPresented: $showsHistory) { HistoryFolderSheet(entries: all) }
             .padding(.top, 20)
         } else if activeOnMac.isEmpty, model.resumableSessions?.isEmpty == true {
             Text("No Claude conversations found on your Mac. Chats from your Desktop, Documents or Downloads only show up once Peering is allowed there: on the Mac, open System Settings, Privacy & Security, Files and Folders.")

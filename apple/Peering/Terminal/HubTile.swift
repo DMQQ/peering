@@ -6,6 +6,7 @@ struct HubTile<Face: View, Mark: View>: View {
     let title: String
     var waitsOnYou = false
     var isTargeted = false
+    var isZoomSource = true
     @ViewBuilder let face: Face
     @ViewBuilder let mark: Mark
 
@@ -23,7 +24,7 @@ struct HubTile<Face: View, Mark: View>: View {
             }
             .overlay { if isTargeted { shape.fill(.white.opacity(0.08)) } }
             .contentShape(shape)
-            .chatZoomSource(id: id)
+            .modifier(OptionalChatZoomSource(id: id, isOn: isZoomSource))
     }
 
     private var footer: some View {
@@ -49,3 +50,13 @@ struct HubTile<Face: View, Mark: View>: View {
 }
 
 let hubTileColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+private struct OptionalChatZoomSource: ViewModifier {
+    let id: UUID
+    let isOn: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn { content.chatZoomSource(id: id) } else { content }
+    }
+}

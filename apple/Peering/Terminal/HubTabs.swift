@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum HubTab: String {
+enum HubTab: String, CaseIterable {
     case agents
     case terminals
     case files
@@ -16,6 +16,18 @@ struct HubTabs: View {
     var compact = false
 
     @Namespace private var pill
+    @State private var width: CGFloat = 0
+
+    /// Dragging along the strip moves the selection with the finger, as sliding across a browser's tab groups does.
+    private var scrub: some Gesture {
+        DragGesture(minimumDistance: 8)
+            .onChanged { drag in
+                guard width > 0 else { return }
+                let all = HubTab.allCases
+                let index = min(all.count - 1, max(0, Int(drag.location.x / width * CGFloat(all.count))))
+                if all[index] != selection { withAnimation(.snappy(duration: 0.28)) { selection = all[index] } }
+            }
+    }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -25,10 +37,13 @@ struct HubTabs: View {
         }
         .padding(compact ? 3 : 4)
         .background(.white.opacity(0.06), in: Capsule())
+        .glassSurface(in: Capsule(), interactive: !compact)
         .overlay(Capsule().strokeBorder(.white.opacity(0.14)))
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
+        .simultaneousGesture(scrub)
         .padding(.horizontal, compact ? 0 : 16)
-        .padding(.top, compact ? 0 : 8)
-        .padding(.bottom, compact ? 0 : 4)
+        .padding(.top, compact ? 0 : 4)
+        .padding(.bottom, compact ? 0 : 6)
         .sensoryFeedback(.selection, trigger: selection)
     }
 
@@ -48,20 +63,20 @@ struct HubTabs: View {
                 if count > 0 {
                     Text("\(count)")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(selected ? ColorPalette.ink : .white.opacity(0.8))
+                        .foregroundStyle(.white.opacity(0.9))
                         .padding(.horizontal, 6)
                         .frame(minWidth: 18, minHeight: 18)
-                        .background(selected ? ColorPalette.onInk.opacity(0.75) : .white.opacity(0.14), in: Capsule())
+                        .background(selected ? Color.white.opacity(0.25) : .white.opacity(0.14), in: Capsule())
                         .contentTransition(.numericText())
                 }
             }
-            .foregroundStyle(selected ? ColorPalette.onInk : .white.opacity(0.75))
+            .foregroundStyle(selected ? Color.white : .white.opacity(0.75))
             .frame(maxWidth: .infinity)
             .frame(height: 38)
             .background {
                 if selected {
                     Capsule()
-                        .fill(ColorPalette.ink)
+                        .fill(ColorPalette.accent)
                         .matchedGeometryEffect(id: "selection", in: pill)
                 }
             }
