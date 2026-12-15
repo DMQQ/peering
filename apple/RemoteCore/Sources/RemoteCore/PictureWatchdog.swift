@@ -4,6 +4,11 @@ import Foundation
 ///
 /// A still screen is also silent, so silence alone proves nothing. The test is a keyframe request: a live lane answers it, a dead one does not. Answers lengthen the gap between requests, since a keyframe at 5K is a burst of megabytes, and only requests that go unanswered count toward giving up.
 public struct PictureWatchdog: Sendable {
+    /// Where the silence is counted from. A stream the Mac described but never sent a frame on (seen over Tailscale: 60 s of "Zero KB received") has no picture to count from, and the watchdog used to wait for one for ever; the clock starts at the session becoming ready instead.
+    public static func silenceStart(lastPictureAt: TimeInterval?, readyAt: TimeInterval?, hasVideoConfig: Bool) -> TimeInterval? {
+        lastPictureAt ?? (hasVideoConfig ? readyAt : nil)
+    }
+
     public enum Decision: Sendable, Equatable {
         case none
         case requestKeyframe

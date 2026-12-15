@@ -113,6 +113,7 @@ extension ClientSession {
 
     func handleServerCommit(_ frame: Frame) {
         guard frame.kind == .pairCommit else {
+            if failIfRefused(frame) { return }
             fail(Failure.unexpected(frame.kind, expected: "pairCommit"))
             return
         }
@@ -139,6 +140,7 @@ extension ClientSession {
 
     func handleServerReveal(_ frame: Frame) {
         guard frame.kind == .pairReveal else {
+            if failIfRefused(frame) { return }
             fail(Failure.unexpected(frame.kind, expected: "pairReveal"))
             return
         }
@@ -192,6 +194,16 @@ extension ClientSession {
             _phase = .confirming(code: code)
         }
         emit(.phase(.confirming(code: code)))
+    }
+
+    /// A Mac that turns a pairing away (another device is pairing, too many attempts) answers with the refusal in place of its commitment. Showing its reason beats "update the app", which is what an unexpected frame reads as.
+    private func failIfRefused(_ frame: Frame) -> Bool {
+        guard frame.kind == .pairResult,
+              let result = try? MessageCodec.decode(PairResult.self, from: frame.payload),
+              !result.accepted
+        else { return false }
+        fail(result.reason ?? "The Mac refused the pairing.", reason: .pairingRefused)
+        return true
     }
 
     func handlePairResult(_ frame: Frame) {

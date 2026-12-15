@@ -114,6 +114,18 @@ extension ClientPairingTests {
             }
         }
 
+        @Test func aRefusalInPlaceOfTheCommitmentShowsTheMacsReason() async throws {
+            try await withRig { mac, session, log, _, _ in
+                let link = try await reachCommitment(mac, session)
+                link.send(.pairResult, PairResult(accepted: false, reason: "Another device is pairing with this Mac right now. Try again in a minute."))
+                try await expectFailure(
+                    session, log,
+                    message: "Another device is pairing with this Mac right now. Try again in a minute.",
+                    reason: .pairingRefused, cause: nil
+                )
+            }
+        }
+
         @Test func aRevealThatCannotBeDecodedEndsThePairing() async throws {
             try await withRig { mac, session, log, _, _ in
                 let link = try await reachCommitment(mac, session)

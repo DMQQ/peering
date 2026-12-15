@@ -25,6 +25,12 @@ struct PictureWatchdogTests {
         #expect(tick(30, applies: false) == .none)
     }
 
+    @Test func aDescribedStreamWithNoFrameCountsSilenceFromReady() {
+        #expect(PictureWatchdog.silenceStart(lastPictureAt: nil, readyAt: 5, hasVideoConfig: true) == 5)
+        #expect(PictureWatchdog.silenceStart(lastPictureAt: nil, readyAt: 5, hasVideoConfig: false) == nil)
+        #expect(PictureWatchdog.silenceStart(lastPictureAt: 9, readyAt: 5, hasVideoConfig: true) == 9)
+    }
+
     @Test mutating func noPictureYetMeansNoClockIsRunning() {
         #expect(tick(30, picture: nil) == .none)
     }

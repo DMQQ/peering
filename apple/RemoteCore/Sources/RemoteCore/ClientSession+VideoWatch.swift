@@ -180,7 +180,7 @@ extension ClientSession {
         let covered = onQuic || !_videoFallbackEnabled || fallbackPolicy.isFallback
         let decision = pictureWatchdog.advance(
             now: now,
-            lastPictureAt: lastPictureAt,
+            lastPictureAt: PictureWatchdog.silenceStart(lastPictureAt: lastPictureAt, readyAt: readyAt, hasVideoConfig: hasVideoConfig),
             lastControlReplyAt: lastControlReplyAt,
             controlRoundTripMilliseconds: latency.reported,
             applies: covered && wantsPicture && state == .ready && !clientBackgrounded
