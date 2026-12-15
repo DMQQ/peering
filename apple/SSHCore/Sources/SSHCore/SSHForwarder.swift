@@ -111,16 +111,15 @@ public actor SSHForwarder {
 
     public func stop(_ id: UUID) async {
         set(.stopped, for: id)
-        listeners.removeValue(forKey: id)?.close(promise: nil)
+        let listener = listeners.removeValue(forKey: id)
         for connection in connections.removeValue(forKey: id) ?? [] {
             connection.close(promise: nil)
         }
+        if let listener { await Self.release(listener) }
     }
 
     public func stopAll() async {
-        for (_, listener) in listeners {
-            listener.close(promise: nil)
-        }
+        let closing = Array(listeners.values)
         for (_, carried) in connections {
             for connection in carried { connection.close(promise: nil) }
         }
@@ -128,6 +127,14 @@ public actor SSHForwarder {
         connections.removeAll()
         for id in states.keys { states[id] = .stopped }
         announce.yield(states)
+        for listener in closing { await Self.release(listener) }
+    }
+
+    /// Returns once the listener has let go of its port, so a forward turned straight back on can bind it. State is settled before this is awaited.
+    private static func release(_ listener: Channel) async {
+        listener.close(promise: nil)
+        // The close future only ever succeeds, once the channel is closed.
+        try? await listener.closeFuture.get()
     }
 
     /// The `guard` is not defensive: a connection accepted just as the forward is stopped arrives after the stop and would otherwise keep carrying traffic under a Stopped row.

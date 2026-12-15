@@ -7,14 +7,18 @@ import Testing
 /// No SSH in here: the dialer is a closure, so these tests hand it a plain TCP connection to an echo server. Not covered: that a given server accepts Citadel's `direct-tcpip` channel open, which needs one.
 @Suite("Port forwarding")
 struct SSHForwarderTests {
-    /// A port nothing is listening on, bound and released; there is a small race before the forward binds it, as with any fixed-port test.
+    /// A port nothing is listening on, bound and released, below the range the system hands out for outgoing connections.
+    /// One from that range (port 0) was taken in CI by another test's outgoing connection in the moment between this and the forward's bind.
     private func freePort() async throws -> Int {
-        let probe = try await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton)
-            .bind(host: "127.0.0.1", port: 0)
-            .get()
-        let port = probe.localAddress?.port ?? 0
-        try await probe.close().get()
-        return port
+        while true {
+            let port = Int.random(in: 20_000..<32_000)
+            guard let probe = try? await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton)
+                .bind(host: "127.0.0.1", port: port)
+                .get()
+            else { continue }
+            try await probe.close().get()
+            return port
+        }
     }
 
     private func echoServer() async throws -> (channel: Channel, port: Int) {
@@ -83,21 +87,29 @@ struct SSHForwarderTests {
         await forwarder.stopAll()
     }
 
-    @Test("a forward binds its own port, and stopping it gives the port back")
+    @Test("a forward binds its own port, and stopping it gives the port back before it returns")
     func stopReleasesThePort() async throws {
         let port = try await freePort()
-        let forwarder = SSHForwarder(dial: echoDialer())
         let forward = SSHPortForward(localPort: port, remoteHost: "127.0.0.1", remotePort: 9)
 
-        try await forwarder.start(forward)
-        await forwarder.stop(forward.id)
-        #expect(await forwarder.state(of: forward.id) == .stopped)
+        // Off and straight back on, many times: a stop that returned while its port was still held failed one of these with "Address already in use".
+        for _ in 0..<50 {
+            let forwarder = SSHForwarder(dial: echoDialer())
+            try await forwarder.start(forward)
+            #expect(await forwarder.state(of: forward.id) == .running(problem: nil))
+            await forwarder.stop(forward.id)
+            #expect(await forwarder.state(of: forward.id) == .stopped)
+        }
+    }
 
-        // A forward that was turned off but still holds its port cannot be turned back on.
-        let again = SSHForwarder(dial: echoDialer())
-        try await again.start(forward)
-        #expect(await again.state(of: forward.id) == .running(problem: nil))
-        await again.stopAll()
+    @Test("stopping every forward gives every port back before it returns")
+    func stopAllReleasesThePorts() async throws {
+        let forward = SSHPortForward(localPort: try await freePort(), remoteHost: "127.0.0.1", remotePort: 9)
+        for _ in 0..<50 {
+            let forwarder = SSHForwarder(dial: echoDialer())
+            try await forwarder.start(forward)
+            await forwarder.stopAll()
+        }
     }
 
     @Test("a port that is already taken is a failure the row can say out loud")
