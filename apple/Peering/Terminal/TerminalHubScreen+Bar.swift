@@ -37,7 +37,7 @@ extension TerminalHubScreen {
         .accessibilityLabel(String(localized: "Disconnect"))
     }
 
-    /// A square glass card that opens from the power button: what will happen, the red action, and a way out. Over a dimmed page, so a tap anywhere else is the way out too.
+    /// A light glass card that opens from the power button, like the system's own confirmation: the question and the one red action. Over a dimmed page, so a tap anywhere else is the way out.
     var disconnectPopover: some View {
         ZStack(alignment: .bottomLeading) {
             if asksToDisconnect {
@@ -45,37 +45,24 @@ extension TerminalHubScreen {
                     .ignoresSafeArea()
                     .onTapGesture { withAnimation(Self.pickerSpring) { asksToDisconnect = false } }
                     .transition(.opacity)
-                VStack(alignment: .leading, spacing: 14) {
-                    Image(systemName: "power")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.85))
+                VStack(alignment: .leading, spacing: 20) {
                     Text("Disconnect from \(model.shownHostName ?? String(localized: "this Mac"))?")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 20, weight: .regular))
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: 8) {
-                        Button { model.disconnect() } label: {
-                            Text("Disconnect")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(Color(red: 0.86, green: 0.25, blue: 0.22), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        Button { withAnimation(Self.pickerSpring) { asksToDisconnect = false } } label: {
-                            Text("Cancel")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.75))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 36)
-                        }
-                        .buttonStyle(.plain)
+                    Button { model.disconnect() } label: {
+                        Text("Disconnect")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.43))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 52)
+                            .background(.white.opacity(0.12), in: Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
                 .padding(18)
-                .frame(width: 240, alignment: .leading)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 28, style: .continuous), interactive: false)
+                .frame(width: 270, alignment: .leading)
+                .glassSurface(in: RoundedRectangle(cornerRadius: 34, style: .continuous), interactive: false, tint: .white.opacity(0.10))
                 .padding(.leading, 16)
                 .padding(.bottom, 70)
                 .transition(.scale(scale: 0.2, anchor: .bottomLeading).combined(with: .opacity))
