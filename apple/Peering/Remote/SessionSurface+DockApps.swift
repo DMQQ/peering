@@ -3,9 +3,11 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The dock's first page: the keyboard, what is open on the Mac and then the apps reached for most, and a button on to the controls.
-    /// The keyboard and the button on to the controls frame the apps.
+    /// The dock's first page: the Apps panel and keyboard, then what is open on the Mac and the apps reached for most.
+    /// The Apps panel and the keyboard lead the page; the apps fill the rest.
     static var dockAppsFixedCells: Int { 2 }
+    /// Six cells, so four apps, however narrow the phone.
+    static var dockAppsColumns: Int { 6 }
 
     func dockAppSheets(columns: Int) -> [DockSheet] {
         guard let catalog = model.catalog else { return [] }
@@ -17,7 +19,7 @@ extension SessionSurface {
             bundleIdentifier: \.bundleIdentifier
         )
         let usage = model.currentHostID.map { ApplicationUsage(hostID: $0).counts } ?? [:]
-        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: max(0, columns - Self.dockAppsFixedCells), bundleIdentifier: \.bundleIdentifier)
+        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: max(0, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells), bundleIdentifier: \.bundleIdentifier)
         let apps = picked.compactMap { row -> DockApp? in
             guard let bundle = row.app.bundleIdentifier else { return nil }
             return DockApp(bundleIdentifier: bundle, title: row.app.title, icon: row.app.icon, isRunning: row.isRunning)
@@ -79,19 +81,15 @@ struct DockAppSource: Sendable {
 
 extension SessionSurface {
     func dockAppCells(_ apps: [DockApp]) -> [DockAppCell] {
-        [.keyboard] + apps.map(DockAppCell.app) + [.more]
+        [.apps, .keyboard] + apps.map(DockAppCell.app)
     }
 
     @ViewBuilder
     func dockAppCellView(_ cell: DockAppCell) -> some View {
         switch cell {
+        case .apps: sourcesButton
         case .keyboard: keysButton
         case .app(let app): dockAppButton(app)
-        case .more:
-            RailButton(icon: "ellipsis", label: String(localized: "More")) {
-                guard let next = dockSheets.dropFirst().first else { return }
-                withAnimation(Motion.settle) { dockPage = next.id }
-            }
         }
     }
 }

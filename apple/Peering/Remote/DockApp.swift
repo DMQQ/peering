@@ -10,17 +10,17 @@ struct DockApp: Identifiable {
     var id: String { bundleIdentifier }
 }
 
-/// A cell of the dock's first page: the keyboard, the Mac's apps, and the button on to the controls.
+/// A cell of the dock's first page: the Apps panel, the keyboard, then the Mac's apps.
 enum DockAppCell: Identifiable {
+    case apps
     case keyboard
     case app(DockApp)
-    case more
 
     var id: String {
         switch self {
+        case .apps: "apps"
         case .keyboard: "keyboard"
         case .app(let app): app.id
-        case .more: "more"
         }
     }
 }

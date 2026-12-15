@@ -82,6 +82,7 @@ extension SessionSurface {
         }
         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $dockPage)
+        .overlay(alignment: .bottom) { dockPageDots(sheets) }
         .dockPagingHint(
             DockPagingHint(pageIDs: sheets.map(\.id), current: dockPage),
             pageCount: sheets.count,
@@ -103,10 +104,11 @@ extension SessionSurface {
 
     func dockRow<Item: Identifiable, Content: View>(
         _ items: [Item],
+        columns: Int? = nil,
         @ViewBuilder item: @escaping (Item) -> Content
     ) -> some View {
         HStack(spacing: 0) {
-            ForEach(0..<dockColumnCount, id: \.self) { index in
+            ForEach(0..<(columns ?? dockColumnCount), id: \.self) { index in
                 if index < items.count {
                     item(items[index])
                 } else {
@@ -154,7 +156,7 @@ extension SessionSurface {
     @ViewBuilder
     func dockSheetView(_ sheet: DockSheet) -> some View {
         if !sheet.apps.isEmpty {
-            dockRow(dockAppCells(sheet.apps)) { dockAppCellView($0) }
+            dockRow(dockAppCells(sheet.apps), columns: max(dockColumnCount, Self.dockAppsColumns)) { dockAppCellView($0) }
         } else if sheet.edits.isEmpty {
             dockRow(sheet.controls) { dockControlView($0) }
         } else {
@@ -206,5 +208,25 @@ extension SessionSurface {
                 .frame(width: ChromeMetrics.quickKeySize, height: ChromeMetrics.quickKeySize)
         }
         .padding(.horizontal, ChromeMetrics.edgeInset)
+    }
+}
+
+extension SessionSurface {
+    /// Which page the dock is on, and how many there are: set into its bottom edge so the tray keeps its height.
+    @ViewBuilder
+    func dockPageDots(_ sheets: [DockSheet]) -> some View {
+        if sheets.count > 1 {
+            let current = sheets.firstIndex { $0.id == dockPage } ?? 0
+            HStack(spacing: 4) {
+                ForEach(sheets.indices, id: \.self) { index in
+                    Circle()
+                        .fill(.white.opacity(index == current ? 0.8 : 0.28))
+                        .frame(width: 4, height: 4)
+                }
+            }
+            .padding(.bottom, 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 }
