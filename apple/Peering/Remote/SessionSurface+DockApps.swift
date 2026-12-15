@@ -25,11 +25,21 @@ extension SessionSurface {
     private static var dockAppLimit: Int { 36 }
 
     func dockAppButton(_ app: DockApp) -> some View {
-        Button {
-            model.send(.launchApplication(bundleIdentifier: app.bundleIdentifier))
+        let isOnScreen = activeApplicationBundleID == app.bundleIdentifier
+        return Button {
+            // A second tap on the app already in view gives the whole screen back: a single app's window is hard to get out of otherwise.
+            if isOnScreen, let display = model.catalog?.displays.first {
+                withAnimation(Motion.settle) { model.selectSource(display.source) }
+            } else {
+                model.send(.launchApplication(bundleIdentifier: app.bundleIdentifier))
+            }
         } label: {
             VStack(spacing: 3) {
                 ApplicationIcon(data: app.icon, fallback: "app", size: 40, showsTile: false)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 40 * (11.0 / 42.0), style: .continuous)
+                            .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 2)
+                    }
                 Circle()
                     .fill(.white.opacity(0.75))
                     .frame(width: 4, height: 4)
