@@ -49,8 +49,8 @@ struct HubBarBackdrop: View {
             Rectangle()
                 .fill(.ultraThinMaterial)
                 .environment(\.colorScheme, .dark)
-                .opacity(0.5)
-            LinearGradient(colors: [ColorPalette.backdrop.opacity(0.9), .clear], startPoint: .top, endPoint: .bottom)
+                .opacity(0.4)
+            LinearGradient(colors: [ColorPalette.backdrop.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
         }
         .mask(LinearGradient(stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
         .frame(height: 118)

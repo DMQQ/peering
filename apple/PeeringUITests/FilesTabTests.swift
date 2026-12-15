@@ -92,4 +92,19 @@ extension FilesTabTests {
         XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 5), "A file should open its preview page:\n\(app.debugDescription)")
         XCTAssertFalse(app.buttons["Files"].exists && app.buttons["Files"].isHittable, "The preview is a page of its own over the hub.")
     }
+
+    @MainActor
+    func testASearchThatMatchesNothingKeepsTheKeyboardAndHidesTheTabStrip() throws {
+        let app = SeededAgentChat.launch(scenario: "empty")
+        SeededAgentChat.openHub(app)
+        SeededAgentChat.openFilesTab(app)
+
+        let search = app.textFields["Search this folder"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "Files should offer its search field:\n\(app.debugDescription)")
+        search.tap()
+        search.typeText("zzzz")
+
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3), "A search with no matches should leave the keyboard where it is")
+        XCTAssertFalse(app.buttons["Terminals"].isHittable, "The floating tab strip should give way to the keyboard")
+    }
 }

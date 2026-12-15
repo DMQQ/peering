@@ -11,15 +11,16 @@ extension FileBrowserPanel {
     var content: some View {
         VStack(spacing: 0) {
             changeFailureBanner
-            if !showsList { scrollHeader }
-            contentBody
+            // One scroll view for every state, so the search field in its header keeps its place, and its focus, when a filter matches nothing.
+            ScrollView(.vertical, showsIndicators: false) {
+                scrollHeader
+                contentBody
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
+                scrollOffset?.wrappedValue = offset
+            }
         }
-        .onChange(of: showsList) { _, _ in scrollOffset?.wrappedValue = 0 }
-    }
-
-    var showsList: Bool {
-        guard failure == nil, let directory else { return false }
-        return hasVisibleEntries(directory)
     }
 
     /// The title and, for a hub tab, the search field: the first things in the list, so they scroll away with it.
@@ -117,33 +118,26 @@ extension FileBrowserPanel {
     func list(_ directory: RemoteDirectory) -> some View {
         // Filtered once for the whole list, not at each of its three uses.
         let entries = visible(directory)
-        return ScrollView(.vertical, showsIndicators: false) {
-            scrollHeader
-            // Lazy: a listing can be two thousand rows.
-            LazyVStack(spacing: 0) {
-                // `..` rather than the parent's name, as a terminal calls up one level.
-                if let parent = upRowParent {
-                    upRow(parent)
-                    if !entries.isEmpty { Controls.divider }
-                }
-                ForEach(Array(entries.enumerated()), id: \.element.name) { index, entry in
-                    if index > 0 { Controls.divider }
-                    row(entry)
-                }
-                if directory.isTruncated {
-                    if !entries.isEmpty { Controls.divider }
-                    Text("This folder has more in it than is shown here.")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                }
+        // Lazy: a listing can be two thousand rows.
+        return LazyVStack(spacing: 0) {
+            // `..` rather than the parent's name, as a terminal calls up one level.
+            if let parent = upRowParent {
+                upRow(parent)
+                if !entries.isEmpty { Controls.divider }
             }
-        }
-        .scrollDismissesKeyboard(.immediately)
-        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
-            scrollOffset?.wrappedValue = offset
+            ForEach(Array(entries.enumerated()), id: \.element.name) { index, entry in
+                if index > 0 { Controls.divider }
+                row(entry)
+            }
+            if directory.isTruncated {
+                if !entries.isEmpty { Controls.divider }
+                Text("This folder has more in it than is shown here.")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+            }
         }
     }
 

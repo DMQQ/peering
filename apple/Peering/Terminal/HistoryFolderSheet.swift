@@ -112,7 +112,7 @@ struct HistoryFolderCard: View {
 
     var body: some View {
         Button(action: open) {
-            HubTile(id: UUID(), title: String(localized: "History"), isZoomSource: false) {
+            HubTile(id: UUID(), title: String(localized: "History"), isZoomSource: false, faceHeight: 132) {
                 VStack(alignment: .leading, spacing: 7) {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 22, weight: .medium))

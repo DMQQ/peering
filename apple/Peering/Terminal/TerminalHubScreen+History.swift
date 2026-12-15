@@ -42,9 +42,7 @@ extension TerminalHubScreen {
         if !all.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Controls.sectionLabel(String(localized: "History"), systemImage: "clock.arrow.circlepath")
-                LazyVGrid(columns: hubTileColumns, spacing: 12) {
-                    HistoryFolderCard(entries: all) { showsHistory = true }
-                }
+                HistoryFolderCard(entries: all) { showsHistory = true }
             }
             .sheet(isPresented: $showsHistory) { HistoryFolderSheet(entries: all) }
             .padding(.top, 20)
@@ -113,9 +111,7 @@ extension TerminalHubScreen {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                 }
-                LazyVGrid(columns: hubTileColumns, spacing: 12) {
-                    HistoryFolderCard(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry)) { showsTerminalHistory = true }
-                }
+                HistoryFolderCard(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry)) { showsTerminalHistory = true }
             }
             .sheet(isPresented: $showsTerminalHistory) {
                 HistoryFolderSheet(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry))

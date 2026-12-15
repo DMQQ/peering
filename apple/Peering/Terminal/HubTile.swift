@@ -7,6 +7,7 @@ struct HubTile<Face: View, Mark: View>: View {
     var waitsOnYou = false
     var isTargeted = false
     var isZoomSource = true
+    var faceHeight: CGFloat = HubTile.height
     @ViewBuilder let face: Face
     @ViewBuilder let mark: Mark
 
@@ -17,7 +18,7 @@ struct HubTile<Face: View, Mark: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             face
                 .frame(maxWidth: .infinity)
-                .frame(height: Self.height)
+                .frame(height: faceHeight)
                 .clipShape(shape)
                 .glassSurface(in: shape, tint: waitsOnYou ? ColorPalette.accent : nil)
                 .overlay { if isTargeted { shape.fill(.white.opacity(0.08)) } }

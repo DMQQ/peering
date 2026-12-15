@@ -33,7 +33,7 @@ extension FileBrowserPanel {
             }
         }
         .padding(.horizontal, 32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 280)
     }
 
     var hairline: some View {

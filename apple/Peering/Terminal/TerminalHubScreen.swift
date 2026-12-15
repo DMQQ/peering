@@ -1,6 +1,7 @@
 import PeeringKit
 import RemoteCore
 import SwiftUI
+import UIKit
 
 struct TerminalHubScreen: View {
     @Binding var path: [TerminalFlowStep]
@@ -19,6 +20,7 @@ struct TerminalHubScreen: View {
     /// How far each page has scrolled, for the bar's blur and inline title.
     @State var scrollOffsets: [HubTab: CGFloat] = [:]
     @State var stripIsExpanded = false
+    @State var keyboardIsUp = false
     @State var asksToDisconnect = false
     @State var filesCommand: FilesCommand?
     @State var pickerOpen = false
@@ -118,7 +120,13 @@ struct TerminalHubScreen: View {
         }
         .animation(HubTabs.settle, value: model.isBeingPutBack)
         .onChange(of: tab) { _, _ in pickerOpen = false }
-        .overlay(alignment: .bottom) { tabSwitcher.reviewBottomBackdrop() }
+        .overlay(alignment: .bottom) {
+            // Left out while the keyboard is up: the bar would ride on top of it.
+            if !keyboardIsUp { tabSwitcher.reviewBottomBackdrop().transition(.opacity) }
+        }
+        .animation(.easeOut(duration: 0.2), value: keyboardIsUp)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsUp = false }
         .background(ColorPalette.backdrop)
         .terminalEndPrompt(
             name: pendingEndName,
