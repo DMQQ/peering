@@ -260,7 +260,17 @@ extension SourcesPanel {
             // Through the model so the choice is recorded: the raw send moved the host without `activeSourceID`, so the next tap back looked like no move.
             model.selectSource(source)
         }
-        onSelect()
+        // Stays up until the Mac is on that desktop, so the change is seen to finish; a Mac that never gets there lets go after a few seconds.
+        Task {
+            for _ in 0..<30 where !isCurrentDesktop(display: display, index: index) {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            onSelect()
+        }
+    }
+
+    private func isCurrentDesktop(display: SpaceDisplay, index: Int) -> Bool {
+        model.catalog?.spaceInfo?.displays.first { $0.displayID == display.displayID }?.current == index
     }
 
     /// More than one desktop or more than one screen: a second screen qualifies alone since tapping its desktop moves the picture there.

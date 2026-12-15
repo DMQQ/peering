@@ -134,8 +134,12 @@ extension SourcesPanel {
                 LazyVGrid(columns: Self.installedColumns, alignment: .leading, spacing: 14) {
                     ForEach(installed) { application in
                         Button {
-                            model.launchApplication(application)
-                            onSelect()
+                            model.openApplication(application.bundleIdentifier)
+                            // Stays up until the app is in view, with its icon spinning, so a slow Mac reads as working and not as a tap that was missed.
+                            Task {
+                                await model.untilLaunched(application.bundleIdentifier)
+                                onSelect()
+                            }
                         } label: {
                             VStack(spacing: 6) {
                                 ApplicationIcon(
@@ -144,6 +148,10 @@ extension SourcesPanel {
                                     size: installedCellWidth > 0 ? installedCellWidth - 8 : Self.iconSize,
                                     showsTile: false
                                 )
+                                .modifier(LaunchSpinner(
+                                    isLaunching: model.isLaunching(application.bundleIdentifier),
+                                    cornerRadius: (installedCellWidth > 0 ? installedCellWidth - 8 : Self.iconSize) * (11.0 / 42.0)
+                                ))
                                 Text(application.title)
                                     .font(.system(size: 10))
                                     .foregroundStyle(ColorPalette.ink)

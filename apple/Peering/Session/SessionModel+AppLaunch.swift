@@ -16,12 +16,20 @@ extension SessionModel {
     /// Asks the Mac to open or raise an app, once: a tap while that app is still pending does nothing.
     func openApplication(_ bundleIdentifier: String) {
         guard !isLaunching(bundleIdentifier) else { return }
+        Analytics.featureUsed(.applicationLaunched)
         if let host = currentHostID { ApplicationUsage(hostID: host).record(bundleIdentifier) }
         PendingLaunchBoard.shared.launches.begin(bundleIdentifier, at: .now)
         send(.launchApplication(bundleIdentifier: bundleIdentifier))
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(PendingLaunches.timeout + 0.2))
             PendingLaunchBoard.shared.launches.prune(at: .now)
+        }
+    }
+
+    /// Returns once the app is on screen or the wait for it has run out: what a sheet that stays up for a launch waits on.
+    func untilLaunched(_ bundleIdentifier: String) async {
+        while isLaunching(bundleIdentifier) {
+            try? await Task.sleep(for: .milliseconds(100))
         }
     }
 }
