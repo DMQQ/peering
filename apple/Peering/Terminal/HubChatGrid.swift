@@ -31,7 +31,9 @@ struct HubChatGrid: View {
         return Button { open(card) } label: {
             HubTile(id: card.id, title: card.title, waitsOnYou: card.state == .awaitingApproval, isTargeted: dropTarget == card.id) {
                 if let session, !session.transcript.isEmpty {
+                    // The transcript paints the page's own colour, so the card's tone goes over it.
                     AgentChatMiniature(session: session)
+                        .overlay((card.state == .awaitingApproval ? ColorPalette.accent.opacity(0.2) : Color.white.opacity(0.07)).allowsHitTesting(false))
                 } else {
                     HubChatDigestFace(card: card)
                 }

@@ -35,8 +35,10 @@ struct HubTabs: View {
     private static let inset: CGFloat = 4
     private static let height: CGFloat = 52
     private static let itemWidth: CGFloat = 100
-    /// How many tab widths of finger travel it takes to cross one tab, so a slight move never skips two.
-    private static let dragResistance: CGFloat = 2.5
+    /// How many tab widths of finger travel it takes to cross one tab.
+    private static let dragResistance: CGFloat = 1.2
+    /// How far, in tabs, a drag or throw must go to carry on to the next tab.
+    private static let snapFraction: CGFloat = 0.3
     private var count: Int { HubTab.allCases.count }
     private var selectedIndex: Int { HubTab.allCases.firstIndex(of: selection) ?? 0 }
     private var position: CGFloat { progress ?? CGFloat(selectedIndex) }
@@ -52,27 +54,31 @@ struct HubTabs: View {
         isExpanded ? 1 : min(max(position, 0), last) - windowStart
     }
 
+    /// The strip follows the finger by up to one tab either way and, on lifting, settles on the next or previous tab depending on how far it was dragged or thrown. It never skips two.
     private var pan: some Gesture {
         // Global, because the capsule widens and recentres under the finger, which would move a local origin and jump the pan.
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged { drag in
                 if startPosition == nil {
-                    startPosition = position
+                    startPosition = position.rounded()
                     holdTask = Task { await expandAfterHold() }
                 }
                 guard abs(drag.translation.width) > 4 else { return }
                 expand()
-                let moved = (startPosition ?? 0) - drag.translation.width / (Self.itemWidth * Self.dragResistance)
-                let proposed = min(max(-0.3, moved), last + 0.3)
-                progress = proposed
-                let nearest = HubTab.allCases[min(count - 1, max(0, Int(proposed.rounded())))]
-                if nearest != selection { selection = nearest }
+                let start = startPosition ?? 0
+                let travelled = -drag.translation.width / (Self.itemWidth * Self.dragResistance)
+                progress = min(max(start - 1, start + travelled), start + 1).clamped(0, last)
             }
-            .onEnded { _ in
+            .onEnded { drag in
                 holdTask?.cancel()
                 holdTask = nil
+                let start = startPosition ?? position.rounded()
                 startPosition = nil
+                let thrown = -drag.predictedEndTranslation.width / (Self.itemWidth * Self.dragResistance)
+                let step: CGFloat = thrown > Self.snapFraction ? 1 : (thrown < -Self.snapFraction ? -1 : 0)
+                let target = Int((start + step).clamped(0, last))
                 withAnimation(.snappy(duration: 0.34)) {
+                    selection = HubTab.allCases[target]
                     progress = nil
                     isExpanded = false
                 }
@@ -116,7 +122,6 @@ struct HubTabs: View {
         .animation(.snappy(duration: 0.34), value: selection)
         .onChange(of: position) { _, _ in keepBubbleInWindow() }
         .onChange(of: isExpanded) { _, _ in keepBubbleInWindow() }
-        .sensoryFeedback(.selection, trigger: selection)
     }
 
     private var bubble: some View {
@@ -164,3 +169,7 @@ struct HubTabs: View {
         .background(ColorPalette.backdrop)
 }
 #endif
+
+private extension CGFloat {
+    func clamped(_ low: CGFloat, _ high: CGFloat) -> CGFloat { Swift.min(Swift.max(self, low), high) }
+}

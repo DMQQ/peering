@@ -51,7 +51,7 @@ enum SeededAgentChat {
         if agents.waitForExistence(timeout: 3) { agents.tap() }
     }
 
-    /// The strip shows two tabs at a time, so Files is reached the way a person reaches it: holding the strip until it widens, then sliding to it.
+    /// The strip shows two tabs at a time, so Files is reached the way a person reaches it: sliding the strip a tab at a time.
     @MainActor
     static func openFilesTab(_ app: XCUIApplication) {
         let files = app.buttons["Files"]
@@ -60,8 +60,11 @@ enum SeededAgentChat {
             files.tap()
             return
         }
-        let current = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Agents' OR label BEGINSWITH 'Terminals'")).firstMatch
-        current.press(forDuration: 0.5, thenDragTo: files)
+        let strip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Agents' OR label BEGINSWITH 'Terminals'"))
+        for _ in 0..<3 where !files.isHittable {
+            strip.firstMatch.swipeLeft()
+        }
+        files.tap()
     }
 
     /// The card of a seeded chat, found by the folder its title names.

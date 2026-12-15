@@ -151,7 +151,7 @@ extension TerminalHubScreen {
         }
         .scrollBounceBehavior(.basedOnSize)
         // Room for the dock, which floats over the pages instead of shrinking them.
-        .contentMargins(.bottom, 12, for: .scrollContent)
+        .contentMargins(.bottom, 90, for: .scrollContent)
         .environment(\.animationsPaused, tab != which)
         .allowsHitTesting(tab == which)
         .accessibilityHidden(tab != which)
@@ -165,6 +165,8 @@ extension TerminalHubScreen {
             close: {},
             preview: { path.append(.filePreview($0)) }
         )
+        // Clear of the tab strip, which floats over the bottom edge.
+        .padding(.bottom, 72)
         .environment(\.animationsPaused, tab != .files)
         .allowsHitTesting(tab == .files)
         .accessibilityHidden(tab != .files)
