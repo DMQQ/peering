@@ -8,7 +8,6 @@ extension TerminalHubScreen {
         GeometryReader { geometry in
             HStack(spacing: 0) {
                 page(.agents) {
-                    guide(.agents)
                     AgentToReviewCard()
                     if agentsSettled {
                         chatsSection
@@ -23,7 +22,6 @@ extension TerminalHubScreen {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             page(.terminals) {
-                guide(.terminals)
                 terminalsSection
                 terminalHistorySection
             }

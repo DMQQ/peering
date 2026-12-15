@@ -173,9 +173,8 @@ struct HubTabs: View {
         let selected = selection == tab
         return HStack(spacing: 5) {
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 13.5, weight: .semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
             if count > 0 {
                 Text("\(count)")
                     .font(.system(size: 11, weight: .bold))
@@ -185,6 +184,9 @@ struct HubTabs: View {
                     .contentTransition(.numericText())
             }
         }
+        // One fixed-size unit: a name that rescaled to fit while the strip animated left the badge behind, and the two overlapped mid-move.
+        .fixedSize()
+        .compositingGroup()
         .symbolEffect(.pulse, isActive: busy)
         .foregroundStyle(selected ? Color.white : .white.opacity(0.55))
         .frame(width: Self.itemWidth, height: Self.height)

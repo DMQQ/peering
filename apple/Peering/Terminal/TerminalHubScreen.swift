@@ -24,6 +24,7 @@ struct TerminalHubScreen: View {
     @State var barInset: CGFloat = 0
     @State var keyboardIsUp = false
     @State var asksToDisconnect = false
+    @State var guideIsOpen = false
     @State var filesCommand: FilesCommand?
     @State var pickerOpen = false
     /// A page is built on first visit and kept after: Files lists a folder on the Mac as soon as it appears, and tearing a page down on each switch was the lag.
@@ -68,7 +69,6 @@ struct TerminalHubScreen: View {
                     .font(.headline)
                     .opacity(HubBarBackdrop.inlineTitle(forOffset: scrollOffsets[tab] ?? 0))
             }
-            guideButton
         }
         .overlay(alignment: .top) { HubBarBackdrop(offset: scrollOffsets[tab] ?? 0) }
         .task { await buildEveryPage() }
@@ -91,12 +91,16 @@ struct TerminalHubScreen: View {
         }
         .animation(HubTabs.settle, value: model.isBeingPutBack)
         .onChange(of: tab) { _, _ in pickerOpen = false }
+        .overlay { cardScrim }
         .overlay(alignment: .bottom) {
             // Left out while the keyboard is up: the bar would ride on top of it.
             if !keyboardIsUp { tabSwitcher.reviewBottomBackdrop().transition(.opacity) }
         }
         .animation(.easeOut(duration: 0.2), value: keyboardIsUp)
-        .overlay { disconnectPopover }
+        .overlay(alignment: .topTrailing) { helpMorph }
+        .task { openGuideIfUnseen() }
+        .onChange(of: tab) { _, _ in guideIsOpen = false; openGuideIfUnseen() }
+        .onChange(of: guideIsOpen) { _, open in if !open { markGuideSeen() } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsUp = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsUp = false }
         .background(ColorPalette.backdrop)

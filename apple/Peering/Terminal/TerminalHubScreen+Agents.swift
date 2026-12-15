@@ -95,18 +95,58 @@ extension TerminalHubScreen {
             && model.activeSession?.hostChatAgents.contains(agent.id) == true
     }
 
-    /// The help button beside the large title once the page's guide has been dismissed, to bring it back.
-    @ToolbarContentBuilder
-    var guideButton: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            if let seen = guideSeenBinding {
-                Button {
-                    withAnimation(Motion.settle) { seen.wrappedValue = false }
-                } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("How this page works")
+    /// The page's help, a glass button in the bar's trailing corner that grows into the guide. Pinned over the bar rather than set in it: a toolbar item cannot grow past its own frame, and the card must not move the page.
+    @ViewBuilder
+    var helpMorph: some View {
+        if tab != .files {
+            MorphingGlassCard(
+                isOpen: $guideIsOpen,
+                anchor: .topTrailing,
+                size: 44,
+                accessibilityLabel: String(localized: "How this page works")
+            ) {
+                Image(systemName: "questionmark")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+            } card: {
+                guideCard
             }
+            .padding(.trailing, 16)
+            .padding(.top, -46)
+        }
+    }
+
+    @ViewBuilder
+    private var guideCard: some View {
+        switch tab {
+        case .agents: HubGuideCard.agents(isInline: false) { closeCards() }
+        case .terminals: HubGuideCard.terminals(isInline: false) { closeCards() }
+        case .files: EmptyView()
+        }
+    }
+
+    /// The first time a page is seen its guide opens by itself, so it is found without a button being pressed.
+    func openGuideIfUnseen() {
+        guard !guideSeen(tab) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            if !guideSeen(tab) { withAnimation(MorphingGlassCard<EmptyView, EmptyView>.morph) { guideIsOpen = true } }
+        }
+    }
+
+    func markGuideSeen() {
+        switch tab {
+        case .agents: agentsGuideSeen = true
+        case .terminals: terminalsGuideSeen = true
+        case .files: break
+        }
+    }
+
+    private func guideSeen(_ page: HubTab) -> Bool {
+        switch page {
+        case .agents: agentsGuideSeen
+        case .terminals: terminalsGuideSeen
+        case .files: true
         }
     }
 
@@ -114,27 +154,6 @@ extension TerminalHubScreen {
     var navigationTitleText: String {
         guard tab == .files else { return tab.title }
         return FolderTopBar.title(of: model.browserPath, floor: AgentFolderPath.userHome(containing: model.browserPath))
-    }
-
-    private var guideSeenBinding: Binding<Bool>? {
-        switch tab {
-        case .agents: agentsGuideSeen ? $agentsGuideSeen : nil
-        case .terminals: terminalsGuideSeen ? $terminalsGuideSeen : nil
-        case .files: nil
-        }
-    }
-
-    /// Shown until it is dismissed once; the heading's help button sets it going again.
-    @ViewBuilder
-    func guide(_ page: HubTab) -> some View {
-        switch page {
-        case .agents where !agentsGuideSeen:
-            HubGuideCard.agents { withAnimation(Motion.settle) { agentsGuideSeen = true } }
-        case .terminals where !terminalsGuideSeen:
-            HubGuideCard.terminals { withAnimation(Motion.settle) { terminalsGuideSeen = true } }
-        default:
-            EmptyView()
-        }
     }
 
     func page<Content: View>(_ which: HubTab, @ViewBuilder content: () -> Content) -> some View {

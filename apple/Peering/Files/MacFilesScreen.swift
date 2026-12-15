@@ -50,8 +50,9 @@ struct MacFilesScreen: View {
         .pageBackdrop(isPushed: path != nil)
         .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close, destinationAction: destinationAction))
         // Keyed to the connection as well: a page built before the Mac was ready asked for nothing, and nothing else would ever ask, which left the tab blank.
-        .task(id: model.browserID) {
-            guard let id = model.browserID else { return }
+        // And to the session being ready: the id exists from the first frame of a dial, and a listing sent before the handshake ends goes nowhere while the page waits on it for good.
+        .task(id: listingKey) {
+            guard let id = model.browserID, model.phase == .ready else { return }
             // The scope first: the Mac keeps one only for the connection that made it, and the listing that follows travels after it on the same connection.
             model.openFileScope()
             model.clearTransferFailures(sessionID: id)
@@ -82,6 +83,10 @@ struct MacFilesScreen: View {
             model.setBrowserPath(nil)
             model.listDirectory(nil, sessionID: id)
         }
+    }
+
+    private var listingKey: String {
+        "\(model.browserID?.uuidString ?? "none")-\(model.phase == .ready)"
     }
 
     private var restoredFailure: String? {

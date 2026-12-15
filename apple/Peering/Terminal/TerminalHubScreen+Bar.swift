@@ -6,7 +6,7 @@ extension TerminalHubScreen {
     /// Safari's bottom bar: a disconnect control on the left, the tab strip in the middle and the + on the right, in blue. Asking to disconnect widens the glass over the whole bar.
     var tabSwitcher: some View {
         HStack(spacing: 10) {
-            if !stripIsExpanded { disconnectButton.transition(.scale.combined(with: .opacity)) }
+            if !stripIsExpanded { disconnectMorph.transition(.scale.combined(with: .opacity)) }
             Spacer(minLength: 0)
             HubTabs(
                 selection: $tab,
@@ -25,52 +25,55 @@ extension TerminalHubScreen {
         .animation(HubTabs.settle, value: stripIsExpanded)
     }
 
-    private var disconnectButton: some View {
-        Button { withAnimation(Self.pickerSpring) { asksToDisconnect.toggle() } } label: {
+    private var disconnectMorph: some View {
+        MorphingGlassCard(
+            isOpen: $asksToDisconnect,
+            anchor: .bottomLeading,
+            accessibilityLabel: String(localized: "Disconnect")
+        ) {
             Image(systemName: "power")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 52, height: 52)
-                .glassSurface(in: Circle())
-                .clipShape(Circle())
-                .contentShape(Circle())
+        } card: {
+            disconnectCard
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "Disconnect"))
     }
 
-    /// A light glass card that opens from the power button, like the system's own confirmation: the question and the one red action. Over a dimmed page, so a tap anywhere else is the way out.
-    var disconnectPopover: some View {
-        ZStack(alignment: .bottomLeading) {
-            if asksToDisconnect {
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                    .onTapGesture { withAnimation(Self.pickerSpring) { asksToDisconnect = false } }
-                    .transition(.opacity)
-                VStack(alignment: .leading, spacing: 20) {
-                    Text("Disconnect from \(model.shownHostName ?? String(localized: "this Mac"))?")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button { model.disconnect() } label: {
-                        Text("Disconnect")
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.43))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 52)
-                            .background(.white.opacity(0.12), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(18)
-                .frame(width: 270, alignment: .leading)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 34, style: .continuous), interactive: false, tint: .white.opacity(0.10))
-                .padding(.leading, 16)
-                .padding(.bottom, 70)
-                .transition(.scale(scale: 0.2, anchor: .bottomLeading).combined(with: .opacity))
+    /// The question and the one red action, as the system's own confirmation has them. A tap outside, on the dimmed page, is the way out.
+    private var disconnectCard: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Disconnect from \(model.shownHostName ?? String(localized: "this Mac"))?")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { model.disconnect() } label: {
+                Text("Disconnect")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.43))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .background(.white.opacity(0.12), in: Capsule())
             }
+            .buttonStyle(.plain)
         }
-        .allowsHitTesting(asksToDisconnect)
+        .padding(18)
+        .frame(width: 270, alignment: .leading)
+    }
+
+    /// Dims the page behind an open card, under the bar so the card that grows out of it stays clear. A tap on it closes the card.
+    var cardScrim: some View {
+        Color.black.opacity(asksToDisconnect || guideIsOpen ? 0.4 : 0)
+            .ignoresSafeArea()
+            .allowsHitTesting(asksToDisconnect || guideIsOpen)
+            .onTapGesture { closeCards() }
+            .animation(.easeOut(duration: 0.25), value: asksToDisconnect || guideIsOpen)
+    }
+
+    func closeCards() {
+        withAnimation(MorphingGlassCard<EmptyView, EmptyView>.morph) {
+            asksToDisconnect = false
+            guideIsOpen = false
+        }
     }
 
     @ViewBuilder

@@ -12,6 +12,8 @@ struct HubGuideCard: View {
     let title: LocalizedStringKey
     let items: [Item]
     let dismiss: () -> Void
+    /// Inline it is a card of its own on the page; false when it sits inside a glass card that is the surface already.
+    var isInline = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -43,13 +45,24 @@ struct HubGuideCard: View {
             }
             .buttonStyle(.plain)
         }
-        .cardSurface()
-        .padding(.top, 16)
+        .modifier(GuideSurface(isInline: isInline))
+    }
+}
+
+private struct GuideSurface: ViewModifier {
+    let isInline: Bool
+
+    func body(content: Content) -> some View {
+        if isInline {
+            content.cardSurface().padding(.top, 16)
+        } else {
+            content.padding(20).frame(width: 330, alignment: .leading)
+        }
     }
 }
 
 extension HubGuideCard {
-    static func agents(dismiss: @escaping () -> Void) -> HubGuideCard {
+    static func agents(isInline: Bool = true, dismiss: @escaping () -> Void) -> HubGuideCard {
         HubGuideCard(
             title: "How agents work",
             items: [
@@ -74,11 +87,12 @@ extension HubGuideCard {
                     detail: "Files an agent changed gather in one place, so you can look before you keep them."
                 ),
             ],
-            dismiss: dismiss
+            dismiss: dismiss,
+            isInline: isInline
         )
     }
 
-    static func terminals(dismiss: @escaping () -> Void) -> HubGuideCard {
+    static func terminals(isInline: Bool = true, dismiss: @escaping () -> Void) -> HubGuideCard {
         HubGuideCard(
             title: "How terminals work",
             items: [
@@ -103,11 +117,12 @@ extension HubGuideCard {
                     detail: "A card is marked when its shell stops to ask for a password or a confirmation."
                 ),
             ],
-            dismiss: dismiss
+            dismiss: dismiss,
+            isInline: isInline
         )
     }
 
-    static func chat(dismiss: @escaping () -> Void) -> HubGuideCard {
+    static func chat(isInline: Bool = true, dismiss: @escaping () -> Void) -> HubGuideCard {
         HubGuideCard(
             title: "Before you start",
             items: [
@@ -127,7 +142,8 @@ extension HubGuideCard {
                     detail: "More, then Changes, shows the files the agent edited."
                 ),
             ],
-            dismiss: dismiss
+            dismiss: dismiss,
+            isInline: isInline
         )
     }
 }
