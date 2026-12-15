@@ -22,8 +22,8 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @State private var widthIsOpen = false
     @State private var heightIsOpen = false
 
-    /// Quick, and damped hard: the glass settles with a hint of give, not a bounce.
-    static var morph: Animation { .spring(response: 0.3, dampingFraction: 0.86) }
+    /// Quick and critically damped: the glass settles straight into place. At 0.86 the two springs together still read as a wobble.
+    static var morph: Animation { .spring(response: 0.3, dampingFraction: 1) }
 
     private var alignment: Alignment {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
@@ -37,10 +37,10 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             .onChange(of: isOpen) { _, open in
                 // The same springs both ways, the exit a touch stiffer so it is away as fast as it came: a slower close read as lag.
                 if open {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { widthIsOpen = true }
-                    withAnimation(.spring(response: 0.36, dampingFraction: 0.84).delay(0.03)) { heightIsOpen = true }
+                    withAnimation(Self.morph) { widthIsOpen = true }
+                    withAnimation(.spring(response: 0.33, dampingFraction: 1)) { heightIsOpen = true }
                 } else {
-                    withAnimation(.spring(response: 0.27, dampingFraction: 0.92)) {
+                    withAnimation(.spring(response: 0.27, dampingFraction: 1)) {
                         widthIsOpen = false
                         heightIsOpen = false
                     }

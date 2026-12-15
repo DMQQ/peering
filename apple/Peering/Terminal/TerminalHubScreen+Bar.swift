@@ -29,7 +29,7 @@ extension TerminalHubScreen {
         MorphingGlassCard(
             isOpen: $asksToDisconnect,
             anchor: .bottomLeading,
-            cardRadius: 40,
+            cardRadius: 34,
             accessibilityLabel: String(localized: "Disconnect")
         ) {
             Image(systemName: "power")
@@ -40,33 +40,38 @@ extension TerminalHubScreen {
         }
     }
 
-    /// The question and the one red action, as the system's own confirmation has them. A tap outside, on the dimmed page, is the way out.
+    /// The question and one small red action. A tap outside, on the dimmed page, is the way out.
+    /// The action sits at the far end from the power button, so a second tap where the button was cannot disconnect.
     private var disconnectCard: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 14) {
             Text("Disconnect from \(model.shownHostName ?? String(localized: "this Mac"))?")
-                .font(.system(size: 20, weight: .regular))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
             disconnectAction
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(26)
-        .frame(width: 300, alignment: .leading)
+        .padding(16)
+        .frame(width: 250, alignment: .leading)
     }
 
     /// The system's own glass button where there is one, so the pill has the refraction of the one in Photos.
     @ViewBuilder
     private var disconnectAction: some View {
         let label = Text("Disconnect")
-            .font(.system(size: 18, weight: .medium))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.43))
-            .frame(maxWidth: .infinity)
-            .frame(height: 52)
         if #available(iOS 26.0, *) {
-            Button { model.disconnect() } label: { label }
+            Button { model.disconnect() } label: { label.padding(.horizontal, 4) }
                 .buttonStyle(.glass)
         } else {
-            Button { model.disconnect() } label: { label.background(.white.opacity(0.12), in: Capsule()) }
-                .buttonStyle(.plain)
+            Button { model.disconnect() } label: {
+                label
+                    .padding(.horizontal, 16)
+                    .frame(height: 36)
+                    .background(.white.opacity(0.12), in: Capsule())
+            }
+            .buttonStyle(.plain)
         }
     }
 
