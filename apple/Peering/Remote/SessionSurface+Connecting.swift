@@ -40,7 +40,7 @@ extension SessionSurface {
             // and a first pairing then sat on a faint spinner until the first frame, with no sign of what was happening.
             let isFirstPictureOfLaunch = model.frameArrived == 0
             guard !showsConnectingSequence, framesAtSequenceStart == nil else { break }
-            if isRestore || isFirstPictureOfLaunch {
+            if isColdLaunchRestore || isFirstPictureOfLaunch {
                 beginSequence(phase: "ready")
             } else {
                 sequenceLog.notice("""
@@ -54,7 +54,7 @@ extension SessionSurface {
             showsConnectingSequence = false
             framesAtSequenceStart = nil
         default:
-            if wantsRestoreSequence, !showsConnectingSequence { beginSequence(phase: String(describing: model.phase)) }
+            if wantsRestoreSequence, !showsConnectingSequence { beginSequenceUnlessQuick(phase: String(describing: model.phase)) }
             if !wantsRestoreSequence { hideSequenceUnlessItReturns() }
         }
     }
@@ -73,6 +73,19 @@ extension SessionSurface {
             guard !wantsRestoreSequence, model.phase != .ready, showsConnectingSequence else { return }
             showsConnectingSequence = false
             framesAtSequenceStart = nil
+        }
+    }
+
+    /// A return from the background that is back within a moment needs no loader: the last picture is still up, and the sequence was playing its whole opening and finish over a connection already made. Only the first picture of a launch has nothing to show meanwhile.
+    private func beginSequenceUnlessQuick(phase: String) {
+        guard model.frameArrived > 0, model.activeSession?.isComingBack != true else {
+            beginSequence(phase: phase)
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard wantsRestoreSequence, !showsConnectingSequence, model.phase != .ready else { return }
+            beginSequence(phase: phase)
         }
     }
 

@@ -18,10 +18,7 @@ extension AgentChatScreen {
     /// A browser's tab button: the number of open chats in a rounded square, with a blue dot while one of the others needs an answer.
     var switcherButton: some View {
         let othersWait = tabbedSessions.contains { $0.id != currentID && $0.state == .awaitingApproval }
-        return Button {
-            ChatSnapshots.shared.capture(currentID, keeping: Set(tabbedSessions.map(\.id)))
-            withAnimation(.easeOut(duration: 0.1)) { showsSwitcher = true }
-        } label: {
+        return Button(action: openSwitcher) {
             Text("\(tabbedSessions.count)")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(ColorPalette.ink)
@@ -36,6 +33,19 @@ extension AgentChatScreen {
         .accessibilityLabel(Text("\(tabbedSessions.count) chats open"))
     }
 
+    /// Without the cover's own slide: the cards do the moving, and a slide under them was the bar and the chat shuffling.
+    func setSwitcher(_ shown: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { showsSwitcher = shown }
+    }
+
+    func openSwitcher() {
+        guard tabbedSessions.count > 1 else { return }
+        ChatSnapshots.shared.capture(currentID, keeping: Set(tabbedSessions.map(\.id)))
+        setSwitcher(true)
+    }
+
     var switcher: some View {
         let ids = Set(tabbedSessions.map(\.id))
         return AgentChatSwitcher(
@@ -43,16 +53,16 @@ extension AgentChatScreen {
             current: currentID,
             select: { id in
                 currentID = id
-                withAnimation(.easeOut(duration: 0.12)) { showsSwitcher = false }
+                setSwitcher(false)
             },
             rename: { id in
                 if let session = tabbedSessions.first(where: { $0.id == id }) {
-                    withAnimation(.easeOut(duration: 0.12)) { showsSwitcher = false }
+                    setSwitcher(false)
                     beginRename(session)
                 }
             },
             close: { id in pendingClose = tabbedSessions.first { $0.id == id } },
-            done: { withAnimation(.easeOut(duration: 0.12)) { showsSwitcher = false } }
+            done: { setSwitcher(false) }
         )
         .transition(.opacity)
     }

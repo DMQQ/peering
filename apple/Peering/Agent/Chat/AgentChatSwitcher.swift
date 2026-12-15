@@ -121,7 +121,7 @@ struct AgentChatSwitcher: View {
                 textFace(card, waits: waits, isCurrent: isCurrent, isExpanded: isExpanded)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: isExpanded ? .infinity : Self.tileHeight)
+        .frame(maxWidth: .infinity, minHeight: Self.tileHeight, maxHeight: isExpanded ? .infinity : Self.tileHeight)
         .clipShape(shape)
         .overlay {
             shape.strokeBorder(
@@ -133,18 +133,11 @@ struct AgentChatSwitcher: View {
         .contentShape(shape)
     }
 
-    /// The chat as it looked, width-fitted and top aligned the way a browser shows a page, under a title strip. Expanded it is the bare picture, so the end of the zoom is the chat.
+    /// The chat as it looked, width-fitted and top aligned the way a browser shows a page, with the folder along its foot. The picture already carries the chat's own header. Expanded it is the bare picture, so the end of the zoom is the chat.
     private func snapshotFace(_ image: UIImage, _ card: AgentCardDigest, waits: Bool, isExpanded: Bool) -> some View {
         Color.clear
             .overlay(alignment: .top) {
                 Image(uiImage: image).resizable().scaledToFill()
-            }
-            .overlay(alignment: .top) {
-                header(card)
-                    .padding(10)
-                    .frame(maxWidth: .infinity)
-                    .background(LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom))
-                    .opacity(isExpanded ? 0 : 1)
             }
             .overlay(alignment: .bottom) {
                 footer(card, waits: waits)

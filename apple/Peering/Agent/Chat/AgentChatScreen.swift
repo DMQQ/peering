@@ -65,10 +65,9 @@ struct AgentChatScreen: View {
         .navigationTitle(session?.title ?? String(localized: "Chat"))
         .navigationBarTitleDisplayMode(.inline)
         .chatBarBackground()
-        .toolbar(showsSwitcher ? .hidden : .automatic, for: .navigationBar)
-        .overlay {
-            if showsSwitcher { switcher }
-        }
+        .fullScreenCover(isPresented: $showsSwitcher) { switcher }
+        // Pinching the chat in opens the tab grid, as pinching a page in does in a browser.
+        .simultaneousGesture(MagnifyGesture().onEnded { if $0.magnification < 0.75 { openSwitcher() } })
         .sheet(isPresented: $showsUsage) { AgentUsageSheet(sessionID: currentID).formSheetBackground() }
         .sheet(isPresented: $showsPreview) { AgentPreviewSheet().formSheetBackground() }
         .sheet(isPresented: $showsChanges) { AgentChangesScreen(sessionID: currentID).formSheetBackground() }
@@ -252,6 +251,10 @@ struct AgentChatScreen: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomBar(session)
+                // Swiping the composer up opens the tab grid, where a browser's toolbar opens its tabs.
+                .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
+                    if drag.translation.height < -70, abs(drag.translation.width) < 50 { openSwitcher() }
+                })
         }
         .chatScrollEdges()
         .onDisappear { dictation.cancel() }
