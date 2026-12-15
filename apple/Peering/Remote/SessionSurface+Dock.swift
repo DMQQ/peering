@@ -58,7 +58,8 @@ extension SessionSurface {
             .background { TrayGlass(drag: panelDragState, topRadius: topRadius, bottomRadius: dockCornerRadius) }
 
         }
-        .frame(width: width))
+        .frame(width: width)
+        .overlay(alignment: .bottom) { dockPageDots(dockSheets).offset(y: 12) })
     }
 
     var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
@@ -82,7 +83,6 @@ extension SessionSurface {
         }
         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $dockPage)
-        .overlay(alignment: .bottom) { dockPageDots(sheets) }
         .dockPagingHint(
             DockPagingHint(pageIDs: sheets.map(\.id), current: dockPage),
             pageCount: sheets.count,
@@ -212,7 +212,7 @@ extension SessionSurface {
 }
 
 extension SessionSurface {
-    /// Which page the dock is on, and how many there are: set into its bottom edge so the tray keeps its height.
+    /// Which page the dock is on, and how many there are: drawn just under the tray, outside its layout, so the tray keeps its height and no label is covered.
     @ViewBuilder
     func dockPageDots(_ sheets: [DockSheet]) -> some View {
         if sheets.count > 1 {
@@ -224,7 +224,6 @@ extension SessionSurface {
                         .frame(width: 4, height: 4)
                 }
             }
-            .padding(.bottom, 1)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
