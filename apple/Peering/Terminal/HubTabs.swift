@@ -6,33 +6,59 @@ enum HubTab: String, CaseIterable {
     case files
 }
 
-/// Tabs over the hub: the agents (chats, launchers, their history), plain shells, and the Mac's folders. Drawn as Safari's tab groups are: a dark track with a glass lens on the selected one, which follows a finger dragged along the strip and settles on the nearest tab.
+/// Tabs over the hub: the agents (chats, launchers, their history), plain shells, and the Mac's folders. Drawn as Safari 26 draws its tab groups: a compact capsule that shows two at a time, and widens to all of them while a finger is on it. The glass lens on the selected tab follows the finger freely and settles on the nearest tab when it lifts.
 struct HubTabs: View {
     @Binding var selection: HubTab
     let terminalCount: Int
     let agentCount: Int
     let agentsBusy: Bool
-    /// For the navigation bar: shorter, titles only, and no margins of its own.
-    var compact = false
 
     @State private var width: CGFloat = 0
+    @State private var isExpanded = false
     /// Where the lens is while a finger holds it, nil once it has settled.
     @State private var lensX: CGFloat?
+    @State private var holdTask: Task<Void, Never>?
 
     private static let inset: CGFloat = 4
-    private var itemWidth: CGFloat { max(0, width - Self.inset * 2) / CGFloat(HubTab.allCases.count) }
+    private static let height: CGFloat = 52
+    private static let compactWidth: CGFloat = 212
+    private var count: Int { HubTab.allCases.count }
+    private var visibleCount: Int { isExpanded ? count : 2 }
+    private var itemWidth: CGFloat { max(0, width - Self.inset * 2) / CGFloat(visibleCount) }
     private var selectedIndex: Int { HubTab.allCases.firstIndex(of: selection) ?? 0 }
+    /// The first tab in view: compact shows the selected one and its neighbour.
+    private var firstVisible: Int { isExpanded ? 0 : min(selectedIndex, count - 2) }
 
-    private var scrub: some Gesture {
-        DragGesture(minimumDistance: 6)
+    private var pan: some Gesture {
+        DragGesture(minimumDistance: 0)
             .onChanged { drag in
-                guard itemWidth > 0 else { return }
-                let x = min(max(0, drag.location.x - Self.inset - itemWidth / 2), itemWidth * CGFloat(HubTab.allCases.count - 1))
-                lensX = x
-                let index = min(HubTab.allCases.count - 1, max(0, Int((x + itemWidth / 2) / itemWidth)))
+                if holdTask == nil { holdTask = Task { await expandAfterHold() } }
+                guard abs(drag.translation.width) > 6 || isExpanded else { return }
+                expand()
+                let overshoot = itemWidth * 0.35
+                let x = drag.location.x - Self.inset - itemWidth / 2
+                lensX = min(max(-overshoot, x), itemWidth * CGFloat(count - 1) + overshoot)
+                let index = min(count - 1, max(0, Int(((lensX ?? 0) + itemWidth / 2) / itemWidth)))
                 if HubTab.allCases[index] != selection { selection = HubTab.allCases[index] }
             }
-            .onEnded { _ in withAnimation(.snappy(duration: 0.3)) { lensX = nil } }
+            .onEnded { _ in
+                holdTask?.cancel()
+                holdTask = nil
+                withAnimation(.snappy(duration: 0.32)) {
+                    lensX = nil
+                    isExpanded = false
+                }
+            }
+    }
+
+    private func expandAfterHold() async {
+        try? await Task.sleep(for: .milliseconds(220))
+        if !Task.isCancelled { expand() }
+    }
+
+    private func expand() {
+        guard !isExpanded else { return }
+        withAnimation(.snappy(duration: 0.32)) { isExpanded = true }
     }
 
     var body: some View {
@@ -41,19 +67,20 @@ struct HubTabs: View {
             Capsule().fill(.white.opacity(0.06))
             lens
             HStack(spacing: 0) {
-                tab(.agents, title: "Agents", symbol: "sparkles", count: agentCount, busy: agentsBusy)
-                tab(.terminals, title: "Terminals", symbol: "terminal", count: terminalCount, busy: false)
-                tab(.files, title: "Files", symbol: "folder", count: 0, busy: false)
+                tab(.agents, title: "Agents", count: agentCount, busy: agentsBusy)
+                tab(.terminals, title: "Terminals", count: terminalCount, busy: false)
+                tab(.files, title: "Files", count: 0, busy: false)
             }
-            .padding(.horizontal, Self.inset)
+            .frame(width: itemWidth * CGFloat(count), alignment: .leading)
+            .offset(x: Self.inset - itemWidth * CGFloat(firstVisible))
         }
-        .frame(height: compact ? 38 : 56)
+        .frame(height: Self.height)
+        .frame(maxWidth: isExpanded ? .infinity : Self.compactWidth)
+        .clipShape(Capsule())
         .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
-        .simultaneousGesture(scrub)
-        .padding(.horizontal, compact ? 0 : 16)
-        .padding(.top, compact ? 0 : 4)
-        .padding(.bottom, compact ? 0 : 6)
+        .simultaneousGesture(pan)
+        .animation(.snappy(duration: 0.32), value: selection)
         .sensoryFeedback(.selection, trigger: selection)
     }
 
@@ -61,36 +88,32 @@ struct HubTabs: View {
         Capsule()
             .fill(.white.opacity(0.001))
             .glassSurface(in: Capsule(), interactive: true, tint: .white.opacity(0.12))
-            .frame(width: itemWidth, height: (compact ? 38 : 56) - Self.inset * 2)
-            .offset(x: Self.inset + (lensX ?? itemWidth * CGFloat(selectedIndex)))
-            .animation(lensX == nil ? .snappy(duration: 0.3) : nil, value: selection)
+            .frame(width: itemWidth, height: Self.height - Self.inset * 2)
+            .offset(x: Self.inset + (lensX ?? itemWidth * CGFloat(selectedIndex - firstVisible)))
     }
 
-    private func tab(_ tab: HubTab, title: LocalizedStringKey, symbol: String, count: Int, busy: Bool) -> some View {
+    private func tab(_ tab: HubTab, title: LocalizedStringKey, count: Int, busy: Bool) -> some View {
         let selected = selection == tab
         return Button {
             withAnimation(.snappy(duration: 0.3)) { selection = tab }
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .semibold))
-                    .symbolEffect(.pulse, isActive: busy)
+            HStack(spacing: 5) {
                 Text(title)
-                    .font(.system(size: 14.5, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.75)
+                    .symbolEffect(.pulse, isActive: busy)
                 if count > 0 {
                     Text("\(count)")
                         .font(.system(size: 11, weight: .bold))
-                        .padding(.horizontal, 6)
-                        .frame(minWidth: 18, minHeight: 18)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 17, minHeight: 17)
                         .background(.white.opacity(selected ? 0.25 : 0.14), in: Capsule())
                         .contentTransition(.numericText())
                 }
             }
             .foregroundStyle(selected ? Color.white : .white.opacity(0.55))
-            .frame(maxWidth: .infinity)
-            .frame(maxHeight: .infinity)
+            .frame(width: itemWidth, height: Self.height)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -99,15 +122,10 @@ struct HubTabs: View {
 }
 
 #if DEBUG
-#Preview("Hub tabs, terminals selected") {
+#Preview("Hub tabs") {
     @Previewable @State var selection = HubTab.terminals
     HubTabs(selection: $selection, terminalCount: 3, agentCount: 1, agentsBusy: false)
-        .background(ColorPalette.backdrop)
-}
-
-#Preview("Hub tabs, agents busy, compact") {
-    @Previewable @State var selection = HubTab.agents
-    HubTabs(selection: $selection, terminalCount: 0, agentCount: 2, agentsBusy: true, compact: true)
+        .padding()
         .background(ColorPalette.backdrop)
 }
 #endif

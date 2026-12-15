@@ -18,9 +18,7 @@ final class FilesTabTests: XCTestCase {
         let app = SeededAgentChat.launch(scenario: "empty")
         SeededAgentChat.openHub(app)
 
-        let files = app.buttons["Files"]
-        XCTAssertTrue(files.waitForExistence(timeout: 5), "The hub should offer Files:\n\(app.debugDescription)")
-        files.tap()
+        SeededAgentChat.openFilesTab(app)
 
         XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "The home folder should be listed:\n\(app.debugDescription)")
         snap(app, "2-files-home")
@@ -43,7 +41,7 @@ extension FilesTabTests {
     func testLongLinesScrollSidewaysWhenWrappingIsOff() throws {
         let app = SeededAgentChat.launch(scenario: "empty")
         SeededAgentChat.openHub(app)
-        app.buttons["Files"].tap()
+        SeededAgentChat.openFilesTab(app)
         let notes = app.staticTexts["notes.txt"]
         XCTAssertTrue(notes.waitForExistence(timeout: 10), "The file should be listed:\n\(app.debugDescription)")
         notes.tap()
@@ -69,7 +67,7 @@ extension FilesTabTests {
     func testOpeningAFolderListsItInPlaceAndOnlyAFilePushesAPage() throws {
         let app = SeededAgentChat.launch(scenario: "empty")
         SeededAgentChat.openHub(app)
-        app.buttons["Files"].tap()
+        SeededAgentChat.openFilesTab(app)
 
         let documents = app.staticTexts["Documents"]
         XCTAssertTrue(documents.waitForExistence(timeout: 10), "The home folder should be listed:\n\(app.debugDescription)")

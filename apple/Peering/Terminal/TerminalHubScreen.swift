@@ -81,15 +81,6 @@ struct TerminalHubScreen: View {
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
         .navigationTitle(model.shownHostName ?? String(localized: "Your Mac"))
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if showsAddButton {
-                    Button(action: addTapped) { Image(systemName: "plus") }
-                        .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
-                        .accessibilityIdentifier("hub-add")
-                }
-            }
-        }
         .overlay { agentPicker }
         .onChange(of: tab) { _, _ in pickerOpen = false }
         .safeAreaInset(edge: .bottom, spacing: 0) { tabSwitcher }

@@ -51,6 +51,19 @@ enum SeededAgentChat {
         if agents.waitForExistence(timeout: 3) { agents.tap() }
     }
 
+    /// The strip shows two tabs at a time, so Files is reached the way a person reaches it: holding the strip until it widens, then sliding to it.
+    @MainActor
+    static func openFilesTab(_ app: XCUIApplication) {
+        let files = app.buttons["Files"]
+        XCTAssertTrue(files.waitForExistence(timeout: 5), "The hub should offer Files:\n\(app.debugDescription)")
+        if files.isHittable {
+            files.tap()
+            return
+        }
+        let current = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Agents' OR label BEGINSWITH 'Terminals'")).firstMatch
+        current.press(forDuration: 0.5, thenDragTo: files)
+    }
+
     /// The card of a seeded chat, found by the folder its title names.
     @MainActor
     static func chatCard(_ app: XCUIApplication, folder: String) -> XCUIElement {
