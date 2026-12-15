@@ -12,6 +12,8 @@ struct AgentCardDigest: Identifiable, Equatable {
     let preview: String?
     let activity: String?
     let plan: AgentPlanProgress?
+    /// The end of the conversation, which the card draws small; empty until the conversation is read.
+    let recent: [AgentTranscriptItem]
     let createdAt: Date
     /// When the chat was stopped, if this run watched it happen; otherwise when it began. What History sorts a paused chat by.
     let pausedAt: Date
@@ -32,6 +34,10 @@ struct AgentCardDigest: Identifiable, Equatable {
         activity = session.transcript.activity
         plan = session.transcript.planProgress
         preview = session.transcript.preview
+        recent = session.transcript.recentItems(characters: Self.recentCharacters, limit: 12)
         isPaused = AgentPause.isPaused(session.transcript)
     }
+
+    /// A card shows about 1,200 characters of reply at phone width; twice that, so a row taller than its text suggests still leaves the top filled.
+    private static let recentCharacters = 2_400
 }

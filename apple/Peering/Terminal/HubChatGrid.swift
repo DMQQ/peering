@@ -36,10 +36,11 @@ struct HubChatGrid: View {
 
     private func faceContent(_ card: AgentCardDigest) -> some View {
         Group {
-            if let session = model.agentSessions.first(where: { $0.id == card.id }), !session.transcript.isEmpty {
-                AgentChatMiniature(session: session).padding(8)
-            } else {
+            // From the card, not `model.agentSessions`: reading that array here redrew every card on every token of any chat.
+            if card.recent.isEmpty {
                 HubChatDigestFace(card: card)
+            } else {
+                AgentChatMiniature(items: card.recent, isWorking: card.state == .working).padding(8)
             }
         }
     }

@@ -18,12 +18,12 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
 
     /// The card's own size, measured from a hidden copy, because a frame cannot animate to "whatever the content needs".
     @State private var cardSize = CGSize(width: 300, height: 180)
-    /// Width and height open on their own springs, the width first and the height trailing and overshooting, so the glass swells like a bubble and not evenly.
+    /// Width and height open on their own springs, the width first and the height trailing, so the glass swells like a bubble and not evenly.
     @State private var widthIsOpen = false
     @State private var heightIsOpen = false
 
-    /// Lightly under-damped: a short settle at the end, not a wobble.
-    static var morph: Animation { .spring(response: 0.4, dampingFraction: 0.8) }
+    /// An ease-out curve, quick off the mark and slowing into place, with no overshoot.
+    static var morph: Animation { .timingCurve(0.22, 1, 0.36, 1, duration: 0.42) }
 
     private var alignment: Alignment {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
@@ -35,8 +35,8 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             .overlay(alignment: alignment) { bubble }
             .zIndex(isOpen ? 1 : 0)
             .onChange(of: isOpen) { _, open in
-                withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) { widthIsOpen = open }
-                withAnimation(.spring(response: 0.46, dampingFraction: 0.78).delay(open ? 0.04 : 0)) { heightIsOpen = open }
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: open ? 0.4 : 0.3)) { widthIsOpen = open }
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: open ? 0.52 : 0.34).delay(open ? 0.04 : 0)) { heightIsOpen = open }
             }
     }
 
@@ -60,7 +60,7 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
                 .opacity(isOpen ? 1 : 0)
                 .allowsHitTesting(isOpen)
                 .accessibilityHidden(!isOpen)
-                .animation(isOpen ? .spring(response: 0.4, dampingFraction: 0.74).delay(0.08) : .easeOut(duration: 0.08), value: isOpen)
+                .animation(isOpen ? .timingCurve(0.25, 1, 0.4, 1, duration: 0.4).delay(0.1) : .easeOut(duration: 0.08), value: isOpen)
         }
         .frame(width: widthIsOpen ? cardSize.width : size, height: heightIsOpen ? cardSize.height : size, alignment: alignment)
         .clipShape(shape)

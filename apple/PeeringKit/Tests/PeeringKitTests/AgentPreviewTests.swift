@@ -40,6 +40,28 @@ struct AgentPreviewTests {
         #expect(said.preview?.count == 140)
     }
 
+    @Test func recentItemsStopOnceTheirTextReachesTheBudget() {
+        let said = transcript(["a", "bbbb", "cc", "ddd"].map { .userPrompt(text: $0) })
+        let recent = said.recentItems(characters: 5, limit: 10)
+        #expect(recent == Array(said.items.suffix(2)))
+    }
+
+    @Test func theNewestItemIsKeptWhenItAloneIsOverTheBudget() {
+        let said = transcript([.userPrompt(text: "short"), .userPrompt(text: String(repeating: "x", count: 50))])
+        let recent = said.recentItems(characters: 10, limit: 10)
+        #expect(recent == Array(said.items.suffix(1)))
+    }
+
+    @Test func recentItemsAreCappedAtTheLimitAndStayInOrder() {
+        let said = transcript((1...8).map { .userPrompt(text: "\($0)") })
+        let recent = said.recentItems(characters: 1_000, limit: 3)
+        #expect(recent == Array(said.items.suffix(3)))
+    }
+
+    @Test func anEmptyTranscriptHasNoRecentItems() {
+        #expect(AgentTranscript().recentItems(characters: 100, limit: 5).isEmpty)
+    }
+
     @Test func textThatStripsToNothingIsSkipped() {
         let said = transcript([.userPrompt(text: "hello"), .turnStarted, .textFinal(text: "```\n```")])
         #expect(said.preview == "hello")
