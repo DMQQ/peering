@@ -16,6 +16,7 @@ struct TerminalHubScreen: View {
     @State var pageProgress: CGFloat?
     @State var stripIsExpanded = false
     @State var asksToDisconnect = false
+    @State var filesCommand: FilesCommand?
     @State var pickerOpen = false
     /// A page is built on first visit and kept after: Files lists a folder on the Mac as soon as it appears, and tearing a page down on each switch was the lag.
     @State var visitedTabs: Set<HubTab> = []
@@ -85,7 +86,7 @@ struct TerminalHubScreen: View {
             }
             .frame(width: geometry.size.width * 3, height: geometry.size.height, alignment: .leading)
             .offset(x: -geometry.size.width * (pageProgress ?? CGFloat(HubTab.allCases.firstIndex(of: tab) ?? 0)))
-            .animation(pageProgress == nil ? .snappy(duration: 0.34) : nil, value: tab)
+            .animation(pageProgress == nil ? HubTabs.settle : nil, value: tab)
         }
         .clipped()
         .onChange(of: pageProgress.map { $0 > 0.6 }) { _, near in
@@ -100,7 +101,7 @@ struct TerminalHubScreen: View {
         }
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
-        .navigationTitle(model.shownHostName ?? String(localized: "Your Mac"))
+        .navigationTitle("")
         .overlay { agentPicker }
         .onChange(of: tab) { _, _ in pickerOpen = false }
         .overlay(alignment: .bottom) { tabSwitcher.reviewBottomBackdrop() }

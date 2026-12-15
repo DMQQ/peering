@@ -26,8 +26,8 @@ extension TerminalHubScreen {
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 6)
-        .animation(.snappy(duration: 0.34), value: stripIsExpanded)
-        .animation(.snappy(duration: 0.34), value: asksToDisconnect)
+        .animation(HubTabs.settle, value: stripIsExpanded)
+        .animation(HubTabs.settle, value: asksToDisconnect)
     }
 
     private var disconnectButton: some View {
@@ -74,19 +74,33 @@ extension TerminalHubScreen {
 
     @ViewBuilder
     private var addButton: some View {
-        if showsAddButton {
-            Button(action: addTapped) {
-                Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .glassSurface(in: Circle(), interactive: true, tint: ColorPalette.accent)
+        if tab == .files {
+            Menu {
+                Button("New Folder", systemImage: "folder.badge.plus") { filesCommand = .newFolder }
+                Button("New File", systemImage: "doc.badge.plus") { filesCommand = .newFile }
+                Divider()
+                Button("Files", systemImage: "folder") { filesCommand = .uploadFiles }
+                Button("Photos & Videos", systemImage: "photo.on.rectangle") { filesCommand = .uploadPhotos }
+            } label: {
+                addGlyph
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
+            .accessibilityLabel(String(localized: "Add to this folder"))
             .accessibilityIdentifier("hub-add")
+        } else if showsAddButton {
+            Button(action: addTapped) { addGlyph }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
+                .accessibilityIdentifier("hub-add")
         } else {
             Color.clear.frame(width: 52, height: 52)
         }
+    }
+
+    private var addGlyph: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 52, height: 52)
+            .glassSurface(in: Circle(), interactive: true, tint: ColorPalette.accent)
     }
 }

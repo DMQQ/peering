@@ -72,6 +72,12 @@ struct FileBrowserPanel: View {
     /// The search field and its controls under the header instead of floating at the bottom, for a page whose bottom edge belongs to a tab strip.
     var searchOnTop = false
 
+    /// Asked of the page from outside, by the hub's + button. Cleared once taken.
+    var command: Binding<FilesCommand?>?
+
+    /// Room kept clear under the last row for a control floating over the page's bottom edge.
+    var bottomClearance: CGFloat = 0
+
     /// The Mac blocks inside the listing call while macOS shows a Files-and-Folders prompt, so a permission question and a slow disk look the same. There is no API to detect the prompt, so this is a delayed guess.
     @State var waitingLongEnough = false
 
@@ -170,7 +176,7 @@ struct FileBrowserPanel: View {
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { panelWidth = $0 }
                 .clipped()
                 // The scroll view's own end is moved up by the bar's height, so the last row can be lifted clear of it while the rows underneath still show through.
-                .contentMargins(.bottom, barHeight, for: .scrollContent)
+                .contentMargins(.bottom, barHeight + bottomClearance, for: .scrollContent)
                 // An overlay and not a safe-area inset: the inset left a strip of the page's colour under the field, where the other screens have glass floating over the content.
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if searchOnTop {
@@ -186,6 +192,11 @@ struct FileBrowserPanel: View {
                     }
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { barHeight = $0 }
                     .reviewBottomBackdrop()
+                }
+                .onChange(of: command?.wrappedValue) { _, new in
+                    guard let new else { return }
+                    run(new)
+                    command?.wrappedValue = nil
                 }
                 .confirmationDialog(
                     deleteTitle,

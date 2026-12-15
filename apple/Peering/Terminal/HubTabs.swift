@@ -17,6 +17,8 @@ struct HubTabs: View {
     let agentsBusy: Bool
 
     @State private var startPosition: CGFloat?
+    @GestureState private var isTouching = false
+    @State private var lastTranslation: CGFloat = 0
     @State private var holdTask: Task<Void, Never>?
     /// The first of the two names in view when compact. It stays put until the bubble reaches an edge, so the strip keeps showing where you were instead of starting over at the first tab.
     @State private var windowStart: CGFloat
@@ -32,6 +34,8 @@ struct HubTabs: View {
         _windowStart = State(initialValue: CGFloat(min(index, HubTab.allCases.count - 2)))
     }
 
+    /// Slow enough to be watched, with no bounce, for the pages sliding and the bubble settling.
+    static let settle = Animation.smooth(duration: 0.5)
     private static let inset: CGFloat = 4
     private static let height: CGFloat = 52
     private static let itemWidth: CGFloat = 100
@@ -58,31 +62,43 @@ struct HubTabs: View {
     private var pan: some Gesture {
         // Global, because the capsule widens and recentres under the finger, which would move a local origin and jump the pan.
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .updating($isTouching) { _, touching, _ in touching = true }
             .onChanged { drag in
                 if startPosition == nil {
                     startPosition = position.rounded()
                     holdTask = Task { await expandAfterHold() }
                 }
+                lastTranslation = drag.translation.width
                 guard abs(drag.translation.width) > 4 else { return }
                 expand()
                 progress = ((startPosition ?? 0) + Self.tabs(travelled: drag.translation.width)).clamped(0, last)
             }
             .onEnded { drag in
-                holdTask?.cancel()
-                holdTask = nil
-                let start = startPosition ?? position.rounded()
-                startPosition = nil
                 // The throw only counts when it points the way the finger went, so a slowing drag never flips back.
                 let thrown = drag.predictedEndTranslation.width * drag.translation.width > 0 ? drag.predictedEndTranslation.width : drag.translation.width
-                let tabs = Self.tabs(travelled: thrown)
-                let steps = abs(tabs) > Self.snapFraction ? (abs(tabs) + 0.7).rounded(.down) : 0
-                let target = Int((start + (tabs < 0 ? -steps : steps)).clamped(0, last))
-                withAnimation(.snappy(duration: 0.34)) {
-                    selection = HubTab.allCases[target]
-                    progress = nil
-                    isExpanded = false
-                }
+                settle(travelled: thrown)
             }
+    }
+
+    /// A touch the system cancelled (a call, a swipe from the edge) ends without `onEnded`; left alone it would keep the old start for the next drag.
+    private func settleIfCancelled(touching: Bool) {
+        if !touching, startPosition != nil { settle(travelled: lastTranslation) }
+    }
+
+    /// Carries the strip on to the tab the drag reached: a short drag or throw moves one tab, a long one several.
+    private func settle(travelled width: CGFloat) {
+        holdTask?.cancel()
+        holdTask = nil
+        let start = startPosition ?? position.rounded()
+        startPosition = nil
+        let tabs = Self.tabs(travelled: width)
+        let steps = abs(tabs) > Self.snapFraction ? (abs(tabs) + 0.7).rounded(.down) : 0
+        let target = Int((start + (tabs < 0 ? -steps : steps)).clamped(0, last))
+        withAnimation(HubTabs.settle) {
+            selection = HubTab.allCases[target]
+            progress = nil
+            isExpanded = false
+        }
     }
 
     /// Finger travel as tabs: dragging left moves on.
@@ -103,7 +119,7 @@ struct HubTabs: View {
 
     private func expand() {
         guard !isExpanded else { return }
-        withAnimation(.snappy(duration: 0.34)) { isExpanded = true }
+        withAnimation(HubTabs.settle) { isExpanded = true }
     }
 
     var body: some View {
@@ -124,9 +140,10 @@ struct HubTabs: View {
         .clipShape(Capsule())
         .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
         .simultaneousGesture(pan)
-        .animation(.snappy(duration: 0.34), value: selection)
+        .animation(HubTabs.settle, value: selection)
         .onChange(of: position) { _, _ in keepBubbleInWindow() }
         .onChange(of: isExpanded) { _, _ in keepBubbleInWindow() }
+        .onChange(of: isTouching) { _, touching in settleIfCancelled(touching: touching) }
     }
 
     private var bubble: some View {
@@ -135,34 +152,35 @@ struct HubTabs: View {
             .glassSurface(in: Capsule(), interactive: true, tint: .white.opacity(0.12))
             .frame(width: Self.itemWidth, height: Self.height - Self.inset * 2)
             .offset(x: Self.inset + Self.itemWidth * bubbleSlot)
+            // Interactive glass takes the touch, so a drag that starts on the selected tab, where a finger lands first, never reached the pan.
+            .allowsHitTesting(false)
     }
 
+    /// Not a `Button`: a button claims a touch that starts on it, so a drag that began on a name never reached the pan.
     private func tab(_ tab: HubTab, title: LocalizedStringKey, count: Int, busy: Bool) -> some View {
         let selected = selection == tab
-        return Button {
-            withAnimation(.snappy(duration: 0.34)) { selection = tab }
-        } label: {
-            HStack(spacing: 5) {
-                Text(title)
-                    .font(.system(size: 14, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                if count > 0 {
-                    Text("\(count)")
-                        .font(.system(size: 11, weight: .bold))
-                        .padding(.horizontal, 5)
-                        .frame(minWidth: 17, minHeight: 17)
-                        .background(.white.opacity(selected ? 0.25 : 0.14), in: Capsule())
-                        .contentTransition(.numericText())
-                }
+        return HStack(spacing: 5) {
+            Text(title)
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            if count > 0 {
+                Text("\(count)")
+                    .font(.system(size: 11, weight: .bold))
+                    .padding(.horizontal, 5)
+                    .frame(minWidth: 17, minHeight: 17)
+                    .background(.white.opacity(selected ? 0.25 : 0.14), in: Capsule())
+                    .contentTransition(.numericText())
             }
-            .symbolEffect(.pulse, isActive: busy)
-            .foregroundStyle(selected ? Color.white : .white.opacity(0.55))
-            .frame(width: Self.itemWidth, height: Self.height)
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .symbolEffect(.pulse, isActive: busy)
+        .foregroundStyle(selected ? Color.white : .white.opacity(0.55))
+        .frame(width: Self.itemWidth, height: Self.height)
+        .contentShape(Capsule())
+        .onTapGesture { withAnimation(HubTabs.settle) { selection = tab } }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { withAnimation(HubTabs.settle) { selection = tab } }
     }
 }
 

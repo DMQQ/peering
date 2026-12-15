@@ -164,10 +164,10 @@ extension TerminalHubScreen {
             path: nil,
             embedded: true,
             close: {},
-            preview: { path.append(.filePreview($0)) }
+            preview: { path.append(.filePreview($0)) },
+            command: $filesCommand
         )
-        // Clear of the tab strip, which floats over the bottom edge. The slide's animation stops here: a page laid out inside it grew from a small box.
-        .padding(.bottom, 72)
+        // The slide's animation stops here: a page laid out inside it grew from a small box.
         .transaction(value: tab) { $0.animation = nil }
         .environment(\.animationsPaused, tab != .files)
         .allowsHitTesting(tab == .files)

@@ -57,7 +57,7 @@ extension FileBrowserPanel {
             searchFocused: $searchFocused
         ) {
             // On the left, away from the send button: two round buttons side by side read as one control.
-            if onCreate != nil {
+            if onCreate != nil, !searchOnTop {
                 Menu {
                     Button("New Folder", systemImage: "folder.badge.plus") {
                         beginCreate(.folder)
@@ -73,7 +73,7 @@ extension FileBrowserPanel {
                 .accessibilityLabel("New file or folder")
             }
         } actions: {
-            if onUpload != nil {
+            if onUpload != nil, !searchOnTop {
                 // The button rather than the row, dimmed with the plan's name on its corner for plans without file transfer: a free user who never sees the control never learns the app can do it. Tapping opens the plans.
                 Menu {
                     Button("Files", systemImage: "folder") { uploadTarget = nil; showsImporter = true }
@@ -85,6 +85,19 @@ extension FileBrowserPanel {
                 .disabled(isChanging)
                 .accessibilityLabel("Send a file or a folder here")
             }
+        }
+    }
+
+    func run(_ command: FilesCommand) {
+        switch command {
+        case .newFolder: beginCreate(.folder)
+        case .newFile: beginCreate(.file)
+        case .uploadFiles:
+            uploadTarget = nil
+            showsImporter = true
+        case .uploadPhotos:
+            uploadTarget = nil
+            showsPhotos = true
         }
     }
 

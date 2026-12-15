@@ -14,6 +14,8 @@ struct MacFilesScreen: View {
     let preview: (String) -> Void
     /// Choosing something to bring to this phone: a file opens its preview, which offers the download, and nothing on the Mac can be made, renamed, deleted or uploaded to.
     var picksToSave = false
+    /// What the hub's + asks of this page while it is the Files tab.
+    var command: Binding<FilesCommand?>?
     /// Set when the sheet is choosing a destination: the top bar then carries this blue action in place of Done.
     var destinationAction: DestinationAction?
 
@@ -86,7 +88,7 @@ struct MacFilesScreen: View {
     private func content(_ id: UUID) -> some View {
         VStack(spacing: 0) {
             if embedded {
-                FolderTopBar(path: shownPath, floor: floor) { navigate(to: $0, in: id) }
+                FilesLargeHeader(path: shownPath, floor: floor, host: model.shownHostName) { navigate(to: $0, in: id) }
             }
             FileBrowserPanel(
                 path: model.browserPath,
@@ -137,7 +139,9 @@ struct MacFilesScreen: View {
                     : nil,
                 isChanging: model.isChangingFile(sessionID: id),
                 changeFailure: model.changeFailure(sessionID: id),
-                searchOnTop: embedded
+                searchOnTop: embedded,
+                command: command,
+                bottomClearance: embedded ? 96 : 0
             )
         }
     }
