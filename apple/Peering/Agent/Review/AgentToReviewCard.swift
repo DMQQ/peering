@@ -69,49 +69,37 @@ struct AgentToReviewCard: View {
     private func row(_ queue: AgentReviewQueue) -> some View {
         let folders = queue.pendingFolders
         return Button { showsList = true } label: {
-            VStack(spacing: 0) {
+            WindowFrame {
                 titleBar(folders)
-                Rectangle().fill(.white.opacity(0.08)).frame(height: 1)
+            } content: {
                 AgentToReviewPreview(folders: folders, note: screenNote(queue))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.2), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom))
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("to-review-card")
     }
 
-    /// The same title bar as a terminal's window: three dots, the name with a line under it, and what is there to see on the right.
+    /// The same title bar as a terminal's window: the name with a line under it, and what is there to see on the right.
+    @ViewBuilder
     private func titleBar(_ folders: [AgentReviewFolder]) -> some View {
-        HStack(spacing: 10) {
-            let files = folders.flatMap(\.files)
-            WindowDots()
-            VStack(alignment: .leading, spacing: 1) {
-                Text("To review")
-                    .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundStyle(ColorPalette.ink)
-                Text("^[\(files.count) file](inflect: true) in ^[\(folders.count) folder](inflect: true)")
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.white.opacity(0.5))
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 6)
-            if model.isAgentHostReachable {
-                let stats = AgentChangeStats(files: files)
-                DiffCounts(added: stats.added, removed: stats.removed, font: .system(size: 11, weight: .semibold, design: .monospaced))
-            }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white.opacity(0.3))
+        let files = folders.flatMap(\.files)
+        VStack(alignment: .leading, spacing: 1) {
+            Text("To review")
+                .font(.system(size: 13.5, weight: .semibold))
+                .foregroundStyle(ColorPalette.ink)
+            Text("^[\(files.count) file](inflect: true) in ^[\(folders.count) folder](inflect: true)")
+                .font(.system(size: 10.5))
+                .foregroundStyle(.white.opacity(0.5))
+                .lineLimit(1)
         }
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-        .background(.white.opacity(0.04))
+        Spacer(minLength: 6)
+        if model.isAgentHostReachable {
+            let stats = AgentChangeStats(files: files)
+            DiffCounts(added: stats.added, removed: stats.removed, font: .system(size: 11, weight: .semibold, design: .monospaced))
+        }
+        Image(systemName: "chevron.right")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(.white.opacity(0.3))
     }
 
     private func screenNote(_ queue: AgentReviewQueue) -> String? {

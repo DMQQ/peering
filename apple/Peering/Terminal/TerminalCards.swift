@@ -86,20 +86,7 @@ struct TerminalWindowCard: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            titleBar
-            Rectangle().fill(.white.opacity(0.08)).frame(height: 1)
-            screen
-        }
-        .frame(maxWidth: .infinity)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(colors: [.white.opacity(0.2), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom)
-                )
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        WindowFrame { titleBar } content: { screen }
         .opacity(arrived ? 1 : 0)
         .offset(y: arrived || reduceMotion ? 0 : 22)
         .scaleEffect(arrived || reduceMotion ? 1 : 0.96)
@@ -114,42 +101,37 @@ struct TerminalWindowCard: View {
         }
     }
 
+    @ViewBuilder
     private var titleBar: some View {
-        HStack(spacing: 10) {
-            WindowDots()
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: terminal.name)
-                    .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundStyle(ColorPalette.ink)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: terminal.name)
+                .font(.system(size: 13.5, weight: .semibold))
+                .foregroundStyle(ColorPalette.ink)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if let folder = terminal.folder {
+                Text(verbatim: folder)
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)
-                    .truncationMode(.middle)
-                if let folder = terminal.folder {
-                    Text(verbatim: folder)
-                        .font(.system(size: 10.5, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.5))
-                        .lineLimit(1)
-                        .truncationMode(.head)
-                } else if let host {
-                    Label {
-                        Text("on \(host)")
-                    } icon: {
-                        Image(systemName: "laptopcomputer")
-                    }
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.white.opacity(0.45))
-                    .lineLimit(1)
-                    .labelStyle(.titleAndIcon)
+                    .truncationMode(.head)
+            } else if let host {
+                Label {
+                    Text("on \(host)")
+                } icon: {
+                    Image(systemName: "laptopcomputer")
                 }
+                .font(.system(size: 10.5))
+                .foregroundStyle(.white.opacity(0.45))
+                .lineLimit(1)
+                .labelStyle(.titleAndIcon)
             }
-            Spacer(minLength: 6)
-            statusLabel
-            Image(systemName: "chevron.right")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white.opacity(0.3))
         }
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-        .background(.white.opacity(0.04))
+        Spacer(minLength: 6)
+        statusLabel
+        Image(systemName: "chevron.right")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(.white.opacity(0.3))
     }
 
     @ViewBuilder
