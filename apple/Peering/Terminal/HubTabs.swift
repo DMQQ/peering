@@ -46,12 +46,12 @@ struct HubTabs: View {
 
     /// Where the strip sits behind the bubble, in tabs. Compact keeps two names in view, so it stops one short of the end; widened, the bubble sits in the middle slot of the three.
     private var stripOrigin: CGFloat {
-        isExpanded ? position - 1 : windowStart
+        isExpanded ? position - 1 : visibleStart
     }
 
     /// The bubble's slot, which moves only in compact mode while the last tab is reached, as the strip has run out.
     private var bubbleSlot: CGFloat {
-        isExpanded ? 1 : min(max(position, 0), last) - windowStart
+        isExpanded ? 1 : min(max(position, 0), last) - visibleStart
     }
 
     /// The strip follows the finger by up to one tab either way and, on lifting, settles on the next or previous tab depending on how far it was dragged or thrown. It never skips two.
@@ -85,11 +85,13 @@ struct HubTabs: View {
             }
     }
 
-    private func keepBubbleInWindow() {
+    /// The window as it must be for this position, worked out in the same pass as the bubble so the names and the bubble move together, not one a frame after the other.
+    private var visibleStart: CGFloat {
         let clamped = min(max(position, 0), last)
-        windowStart = min(max(windowStart, clamped - 1), clamped)
-        windowStart = min(max(windowStart, 0), last - 1)
+        return min(max(min(max(windowStart, clamped - 1), clamped), 0), last - 1)
     }
+
+    private func keepBubbleInWindow() { windowStart = visibleStart }
 
     private func expandAfterHold() async {
         try? await Task.sleep(for: .milliseconds(220))

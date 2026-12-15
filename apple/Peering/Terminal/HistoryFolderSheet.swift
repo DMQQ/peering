@@ -14,7 +14,6 @@ struct HistoryFolderSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    HistorySearchField(text: $query)
                     if shown.isEmpty {
                         HistoryNoMatches()
                     } else {
