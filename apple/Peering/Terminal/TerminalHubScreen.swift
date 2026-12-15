@@ -69,6 +69,7 @@ struct TerminalHubScreen: View {
                     .font(.headline)
                     .opacity(HubBarBackdrop.inlineTitle(forOffset: scrollOffsets[tab] ?? 0))
             }
+            helpButton
         }
         .overlay(alignment: .top) { HubBarBackdrop(offset: scrollOffsets[tab] ?? 0) }
         .task { await buildEveryPage() }

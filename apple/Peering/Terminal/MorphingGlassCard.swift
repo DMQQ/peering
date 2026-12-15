@@ -1,87 +1,74 @@
 import SwiftUI
 
-/// A glass button that grows into a card and folds back, the way the system's confirmation does in Photos. Absolute: the button keeps its own `size` square in the layout and the card is an overlay on it, so opening shifts nothing. On iOS 26 both are one glass shape and the system morphs it; before that the card scales out of the button's corner.
+/// A glass button that bursts open into a card and snaps back, the way the system's confirmation does in Photos. One glass bubble whose size and corner radius spring from the button to the card, pinned to the corner it grew from, with the card's contents springing up inside it. Absolute: the button keeps its own `size` square in the layout and the card is an overlay on it, so opening shifts nothing.
 struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @Binding var isOpen: Bool
     /// The corner the card grows from and stays pinned to.
     let anchor: UnitPoint
     var size: CGFloat = 52
-    var cardRadius: CGFloat = 34
+    var cardRadius: CGFloat = 40
     var tint: Color?
+    /// False when something else opens the card, as the toolbar's own button does: nothing is drawn until it is open.
+    var showsButton = true
+    /// Where the bubble sits while closed, relative to its open place, for a trigger that lives outside this view's bounds.
+    var restingOffset: CGSize = .zero
     let accessibilityLabel: String
     @ViewBuilder let glyph: Glyph
     @ViewBuilder let card: Card
 
-    @Namespace private var space
+    /// The card's own size, measured from a hidden copy, because a frame cannot animate to "whatever the content needs".
+    @State private var cardSize = CGSize(width: 300, height: 180)
+    /// Width and height open on their own springs, the width first and the height trailing and overshooting, so the glass swells like a bubble and not evenly.
+    @State private var widthIsOpen = false
+    @State private var heightIsOpen = false
+
+    /// Lightly under-damped: a short settle at the end, not a wobble.
+    static var morph: Animation { .spring(response: 0.4, dampingFraction: 0.8) }
 
     private var alignment: Alignment {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
     }
 
-    /// Quick and springy: the button travels to the card's spot and bursts open, and on close it snaps back.
-    static var morph: Animation { .spring(response: 0.32, dampingFraction: 0.66) }
-
     var body: some View {
         Color.clear
             .frame(width: size, height: size)
-            .overlay(alignment: alignment) { shapes }
-    }
-
-    @ViewBuilder
-    private var shapes: some View {
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: 60) { content(morphs: true) }
-        } else {
-            content(morphs: false)
-        }
-    }
-
-    @ViewBuilder
-    private func content(morphs: Bool) -> some View {
-        if isOpen {
-            if #available(iOS 26.0, *), morphs {
-                SpringIn(content: card, anchor: anchor)
-                    .glassEffect(.regular.tint(tint ?? .white.opacity(0.10)), in: RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
-                    .glassEffectID("morph", in: space)
-            } else {
-                card
-                    .glassSurface(in: RoundedRectangle(cornerRadius: cardRadius, style: .continuous), tint: tint ?? .white.opacity(0.10))
-                    .transition(.scale(scale: 0.2, anchor: anchor).combined(with: .opacity))
+            .overlay(alignment: alignment) { bubble }
+            .zIndex(isOpen ? 1 : 0)
+            .onChange(of: isOpen) { _, open in
+                withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) { widthIsOpen = open }
+                withAnimation(.spring(response: 0.46, dampingFraction: 0.78).delay(open ? 0.04 : 0)) { heightIsOpen = open }
             }
-        } else {
-            button(morphs: morphs)
-        }
     }
 
-    @ViewBuilder
-    private func button(morphs: Bool) -> some View {
-        let label = Button { withAnimation(Self.morph) { isOpen = true } } label: {
-            glyph.frame(width: size, height: size).contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
-        if #available(iOS 26.0, *), morphs {
-            label
-                .glassEffect(.regular.tint(tint).interactive(), in: Circle())
-                .glassEffectID("morph", in: space)
-        } else {
-            label.glassSurface(in: Circle(), tint: tint).clipShape(Circle())
-        }
-    }
-}
-
-/// The card's contents spring up from the corner a moment after the glass has begun to open, so they do not ride the stretching shape.
-private struct SpringIn<Content: View>: View {
-    let content: Content
-    let anchor: UnitPoint
-    @State private var appeared = false
-
-    var body: some View {
-        content
-            .scaleEffect(appeared ? 1 : 0.7, anchor: anchor)
-            .opacity(appeared ? 1 : 0)
-            .onAppear {
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.58).delay(0.06)) { appeared = true }
+    private var bubble: some View {
+        let shape = RoundedRectangle(cornerRadius: heightIsOpen ? cardRadius : size / 2, style: .continuous)
+        return ZStack(alignment: alignment) {
+            Button { withAnimation(Self.morph) { isOpen = true } } label: {
+                glyph
+                    .frame(width: size, height: size)
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
+            .opacity(isOpen ? 0 : 1)
+            .allowsHitTesting(!isOpen)
+            .accessibilityHidden(isOpen || !showsButton)
+            .accessibilityLabel(accessibilityLabel)
+            .animation(.easeOut(duration: 0.1), value: isOpen)
+            card
+                .fixedSize()
+                .scaleEffect(isOpen ? 1 : 0.7, anchor: anchor)
+                .opacity(isOpen ? 1 : 0)
+                .allowsHitTesting(isOpen)
+                .accessibilityHidden(!isOpen)
+                .animation(isOpen ? .spring(response: 0.4, dampingFraction: 0.74).delay(0.08) : .easeOut(duration: 0.08), value: isOpen)
+        }
+        .frame(width: widthIsOpen ? cardSize.width : size, height: heightIsOpen ? cardSize.height : size, alignment: alignment)
+        .clipShape(shape)
+        .glassSurface(in: shape, tint: tint)
+        .opacity(showsButton || isOpen ? 1 : 0)
+        .offset(isOpen ? .zero : restingOffset)
+        .background(alignment: alignment) {
+            card.fixedSize().hidden().onGeometryChange(for: CGSize.self, of: \.size) { cardSize = $0 }
+        }
     }
 }

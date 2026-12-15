@@ -95,7 +95,19 @@ extension TerminalHubScreen {
             && model.activeSession?.hostChatAgents.contains(agent.id) == true
     }
 
-    /// The page's help, a glass button in the bar's trailing corner that grows into the guide. Pinned over the bar rather than set in it: a toolbar item cannot grow past its own frame, and the card must not move the page.
+    /// The help button in the bar's trailing corner. A real toolbar item: anything drawn above this view's own top edge gets no touches.
+    var helpButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            if tab != .files {
+                Button { withAnimation(MorphingGlassCard<EmptyView, EmptyView>.morph) { guideIsOpen.toggle() } } label: {
+                    Image(systemName: "questionmark")
+                }
+                .accessibilityLabel(String(localized: "How this page works"))
+            }
+        }
+    }
+
+    /// The guide, bursting open at the top trailing corner, from where the help button is.
     @ViewBuilder
     var helpMorph: some View {
         if tab != .files {
@@ -103,16 +115,15 @@ extension TerminalHubScreen {
                 isOpen: $guideIsOpen,
                 anchor: .topTrailing,
                 size: 44,
+                showsButton: false,
+                restingOffset: CGSize(width: 0, height: -46),
                 accessibilityLabel: String(localized: "How this page works")
             ) {
-                Image(systemName: "questionmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
+                EmptyView()
             } card: {
                 guideCard
             }
             .padding(.trailing, 16)
-            .padding(.top, -46)
         }
     }
 

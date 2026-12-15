@@ -6,7 +6,7 @@ extension TerminalHubScreen {
     /// Safari's bottom bar: a disconnect control on the left, the tab strip in the middle and the + on the right, in blue. Asking to disconnect widens the glass over the whole bar.
     var tabSwitcher: some View {
         HStack(spacing: 10) {
-            if !stripIsExpanded { disconnectMorph.transition(.scale.combined(with: .opacity)) }
+            if !stripIsExpanded { disconnectMorph.zIndex(1).transition(.scale.combined(with: .opacity)) }
             Spacer(minLength: 0)
             HubTabs(
                 selection: $tab,
