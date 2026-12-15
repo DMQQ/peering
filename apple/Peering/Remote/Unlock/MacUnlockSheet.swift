@@ -78,16 +78,19 @@ struct MacUnlockSheet: View {
 
     private var primaryButton: some View {
         Button(action: primaryAction) {
-            Group {
-                if isUnlocking {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text(String(localized: "Unlocking…"))
+            // The label keeps its place while unlocking and the spinner is laid over it: in the layout, a spinner taller than the line grew the button.
+            Label(primaryTitle, systemImage: primarySymbol)
+                .opacity(isUnlocking ? 0 : 1)
+                .accessibilityHidden(isUnlocking)
+                .overlay {
+                    if isUnlocking {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text(String(localized: "Unlocking…"))
+                        }
+                        .fixedSize()
                     }
-                } else {
-                    Label(primaryTitle, systemImage: primarySymbol)
                 }
-            }
                 .font(.body.weight(.semibold))
                 .frame(maxWidth: .infinity)
         }
