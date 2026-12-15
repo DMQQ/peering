@@ -154,7 +154,7 @@ extension SessionSurface {
     @ViewBuilder
     func dockSheetView(_ sheet: DockSheet) -> some View {
         if !sheet.apps.isEmpty {
-            dockRow(sheet.apps) { dockAppButton($0) }
+            dockRow(dockAppCells(sheet.apps)) { dockAppCellView($0) }
         } else if sheet.edits.isEmpty {
             dockRow(sheet.controls) { dockControlView($0) }
         } else {

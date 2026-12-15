@@ -3,7 +3,10 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The dock's first page: what is open on the Mac, then the apps reached for most, as many as the dock is wide.
+    /// The dock's first page: the keyboard, what is open on the Mac and then the apps reached for most, and a button on to the controls.
+    /// The keyboard and the button on to the controls frame the apps.
+    static var dockAppsFixedCells: Int { 2 }
+
     func dockAppSheets(columns: Int) -> [DockSheet] {
         guard let catalog = model.catalog else { return [] }
         let rows = DockApplicationOrder.rows(
@@ -14,7 +17,7 @@ extension SessionSurface {
             bundleIdentifier: \.bundleIdentifier
         )
         let usage = model.currentHostID.map { ApplicationUsage(hostID: $0).counts } ?? [:]
-        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: columns, bundleIdentifier: \.bundleIdentifier)
+        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: max(0, columns - Self.dockAppsFixedCells), bundleIdentifier: \.bundleIdentifier)
         let apps = picked.compactMap { row -> DockApp? in
             guard let bundle = row.app.bundleIdentifier else { return nil }
             return DockApp(bundleIdentifier: bundle, title: row.app.title, icon: row.app.icon, isRunning: row.isRunning)
@@ -71,5 +74,24 @@ struct DockAppSource: Sendable {
         bundleIdentifier = installed.bundleIdentifier
         title = installed.title
         icon = installed.iconPNGData
+    }
+}
+
+extension SessionSurface {
+    func dockAppCells(_ apps: [DockApp]) -> [DockAppCell] {
+        [.keyboard] + apps.map(DockAppCell.app) + [.more]
+    }
+
+    @ViewBuilder
+    func dockAppCellView(_ cell: DockAppCell) -> some View {
+        switch cell {
+        case .keyboard: keysButton
+        case .app(let app): dockAppButton(app)
+        case .more:
+            RailButton(icon: "ellipsis", label: String(localized: "More")) {
+                guard let next = dockSheets.dropFirst().first else { return }
+                withAnimation(Motion.settle) { dockPage = next.id }
+            }
+        }
     }
 }
