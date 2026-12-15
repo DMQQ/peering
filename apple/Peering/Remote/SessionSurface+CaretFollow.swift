@@ -49,7 +49,7 @@ extension SessionSurface {
     }
 
     /// Where the keyboard bar's top will come to rest. The keyboard's end frame is known as it starts to rise, so the picture moves with it rather than after it; the bar's own top passes through every point on the way.
-    private var restingKeyboardBarTop: CGFloat {
+    var restingKeyboardBarTop: CGFloat {
         guard keyboardOverlap > 0, keyboardBarHeight > 0 else { return keyboardBarTop }
         return canvasSize.height - keyboardOverlap - keyboardBarHeight
     }
@@ -63,6 +63,36 @@ extension SessionSurface {
         guard caretFollow?.isReleased == false else { return }
         caretFollow?.isReleased = true
         panAnimation?.cancel()
+    }
+
+    /// The button's answer to having moved the picture oneself: following takes the caret up again from where it is now.
+    func resumeCaretFollow() {
+        guard caretFollow?.isReleased == true else { return }
+        caretFollow?.isReleased = false
+        caretFollow?.followedCaret = nil
+        followCaret()
+    }
+
+    /// Shown only while the user's own move holds following off and the keyboard is up, just above the keyboard's bar.
+    @ViewBuilder
+    var caretResumeButton: some View {
+        if caretFollow?.isReleased == true, showsKeyboardBar {
+            Button {
+                withAnimation(Motion.settle) { resumeCaretFollow() }
+            } label: {
+                Label(String(localized: "Follow cursor"), systemImage: "text.cursor")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(height: 36)
+                    .glassSurface(in: Capsule(), interactive: true)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+            .padding(.trailing, ChromeMetrics.edgeInset)
+            .padding(.bottom, max(0, canvasSize.height - restingKeyboardBarTop) + 8)
+            .transition(.opacity.combined(with: .scale(scale: 0.9)))
+        }
     }
 
     private func followCaret() {

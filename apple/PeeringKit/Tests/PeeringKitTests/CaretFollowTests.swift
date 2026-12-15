@@ -50,8 +50,8 @@ struct CaretFollowTests {
         let further = NormalizedPoint(x: 0.45, y: 0.6)
         let moved = try #require(follow().viewport(showing: further, from: placed))
         let point = try #require(drawn(further, at: moved))
-        // 15% in from the right of the 393 points visible, not back to the middle.
-        let edge: CGFloat = 393 * 0.85
+        // 28% in from the right of the 393 points visible, not back to the middle.
+        let edge: CGFloat = 393 * 0.72
         #expect(moved.zoom == placed.zoom)
         #expect(moved.pan.height == placed.pan.height)
         #expect(abs(point.x - edge) < 0.5)

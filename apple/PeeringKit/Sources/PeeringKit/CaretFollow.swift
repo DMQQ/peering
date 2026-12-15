@@ -8,7 +8,7 @@ public struct CaretFollow {
     /// One Mac point drawn this many phone points keeps 13-point form text at about 10.
     static let readableScale: CGFloat = 0.75
     /// How close to an edge of the visible area, as a share of its size, the caret may come before the picture follows it.
-    static let edgeShare: CGFloat = 0.15
+    static let edgeShare: CGFloat = 0.28
     /// Farther than this between two reports, as a share of the Mac's screen, the caret did not move with typing: it wrapped to a new line, or it is a terminal app's cursor parked for a moment while the app redraws.
     static let jumpShare = 0.05
 
