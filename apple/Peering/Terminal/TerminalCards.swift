@@ -116,11 +116,7 @@ struct TerminalWindowCard: View {
 
     private var titleBar: some View {
         HStack(spacing: 10) {
-            HStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { _ in
-                    Circle().fill(.white.opacity(0.16)).frame(width: 8, height: 8)
-                }
-            }
+            WindowDots()
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: terminal.name)
                     .font(.system(size: 13.5, weight: .semibold))

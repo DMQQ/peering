@@ -35,12 +35,17 @@ struct HubChatGrid: View {
     }
 
     private func faceContent(_ card: AgentCardDigest) -> some View {
-        Group {
+        VStack(spacing: 0) {
+            WindowDots()
+                .padding(.leading, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 26)
             // From the card, not `model.agentSessions`: reading that array here redrew every card on every token of any chat.
             if card.recent.isEmpty {
                 HubChatDigestFace(card: card)
             } else {
-                AgentChatMiniature(items: card.recent, isWorking: card.state == .working).padding(8)
+                AgentChatMiniature(items: card.recent, isWorking: card.state == .working)
+                    .padding([.horizontal, .bottom], 8)
             }
         }
     }

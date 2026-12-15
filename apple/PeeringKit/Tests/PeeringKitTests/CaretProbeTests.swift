@@ -76,4 +76,21 @@ struct CaretProbeTests {
         let wide = CGRect(x: 200, y: 300, width: 600, height: 24)
         #expect(CaretProbe.start(of: wide) == CGPoint(x: 206, y: 312))
     }
+
+    @Test func aCaretAfterSpacesIsFoundFromTheLetterBeforeThem() {
+        let probes = CaretProbe.probes(location: 4, length: 0, text: "hi  ")
+        #expect(probes.first == CaretProbe.Probe(location: 1, length: 1, side: .after, skippedSpaces: 2))
+    }
+
+    @Test func spacesSkippedPushTheCaretOnByAThirdOfTheLineEach() {
+        let letter = CGRect(x: 10, y: 0, width: 6, height: 30)
+        let point = CaretProbe.point(on: letter, side: .after, skippingSpaces: 2)
+        #expect(point == CGPoint(x: 36, y: 15))
+    }
+
+    @Test func spacesWithNothingBeforeThemFallBackToTheOtherProbes() {
+        let probes = CaretProbe.probes(location: 2, length: 0, text: "  ")
+        #expect(probes.allSatisfy { $0.skippedSpaces == 0 })
+    }
 }
+

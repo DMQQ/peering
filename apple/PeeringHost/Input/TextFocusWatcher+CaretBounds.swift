@@ -10,7 +10,7 @@ nonisolated extension TextFocusWatcher {
     static func measuredCaret(of element: AXUIElement, selection: CFRange, text: String?, by transform: InputTransform) -> NormalizedPoint? {
         for probe in CaretProbe.probes(location: selection.location, length: selection.length, text: text) {
             if let bounds = bounds(of: element, location: probe.location, length: probe.length),
-               let point = normalized(CaretProbe.point(on: bounds, side: probe.side), by: transform) {
+               let point = normalized(CaretProbe.point(on: bounds, side: probe.side, skippingSpaces: probe.skippedSpaces), by: transform) {
                 return point
             }
         }
