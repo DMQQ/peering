@@ -136,8 +136,10 @@ extension HostModel {
         let textFocusWatcher = self.textFocusWatcher
         let offDesktopGate = OffDesktopInputGate { command in
             input.perform(command)
-            if case .mouseUp(.left) = command {
-                textFocusWatcher.clicked(at: input.clickLocation)
+            switch command {
+            case .mouseUp(.left): textFocusWatcher.clicked(at: input.clickLocation)
+            case .textInput, .keyUp: textFocusWatcher.typed()
+            default: break
             }
         }
         let handle: @Sendable (RemoteCommand) -> Void = { [weak self] command in

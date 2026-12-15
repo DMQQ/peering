@@ -68,6 +68,7 @@ struct RemoteDockAppsPanel: View {
     private func cell(_ entry: Entry, favourites: ApplicationFavourites) -> some View {
         Button {
             if let bundle = entry.bundleIdentifier {
+                ApplicationUsage(hostID: hostID).record(bundle)
                 model.send(.launchApplication(bundleIdentifier: bundle))
             }
             onClose()

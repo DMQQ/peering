@@ -47,4 +47,31 @@ import Testing
         #expect(rows.map(\.app) == ["b", "a", "c"])
         #expect(rows.map(\.isRunning) == [true, true, true])
     }
+
+    @Test func theRowIsOpenAppsFirstThenTheMostUsedUpToTheLimit() {
+        let rows = DockApplicationOrder.rows(
+            dock: ["a", "b", "c", "d", "e"],
+            running: ["x"],
+            installed: ["a", "b", "c", "d", "e"],
+            runningBundles: ["c"],
+            bundleIdentifier: { $0 }
+        )
+        let picked = DockApplicationOrder.picks(from: rows, usage: ["e": 9, "b": 4], limit: 4, bundleIdentifier: { $0 })
+        #expect(picked.map(\.app) == ["c", "x", "e", "b"])
+    }
+
+    @Test func withNoUsageTheDocksOrderDecidesWhatFills() {
+        let rows = DockApplicationOrder.rows(dock: ["a", "b", "c"], running: [], installed: ["a", "b", "c"], bundleIdentifier: { $0 })
+        let picked = DockApplicationOrder.picks(from: rows, usage: [:], limit: 2, bundleIdentifier: { $0 })
+        #expect(picked.map(\.app) == ["a", "b"])
+    }
+
+    @Test func usageIsCountedPerApp() {
+        let defaults = UserDefaults(suiteName: "ApplicationUsageTests.\(UUID().uuidString)")!
+        let usage = ApplicationUsage(hostID: "mac", defaults: defaults)
+        usage.record("a")
+        usage.record("a")
+        usage.record("b")
+        #expect(usage.counts == ["a": 2, "b": 1])
+    }
 }

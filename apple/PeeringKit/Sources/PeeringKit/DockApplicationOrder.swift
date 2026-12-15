@@ -24,4 +24,20 @@ public enum DockApplicationOrder {
         }
         return pinned + sections.running.map { DockApplicationRow(app: $0, isRunning: true) }
     }
+
+    /// The few the dock has room for: what is open first, then the rest, each group by how often it was opened (the Dock's own order breaks a tie). A row that fits everything is returned whole.
+    public static func picks<App: Sendable>(
+        from rows: [DockApplicationRow<App>],
+        usage: [String: Int],
+        limit: Int,
+        bundleIdentifier: (App) -> String?
+    ) -> [DockApplicationRow<App>] {
+        func opened(_ row: DockApplicationRow<App>) -> Int { bundleIdentifier(row.app).flatMap { usage[$0] } ?? 0 }
+        let indexed = rows.enumerated().sorted { left, right in
+            if left.element.isRunning != right.element.isRunning { return left.element.isRunning }
+            let (a, b) = (opened(left.element), opened(right.element))
+            return a != b ? a > b : left.offset < right.offset
+        }
+        return Array(indexed.prefix(max(0, limit)).map(\.element))
+    }
 }

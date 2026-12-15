@@ -1,12 +1,16 @@
 import CoreGraphics
 import RemoteCore
 
-/// Keeps the Mac's text caret readable and in view while typing. A fitted picture is zoomed in once; after that the picture moves only when the caret leaves the middle of what is visible, so it is not nudged on every keystroke.
+/// Keeps the Mac's text caret readable and in view while typing. A fitted picture is zoomed in once with the caret in the middle; after that the picture moves only once the caret nears an edge of what is visible, and only as far as brings it back, so typing along a line slides it gently instead of swinging it.
+///
+/// The picture always covers the whole visible area: centring a caret near the Mac's own edge pulled the picture's edge into the middle of the phone and left half the screen empty.
 public struct CaretFollow {
     /// One Mac point drawn this many phone points keeps 13-point form text at about 10.
     static let readableScale: CGFloat = 0.75
-    /// How far into the visible area, as a share from each side, the caret may go before the picture moves to bring it back to the middle.
-    static let edgeShare: CGFloat = 0.2
+    /// How close to an edge of the visible area, as a share of its size, the caret may come before the picture follows it.
+    static let edgeShare: CGFloat = 0.15
+    /// Farther than this between two reports, as a share of the Mac's screen, the caret did not move with typing: it wrapped to a new line, or it is a terminal app's cursor parked for a moment while the app redraws.
+    static let jumpShare = 0.05
 
     public var canvas: CGSize
     public var pixelSize: CGSize?
@@ -16,16 +20,13 @@ public struct CaretFollow {
     public var baseScale: CGFloat
     /// The part of the canvas left uncovered while typing.
     public var visible: CGRect
-    /// The chrome margin a pan may reach past the picture's edge.
-    public var margin: CGSize
 
-    public init(canvas: CGSize, pixelSize: CGSize?, pointSize: CGSize, baseScale: CGFloat, visible: CGRect, margin: CGSize) {
+    public init(canvas: CGSize, pixelSize: CGSize?, pointSize: CGSize, baseScale: CGFloat, visible: CGRect) {
         self.canvas = canvas
         self.pixelSize = pixelSize
         self.pointSize = pointSize
         self.baseScale = baseScale
         self.visible = visible
-        self.margin = margin
     }
 
     /// Where the picture should go to show `caret`, or nil when it already shows it.
@@ -35,28 +36,41 @@ public struct CaretFollow {
         let zoom = typingZoom(from: current.zoom, fittedWidth: fitted.width)
         let scale = baseScale * zoom
         let rezoomed = zoom != current.zoom
-        let comfort = visible.insetBy(dx: visible.width * Self.edgeShare, dy: visible.height * Self.edgeShare)
 
-        /// The pan on one axis: kept while the caret is inside the comfortable band, otherwise the one that puts it in the middle.
-        func pan(content: CGFloat, centre: CGFloat, current: CGFloat, band: ClosedRange<CGFloat>, middle: CGFloat) -> CGFloat {
-            let offset = (content - centre) * scale
-            guard rezoomed || !band.contains(offset + centre + current) else { return current }
-            return middle - offset - centre
+        func pan(caret: CGFloat, picture: ClosedRange<CGFloat>, centre: CGFloat, visible: ClosedRange<CGFloat>, current: CGFloat) -> CGFloat {
+            func drawn(_ point: CGFloat, panned pan: CGFloat) -> CGFloat { centre + (point - centre) * scale + pan }
+            let low = drawn(picture.lowerBound, panned: 0)
+            let high = drawn(picture.upperBound, panned: 0)
+            let span = visible.upperBound - visible.lowerBound
+            // Narrower than the visible span, the picture can only be centred in it.
+            if high - low <= span { return (visible.lowerBound + visible.upperBound - low - high) / 2 }
+            var pan = current
+            if rezoomed {
+                pan = (visible.lowerBound + visible.upperBound) / 2 - drawn(caret, panned: 0)
+            } else {
+                let margin = span * Self.edgeShare
+                let at = drawn(caret, panned: current)
+                pan += max(0, visible.lowerBound + margin - at) - max(0, at - (visible.upperBound - margin))
+            }
+            return min(max(pan, visible.upperBound - high), visible.lowerBound - low)
         }
 
-        let moved = CGSize(
+        let next = PictureViewport(zoom: zoom, pan: CGSize(
             width: pan(
-                content: fitted.minX + CGFloat(caret.x) * fitted.width, centre: canvas.width / 2,
-                current: current.pan.width, band: comfort.minX...comfort.maxX, middle: visible.midX
+                caret: fitted.minX + CGFloat(caret.x) * fitted.width, picture: fitted.minX...fitted.maxX,
+                centre: canvas.width / 2, visible: visible.minX...visible.maxX, current: current.pan.width
             ),
             height: pan(
-                content: fitted.minY + CGFloat(caret.y) * fitted.height, centre: canvas.height / 2,
-                current: current.pan.height, band: comfort.minY...comfort.maxY, middle: visible.midY
+                caret: fitted.minY + CGFloat(caret.y) * fitted.height, picture: fitted.minY...fitted.maxY,
+                centre: canvas.height / 2, visible: visible.minY...visible.maxY, current: current.pan.height
             )
-        )
-        let limit = CanvasViewport.panLimit(canvas: canvas, picture: fitted.size, effectiveZoom: scale, margin: margin)
-        let next = PictureViewport(zoom: zoom, pan: CanvasViewport.clamped(moved, to: limit))
+        ))
         return next == current ? nil : next
+    }
+
+    /// Whether the caret went from `followed` to `caret` in one jump rather than by typing.
+    public static func isJump(from followed: NormalizedPoint, to caret: NormalizedPoint) -> Bool {
+        abs(caret.x - followed.x) > jumpShare || abs(caret.y - followed.y) > jumpShare
     }
 
     /// Zoomed in only from the fit, and never out: a zoom the user chose is theirs.

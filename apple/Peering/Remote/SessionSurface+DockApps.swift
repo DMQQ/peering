@@ -3,7 +3,7 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The Mac's own Dock, then what else is running, as the dock's first pages. Pages of the dock's width, like the rest of it.
+    /// The dock's first page: what is open on the Mac, then the apps reached for most, as many as the dock is wide.
     func dockAppSheets(columns: Int) -> [DockSheet] {
         guard let catalog = model.catalog else { return [] }
         let rows = DockApplicationOrder.rows(
@@ -13,16 +13,14 @@ extension SessionSurface {
             runningBundles: Set(catalog.runningBundleIdentifiers ?? []),
             bundleIdentifier: \.bundleIdentifier
         )
-        let apps = rows.compactMap { row -> DockApp? in
+        let usage = model.currentHostID.map { ApplicationUsage(hostID: $0).counts } ?? [:]
+        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: columns, bundleIdentifier: \.bundleIdentifier)
+        let apps = picked.compactMap { row -> DockApp? in
             guard let bundle = row.app.bundleIdentifier else { return nil }
             return DockApp(bundleIdentifier: bundle, title: row.app.title, icon: row.app.icon, isRunning: row.isRunning)
         }
-        return Array(apps.prefix(Self.dockAppLimit)).chunked(into: columns).enumerated().map { index, chunk in
-            DockSheet(id: "apps-\(index)", controls: [], edits: [], apps: chunk)
-        }
+        return apps.isEmpty ? [] : [DockSheet(id: "apps", controls: [], edits: [], apps: apps)]
     }
-
-    private static var dockAppLimit: Int { 36 }
 
     func dockAppButton(_ app: DockApp) -> some View {
         let isOnScreen = activeApplicationBundleID == app.bundleIdentifier
@@ -31,6 +29,7 @@ extension SessionSurface {
             if isOnScreen, let display = model.catalog?.displays.first {
                 withAnimation(Motion.settle) { model.selectSource(display.source) }
             } else {
+                if let host = model.currentHostID { ApplicationUsage(hostID: host).record(app.bundleIdentifier) }
                 model.send(.launchApplication(bundleIdentifier: app.bundleIdentifier))
             }
         } label: {

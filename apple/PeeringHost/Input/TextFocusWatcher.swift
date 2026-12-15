@@ -22,6 +22,9 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
     /// only a move the user makes should open the phone's keyboard.
     private var needsBaseline = true
     private var exposed: Set<pid_t> = []
+    /// The last caret whose bounds the field answered with, cleared when focus moves.
+    private var lastExactCaret: NormalizedPoint?
+    private var typedReadPending = false
 
     init() {
         // A hung application would otherwise hold each poll for the system's default of 6 seconds.
@@ -56,6 +59,8 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             focusLog.debug("click · editable \(editable)")
             if editable {
                 onChange?(TextFocus(isEditable: true))
+                // The caret goes with the focus rather than at the next poll, so the phone can zoom to it as its keyboard rises.
+                if let lastElement { pollField(lastElement) }
                 return
             }
             // Editors that draw their own text (Zed) expose no text role, but the system cursor still turns into an I-beam over them.
@@ -70,16 +75,39 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
 
     /// A tap that lands in a Chromium app whose tree was never asked for finds only its web area,
     /// so the tree is exposed first and the focused element counts as well as the one under the finger.
+    /// The focused element is recorded only when it takes typing: Chrome moves focus a beat after the click,
+    /// and recording the element it was leaving hid the move from the poll, so the phone's keyboard never opened.
     private func editableElement(at location: CGPoint) -> Bool {
         if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier { exposeTree(of: pid) }
+        var focused: CFTypeRef?
+        if AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+           let element = focused.map({ $0 as! AXUIElement }), Self.editability(of: element) == true {
+            adopt(element)
+            return true
+        }
         var hit: AXUIElement?
         let found = AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &hit)
-        var focused: CFTypeRef?
-        if AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused) == .success {
-            lastElement = focused.map { $0 as! AXUIElement }
+        return found == .success && hit.map(Self.isEditable) == true
+    }
+
+    /// A key from the phone moves the caret: it is read again at once rather than at the next poll, so the picture keeps up with the typing.
+    func typed() {
+        queue.async { [self] in
+            guard timer != nil, !typedReadPending else { return }
+            typedReadPending = true
+            queue.asyncAfter(deadline: .now() + .milliseconds(60)) { [self] in
+                typedReadPending = false
+                if let lastElement { pollField(lastElement) }
+            }
         }
-        if found == .success, let hit, Self.isEditable(hit) { return true }
-        return lastElement.map(Self.isEditable) ?? false
+    }
+
+    /// Records `element` as where focus is, its field read afresh when it is a new one.
+    private func adopt(_ element: AXUIElement) {
+        if let lastElement, CFEqual(lastElement, element) { return }
+        lastElement = element
+        lastField = nil
+        lastExactCaret = nil
     }
 
     func stop() {
@@ -99,6 +127,8 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             kAXFocusedUIElementAttribute as CFString,
             &value
         )
+        // An app too busy to answer has not lost focus: taken as none, it closed the phone's keyboard mid-sentence.
+        if result == .cannotComplete { return }
         let element = result == .success ? value.map { $0 as! AXUIElement } : nil
 
         if needsBaseline {
@@ -113,18 +143,21 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             return
         default: break
         }
-        lastElement = element
-        lastField = nil
 
         guard let element else {
+            lastElement = nil
+            lastField = nil
+            lastExactCaret = nil
             onChange?(TextFocus(isEditable: false))
             return
         }
         var pid: pid_t = 0
         if AXUIElementGetPid(element, &pid) == .success { exposeTree(of: pid) }
+        // Chrome often does not answer while it builds its tree. Recorded now, the field would count as not editable for as long as it kept focus; asked again at the next poll, it opens the keyboard a moment late instead.
+        guard let editable = Self.editability(of: element) else { return }
+        adopt(element)
         var role: CFTypeRef?
         AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        let editable = Self.isEditable(element)
         focusLog.debug("focus moved · \(role as? String ?? "no role", privacy: .public) · editable \(editable)")
         onChange?(TextFocus(isEditable: editable))
         if editable { pollField(element) }
@@ -168,44 +201,26 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             text: text,
             selectionLocation: selection.location,
             selectionLength: selection.length,
-            caret: isSecure ? nil : caretPoint(of: element, selection: selection)
+            caret: isSecure ? nil : caret(of: element, selection: selection)
         )
         guard state != lastField else { return }
         lastField = state
         onField?(state)
     }
 
-    /// The middle of the insertion point's line, in the picture's normalized space.
-    private func caretPoint(of element: AXUIElement, selection: CFRange) -> NormalizedPoint? {
+    /// The middle of the insertion point's line, in the picture's normalized space. The field's own middle stands in only until the caret has been found once:
+    /// Chrome misses the caret's bounds on some reads while it lays out a keystroke, and falling back on those swung the phone's picture across the field and back.
+    private func caret(of element: AXUIElement, selection: CFRange) -> NormalizedPoint? {
         guard let transform = transform?() else { return nil }
-        var candidates = [selection]
-        if selection.length == 0, selection.location > 0 {
-            candidates.append(CFRange(location: selection.location - 1, length: 1))
+        if let rect = Self.caretRect(of: element, selection: selection) {
+            lastExactCaret = Self.normalized(rect, by: transform)
+            return lastExactCaret
         }
-        var rect: CGRect?
-        for var range in candidates {
-            guard let ranged = AXValueCreate(.cfRange, &range) else { continue }
-            var bounds: CFTypeRef?
-            if AXUIElementCopyParameterizedAttributeValue(
-                element, kAXBoundsForRangeParameterizedAttribute as CFString, ranged, &bounds
-            ) == .success, let bounds, CFGetTypeID(bounds) == AXValueGetTypeID() {
-                var found = CGRect.zero
-                AXValueGetValue(bounds as! AXValue, .cgRect, &found)
-                if found.height > 0 { rect = found; break }
-            }
+        if let lastExactCaret {
+            focusLog.debug("caret · bounds missed, kept the last")
+            return lastExactCaret
         }
-        if rect == nil {
-            var frame: CFTypeRef?
-            if AXUIElementCopyAttributeValue(element, "AXFrame" as CFString, &frame) == .success,
-               let frame, CFGetTypeID(frame) == AXValueGetTypeID() {
-                var found = CGRect.zero
-                AXValueGetValue(frame as! AXValue, .cgRect, &found)
-                if found.height > 0 { rect = found }
-            }
-        }
-        guard let rect else { return nil }
-        let point = transform.normalizedPoint(fromGlobal: CGPoint(x: rect.midX, y: rect.midY))
-        return (0...1).contains(point.x) && (0...1).contains(point.y) ? point : nil
+        return Self.frameRect(of: element).flatMap { Self.normalized($0, by: transform) }
     }
 
     /// Chromium and Electron apps build their accessibility tree only for assistive software, so
@@ -229,14 +244,21 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
     ]
 
     static func isEditable(_ element: AXUIElement) -> Bool {
+        editability(of: element) ?? false
+    }
+
+    /// Whether the element takes typing, or nil when its app did not answer in time.
+    private static func editability(of element: AXUIElement) -> Bool? {
         var role: CFTypeRef?
-        if AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role) == .success,
-           let role = role as? String,
+        let roleResult = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
+        if roleResult == .cannotComplete { return nil }
+        if roleResult == .success, let role = role as? String,
            [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role) {
             return true
         }
         var ancestor: CFTypeRef?
-        return AXUIElementCopyAttributeValue(element, "AXEditableAncestor" as CFString, &ancestor) == .success
-            && ancestor != nil
+        let ancestorResult = AXUIElementCopyAttributeValue(element, "AXEditableAncestor" as CFString, &ancestor)
+        if ancestorResult == .cannotComplete { return nil }
+        return ancestorResult == .success && ancestor != nil
     }
 }
