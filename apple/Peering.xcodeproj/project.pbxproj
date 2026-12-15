@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		16B8B3FBF5E26C0FBB419172 /* WatchLink in Frameworks */ = {isa = PBXBuildFile; productRef = 7D7C5B9D810AB36D1EF93D21 /* WatchLink */; };
 		1B6122DEC9384C7483E3E845 /* PeeringNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 27F01A9B57365D31A880C9DD /* PeeringNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A11E007305B000100ABF943 /* PeeringShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A11E001305B000100ABF943 /* PeeringShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9EDAED34D96B0732CD4DECCC /* PeeringWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 7527CCAAFBCCC10E0FE54C1C /* PeeringWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA00001000000000000000AA /* TerminalActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AA /* TerminalActivityAttributes.swift */; };
 		AA00002000000000000000AA /* TerminalActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AA /* TerminalActivityAttributes.swift */; };
@@ -49,10 +50,16 @@
 		EE9649D4F46CFB466557FCEF /* WatchLink in Frameworks */ = {isa = PBXBuildFile; productRef = 709D5030F04C8121495FE9B6 /* WatchLink */; };
 		F0A10001305B000100ABF943 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = F0A10003305B000100ABF943 /* PostHog */; };
 		F0A10002305B000100ABF943 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = F0A10004305B000100ABF943 /* PostHog */; };
-		5A11E007305B000100ABF943 /* PeeringShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A11E001305B000100ABF943 /* PeeringShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		5A11E008305B000100ABF943 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C2C039B730574AB400ABF943 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A11E000305B000100ABF943;
+			remoteInfo = PeeringShare;
+		};
 		A0299F532A9780D0392E1A20 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = C2C039B730574AB400ABF943 /* Project object */;
@@ -94,13 +101,6 @@
 			proxyType = 1;
 			remoteGlobalIDString = D4A1000A305B000100ABF943;
 			remoteInfo = PeeringHostWidgetExtension;
-		};
-		5A11E008305B000100ABF943 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = C2C039B730574AB400ABF943 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5A11E000305B000100ABF943;
-			remoteInfo = PeeringShare;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -144,6 +144,7 @@
 
 /* Begin PBXFileReference section */
 		27F01A9B57365D31A880C9DD /* PeeringNotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeeringNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A11E001305B000100ABF943 /* PeeringShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeeringShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7527CCAAFBCCC10E0FE54C1C /* PeeringWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = PeeringWatch.app; path = Peering.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7885FA979AEF3E8D6828D066 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		AA00000000000000000000AA /* TerminalActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalActivityAttributes.swift; sourceTree = "<group>"; };
@@ -163,7 +164,6 @@
 		C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetWallpaper.swift; sourceTree = "<group>"; };
 		D4A10006305B000100ABF943 /* PeeringHostWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeeringHostWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9A91476ADA04FA37C424E36 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		5A11E001305B000100ABF943 /* PeeringShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeeringShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -173,6 +173,13 @@
 				Info.plist,
 			);
 			target = E547CCAA33ADCBE04C273909 /* PeeringNotificationService */;
+		};
+		5A11E003305B000100ABF943 /* Exceptions for "PeeringShare" folder in "PeeringShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5A11E000305B000100ABF943 /* PeeringShare */;
 		};
 		C2C03B0D3058094B00ABF943 /* Exceptions for "PeeringWidget" folder in "PeeringWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -188,16 +195,17 @@
 			);
 			target = D4A1000A305B000100ABF943 /* PeeringHostWidgetExtension */;
 		};
-		5A11E003305B000100ABF943 /* Exceptions for "PeeringShare" folder in "PeeringShare" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 5A11E000305B000100ABF943 /* PeeringShare */;
-		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5A11E002305B000100ABF943 /* PeeringShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5A11E003305B000100ABF943 /* Exceptions for "PeeringShare" folder in "PeeringShare" target */,
+			);
+			path = PeeringShare;
+			sourceTree = "<group>";
+		};
 		80210409DEF4B204224B7E71 /* PeeringNotificationService */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -247,14 +255,6 @@
 			path = PeeringWatch;
 			sourceTree = "<group>";
 		};
-		5A11E002305B000100ABF943 /* PeeringShare */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				5A11E003305B000100ABF943 /* Exceptions for "PeeringShare" folder in "PeeringShare" target */,
-			);
-			path = PeeringShare;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -273,6 +273,13 @@
 			files = (
 				BB1F692B39A6A762AEAD4567 /* Foundation.framework in Frameworks */,
 				E18A21900500741C1DBF61F6 /* PeeringKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A11E005305B000100ABF943 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -330,13 +337,6 @@
 			files = (
 				D4A10002305B000100ABF943 /* SwiftUI.framework in Frameworks */,
 				D4A10001305B000100ABF943 /* WidgetKit.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5A11E005305B000100ABF943 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -422,6 +422,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5A11E000305B000100ABF943 /* PeeringShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A11E00A305B000100ABF943 /* Build configuration list for PBXNativeTarget "PeeringShare" */;
+			buildPhases = (
+				5A11E004305B000100ABF943 /* Sources */,
+				5A11E005305B000100ABF943 /* Frameworks */,
+				5A11E006305B000100ABF943 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A11E002305B000100ABF943 /* PeeringShare */,
+			);
+			name = PeeringShare;
+			packageProductDependencies = (
+			);
+			productName = PeeringShare;
+			productReference = 5A11E001305B000100ABF943 /* PeeringShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		79F7DF0293D454F9F676E78A /* PeeringWatch */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 32564A8D196738CCC805E424 /* Build configuration list for PBXNativeTarget "PeeringWatch" */;
@@ -617,28 +639,6 @@
 			productReference = 27F01A9B57365D31A880C9DD /* PeeringNotificationService.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		5A11E000305B000100ABF943 /* PeeringShare */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 5A11E00A305B000100ABF943 /* Build configuration list for PBXNativeTarget "PeeringShare" */;
-			buildPhases = (
-				5A11E004305B000100ABF943 /* Sources */,
-				5A11E005305B000100ABF943 /* Frameworks */,
-				5A11E006305B000100ABF943 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				5A11E002305B000100ABF943 /* PeeringShare */,
-			);
-			name = PeeringShare;
-			packageProductDependencies = (
-			);
-			productName = PeeringShare;
-			productReference = 5A11E001305B000100ABF943 /* PeeringShare.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -725,6 +725,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A11E006305B000100ABF943 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7AD4BFC91054663DBDCD5C60 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -774,13 +781,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5A11E006305B000100ABF943 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -818,6 +818,13 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		124169B8EDCE36233C4746DA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A11E004305B000100ABF943 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -892,16 +899,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5A11E004305B000100ABF943 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		5A11E009305B000100ABF943 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PeeringShare;
+			target = 5A11E000305B000100ABF943 /* PeeringShare */;
+			targetProxy = 5A11E008305B000100ABF943 /* PBXContainerItemProxy */;
+		};
 		AA11DA292B0ACBC8F8F32284 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = PeeringWatch;
@@ -933,12 +939,6 @@
 			isa = PBXTargetDependency;
 			target = D4A1000A305B000100ABF943 /* PeeringHostWidgetExtension */;
 			targetProxy = D4A10004305B000100ABF943 /* PBXContainerItemProxy */;
-		};
-		5A11E009305B000100ABF943 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = PeeringShare;
-			target = 5A11E000305B000100ABF943 /* PeeringShare */;
-			targetProxy = 5A11E008305B000100ABF943 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -973,6 +973,73 @@
 				TARGETED_DEVICE_FAMILY = 4;
 				VALIDATE_PRODUCT = YES;
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		5A11E00B305B000100ABF943 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Config/PeeringShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 202612130;
+				DEVELOPMENT_TEAM = 55RA6Q9VSR;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PeeringShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Peering;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 202612130;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.dmq.peering.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5A11E00C305B000100ABF943 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Config/PeeringShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 202612130;
+				DEVELOPMENT_TEAM = 55RA6Q9VSR;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PeeringShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Peering;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 202612130;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.dmq.peering.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -1172,7 +1239,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Config/Peering.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612142;
+				CURRENT_PROJECT_VERSION = 202612143;
 				DEVELOPMENT_TEAM = 55RA6Q9VSR;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1221,7 +1288,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Config/Peering.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612142;
+				CURRENT_PROJECT_VERSION = 202612143;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 55RA6Q9VSR;
 				ENABLE_PREVIEWS = YES;
@@ -1562,73 +1629,6 @@
 			};
 			name = Debug;
 		};
-		5A11E00C305B000100ABF943 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = Config/PeeringShare.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612130;
-				DEVELOPMENT_TEAM = 55RA6Q9VSR;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = PeeringShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Peering;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 202612130;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.dmq.peering.share;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		5A11E00B305B000100ABF943 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = Config/PeeringShare.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612130;
-				DEVELOPMENT_TEAM = 55RA6Q9VSR;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = PeeringShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Peering;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 202612130;
-				PRODUCT_BUNDLE_IDENTIFIER = pl.dmq.peering.share;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1637,6 +1637,15 @@
 			buildConfigurations = (
 				4E52ACA238A42DE594108257 /* Release */,
 				E8B2AE8C24D07696C7B1A5B0 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A11E00A305B000100ABF943 /* Build configuration list for PBXNativeTarget "PeeringShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A11E00C305B000100ABF943 /* Release */,
+				5A11E00B305B000100ABF943 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1709,15 +1718,6 @@
 			buildConfigurations = (
 				D4A1000E305B000100ABF943 /* Debug */,
 				D4A1000F305B000100ABF943 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		5A11E00A305B000100ABF943 /* Build configuration list for PBXNativeTarget "PeeringShare" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				5A11E00C305B000100ABF943 /* Release */,
-				5A11E00B305B000100ABF943 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

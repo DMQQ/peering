@@ -75,7 +75,8 @@ struct RemoteScreen: View {
 
     @ViewBuilder
     private var pairingCode: some View {
-        if case .confirming(let code) = model.phase, route.isEmpty {
+        // Whatever is pushed under it: a Mac that forgot this phone asks for the code while the hub is open, and with the prompt kept for an empty stack the Mac showed a code the phone never did, which left both waiting.
+        if case .confirming(let code) = model.phase {
             PairingPrompt(code: code, hostName: model.shownHostName ?? String(localized: "this Mac"))
         }
     }
