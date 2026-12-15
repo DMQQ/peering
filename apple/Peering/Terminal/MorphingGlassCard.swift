@@ -18,7 +18,8 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
     }
 
-    static var morph: Animation { .bouncy(duration: 0.5, extraBounce: 0.05) }
+    /// Quick and springy: the button travels to the card's spot and bursts open, and on close it snaps back.
+    static var morph: Animation { .spring(response: 0.32, dampingFraction: 0.66) }
 
     var body: some View {
         Color.clear
@@ -29,7 +30,7 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @ViewBuilder
     private var shapes: some View {
         if #available(iOS 26.0, *) {
-            GlassEffectContainer { content(morphs: true) }
+            GlassEffectContainer(spacing: 60) { content(morphs: true) }
         } else {
             content(morphs: false)
         }
@@ -39,7 +40,7 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     private func content(morphs: Bool) -> some View {
         if isOpen {
             if #available(iOS 26.0, *), morphs {
-                card
+                SpringIn(content: card, anchor: anchor)
                     .glassEffect(.regular.tint(tint ?? .white.opacity(0.10)), in: RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
                     .glassEffectID("morph", in: space)
             } else {
@@ -66,5 +67,21 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
         } else {
             label.glassSurface(in: Circle(), tint: tint).clipShape(Circle())
         }
+    }
+}
+
+/// The card's contents spring up from the corner a moment after the glass has begun to open, so they do not ride the stretching shape.
+private struct SpringIn<Content: View>: View {
+    let content: Content
+    let anchor: UnitPoint
+    @State private var appeared = false
+
+    var body: some View {
+        content
+            .scaleEffect(appeared ? 1 : 0.7, anchor: anchor)
+            .opacity(appeared ? 1 : 0)
+            .onAppear {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.58).delay(0.06)) { appeared = true }
+            }
     }
 }

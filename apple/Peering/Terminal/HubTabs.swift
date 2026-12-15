@@ -181,7 +181,8 @@ struct HubTabs: View {
                     .padding(.horizontal, 5)
                     .frame(minWidth: 17, minHeight: 17)
                     .background(.white.opacity(selected ? 0.25 : 0.14), in: Capsule())
-                    .contentTransition(.numericText())
+                    // Never animated on its own: its fill and width followed the selection a beat behind the name and overlapped it while the strip moved.
+                    .transaction { $0.animation = nil }
             }
         }
         // One fixed-size unit: a name that rescaled to fit while the strip animated left the badge behind, and the two overlapped mid-move.

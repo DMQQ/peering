@@ -39,7 +39,6 @@ struct AgentChatMiniature: View {
             .padding(.top, topInset)
             .padding(.bottom, bottomInset)
             .frame(width: Self.designWidth, height: geometry.size.height / scale)
-            .background(ColorPalette.backdrop)
             .scaleEffect(scale, anchor: .topLeading)
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
             .clipped()
