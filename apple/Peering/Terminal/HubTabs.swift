@@ -90,7 +90,7 @@ struct HubTabs: View {
             .frame(width: Self.itemWidth * CGFloat(count), alignment: .leading)
             .offset(x: Self.inset - Self.itemWidth * stripOrigin)
         }
-        .frame(width: Self.itemWidth * slots + Self.inset * 2, height: Self.height)
+        .frame(width: Self.itemWidth * slots + Self.inset * 2, height: Self.height, alignment: .leading)
         .clipShape(Capsule())
         .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
         .simultaneousGesture(pan)

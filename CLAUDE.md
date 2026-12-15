@@ -18,8 +18,8 @@ Two rules from it that are easy to break by accident:
 
 - **No accent hue except the one state blue.** The palette is opacities of white, because the
   picture inside the frame is the only thing entitled to a colour.
-- **Cards are outlined, never filled.** A translucent white fill collapses page, card and row into
-  three greys a few points apart.
+- **Cards are filled, not outlined.** A card is a slightly lighter tone of the page behind it (white at
+  about 7%), with no border. A card that needs an answer takes the state blue as its tone.
 
 ## Working notes
 
