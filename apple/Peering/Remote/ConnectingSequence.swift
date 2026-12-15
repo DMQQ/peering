@@ -109,10 +109,12 @@ struct ConnectingSequence: View {
                     .foregroundStyle(.white.opacity(0.9))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(notice.actionTitle, action: notice.action)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .buttonStyle(RailButtonStyle(scale: 0.98))
+                if !notice.actionTitle.isEmpty {
+                    Button(notice.actionTitle, action: notice.action)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .buttonStyle(RailButtonStyle(scale: 0.98))
+                }
             }
         }
         .padding(.top, 6)

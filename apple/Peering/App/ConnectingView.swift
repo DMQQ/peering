@@ -21,6 +21,9 @@ struct ConnectingView: View {
             ColorPalette.backdrop.ignoresSafeArea()
             ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName, wallpaper: lastPicture, notice: notice) {}
         }
+        .overlay(alignment: .bottom) {
+            if failure == nil, !isConnected { ConnectingDisconnectButton(action: onCancel) }
+        }
     }
 
     private var notice: ConnectingNotice? {
@@ -31,8 +34,8 @@ struct ConnectingView: View {
             return ConnectingNotice(
                 text: String(localized: "Still trying. The Mac has not answered yet."),
                 isFailure: false,
-                actionTitle: String(localized: "Give up"),
-                action: onCancel
+                actionTitle: "",
+                action: {}
             )
         }
         return nil
