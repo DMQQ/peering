@@ -153,7 +153,6 @@ struct ConnectingSequence: View {
     private func finishIfArrived() async {
         guard reached >= 3, !isFinishing else { return }
         isFinishing = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation(.easeOut(duration: 0.12)) { flash = 0.35 }
         withAnimation(.easeOut(duration: 0.5).delay(0.12)) { flash = 0 }
         try? await Task.sleep(for: .seconds(Self.longestFinish))

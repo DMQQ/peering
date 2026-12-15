@@ -27,7 +27,6 @@ struct ConnectingFailureMark: View {
         .opacity(popped ? 1 : 0)
         .offset(x: shake)
         .onAppear {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
             if reduceMotion { popped = true; return }
             withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { popped = true }
             withAnimation(.linear(duration: 0.06).delay(0.2).repeatCount(5, autoreverses: true)) { shake = 5 }
