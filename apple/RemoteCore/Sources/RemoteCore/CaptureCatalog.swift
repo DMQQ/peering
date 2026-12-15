@@ -10,19 +10,23 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
     public let windows: [CaptureSourceDescriptor]
     public let installedApplications: [InstalledApplicationDescriptor]
     public let spaceInfo: SpaceInfo?
+    /// The bundle identifiers the Mac's Dock has pinned, in its order. Optional and additive: `nil` is a host from before this field, and an older client ignores the key.
+    public let dockBundleIdentifiers: [String]?
 
     public init(
         displays: [CaptureSourceDescriptor] = [],
         applications: [CaptureSourceDescriptor] = [],
         windows: [CaptureSourceDescriptor] = [],
         installedApplications: [InstalledApplicationDescriptor] = [],
-        spaceInfo: SpaceInfo? = nil
+        spaceInfo: SpaceInfo? = nil,
+        dockBundleIdentifiers: [String]? = nil
     ) {
         self.displays = displays
         self.applications = applications
         self.windows = windows
         self.installedApplications = Array(installedApplications.prefix(Self.maximumInstalledApplicationCount))
         self.spaceInfo = spaceInfo
+        self.dockBundleIdentifiers = dockBundleIdentifiers
     }
 
     public var all: [CaptureSourceDescriptor] { displays + applications + windows }
@@ -39,7 +43,7 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case displays, applications, windows, installedApplications, spaceInfo
+        case displays, applications, windows, installedApplications, spaceInfo, dockBundleIdentifiers
     }
 
     public init(from decoder: any Decoder) throws {
@@ -52,5 +56,6 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
             forKey: .installedApplications
         ) ?? []).prefix(Self.maximumInstalledApplicationCount))
         spaceInfo = try values.decodeIfPresent(SpaceInfo.self, forKey: .spaceInfo)
+        dockBundleIdentifiers = try values.decodeIfPresent([String].self, forKey: .dockBundleIdentifiers)
     }
 }

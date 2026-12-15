@@ -22,8 +22,8 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @State private var widthIsOpen = false
     @State private var heightIsOpen = false
 
-    /// An ease-out curve, quick off the mark and slowing into place, with no overshoot.
-    static var morph: Animation { .timingCurve(0.22, 1, 0.36, 1, duration: 0.42) }
+    /// Quick, and damped hard: the glass settles with a hint of give, not a bounce.
+    static var morph: Animation { .spring(response: 0.3, dampingFraction: 0.86) }
 
     private var alignment: Alignment {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
@@ -35,12 +35,12 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             .overlay(alignment: alignment) { bubble }
             .zIndex(isOpen ? 1 : 0)
             .onChange(of: isOpen) { _, open in
+                // The same springs both ways, the exit a touch stiffer so it is away as fast as it came: a slower close read as lag.
                 if open {
-                    withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.4)) { widthIsOpen = true }
-                    withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.52).delay(0.04)) { heightIsOpen = true }
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { widthIsOpen = true }
+                    withAnimation(.spring(response: 0.36, dampingFraction: 0.84).delay(0.03)) { heightIsOpen = true }
                 } else {
-                    // Both together and symmetric: the contents are gone by the time the glass is half its size, and it settles into the button without a trailing edge.
-                    withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.38)) {
+                    withAnimation(.spring(response: 0.27, dampingFraction: 0.92)) {
                         widthIsOpen = false
                         heightIsOpen = false
                     }
@@ -61,14 +61,14 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             .allowsHitTesting(!isOpen)
             .accessibilityHidden(isOpen || !showsButton)
             .accessibilityLabel(accessibilityLabel)
-            .animation(isOpen ? .easeOut(duration: 0.1) : .easeIn(duration: 0.15).delay(0.22), value: isOpen)
+            .animation(isOpen ? .easeOut(duration: 0.1) : .easeIn(duration: 0.12).delay(0.1), value: isOpen)
             card
                 .fixedSize()
-                .scaleEffect(isOpen ? 1 : 0.7, anchor: anchor)
+                .scaleEffect(isOpen ? 1 : 0.95, anchor: anchor)
                 .opacity(isOpen ? 1 : 0)
                 .allowsHitTesting(isOpen)
                 .accessibilityHidden(!isOpen)
-                .animation(isOpen ? .timingCurve(0.25, 1, 0.4, 1, duration: 0.4).delay(0.1) : .easeIn(duration: 0.16), value: isOpen)
+                .animation(isOpen ? .easeOut(duration: 0.22).delay(0.06) : .easeIn(duration: 0.1), value: isOpen)
         }
         .frame(width: widthIsOpen ? cardSize.width : size, height: heightIsOpen ? cardSize.height : size, alignment: alignment)
         .clipShape(shape)

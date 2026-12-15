@@ -3,7 +3,7 @@ import RemoteCore
 import SwiftUI
 import UIKit
 
-private extension Array {
+extension Array {
     func chunked(into size: Int) -> [[Element]] {
         guard size > 0 else { return isEmpty ? [] : [self] }
         return stride(from: 0, to: count, by: size).map {
@@ -131,8 +131,9 @@ extension SessionSurface {
         }
         // The app on screen gets the second place: the first sheet never moves, and what the app
         // offers is one swipe away rather than behind every other control.
+        let appPages = dockAppSheets(columns: capacity)
         guard let profile = activeApplicationProfile, let first = controls.first else {
-            return controls
+            return controls + appPages
         }
         let actions = profile.actions.map { action in
             QuickAction(chord: action.title, label: action.label, accessibilityLabel: action.detail) {
@@ -147,12 +148,14 @@ extension SessionSurface {
                 applicationName: profile.name
             )
         }
-        return [first] + app + controls.dropFirst()
+        return [first] + app + controls.dropFirst() + appPages
     }
 
     @ViewBuilder
     func dockSheetView(_ sheet: DockSheet) -> some View {
-        if sheet.edits.isEmpty {
+        if !sheet.apps.isEmpty {
+            dockRow(sheet.apps) { dockAppButton($0) }
+        } else if sheet.edits.isEmpty {
             dockRow(sheet.controls) { dockControlView($0) }
         } else {
             dockRow(sheet.edits) { edit in
