@@ -56,7 +56,8 @@ extension RemoteScreen {
     func markStackReady() {
         guard !stackIsReady else { return }
         Task { @MainActor in
-            await Task.yield()
+            // A yield was not enough on a stack built just after pairing: UIKit registers the destination a few frames after the root appears.
+            try? await Task.sleep(for: .milliseconds(150))
             stackIsReady = true
             resolveSessionMode()
             openFromBanner()
