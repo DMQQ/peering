@@ -26,22 +26,25 @@ struct HubChatGrid: View {
         }
     }
 
-    private func tile(_ card: AgentCardDigest) -> some View {
+    private func face(_ card: AgentCardDigest, targeted: Bool) -> some View {
         let session = model.agentSessions.first { $0.id == card.id }
-        return Button { open(card) } label: {
-            HubTile(id: card.id, title: card.title, waitsOnYou: card.state == .awaitingApproval, isTargeted: dropTarget == card.id) {
-                if let session, !session.transcript.isEmpty {
-                    AgentChatMiniature(session: session)
-                } else {
-                    HubChatDigestFace(card: card)
-                }
-            } mark: {
-                AgentSessionStateMark(state: card.state)
+        return HubTile(id: card.id, title: card.title, waitsOnYou: card.state == .awaitingApproval, isTargeted: targeted) {
+            if let session, !session.transcript.isEmpty {
+                AgentChatMiniature(session: session)
+            } else {
+                HubChatDigestFace(card: card)
             }
+        } mark: {
+            AgentSessionStateMark(state: card.state)
         }
+    }
+
+    private func tile(_ card: AgentCardDigest) -> some View {
+        Button { open(card) } label: { face(card, targeted: dropTarget == card.id) }
         .buttonStyle(RailButtonStyle(scale: 0.97))
+        // The whole card under the finger, not just its text: the tile drawn again at its own width.
         .draggable(card.id.uuidString) {
-            HubChatDigestFace(card: card).frame(width: 150, height: 200).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            face(card, targeted: false).frame(width: 170)
         }
         .dropDestination(for: String.self) { items, _ in
             guard let moved = items.first.flatMap(UUID.init(uuidString:)) else { return false }
