@@ -57,8 +57,4 @@ extension SSHTerminalScreen {
         if case .ended = terminal.phase { return false }
         return true
     }
-
-    private var hairline: some View {
-        Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-    }
 }

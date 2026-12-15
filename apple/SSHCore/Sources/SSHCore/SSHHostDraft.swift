@@ -1,0 +1,33 @@
+import Foundation
+
+/// What stops a server being saved, named so the form can say it rather than leave its button dead.
+public enum SSHHostDraftProblem: Sendable, Equatable {
+    case missingHost
+    case missingUser
+    case badPort
+    case passcodeNotSet
+    case keyNotAdded
+}
+
+public enum SSHHostDraft {
+    public static func port(_ text: String) -> Int? {
+        guard let value = Int(text.trimmingCharacters(in: .whitespaces)), (1...65535).contains(value) else { return nil }
+        return value
+    }
+
+    /// The first problem in the order the form shows its fields, so the sentence points at the highest one to fix.
+    public static func problem(
+        hostname: String,
+        username: String,
+        port: String,
+        needsPasscode: Bool,
+        needsKey: Bool
+    ) -> SSHHostDraftProblem? {
+        if hostname.trimmingCharacters(in: .whitespaces).isEmpty { return .missingHost }
+        if self.port(port) == nil { return .badPort }
+        if username.trimmingCharacters(in: .whitespaces).isEmpty { return .missingUser }
+        if needsPasscode { return .passcodeNotSet }
+        if needsKey { return .keyNotAdded }
+        return nil
+    }
+}

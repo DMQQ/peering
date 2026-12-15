@@ -177,7 +177,7 @@ struct SSHQuickCommandSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(18)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(existing == nil ? "New Command" : "Edit Command")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { dismiss() })

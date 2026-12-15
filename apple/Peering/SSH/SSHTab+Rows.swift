@@ -32,8 +32,9 @@ extension SSHTab {
 
             rowMenu(host)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
+        .padding(.leading, 10)
+        .padding(.trailing, 2)
+        .padding(.vertical, 5)
         .rowSurface()
     }
 
@@ -69,13 +70,13 @@ extension SSHTab {
                 .menuDanger()
             }
 
-            Button("Delete", systemImage: "trash", role: .destructive) { model.delete(host) }
+            Button("Delete…", systemImage: "trash", role: .destructive) { deletingHost = host }
                 .menuDanger()
         } label: {
             Image(systemName: "ellipsis.circle")
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 36, height: 36)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .menuInk()
@@ -119,17 +120,19 @@ extension SSHTab {
             Button {
                 model.requestClose(open)
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(ColorPalette.danger)
-                    .frame(width: 30, height: 30)
+                // Quiet like the row menu beside it: red is for the prompt that follows, not for a tap that only asks.
+                Image(systemName: "xmark.circle")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("End \(open.title)")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
+        .padding(.leading, 10)
+        .padding(.trailing, 2)
+        .padding(.vertical, 5)
         .rowSurface()
         .terminalEndPrompt(
             name: open.title,

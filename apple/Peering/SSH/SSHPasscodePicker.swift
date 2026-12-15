@@ -45,7 +45,7 @@ struct SSHPasscodePicker: View {
                 Spacer(minLength: 0)
             }
             .padding(24)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Passcode")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { dismiss() })
@@ -83,6 +83,6 @@ struct SSHPasscodePicker: View {
 #if DEBUG
 #Preview("Choosing a new passcode") {
     SSHPasscodePicker(onChoose: { _ in })
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
 }
 #endif

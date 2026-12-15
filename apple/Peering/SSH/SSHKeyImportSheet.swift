@@ -37,9 +37,8 @@ struct SSHKeyImportSheet: View {
                     if let pending {
                         Controls.card(String(localized: "Key"), footer: String(localized: "This is what will be saved. The name is only a label, and it is what the server's `authorized_keys` will show beside the key.")) {
                             VStack(spacing: 10) {
-                                SSHKeyCard(key: pending, hasCopied: .constant(false))
-                                Controls.divider
                                 field(String(localized: "Name"), systemImage: "textformat", text: $label)
+                                SSHKeyCard(key: pending, hasCopied: .constant(false), showsName: false)
                             }
                         }
                     } else {
@@ -119,7 +118,7 @@ struct SSHKeyImportSheet: View {
                 }
                 .padding(18)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(existing == nil ? "Add a key" : "Replace the key")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

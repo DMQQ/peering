@@ -105,7 +105,7 @@ struct SSHForwardEditor: View {
                 }
                 .padding(18)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(editing == nil ? "New forward" : "Edit forward")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { dismiss() }, confirm: "Save", canConfirm: canSave) {

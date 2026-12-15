@@ -11,6 +11,8 @@ import UniformTypeIdentifiers
 struct SSHKeyCard: View {
     let key: SSHKeyPair
     @Binding var hasCopied: Bool
+    /// Off where the name is an editable field just above, or it shows twice.
+    var showsName = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -20,10 +22,12 @@ struct SSHKeyCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            Controls.row(String(localized: "Name"), systemImage: "textformat") {
-                Text(key.comment.isEmpty ? String(localized: "None") : key.comment)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            if showsName {
+                Controls.row(String(localized: "Name"), systemImage: "textformat") {
+                    Text(key.comment.isEmpty ? String(localized: "None") : key.comment)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if key.passphrase != nil {
@@ -144,7 +148,7 @@ struct SSHPublicKeySheet: View {
                 }
                 .padding(18)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Public key")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -165,7 +169,7 @@ struct SSHPublicKeySheet: View {
     if let key = TerminalPreviewData.key {
         SSHKeyCard(key: key, hasCopied: $hasCopied)
             .padding(16)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
     }
 }
 

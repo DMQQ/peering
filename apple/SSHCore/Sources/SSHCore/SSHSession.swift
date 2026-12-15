@@ -27,6 +27,8 @@ public enum SSHSessionError: Error, Sendable {
     /// A host already known offered a different key. Deliberately not reachable by agreeing to something: a one-tap accept would turn the check into a formality, since the moment it matters is when the user is hurried.
     case hostKeyChanged(known: KnownHost, presented: SSHHostKeyPrompt)
     case transport(String)
+    /// The dial or the sign-in failed. The kind is read here because past this package the NIO and Citadel types are gone; the text is what the error said.
+    case connectFailed(SSHFailureKind, String)
     case notConnected
     /// Not a variant of ``transport``: a missing folder, a non-text file or a server with no SFTP are ordinary answers, not a broken connection.
     case browse(String)
@@ -154,7 +156,7 @@ public final class SSHSession: Sendable {
             emit.finish()
             return
         } catch {
-            emit.yield(.failed(.transport(String(describing: error))))
+            emit.yield(.failed(.connectFailed(SSHFailureKind.of(error), String(describing: error))))
             emit.finish()
             return
         }

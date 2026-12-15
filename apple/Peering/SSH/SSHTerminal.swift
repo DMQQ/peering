@@ -35,6 +35,10 @@ final class SSHTerminal: Identifiable {
     @ObservationIgnored private var attentionDetector = TerminalAttentionDetector()
 
     private(set) var phase: Phase = .connecting
+    /// Why the dial or sign-in failed, kept apart from the sentence so the screen can offer the fix that matches it.
+    private(set) var failure: SSHFailureKind?
+    /// A shell that ran and then ended offers a reconnect; one that never opened leads with the fix for its failure.
+    private(set) var hasBeenLive = false
     /// A shell's output has escape sequences and partial UTF-8, which ``TerminalTextSanitizer`` already copes with; decoding here would mean raw control codes or a second sanitizer that drifts.
     private(set) var output = Data()
 
@@ -100,6 +104,17 @@ final class SSHTerminal: Identifiable {
 
     func setPhase(_ phase: Phase) {
         self.phase = phase
+        if case .live = phase { hasBeenLive = true }
+    }
+
+    func fail(_ kind: SSHFailureKind, reason: String) {
+        failure = kind
+        phase = .ended(reason)
+    }
+
+    var endReason: String? {
+        if case .ended(let reason) = phase { return reason }
+        return nil
     }
 }
 

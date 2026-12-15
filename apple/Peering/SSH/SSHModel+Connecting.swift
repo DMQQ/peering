@@ -74,7 +74,7 @@ extension SSHModel {
                 case .failed(let error):
                     Analytics.sshFailed(error, afterConnected: false)
                     let reason = Self.describe(error)
-                    terminal.setPhase(.ended(reason))
+                    terminal.fail(error.failureKind, reason: reason)
                     self?.clearPendingBrowsing(for: terminal.id)
                     self?.record(terminal, outcome: .failed(reason))
                     self?.syncTerminalActivity()

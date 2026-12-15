@@ -29,7 +29,7 @@ struct SSHLockSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(24)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Locked")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { model.cancelUnlock() })
@@ -123,12 +123,12 @@ struct SSHLockSheet: View {
 #Preview("Lock, passcode") {
     SSHLockSheet(host: TerminalPreviewData.hosts[1])
         .environment(TerminalPreviewData.sshModel())
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
 }
 
 #Preview("Lock, device owner") {
     SSHLockSheet(host: TerminalPreviewData.hosts[0])
         .environment(TerminalPreviewData.sshModel())
-        .background(ColorPalette.backdrop)
+        .pageBackdrop()
 }
 #endif

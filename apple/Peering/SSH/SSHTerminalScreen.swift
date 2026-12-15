@@ -7,6 +7,8 @@ import SwiftUI
 struct SSHTerminalScreen: View {
     let model: SSHModel
     let terminal: SSHTerminal
+    /// The editor is a sheet of the Servers screen, which owns its state.
+    let editHost: (SSHHost) -> Void
 
     /// The saved commands. Owned by the app because the Mac's terminals show the same list.
     @Environment(QuickCommands.self) private var quickCommands
@@ -54,6 +56,8 @@ struct SSHTerminalScreen: View {
                 )
             if isBrowsing {
                 browsing
+            } else if !canType {
+                ended
             } else {
                 output
                     .tourAnchor(.shellOutput)
@@ -119,6 +123,7 @@ struct SSHTerminalScreen: View {
         .onDisappear { InAppBanner.shared.leave(.sshTerminal(terminal.id)) }
         .sheet(isPresented: $isShowingForwards) {
             SSHForwardsSheet(host: terminal.host, model: model)
+                .formSheetBackground()
         }
         // Read the new selection's own path, not browsingPath, which still describes the previous shell until the body rebuilds.
         .onChange(of: model.selectedTerminalID) { _, id in
@@ -132,7 +137,7 @@ struct SSHTerminalScreen: View {
     @ViewBuilder
     private var output: some View {
         if terminal.output.isEmpty, case .connecting = terminal.phase {
-            TerminalStarting()
+            TerminalStarting(title: String(localized: "Connecting to \(terminal.host.displayName)"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             log
@@ -205,16 +210,25 @@ struct SSHTerminalScreen: View {
         guard !terminal.output.isEmpty else {
             return AttributedString(String(localized: "Nothing was printed."))
         }
+        return TerminalPalette.attributed(terminal.styled, fontSize: fontSize)
+    }
 
-        var rendered = TerminalPalette.attributed(terminal.styled, fontSize: fontSize)
-
-        if case .ended(let reason) = terminal.phase, let reason {
-            var note = AttributedString("\n" + reason + "\n")
-            note.foregroundColor = ColorPalette.danger
-            rendered.append(note)
+    /// The reason is in the panel, not appended to the log: a failed dial has no log, and the early return above once swallowed it whole.
+    @ViewBuilder
+    private var ended: some View {
+        let panel = SSHShellEndedPanel(terminal: terminal, signsInWithKey: model.signsInWithKey(terminal)) { recovery in
+            if recovery == .edit {
+                editHost(model.savedHost(for: terminal) ?? terminal.host)
+            } else {
+                model.recover(terminal, with: recovery)
+            }
         }
-
-        return rendered
+        if terminal.output.isEmpty {
+            panel.frame(maxHeight: .infinity)
+        } else {
+            log
+            panel
+        }
     }
 
     // MARK: - Input

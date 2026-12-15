@@ -7,6 +7,7 @@ import SwiftUI
 /// A timeline, not `repeatForever`, which a re-layout cancels. Shared by the SSH terminal.
 struct TerminalStarting: View {
     static let tick: TimeInterval = 0.12
+    var title = String(localized: "Starting login shell")
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: Self.tick)) { context in
@@ -25,7 +26,9 @@ struct TerminalStarting: View {
                 }
 
                 HStack(spacing: 0) {
-                    Text("Starting login shell")
+                    Text(title)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                     Text(String(repeating: ".", count: dots))
                         .frame(width: 22, alignment: .leading)
                 }
@@ -36,7 +39,7 @@ struct TerminalStarting: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Starting login shell")
+        .accessibilityLabel(title)
     }
 }
 

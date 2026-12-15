@@ -15,6 +15,7 @@ struct SSHTab: View {
     @State var editingHost: SSHHost?
     @State var showingPublicKey: SSHHost?
     @State var deletingCredential: SSHHost?
+    @State var deletingHost: SSHHost?
     @State var password = ""
     @State var rememberPassword = true
 
@@ -37,7 +38,7 @@ struct SSHTab: View {
     var body: some View {
         NavigationStack {
             if let terminal = model.selectedTerminal {
-                SSHTerminalScreen(model: model, terminal: terminal)
+                SSHTerminalScreen(model: model, terminal: terminal) { editingHost = $0 }
             } else {
                 servers
             }
@@ -76,6 +77,17 @@ struct SSHTab: View {
             onForget: {
                 if let host = deletingCredential { model.forgetCredential(for: host) }
                 deletingCredential = nil
+            }
+        )
+        .deleteServerPrompt(
+            host: deletingHost,
+            isPresented: Binding(
+                get: { deletingHost != nil },
+                set: { if !$0 { deletingHost = nil } }
+            ),
+            onDelete: {
+                if let host = deletingHost { model.delete(host) }
+                deletingHost = nil
             }
         )
         .sheet(isPresented: isAskingForPassword) {
@@ -141,16 +153,9 @@ struct SSHTab: View {
                         isAdding = true
                     } label: {
                         Label("Add a server", systemImage: "plus")
-                            .font(.subheadline.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                            .primaryCapsule()
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(ColorPalette.ink)
-                    .background {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(ColorPalette.surface)
-                    }
                     .tourAnchor(.serversAdd)
                 }
                 .adaptiveContentColumn()
@@ -169,7 +174,7 @@ struct SSHTab: View {
     private var emptyRow: some View {
         HStack(spacing: 12) {
             IconTile(symbol: "server.rack")
-            Text("A server appears here once you add it.")
+            Text("Any machine you reach over SSH: a Linux box, a Raspberry Pi, a cloud server. Add one and a tap opens a shell on it.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

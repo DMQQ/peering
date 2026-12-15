@@ -207,7 +207,7 @@ public actor SSHForwarder {
                 return "The shell this forward runs on has ended."
             case .forward(let reason):
                 return describeForward(reason)
-            case .transport(let reason), .browse(let reason):
+            case .transport(let reason), .browse(let reason), .connectFailed(_, let reason):
                 return reason
             case .hostKeyRejected:
                 return "This server's key was not accepted."

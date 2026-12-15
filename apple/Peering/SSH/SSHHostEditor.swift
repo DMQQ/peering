@@ -54,26 +54,25 @@ struct SSHHostEditor: View {
         }
     }
 
-    private var portNumber: Int? {
-        guard let value = Int(port.trimmingCharacters(in: .whitespaces)), (1...65535).contains(value) else {
-            return nil
-        }
-        return value
-    }
+    private var portNumber: Int? { SSHHostDraft.port(port) }
 
     private var hasPasscode: Bool {
         chosenPasscode != nil || hasStoredPasscode
     }
 
-    private var canSave: Bool {
-        !hostname.trimmingCharacters(in: .whitespaces).isEmpty
-            && !username.trimmingCharacters(in: .whitespaces).isEmpty
-            && portNumber != nil
+    private var problem: SSHHostDraftProblem? {
+        SSHHostDraft.problem(
+            hostname: hostname,
+            username: username,
+            port: port,
             // A server asking for a passcode nobody has set has no way in, so it must not be saveable.
-            && (lock != .passcode || hasPasscode)
+            needsPasscode: lock == .passcode && !hasPasscode,
             // Same for the key half, except a key removed this visit, or Remove would leave Save dead.
-            && (method != .key || key != nil || keyIsNew)
+            needsKey: method == .key && key == nil && !keyIsNew
+        )
     }
+
+    private var canSave: Bool { problem == nil }
 
     var body: some View {
         NavigationStack {
@@ -88,8 +87,7 @@ struct SSHHostEditor: View {
                             Controls.divider
                             field(String(localized: "Host"), systemImage: "network", text: $hostname, hint: "box.example.com")
                             Controls.divider
-                            field(String(localized: "Port"), systemImage: "number", text: $port, hint: "22")
-                                .keyboardType(.numberPad)
+                            field(String(localized: "Port"), systemImage: "number", text: $port, hint: "22", keyboard: .numberPad)
                             Controls.divider
                             field(String(localized: "User"), systemImage: "person", text: $username, hint: "root")
                         }
@@ -148,6 +146,15 @@ struct SSHHostEditor: View {
 
                     SSHForwardsCard(forwards: $forwards)
 
+                    // Only once something is typed: a form that scolds before the first keystroke reads as an error on arrival.
+                    if let problem, !hostname.isEmpty || !username.isEmpty {
+                        Text(Self.sentence(for: problem))
+                            .font(.caption)
+                            .foregroundStyle(ColorPalette.caution)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 16)
+                    }
+
                     // A filled button, not a toolbar "Save": that sits at the weight of "Cancel" and reads as another way out.
                     Button {
                         commit()
@@ -165,7 +172,7 @@ struct SSHHostEditor: View {
                 }
                 .padding(18)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle(existing == nil ? "New Server" : "Edit Server")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { dismiss() }, confirm: "Save", canConfirm: canSave) { commit() }
@@ -225,43 +232,28 @@ struct SSHHostEditor: View {
     }
 
     private var signInFooter: String {
-        switch method {
-        case .password:
-            return String(localized: "A remembered password is kept in this iPhone's keychain, readable only after the first unlock and never copied to another device.")
-        case .key where key == nil && keyIsNew:
-            // The key-taken-away state says what it means for the next connection.
-            return String(localized: "The key is forgotten when you save. Nothing on the server changes, and the next connection will ask for a password.")
-        case .key:
-            return String(localized: "A key replaces the password for this server, it does not sit beside one. The private half is kept in this iPhone's keychain; the public half is the line you put in `~/.ssh/authorized_keys` on the server.")
-        }
+        Self.signInFooter(method: method, isKeyRemoved: key == nil && keyIsNew)
     }
 
-    private var lockFooter: String {
-        switch lock {
-        case .off:
-            return String(localized: "A tap on this server opens a shell straight away.")
-        case .passcode:
-            return String(localized: "Six digits, kept in this iPhone's keychain. Setting the lock back to Nothing forgets it.")
-        case .biometrics:
-            return String(localized: "\(DeviceAuthentication.biometryName) asks for you before the shell opens. The device passcode is accepted as a fallback, so re-enrolling your face cannot shut you out of your own server.")
-        }
-    }
+    private var lockFooter: String { Self.lockFooter(lock) }
 
     /// The hint is a placeholder so an untouched field is visibly empty.
     private func field(
         _ title: String,
         systemImage: String,
         text: Binding<String>,
-        hint: String
+        hint: String,
+        keyboard: UIKeyboardType = .URL
     ) -> some View {
         Controls.row(title, systemImage: systemImage) {
+            // The keyboard is a parameter: set from outside, the `.URL` below won and the port field opened letters.
             TextField(hint, text: text)
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(ColorPalette.ink)
                 // iOS capitalising `box.example.com` resolves to nothing, and the failure is a refused connection pointing at nothing.
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .keyboardType(.URL)
+                .keyboardType(keyboard)
         }
     }
 

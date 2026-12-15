@@ -34,7 +34,8 @@ enum Controls {
             .cardSurface()
             .frame(maxWidth: .infinity, alignment: .leading)
             if let footer {
-                Text(footer)
+                // Inline markdown, so a path in backticks reads as code and not as two stray ticks.
+                Text((try? AttributedString(markdown: footer, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(footer))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

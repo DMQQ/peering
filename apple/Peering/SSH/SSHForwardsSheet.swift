@@ -39,7 +39,7 @@ struct SSHForwardsSheet: View {
                 }
                 .padding(18)
             }
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("Ports")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
