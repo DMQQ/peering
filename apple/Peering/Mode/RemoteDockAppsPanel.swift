@@ -68,13 +68,12 @@ struct RemoteDockAppsPanel: View {
     private func cell(_ entry: Entry, favourites: ApplicationFavourites) -> some View {
         Button {
             if let bundle = entry.bundleIdentifier {
-                ApplicationUsage(hostID: hostID).record(bundle)
-                model.send(.launchApplication(bundleIdentifier: bundle))
+                model.openApplication(bundle)
             }
-            onClose()
         } label: {
             VStack(spacing: 6) {
                 ApplicationIcon(data: entry.icon, fallback: "app", size: 64, showsTile: false)
+                    .modifier(LaunchSpinner(isLaunching: entry.bundleIdentifier.map(model.isLaunching) ?? false, cornerRadius: 64 * (11.0 / 42.0)))
                 Text(entry.title)
                     .font(.caption)
                     .foregroundStyle(ColorPalette.ink)

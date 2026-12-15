@@ -24,13 +24,13 @@ extension SessionSurface {
 
     func dockAppButton(_ app: DockApp) -> some View {
         let isOnScreen = activeApplicationBundleID == app.bundleIdentifier
+        let isLaunching = model.isLaunching(app.bundleIdentifier)
         return Button {
             // A second tap on the app already in view gives the whole screen back: a single app's window is hard to get out of otherwise.
             if isOnScreen, let display = model.catalog?.displays.first {
                 withAnimation(Motion.settle) { model.selectSource(display.source) }
             } else {
-                if let host = model.currentHostID { ApplicationUsage(hostID: host).record(app.bundleIdentifier) }
-                model.send(.launchApplication(bundleIdentifier: app.bundleIdentifier))
+                model.openApplication(app.bundleIdentifier)
             }
         } label: {
             VStack(spacing: 3) {
@@ -39,6 +39,7 @@ extension SessionSurface {
                         RoundedRectangle(cornerRadius: 40 * (11.0 / 42.0), style: .continuous)
                             .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 2)
                     }
+                    .modifier(LaunchSpinner(isLaunching: isLaunching, cornerRadius: 40 * (11.0 / 42.0)))
                 Circle()
                     .fill(.white.opacity(0.75))
                     .frame(width: 4, height: 4)
@@ -48,6 +49,7 @@ extension SessionSurface {
             .contentShape(Rectangle())
         }
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
+        .disabled(isLaunching && !isOnScreen)
         .accessibilityLabel(app.title)
         .accessibilityValue(app.isRunning ? Text("Open") : Text(verbatim: ""))
     }
