@@ -3,6 +3,21 @@
     <channel>
         <title>Peering</title>
         <item>
+            <title>202612150</title>
+            <pubDate>Tue, 15 Dec 2026 23:33:53 +0100</pubDate>
+            <sparkle:version>202612150</sparkle:version>
+            <sparkle:shortVersionString>202612150</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://getpeering.app/updates/Peering-202612150.dmg" length="19290668" type="application/octet-stream" sparkle:edSignature="PflfoOGHlOpWCKugXnoPavwjNIbMJm1QNRYBw3vMqP/3LPCoiTJAuGmadwY8dJq9YAV8GrJsNmDMslmV+DzvCw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://getpeering.app/updates/Peering202612150-202612140.delta" sparkle:deltaFrom="202612140" length="1864718" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="65+KDY97pJ+Sh86OUQzsDQIGIb0mOSCJWCq0FQlk5kvFr6+K+vf7FtyKL1kEa5scqs/85AolqCaXj9GGLc+jAA=="/>
+                <enclosure url="https://getpeering.app/updates/Peering202612150-202612100.delta" sparkle:deltaFrom="202612100" length="2976102" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="bjn9CKIR+uC3i+fYeueYYJgb5HZM+2RMt8RoQXuBie4SD8LQM1jezo1HxAzntuYN0nRo3hhhj31CSKmYEMzzCw=="/>
+                <enclosure url="https://getpeering.app/updates/Peering202612150-202612050.delta" sparkle:deltaFrom="202612050" length="3175094" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="gCKmBnRaGvZYCbVvFQ0/7j8XJSDGoVkWLN/2MtzDw5YxmfJbgvbfjnIBI6CoxqquHrMo+299qqiSLY/mn/5XDg=="/>
+                <enclosure url="https://getpeering.app/updates/Peering202612150-202612010.delta" sparkle:deltaFrom="202612010" length="3296742" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="irwaHF1qNu0NTAfT2twKSwvcXUwJtj9KdbyUY6iE0E223N+Hoe7/WvR8pmBxxgX40DuoUHi71gURpIU0iWCrCw=="/>
+                <enclosure url="https://getpeering.app/updates/Peering202612150-202610133.delta" sparkle:deltaFrom="202610133" length="6641694" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="IwXmZnsRlfqJaEf0Al1umaL7MVXTaHJcKNGAh7E8FdkhTjYKqAKtTFKixpVWkvwx3tehSwCzLenKddRmKnHVBw=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>202612140</title>
             <pubDate>Mon, 14 Dec 2026 23:32:00 +0100</pubDate>
             <sparkle:version>202612140</sparkle:version>
@@ -31,14 +46,6 @@
                 <enclosure url="https://getpeering.app/updates/Peering202612100-202610132.delta" sparkle:deltaFrom="202610132" length="5964166" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="7OfsE9bGm1PWyA4r18lsEbRjgV+i+mtZ/YnDe8pzjZ9PG6yXEM8GweP5rF5eH6HPTeLavZiFD7JG2U3WF+rlBQ=="/>
                 <enclosure url="https://getpeering.app/updates/Peering202612100-202610131.delta" sparkle:deltaFrom="202610131" length="6007230" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="974464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="4JXpzOZldKh1EQ4TV4JMkCRgJEGBVFfRsscQUs9PwjOrjayGmvGS1VB0nX7AbYr/5Gsln14M0BeUHkfGOGH3CA=="/>
             </sparkle:deltas>
-        </item>
-        <item>
-            <title>202612050</title>
-            <pubDate>Sat, 05 Dec 2026 21:06:42 +0100</pubDate>
-            <sparkle:version>202612050</sparkle:version>
-            <sparkle:shortVersionString>202612050</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://getpeering.app/updates/Peering-202612050.dmg" length="18512803" type="application/octet-stream" sparkle:edSignature="+SGu35lmPgeEQpxidUQwDifl6XjKxDcIQgUrCuofy8/Fu81adlb+LWhSd9soLIpEIb0pT9eXuhh6kRbEAQmoDg=="/>
         </item>
     </channel>
 </rss>
