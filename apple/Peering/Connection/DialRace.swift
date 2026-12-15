@@ -84,6 +84,8 @@ final class DialRace {
         switch event {
         case .relayQuotaExceeded:
             referee.legRefusedOnQuota(index)
+        case .phase(.confirming):
+            act(on: referee.legIsPairing(index), in: session)
         case .phase(.ready):
             act(on: referee.legReady(index, at: now), in: session)
         case .phase(.failed), .phase(.disconnected):

@@ -40,6 +40,12 @@ public struct DialRaceReferee: Sendable {
         return settle(at: now)
     }
 
+    /// A leg showing the pairing code wins at once: pairing ends only when the person confirms, so waiting for ready buffered the code unseen while the Mac held its one prompt for it, and the other leg was then refused as another pairing.
+    public mutating func legIsPairing(_ leg: Int) -> Verdict {
+        guard winner == nil else { return .keepWaiting }
+        return decide(leg)
+    }
+
     public mutating func legFailed(_ leg: Int, at now: TimeInterval, dialQueued: Bool) -> Verdict {
         guard winner == nil else { return .keepWaiting }
         legs[leg].failed = true

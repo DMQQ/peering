@@ -11,6 +11,14 @@ import Testing
         #expect(!referee.winnerFallsBackToControlVideo)
     }
 
+    @Test func aLegShowingThePairingCodeWinsWithoutWaitingForReady() {
+        var referee = DialRaceReferee()
+        let lan = referee.addLeg(.lan)
+        let relay = referee.addLeg(.relay)
+        #expect(referee.legIsPairing(lan) == .win(leg: lan))
+        #expect(referee.legFailed(relay, at: 0.5, dialQueued: false) == .keepWaiting)
+    }
+
     @Test func aRelayReadyFirstWaitsOutTheGraceAndWinsIfTheLANStillHasNotAnswered() {
         var referee = DialRaceReferee()
         referee.addLeg(.lan)
