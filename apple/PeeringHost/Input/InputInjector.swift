@@ -221,7 +221,7 @@ final class InputInjector: @unchecked Sendable {
              .setVideoEnabled, .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails, .watchSourceThumbnails,
              .setPrivacyMode, .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow:
+             .performWindowAction, .openNewWindow, .quitApplication:
             // Handled upstream, in the host's own routing, before this method is called.
             break
         }

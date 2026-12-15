@@ -55,8 +55,37 @@ extension SessionSurface {
         }
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
         .disabled(isLaunching && !isOnScreen)
+        .contextMenu { dockAppMenu(app) }
         .accessibilityLabel(app.title)
         .accessibilityValue(app.isRunning ? Text("Open") : Text(verbatim: ""))
+    }
+
+    /// Minimise and Close act on all of the app's windows, as an app's menu in the Mac's Dock does.
+    @ViewBuilder
+    private func dockAppMenu(_ app: DockApp) -> some View {
+        let windowIDs = (model.catalog?.windows ?? []).compactMap { window -> UInt32? in
+            guard window.bundleIdentifier == app.bundleIdentifier, case .window(let id) = window.source else { return nil }
+            return id
+        }
+        Button(String(localized: "New window"), systemImage: "plus.rectangle.on.rectangle") {
+            model.send(.openNewWindow(bundleIdentifier: app.bundleIdentifier))
+        }
+        Button(String(localized: "Open"), systemImage: "arrow.up.forward.app") {
+            model.openApplication(app.bundleIdentifier)
+        }
+        if !windowIDs.isEmpty {
+            Button(String(localized: "Minimise"), systemImage: "minus.rectangle") {
+                for id in windowIDs { model.send(.performWindowAction(windowID: id, action: .minimize)) }
+            }
+            Button(String(localized: "Close"), systemImage: "xmark.rectangle", role: .destructive) {
+                for id in windowIDs { model.closeWindow(id) }
+            }
+        }
+        if app.isRunning, model.activeSession?.wire?.serverHello?.quitsApplications == true {
+            Button(String(localized: "Kill App"), systemImage: "xmark.octagon", role: .destructive) {
+                model.send(.quitApplication(bundleIdentifier: app.bundleIdentifier))
+            }
+        }
     }
 }
 
@@ -87,7 +116,15 @@ extension SessionSurface {
     @ViewBuilder
     func dockAppCellView(_ cell: DockAppCell) -> some View {
         switch cell {
-        case .apps: sourcesButton
+        case .apps:
+            // The Mac's Dock line between its apps and what follows them.
+            sourcesButton.overlay(alignment: .leading) {
+                Capsule()
+                    .fill(.white.opacity(0.16))
+                    .frame(width: 1, height: 26)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
         case .keyboard: keysButton
         case .app(let app): dockAppButton(app)
         }

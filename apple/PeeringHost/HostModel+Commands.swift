@@ -69,6 +69,8 @@ extension HostModel {
             Task { @MainActor [weak model] in model?.performWindowAction(action, windowID: windowID) }
         case .openNewWindow(let bundleIdentifier):
             Task { @MainActor [weak model] in model?.openNewWindow(bundleIdentifier: bundleIdentifier) }
+        case .quitApplication(let bundleIdentifier):
+            Task { @MainActor [weak model] in model?.forceQuitApplication(bundleIdentifier: bundleIdentifier) }
         case .switchToSpace(let display, let index):
             Task { @MainActor [weak model] in
                 guard let model else { return }

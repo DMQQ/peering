@@ -149,6 +149,7 @@ extension HostSession {
             supportsStreams: streams != nil ? true : nil,
             answersPathPings: true,
             acceptsClientCandidates: true,
+            quitsApplications: true,
             hostAppVersion: build.appVersion,
             hostAppBuild: build.appBuild,
             hostSystemVersion: build.systemVersion

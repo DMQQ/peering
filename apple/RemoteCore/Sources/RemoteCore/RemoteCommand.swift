@@ -134,6 +134,8 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
     case renameVirtualDisplay(displayID: UInt32, name: String)
     case performWindowAction(windowID: UInt32, action: WindowAction)
     case openNewWindow(bundleIdentifier: String)
+    /// Force-quits every copy of the app, as the Mac's Dock does. Sent only to a host that set ``ServerHello/quitsApplications``: an older one cannot decode it.
+    case quitApplication(bundleIdentifier: String)
 
     public var coalescing: Coalescing {
         switch self {
@@ -146,7 +148,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .setVideoEnabled, .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails,
              .watchSourceThumbnails, .setPrivacyMode, .lockScreen, .requestClipboard, .pushClipboard,
              .pushClipboardImage, .addVirtualDisplay, .removeVirtualDisplay,
-             .renameVirtualDisplay, .performWindowAction, .openNewWindow:
+             .renameVirtualDisplay, .performWindowAction, .openNewWindow, .quitApplication:
             return .none
         }
     }
@@ -174,7 +176,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails, .watchSourceThumbnails,
              .setPrivacyMode, .lockScreen, .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow:
+             .performWindowAction, .openNewWindow, .quitApplication:
             return false
         }
     }
@@ -190,7 +192,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .refreshSourceThumbnails, .watchSourceThumbnails, .setPrivacyMode, .lockScreen,
              .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow:
+             .performWindowAction, .openNewWindow, .quitApplication:
             return false
         }
     }
