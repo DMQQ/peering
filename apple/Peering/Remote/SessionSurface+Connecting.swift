@@ -50,6 +50,8 @@ extension SessionSurface {
                     """)
             }
         case .failed, .confirming:
+            // A failed attempt that is being retried is the same wait: ending the sequence here handed the screen to the list's own connect animation halfway through.
+            if showsConnectingSequence, model.isBeingPutBack || model.isDialling { break }
             model.connectingCover.isReturningFromBackground = false
             showsConnectingSequence = false
             framesAtSequenceStart = nil
@@ -70,7 +72,7 @@ extension SessionSurface {
         guard showsConnectingSequence else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(700))
-            guard !wantsRestoreSequence, model.phase != .ready, showsConnectingSequence else { return }
+            guard !wantsRestoreSequence, !model.phase.holdsSession, !model.isBeingPutBack, showsConnectingSequence else { return }
             showsConnectingSequence = false
             framesAtSequenceStart = nil
         }

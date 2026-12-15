@@ -2,13 +2,19 @@ import SwiftUI
 
 /// A page's large title, the first thing in its scroll content so it moves with the page and the bar above takes over as it leaves. With `up`, a way to the folder above sits beside it.
 struct HubLargeTitle: View {
+    /// The folder above, named for the accessibility label, and what going there does.
+    struct Up {
+        let title: String
+        let action: () -> Void
+    }
+
     let text: String
-    var up: (() -> Void)?
+    var up: Up?
 
     var body: some View {
         HStack(spacing: 12) {
             if let up {
-                Button(action: up) {
+                Button(action: up.action) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(ColorPalette.ink)
@@ -16,7 +22,7 @@ struct HubLargeTitle: View {
                         .glassSurface(in: Circle(), interactive: true)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Up one folder")
+                .accessibilityLabel("Back to \(up.title)")
             }
             Text(verbatim: text)
                 .font(DisplayFont.display(34))
@@ -38,10 +44,16 @@ struct HubBarBackdrop: View {
     let offset: CGFloat
 
     var body: some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-            .frame(height: 118)
+        // The bottom edge's recipe turned over. The material's dark variant is pinned: left to the environment it rendered light grey.
+        ZStack {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+                .opacity(0.5)
+            LinearGradient(colors: [ColorPalette.backdrop.opacity(0.9), .clear], startPoint: .top, endPoint: .bottom)
+        }
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+        .frame(height: 118)
             .opacity(HubBarBackdrop.blur(forOffset: offset))
             .ignoresSafeArea()
             .allowsHitTesting(false)

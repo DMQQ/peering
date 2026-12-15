@@ -80,7 +80,7 @@ struct FileBrowserPanel: View {
 
     /// The folder's name as the page's large title, scrolling with the list, for a browser drawn as a hub tab.
     var largeTitle: String?
-    var goUp: (() -> Void)?
+    var goUp: HubLargeTitle.Up?
     var scrollOffset: Binding<CGFloat>?
 
     /// The Mac blocks inside the listing call while macOS shows a Files-and-Folders prompt, so a permission question and a slow disk look the same. There is no API to detect the prompt, so this is a delayed guess.
@@ -231,10 +231,10 @@ struct FileBrowserPanel: View {
             return true
         }
         // Keyed to the wait itself, including one that ends in failure, which has its own message and should not be talked over.
-        .task(id: isLoading) {
+        .task(id: isLoading || directory == nil) {
             waitingLongEnough = false
             showsReading = false
-            guard isLoading else { return }
+            guard isLoading || directory == nil else { return }
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
             showsReading = true

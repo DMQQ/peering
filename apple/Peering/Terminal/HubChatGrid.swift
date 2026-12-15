@@ -27,25 +27,42 @@ struct HubChatGrid: View {
     }
 
     private func face(_ card: AgentCardDigest, targeted: Bool) -> some View {
-        let session = model.agentSessions.first { $0.id == card.id }
-        return HubTile(id: card.id, title: card.title, waitsOnYou: card.state == .awaitingApproval, isTargeted: targeted) {
-            if let session, !session.transcript.isEmpty {
-                AgentChatMiniature(session: session)
-            } else {
-                HubChatDigestFace(card: card)
-            }
+        HubTile(id: card.id, title: card.title, waitsOnYou: card.state == .awaitingApproval, isTargeted: targeted) {
+            faceContent(card)
         } mark: {
             AgentSessionStateMark(state: card.state)
         }
     }
 
+    private func faceContent(_ card: AgentCardDigest) -> some View {
+        Group {
+            if let session = model.agentSessions.first(where: { $0.id == card.id }), !session.transcript.isEmpty {
+                AgentChatMiniature(session: session)
+            } else {
+                HubChatDigestFace(card: card)
+            }
+        }
+    }
+
+    /// What follows the finger. The tile's glass does not render in a drag's snapshot, which left a clear rectangle with a title, so the card is drawn solid.
+    private func dragPreview(_ card: AgentCardDigest) -> some View {
+        VStack(spacing: 8) {
+            faceContent(card)
+                .frame(width: 170, height: 230)
+                .background(Color(white: 0.16))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Text(verbatim: card.title)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+        }
+        .frame(width: 170)
+    }
+
     private func tile(_ card: AgentCardDigest) -> some View {
         Button { open(card) } label: { face(card, targeted: dropTarget == card.id) }
         .buttonStyle(RailButtonStyle(scale: 0.97))
-        // The whole card under the finger, not just its text: the tile drawn again at its own width.
-        .draggable(card.id.uuidString) {
-            face(card, targeted: false).frame(width: 170)
-        }
+        .draggable(card.id.uuidString) { dragPreview(card) }
         .dropDestination(for: String.self) { items, _ in
             guard let moved = items.first.flatMap(UUID.init(uuidString:)) else { return false }
             withAnimation(.spring(duration: 0.32, bounce: 0)) {

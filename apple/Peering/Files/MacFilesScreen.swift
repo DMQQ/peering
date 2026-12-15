@@ -47,7 +47,8 @@ struct MacFilesScreen: View {
         }
         .pageBackdrop(isPushed: path != nil)
         .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close, destinationAction: destinationAction))
-        .onAppear {
+        // Keyed to the connection as well: a page built before the Mac was ready asked for nothing, and nothing else would ever ask, which left the tab blank.
+        .task(id: model.browserID) {
             guard let id = model.browserID else { return }
             // The scope first: the Mac keeps one only for the connection that made it, and the listing that follows travels after it on the same connection.
             model.openFileScope()
@@ -231,9 +232,10 @@ private struct PushedFolderChrome: ViewModifier {
 
 extension MacFilesScreen {
     /// The folder above the one on screen, or nil at the home folder, which has nothing above it to offer.
-    fileprivate func upAction(_ id: UUID) -> (() -> Void)? {
+    fileprivate func upAction(_ id: UUID) -> HubLargeTitle.Up? {
         guard let path = shownPath, path.hasPrefix("/"), path != "/", path != floor else { return nil }
-        let up = (path as NSString).deletingLastPathComponent
-        return { navigate(to: up.isEmpty ? "/" : up, in: id) }
+        let parent = (path as NSString).deletingLastPathComponent
+        let target = parent.isEmpty ? "/" : parent
+        return HubLargeTitle.Up(title: FolderTopBar.title(of: target, floor: floor)) { navigate(to: target, in: id) }
     }
 }
