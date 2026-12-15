@@ -35,7 +35,6 @@ extension HostStatusView {
         .padding(.vertical, 12)
     }
 
-    /// Only a panel refreshing faster than 60 Hz has anything to give; doubling the rate doubles encode and send.
     var frameRateRow: some View {
         HStack(spacing: 12) {
             Image(systemName: "speedometer")
@@ -46,7 +45,7 @@ extension HostStatusView {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Frame rate")
                     .font(.subheadline.weight(.medium))
-                Text("30 fps saves bandwidth and battery. 60 fps is the standard. 120 fps only gains anything on a ProMotion display and doubles what must be sent. Applies when the next stream starts.")
+                Text("30 fps saves bandwidth and battery. 60 fps is the standard. Applies when the next stream starts.")
                     .hostCaption()
             }
 

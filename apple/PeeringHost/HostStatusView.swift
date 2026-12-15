@@ -241,7 +241,6 @@ extension CaptureFrameRate {
         switch self {
         case .thirty: return String(localized: "30 fps")
         case .sixty: return String(localized: "60 fps")
-        case .oneTwenty: return String(localized: "120 fps")
         }
     }
 }

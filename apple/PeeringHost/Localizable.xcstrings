@@ -10984,68 +10984,65 @@
     "30 fps" : {
       "shouldTranslate" : false
     },
-    "30 fps saves bandwidth and battery. 60 fps is the standard. 120 fps only gains anything on a ProMotion display and doubles what must be sent. Applies when the next stream starts." : {
+    "30 fps saves bandwidth and battery. 60 fps is the standard. Applies when the next stream starts." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 fps spart Bandbreite und Akku. 60 fps ist der Standard. 120 fps bringt nur auf einem ProMotion-Display etwas und verdoppelt, was gesendet werden muss. Gilt beim Start des nächsten Streams."
+            "value" : "30 fps spart Bandbreite und Akku. 60 fps ist der Standard. Gilt beim Start des nächsten Streams."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 fps ahorra ancho de banda y batería. 60 fps es lo estándar. 120 fps solo aporta algo en una pantalla ProMotion y duplica lo que hay que enviar. Se aplica al iniciar la siguiente transmisión."
+            "value" : "30 fps ahorra ancho de banda y batería. 60 fps es lo estándar. Se aplica al iniciar la siguiente transmisión."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 i/s économise la bande passante et la batterie. 60 i/s est le standard. 120 i/s n'apporte quelque chose que sur un écran ProMotion et double ce qu'il faut envoyer. S'applique au démarrage du prochain flux."
+            "value" : "30 i/s économise la bande passante et la batterie. 60 i/s est le standard. S'applique au démarrage du prochain flux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 fps risparmia banda e batteria. 60 fps è lo standard. 120 fps ha senso solo su un display ProMotion e raddoppia ciò che va inviato. Si applica all'avvio del prossimo streaming."
+            "value" : "30 fps risparmia banda e batteria. 60 fps è lo standard. Si applica all'avvio del prossimo streaming."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 fpsは帯域とバッテリーを節約します。60 fpsが標準です。120 fpsはProMotionディスプレイでしか効果がなく、送るデータが倍になります。次のストリーム開始時に反映されます。"
+            "value" : "30 fpsは帯域とバッテリーを節約します。60 fpsが標準です。次のストリーム開始時に反映されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30fps는 대역폭과 배터리를 절약합니다. 60fps가 표준입니다. 120fps는 ProMotion 디스플레이에서만 의미가 있고 보내야 할 양이 두 배가 됩니다. 다음 스트림이 시작될 때 적용됩니다."
+            "value" : "30fps는 대역폭과 배터리를 절약합니다. 60fps가 표준입니다. 다음 스트림이 시작될 때 적용됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 fps economiza banda e bateria. 60 fps é o padrão. 120 fps só traz algo em uma tela ProMotion e dobra o que precisa ser enviado. Vale quando a próxima transmissão começa."
+            "value" : "30 fps economiza banda e bateria. 60 fps é o padrão. Vale quando a próxima transmissão começa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 к/с экономит трафик и батарею. 60 к/с это стандарт. 120 к/с даёт что-то только на дисплее ProMotion и удваивает то, что нужно отправлять. Применяется при запуске следующего потока."
+            "value" : "30 к/с экономит трафик и батарею. 60 к/с это стандарт. Применяется при запуске следующего потока."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 fps 节省带宽和电量。60 fps 是标准。120 fps 仅在 ProMotion 显示器上有意义，并且需要发送的数据翻倍。在下一次串流开始时生效。"
+            "value" : "30 fps 节省带宽和电量。60 fps 是标准。在下一次串流开始时生效。"
           }
         }
       }
     },
     "60 fps" : {
-      "shouldTranslate" : false
-    },
-    "120 fps" : {
       "shouldTranslate" : false
     },
     "A device is connected" : {
