@@ -5,7 +5,9 @@ import SwiftUI
 extension AgentChatScreen {
     /// The hub's Chats list: stopped chats sit in History there, so they get no tab either. The open one always keeps its tab.
     var tabbedSessions: [RemoteAgentSession] {
-        model.agentSessions.filter { $0.id == currentID || !AgentPause.isPaused($0.transcript) }
+        let open = model.agentSessions.filter { $0.id == currentID || !AgentPause.isPaused($0.transcript) }
+        let byID = Dictionary(open.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return AgentTabOrder.applied(tabOrder, to: open.map(\.id)).compactMap { byID[$0] }
     }
 
     func beginRename(_ session: RemoteAgentSession) {
@@ -33,23 +35,17 @@ extension AgentChatScreen {
         .accessibilityLabel(Text("\(tabbedSessions.count) chats open"))
     }
 
-    /// Without the cover's own slide: the cards do the moving, and a slide under them was the bar and the chat shuffling.
-    func setSwitcher(_ shown: Bool) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) { showsSwitcher = shown }
-    }
+    func setSwitcher(_ shown: Bool) { showsSwitcher = shown }
 
     func openSwitcher() {
         guard tabbedSessions.count > 1 else { return }
-        ChatSnapshots.shared.capture(currentID, keeping: Set(tabbedSessions.map(\.id)))
         setSwitcher(true)
     }
 
     var switcher: some View {
-        let ids = Set(tabbedSessions.map(\.id))
+        let cards = Dictionary(model.agentCards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return AgentChatSwitcher(
-            cards: model.agentCards.filter { ids.contains($0.id) },
+            entries: tabbedSessions.compactMap { session in cards[session.id].map { AgentChatSwitcher.Entry(card: $0, session: session) } },
             current: currentID,
             select: { id in
                 currentID = id
@@ -61,9 +57,23 @@ extension AgentChatScreen {
                     beginRename(session)
                 }
             },
-            close: { id in pendingClose = tabbedSessions.first { $0.id == id } },
+            // The confirmation lives on this screen, beneath the grid's window, so the grid goes first.
+            close: { id in
+                setSwitcher(false)
+                pendingClose = tabbedSessions.first { $0.id == id }
+            },
+            move: { moved, target in
+                tabOrder = AgentTabOrder.moving(moved, onto: target, in: tabbedSessions.map(\.id))
+                AgentTabOrderStore.save(tabOrder)
+                reopenSwitcher()
+            },
             done: { setSwitcher(false) }
         )
-        .transition(.opacity)
+    }
+
+    /// The grid is built once when its window opens, so a new order is shown by opening it again.
+    private func reopenSwitcher() {
+        AgentSwitcherWindow.shared.hide()
+        AgentSwitcherWindow.shared.show(AnyView(switcher))
     }
 }
