@@ -24,7 +24,14 @@ struct HistoryFolderSheet: View {
                 }
                 .padding(16)
             }
-                .navigationTitle("History")
+            .background(ColorPalette.backdrop)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                HistorySearchField(text: $query)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .reviewBottomBackdrop()
+            }
+            .navigationTitle("History")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
