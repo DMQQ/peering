@@ -12,7 +12,7 @@ struct ApprovalsWidget: Widget {
         }
         .configurationDisplayName("Waiting on you")
         .description("The agent chats that are asking for an answer.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -45,7 +45,8 @@ struct ApprovalsView: View {
         switch family {
         case .accessoryInline: inline
         case .accessoryRectangular: rectangular
-        case .systemMedium: medium
+        case .systemMedium: list(limit: 2, showsActivity: false)
+        case .systemLarge: list(limit: 4, showsActivity: true)
         default: small
         }
     }
@@ -67,37 +68,64 @@ struct ApprovalsView: View {
     }
 
     private var small: some View {
-        WidgetSmall {
-            WidgetHero(
-                figure: "\(entry.waiting.count)",
-                figureSize: 44,
-                detail: entry.waiting.first?.title ?? String(localized: "Nothing waiting")
-            )
-            .privacySensitive()
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                WidgetDot(color: WidgetStyle.stateOnDark)
+                Text(summary)
+                    .font(WidgetStyle.heading)
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+            }
+            if let top = entry.waiting.first {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(top.title)
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                    if let activity = top.activity, !activity.isEmpty {
+                        Text(activity)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white.opacity(0.65))
+                            .lineLimit(2)
+                    }
+                }
+                .privacySensitive()
+                Spacer(minLength: 0)
+                WidgetActionLabel(title: String(localized: "Answer"), systemImage: "arrow.up.right")
+            } else {
+                Spacer(minLength: 0)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(entry.waiting.first?.url)
     }
 
-    private var medium: some View {
-        WidgetSplit {
-            WidgetHero(
-                figure: "\(entry.waiting.count)",
-                figureSize: 44,
-                detail: entry.waiting.isEmpty ? String(localized: "Nothing waiting") : String(localized: "Waiting on you")
-            )
-        } rows: {
+    private func list(limit: Int, showsActivity: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                WidgetDot(color: WidgetStyle.stateOnDark)
+                Text(summary)
+                    .font(WidgetStyle.heading)
+                    .foregroundStyle(.white.opacity(0.6))
+                Spacer(minLength: 0)
+            }
             if entry.waiting.isEmpty {
                 Text("Questions from your agents show up here.")
                     .font(WidgetStyle.detail)
                     .foregroundStyle(.white.opacity(0.55))
             } else {
-                ForEach(entry.waiting.prefix(2)) { chat in
-                    Link(destination: chat.url) {
-                        WidgetRow(title: chat.title, subtitle: chat.folder, dot: WidgetStyle.stateOnDark, isPrivate: true)
-                    }
+                ForEach(entry.waiting.prefix(limit)) { chat in
+                    WaitingChatRow(chat: chat, macName: waitingChatMacName(chat), showsActivity: showsActivity)
+                }
+                if entry.waiting.count > limit {
+                    Text(verbatim: "+\(entry.waiting.count - limit)")
+                        .font(WidgetStyle.detail)
+                        .foregroundStyle(.white.opacity(0.5))
                 }
             }
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var summary: String {

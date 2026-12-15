@@ -99,6 +99,7 @@ MainActor.assumeIsolated {
     let none = ApprovalsEntry(date: now, waiting: [])
     render("approvals-small", Size.small, background: WidgetBackdrop(), content: ApprovalsView(entry: waiting, family: .systemSmall))
     render("approvals-medium", Size.medium, background: WidgetBackdrop(), content: ApprovalsView(entry: waiting, family: .systemMedium))
+    render("approvals-large", Size.large, background: WidgetBackdrop(), content: ApprovalsView(entry: waiting, family: .systemLarge))
     render("approvals-small-none", Size.small, background: WidgetBackdrop(), content: ApprovalsView(entry: none, family: .systemSmall))
 
     let routines = RoutinesEntry(date: now, routines: [
