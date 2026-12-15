@@ -29,6 +29,7 @@ extension TerminalHubScreen {
         MorphingGlassCard(
             isOpen: $asksToDisconnect,
             anchor: .bottomLeading,
+            cardRadius: 40,
             accessibilityLabel: String(localized: "Disconnect")
         ) {
             Image(systemName: "power")
@@ -46,18 +47,27 @@ extension TerminalHubScreen {
                 .font(.system(size: 20, weight: .regular))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { model.disconnect() } label: {
-                Text("Disconnect")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.43))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .background(.white.opacity(0.12), in: Capsule())
-            }
-            .buttonStyle(.plain)
+            disconnectAction
         }
-        .padding(18)
-        .frame(width: 270, alignment: .leading)
+        .padding(26)
+        .frame(width: 300, alignment: .leading)
+    }
+
+    /// The system's own glass button where there is one, so the pill has the refraction of the one in Photos.
+    @ViewBuilder
+    private var disconnectAction: some View {
+        let label = Text("Disconnect")
+            .font(.system(size: 18, weight: .medium))
+            .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.43))
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+        if #available(iOS 26.0, *) {
+            Button { model.disconnect() } label: { label }
+                .buttonStyle(.glass)
+        } else {
+            Button { model.disconnect() } label: { label.background(.white.opacity(0.12), in: Capsule()) }
+                .buttonStyle(.plain)
+        }
     }
 
     /// Dims the page behind an open card, under the bar so the card that grows out of it stays clear. A tap on it closes the card.
