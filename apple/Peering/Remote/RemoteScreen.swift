@@ -14,6 +14,7 @@ struct RemoteScreen: View {
     /// False until the stack's root has been on screen for a turn: a route pushed before that reaches SwiftUI ahead of the `navigationDestination`, which answers with a yellow triangle over black.
     @State var stackIsReady = false
     @State var watching: ChatWatch?
+    @Namespace private var chatZoom
 
     var body: some View {
         NavigationStack(path: pushedRoute) {
@@ -37,6 +38,7 @@ struct RemoteScreen: View {
                     }
                 }
         }
+        .environment(\.chatZoomNamespace, chatZoom)
         // On the stack's owner and not on a page: a page's handlers run again each time a pop reveals it.
         .onChange(of: model.phase) { _, phase in
             if phase == .ready { resolveSessionMode() }

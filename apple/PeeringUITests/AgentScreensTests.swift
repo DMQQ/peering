@@ -128,8 +128,10 @@ final class AgentScreensTests: XCTestCase {
         XCTAssertTrue(switcher.waitForExistence(timeout: 10), "No chat count button in the header:\n\(app.debugDescription)")
         switcher.tap()
         XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 5), "The switcher did not open:\n\(app.debugDescription)")
-        app.buttons["Done"].tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS 'api'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "No card for the api chat:\n\(app.debugDescription)")
+        card.tap()
         XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Chats"].waitForNonExistence(timeout: 5), "The switcher stayed over the chat:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Chats"].waitForNonExistence(timeout: 5), "The grid stayed over the chat:\n\(app.debugDescription)")
     }
 }

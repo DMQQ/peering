@@ -6,9 +6,12 @@ import UniformTypeIdentifiers
 
 struct AgentChatScreen: View {
     @State var currentID: UUID
+    /// Goes back to the Chats grid, or shows it when this chat was opened without one beneath.
+    let showChats: () -> Void
 
-    init(sessionID: UUID) {
+    init(sessionID: UUID, showChats: @escaping () -> Void) {
         _currentID = State(initialValue: sessionID)
+        self.showChats = showChats
     }
 
     @Environment(SessionModel.self) var model
@@ -39,9 +42,6 @@ struct AgentChatScreen: View {
     @State var showsPreview = false
     @State var showsChanges = false
     @State var showsSpendingCap = false
-    @State var showsSwitcher = false
-    @State var tabOrder = AgentTabOrderStore.load()
-    @State var fadesSwitcherOut = false
 
     var session: RemoteAgentSession? {
         model.agentSessions.first { $0.id == currentID }
@@ -67,9 +67,9 @@ struct AgentChatScreen: View {
         .navigationTitle(session?.title ?? String(localized: "Chat"))
         .navigationBarTitleDisplayMode(.inline)
         .chatBarBackground()
-        .onChange(of: showsSwitcher) { _, shown in syncSwitcherWindow(shown) }
+        .chatZoomDestination(id: currentID)
         // Pinching the chat in opens the tab grid, as pinching a page in does in a browser.
-        .simultaneousGesture(MagnifyGesture().onEnded { if $0.magnification < 0.75 { openSwitcher() } })
+        .simultaneousGesture(MagnifyGesture().onEnded { if $0.magnification < 0.75, openChatCount > 1 { showChats() } })
         .sheet(isPresented: $showsUsage) { AgentUsageSheet(sessionID: currentID).formSheetBackground() }
         .sheet(isPresented: $showsPreview) { AgentPreviewSheet().formSheetBackground() }
         .sheet(isPresented: $showsChanges) { AgentChangesScreen(sessionID: currentID).formSheetBackground() }
@@ -91,7 +91,7 @@ struct AgentChatScreen: View {
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if tabbedSessions.count > 1 { switcherButton }
+                if openChatCount > 1 { switcherButton }
                 if let session { moreMenu(session) }
             }
             // No keyboard accessory bar: with the composer on the bottom safe-area inset the bar's height is counted twice and the field floats a row too high.
@@ -105,10 +105,9 @@ struct AgentChatScreen: View {
             ),
             onEnd: {
                 guard let session = pendingClose else { return }
-                let remaining = tabbedSessions.map(\.id).filter { $0 != session.id }
+                let remaining = model.agentSessions.map(\.id).filter { $0 != session.id }
                 model.endAgentSession(session.id)
                 pendingClose = nil
-                // Closing another tab leaves this chat open; closing this one moves to a tab still running.
                 guard session.id == currentID else { return }
                 if let next = remaining.first { currentID = next } else { dismiss() }
             }
@@ -255,7 +254,7 @@ struct AgentChatScreen: View {
             bottomBar(session)
                 // Swiping the composer up opens the tab grid, where a browser's toolbar opens its tabs.
                 .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
-                    if drag.translation.height < -70, abs(drag.translation.width) < 50 { openSwitcher() }
+                    if drag.translation.height < -70, abs(drag.translation.width) < 50, openChatCount > 1 { showChats() }
                 })
         }
         .chatScrollEdges()
