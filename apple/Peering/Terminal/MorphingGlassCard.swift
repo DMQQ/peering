@@ -35,8 +35,16 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             .overlay(alignment: alignment) { bubble }
             .zIndex(isOpen ? 1 : 0)
             .onChange(of: isOpen) { _, open in
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: open ? 0.4 : 0.3)) { widthIsOpen = open }
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: open ? 0.52 : 0.34).delay(open ? 0.04 : 0)) { heightIsOpen = open }
+                if open {
+                    withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.4)) { widthIsOpen = true }
+                    withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.52).delay(0.04)) { heightIsOpen = true }
+                } else {
+                    // Both together and symmetric: the contents are gone by the time the glass is half its size, and it settles into the button without a trailing edge.
+                    withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.38)) {
+                        widthIsOpen = false
+                        heightIsOpen = false
+                    }
+                }
             }
     }
 
@@ -53,14 +61,14 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             .allowsHitTesting(!isOpen)
             .accessibilityHidden(isOpen || !showsButton)
             .accessibilityLabel(accessibilityLabel)
-            .animation(.easeOut(duration: 0.1), value: isOpen)
+            .animation(isOpen ? .easeOut(duration: 0.1) : .easeIn(duration: 0.15).delay(0.22), value: isOpen)
             card
                 .fixedSize()
                 .scaleEffect(isOpen ? 1 : 0.7, anchor: anchor)
                 .opacity(isOpen ? 1 : 0)
                 .allowsHitTesting(isOpen)
                 .accessibilityHidden(!isOpen)
-                .animation(isOpen ? .timingCurve(0.25, 1, 0.4, 1, duration: 0.4).delay(0.1) : .easeOut(duration: 0.08), value: isOpen)
+                .animation(isOpen ? .timingCurve(0.25, 1, 0.4, 1, duration: 0.4).delay(0.1) : .easeIn(duration: 0.16), value: isOpen)
         }
         .frame(width: widthIsOpen ? cardSize.width : size, height: heightIsOpen ? cardSize.height : size, alignment: alignment)
         .clipShape(shape)
