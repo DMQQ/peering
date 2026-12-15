@@ -10,6 +10,8 @@ public enum PreferenceKeys {
     /// The picture's frame rate and received bitrate in the session pill. Off by default, for diagnosing.
     public static let showsVideoStatsInPill = "Peering.showsVideoStatsInPill"
     public static let opensKeyboardForTextFields = "Peering.opensKeyboardForTextFields"
+    /// Zoom the picture to the Mac's text caret while typing, and keep it in view. On by default.
+    public static let zoomsToTextFields = "Peering.zoomsToTextFields"
     /// Shortcuts picked for the Mac's frontmost app, by the on-device model where there is one. On by default.
     public static let suggestsActions = "Peering.suggestsActions"
     /// Set by both finishing and skipping the tour.

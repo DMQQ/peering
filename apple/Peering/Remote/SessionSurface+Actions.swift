@@ -33,6 +33,7 @@ extension SessionSurface {
     /// would leave the picture pinned off-centre for no reason the user can see.
     func zoomByNotch(_ notches: Int) {
         let step = Double(notches) * ScrollNotch.pixels * Double(Self.zoomPerPixel)
+        releaseCaretFollow()
         zoom = CanvasViewport.wheeled(zoom: zoom, step: step)
         // Re-clamped, not reset, see `onZoom`. The wheel is a finer control than a pinch and
         // makes the snap at the end of a zoom-out easier to produce, not harder.

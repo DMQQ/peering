@@ -3,13 +3,14 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The Mac's own Dock, then what else is running, as pages after the controls. Pages of the dock's width, like the rest of it.
+    /// The Mac's own Dock, then what else is running, as the dock's first pages. Pages of the dock's width, like the rest of it.
     func dockAppSheets(columns: Int) -> [DockSheet] {
         guard let catalog = model.catalog else { return [] }
         let rows = DockApplicationOrder.rows(
             dock: catalog.dockBundleIdentifiers ?? [],
             running: catalog.applications.map(DockAppSource.init),
             installed: catalog.installedApplications.map(DockAppSource.init),
+            runningBundles: Set(catalog.runningBundleIdentifiers ?? []),
             bundleIdentifier: \.bundleIdentifier
         )
         let apps = rows.compactMap { row -> DockApp? in

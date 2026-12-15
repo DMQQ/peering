@@ -12,6 +12,8 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
     public let spaceInfo: SpaceInfo?
     /// The bundle identifiers the Mac's Dock has pinned, in its order. Optional and additive: `nil` is a host from before this field, and an older client ignores the key.
     public let dockBundleIdentifiers: [String]?
+    /// Every regular app the Mac is running, window or not: `applications` lists only those with something on screen. Optional and additive, like the Dock.
+    public let runningBundleIdentifiers: [String]?
 
     public init(
         displays: [CaptureSourceDescriptor] = [],
@@ -19,7 +21,8 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
         windows: [CaptureSourceDescriptor] = [],
         installedApplications: [InstalledApplicationDescriptor] = [],
         spaceInfo: SpaceInfo? = nil,
-        dockBundleIdentifiers: [String]? = nil
+        dockBundleIdentifiers: [String]? = nil,
+        runningBundleIdentifiers: [String]? = nil
     ) {
         self.displays = displays
         self.applications = applications
@@ -27,6 +30,7 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
         self.installedApplications = Array(installedApplications.prefix(Self.maximumInstalledApplicationCount))
         self.spaceInfo = spaceInfo
         self.dockBundleIdentifiers = dockBundleIdentifiers
+        self.runningBundleIdentifiers = runningBundleIdentifiers
     }
 
     public var all: [CaptureSourceDescriptor] { displays + applications + windows }
@@ -43,7 +47,7 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case displays, applications, windows, installedApplications, spaceInfo, dockBundleIdentifiers
+        case displays, applications, windows, installedApplications, spaceInfo, dockBundleIdentifiers, runningBundleIdentifiers
     }
 
     public init(from decoder: any Decoder) throws {
@@ -57,5 +61,6 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
         ) ?? []).prefix(Self.maximumInstalledApplicationCount))
         spaceInfo = try values.decodeIfPresent(SpaceInfo.self, forKey: .spaceInfo)
         dockBundleIdentifiers = try values.decodeIfPresent([String].self, forKey: .dockBundleIdentifiers)
+        runningBundleIdentifiers = try values.decodeIfPresent([String].self, forKey: .runningBundleIdentifiers)
     }
 }

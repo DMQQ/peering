@@ -66,7 +66,8 @@ extension ScreenCaptureSourceResolver {
             windows: withPictures.filter { $0.kind == .window },
             installedApplications: offered,
             spaceInfo: spaceInfo,
-            dockBundleIdentifiers: Self.pinnedDockApplications()
+            dockBundleIdentifiers: Self.pinnedDockApplications(),
+            runningBundleIdentifiers: Self.runningRegularApplications()
         )
     }
 

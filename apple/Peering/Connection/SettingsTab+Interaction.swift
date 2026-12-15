@@ -98,6 +98,14 @@ extension SettingsTab {
 
         Controls.divider
 
+        Controls.toggle(
+            String(localized: "Zoom in on text fields"),
+            systemImage: "text.magnifyingglass",
+            isOn: $zoomsToTextFields
+        )
+
+        Controls.divider
+
         Controls.toggle(String(localized: "Suggested actions"), systemImage: "sparkles", isOn: $suggestsActions)
 
         Controls.divider

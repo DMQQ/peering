@@ -53,6 +53,7 @@ extension SessionSurface {
                 pan = result.pan
                 zoom = result.zoom
                 isPinchingPicture = true
+                releaseCaretFollow()
             },
             onPinchEnded: {
                 isPinchingPicture = false
@@ -60,6 +61,7 @@ extension SessionSurface {
             },
             onPanCanvas: { translation in
                 cancelTransition()
+                releaseCaretFollow()
                 let moved = CGSize(width: pan.width + translation.width, height: pan.height + translation.height)
                 // Clamped only once the fingers lift: near 1x the allowed range shrinks to nothing, and clamping mid-pinch snapped the picture to the centre under the fingers.
                 pan = isPinchingPicture ? moved : clampedPan(moved)

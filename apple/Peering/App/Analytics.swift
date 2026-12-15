@@ -208,7 +208,7 @@ nonisolated private final class SettingsObserver: NSObject {
     nonisolated(unsafe) static let shared = SettingsObserver()
     private static let keys = [
         PreferenceKeys.hidesPanelAfterSelect, PreferenceKeys.pipAutoStart, PreferenceKeys.opensKeyboardForTextFields,
-        PreferenceKeys.allowRelay, PreferenceKeys.requireBiometricUnlock, PreferenceKeys.hostAudioMuted,
+        PreferenceKeys.zoomsToTextFields, PreferenceKeys.allowRelay, PreferenceKeys.requireBiometricUnlock, PreferenceKeys.hostAudioMuted,
         PreferenceKeys.liveActivities, PreferenceKeys.keyboardMode, PreferenceKeys.streamQuality,
         PreferenceKeys.interactionMode, PreferenceKeys.scalesToFill, PreferenceKeys.pointerControl, PreferenceKeys.analyticsEnabled,
     ]

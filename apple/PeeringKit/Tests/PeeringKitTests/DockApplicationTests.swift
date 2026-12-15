@@ -35,4 +35,16 @@ import Testing
         let rows = DockApplicationOrder.rows(dock: [], running: ["a", "c"], installed: ["b"], bundleIdentifier: { $0 })
         #expect(rows.map(\.app) == ["a", "c"])
     }
+
+    @Test func anAppOpenWithoutAWindowStillCountsAsRunning() {
+        let rows = DockApplicationOrder.rows(
+            dock: ["b"],
+            running: ["a"],
+            installed: ["b", "c", "d"],
+            runningBundles: ["b", "c"],
+            bundleIdentifier: { $0 }
+        )
+        #expect(rows.map(\.app) == ["b", "a", "c"])
+        #expect(rows.map(\.isRunning) == [true, true, true])
+    }
 }

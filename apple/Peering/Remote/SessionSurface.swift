@@ -53,6 +53,7 @@ struct SessionSurface: View {
     @State var panFollowsKeyboard = false
     /// How far the picture is moved up for the open keyboard, given back when it closes.
     @State var keyboardLiftApplied: CGFloat = 0
+    @State var caretFollow: CaretFollowing?
     @Namespace var floatingSurface
     @State var statusBarExpanded = false
     @State var collapsedBarWidth: CGFloat = 0
@@ -176,7 +177,7 @@ struct SessionSurface: View {
         .onChange(of: keyboardBarTop) { _, top in
             if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
         }
-        .background(alignment: .bottomLeading) { hiddenTypingField }
+        .background(alignment: .bottomLeading) { hiddenTypingFieldWithCaretFollower }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showsKeyboardBar {
                 keyboardInputBar

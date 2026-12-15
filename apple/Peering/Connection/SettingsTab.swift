@@ -21,6 +21,7 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.hasSeenWelcome) var hasSeenWelcome = false
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
     @AppStorage(PreferenceKeys.opensKeyboardForTextFields) var opensKeyboardForTextFields = true
+    @AppStorage(PreferenceKeys.zoomsToTextFields) var zoomsToTextFields = true
     @AppStorage(PreferenceKeys.suggestsActions) var suggestsActions = true
     @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
     @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false

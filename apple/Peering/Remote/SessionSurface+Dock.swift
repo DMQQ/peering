@@ -133,7 +133,7 @@ extension SessionSurface {
         // offers is one swipe away rather than behind every other control.
         let appPages = dockAppSheets(columns: capacity)
         guard let profile = activeApplicationProfile, let first = controls.first else {
-            return controls + appPages
+            return appPages + controls
         }
         let actions = profile.actions.map { action in
             QuickAction(chord: action.title, label: action.label, accessibilityLabel: action.detail) {
@@ -148,7 +148,7 @@ extension SessionSurface {
                 applicationName: profile.name
             )
         }
-        return [first] + app + controls.dropFirst() + appPages
+        return appPages + [first] + app + controls.dropFirst()
     }
 
     @ViewBuilder

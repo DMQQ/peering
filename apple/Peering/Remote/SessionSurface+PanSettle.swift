@@ -2,16 +2,18 @@ import PeeringKit
 import SwiftUI
 
 extension SessionSurface {
-    private static let panSettleDuration: Double = 0.28
+    static let panSettleDuration: Double = 0.28
 
     /// Eases the picture back inside its allowed range after a pinch.
     func settlePanIntoRange() {
-        animatePan(to: clampedPan(pan))
+        animateViewport(to: PictureViewport(zoom: zoom, pan: clampedPan(pan)))
     }
 
     /// The picture moves up into the space above the keyboard bar while the keyboard is open, and back by the same amount when it closes.
     /// `coveredFrom` is where something other than the keyboard bar starts covering the picture, such as the trackpad sheet.
     func liftPictureForKeyboard(_ keyboardShown: Bool, coveredFrom: CGFloat? = nil) {
+        // Following the caret places the picture itself, and puts it back when the keyboard closes.
+        guard caretFollow == nil else { return }
         let visibleBottom = coveredFrom ?? keyboardBarTop
         let unliftedY = pan.height + keyboardLiftApplied
         guard keyboardShown else {
@@ -54,9 +56,9 @@ extension SessionSurface {
     /// Stepped by hand because the picture is placed by a layer transform, which `withAnimation` does not reach.
     /// The keyboard bar reports a new top on every frame of its slide, so each call replaces the running animation;
     /// several running at once fought over `pan` and made the picture flicker.
-    private func animatePan(to end: CGSize) {
+    func animateViewport(to end: PictureViewport, duration: Double = panSettleDuration) {
         panAnimation?.cancel()
-        let start = pan
+        let start = PictureViewport(zoom: zoom, pan: pan)
         guard start != end else { return }
         panAnimation = Task { @MainActor in
             let began = ContinuousClock.now
@@ -64,11 +66,12 @@ extension SessionSurface {
                 // A new pinch owns the picture again.
                 guard !isPinchingPicture else { return }
                 let elapsed = ContinuousClock.now - began
-                let progress = min(1, elapsed / .seconds(Self.panSettleDuration))
+                let progress = min(1, elapsed / .seconds(duration))
                 let eased = 1 - pow(1 - progress, 3)
+                if start.zoom != end.zoom { zoom = start.zoom + (end.zoom - start.zoom) * eased }
                 pan = CGSize(
-                    width: start.width + (end.width - start.width) * eased,
-                    height: start.height + (end.height - start.height) * eased
+                    width: start.pan.width + (end.pan.width - start.pan.width) * eased,
+                    height: start.pan.height + (end.pan.height - start.pan.height) * eased
                 )
                 if progress >= 1 { return }
                 try? await Task.sleep(for: .milliseconds(8))
