@@ -1,6 +1,7 @@
 import ApplicationServices
 import AppKit
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -45,7 +46,8 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             needsBaseline = true
             if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier { exposeTree(of: pid) }
             let timer = DispatchSource.makeTimerSource(queue: queue)
-            timer.schedule(deadline: .now(), repeating: .milliseconds(300), leeway: .milliseconds(50))
+            // Ten reads a second: the phone's picture glides after the caret, and at three it trailed the typing in visible steps.
+            timer.schedule(deadline: .now(), repeating: .milliseconds(100), leeway: .milliseconds(20))
             timer.setEventHandler { [weak self] in self?.poll() }
             timer.resume()
             self.timer = timer
@@ -201,26 +203,26 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             text: text,
             selectionLocation: selection.location,
             selectionLength: selection.length,
-            caret: isSecure ? nil : caret(of: element, selection: selection)
+            caret: isSecure ? nil : caret(of: element, selection: selection, text: text)
         )
         guard state != lastField else { return }
         lastField = state
         onField?(state)
     }
 
-    /// The middle of the insertion point's line, in the picture's normalized space. The field's own middle stands in only until the caret has been found once:
-    /// Chrome misses the caret's bounds on some reads while it lays out a keystroke, and falling back on those swung the phone's picture across the field and back.
-    private func caret(of element: AXUIElement, selection: CFRange) -> NormalizedPoint? {
+    /// The insertion point, halfway down its line, in the picture's normalized space. Once it has been measured in a field, a read that misses keeps the last one:
+    /// Chrome misses some while it lays out a keystroke, and a stand-in on those swung the phone's picture across the field and back.
+    private func caret(of element: AXUIElement, selection: CFRange, text: String?) -> NormalizedPoint? {
         guard let transform = transform?() else { return nil }
-        if let rect = Self.caretRect(of: element, selection: selection) {
-            lastExactCaret = Self.normalized(rect, by: transform)
+        if let point = Self.measuredCaret(of: element, selection: selection, text: text) {
+            lastExactCaret = Self.normalized(point, by: transform)
             return lastExactCaret
         }
         if let lastExactCaret {
             focusLog.debug("caret · bounds missed, kept the last")
             return lastExactCaret
         }
-        return Self.frameRect(of: element).flatMap { Self.normalized($0, by: transform) }
+        return Self.frameRect(of: element).flatMap { Self.normalized(CaretProbe.start(of: $0), by: transform) }
     }
 
     /// Chromium and Electron apps build their accessibility tree only for assistive software, so

@@ -2,7 +2,7 @@ import PeeringKit
 import SwiftUI
 
 extension SessionSurface {
-    static let panSettleDuration: Double = 0.28
+    private static let panSettleDuration: Double = 0.28
 
     /// Eases the picture back inside its allowed range after a pinch.
     func settlePanIntoRange() {
@@ -56,7 +56,7 @@ extension SessionSurface {
     /// Stepped by hand because the picture is placed by a layer transform, which `withAnimation` does not reach.
     /// The keyboard bar reports a new top on every frame of its slide, so each call replaces the running animation;
     /// several running at once fought over `pan` and made the picture flicker.
-    func animateViewport(to end: PictureViewport, duration: Double = panSettleDuration) {
+    func animateViewport(to end: PictureViewport) {
         panAnimation?.cancel()
         let start = PictureViewport(zoom: zoom, pan: pan)
         guard start != end else { return }
@@ -66,7 +66,7 @@ extension SessionSurface {
                 // A new pinch owns the picture again.
                 guard !isPinchingPicture else { return }
                 let elapsed = ContinuousClock.now - began
-                let progress = min(1, elapsed / .seconds(duration))
+                let progress = min(1, elapsed / .seconds(Self.panSettleDuration))
                 let eased = 1 - pow(1 - progress, 3)
                 if start.zoom != end.zoom { zoom = start.zoom + (end.zoom - start.zoom) * eased }
                 pan = CGSize(
