@@ -25,11 +25,6 @@ struct FileBrowserPanel: View {
     /// `var` rather than `let` for the default: a `let` with an initial value is not part of the memberwise initialiser.
     var waitingHint: String? = nil
 
-    /// For the folder upload, a run of hundreds of operations the user cannot see. A sentence rather than a bar: entries differ in size, so a count-filled bar would lie about how much is left.
-    var progress: String? = nil
-
-    /// Present while an upload is running: draws a stop button on the progress line.
-    var onCancelProgress: (() -> Void)? = nil
 
     var onOpen: (RemoteDirectoryEntry) -> Void
     var onNavigate: (String) -> Void
@@ -163,7 +158,6 @@ struct FileBrowserPanel: View {
                 } message: {
                     Text(pendingRename?.name ?? "")
                 }
-            if let progress { progressLine(progress) }
             // The list alone slides, inside its own clip: the search field below stays where it is.
             content
                 .refreshable { onReload() }

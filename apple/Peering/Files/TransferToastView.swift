@@ -1,0 +1,118 @@
+import SwiftUI
+import UIKit
+
+/// Progress of a transfer, over everything and with no way to swipe it off: a transfer ends when the app is suspended, so the person has to be told to stay.
+struct TransferToastView: View {
+    let model: SessionModel
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.clear
+            if let transfer = model.transferToast {
+                card(transfer)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(Motion.settle, value: model.transferToast)
+    }
+
+    private func card(_ transfer: TransferToastState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        return HStack(spacing: 12) {
+            ProgressView().controlSize(.small)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(transfer.text)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    // The count at the front and the name at the back both matter.
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text("Keep Peering open until this finishes.")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            Spacer(minLength: 0)
+            Button(String(localized: "Cancel")) { cancel(transfer) }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.8))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(ColorPalette.backdrop.opacity(0.97), in: shape)
+        .overlay(shape.strokeBorder(.white.opacity(0.14)))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { TransferToastWindow.toastFrame = $0 }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func cancel(_ transfer: TransferToastState) {
+        if transfer.isDownload {
+            model.cancelDownload(sessionID: transfer.sessionID)
+        } else {
+            model.cancelUpload(sessionID: transfer.sessionID)
+        }
+    }
+}
+
+/// Above sheets and full-screen covers, which a view overlay on the root would sit under. Only the card takes touches.
+@MainActor
+final class TransferToastWindow {
+    static let shared = TransferToastWindow()
+    static var toastFrame: CGRect = .zero
+
+    private var window: UIWindow?
+
+    func show(_ model: SessionModel) {
+        guard window == nil,
+              let scene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive })
+        else { return }
+        let window = ToastPassthroughWindow(windowScene: scene)
+        // Under the banner window, which carries answers the person must see.
+        window.windowLevel = .alert
+        window.backgroundColor = .clear
+        let host = UIHostingController(rootView: TransferToastView(model: model))
+        host.view.backgroundColor = .clear
+        window.rootViewController = host
+        window.isHidden = false
+        self.window = window
+    }
+
+    func hide() {
+        window?.isHidden = true
+        window = nil
+        Self.toastFrame = .zero
+    }
+}
+
+private final class ToastPassthroughWindow: UIWindow {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let frame = MainActor.assumeIsolated { TransferToastWindow.toastFrame }
+        guard frame.insetBy(dx: -6, dy: -6).contains(point) else { return nil }
+        return super.hitTest(point, with: event)
+    }
+}
+
+extension View {
+    /// Raises the toast window while a transfer runs and takes it down shortly after the last one ends, so the card has time to leave.
+    func showsTransferToast() -> some View { modifier(ShowsTransferToast()) }
+}
+
+private struct ShowsTransferToast: ViewModifier {
+    @Environment(SessionModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.onChange(of: model.transferToast != nil, initial: true) { _, running in
+            if running {
+                TransferToastWindow.shared.show(model)
+            } else {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    if model.transferToast == nil { TransferToastWindow.shared.hide() }
+                }
+            }
+        }
+    }
+}

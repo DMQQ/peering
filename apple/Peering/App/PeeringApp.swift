@@ -91,6 +91,7 @@ struct PeeringApp: App {
             }
                 .receivesFilesFromMac()
                 .sendsSharedFilesToMac()
+                .showsTransferToast()
                 .exposesSentCommandsToUITests()
                 .alert(router.confirmationTitle, isPresented: confirmingBinding) {
                     Button(router.confirmationButton, role: router.confirmationIsDestructive ? .destructive : nil) {

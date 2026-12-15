@@ -95,29 +95,6 @@ extension FileBrowserPanel {
         }
     }
 
-    func progressLine(_ text: String) -> some View {
-        HStack(spacing: 8) {
-            ProgressView().controlSize(.mini)
-            Text(text)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                // Truncated in the middle: the count at the front and the file name at the back both matter.
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer(minLength: 0)
-            if let onCancelProgress {
-                Button(action: onCancelProgress) {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                }
-                .accessibilityLabel(String(localized: "Cancel upload"))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(Color.white.opacity(0.04))
-        .overlay(alignment: .bottom) { hairline }
-    }
-
     func list(_ directory: RemoteDirectory) -> some View {
         // Filtered once for the whole list, not at each of its three uses.
         let entries = visible(directory)
