@@ -14,6 +14,8 @@ struct MacFilesScreen: View {
     let preview: (String) -> Void
     /// Choosing something to bring to this phone: a file opens its preview, which offers the download, and nothing on the Mac can be made, renamed, deleted or uploaded to.
     var picksToSave = false
+    /// Set when the sheet is choosing a destination: the top bar then carries this blue action in place of Done.
+    var destinationAction: DestinationAction?
 
     @Environment(SessionModel.self) var model
 
@@ -40,7 +42,7 @@ struct MacFilesScreen: View {
             }
         }
         .pageBackdrop(isPushed: path != nil)
-        .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close))
+        .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close, destinationAction: destinationAction))
         .onAppear {
             guard let id = model.browserID else { return }
             // The scope first: the Mac keeps one only for the connection that made it, and the listing that follows travels after it on the same connection.
@@ -171,6 +173,7 @@ private struct PushedFolderChrome: ViewModifier {
     let floor: String?
     let push: (String) -> Void
     let close: () -> Void
+    let destinationAction: DestinationAction?
 
     func body(content: Content) -> some View {
         if enabled {
@@ -198,7 +201,12 @@ private struct PushedFolderChrome: ViewModifier {
                 .pageToolbarBackground()
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(String(localized: "Done"), action: close)
+                        if let destinationAction {
+                            Button(destinationAction.title, action: destinationAction.perform)
+                                .sheetPrimaryAction(isAvailable: destinationAction.isAvailable)
+                        } else {
+                            Button(String(localized: "Done"), action: close)
+                        }
                     }
                 }
         } else {

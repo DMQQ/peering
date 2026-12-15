@@ -4,6 +4,7 @@ import SwiftUI
 struct MacFilePicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pages: [Page] = []
+    var destinationAction: DestinationAction?
 
     private enum Page: Hashable {
         case folder(String)
@@ -32,7 +33,8 @@ struct MacFilePicker: View {
             push: { go(to: $0) },
             close: { dismiss() },
             preview: { pages.append(.file($0)) },
-            picksToSave: true
+            picksToSave: true,
+            destinationAction: destinationAction
         )
     }
 

@@ -35,21 +35,33 @@ extension AgentChatScreen {
         .accessibilityLabel(Text("\(tabbedSessions.count) chats open"))
     }
 
-    func setSwitcher(_ shown: Bool) { showsSwitcher = shown }
+    func setSwitcher(_ shown: Bool, fading: Bool = false) {
+        fadesSwitcherOut = fading
+        showsSwitcher = shown
+    }
+
+    func syncSwitcherWindow(_ shown: Bool) {
+        if shown {
+            AgentSwitcherWindow.shared.show { AnyView(switcher(opening: $0)) }
+        } else {
+            AgentSwitcherWindow.shared.hide(fading: fadesSwitcherOut)
+        }
+    }
 
     func openSwitcher() {
         guard tabbedSessions.count > 1 else { return }
         setSwitcher(true)
     }
 
-    var switcher: some View {
+    func switcher(opening picture: UIImage?) -> AgentChatSwitcher {
         let cards = Dictionary(model.agentCards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return AgentChatSwitcher(
             entries: tabbedSessions.compactMap { session in cards[session.id].map { AgentChatSwitcher.Entry(card: $0, session: session) } },
             current: currentID,
+            openingPicture: picture,
             select: { id in
                 currentID = id
-                setSwitcher(false)
+                setSwitcher(false, fading: true)
             },
             rename: { id in
                 if let session = tabbedSessions.first(where: { $0.id == id }) {
@@ -62,18 +74,11 @@ extension AgentChatScreen {
                 setSwitcher(false)
                 pendingClose = tabbedSessions.first { $0.id == id }
             },
-            move: { moved, target in
-                tabOrder = AgentTabOrder.moving(moved, onto: target, in: tabbedSessions.map(\.id))
-                AgentTabOrderStore.save(tabOrder)
-                reopenSwitcher()
+            move: { order in
+                tabOrder = order
+                AgentTabOrderStore.save(order)
             },
-            done: { setSwitcher(false) }
+            done: { setSwitcher(false, fading: true) }
         )
-    }
-
-    /// The grid is built once when its window opens, so a new order is shown by opening it again.
-    private func reopenSwitcher() {
-        AgentSwitcherWindow.shared.hide()
-        AgentSwitcherWindow.shared.show(AnyView(switcher))
     }
 }

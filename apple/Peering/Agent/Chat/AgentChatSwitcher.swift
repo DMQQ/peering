@@ -12,16 +12,21 @@ struct AgentChatSwitcher: View {
 
     let entries: [Entry]
     let current: UUID
+    /// The chat as it stood on screen, so the open chat shrinks from exactly what was there, bars and all.
+    let openingPicture: UIImage?
     let select: (UUID) -> Void
     let rename: (UUID) -> Void
     let close: (UUID) -> Void
-    let move: (UUID, UUID) -> Void
+    let move: ([UUID]) -> Void
     let done: () -> Void
 
     @Namespace private var zoom
     /// The card filling the screen: the open chat's when this appears, shrunk into the grid at once, then whichever is chosen on its way out.
     @State private var expanded: UUID?
     @State private var dropTarget: UUID?
+    @State private var order: [UUID]
+    /// Held until the shrink has landed, then dissolved into the live miniature.
+    @State private var showsPicture: Bool
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
     private static let tileHeight: CGFloat = 250
@@ -29,22 +34,25 @@ struct AgentChatSwitcher: View {
     private static let screenCorner: CGFloat = 48
     private static let zoom = Animation.spring(duration: 0.32, bounce: 0)
 
-    init(entries: [Entry], current: UUID, select: @escaping (UUID) -> Void, rename: @escaping (UUID) -> Void, close: @escaping (UUID) -> Void, move: @escaping (UUID, UUID) -> Void, done: @escaping () -> Void) {
+    init(entries: [Entry], current: UUID, openingPicture: UIImage?, select: @escaping (UUID) -> Void, rename: @escaping (UUID) -> Void, close: @escaping (UUID) -> Void, move: @escaping ([UUID]) -> Void, done: @escaping () -> Void) {
         self.entries = entries
         self.current = current
+        self.openingPicture = openingPicture
         self.select = select
         self.rename = rename
         self.close = close
         self.move = move
         self.done = done
         _expanded = State(initialValue: current)
+        _order = State(initialValue: entries.map(\.id))
+        _showsPicture = State(initialValue: openingPicture != nil)
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(entries) { entry in
+                    ForEach(ordered) { entry in
                         if expanded == entry.id {
                             Color.clear.frame(height: Self.tileHeight)
                         } else {
@@ -61,20 +69,43 @@ struct AgentChatSwitcher: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { open(current) } }
             }
-            .toolbarVisibility(expanded == nil ? .automatic : .hidden, for: .navigationBar)
         }
-        .opacity(expanded == nil ? 1 : 0)
         .overlay {
             if let id = expanded, let entry = entries.first(where: { $0.id == id }) {
-                AgentChatMiniature(session: entry.session, topInset: Self.barsAbove, bottomInset: Self.barsBelow)
+                face(entry, full: true)
                     .clipShape(RoundedRectangle(cornerRadius: Self.screenCorner, style: .continuous))
                     .matchedGeometryEffect(id: id, in: zoom)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
             }
         }
-        .onAppear { withAnimation(Self.zoom) { expanded = nil } }
+        .onAppear {
+            withAnimation(Self.zoom) { expanded = nil }
+            Task {
+                try? await Task.sleep(for: .milliseconds(380))
+                withAnimation(.easeOut(duration: 0.25)) { showsPicture = false }
+            }
+        }
         .preferredColorScheme(.dark)
+    }
+
+    private var ordered: [Entry] {
+        let byID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return order.compactMap { byID[$0] }
+    }
+
+    /// A card's face: the live miniature, except for the chat that was open a moment ago, which keeps the picture of the screen it was.
+    @ViewBuilder
+    private func face(_ entry: Entry, full: Bool) -> some View {
+        if entry.id == current, showsPicture, let picture = openingPicture {
+            Color.clear
+                .overlay(alignment: .top) { Image(uiImage: picture).resizable().scaledToFill() }
+                .clipped()
+        } else if full {
+            AgentChatMiniature(session: entry.session, topInset: Self.barsAbove, bottomInset: Self.barsBelow)
+        } else {
+            AgentChatMiniature(session: entry.session)
+        }
     }
 
     /// Where the real chat keeps its transcript: below the status bar and header, above the composer.
@@ -97,7 +128,7 @@ struct AgentChatSwitcher: View {
         let isCurrent = card.id == current
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return Button { open(card.id) } label: {
-            AgentChatMiniature(session: entry.session)
+            face(entry, full: false)
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.tileHeight)
                 .overlay(alignment: .bottom) { footer(card, waits: waits) }
@@ -120,7 +151,8 @@ struct AgentChatSwitcher: View {
         }
         .dropDestination(for: String.self) { items, _ in
             guard let moved = items.first.flatMap(UUID.init(uuidString:)) else { return false }
-            withAnimation(Self.zoom) { move(moved, card.id) }
+            withAnimation(Self.zoom) { order = AgentTabOrder.moving(moved, onto: card.id, in: order) }
+            move(order)
             return true
         } isTargeted: { dropTarget = $0 ? card.id : nil }
         .contextMenu {

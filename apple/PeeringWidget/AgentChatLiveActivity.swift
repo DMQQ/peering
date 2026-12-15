@@ -18,9 +18,9 @@ struct AgentChatLiveActivity: Widget {
                 statusSymbol: mark(chat),
                 // A question waiting makes the plan beside it noise, and the Lock Screen caps the card's height.
                 plan: chat.state == .needsYou ? nil : plan(chat),
-                ask: chat.ask
+                ask: chat.quote
             )
-            .activityBackgroundTint(ActivityCard.backgroundTint)
+            .activityBackgroundTint(tone(chat).cardTint)
             .activitySystemActionForegroundColor(.white)
             // The whole card, not just its button: a tap anywhere lands in the chat, finished or not.
             .widgetURL(chat.url)
@@ -51,7 +51,7 @@ struct AgentChatLiveActivity: Widget {
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.8))
                             .lineLimit(2)
-                        if let ask = chat.ask {
+                        if let ask = chat.quote {
                             Text(ask)
                                 .font(.system(.footnote, design: .monospaced))
                                 .foregroundStyle(.white.opacity(0.92))
@@ -61,6 +61,7 @@ struct AgentChatLiveActivity: Widget {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(tone(chat).tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .padding(.top, 2)
+                            if chat.state == .needsYou {
                             Link(destination: chat.url) {
                                 Text("Review")
                                     .font(.subheadline.weight(.semibold))
@@ -70,6 +71,7 @@ struct AgentChatLiveActivity: Widget {
                                     .background(tone(chat).tint, in: Capsule())
                             }
                             .padding(.top, 4)
+                            }
                         } else if chat.hasUnfinishedPlan {
                             PlanSegments(done: chat.planDone, total: chat.planTotal)
                                 .padding(.top, 2)

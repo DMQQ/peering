@@ -17,29 +17,21 @@ struct SendToMacSheet: View {
     }
 
     var body: some View {
-        MacFilePicker()
-            .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+        MacFilePicker(destinationAction: action)
             .onChange(of: isSending) { was, now in
                 if started, was, !now { finished() }
             }
     }
 
-    private var bar: some View {
-        Group {
-            if started, !isSending {
-                Button(action: finished) { Text("Done").frame(maxWidth: .infinity) }
-            } else {
-                Button(action: send) {
-                    Text(isSending ? String(localized: "Sending…") : String(localized: "Send \(files.count) here"))
-                        .frame(maxWidth: .infinity)
-                }
-                .disabled(isSending || model.browserPath == nil)
-            }
+    private var action: DestinationAction {
+        if started, !isSending {
+            return DestinationAction(title: String(localized: "Done"), isAvailable: true, perform: finished)
         }
-        .buttonStyle(.sheetPrimary)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .reviewBottomBackdrop()
+        return DestinationAction(
+            title: isSending ? String(localized: "Sending…") : String(localized: "Send \(files.count) here"),
+            isAvailable: !isSending && model.browserPath != nil,
+            perform: send
+        )
     }
 
     private func send() {

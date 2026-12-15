@@ -41,6 +41,7 @@ struct AgentChatScreen: View {
     @State var showsSpendingCap = false
     @State var showsSwitcher = false
     @State var tabOrder = AgentTabOrderStore.load()
+    @State var fadesSwitcherOut = false
 
     var session: RemoteAgentSession? {
         model.agentSessions.first { $0.id == currentID }
@@ -66,9 +67,7 @@ struct AgentChatScreen: View {
         .navigationTitle(session?.title ?? String(localized: "Chat"))
         .navigationBarTitleDisplayMode(.inline)
         .chatBarBackground()
-        .onChange(of: showsSwitcher) { _, shown in
-            if shown { AgentSwitcherWindow.shared.show(AnyView(switcher)) } else { AgentSwitcherWindow.shared.hide() }
-        }
+        .onChange(of: showsSwitcher) { _, shown in syncSwitcherWindow(shown) }
         // Pinching the chat in opens the tab grid, as pinching a page in does in a browser.
         .simultaneousGesture(MagnifyGesture().onEnded { if $0.magnification < 0.75 { openSwitcher() } })
         .sheet(isPresented: $showsUsage) { AgentUsageSheet(sessionID: currentID).formSheetBackground() }

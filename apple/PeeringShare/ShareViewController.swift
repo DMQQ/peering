@@ -1,5 +1,6 @@
 import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 
 /// The share sheet's "Peering": copies what was shared into the App Group and opens the app, which holds the connection to the Mac. An extension has too little memory and time to dial and stream a file itself.
 final class ShareViewController: UIViewController {
@@ -66,7 +67,22 @@ final class ShareViewController: UIViewController {
         if opened {
             finish()
         } else {
+            await notifyFilesAreWaiting(count: staged)
             fail(String(localized: "Your files are waiting in Peering. Open it to choose where they go."))
+        }
+    }
+
+    /// When the app cannot be opened from here, a tap on this opens it, and it reads the staged files as it comes forward.
+    private func notifyFilesAreWaiting(count: Int) async {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Send to your Mac")
+        content.body = String(localized: "Tap to choose where your files go.")
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "share-waiting", content: content, trigger: nil)
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+        } catch {
+            return
         }
     }
 
@@ -104,13 +120,21 @@ final class ShareViewController: UIViewController {
         }
     }
 
-    /// An extension cannot call `UIApplication.open`, so the request goes up the responder chain to the host app's. The old one-argument `openURL:` is ignored on current iOS; this is the call that replaced it. Reports whether the system took the request.
+    /// An extension cannot call `UIApplication.open` directly, so the request goes up the responder chain to the host app's. Only the application object itself is asked: a `UIScene` on the way answers the same selector by raising, which crashed this extension. The extension context is the second try. Reports whether the system took the request.
     private func openPeering() async -> Bool {
         guard let url = URL(string: "peering://send") else { return false }
+        if await openThroughApplication(url) { return true }
+        return await withCheckedContinuation { continuation in
+            extensionContext?.open(url) { continuation.resume(returning: $0) }
+        }
+    }
+
+    private func openThroughApplication(_ url: URL) async -> Bool {
+        guard let applicationClass = NSClassFromString("UIApplication") else { return false }
         let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {
-            if !(current is UIViewController), current.responds(to: selector), let implementation = current.method(for: selector) {
+            if current.isKind(of: applicationClass), current.responds(to: selector), let implementation = current.method(for: selector) {
                 typealias Open = @convention(c) (AnyObject, Selector, URL, [UIApplication.OpenExternalURLOptionsKey: Any], ((Bool) -> Void)?) -> Void
                 let open = unsafeBitCast(implementation, to: Open.self)
                 return await withCheckedContinuation { continuation in

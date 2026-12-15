@@ -14,7 +14,7 @@ struct AgentsWidget: Widget {
         }
         .configurationDisplayName("Agents")
         .description("See which chat is working, which is waiting on you, and the step it is on.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular])
     }
 }
 
@@ -55,7 +55,8 @@ struct AgentsEntryView: View {
 
     var body: some View {
         switch family {
-        case .systemMedium: medium
+        case .systemMedium: list(limit: 2)
+        case .systemLarge: list(limit: 4)
         case .accessoryRectangular: rectangular
         case .accessoryCircular: circular
         default: small
@@ -65,48 +66,57 @@ struct AgentsEntryView: View {
     // MARK: Home Screen
 
     private var small: some View {
-        WidgetSmall {
+        VStack(alignment: .leading, spacing: 0) {
             if let top = entry.chats.first {
-                WidgetHero(
-                    figure: top.title,
-                    detail: detail(for: top),
-                    detailColor: top.state == .working ? .white.opacity(0.6) : tint(for: top)
-                )
+                HStack(alignment: .top) {
+                    AgentStateTile(chat: top, size: 38)
+                    Spacer(minLength: 0)
+                    if entry.chats.count > 1 {
+                        Text("+\(entry.chats.count - 1)")
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.6))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(.white.opacity(0.1), in: Capsule())
+                    }
+                }
+                Spacer(minLength: 6)
+                Text(top.title)
+                    .font(WidgetStyle.display(17))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .privacySensitive()
+                Text(detail(for: top))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(top.state == .working ? .white.opacity(0.6) : tint(for: top))
+                    .lineLimit(2)
+                    .padding(.top, 2)
+                if top.hasUnfinishedPlan, !entry.isStale {
+                    PlanSegments(done: top.planDone, total: top.planTotal, current: tint(for: top))
+                        .padding(.top, 8)
+                }
             } else {
                 emptyHero
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(entry.chats.first?.url ?? Self.openURL)
     }
 
-    private var medium: some View {
-        WidgetSplit {
+    /// A header with the counts, then a row for each chat with the step it is on and, for one waiting, an Answer button.
+    private func list(limit: Int) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             if entry.chats.isEmpty {
                 emptyHero
             } else {
-                WidgetHero(figure: "\(headlineCount)", figureSize: 44, detail: headlineWords)
-            }
-        } rows: {
-            // Two rows: a third pushes the heading out of its place.
-            ForEach(entry.chats.prefix(2)) { chat in
-                Link(destination: chat.url) {
-                    WidgetRow(
-                        title: chat.title,
-                        subtitle: detail(for: chat),
-                        subtitleColor: chat.state == .needsYou || chat.state == .failed ? tint(for: chat) : .white.opacity(0.5),
-                        dot: tint(for: chat)
-                    )
+                AgentsHeader(waiting: entry.waiting, working: entry.working)
+                ForEach(entry.chats.prefix(limit)) { chat in
+                    AgentChatRow(chat: chat, isStale: entry.isStale)
                 }
+                Spacer(minLength: 0)
             }
         }
-    }
-
-    private var headlineCount: Int {
-        entry.waiting > 0 ? entry.waiting : (entry.working > 0 ? entry.working : entry.chats.count)
-    }
-
-    private var headlineWords: String {
-        entry.waiting > 0 ? String(localized: "Waiting on you") : (entry.working > 0 ? String(localized: "Working") : String(localized: "Finished"))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var emptyHero: some View {

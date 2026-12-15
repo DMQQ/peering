@@ -17,7 +17,7 @@ extension AgentChatActivityState {
         if resolved.title.isEmpty { resolved.title = stored?.title ?? "" }
         if resolved.folder.isEmpty { resolved.folder = stored?.folder ?? "" }
         // A card pushed by the Mac carries no words, and what the agent is waiting to do is the point of one that needs an answer.
-        if resolved.activity == nil, resolved.state == .needsYou { resolved.activity = stored?.activity }
+        if resolved.activity == nil { resolved.activity = stored?.activity }
         if resolved.hostID == nil {
             resolved.hostID = stored?.hostID ?? knownMac?.id
         }
@@ -34,6 +34,15 @@ extension AgentChatActivityState {
 }
 
 extension AgentChatSnapshot {
+    /// The line the card quotes under its header: what is being asked while it waits, what the agent is doing while it works, how it ended once it has.
+    var quote: String? {
+        switch state {
+        case .needsYou: ask
+        case .working, .finished: activity.flatMap { $0.isEmpty ? nil : $0 }
+        case .failed: nil
+        }
+    }
+
     /// What the agent is waiting to do, from the line the app writes ("Waiting to run npm test"), as the thing to approve.
     var ask: String? {
         guard state == .needsYou, let activity, !activity.isEmpty else { return nil }

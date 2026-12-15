@@ -94,6 +94,7 @@ MainActor.assumeIsolated {
     render("agents-small", Size.small, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemSmall))
     render("agents-small-plan", Size.small, background: WidgetBackdrop(), content: AgentsEntryView(entry: working, family: .systemSmall))
     render("agents-medium", Size.medium, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemMedium))
+    render("agents-large", Size.large, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemLarge))
 
     let waiting = ApprovalsEntry(date: now, waiting: [chats[0], chat("Delete old builds?", "tools", .needsYou, symbol: "trash")])
     let none = ApprovalsEntry(date: now, waiting: [])
