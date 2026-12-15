@@ -28,7 +28,6 @@ struct HubChatDigestFace: View {
         .padding(.top, 14)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(ColorPalette.backdrop)
     }
 }
 
@@ -62,6 +61,5 @@ struct HubTerminalFace: View {
         .padding(.top, 14)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(ColorPalette.backdrop)
     }
 }

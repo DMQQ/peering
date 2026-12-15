@@ -25,8 +25,7 @@ struct HistoryFolderSheet: View {
                 }
                 .padding(16)
             }
-            .background(ColorPalette.backdrop)
-            .navigationTitle("History")
+                .navigationTitle("History")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -97,7 +96,6 @@ private struct HistoryEntryFace: View {
         .padding(.top, 14)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(ColorPalette.backdrop)
     }
 }
 
@@ -125,8 +123,7 @@ struct HistoryFolderCard: View {
                 .padding(.top, 14)
                 .padding(.bottom, 14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(ColorPalette.backdrop)
-            } mark: {
+                    } mark: {
                 Text("\(entries.count)")
                     .font(.system(size: 11, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.7))

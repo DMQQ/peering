@@ -18,10 +18,8 @@ struct HubTile<Face: View, Mark: View>: View {
             face
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
+                .background(waitsOnYou ? AnyShapeStyle(ColorPalette.accent.opacity(0.2)) : AnyShapeStyle(.white.opacity(0.07)))
                 .clipShape(shape)
-                .overlay {
-                    shape.strokeBorder(waitsOnYou ? AnyShapeStyle(ColorPalette.accent) : AnyShapeStyle(.white.opacity(0.14)), lineWidth: waitsOnYou ? 1.5 : 1)
-                }
                 .overlay { if isTargeted { shape.fill(.white.opacity(0.08)) } }
                 .contentShape(shape)
                 .modifier(OptionalChatZoomSource(id: id, isOn: isZoomSource))
