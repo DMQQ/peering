@@ -105,6 +105,11 @@ final class URLCommandRouter {
             guard model.pairedHostIDs.contains(hostID) else { return }
             model.wakeHost(id: hostID)
             model.openMac(hostID: hostID)
+        case .receiveShared:
+            SharedUploads.shared.files = SharedInbox.pending()
+            if !SharedUploads.shared.files.isEmpty, !model.sessions.contains(where: \.isLive) {
+                model.reconnectToLastHost()
+            }
         }
     }
 

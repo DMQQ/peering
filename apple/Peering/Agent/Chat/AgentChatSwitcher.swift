@@ -25,6 +25,7 @@ struct AgentChatSwitcher: View {
             }
             .navigationTitle("Chats")
             .navigationBarTitleDisplayMode(.inline)
+            .pageToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done", action: done) }
             }

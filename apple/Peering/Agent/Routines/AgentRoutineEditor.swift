@@ -38,8 +38,7 @@ struct AgentRoutineEditor: View {
                     model.saveAgentRoutine(draft.routine)
                     close()
                 }
-                .buttonStyle(.sheetPrimary)
-                .disabled(draft.problem != nil)
+                .sheetPrimaryAction(isAvailable: draft.problem == nil)
             }
         }
         .confirmationDialog(String(localized: "Delete this routine?"), isPresented: $confirmsDelete, titleVisibility: .visible) {

@@ -35,7 +35,7 @@ struct AgentReviewRejectSheet: View {
                         send()
                         dismiss()
                     }
-                    .buttonStyle(.sheetPrimary)
+                    .sheetPrimaryAction()
                 }
             }
             .onAppear { focused = true }

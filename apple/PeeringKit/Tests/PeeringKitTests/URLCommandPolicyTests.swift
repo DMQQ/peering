@@ -16,6 +16,12 @@ struct URLCommandPolicyTests {
         #expect(parse("peering://end-shells") == .endShells)
     }
 
+    @Test func theShareExtensionsHandoverIsReadAndNeverAsksFirst() {
+        #expect(parse("peering://send") == .receiveShared)
+        #expect(URLCommandPolicy.decide(.receiveShared, isLocked: false, hasLiveSession: true, hasLiveShells: true) == .run)
+        #expect(URLCommandPolicy.decide(.receiveShared, isLocked: true, hasLiveSession: false, hasLiveShells: false) == .holdUntilUnlock)
+    }
+
     @Test func aChatLinkNeedsAChatID() {
         let chat = UUID()
         #expect(parse("peering://chat?id=\(chat.uuidString)&host=h") == .chat(chatID: chat, hostID: "h"))

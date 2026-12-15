@@ -48,8 +48,7 @@ struct AgentChangesScreen: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Commit") { showsCommit = true }
-                        .buttonStyle(.sheetPrimary)
-                        .disabled(report?.isRepository != true)
+                        .sheetPrimaryAction(isAvailable: report?.isRepository == true)
                 }
             }
             .navigationDestination(for: String.self) { path in

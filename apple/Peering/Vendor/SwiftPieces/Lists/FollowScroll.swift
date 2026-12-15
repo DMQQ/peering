@@ -712,8 +712,15 @@ private struct FollowScrollEdgeBud<Bubble: View>: View {
     private let lipHeight: CGFloat = 44
 
     var body: some View {
+        // Read here, outside the view that ignores the safe area: a view that ignores it is told there is none, which
+        // left the pill resting at the screen's edge, behind a composer inset over it.
+        GeometryReader { outer in
+            bud(safe: edge == .bottom ? outer.safeAreaInsets.bottom : outer.safeAreaInsets.top)
+        }
+    }
+
+    private func bud(safe: CGFloat) -> some View {
         GeometryReader { proxy in
-            let safe = edge == .bottom ? proxy.safeAreaInsets.bottom : proxy.safeAreaInsets.top
             // The bubble's resting distance from the edge.
             let rest = inset + safe
             // Toward the edge: down for the bottom edge, up for the top.

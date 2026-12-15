@@ -90,6 +90,7 @@ struct PeeringApp: App {
                 ContentView()
             }
                 .receivesFilesFromMac()
+                .sendsSharedFilesToMac()
                 .exposesSentCommandsToUITests()
                 .alert(router.confirmationTitle, isPresented: confirmingBinding) {
                     Button(router.confirmationButton, role: router.confirmationIsDestructive ? .destructive : nil) {
@@ -149,6 +150,7 @@ struct PeeringApp: App {
                     switch phase {
                     case .active:
                         CrashLog.setForeground(true)
+                        if SharedUploads.shared.files.isEmpty { SharedUploads.shared.files = SharedInbox.pending() }
                         guard model.backgroundNotice.takesBackgroundReturn() else {
                             model.becameActiveAgain()
                             break

@@ -14,6 +14,8 @@ public enum URLCommand: Equatable, Sendable {
     case unlock(hostID: String)
     /// Sends a paired Mac a wake packet, then connects to it.
     case wake(hostID: String)
+    /// Opened by the share extension once it has staged files: the app shows where on the Mac they go.
+    case receiveShared
 
     /// The Mac a command is about, when it names one.
     public var hostID: String? {
@@ -21,7 +23,7 @@ public enum URLCommand: Equatable, Sendable {
         case .connect(let hostID): hostID
         case .openHost(let hostID), .unlock(let hostID), .wake(let hostID): hostID
         case .chat(_, let hostID): hostID
-        case .pairingCode, .disconnect, .endShells: nil
+        case .pairingCode, .disconnect, .endShells, .receiveShared: nil
         }
     }
 }
@@ -48,6 +50,8 @@ public enum URLCommandPolicy {
             return .chat(chatID: chatID, hostID: value("host").flatMap { $0.isEmpty ? nil : $0 })
         case PairingPayload.codeHost:
             return .pairingCode(url)
+        case "send":
+            return .receiveShared
         case "disconnect":
             return .disconnect
         case "end-shells":
@@ -77,7 +81,7 @@ public enum URLCommandPolicy {
         case .disconnect: return hasLiveSession ? .confirm : .run
         case .endShells: return hasLiveShells ? .confirm : .run
         case .connect, .openHost, .unlock, .wake: return hasLiveSession && !targetIsOpen ? .confirm : .run
-        case .chat, .pairingCode: return .run
+        case .chat, .pairingCode, .receiveShared: return .run
         }
     }
 }
