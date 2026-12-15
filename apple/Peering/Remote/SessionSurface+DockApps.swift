@@ -3,8 +3,8 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The dock's first page: the Apps panel and keyboard, then what is open on the Mac and the apps reached for most.
-    /// The Apps panel and the keyboard lead the page; the apps fill the rest.
+    /// The dock's first page: what is open on the Mac and the apps reached for most, then the Apps panel and keyboard.
+    /// The apps lead the page; the Apps panel and the keyboard close it.
     static var dockAppsFixedCells: Int { 2 }
     /// Six cells, so four apps, however narrow the phone.
     static var dockAppsColumns: Int { 6 }
@@ -81,7 +81,7 @@ struct DockAppSource: Sendable {
 
 extension SessionSurface {
     func dockAppCells(_ apps: [DockApp]) -> [DockAppCell] {
-        [.apps, .keyboard] + apps.map(DockAppCell.app)
+        apps.map(DockAppCell.app) + [.apps, .keyboard]
     }
 
     @ViewBuilder
