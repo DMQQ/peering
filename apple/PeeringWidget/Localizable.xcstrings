@@ -553,9 +553,6 @@
     "%lld/%lld" : {
       "shouldTranslate" : false
     },
-    "+%lld" : {
-
-    },
     "+%lld more" : {
       "localizations" : {
         "de" : {
