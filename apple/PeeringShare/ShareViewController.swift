@@ -1,81 +1,78 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// The share sheet's "Peering": copies what was shared into the App Group and hands over to the app, which holds the connection to the Mac. An extension has too little memory and time to dial and stream a file itself.
+/// The share sheet's "Peering": copies what was shared into the App Group and opens the app, which holds the connection to the Mac. An extension has too little memory and time to dial and stream a file itself.
 final class ShareViewController: UIViewController {
-    /// The folder the app reads, ``ShareInbox`` in the app target. Keep the two names the same.
+    /// The folder the app reads, ``SharedInbox`` in the app target. Keep the two names the same.
     private static let groupID = "group.pl.dmq.peering"
     private static let inboxName = "ShareInbox"
 
-    private let spinner = UIActivityIndicatorView(style: .large)
+    private let spinner = UIActivityIndicatorView(style: .medium)
     private let message = UILabel()
-    private let openButton = UIButton(type: .system)
     private let doneButton = UIButton(type: .system)
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(white: 0.08, alpha: 1)
         overrideUserInterfaceStyle = .dark
+        view.backgroundColor = UIColor(white: 0.07, alpha: 1)
         layout()
         spinner.startAnimating()
         Task { await stage() }
     }
 
     private func layout() {
-        message.font = .preferredFont(forTextStyle: .headline)
+        message.font = .systemFont(ofSize: 17, weight: .semibold)
         message.textColor = .white
         message.textAlignment = .center
         message.numberOfLines = 0
-        message.text = String(localized: "Preparing…")
+        message.text = String(localized: "Sending to Peering…")
 
-        var open = UIButton.Configuration.filled()
-        open.title = String(localized: "Open Peering")
-        open.baseBackgroundColor = UIColor(red: 10 / 255, green: 132 / 255, blue: 1, alpha: 1)
-        open.cornerStyle = .capsule
-        openButton.configuration = open
-        openButton.addTarget(self, action: #selector(openPeering), for: .touchUpInside)
-        openButton.isHidden = true
-
-        var done = UIButton.Configuration.plain()
+        var done = UIButton.Configuration.filled()
         done.title = String(localized: "Done")
+        done.baseBackgroundColor = UIColor(red: 10 / 255, green: 132 / 255, blue: 1, alpha: 1)
+        done.cornerStyle = .capsule
+        done.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 36, bottom: 12, trailing: 36)
         doneButton.configuration = done
         doneButton.addTarget(self, action: #selector(finish), for: .touchUpInside)
         doneButton.isHidden = true
 
-        let stack = UIStackView(arrangedSubviews: [spinner, message, openButton, doneButton])
+        let stack = UIStackView(arrangedSubviews: [spinner, message, doneButton])
         stack.axis = .vertical
         stack.alignment = .center
-        stack.spacing = 16
+        stack.spacing = 18
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            stack.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -40),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 32),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -32),
         ])
     }
 
     private func stage() async {
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
-        guard let inbox = Self.newBatchFolder() else { return show(String(localized: "Nothing here could be shared with Peering."), canOpen: false) }
+        guard let inbox = Self.newBatchFolder() else { return fail(String(localized: "Nothing here could be shared with Peering.")) }
 
         var staged = 0
-        for provider in providers.prefix(50) {
-            if await Self.copy(provider, into: inbox) { staged += 1 }
+        for provider in providers.prefix(50) where await Self.copy(provider, into: inbox) {
+            staged += 1
         }
-        if staged == 0 {
+        guard staged > 0 else {
             try? FileManager.default.removeItem(at: inbox)
-            show(String(localized: "Nothing here could be shared with Peering."), canOpen: false)
+            return fail(String(localized: "Nothing here could be shared with Peering."))
+        }
+        let opened = await openPeering()
+        if opened {
+            finish()
         } else {
-            show(String(localized: "Ready. Open Peering to send it to your Mac."), canOpen: true)
+            fail(String(localized: "Your files are waiting in Peering. Open it to choose where they go."))
         }
     }
 
-    private func show(_ text: String, canOpen: Bool) {
+    private func fail(_ text: String) {
         spinner.stopAnimating()
         message.text = text
-        openButton.isHidden = !canOpen
         doneButton.isHidden = false
     }
 
@@ -107,18 +104,22 @@ final class ShareViewController: UIViewController {
         }
     }
 
-    /// An extension may not call `UIApplication.open`, so the request goes up the responder chain to the host app's, which is what the system's own share targets do.
-    @objc private func openPeering() {
-        guard let url = URL(string: "peering://send") else { return }
+    /// An extension cannot call `UIApplication.open`, so the request goes up the responder chain to the host app's. The old one-argument `openURL:` is ignored on current iOS; this is the call that replaced it. Reports whether the system took the request.
+    private func openPeering() async -> Bool {
+        guard let url = URL(string: "peering://send") else { return false }
+        let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {
-            if current.responds(to: NSSelectorFromString("openURL:")) && !(current is UIViewController) {
-                current.perform(NSSelectorFromString("openURL:"), with: url)
-                break
+            if !(current is UIViewController), current.responds(to: selector), let implementation = current.method(for: selector) {
+                typealias Open = @convention(c) (AnyObject, Selector, URL, [UIApplication.OpenExternalURLOptionsKey: Any], ((Bool) -> Void)?) -> Void
+                let open = unsafeBitCast(implementation, to: Open.self)
+                return await withCheckedContinuation { continuation in
+                    open(current, selector, url, [:]) { continuation.resume(returning: $0) }
+                }
             }
             responder = current.next
         }
-        finish()
+        return false
     }
 
     @objc private func finish() {
