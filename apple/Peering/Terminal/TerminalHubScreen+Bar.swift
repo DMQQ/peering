@@ -31,7 +31,9 @@ extension TerminalHubScreen {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 52, height: 52)
-                .glassSurface(in: Circle(), interactive: true)
+                .glassSurface(in: Circle())
+                .clipShape(Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Disconnect"))
