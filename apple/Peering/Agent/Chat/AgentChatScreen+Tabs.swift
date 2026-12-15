@@ -18,7 +18,7 @@ extension AgentChatScreen {
     /// A browser's tab button: the number of open chats in a rounded square, with a blue dot while one of the others needs an answer.
     var switcherButton: some View {
         let othersWait = tabbedSessions.contains { $0.id != currentID && $0.state == .awaitingApproval }
-        return Button { showsSwitcher = true } label: {
+        return Button { withAnimation(Motion.settle) { showsSwitcher = true } } label: {
             Text("\(tabbedSessions.count)")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(ColorPalette.ink)
@@ -39,23 +39,18 @@ extension AgentChatScreen {
             cards: model.agentCards.filter { ids.contains($0.id) },
             current: currentID,
             select: { id in
-                withAnimation(Motion.tap) { currentID = id }
-                showsSwitcher = false
+                currentID = id
+                withAnimation(Motion.settle) { showsSwitcher = false }
             },
             rename: { id in
                 if let session = tabbedSessions.first(where: { $0.id == id }) {
-                    showsSwitcher = false
+                    withAnimation(Motion.settle) { showsSwitcher = false }
                     beginRename(session)
                 }
             },
-            close: { id in
-                closeAfterSwitcher = tabbedSessions.first { $0.id == id }
-                showsSwitcher = false
-            },
-            done: { showsSwitcher = false }
+            close: { id in pendingClose = tabbedSessions.first { $0.id == id } },
+            done: { withAnimation(Motion.settle) { showsSwitcher = false } }
         )
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .formSheetBackground()
+        .transition(.opacity)
     }
 }

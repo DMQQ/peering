@@ -119,6 +119,7 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
     @State private var buds = PieceBuds()
     /// The count the pill shows. It keeps its last value while the pill melts away, so the pill leaves in the form it had.
     @State private var shownCount = 0
+    @State private var viewportHeight: CGFloat = 0
 
     private let items: [Item]
     private let isFollowingBinding: Binding<Bool>?
@@ -214,13 +215,16 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
                 }
             }
             .scrollTargetLayout()
+            // A short list sits at the top by being as tall as the view and top aligned, while the scroll anchors stay at the bottom: an alignment anchor of `.top` left a tall list's first layout parked past its estimated end, an empty screen until the first drag.
+            .frame(minHeight: style.shortListsStartAtTop ? viewportHeight : 0, alignment: .top)
             .padding(.horizontal, style.horizontalPadding)
             .modifier(LegacyContentProbe(tracker: tracker, margin: style.verticalPadding) { metricsChanged($0, proxy: proxy) })
         }
+        .onGeometryChange(for: CGFloat.self) { max($0.size.height - 2 * style.verticalPadding, 0) } action: { viewportHeight = $0 }
         // Margins rather than padding, so aligning the last row to the bottom shows the space under it.
         .contentMargins(.vertical, style.verticalPadding, for: .scrollContent)
         .scrollPosition(id: $anchorID, anchor: .bottom)
-        .modifier(BottomAnchored(shortListsStartAtTop: style.shortListsStartAtTop))
+        .modifier(BottomAnchored())
         .modifier(ScrollTracking(tracker: tracker, margin: style.verticalPadding, onMetrics: { metricsChanged($0, proxy: proxy) }, onInteractionEnd: { interactionEnded(proxy) }))
     }
 
@@ -674,13 +678,11 @@ private struct LegacyContentProbe<ID: Hashable>: ViewModifier {
 /// Opens at the bottom, and a short list sits at the bottom. iOS 18+ leaves size changes to the follow logic, so
 /// following animates smoothly instead of snapping.
 private struct BottomAnchored: ViewModifier {
-    let shortListsStartAtTop: Bool
-
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content
                 .defaultScrollAnchor(.bottom, for: .initialOffset)
-                .defaultScrollAnchor(shortListsStartAtTop ? .top : .bottom, for: .alignment)
+                .defaultScrollAnchor(.bottom, for: .alignment)
         } else {
             content.defaultScrollAnchor(.bottom)
         }

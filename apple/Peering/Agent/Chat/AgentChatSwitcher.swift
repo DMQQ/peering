@@ -2,7 +2,7 @@ import PeeringKit
 import RemoteCore
 import SwiftUI
 
-/// Every open chat as a card, the way a browser lays out its tabs: tap one to go to it, the cross closes it, a chat that needs an answer is outlined in the state blue.
+/// Every open chat as a card, the way a browser lays out its tabs. Opening shrinks the chat you were reading into its card, and choosing a card grows it back to fill the screen. A chat that needs an answer is outlined in the state blue.
 struct AgentChatSwitcher: View {
     let cards: [AgentCardDigest]
     let current: UUID
@@ -11,66 +11,131 @@ struct AgentChatSwitcher: View {
     let close: (UUID) -> Void
     let done: () -> Void
 
+    @Namespace private var zoom
+    /// The card filling the screen: the open chat's when this appears, shrunk into the grid at once, then whichever is chosen on its way out.
+    @State private var expanded: UUID?
+
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
+    init(cards: [AgentCardDigest], current: UUID, select: @escaping (UUID) -> Void, rename: @escaping (UUID) -> Void, close: @escaping (UUID) -> Void, done: @escaping () -> Void) {
+        self.cards = cards
+        self.current = current
+        self.select = select
+        self.rename = rename
+        self.close = close
+        self.done = done
+        _expanded = State(initialValue: current)
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(cards) { card in
-                        tile(card)
+        ZStack {
+            ColorPalette.backdrop
+                .ignoresSafeArea()
+                .opacity(expanded == nil ? 1 : 0)
+            VStack(spacing: 0) {
+                header
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(cards) { card in
+                            if expanded == card.id {
+                                Color.clear.frame(height: Self.tileHeight)
+                            } else {
+                                tile(card)
+                                    .matchedGeometryEffect(id: card.id, in: zoom)
+                            }
+                        }
                     }
+                    .padding(16)
                 }
-                .padding(16)
             }
-            .navigationTitle("Chats")
-            .navigationBarTitleDisplayMode(.inline)
-            .pageToolbarBackground()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done", action: done) }
+            .opacity(expanded == nil ? 1 : 0)
+        }
+        .overlay {
+            if let id = expanded, let card = cards.first(where: { $0.id == id }) {
+                tileBody(card, isExpanded: true)
+                    .matchedGeometryEffect(id: id, in: zoom)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
             }
         }
+        .onAppear { withAnimation(Motion.settle) { expanded = nil } }
         .preferredColorScheme(.dark)
     }
 
+    private var header: some View {
+        HStack {
+            Text("Chats")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(ColorPalette.ink)
+            Spacer()
+            Button { open(current) } label: {
+                Text("Done")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .frame(height: 36)
+                    .glassSurface(in: Capsule(), interactive: true, tint: ColorPalette.accent)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    /// The chosen card grows to fill the screen, and only then is the chat swapped in beneath it.
+    private func open(_ id: UUID) {
+        guard expanded == nil else { return }
+        withAnimation(Motion.settle) { expanded = id }
+        Task {
+            try? await Task.sleep(for: .milliseconds(340))
+            if id == current { done() } else { select(id) }
+        }
+    }
+
+    private static let tileHeight: CGFloat = 190
+
     private func tile(_ card: AgentCardDigest) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        Button { open(card.id) } label: { tileBody(card, isExpanded: false) }
+            .buttonStyle(RailButtonStyle(scale: 0.97))
+            .overlay(alignment: .topTrailing) { closeButton(card) }
+            .contextMenu {
+                Button("Rename", systemImage: "character.cursor.ibeam") { rename(card.id) }
+                    .menuInk()
+                Button("Close", systemImage: "xmark", role: .destructive) { close(card.id) }
+                    .menuDanger()
+            }
+    }
+
+    private func tileBody(_ card: AgentCardDigest, isExpanded: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: isExpanded ? 0 : 22, style: .continuous)
         let waits = card.state == .awaitingApproval
         let isCurrent = card.id == current
-        return Button { select(card.id) } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                header(card)
-                page(card)
-                footer(card, waits: waits)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
-            .background {
-                ZStack {
-                    Color.black.opacity(0.35)
-                    LinearGradient(
-                        colors: [ColorPalette.accent.opacity(waits ? 0.34 : isCurrent ? 0.2 : 0.07), .clear],
-                        startPoint: .top, endPoint: .center
-                    )
-                }
-                .clipShape(shape)
-            }
-            .overlay {
-                shape.strokeBorder(
-                    waits || isCurrent ? AnyShapeStyle(ColorPalette.accent.opacity(waits ? 1 : 0.6)) : AnyShapeStyle(.white.opacity(0.14)),
-                    lineWidth: waits || isCurrent ? 1.5 : 1
+        return VStack(alignment: .leading, spacing: 10) {
+            header(card)
+            page(card)
+            footer(card, waits: waits)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: isExpanded ? .infinity : nil, alignment: .topLeading)
+        .frame(minHeight: Self.tileHeight, alignment: .topLeading)
+        .background {
+            ZStack {
+                isExpanded ? ColorPalette.backdrop : Color.black.opacity(0.35)
+                LinearGradient(
+                    colors: [ColorPalette.accent.opacity(waits ? 0.34 : isCurrent ? 0.2 : 0.07), .clear],
+                    startPoint: .top, endPoint: .center
                 )
             }
-            .contentShape(shape)
+            .clipShape(shape)
         }
-        .buttonStyle(RailButtonStyle(scale: 0.97))
-        .overlay(alignment: .topTrailing) { closeButton(card) }
-        .contextMenu {
-            Button("Rename", systemImage: "character.cursor.ibeam") { rename(card.id) }
-                .menuInk()
-            Button("Close", systemImage: "xmark", role: .destructive) { close(card.id) }
-                .menuDanger()
+        .overlay {
+            shape.strokeBorder(
+                waits || isCurrent ? AnyShapeStyle(ColorPalette.accent.opacity(waits ? 1 : 0.6)) : AnyShapeStyle(.white.opacity(0.14)),
+                lineWidth: waits || isCurrent ? 1.5 : 1
+            )
+            .opacity(isExpanded ? 0 : 1)
         }
+        .contentShape(shape)
     }
 
     private func header(_ card: AgentCardDigest) -> some View {

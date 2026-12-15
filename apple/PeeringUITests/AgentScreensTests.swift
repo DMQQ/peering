@@ -127,8 +127,9 @@ final class AgentScreensTests: XCTestCase {
         let switcher = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'chats open'")).firstMatch
         XCTAssertTrue(switcher.waitForExistence(timeout: 10), "No chat count button in the header:\n\(app.debugDescription)")
         switcher.tap()
-        XCTAssertTrue(app.navigationBars["Chats"].waitForExistence(timeout: 5), "The switcher did not open:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 5), "The switcher did not open:\n\(app.debugDescription)")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Chat options"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Chats"].waitForNonExistence(timeout: 5), "The switcher stayed over the chat:\n\(app.debugDescription)")
     }
 }

@@ -40,7 +40,6 @@ struct AgentChatScreen: View {
     @State var showsChanges = false
     @State var showsSpendingCap = false
     @State var showsSwitcher = false
-    @State var closeAfterSwitcher: RemoteAgentSession?
 
     var session: RemoteAgentSession? {
         model.agentSessions.first { $0.id == currentID }
@@ -66,11 +65,10 @@ struct AgentChatScreen: View {
         .navigationTitle(session?.title ?? String(localized: "Chat"))
         .navigationBarTitleDisplayMode(.inline)
         .chatBarBackground()
-        .sheet(isPresented: $showsSwitcher, onDismiss: {
-            // A close asked for inside the sheet is confirmed here, once the sheet is gone: a dialog cannot present over it.
-            pendingClose = closeAfterSwitcher
-            closeAfterSwitcher = nil
-        }) { switcher }
+        .toolbar(showsSwitcher ? .hidden : .automatic, for: .navigationBar)
+        .overlay {
+            if showsSwitcher { switcher }
+        }
         .sheet(isPresented: $showsUsage) { AgentUsageSheet(sessionID: currentID).formSheetBackground() }
         .sheet(isPresented: $showsPreview) { AgentPreviewSheet().formSheetBackground() }
         .sheet(isPresented: $showsChanges) { AgentChangesScreen(sessionID: currentID).formSheetBackground() }
