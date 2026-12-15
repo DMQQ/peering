@@ -119,7 +119,7 @@ fn tray_choice(handle: HostHandle, window: WindowControl) -> impl Fn(MenuAction)
         // No frame will run to close the window, and nothing is left to save: settings are written as they change.
         MenuAction::Quit => std::process::exit(0),
         MenuAction::ShowPairingCode | MenuAction::ShowDevices | MenuAction::OpenSettings => window.show(),
-        MenuAction::SendFile => send_chosen_files(handle),
+        MenuAction::SendFile => send_chosen_files(handle.clone()),
         MenuAction::ToggleHosting => {
             let command = MenuModel::new(handle.snapshot()).command_for(action);
             if command.is_some_and(|command| !handle.send(command)) {
