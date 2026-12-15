@@ -61,7 +61,9 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             focusLog.debug("click · editable \(editable)")
             if editable {
                 onChange?(TextFocus(isEditable: true))
-                // The caret goes with the focus rather than at the next poll, so the phone can zoom to it as its keyboard rises.
+                // The field goes after the focus even when unchanged: the phone drops its caret on every focus message, and when a poll had already
+                // reported the new field this click left the phone with none, so tapping an empty field did not bring the picture to it.
+                lastField = nil
                 if let lastElement { pollField(lastElement) }
                 return
             }
@@ -210,15 +212,14 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
         onField?(state)
     }
 
-    /// The insertion point, halfway down its line, in the picture's normalized space. Once it has been measured in a field, a read that misses keeps the last one:
-    /// Chrome misses some while it lays out a keystroke, and a stand-in on those swung the phone's picture across the field and back.
+    /// The insertion point, halfway down its line, in the picture's normalized space. See ``CaretProbe/keepsLastCaret(for:)`` for a read that misses.
     private func caret(of element: AXUIElement, selection: CFRange, text: String?) -> NormalizedPoint? {
         guard let transform = transform?() else { return nil }
-        if let point = Self.measuredCaret(of: element, selection: selection, text: text) {
-            lastExactCaret = Self.normalized(point, by: transform)
-            return lastExactCaret
+        if let measured = Self.measuredCaret(of: element, selection: selection, text: text, by: transform) {
+            lastExactCaret = measured
+            return measured
         }
-        if let lastExactCaret {
+        if CaretProbe.keepsLastCaret(for: text), let lastExactCaret {
             focusLog.debug("caret · bounds missed, kept the last")
             return lastExactCaret
         }

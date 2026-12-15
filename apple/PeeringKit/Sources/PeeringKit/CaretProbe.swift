@@ -49,6 +49,19 @@ public enum CaretProbe {
         CGPoint(x: side == .before ? bounds.minX : bounds.maxX, y: bounds.midY)
     }
 
+    /// The insertion point on the bounds of the field's selected text markers, which is all Chrome measures in a rich-text field (a contenteditable): it answers its character ranges there with an empty rect at the screen's edge.
+    /// A collapsed selection's bounds are the caret itself, a line high and no wider than a hair; for an empty rich-text field Chrome gives the field's whole frame instead, which says nothing about where typing starts.
+    public static func point(onMarkerBounds bounds: CGRect, isCollapsed: Bool) -> CGPoint? {
+        guard bounds.height > 0, !isCollapsed || bounds.width <= 2 else { return nil }
+        return CGPoint(x: bounds.minX, y: bounds.midY)
+    }
+
+    /// Whether a caret that could not be measured is taken to be the last one measured in the field: Chrome misses some reads while it lays out a keystroke, and the field's start standing in on those swung the phone's picture across the field and back.
+    /// Not once the field is empty, when typing can only start at its beginning: kept, the end of the text just deleted swung the picture across the field as typing began again.
+    public static func keepsLastCaret(for text: String?) -> Bool {
+        text?.isEmpty != true
+    }
+
     /// Where typing starts in a field whose text could not be measured at all, such as an empty one: just inside its leading edge, on its first line.
     public static func start(of field: CGRect) -> CGPoint {
         CGPoint(x: field.minX + min(6, field.width / 2), y: field.minY + min(12, field.height / 2))

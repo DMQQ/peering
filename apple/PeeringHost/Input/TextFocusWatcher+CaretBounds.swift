@@ -5,37 +5,49 @@ import RemoteCore
 
 /// Where a field's text sits on screen, as its app reports it.
 nonisolated extension TextFocusWatcher {
-    /// The insertion point in screen coordinates, from the first stretch beside it whose bounds the app answers. See ``CaretProbe``.
-    static func measuredCaret(of element: AXUIElement, selection: CFRange, text: String?) -> CGPoint? {
+    /// The insertion point, from the first way of measuring it that the app answers with a point on the picture: a stretch of text beside it (see ``CaretProbe``), then the selected text markers.
+    /// A point off the picture is passed over rather than taken: after a select-all in a field whose text had scrolled sideways, its first character was off screen.
+    static func measuredCaret(of element: AXUIElement, selection: CFRange, text: String?, by transform: InputTransform) -> NormalizedPoint? {
         for probe in CaretProbe.probes(location: selection.location, length: selection.length, text: text) {
-            if let bounds = bounds(of: element, location: probe.location, length: probe.length) {
-                return CaretProbe.point(on: bounds, side: probe.side)
+            if let bounds = bounds(of: element, location: probe.location, length: probe.length),
+               let point = normalized(CaretProbe.point(on: bounds, side: probe.side), by: transform) {
+                return point
             }
         }
-        return nil
+        return markerBounds(of: element)
+            .flatMap { CaretProbe.point(onMarkerBounds: $0, isCollapsed: selection.length == 0) }
+            .flatMap { normalized($0, by: transform) }
     }
 
     private static func bounds(of element: AXUIElement, location: Int, length: Int) -> CGRect? {
         var range = CFRange(location: location, length: length)
-        var bounds: CFTypeRef?
-        guard let ranged = AXValueCreate(.cfRange, &range),
-              AXUIElementCopyParameterizedAttributeValue(
-                  element, kAXBoundsForRangeParameterizedAttribute as CFString, ranged, &bounds
-              ) == .success,
-              let bounds, CFGetTypeID(bounds) == AXValueGetTypeID()
-        else { return nil }
-        var found = CGRect.zero
-        AXValueGetValue(bounds as! AXValue, .cgRect, &found)
-        return found.height > 0 ? found : nil
+        guard let ranged = AXValueCreate(.cfRange, &range) else { return nil }
+        return parameterizedRect(of: element, kAXBoundsForRangeParameterizedAttribute, for: ranged)
+    }
+
+    private static func markerBounds(of element: AXUIElement) -> CGRect? {
+        var markers: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, "AXSelectedTextMarkerRange" as CFString, &markers) == .success, let markers else { return nil }
+        return parameterizedRect(of: element, "AXBoundsForTextMarkerRange", for: markers)
+    }
+
+    private static func parameterizedRect(of element: AXUIElement, _ attribute: String, for parameter: CFTypeRef) -> CGRect? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyParameterizedAttributeValue(element, attribute as CFString, parameter, &value) == .success else { return nil }
+        return rect(from: value)
     }
 
     static func frameRect(of element: AXUIElement) -> CGRect? {
         var frame: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, "AXFrame" as CFString, &frame) == .success,
-              let frame, CFGetTypeID(frame) == AXValueGetTypeID()
-        else { return nil }
+        guard AXUIElementCopyAttributeValue(element, "AXFrame" as CFString, &frame) == .success else { return nil }
+        return rect(from: frame)
+    }
+
+    /// Only a rect with height: apps answer what they cannot measure with an empty one.
+    private static func rect(from value: CFTypeRef?) -> CGRect? {
+        guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
         var found = CGRect.zero
-        AXValueGetValue(frame as! AXValue, .cgRect, &found)
+        AXValueGetValue(value as! AXValue, .cgRect, &found)
         return found.height > 0 ? found : nil
     }
 

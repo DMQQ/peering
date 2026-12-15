@@ -29,13 +29,15 @@ public struct CaretFollow {
         self.visible = visible
     }
 
-    /// Where the picture should go to show `caret`, or nil when it already shows it.
-    public func viewport(showing caret: NormalizedPoint, from current: PictureViewport) -> PictureViewport? {
+    /// Where the picture should go to show `caret`, or nil when it already shows it. `heading` is where a glide is taking the picture, if one is: the caret is judged against that, since the picture lags it mid-glide,
+    /// and judged against the picture a keystroke pulled the target back, so the picture stopped and started again with each one.
+    public func viewport(showing caret: NormalizedPoint, from current: PictureViewport, heading: PictureViewport? = nil) -> PictureViewport? {
+        let base = heading ?? current
         let fitted = CanvasGeometry.videoRect(bounds: canvas, pixelSize: pixelSize)
         guard fitted.width > 0, fitted.height > 0, baseScale > 0, visible.width > 0, visible.height > 0 else { return nil }
-        let zoom = typingZoom(from: current.zoom, fittedWidth: fitted.width)
+        let zoom = typingZoom(from: base.zoom, fittedWidth: fitted.width)
         let scale = baseScale * zoom
-        let rezoomed = zoom != current.zoom
+        let rezoomed = zoom != base.zoom
 
         func pan(caret: CGFloat, picture: ClosedRange<CGFloat>, centre: CGFloat, visible: ClosedRange<CGFloat>, current: CGFloat) -> CGFloat {
             func drawn(_ point: CGFloat, panned pan: CGFloat) -> CGFloat { centre + (point - centre) * scale + pan }
@@ -58,19 +60,26 @@ public struct CaretFollow {
         let next = PictureViewport(zoom: zoom, pan: CGSize(
             width: pan(
                 caret: fitted.minX + CGFloat(caret.x) * fitted.width, picture: fitted.minX...fitted.maxX,
-                centre: canvas.width / 2, visible: visible.minX...visible.maxX, current: current.pan.width
+                centre: canvas.width / 2, visible: visible.minX...visible.maxX, current: base.pan.width
             ),
             height: pan(
                 caret: fitted.minY + CGFloat(caret.y) * fitted.height, picture: fitted.minY...fitted.maxY,
-                centre: canvas.height / 2, visible: visible.minY...visible.maxY, current: current.pan.height
+                centre: canvas.height / 2, visible: visible.minY...visible.maxY, current: base.pan.height
             )
         ))
-        return next == current ? nil : next
+        return next == base ? nil : next
     }
 
     /// Whether the caret went from `followed` to `caret` in one jump rather than by typing.
     public static func isJump(from followed: NormalizedPoint, to caret: NormalizedPoint) -> Bool {
         abs(caret.x - followed.x) > jumpShare || abs(caret.y - followed.y) > jumpShare
+    }
+
+    /// How long a caret report waits before the picture answers it. Typing is answered at once. A jump waits to see the caret stay, since a terminal app redrawing parks its cursor elsewhere for a moment. The first placement waits for the keyboard's end frame and the bar's first layout, which land a frame or two apart.
+    public static func delay(before caret: NormalizedPoint?, followed: NormalizedPoint?, isFollowing: Bool) -> Duration {
+        guard isFollowing else { return .milliseconds(50) }
+        guard let followed, let caret, isJump(from: followed, to: caret) else { return .zero }
+        return .milliseconds(250)
     }
 
     /// Zoomed in only from the fit, and never out: a zoom the user chose is theirs.

@@ -57,6 +57,14 @@ struct CaretFollowTests {
         #expect(abs(point.x - edge) < 0.5)
     }
 
+    @Test func aKeystrokeMidGlideMovesTheTargetOnFromWhereTheGlideIsHeading() throws {
+        let placed = try #require(follow().viewport(showing: NormalizedPoint(x: 0.3, y: 0.6), from: fitted))
+        let heading = try #require(follow().viewport(showing: NormalizedPoint(x: 0.45, y: 0.6), from: placed))
+        let midGlide = PictureViewport(zoom: heading.zoom, pan: CGSize(width: (placed.pan.width + heading.pan.width) / 2, height: heading.pan.height))
+        let next = try #require(follow().viewport(showing: NormalizedPoint(x: 0.46, y: 0.6), from: midGlide, heading: heading))
+        #expect(next.pan.width < heading.pan.width)
+    }
+
     @Test func aZoomTheUserChoseIsKept() throws {
         let chosen = PictureViewport(zoom: 1.5, pan: .zero)
         let moved = try #require(follow().viewport(showing: NormalizedPoint(x: 0.9, y: 0.9), from: chosen))

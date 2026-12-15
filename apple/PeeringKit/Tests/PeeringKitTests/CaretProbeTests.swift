@@ -35,6 +35,33 @@ struct CaretProbeTests {
         ])
     }
 
+    @Test func aCollapsedMarkerRangeIsTheCaret() {
+        let point = CaretProbe.point(onMarkerBounds: CGRect(x: 461, y: 284, width: 0, height: 18), isCollapsed: true)
+        #expect(point == CGPoint(x: 461, y: 293))
+    }
+
+    @Test func aRichFieldsWholeFrameIsNoCaret() {
+        #expect(CaretProbe.point(onMarkerBounds: CGRect(x: 420, y: 277, width: 344, height: 154), isCollapsed: true) == nil)
+    }
+
+    @Test func markerBoundsWithoutHeightAreNoCaret() {
+        #expect(CaretProbe.point(onMarkerBounds: CGRect(x: 60, y: 167, width: 0, height: 0), isCollapsed: true) == nil)
+    }
+
+    @Test func aSelectionsMarkerBoundsStartAtItsBeginning() {
+        let point = CaretProbe.point(onMarkerBounds: CGRect(x: 100, y: 200, width: 80, height: 20), isCollapsed: false)
+        #expect(point == CGPoint(x: 100, y: 210))
+    }
+
+    @Test func anEmptiedFieldDoesNotKeepTheLastCaret() {
+        #expect(!CaretProbe.keepsLastCaret(for: ""))
+    }
+
+    @Test func aMissedReadInTextKeepsTheLastCaret() {
+        #expect(CaretProbe.keepsLastCaret(for: "hello"))
+        #expect(CaretProbe.keepsLastCaret(for: nil))
+    }
+
     @Test func unreadTextIsMeasuredOnBothSides() {
         #expect(CaretProbe.probes(location: 2, length: 0, text: nil).count == 3)
     }
