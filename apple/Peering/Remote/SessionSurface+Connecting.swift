@@ -54,12 +54,25 @@ extension SessionSurface {
             showsConnectingSequence = false
             framesAtSequenceStart = nil
         default:
-            let shows = isRestore && (model.isDialling || model.phase == .connecting || model.phase == .handshaking)
-            if shows, !showsConnectingSequence { beginSequence(phase: String(describing: model.phase)) }
-            if !shows {
-                showsConnectingSequence = false
-                framesAtSequenceStart = nil
-            }
+            if wantsRestoreSequence, !showsConnectingSequence { beginSequence(phase: String(describing: model.phase)) }
+            if !wantsRestoreSequence { hideSequenceUnlessItReturns() }
+        }
+    }
+
+    private var wantsRestoreSequence: Bool {
+        let isColdLaunchRestore = model.activeSession?.isComingBack == true && !model.isResumingAfterDrop
+        let isRestore = isColdLaunchRestore || model.connectingCover.isReturningFromBackground
+        return isRestore && (model.isDialling || model.phase == .connecting || model.phase == .handshaking)
+    }
+
+    /// A redial passes through states between dialling, connecting and handshaking that are none of those, and hiding on each made the loader show, vanish and show again on a return from the background. A pause, not a hide: only a state that is still not a connection after it ends the sequence.
+    private func hideSequenceUnlessItReturns() {
+        guard showsConnectingSequence else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !wantsRestoreSequence, model.phase != .ready, showsConnectingSequence else { return }
+            showsConnectingSequence = false
+            framesAtSequenceStart = nil
         }
     }
 
