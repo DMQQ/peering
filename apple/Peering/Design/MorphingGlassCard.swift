@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// A glass button that bursts open into a card and snaps back, the way the system's confirmation does in Photos. One glass bubble whose size and corner radius spring from the button to the card, pinned to the corner it grew from, with the card's contents springing up inside it. Absolute: the button keeps its own `size` square in the layout and the card is an overlay on it, so opening shifts nothing.
+/// A glass button that opens into a card and closes back into itself, as the system's menus do out of their buttons, pinned to the corner it grew from.
+/// On iOS 26 the system's own glass morphs the one shape into the other (see `MorphingGlassCard+Liquid.swift`); earlier, one glass frame springs from the button's size to the card's.
+/// Absolute: the button keeps its own `size` square in the layout and the card is an overlay on it, so opening shifts nothing.
 struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @Binding var isOpen: Bool
     /// The corner the card grows from and stays pinned to.
@@ -10,11 +12,14 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     var tint: Color?
     /// False when something else opens the card, as the toolbar's own button does: nothing is drawn until it is open.
     var showsButton = true
-    /// Where the bubble sits while closed, relative to its open place, for a trigger that lives outside this view's bounds.
+    /// Before iOS 26, where the bubble sits while closed, relative to its open place, for a trigger that lives outside this view's bounds.
     var restingOffset: CGSize = .zero
     let accessibilityLabel: String
     @ViewBuilder let glyph: Glyph
     @ViewBuilder let card: Card
+
+    /// Ties the button's glass to the card's, so the system morphs one into the other.
+    @Namespace var glassSpace
 
     /// The card's own size, measured from a hidden copy, because a frame cannot animate to "whatever the content needs".
     @State private var cardSize = CGSize(width: 300, height: 180)
@@ -22,25 +27,28 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     @State private var widthIsOpen = false
     @State private var heightIsOpen = false
 
-    /// Quick and critically damped: the glass settles straight into place. At 0.86 the two springs together still read as a wobble.
-    static var morph: Animation { .spring(response: 0.3, dampingFraction: 1) }
+    /// Lands with some give, as a menu does. The frame fallback keeps stiffer springs of its own: two of them at this softness read as a wobble.
+    static var morph: Animation { .spring(response: 0.42, dampingFraction: 0.78) }
 
-    private var alignment: Alignment {
+    var alignment: Alignment {
         Alignment(horizontal: anchor.x == 0 ? .leading : .trailing, vertical: anchor.y == 0 ? .top : .bottom)
     }
 
     var body: some View {
         Color.clear
             .frame(width: size, height: size)
-            .overlay(alignment: alignment) { bubble }
+            .overlay(alignment: alignment) {
+                if #available(iOS 26.0, *) { liquidBubble } else { frameBubble }
+            }
             .zIndex(isOpen ? 1 : 0)
             .onChange(of: isOpen) { _, open in
+                guard #unavailable(iOS 26.0) else { return }
                 // The same springs both ways, the exit a touch stiffer so it is away as fast as it came: a slower close read as lag.
                 if open {
-                    withAnimation(Self.morph) { widthIsOpen = true }
-                    withAnimation(.spring(response: 0.33, dampingFraction: 1)) { heightIsOpen = true }
+                    withAnimation(.spring(response: 0.36, dampingFraction: 0.92)) { widthIsOpen = true }
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.92)) { heightIsOpen = true }
                 } else {
-                    withAnimation(.spring(response: 0.27, dampingFraction: 1)) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.96)) {
                         widthIsOpen = false
                         heightIsOpen = false
                     }
@@ -48,7 +56,8 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
             }
     }
 
-    private var bubble: some View {
+    /// Before iOS 26: one glass frame whose size and corner radius spring from the button to the card, with the card's contents rising inside it.
+    private var frameBubble: some View {
         let shape = RoundedRectangle(cornerRadius: heightIsOpen ? cardRadius : size / 2, style: .continuous)
         return ZStack(alignment: alignment) {
             Button { withAnimation(Self.morph) { isOpen = true } } label: {
