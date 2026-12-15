@@ -1,6 +1,7 @@
 import ApplicationServices
 import CoreGraphics
 import Foundation
+import RemoteCore
 
 /// The Mac's Touch ID dialog asks "Use Password…" or Cancel before it has a password field, so typed keys land on a button. Pressing the button that is not Cancel gets to the field.
 enum TouchIDPromptAdvance {
@@ -19,12 +20,14 @@ enum TouchIDPromptAdvance {
         guard !alreadyPressed else { return false }
 
         let app = AXUIElementCreateApplication(dialog.pid)
-        guard let windows = attribute(app, kAXWindowsAttribute) as? [AXUIElement] else { return false }
+        guard let windows = app.attribute(kAXWindowsAttribute) as? [AXUIElement] else { return false }
         for window in windows {
-            // Not by title: the button's words are in the Mac's language, and Cancel is the one button every dialog names.
-            guard let cancel = attribute(window, kAXCancelButtonAttribute) else { continue }
-            let other = buttons(in: window, depth: 0).first { !CFEqual($0, cancel as CFTypeRef) }
-            if let other, AXUIElementPerformAction(other, kAXPressAction as CFString) == .success { return true }
+            // Not by title: the words are in the Mac's language. macOS 26 names no Cancel button, so the order decides.
+            let found = window.descendants(role: kAXButtonRole as String)
+            let cancel = window.attribute(kAXCancelButtonAttribute)
+            let cancelIndex = cancel.flatMap { cancel in found.firstIndex { CFEqual($0, cancel as CFTypeRef) } }
+            guard let index = TouchIDFallbackButton.index(buttonCount: found.count, cancelIndex: cancelIndex) else { continue }
+            if AXUIElementPerformAction(found[index], kAXPressAction as CFString) == .success { return true }
         }
         return false
     }
@@ -41,19 +44,5 @@ enum TouchIDPromptAdvance {
             return (pid, number)
         }
         return nil
-    }
-
-    private static func attribute(_ element: AXUIElement, _ name: String) -> AnyObject? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
-        return value
-    }
-
-    private static func buttons(in element: AXUIElement, depth: Int) -> [AXUIElement] {
-        guard depth < 6, let children = attribute(element, kAXChildrenAttribute) as? [AXUIElement] else { return [] }
-        return children.flatMap { child -> [AXUIElement] in
-            let role = attribute(child, kAXRoleAttribute) as? String
-            return (role == kAXButtonRole as String ? [child] : []) + buttons(in: child, depth: depth + 1)
-        }
     }
 }
