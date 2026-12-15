@@ -8,7 +8,8 @@ nonisolated extension TextFocusWatcher {
     /// The insertion point, from the first way of measuring it that the app answers with a point on the picture: a stretch of text beside it (see ``CaretProbe``), then the selected text markers.
     /// A point off the picture is passed over rather than taken: after a select-all in a field whose text had scrolled sideways, its first character was off screen.
     static func measuredCaret(of element: AXUIElement, selection: CFRange, text: String?, by transform: InputTransform) -> NormalizedPoint? {
-        for probe in CaretProbe.probes(location: selection.location, length: selection.length, text: text) {
+        let isPastLineEnd = text == nil && selection.length == 0 && insertionRunsPastItsLine(element, location: selection.location)
+        for probe in CaretProbe.probes(location: selection.location, length: selection.length, text: text, isPastLineEnd: isPastLineEnd) {
             if let bounds = bounds(of: element, location: probe.location, length: probe.length),
                let point = normalized(CaretProbe.point(on: bounds, side: probe.side, skippingSpaces: probe.skippedSpaces), by: transform) {
                 return point
@@ -17,6 +18,19 @@ nonisolated extension TextFocusWatcher {
         return markerBounds(of: element)
             .flatMap { CaretProbe.point(onMarkerBounds: $0, isCollapsed: selection.length == 0) }
             .flatMap { normalized($0, by: transform) }
+    }
+
+    /// Whether the insertion point's offset lies on a later line than the one the app says the insertion point is on. Terminal's text holds only what it has drawn,
+    /// so a cursor after a space never drawn has no offset on its own line, while its line number is still right.
+    private static func insertionRunsPastItsLine(_ element: AXUIElement, location: Int) -> Bool {
+        var named: CFTypeRef?
+        var found: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXInsertionPointLineNumberAttribute as CFString, &named) == .success,
+              let insertionLine = named as? Int,
+              AXUIElementCopyParameterizedAttributeValue(element, kAXLineForIndexParameterizedAttribute as CFString, location as CFNumber, &found) == .success,
+              let offsetLine = found as? Int
+        else { return false }
+        return offsetLine > insertionLine
     }
 
     private static func bounds(of element: AXUIElement, location: Int, length: Int) -> CGRect? {

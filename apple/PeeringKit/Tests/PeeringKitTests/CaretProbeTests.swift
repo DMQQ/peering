@@ -88,6 +88,21 @@ struct CaretProbeTests {
         #expect(point == CGPoint(x: 36, y: 15))
     }
 
+    /// Terminal's numbers for "hello world" with the cursor one undrawn cell past the "d": the offset is the next line's start, and the break before it spans to the window's edge at 657.
+    @Test func aCursorPastItsLinesDrawnTextIsFoundFromTheBreaksStart() {
+        let probes = CaretProbe.probes(location: 252, length: 0, text: nil, isPastLineEnd: true)
+        #expect(probes == [CaretProbe.Probe(location: 251, length: 1, side: .before, skippedSpaces: 1)])
+        let lineBreak = CGRect(x: 174, y: 173, width: 483, height: 14)
+        let point = CaretProbe.point(on: lineBreak, side: .before, skippingSpaces: 1)
+        let cellAfterText: ClosedRange<CGFloat> = 174...181
+        #expect(cellAfterText.contains(point.x))
+        #expect(point.y == 180)
+    }
+
+    @Test func aCursorOnItsOwnLineIsMeasuredAsBefore() {
+        #expect(CaretProbe.probes(location: 252, length: 0, text: nil, isPastLineEnd: false).count == 3)
+    }
+
     @Test func spacesWithNothingBeforeThemFallBackToTheOtherProbes() {
         let probes = CaretProbe.probes(location: 2, length: 0, text: "  ")
         #expect(probes.allSatisfy { $0.skippedSpaces == 0 })

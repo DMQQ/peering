@@ -28,11 +28,17 @@ public enum CaretProbe {
     }
 
     /// `text` is the field's text when it could be read, to tell where a line ends; its offsets are UTF-16, as the selection's are.
-    public static func probes(location: Int, length: Int, text: String?) -> [Probe] {
+    /// `isPastLineEnd` says the app put the insertion point on a line whose drawn characters end before it, so its offset ran on to the next line's start.
+    public static func probes(location: Int, length: Int, text: String?, isPastLineEnd: Bool = false) -> [Probe] {
         guard location >= 0 else { return [] }
         // Typing replaces a selection, so the insertion point is where it begins.
         if length > 0 {
             return [Probe(location: location, length: 1, side: .before), Probe(location: location, length: length, side: .before)]
+        }
+        // Terminal does this for a cursor after a space the program never drew. The line break before the offset spans from the drawn text's end to the window's edge:
+        // measured from its far side, the caret went to the edge and the phone's picture slid the typing out of view. The cursor is at least a cell past the break's start.
+        if isPastLineEnd, location > 0 {
+            return [Probe(location: location - 1, length: 1, side: .before, skippedSpaces: 1)]
         }
         let utf16 = text.map { $0 as NSString }
         var probes: [Probe] = []
