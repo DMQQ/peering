@@ -72,7 +72,7 @@ struct AgentsEntryView: View {
                     AgentStateTile(chat: top, size: 38)
                     Spacer(minLength: 0)
                     if entry.chats.count > 1 {
-                        Text("+\(entry.chats.count - 1)")
+                        Text(verbatim: "+\(entry.chats.count - 1)")
                             .font(.system(size: 12, weight: .semibold).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.6))
                             .padding(.horizontal, 8)
