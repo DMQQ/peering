@@ -44,6 +44,9 @@ struct MacFilesScreen: View {
             }
         }
         .pageBackdrop(isPushed: path != nil)
+        .modifier(EmbeddedTitle(enabled: embedded, path: shownPath, floor: floor) { target in
+            if let id = model.browserID { navigate(to: target, in: id) }
+        })
         .modifier(PushedFolderChrome(enabled: !embedded, path: shownPath, floor: floor, push: { push?($0) }, close: close, destinationAction: destinationAction))
         .onAppear {
             guard let id = model.browserID else { return }
@@ -87,9 +90,6 @@ struct MacFilesScreen: View {
     @ViewBuilder
     private func content(_ id: UUID) -> some View {
         VStack(spacing: 0) {
-            if embedded {
-                FilesLargeHeader(path: shownPath, floor: floor, host: model.shownHostName) { navigate(to: $0, in: id) }
-            }
             FileBrowserPanel(
                 path: model.browserPath,
                 directory: model.directory(shownPath, sessionID: id),
@@ -226,3 +226,20 @@ private struct PushedFolderChrome: ViewModifier {
         .previewEnvironment(.noMacs)
 }
 #endif
+
+/// The large title only for the Files tab; a page pushed on the stack has its own bar.
+private struct EmbeddedTitle: ViewModifier {
+    let enabled: Bool
+    let path: String?
+    let floor: String?
+    let openParent: (String) -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content.modifier(FilesLargeHeader(path: path, floor: floor, openParent: openParent))
+        } else {
+            content
+        }
+    }
+}

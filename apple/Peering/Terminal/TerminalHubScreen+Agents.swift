@@ -52,14 +52,14 @@ extension TerminalHubScreen {
     private static func cardTransition(index: Int, of count: Int) -> AnyTransition {
         let fromBar = Double(count - 1 - index)
         return .asymmetric(
-            insertion: AnyTransition(RisingCard())
+            insertion: AnyTransition(RisingCard(distance: Int(fromBar)))
                 .animation(.spring(response: 0.5, dampingFraction: 0.74).delay(0.04 * fromBar)),
-            removal: AnyTransition(RisingCard())
+            removal: AnyTransition(RisingCard(distance: Int(fromBar)))
                 .animation(.spring(response: 0.34, dampingFraction: 0.9).delay(0.035 * Double(index)))
         )
     }
 
-    private func closePicker() {
+    func closePicker() {
         withAnimation(Self.pickerSpring) { pickerOpen = false; choosing = nil }
     }
 
@@ -95,35 +95,33 @@ extension TerminalHubScreen {
             && model.activeSession?.hostChatAgents.contains(agent.id) == true
     }
 
-    func pageHeading(_ title: LocalizedStringKey, detail: String, guideSeen: Binding<Bool>) -> some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(DisplayFont.display(34))
-                    .tracking(-0.8)
-                    .foregroundStyle(ColorPalette.ink)
-                Text(verbatim: detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            if guideSeen.wrappedValue {
+    /// The help button beside the large title once the page's guide has been dismissed, to bring it back.
+    @ToolbarContentBuilder
+    var guideButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            if let seen = guideSeenBinding {
                 Button {
-                    withAnimation(Motion.settle) { guideSeen.wrappedValue = false }
+                    withAnimation(Motion.settle) { seen.wrappedValue = false }
                 } label: {
                     Image(systemName: "questionmark.circle")
-                        .font(.system(size: 20))
-                        .foregroundStyle(ColorPalette.ink.opacity(0.6))
-                        .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel("How this page works")
             }
         }
-        .padding(.horizontal, 4)
-        .padding(.top, 4)
-        .padding(.bottom, 6)
+    }
+
+    /// The folder's own name over the Files tab, which is where the browser is, and the tab's name elsewhere.
+    var navigationTitleText: String {
+        guard tab == .files else { return tab.title }
+        return FolderTopBar.title(of: model.browserPath, floor: AgentFolderPath.userHome(containing: model.browserPath))
+    }
+
+    private var guideSeenBinding: Binding<Bool>? {
+        switch tab {
+        case .agents: agentsGuideSeen ? $agentsGuideSeen : nil
+        case .terminals: terminalsGuideSeen ? $terminalsGuideSeen : nil
+        case .files: nil
+        }
     }
 
     /// Shown until it is dismissed once; the heading's help button sets it going again.
@@ -140,6 +138,10 @@ extension TerminalHubScreen {
     }
 
     func page<Content: View>(_ which: HubTab, @ViewBuilder content: () -> Content) -> some View {
+        pageScroll(which, content: content)
+    }
+
+    private func pageScroll<Content: View>(_ which: HubTab, @ViewBuilder content: () -> Content) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if isBuilt(which) { content() }
@@ -182,6 +184,8 @@ extension TerminalHubScreen {
         case .agents:
             if model.availableAgents.count == 1, let agent = model.availableAgents.first {
                 begin(agent)
+            } else if pickerOpen {
+                closePicker()
             } else {
                 withAnimation(Self.pickerSpring) { pickerOpen = true }
             }

@@ -104,9 +104,6 @@ struct TerminalPanel: View {
 
     private var hub: some View {
         TerminalHubScreen(path: pathBinding)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
             .preferredColorScheme(.dark)
             .onAppear {
                 // A shell or chat made while the hub was away was already opened by its maker; do not jump to it.

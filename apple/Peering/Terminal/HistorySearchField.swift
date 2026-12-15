@@ -25,11 +25,8 @@ struct HistorySearchField: View {
             }
         }
         .padding(.horizontal, 12)
-        .frame(height: 38)
-        .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(.white.opacity(0.12))
-        }
+        .frame(height: 44)
+        .glassSurface(in: Capsule(), interactive: true)
     }
 }
 

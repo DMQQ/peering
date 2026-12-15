@@ -46,13 +46,6 @@ struct TerminalHubScreen: View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
             page(.agents) {
-                pageHeading(
-                    "Agents",
-                    detail: model.agentCards.contains { $0.isLive }
-                        ? String(localized: "\(model.agentCards.filter(\.isLive).count) open on your Mac")
-                        : String(localized: "Chat with a coding agent on your Mac"),
-                    guideSeen: $agentsGuideSeen
-                )
                 guide(.agents)
                 AgentToReviewCard()
                 if agentsSettled {
@@ -68,12 +61,6 @@ struct TerminalHubScreen: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             page(.terminals) {
-                pageHeading(
-                    "Terminals",
-                    detail: model.shownHostName.map { String(localized: "Shells running on \($0)") }
-                        ?? String(localized: "Shells running on your Mac"),
-                    guideSeen: $terminalsGuideSeen
-                )
                 guide(.terminals)
                 terminalsSection
                 terminalHistorySection
@@ -101,8 +88,18 @@ struct TerminalHubScreen: View {
         }
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
-        .navigationTitle("")
+        .navigationTitle(navigationTitleText)
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar { guideButton }
         .overlay { agentPicker }
+        .overlay(alignment: .top) {
+            if model.isBeingPutBack {
+                HubReconnectingPill()
+                    .padding(.top, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(HubTabs.settle, value: model.isBeingPutBack)
         .onChange(of: tab) { _, _ in pickerOpen = false }
         .overlay(alignment: .bottom) { tabSwitcher.reviewBottomBackdrop() }
         .background(ColorPalette.backdrop)

@@ -30,6 +30,8 @@ final class HubTabStripTests: XCTestCase {
         XCTAssertEqual(selectedTab(app), "Files")
         let selected = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Files'")).firstMatch
         selected.swipeRight()
-        XCTAssertTrue(settled(app, on: "Agents"), "A swipe right from Files should end on Agents and stay")
+        XCTAssertTrue(settled(app, on: "Terminals"), "A swipe right from Files should end one tab over, on the middle tab, and stay")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Terminals'")).firstMatch.swipeRight()
+        XCTAssertTrue(settled(app, on: "Agents"), "A second swipe right should reach Agents and stay")
     }
 }

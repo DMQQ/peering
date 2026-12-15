@@ -4,6 +4,14 @@ enum HubTab: String, CaseIterable {
     case agents
     case terminals
     case files
+
+    var title: String {
+        switch self {
+        case .agents: String(localized: "Agents")
+        case .terminals: String(localized: "Terminals")
+        case .files: String(localized: "Files")
+        }
+    }
 }
 
 /// Tabs over the hub: the agents (chats, launchers, their history), plain shells, and the Mac's folders. Drawn as Safari 26 draws its tab groups: a compact capsule that shows two tabs at a time, and widens to all three under a finger. The glass bubble stays where it is and the strip of names slides behind it, driving `progress`, which the pages beneath follow so the screens are seen moving.
@@ -40,9 +48,11 @@ struct HubTabs: View {
     private static let height: CGFloat = 52
     private static let itemWidth: CGFloat = 100
     /// How many tab widths of finger travel it takes to cross one tab.
-    private static let dragResistance: CGFloat = 1.2
+    private static let dragResistance: CGFloat = 1.5
     /// How far, in tabs, a drag or throw must go to carry on to the next tab.
-    private static let snapFraction: CGFloat = 0.3
+    private static let snapFraction: CGFloat = 0.45
+    /// The share of a throw's predicted travel that counts, beside the distance the finger covered.
+    private static let momentum: CGFloat = 0.2
     private var count: Int { HubTab.allCases.count }
     private var selectedIndex: Int { HubTab.allCases.firstIndex(of: selection) ?? 0 }
     private var position: CGFloat { progress ?? CGFloat(selectedIndex) }
@@ -74,9 +84,9 @@ struct HubTabs: View {
                 progress = ((startPosition ?? 0) + Self.tabs(travelled: drag.translation.width)).clamped(0, last)
             }
             .onEnded { drag in
-                // The throw only counts when it points the way the finger went, so a slowing drag never flips back.
-                let thrown = drag.predictedEndTranslation.width * drag.translation.width > 0 ? drag.predictedEndTranslation.width : drag.translation.width
-                settle(travelled: thrown)
+                // Where the finger went, with only a little of its momentum: a throw used to carry past the tab that was meant, most of all the middle one.
+                let carried = drag.translation.width + (drag.predictedEndTranslation.width - drag.translation.width) * Self.momentum
+                settle(travelled: carried)
             }
     }
 
@@ -92,7 +102,7 @@ struct HubTabs: View {
         let start = startPosition ?? position.rounded()
         startPosition = nil
         let tabs = Self.tabs(travelled: width)
-        let steps = abs(tabs) > Self.snapFraction ? (abs(tabs) + 0.7).rounded(.down) : 0
+        let steps = abs(tabs) >= Self.snapFraction ? max(1, abs(tabs).rounded()) : 0
         let target = Int((start + (tabs < 0 ? -steps : steps)).clamped(0, last))
         withAnimation(HubTabs.settle) {
             selection = HubTab.allCases[target]

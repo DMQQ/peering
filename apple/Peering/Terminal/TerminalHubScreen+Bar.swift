@@ -100,6 +100,8 @@ extension TerminalHubScreen {
         Image(systemName: "plus")
             .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(.white)
+            .rotationEffect(.degrees(pickerOpen && tab == .agents ? 45 : 0))
+            .animation(Self.pickerSpring, value: pickerOpen)
             .frame(width: 52, height: 52)
             .glassSurface(in: Circle(), interactive: true, tint: ColorPalette.accent)
     }
