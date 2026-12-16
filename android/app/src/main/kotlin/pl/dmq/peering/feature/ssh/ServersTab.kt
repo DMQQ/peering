@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ssh.model.SshHost
 import pl.dmq.peering.ssh.session.LiveServer
+import pl.dmq.peering.ssh.transport.SshRecovery
 
 /** What the list screen has open over it. */
 private sealed interface Overlay {
@@ -19,6 +20,8 @@ private sealed interface Overlay {
     data class PublicKey(val host: SshHost) : Overlay
 
     data class ForgettingSignIn(val host: SshHost) : Overlay
+
+    data class Deleting(val host: SshHost) : Overlay
 }
 
 /** The Servers tab: the list of servers, or the open server over it. Every question on the way to a shell is asked from here. */
@@ -39,6 +42,7 @@ internal fun ServersTab(hub: SshHub) {
             onBack = { servers.select(null) },
             onEnd = { servers.close(open.id) },
             onReconnect = { reconnect(hub, open) },
+            onRecover = { recovery -> recover(hub, open, recovery) { overlay = Overlay.Editing(it) } },
         )
     } else {
         ServersScreen(
@@ -51,7 +55,7 @@ internal fun ServersTab(hub: SshHub) {
                 showPublicKey = { overlay = Overlay.PublicKey(it) },
                 forgetSignIn = { overlay = Overlay.ForgettingSignIn(it) },
                 forgetKey = servers::forgetKey,
-                delete = servers::delete,
+                delete = { overlay = Overlay.Deleting(it) },
             ),
             onAdd = { overlay = Overlay.Adding },
             onOpenLive = { servers.select(it.id) },
@@ -60,6 +64,23 @@ internal fun ServersTab(hub: SshHub) {
     }
     ServerOverlays(hub, overlay) { overlay = null }
     ServerQuestions(hub)
+}
+
+/** What the recovery panel of a failed connection asked for. Editing happens on the list, so the failed connection is closed first. */
+private fun recover(hub: SshHub, server: LiveServer, recovery: SshRecovery, edit: (SshHost) -> Unit) {
+    val host = hub.servers.hosts.value.firstOrNull { it.id == server.id } ?: server.host
+    when (recovery) {
+        SshRecovery.RETRY -> reconnect(hub, server)
+        SshRecovery.ASK_PASSWORD -> hub.servers.askPassword(host)
+        SshRecovery.FORGET_KEY -> {
+            hub.servers.forgetKey(host)
+            reconnect(hub, server)
+        }
+        SshRecovery.EDIT -> {
+            hub.servers.close(server.id)
+            edit(host)
+        }
+    }
 }
 
 private fun reconnect(hub: SshHub, server: LiveServer) {
@@ -86,6 +107,11 @@ private fun ServerOverlays(hub: SshHub, overlay: Overlay?, dismiss: () -> Unit) 
             onDismiss = dismiss,
         )
         is Overlay.PublicKey -> (servers.storedCredential(overlay.host) as? SshCredential.Key)?.let { PublicKeySheet(it.pair, dismiss) }
+        is Overlay.Deleting -> DeleteServerDialog(
+            overlay.host,
+            onDelete = { servers.delete(overlay.host); dismiss() },
+            onKeep = dismiss,
+        )
         is Overlay.ForgettingSignIn -> ForgetSignInDialog(
             overlay.host,
             onForget = { servers.forgetCredential(overlay.host); dismiss() },

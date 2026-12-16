@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">このシェルは終了しました</string>
+    <string name="ssh_recovery_name_not_found">サーバが見つかりません</string>
+    <string name="ssh_recovery_refused">そのポートで待ち受けているものがありません</string>
+    <string name="ssh_recovery_unreachable">サーバに到達できません</string>
+    <string name="ssh_recovery_timed_out">サーバから応答がありませんでした</string>
+    <string name="ssh_recovery_sign_in_rejected">サインインが拒否されました</string>
+    <string name="ssh_recovery_key_rejected">鍵は信頼されていません</string>
+    <string name="ssh_recovery_other">接続できませんでした</string>
+    <string name="ssh_recovery_retry">再試行</string>
+    <string name="ssh_recovery_sign_in_again">もう一度サインイン</string>
+    <string name="ssh_recovery_forget_key">古い鍵を忘れる</string>
+    <string name="ssh_recovery_edit">サーバを編集</string>
+    <string name="ssh_recovery_forget_title">古い鍵を忘れますか？</string>
+    <string name="ssh_recovery_forget_body">変わった理由がわかっている場合だけにしてください（サーバを再インストールした場合など）。次の接続では、何かを送る前に新しい鍵のフィンガープリントを確認できます。</string>
+    <string name="ssh_recovery_forget_confirm">忘れて接続</string>
+    <string name="ssh_error_passcode_needed">パスコードを決めるか、ロックを「なし」にしてください。</string>
+    <string name="ssh_error_key_needed">鍵を追加するか、代わりにパスワードでサインインしてください。</string>
+    <string name="ssh_delete_title">%1$sを削除しますか？</string>
+    <string name="ssh_delete_body">保存したパスワードまたは鍵と、パスコードもこのスマートフォンから削除されます。サーバ自体には何も変更されません。</string>
+</resources>

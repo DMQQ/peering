@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">This shell has ended</string>
+    <string name="ssh_recovery_name_not_found">Server not found</string>
+    <string name="ssh_recovery_refused">Nothing is listening on that port</string>
+    <string name="ssh_recovery_unreachable">Server unreachable</string>
+    <string name="ssh_recovery_timed_out">The server did not answer</string>
+    <string name="ssh_recovery_sign_in_rejected">Sign-in turned down</string>
+    <string name="ssh_recovery_key_rejected">Key not trusted</string>
+    <string name="ssh_recovery_other">Could not connect</string>
+    <string name="ssh_recovery_retry">Try again</string>
+    <string name="ssh_recovery_sign_in_again">Sign in again</string>
+    <string name="ssh_recovery_forget_key">Forget old key</string>
+    <string name="ssh_recovery_edit">Edit server</string>
+    <string name="ssh_recovery_forget_title">Forget the old key?</string>
+    <string name="ssh_recovery_forget_body">Only if you know why it changed, such as a server you reinstalled. The next connection shows the new key\'s fingerprint for you to check before anything is sent.</string>
+    <string name="ssh_recovery_forget_confirm">Forget and connect</string>
+    <string name="ssh_error_passcode_needed">Choose the passcode, or set the lock to Nothing.</string>
+    <string name="ssh_error_key_needed">Add a key, or sign in with a password instead.</string>
+    <string name="ssh_delete_title">Delete %1$s?</string>
+    <string name="ssh_delete_body">Its saved password or key and its passcode are deleted from this phone too. Nothing on the server itself is touched.</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">这个 shell 已结束</string>
+    <string name="ssh_recovery_name_not_found">找不到服务器</string>
+    <string name="ssh_recovery_refused">这个端口上没有程序在监听</string>
+    <string name="ssh_recovery_unreachable">无法访问服务器</string>
+    <string name="ssh_recovery_timed_out">服务器没有响应</string>
+    <string name="ssh_recovery_sign_in_rejected">登录被拒绝</string>
+    <string name="ssh_recovery_key_rejected">未信任该密钥</string>
+    <string name="ssh_recovery_other">无法连接</string>
+    <string name="ssh_recovery_retry">重试</string>
+    <string name="ssh_recovery_sign_in_again">重新登录</string>
+    <string name="ssh_recovery_forget_key">忘记旧密钥</string>
+    <string name="ssh_recovery_edit">编辑服务器</string>
+    <string name="ssh_recovery_forget_title">忘记旧密钥？</string>
+    <string name="ssh_recovery_forget_body">仅在你知道它为何改变时这样做，例如服务器重装过。下次连接会先显示新密钥的指纹供你核对，然后才发送任何内容。</string>
+    <string name="ssh_recovery_forget_confirm">忘记并连接</string>
+    <string name="ssh_error_passcode_needed">请设定密码，或把锁定设为“无”。</string>
+    <string name="ssh_error_key_needed">请添加密钥，或改用密码登录。</string>
+    <string name="ssh_delete_title">删除 %1$s？</string>
+    <string name="ssh_delete_body">它存储的密码或密钥以及锁定密码也会从这部手机上删除。服务器本身不受任何影响。</string>
+</resources>

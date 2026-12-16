@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">Esta shell ha terminado</string>
+    <string name="ssh_recovery_name_not_found">Servidor no encontrado</string>
+    <string name="ssh_recovery_refused">Nada escucha en ese puerto</string>
+    <string name="ssh_recovery_unreachable">Servidor inaccesible</string>
+    <string name="ssh_recovery_timed_out">El servidor no respondió</string>
+    <string name="ssh_recovery_sign_in_rejected">Inicio de sesión rechazado</string>
+    <string name="ssh_recovery_key_rejected">Clave no aceptada</string>
+    <string name="ssh_recovery_other">No se pudo conectar</string>
+    <string name="ssh_recovery_retry">Reintentar</string>
+    <string name="ssh_recovery_sign_in_again">Volver a iniciar sesión</string>
+    <string name="ssh_recovery_forget_key">Olvidar clave anterior</string>
+    <string name="ssh_recovery_edit">Editar servidor</string>
+    <string name="ssh_recovery_forget_title">¿Olvidar la clave anterior?</string>
+    <string name="ssh_recovery_forget_body">Solo si sabes por qué cambió, por ejemplo, un servidor que reinstalaste. La próxima conexión mostrará la huella de la nueva clave para que la compruebes antes de enviar nada.</string>
+    <string name="ssh_recovery_forget_confirm">Olvidar y conectar</string>
+    <string name="ssh_error_passcode_needed">Elige el código, o pon el bloqueo en Nada.</string>
+    <string name="ssh_error_key_needed">Añade una clave, o inicia sesión con una contraseña.</string>
+    <string name="ssh_delete_title">¿Eliminar %1$s?</string>
+    <string name="ssh_delete_body">Su contraseña o clave guardada y su código también se eliminan de este teléfono. En el propio servidor no se toca nada.</string>
+</resources>

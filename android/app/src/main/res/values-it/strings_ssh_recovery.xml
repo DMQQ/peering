@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">Questa shell è terminata</string>
+    <string name="ssh_recovery_name_not_found">Server non trovato</string>
+    <string name="ssh_recovery_refused">Niente è in ascolto su quella porta</string>
+    <string name="ssh_recovery_unreachable">Server non raggiungibile</string>
+    <string name="ssh_recovery_timed_out">Il server non ha risposto</string>
+    <string name="ssh_recovery_sign_in_rejected">Accesso rifiutato</string>
+    <string name="ssh_recovery_key_rejected">Chiave non considerata attendibile</string>
+    <string name="ssh_recovery_other">Impossibile connettersi</string>
+    <string name="ssh_recovery_retry">Riprova</string>
+    <string name="ssh_recovery_sign_in_again">Accedi di nuovo</string>
+    <string name="ssh_recovery_forget_key">Dimentica la vecchia chiave</string>
+    <string name="ssh_recovery_edit">Modifica server</string>
+    <string name="ssh_recovery_forget_title">Dimenticare la vecchia chiave?</string>
+    <string name="ssh_recovery_forget_body">Solo se sai perché è cambiata, per esempio un server reinstallato. La prossima connessione mostra l\'impronta della nuova chiave da controllare prima di inviare qualsiasi cosa.</string>
+    <string name="ssh_recovery_forget_confirm">Dimentica e connetti</string>
+    <string name="ssh_error_passcode_needed">Scegli il codice, o imposta il blocco su Niente.</string>
+    <string name="ssh_error_key_needed">Aggiungi una chiave, o accedi invece con una password.</string>
+    <string name="ssh_delete_title">Eliminare %1$s?</string>
+    <string name="ssh_delete_body">Anche la password o la chiave salvata e il codice vengono eliminati da questo telefono. Sul server non viene toccato nulla.</string>
+</resources>

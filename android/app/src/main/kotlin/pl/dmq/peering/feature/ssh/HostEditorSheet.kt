@@ -28,6 +28,8 @@ import pl.dmq.peering.R
 import pl.dmq.peering.ssh.model.SshAuthMethod
 import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ssh.model.SshHost
+import pl.dmq.peering.ssh.model.SshHostDraft
+import pl.dmq.peering.ssh.model.SshHostDraftProblem
 import pl.dmq.peering.ssh.model.SshHostForm
 import pl.dmq.peering.ssh.model.SshHostFormReading
 import pl.dmq.peering.ssh.model.SshHostLock
@@ -60,16 +62,16 @@ internal fun HostEditorSheet(
     var passcode by remember { mutableStateOf<String?>(null) }
     var choosingKey by remember { mutableStateOf(false) }
     var choosingPasscode by remember { mutableStateOf(false) }
-    var attempted by remember { mutableStateOf(false) }
 
     val reading = form.reading(existing, newId) { System.currentTimeMillis() }
     val needsPasscode = form.lock == SshHostLock.PASSCODE && passcode == null && !hasPasscode
     val needsKey = method == SshAuthMethod.KEY && key == null
+    val problem = SshHostDraft.problem(form.hostname, form.username, form.port, needsPasscode, needsKey)
+    val canSave = problem == null && reading is SshHostFormReading.Valid
 
     fun save() {
-        attempted = true
         val valid = reading as? SshHostFormReading.Valid ?: return
-        if (needsPasscode || needsKey) return
+        if (!canSave) return
         val credential = key?.takeIf { method == SshAuthMethod.KEY && it != storedKey }?.let { SshCredential.Key(it) }
         onSave(EditorResult(valid.host, credential, forgetCredential = method == SshAuthMethod.PASSWORD && storedKey != null, passcode = passcode))
     }
@@ -80,12 +82,16 @@ internal fun HostEditorSheet(
                 stringResource(if (existing == null) R.string.ssh_editor_add_title else R.string.ssh_editor_edit_title),
                 style = PeeringText.display(size = 30f, tracking = -1f), color = PeeringColors.ink,
             )
-            ServerFields(form, { form = it }, reading, attempted)
+            ServerFields(form, { form = it })
             LockCard(form.lock, { form = form.copy(lock = it) }, passcode != null || hasPasscode, { choosingPasscode = true })
             SignInCard(method, { method = it }, key, { choosingKey = true })
+            // Only once something is typed: a form that scolds before the first keystroke reads as an error on arrival.
+            draftSentence(problem, reading)?.takeIf { form.hostname.isNotEmpty() || form.username.isNotEmpty() }?.let {
+                Text(it, style = PeeringText.caption, color = PeeringColors.caution)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LinkButton(stringResource(R.string.ssh_cancel), onDismiss, Modifier.width(96.dp))
-                PrimaryButton(stringResource(R.string.ssh_save), ::save, Modifier.height(44.dp), enabled = !attempted || (reading is SshHostFormReading.Valid && !needsPasscode && !needsKey))
+                PrimaryButton(stringResource(R.string.ssh_save), ::save, Modifier.height(44.dp), enabled = canSave)
             }
         }
     }
@@ -94,7 +100,7 @@ internal fun HostEditorSheet(
 }
 
 @Composable
-private fun ServerFields(form: SshHostForm, onForm: (SshHostForm) -> Unit, reading: SshHostFormReading, attempted: Boolean) {
+private fun ServerFields(form: SshHostForm, onForm: (SshHostForm) -> Unit) {
     ControlsCard(stringResource(R.string.ssh_server_card), footer = stringResource(R.string.ssh_server_footer)) {
         PeeringTextField(form.name, { onForm(form.copy(name = it)) }, stringResource(R.string.ssh_field_name), Modifier.fillMaxWidth())
         PeeringTextField(
@@ -111,10 +117,18 @@ private fun ServerFields(form: SshHostForm, onForm: (SshHostForm) -> Unit, readi
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
             )
         }
-        if (attempted && reading is SshHostFormReading.Invalid) {
-            reading.errors.forEach { Text(hostErrorText(it), style = PeeringText.caption, color = PeeringColors.danger) }
-        }
     }
+}
+
+/** The one thing to fix first, in the order the form shows its fields; a host name that is not one comes after the draft's own problems. */
+@Composable
+private fun draftSentence(problem: SshHostDraftProblem?, reading: SshHostFormReading): String? = when (problem) {
+    SshHostDraftProblem.MISSING_HOST -> stringResource(R.string.ssh_error_host_empty)
+    SshHostDraftProblem.BAD_PORT -> stringResource(R.string.ssh_error_port)
+    SshHostDraftProblem.MISSING_USER -> stringResource(R.string.ssh_error_user)
+    SshHostDraftProblem.PASSCODE_NOT_SET -> stringResource(R.string.ssh_error_passcode_needed)
+    SshHostDraftProblem.KEY_NOT_ADDED -> stringResource(R.string.ssh_error_key_needed)
+    null -> (reading as? SshHostFormReading.Invalid)?.errors?.firstOrNull()?.let { hostErrorText(it) }
 }
 
 @Composable

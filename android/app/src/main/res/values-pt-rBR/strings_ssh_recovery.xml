@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">Este shell terminou</string>
+    <string name="ssh_recovery_name_not_found">Servidor não encontrado</string>
+    <string name="ssh_recovery_refused">Nada está escutando nessa porta</string>
+    <string name="ssh_recovery_unreachable">Servidor inacessível</string>
+    <string name="ssh_recovery_timed_out">O servidor não respondeu</string>
+    <string name="ssh_recovery_sign_in_rejected">Acesso recusado</string>
+    <string name="ssh_recovery_key_rejected">Chave não confiável</string>
+    <string name="ssh_recovery_other">Não foi possível conectar</string>
+    <string name="ssh_recovery_retry">Tentar de novo</string>
+    <string name="ssh_recovery_sign_in_again">Entrar de novo</string>
+    <string name="ssh_recovery_forget_key">Esquecer chave antiga</string>
+    <string name="ssh_recovery_edit">Editar servidor</string>
+    <string name="ssh_recovery_forget_title">Esquecer a chave antiga?</string>
+    <string name="ssh_recovery_forget_body">Só se você souber por que ela mudou, como um servidor que você reinstalou. A próxima conexão mostra a impressão digital da nova chave para você conferir antes de enviar qualquer coisa.</string>
+    <string name="ssh_recovery_forget_confirm">Esquecer e conectar</string>
+    <string name="ssh_error_passcode_needed">Escolha o código, ou defina o bloqueio como Nada.</string>
+    <string name="ssh_error_key_needed">Adicione uma chave, ou entre com uma senha.</string>
+    <string name="ssh_delete_title">Apagar %1$s?</string>
+    <string name="ssh_delete_body">A senha ou chave salva e o código também são apagados deste celular. Nada no próprio servidor é alterado.</string>
+</resources>

@@ -15,6 +15,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +29,10 @@ import pl.dmq.peering.R
 import pl.dmq.peering.ssh.model.SshAuthMethod
 import pl.dmq.peering.ssh.session.SshPhase
 import pl.dmq.peering.ssh.transport.SshFailure
+import pl.dmq.peering.ssh.transport.SshFailureKind
+import pl.dmq.peering.ssh.transport.SshRecovery
+import pl.dmq.peering.ssh.transport.kind
+import pl.dmq.peering.ui.kit.PeeringAlert
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.QuietButton
@@ -55,19 +63,59 @@ internal fun Connecting(name: String, onCancel: () -> Unit) {
     }
 }
 
-/** The connection ended before a shell ever showed: the reason, and the two things to do about it. */
+/** The connection ended before a shell ever showed: what failed, and the ways on that suit that failure, the first being the one to lead with. */
 @Composable
-internal fun EndedCard(ended: SshPhase.Ended, method: SshAuthMethod, onReconnect: () -> Unit, onClose: () -> Unit) {
+internal fun EndedCard(ended: SshPhase.Ended, method: SshAuthMethod, onRecover: (SshRecovery) -> Unit, onClose: () -> Unit) {
+    var confirmingForget by remember { mutableStateOf(false) }
+    val failure = ended.failure
+    val recoveries = failure?.kind?.recoveries(signsInWithKey = method == SshAuthMethod.KEY) ?: listOf(SshRecovery.RETRY)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        val failure = ended.failure
+        Text(stringResource(recoveryTitle(failure?.kind)), style = PeeringText.headline, color = PeeringColors.ink)
         if (failure is SshFailure.HostKeyChanged) {
             ChangedKeyCard(failure)
         } else {
-            Text(failure?.let { failureText(it, method) } ?: stringResource(R.string.ssh_fail_ended), style = PeeringText.body, color = PeeringColors.danger)
+            Text(failure?.let { failureText(it, method) } ?: stringResource(R.string.ssh_fail_ended), style = PeeringText.body, color = PeeringColors.muted)
         }
-        if (failure !is SshFailure.HostKeyChanged) PrimaryButton(stringResource(R.string.ssh_reconnect), onReconnect, Modifier.height(44.dp))
+        recoveries.forEachIndexed { index, recovery ->
+            val act = { if (recovery == SshRecovery.FORGET_KEY) confirmingForget = true else onRecover(recovery) }
+            if (index == 0) {
+                PrimaryButton(stringResource(recoveryLabel(recovery)), act, Modifier.height(44.dp))
+            } else {
+                QuietButton(act, Modifier.fillMaxWidth().height(44.dp)) { Text(stringResource(recoveryLabel(recovery))) }
+            }
+        }
         QuietButton(onClose, Modifier.fillMaxWidth().height(44.dp)) { Text(stringResource(R.string.ssh_close)) }
     }
+    if (confirmingForget) {
+        PeeringAlert(
+            title = stringResource(R.string.ssh_recovery_forget_title),
+            message = stringResource(R.string.ssh_recovery_forget_body),
+            confirm = stringResource(R.string.ssh_recovery_forget_confirm),
+            onConfirm = { confirmingForget = false; onRecover(SshRecovery.FORGET_KEY) },
+            cancel = stringResource(R.string.ssh_cancel),
+            onCancel = { confirmingForget = false },
+            destructive = true,
+        )
+    }
+}
+
+private fun recoveryTitle(kind: SshFailureKind?): Int = when (kind) {
+    null -> R.string.ssh_recovery_ended
+    SshFailureKind.NAME_NOT_FOUND -> R.string.ssh_recovery_name_not_found
+    SshFailureKind.REFUSED -> R.string.ssh_recovery_refused
+    SshFailureKind.UNREACHABLE -> R.string.ssh_recovery_unreachable
+    SshFailureKind.TIMED_OUT -> R.string.ssh_recovery_timed_out
+    SshFailureKind.SIGN_IN_REJECTED -> R.string.ssh_recovery_sign_in_rejected
+    SshFailureKind.HOST_KEY_CHANGED -> R.string.ssh_changed_title
+    SshFailureKind.HOST_KEY_REJECTED -> R.string.ssh_recovery_key_rejected
+    SshFailureKind.OTHER -> R.string.ssh_recovery_other
+}
+
+private fun recoveryLabel(recovery: SshRecovery): Int = when (recovery) {
+    SshRecovery.RETRY -> R.string.ssh_recovery_retry
+    SshRecovery.ASK_PASSWORD -> R.string.ssh_recovery_sign_in_again
+    SshRecovery.FORGET_KEY -> R.string.ssh_recovery_forget_key
+    SshRecovery.EDIT -> R.string.ssh_recovery_edit
 }
 
 /** A connection that was working and stopped: the shells stay readable beneath this. */

@@ -32,6 +32,7 @@ import pl.dmq.peering.feature.terminal.TerminalRoute
 import pl.dmq.peering.ssh.model.SshAuthMethod
 import pl.dmq.peering.ssh.session.LiveServer
 import pl.dmq.peering.ssh.session.SshPhase
+import pl.dmq.peering.ssh.transport.SshRecovery
 import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.nav.HideNavigationBar
@@ -53,6 +54,7 @@ internal fun SshSessionScreen(
     onBack: () -> Unit,
     onEnd: () -> Unit,
     onReconnect: () -> Unit,
+    onRecover: (SshRecovery) -> Unit,
 ) {
     val phase by server.session.phase.collectAsState()
     val shells by server.terminals.state.collectAsState()
@@ -67,7 +69,7 @@ internal fun SshSessionScreen(
             val ended = phase as? SshPhase.Ended
             when {
                 phase == SshPhase.Connecting -> Connecting(server.host.displayName, onCancel = onEnd)
-                ended != null && !shells.loaded -> EndedCard(ended, method, onReconnect, onEnd)
+                ended != null && !shells.loaded -> EndedCard(ended, method, onRecover, onEnd)
                 else -> Column(Modifier.fillMaxSize()) {
                     if (ended != null) EndedBanner(ended, method, onReconnect)
                     Box(Modifier.weight(1f)) { SessionBody(tab, server, hub, phase is SshPhase.Live, onBack = { tab = SessionTab.TERMINAL }, onLeave = onBack) }

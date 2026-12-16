@@ -115,6 +115,20 @@ internal fun ForgetSignInDialog(host: SshHost?, onForget: () -> Unit, onKeep: ()
     )
 }
 
+/** Asked first because a delete takes the saved sign-in and the passcode with it, and none of that comes back. */
+@Composable
+internal fun DeleteServerDialog(host: SshHost, onDelete: () -> Unit, onKeep: () -> Unit) {
+    PeeringAlert(
+        title = stringResource(R.string.ssh_delete_title, host.displayName),
+        message = stringResource(R.string.ssh_delete_body),
+        confirm = stringResource(R.string.ssh_menu_delete),
+        onConfirm = onDelete,
+        cancel = stringResource(R.string.ssh_forget_keep),
+        onCancel = onKeep,
+        destructive = true,
+    )
+}
+
 @Composable
 internal fun EndConnectionDialog(onEnd: () -> Unit, onKeep: () -> Unit) {
     PeeringAlert(

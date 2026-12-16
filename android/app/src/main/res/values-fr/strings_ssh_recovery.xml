@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">Ce shell s\'est terminé</string>
+    <string name="ssh_recovery_name_not_found">Serveur introuvable</string>
+    <string name="ssh_recovery_refused">Rien n\'écoute sur ce port</string>
+    <string name="ssh_recovery_unreachable">Serveur injoignable</string>
+    <string name="ssh_recovery_timed_out">Le serveur n\'a pas répondu</string>
+    <string name="ssh_recovery_sign_in_rejected">Connexion refusée</string>
+    <string name="ssh_recovery_key_rejected">Clé non approuvée</string>
+    <string name="ssh_recovery_other">Connexion impossible</string>
+    <string name="ssh_recovery_retry">Réessayer</string>
+    <string name="ssh_recovery_sign_in_again">Se reconnecter</string>
+    <string name="ssh_recovery_forget_key">Oublier l\'ancienne clé</string>
+    <string name="ssh_recovery_edit">Modifier le serveur</string>
+    <string name="ssh_recovery_forget_title">Oublier l\'ancienne clé ?</string>
+    <string name="ssh_recovery_forget_body">Seulement si vous savez pourquoi elle a changé, par exemple un serveur réinstallé. La prochaine connexion affiche l\'empreinte de la nouvelle clé à vérifier avant tout envoi.</string>
+    <string name="ssh_recovery_forget_confirm">Oublier et se connecter</string>
+    <string name="ssh_error_passcode_needed">Choisissez le code, ou réglez le verrou sur Rien.</string>
+    <string name="ssh_error_key_needed">Ajoutez une clé, ou connectez-vous plutôt avec un mot de passe.</string>
+    <string name="ssh_delete_title">Supprimer %1$s ?</string>
+    <string name="ssh_delete_body">Son mot de passe ou sa clé enregistrés et son code sont aussi supprimés de ce téléphone. Rien n\'est modifié sur le serveur lui-même.</string>
+</resources>

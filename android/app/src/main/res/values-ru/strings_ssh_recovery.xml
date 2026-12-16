@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">Эта оболочка завершилась</string>
+    <string name="ssh_recovery_name_not_found">Сервер не найден</string>
+    <string name="ssh_recovery_refused">На этом порту ничего не слушает</string>
+    <string name="ssh_recovery_unreachable">Сервер недоступен</string>
+    <string name="ssh_recovery_timed_out">Сервер не ответил</string>
+    <string name="ssh_recovery_sign_in_rejected">Вход отклонён</string>
+    <string name="ssh_recovery_key_rejected">Ключ не принят</string>
+    <string name="ssh_recovery_other">Не удалось подключиться</string>
+    <string name="ssh_recovery_retry">Повторить</string>
+    <string name="ssh_recovery_sign_in_again">Войти снова</string>
+    <string name="ssh_recovery_forget_key">Забыть старый ключ</string>
+    <string name="ssh_recovery_edit">Изменить сервер</string>
+    <string name="ssh_recovery_forget_title">Забыть старый ключ?</string>
+    <string name="ssh_recovery_forget_body">Только если вы знаете, почему он изменился, например сервер был переустановлен. При следующем подключении вы увидите отпечаток нового ключа и проверите его до отправки чего-либо.</string>
+    <string name="ssh_recovery_forget_confirm">Забыть и подключиться</string>
+    <string name="ssh_error_passcode_needed">Задайте код или выберите для блокировки «Ничего».</string>
+    <string name="ssh_error_key_needed">Добавьте ключ или входите по паролю.</string>
+    <string name="ssh_delete_title">Удалить %1$s?</string>
+    <string name="ssh_delete_body">Сохранённые пароль или ключ и код тоже удаляются с этого телефона. На самом сервере ничего не меняется.</string>
+</resources>

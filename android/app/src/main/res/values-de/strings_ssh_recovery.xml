@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ssh_recovery_ended">Diese Shell wurde beendet</string>
+    <string name="ssh_recovery_name_not_found">Server nicht gefunden</string>
+    <string name="ssh_recovery_refused">Auf diesem Port lauscht nichts</string>
+    <string name="ssh_recovery_unreachable">Server nicht erreichbar</string>
+    <string name="ssh_recovery_timed_out">Der Server hat nicht geantwortet</string>
+    <string name="ssh_recovery_sign_in_rejected">Anmeldung abgelehnt</string>
+    <string name="ssh_recovery_key_rejected">Schlüssel nicht vertraut</string>
+    <string name="ssh_recovery_other">Verbindung nicht möglich</string>
+    <string name="ssh_recovery_retry">Erneut versuchen</string>
+    <string name="ssh_recovery_sign_in_again">Erneut anmelden</string>
+    <string name="ssh_recovery_forget_key">Alten Schlüssel vergessen</string>
+    <string name="ssh_recovery_edit">Server bearbeiten</string>
+    <string name="ssh_recovery_forget_title">Alten Schlüssel vergessen?</string>
+    <string name="ssh_recovery_forget_body">Nur wenn du weißt, warum er sich geändert hat, etwa bei einem neu installierten Server. Die nächste Verbindung zeigt den Fingerabdruck des neuen Schlüssels zur Prüfung, bevor etwas gesendet wird.</string>
+    <string name="ssh_recovery_forget_confirm">Vergessen und verbinden</string>
+    <string name="ssh_error_passcode_needed">Wähle den Code, oder stelle die Sperre auf Nichts.</string>
+    <string name="ssh_error_key_needed">Füge einen Schlüssel hinzu, oder melde dich stattdessen mit einem Passwort an.</string>
+    <string name="ssh_delete_title">%1$s löschen?</string>
+    <string name="ssh_delete_body">Das gesicherte Passwort oder der Schlüssel und der Code werden ebenfalls von diesem Telefon gelöscht. Auf dem Server selbst ändert sich nichts.</string>
+</resources>
