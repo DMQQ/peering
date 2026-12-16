@@ -17,8 +17,8 @@ sealed class SshFailure(message: String) : Exception(message) {
 
     class TimedOut : SshFailure("The server did not answer in time.")
 
-    /** [reason] is the library's own sentence, shown as is. */
-    class Transport(val reason: String) : SshFailure(reason)
+    /** [reason] is the library's own sentence, shown as is. [kind] is what the cause was, when the library said. */
+    class Transport(val reason: String, val kind: SshFailureKind = SshFailureKind.OTHER) : SshFailure(reason)
 
     /** Not a variant of [Transport]: a missing folder or a server with no SFTP is an ordinary answer, not a broken connection. */
     class Browse(val reason: String) : SshFailure(reason)

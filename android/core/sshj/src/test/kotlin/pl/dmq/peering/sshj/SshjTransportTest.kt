@@ -14,6 +14,7 @@ import pl.dmq.peering.ssh.model.SshEndpoint
 import pl.dmq.peering.ssh.transport.SshConnectRequest
 import pl.dmq.peering.ssh.transport.SshConnection
 import pl.dmq.peering.ssh.transport.SshFailure
+import pl.dmq.peering.ssh.transport.SshFailureKind
 import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
@@ -113,6 +114,7 @@ class SshjTransportTest {
             SshjTransport().connect(SshConnectRequest(SshEndpoint("127.0.0.1", port), "me", SshCredential.Password("pw"), 3_000), gate())
         }
         assertTrue(failure is SshFailure.Transport)
+        assertEquals(SshFailureKind.REFUSED, (failure as SshFailure.Transport).kind)
     }
 
     @Test

@@ -15,6 +15,7 @@ import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ssh.transport.SshConnectRequest
 import pl.dmq.peering.ssh.transport.SshConnection
 import pl.dmq.peering.ssh.transport.SshFailure
+import pl.dmq.peering.ssh.transport.SshFailureKind
 import pl.dmq.peering.ssh.transport.SshTransport
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -69,9 +70,9 @@ class SshjTransport(private val newConfig: () -> Config = { DefaultConfig() }) :
         if (failure is UserAuthException) return SshFailure.AuthenticationFailed(credential.method.name.lowercase())
         if (generateSequence<Throwable>(failure) { it.cause }.any { it is SocketTimeoutException }) return SshFailure.TimedOut()
         return when (failure) {
-            is UnknownHostException -> SshFailure.Transport("That host name could not be found.")
-            is ConnectException -> SshFailure.Transport("The server refused the connection. Check the host and the port.")
-            is NoRouteToHostException -> SshFailure.Transport("There is no route to that host.")
+            is UnknownHostException -> SshFailure.Transport("That host name could not be found.", SshFailureKind.NAME_NOT_FOUND)
+            is ConnectException -> SshFailure.Transport("The server refused the connection. Check the host and the port.", SshFailureKind.REFUSED)
+            is NoRouteToHostException -> SshFailure.Transport("There is no route to that host.", SshFailureKind.UNREACHABLE)
             else -> SshFailure.Transport(failure.message ?: "The connection failed.")
         }
     }

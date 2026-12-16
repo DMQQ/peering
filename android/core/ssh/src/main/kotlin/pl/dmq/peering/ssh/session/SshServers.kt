@@ -109,6 +109,12 @@ class SshServers(
         knownHosts.forget(host.endpoint)
     }
 
+    /** The stored password was just turned down: ends the failed connection and asks for another before dialling again. */
+    fun askPassword(host: SshHost) {
+        close(host.id)
+        mutableGate.value = OpenGate.NeedsPassword(host)
+    }
+
     fun requestOpen(host: SshHost) {
         if (mutableLive.value.any { it.id == host.id }) return select(host.id)
         if (host.lock.isLocked) mutableGate.value = OpenGate.Locked(host) else proceed(host)
