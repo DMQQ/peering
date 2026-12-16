@@ -19,7 +19,7 @@ impl Connection {
     }
 
     pub(super) fn on_tick(&mut self) -> Flow {
-        if self.evicted() {
+        if self.evicted() || self.shared.lock().pairing.is_abandoned(self.session_id) {
             return Flow::Closed;
         }
         let now = self.now();

@@ -12,6 +12,7 @@ mod agent;
 mod agent_browse;
 mod agent_git;
 mod agent_pump;
+mod applications;
 mod archive;
 mod audio;
 mod clipboard;

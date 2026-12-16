@@ -14,6 +14,8 @@ mod file_picker;
 #[cfg(windows)]
 mod icon;
 #[cfg(windows)]
+mod launch_requests;
+#[cfg(windows)]
 mod pairing;
 #[cfg(windows)]
 mod settings_view;
@@ -21,6 +23,8 @@ mod settings_view;
 mod theme;
 #[cfg(windows)]
 mod tray;
+#[cfg(windows)]
+mod tray_actions;
 #[cfg(windows)]
 mod window_control;
 

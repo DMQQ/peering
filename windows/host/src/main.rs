@@ -16,6 +16,7 @@ use peering_host::runtime::{
     platform_services, HostHandle, HostProfile, HostRuntime, RelayConfig, RuntimeConfig, RuntimeError, SettingsSaver,
     SystemClock,
 };
+use peering_host::send_to::send_request;
 use peering_host::settings_store::{Loaded, SettingsStore};
 use peering_net::identity::HostIdentity;
 use peering_platform::dpapi::default_directory;
@@ -24,8 +25,9 @@ const RELAY_URL: &str = "wss://getpeering.app/";
 const FALLBACK_HOST_NAME: &str = "Windows PC";
 
 fn main() -> Result<(), RuntimeError> {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(windows)]
-    if let Some(port) = firewall::helper_port(&std::env::args().skip(1).collect::<Vec<_>>()) {
+    if let Some(port) = firewall::helper_port(&arguments) {
         // The elevated copy the host started only adds the firewall rule, and exits.
         let program = std::env::current_exe().map_err(|error| RuntimeError::Firewall(error.to_string()))?;
         return firewall::apply_rule(&program, port).map_err(|error| RuntimeError::Firewall(error.to_string()));
@@ -37,11 +39,14 @@ fn main() -> Result<(), RuntimeError> {
     #[cfg(windows)]
     let instance = match peering_platform::single_instance::claim() {
         peering_platform::single_instance::Claim::First(guard) => guard,
-        peering_platform::single_instance::Claim::Taken => {
-            peering_host::logfile::record("peering-host is already running; asked it to show its window");
+        peering_platform::single_instance::Claim::Taken(running) => {
+            hand_over(&running, send_request(&arguments));
             return Ok(());
         }
     };
+    if send_request(&arguments).is_some() {
+        peering_host::logfile::record("started by Send to with no host running; nothing is connected to send to, so nothing was sent");
+    }
     peering_host::logfile::record("peering-host started");
     let (ready, handles) = mpsc::channel();
     let host = thread::spawn(move || run_host(ready));
@@ -52,6 +57,22 @@ fn main() -> Result<(), RuntimeError> {
         Ok(handle) => show_ui(handle),
         // The host failed before it was ready, and its error is the one to report.
         Err(_) => host.join().unwrap_or_else(|_| Err(RuntimeError::Executor(std::io::Error::other("the host stopped")))),
+    }
+}
+
+/// What a launch that found a host already running does before it exits: leave the files Send to chose and say so, or ask for the window.
+#[cfg(windows)]
+fn hand_over(running: &peering_platform::single_instance::Running, files: Option<Vec<std::path::PathBuf>>) {
+    let Some(paths) = files else {
+        running.ask_to_show_window();
+        peering_host::logfile::record("peering-host is already running; asked it to show its window");
+        return;
+    };
+    let spool = default_directory().map(|directory| directory.join(peering_host::send_to::SPOOL_FOLDER));
+    match spool.map(|spool| peering_host::send_to::write_request(&spool, &paths)) {
+        Some(Ok(())) if !paths.is_empty() => running.ask_to_send_files(),
+        Some(Ok(())) | None => {}
+        Some(Err(error)) => peering_host::logfile::record(&format!("could not hand the files to the running host: {error}")),
     }
 }
 

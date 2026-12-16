@@ -27,7 +27,7 @@ use peering_core::terminal::fake::FakeSpawner;
 use peering_core::terminal::shell::{Shell, ShellKind};
 use peering_core::session::handshake::PROTOCOL_VERSION;
 use peering_core::pairing::PairingOffer;
-use peering_host::runtime::{HostProfile, HostRuntime, HostServices, PeerInfo, TerminalServices};
+use peering_host::runtime::{HostExtras, HostProfile, HostRuntime, HostServices, PeerInfo, TerminalServices};
 use peering_wire::command::RemoteCommand;
 use peering_wire::framing::{Frame, FrameDecoder, MessageKind};
 use peering_wire::handshake::{ClientHello, PairConfirm, PairResult, ServerHello};
@@ -239,6 +239,12 @@ pub fn harness_with_two_displays(encoder: Box<dyn Encoder + Send>) -> Harness {
     )
 }
 
+/// A host whose optional adapters are `extras`, such as one that can end programs or read a wallpaper.
+pub fn harness_with_extras(extras: HostExtras) -> Harness {
+    let encoder = Arc::new(Mutex::new(FakeEncoder::default()));
+    harness_assembled(vec![display()], RecordingSystem::new(true, None), Box::new(SharedEncoder(encoder.clone())), encoder, Box::new(AgentCli { installed: true }), Arc::new(InMemorySecretStore::default()), extras)
+}
+
 fn harness_with(
     displays: Vec<DisplayInfo>,
     system: RecordingSystem,
@@ -246,6 +252,18 @@ fn harness_with(
     encoder: Arc<Mutex<FakeEncoder>>,
     agent_binaries: Box<dyn BinaryLocator>,
     secrets: Arc<InMemorySecretStore>,
+) -> Harness {
+    harness_assembled(displays, system, encoder_port, encoder, agent_binaries, secrets, Default::default())
+}
+
+fn harness_assembled(
+    displays: Vec<DisplayInfo>,
+    system: RecordingSystem,
+    encoder_port: Box<dyn Encoder + Send>,
+    encoder: Arc<Mutex<FakeEncoder>>,
+    agent_binaries: Box<dyn BinaryLocator>,
+    secrets: Arc<InMemorySecretStore>,
+    extras: HostExtras,
 ) -> Harness {
     let capture = Arc::new(Mutex::new(FakeCapture::new(displays)));
     let system = Arc::new(Mutex::new(system));
@@ -283,7 +301,7 @@ fn harness_with(
         agent_binaries,
         clipboard: clipboard.clone(),
         file_disk: Box::new(disk.clone()),
-        extras: Default::default(),
+        extras,
     };
     let profile = HostProfile {
         build: Default::default(),

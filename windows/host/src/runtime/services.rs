@@ -10,7 +10,10 @@ use peering_core::files::vfs::{FileSystem, FsError, RawEntry};
 use peering_core::fakes::audio::SilentAudio;
 use peering_core::fakes::focus::BlindFocus;
 use peering_core::ports::focus::FocusProbe;
+use peering_core::ports::applications::{ApplicationControl, NoApplications};
 use peering_core::ports::audio::AudioSource;
+use peering_core::ports::taskbar::{NoTaskbarPins, TaskbarPins};
+use peering_core::ports::wallpaper::{NoWallpaper, WallpaperSource};
 use peering_core::ports::clipboard::Clipboard;
 use peering_core::ports::capture::{Capture, CaptureError, DisplayInfo, RawFrame, WindowInfo};
 use peering_core::ports::encoder::{EncodeError, EncodedOutput, Encoder};
@@ -101,11 +104,17 @@ pub struct HostExtras {
     pub curtain: Box<dyn PrivacyCurtain + Send>,
     /// Where agent routines are kept, and what the scheduler looks at before a run.
     pub routines: super::routines::RoutineServices,
+    /// Ends programs when a phone force-quits one. The hello advertises that only when this host can.
+    pub applications: Arc<dyn ApplicationControl>,
+    /// Reads the desktop wallpaper for a phone that asked for it.
+    pub wallpaper: Arc<dyn WallpaperSource>,
+    /// Names the taskbar's pinned programs, for the phone's dock.
+    pub taskbar: Arc<dyn TaskbarPins>,
 }
 
 impl Default for HostExtras {
     fn default() -> Self {
-        Self { audio: Box::new(SilentAudio), focus: Box::new(BlindFocus), archive_directory: std::env::temp_dir().join("PeeringArchives"), releases: Arc::new(NoReleases), version: env!("PEERING_HOST_VERSION"), thumbnails: Arc::new(NoThumbnails), curtain: Box::new(NoCurtain), routines: Default::default() }
+        Self { audio: Box::new(SilentAudio), focus: Box::new(BlindFocus), archive_directory: std::env::temp_dir().join("PeeringArchives"), releases: Arc::new(NoReleases), version: env!("PEERING_HOST_VERSION"), thumbnails: Arc::new(NoThumbnails), curtain: Box::new(NoCurtain), routines: Default::default(), applications: Arc::new(NoApplications), wallpaper: Arc::new(NoWallpaper), taskbar: Arc::new(NoTaskbarPins) }
     }
 }
 

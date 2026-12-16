@@ -25,7 +25,8 @@ impl Connection {
             SessionAction::Emit(event) => {
                 let now = self.now();
                 let address = self.peer.address.map(AddressKey::of);
-                self.shared.lock().pairing.apply_event(self.session_id, address, &event, now);
+                let key = self.peer.public_key.as_deref();
+                self.shared.lock().pairing.apply_event_from(self.session_id, address, key, &event, now);
             }
             SessionAction::Authorized => self.register(),
             SessionAction::ForwardFrame(frame) => return self.on_ready(&frame),
@@ -68,6 +69,7 @@ impl Connection {
         if !installed_agents.is_empty() {
             hello.agent_chat_agents = Some(installed_agents);
         }
+        hello.quits_applications = self.shared.lock().applications.can_end_programs().then_some(true);
         // The hello was decoded from our own derived type a moment ago, so writing it back cannot fail.
         Frame::new(MessageKind::ServerHello, serde_json::to_vec(&hello).expect("a hello always serialises"))
     }

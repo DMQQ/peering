@@ -30,7 +30,7 @@ fn phone() -> SessionSlot {
 }
 
 fn label(element: u64) -> FocusSnapshot {
-    FocusSnapshot { element, editable: false, secure: false, terminal: false, text: None, selection: None, caret: None }
+    FocusSnapshot { element, editable: false, secure: false, terminal: false, text: None, selection: None, caret: None, field_frame: None }
 }
 
 fn field(element: u64, text: &str) -> FocusSnapshot {

@@ -2,6 +2,7 @@
 //! change, and the notices about what keeps the screen from being captured.
 
 use peering_core::notice::notice_frame;
+use peering_core::taskbar_pins::pinned_programs;
 use peering_core::video::coordinator::CaptureCondition;
 use peering_core::video::intent::VideoIntent;
 use peering_core::video::lane::LaneSend;
@@ -113,6 +114,7 @@ fn capture_notice(condition: Option<CaptureCondition>) -> Option<NoticePayload> 
         symbol: Some(CAPTURE_NOTICE_SYMBOL.to_owned()),
         locked_display_id: None,
         code: Some(code.to_owned()),
+        ..NoticePayload::default()
     })
 }
 
@@ -134,6 +136,7 @@ impl HostState {
         let displays = self.video.capture().displays();
         let windows = self.video.capture().windows();
         let sources = self.take_pictures(&displays, &windows);
+        self.catalogue.set_pinned_programs(pinned_programs(&self.taskbar.shortcuts()));
         self.catalogue.update_with_windows(&displays, &windows);
         sources
     }

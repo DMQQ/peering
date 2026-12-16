@@ -51,6 +51,17 @@ mod menu {
     }
 
     #[test]
+    fn sending_a_folder_is_offered_exactly_when_sending_a_file_is() {
+        let enabled = |hosting: bool, clients: usize, action: MenuAction| {
+            let model = MenuModel::new(snapshot(hosting, RelayStatus::Off, clients));
+            model.entries().into_iter().find(|entry| entry.action == action).expect("present").enabled
+        };
+        for (hosting, clients) in [(true, 1), (true, 0), (false, 1), (false, 0)] {
+            assert_eq!(enabled(hosting, clients, MenuAction::SendFolder), enabled(hosting, clients, MenuAction::SendFile));
+        }
+    }
+
+    #[test]
     fn the_pairing_code_is_offered_only_while_hosting() {
         let hosting = MenuModel::new(snapshot(true, RelayStatus::Off, 0));
         let stopped = MenuModel::new(snapshot(false, RelayStatus::Off, 0));
@@ -80,6 +91,7 @@ mod menu {
                 MenuAction::ShowDevices,
                 MenuAction::OpenSettings,
                 MenuAction::SendFile,
+                MenuAction::SendFolder,
                 MenuAction::Quit,
             ]
         );
@@ -96,7 +108,7 @@ mod menu {
     #[test]
     fn navigation_and_quit_send_no_command() {
         let model = MenuModel::new(snapshot(true, RelayStatus::Off, 0));
-        for action in [MenuAction::ShowPairingCode, MenuAction::ShowDevices, MenuAction::OpenSettings, MenuAction::SendFile, MenuAction::Quit] {
+        for action in [MenuAction::ShowPairingCode, MenuAction::ShowDevices, MenuAction::OpenSettings, MenuAction::SendFile, MenuAction::SendFolder, MenuAction::Quit] {
             assert_eq!(model.command_for(action), None);
         }
     }

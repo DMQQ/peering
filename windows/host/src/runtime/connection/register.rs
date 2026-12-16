@@ -4,7 +4,7 @@
 use peering_core::notice::notice_frame;
 use peering_core::video::intent::VideoIntent;
 use peering_core::video::lane::VideoLane;
-use peering_wire::framing::Frame;
+use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::sealing::TOKEN_SIZE;
 use tokio::task::spawn_local;
 
@@ -42,6 +42,23 @@ impl Connection {
         for frame in frames.into_iter().chain(std::mem::take(&mut self.after_authorisation)) {
             self.send(frame);
         }
+        if self.session.reads_wallpaper() {
+            self.send_wallpaper();
+        }
+    }
+
+    /// The wallpaper is decoded off the connection's thread and sent when it is ready, which is after the first picture has
+    /// started, as the Mac does. A phone that never said it reads wallpapers is never sent the kind: it would fail on it.
+    fn send_wallpaper(&self) {
+        let source = self.shared.lock().wallpaper.clone();
+        let outbound = self.outbound.clone();
+        spawn_local(async move {
+            let Ok(Some(jpeg)) = tokio::task::spawn_blocking(move || source.jpeg()).await else {
+                return;
+            };
+            // A connection that has ended meanwhile has nobody to tell.
+            let _queued = outbound.send(Frame::new(MessageKind::Wallpaper, jpeg));
+        });
     }
 
     /// Adds the session to the shared state and starts its picture. Returns the frames the phone is owed (the catalogue and

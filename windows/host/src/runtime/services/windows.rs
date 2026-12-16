@@ -16,7 +16,9 @@ use peering_platform::clipboard::WindowsClipboard;
 use peering_platform::focus::UiaFocus;
 use peering_platform::recycle::WindowsRecycleBin;
 use peering_platform::thumbnail::WindowsThumbnails;
+use peering_platform::applications::WindowsApplications;
 use peering_platform::system::WindowsSystem;
+use peering_platform::wallpaper::WindowsWallpaper;
 use peering_platform::terminal::environment::{installed_shells, start_directory};
 use peering_platform::terminal::ConPtySpawner;
 use peering_core::terminal::shell::terminal_environment;
@@ -53,7 +55,7 @@ pub fn build() -> Result<Adapters, RuntimeError> {
             protected_folders(&|name| std::env::var(name).ok()),
             default_directory().map(|directory| directory.join("upload-folders.txt")),
         )),
-        extras: HostExtras { audio: Box::new(LoopbackAudio::default()), focus: Box::new(UiaFocus::default()), archive_directory, releases: Arc::new(GithubReleases { user_agent: format!("peering-host/{}", env!("PEERING_HOST_VERSION")) }), version: env!("PEERING_HOST_VERSION"), thumbnails: Arc::new(WindowsThumbnails), curtain: Box::new(peering_platform::curtain::WindowsCurtain::default()), routines },
+        extras: HostExtras { audio: Box::new(LoopbackAudio::default()), focus: Box::new(UiaFocus::default()), archive_directory, releases: Arc::new(GithubReleases { user_agent: format!("peering-host/{}", env!("PEERING_HOST_VERSION")) }), version: env!("PEERING_HOST_VERSION"), thumbnails: Arc::new(WindowsThumbnails), curtain: Box::new(peering_platform::curtain::WindowsCurtain::default()), routines, applications: Arc::new(WindowsApplications), wallpaper: Arc::new(WindowsWallpaper), taskbar: Arc::new(peering_platform::taskbar::WindowsTaskbarPins::from_environment()) },
     })
 }
 

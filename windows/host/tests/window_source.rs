@@ -13,6 +13,7 @@ fn notepad() -> WindowInfo {
         id: 4242,
         title: "notes.txt - Notepad".to_owned(),
         application: "Notepad".to_owned(),
+        program: "notepad.exe".to_owned(),
         pixel_width: 800,
         pixel_height: 600,
         origin_x: 200,

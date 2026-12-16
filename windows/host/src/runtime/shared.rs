@@ -18,9 +18,12 @@ use peering_core::pairing::PairingService;
 use peering_core::settings::HostSettings;
 use peering_core::terminal::hooks::broker::HookBroker;
 use peering_core::pointer::PointerTracker;
+use peering_core::ports::applications::ApplicationControl;
 use peering_core::ports::clipboard::Clipboard;
 use peering_core::ports::input::InputSink;
 use peering_core::ports::system::SystemActions;
+use peering_core::ports::taskbar::TaskbarPins;
+use peering_core::ports::wallpaper::WallpaperSource;
 use peering_core::session::deps::PinStore;
 use peering_core::session::held_input::HoldGuard;
 use peering_core::terminal::manager::TerminalSessionManager;
@@ -88,6 +91,9 @@ pub struct HostState {
     /// What the phones have left pressed, so a phone that drops silently does not leave a key down.
     pub hold: HoldGuard,
     pub system: BoxedSystem,
+    pub applications: Arc<dyn ApplicationControl>,
+    pub wallpaper: Arc<dyn WallpaperSource>,
+    pub taskbar: Arc<dyn TaskbarPins>,
     /// Shared so a request runs on the blocking pool with the state lock released.
     pub files: Arc<FileBrowser<SharedFileSystem>>,
     /// Where folders zipped for a phone wait to be read.

@@ -4,7 +4,6 @@
 
 use std::cell::Cell;
 use std::sync::Arc;
-use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use eframe::egui;
@@ -14,12 +13,14 @@ use std::path::PathBuf;
 
 use super::icon;
 use super::jobs::Jobs;
-use super::model::{job_command, settings_command, MenuAction, MenuModel, UiModel};
+use super::launch_requests::watch_launch_requests;
+use super::model::{job_command, settings_command, MenuModel, UiModel};
 use super::pairing;
 use super::settings::{SettingsChoice, SettingsJob, SettingsState};
 use super::settings_view;
 use super::theme;
 use super::tray::Tray;
+use super::tray_actions::tray_choice;
 use super::window_control::WindowControl;
 use crate::autostart;
 use crate::firewall;
@@ -44,7 +45,7 @@ pub fn run(handle: HostHandle, instance: Guard) -> Result<(), eframe::Error> {
             let model = MenuModel::new(handle.snapshot());
             let window = WindowControl::of(creation);
             let instance = Arc::new(instance);
-            watch_show_requests(&instance, &window);
+            watch_launch_requests(&instance, &window, &handle);
             let tray = Tray::new(&model.entries(), tray_choice(handle.clone(), window))?;
             // `reg` can take seconds, so the box starts unticked and a worker reads the Run entry.
             let jobs = Jobs::default();
@@ -110,49 +111,6 @@ fn header(ui: &mut egui::Ui, status: &str, needs_attention: bool) {
 fn open_in_explorer(target: &str) {
     if let Err(error) = std::process::Command::new("explorer.exe").arg(target).spawn() {
         crate::logfile::record(&format!("could not open {target}: {error}"));
-    }
-}
-
-/// What a tray choice does. It runs outside any frame, because the window may be hidden and then gets none.
-fn tray_choice(handle: HostHandle, window: WindowControl) -> impl Fn(MenuAction) + Send + Sync + 'static {
-    move |action| match action {
-        // No frame will run to close the window, and nothing is left to save: settings are written as they change.
-        MenuAction::Quit => std::process::exit(0),
-        MenuAction::ShowPairingCode | MenuAction::ShowDevices | MenuAction::OpenSettings => window.show(),
-        MenuAction::SendFile => send_chosen_files(handle.clone()),
-        MenuAction::ToggleHosting => {
-            let command = MenuModel::new(handle.snapshot()).command_for(action);
-            if command.is_some_and(|command| !handle.send(command)) {
-                std::process::exit(0);
-            }
-        }
-    }
-}
-
-/// The file chooser blocks until it closes, so it runs on its own thread and the tray stays responsive.
-fn send_chosen_files(handle: HostHandle) {
-    let started = thread::Builder::new().name("send-file-picker".to_owned()).spawn(move || {
-        let paths = super::file_picker::choose_files();
-        if !paths.is_empty() {
-            handle.send(RuntimeCommand::SendFiles(paths));
-        }
-    });
-    if let Err(error) = started {
-        crate::logfile::record(&format!("could not open the file chooser: {error}"));
-    }
-}
-
-/// Shows the window each time a second launch is turned away, for as long as the app runs.
-fn watch_show_requests(instance: &Arc<Guard>, window: &WindowControl) {
-    let instance = Arc::clone(instance);
-    let window = window.clone();
-    let started = thread::Builder::new().name("show-requests".to_owned()).spawn(move || {
-        while instance.wait_for_show_request() {
-            window.show();
-        }
-    });
-    if let Err(error) = started {
-        crate::logfile::record(&format!("could not watch for a second launch: {error}"));
     }
 }
 

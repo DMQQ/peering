@@ -30,6 +30,7 @@ impl Connection {
             RemoteCommand::RefreshSourceThumbnails {} => self.shared.lock().pictures.refresh(),
             RemoteCommand::WatchSourceThumbnails { watching } => self.shared.lock().pictures.watch(self.session_id, watching),
             RemoteCommand::SetPrivacyMode { enabled } => self.set_privacy_mode(enabled),
+            RemoteCommand::QuitApplication { bundle_identifier } => self.quit_application(bundle_identifier),
             RemoteCommand::SetAudioEnabled { enabled } => self.shared.lock().set_audio_wanted(self.session_id, enabled),
             RemoteCommand::SetParityGroup { group } => {
                 if let Some(link) = &self.link {

@@ -30,6 +30,7 @@ UninstallDisplayIcon={app}\{#MyAppExe}
 
 [Tasks]
 Name: "autostart"; Description: "Start {#MyAppName} when I sign in"; Flags: unchecked
+Name: "sendto"; Description: "Add Peering to the Explorer Send to menu, to send files and folders to the connected phone"
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "{#MyAppExe}"; Flags: ignoreversion
@@ -37,6 +38,7 @@ Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "{#MyAppExe}"; Flags: ignore
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
 Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
+Name: "{sendto}\Peering (send to phone)"; Filename: "{app}\{#MyAppExe}"; Parameters: "--send"; Tasks: sendto
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#MyAppName}"; ValueData: """{app}\{#MyAppExe}"""; Flags: uninsdeletevalue; Tasks: autostart

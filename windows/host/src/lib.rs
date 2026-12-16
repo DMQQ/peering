@@ -6,6 +6,7 @@ pub mod hooks;
 pub mod logfile;
 pub mod os_version;
 pub mod runtime;
+pub mod send_to;
 pub mod settings_store;
 pub mod strings;
 pub mod tools;

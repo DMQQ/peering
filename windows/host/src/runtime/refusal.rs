@@ -43,6 +43,7 @@ fn warning(message: &str, code: Option<&str>) -> NoticePayload {
         symbol: Some(WARNING_SYMBOL.to_owned()),
         locked_display_id: None,
         code: code.map(str::to_owned),
+        ..NoticePayload::default()
     }
 }
 
