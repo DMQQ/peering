@@ -3,5 +3,4 @@
     <string name="files_get_file">파일 가져오기</string>
     <string name="files_peek_open">열기</string>
     <string name="files_peek_select">선택</string>
-    <string name="files_picker_hint">파일을 탭하면 이 휴대폰에 저장하기 전에 내용을 볼 수 있습니다. 폴더를 길게 누르면 zip으로 저장합니다.</string>
 </resources>

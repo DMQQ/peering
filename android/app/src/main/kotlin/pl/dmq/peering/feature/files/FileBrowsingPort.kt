@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.files
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.session.files.FileBrowserState
 import pl.dmq.peering.wire.RemoteDirectoryEntry
@@ -51,6 +52,9 @@ interface FileBrowsingPort {
 
     fun cancelUpload()
 
+    /** True while documents handed to [upload] are still being sent, which [FileBrowserState.upload] cannot say between two files. */
+    val uploading: StateFlow<Boolean> get() = NotUploading
+
     /** The shell a file can be sent to, or null where the computer has none to offer. */
     val shell: ShellActions? get() = null
 }
@@ -66,3 +70,5 @@ interface ShellActions {
     /** Runs the file at [path] in a new shell. */
     fun run(path: String)
 }
+
+private val NotUploading: StateFlow<Boolean> = MutableStateFlow(false)

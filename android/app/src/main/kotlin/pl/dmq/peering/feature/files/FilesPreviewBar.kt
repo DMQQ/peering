@@ -1,9 +1,10 @@
 package pl.dmq.peering.feature.files
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.automirrored.outlined.WrapText
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -11,6 +12,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.delay
+import pl.dmq.peering.ui.kit.PeeringMenu
+import pl.dmq.peering.ui.kit.PeeringMenuItem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
@@ -18,7 +29,7 @@ import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.theme.PeeringColors
 
-/** The open file's name, with line wrapping, share, save to Photos and download. A [floating] bar lies over the picture, so it gets a veil to stay readable. */
+/** The open file's name, with line wrapping, save to Photos and the save menu. A [floating] bar lies over the picture, so it gets a veil to stay readable. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: Boolean = false) {
@@ -39,19 +50,12 @@ fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: 
                     )
                 }
             }
-            if (ui.canShare) {
-                IconButton(onClick = presenter::share) {
-                    Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.preview_share))
-                }
-            }
             if (ui.canSaveToPhotos) {
                 IconButton(onClick = presenter::saveToPhotos) {
                     Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = stringResource(R.string.preview_save_to_photos))
                 }
             }
-            IconButton(onClick = presenter::download) {
-                Icon(AppIcons.download, contentDescription = stringResource(R.string.preview_download))
-            }
+            SaveMenu(ui, presenter)
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = if (floating) PeeringColors.backdrop.copy(alpha = FLOATING_BAR_ALPHA) else Color.Transparent,
@@ -63,3 +67,42 @@ fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: 
 }
 
 private const val FLOATING_BAR_ALPHA = 0.6f
+
+/** The ways to keep the open file: hand it to another app, download it to a place the person picks, or copy its text. */
+@Composable
+private fun SaveMenu(ui: FilePreviewUi, presenter: FilePreviewPresenter) {
+    var open by remember { mutableStateOf(false) }
+    var copied by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    LaunchedEffect(copied) {
+        if (!copied) return@LaunchedEffect
+        delay(COPIED_MILLIS)
+        copied = false
+    }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(if (copied) AppIcons.check else AppIcons.download, contentDescription = stringResource(if (copied) R.string.preview_copied else R.string.preview_save_menu))
+        }
+        PeeringMenu(expanded = open, onDismiss = { open = false }) {
+            if (ui.canShare) {
+                PeeringMenuItem(stringResource(R.string.preview_share), { open = false; presenter.share() }, icon = Icons.Outlined.Share)
+            }
+            PeeringMenuItem(stringResource(R.string.preview_save_to_device), { open = false; presenter.download() }, icon = AppIcons.download)
+            if (ui.canCopy) {
+                PeeringMenuItem(
+                    stringResource(R.string.preview_copy_contents),
+                    {
+                        open = false
+                        presenter.copyableText()?.let { text ->
+                            clipboard.setText(AnnotatedString(text))
+                            copied = true
+                        }
+                    },
+                    icon = AppIcons.copy,
+                )
+            }
+        }
+    }
+}
+
+private const val COPIED_MILLIS = 1_500L

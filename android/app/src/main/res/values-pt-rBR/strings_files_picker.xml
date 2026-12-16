@@ -3,5 +3,4 @@
     <string name="files_get_file">Pegar arquivo</string>
     <string name="files_peek_open">Abrir</string>
     <string name="files_peek_select">Selecionar</string>
-    <string name="files_picker_hint">Toque em um arquivo para vê-lo antes de salvá-lo neste celular. Mantenha uma pasta pressionada para salvá-la como zip.</string>
 </resources>

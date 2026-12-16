@@ -6,10 +6,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.dmq.peering.DebugLog
 import pl.dmq.peering.feature.files.FileBrowsingPort
@@ -40,7 +42,10 @@ internal class SessionFileBrowsing(
     private val scope: CoroutineScope,
     private val terminals: TerminalSessions? = null,
 ) : FileBrowsingPort {
-    private var uploading: Job? = null
+    private var uploadJob: Job? = null
+    private val sending = MutableStateFlow(0)
+
+    override val uploading: StateFlow<Boolean> = sending.map { it > 0 }.stateIn(scope, SharingStarted.Eagerly, false)
 
     override val shell: ShellActions? = terminals?.let { sessions ->
         object : ShellActions {
@@ -116,19 +121,20 @@ internal class SessionFileBrowsing(
     override fun dismissFailures() = browser.dismissFailures()
 
     override fun upload(sources: List<String>) {
-        val previous = uploading
-        uploading = scope.launch(Dispatchers.IO) {
+        val previous = uploadJob
+        sending.update { it + 1 }
+        uploadJob = scope.launch(Dispatchers.IO) {
             // An upload that is not running any more is finished or stuck on a provider, and must not hold this one back.
             if (browser.state.value.upload is FileUpload.Running) previous?.join() else previous?.cancel()
             for (source in sources) {
                 if (!send(Uri.parse(source))) break
             }
-        }
+        }.also { job -> job.invokeOnCompletion { sending.update { it - 1 } } }
     }
 
     override fun cancelUpload() {
         browser.cancelUpload()
-        uploading?.cancel()
+        uploadJob?.cancel()
     }
 
     private suspend fun send(uri: Uri): Boolean {

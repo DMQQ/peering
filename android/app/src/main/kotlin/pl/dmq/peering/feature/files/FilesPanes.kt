@@ -87,7 +87,6 @@ private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Uni
         Box(Modifier.padding(padding).then(underSwitcher)) {
             Column {
                 FileBanners(listUi, list)
-                if (page.picksToSave) PickerHint()
                 FileList(
                     listUi,
                     list,
@@ -96,6 +95,7 @@ private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Uni
                     bottomInset = with(LocalDensity.current) { barHeightPx.toDp() },
                 )
             }
+            TransferToast(listUi, list, Modifier.align(Alignment.TopCenter))
             if (listUi.path != null) {
                 FilesBottomBar(
                     listUi,
@@ -107,14 +107,4 @@ private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Uni
             }
         }
     }
-}
-
-@Composable
-private fun PickerHint() {
-    Text(
-        stringResource(R.string.files_picker_hint),
-        style = PeeringText.footnote,
-        color = PeeringColors.muted,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
 }

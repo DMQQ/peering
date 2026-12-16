@@ -77,6 +77,13 @@ class FilePreviewPresenter(
 
     fun shareHandled() = pendingShare.update { null }
 
+    /** The whole file as text for the clipboard, or null when the preview is not a complete text file. */
+    fun copyableText(): String? {
+        val preview = port.state.value.preview ?: return null
+        if (!isWhole(preview) || preview.kind != RemoteFileKind.TEXT) return null
+        return TextPreview.text(preview.contents)
+    }
+
     /** A picture the preview already holds whole is written from memory; anything else downloads into the gallery. */
     fun saveToPhotos() {
         val save = gallerySave() ?: return
@@ -113,6 +120,7 @@ class FilePreviewPresenter(
             wraps = wrap?.takeIf { it.first == preview.path }?.second ?: wrapsByDefault(preview.path),
             canShare = isWhole(preview),
             canSaveToPhotos = GalleryTarget.of(preview.path) != null,
+            canCopy = isWhole(preview) && preview.kind == RemoteFileKind.TEXT && TextPreview.lines(preview.contents) != null,
         )
     }
 

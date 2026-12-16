@@ -3,5 +3,4 @@
     <string name="files_get_file">获取文件</string>
     <string name="files_peek_open">打开</string>
     <string name="files_peek_select">选择</string>
-    <string name="files_picker_hint">轻点文件可在保存到这部手机之前先查看。长按文件夹可将其保存为 zip。</string>
 </resources>

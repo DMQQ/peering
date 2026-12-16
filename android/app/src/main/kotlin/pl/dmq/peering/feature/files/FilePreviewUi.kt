@@ -10,6 +10,8 @@ data class FilePreviewUi(
     val wraps: Boolean,
     val canShare: Boolean,
     val canSaveToPhotos: Boolean = false,
+    /** Whether the whole file is text the clipboard can take. */
+    val canCopy: Boolean = false,
 ) {
     val canWrap: Boolean get() = content is PreviewContent.Text
 }

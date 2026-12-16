@@ -3,5 +3,4 @@
     <string name="files_get_file">Récupérer un fichier</string>
     <string name="files_peek_open">Ouvrir</string>
     <string name="files_peek_select">Sélectionner</string>
-    <string name="files_picker_hint">Touchez un fichier pour le regarder avant de l’enregistrer sur ce téléphone. Maintenez un dossier pour l’enregistrer en zip.</string>
 </resources>
