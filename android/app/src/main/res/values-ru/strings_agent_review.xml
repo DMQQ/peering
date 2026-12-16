@@ -7,11 +7,11 @@
         <item quantity="many">%d файлов</item>
         <item quantity="other">%d файла</item>
     </plurals>
-    <plurals name="review_in_chats">
-        <item quantity="one">в %d чате</item>
-        <item quantity="few">в %d чатах</item>
-        <item quantity="many">в %d чатах</item>
-        <item quantity="other">в %d чатах</item>
+    <plurals name="review_in_folders">
+        <item quantity="one">в %d папке</item>
+        <item quantity="few">в %d папках</item>
+        <item quantity="many">в %d папках</item>
+        <item quantity="other">в %d папках</item>
     </plurals>
     <plurals name="review_more_files">
         <item quantity="one">ещё %d файл</item>

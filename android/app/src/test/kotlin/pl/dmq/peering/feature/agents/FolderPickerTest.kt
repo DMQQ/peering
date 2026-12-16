@@ -103,4 +103,46 @@ class FolderPickerTest {
         harness.picker.onEvent(listing("/Users/me", folder("Work")))
         assertNull(harness.picker.ui.value.path)
     }
+
+    @Test
+    fun aLateListingOfAnotherFolderDoesNotAnswerThePageThatAsked() = runTest {
+        val harness = Harness(CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+        harness.picker.open()
+        harness.picker.onEvent(listing("/Users/me", folder("Desktop")))
+        harness.picker.enter(folder("Desktop"))
+        harness.picker.onEvent(listing("/Users/me"))
+        assertTrue(harness.picker.ui.value.isLoading)
+        harness.picker.onEvent(listing("/Users/me/Desktop/", folder("app")))
+        assertEquals("/Users/me/Desktop/", harness.picker.ui.value.path)
+        assertFalse(harness.picker.ui.value.isLoading)
+    }
+
+    @Test
+    fun aReplyThatNeverComesIsAskedForAgainThreeTimesThenLeftAlone() = runTest {
+        val harness = Harness(CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+        harness.picker.open()
+        testScheduler.advanceTimeBy(3_001)
+        assertEquals(listOf<String?>(null, null), harness.requests)
+        testScheduler.advanceTimeBy(30_000)
+        assertEquals(listOf<String?>(null, null, null, null), harness.requests)
+    }
+
+    @Test
+    fun anAnsweredPageIsNotAskedAgain() = runTest {
+        val harness = Harness(CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+        harness.picker.open()
+        harness.picker.onEvent(listing("/Users/me", folder("Work")))
+        testScheduler.advanceTimeBy(30_000)
+        assertEquals(listOf<String?>(null), harness.requests)
+    }
+
+    @Test
+    fun movingOnStopsAskingForThePageLeftBehind() = runTest {
+        val harness = Harness(CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+        harness.picker.open()
+        harness.picker.onEvent(listing("/Users/me", folder("Work")))
+        harness.picker.enter(folder("Work"))
+        testScheduler.advanceTimeBy(3_001)
+        assertEquals(listOf<String?>(null, "/Users/me/Work", "/Users/me/Work"), harness.requests)
+    }
 }

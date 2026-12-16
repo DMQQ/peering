@@ -4,8 +4,8 @@
     <plurals name="review_files">
         <item quantity="other">파일 %d개</item>
     </plurals>
-    <plurals name="review_in_chats">
-        <item quantity="other">채팅 %d개에서</item>
+    <plurals name="review_in_folders">
+        <item quantity="other">폴더 %d개에서</item>
     </plurals>
     <plurals name="review_more_files">
         <item quantity="other">파일 %d개 더</item>

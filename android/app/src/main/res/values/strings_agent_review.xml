@@ -5,9 +5,9 @@
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
     </plurals>
-    <plurals name="review_in_chats">
-        <item quantity="one">in %d chat</item>
-        <item quantity="other">in %d chats</item>
+    <plurals name="review_in_folders">
+        <item quantity="one">in %d folder</item>
+        <item quantity="other">in %d folders</item>
     </plurals>
     <plurals name="review_more_files">
         <item quantity="one">%d more file</item>

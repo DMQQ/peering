@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.review.ReviewInbox
+import pl.dmq.peering.session.agent.AgentTabOrder
 import pl.dmq.peering.feature.agents.review.ToReviewCard
 import pl.dmq.peering.feature.agents.routines.RoutinesEntry
 import pl.dmq.peering.ui.kit.listItemMotion
@@ -49,8 +50,11 @@ internal fun HubList(
     onRename: (SessionCard) -> Unit,
     onSessionOpened: () -> Unit,
     onChatStarted: () -> Unit,
+    tabOrder: ChatTabOrder,
 ) {
     val detail = hubDetail(ui)
+    val savedOrder by tabOrder.order.collectAsState()
+    val sessions = remember(ui.sessions, savedOrder) { orderedLike(ui.sessions, savedOrder) }
     val history = remember(ui.history, ui.resumable) { HubHistory.entries(ui) }
     val elsewhere = remember(ui.resumable) { HubHistory.activeOnComputer(ui) }
     val run = remember(presenter, onSessionOpened, onChatStarted) { historyRunner(presenter, onSessionOpened, onChatStarted) }
@@ -69,9 +73,9 @@ internal fun HubList(
             ToReviewCard(queue, onOpenReview)
         }
         if (onOpenRoutines != null) item(key = "routines") { RoutinesEntry(routinesCount, onOpenRoutines) }
-        if (ui.sessions.isNotEmpty()) {
+        if (sessions.isNotEmpty()) {
             section(key = "chats", label = R.string.agents_chats_title, icon = AgentIcons.chats) {
-                sessionCards(ui.sessions, presenter, onRename, onClose, onSessionOpened, onChatStarted)
+                sessionCards(sessions, presenter, onRename, onClose, onSessionOpened, onChatStarted)
             }
         }
         if (elsewhere.isNotEmpty()) {
@@ -86,6 +90,12 @@ internal fun HubList(
             }
         }
     }
+}
+
+/** The open chats in the order the switcher grid and the tab strip keep them in, so a drag there shows here too. */
+internal fun orderedLike(sessions: List<SessionCard>, order: List<String>): List<SessionCard> {
+    val byID = sessions.associateBy { it.id }
+    return AgentTabOrder.applied(order, sessions.map { it.id }).mapNotNull(byID::get)
 }
 
 @Composable

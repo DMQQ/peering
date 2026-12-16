@@ -30,6 +30,7 @@ fun HubScreen(
     onOpenRoutines: (() -> Unit)?,
     onSessionOpened: () -> Unit,
     onChatStarted: () -> Unit,
+    tabOrder: ChatTabOrder,
     modifier: Modifier = Modifier,
 ) {
     val ui by presenter.ui.collectAsState()
@@ -47,7 +48,7 @@ fun HubScreen(
                 onBack = presenter::cancelNewChat,
             )
         } else {
-            HubBody(ui, presenter, guide, review, onOpenReview, routinesCount, onOpenRoutines, onSessionOpened, onChatStarted)
+            HubBody(ui, presenter, guide, review, onOpenReview, routinesCount, onOpenRoutines, onSessionOpened, onChatStarted, tabOrder)
         }
     }
 }
@@ -63,6 +64,7 @@ private fun HubBody(
     onOpenRoutines: (() -> Unit)?,
     onSessionOpened: () -> Unit,
     onChatStarted: () -> Unit,
+    tabOrder: ChatTabOrder,
 ) {
     var closing by remember { mutableStateOf<SessionCard?>(null) }
     var renaming by remember { mutableStateOf<SessionCard?>(null) }
@@ -79,6 +81,7 @@ private fun HubBody(
             onRename = { renaming = it },
             onSessionOpened = onSessionOpened,
             onChatStarted = onChatStarted,
+            tabOrder = tabOrder,
         )
         if (ui.agents.isNotEmpty()) {
             val selected = ui.agents.firstOrNull { it.id == ui.selectedAgentID }

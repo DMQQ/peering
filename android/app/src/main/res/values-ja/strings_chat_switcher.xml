@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_switcher_open">チャット一覧を開く</string>
+    <string name="chat_switcher_move_earlier">前へ移動</string>
+    <string name="chat_switcher_move_later">後ろへ移動</string>
+    <string name="chat_switcher_card_options">%1$s のオプション</string>
+</resources>

@@ -28,9 +28,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.session.agent.AgentChatState
+import pl.dmq.peering.session.agent.AgentTabOrder
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.PeeringMenu
 import pl.dmq.peering.ui.kit.PeeringMenuItem
@@ -42,9 +44,14 @@ import pl.dmq.peering.wire.AgentSessionState
 /** One open chat as its tab shows it. */
 data class ChatTab(val id: String, val title: String, val state: AgentSessionState, val selected: Boolean) {
     companion object {
-        /** The open chats in the order the hub has them. A lone chat has no strip to switch within. */
-        fun of(chats: AgentChatState): List<ChatTab> =
-            if (chats.sessions.size < 2) emptyList() else chats.sessions.map { ChatTab(it.id, it.title, it.state, it.id == chats.selectedSessionID) }
+        /** The open chats in the order a person put them in, else the order the hub has them. A lone chat has no strip to switch within. */
+        fun of(chats: AgentChatState, order: List<String> = emptyList()): List<ChatTab> {
+            if (chats.sessions.size < 2) return emptyList()
+            val byID = chats.sessions.associateBy { it.id }
+            return AgentTabOrder.applied(order, chats.sessions.map { it.id }).mapNotNull { id ->
+                byID[id]?.let { ChatTab(it.id, it.title, it.state, it.id == chats.selectedSessionID) }
+            }
+        }
     }
 }
 
@@ -75,21 +82,7 @@ private fun ChatTabChip(tab: ChatTab, onSelect: (String) -> Unit, onRename: (Str
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(
-                when (tab.state) {
-                    AgentSessionState.AWAITING_APPROVAL -> AppIcons.privacy
-                    AgentSessionState.FAILED -> AppIcons.warning
-                    else -> AppIcons.sparkles
-                },
-                contentDescription = null,
-                tint = when (tab.state) {
-                    AgentSessionState.AWAITING_APPROVAL -> PeeringColors.caution
-                    AgentSessionState.FAILED -> PeeringColors.danger
-                    AgentSessionState.WORKING -> PeeringColors.ink.copy(alpha = 0.8f)
-                    else -> PeeringColors.muted
-                },
-                modifier = Modifier.size(13.dp),
-            )
+            ChatStateMark(tab.state, size = 13.dp)
             Text(
                 tab.title,
                 style = PeeringText.footnote.copy(fontWeight = if (tab.selected) FontWeight.SemiBold else FontWeight.Medium),
@@ -110,4 +103,24 @@ private fun ChatTabChip(tab: ChatTab, onSelect: (String) -> Unit, onRename: (Str
             })
         }
     }
+}
+
+/** A chat's state as a small icon: the caution hue while it waits on you, the danger hue once it failed, ink while it works. */
+@Composable
+internal fun ChatStateMark(state: AgentSessionState, size: Dp, modifier: Modifier = Modifier) {
+    Icon(
+        when (state) {
+            AgentSessionState.AWAITING_APPROVAL -> AppIcons.privacy
+            AgentSessionState.FAILED -> AppIcons.warning
+            else -> AppIcons.sparkles
+        },
+        contentDescription = null,
+        tint = when (state) {
+            AgentSessionState.AWAITING_APPROVAL -> PeeringColors.caution
+            AgentSessionState.FAILED -> PeeringColors.danger
+            AgentSessionState.WORKING -> PeeringColors.ink.copy(alpha = 0.8f)
+            else -> PeeringColors.muted
+        },
+        modifier = modifier.size(size),
+    )
 }

@@ -31,7 +31,7 @@ import pl.dmq.peering.ui.kit.PeeringMenuItem
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
-/** Back, the agent's name over the folder in monospace, and the options menu in the trailing corner. */
+/** Back, the agent's name over the folder in monospace, the grid of open chats when there are several, and the options menu in the trailing corner. */
 @Composable
 fun ChatTopBar(
     ui: ChatUi,
@@ -42,6 +42,7 @@ fun ChatTopBar(
     onRename: () -> Unit,
     onPause: () -> Unit,
     onClose: () -> Unit,
+    onShowChats: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -67,6 +68,11 @@ fun ChatTopBar(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
+        }
+        if (onShowChats != null) {
+            IconButton(onClick = onShowChats) {
+                Icon(AppIcons.grid, contentDescription = stringResource(R.string.chat_switcher_open), tint = PeeringColors.ink)
+            }
         }
         ChatMenu(ui, onShowUsage, onShowChanges, onShowPreview, onRename, onPause, onClose)
     }

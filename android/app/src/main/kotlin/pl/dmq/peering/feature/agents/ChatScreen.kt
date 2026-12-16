@@ -42,6 +42,7 @@ fun ChatScreen(
     hints: ComposerHints?,
     templates: PromptTemplatesPresenter,
     port: AgentsPort,
+    tabOrder: ChatTabOrder,
     onBackToList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -57,7 +58,9 @@ fun ChatScreen(
     var typingModel by remember { mutableStateOf(false) }
     var openSubagent by remember { mutableStateOf<String?>(null) }
     val chatState by port.chats.collectAsState()
-    val tabs = remember(chatState) { ChatTab.of(chatState) }
+    val savedOrder by tabOrder.order.collectAsState()
+    val tabs = remember(chatState, savedOrder) { ChatTab.of(chatState, savedOrder) }
+    var switching by remember { mutableStateOf(false) }
     var afterSelect by remember { mutableStateOf<Pair<String, ChatTabAction>?>(null) }
     var confirmingClose by remember { mutableStateOf(false) }
     val pending = remember(transcriptUi.rows) { pendingApprovals(transcriptUi.rows) }
@@ -89,10 +92,11 @@ fun ChatScreen(
                 onBack = onBackToList,
                 onShowUsage = { showingUsage = true },
                 onShowChanges = { showingChanges = true },
-            onShowPreview = previewFetch?.let { { showingPreview = true } },
-            onRename = { renaming = true },
+                onShowPreview = previewFetch?.let { { showingPreview = true } },
+                onRename = { renaming = true },
                 onPause = { if (chat.pause()) onBackToList() },
                 onClose = { confirmingClose = true },
+                onShowChats = if (tabs.isEmpty()) null else ({ switching = true }),
             )
             ChatTabStrip(
                 tabs,
@@ -137,6 +141,28 @@ fun ChatScreen(
         }
         if (showingChanges) ui.sessionID?.let { ChangesOverlay(port, it, onClose = { showingChanges = false }) }
         if (showingPreview && previewFetch != null) PreviewScreen(previewFetch, onClose = { showingPreview = false })
+    }
+    if (switching) {
+        val cards = remember(chatState, savedOrder) { SwitcherCard.of(chatState, savedOrder) }
+        ChatSwitcherSheet(
+            cards = cards,
+            onOpen = {
+                port.select(it)
+                switching = false
+            },
+            onRename = {
+                afterSelect = it to ChatTabAction.RENAME
+                port.select(it)
+                switching = false
+            },
+            onClose = {
+                afterSelect = it to ChatTabAction.CLOSE
+                port.select(it)
+                switching = false
+            },
+            onReordered = tabOrder::remember,
+            onDismiss = { switching = false },
+        )
     }
     if (showingUsage) UsageSheet(usage = ui.usage, agentName = ui.agentName, onDismiss = { showingUsage = false })
     pending.firstOrNull { it.approvalID == reviewingID }?.let { approval ->

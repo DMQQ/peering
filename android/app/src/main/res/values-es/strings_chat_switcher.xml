@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_switcher_open">Ver chats</string>
+    <string name="chat_switcher_move_earlier">Mover antes</string>
+    <string name="chat_switcher_move_later">Mover después</string>
+    <string name="chat_switcher_card_options">Opciones de %1$s</string>
+</resources>

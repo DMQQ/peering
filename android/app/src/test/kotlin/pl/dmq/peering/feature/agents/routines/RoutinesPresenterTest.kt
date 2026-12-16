@@ -32,6 +32,8 @@ class RoutinesPresenterTest {
         presenter.startNew()
         presenter.change { it.copy(name = "Morning", prompt = "Review") }
         presenter.chooseFolder()
+        folders.onEvent(AgentEvent.Directory("/Users/me", emptyList(), truncated = false))
+        folders.open("/Users/me/app")
         folders.onEvent(AgentEvent.Directory("/Users/me/app", emptyList(), truncated = false))
         assertTrue(presenter.useChosenFolder())
     }

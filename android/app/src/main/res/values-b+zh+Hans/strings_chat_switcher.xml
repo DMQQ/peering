@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_switcher_open">打开聊天列表</string>
+    <string name="chat_switcher_move_earlier">前移</string>
+    <string name="chat_switcher_move_later">后移</string>
+    <string name="chat_switcher_card_options">%1$s 的选项</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_switcher_open">채팅 목록 열기</string>
+    <string name="chat_switcher_move_earlier">앞으로 이동</string>
+    <string name="chat_switcher_move_later">뒤로 이동</string>
+    <string name="chat_switcher_card_options">%1$s 옵션</string>
+</resources>

@@ -1,12 +1,16 @@
 package pl.dmq.peering.feature.agents
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import pl.dmq.peering.session.agent.AgentFolderPath
 import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.wire.AgentEvent
 import pl.dmq.peering.wire.RemoteDirectoryEntry
@@ -17,8 +21,9 @@ import pl.dmq.peering.wire.RemoteDirectoryEntry
  */
 class FolderPicker(
     private val browse: (String?) -> Unit,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
+    private var retry: Job? = null
     private val model = MutableStateFlow(FolderPickerModel())
 
     val ui: StateFlow<FolderPickerUi> = model
@@ -29,6 +34,20 @@ class FolderPicker(
     fun open(path: String? = null) {
         model.update { it.copy(loading = true, failure = null, waitingNote = null, requestedPath = path) }
         browse(path)
+        askAgainWhileUnanswered(path)
+    }
+
+    /** A reply that never arrived, or was dropped for another page's sake, left the page blank until the person went back and tried again. */
+    private fun askAgainWhileUnanswered(path: String?) {
+        retry?.cancel()
+        retry = scope.launch {
+            repeat(RETRIES) {
+                delay(RETRY_MILLIS)
+                val state = model.value
+                if (!state.loading || state.requestedPath != path) return@launch
+                browse(path)
+            }
+        }
     }
 
     fun enter(entry: RemoteDirectoryEntry) {
@@ -49,8 +68,12 @@ class FolderPicker(
         model.update { reduce(it, event) }
     }
 
+    /** A slow folder can answer after the next page has asked, and replies carry no request id: only the folder asked for counts. */
+    private fun answersRequest(state: FolderPickerModel, listed: String): Boolean =
+        AgentFolderPath.listing(listed, requested = state.requestedPath, home = state.startPath)
+
     private fun reduce(state: FolderPickerModel, event: AgentEvent): FolderPickerModel = when (event) {
-        is AgentEvent.Directory -> if (!state.loading) state else state.copy(
+        is AgentEvent.Directory -> if (!state.loading || !answersRequest(state, event.path)) state else state.copy(
             path = event.path,
             startPath = if (state.requestedPath == null) event.path else state.startPath,
             entries = event.entries,
@@ -68,5 +91,10 @@ class FolderPicker(
         )
         is AgentEvent.BrowseWaiting -> if (!state.loading) state else state.copy(waitingNote = event.message)
         else -> state
+    }
+
+    private companion object {
+        const val RETRIES = 3
+        const val RETRY_MILLIS = 3_000L
     }
 }

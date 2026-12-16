@@ -18,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.changes.DiffCounts
 import pl.dmq.peering.session.agent.changes.ReviewFile
+import pl.dmq.peering.session.agent.changes.ReviewFolder
 import pl.dmq.peering.session.agent.changes.ReviewQueue
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.hubCardSurface
@@ -31,26 +33,17 @@ import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.peeringShapes
 
-private const val PREVIEW_COUNT = 3
+private const val FILES_PER_FOLDER = 4
 
 /** A quiet card on the Agents page: how many changed files across the open chats still wait for a look. Absent when none do. */
 @Composable
 fun ToReviewCard(queue: ReviewQueue, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val folders = queue.pendingFolders
     when {
-        queue.pendingFileCount > 0 -> Column(modifier.fillMaxWidth().hubCardSurface(peeringShapes.large).tappable(onOpen)) {
-            TitleBar(queue)
+        folders.isNotEmpty() -> Column(modifier.fillMaxWidth().hubCardSurface(peeringShapes.large).tappable(onOpen)) {
+            TitleBar(folders)
             HorizontalDivider(color = PeeringColors.hairline)
-            val shown = queue.groups.flatMap { it.pending }.take(PREVIEW_COUNT)
-            shown.forEach { PreviewRow(it) }
-            val more = queue.pendingFileCount - shown.size
-            if (more > 0) {
-                Text(
-                    pluralStringResource(R.plurals.review_more_files, more, more),
-                    style = PeeringText.caption,
-                    color = PeeringColors.muted,
-                    modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp),
-                )
-            }
+            folders.forEach { FolderSection(it, showsCounts = folders.size > 1) }
         }
         queue.checking -> Box(Modifier.fillMaxWidth().height(CHECKING_HEIGHT))
     }
@@ -59,7 +52,8 @@ fun ToReviewCard(queue: ReviewQueue, onOpen: () -> Unit, modifier: Modifier = Mo
 private val CHECKING_HEIGHT = 46.dp
 
 @Composable
-private fun TitleBar(queue: ReviewQueue) {
+private fun TitleBar(folders: List<ReviewFolder>) {
+    val files = folders.sumOf { it.files.size }
     Row(
         Modifier.fillMaxWidth().height(CHECKING_HEIGHT).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -71,23 +65,47 @@ private fun TitleBar(queue: ReviewQueue) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.review_title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
             Text(
-                pluralStringResource(R.plurals.review_files, queue.pendingFileCount, queue.pendingFileCount) + " " +
-                    pluralStringResource(R.plurals.review_in_chats, queue.pendingChatCount, queue.pendingChatCount),
+                pluralStringResource(R.plurals.review_files, files, files) + " " +
+                    pluralStringResource(R.plurals.review_in_folders, folders.size, folders.size),
                 style = PeeringText.caption2,
                 color = PeeringColors.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        DiffCounts(queue.added, queue.removed)
+        DiffCounts(folders.sumOf { it.added }, folders.sumOf { it.removed })
         Icon(AppIcons.chevronRight, contentDescription = null, tint = PeeringColors.tertiary, modifier = Modifier.size(14.dp))
+    }
+}
+
+/** A folder's name, its first few files and how many more wait; its own counts show only when there is more than one folder. */
+@Composable
+private fun FolderSection(folder: ReviewFolder, showsCounts: Boolean) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(AppIcons.folder, contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(12.dp))
+            Text(
+                folder.directory.trimEnd('/').substringAfterLast('/').ifEmpty { "/" },
+                style = PeeringText.footnote.copy(fontWeight = FontWeight.SemiBold),
+                color = PeeringColors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (showsCounts) DiffCounts(folder.added, folder.removed, size = 10)
+        }
+        folder.files.take(FILES_PER_FOLDER).forEach { PreviewRow(it) }
+        val more = folder.files.size - FILES_PER_FOLDER
+        if (more > 0) {
+            Text(pluralStringResource(R.plurals.review_more_files, more, more), style = PeeringText.caption, color = PeeringColors.muted)
+        }
     }
 }
 
 @Composable
 private fun PreviewRow(file: ReviewFile) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -6,10 +6,10 @@
         <item quantity="many">%d arquivos</item>
         <item quantity="other">%d arquivos</item>
     </plurals>
-    <plurals name="review_in_chats">
-        <item quantity="one">em %d chat</item>
-        <item quantity="many">em %d chats</item>
-        <item quantity="other">em %d chats</item>
+    <plurals name="review_in_folders">
+        <item quantity="one">em %d pasta</item>
+        <item quantity="many">em %d pastas</item>
+        <item quantity="other">em %d pastas</item>
     </plurals>
     <plurals name="review_more_files">
         <item quantity="one">mais %d arquivo</item>

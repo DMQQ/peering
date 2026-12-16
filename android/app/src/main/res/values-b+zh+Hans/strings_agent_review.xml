@@ -4,8 +4,8 @@
     <plurals name="review_files">
         <item quantity="other">%d 个文件</item>
     </plurals>
-    <plurals name="review_in_chats">
-        <item quantity="other">来自 %d 个聊天</item>
+    <plurals name="review_in_folders">
+        <item quantity="other">来自 %d 个文件夹</item>
     </plurals>
     <plurals name="review_more_files">
         <item quantity="other">另有 %d 个文件</item>

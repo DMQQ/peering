@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_switcher_open">Открыть чаты</string>
+    <string name="chat_switcher_move_earlier">Переместить раньше</string>
+    <string name="chat_switcher_move_later">Переместить позже</string>
+    <string name="chat_switcher_card_options">Параметры: %1$s</string>
+</resources>

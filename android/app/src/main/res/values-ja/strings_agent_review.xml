@@ -4,8 +4,8 @@
     <plurals name="review_files">
         <item quantity="other">%d個のファイル</item>
     </plurals>
-    <plurals name="review_in_chats">
-        <item quantity="other">%d件のチャット内</item>
+    <plurals name="review_in_folders">
+        <item quantity="other">%d件のフォルダ内</item>
     </plurals>
     <plurals name="review_more_files">
         <item quantity="other">ほかに%d個のファイル</item>

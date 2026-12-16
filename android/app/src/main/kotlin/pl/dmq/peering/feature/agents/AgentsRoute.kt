@@ -37,6 +37,7 @@ import pl.dmq.peering.session.ports.KeyValueStore
 fun AgentsRoute(
     port: AgentsPort,
     recents: FolderRecents,
+    tabOrder: ChatTabOrder,
     declaredAgentIDs: List<String>,
     draftStore: ComposerDraftStore,
     guideStore: KeyValueStore,
@@ -104,6 +105,7 @@ fun AgentsRoute(
                         onOpenRoutines = if (port.routinesOffered) ({ routining = true }) else null,
                         folders = folders,
                         onSessionOpened = { showingChat = true },
+                        tabOrder = tabOrder,
                         onChatStarted = { sessionsBeforeStart = chatState.sessions.map { it.id }.toSet() },
                     )
                 },
@@ -115,6 +117,7 @@ fun AgentsRoute(
                         hints = hints,
                         templates = templates,
                         port = port,
+                        tabOrder = tabOrder,
                         onBackToList = { showingChat = false },
                     )
                 },
