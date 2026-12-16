@@ -274,8 +274,14 @@ bit 8 asks for the F-key's printed action (`Modifiers.topRowAction`). See [keyma
 * `error` (0x0D): `{code, message}`. The code `hostStopped` means the user pressed Stop; the client MUST NOT reconnect.
 * `notice` (0x10): `{message?, symbol?, lockedDisplayID?, code?, promptDisplayID?, promptText?}`; a nil message clears a standing condition.
   `promptDisplayID` and `promptText` (the words of a system prompt the picture does not show) ride only with `code` `prompt-outside-picture`.
-  The Windows host sends neither: a UAC prompt lives on the secure desktop, whose text no process in the user's session can read. `code` is optional
-  and added by the Windows host (`captureNoFrames`, `captureRecovering`); a client that does not know it shows the message.
+  The Windows host sends neither: a UAC prompt lives on the secure desktop. Its words and the program asking sit in the memory of the AppInfo
+  service, and the `consent.exe` that shows them is started with the service's own process id, not the requester's, so nothing a user process may
+  read names them. `code` is optional and added by the Windows host (`captureNoFrames`, `captureRecovering`); a client that does not know it shows the message.
+* `frontmostApp` (0x2A): `{name?, bundleIdentifier?, windowTitle?}`, the program in front on the host, sent only to a client whose hello set
+  `supportsFrontmostApp`: once on connecting (when the host has one) and again whenever any of the three changes. The Mac fills `bundleIdentifier`
+  with the app's identifier; the Windows host fills it with the executable's file name in lower case (`notepad.exe`), `name` with that file name
+  without its extension and a capital, and `windowTitle` with the window's caption. The host's own window in front sends nothing. `windowTitle` is
+  private to the person and is never logged.
 * `videoTransport` (0x18): `{transport:"primary"|"control", reason}`. The host may decline.
 * `clientState` (0x23): `{"background": true}` or `{"background": false}`, control lane, never answered. An OS may freeze a
   backgrounded client with its sockets open and tell the host nothing, so a client that leaves the foreground says so
