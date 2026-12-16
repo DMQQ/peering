@@ -65,6 +65,7 @@ pub fn window_info(raw: &RawWindow) -> Option<WindowInfo> {
         id: raw.handle,
         title: shortened(title),
         application: application_name(&raw.program_path),
+        program: program_file_name(&raw.program_path),
         pixel_width: raw.size_px.0,
         pixel_height: raw.size_px.1,
         origin_x: to_points(raw.origin_px.0, scale),
@@ -82,6 +83,11 @@ pub fn application_name(program_path: &str) -> String {
         Some(first) => first.to_uppercase().chain(letters).collect(),
         None => String::new(),
     }
+}
+
+/// The program's file name in lower case, which is how a phone names it to quit it: `C:\Windows\Notepad.EXE` is `notepad.exe`.
+pub fn program_file_name(program_path: &str) -> String {
+    program_path.rsplit(['\\', '/']).next().unwrap_or(program_path).to_lowercase()
 }
 
 fn shortened(title: &str) -> String {
@@ -184,5 +190,13 @@ mod tests {
         assert_eq!(application_name("C:/tools/Code.EXE"), "Code");
         assert_eq!(application_name("WindowsTerminal.exe"), "WindowsTerminal");
         assert_eq!(application_name(""), "");
+    }
+
+    #[test]
+    fn the_program_is_named_by_its_lower_case_file_name() {
+        assert_eq!(program_file_name("C:\\Windows\\System32\\Notepad.EXE"), "notepad.exe");
+        assert_eq!(program_file_name("C:/tools/Code.exe"), "code.exe");
+        assert_eq!(program_file_name(""), "");
+        assert_eq!(window_info(&notepad()).expect("a window to offer").program, "notepad.exe");
     }
 }

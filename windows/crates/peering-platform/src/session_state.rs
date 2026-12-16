@@ -49,11 +49,14 @@ pub fn notice_for(state: SessionState) -> Option<NoticePayload> {
         SessionState::SecureDesktop => (SECURE_DESKTOP_MESSAGE, SECURE_DESKTOP_SYMBOL, Some(SECURE_DESKTOP_CODE)),
         SessionState::Normal | SessionState::Unknown => return None,
     };
+    // `prompt_text` stays None: the prompt (UAC, a credential dialog) lives on the secure desktop, which no process in the user's
+    // session can read through UI Automation or a window title, so there are no words to send that would not be a guess.
     Some(NoticePayload {
         message: Some(message.to_string()),
         symbol: Some(symbol.to_string()),
         locked_display_id: None,
         code: code.map(str::to_owned),
+        ..NoticePayload::default()
     })
 }
 

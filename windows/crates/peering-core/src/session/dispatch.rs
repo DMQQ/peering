@@ -141,6 +141,7 @@ fn is_for_host(command: &RemoteCommand) -> bool {
             | RemoteCommand::SetPrivacyMode { .. }
             | RemoteCommand::SetParityGroup { .. }
             | RemoteCommand::SetAudioEnabled { .. }
+            | RemoteCommand::QuitApplication { .. }
     )
 }
 

@@ -18,10 +18,12 @@ use windows::Win32::System::Ole::{SafeArrayAccessData, SafeArrayDestroy, SafeArr
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationTextPattern, IUIAutomationTextRange, IUIAutomationValuePattern,
-    TextPatternRangeEndpoint_End, TextPatternRangeEndpoint_Start, UIA_TextPatternId, UIA_ValuePatternId,
+    TextPatternRangeEndpoint_End, TextPatternRangeEndpoint_Start, TextUnit_Character, UIA_TextPatternId, UIA_ValuePatternId,
 };
 
-use super::{caret_point, is_terminal_program, takes_typing, utf16_length_within, ElementTraits};
+use peering_core::focus::caret::{first_bounds, point_on, point_on_selection, probes};
+
+use super::{is_terminal_program, takes_typing, utf16_length_within, ElementTraits};
 
 const LOOK_EVERY: Duration = Duration::from_millis(300);
 const TAP_DELAY: Duration = Duration::from_millis(150);
@@ -180,6 +182,7 @@ impl Watching {
             text: None,
             selection: None,
             caret: None,
+            field_frame: None,
         };
         if editable {
             read_field(&element, &mut snapshot);
@@ -214,7 +217,7 @@ fn read_field(element: &IUIAutomationElement, snapshot: &mut FocusSnapshot) {
     unsafe {
         snapshot.secure = element.CurrentIsPassword().is_ok_and(|secure| secure.as_bool());
         snapshot.terminal = element.CurrentProcessId().ok().and_then(process_image).is_some_and(|image| is_terminal_program(&image));
-        let element_rectangle = element.CurrentBoundingRectangle().ok().map(|rectangle| {
+        snapshot.field_frame = element.CurrentBoundingRectangle().ok().map(|rectangle| {
             [
                 f64::from(rectangle.left),
                 f64::from(rectangle.top),
@@ -222,7 +225,6 @@ fn read_field(element: &IUIAutomationElement, snapshot: &mut FocusSnapshot) {
                 f64::from(rectangle.bottom - rectangle.top),
             ]
         });
-        let mut text_rectangles = Vec::new();
         if !snapshot.secure && !snapshot.terminal {
             snapshot.text = element
                 .GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
@@ -232,23 +234,68 @@ fn read_field(element: &IUIAutomationElement, snapshot: &mut FocusSnapshot) {
         }
         if let Ok(pattern) = element.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId) {
             let selection = selection_of(&pattern);
-            if let Some((location, length, rectangles)) = selection {
-                snapshot.selection = Some((location, length));
-                text_rectangles = rectangles;
-            }
             if snapshot.text.is_none() && !snapshot.secure && !snapshot.terminal {
                 snapshot.text = pattern.DocumentRange().ok().and_then(|range| range.GetText(READ_LIMIT as i32 + 1).ok()).map(|text| text.to_string());
             }
+            if let Some(selection) = selection {
+                snapshot.selection = Some((selection.location, selection.length));
+                if !snapshot.secure {
+                    snapshot.caret = measured_caret(&selection, snapshot.text.as_deref());
+                }
+            }
         }
-        snapshot.caret = if snapshot.secure { None } else { caret_point(&text_rectangles, element_rectangle) };
     }
 }
 
-/// Where the selection starts and how long it is in UTF-16 units, and the rectangles it covers.
+/// The selection as UI Automation reports it: where it starts and how long it is in UTF-16 units, the range itself, and the
+/// rectangles it covers.
+struct Selection {
+    location: u32,
+    length: u32,
+    range: IUIAutomationTextRange,
+    rectangles: Vec<f64>,
+}
+
+/// The insertion point, from the first stretch of text beside it that the program gives bounds for (see `caret::probes`), then
+/// from the selection's own bounds. `None` when the program measures neither; the field's frame stands in then, in the core.
 ///
 /// # Safety
+/// `selection.range` must belong to a live element.
+unsafe fn measured_caret(selection: &Selection, text: Option<&str>) -> Option<(f64, f64)> {
+    let location = selection.location as usize;
+    for probe in probes(location, selection.length as usize, text) {
+        // A longer stretch is the selection itself, whose bounds are read below.
+        if probe.length > 1 {
+            continue;
+        }
+        let measured = probe_bounds(&selection.range, location, probe.location, probe.length).and_then(|bounds| point_on(bounds, probe.side, probe.skipped_spaces));
+        if measured.is_some() {
+            return measured;
+        }
+    }
+    first_bounds(&selection.rectangles).and_then(|bounds| point_on_selection(bounds, selection.length == 0))
+}
+
+/// The bounds of `length` characters starting at `offset`, reached by moving a copy of the selection's range there.
+///
+/// # Safety
+/// `selected` must belong to a live element.
+unsafe fn probe_bounds(selected: &IUIAutomationTextRange, location: usize, offset: usize, length: usize) -> Option<[f64; 4]> {
+    let range = selected.Clone().ok()?;
+    range.MoveEndpointByRange(TextPatternRangeEndpoint_End, selected, TextPatternRangeEndpoint_Start).ok()?;
+    let steps = i32::try_from(offset as i64 - location as i64).ok()?;
+    if steps != 0 {
+        range.Move(TextUnit_Character, steps).ok()?;
+    }
+    if length > 0 {
+        range.MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Character, i32::try_from(length).ok()?).ok()?;
+    }
+    first_bounds(&doubles_of(range.GetBoundingRectangles().ok()?))
+}
+
+/// # Safety
 /// `pattern` must belong to a live element.
-unsafe fn selection_of(pattern: &IUIAutomationTextPattern) -> Option<(u32, u32, Vec<f64>)> {
+unsafe fn selection_of(pattern: &IUIAutomationTextPattern) -> Option<Selection> {
     let ranges = pattern.GetSelection().ok()?;
     if ranges.Length().ok()? < 1 {
         return None;
@@ -259,7 +306,7 @@ unsafe fn selection_of(pattern: &IUIAutomationTextPattern) -> Option<(u32, u32, 
     before.MoveEndpointByRange(TextPatternRangeEndpoint_End, &selected, TextPatternRangeEndpoint_Start).ok()?;
     let location = utf16_length_within(&before.GetText(READ_LIMIT as i32 + 1).ok()?.to_string(), READ_LIMIT)?;
     let rectangles = selected.GetBoundingRectangles().ok().map(|array| doubles_of(array)).unwrap_or_default();
-    Some((location, length, rectangles))
+    Some(Selection { location, length, range: selected, rectangles })
 }
 
 /// Reads and frees a SAFEARRAY of doubles.

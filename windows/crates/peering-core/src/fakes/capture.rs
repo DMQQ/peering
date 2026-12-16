@@ -36,6 +36,11 @@ impl FakeCapture {
         self.windows = windows;
     }
 
+    /// The displays that can be captured from now on.
+    pub fn set_displays(&mut self, displays: Vec<DisplayInfo>) {
+        self.displays = displays;
+    }
+
     pub fn running_window(&self) -> Option<u32> {
         self.running_window
     }

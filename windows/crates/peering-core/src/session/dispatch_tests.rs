@@ -254,6 +254,7 @@ fn clipboard_and_privacy_commands_are_handed_to_the_host_untouched() {
         RemoteCommand::PushClipboard { text: "x".into() },
         RemoteCommand::PushClipboardImage { png: vec![1, 2] },
         RemoteCommand::SetPrivacyMode { enabled: true },
+        RemoteCommand::QuitApplication { bundle_identifier: "notepad.exe".into() },
     ] {
         let (outcome, input, _) = run(command.clone(), false);
         assert_eq!(outcome, DispatchOutcome::ForHost(command));

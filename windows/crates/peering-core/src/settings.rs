@@ -166,6 +166,14 @@ mod tests {
     }
 
     #[test]
+    fn a_120_stored_by_the_mac_style_option_reads_as_60_and_is_not_offered() {
+        let stored = HostSettings::from_text("frameRate=120\n", "PC");
+        assert_eq!(stored.frame_rate, 60);
+        assert!(!ALLOWED_FRAME_RATES.contains(&120));
+        assert_eq!(snap_frame_rate(120), 60);
+    }
+
+    #[test]
     fn a_frame_rate_halfway_between_two_allowed_values_takes_the_lower() {
         let settings = HostSettings { frame_rate: 45, ..HostSettings::default_for("PC") };
         assert_eq!(settings.validated().frame_rate, 30);

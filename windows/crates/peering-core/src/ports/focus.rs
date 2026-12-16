@@ -12,8 +12,11 @@ pub struct FocusSnapshot {
     pub text: Option<String>,
     /// Start and length of the selection, in UTF-16 units. `None` when the element cannot say.
     pub selection: Option<(u32, u32)>,
-    /// The middle of the line the insertion point is on, in desktop pixels.
+    /// The insertion point, halfway down its line, in desktop pixels, when the program could be made to say where it is.
     pub caret: Option<(f64, f64)>,
+    /// The field's own rectangle as `left, top, width, height` in desktop pixels, which stands in for a caret that could not be
+    /// measured and was not measured before in this field.
+    pub field_frame: Option<[f64; 4]>,
 }
 
 /// What a look at the focus found, or what a tap on the screen landed on.

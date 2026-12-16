@@ -11,6 +11,7 @@ fn field(element: u64, text: &str) -> FocusSnapshot {
         text: Some(text.to_owned()),
         selection: Some((text.encode_utf16().count() as u32, 0)),
         caret: Some((500.0, 250.0)),
+        field_frame: None,
     }
 }
 
@@ -175,4 +176,68 @@ fn reset_makes_the_next_look_a_baseline_again() {
     feed(&mut watcher, Some(field(1, "x")));
     watcher.reset();
     assert!(feed(&mut watcher, Some(field(2, "y"))).is_empty());
+}
+
+fn caret_of(messages: &[FocusMessage]) -> Option<NormalizedPoint> {
+    messages.iter().find_map(|message| match message {
+        FocusMessage::Field(state) => Some(state.caret),
+        FocusMessage::Focus(_) => None,
+    })?
+}
+
+fn missed(snapshot: FocusSnapshot) -> FocusSnapshot {
+    FocusSnapshot { caret: None, ..snapshot }
+}
+
+#[test]
+fn a_read_that_misses_keeps_the_last_caret_measured_in_the_field() {
+    let mut watcher = FocusWatcher::default();
+    feed(&mut watcher, Some(label(1)));
+    feed(&mut watcher, Some(field(2, "hello")));
+    let typed = missed(FocusSnapshot { selection: Some((6, 0)), ..field(2, "hello!") });
+    assert_eq!(caret_of(&feed(&mut watcher, Some(typed))), Some(NormalizedPoint { x: 0.5, y: 0.5 }));
+}
+
+#[test]
+fn an_emptied_field_does_not_keep_the_last_caret_and_starts_inside_its_frame() {
+    let mut watcher = FocusWatcher::default();
+    feed(&mut watcher, Some(label(1)));
+    feed(&mut watcher, Some(field(2, "hello")));
+    let emptied = missed(FocusSnapshot { selection: Some((0, 0)), field_frame: Some([100.0, 200.0, 600.0, 24.0]), ..field(2, "") });
+    assert_eq!(caret_of(&feed(&mut watcher, Some(emptied))), Some(NormalizedPoint { x: 0.106, y: 0.424 }));
+}
+
+#[test]
+fn a_new_field_never_borrows_the_last_caret_of_the_one_before() {
+    let mut watcher = FocusWatcher::default();
+    feed(&mut watcher, Some(label(1)));
+    feed(&mut watcher, Some(field(2, "hello")));
+    let elsewhere = missed(field(3, "other"));
+    assert_eq!(caret_of(&feed(&mut watcher, Some(elsewhere))), None);
+}
+
+#[test]
+fn a_field_never_measured_starts_inside_its_frame() {
+    let mut watcher = FocusWatcher::default();
+    feed(&mut watcher, Some(label(1)));
+    let unmeasured = missed(FocusSnapshot { field_frame: Some([100.0, 200.0, 600.0, 24.0]), ..field(2, "hello") });
+    assert_eq!(caret_of(&feed(&mut watcher, Some(unmeasured))), Some(NormalizedPoint { x: 0.106, y: 0.424 }));
+}
+
+#[test]
+fn a_caret_off_the_picture_counts_as_a_read_that_missed() {
+    let mut watcher = FocusWatcher::default();
+    feed(&mut watcher, Some(label(1)));
+    feed(&mut watcher, Some(field(2, "hello")));
+    let off = FocusSnapshot { caret: Some((1500.0, 100.0)), selection: Some((4, 0)), ..field(2, "hello") };
+    assert_eq!(caret_of(&feed(&mut watcher, Some(off))), Some(NormalizedPoint { x: 0.5, y: 0.5 }));
+}
+
+#[test]
+fn a_secure_field_never_reports_a_caret_even_from_an_earlier_read() {
+    let mut watcher = FocusWatcher::default();
+    feed(&mut watcher, Some(label(1)));
+    feed(&mut watcher, Some(field(2, "")));
+    let secret = missed(FocusSnapshot { secure: true, field_frame: Some([100.0, 200.0, 600.0, 24.0]), ..field(2, "x") });
+    assert_eq!(caret_of(&feed(&mut watcher, Some(secret))), None);
 }

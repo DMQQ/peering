@@ -20,6 +20,8 @@ pub struct WindowInfo {
     pub title: String,
     /// The program the window belongs to, such as "Notepad".
     pub application: String,
+    /// The program's executable file name in lower case, such as `notepad.exe`: how a phone names it to quit it.
+    pub program: String,
     pub pixel_width: u32,
     pub pixel_height: u32,
     pub origin_x: i32,

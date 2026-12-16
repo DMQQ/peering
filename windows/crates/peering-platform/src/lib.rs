@@ -3,6 +3,7 @@
 //! This crate must not depend on `ring` (a C build that does not cross compile from a Mac).
 
 pub mod addresses;
+pub mod applications;
 pub mod audio;
 pub mod clipboard;
 pub mod clipboard_image;
@@ -12,6 +13,7 @@ pub mod cursor;
 pub mod dda;
 pub mod dpapi;
 pub mod focus;
+pub mod folder_picker;
 pub mod handoff;
 pub mod keyboard;
 pub mod link;
@@ -21,8 +23,10 @@ pub mod mouse;
 pub mod recycle;
 pub mod session_state;
 pub mod single_instance;
+pub mod taskbar;
 pub mod terminal;
 pub mod thumbnail;
+pub mod wallpaper;
 pub mod wgc;
 pub mod window_list;
 #[cfg(windows)]

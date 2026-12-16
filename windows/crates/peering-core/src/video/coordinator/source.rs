@@ -73,7 +73,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
     }
 
     /// The display a client with no choice gets: the primary one, else the first.
-    fn default_source(&self) -> Option<CaptureSource> {
+    pub(super) fn default_source(&self) -> Option<CaptureSource> {
         let displays = self.capture.list_displays();
         displays.iter().find(|display| display.is_primary).or_else(|| displays.first()).map(|display| CaptureSource::Display { id: display.id })
     }

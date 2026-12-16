@@ -3,6 +3,8 @@
 //! changes. Where focus already is when watching starts is recorded and not sent, because only a move the person makes
 //! should open the phone's keyboard.
 
+pub mod caret;
+
 use peering_wire::source::NormalizedPoint;
 use peering_wire::text_focus::{FieldState, TextFocus};
 
@@ -24,6 +26,8 @@ pub struct FocusWatcher {
     started: bool,
     element: Option<u64>,
     last_field: Option<FieldState>,
+    /// The last caret measured exactly in this field, kept for the reads a program misses.
+    last_exact_caret: Option<NormalizedPoint>,
 }
 
 impl FocusWatcher {
@@ -57,16 +61,18 @@ impl FocusWatcher {
                 return Vec::new();
             }
             self.last_field = None;
+            self.last_exact_caret = None;
             return vec![FocusMessage::Focus(TextFocus { is_editable: false })];
         };
         let mut messages = Vec::new();
         if element != self.element {
             self.element = element;
             self.last_field = None;
+            self.last_exact_caret = None;
             messages.push(FocusMessage::Focus(TextFocus { is_editable: snapshot.editable }));
         }
         if snapshot.editable {
-            let state = field_state(snapshot, transform);
+            let state = self.field_state(snapshot, transform);
             if self.last_field.as_ref() != Some(&state) {
                 self.last_field = Some(state.clone());
                 messages.push(FocusMessage::Field(state));
@@ -76,18 +82,34 @@ impl FocusWatcher {
     }
 }
 
-fn field_state(snapshot: &FocusSnapshot, transform: &TransformSnapshot) -> FieldState {
-    let text = snapshot
-        .text
-        .as_ref()
-        .filter(|text| !snapshot.secure && !snapshot.terminal && text.encode_utf16().count() <= LONGEST_READABLE_TEXT)
-        .cloned();
-    let (location, length) = snapshot
-        .selection
-        .or_else(|| text.as_ref().map(|text| (text.encode_utf16().count() as u32, 0)))
-        .unwrap_or((0, 0));
-    let caret = if snapshot.secure { None } else { snapshot.caret.and_then(|at| inside(at, transform)) };
-    FieldState { text, selection_location: location, selection_length: length, caret }
+impl FocusWatcher {
+    fn field_state(&mut self, snapshot: &FocusSnapshot, transform: &TransformSnapshot) -> FieldState {
+        let text = snapshot
+            .text
+            .as_ref()
+            .filter(|text| !snapshot.secure && !snapshot.terminal && text.encode_utf16().count() <= LONGEST_READABLE_TEXT)
+            .cloned();
+        let (location, length) = snapshot
+            .selection
+            .or_else(|| text.as_ref().map(|text| (text.encode_utf16().count() as u32, 0)))
+            .unwrap_or((0, 0));
+        let caret = if snapshot.secure { None } else { self.caret(snapshot, text.as_deref(), transform) };
+        FieldState { text, selection_location: location, selection_length: length, caret }
+    }
+
+    /// The insertion point on the picture: the one measured now, else the last one measured in this field (a program misses
+    /// some reads while it lays out a keystroke, and the field's start standing in on those swung the phone's picture), else
+    /// where typing starts in the field. A point off the picture counts as a read that missed.
+    fn caret(&mut self, snapshot: &FocusSnapshot, text: Option<&str>, transform: &TransformSnapshot) -> Option<NormalizedPoint> {
+        if let Some(measured) = snapshot.caret.and_then(|at| inside(at, transform)) {
+            self.last_exact_caret = Some(measured);
+            return Some(measured);
+        }
+        if caret::keeps_last_caret(text) && self.last_exact_caret.is_some() {
+            return self.last_exact_caret;
+        }
+        snapshot.field_frame.and_then(caret::start_of_field).and_then(|at| inside(at, transform))
+    }
 }
 
 fn inside(global: (f64, f64), transform: &TransformSnapshot) -> Option<NormalizedPoint> {

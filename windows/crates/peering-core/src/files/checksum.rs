@@ -54,7 +54,7 @@ impl FileChecksum {
     fn compress(&mut self, block: &[u8; 64]) {
         let words: Vec<u32> = block.chunks_exact(4).map(|word| u32::from_le_bytes([word[0], word[1], word[2], word[3]])).collect();
         let [mut a, mut b, mut c, mut d] = self.state;
-        for step in 0..64 {
+        for (step, shift) in SHIFTS.iter().enumerate() {
             let (mixed, index) = match step / 16 {
                 0 => ((b & c) | (!b & d), step),
                 1 => ((d & b) | (!d & c), (5 * step + 1) % 16),
@@ -65,7 +65,7 @@ impl FileChecksum {
             a = d;
             d = c;
             c = b;
-            b = b.wrapping_add(sum.rotate_left(SHIFTS[step]));
+            b = b.wrapping_add(sum.rotate_left(*shift));
         }
         for (word, added) in self.state.iter_mut().zip([a, b, c, d]) {
             *word = word.wrapping_add(added);

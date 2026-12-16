@@ -1,5 +1,6 @@
 //! What the pairing UI observes and answers: the current offer, paired devices and approvals waiting on the Mac user.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use peering_wire::pairing_payload;
@@ -23,6 +24,8 @@ pub struct PairingOffer {
     pub opened_at: f64,
     /// Where the session that opened the offer connected from, when the transport knows.
     pub holder: Option<AddressKey>,
+    /// The public key the transport proved for the session that opened the offer.
+    pub holder_key: Option<Vec<u8>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -78,6 +81,8 @@ pub struct PairingService {
     host_id: String,
     pins: Arc<dyn PinStore>,
     offer: Option<PairingOffer>,
+    /// Sessions whose offer a later attempt of the same phone took over. Their connections are ended by their owners.
+    abandoned: BTreeSet<u64>,
     approvals: Vec<PendingApproval>,
     next_approval_id: u64,
 }
@@ -88,6 +93,7 @@ impl PairingService {
             host_id: host_id.to_owned(),
             pins,
             offer: None,
+            abandoned: BTreeSet::new(),
             approvals: Vec::new(),
             next_approval_id: 1,
         }
@@ -100,8 +106,19 @@ impl PairingService {
     /// opened, so neither a session nor an address can hold the screen past the lifetime against everyone else. A session
     /// whose address is not known (one that came through the relay) counts as nobody's neighbour.
     pub fn apply_event(&mut self, session: u64, address: Option<AddressKey>, event: &HostEvent, now: f64) {
+        self.apply_event_from(session, address, None, event, now);
+    }
+
+    /// `apply_event` for a session whose public key the transport proved. A phone asking to pair again while its own earlier
+    /// attempt still holds the offer (the app was killed mid pairing, or it moved from Wi-Fi to the relay) takes the offer
+    /// over at once and the earlier session is marked for its owner to end, instead of the new code going unshown until the
+    /// offer lapses. Another key cannot.
+    pub fn apply_event_from(&mut self, session: u64, address: Option<AddressKey>, key: Option<&[u8]>, event: &HostEvent, now: f64) {
         match event {
             HostEvent::PairingCode { code, secret, client_name, via_relay } => {
+                if let Some(key) = key {
+                    self.take_over_from_same_key(session, key);
+                }
                 if !self.may_replace_offer(session, address, now) {
                     return;
                 }
@@ -116,11 +133,26 @@ impl PairingService {
                     code_link: pairing_payload::code_link(code, Some(secret.as_slice())),
                     opened_at: first_opened.map_or(now, |offer| offer.opened_at),
                     holder: address,
+                    holder_key: key.map(<[u8]>::to_vec),
                 });
             }
             HostEvent::PairingCompleted { .. } => self.close_offer_of(session),
             HostEvent::ClientConnected { .. } => {}
         }
+    }
+
+    fn take_over_from_same_key(&mut self, session: u64, key: &[u8]) {
+        let Some(stale) = self.offer.as_ref().filter(|offer| offer.session != session && offer.holder_key.as_deref() == Some(key)).map(|offer| offer.session) else {
+            return;
+        };
+        self.abandoned.insert(stale);
+        self.approvals.retain(|approval| approval.session != stale);
+        self.offer = None;
+    }
+
+    /// Whether a later attempt of the same phone took this session's offer, so the session should end.
+    pub fn is_abandoned(&self, session: u64) -> bool {
+        self.abandoned.contains(&session)
     }
 
     fn may_replace_offer(&self, session: u64, address: Option<AddressKey>, now: f64) -> bool {
@@ -160,6 +192,7 @@ impl PairingService {
     /// Drops the approvals and the offer of a session that ended before the Mac user answered.
     pub fn forget_session(&mut self, session: u64) {
         self.approvals.retain(|approval| approval.session != session);
+        self.abandoned.remove(&session);
         self.close_offer_of(session);
     }
 
@@ -200,3 +233,7 @@ fn hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 #[path = "pairing_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "pairing_takeover_tests.rs"]
+mod takeover_tests;

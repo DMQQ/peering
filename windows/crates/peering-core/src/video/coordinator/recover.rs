@@ -126,7 +126,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
             self.capture.stop();
             match self.start_capture(&source, false) {
                 Ok((width, height)) => self.size = even_size(width, height),
-                Err(CoordinatorError::Capture(CaptureError::WindowNotFound(_))) => return self.fall_back_to_a_display(now),
+                Err(CoordinatorError::Capture(CaptureError::WindowNotFound(_))) => return self.fall_back_to_a_display(source, now),
                 Err(error) => return Err(error),
             }
         }
@@ -144,20 +144,19 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         Ok(())
     }
 
-    /// The window being captured is gone, so the picture goes to the primary display rather than freezing. The clients are
-    /// told by the new description, whose source id names the display.
-    fn fall_back_to_a_display(&mut self, now: f64) -> Result<(), CoordinatorError> {
-        let displays = self.capture.list_displays();
-        let display = displays
-            .iter()
-            .find(|display| display.is_primary)
-            .or_else(|| displays.first())
-            .ok_or_else(|| CaptureError::Failed("no display is attached".to_owned()))?;
-        let source = CaptureSource::Display { id: display.id };
+    /// The window being captured is gone, so the picture goes to the main display rather than freezing while the retries keep
+    /// failing. The clients are told by the new description, whose source id names the display. The gone window stops being
+    /// the person's choice; if the display fails to start too, the window stays the source so the next backoff tries again.
+    fn fall_back_to_a_display(&mut self, gone: CaptureSource, now: f64) -> Result<(), CoordinatorError> {
+        let display = self.default_source().ok_or_else(|| CaptureError::Failed("no display is attached".to_owned()))?;
+        let chosen = self.chosen_source.clone();
         self.source = None;
         self.last_raw = None;
-        self.set_source(source.clone(), now)?;
-        self.chosen_source = Some(source);
+        if let Err(error) = self.set_source(display, now) {
+            self.source = Some(gone);
+            return Err(error);
+        }
+        self.chosen_source = chosen.filter(|chosen| *chosen != gone);
         Ok(())
     }
 }

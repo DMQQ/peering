@@ -137,6 +137,17 @@ fn a_client_that_says_it_reads_file_offers_is_remembered_and_one_that_does_not_s
 }
 
 #[test]
+fn a_client_that_says_it_reads_wallpapers_is_remembered_and_one_that_does_not_say_is_not() {
+    let mut session = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, r#","readsWallpaper":true"#));
+    assert!(session.reads_wallpaper());
+
+    let mut silent = session_with(paired_pins(), Some(CLIENT_KEY.to_vec()));
+    open_with_hello(&mut silent, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, ""));
+    assert!(!silent.reads_wallpaper());
+}
+
+#[test]
 fn the_hello_before_pairing_names_the_build_too() {
     let mut session = unpaired();
     let server = server_hello_of(&open_with_hello(&mut session, client_hello_json(PROTOCOL_VERSION, CLIENT_ID, "")));

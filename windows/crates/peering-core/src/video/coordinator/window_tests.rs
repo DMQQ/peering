@@ -21,6 +21,7 @@ fn window(id: u32, width: u32, height: u32) -> WindowInfo {
         id,
         title: "Notes".to_owned(),
         application: "Notepad".to_owned(),
+        program: "notepad.exe".to_owned(),
         pixel_width: width,
         pixel_height: height,
         origin_x: 10,
@@ -107,4 +108,56 @@ fn a_window_that_is_still_there_is_restarted_when_its_capture_fails() {
     coordinator.pump(5.0).unwrap();
     assert_eq!(coordinator.running_source(), Some(&window_source(7)));
     assert!(coordinator.capture.starts() > starts);
+}
+
+#[test]
+fn a_window_that_is_gone_is_left_for_the_display_within_the_first_backoff_not_retried() {
+    let mut coordinator = coordinator_with(vec![window(7, 800, 600)]);
+    coordinator.set_source(window_source(7), 0.0).unwrap();
+    coordinator.attach("phone");
+    coordinator.capture.fail();
+    coordinator.capture.set_windows(Vec::new());
+    coordinator.pump(1.0).unwrap();
+    coordinator.pump(1.0 + crate::video::recovery::retry_delay_seconds(1)).unwrap();
+    assert_eq!(coordinator.running_source(), Some(&CaptureSource::Display { id: 1 }));
+}
+
+#[test]
+fn the_gone_window_is_no_longer_the_choice_and_the_fallback_is_not_one() {
+    let mut coordinator = coordinator_with(vec![window(7, 800, 600)]);
+    coordinator.set_source(window_source(7), 0.0).unwrap();
+    assert_eq!(coordinator.chosen_source(), Some(&window_source(7)));
+    coordinator.attach("phone");
+    coordinator.capture.fail();
+    coordinator.capture.set_windows(Vec::new());
+    coordinator.pump(1.0).unwrap();
+    coordinator.pump(5.0).unwrap();
+    assert_eq!(coordinator.chosen_source(), None);
+}
+
+#[test]
+fn a_display_that_fails_to_start_after_the_window_went_is_tried_again_at_the_next_backoff() {
+    let mut coordinator = coordinator_with(vec![window(7, 800, 600)]);
+    coordinator.set_source(window_source(7), 0.0).unwrap();
+    coordinator.attach("phone");
+    coordinator.capture.fail();
+    coordinator.capture.set_windows(Vec::new());
+    coordinator.capture.fail_starts(1);
+    coordinator.pump(1.0).unwrap();
+    assert!(coordinator.pump(5.0).is_err(), "the display's own failure is reported");
+    assert_eq!(coordinator.running_source(), Some(&window_source(7)), "the source is kept so the retry has something to rebuild");
+    coordinator.pump(30.0).unwrap();
+    assert_eq!(coordinator.running_source(), Some(&CaptureSource::Display { id: 1 }));
+}
+
+#[test]
+fn a_display_that_went_is_never_swapped_for_another_by_the_rebuild() {
+    let mut coordinator = coordinator_with(Vec::new());
+    coordinator.set_source(CaptureSource::Display { id: 1 }, 0.0).unwrap();
+    coordinator.attach("phone");
+    coordinator.capture.fail();
+    coordinator.capture.set_displays(Vec::new());
+    coordinator.pump(1.0).unwrap();
+    assert!(coordinator.pump(5.0).is_err());
+    assert_eq!(coordinator.running_source(), Some(&CaptureSource::Display { id: 1 }));
 }

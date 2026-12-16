@@ -1,5 +1,5 @@
 //! The PC's keyboard focus through UI Automation, on a thread of its own because a program that has stopped answering holds a
-//! UI Automation call for seconds. What counts as a text field, and where the caret is, are pure and tested on any OS;
+//! UI Automation call for seconds. What counts as a text field, and where the caret is measured (`peering_core::focus::caret`), are pure and tested on any OS;
 //! `focus/sys.rs` makes the calls.
 
 #[cfg(windows)]
@@ -39,16 +39,6 @@ const TERMINAL_PROGRAMS: [&str; 7] = ["windowsterminal.exe", "conhost.exe", "ope
 pub fn is_terminal_program(image: &str) -> bool {
     let name = image.rsplit(['\\', '/']).next().unwrap_or(image).to_ascii_lowercase();
     TERMINAL_PROGRAMS.contains(&name.as_str())
-}
-
-/// The middle of the first rectangle that has a height, from UI Automation's flat `left, top, width, height` lists, else the
-/// middle of the element's own rectangle. Both in desktop pixels.
-pub fn caret_point(text_rectangles: &[f64], element_rectangle: Option<[f64; 4]>) -> Option<(f64, f64)> {
-    let middle = |rectangle: &[f64]| -> Option<(f64, f64)> {
-        let [left, top, width, height] = rectangle else { return None };
-        ([left, top, width, height].iter().all(|value| value.is_finite()) && *height > 0.0).then(|| (left + width / 2.0, top + height / 2.0))
-    };
-    text_rectangles.chunks_exact(4).find_map(middle).or_else(|| element_rectangle.and_then(|rectangle| middle(&rectangle)))
 }
 
 /// UTF-16 length of text, or `None` when it is longer than `limit` and so was cut short.
@@ -95,26 +85,6 @@ mod tests {
         assert!(is_terminal_program("C:/Windows/System32/CMD.EXE"));
         assert!(!is_terminal_program("C:\\Windows\\notepad.exe"));
         assert!(!is_terminal_program("code.exe"));
-    }
-
-    #[test]
-    fn the_caret_is_the_middle_of_the_first_rectangle_with_a_height() {
-        let rectangles = [10.0, 20.0, 0.0, 0.0, 100.0, 200.0, 4.0, 18.0];
-        assert_eq!(caret_point(&rectangles, None), Some((102.0, 209.0)));
-    }
-
-    #[test]
-    fn with_no_text_rectangle_the_element_stands_in() {
-        assert_eq!(caret_point(&[], Some([0.0, 0.0, 200.0, 40.0])), Some((100.0, 20.0)));
-        assert_eq!(caret_point(&[], Some([0.0, 0.0, 200.0, 0.0])), None);
-        assert_eq!(caret_point(&[], None), None);
-    }
-
-    #[test]
-    fn a_torn_or_non_finite_rectangle_gives_no_caret() {
-        assert_eq!(caret_point(&[1.0, 2.0, 3.0], None), None);
-        assert_eq!(caret_point(&[f64::NAN, 0.0, 1.0, 1.0], None), None);
-        assert_eq!(caret_point(&[0.0, 0.0, f64::INFINITY, 5.0], None), None);
     }
 
     #[test]
