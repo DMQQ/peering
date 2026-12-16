@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">Sblocca il computer</string>
+    <string name="unlock_title_authorize">Inserisci la password del computer</string>
+    <string name="unlock_this_computer">Questo computer</string>
+    <string name="unlock_status_locked">Bloccato · %1$s</string>
+    <string name="unlock_status_prompt">Richiesta password · %1$s</string>
+    <string name="unlock_route_lan">Stesso Wi-Fi</string>
+    <string name="unlock_password_label">Password del computer</string>
+    <string name="unlock_show_password">Mostra password</string>
+    <string name="unlock_hide_password">Nascondi password</string>
+    <string name="unlock_remember">Ricorda su questo telefono</string>
+    <string name="unlock_action_unlock">Sblocca</string>
+    <string name="unlock_action_authorize">Autorizza</string>
+    <string name="unlock_working_unlock">Sblocco in corso…</string>
+    <string name="unlock_working_authorize">Autorizzazione in corso…</string>
+    <string name="unlock_enter_password">Inserisci password</string>
+    <string name="unlock_type_password">Digita password</string>
+    <string name="unlock_use_saved">Usa la password salvata</string>
+    <string name="unlock_failed_device">La password salvata non è stata rilasciata. Riprova o digitala.</string>
+    <string name="unlock_failed_locked">Il computer è ancora bloccato. Controlla la password e riprova.</string>
+    <string name="unlock_failed_asking">Il computer chiede ancora la password. Controllala e riprova.</string>
+    <string name="unlock_locked_message">Questo computer è bloccato.</string>
+    <string name="unlock_locked_hint">Sbloccalo qui per digitare la password.</string>
+</resources>

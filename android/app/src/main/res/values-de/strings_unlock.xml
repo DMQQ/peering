@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">Computer entsperren</string>
+    <string name="unlock_title_authorize">Computer-Passwort eingeben</string>
+    <string name="unlock_this_computer">Dieser Computer</string>
+    <string name="unlock_status_locked">Gesperrt · %1$s</string>
+    <string name="unlock_status_prompt">Passwortabfrage · %1$s</string>
+    <string name="unlock_route_lan">Gleiches WLAN</string>
+    <string name="unlock_password_label">Computer-Passwort</string>
+    <string name="unlock_show_password">Passwort anzeigen</string>
+    <string name="unlock_hide_password">Passwort verbergen</string>
+    <string name="unlock_remember">Auf diesem Telefon merken</string>
+    <string name="unlock_action_unlock">Entsperren</string>
+    <string name="unlock_action_authorize">Autorisieren</string>
+    <string name="unlock_working_unlock">Wird entsperrt…</string>
+    <string name="unlock_working_authorize">Wird autorisiert…</string>
+    <string name="unlock_enter_password">Passwort eingeben</string>
+    <string name="unlock_type_password">Passwort tippen</string>
+    <string name="unlock_use_saved">Gespeichertes Passwort verwenden</string>
+    <string name="unlock_failed_device">Das gespeicherte Passwort wurde nicht freigegeben. Versuche es erneut oder tippe es ein.</string>
+    <string name="unlock_failed_locked">Der Computer ist noch gesperrt. Prüfe das Passwort und versuche es erneut.</string>
+    <string name="unlock_failed_asking">Der Computer fragt weiter nach dem Passwort. Prüfe es und versuche es erneut.</string>
+    <string name="unlock_locked_message">Dieser Computer ist gesperrt.</string>
+    <string name="unlock_locked_hint">Entsperre ihn hier, um das Passwort einzugeben.</string>
+</resources>

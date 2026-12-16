@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">Unlock your computer</string>
+    <string name="unlock_title_authorize">Enter your computer password</string>
+    <string name="unlock_this_computer">This computer</string>
+    <string name="unlock_status_locked">Locked · %1$s</string>
+    <string name="unlock_status_prompt">Password prompt · %1$s</string>
+    <string name="unlock_route_lan">Same Wi-Fi</string>
+    <string name="unlock_password_label">Computer password</string>
+    <string name="unlock_show_password">Show password</string>
+    <string name="unlock_hide_password">Hide password</string>
+    <string name="unlock_remember">Remember on this phone</string>
+    <string name="unlock_action_unlock">Unlock</string>
+    <string name="unlock_action_authorize">Authorize</string>
+    <string name="unlock_working_unlock">Unlocking…</string>
+    <string name="unlock_working_authorize">Authorizing…</string>
+    <string name="unlock_enter_password">Enter password</string>
+    <string name="unlock_type_password">Type password</string>
+    <string name="unlock_use_saved">Use saved password</string>
+    <string name="unlock_failed_device">That did not release the saved password. Try again, or type it.</string>
+    <string name="unlock_failed_locked">The computer is still locked. Check the password and try again.</string>
+    <string name="unlock_failed_asking">The computer is still asking. Check the password and try again.</string>
+    <string name="unlock_locked_message">This computer is locked.</string>
+    <string name="unlock_locked_hint">Unlock it here to type the password.</string>
+</resources>

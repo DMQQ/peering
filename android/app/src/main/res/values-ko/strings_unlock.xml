@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">컴퓨터 잠금 해제</string>
+    <string name="unlock_title_authorize">컴퓨터 비밀번호 입력</string>
+    <string name="unlock_this_computer">이 컴퓨터</string>
+    <string name="unlock_status_locked">잠김 · %1$s</string>
+    <string name="unlock_status_prompt">비밀번호 요청 · %1$s</string>
+    <string name="unlock_route_lan">같은 Wi-Fi</string>
+    <string name="unlock_password_label">컴퓨터 비밀번호</string>
+    <string name="unlock_show_password">비밀번호 표시</string>
+    <string name="unlock_hide_password">비밀번호 숨기기</string>
+    <string name="unlock_remember">이 휴대폰에 기억</string>
+    <string name="unlock_action_unlock">잠금 해제</string>
+    <string name="unlock_action_authorize">승인</string>
+    <string name="unlock_working_unlock">잠금 해제 중…</string>
+    <string name="unlock_working_authorize">승인 중…</string>
+    <string name="unlock_enter_password">비밀번호 입력</string>
+    <string name="unlock_type_password">비밀번호 직접 입력</string>
+    <string name="unlock_use_saved">저장된 비밀번호 사용</string>
+    <string name="unlock_failed_device">저장된 비밀번호를 사용하지 못했습니다. 다시 시도하거나 직접 입력하세요.</string>
+    <string name="unlock_failed_locked">컴퓨터가 아직 잠겨 있습니다. 비밀번호를 확인하고 다시 시도하세요.</string>
+    <string name="unlock_failed_asking">컴퓨터가 아직 비밀번호를 요구합니다. 비밀번호를 확인하고 다시 시도하세요.</string>
+    <string name="unlock_locked_message">이 컴퓨터는 잠겨 있습니다.</string>
+    <string name="unlock_locked_hint">여기서 잠금을 해제하고 비밀번호를 입력하세요.</string>
+</resources>

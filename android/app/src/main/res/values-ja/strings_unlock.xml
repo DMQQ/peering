@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">コンピュータのロックを解除</string>
+    <string name="unlock_title_authorize">コンピュータのパスワードを入力</string>
+    <string name="unlock_this_computer">このコンピュータ</string>
+    <string name="unlock_status_locked">ロック中 · %1$s</string>
+    <string name="unlock_status_prompt">パスワードの要求 · %1$s</string>
+    <string name="unlock_route_lan">同じWi-Fi</string>
+    <string name="unlock_password_label">コンピュータのパスワード</string>
+    <string name="unlock_show_password">パスワードを表示</string>
+    <string name="unlock_hide_password">パスワードを非表示</string>
+    <string name="unlock_remember">このスマートフォンに記憶</string>
+    <string name="unlock_action_unlock">ロック解除</string>
+    <string name="unlock_action_authorize">承認</string>
+    <string name="unlock_working_unlock">ロックを解除中…</string>
+    <string name="unlock_working_authorize">承認中…</string>
+    <string name="unlock_enter_password">パスワードを入力</string>
+    <string name="unlock_type_password">パスワードを手入力</string>
+    <string name="unlock_use_saved">保存したパスワードを使う</string>
+    <string name="unlock_failed_device">保存したパスワードを使用できませんでした。もう一度試すか、手入力してください。</string>
+    <string name="unlock_failed_locked">コンピュータはまだロックされています。パスワードを確認してもう一度お試しください。</string>
+    <string name="unlock_failed_asking">コンピュータはまだパスワードを求めています。パスワードを確認してもう一度お試しください。</string>
+    <string name="unlock_locked_message">このコンピュータはロックされています。</string>
+    <string name="unlock_locked_hint">ここでロックを解除して、パスワードを入力します。</string>
+</resources>

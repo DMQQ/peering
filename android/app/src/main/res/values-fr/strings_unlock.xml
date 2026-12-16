@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">Déverrouiller l’ordinateur</string>
+    <string name="unlock_title_authorize">Saisissez le mot de passe de l’ordinateur</string>
+    <string name="unlock_this_computer">Cet ordinateur</string>
+    <string name="unlock_status_locked">Verrouillé · %1$s</string>
+    <string name="unlock_status_prompt">Demande de mot de passe · %1$s</string>
+    <string name="unlock_route_lan">Même Wi-Fi</string>
+    <string name="unlock_password_label">Mot de passe de l’ordinateur</string>
+    <string name="unlock_show_password">Afficher le mot de passe</string>
+    <string name="unlock_hide_password">Masquer le mot de passe</string>
+    <string name="unlock_remember">Mémoriser sur ce téléphone</string>
+    <string name="unlock_action_unlock">Déverrouiller</string>
+    <string name="unlock_action_authorize">Autoriser</string>
+    <string name="unlock_working_unlock">Déverrouillage…</string>
+    <string name="unlock_working_authorize">Autorisation…</string>
+    <string name="unlock_enter_password">Saisir le mot de passe</string>
+    <string name="unlock_type_password">Taper le mot de passe</string>
+    <string name="unlock_use_saved">Utiliser le mot de passe enregistré</string>
+    <string name="unlock_failed_device">Le mot de passe enregistré n’a pas été libéré. Réessayez ou saisissez-le.</string>
+    <string name="unlock_failed_locked">L’ordinateur est toujours verrouillé. Vérifiez le mot de passe et réessayez.</string>
+    <string name="unlock_failed_asking">L’ordinateur demande toujours le mot de passe. Vérifiez-le et réessayez.</string>
+    <string name="unlock_locked_message">Cet ordinateur est verrouillé.</string>
+    <string name="unlock_locked_hint">Déverrouillez-le ici pour saisir le mot de passe.</string>
+</resources>

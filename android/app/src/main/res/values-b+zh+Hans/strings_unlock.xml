@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">解锁电脑</string>
+    <string name="unlock_title_authorize">输入电脑密码</string>
+    <string name="unlock_this_computer">这台电脑</string>
+    <string name="unlock_status_locked">已锁定 · %1$s</string>
+    <string name="unlock_status_prompt">密码请求 · %1$s</string>
+    <string name="unlock_route_lan">同一 Wi-Fi</string>
+    <string name="unlock_password_label">电脑密码</string>
+    <string name="unlock_show_password">显示密码</string>
+    <string name="unlock_hide_password">隐藏密码</string>
+    <string name="unlock_remember">在此手机上记住</string>
+    <string name="unlock_action_unlock">解锁</string>
+    <string name="unlock_action_authorize">授权</string>
+    <string name="unlock_working_unlock">正在解锁…</string>
+    <string name="unlock_working_authorize">正在授权…</string>
+    <string name="unlock_enter_password">输入密码</string>
+    <string name="unlock_type_password">键入密码</string>
+    <string name="unlock_use_saved">使用已保存的密码</string>
+    <string name="unlock_failed_device">未能取出已保存的密码。请重试或手动输入。</string>
+    <string name="unlock_failed_locked">电脑仍处于锁定状态。请检查密码后重试。</string>
+    <string name="unlock_failed_asking">电脑仍在要求输入密码。请检查密码后重试。</string>
+    <string name="unlock_locked_message">这台电脑已锁定。</string>
+    <string name="unlock_locked_hint">在此解锁以输入密码。</string>
+</resources>

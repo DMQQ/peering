@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">Разблокировать компьютер</string>
+    <string name="unlock_title_authorize">Введите пароль компьютера</string>
+    <string name="unlock_this_computer">Этот компьютер</string>
+    <string name="unlock_status_locked">Заблокирован · %1$s</string>
+    <string name="unlock_status_prompt">Запрос пароля · %1$s</string>
+    <string name="unlock_route_lan">Та же сеть Wi-Fi</string>
+    <string name="unlock_password_label">Пароль компьютера</string>
+    <string name="unlock_show_password">Показать пароль</string>
+    <string name="unlock_hide_password">Скрыть пароль</string>
+    <string name="unlock_remember">Запомнить на этом телефоне</string>
+    <string name="unlock_action_unlock">Разблокировать</string>
+    <string name="unlock_action_authorize">Подтвердить</string>
+    <string name="unlock_working_unlock">Разблокировка…</string>
+    <string name="unlock_working_authorize">Подтверждение…</string>
+    <string name="unlock_enter_password">Ввести пароль</string>
+    <string name="unlock_type_password">Набрать пароль</string>
+    <string name="unlock_use_saved">Использовать сохранённый пароль</string>
+    <string name="unlock_failed_device">Сохранённый пароль не удалось получить. Повторите попытку или введите его.</string>
+    <string name="unlock_failed_locked">Компьютер всё ещё заблокирован. Проверьте пароль и повторите попытку.</string>
+    <string name="unlock_failed_asking">Компьютер всё ещё запрашивает пароль. Проверьте его и повторите попытку.</string>
+    <string name="unlock_locked_message">Этот компьютер заблокирован.</string>
+    <string name="unlock_locked_hint">Разблокируйте его здесь, чтобы ввести пароль.</string>
+</resources>

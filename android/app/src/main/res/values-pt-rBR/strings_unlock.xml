@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_title_unlock">Desbloquear o computador</string>
+    <string name="unlock_title_authorize">Digite a senha do computador</string>
+    <string name="unlock_this_computer">Este computador</string>
+    <string name="unlock_status_locked">Bloqueado · %1$s</string>
+    <string name="unlock_status_prompt">Pedido de senha · %1$s</string>
+    <string name="unlock_route_lan">Mesmo Wi-Fi</string>
+    <string name="unlock_password_label">Senha do computador</string>
+    <string name="unlock_show_password">Mostrar senha</string>
+    <string name="unlock_hide_password">Ocultar senha</string>
+    <string name="unlock_remember">Lembrar neste telefone</string>
+    <string name="unlock_action_unlock">Desbloquear</string>
+    <string name="unlock_action_authorize">Autorizar</string>
+    <string name="unlock_working_unlock">Desbloqueando…</string>
+    <string name="unlock_working_authorize">Autorizando…</string>
+    <string name="unlock_enter_password">Inserir senha</string>
+    <string name="unlock_type_password">Digitar senha</string>
+    <string name="unlock_use_saved">Usar senha salva</string>
+    <string name="unlock_failed_device">A senha salva não foi liberada. Tente de novo ou digite-a.</string>
+    <string name="unlock_failed_locked">O computador ainda está bloqueado. Confira a senha e tente de novo.</string>
+    <string name="unlock_failed_asking">O computador ainda está pedindo a senha. Confira-a e tente de novo.</string>
+    <string name="unlock_locked_message">Este computador está bloqueado.</string>
+    <string name="unlock_locked_hint">Desbloqueie aqui para digitar a senha.</string>
+</resources>
