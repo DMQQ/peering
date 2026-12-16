@@ -94,6 +94,9 @@ pub struct ServerHello {
     /// The host reads the phone's own direct candidates on a QUIC session. Absent reads as no.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accepts_client_candidates: Option<bool>,
+    /// The host reads `quitApplication`. Absent reads as no: an older host cannot decode the command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quits_applications: Option<bool>,
     /// The host app's version, so a report from the field names the build on the other end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host_app_version: Option<String>,
@@ -139,7 +142,7 @@ pub struct PairResult {
 }
 
 /// A standing condition on the host. A nil `message` clears it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NoticePayload {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -152,6 +155,12 @@ pub struct NoticePayload {
     /// specially. A client that does not know it shows the message.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
+    /// Set with a system prompt the picture does not show: the display it is on.
+    #[serde(default, rename = "promptDisplayID", skip_serializing_if = "Option::is_none")]
+    pub prompt_display_id: Option<u32>,
+    /// Set with a system prompt the picture does not show: its words, so the phone can say what the password approves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt_text: Option<String>,
 }
 
 /// A pong is matched to its ping by this number.

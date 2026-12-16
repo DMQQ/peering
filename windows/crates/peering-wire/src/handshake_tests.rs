@@ -167,3 +167,35 @@ fn a_pinned_key_is_trusted_unless_the_phone_lost_the_pin() {
     assert!(!ClientHello::host_treats_as_paired(false, Some(false)));
     assert!(!ClientHello::host_treats_as_paired(false, Some(true)));
 }
+
+#[test]
+fn a_hello_that_does_not_mention_quitting_apps_reads_as_no() {
+    let json = r#"{"serverID":"a","hostName":"b","protocolVersion":1,"alreadyPaired":true}"#;
+    let server: ServerHello = serde_json::from_str(json).unwrap();
+    assert_eq!(server.quits_applications, None);
+    assert!(!serde_json::to_string(&server).unwrap().contains("quitsApplications"));
+}
+
+#[test]
+fn the_quit_capability_uses_the_apple_name() {
+    let json = r#"{"serverID":"a","hostName":"b","protocolVersion":21,"alreadyPaired":true,"quitsApplications":true}"#;
+    let server: ServerHello = serde_json::from_str(json).unwrap();
+    assert_eq!(server.quits_applications, Some(true));
+    assert_eq!(serde_json::to_value(&server).unwrap(), serde_json::from_str::<Value>(json).unwrap());
+}
+
+#[test]
+fn a_notice_carries_the_prompt_words_and_display_under_the_apple_keys() {
+    let json = r#"{"message":"m","code":"promptOutsidePicture","promptDisplayID":3,"promptText":"Allow this app to make changes?"}"#;
+    let notice: NoticePayload = serde_json::from_str(json).unwrap();
+    assert_eq!(notice.prompt_display_id, Some(3));
+    assert_eq!(notice.prompt_text.as_deref(), Some("Allow this app to make changes?"));
+    assert_eq!(serde_json::to_value(&notice).unwrap(), serde_json::from_str::<Value>(json).unwrap());
+}
+
+#[test]
+fn a_notice_without_prompt_fields_writes_no_keys_for_them() {
+    let notice = NoticePayload { message: Some("m".into()), ..NoticePayload::default() };
+    let json = serde_json::to_string(&notice).unwrap();
+    assert!(!json.contains("prompt"), "{json}");
+}

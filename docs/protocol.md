@@ -216,6 +216,7 @@ see relay.md). Reproduce these rules exactly:
 Additive fields, read by the Mac host from the build after the shipped one (older builds ignore them): `ClientHello.clientPlatform`,
 `ClientHello.videoCodecs` (ordered array of `"h264"`/`"hevc"`, best first), `ServerHello.hostPlatform` (`"macos"` from the Mac host).
 `ClientHello.sessionRef` (optional string, 8 lowercase hex characters, random per connection attempt and kept across automatic resumes) is an analytics tag only: the Mac copies it onto its own events when it is well formed and otherwise drops it. Android and Windows clients do not send it.
+`ServerHello.quitsApplications` (optional bool) says the host reads `quitApplication`; absent reads as no, and a client sends the command only to a host that set it, because an unknown command case ends a session. The Windows host sets it because it can end programs, and names a program by its executable file name in lower case (`notepad.exe`), never the shell, a system process or itself.
 A client that omits `videoCodecs` is assumed to decode both. A client that lists codecs without the host's choice (HEVC by default)
 gets H.264 for the stream it is served; the host restarts capture when the served client needs another codec.
 
@@ -249,6 +250,7 @@ JSON of `RemoteCommand` (`RemoteCommand.swift:75-132`). A command is never sent 
 | removeVirtualDisplay, renameVirtualDisplay | `{"removeVirtualDisplay":{"displayID":5}}` | same |
 | performWindowAction | `{"performWindowAction":{"windowID":7,"action":"close"}}` | host support |
 | openNewWindow | `{"openNewWindow":{"bundleIdentifier":"x"}}` | host support |
+| quitApplication | `{"quitApplication":{"bundleIdentifier":"x"}}` | `quitsApplications` in the ServerHello; force-quits every copy of the app; not replayable in a macro |
 
 Delivery semantics: `mouseMove` and `reportDeviceOrientation` keep only the latest; `scroll` and `joystickMove` sum;
 everything else is delivered in order and never coalesced. Mouse moves are limited to about 60 Hz.
@@ -257,8 +259,11 @@ Input commands (`isUserInput`) are ignored by a host in observe mode while strea
 `CaptureSource` JSON: `{"display":{"_0":<u32>}}`, `{"application":{"_0":<i32 pid>}}`, `{"window":{"_0":<u32>}}`,
 `{"mosaic":{"_0":{...}}}` (`CaptureSource.swift:6-15`). `stableID` strings are `display:<n>`, `application:<n>`, `window:<n>`.
 
-`CaptureCatalog` (`CaptureSource.swift:483`): `displays`, `applications`, `windows`, `installedApplications`, `spaceInfo?`;
-each list may be absent. A descriptor has `id`, `kind`, `title`, `subtitle?`, `bundleIdentifier?`, `iconPNGData?` (at most 48 KiB),
+`CaptureCatalog` (`CaptureSource.swift:483`): `displays`, `applications`, `windows`, `installedApplications`, `spaceInfo?`, and the optional
+`dockBundleIdentifiers` (the apps the Dock pins, in order) and `runningBundleIdentifiers` (every regular app running, window or not); each list may be absent,
+and an absent optional list reads as unknown, not empty. The Windows host sends `runningBundleIdentifiers` as the executable names of the programs that have a window it can offer
+(a subset: a minimised or tray-only program is not named) and sends `dockBundleIdentifiers` as the executable names of the programs pinned to the taskbar,
+oldest pin first (the taskbar's own order is not read), left out when none can be read. A descriptor has `id`, `kind`, `title`, `subtitle?`, `bundleIdentifier?`, `iconPNGData?` (at most 48 KiB),
 `thumbnail?`, `source`, `pixelSize` (real pixels, not points), `isManagedVirtualDisplay`, `isVirtualDisplay`.
 
 Key semantics: `keyCode` values are macOS virtual keycodes and `modifiers` are bits 17 shift, 18 control, 19 option, 20 command;
@@ -267,7 +272,9 @@ bit 8 asks for the F-key's printed action (`Modifiers.topRowAction`). See [keyma
 ## 9. Other control messages
 
 * `error` (0x0D): `{code, message}`. The code `hostStopped` means the user pressed Stop; the client MUST NOT reconnect.
-* `notice` (0x10): `{message?, symbol?, lockedDisplayID?, code?}`; a nil message clears a standing condition. `code` is optional
+* `notice` (0x10): `{message?, symbol?, lockedDisplayID?, code?, promptDisplayID?, promptText?}`; a nil message clears a standing condition.
+  `promptDisplayID` and `promptText` (the words of a system prompt the picture does not show) ride only with `code` `prompt-outside-picture`.
+  The Windows host sends neither: a UAC prompt lives on the secure desktop, whose text no process in the user's session can read. `code` is optional
   and added by the Windows host (`captureNoFrames`, `captureRecovering`); a client that does not know it shows the message.
 * `videoTransport` (0x18): `{transport:"primary"|"control", reason}`. The host may decline.
 * `clientState` (0x23): `{"background": true}` or `{"background": false}`, control lane, never answered. An OS may freeze a

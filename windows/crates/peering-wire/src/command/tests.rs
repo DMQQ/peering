@@ -51,6 +51,7 @@ fn every_case() -> Vec<RemoteCommand> {
         RemoteCommand::RenameVirtualDisplay { display_id: 5, name: "n".into() },
         RemoteCommand::PerformWindowAction { window_id: 7, action: WindowAction::Close },
         RemoteCommand::OpenNewWindow { bundle_identifier: "x".into() },
+        RemoteCommand::QuitApplication { bundle_identifier: "x".into() },
     ]
 }
 
@@ -226,4 +227,24 @@ fn the_stream_controls_are_neither_critical_nor_user_input_nor_coalesced() {
         assert!(!command.is_user_input());
         assert_eq!(command.coalescing(), Coalescing::None);
     }
+}
+
+#[test]
+fn quit_application_travels_as_its_documented_json_and_decodes_back() {
+    encodes_as(RemoteCommand::QuitApplication { bundle_identifier: "notepad.exe".into() }, r#"{"quitApplication":{"bundleIdentifier":"notepad.exe"}}"#);
+}
+
+#[test]
+fn quit_application_is_neither_critical_nor_user_input_nor_coalesced() {
+    let command = RemoteCommand::QuitApplication { bundle_identifier: "x".into() };
+    assert!(!command.is_critical());
+    assert!(!command.is_user_input());
+    assert!(!command.is_keystroke());
+    assert_eq!(command.coalescing(), Coalescing::None);
+}
+
+#[test]
+fn only_keys_and_typed_text_are_keystrokes() {
+    let keystrokes: Vec<String> = every_case().iter().filter(|c| c.is_keystroke()).map(case_name).collect();
+    assert_eq!(keystrokes, ["keyDown", "keyUp", "textInput"]);
 }

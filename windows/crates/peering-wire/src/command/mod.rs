@@ -190,6 +190,10 @@ pub enum RemoteCommand {
     OpenNewWindow {
         bundle_identifier: String,
     },
+    /// Force-quits every copy of the app. Sent only to a host that set `ServerHello::quits_applications`.
+    QuitApplication {
+        bundle_identifier: String,
+    },
 }
 
 impl RemoteCommand {
@@ -223,7 +227,8 @@ impl RemoteCommand {
             | Self::RemoveVirtualDisplay { .. }
             | Self::RenameVirtualDisplay { .. }
             | Self::PerformWindowAction { .. }
-            | Self::OpenNewWindow { .. } => Coalescing::None,
+            | Self::OpenNewWindow { .. }
+            | Self::QuitApplication { .. } => Coalescing::None,
         }
     }
 
@@ -260,6 +265,12 @@ impl RemoteCommand {
                 | Self::SwitchToSpace { .. }
                 | Self::JoystickMove { .. }
         )
+    }
+
+    /// Input that types into whatever has the keyboard, which must be dropped rather than sent when the field it was meant for
+    /// never took the keyboard, since it may be a password.
+    pub fn is_keystroke(&self) -> bool {
+        matches!(self, Self::KeyDown { .. } | Self::KeyUp { .. } | Self::TextInput { .. })
     }
 }
 
