@@ -31,7 +31,9 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Laptop
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Mouse
 import androidx.compose.material.icons.outlined.MoreVert
@@ -54,6 +56,7 @@ import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.WifiOff
@@ -133,4 +136,8 @@ object AppIcons {
     val archive: ImageVector get() = Icons.Outlined.FolderZip
     val document: ImageVector get() = Icons.Outlined.Description
     val privacy: ImageVector get() = Icons.Outlined.PanTool
+    val key: ImageVector get() = Icons.Outlined.Key
+    val unlocked: ImageVector get() = Icons.Outlined.LockOpen
+    val showText: ImageVector get() = Icons.Outlined.Visibility
+    val hideText: ImageVector get() = Icons.Outlined.VisibilityOff
 }

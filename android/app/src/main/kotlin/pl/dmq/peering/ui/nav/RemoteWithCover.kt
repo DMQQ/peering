@@ -10,9 +10,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import pl.dmq.peering.feature.files.ReceivedFileCard
 import pl.dmq.peering.feature.files.ReceivedFilePresenter
-import pl.dmq.peering.feature.remote.PasswordPromptNotice
+import pl.dmq.peering.feature.remote.unlock.HostNoticeCards
+import pl.dmq.peering.feature.remote.unlock.MacUnlockHost
 import pl.dmq.peering.ui.wiring.ControllerReceivedFiles
-import pl.dmq.peering.wire.CaptureSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -61,10 +61,9 @@ internal fun RemoteWithCover(
         CompositionLocalProvider(LocalFilesPanel provides filesPanel) { RemoteRoute(remote) }
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             receivedFile?.let { ReceivedFileCard(it, shownName, received) }
-            session.passwordPromptDisplayId?.let { display ->
-                PasswordPromptNotice(onShowWholeDisplay = { active.controller.chooseSource(CaptureSource.Display(display)) })
-            }
+            HostNoticeCards(active.controller, active.target.hostId, session)
         }
+        MacUnlockHost(active.controller, active.target.hostId, session, shownName)
         ReconnectingOverlay(
             stage = session.recovery.takeIf { active.coverFinished },
             linkRecovered = phase is SessionPhase.Ready,

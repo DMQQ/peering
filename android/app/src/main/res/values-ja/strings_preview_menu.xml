@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_save_menu">このデバイスにダウンロード</string>
+    <string name="preview_save_to_device">デバイスに保存</string>
+    <string name="preview_copy_contents">内容をコピー</string>
+    <string name="preview_copied">コピーしました</string>
+</resources>

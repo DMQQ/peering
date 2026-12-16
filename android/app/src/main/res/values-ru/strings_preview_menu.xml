@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_save_menu">Загрузить на это устройство</string>
+    <string name="preview_save_to_device">Сохранить на устройство</string>
+    <string name="preview_copy_contents">Скопировать содержимое</string>
+    <string name="preview_copied">Скопировано</string>
+</resources>

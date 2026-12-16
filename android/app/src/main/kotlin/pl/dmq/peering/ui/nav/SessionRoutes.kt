@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.AgentsRoute
+import pl.dmq.peering.feature.agents.ChatTabOrder
 import pl.dmq.peering.feature.agents.ComposerDraftStore
 import pl.dmq.peering.feature.agents.FolderRecents
 import pl.dmq.peering.feature.agents.FolderRecentsStore
@@ -50,6 +51,7 @@ import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
+import pl.dmq.peering.feature.remote.dock.ApplicationUsage
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 import pl.dmq.peering.feature.stage.ReconnectingOverlay
@@ -107,7 +109,7 @@ internal fun SessionScreens(
     val openHub = remember(hubIntent) { { context.startActivity(hubIntent) } }
     val navigation = remember { SessionNavigation(route = { route }, show = { route = it }, openHub = openHub) }
     val modes = rememberSessionModes(active, modeMemory, devicePrefs, ready = session.phase.isReady(), navigation)
-    val remote = rememberRemoteModel(active, picture, settings, devicePrefs, macros, relayAllowance, onDisconnect, onClose, openHub, onChangeMode = modes::ask) {
+    val remote = rememberRemoteModel(active, picture, settings, devicePrefs, macros, favouritesStore, relayAllowance, onDisconnect, onClose, openHub, onChangeMode = modes::ask) {
         route = SessionRoute.PAYWALL
     }
     val favourites = remember(active, favouritesStore) { active.target.hostId?.let { ApplicationFavourites(favouritesStore, it) } }
@@ -134,6 +136,7 @@ internal fun SessionScreens(
             SessionRoute.DOCK -> RemoteDock(remote, favourites, onShowScreen = { modes.choose(SessionMode.SCREEN) }, onChangeMode = modes::ask)
         }
     }
+    SessionPairingOverlay(active, session.phase, hostName, onDisconnect)
 }
 
 @Composable
@@ -143,6 +146,7 @@ private fun rememberRemoteModel(
     settings: SettingsStore,
     devicePrefs: DevicePreferences,
     macros: MacroStore,
+    usageStore: KeyValueStore,
     relayAllowance: RelayAllowanceTracker,
     onDisconnect: () -> Unit,
     onClose: () -> Unit,
@@ -159,6 +163,7 @@ private fun rememberRemoteModel(
             quality = ControllerQualityPort(active.controller, settings, scope),
             prefs = devicePrefs,
             macros = macros,
+            applicationUsage = active.target.hostId?.let { ApplicationUsage(usageStore, it) },
             relayAllowance = relayAllowance.allowance,
             onDisconnect = onDisconnect,
             onLeave = onClose,
@@ -213,6 +218,7 @@ internal fun AgentsScreen(
         recents = remember(folderRecents, active.target.hostId) {
             FolderRecents(folderRecents, active.target.hostId.orEmpty())
         },
+        tabOrder = remember(folderRecents, active.target.hostId) { ChatTabOrder(folderRecents, active.target.hostId.orEmpty()) },
         declaredAgentIDs = active.controller.declaredAgentIDs,
         draftStore = drafts,
         guideStore = guideStore,

@@ -7,8 +7,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.files.GalleryStore
+import pl.dmq.peering.feature.share.ShareReconnect
+import pl.dmq.peering.feature.share.SharedUploads
+import pl.dmq.peering.feature.share.sharedUploadsFor
 import pl.dmq.peering.platform.PlatformLog
 import pl.dmq.peering.ui.FeatureWiring
+import pl.dmq.peering.ui.displayName
 import pl.dmq.peering.ui.wiring.HubDependencies
 
 class PeeringApplication : Application() {
@@ -26,6 +30,13 @@ class PeeringApplication : Application() {
     internal lateinit var scope: CoroutineScope
         private set
 
+    /** Documents another app shared, waiting for a computer and a folder. */
+    internal lateinit var sharedUploads: SharedUploads
+        private set
+
+    /** Connecting to the last used computer for a share that arrived with none open. */
+    internal val shareReconnect = ShareReconnect()
+
     /** Whether the hub is on top of the main activity, which then stays unlocked when it stops. */
     internal var hubOpen = false
 
@@ -34,12 +45,21 @@ class PeeringApplication : Application() {
         PlatformLog.enabled = BuildConfig.DEBUG
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + survivableErrorHandler())
         this.scope = scope
+        sharedUploads = sharedUploadsFor(this, scope)
+        scope.launch(Dispatchers.IO) { sharedUploads.sweep(System.currentTimeMillis()) }
         scope.launch(Dispatchers.IO) { deleteStaleGalleryItems() }
         val preferences = getSharedPreferences(MainActivity.PREFERENCES_NAME, Context.MODE_PRIVATE)
         val wiring = FeatureWiring(graph, scope, preferences)
         this.wiring = wiring
         wiring.install()
-        hubDependencies = HubDependencies(wiring.holder.active, wiring.drafts, wiring.folderRecents, wiring.clock)
+        hubDependencies = HubDependencies(
+            wiring.holder.active,
+            wiring.drafts,
+            wiring.folderRecents,
+            wiring.clock,
+            hostNameOf = { current -> current.target.hostId?.let(wiring::displayName) },
+            endSession = wiring.holder::end,
+        )
     }
 
     private fun deleteStaleGalleryItems() {

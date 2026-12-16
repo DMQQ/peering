@@ -14,6 +14,7 @@ class ShapeLiteralScanTest {
         "ui/theme/IconTile.kt" to "an app icon tile whose radius is a fraction of its size",
         "ui/kit/DeviceFrames.kt" to "hardware drawings scaled from a width",
         "feature/onboarding/NotificationBanner.kt" to "a drawing of a system notification scaled from a width",
+        "feature/onboarding/TailscalePicture.kt" to "a drawing of two devices scaled from a width",
     )
     private val literal = Regex("""\b(RoundedCornerShape|CutCornerShape|AbsoluteRoundedCornerShape)\s*\(""")
 

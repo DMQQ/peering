@@ -41,6 +41,7 @@ internal fun remoteUiState(
         sourcesFeatures = SourcesFeatures(
             windowControls = ready?.capabilities?.contains(HostCapability.MacControls) == true,
             desktops = ready?.capabilities?.contains(HostCapability.MacControls) == true,
+            quitsApplications = ready?.capabilities?.contains(HostCapability.QuitsApplications) == true,
         ),
         screenControls = ready?.capabilities?.contains(HostCapability.ScreenControls) == true,
         mosaic = mosaic,

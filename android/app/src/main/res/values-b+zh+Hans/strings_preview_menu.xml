@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_save_menu">下载到此设备</string>
+    <string name="preview_save_to_device">保存到设备</string>
+    <string name="preview_copy_contents">拷贝内容</string>
+    <string name="preview_copied">已拷贝</string>
+</resources>

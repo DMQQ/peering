@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 import kotlinx.coroutines.flow.StateFlow
+import pl.dmq.peering.feature.remote.dock.ApplicationUsage
 import pl.dmq.peering.feature.settings.DevicePreferences
 
 /** What the remote screen needs from the session. The session side implements it; the screen never talks to the wire. */
@@ -27,6 +28,9 @@ interface RemoteModel {
 
     /** The shortcuts the user added. */
     val macros: MacroStore
+
+    /** How often each of this computer's apps was opened from here, or null when the session has no host id to keep it under. */
+    val applicationUsage: ApplicationUsage? get() = null
 
     /** A hub entry the remote screen does not open itself: Agents, Files, Terminal or Disconnect. */
     fun onHubEntry(entry: HubEntry)

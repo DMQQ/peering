@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -83,6 +84,8 @@ class HubActivity : FragmentActivity(), PermissionHost {
                         LockScreen(onUnlock = ::requestUnlock)
                     } else {
                         SessionHub(session, dependencies.drafts, dependencies.folderRecents, dependencies.clock, onClose = ::finish)
+                        val state by session.controller.state.collectAsState()
+                        SessionPairingOverlay(session, state.phase, dependencies.hostNameOf(session), onDisconnect = dependencies.endSession)
                     }
                 }
             }

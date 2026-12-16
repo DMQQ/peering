@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 import android.content.res.Configuration
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -30,7 +31,18 @@ import pl.dmq.peering.R
 import pl.dmq.peering.feature.files.FileShare
 import pl.dmq.peering.feature.files.ShareRequest
 import pl.dmq.peering.ui.wiring.findActivity
+import pl.dmq.peering.feature.remote.caret.CaretConditions
+import pl.dmq.peering.feature.remote.caret.CaretFollowEffects
+import pl.dmq.peering.feature.remote.caret.CaretFollower
+import pl.dmq.peering.feature.remote.caret.LocalCaretFollower
+import pl.dmq.peering.feature.remote.caret.LocalTypingArea
+import pl.dmq.peering.feature.remote.caret.TypingArea
+import pl.dmq.peering.feature.remote.caret.rememberCaretFollower
+import pl.dmq.peering.feature.remote.caret.reportsTypingCanvas
 import pl.dmq.peering.feature.remote.dictation.rememberVoiceDictation
+import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
+import pl.dmq.peering.feature.remote.dock.DockApps
+import pl.dmq.peering.feature.remote.dock.LocalDockApps
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.testing.RemoteBridge
 import pl.dmq.peering.feature.sessionmode.commands
@@ -61,9 +73,20 @@ fun RemoteRoute(model: RemoteModel) {
     var lastHostName by rememberSaveable { mutableStateOf<String?>(null) }
     state.hostName?.let { lastHostName = it }
     val overlay = sessionOverlay(state, lastHostName)
-    SessionEffects(state, prefs, screen, canvas, presenters.tracker, presenters.keyboard, presenters.follower)
     ReportOrientation(model, ready = state.hostName != null)
     val pill = rememberStatusPill(model, scope, ready = state.hostName != null)
+    val typingArea = remember { TypingArea() }
+    val caretFollower = rememberCaretFollower(canvas, typingArea) {
+        CaretConditions(
+            enabled = prefs.zoomsToTextFields,
+            keyboardShown = screen.keyboardShown,
+            pillExpanded = pill.expanded,
+            mosaic = state.showsMosaic,
+            caret = state.hostField?.state?.caret,
+            pointWidth = pointerSize(state).first,
+        )
+    }
+    SessionEffects(state, prefs, screen, canvas, presenters.tracker, presenters.keyboard, presenters.follower, caretFollower)
     SessionWindow()
     RemoteBridge(screen, pill, actions, model.clipboard)
     RemoteBackHandler(screen)
@@ -72,16 +95,22 @@ fun RemoteRoute(model: RemoteModel) {
     val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom, filesAvailable = LocalFilesPanel.current != null)
     val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.quality, customMacros, overlay)
 
-    CompositionLocalProvider(LocalBorderless provides true) {
+    CompositionLocalProvider(
+        LocalBorderless provides true,
+        LocalTypingArea provides typingArea,
+        LocalCaretFollower provides caretFollower,
+        LocalDockApps provides presenters.dockApps,
+    ) {
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
             Box(modifier = Modifier.fillMaxSize().imePadding()) {
-                RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = Modifier.fillMaxSize().displayCutoutPadding())
+                RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = Modifier.fillMaxSize().displayCutoutPadding().reportsTypingCanvas())
                 val shown = ChromePolicy.cursorShown(prefs.interaction, state.pictureState, state.showsMosaic)
                 MosaicChrome(state, canvasState, canvas, presenters.sources, Modifier.fillMaxSize().displayCutoutPadding())
                 canvasState.picture?.takeIf { shown }?.let { CursorGlyph(cursor, it, Modifier.displayCutoutPadding()) }
                 RemoteChrome(chrome, handlers, panel = { RemotePanel(it, panelContext) })
             }
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
+            CaretFollowEffects(caretFollower, typingArea, state.hostField?.state?.caret, screen.keyboardShown)
             RemoteDialogs(model, screen, actions, customMacros, lastHostName)
         }
     }
@@ -95,6 +124,7 @@ private class SessionPresenters(
     val quality: QualitySheetPresenter,
     val actions: RemoteActions,
     val follower: TextFieldFollower,
+    val dockApps: DockApps,
 )
 
 @Composable
@@ -112,14 +142,16 @@ private fun rememberSessionPresenters(
         val input = ObserveGate(tracker) { prefsNow.value.interaction == InputMode.OBSERVE }
         val canvas = RemoteCanvasPresenter(input, prefsNow.value.interaction) { tracker.position.value }
         val keyboard = KeyboardPresenter(input) { prefsNow.value.keyboardMode }
+        val launcher = ApplicationLauncher(input, model.applicationUsage) { SystemClock.elapsedRealtime() / MILLIS_PER_SECOND }
         SessionPresenters(
             tracker = tracker,
             canvas = canvas,
             keyboard = keyboard,
-            sources = SourcesPresenter(input),
+            sources = SourcesPresenter(input, launcher),
             quality = QualitySheetPresenter(model.quality, scope, onNeedsUpgrade = model::onRelayUpgradeRequested),
             actions = RemoteActions(model, input, screen, canvas, keyboard, { prefsNow.value }, { pointerSize(stateNow.value) }, scope),
             follower = TextFieldFollower(),
+            dockApps = DockApps(input, launcher, model.applicationUsage) { stateNow.value },
         )
     }
 }
@@ -143,6 +175,7 @@ private fun SessionEffects(
     tracker: PointerTracker,
     keyboard: KeyboardPresenter,
     follower: TextFieldFollower,
+    caretFollower: CaretFollower,
 ) {
     LaunchedEffect(prefs.interaction) {
         canvas.setMode(prefs.interaction)
@@ -180,7 +213,10 @@ private fun SessionEffects(
     val fillsScreen = rememberUpdatedState(prefs.fillsScreen)
     LaunchedEffect(state.picturePixels, state.pictureIdentity) {
         val keepsZoom = canvas.onPictureChanged(state.picturePixels, state.pictureIdentity)
-        if (!keepsZoom) canvas.fit(fillsScreen.value)
+        if (!keepsZoom) {
+            caretFollower.clear()
+            canvas.fit(fillsScreen.value)
+        }
     }
     LaunchedEffect(prefs.fillsScreen) { canvas.fit(prefs.fillsScreen) }
 }
@@ -225,3 +261,5 @@ private fun RemoteBackHandler(screen: SessionScreenState) {
         }
     }
 }
+
+private const val MILLIS_PER_SECOND = 1000.0

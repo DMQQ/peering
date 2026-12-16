@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_save_menu">이 기기로 다운로드</string>
+    <string name="preview_save_to_device">기기에 저장</string>
+    <string name="preview_copy_contents">내용 복사</string>
+    <string name="preview_copied">복사됨</string>
+</resources>

@@ -15,6 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import pl.dmq.peering.feature.remote.caret.FollowCursorButton
+import pl.dmq.peering.feature.remote.caret.reportsTypingKeyboardBar
+import pl.dmq.peering.feature.remote.caret.reportsTypingStatus
 
 /**
  * The landscape arrangement: a rail down each side of the top, the status bar between them, the wheel and the pointer
@@ -48,7 +51,7 @@ internal fun LandscapeChrome(
         }
         SessionStatusBar(
             state.status, handlers.status, state.statusExpanded, handlers.onPillTap,
-            Modifier.align(Alignment.TopCenter).padding(top = ChromeMetrics.edgeInset).widthIn(max = barWidth),
+            Modifier.align(Alignment.TopCenter).padding(top = ChromeMetrics.edgeInset).widthIn(max = barWidth).reportsTypingStatus(),
         )
         if (state.pointerControlsShown) {
             Row(
@@ -63,7 +66,10 @@ internal fun LandscapeChrome(
         val panelHeight = (maxHeight - STATUS_BAR - ChromeMetrics.edgeInset * 2).coerceAtLeast(MIN_RAIL)
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = if (state.keyboardShown) 0.dp else ChromeMetrics.bottomInset)) {
             FloatingPanel(state.openPanel, panelHeight, Modifier, panel)
-            if (state.keyboardShown) KeyboardBar(handlers.keyboardKeys, Modifier.padding(horizontal = ChromeMetrics.edgeInset), landscape = true)
+            if (state.keyboardShown) {
+                FollowCursorButton(Modifier.align(Alignment.End))
+                KeyboardBar(handlers.keyboardKeys, Modifier.padding(horizontal = ChromeMetrics.edgeInset).reportsTypingKeyboardBar(), landscape = true)
+            }
         }
     }
 }

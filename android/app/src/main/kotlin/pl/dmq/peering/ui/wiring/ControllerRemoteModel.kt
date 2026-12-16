@@ -14,6 +14,7 @@ import pl.dmq.peering.feature.remote.HubEntry
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.QualityPort
 import pl.dmq.peering.feature.remote.RemoteModel
+import pl.dmq.peering.feature.remote.dock.ApplicationUsage
 import pl.dmq.peering.feature.remote.StatusPillMemory
 import pl.dmq.peering.feature.remote.RemoteUiState
 import pl.dmq.peering.feature.remote.SurfaceListener
@@ -29,6 +30,7 @@ internal class ControllerRemoteModel(
     override val quality: QualityPort,
     override val prefs: DevicePreferences,
     override val macros: MacroStore,
+    override val applicationUsage: ApplicationUsage?,
     relayAllowance: StateFlow<RelayAllowance>,
     private val onDisconnect: () -> Unit,
     private val onLeave: () -> Unit,

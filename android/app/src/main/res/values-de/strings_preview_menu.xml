@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_save_menu">Auf dieses Gerät laden</string>
+    <string name="preview_save_to_device">Auf dem Gerät speichern</string>
+    <string name="preview_copy_contents">Inhalt kopieren</string>
+    <string name="preview_copied">Kopiert</string>
+</resources>

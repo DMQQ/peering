@@ -32,7 +32,7 @@ class RemoteCanvasPresenter(
     private val taps = MosaicTapDetector()
     private val lift = MosaicLift()
     private val gestures = PictureGestures()
-    private val view = CanvasView()
+    internal val view = CanvasView()
     private val direct = DirectTouch({ trackpad }, view::directPoint, ::modelUnits, ::emit)
 
     /** Called with a three or four finger swipe made while the Mac is being controlled. */
@@ -121,6 +121,12 @@ class RemoteCanvasPresenter(
     /** Zooms until the picture covers the whole canvas, as far as the zoom limit allows, about the canvas centre. */
     fun fillCanvas() {
         view.fillCanvas()
+        publish()
+    }
+
+    /** Puts the picture at [next], as the caret follower does while typing. */
+    internal fun placeViewport(next: CanvasViewport) {
+        view.place(next)
         publish()
     }
 

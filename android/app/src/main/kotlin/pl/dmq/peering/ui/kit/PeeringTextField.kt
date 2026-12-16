@@ -25,6 +25,7 @@ fun PeeringTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     monospaced: Boolean = false,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val style = MaterialTheme.typography.bodyLarge
     val borderless = LocalBorderless.current
@@ -39,6 +40,7 @@ fun PeeringTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
+        trailingIcon = trailingIcon,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = PeeringColors.accent,
             unfocusedBorderColor = if (borderless) Color.Transparent else PeeringColors.outline,

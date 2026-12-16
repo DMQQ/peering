@@ -10,6 +10,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +24,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.dmq.peering.background.NotificationExplanation
+import pl.dmq.peering.feature.share.sharedFiles
+import pl.dmq.peering.ui.connectPaired
+import pl.dmq.peering.ui.displayName
+import pl.dmq.peering.ui.lastComputer
 import pl.dmq.peering.ui.LockScreen
+import pl.dmq.peering.ui.nav.SharedFilesHost
 import pl.dmq.peering.ui.debug.DebugPreview
 import pl.dmq.peering.ui.debug.PREVIEW_EXTRA
 import pl.dmq.peering.ui.nav.PeeringScaffold
@@ -57,6 +63,8 @@ class MainActivity : FragmentActivity(), PermissionHost {
     private var locked by mutableStateOf(false)
     private var connectRequests by mutableIntStateOf(0)
     private var sessionActive = false
+    private val sharedUploads get() = (application as PeeringApplication).sharedUploads
+    private val shareReconnect get() = (application as PeeringApplication).shareReconnect
     private val notificationPermission get() = (application as PeeringApplication).wiring?.background?.permission
     private val externalGate = ExternalLinkGate()
     private var confirmingLink by mutableStateOf<WidgetLink?>(null)
@@ -87,7 +95,10 @@ class MainActivity : FragmentActivity(), PermissionHost {
         followSession()
         followNotificationPermission()
         val preview = if (BuildConfig.DEBUG) intent.getStringExtra(PREVIEW_EXTRA) else null
-        if (savedInstanceState == null) openWidgetLink(intent)
+        if (savedInstanceState == null) {
+            openWidgetLink(intent)
+            receiveShared(intent)
+        }
         val wiring = (application as PeeringApplication).wiring
         setContent {
             PeeringTheme {
@@ -95,7 +106,16 @@ class MainActivity : FragmentActivity(), PermissionHost {
                     when {
                         preview != null -> DebugPreview(preview)
                         locked -> LockScreen(onUnlock = ::requestUnlock)
-                        else -> PeeringScaffold(connectRequests)
+                        else -> {
+                            PeeringScaffold(connectRequests)
+                            SharedFilesHost(
+                                sharedUploads,
+                                shareReconnect,
+                                hostName = { id -> wiring?.displayName(id) },
+                                endSession = { wiring?.holder?.end() },
+                                active = wiring?.holder?.active?.collectAsState()?.value,
+                            )
+                        }
                     }
                     if (!locked) notificationPermission?.let { NotificationExplanation(it) }
                     confirmingLink?.let { OutsideLinkPrompt(it, onConfirm = ::confirmLink, onCancel = ::cancelLink) }
@@ -149,7 +169,22 @@ class MainActivity : FragmentActivity(), PermissionHost {
         super.onNewIntent(intent)
         setIntent(intent)
         openWidgetLink(intent)
+        receiveShared(intent)
     }
+
+    /** Holds what another app shared until a computer is connected and a folder is chosen; with none connected the last used one is dialled and the Connect tab opens. */
+    private fun receiveShared(intent: Intent) {
+        val shared = intent.sharedFiles(ownAuthority = "$packageName.shared")
+        if (shared.isEmpty()) return
+        sharedUploads.receive(shared)
+        if (!hasLiveSession()) {
+            val wiring = (application as PeeringApplication).wiring
+            shareReconnect.begin(wiring?.lastComputer(), sessionOpen = false) { wiring?.connectPaired(it) }
+            connectRequests++
+        }
+    }
+
+    private fun hasLiveSession(): Boolean = (application as PeeringApplication).wiring?.hasLiveSession() == true
 
     private fun openWidgetLink(intent: Intent) {
         val request = LinkRequest(intent.dataString.orEmpty(), intent.getStringExtra(LinkNonce.EXTRA))

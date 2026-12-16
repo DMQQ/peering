@@ -6,6 +6,7 @@ import android.net.nsd.NsdManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import java.io.File
+import pl.dmq.peering.feature.remote.unlock.MacUnlockServices
 import pl.dmq.peering.platform.discovery.MulticastLease
 import pl.dmq.peering.platform.discovery.NsdDiscovery
 import pl.dmq.peering.platform.identity.KeystoreIdentity
@@ -16,6 +17,8 @@ import pl.dmq.peering.platform.store.KeystoreBlobStore
 import pl.dmq.peering.platform.store.PinStoreImpl
 import pl.dmq.peering.session.ports.PinStore
 import pl.dmq.peering.session.ports.SecretStore
+import pl.dmq.peering.session.unlock.MacPasswordStore
+import pl.dmq.peering.session.unlock.MacUnlockCoordinator
 import pl.dmq.peering.ui.wiring.PreferenceWrites
 import pl.dmq.peering.ui.wiring.QuicSockets
 
@@ -57,6 +60,8 @@ class AppGraph(context: Context) {
         val wifi = appContext.getSystemService(WifiManager::class.java)
         NsdDiscovery(appContext.getSystemService(NsdManager::class.java), MulticastLease(wifi))
     }
+
+    internal val macUnlock: MacUnlockServices by lazy { MacUnlockServices(MacUnlockCoordinator(), MacPasswordStore(secrets)) }
 
     internal val preferenceWrites: PreferenceWrites by lazy { PreferenceWrites.onBackgroundThread() }
 

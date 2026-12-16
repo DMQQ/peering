@@ -13,6 +13,9 @@ internal class CanvasView {
     private var picture: PixelSize? = null
     private var pictureIdentity: PictureIdentity? = null
 
+    /** Called when a gesture or the zoom wheel moved the picture, as opposed to the app placing it. */
+    var onMovedByPerson: (() -> Unit)? = null
+
     /** Takes a new canvas size and keeps the pan inside it; false when the size is the one already held. */
     fun sized(size: CanvasSize): Boolean {
         if (size == canvas) return false
@@ -40,6 +43,11 @@ internal class CanvasView {
         return aspectFitRect(pixels, size)
     }
 
+    /** Puts the picture at [next] as given: unlike a pan, it may leave the canvas uncovered, which following the caret needs. */
+    fun place(next: CanvasViewport) {
+        viewport = next
+    }
+
     fun fitToCanvas() {
         viewport = CanvasViewport()
     }
@@ -54,16 +62,19 @@ internal class CanvasView {
     fun zoomByNotch(notches: Int) {
         val size = canvas ?: return
         viewport = viewport.zoomedAbout(Math.pow(NOTCH_ZOOM, notches.toDouble()), size.width / 2, size.height / 2, size)
+        onMovedByPerson?.invoke()
     }
 
     fun panBy(dx: Double, dy: Double) {
         val size = canvas ?: return
         viewport = viewport.pannedBy(dx, dy, size)
+        onMovedByPerson?.invoke()
     }
 
     fun zoomAndPan(factor: Double, about: CanvasPoint, dx: Double, dy: Double) {
         val size = canvas ?: return
         viewport = viewport.zoomedAbout(factor, about.x, about.y, size).pannedBy(dx, dy, size)
+        onMovedByPerson?.invoke()
     }
 
     /** The picture point under a canvas point, or null while no picture is fitted. */
