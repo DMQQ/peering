@@ -45,6 +45,8 @@ data class ServerHello(
     val answersPathPings: Boolean? = null,
     /** Whether the host reads the phone's own [MessageKind.DirectCandidates] on a QUIC session. Absent means no. */
     val acceptsClientCandidates: Boolean? = null,
+    /** Whether the host reads [QuitApplication]. Absent means no: an older host cannot decode it. */
+    val quitsApplications: Boolean? = null,
     /** The host app's short version, so a report says which build was on the other end. Absent from an older host. */
     val hostAppVersion: String? = null,
     /** The host app's build number. Absent as [hostAppVersion]. */
@@ -84,6 +86,8 @@ data class NoticePayload(
     val code: String? = null,
     /** Set with a system prompt the picture does not show: the display it is on. */
     val promptDisplayID: Long? = null,
+    /** Set with a system prompt the picture does not show: its words as the Mac's dialog puts them, so the phone can say what the password approves. */
+    val promptText: String? = null,
 ) {
     /** Null for a payload with no code, and for a code a newer host invented. */
     val knownCode: NoticeCode? get() = NoticeCode.of(code)

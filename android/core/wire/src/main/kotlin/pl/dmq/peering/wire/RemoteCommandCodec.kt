@@ -49,6 +49,7 @@ private val caseCodecs: List<CaseCodec> = listOf(
     caseCodec<RenameVirtualDisplay>("renameVirtualDisplay"),
     caseCodec<PerformWindowAction>("performWindowAction"),
     caseCodec<OpenNewWindow>("openNewWindow"),
+    caseCodec<QuitApplication>("quitApplication"),
 )
 
 internal fun encodeRemoteCommand(command: RemoteCommand): String {

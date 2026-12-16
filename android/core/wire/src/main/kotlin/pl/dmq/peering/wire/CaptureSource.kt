@@ -143,7 +143,20 @@ data class CaptureCatalog(
     @EncodeDefault val windows: List<CaptureSourceDescriptor> = emptyList(),
     @EncodeDefault val installedApplications: List<JsonElement> = emptyList(),
     val spaceInfo: JsonElement? = null,
+    /** The bundle identifiers the Mac's Dock has pinned, in its order. Absent from a host from before the field. */
+    val dockBundleIdentifiers: List<String>? = null,
+    /** Every regular app the Mac runs, window or not: [applications] lists only those with something on screen. */
+    val runningBundleIdentifiers: List<String>? = null,
 ) {
+    /**
+     * Whether the window or app shown on its own has left the Mac's list: closed, quit or minimised. A display and an
+     * arrangement have their own handling, so they are never lost here.
+     */
+    fun hasLost(sourceId: String): Boolean {
+        val standsAlone = sourceId.startsWith("window:") || sourceId.startsWith("application:")
+        return standsAlone && (displays + applications + windows).none { it.id == sourceId }
+    }
+
     fun toJson(): String = WireJson.encodeToString(CaptureCatalog.serializer(), this)
 
     companion object {

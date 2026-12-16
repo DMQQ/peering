@@ -46,6 +46,7 @@ class RemoteCommandCasesTest {
         Case(RenameVirtualDisplay(5, "x"), """{"renameVirtualDisplay":{"displayID":5,"name":"x"}}"""),
         Case(PerformWindowAction(7, WindowAction.CLOSE), """{"performWindowAction":{"windowID":7,"action":"close"}}"""),
         Case(OpenNewWindow("x"), """{"openNewWindow":{"bundleIdentifier":"x"}}"""),
+        Case(QuitApplication("x"), """{"quitApplication":{"bundleIdentifier":"x"}}"""),
     )
 
     @Test

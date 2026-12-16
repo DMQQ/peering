@@ -142,3 +142,7 @@ data class PerformWindowAction(val windowID: Long, val action: WindowAction) : R
 
 @Serializable
 data class OpenNewWindow(val bundleIdentifier: String) : RemoteCommand()
+
+/** Force-quits every copy of the app. Sent only to a host whose hello set [ServerHello.quitsApplications]: an older one cannot decode it. */
+@Serializable
+data class QuitApplication(val bundleIdentifier: String) : RemoteCommand()
