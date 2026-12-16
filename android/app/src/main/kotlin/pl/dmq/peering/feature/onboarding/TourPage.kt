@@ -13,6 +13,8 @@ internal sealed interface TourContent {
 
     data object Notification : TourContent
 
+    data object Tailscale : TourContent
+
     data object Plans : TourContent
 }
 
@@ -79,6 +81,10 @@ internal val tourPages: List<TourPage> = listOf(
             ChipSpec(AppIcons.lockedPhone, R.string.chip_lock_screen, false, 0.12f),
             ChipSpec(AppIcons.notification, R.string.chip_app_closed, true, 0.5f),
         ),
+    ),
+    TourPage(
+        OnboardingStep.TAILSCALE, R.string.tour_tailscale_title, R.string.tour_tailscale_body, TourContent.Tailscale,
+        chips = listOf(ChipSpec(AppIcons.checkCircle, R.string.chip_free_own_network, true, 0.5f)),
     ),
     TourPage(OnboardingStep.PLANS, R.string.tour_plans_title, R.string.tour_plans_body, TourContent.Plans),
 )

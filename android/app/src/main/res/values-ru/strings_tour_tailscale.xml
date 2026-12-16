@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tour_tailscale_title">Хотите свою сеть? Используйте Tailscale.</string>
+    <string name="tour_tailscale_body">Peering уже подключается к вашему компьютеру откуда угодно через свой ретранслятор. Если не хотите им пользоваться, установите Tailscale на компьютер и телефон и войдите в свой аккаунт. Это бесплатно и не расходует время ретранслятора.</string>
+    <string name="tour_tailscale_phone">Ваш телефон</string>
+    <string name="tour_tailscale_computer">Ваш компьютер</string>
+    <string name="tour_tailscale_signed_in">Вход в Tailscale выполнен</string>
+    <string name="tour_tailscale_free">Бесплатно, с вашим аккаунтом</string>
+</resources>

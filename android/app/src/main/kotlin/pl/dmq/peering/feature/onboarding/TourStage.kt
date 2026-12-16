@@ -94,6 +94,7 @@ private fun TourScreen(content: TourContent) {
     when (content) {
         is TourContent.Picture -> Picture(content.screenshot)
         TourContent.Notification -> NotificationBanner()
+        TourContent.Tailscale -> TailscalePicture()
         TourContent.Plans -> Box(Modifier.fillMaxSize())
     }
 }

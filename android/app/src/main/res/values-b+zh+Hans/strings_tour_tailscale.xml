@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tour_tailscale_title">想用自己的网络？使用 Tailscale。</string>
+    <string name="tour_tailscale_body">Peering 已经可以通过中继从任何地方连接你的电脑。如果你不想使用中继，可以在电脑和手机上安装 Tailscale，并用你自己的账号登录。它免费，也不消耗中继时间。</string>
+    <string name="tour_tailscale_phone">你的手机</string>
+    <string name="tour_tailscale_computer">你的电脑</string>
+    <string name="tour_tailscale_signed_in">已登录 Tailscale</string>
+    <string name="tour_tailscale_free">免费，使用你自己的账号</string>
+</resources>

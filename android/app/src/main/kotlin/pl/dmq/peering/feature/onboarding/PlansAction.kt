@@ -12,3 +12,9 @@ internal fun plansAction(onPlans: Boolean, freeChosen: Boolean, entitled: Boolea
     freeChosen || entitled || !hasProducts -> PlansAction.Finish
     else -> PlansAction.Buy
 }
+
+/** A purchase in flight blocks only a paid choice: a closed store sheet can leave it marked as running, and Free must still lead on. */
+internal fun planButtonEnabled(isPurchasing: Boolean, choosesPaidPlan: Boolean): Boolean = !(isPurchasing && choosesPaidPlan)
+
+/** A purchase that finishes after the person went back from the plans page must not end the first run under them. */
+internal fun shouldFinishAfterPurchase(purchased: Boolean, pageAtStart: Int, pageNow: Int): Boolean = purchased && pageAtStart == pageNow

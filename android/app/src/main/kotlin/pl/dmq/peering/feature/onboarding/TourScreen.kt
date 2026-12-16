@@ -53,7 +53,7 @@ import androidx.compose.runtime.DisposableEffect
 private val wordsHeight = 222.dp
 
 /**
- * The eight pages. The words swipe with the pager; the device they are about is drawn once above it and changes
+ * The nine pages. The words swipe with the pager; the device they are about is drawn once above it and changes
  * underneath, so a page turn reads as one phone showing something else.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -73,13 +73,18 @@ internal fun TourScreen(
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.collect { presenter.goTo(tourPages[it].step) }
     }
-    LaunchedEffect(paywall.purchase) { if (paywall.purchase == PurchaseState.PURCHASED) onFinished() }
+    var purchaseStartedOn by remember { mutableIntStateOf(tourPages.lastIndex) }
+    LaunchedEffect(paywall.purchase) {
+        if (paywall.purchase == PurchaseState.PURCHASING) purchaseStartedOn = pager.currentPage
+        if (shouldFinishAfterPurchase(paywall.purchase == PurchaseState.PURCHASED, purchaseStartedOn, pager.currentPage)) onFinished()
+    }
     val goBack = {
         if (pager.currentPage > 0) scope.launch { pager.animateScrollToPage(pager.currentPage - 1, animationSpec = Motion.spring()) } else presenter.back()
     }
     BackHandler(onBack = { goBack() })
     val current = tourPages[pager.currentPage]
     val onPlans = current.content is TourContent.Plans
+    val action = plansAction(onPlans, freeChosen, paywall.entitled, paywall.products.isNotEmpty())
 
     Box(modifier.fillMaxSize().peeringBackdrop()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
@@ -101,9 +106,8 @@ internal fun TourScreen(
             Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 18.dp)) {
                 WelcomePrimaryButton(
                     title = buttonTitle(current, paywall, freeChosen),
-                    enabled = !(onPlans && paywall.purchase == PurchaseState.PURCHASING),
+                    enabled = planButtonEnabled(paywall.purchase == PurchaseState.PURCHASING, action == PlansAction.Buy),
                     onClick = {
-                        val action = plansAction(onPlans, freeChosen, paywall.entitled, paywall.products.isNotEmpty())
                         when (action) {
                             PlansAction.Next -> scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = Motion.spring()) }
                             PlansAction.Finish -> onFinished()

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tour_tailscale_title">自分のネットワークを使いたいなら Tailscale</string>
+    <string name="tour_tailscale_body">Peeringはすでにリレー経由でどこからでもコンピュータに接続できます。リレーを使いたくない場合は、コンピュータとスマートフォンにTailscaleをインストールし、ご自身のアカウントでサインインしてください。無料で、リレー時間も使いません。</string>
+    <string name="tour_tailscale_phone">あなたのスマートフォン</string>
+    <string name="tour_tailscale_computer">あなたのコンピュータ</string>
+    <string name="tour_tailscale_signed_in">Tailscaleにサインイン済み</string>
+    <string name="tour_tailscale_free">無料、ご自身のアカウントで</string>
+</resources>

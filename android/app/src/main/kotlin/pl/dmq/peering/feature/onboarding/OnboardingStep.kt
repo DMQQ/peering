@@ -1,6 +1,6 @@
 package pl.dmq.peering.feature.onboarding
 
-/** The landing, then the tour's eight pages in order. The last page is the plans. */
+/** The landing, then the tour's nine pages in order. The last page is the plans. */
 enum class OnboardingStep {
     LANDING,
     INSTALL,
@@ -10,6 +10,7 @@ enum class OnboardingStep {
     FOLLOWS,
     MOSAIC,
     NOTIFICATIONS,
+    TAILSCALE,
     PLANS,
     ;
 

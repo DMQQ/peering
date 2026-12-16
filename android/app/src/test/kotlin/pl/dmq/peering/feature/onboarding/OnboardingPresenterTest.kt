@@ -27,9 +27,9 @@ class OnboardingPresenterTest {
     }
 
     @Test
-    fun thePlansPageIsTheEighthPageAndLandingHasNoPageIndex() {
-        assertEquals(8, OnboardingStep.pageCount)
-        assertEquals(7, OnboardingStep.PLANS.pageIndex)
+    fun thePlansPageIsTheNinthPageAndLandingHasNoPageIndex() {
+        assertEquals(9, OnboardingStep.pageCount)
+        assertEquals(8, OnboardingStep.PLANS.pageIndex)
         assertEquals(0, OnboardingStep.INSTALL.pageIndex)
         assertNull(OnboardingStep.LANDING.pageIndex)
     }
@@ -137,5 +137,12 @@ class OnboardingPresenterTest {
         presenter.finish()
         presenter.goTo(OnboardingStep.PAIR)
         assertEquals(OnboardingStep.MOSAIC, presenter.ui.value.step)
+    }
+
+    @Test
+    fun theTailscalePageComesOnceRightBeforeThePlans() {
+        assertEquals(1, OnboardingStep.entries.count { it == OnboardingStep.TAILSCALE })
+        assertEquals(OnboardingStep.PLANS, OnboardingStep.TAILSCALE.next())
+        assertEquals(OnboardingStep.NOTIFICATIONS, OnboardingStep.TAILSCALE.previous())
     }
 }
