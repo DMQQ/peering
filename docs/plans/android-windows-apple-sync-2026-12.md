@@ -136,7 +136,34 @@ Done and reviewed by an independent reader: SYNC-002 to 004, 006 to 008, 010 to 
 
 Not done:
 
-- SYNC-051 as a native modal (an egui card with the countdown is accepted), SYNC-055 (Windows has no telemetry sink at all), the Explorer Send to entry and sending a folder from the tray (SYNC-056).
-- Windows does not send FrontmostApp or Wallpaper frames, only the wire kinds exist.
+- SYNC-051 as a native modal (an egui card with the countdown is accepted) and SYNC-055 (Windows has no telemetry sink at all).
+- Windows does not send FrontmostApp frames. The Explorer Send to entry, sending a folder from the tray and the wallpaper frame were done on 2026-12-16 (below).
 - Nothing here ran on a Windows machine or an Android device: the Windows-only code (`cfg(windows)`) cannot compile on a Mac, and the relay TCP carrier has only run against a fake relay.
 - Translations in the nine non-English locales were written by the agents and need a native check.
+
+## Status, 2026-12-16: Windows host round
+
+Ported to the Windows host (Rust). Status of each: done means written, unit and session tested on a Mac against fakes. Nothing ran on a Windows machine, and the Windows-only code is checked only by `cargo check -p peering-platform --target x86_64-pc-windows-msvc`. The `host` crate's Windows branches (`main.rs`, `ui/`, `services/windows.rs`) cannot be cross-checked at all.
+
+- Wire, done: `ServerHello.quitsApplications`, `RemoteCommand::QuitApplication`, `NoticePayload.promptText` and `promptDisplayID`, `CaptureCatalog.dockBundleIdentifiers` and `runningBundleIdentifiers`, `RemoteCommand::is_keystroke`. All optional or flagged. Documented in `docs/protocol.md`.
+- Force quit, done: `peering_core::application_quit` decides (never the shell, a system process or the host; a name must be an executable file name), `ApplicationControl` is the port, the Toolhelp and `TerminateProcess` adapter is `peering_platform::applications`. `quitsApplications` is advertised only when the adapter exists. A Windows "bundle identifier" is the executable file name in lower case.
+- Running apps, done as a subset: `runningBundleIdentifiers` names the programs that have a window the host lists. Programs with no window are not named. `dockBundleIdentifiers` was left absent here and added in the second Windows round (below).
+- Pairing takeover, done: the same phone key may replace its own pairing in progress, and the abandoned connection closes. A different phone cannot.
+- Source gone, done: a window source that disappears falls back to the main display, and the choice is not forgotten if the display cannot start.
+- Frame rate, done: Windows offers only 15, 30 and 60. A stored 120 reads as 60 (test added).
+- promptText, skipped on purpose: a UAC prompt is on the secure desktop, unreadable from the user's session. The notice goes out without text.
+- Caret rules, done: the Apple CaretProbe rules in `peering_core::focus::caret`, the UI Automation probe in `peering-platform/src/focus/sys.rs`. One sub-rule is not ported: skipping a probe point off the picture inside the probe loop, since the UIA thread has no transform. The caret is checked against the picture afterwards in core instead.
+- Explorer Send to, done: installer task `sendto` writes a Send to shortcut that starts the host with `--send`. A second launch writes the paths to a spool folder next to the host's settings, signals the running host through a named event, and exits. The running host reads the spool and sends. `--send` parsing is tested (`host/src/send_to.rs`). With no host running nothing is sent.
+- Folder send from the tray, done: a "Send a folder to the phone" entry opens a folder chooser (`IFileOpenDialog`).
+- Wallpaper frame, done: a phone whose hello set `readsWallpaper` is sent one JPEG (at most 1000 pixels on its longest side) after it is authorised. Read through `WallpaperSource`, decoded by the Windows Imaging Component. A wallpaper that is not a picture file sends nothing. Session tests cover reading, not reading and no wallpaper.
+- FrontmostApp frame, skipped: it exists to name the app in focus for the phone's switcher, and the Windows host has no per-app model to name it from.
+
+Still not verified: all of the above on a real Windows machine, in particular the Send to hand-off, the folder chooser, the WIC decode and the force-quit adapter.
+
+### Second Windows round, 2026-12-16
+
+- dockBundleIdentifiers, done: `peering_platform::taskbar` reads the `.lnk` shortcuts in `%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar` with plain file access (the Shell Link parser is `taskbar/shortcut.rs`: the link info's local path, else the relative path string). `peering_core::taskbar_pins::pinned_programs` chooses and orders them behind the `TaskbarPins` port: only `.exe` targets, lower-case file name as the identifier, each program once, at most 30. Order is by each shortcut's write time, oldest first, because the taskbar's real order lives in the undocumented `Taskband\FavoritesResolve` registry value, which is not parsed. A pin the user dragged to a new place therefore keeps its old place. A pinned Store (packaged) app has no readable target and is skipped. The field is set only when the list is non-empty. Tested with fakes in core, the host session (`host/tests/taskbar_pins.rs`) and synthetic shortcut files in the platform crate; no real Windows taskbar was read.
+- FrontmostApp, skipped on purpose: Android does not read the frame either, so there is nothing to feed. No code.
+- promptText for a UAC prompt, impossible: the prompt is on the secure desktop, unreadable from the user's session.
+- Code standards: `catalogue.rs`, `source.rs` (wire) and `ui/app.rs` were split by responsibility (`catalogue/{build,session,tests}.rs`, `source/{point,descriptor,catalog,tests}.rs`, `ui/{tray_actions,launch_requests}.rs`), with the old paths re-exported. The `needless_range_loop` clippy error in `files/checksum.rs` is gone.
+- Not verified: the `ui/` split is Windows-only code that cannot compile on a Mac (the host crate needs `ring`); it moved whole functions and changed only imports and visibility, and the next Windows CI build is the check.
