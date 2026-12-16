@@ -27,6 +27,7 @@ mod file_send;
 mod file_writer;
 mod files;
 mod focus_pump;
+mod frontmost_pump;
 mod host_state;
 mod hooks;
 mod idle_rest;
@@ -208,6 +209,13 @@ impl HostRuntime {
     pub fn pump_pointer(&self, now: f64) {
         let outgoing = self.shared.lock().pump_pointer(now);
         video::deliver(outgoing);
+    }
+
+    /// One look at the window in front, delivered to the phones that follow it. The frontmost task calls this.
+    pub fn pump_frontmost(&self) {
+        let source = frontmost_pump::wanted_source(&self.shared);
+        let window = source.and_then(|source| source.window());
+        video::deliver(self.shared.lock().pump_frontmost(window));
     }
 
     /// One pass of the video pump at `now`, delivered to the connections. The timer calls this every frame interval.

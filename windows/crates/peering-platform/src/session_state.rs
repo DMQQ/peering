@@ -49,8 +49,9 @@ pub fn notice_for(state: SessionState) -> Option<NoticePayload> {
         SessionState::SecureDesktop => (SECURE_DESKTOP_MESSAGE, SECURE_DESKTOP_SYMBOL, Some(SECURE_DESKTOP_CODE)),
         SessionState::Normal | SessionState::Unknown => return None,
     };
-    // `prompt_text` stays None: the prompt (UAC, a credential dialog) lives on the secure desktop, which no process in the user's
-    // session can read through UI Automation or a window title, so there are no words to send that would not be a guess.
+    // `prompt_text` stays None. The dialog's words and the requesting program live in the AppInfo service's memory, and `consent.exe`
+    // is started with that service's process id (not the requester's), so no read open to a user process names them. See the
+    // 2026-12 sync plan, third Windows round. A guess from the foreground program would be wrong on a security prompt.
     Some(NoticePayload {
         message: Some(message.to_string()),
         symbol: Some(symbol.to_string()),

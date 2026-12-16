@@ -82,7 +82,7 @@ unsafe fn is_cloaked(window: HWND) -> bool {
     DwmGetWindowAttribute(window, DWMWA_CLOAKED, (&mut cloaked as *mut u32).cast(), std::mem::size_of::<u32>() as u32).is_ok() && cloaked != 0
 }
 
-unsafe fn title_of(window: HWND) -> String {
+pub(crate) unsafe fn title_of(window: HWND) -> String {
     let length = GetWindowTextLengthW(window);
     if length <= 0 {
         return String::new();
@@ -98,7 +98,7 @@ unsafe fn class_of(window: HWND) -> String {
     String::from_utf16_lossy(&buffer[..copied.max(0) as usize])
 }
 
-unsafe fn program_of(process_id: u32) -> String {
+pub(crate) unsafe fn program_of(process_id: u32) -> String {
     let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id) else {
         return String::new();
     };

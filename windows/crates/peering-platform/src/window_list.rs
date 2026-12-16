@@ -11,7 +11,7 @@ mod sys;
 #[cfg(windows)]
 pub use sys::{capturable_windows, window_rectangle};
 #[cfg(windows)]
-pub(crate) use sys::create_item;
+pub(crate) use sys::{create_item, program_of, title_of};
 
 /// Longest title kept; a longer one is cut with an ellipsis.
 const MAXIMUM_TITLE_CHARACTERS: usize = 120;

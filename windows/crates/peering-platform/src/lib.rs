@@ -13,6 +13,7 @@ pub mod cursor;
 pub mod dda;
 pub mod dpapi;
 pub mod focus;
+pub mod foreground;
 pub mod folder_picker;
 pub mod handoff;
 pub mod keyboard;

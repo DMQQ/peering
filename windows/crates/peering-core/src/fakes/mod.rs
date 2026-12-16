@@ -9,6 +9,7 @@ pub mod clipboard;
 pub mod clock;
 pub mod encoder;
 pub mod focus;
+pub mod foreground;
 pub mod input;
 pub mod secret_store;
 pub mod stream;

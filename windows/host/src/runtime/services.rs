@@ -13,6 +13,7 @@ use peering_core::ports::focus::FocusProbe;
 use peering_core::ports::applications::{ApplicationControl, NoApplications};
 use peering_core::ports::audio::AudioSource;
 use peering_core::ports::taskbar::{NoTaskbarPins, TaskbarPins};
+use peering_core::ports::foreground::{ForegroundSource, NoForeground};
 use peering_core::ports::wallpaper::{NoWallpaper, WallpaperSource};
 use peering_core::ports::clipboard::Clipboard;
 use peering_core::ports::capture::{Capture, CaptureError, DisplayInfo, RawFrame, WindowInfo};
@@ -110,11 +111,13 @@ pub struct HostExtras {
     pub wallpaper: Arc<dyn WallpaperSource>,
     /// Names the taskbar's pinned programs, for the phone's dock.
     pub taskbar: Arc<dyn TaskbarPins>,
+    /// Reads the window in front, for the phones that follow what is being used.
+    pub foreground: Arc<dyn ForegroundSource>,
 }
 
 impl Default for HostExtras {
     fn default() -> Self {
-        Self { audio: Box::new(SilentAudio), focus: Box::new(BlindFocus), archive_directory: std::env::temp_dir().join("PeeringArchives"), releases: Arc::new(NoReleases), version: env!("PEERING_HOST_VERSION"), thumbnails: Arc::new(NoThumbnails), curtain: Box::new(NoCurtain), routines: Default::default(), applications: Arc::new(NoApplications), wallpaper: Arc::new(NoWallpaper), taskbar: Arc::new(NoTaskbarPins) }
+        Self { audio: Box::new(SilentAudio), focus: Box::new(BlindFocus), archive_directory: std::env::temp_dir().join("PeeringArchives"), releases: Arc::new(NoReleases), version: env!("PEERING_HOST_VERSION"), thumbnails: Arc::new(NoThumbnails), curtain: Box::new(NoCurtain), routines: Default::default(), applications: Arc::new(NoApplications), wallpaper: Arc::new(NoWallpaper), taskbar: Arc::new(NoTaskbarPins), foreground: Arc::new(NoForeground) }
     }
 }
 

@@ -13,6 +13,7 @@ use peering_agent::routines::RoutineScheduler;
 use peering_core::audio::AudioDelivery;
 use peering_core::catalogue::{CatalogueService, SessionCatalogue};
 use peering_core::files::browse::FileBrowser;
+use peering_core::frontmost::FrontmostTracker;
 use peering_core::notice::NoticeTracker;
 use peering_core::pairing::PairingService;
 use peering_core::settings::HostSettings;
@@ -20,6 +21,7 @@ use peering_core::terminal::hooks::broker::HookBroker;
 use peering_core::pointer::PointerTracker;
 use peering_core::ports::applications::ApplicationControl;
 use peering_core::ports::clipboard::Clipboard;
+use peering_core::ports::foreground::ForegroundSource;
 use peering_core::ports::input::InputSink;
 use peering_core::ports::system::SystemActions;
 use peering_core::ports::taskbar::TaskbarPins;
@@ -58,6 +60,8 @@ pub struct SessionSlot {
     pub client_name: String,
     /// The phone reads file offers, so one may be sent to it.
     pub accepts_file_offers: bool,
+    /// The phone reads the frontmost application kind, so the PC's foreground program may be sent to it.
+    pub reads_frontmost_app: bool,
     pub peer_key: Option<Vec<u8>>,
     pub outbound: FrameSender,
     pub video_outbound: Option<FrameSender>,
@@ -94,6 +98,9 @@ pub struct HostState {
     pub applications: Arc<dyn ApplicationControl>,
     pub wallpaper: Arc<dyn WallpaperSource>,
     pub taskbar: Arc<dyn TaskbarPins>,
+    pub foreground: Arc<dyn ForegroundSource>,
+    /// The program last sent to the phones as the one in front.
+    pub frontmost: FrontmostTracker,
     /// Shared so a request runs on the blocking pool with the state lock released.
     pub files: Arc<FileBrowser<SharedFileSystem>>,
     /// Where folders zipped for a phone wait to be read.

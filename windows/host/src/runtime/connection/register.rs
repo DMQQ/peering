@@ -4,6 +4,7 @@
 use peering_core::notice::notice_frame;
 use peering_core::video::intent::VideoIntent;
 use peering_core::video::lane::VideoLane;
+use peering_wire::file_offer::FrontmostApp;
 use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::sealing::TOKEN_SIZE;
 use tokio::task::spawn_local;
@@ -61,8 +62,9 @@ impl Connection {
         });
     }
 
-    /// Adds the session to the shared state and starts its picture. Returns the frames the phone is owed (the catalogue and
-    /// any standing notice) and the reason capture could not start, if it could not.
+    /// Adds the session to the shared state and starts its picture. Returns the frames the phone is owed (the catalogue,
+    /// any standing notice and the program in front, for a phone that reads it) and the reason capture could not start, if it
+    /// could not.
     fn enter_session(
         &self,
         client_id: &str,
@@ -78,6 +80,7 @@ impl Connection {
                 client_id: client_id.to_owned(),
                 client_name: self.session.client_name().to_owned(),
                 accepts_file_offers: self.session.accepts_file_offers(),
+                reads_frontmost_app: self.session.supports_frontmost_app(),
                 peer_key: self.peer.public_key.clone(),
                 outbound: self.outbound.clone(),
                 video_outbound: None,
@@ -97,6 +100,9 @@ impl Connection {
         let capture_failure = state.video.apply(VideoIntent::EnsureCapturing, now).err().map(|error| error.to_string());
         let mut frames = state.catalogue_frames_for(self.session_id);
         frames.extend(state.notices.standing().map(notice_frame));
+        if self.session.supports_frontmost_app() {
+            frames.extend(state.frontmost.current().and_then(FrontmostApp::frame));
+        }
         (frames, capture_failure)
     }
 

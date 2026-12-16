@@ -12,6 +12,7 @@ pub mod file_send;
 pub mod files;
 pub mod http;
 pub mod focus;
+pub mod frontmost;
 pub mod install_entropy;
 pub mod notice;
 pub mod outbound;

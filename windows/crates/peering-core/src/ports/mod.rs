@@ -8,6 +8,7 @@ pub mod clock;
 pub mod curtain;
 pub mod encoder;
 pub mod focus;
+pub mod foreground;
 pub mod input;
 pub mod link;
 pub mod recycle;

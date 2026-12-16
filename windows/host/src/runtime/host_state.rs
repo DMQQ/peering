@@ -110,6 +110,8 @@ impl HostState {
             applications: extras.applications.clone(),
             wallpaper: extras.wallpaper.clone(),
             taskbar: extras.taskbar.clone(),
+            foreground: extras.foreground.clone(),
+            frontmost: Default::default(),
             agent_browser: Arc::new(AgentBrowser::new(DiskFolders(files.clone()), home_directory.clone())),
             files: Arc::new(FileBrowser::new(SharedFileSystem(files), home_directory)),
             archive_directory: extras.archive_directory.clone(),
