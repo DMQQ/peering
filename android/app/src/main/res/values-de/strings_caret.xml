@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_follow_cursor">Cursor folgen</string>
+    <string name="panel_zoom_to_text_fields">Textfelder heranzoomen</string>
+    <string name="panel_zoom_to_text_fields_note">Zoomt beim Tippen auf lesbaren Text und folgt dem Cursor, wenn er sich bewegt.</string>
+</resources>

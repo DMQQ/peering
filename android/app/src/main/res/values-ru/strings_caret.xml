@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_follow_cursor">Следовать за курсором</string>
+    <string name="panel_zoom_to_text_fields">Приближать текстовые поля</string>
+    <string name="panel_zoom_to_text_fields_note">Во время набора увеличивает картинку до читаемого текста и следует за курсором, когда он движется.</string>
+</resources>

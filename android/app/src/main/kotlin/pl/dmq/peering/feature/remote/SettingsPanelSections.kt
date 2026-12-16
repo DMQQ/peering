@@ -247,6 +247,8 @@ internal fun KeyboardSection(model: SessionSettingsModel, actions: SessionSettin
         )
         SwitchRow(stringResource(R.string.panel_open_for_text_fields), model.prefs.opensKeyboardForTextFields, actions.onSetOpensKeyboard)
         Note(stringResource(R.string.panel_open_for_text_fields_note))
+        SwitchRow(stringResource(R.string.panel_zoom_to_text_fields), model.prefs.zoomsToTextFields, actions.onSetZoomsToTextFields)
+        Note(stringResource(R.string.panel_zoom_to_text_fields_note))
     }
 }
 

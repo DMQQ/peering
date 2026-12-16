@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_follow_cursor">Seguir o cursor</string>
+    <string name="panel_zoom_to_text_fields">Ampliar campos de texto</string>
+    <string name="panel_zoom_to_text_fields_note">Enquanto você digita, amplia a imagem até o texto ficar legível e acompanha o cursor quando ele se move.</string>
+</resources>

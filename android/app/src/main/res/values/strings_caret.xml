@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_follow_cursor">Follow cursor</string>
+    <string name="panel_zoom_to_text_fields">Zoom in on text fields</string>
+    <string name="panel_zoom_to_text_fields_note">While you type, zooms the picture to readable text and follows the cursor as it moves.</string>
+</resources>

@@ -31,6 +31,7 @@ internal class PreferencesDevicePreferences(
             .putBoolean(KEEPS_SESSION, next.keepsSessionInBackground)
             .putBoolean(NOTIFIES, next.notifies)
             .putBoolean(OPENS_KEYBOARD, next.opensKeyboardForTextFields)
+            .putBoolean(ZOOMS_TO_TEXT_FIELDS, next.zoomsToTextFields)
             .putBoolean(ASKS_HOW_TO_USE, next.asksHowToUse)
             .commit()
         if (saved) state.value = next
@@ -48,6 +49,7 @@ internal class PreferencesDevicePreferences(
         keepsSessionInBackground = preferences.getBoolean(KEEPS_SESSION, true),
         notifies = preferences.getBoolean(NOTIFIES, true),
         opensKeyboardForTextFields = preferences.getBoolean(OPENS_KEYBOARD, true),
+        zoomsToTextFields = preferences.getBoolean(ZOOMS_TO_TEXT_FIELDS, true),
         asksHowToUse = preferences.getBoolean(ASKS_HOW_TO_USE, false),
     )
 
@@ -66,5 +68,6 @@ internal class PreferencesDevicePreferences(
         const val KEEPS_SESSION = "keeps_session_in_background"
         const val NOTIFIES = "notifies"
         const val OPENS_KEYBOARD = "opens_keyboard_for_text_fields"
+        const val ZOOMS_TO_TEXT_FIELDS = "zooms_to_text_fields"
     }
 }

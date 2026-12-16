@@ -44,6 +44,7 @@ class SessionSettingsActions(
     val onToggleDark: () -> Unit,
     val onKeyboardMode: (KeyboardMode) -> Unit,
     val onSetOpensKeyboard: (Boolean) -> Unit,
+    val onSetZoomsToTextFields: (Boolean) -> Unit,
     val onLock: () -> Unit,
     val onRename: (String) -> Unit,
     val onRunMacro: (Macro) -> Unit,

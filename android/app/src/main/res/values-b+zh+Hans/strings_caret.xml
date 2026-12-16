@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_follow_cursor">跟随光标</string>
+    <string name="panel_zoom_to_text_fields">放大文本框</string>
+    <string name="panel_zoom_to_text_fields_note">输入时会把画面放大到文字清晰可读，并随光标移动而跟随。</string>
+</resources>
