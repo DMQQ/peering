@@ -104,11 +104,18 @@ extension SessionSurface {
         .transition(.opacity.combined(with: .scale(scale: 0.9)))
     }
 
+    /// Where the picture stops being covered at the top: under the status pill and the session tabs, which float over it. Measured from the safe area alone, a caret in a browser's address bar was placed under the pill.
+    private var typingVisibleTop: CGFloat {
+        let chromeBottoms = [chromeFrames[.statusBar], chromeFrames[.sessionTabs]].compactMap { $0?.maxY }
+        return max(SceneInsets.shared.top, chromeBottoms.max() ?? 0)
+    }
+
     private func followCaret() {
         let enabled = UserDefaults.standard.object(forKey: PreferenceKeys.zoomsToTextFields) as? Bool ?? true
-        let top = SceneInsets.shared.top
+        let top = typingVisibleTop
         let bottom = restingKeyboardBarTop
-        guard enabled, showsKeyboardBar, bottom > top, let caret = model.fieldCaret,
+        // The open pill reaches far down the picture and closes by itself; the first caret report after it closes is followed.
+        guard enabled, showsKeyboardBar, !statusBarExpanded, bottom > top, let caret = model.fieldCaret,
               caretFollow?.isReleased != true, transition == nil, !isPinchingPicture, !model.isShowingMosaic
         else { return }
         let follow = CaretFollow(

@@ -90,6 +90,29 @@ struct CaretFollowTests {
         #expect(picture.maxY >= 459.999)
     }
 
+    @Test func aCaretAtTheMacsTopComesDownBelowChromeOverThePicture() throws {
+        // A pill floating over the picture down to 112, as the status pill does in portrait.
+        let follow = CaretFollow(
+            canvas: CGSize(width: 393, height: 852),
+            pixelSize: CGSize(width: 3024, height: 1964),
+            pointSize: CGSize(width: 1512, height: 982),
+            baseScale: 1,
+            visible: CGRect(x: 0, y: 112, width: 393, height: 348)
+        )
+        let addressBar = NormalizedPoint(x: 0.3, y: 0.06)
+        let placed = try #require(follow.viewport(showing: addressBar, from: fitted))
+        let point = try #require(drawn(addressBar, at: placed))
+        let picture = try #require(CanvasGeometry.rect(
+            normalized: NormalizedRect(x: 0, y: 0, width: 1, height: 1),
+            bounds: CGSize(width: 393, height: 852),
+            pixelSize: CGSize(width: 3024, height: 1964),
+            zoom: placed.zoom,
+            pan: placed.pan
+        ))
+        #expect(abs(picture.minY - 112) < 0.5)
+        #expect(point.y > 140)
+    }
+
     @Test func aPictureShorterThanTheVisibleAreaIsCentredInIt() throws {
         let kept = PictureViewport(zoom: 1.2, pan: .zero)
         let placed = try #require(follow().viewport(showing: NormalizedPoint(x: 0.5, y: 0.5), from: kept))
