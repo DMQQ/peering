@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_answer">Antworten</string>
+    <string name="widget_waiting_summary">%d warten auf dich</string>
+    <string name="widget_mac_online">Online</string>
+    <string name="widget_mac_offline">Offline</string>
+    <string name="widget_action_open">Öffnen</string>
+    <string name="widget_action_connect">Verbinden</string>
+</resources>

@@ -35,7 +35,14 @@ data class AgentChatEntry(
     val folder: String,
     val tone: AgentChatTone,
     val updatedAtSeconds: Long,
-)
+    /** What the chat is doing or, for one waiting on an answer, what it asks to run: the command or file, as one short line. */
+    val activity: String? = null,
+    /** How far through its own plan the chat is; [planTotal] is 0 when it has none. */
+    val planDone: Int = 0,
+    val planTotal: Int = 0,
+) {
+    val hasUnfinishedPlan: Boolean get() = planTotal > 0 && planDone < planTotal
+}
 
 /** The chats the widget lists, with the time the app last wrote them. */
 data class AgentsSnapshot(

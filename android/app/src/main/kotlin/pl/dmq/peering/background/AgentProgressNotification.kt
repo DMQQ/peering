@@ -11,18 +11,23 @@ import pl.dmq.peering.session.notices.ProgressStage
 internal object AgentProgressNotification {
     fun build(context: Context, notice: ProgressNotice): Notification {
         val working = notice.stage == ProgressStage.WORKING
-        val text = context.getString(if (working) R.string.bg_progress_working else R.string.bg_progress_awaiting_approval)
+        val status = context.getString(if (working) R.string.bg_progress_working else R.string.bg_progress_awaiting_approval)
+        // What the agent is waiting to run is the point of a notification that needs an answer, so it replaces the status line.
+        val text = notice.ask ?: status
+        val open = OpenIntents.chat(context, notice.chatID, notice.hostID)
         return NotificationCompat.Builder(context, NoticeChannels.SESSION)
             .setSmallIcon(R.drawable.ic_widget_computer)
             .setContentTitle(notice.title)
             .setContentText(text)
             .setSubText(notice.hostName)
-            .setContentIntent(OpenIntents.chat(context, notice.chatID, notice.hostID))
+            .setContentIntent(open)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setShowWhen(false)
             .setProgress(0, 0, working)
+            .apply { if (!working) addAction(0, context.getString(R.string.bg_progress_review), open) }
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setTimeoutAfter(STALE_AFTER_MS)

@@ -48,6 +48,9 @@ object WidgetCodec {
                     put("folder", chat.folder)
                     put("tone", chat.tone.name)
                     put("updatedAt", chat.updatedAtSeconds)
+                    put("activity", chat.activity)
+                    put("planDone", chat.planDone.toLong())
+                    put("planTotal", chat.planTotal.toLong())
                 })
             }
         })
@@ -66,6 +69,9 @@ object WidgetCodec {
                     folder = item.string("folder").orEmpty(),
                     tone = tone,
                     updatedAtSeconds = item.long("updatedAt"),
+                    activity = item.string("activity"),
+                    planDone = item.long("planDone").toInt(),
+                    planTotal = item.long("planTotal").toInt(),
                 )
             },
             publishedAtSeconds = root.long("publishedAt"),

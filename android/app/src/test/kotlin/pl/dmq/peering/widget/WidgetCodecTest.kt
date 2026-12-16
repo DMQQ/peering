@@ -20,10 +20,21 @@ class WidgetCodecTest {
             chats = listOf(
                 AgentChatEntry("c1", "h1", "Fix build", "app", AgentChatTone.NEEDS_YOU, 100),
                 AgentChatEntry("c2", null, "Docs", "site", AgentChatTone.FINISHED, 50),
+                AgentChatEntry("c3", "h1", "Ship", "app", AgentChatTone.NEEDS_YOU, 60, activity = "npm test", planDone = 2, planTotal = 5),
             ),
             publishedAtSeconds = 200,
         )
         assertEquals(snapshot, WidgetCodec.decodeAgents(WidgetCodec.encode(snapshot)))
+    }
+
+    @Test
+    fun anEntryWrittenBeforeActivityAndPlanStillReads() {
+        val text = """{"publishedAt":5,"chats":[{"id":"x","tone":"NEEDS_YOU","title":"t","updatedAt":3}]}"""
+
+        val chat = WidgetCodec.decodeAgents(text).chats.single()
+
+        assertEquals(null, chat.activity)
+        assertEquals(0, chat.planTotal)
     }
 
     @Test
