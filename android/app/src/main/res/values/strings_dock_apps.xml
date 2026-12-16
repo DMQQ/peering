@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_app_open">Open</string>
+    <string name="dock_app_kill">Kill App</string>
+    <string name="dock_app_minimise">Minimise</string>
+    <string name="dock_app_close">Close</string>
+    <string name="dock_app_is_open">Open</string>
+    <string name="dock_app_opening">Opening</string>
+</resources>

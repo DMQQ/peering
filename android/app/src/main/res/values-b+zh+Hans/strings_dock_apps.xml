@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_app_open">打开</string>
+    <string name="dock_app_kill">强制退出</string>
+    <string name="dock_app_minimise">最小化</string>
+    <string name="dock_app_close">关闭</string>
+    <string name="dock_app_is_open">已打开</string>
+    <string name="dock_app_opening">正在打开</string>
+</resources>

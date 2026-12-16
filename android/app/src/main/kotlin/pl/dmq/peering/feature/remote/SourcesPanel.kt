@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.remote.dock.shownApplicationOf
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.SearchField
 import pl.dmq.peering.ui.kit.tappable
@@ -140,7 +141,7 @@ private fun LazyListScope.sourceLists(
     if (screens.isNotEmpty()) item(key = "screens") { Screens(screens, marking, presenter, pick, desktops.takeIf { building == null && query.isBlank() }) }
     val groups = SourceGrouping.filtered(SourceGrouping.applicationGroups(catalog.applications, catalog.windows), query)
     items(groups, key = { "app-${it.id}" }) { group -> ApplicationSection(group, marking, presenter, features, pick, onPicked) }
-    if (building == null) installedGrid(SourceGrouping.installedNotRunning(catalog, query), presenter, onPicked)
+    if (building == null) installedGrid(SourceGrouping.installedNotRunning(catalog, query), presenter, shownApplicationOf(catalog, chosen), onPicked)
 }
 
 @Composable
@@ -234,31 +235,6 @@ private fun ApplicationSection(
     }
 }
 
-private fun LazyListScope.installedGrid(installed: List<InstalledApplication>, presenter: SourcesPresenter, onPicked: () -> Unit) {
-    if (installed.isEmpty()) return
-    item(key = "installed-title") { SectionTitle(stringResource(R.string.sources_installed)) }
-    items(installed.chunked(ICON_COLUMNS), key = { row -> "installed-${row.first().title}" }) { row ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            row.forEach { application ->
-                Column(
-                    Modifier.weight(1f).tappable({
-                        presenter.launch(application)
-                        onPicked()
-                    }),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    ApplicationIcon(application.iconData, 56.dp)
-                    Text(application.title, style = PeeringText.caption2.copy(fontSize = 10.sp), color = PeeringColors.ink, maxLines = 2, textAlign = TextAlign.Center)
-                }
-            }
-            repeat(ICON_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
-        }
-    }
-    item(key = "installed-note") { Text(stringResource(R.string.sources_installed_note), style = PeeringText.caption2, color = PeeringColors.tertiary) }
-}
-
-private const val ICON_COLUMNS = 5
 
 /** What marks a tile: the source on screen, or while a mosaic is being picked, the sources picked so far. */
 internal class Marking(private val chosen: CaptureSource?, private val picks: MosaicPicks?) {

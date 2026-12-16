@@ -67,10 +67,13 @@ object SourceGrouping {
     /** The installed applications not already running, from the catalogue's raw list. A row that cannot be read is skipped. */
     fun installedNotRunning(catalog: CaptureCatalog, query: String): List<InstalledApplication> {
         val running = (catalog.applications + catalog.windows).mapNotNull { it.bundleIdentifier }.toSet()
-        return catalog.installedApplications.mapNotNull(::installed)
+        return installedApplications(catalog)
             .filter { it.bundleIdentifier !in running }
             .filter { query.isBlank() || it.title.contains(query, ignoreCase = true) }
     }
+
+    /** Every application the catalogue lists as installed, running or not. */
+    fun installedApplications(catalog: CaptureCatalog): List<InstalledApplication> = catalog.installedApplications.mapNotNull(::installed)
 
     private fun installed(element: JsonElement): InstalledApplication? {
         val row: JsonObject = (element as? JsonObject) ?: return null

@@ -1,7 +1,9 @@
 package pl.dmq.peering.feature.remote
 
-/** One button position in the dock: a control or a chord, and whether it is the first of its group. */
-data class DockSlot(val groupId: String, val control: DockControl?, val action: QuickAction?, val startsGroup: Boolean)
+import pl.dmq.peering.feature.remote.dock.DockApp
+
+/** One button position in the dock: a control, a chord or one of the Mac's apps, and whether it is the first of its group. A slot with none of them is a gap. */
+data class DockSlot(val groupId: String, val control: DockControl?, val action: QuickAction?, val startsGroup: Boolean, val app: DockApp? = null)
 
 /** The dock's slots laid onto pages of equal slot counts, and the page each group begins on. */
 data class DockPages(val pages: List<List<DockSlot>>, val firstPageOfGroup: Map<String, Int>) {
@@ -26,12 +28,16 @@ object DockPaging {
     /**
      * Fills pages in order, [perPage] to a page; a group that begins mid page simply continues where the last one stopped.
      * Only the controls group is padded to full rows (see [fillers]): chords are the person's own, so the last page may show
-     * empty cells rather than invented buttons.
+     * empty cells rather than invented buttons. A group that [DockGroup.fillsPage] is followed by gaps up to the end of its page.
      */
     fun layout(groups: List<DockGroup>, perPage: Int): DockPages {
-        val slots = groups.flatMap { group ->
-            val all = group.controls.map { DockSlot(group.id, it, null, false) } + group.actions.map { DockSlot(group.id, null, it, false) }
-            all.mapIndexed { index, slot -> if (index == 0) slot.copy(startsGroup = true) else slot }
+        val slots = mutableListOf<DockSlot>()
+        for (group in groups) {
+            val all = group.apps.map { DockSlot(group.id, null, null, false, it) } +
+                group.controls.map { DockSlot(group.id, it, null, false) } +
+                group.actions.map { DockSlot(group.id, null, it, false) }
+            slots += all.mapIndexed { index, slot -> if (index == 0) slot.copy(startsGroup = true) else slot }
+            if (group.fillsPage && perPage > 0) repeat((perPage - slots.size % perPage) % perPage) { slots += DockSlot(group.id, null, null, false) }
         }
         val pages = slots.chunked(perPage.coerceAtLeast(1))
         val firstPage = LinkedHashMap<String, Int>()

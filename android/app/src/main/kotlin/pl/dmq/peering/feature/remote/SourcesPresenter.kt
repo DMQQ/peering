@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.remote
 
+import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
 import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.CaptureSourceDescriptor
@@ -22,7 +23,7 @@ import pl.dmq.peering.wire.SetCaptureSource
 import pl.dmq.peering.wire.WatchSourceThumbnails
 
 /** Turns the host's catalogue into the sources sheet, and sends the user's choice to the Mac. */
-class SourcesPresenter(private val sink: CommandSink) {
+class SourcesPresenter(private val sink: CommandSink, private val launcher: ApplicationLauncher? = null) {
     private var weights: Map<CaptureSource, Int> = emptyMap()
 
     /** The tiles of [layout] with the sizes the user gave them in this session. */
@@ -85,9 +86,23 @@ class SourcesPresenter(private val sink: CommandSink) {
         sink.send(OpenNewWindow(bundleIdentifier))
     }
 
-    /** Opens an application the computer has installed and is not running. */
-    fun launch(application: InstalledApplication) {
-        sink.send(LaunchApplication(application.bundleIdentifier))
+    /**
+     * Opens an application the computer has installed and is not running. Asked again while it is still opening, nothing is
+     * sent: [shownApplication] is the app whose picture has arrived, which is what ends the wait.
+     */
+    fun launch(application: InstalledApplication, shownApplication: String? = null) {
+        if (launcher != null) launcher.open(application.bundleIdentifier, shownApplication) else sink.send(LaunchApplication(application.bundleIdentifier))
+    }
+
+    /** Whether [bundleIdentifier] was asked for and has not yet arrived, so its icon shows a spinner and a second tap does nothing. */
+    fun isLaunching(bundleIdentifier: String, shownApplication: String?): Boolean =
+        launcher?.isLaunching(bundleIdentifier, shownApplication) == true
+
+    /** The launches in flight, or null when this panel has no launcher. A spinner reads it to look again. */
+    val launches get() = launcher?.launches
+
+    fun pruneLaunches() {
+        launcher?.prune()
     }
 
     /** Moves [display] to its desktop [index]. The caller also makes that display the picture. */
@@ -160,8 +175,13 @@ class SourcesPresenter(private val sink: CommandSink) {
     )
 }
 
-/** What the computer can do, as the panel offers it. A Windows host can do neither. */
-data class SourcesFeatures(val windowControls: Boolean = false, val desktops: Boolean = false)
+/** What the computer can do, as the panel offers it. A Windows host can do none of it. */
+data class SourcesFeatures(
+    val windowControls: Boolean = false,
+    val desktops: Boolean = false,
+    /** Whether the computer reads the command that force-quits an app, which the dock's menu offers only then. */
+    val quitsApplications: Boolean = false,
+)
 
 enum class TileAction { CLOSE, MINIMISE, ZOOM, REMOVE, RENAME }
 

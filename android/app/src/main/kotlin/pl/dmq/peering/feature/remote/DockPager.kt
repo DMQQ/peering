@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
+import pl.dmq.peering.feature.remote.dock.DockApp
 import pl.dmq.peering.ui.theme.PeeringColors
 
 /**
@@ -34,6 +35,7 @@ internal fun DockPager(
     paging: DockPages,
     state: PagerState,
     control: @Composable (DockControl, Modifier) -> Unit,
+    app: @Composable (DockApp, Modifier) -> Unit,
     onChord: (QuickAction) -> Unit,
     perPage: Int,
     modifier: Modifier = Modifier,
@@ -51,6 +53,7 @@ internal fun DockPager(
                 val slot = slots.getOrNull(position)
                 Box(Modifier.weight(1f).fillMaxSize().padding(horizontal = 1.dp).groupEdge(slot != null && slot.startsGroup && position > 0)) {
                     if (slot?.control != null) control(slot.control, Modifier.fillMaxSize())
+                    if (slot?.app != null) app(slot.app, Modifier.fillMaxSize())
                     if (slot?.action != null) ChordRailButton(slot.action.chord, slot.action.label, { onChord(slot.action) }, Modifier.fillMaxSize())
                 }
             }
