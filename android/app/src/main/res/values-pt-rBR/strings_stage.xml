@@ -5,6 +5,5 @@
     <string name="connecting_securing">Protegendo a conexão</string>
     <string name="connecting_connected">Conectado</string>
     <string name="connecting_slow">Ainda tentando. O Mac ainda não respondeu.</string>
-    <string name="connecting_give_up">Desistir</string>
     <string name="connecting_dismiss">Dispensar</string>
 </resources>

@@ -99,7 +99,7 @@ internal fun PairingCodeCells(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             repeat(PAIRING_CODE_LENGTH) { index ->
-                val current = focused && !showsWrong && index == minOf(digits.length, PAIRING_CODE_LENGTH - 1)
+                val current = focused && !showsWrong && index == pairingCurrentCell(digits)
                 Cell(digits.getOrNull(index)?.toString().orEmpty(), current, showsWrong, Modifier.weight(1f))
             }
         }

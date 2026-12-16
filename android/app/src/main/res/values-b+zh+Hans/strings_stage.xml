@@ -5,6 +5,5 @@
     <string name="connecting_securing">正在保护连接</string>
     <string name="connecting_connected">已连接</string>
     <string name="connecting_slow">仍在尝试。Mac 尚未响应。</string>
-    <string name="connecting_give_up">放弃</string>
     <string name="connecting_dismiss">关闭</string>
 </resources>

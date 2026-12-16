@@ -32,4 +32,7 @@ internal object ConnectingCover {
         if (reached == Reached.PICTURE) (FLOOR_MS - elapsedMs).coerceAtLeast(0L) else null
 
     fun isSlow(elapsedMs: Long): Boolean = elapsedMs >= SLOW_AFTER_MS
+
+    /** The way out is there from the first second, and goes only when the attempt has failed (it has its own Dismiss) or the connect is finishing. */
+    fun offersDisconnect(failed: Boolean, finishing: Boolean): Boolean = !failed && !finishing
 }

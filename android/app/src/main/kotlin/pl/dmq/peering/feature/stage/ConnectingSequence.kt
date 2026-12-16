@@ -18,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,8 +33,8 @@ import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.PillShape
 
-/** What the stage says when the attempt is slow or has failed, and the one way out it offers. */
-internal data class ConnectingNotice(val text: String, val isFailure: Boolean, val actionTitle: String, val action: () -> Unit)
+/** What the stage says when the attempt is slow or has failed. A failure carries the one action that dismisses it; a slow attempt carries none, since Disconnect is already in view. */
+internal data class ConnectingNotice(val text: String, val isFailure: Boolean, val actionTitle: String? = null, val action: (() -> Unit)? = null)
 
 /**
  * The Mac's own wallpaper with its name over it while the session loads. A Mac that has never sent one gets the dark
@@ -49,8 +48,10 @@ internal fun ConnectingSequence(
     wallpaper: ImageBitmap?,
     notice: ConnectingNotice?,
     flash: Float,
+    onDisconnect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val offersDisconnect = ConnectingCover.offersDisconnect(failed = notice?.isFailure == true, finishing = finishing)
     Box(modifier.fillMaxSize().background(PeeringColors.onInk).consumeTouches()) {
         MacStage(wallpaper, screenDim = if (finishing) 0f else 0.3f, flash = flash) { StageMark(finishing, notice, wallpaper != null) }
         if (wallpaper != null) {
@@ -63,6 +64,7 @@ internal fun ConnectingSequence(
                 if (notice == null) CaptionRow(ConnectingCover.caption(reached, finishing))
                 Spacer(Modifier.weight(1f))
                 if (notice != null) NoticeBlock(notice)
+                if (offersDisconnect) ConnectingDisconnectButton(onDisconnect)
             }
         } else {
             Column(
@@ -73,6 +75,7 @@ internal fun ConnectingSequence(
                 Box(Modifier.padding(bottom = 10.dp)) { StageMark(finishing, notice, hasWallpaper = false) }
                 Heading(hostName)
                 if (notice != null) NoticeBlock(notice) else CaptionRow(ConnectingCover.caption(reached, finishing))
+                if (offersDisconnect) ConnectingDisconnectButton(onDisconnect, Modifier.padding(top = 10.dp))
             }
         }
     }
@@ -135,16 +138,15 @@ private fun NoticeBlock(notice: ConnectingNotice) {
                     .border(BorderStroke(1.5.dp, PeeringColors.ink.copy(alpha = 0.7f)), MaterialTheme.shapes.small)
                     .padding(16.dp),
             )
-            Button(
-                onClick = notice.action,
-                shape = PillShape,
-                colors = ButtonDefaults.buttonColors(containerColor = PeeringColors.accent, contentColor = PeeringColors.ink),
-            ) { Text(notice.actionTitle, style = PeeringText.subheadlineSemibold) }
+            if (notice.action != null && notice.actionTitle != null) {
+                Button(
+                    onClick = notice.action,
+                    shape = PillShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = PeeringColors.accent, contentColor = PeeringColors.ink),
+                ) { Text(notice.actionTitle, style = PeeringText.subheadlineSemibold) }
+            }
         } else {
             Text(notice.text, style = PeeringText.subheadline, color = PeeringColors.ink.copy(alpha = 0.9f), textAlign = TextAlign.Center)
-            TextButton(onClick = notice.action) {
-                Text(notice.actionTitle, style = PeeringText.subheadlineMedium, color = PeeringColors.ink.copy(alpha = 0.85f))
-            }
         }
     }
 }

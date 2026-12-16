@@ -5,6 +5,5 @@
     <string name="connecting_securing">Защита соединения</string>
     <string name="connecting_connected">Подключено</string>
     <string name="connecting_slow">Всё ещё пытаемся. Mac пока не ответил.</string>
-    <string name="connecting_give_up">Сдаться</string>
     <string name="connecting_dismiss">Закрыть</string>
 </resources>

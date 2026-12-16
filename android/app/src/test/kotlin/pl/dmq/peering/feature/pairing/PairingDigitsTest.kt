@@ -16,4 +16,17 @@ class PairingDigitsTest {
 
     @Test
     fun nothingTypedStaysEmpty() = assertEquals("", pairingDigits("abc"))
+
+    @Test
+    fun theNextDigitLandsInTheBoxJustCleared() {
+        assertEquals(2, pairingCurrentCell("12"))
+        assertEquals(2, pairingCurrentCell("123".dropLast(1)))
+        assertEquals(0, pairingCurrentCell(""))
+    }
+
+    @Test
+    fun aFullCodeKeepsItsLastBoxAsTheCurrentOne() {
+        assertEquals(5, pairingCurrentCell("123456"))
+        assertEquals(5, pairingCurrentCell("123456".dropLast(1)))
+    }
 }

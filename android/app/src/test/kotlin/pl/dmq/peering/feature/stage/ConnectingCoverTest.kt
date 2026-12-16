@@ -38,4 +38,11 @@ class ConnectingCoverTest {
         assertFalse(ConnectingCover.isSlow(11_999))
         assertTrue(ConnectingCover.isSlow(12_000))
     }
+
+    @Test
+    fun theWayOutIsThereFromTheFirstSecondUntilTheConnectFinishesOrFails() {
+        assertTrue(ConnectingCover.offersDisconnect(failed = false, finishing = false))
+        assertFalse(ConnectingCover.offersDisconnect(failed = false, finishing = true))
+        assertFalse(ConnectingCover.offersDisconnect(failed = true, finishing = false))
+    }
 }

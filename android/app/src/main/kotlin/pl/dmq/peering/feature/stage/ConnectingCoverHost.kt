@@ -69,7 +69,7 @@ internal fun ConnectingCoverHost(
     val notice = when {
         phase is SessionPhase.Failed -> ConnectingNotice(stringResource(phase.reason.messageRes()), true, stringResource(R.string.connecting_dismiss), onDismiss)
         slow && !finishing && reached != ConnectingCover.Reached.PICTURE ->
-            ConnectingNotice(stringResource(R.string.connecting_slow), false, stringResource(R.string.connecting_give_up), onGiveUp)
+            ConnectingNotice(stringResource(R.string.connecting_slow), false)
         else -> null
     }
     val wallpapers = LocalMacWallpapers.current
@@ -79,7 +79,7 @@ internal fun ConnectingCoverHost(
         value = hostId?.let { withContext(Dispatchers.IO) { wallpapers.cached(it) } }
     }
     AnimatedVisibility(visible = covering, exit = fadeOut(tween(FADE_MS))) {
-        ConnectingSequence(reached, finishing, hostName, wallpaper, notice, flash.value)
+        ConnectingSequence(reached, finishing, hostName, wallpaper, notice, flash.value, onGiveUp)
     }
 }
 

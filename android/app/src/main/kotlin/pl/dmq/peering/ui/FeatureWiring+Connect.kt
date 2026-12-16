@@ -1,6 +1,7 @@
 package pl.dmq.peering.ui
 
 import pl.dmq.peering.feature.connect.ConnectVia
+import pl.dmq.peering.feature.share.LastComputer
 import pl.dmq.peering.session.controller.ConnectTarget
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.PeerAddress
@@ -22,6 +23,13 @@ internal fun FeatureWiring.connectPaired(hostId: String) {
         ),
     )
 }
+
+/** The name a computer is shown by: the one the person gave it, else the one it calls itself. */
+internal fun FeatureWiring.displayName(hostId: String): String? = aliases.names.value[hostId] ?: hostNames.known.value[hostId]?.name
+
+/** The paired computer a share goes to first when no session is open. */
+internal fun FeatureWiring.lastComputer(): String? =
+    LastComputer.of(holder.active.value?.target?.hostId, sessionRecords.records.value, pins.hostIds().toSet())
 
 /** Whether a session is running that a link to end would cut off. */
 internal fun FeatureWiring.hasLiveSession(): Boolean {
