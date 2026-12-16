@@ -4,6 +4,7 @@ import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.files.FileOfferInbox
+import pl.dmq.peering.wire.NoticePayload
 
 /** What the host last reported on one link. Written by the link's coroutine, read when the state is published. */
 internal class HostReports(private val history: ClipboardHistory) {
@@ -12,9 +13,19 @@ internal class HostReports(private val history: ClipboardHistory) {
     var notice: String? = null
         private set
 
+    /** The notice the host last set with its code and display ids, or null when none stands. */
+    @Volatile
+    var hostNotice: NoticePayload? = null
+        private set
+
     /** The display a password prompt outside the picture is on, or null when none stands. */
     @Volatile
     var passwordPromptDisplayId: Long? = null
+        private set
+
+    /** What the prompt outside the picture says, in the host's words, or null when it sent none or none stands. */
+    @Volatile
+    var passwordPromptText: String? = null
         private set
 
     /** What the host last sent for a clipboard request, or null before one answered. */
@@ -43,7 +54,11 @@ internal class HostReports(private val history: ClipboardHistory) {
     fun apply(event: SessionEvent) {
         when (event) {
             is SessionEvent.Notice -> notice = event.message
-            is SessionEvent.HostPasswordPrompt -> passwordPromptDisplayId = event.displayId
+            is SessionEvent.HostNotice -> hostNotice = event.notice
+            is SessionEvent.HostPasswordPrompt -> {
+                passwordPromptDisplayId = event.displayId
+                passwordPromptText = event.text
+            }
             is SessionEvent.HostClipboard -> {
                 clipboard = event.content
                 history.record(event.content, ClipboardDirection.FROM_COMPUTER)

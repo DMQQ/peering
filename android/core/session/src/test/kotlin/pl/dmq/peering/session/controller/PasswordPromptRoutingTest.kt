@@ -11,6 +11,7 @@ import pl.dmq.peering.session.video.SourceSelection
 import pl.dmq.peering.session.video.VideoLanes
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
+import pl.dmq.peering.wire.NoticeCode
 import pl.dmq.peering.wire.ServerHello
 
 class PasswordPromptRoutingTest {
@@ -35,7 +36,21 @@ class PasswordPromptRoutingTest {
     fun aPromptOutsideThePictureNamesTheDisplayToShow() {
         val events = notice("""{"message":"asking","code":"prompt-outside-picture","promptDisplayID":3}""")
 
-        assertEquals(listOf<SessionEvent>(SessionEvent.Notice("asking"), SessionEvent.HostPasswordPrompt(3)), events)
+        assertEquals(listOf<SessionEvent>(SessionEvent.Notice("asking"), SessionEvent.HostPasswordPrompt(3)), events.drop(1))
+    }
+
+    @Test
+    fun aPromptCarriesTheMacsOwnWordsWhenItSentThem() {
+        val events = notice("""{"message":"asking","code":"prompt-outside-picture","promptDisplayID":3,"promptText":"Safari wants to make changes."}""")
+
+        assertEquals(SessionEvent.HostPasswordPrompt(3, "Safari wants to make changes."), events.last())
+    }
+
+    @Test
+    fun wordsOnANoticeThatIsNotAPromptAreNotShown() {
+        val events = notice("""{"message":"locked","code":"screen-locked","lockedDisplayID":1,"promptText":"stale"}""")
+
+        assertEquals(SessionEvent.HostPasswordPrompt(null, null), events.last())
     }
 
     @Test
@@ -54,6 +69,19 @@ class PasswordPromptRoutingTest {
     fun aNoticeFromAnOlderHostWithoutACodeIsPlainText() {
         val events = notice("""{"message":"This Mac is locked.","lockedDisplayID":1}""")
 
-        assertEquals(listOf<SessionEvent>(SessionEvent.Notice("This Mac is locked."), SessionEvent.HostPasswordPrompt(null)), events)
+        assertEquals(listOf<SessionEvent>(SessionEvent.Notice("This Mac is locked."), SessionEvent.HostPasswordPrompt(null)), events.drop(1))
+    }
+
+    @Test
+    fun aLockNoticeIsPassedOnWithItsCodeAndDisplay() {
+        val standing = (notice("""{"message":"locked","code":"screen-locked","lockedDisplayID":1}""").first() as SessionEvent.HostNotice).notice
+
+        assertEquals(1L, standing?.lockedDisplayID)
+        assertEquals(NoticeCode.ScreenLocked, standing?.knownCode)
+    }
+
+    @Test
+    fun aClearedNoticeStandsForNothing() {
+        assertEquals(SessionEvent.HostNotice(null), notice("{}").first())
     }
 }

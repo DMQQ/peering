@@ -2,7 +2,9 @@ package pl.dmq.peering.session.notices
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import pl.dmq.peering.session.agent.PendingApproval
 import pl.dmq.peering.wire.AgentSessionState
+import pl.dmq.peering.wire.AgentToolCall
 
 class AgentProgressTest {
     private val progress = AgentProgress()
@@ -61,5 +63,26 @@ class AgentProgressTest {
     @Test
     fun aChatReplayingHistoryShowsNothing() {
         assertEquals(emptyList<ProgressAction>(), progress.plan(inputs(chat(AgentSessionState.WORKING, loaded = false))))
+    }
+
+    private fun asking(command: String) = ChatView(
+        "c1", "Fix tests", AgentSessionState.AWAITING_APPROVAL, true,
+        listOf(PendingApproval("a1", AgentToolCall(id = "t", name = "Bash", title = "Run", detail = command), null)), null,
+    )
+
+    @Test
+    fun aChatWaitingOnApprovalSaysWhatItWantsToRun() {
+        val actions = progress.plan(inputs(asking("npm test")))
+
+        assertEquals(listOf(ProgressAction.Show(ProgressNotice("c1", "Fix tests", ProgressStage.AWAITING_APPROVAL, "Studio Mac", "host1", ask = "npm test"))), actions)
+    }
+
+    @Test
+    fun theAskChangingUpdatesTheNotificationAndAWorkingChatHasNone() {
+        progress.plan(inputs(asking("npm test")))
+
+        assertEquals(1, progress.plan(inputs(asking("npm run lint"))).size)
+        val working = progress.plan(inputs(chat(AgentSessionState.WORKING))).single() as ProgressAction.Show
+        assertEquals(null, working.notice.ask)
     }
 }

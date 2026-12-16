@@ -148,7 +148,10 @@ internal class FrameRouter(
 
     private fun onNotice(frame: Frame): List<SessionEvent> {
         val notice = HandshakeFrames.decode(frame, NoticePayload.serializer()) ?: return emptyList()
-        return listOf(SessionEvent.Notice(notice.message), SessionEvent.HostPasswordPrompt(passwordPromptDisplay(notice)))
+        val display = passwordPromptDisplay(notice)
+        val standing = notice.takeIf { it.message != null || it.lockedDisplayID != null }
+        val prompt = SessionEvent.HostPasswordPrompt(display, notice.promptText.takeIf { display != null })
+        return listOf(SessionEvent.HostNotice(standing), SessionEvent.Notice(notice.message), prompt)
     }
 
     /** A notice replaces the one before it, so any other notice, or none, ends a prompt. */

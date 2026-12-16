@@ -7,6 +7,7 @@ import pl.dmq.peering.wire.FieldStatePayload
 import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.NormalizedPoint
+import pl.dmq.peering.wire.NoticePayload
 import pl.dmq.peering.wire.RemoteCommand
 import pl.dmq.peering.wire.TextFocusPayload
 
@@ -24,8 +25,11 @@ sealed interface SessionEvent {
     /** A standing notice from the host. A null [message] clears it. */
     data class Notice(val message: String?) : SessionEvent
 
-    /** The display a password prompt is open on that the picture does not show, or null when no such prompt stands. */
-    data class HostPasswordPrompt(val displayId: Long?) : SessionEvent
+    /** The notice as the host sent it, with its code and display ids, or null when none stands. The unlock sheet decides from this, not from the sentence. */
+    data class HostNotice(val notice: NoticePayload?) : SessionEvent
+
+    /** The display a password prompt is open on that the picture does not show, or null when no such prompt stands. [text] is the prompt's own words when the host sent them. */
+    data class HostPasswordPrompt(val displayId: Long?, val text: String? = null) : SessionEvent
 
     /** The host answered a clipboard request. Empty text means its clipboard held nothing the phone can take. */
     data class HostClipboard(val content: ClipboardContent) : SessionEvent

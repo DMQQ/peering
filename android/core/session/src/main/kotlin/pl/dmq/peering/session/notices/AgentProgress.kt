@@ -1,5 +1,6 @@
 package pl.dmq.peering.session.notices
 
+import pl.dmq.peering.session.agent.ToolCallLine
 import pl.dmq.peering.wire.AgentSessionState
 
 /** What an agent turn in flight is doing, as the ongoing progress notification says it. */
@@ -11,6 +12,8 @@ data class ProgressNotice(
     val stage: ProgressStage,
     val hostName: String?,
     val hostID: String?,
+    /** What the agent is waiting to run, as one short line; null while it works and when the request names nothing. */
+    val ask: String? = null,
 )
 
 sealed interface ProgressAction {
@@ -47,6 +50,7 @@ class AgentProgress {
             AgentSessionState.AWAITING_APPROVAL -> ProgressStage.AWAITING_APPROVAL
             else -> return null
         }
-        return ProgressNotice(chat.chatID, chat.title, stage, inputs.hostName, inputs.hostID)
+        val ask = if (stage == ProgressStage.AWAITING_APPROVAL) chat.pending.firstOrNull()?.call?.let(ToolCallLine::of) else null
+        return ProgressNotice(chat.chatID, chat.title, stage, inputs.hostName, inputs.hostID, ask)
     }
 }

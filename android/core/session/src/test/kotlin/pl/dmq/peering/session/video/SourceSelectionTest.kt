@@ -73,8 +73,8 @@ class SourceSelectionTest {
     }
 
     @Test
-    fun aVanishedSourceFallsBackToTheFirstDisplay() {
-        val selection = SourceSelection(restored = CaptureSource.Window(99))
+    fun aVanishedDisplayFallsBackToTheFirstDisplayAtOnce() {
+        val selection = SourceSelection(restored = CaptureSource.Display(99))
 
         val command = selection.onCatalog(catalog)
 
@@ -101,8 +101,8 @@ class SourceSelectionTest {
     }
 
     @Test
-    fun aCatalogueWithoutDisplaysClearsTheVanishedSource() {
-        val selection = SourceSelection(restored = CaptureSource.Window(99))
+    fun aCatalogueWithoutDisplaysClearsTheVanishedDisplay() {
+        val selection = SourceSelection(restored = CaptureSource.Display(99))
 
         assertNull(selection.onCatalog(CaptureCatalog()))
         assertNull(selection.chosen)

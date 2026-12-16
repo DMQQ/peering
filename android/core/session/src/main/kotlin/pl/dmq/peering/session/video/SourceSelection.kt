@@ -32,6 +32,10 @@ class SourceSelection(restored: CaptureSource? = null) {
 
     private var catalog: CaptureCatalog? = null
 
+    /** Whether a window or app left the list and the one check for it has not run; [lostCheckDueAt] is set by the first [tick] that sees it. */
+    private var lostCheckPending = false
+    private var lostCheckDueAt: Double? = null
+
     fun choose(source: CaptureSource): RemoteCommand {
         val previous = chosen?.let(::descriptorFor)
         val next = descriptorFor(source)
@@ -43,14 +47,40 @@ class SourceSelection(restored: CaptureSource? = null) {
     }
 
     /**
-     * Records a catalogue. When the chosen source is no longer offered, the first display is chosen in its place and
-     * the switch is returned for the Mac. A mosaic has no catalogue row, so it is never treated as gone.
+     * Records a catalogue. A display that is no longer offered is replaced by the first display at once, and the switch is
+     * returned for the Mac. A window or app that left the list is given [LOST_SOURCE_GRACE_SECONDS] before [tick] leaves it,
+     * because a catalogue is rebuilt from a fresh enumeration each time and a window can be missing from one and back in the
+     * next. A mosaic has no catalogue row, so it is never treated as gone.
      */
     fun onCatalog(next: CaptureCatalog): RemoteCommand? {
         catalog = next
         val current = chosen ?: return null
         if (current is CaptureSource.Mosaic || descriptorFor(current) != null) return null
-        val fallback = next.displays.firstOrNull()?.source
+        if (current.standsAlone) {
+            lostCheckPending = true
+            return null
+        }
+        return leave(next)
+    }
+
+    /**
+     * The switch to the first display once the pending check is due and the window or app is still missing from the latest
+     * catalogue. Called on every tick of the link with its monotonic seconds. One check is pending at a time and a later
+     * catalogue does not restart it: a steady stream of them would hold it off for good.
+     */
+    fun tick(nowSeconds: Double): RemoteCommand? {
+        if (!lostCheckPending) return null
+        val due = lostCheckDueAt ?: (nowSeconds + LOST_SOURCE_GRACE_SECONDS).also { lostCheckDueAt = it }
+        if (nowSeconds < due) return null
+        lostCheckPending = false
+        lostCheckDueAt = null
+        val known = catalog ?: return null
+        val current = chosen ?: return null
+        return if (known.hasLost(current.stableId)) leave(known) else null
+    }
+
+    private fun leave(known: CaptureCatalog): RemoteCommand? {
+        val fallback = known.displays.firstOrNull()?.source
         if (fallback == null) {
             chosen = null
             resumeSource = null
@@ -73,5 +103,11 @@ class SourceSelection(restored: CaptureSource? = null) {
     private fun descriptorFor(source: CaptureSource): CaptureSourceDescriptor? {
         val known = catalog ?: return null
         return (known.displays + known.applications + known.windows).firstOrNull { it.source == source }
+    }
+
+    private val CaptureSource.standsAlone: Boolean get() = this is CaptureSource.Window || this is CaptureSource.Application
+
+    private companion object {
+        const val LOST_SOURCE_GRACE_SECONDS = 2.0
     }
 }

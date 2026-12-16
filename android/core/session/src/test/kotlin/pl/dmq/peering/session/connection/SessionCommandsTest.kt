@@ -16,6 +16,7 @@ import pl.dmq.peering.wire.LaunchApplication
 import pl.dmq.peering.wire.OpenNewWindow
 import pl.dmq.peering.wire.PerformWindowAction
 import pl.dmq.peering.wire.QualityTier
+import pl.dmq.peering.wire.QuitApplication
 import pl.dmq.peering.wire.RefreshSpacePreviews
 import pl.dmq.peering.wire.RemoteCommand
 import pl.dmq.peering.wire.Scroll
@@ -160,6 +161,16 @@ class SessionCommandsTest {
             val commands = SessionCommands(host.copy(hostPlatform = platform))
             macOnlyCommands().forEach { assertNotNull(it::class.simpleName, commands.send(it)) }
         }
+    }
+
+    @Test
+    fun quitApplicationIsSentOnlyToAHostWhoseHelloSaysItReadsIt() {
+        val quit = QuitApplication("com.apple.Safari")
+        val older = SessionCommands(host)
+        assertNull(older.send(quit))
+        assertEquals(HostCapability.QuitsApplications, older.takeRejections().single().missing)
+        assertNull(SessionCommands(host.copy(quitsApplications = false)).send(quit))
+        assertNotNull(SessionCommands(host.copy(quitsApplications = true)).send(quit))
     }
 
     @Test

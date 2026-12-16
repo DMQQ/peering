@@ -140,7 +140,7 @@ class ClientStateMachine(
     }
 
     private fun onServerCommit(frame: Frame): List<ClientAction> {
-        if (frame.kind != MessageKind.PairCommit) return fail(FailureReason.UnexpectedFrame(frame.kind, "pairCommit"))
+        if (frame.kind != MessageKind.PairCommit) return refusalIn(frame) ?: fail(FailureReason.UnexpectedFrame(frame.kind, "pairCommit"))
         val commit = HandshakeFrames.decode(frame, PairingCommit.serializer())
             ?: return fail(FailureReason.MalformedMessage(frame.kind))
         remoteCommitment = HandshakeFrames.parsed { commit.commitmentBytes }
@@ -155,7 +155,7 @@ class ClientStateMachine(
     }
 
     private fun onServerReveal(frame: Frame): List<ClientAction> {
-        if (frame.kind != MessageKind.PairReveal) return fail(FailureReason.UnexpectedFrame(frame.kind, "pairReveal"))
+        if (frame.kind != MessageKind.PairReveal) return refusalIn(frame) ?: fail(FailureReason.UnexpectedFrame(frame.kind, "pairReveal"))
         val reveal = HandshakeFrames.decode(frame, PairingReveal.serializer())
             ?: return fail(FailureReason.MalformedMessage(frame.kind))
         val serverEphemeral = HandshakeFrames.parsed { reveal.ephemeralPublicKeyBytes }
@@ -180,6 +180,13 @@ class ClientStateMachine(
         transcript = pairing
         state = ClientHandshakeState.AwaitingUserConfirmation
         return listOf(ClientAction.ShowCode(pairing.code()))
+    }
+
+    /** A host that turns a pairing away (another device is pairing, too many attempts) answers with the refusal in place of its commitment; its reason beats "update the app". */
+    private fun refusalIn(frame: Frame): List<ClientAction>? {
+        if (frame.kind != MessageKind.PairResult) return null
+        val result = HandshakeFrames.decode(frame, PairResult.serializer()) ?: return null
+        return if (result.accepted) null else fail(FailureReason.PairingRefused(result.reason))
     }
 
     private fun onPairResult(frame: Frame): List<ClientAction> {

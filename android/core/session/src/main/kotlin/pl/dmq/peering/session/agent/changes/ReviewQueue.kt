@@ -86,6 +86,12 @@ data class ReviewGroup(val chatId: String, val title: String, val directory: Str
     val pending: List<ReviewFile> get() = if (status == Status.CURRENT) files.filter { !it.reviewed } else emptyList()
 }
 
+/** The files waiting in one folder, however many chats work there. */
+data class ReviewFolder(val directory: String, val files: List<ReviewFile>) {
+    val added: Int get() = files.sumOf { it.file.added }
+    val removed: Int get() = files.sumOf { it.file.removed }
+}
+
 /** The files across all open chats that await a look, grouped by chat. */
 data class ReviewQueue(val groups: List<ReviewGroup>) {
     /** Chats worth a row: files to show, or no answer yet. */
@@ -93,7 +99,23 @@ data class ReviewQueue(val groups: List<ReviewGroup>) {
         get() = groups.filter { it.files.isNotEmpty() || (it.status != ReviewGroup.Status.CURRENT && it.status != ReviewGroup.Status.NOT_REPOSITORY) }
 
     val pendingFileCount: Int get() = groups.sumOf { it.pending.size }
-    val pendingChatCount: Int get() = groups.count { it.pending.isNotEmpty() }
+
+    /**
+     * The pending files by the folder they were changed in, folders in the order of their first chat. Chats in one folder
+     * read the same git state, so a file two of them report is one file, waiting while either has not had it looked at.
+     */
+    val pendingFolders: List<ReviewFolder>
+        get() {
+            val byDirectory = LinkedHashMap<String, MutableList<ReviewFile>>()
+            for (group in groups.filter { it.status == ReviewGroup.Status.CURRENT }) {
+                val files = byDirectory.getOrPut(group.directory) { mutableListOf() }
+                val named = files.map { it.path }.toSet()
+                files += group.pending.filter { it.path !in named }
+            }
+            return byDirectory.mapNotNull { (directory, files) ->
+                files.takeIf { it.isNotEmpty() }?.let { ReviewFolder(directory, it.sortedWith(compareBy(NaturalOrder) { file -> file.path })) }
+            }
+        }
     val added: Int get() = groups.sumOf { group -> group.pending.sumOf { it.file.added } }
     val removed: Int get() = groups.sumOf { group -> group.pending.sumOf { it.file.removed } }
 
@@ -140,4 +162,27 @@ class ReviewRefreshPolicy {
         /** A finished turn is the moment files change, so it asks sooner, but not twice in a burst. */
         const val TURN_INTERVAL = 3_000L
     }
+}
+
+/** File names as a person sorts them: case ignored and a run of digits read as a number, so file2 comes before file10. */
+private object NaturalOrder : Comparator<String> {
+    private val runs = Regex("\\d+|\\D+")
+
+    override fun compare(first: String, second: String): Int {
+        val left = runs.findAll(first).map { it.value }.toList()
+        val right = runs.findAll(second).map { it.value }.toList()
+        for (index in 0 until minOf(left.size, right.size)) {
+            val a = left[index]
+            val b = right[index]
+            val order = if (a[0].isDigit() && b[0].isDigit()) {
+                a.trimStart('0').padStart(MAX_DIGITS, '0').compareTo(b.trimStart('0').padStart(MAX_DIGITS, '0'))
+            } else {
+                a.compareTo(b, ignoreCase = true)
+            }
+            if (order != 0) return order
+        }
+        return left.size - right.size
+    }
+
+    private const val MAX_DIGITS = 40
 }

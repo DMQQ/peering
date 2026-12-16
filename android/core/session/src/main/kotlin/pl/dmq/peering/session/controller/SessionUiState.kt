@@ -5,6 +5,7 @@ import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.MosaicLayout
+import pl.dmq.peering.wire.NoticePayload
 import pl.dmq.peering.session.recovery.LinkRecoveryIndicator
 import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.wire.QualityTier
@@ -20,8 +21,12 @@ data class SessionUiState(
     val latencyMillis: Int? = null,
     val picture: PictureState = PictureState.Connecting,
     val notice: String? = null,
+    /** The same notice with the code and display ids the host sent with it, or null when none stands. */
+    val hostNotice: NoticePayload? = null,
     /** The display a password prompt is open on that the picture does not show; the screen offers the whole display. Null when none stands. */
     val passwordPromptDisplayId: Long? = null,
+    /** The prompt's own words as the Mac's dialog puts them, so the person can see what the password approves. Null when the host sent none. */
+    val passwordPromptText: String? = null,
     /** What the computer's clipboard held when last asked, or null before it answered. */
     val hostClipboard: ClipboardContent? = null,
     /** The computer's own report of its pointer, or null before one arrived. */

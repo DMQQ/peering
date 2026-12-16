@@ -14,8 +14,8 @@ class ReviewQueueTest {
     private fun file(path: String, added: Int = 1, removed: Int = 0, diff: String? = "d") =
         AgentChangedFile(path, AgentChangeKind.MODIFIED, added, removed, diff)
 
-    private fun source(chat: String, report: AgentChangesReport?, loading: Boolean = false) =
-        ReviewSource(chat, "Chat $chat", "/p/$chat", report, loading)
+    private fun source(chat: String, report: AgentChangesReport?, loading: Boolean = false, directory: String = "/p/$chat") =
+        ReviewSource(chat, "Chat $chat", directory, report, loading)
 
     private fun report(vararg files: AgentChangedFile) = AgentChangesReport(isRepository = true, files = files.toList())
 
@@ -86,7 +86,7 @@ class ReviewQueueTest {
         )
 
         assertEquals(1, queue.pendingFileCount)
-        assertEquals(1, queue.pendingChatCount)
+        assertEquals(listOf("/p/C1"), queue.pendingFolders.map { it.directory })
         assertEquals(5, queue.added)
         assertEquals(2, queue.removed)
         assertEquals(listOf("C1", "C3"), queue.visible.map { it.chatId })
@@ -110,5 +110,76 @@ class ReviewQueueTest {
         assertEquals(emptyList<String>(), policy.chatsToAsk(listOf("A"), ReviewRefreshPolicy.Reason.TURN_FINISHED, 33_000))
         policy.forgetExcept(setOf("B"))
         assertEquals(listOf("A"), policy.chatsToAsk(listOf("A"), ReviewRefreshPolicy.Reason.HUB_APPEARED, 33_001))
+    }
+
+    @Test
+    fun `every folder with waiting files is listed, not only the first chats`() {
+        val queue = ReviewQueue.of(
+            listOf(
+                source("A", report(file("a"), file("b"), file("c"), file("d")), directory = "/app"),
+                source("B", report(file("e")), directory = "/site"),
+                source("C", report(), directory = "/empty"),
+            ),
+            ReviewMarks(),
+        )
+
+        assertEquals(listOf("/app", "/site"), queue.pendingFolders.map { it.directory })
+        assertEquals(listOf(listOf("a", "b", "c", "d"), listOf("e")), queue.pendingFolders.map { folder -> folder.files.map { it.path } })
+    }
+
+    @Test
+    fun `two chats in one folder name a shared file once`() {
+        val queue = ReviewQueue.of(
+            listOf(
+                source("A", report(file("shared"), file("b")), directory = "/app"),
+                source("B", report(file("a"), file("shared")), directory = "/app"),
+            ),
+            ReviewMarks(),
+        )
+
+        assertEquals(1, queue.pendingFolders.size)
+        assertEquals(listOf("a", "b", "shared"), queue.pendingFolders.first().files.map { it.path })
+    }
+
+    @Test
+    fun `a file still waits while another chat in its folder has not seen it`() {
+        val marks = ReviewMarks().withReviewed(true, file("shared"), "A").withReviewed(true, file("only"), "A")
+        val queue = ReviewQueue.of(
+            listOf(
+                source("A", report(file("shared"), file("only")), directory = "/app"),
+                source("B", report(file("shared")), directory = "/app"),
+            ),
+            marks,
+        )
+
+        assertEquals(listOf("shared"), queue.pendingFolders.first().files.map { it.path })
+    }
+
+    @Test
+    fun `a folder whose answer is not a current one is not listed`() {
+        val queue = ReviewQueue.of(
+            listOf(
+                source("A", null, loading = true, directory = "/app"),
+                source("B", AgentChangesReport(isRepository = false, message = "no git"), directory = "/site"),
+            ),
+            ReviewMarks(),
+        )
+
+        assertTrue(queue.pendingFolders.isEmpty())
+    }
+
+    @Test
+    fun `a folder lists its files as a person sorts them`() {
+        val queue = ReviewQueue.of(listOf(source("A", report(file("file10"), file("File2"), file("file1")), directory = "/app")), ReviewMarks())
+
+        assertEquals(listOf("file1", "File2", "file10"), queue.pendingFolders.first().files.map { it.path })
+    }
+
+    @Test
+    fun `a folder adds up its files' counts`() {
+        val queue = ReviewQueue.of(listOf(source("A", report(file("a", added = 2, removed = 1), file("b", added = 3)), directory = "/app")), ReviewMarks())
+
+        assertEquals(5, queue.pendingFolders.first().added)
+        assertEquals(1, queue.pendingFolders.first().removed)
     }
 }

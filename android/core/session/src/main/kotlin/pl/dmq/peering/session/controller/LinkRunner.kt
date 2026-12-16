@@ -152,8 +152,14 @@ internal class LinkRunner(
                 ?: LinkOutcome.Unreachable(SessionFailure.ConnectionFailed(ConnectFailureKind.Closed, result.detail))
         }
         val live = startSession(hello, route, writer, frames)
-        with(live) { serve(ended) { publish(live) } }
+        with(live) { serve(ended) { leaveLostSource(live) } }
         return LinkOutcome.Ended(ended.await())
+    }
+
+    /** A window or app the Mac closed leaves the picture on the first display once its grace has passed, then the state is published as usual. */
+    private fun leaveLostSource(live: ConnectedLink) {
+        selection.tick(ports.clock.monotonicSeconds())?.let(live.commands::offer)
+        publish(live)
     }
 
     private suspend fun handshake(
