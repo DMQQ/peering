@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_send_here">
+        <item quantity="one">Отправить %d файл сюда</item>
+        <item quantity="few">Отправить %d файла сюда</item>
+        <item quantity="many">Отправить %d файлов сюда</item>
+        <item quantity="other">Отправить %d файла сюда</item>
+    </plurals>
+    <plurals name="share_waiting">
+        <item quantity="one">%d файл ожидает отправки. Подключитесь к компьютеру, чтобы отправить его.</item>
+        <item quantity="few">%d файла ожидают отправки. Подключитесь к компьютеру, чтобы отправить их.</item>
+        <item quantity="many">%d файлов ожидают отправки. Подключитесь к компьютеру, чтобы отправить их.</item>
+        <item quantity="other">%d файла ожидают отправки. Подключитесь к компьютеру, чтобы отправить их.</item>
+    </plurals>
+    <string name="share_sending">Отправка…</string>
+    <string name="share_done">Готово</string>
+    <string name="share_discard">Отменить</string>
+</resources>

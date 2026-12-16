@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_connecting">
+        <item quantity="other">%1$s に接続して、共有された %2$d 件のファイルを送信します…</item>
+    </plurals>
+    <string name="share_preparing">準備中…</string>
+    <string name="share_cancel">キャンセル</string>
+    <string name="share_dismiss">閉じる</string>
+    <string name="share_your_computer">コンピュータ</string>
+    <string name="share_nothing_ready">共有されたものを送信用に準備できませんでした。</string>
+    <string name="share_connect_failed">%1$s に接続できませんでした。共有したファイルは待機中です。</string>
+    <string name="share_failed_unreadable">%1$s を読み込めませんでした。共有元のアプリがアクセスを閉じた可能性があります。</string>
+    <string name="share_failed_too_large">%1$s は大きすぎるため、ここからは送信できません(上限 %2$s)。</string>
+    <string name="share_failed_no_room">送信中に %1$s を保持するための空き容量がこのスマートフォンにありません。</string>
+</resources>

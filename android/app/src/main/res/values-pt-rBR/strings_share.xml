@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_send_here">
+        <item quantity="one">Enviar %d arquivo para cá</item>
+        <item quantity="other">Enviar %d arquivos para cá</item>
+    </plurals>
+    <plurals name="share_waiting">
+        <item quantity="one">%d arquivo compartilhado aguarda. Conecte-se a um computador para enviá-lo.</item>
+        <item quantity="other">%d arquivos compartilhados aguardam. Conecte-se a um computador para enviá-los.</item>
+    </plurals>
+    <string name="share_sending">Enviando…</string>
+    <string name="share_done">Concluído</string>
+    <string name="share_discard">Descartar</string>
+</resources>

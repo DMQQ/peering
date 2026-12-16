@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_connecting">
+        <item quantity="other">正在连接 %1$s,以发送 %2$d 个共享文件…</item>
+    </plurals>
+    <string name="share_preparing">正在准备…</string>
+    <string name="share_cancel">取消</string>
+    <string name="share_dismiss">关闭</string>
+    <string name="share_your_computer">电脑</string>
+    <string name="share_nothing_ready">无法准备任何要发送的共享内容。</string>
+    <string name="share_connect_failed">无法连接到 %1$s。你共享的文件仍在等待。</string>
+    <string name="share_failed_unreadable">无法读取 %1$s。共享它的应用可能已关闭访问权限。</string>
+    <string name="share_failed_too_large">%1$s 太大,无法从这里发送(上限 %2$s)。</string>
+    <string name="share_failed_no_room">这部手机上的空间不足,无法在发送期间保存 %1$s。</string>
+</resources>

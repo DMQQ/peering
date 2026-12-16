@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_connecting">
+        <item quantity="one">Подключение к %1$s для отправки %2$d переданного файла…</item>
+        <item quantity="few">Подключение к %1$s для отправки %2$d переданных файлов…</item>
+        <item quantity="many">Подключение к %1$s для отправки %2$d переданных файлов…</item>
+        <item quantity="other">Подключение к %1$s для отправки %2$d переданного файла…</item>
+    </plurals>
+    <string name="share_preparing">Подготовка…</string>
+    <string name="share_cancel">Отмена</string>
+    <string name="share_dismiss">Закрыть</string>
+    <string name="share_your_computer">Компьютер</string>
+    <string name="share_nothing_ready">Не удалось подготовить к отправке ничего из переданного.</string>
+    <string name="share_connect_failed">Не удалось связаться с %1$s. Переданные файлы по-прежнему ждут.</string>
+    <string name="share_failed_unreadable">Не удалось прочитать %1$s. Приложение, передавшее файл, возможно, закрыло доступ к нему.</string>
+    <string name="share_failed_too_large">%1$s слишком велик для отправки отсюда (предел %2$s).</string>
+    <string name="share_failed_no_room">На этом телефоне недостаточно места, чтобы хранить %1$s во время отправки.</string>
+</resources>

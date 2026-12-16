@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_send_here">
+        <item quantity="other">파일 %d개를 여기로 보내기</item>
+    </plurals>
+    <plurals name="share_waiting">
+        <item quantity="other">공유한 파일 %d개가 대기 중입니다. 컴퓨터에 연결해 보내세요.</item>
+    </plurals>
+    <string name="share_sending">보내는 중…</string>
+    <string name="share_done">완료</string>
+    <string name="share_discard">취소</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_send_here">
+        <item quantity="other">%d個のファイルをここに送信</item>
+    </plurals>
+    <plurals name="share_waiting">
+        <item quantity="other">共有された%d個のファイルが待機中です。コンピュータに接続して送信してください。</item>
+    </plurals>
+    <string name="share_sending">送信中…</string>
+    <string name="share_done">完了</string>
+    <string name="share_discard">破棄</string>
+</resources>

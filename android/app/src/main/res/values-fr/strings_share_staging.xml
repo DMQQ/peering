@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="share_connecting">
+        <item quantity="one">Connexion à %1$s pour envoyer %2$d fichier partagé…</item>
+        <item quantity="other">Connexion à %1$s pour envoyer %2$d fichiers partagés…</item>
+    </plurals>
+    <string name="share_preparing">Préparation…</string>
+    <string name="share_cancel">Annuler</string>
+    <string name="share_dismiss">Ignorer</string>
+    <string name="share_your_computer">Ordinateur</string>
+    <string name="share_nothing_ready">Rien de ce qui a été partagé n\'a pu être préparé pour l\'envoi.</string>
+    <string name="share_connect_failed">Impossible de joindre %1$s. Vos fichiers partagés sont toujours en attente.</string>
+    <string name="share_failed_unreadable">Impossible de lire %1$s. L\'app qui l\'a partagé a peut-être fermé l\'accès.</string>
+    <string name="share_failed_too_large">%1$s est trop volumineux pour être envoyé d\'ici (limite %2$s).</string>
+    <string name="share_failed_no_room">Il n\'y a pas assez d\'espace sur ce téléphone pour conserver %1$s pendant l\'envoi.</string>
+</resources>
