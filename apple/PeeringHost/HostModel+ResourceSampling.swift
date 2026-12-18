@@ -12,6 +12,7 @@ extension HostModel {
                 // Only the datagram lane needs this: a QUIC session says when its path changes (``noteDirectPath()``).
                 noteDirectPath()
                 coordinator?.checkHostLoad(hostLoadConditions())
+                coordinator?.checkApplicationWindows()
                 tick += 1
                 try? await Task.sleep(for: .seconds(1))
             }

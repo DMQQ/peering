@@ -23,6 +23,7 @@ final class VideoCoordinator: @unchecked Sendable {
 
     /// The source a client chose and the one capturing now. Read and changed under `lock`, only through its methods.
     var capture = CaptureRecord()
+    var applicationWindows = ApplicationWindowWatch()
     var currentAudioConfig: AudioStreamConfig?
     /// Counts for the log only, so a silent stream can say where it stopped.
     let audioProgress = OSAllocatedUnfairLock(initialState: AudioProgress())
