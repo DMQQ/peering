@@ -187,6 +187,7 @@ extension TerminalHubScreen {
         }
         .hidingTopScrollEdgeEffect()
         .scrollBounceBehavior(.basedOnSize)
+        .refreshable { await refresh(which) }
         // Room for the dock, which floats over the pages instead of shrinking them.
         .contentMargins(.bottom, 90, for: .scrollContent)
         .contentMargins(.top, barInset, for: .scrollContent)
@@ -194,6 +195,16 @@ extension TerminalHubScreen {
         .environment(\.animationsPaused, tab != which)
         .allowsHitTesting(tab == which)
         .accessibilityHidden(tab != which)
+    }
+
+    /// Asks the Mac for the page's list again. The answer arrives on its own, so the spinner is held a moment to be seen finishing.
+    private func refresh(_ which: HubTab) async {
+        switch which {
+        case .agents: model.refreshAgentSessions()
+        case .terminals: model.refreshTerminals()
+        case .files: break
+        }
+        try? await Task.sleep(for: .milliseconds(700))
     }
 
     /// The folder browser draws and scrolls its own list, so it is not wrapped in the pages' scroll view.

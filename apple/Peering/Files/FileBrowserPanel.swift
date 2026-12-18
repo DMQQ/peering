@@ -175,7 +175,11 @@ struct FileBrowserPanel: View {
                 }
             // The list alone slides, inside its own clip: the search field below stays where it is.
             content
-                .refreshable { onReload() }
+                .refreshable {
+                    onReload()
+                    // The listing arrives on its own, so the spinner is held a moment to be seen finishing.
+                    try? await Task.sleep(for: .milliseconds(700))
+                }
                 .background(ColorPalette.backdrop)
                 .offset(x: slide)
                 .opacity(slide == 0 ? 1 : 0.5)
