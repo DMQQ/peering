@@ -23,7 +23,7 @@ final class MacSession: Identifiable {
 
     /// Shared on purpose: a renderer is the expensive part, and one per session would run two hardware decoders.
     @ObservationIgnored let renderer: VideoRenderer
-
+    @ObservationIgnored private let lifetime = SessionLifetime()
     init(model: SessionModel, renderer: VideoRenderer) {
         self.model = model
         self.renderer = renderer
