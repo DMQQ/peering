@@ -18,6 +18,14 @@ extension SessionSurface {
         return descriptor.bundleIdentifier
     }
 
+    /// A second tap on the app already in view gives the whole screen back: a single app's window is hard to get out of otherwise. Says whether there was a screen to give.
+    @discardableResult
+    func showWholeScreen() -> Bool {
+        guard let display = model.catalog?.displays.first else { return false }
+        withAnimation(Motion.settle) { model.selectSource(display.source) }
+        return true
+    }
+
     var applicationDockDisplay: SpaceDisplay? {
         guard let info = model.catalog?.spaceInfo, SourcesPanel.showsDesktops(info) else { return nil }
         let shown = model.catalog?.all.first { $0.id == model.activeSourceID }?.source
@@ -92,9 +100,10 @@ extension SessionSurface {
         let windows = applicationWindows(of: descriptor)
 
         return Button {
-            // The picture is already this source: asking again is a stream torn down and built
-            // again for the same window, which the user pays for in black frames.
-            if descriptor.id != model.activeSourceID {
+            if isOnScreen, showWholeScreen() {
+                // Done by the call above.
+            } else if descriptor.id != model.activeSourceID {
+                // Only when it is not already the source: asking again is a stream torn down and built again for the same window, which the user pays for in black frames.
                 withAnimation(Motion.settle) { model.selectSource(descriptor) }
             }
             setApplicationDock(false)

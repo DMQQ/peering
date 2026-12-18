@@ -31,10 +31,7 @@ extension SessionSurface {
         let isOnScreen = activeApplicationBundleID == app.bundleIdentifier
         let isLaunching = model.isLaunching(app.bundleIdentifier)
         return Button {
-            // A second tap on the app already in view gives the whole screen back: a single app's window is hard to get out of otherwise.
-            if isOnScreen, let display = model.catalog?.displays.first {
-                withAnimation(Motion.settle) { model.selectSource(display.source) }
-            } else {
+            if !(isOnScreen && showWholeScreen()) {
                 model.openApplication(app.bundleIdentifier)
             }
         } label: {
