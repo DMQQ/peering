@@ -238,7 +238,7 @@ final class SessionModel {
             self?.frameArrived += 1
         }
         renderer.onNeedsKeyframe = { [weak self] in
-            self?.activeSession?.send(.requestKeyframe)
+            self?.requestKeyframeIfDrawing()
         }
         reloadPairedHostIDs()
         #if DEBUG

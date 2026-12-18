@@ -119,21 +119,41 @@ extension CapturePipeline {
         encoder?.shutdown()
     }
 
+    func takeEncodeTimings() -> EncodeTimings.Summary? {
+        lock.withLock { encoder }?.takeTimings()
+    }
+
     /// Forces the next frame to be a keyframe without waiting for the interval or tearing the session down.
     func requestKeyframe() {
-        let (encoder, source) = lock.withLock { () -> (VideoEncoder?, CaptureSource?) in
+        let decision = lock.withLock { () -> KeyframeThrottle.Decision in
             awaitsKeyframe = true
             keyframeWait.asked(at: .now)
-            return (self.encoder, self.source)
+            return keyframeThrottle.decide(at: .now)
         }
-        if let encoder {
-            encoder.requestKeyframe()
-        } else {
-            CaptureHostHooks.reportKeyframe(.noEncoder, source: source)
+        switch decision {
+        case .now:
+            askEncoderForKeyframe()
+        case .wait(let remaining):
+            Task { [weak self] in
+                try? await Task.sleep(for: remaining)
+                self?.lock.withLock { self?.keyframeThrottle.releaseHeld(at: .now) }
+                self?.askEncoderForKeyframe()
+            }
+        case .covered:
+            break
         }
         Task { [weak self] in
             try? await Task.sleep(for: KeyframeWait.nudgeAfter)
             self?.nudgeIfStillWaiting()
+        }
+    }
+
+    private func askEncoderForKeyframe() {
+        let (encoder, source) = lock.withLock { (self.encoder, self.source) }
+        if let encoder {
+            encoder.requestKeyframe()
+        } else {
+            CaptureHostHooks.reportKeyframe(.noEncoder, source: source)
         }
     }
 

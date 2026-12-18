@@ -175,3 +175,14 @@ extension SessionModel {
         backgroundTask = .invalid
     }
 }
+
+extension SessionModel {
+    /// A backgrounded app drops every frame and would ask again for each one, so the Mac would answer with a stream of keyframes. See ``KeyframeAskPolicy``.
+    func requestKeyframeIfDrawing() {
+        guard KeyframeAskPolicy.mayAsk(
+            appIsBackground: UIApplication.shared.applicationState == .background,
+            pictureInPictureIsActive: SessionPiP.shared.isActive
+        ) else { return }
+        activeSession?.send(.requestKeyframe)
+    }
+}

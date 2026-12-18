@@ -50,6 +50,8 @@ final class CapturePipeline: @unchecked Sendable {
     var awaitsKeyframe = false
     /// Guarded by ``lock``.
     var keyframeWait = KeyframeWait()
+    /// Under `lock`, like the wait: see ``KeyframeThrottle``.
+    var keyframeThrottle = KeyframeThrottle()
     /// Guarded by `lock`.
     var bitrateKeyframes = BitrateKeyframePolicy()
     /// Guarded by ``lock``.
