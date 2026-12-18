@@ -128,8 +128,7 @@ extension MacSession {
         comebackTask?.cancel()
         guard hasBeenReady, !userEndedDeliberately else { return }
         comebackTask = Task { [weak self] in
-            let deadline = ContinuousClock.now + .seconds(SessionModel.comebackWindow)
-            while ContinuousClock.now < deadline {
+            while self?.gaveUpAt?.isWithin(seconds: SessionModel.comebackWindow) == true {
                 try? await Task.sleep(for: SessionModel.comebackPollInterval)
                 guard !Task.isCancelled, let self, self.hasGivenUpResuming, !self.userEndedDeliberately else { return }
                 guard self.wire == nil, self.connectTask == nil,
@@ -157,7 +156,8 @@ extension MacSession {
         isComingBack = false
         // Running out is when the app stops behaving like a session coming back: this flag turns the remote screen over to the picker. The banner is not re-posted because `SessionAwareness` refuses a repeat of the phase it is in.
         hasGivenUpResuming = true
-        gaveUpAt = MonotonicStamp()
+        // Kept while the window it opened is still running: each failed comeback dial gives up again, and a fresh stamp each time made the polling endless.
+        if gaveUpAt?.isWithin(seconds: SessionModel.comebackWindow) != true { gaveUpAt = MonotonicStamp() }
         // A dial still in flight is ended here; it reports `.disconnected`, which the guard at the top of ``scheduleReconnect()`` stops from arming another rung.
         connectTask?.cancel()
         connectTask = nil

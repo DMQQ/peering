@@ -16,6 +16,16 @@ public enum SessionResume {
         }
     }
 
+    /// Whether a retry's session still counts the end as reported. Only a dial made after the ladder gave up keeps it: that dial just asks whether the Mac came back, and each failure of it gave up again and reported the end once more. A retry inside the ladder carries on the same session, whose next stretch ends afresh.
+    public static func endStaysReported(afterRetryOf givenUp: Bool, wasReported: Bool) -> Bool {
+        givenUp && wasReported
+    }
+
+    /// A dial that fails after the session's end was reported is a Mac that has not come back, which is the expected answer and not one more failure to count.
+    public static func reportsDialFailure(endAlreadyReported: Bool) -> Bool {
+        !endAlreadyReported
+    }
+
     public static func failureAction(hasBeenReady: Bool, reason: ClientSession.FailureReason? = nil) -> FailureAction {
         if let reason, isTerminal(reason) { return .stopAndShowFailure }
         return hasBeenReady ? .retrySilently : .stopAndShowFailure

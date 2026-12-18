@@ -88,11 +88,13 @@ extension SessionModel {
             session.mode = old.mode
             session.modeResolved = old.modeResolved
             session.reconnectAttempt = old.reconnectAttempt
+            // Not the flag, which the new object must not inherit (it is what tells a dial being put back from one given up on), but the moment, so a failed dial that gives up again cannot start the comeback window over.
+            session.gaveUpAt = old.gaveUpAt
             // And the clock the window is measured on: the run of attempts is one run however many objects it spans.
             session.reconnectingSince = old.reconnectingSince
 
             // Only a retry the app made: a manual connect starts the drop count, the tallies and the route list again.
-            if isResuming { session.telemetry = old.telemetry.carriedToRetry() }
+            if isResuming { session.telemetry = old.telemetry.carriedToRetry(afterGivingUp: old.hasGivenUpResuming) }
 
             // And which source was on screen: the Mac keeps capturing the same display across a client reconnect, so forgetting it would make `PictureIdentity` read a different picture and `RemoteScreen` reset zoom and pan.
             session.activeSourceID = old.activeSourceID

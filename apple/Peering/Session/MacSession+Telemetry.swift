@@ -27,9 +27,9 @@ struct SessionTelemetry {
     var hostBuild: HostBuild?
 
     /// For an automatic retry: the session continues, so its tallies do. The streak goes too, which is what lets the cap see consecutive drops.
-    func carriedToRetry() -> SessionTelemetry {
+    func carriedToRetry(afterGivingUp givenUp: Bool) -> SessionTelemetry {
         var next = self
-        next.endReported = false
+        next.endReported = SessionResume.endStaysReported(afterRetryOf: givenUp, wasReported: endReported)
         next.isStretchOpen = false
         return next
     }
@@ -68,6 +68,8 @@ extension MacSession {
         telemetry.routes.finish(.init(connectionPath), outcome: RouteAttemptLog.succeeded)
         telemetry.isStretchOpen = true
         telemetry.pendingEnd = nil
+        // A session that is up again will end afresh; the end a give-up reported belonged to the stretch before.
+        telemetry.endReported = false
         if hadBeenReady {
             telemetry.tally.noteReconnect()
             if let droppedAt = telemetry.droppedAt {

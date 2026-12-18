@@ -23,6 +23,7 @@ extension MacSession {
             model.isResuming = false
             // A session that is up again is a resume that arrived; without this the next drop would be the tail of the last one, with the shorter ladder already spent.
             hasGivenUpResuming = false
+            gaveUpAt = nil
         }
 
         // Read before the assignment: what is said about a transition is about where the session came from as well as where it landed.
@@ -37,7 +38,9 @@ extension MacSession {
 
         if phase == .ready { announceReady() }
         if case .failed(let message) = phase {
-            reportConnectFailure(appState: Analytics.name(of: UIApplication.shared.applicationState))
+            if SessionResume.reportsDialFailure(endAlreadyReported: telemetry.endReported) {
+                reportConnectFailure(appState: Analytics.name(of: UIApplication.shared.applicationState))
+            }
             videoStatus = hostPlatform.adapt(String(localized: "Stopped: \(HostWireText.localized(message))"))
         }
         if phase == .disconnected {
