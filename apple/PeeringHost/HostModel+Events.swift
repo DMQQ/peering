@@ -3,6 +3,7 @@ import ApplicationServices
 import Foundation
 import IOKit.pwr_mgt
 import Observation
+import PeeringKit
 import RemoteCore
 import WidgetKit
 import os
@@ -39,8 +40,12 @@ extension HostModel {
             beginSession(id: clientID, name: clientName)
             startScreenWatch()
             let input = self.input
+            let coordinator = self.coordinator
             textFocusWatcher.start(
                 transform: { input.transform },
+                viewedProcess: { [weak coordinator] in
+                    ViewedProcess.owning(coordinator?.liveSource, ownerOfWindow: WindowOwner.processID(ofWindow:))
+                },
                 // The lock screen's password field is not one to open the phone's keyboard for: the lock notice comes up to a poll later, and the phone's unlock sheet handles it.
                 onChange: { [weak server] focus in
                     server?.broadcastTextFocus(HostModel.isScreenLocked ? TextFocus(isEditable: false) : focus)

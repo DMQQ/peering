@@ -12,6 +12,7 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
     private var onChange: (@Sendable (TextFocus) -> Void)?
     private var onField: (@Sendable (FieldState) -> Void)?
     private var transform: (@Sendable () -> InputTransform?)?
+    private var viewedProcess: (@Sendable () -> pid_t?)?
     private var lastField: FieldState?
     /// Past this a field is a document, and sending it whole every time it changes is the wrong trade.
     private static let longestReadableText = 8000
@@ -34,6 +35,7 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
 
     func start(
         transform: @escaping @Sendable () -> InputTransform?,
+        viewedProcess: @escaping @Sendable () -> pid_t?,
         onChange: @escaping @Sendable (TextFocus) -> Void,
         onField: @escaping @Sendable (FieldState) -> Void
     ) {
@@ -41,6 +43,7 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             self.onChange = onChange
             self.onField = onField
             self.transform = transform
+            self.viewedProcess = viewedProcess
             lastField = nil
             guard timer == nil else { return }
             needsBaseline = true
@@ -133,7 +136,7 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
         )
         // An app too busy to answer has not lost focus: taken as none, it closed the phone's keyboard mid-sentence.
         if result == .cannotComplete { return }
-        let element = result == .success ? value.map { $0 as! AXUIElement } : nil
+        let element = result == .success ? value.map { $0 as! AXUIElement }.flatMap(inViewedApp) : nil
 
         if needsBaseline {
             needsBaseline = false
@@ -165,6 +168,13 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
         focusLog.debug("focus moved · \(role as? String ?? "no role", privacy: .public) · editable \(editable)")
         onChange?(TextFocus(isEditable: editable))
         if editable { pollField(element) }
+    }
+
+    /// Focus in another app than the one the phone shows counts as no focus: the caret there is not in the picture, and the keyboard would open for typing that lands elsewhere.
+    private func inViewedApp(_ element: AXUIElement) -> AXUIElement? {
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(element, &pid) == .success else { return element }
+        return ViewedProcess.admits(focusedProcess: pid, viewed: viewedProcess?()) ? element : nil
     }
 
     private func pollField(_ element: AXUIElement) {
