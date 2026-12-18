@@ -21,8 +21,10 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         public var lastAnswerAt: ContinuousClock.Instant?
         /// Pictures delivered so far, for judging whether one has arrived since the indicator went up; nil when that is not known.
         public var framesDelivered: Int?
+        /// The connecting sequence is up and already says the session is on its way back.
+        public var isCoveredBySequence: Bool
 
-        public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?, framesDelivered: Int? = nil) {
+        public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?, framesDelivered: Int? = nil, isCoveredBySequence: Bool = false) {
             self.isReady = isReady
             self.isStalled = isStalled
             self.isBeingPutBack = isBeingPutBack
@@ -31,11 +33,12 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
             self.overRelay = overRelay
             self.lastAnswerAt = lastAnswerAt
             self.framesDelivered = framesDelivered
+            self.isCoveredBySequence = isCoveredBySequence
         }
     }
 
-    /// Pongs come every second, so this is long enough to see the stall come back and short enough not to hold a working picture behind a card.
-    public static let healthyHold: Duration = .milliseconds(600)
+    /// Pongs come every second, so this is long enough to see the stall come back and short enough not to hold a working picture behind a card. Halved from 600 ms because the card was outlasting the recovery it announced.
+    public static let healthyHold: Duration = .milliseconds(300)
 
     /// How long a link that answers but shows no picture is waited on before the indicator comes down anyway: a still screen sends nothing until it is asked.
     public static let pictureWait: Duration = .seconds(4)
@@ -49,6 +52,11 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
 
     /// - Returns: when to call again to let the indicator come down, or nil when nothing is pending.
     public mutating func update(_ signals: Signals, now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
+        // The sequence is the reconnect's card. Left up behind it, the indicator outlived the sequence by its healthy hold and showed the card a second time over a link that had already recovered.
+        if signals.isCoveredBySequence {
+            clear()
+            return nil
+        }
         if signals.isBeingPutBack {
             raise(.redialling(attempt: signals.attempt, overRelay: signals.overRelay), signals: signals, now: now)
             return nil

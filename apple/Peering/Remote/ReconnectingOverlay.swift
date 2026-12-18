@@ -10,8 +10,8 @@ struct ReconnectingOverlay<Card: View>: View {
 
     /// A stage that clears sooner than this is never shown: it is a hiccup the link absorbed, not a reconnect.
     private static var showAfter: Duration { .milliseconds(450) }
-    private static var finishHold: Duration { .milliseconds(1100) }
-    private static var fadeDuration: TimeInterval { 0.45 }
+    private static var finishHold: Duration { .milliseconds(550) }
+    private static var fadeDuration: TimeInterval { 0.225 }
     private static var fadeIn: Animation { .timingCurve(0.22, 1, 0.36, 1, duration: 0.6) }
     private static var fadeOut: Animation { .easeInOut(duration: fadeDuration) }
 

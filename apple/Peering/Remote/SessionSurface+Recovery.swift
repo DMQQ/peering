@@ -13,7 +13,8 @@ extension SessionSurface {
             attempt: model.reconnectAttempt,
             overRelay: session?.connectionPath.map { $0 != .lan },
             lastAnswerAt: session?.lastControlAnswerAt,
-            framesDelivered: model.frameArrived
+            framesDelivered: model.frameArrived,
+            isCoveredBySequence: showsConnectingSequence
         )
     }
 

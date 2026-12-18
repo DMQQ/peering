@@ -9,8 +9,27 @@ struct LinkRecoveryIndicatorTests {
 
     private func at(_ seconds: Double) -> ContinuousClock.Instant { start + .milliseconds(Int(seconds * 1000)) }
 
-    private func signals(ready: Bool = true, stalled: Bool = false, putBack: Bool = false, canMove: Bool = false, attempt: Int = 0, overRelay: Bool? = nil, answeredAt: Double? = nil, frames: Int? = nil) -> LinkRecoveryIndicator.Signals {
-        LinkRecoveryIndicator.Signals(isReady: ready, isStalled: stalled, isBeingPutBack: putBack, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: answeredAt.map(at), framesDelivered: frames)
+    private func signals(ready: Bool = true, stalled: Bool = false, putBack: Bool = false, canMove: Bool = false, attempt: Int = 0, overRelay: Bool? = nil, answeredAt: Double? = nil, frames: Int? = nil, covered: Bool = false) -> LinkRecoveryIndicator.Signals {
+        LinkRecoveryIndicator.Signals(isReady: ready, isStalled: stalled, isBeingPutBack: putBack, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: answeredAt.map(at), framesDelivered: frames, isCoveredBySequence: covered)
+    }
+
+    @Test("a redial the connecting sequence covered does not come back as a card once the sequence ends")
+    func aCoveredRedialLeavesNothingBehind() {
+        var indicator = LinkRecoveryIndicator()
+        _ = indicator.update(signals(ready: false, putBack: true, covered: true), now: at(0))
+        #expect(indicator.stage == nil)
+        _ = indicator.update(signals(answeredAt: 0.9, covered: true), now: at(1))
+        #expect(indicator.stage == nil)
+        _ = indicator.update(signals(answeredAt: 0.9), now: at(1.1))
+        #expect(indicator.stage == nil)
+    }
+
+    @Test("a stall after the sequence has ended still raises the indicator")
+    func aStallAfterTheSequenceStillShows() {
+        var indicator = LinkRecoveryIndicator()
+        _ = indicator.update(signals(covered: true), now: at(0))
+        _ = indicator.update(signals(stalled: true, answeredAt: 0), now: at(2))
+        #expect(indicator.stage == .waitingForMac)
     }
 
     @Test("a healthy session shows nothing")
@@ -73,9 +92,9 @@ struct LinkRecoveryIndicatorTests {
         var indicator = LinkRecoveryIndicator()
         _ = indicator.update(signals(stalled: true), now: at(1))
         let recheck = indicator.update(signals(answeredAt: 2), now: at(2))
-        #expect(recheck == at(2.6))
+        #expect(recheck == at(2.3))
         #expect(indicator.stage != nil)
-        #expect(indicator.update(signals(answeredAt: 2), now: at(2.6)) == nil)
+        #expect(indicator.update(signals(answeredAt: 2), now: at(2.3)) == nil)
         #expect(indicator.stage == nil)
     }
 
@@ -86,7 +105,7 @@ struct LinkRecoveryIndicatorTests {
         _ = indicator.update(signals(answeredAt: 2), now: at(2))
         _ = indicator.update(signals(stalled: true, answeredAt: 2), now: at(2.3))
         let recheck = indicator.update(signals(answeredAt: 3), now: at(3))
-        #expect(recheck == at(3.6))
+        #expect(recheck == at(3.3))
     }
 
     @Test("a session that ended for good takes the indicator down for the failure screen")
