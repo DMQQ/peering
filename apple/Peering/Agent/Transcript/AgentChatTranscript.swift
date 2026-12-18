@@ -19,6 +19,8 @@ struct AgentChatTranscript: View {
     @State private var present: Set<UUID>?
     /// The Working row was tapped away; it stays away until the turn ends.
     @State private var hidesWorking = false
+    @State private var window = TranscriptWindow()
+    @State private var viewHeight: CGFloat = 0
     /// Only the newest reply, and only if it arrived while this screen was open.
     private func streams(_ item: AgentTranscriptItem) -> Bool {
         guard session.transcript.state == .working, let present, case .reply(let id, _) = item, !present.contains(id) else { return false }
@@ -47,16 +49,23 @@ struct AgentChatTranscript: View {
                 transcript: session.transcript,
                 queued: queued,
                 failure: session.failure,
-                showsWorking: !hidesWorking
+                showsWorking: !hidesWorking,
+                hidingOldest: window.hidden(of: session.transcript.items.count)
             ),
             isFollowing: $stickToBottom,
             alwaysFollow: \.isUserPrompt,
-            style: Self.followStyle
-        ) { entry in
-            row(entry)
-        }
+            style: Self.followStyle,
+            row: { entry in row(entry) },
+            onReachTop: window.hidden(of: session.transcript.items.count) > 0 ? { window.revealOlder(total: session.transcript.items.count) } : nil
+        )
         .id(session.id)
         .scrollDismissesKeyboard(.interactively)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            // Once: a rotation or a keyboard must not move where the window starts under a reader.
+            guard viewHeight == 0, height > 0 else { return }
+            viewHeight = height
+            window.fit(screenHeight: height, total: session.transcript.items.count)
+        }
         .onAppear {
             present = Set(session.transcript.items.map(\.id))
         }
@@ -65,6 +74,8 @@ struct AgentChatTranscript: View {
         }
         .onChange(of: session.id) { _, _ in
             hidesWorking = false
+            window = TranscriptWindow()
+            if viewHeight > 0 { window.fit(screenHeight: viewHeight, total: session.transcript.items.count) }
             present = Set(session.transcript.items.map(\.id))
             stickToBottom = true
         }

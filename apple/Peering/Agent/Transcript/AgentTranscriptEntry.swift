@@ -34,10 +34,12 @@ enum AgentTranscriptEntry: Identifiable {
         transcript: AgentTranscript,
         queued: [String],
         failure: String?,
-        showsWorking: Bool = true
+        showsWorking: Bool = true,
+        hidingOldest hidden: Int = 0
     ) -> [AgentTranscriptEntry] {
-        var entries: [AgentTranscriptEntry] = transcript.truncatedAtFront ? [.truncated] : []
-        entries += transcript.items.map(AgentTranscriptEntry.item)
+        // The note about the missing start belongs above the first row, which is not on screen while older rows are held back.
+        var entries: [AgentTranscriptEntry] = transcript.truncatedAtFront && hidden == 0 ? [.truncated] : []
+        entries += transcript.items.dropFirst(hidden).map(AgentTranscriptEntry.item)
         entries += queued.enumerated().map { .queued(offset: $0.offset, text: $0.element, total: queued.count) }
         if transcript.state == .working, showsWorking { entries.append(.thinking) }
         if let failure { entries.append(.failure(failure)) }
