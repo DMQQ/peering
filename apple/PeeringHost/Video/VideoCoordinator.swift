@@ -206,6 +206,7 @@ final class VideoCoordinator: @unchecked Sendable {
     var rateGovernor: QuicRateGovernor?
     var governedLink: ObjectIdentifier?
     var rateTimer: DispatchSourceTimer?
+    let hostLoad = HostLoadMonitor()
 
     var statistics: CapturePipeline.Statistics { pipeline.statistics }
     var streamStatistics: VideoStreamer.Stats { streamer.stats }

@@ -1,6 +1,7 @@
 import CoreMedia
 import CoreVideo
 import Foundation
+import PeeringKit
 import RemoteCore
 import VideoToolbox
 import os
@@ -18,6 +19,7 @@ final class VideoEncoder: @unchecked Sendable {
     private var encodedCount = 0
     private var droppedCount = 0
     private var sessionFailed = false
+    private var timings = EncodeTimings()
     private var _onFrame: (@Sendable (EncodedFrame) -> Void)?
     private var _onFailure: (@Sendable (CaptureError) -> Void)?
 
@@ -44,6 +46,9 @@ final class VideoEncoder: @unchecked Sendable {
         let dropped: Int
         let awaitingKeyframe: Bool
     }
+
+    /// Read once a second by the host's load check; see ``EncodeLoadGovernor``.
+    func takeTimings() -> EncodeTimings.Summary? { lock.withLock { timings.drain() } }
 
     var statistics: Statistics {
         lock.withLock {
@@ -168,6 +173,7 @@ final class VideoEncoder: @unchecked Sendable {
         // asynchronous callback would also retain the pixel buffer after it has been submitted.
         let geometry = frame.geometry
         var infoFlags = VTEncodeInfoFlags()
+        let submitted = ContinuousClock.now
 
 // Imported into Swift as `VTCompressionSessionEncodeFrame`, not by its C name
 // `VTCompressionSessionEncodeFrameWithOutputHandler`.
@@ -183,7 +189,8 @@ final class VideoEncoder: @unchecked Sendable {
                 status: status,
                 flags: flags,
                 sampleBuffer: sampleBuffer,
-                geometry: geometry
+                geometry: geometry,
+                submitted: submitted
             )
         }
 
@@ -245,7 +252,8 @@ final class VideoEncoder: @unchecked Sendable {
         status: OSStatus,
         flags: VTEncodeInfoFlags,
         sampleBuffer: CMSampleBuffer?,
-        geometry: FrameGeometry
+        geometry: FrameGeometry,
+        submitted: ContinuousClock.Instant
     ) {
 // A drop is reported here with a NULL sample buffer: the encoder was handed frames faster than it could encode, so the picture will stutter.
         if flags.contains(.frameDropped) {
@@ -274,8 +282,10 @@ final class VideoEncoder: @unchecked Sendable {
             codec: codec,
             geometry: geometry
         ) else { return }
+        let took = ContinuousClock.now - submitted
         let consumer = lock.withLock { () -> (@Sendable (EncodedFrame) -> Void)? in
             encodedCount += 1
+            timings.record(milliseconds: Double(took.components.attoseconds) / 1e15 + Double(took.components.seconds) * 1000)
             return _onFrame
         }
 // Outside the lock: a consumer must not be able to block the encoder thread.

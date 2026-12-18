@@ -58,7 +58,7 @@ extension VideoCoordinator {
     /// Both knobs from one place, because the frame ceiling follows the rate that is actually in force, including the control channel's cap.
     func applyStreamShape() {
         let bitrateKbps = effectiveBitrateKbps
-        let asked = lock.withLock { requestedFramesPerSecond }
+        let asked = HostLoadPolicy.tighter(lock.withLock { requestedFramesPerSecond }, hostLoad.framesPerSecondCap)
         let ceiling = StreamShaping.framesPerSecondCeiling(bitrateKbps: bitrateKbps)
         pipeline.setFrameRateLimit(ceiling.map { min($0, asked ?? $0) } ?? asked)
         pipeline.setBitrate(bitrateKbps * 1000)
@@ -131,7 +131,7 @@ extension VideoCoordinator {
         requestedBitrateKbps = 0
         requestedFramesPerSecond = nil
         // Only takes leaf locks and enqueues, so nothing calls back into the coordinator.
-        pipeline.setFrameRateLimit(nil)
+        pipeline.setFrameRateLimit(hostLoad.framesPerSecondCap)
     }
 
     /// The client's choice, with the control channel's ceiling on top.

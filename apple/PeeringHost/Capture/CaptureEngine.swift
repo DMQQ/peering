@@ -13,7 +13,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
     private let lock = NSLock()
 
 /// The capture queue, the only thread touching the encoder. Serial: VideoToolbox needs increasing presentation timestamps.
-    private let queue = DispatchQueue(label: "pl.dmq.peering.capture", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "pl.dmq.peering.capture", qos: .userInteractive)
 
     private var stream: SCStream?
     private var deliveredCount = 0
