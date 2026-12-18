@@ -185,6 +185,9 @@ extension HostModel {
             watchTerminals(server: server, registration: registration)
             terminalHooks.attach(
                 tokens: { [weak server] in server?.allPushTokens() ?? [] },
+                decisionsOnly: { token in
+                    PushTokenStore.shared.clientID(forToken: token).map(AgentAlertPreferences.shared.decisionsOnly(for:)) ?? false
+                },
                 push: { [weak registration] token, title, body, action in
                     registration?.notifyDevice(token: token, title: title, body: body, action: action)
                 }

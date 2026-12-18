@@ -13,6 +13,8 @@ public final class ClaudeHookBroker: @unchecked Sendable {
     public static let holdSeconds = ClaudeHookSettings.permissionTimeoutSeconds - 10
 
     private let tokens: @Sendable () -> [String]
+    /// Whether the phone behind a token asked for "Notify me only for decisions".
+    private let decisionsOnly: @Sendable (String) -> Bool
     private let push: Push
     private let schedule: Schedule
     private let words: AgentNotificationWords
@@ -23,6 +25,7 @@ public final class ClaudeHookBroker: @unchecked Sendable {
 
     public init(
         tokens: @escaping @Sendable () -> [String],
+        decisionsOnly: @escaping @Sendable (String) -> Bool = { _ in false },
         push: @escaping Push,
         schedule: @escaping Schedule = { seconds, work in
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + .seconds(seconds), execute: work)
@@ -31,6 +34,7 @@ public final class ClaudeHookBroker: @unchecked Sendable {
     ) {
         self.words = words
         self.tokens = tokens
+        self.decisionsOnly = decisionsOnly
         self.push = push
         self.schedule = schedule
     }
@@ -52,7 +56,9 @@ public final class ClaudeHookBroker: @unchecked Sendable {
                     agentName: title(for: event), ok: true, stopped: false,
                     lastReply: event.lastAssistantMessage?.trimmingCharacters(in: .whitespacesAndNewlines), words: words
                 )
-                for token in devices { push(token, text.title, text.body, nil) }
+                for token in devices where AgentAlertPolicy.allows(.finished, decisionsOnly: decisionsOnly(token)) {
+                    push(token, text.title, text.body, nil)
+                }
             }
             reply(nil)
         case .other:

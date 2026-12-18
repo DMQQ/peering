@@ -22,8 +22,12 @@ final class TerminalHookController {
         return { broker.resolve(approvalID: $0, decision: $1) }
     }
 
-    func attach(tokens: @escaping @Sendable () -> [String], push: @escaping ClaudeHookBroker.Push) {
-        broker = ClaudeHookBroker(tokens: tokens, push: push, words: .localized)
+    func attach(
+        tokens: @escaping @Sendable () -> [String],
+        decisionsOnly: @escaping @Sendable (String) -> Bool,
+        push: @escaping ClaudeHookBroker.Push
+    ) {
+        broker = ClaudeHookBroker(tokens: tokens, decisionsOnly: decisionsOnly, push: push, words: .localized)
         listenIfInstalled()
     }
 

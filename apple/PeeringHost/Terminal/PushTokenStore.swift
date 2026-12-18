@@ -27,6 +27,11 @@ final class PushTokenStore: @unchecked Sendable {
         lock.withLock { book.token(for: clientID) }
     }
 
+    /// The phone a token belongs to, for a push site that holds only the token.
+    func clientID(forToken token: String) -> String? {
+        lock.withLock { book.allTokens.first { $0.value == token }?.key }
+    }
+
     /// Every stored token, pushable or not.
     func tokensByClient() -> [String: String] {
         lock.withLock { book.allTokens }
