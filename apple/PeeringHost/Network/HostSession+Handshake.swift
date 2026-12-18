@@ -6,6 +6,13 @@ import RemoteCore
 import Security
 import os
 
+extension HostSession.SessionError {
+    var isDeviceRefusal: Bool {
+        if case .anotherDeviceConnected = self { return true }
+        return false
+    }
+}
+
 extension HostSession {
     func handle(_ frame: Frame) {
         // Stamped for every frame: liveness is "anything at all arrived".
@@ -13,7 +20,10 @@ extension HostSession {
         do {
             try route(frame)
         } catch {
-            Analytics.failed(error, in: .network, context: ["operation": "route client frame"])
+            // A second phone turned away is the one-device policy working. The phone's own `connect_failed` already counts it, and tracking it here made a defect of a refusal.
+            if (error as? SessionError)?.isDeviceRefusal != true {
+                Analytics.failed(error, in: .network, context: ["operation": "route client frame"])
+            }
             fail(error)
         }
     }
