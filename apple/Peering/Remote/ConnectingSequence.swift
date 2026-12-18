@@ -88,14 +88,10 @@ struct ConnectingSequence: View {
 
     @ViewBuilder
     private func screenMark(loaderSize: CGFloat?) -> some View {
-        if isFinishing {
-            ConnectedMark()
-        } else if notice?.isFailure == true {
+        if notice?.isFailure == true, !isFinishing {
             ConnectingFailureMark()
-        } else if let loaderSize {
-            MacLoader(size: loaderSize)
         } else {
-            MacLoader()
+            ConnectProgressMark(stage: reached, isComplete: isFinishing, diameter: (loaderSize ?? 34) + 14)
         }
     }
 
@@ -153,8 +149,9 @@ struct ConnectingSequence: View {
     private func finishIfArrived() async {
         guard reached >= 3, !isFinishing else { return }
         isFinishing = true
-        withAnimation(.easeOut(duration: 0.12)) { flash = 0.35 }
-        withAnimation(.easeOut(duration: 0.5).delay(0.12)) { flash = 0 }
+        // After the ring has closed and the check has begun, so the light lands on the finished mark.
+        withAnimation(.easeOut(duration: 0.1).delay(0.3)) { flash = 0.35 }
+        withAnimation(.easeOut(duration: 0.35).delay(0.4)) { flash = 0 }
         try? await Task.sleep(for: .seconds(Self.longestFinish))
         guard !Task.isCancelled else { return }
         finished()
@@ -170,41 +167,5 @@ struct ConnectingNotice: Equatable {
 
     static func == (lhs: ConnectingNotice, rhs: ConnectingNotice) -> Bool {
         lhs.text == rhs.text && lhs.isFailure == rhs.isFailure
-    }
-}
-
-/// A check drawn in one stroke inside a ring that pops in, for the moment the session is up.
-private struct ConnectedMark: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drawn: CGFloat = 0
-    @State private var popped = false
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(ColorPalette.accent)
-            CheckShape()
-                .trim(from: 0, to: drawn)
-                .stroke(.white, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
-                .padding(15)
-        }
-        .frame(width: 52, height: 52)
-        .scaleEffect(popped ? 1 : 0.4)
-        .opacity(popped ? 1 : 0)
-        .onAppear {
-            if reduceMotion { popped = true; drawn = 1; return }
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { popped = true }
-            withAnimation(.easeOut(duration: 0.3).delay(0.12)) { drawn = 1 }
-        }
-    }
-}
-
-private nonisolated struct CheckShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY + rect.height * 0.05))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.36, y: rect.maxY - rect.height * 0.12))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.12))
-        return path
     }
 }
