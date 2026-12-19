@@ -11,18 +11,18 @@ final class MenuBarController: NSObject {
 
     init(model: HostModel, updater: Updater) {
         super.init()
-        configureButton(model: model)
+        configureButton(model: model, updater: updater)
         configurePopover(model: model, updater: updater)
     }
 
-    private func configureButton(model: HostModel) {
+    private func configureButton(model: HostModel, updater: Updater) {
         statusItem.autosaveName = "pl.dmq.peering.host.statusItem"
         guard let button = statusItem.button else { return }
         button.target = self
         button.action = #selector(toggle)
         button.setAccessibilityLabel(String(localized: "Peering"))
 
-        let label = PassthroughHostingView(rootView: MenuBarStatusLabel().environment(model))
+        let label = PassthroughHostingView(rootView: MenuBarStatusLabel().environment(model).environment(updater))
         label.translatesAutoresizingMaskIntoConstraints = false
         button.addSubview(label)
         NSLayoutConstraint.activate([
@@ -84,9 +84,10 @@ final class MenuBarController: NSObject {
 /// Reads the state in its own body: an `@Observable` read there is what invalidates the label.
 private struct MenuBarStatusLabel: View {
     @Environment(HostModel.self) private var model
+    @Environment(Updater.self) private var updater
 
     var body: some View {
-        HostMenuBarLabel(state: model.menuBarState)
+        HostMenuBarLabel(state: model.menuBarState, hasUpdate: updater.availableVersion != nil)
     }
 }
 

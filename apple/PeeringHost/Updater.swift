@@ -20,6 +20,14 @@ final class Updater {
 
     private var installNow: (() -> Void)?
 
+    /// Asked to show the menu bar popover, from a tap on the notification.
+    var revealMenuBar: (() -> Void)? {
+        get { notifier.reveal }
+        set { notifier.reveal = newValue }
+    }
+
+    @ObservationIgnored private let notifier = UpdateNotifier()
+
     @ObservationIgnored private let controller: SPUStandardUpdaterController
     @ObservationIgnored private let delegate = Delegate()
     @ObservationIgnored private var observation: NSKeyValueObservation?
@@ -42,8 +50,16 @@ final class Updater {
             }
         }
 
-        delegate.onFound = { [weak self] version in self?.availableVersion = version }
-        delegate.onReady = { [weak self] install in self?.installNow = install }
+        notifier.restart = { [weak self] in self?.install() }
+        delegate.onFound = { [weak self] version in
+            self?.availableVersion = version
+            self?.remind()
+        }
+        delegate.onReady = { [weak self] install in
+            self?.installNow = install
+            Analytics.track(.updateReady)
+            self?.remind()
+        }
         controller.updater.checkForUpdatesInBackground()
     }
 
@@ -79,6 +95,12 @@ final class Updater {
             }
             return true
         }
+    }
+
+    /// Only once the update is downloaded: the notification's action is a restart, which needs one.
+    private func remind() {
+        guard readyToInstall, let version = availableVersion else { return }
+        Task { await notifier.remindIfDue(version: version) }
     }
 
     func check() {

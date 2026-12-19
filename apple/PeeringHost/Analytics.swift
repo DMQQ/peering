@@ -37,6 +37,7 @@ enum Analytics {
         case clientDisconnected = "host_client_disconnected"
         case updateChecked = "host_update_checked"
         case updateInstalled = "host_update_installed"
+        case updateReady = "host_update_ready"
         case leftoverSessionEnded = "host_leftover_session_ended"
     }
 

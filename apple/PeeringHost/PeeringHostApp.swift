@@ -26,6 +26,7 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
         )
         let menuBar = MenuBarController(model: model, updater: updater)
         self.menuBar = menuBar
+        updater.revealMenuBar = { [weak menuBar] in menuBar?.reveal() }
         let service = FileSendService { [weak menuBar, model] urls in
             menuBar?.reveal()
             Task { await model.sendToPhone(urls, via: .service) }
