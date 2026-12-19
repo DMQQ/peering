@@ -17,6 +17,11 @@ public struct PendingLaunches: Sendable, Equatable {
         return now.timeIntervalSince(began) < Self.timeout
     }
 
+    /// Whether any app is still being waited for.
+    public func hasPending(at now: Date) -> Bool {
+        started.values.contains { now.timeIntervalSince($0) < Self.timeout }
+    }
+
     /// Forgets what has timed out. Changing the value is also what makes a view that shows a spinner look again.
     public mutating func prune(at now: Date) {
         started = started.filter { now.timeIntervalSince($0.value) < Self.timeout }

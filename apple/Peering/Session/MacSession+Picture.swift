@@ -108,4 +108,15 @@ extension MacSession {
             source: askedMosaicLayout.map { CaptureSource.mosaic($0) }
         )
     }
+
+    /// The Mac switches to an app by itself after a launch, so the choice is recorded here. See ``LaunchedSourceAdoption``.
+    func adoptSourceAfterLaunch(_ config: VideoStreamConfig) {
+        guard LaunchedSourceAdoption.adopts(
+            configSourceID: config.sourceID,
+            activeSourceID: activeSourceID,
+            launchPending: PendingLaunchBoard.shared.launches.hasPending(at: .now)
+        ) else { return }
+        if ViewResetRule.sourceChangeResets(from: activeSourceID, to: config.sourceID) { model.viewResetRequests += 1 }
+        activeSourceID = config.sourceID
+    }
 }

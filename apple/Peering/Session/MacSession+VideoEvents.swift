@@ -16,6 +16,7 @@ extension MacSession {
             hasHadPicture = true
             // Published, not acted on: the zoom and pan that answer to it live in the screen, and ``PictureIdentity`` is all it needs. A config describing the stream it already described leaves it equal.
             picture = pictureIdentity(of: config)
+            adoptSourceAfterLaunch(config)
             // The renderer gets the source identity atomically with the config on its serial queue; setting it here raced the first frame.
             // Record the arrangement the picture is of here, because a config is the Mac answering the ask and the moment picture and this end's idea of it agree again. Not animated: borders travelling over a picture that has already changed read as rectangles shuffling on their own.
             // Recorded only when the config's canvas matches the ask as it was made (``MacSession/askedMosaicLayout``), not the one this end would build now: ``mosaicLayout`` is rebuilt from the live screen and catalogue, so recording it stored arrangements the Mac never built and overlays were mapped through a canvas that was not on screen. A picture that does not match leaves the record alone.
