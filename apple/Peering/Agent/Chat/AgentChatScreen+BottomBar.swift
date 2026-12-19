@@ -28,6 +28,12 @@ extension AgentChatScreen {
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            if let quote = quotes[session.id] {
+                AgentQuoteCard(text: quote) { withAnimation(Motion.settle) { quotes[session.id] = nil } }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             // Hints take the place of the chips, which they cover rather than sit above.
             if isReadOnly(session) {
                 pausedBar(session)

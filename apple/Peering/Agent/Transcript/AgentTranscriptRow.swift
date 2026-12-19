@@ -24,14 +24,16 @@ struct AgentTranscriptRow: View {
         switch item {
         case .user(let id, let text):
             let (files, rest) = AgentMentions.split(text)
+            let (quote, said) = AgentCitation.split(files.isEmpty ? text : rest)
             HStack {
                 Spacer(minLength: 40)
                 VStack(alignment: .trailing, spacing: 6) {
                     ForEach(files, id: \.self) { path in
                         AgentFileChip(name: (path as NSString).lastPathComponent, symbol: AgentFileGlyph.symbol(for: path))
                     }
-                    if !rest.isEmpty || files.isEmpty {
-                        AgentPlainText(text: files.isEmpty ? text : rest)
+                    if let quote { AgentQuoteCard(text: quote) }
+                    if !said.isEmpty || (files.isEmpty && quote == nil) {
+                        AgentPlainText(text: said)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
                             // The one blue, by request: a faint white bubble was barely visible on the backdrop.

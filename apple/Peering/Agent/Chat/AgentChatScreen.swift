@@ -19,6 +19,7 @@ struct AgentChatScreen: View {
     @Environment(\.watchOnMac) var watchOnMac
 
     @State var drafts: [UUID: String] = [:]
+    @State var quotes: [UUID: String] = [:]
     @State var dictation = VoiceDictation()
     @State var expansion = ExpansionMemory()
     @State var pendingClose: RemoteAgentSession?
@@ -228,7 +229,7 @@ struct AgentChatScreen: View {
                         stickToBottom = true
                         model.sendAgentPrompt(text, to: session.id)
                     },
-                    cite: { drafts[session.id] = AgentCitation.append($0, to: drafts[session.id] ?? "") },
+                    cite: { quote($0, in: session) },
                     review: { answering = $0 },
                     openSubagent: { openedSubagent = AgentSubagentSelection(id: $0) }
                 )

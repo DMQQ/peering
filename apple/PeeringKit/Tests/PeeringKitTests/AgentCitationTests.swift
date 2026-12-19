@@ -3,25 +3,44 @@ import Testing
 @testable import PeeringKit
 
 struct AgentCitationTests {
-    @Test func quotesEachLineAndLeavesRoomToAnswer() {
-        #expect(AgentCitation.append("one\ntwo", to: "") == "> one\n> two\n\n")
-    }
-
-    @Test func keepsWhatWasAlreadyTyped() {
-        #expect(AgentCitation.append("one", to: "why?") == "why?\n\n> one\n\n")
-    }
-
     @Test func blankLinesInsideStayPartOfTheQuote() {
-        #expect(AgentCitation.append("a\n\nb", to: "") == "> a\n>\n> b\n\n")
+        #expect(AgentCitation.message(quote: "a\n\nb", reply: "x") == "> a\n>\n> b\n\nx")
     }
 
-    @Test func emptyPassageChangesNothing() {
-        #expect(AgentCitation.append("  \n", to: "draft") == "draft")
+    @Test func aLongPassageIsClipped() {
+        let clipped = AgentCitation.clipped(String(repeating: "x", count: 5_000))
+        #expect(clipped.count < 1_300)
+        #expect(clipped.hasSuffix("…"))
     }
 
-    @Test func longPassageIsClipped() {
-        let quoted = AgentCitation.append(String(repeating: "x", count: 5_000), to: "")
-        #expect(quoted.count < 1_300)
-        #expect(quoted.hasSuffix("…\n\n"))
+    @Test func aMessageCarriesTheQuoteAboveTheReply() {
+        #expect(AgentCitation.message(quote: "one\ntwo", reply: "why?") == "> one\n> two\n\nwhy?")
+    }
+
+    @Test func aMessageWithoutAPassageIsJustTheReply() {
+        #expect(AgentCitation.message(quote: "  ", reply: "why?") == "why?")
+    }
+
+    @Test func aMessageSplitsBackIntoQuoteAndReply() {
+        let split = AgentCitation.split(AgentCitation.message(quote: "a\n\nb", reply: "why?"))
+        #expect(split.quote == "a\n\nb")
+        #expect(split.body == "why?")
+    }
+
+    @Test func aQuoteAtTheFootFromAnEarlierVersionIsFoundToo() {
+        let split = AgentCitation.split("why?\n\n> one\n> two\n\n")
+        #expect(split.quote == "one\ntwo")
+        #expect(split.body == "why?")
+    }
+
+    @Test func aPlainMessageHasNoQuote() {
+        let split = AgentCitation.split("a > b is true")
+        #expect(split.quote == nil)
+        #expect(split.body == "a > b is true")
+    }
+
+    @Test func aQuoteInTheMiddleIsLeftAlone() {
+        let text = "before\n> middle\nafter"
+        #expect(AgentCitation.split(text).quote == nil)
     }
 }

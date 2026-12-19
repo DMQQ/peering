@@ -49,6 +49,12 @@ extension AgentChatScreen {
         drafts[id] = current + DictationText.insertion(after: current, spoken: spoken)
     }
 
+    /// A cited passage waits above the message box as a card, and joins the message only when it is sent.
+    func quote(_ passage: String, in session: RemoteAgentSession) {
+        withAnimation(Motion.settle) { quotes[session.id] = AgentCitation.clipped(passage) }
+        composerFocused = true
+    }
+
     func send(_ session: RemoteAgentSession) {
         // Typed out in full and sent: the app answers its own commands instead of handing them to the CLI.
         if let typed = AgentSlash.query(drafts[session.id] ?? ""),
@@ -57,10 +63,11 @@ extension AgentChatScreen {
             return
         }
         let text = AgentDraft.prompt(
-            draft: drafts[session.id] ?? "",
+            draft: quotes[session.id].map { AgentCitation.message(quote: $0, reply: drafts[session.id] ?? "") } ?? drafts[session.id] ?? "",
             attachedPaths: (attached[session.id] ?? []).filter { $0.failure == nil }.map(\.path)
         )
         drafts[session.id] = ""
+        quotes[session.id] = nil
         withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { attached[session.id] = nil }
         stickToBottom = true
         model.sendAgentPrompt(text, to: session.id)
