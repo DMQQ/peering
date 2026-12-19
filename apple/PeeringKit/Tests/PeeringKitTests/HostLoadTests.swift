@@ -27,10 +27,16 @@ struct HostLoadTests {
         #expect(HostLoadPolicy.tighter(nil, nil) == nil)
     }
 
+    @Test func anEncoderThatIsMerelyDeepIsNotStrained() {
+        var governor = EncodeLoadGovernor()
+        for _ in 0..<10 { #expect(governor.observe(averageEncodeMilliseconds: 12, framesPerSecond: 120) == nil) }
+        #expect(governor.framesPerSecondCap == nil)
+    }
+
     @Test func oneSlowSecondDoesNotStepDownButTwoDo() {
         var governor = EncodeLoadGovernor()
-        #expect(governor.observe(averageEncodeMilliseconds: 15, framesPerSecond: 60) == nil)
-        #expect(governor.observe(averageEncodeMilliseconds: 15, framesPerSecond: 60) == .some(45))
+        #expect(governor.observe(averageEncodeMilliseconds: 30, framesPerSecond: 60) == nil)
+        #expect(governor.observe(averageEncodeMilliseconds: 30, framesPerSecond: 60) == .some(45))
         #expect(governor.framesPerSecondCap == 45)
     }
 
@@ -39,15 +45,15 @@ struct HostLoadTests {
         var caps: [Int] = []
         for _ in 0..<12 {
             let rate = governor.framesPerSecondCap ?? 60
-            if let change = governor.observe(averageEncodeMilliseconds: 1000 / Double(rate), framesPerSecond: rate), let cap = change { caps.append(cap) }
+            if let change = governor.observe(averageEncodeMilliseconds: EncodeLoadGovernor.budgetMilliseconds(framesPerSecond: rate), framesPerSecond: rate), let cap = change { caps.append(cap) }
         }
         #expect(caps == [45, 30, 24])
     }
 
     @Test func aCalmSpellStepsBackUpAndClearsTheCapAtTheTop() {
         var governor = EncodeLoadGovernor()
-        _ = governor.observe(averageEncodeMilliseconds: 15, framesPerSecond: 60)
-        _ = governor.observe(averageEncodeMilliseconds: 15, framesPerSecond: 60)
+        _ = governor.observe(averageEncodeMilliseconds: 30, framesPerSecond: 60)
+        _ = governor.observe(averageEncodeMilliseconds: 30, framesPerSecond: 60)
         var result: Int??
         for _ in 0..<EncodeLoadGovernor.calmSamplesToStepUp {
             result = governor.observe(averageEncodeMilliseconds: 3, framesPerSecond: 45)
@@ -58,9 +64,9 @@ struct HostLoadTests {
 
     @Test func aMiddlingReadingChangesNothing() {
         var governor = EncodeLoadGovernor()
-        _ = governor.observe(averageEncodeMilliseconds: 15, framesPerSecond: 60)
-        _ = governor.observe(averageEncodeMilliseconds: 15, framesPerSecond: 60)
-        for _ in 0..<20 { #expect(governor.observe(averageEncodeMilliseconds: 12, framesPerSecond: 45) == nil) }
+        _ = governor.observe(averageEncodeMilliseconds: 30, framesPerSecond: 60)
+        _ = governor.observe(averageEncodeMilliseconds: 30, framesPerSecond: 60)
+        for _ in 0..<20 { #expect(governor.observe(averageEncodeMilliseconds: 17, framesPerSecond: 45) == nil) }
         #expect(governor.framesPerSecondCap == 45)
     }
 }

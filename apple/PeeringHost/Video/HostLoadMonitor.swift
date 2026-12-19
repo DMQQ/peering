@@ -54,7 +54,7 @@ final class HostLoadMonitor: @unchecked Sendable {
     private func slowLine(_ reading: Reading) -> String? {
         guard reading.streaming, let timings = reading.timings else { return nil }
         let rate = reading.requestedFramesPerSecond ?? 60
-        guard timings.averageMilliseconds * Double(rate) >= 500 || timings.maximumMilliseconds >= 100 else { return nil }
+        guard timings.averageMilliseconds >= EncodeLoadGovernor.budgetMilliseconds(framesPerSecond: rate) / 2 || timings.maximumMilliseconds >= 100 else { return nil }
         let now = ContinuousClock.now
         let due = lock.withLock { () -> Bool in
             guard now - lastSlowLog >= .seconds(10) else { return false }
