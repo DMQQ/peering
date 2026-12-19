@@ -21,6 +21,15 @@ object DockPaging {
         return minOf(holes, maxOf(0, available))
     }
 
+    /** A phone shows up to this many; a wider dock gains one column per this many dp, as the iPhone and iPad dock does. */
+    private const val WIDE_CELL_DP = 60f
+
+    /** Columns for a dock [availableWidthDp] wide: one per [WIDE_CELL_DP] once that passes a phone's five, else what [perPage] gives a narrow phone. */
+    fun columns(availableWidthDp: Float, slotMinDp: Float): Int {
+        val wide = (availableWidthDp / WIDE_CELL_DP).toInt()
+        return if (wide > MAX_PER_PAGE) wide else perPage(availableWidthDp, slotMinDp)
+    }
+
     /** Slots a page of [availableWidthDp] holds when each must be at least [slotMinDp] wide. */
     fun perPage(availableWidthDp: Float, slotMinDp: Float): Int =
         (availableWidthDp / slotMinDp).toInt().coerceIn(MIN_PER_PAGE, MAX_PER_PAGE)

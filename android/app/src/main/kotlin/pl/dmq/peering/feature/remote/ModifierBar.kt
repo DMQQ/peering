@@ -74,7 +74,7 @@ private fun RowScope.ModifierKey(key: StickyModifier, latch: ModifierLatch, onTa
     }
 }
 
-private fun StickyModifier.labelRes(): Int = when (this) {
+internal fun StickyModifier.labelRes(): Int = when (this) {
     StickyModifier.SHIFT -> R.string.remote_modifier_shift
     StickyModifier.CONTROL -> R.string.remote_modifier_control
     StickyModifier.OPTION -> R.string.remote_modifier_option

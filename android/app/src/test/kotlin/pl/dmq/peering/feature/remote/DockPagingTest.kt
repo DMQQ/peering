@@ -78,4 +78,23 @@ class DockPagingTest {
         assertTrue(laid.pages.last().size in 1..4)
         assertEquals(slots.size, groups(app = 3, edits = 5).sumOf { it.controls.size + it.actions.size })
     }
+
+    @Test
+    fun aPhoneDockKeepsItsFiveColumns() {
+        assertEquals(5, DockPaging.columns(302f, 52f))
+        assertEquals(5, DockPaging.columns(277f, 52f))
+        assertEquals(5, DockPaging.columns(359f, 52f))
+    }
+
+    @Test
+    fun aWideDockGainsAColumnForEveryCellWidthItHas() {
+        assertEquals(9, DockPaging.columns(542f, 52f))
+        assertEquals(10, DockPaging.columns(606f, 52f))
+    }
+
+    @Test
+    fun aNarrowDockStillFallsBackToFewerColumns() {
+        assertEquals(4, DockPaging.columns(220f, 52f))
+        assertEquals(3, DockPaging.columns(120f, 52f))
+    }
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_keys">Touches</string>
+    <string name="key_strip_home">Début</string>
+    <string name="key_strip_end">Fin</string>
+    <string name="key_strip_page_up">Page précédente</string>
+    <string name="key_strip_page_down">Page suivante</string>
+</resources>

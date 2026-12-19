@@ -50,7 +50,6 @@ internal fun chromeHandlers(
     actions: RemoteActions,
     canvas: RemoteCanvasPresenter,
     keyboard: KeyboardPresenter,
-    typed: String,
     latches: Map<StickyModifier, ModifierLatch>,
     follower: TextFieldFollower,
     dictation: VoiceDictation,
@@ -87,7 +86,6 @@ internal fun chromeHandlers(
     pointer = pointerActions(actions, keyboard),
     keyboardKeys = KeyboardKeys(
         latches = latches,
-        typed = typed,
         onHide = {
             follower.keyboardToggledByHand()
             screen.hideKeyboard()

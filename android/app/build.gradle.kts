@@ -6,6 +6,7 @@ plugins {
 
 android {
     testOptions.unitTests.isReturnDefaultValues = true
+    testOptions.unitTests.isIncludeAndroidResources = true
     namespace = "pl.dmq.peering"
     compileSdk = 35
 
@@ -104,4 +105,8 @@ dependencies {
     testImplementation(testFixtures(project(":core:session")))
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

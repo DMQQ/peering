@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_keys">Teclas</string>
+    <string name="key_strip_home">Inicio</string>
+    <string name="key_strip_end">Fin</string>
+    <string name="key_strip_page_up">Re Pág</string>
+    <string name="key_strip_page_down">Av Pág</string>
+</resources>

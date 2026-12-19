@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -68,7 +69,6 @@ fun RemoteRoute(model: RemoteModel) {
     canvas.onSwiped = { swipe -> swipe.commands(spaceDisplay, state.sourcesFeatures.desktops).forEach(model.commands::send) }
     val canvasState by canvas.state.collectAsState()
     val cursor by presenters.tracker.position.collectAsState()
-    val typed by keyboard.typedPreview.collectAsState()
     val latches by keyboard.latches.collectAsState()
     var lastHostName by rememberSaveable { mutableStateOf<String?>(null) }
     state.hostName?.let { lastHostName = it }
@@ -76,6 +76,7 @@ fun RemoteRoute(model: RemoteModel) {
     ReportOrientation(model, ready = state.hostName != null)
     val pill = rememberStatusPill(model, scope, ready = state.hostName != null)
     val typingArea = remember { TypingArea() }
+    val pixelsPerDp = LocalDensity.current.density.toDouble()
     val caretFollower = rememberCaretFollower(canvas, typingArea) {
         CaretConditions(
             enabled = prefs.zoomsToTextFields,
@@ -84,6 +85,7 @@ fun RemoteRoute(model: RemoteModel) {
             mosaic = state.showsMosaic,
             caret = state.hostField?.state?.caret,
             pointWidth = pointerSize(state).first,
+            pixelsPerDp = pixelsPerDp,
         )
     }
     SessionEffects(state, prefs, screen, canvas, presenters.tracker, presenters.keyboard, presenters.follower, caretFollower)
@@ -91,7 +93,7 @@ fun RemoteRoute(model: RemoteModel) {
     RemoteBridge(screen, pill, actions, model.clipboard)
     RemoteBackHandler(screen)
     val pictureView = remember { PictureViewHolder() }
-    val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, typed, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
+    val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
     val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom, filesAvailable = LocalFilesPanel.current != null)
     val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.quality, customMacros, overlay)
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_keys">Tasti</string>
+    <string name="key_strip_home">Home</string>
+    <string name="key_strip_end">Fine</string>
+    <string name="key_strip_page_up">Pagina su</string>
+    <string name="key_strip_page_down">Pagina giù</string>
+</resources>

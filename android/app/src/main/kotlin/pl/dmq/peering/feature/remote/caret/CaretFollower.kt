@@ -18,7 +18,7 @@ internal interface PictureViewportHost {
 }
 
 /** What a caret report needs to be judged: where the caret is, how wide the computer's screen is, and what the chrome leaves uncovered. */
-internal class CaretInputs(val caret: NormalizedPoint, val pointWidth: Double, val visible: CanvasRect)
+internal class CaretInputs(val caret: NormalizedPoint, val pointWidth: Double, val visible: CanvasRect, val pixelsPerDp: Double = 1.0)
 
 /**
  * The picture following the computer's text caret while the keyboard is up. It zooms to readable text once, moves only
@@ -70,7 +70,7 @@ internal class CaretFollower(
         val state = following
         if (state?.released == true) return
         val fitted = host.fitted ?: return
-        val area = CaretFollow(fitted, now.pointWidth, now.visible)
+        val area = CaretFollow(fitted, now.pointWidth, now.visible, now.pixelsPerDp)
         val target = area.viewport(now.caret, host.viewport, heading = state?.target)
         val current = state ?: target?.let { Following(saved = host.viewport).also { created -> following = created } }
         current?.followedCaret = now.caret

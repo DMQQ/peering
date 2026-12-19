@@ -46,6 +46,18 @@ class CaretFollowTest {
     }
 
     @Test
+    fun `readable text is measured in dp so a dense screen zooms as far as the iPhone does`() {
+        val density = 3.0
+        val denseCanvas = CanvasSize(393.0 * density, 852.0 * density)
+        val denseFitted = aspectFitRect(PixelSize(3024.0, 1964.0), denseCanvas)!!
+        val visible = CanvasRect(0.0, 60.0 * density, 393.0 * density, 400.0 * density)
+
+        val viewport = CaretFollow(denseFitted, 1512.0, visible, pixelsPerDp = density).viewport(NormalizedPoint(0.3, 0.6), fit)!!
+
+        assertEquals(0.75 * 1512 / 393, viewport.zoom, 0.001)
+    }
+
+    @Test
     fun `a caret already shown leaves the picture alone`() {
         val viewport = placed(NormalizedPoint(0.3, 0.6))
 

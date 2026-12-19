@@ -24,6 +24,7 @@ object ChromeMetrics {
     val panelMaxWidth = 520.dp
     val panelMaxWidthWide = 720.dp
     const val DOCK_WIDTH_FRACTION = 0.9f
+    val dockMaxWidth = 640.dp
     val pillCollapsedRadius = 30.dp
     val pillExpandedRadius = 26.dp
 }

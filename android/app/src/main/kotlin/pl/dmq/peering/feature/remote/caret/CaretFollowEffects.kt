@@ -48,12 +48,13 @@ internal class CaretConditions(
     val mosaic: Boolean,
     val caret: NormalizedPoint?,
     val pointWidth: Double,
+    val pixelsPerDp: Double = 1.0,
 ) {
     fun inputs(visible: CanvasRect?): CaretInputs? {
         val at = caret ?: return null
         val area = visible ?: return null
         if (!enabled || !keyboardShown || pillExpanded || mosaic) return null
-        return CaretInputs(at, pointWidth, area)
+        return CaretInputs(at, pointWidth, area, pixelsPerDp)
     }
 }
 

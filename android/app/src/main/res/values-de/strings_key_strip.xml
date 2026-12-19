@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_keys">Tasten</string>
+    <string name="key_strip_home">Pos1</string>
+    <string name="key_strip_end">Ende</string>
+    <string name="key_strip_page_up">Bild auf</string>
+    <string name="key_strip_page_down">Bild ab</string>
+</resources>

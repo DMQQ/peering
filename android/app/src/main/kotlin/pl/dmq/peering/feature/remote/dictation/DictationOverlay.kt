@@ -102,12 +102,6 @@ internal fun DictationNotice(denied: Boolean, dismiss: () -> Unit, modifier: Mod
     }
 }
 
-/** The key that starts listening. */
-@Composable
-internal fun DictationKey(onClick: () -> Unit) {
-    CompactKey(SessionIcons.microphone, stringResource(R.string.dictation_start), onClick)
-}
-
 private fun Context.openAppSettings() {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
     startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

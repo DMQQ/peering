@@ -64,7 +64,7 @@ internal fun PortraitChrome(
                     control = { control, modifier -> DockControlButton(control, state, handlers, modifier) },
                     onChord = handlers.onChord,
                     modifier = Modifier
-                        .fillMaxWidth(ChromeMetrics.DOCK_WIDTH_FRACTION)
+                        .dockWidth()
                         .onSizeChanged { dockHeight = with(density) { it.height.toDp() } }
                         .padding(bottom = ChromeMetrics.edgeInset),
                 )

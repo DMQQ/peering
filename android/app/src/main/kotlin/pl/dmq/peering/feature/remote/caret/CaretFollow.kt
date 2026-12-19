@@ -17,11 +17,13 @@ import pl.dmq.peering.wire.NormalizedPoint
  * @property fitted where the picture sits on the canvas at zoom 1.
  * @property pointWidth the computer's screen width in points, which says how far to zoom for its text to be readable.
  * @property visible the part of the canvas left uncovered while typing: below the status pill, above the keyboard bar.
+ * @property pixelsPerDp canvas pixels in one dp, since text is readable by the size it is drawn at on the screen and not by its pixel count.
  */
 internal class CaretFollow(
     private val fitted: CanvasRect,
     private val pointWidth: Double,
     private val visible: CanvasRect,
+    private val pixelsPerDp: Double = 1.0,
 ) {
     /**
      * Where the picture should go to show [caret], or null when it already shows it. [heading] is where a glide is taking
@@ -69,12 +71,12 @@ internal class CaretFollow(
     /** Zoomed in only from the fit, and never out: a zoom the person chose is theirs. */
     private fun typingZoom(zoom: Double): Double {
         if (zoom > FITTED_ZOOM_LIMIT || pointWidth <= 0) return zoom
-        val readable = READABLE_SCALE * pointWidth / fitted.width
+        val readable = READABLE_SCALE * pixelsPerDp * pointWidth / fitted.width
         return maxOf(zoom, readable.coerceIn(CanvasViewport.MIN_ZOOM, CanvasViewport.MAX_ZOOM))
     }
 
     companion object {
-        /** One computer point drawn this many phone pixels keeps 13-point form text readable. */
+        /** One computer point drawn this many dp keeps 13-point form text readable. */
         private const val READABLE_SCALE = 0.75
 
         /** How close to an edge of the visible area, as a share of its size, the caret may come before the picture follows it. */
