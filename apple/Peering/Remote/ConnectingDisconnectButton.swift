@@ -8,10 +8,10 @@ struct ConnectingDisconnectButton: View {
         Button(action: action) {
             Text("Disconnect")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.black.opacity(0.85))
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
-                .glassSurface(in: Capsule(), interactive: true, tint: ColorPalette.danger)
+                .background(ColorPalette.danger, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(RailButtonStyle(scale: 0.96))
