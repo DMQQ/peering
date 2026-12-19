@@ -10,13 +10,12 @@ import XCTest
 
 final class OnboardingShotTests: XCTestCase {
 
-    /// The tour's pages, in order; the last offers the plans instead of Next.
+    /// The tour's pages, in order; the last has Get started instead of Next.
     private let titles = [
         "Your Mac, under your fingers",
         "Pair once. Stay connected.",
         "Prefer your own network? Use Tailscale.",
         "Add Peering to your Mac",
-        "Start free. Go farther when you need.",
     ]
 
     override func setUpWithError() throws {
@@ -53,7 +52,7 @@ final class OnboardingShotTests: XCTestCase {
             XCTAssertTrue(waitUntilHittable(next), "Page \(number + 1) has no Next:\n\(app.debugDescription)")
             next.tap()
         }
-        XCTAssertFalse(app.buttons["Next"].exists, "The plans page is the last, so it has no Next")
+        XCTAssertFalse(app.buttons["Next"].exists, "The last page has Get started, not Next")
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {

@@ -1,5 +1,4 @@
 import PeeringKit
-import StoreKit
 import SwiftUI
 import UIKit
 
@@ -26,7 +25,6 @@ extension OnboardingView {
             title: String(localized: "Prefer your own network? Use Tailscale."),
             body: String(localized: "Peering already reaches your Mac from anywhere through its relay. If you would rather not use it, install Tailscale on your Mac and your iPhone and sign in with your own account. It is free and uses no relay time.")
         ),
-        // Just before the plans: installing the Mac half is the step people missed most, so it is the last thing they read before the offer.
         Page(
             content: .feature(icon: "macwindow", screenshot: "AppMac"),
             title: String(localized: "Add Peering to your Mac"),
@@ -36,14 +34,6 @@ extension OnboardingView {
                 computer, so it is a download instead, notarised by Apple, with public code.
                 """,
             device: .mac(companion: "AppConnect")
-        ),
-        Page(
-            content: .plans,
-            title: String(localized: "Start free. Go farther when you need."),
-            body: """
-                Use Peering on your own network for free, for as long as you like. Upgrade when \
-                you want more relay time or the tools built for working away from your Mac.
-                """
         )
     ]
 
@@ -63,14 +53,6 @@ extension OnboardingView {
             case feature(icon: String, screenshot: String? = nil, tabletScreenshot: String? = nil)
             case notification
             case tailscale
-            case plans
-
-            var wordsAreHeld: Bool {
-                switch self {
-                case .feature, .notification, .tailscale: return true
-                case .plans: return false
-                }
-            }
         }
     }
 }

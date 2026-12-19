@@ -1,5 +1,4 @@
 import PeeringKit
-import StoreKit
 import SwiftUI
 import UIKit
 
@@ -31,11 +30,7 @@ extension OnboardingView {
         let here = offset == index
         let shown = here ? contentVisible : true
 
-        if case .plans = page.content {
-            regularWidthPlansPage(page, shown: shown, lit: here)
-        } else {
-            regularWidthDevicePage(page, shown: shown, lit: here)
-        }
+        regularWidthDevicePage(page, shown: shown, lit: here)
     }
 
     func regularWidthDevicePage(_ page: Page, shown: Bool, lit: Bool) -> some View {
@@ -72,61 +67,33 @@ extension OnboardingView {
         .padding(.bottom, 18)
     }
 
-    func regularWidthPlansPage(_ page: Page, shown: Bool, lit: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            heading(page.title, lit: lit)
-                .opacity(shown ? 1 : 0)
-                .offset(y: shown ? 0 : 14)
-                .animation(motion(delay: 0.09), value: shown)
-
-            Text(page.body)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .opacity(shown ? 1 : 0)
-                .offset(y: shown ? 0 : 18)
-                .animation(motion(delay: 0.16), value: shown)
-
-            plans
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            legalLinks
-        }
-        .frame(maxWidth: 680, maxHeight: .infinity, alignment: .top)
-        .padding(.horizontal, 48)
-        .padding(.top, 36)
-        .padding(.bottom, 8)
-    }
-
     var regularWidthStage: some View {
         GeometryReader { proxy in
-            if !isPlansPage {
-                let columnWidth = max((proxy.size.width - 152) / 2, 1)
-                let box = CGSize(
-                    width: min(columnWidth, 430),
-                    height: min(max(proxy.size.height - 72, 1), 520)
-                )
-                let laid = stageLayout(in: box)
+            let columnWidth = max((proxy.size.width - 152) / 2, 1)
+            let box = CGSize(
+                width: min(columnWidth, 430),
+                height: min(max(proxy.size.height - 72, 1), 520)
+            )
+            let laid = stageLayout(in: box)
 
-                ZStack {
-                    if case .mac = Self.pages[index].device {
-                        MacDrawing(displayHeight: laid.macDisplay ?? 1) { deviceScreen }
-                            .offset(laid.macOffset)
-                            .transition(.opacity)
+            ZStack {
+                if case .mac = Self.pages[index].device {
+                    MacDrawing(displayHeight: laid.macDisplay ?? 1) { deviceScreen }
+                        .offset(laid.macOffset)
+                        .transition(.opacity)
 
-                        PhoneStage { phoneScreen }
-                            .scaleEffect(laid.phoneScale, anchor: .center)
-                            .offset(laid.phoneOffset)
-                            .transition(.opacity.animation(.easeOut(duration: 0.14)))
-                    } else {
-                        TabletStage { tabletScreen }
-                            .transition(.opacity.animation(.easeOut(duration: 0.14)))
-                    }
+                    PhoneStage { phoneScreen }
+                        .scaleEffect(laid.phoneScale, anchor: .center)
+                        .offset(laid.phoneOffset)
+                        .transition(.opacity.animation(.easeOut(duration: 0.14)))
+                } else {
+                    TabletStage { tabletScreen }
+                        .transition(.opacity.animation(.easeOut(duration: 0.14)))
                 }
-                .frame(width: box.width, height: box.height)
-                .position(x: proxy.size.width - 48 - columnWidth / 2, y: proxy.size.height / 2)
-                .animation(Motion.settle, value: index)
             }
+            .frame(width: box.width, height: box.height)
+            .position(x: proxy.size.width - 48 - columnWidth / 2, y: proxy.size.height / 2)
+            .animation(Motion.settle, value: index)
         }
         .allowsHitTesting(false)
     }

@@ -1,31 +1,22 @@
 import PeeringKit
-import StoreKit
 import SwiftUI
 import UIKit
 
 extension OnboardingView {
     // MARK: - The stage
 
-    /// The plans page has no device to size, so its words are not held to the shared height.
-    ///
     /// Every page holds its words to the tallest block any page has. Only the current page is built, so measuring pages as they are visited gave a new answer on every page; all blocks are measured in one hidden background stack (hidden, not removed, so it still has a height).
-    static var measuredPages: [Page] {
-        Self.pages.filter { $0.content.wordsAreHeld }
-    }
-
     var wordsRuler: some View {
         ZStack(alignment: .topLeading) {
-            ForEach(Array(Self.measuredPages.enumerated()), id: \.offset) { _, page in
+            ForEach(Array(Self.pages.enumerated()), id: \.offset) { _, page in
                 VStack(alignment: .leading, spacing: 18) {
                     Text(page.title)
                         .font(DisplayFont.display(.largeTitle))
                         .tracking(-1)
 
-                    if page.content.wordsAreHeld {
-                        Text(page.body)
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(page.body)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -103,13 +94,11 @@ extension OnboardingView {
                         .transition(.opacity)
                 }
 
-                if !isPlansPage {
-                    PhoneStage { phoneScreen }
-                        .scaleEffect(laid.phoneScale, anchor: .center)
-                        .offset(laid.phoneOffset)
-                        .allowsHitTesting(false)
-                        .transition(.opacity.animation(.easeOut(duration: 0.14)))
-                }
+                PhoneStage { phoneScreen }
+                    .scaleEffect(laid.phoneScale, anchor: .center)
+                    .offset(laid.phoneOffset)
+                    .allowsHitTesting(false)
+                    .transition(.opacity.animation(.easeOut(duration: 0.14)))
             }
             // Fills its box: a `GeometryReader` places content at the top leading corner.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -189,8 +178,6 @@ extension OnboardingView {
             TailscalePicture()
                 .id(index)
                 .transition(Self.pageZoom)
-        case .plans:
-            Color.black
         }
     }
 
@@ -205,10 +192,6 @@ extension OnboardingView {
 
         case .tailscale:
             TailscalePicture()
-
-        case .plans:
-            // Never drawn, the last page takes the device away, but the switch has to answer.
-            Color.black
         }
     }
 

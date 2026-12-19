@@ -5,19 +5,9 @@ import SwiftUI
 struct PlanOfferCards: View {
     @Environment(StoreManager.self) private var store
     @Binding var selection: PlanOffer?
-    var includesFree = false
 
     var body: some View {
         VStack(spacing: 14) {
-            if includesFree {
-                row(
-                    nil,
-                    title: String(localized: "Free"),
-                    note: OnboardingView.freeLine,
-                    price: nil,
-                    caption: nil
-                )
-            }
             if let monthly = store.product(for: .subscription) {
                 row(
                     .subscription,
@@ -108,14 +98,6 @@ struct PlanOfferCards: View {
 }
 
 #if DEBUG
-#Preview("Free selected, no products loaded") {
-    @Previewable @State var selection: PlanOffer?
-    PlanOfferCards(selection: $selection, includesFree: true)
-        .padding()
-        .background(ColorPalette.backdrop)
-        .previewEnvironment()
-}
-
 #Preview("Nothing selected, no products loaded") {
     @Previewable @State var selection: PlanOffer? = .subscription
     PlanOfferCards(selection: $selection)

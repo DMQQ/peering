@@ -1,5 +1,4 @@
 import PeeringKit
-import StoreKit
 import SwiftUI
 import UIKit
 
@@ -8,22 +7,12 @@ struct OnboardingView: View {
 
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    @Environment(StoreManager.self) var store
 
     @State var index = 0
     @State var stageHeight: CGFloat = 0
     @State var tallestWords: CGFloat = 0
     @State var contentVisible = false
-    @State var chosen: PlanOffer? = .subscription
-
     @State var addressCopied = false
-
-    @State var restoreNote: String?
-
-    static var freeLine: String {
-        let line = String(localized: "\(RelayPlan.free.allowanceSpelling) a day away from your own network")
-        return line.prefix(1).uppercased() + line.dropFirst()
-    }
 
     static let bodyHeight: CGFloat = 124
 
@@ -70,65 +59,7 @@ struct OnboardingView: View {
         let here = offset == index
         let shown = here ? contentVisible : true
 
-        if case .plans = page.content {
-            plansPage(page, shown: shown, lit: here)
-        } else {
-            devicePage(page, shown: shown, lit: here)
-        }
-    }
-
-    func plansPage(_ page: Page, shown: Bool, lit: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            heading(page.title, lit: lit)
-                .opacity(shown ? 1 : 0)
-                .offset(y: shown ? 0 : 14)
-                .animation(motion(delay: 0.09), value: shown)
-
-            PlansHero()
-                .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                .opacity(shown ? 1 : 0)
-                .animation(motion(delay: 0.16), value: shown)
-
-            plans
-
-            legalLinks
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.horizontal, 22)
-        .padding(.top, 14)
-        .padding(.bottom, 6)
-    }
-
-    /// **Nothing is bought here and the links are here anyway:** the page shows prices, which is enough to look like a sales screen to App Review.
-    var legalLinks: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 18) {
-                // App Review looks for restore on any screen that shows subscription prices.
-                Button(store.isPurchasing ? "Restoring…" : "Restore purchases") {
-                    restoreNote = nil
-                    Task {
-                        let restored = await store.restore()
-                        restoreNote = PurchaseRestoreFeedback.message(
-                            didRestore: restored,
-                            error: store.purchaseError
-                        )
-                    }
-                }
-                .disabled(store.isPurchasing)
-                Link("Privacy Policy", destination: Legal.privacy)
-                Link("Terms of Use", destination: Legal.terms)
-            }
-
-            if let note = restoreNote {
-                Text(note)
-                    .foregroundStyle(store.purchaseError == nil ? .secondary : ColorPalette.danger)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity)
+        devicePage(page, shown: shown, lit: here)
     }
 
     func devicePage(_ page: Page, shown: Bool, lit: Bool) -> some View {
@@ -146,15 +77,13 @@ struct OnboardingView: View {
                     .offset(y: shown ? 0 : 14)
                     .animation(motion(delay: 0.09), value: shown)
 
-                if page.content.wordsAreHeld {
-                    Text(page.body)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .opacity(shown ? 1 : 0)
-                        .offset(y: shown ? 0 : 18)
-                        .animation(motion(delay: 0.16), value: shown)
-                }
+                Text(page.body)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .opacity(shown ? 1 : 0)
+                    .offset(y: shown ? 0 : 18)
+                    .animation(motion(delay: 0.16), value: shown)
 
                 if case .mac = page.device {
                     downloadLink
@@ -217,9 +146,8 @@ struct OnboardingView: View {
         VStack(spacing: 2) {
             WelcomePrimaryButton(
                 title: primaryTitle,
-                action: primaryAction
+                action: advance
             )
-            .disabled(!OnboardingPlanButton.isEnabled(isPurchasing: store.isPurchasing, choosesPaidPlan: showsPlans && chosen != nil))
         }
         .padding(.horizontal, 18)
         .padding(.bottom, 18)
@@ -228,34 +156,8 @@ struct OnboardingView: View {
 
     var isLast: Bool { index == Self.pages.count - 1 }
 
-    var isPlansPage: Bool {
-        if case .plans = Self.pages[index].content { true } else { false }
-    }
-
-    var showsPlans: Bool { isPlansPage && !store.isPro }
-
     var primaryTitle: String {
-        guard showsPlans else { return isLast ? String(localized: "Get started") : String(localized: "Next") }
-
-        guard let chosen, let title = store.buttonTitle(for: chosen) else { return String(localized: "Start using Peering") }
-
-        if store.isPurchasing { return String(localized: "Contacting the App Store…") }
-        return title
-    }
-
-    func primaryAction() {
-        guard showsPlans, let chosen,
-              let product = store.product(for: chosen)
-        else {
-            advance()
-            return
-        }
-
-        let pageAtStart = index
-        Task {
-            await store.purchase(product)
-            if OnboardingPlanButton.shouldAdvanceAfterPurchase(isPro: store.isPro, pageAtStart: pageAtStart, pageNow: index) { advance() }
-        }
+        isLast ? String(localized: "Get started") : String(localized: "Next")
     }
 
     func advance() {
