@@ -27,13 +27,12 @@ extension FileBrowserPanel {
     /// The title and, for a hub tab, the search field: the first things in the list, so they scroll away with it.
     @ViewBuilder
     var scrollHeader: some View {
-        if largeTitle != nil || searchOnTop {
-            VStack(alignment: .leading, spacing: 8) {
-                if let largeTitle { HubLargeTitle(text: largeTitle, up: goUp).padding(.horizontal, 16) }
-                if searchOnTop { bottomBar }
-            }
-            .padding(.bottom, 4)
+        VStack(alignment: .leading, spacing: 8) {
+            if let largeTitle { HubLargeTitle(text: largeTitle, up: goUp).padding(.horizontal, 16) }
+            if searchOnTop { bottomBar }
+            if directory?.entries.isEmpty == false { arrangeBar }
         }
+        .padding(.bottom, 4)
     }
 
     /// Why a change did not happen, above the list rather than replacing it: unlike ``failure``, the folder is readable and the row to retry stays. Cleared by the three operations, opening a file or leaving the browser.
@@ -210,11 +209,11 @@ extension FileBrowserPanel {
     /// Hidden means a leading dot, as the shell obeys; the Finder's hidden flag does not cross the wire. The filter goes second so it narrows what is on screen. One predicate serves the check and the list, so they cannot disagree about whether a folder looks empty.
     func shows(_ entry: RemoteDirectoryEntry) -> Bool {
         if !showsHidden, entry.name.hasPrefix(".") { return false }
-        return matches(entry)
+        return matches(entry) && arrangement.admits(entry, now: .now)
     }
 
     func visible(_ directory: RemoteDirectory) -> [RemoteDirectoryEntry] {
-        directory.entries.filter(shows)
+        arrangement.apply(to: directory.entries.filter(shows))
     }
 
     /// Stops at the first match: the body asks this on every pass.
@@ -230,6 +229,7 @@ extension FileBrowserPanel {
     func emptyMessage(_ directory: RemoteDirectory) -> String {
         if directory.entries.isEmpty { return String(localized: "This folder is empty.") }
         if isFiltering { return String(localized: "Nothing in this folder matches “\(needle)”.") }
+        if arrangement.isNarrowing { return String(localized: "Nothing in this folder fits the filters above.") }
         return String(localized: "Everything in this folder is hidden.")
     }
 }

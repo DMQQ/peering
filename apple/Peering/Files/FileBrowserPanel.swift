@@ -94,6 +94,7 @@ struct FileBrowserPanel: View {
 
     /// Filtered locally: a round trip per letter would flicker behind the keyboard, and both browsers narrow the same way.
     @State var query = ""
+    @State var arrangement = FolderArrangement()
     @State var showsImporter = false
     @State var showsPhotos = false
 
@@ -251,6 +252,8 @@ struct FileBrowserPanel: View {
         // Cleared per folder: a stale filter would hide rows for no visible reason.
         .onChange(of: path) { old, new in
             query = ""
+            arrangement.modifiedToday = false
+            arrangement.largeOnly = false
             slideIn(from: old, to: new)
         }
 
