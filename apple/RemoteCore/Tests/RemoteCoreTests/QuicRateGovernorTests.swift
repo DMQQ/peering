@@ -204,6 +204,29 @@ struct QuicRateGovernorTests {
         #expect(governor.targetKbps > 400)
     }
 
+    @Test("a late-answering phone on a trickle of picture does not hold the rate at the floor while the path has room")
+    func lateAnswersOnAnEmptyPathDoNotPinTheRate() {
+        var governor = warmedUp(400)
+        // The log of a resume: 4 Mbit/s delivered, a round trip of 150 ms against a minimum of 7, nothing queued here.
+        let lateButEmpty = QuicRateGovernor.Reading(
+            ceilingKbps: 20_000, backlogBytes: 0, deliveryRateBytesPerSecond: 520_000, bandwidthBytesPerSecond: 0,
+            roundTrip: .milliseconds(150), minimumRoundTrip: .milliseconds(7)
+        )
+        for _ in 0..<30 { _ = governor.decide(lateButEmpty) }
+        #expect(governor.targetKbps >= 2_000)
+    }
+
+    @Test("a backlog still cuts the rate however much room the path seems to have")
+    func aBacklogStillCutsOnAnApparentlyRoomyPath() {
+        var governor = warmedUp(1_000)
+        let backlogged = QuicRateGovernor.Reading(
+            ceilingKbps: 20_000, backlogBytes: 300_000, deliveryRateBytesPerSecond: 2_000_000, bandwidthBytesPerSecond: 0,
+            roundTrip: .milliseconds(150), minimumRoundTrip: .milliseconds(7)
+        )
+        _ = governor.decide(backlogged)
+        #expect(governor.targetKbps < 1_000 || governor.targetKbps == QuicRateGovernor.floorKbps)
+    }
+
     @Test("decisions are counted for the log of a held rate")
     func decisionsAreCounted() {
         var governor = QuicRateGovernor(startingKbps: 3_000)

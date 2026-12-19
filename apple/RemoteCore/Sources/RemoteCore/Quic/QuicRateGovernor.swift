@@ -35,6 +35,9 @@ public struct QuicRateGovernor: Sendable, Equatable {
     static let cautiousClimb = 1.03
     /// While the round trip stays swollen the climb is withheld, but a rate far below the ceiling is probed upward this often: a swollen reading that outlives the stream's own queue otherwise pins the picture at the floor.
     static let probeEveryDecisions = 8
+    /// A round trip swollen this many decisions running with nothing queued here, whatever the cuts, is not a queue the picture made: a phone's Wi-Fi idling on a trickle of picture answers late, which cut it to the floor and held it there while the late answers went on. Only a backlog cuts after that.
+    static let lateAnswerDecisions = 8
+    private var lateDecisions = 0
     private var decisions = 0
     private var previousQueueDelay: Duration = .zero
     private var risingDecisions = 0
@@ -81,12 +84,17 @@ public struct QuicRateGovernor: Sendable, Equatable {
         decisions += 1
         decisionCount = decisions
         let backlogged = reading.backlogBytes > max(16_384, Int(tolerated))
-        let swollen = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
+        let swelling = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
+        lateDecisions = swelling && !backlogged ? lateDecisions + 1 : 0
+        let lateAnswers = lateDecisions >= Self.lateAnswerDecisions
+        // The cuts that came first were not about capacity either, so the knee they set would slow the climb back for nothing.
+        if lateAnswers { kneeKbps = nil }
+        let swollen = swelling && !lateAnswers
         swollenDecisions = swollen ? swollenDecisions + 1 : 0
         // Two decisions running, not one: a keyframe's own burst swells a single round trip, and cutting on it halved the rate to the floor after every keyframe, where the next keyframe no longer fit.
         let networkQueued = swollenDecisions >= Self.swollenDecisionsToCut
         let warmingUp = decisions <= Self.warmUpDecisions
-        let rising = noteQueueTrend(reading)
+        let rising = noteQueueTrend(reading) && !lateAnswers
         let queued = !warmingUp && (backlogged || networkQueued || rising)
 
         var next: Int
