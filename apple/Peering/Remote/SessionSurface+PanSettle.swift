@@ -8,7 +8,33 @@ extension SessionSurface {
 
     /// Eases the picture back inside its allowed range after a pinch.
     func settlePanIntoRange() {
-        animateViewport(to: PictureViewport(zoom: zoom, pan: clampedPan(pan)))
+        var target = clampedPan(pan)
+        // Fitted again, the picture rests where the keyboard or the trackpad sheet leaves it, not in the middle of the screen behind them.
+        if caretFollow == nil, let lift = coveredPictureLift() {
+            target = CGSize(width: target.width, height: -lift)
+            keyboardLiftApplied = lift
+        }
+        animateViewport(to: PictureViewport(zoom: zoom, pan: target))
+    }
+
+    /// How far a fitted picture goes up to clear whatever covers the bottom of the screen, or nil when nothing does or the picture is zoomed in.
+    private func coveredPictureLift() -> CGFloat? {
+        guard effectiveZoom <= 1.01 else { return nil }
+        let coveredFrom: CGFloat?
+        if openPanel == .trackpad {
+            coveredFrom = chromeFrames[.panel]?.minY
+        } else {
+            coveredFrom = showsKeyboardBar ? keyboardBarTop : nil
+        }
+        guard let coveredFrom, coveredFrom > 0 else { return nil }
+        return CanvasViewport.keyboardLift(
+            canvas: canvasSize,
+            pixelSize: model.capturePixelSize,
+            effectiveZoom: effectiveZoom,
+            topInset: SceneInsets.shared.top,
+            visibleBottom: coveredFrom,
+            restingGap: openPanel == .trackpad ? Self.pictureRestGap : nil
+        )
     }
 
     /// The picture moves up into the space above the keyboard bar while the keyboard is open, and back by the same amount when it closes.
