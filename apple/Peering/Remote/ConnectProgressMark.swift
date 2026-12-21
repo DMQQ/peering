@@ -1,24 +1,33 @@
 import PeeringKit
 import SwiftUI
 
-/// A ring that fills as the connection takes its steps, a laptop inside it. When the session is up the ring closes, turns to the state blue and the laptop gives way to a check drawn in one stroke.
+/// An arc that circles a laptop while the connection works, longer as each step is reached. When the session is up the arc gives way to a ring that closes in the state blue and a check drawn inside it.
+///
+/// Circling, not filling: a ring that fills to a creeping fraction reads as a stalled one whenever the cover leaves before the last step (a first pairing hands over to its code at about half). An arc that is still moving never claims to be anywhere in particular.
 struct ConnectProgressMark: View {
     let stage: Int
     let isComplete: Bool
     var diameter: CGFloat = 56
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var progress = 0.0
+    /// How far the steps have got, 0 to 1, creeping while a step is pending. Sets the arc's length.
+    @State private var reached = 0.0
+    @State private var closed: CGFloat = 0
     @State private var checkDrawn: CGFloat = 0
 
     private var lineWidth: CGFloat { max(2.5, diameter * 0.055) }
 
+    /// One turn, in seconds.
+    private static let turnSeconds = 1.15
+
     var body: some View {
         ZStack {
-            Circle().stroke(.white.opacity(0.2), lineWidth: lineWidth)
+            Circle().stroke(.white.opacity(0.16), lineWidth: lineWidth)
+            waiting
+                .opacity(isComplete ? 0 : 1)
             Circle()
-                .trim(from: 0, to: progress)
-                .stroke(isComplete ? ColorPalette.accent : .white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .trim(from: 0, to: closed)
+                .stroke(ColorPalette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Image(systemName: "laptopcomputer")
                 .font(.system(size: diameter * 0.36, weight: .light))
@@ -30,7 +39,7 @@ struct ConnectProgressMark: View {
                 .frame(width: diameter * 0.3, height: diameter * 0.22)
         }
         .frame(width: diameter, height: diameter)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isComplete)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isComplete)
         .task(id: stage) { await follow(stage: stage) }
         .onChange(of: isComplete) { _, complete in
             guard complete else { return }
@@ -39,7 +48,30 @@ struct ConnectProgressMark: View {
         .accessibilityHidden(true)
     }
 
-    /// Re-read ten times a second rather than animated for good: a step that takes longer keeps creeping, and a step that arrives moves the ring in one ease.
+    /// Driven by the clock, not by a repeating animation: SwiftUI cancels a `repeatForever` when the view re-lays out, and this screen re-lays out as its captions change.
+    @ViewBuilder
+    private var waiting: some View {
+        if reduceMotion {
+            arc(length: 0.12 + 0.38 * reached, turns: 0)
+        } else {
+            TimelineView(.animation) { context in
+                let seconds = context.date.timeIntervalSinceReferenceDate
+                let turns = seconds / Self.turnSeconds
+                // The tail catches up with the head and falls behind again, so the arc breathes as it travels.
+                let breath = 0.5 + 0.5 * sin(seconds * 2 * .pi / (Self.turnSeconds * 1.6))
+                arc(length: (0.12 + 0.38 * reached) * (0.72 + 0.28 * breath), turns: turns)
+            }
+        }
+    }
+
+    private func arc(length: Double, turns: Double) -> some View {
+        Circle()
+            .trim(from: 0, to: min(max(length, 0.05), 0.9))
+            .stroke(.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .rotationEffect(.degrees(-90 + 360 * turns.truncatingRemainder(dividingBy: 1)))
+    }
+
+    /// Re-read ten times a second rather than animated for good: a step that takes longer keeps creeping, and a step that arrives lengthens the arc in one ease.
     private func follow(stage: Int) async {
         let began = ContinuousClock.now
         var first = true
@@ -48,7 +80,7 @@ struct ConnectProgressMark: View {
             let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
             let target = ConnectProgress.fraction(stage: stage, secondsInStage: seconds)
             let animation: Animation? = reduceMotion ? nil : (first ? .easeOut(duration: 0.45) : .linear(duration: 0.12))
-            withAnimation(animation) { progress = max(progress, target) }
+            withAnimation(animation) { reached = max(reached, target) }
             first = false
             try? await Task.sleep(for: .milliseconds(100))
         }
@@ -56,12 +88,12 @@ struct ConnectProgressMark: View {
 
     private func close() {
         if reduceMotion {
-            progress = 1
+            closed = 1
             checkDrawn = 1
             return
         }
-        withAnimation(.easeOut(duration: 0.25)) { progress = 1 }
-        withAnimation(.easeOut(duration: 0.22).delay(0.18)) { checkDrawn = 1 }
+        withAnimation(.easeOut(duration: 0.32).delay(0.06)) { closed = 1 }
+        withAnimation(.easeOut(duration: 0.24).delay(0.24)) { checkDrawn = 1 }
     }
 }
 
