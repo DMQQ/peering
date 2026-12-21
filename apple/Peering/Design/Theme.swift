@@ -44,7 +44,7 @@ enum ChromeMetrics {
 
     static let dockCollapsedRadius: CGFloat = dockCollapsedHeight / 2
 
-    static let dockWidthFraction: CGFloat = 0.9
+    static let dockWidthFraction: CGFloat = 0.96
     static let panelCornerRadius: CGFloat = 22
 }
 
