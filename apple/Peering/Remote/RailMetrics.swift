@@ -6,13 +6,13 @@ struct RailMetrics: Equatable {
     var buttonHeight: CGFloat
     var iconSize: CGFloat
     var captionSize: CGFloat
-    /// Half the width is a stadium. The landscape rails hold app icons, which are rounded squares, and a full stadium around them looked wrong.
+    /// Half the width is a stadium. The landscape rails hold app icons, so theirs is concentric with an icon: its corner (about 12) plus the 9 points between icon and rail edge.
     var cornerRadius: CGFloat
 
     static let standard = RailMetrics(width: ChromeMetrics.panelWidth, buttonHeight: ChromeMetrics.buttonHeight, iconSize: 23, captionSize: 10, cornerRadius: ChromeMetrics.panelWidth / 2)
 
     /// Landscape rails sit at the edge under a thumb with room to spare, and the buttons were small for it.
-    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11, cornerRadius: 28)
+    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11, cornerRadius: 22)
 }
 
 private struct RailMetricsKey: EnvironmentKey {
