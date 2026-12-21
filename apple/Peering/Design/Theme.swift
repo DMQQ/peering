@@ -36,9 +36,7 @@ enum ChromeMetrics {
     static let dockCollapsedHeight = buttonHeight + railPadding * 2
 
     static let dockDotsGap: CGFloat = 6
-    /// How much of the next dock page shows at the edge of a dock that pages sideways.
-    static let dockPeek: CGFloat = 26
-    /// What the dock keeps clear at each end for a page chevron.
+    /// The width of the fade and chevron at each end of a dock that scrolls.
     static let dockChevronRoom: CGFloat = 20
     /// Every vertical line in the dock: between the apps and their buttons, and between groups of controls.
     static let dockDividerHeight: CGFloat = 26

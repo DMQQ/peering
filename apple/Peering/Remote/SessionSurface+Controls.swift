@@ -26,19 +26,6 @@ extension SessionSurface {
         }
     }
 
-    /// Its height is pinned for the reason the rest of the cell is drawn: a cell is one button
-    /// tall, and a cell that can be *any* height is one the layout will happily make tall. A view
-    /// constrained in width alone is still flexible in height, and `Color.clear` is the most
-    /// flexible thing there is, so the second row of the open dock stretched to take whatever
-    /// the column had going spare, and the bar grew over the picture. The buttons beside it could
-    /// not do that: they carry a height of their own, which is what a cell's is supposed to be.
-    var emptyDockSlot: some View {
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: ChromeMetrics.buttonHeight)
-            .allowsHitTesting(false)
-    }
-
     var keysButton: some View {
         RailButton(
             icon: model.showKeyboard ? "keyboard.fill" : "keyboard",

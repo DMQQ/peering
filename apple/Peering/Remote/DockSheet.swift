@@ -7,8 +7,6 @@ struct DockSheet: Identifiable {
     let controls: [DockControl]
     let edits: [QuickAction]
     var applicationName: String? = nil
-    /// Drawn with a thin divider at its leading edge: the first page of a group that follows another.
-    var startsGroup = false
     var apps: [DockApp] = []
 
     var spokenName: String {

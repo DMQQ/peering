@@ -59,41 +59,32 @@ extension SessionSurface {
 
         }
         .frame(width: width)
-        .overlay { dockPageArrows(dockSheets) })
+        .overlay { dockScrollArrows })
     }
 
     var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
 
     private func dockCard(width: CGFloat) -> some View {
         let sheets = dockSheets
-        // The next page's first button shows at the edge so the row reads as scrollable; a lone page fills the width.
-        let peek = sheets.count > 1 ? ChromeMetrics.dockPeek : 0
         return ScrollView(.horizontal, showsIndicators: false) {
-            // Lazy: only the sheet on screen is built, where every sheet's buttons used to be made at connect, under the connecting fade.
+            // Lazy: only the cells on screen are built, where every cell used to be made at connect, under the connecting fade.
             LazyHStack(spacing: 0) {
-                ForEach(sheets) { sheet in
+                ForEach(Array(sheets.enumerated()), id: \.element.id) { index, sheet in
+                    if index > 0 { dockGroupDivider }
                     dockSheetView(sheet)
-                        .overlay(alignment: .leading) { dockGroupDivider(isShown: sheet.startsGroup) }
-                        .containerRelativeFrame(.horizontal) { length, _ in length - peek }
-                        .id(sheet.id)
                 }
             }
-            .scrollTargetLayout()
-            .padding(.trailing, peek)
-            .offset(x: dockNudge)
+            .padding(.horizontal, ChromeMetrics.railSidePadding)
         }
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-        .scrollPosition(id: $dockPage)
-        .dockPagingHint(
-            DockPagingHint(pageIDs: sheets.map(\.id), current: dockPage),
-            pageCount: sheets.count,
-            isOnFirstPage: dockPage == nil || dockPage == sheets.first?.id,
-            nudge: $dockNudge
-        )
+        .scrollBounceBehavior(.basedOnSize)
+        .onScrollGeometryChange(for: DockScrollEdges.self) { geometry in
+            DockScrollEdges(
+                hasMoreBefore: geometry.visibleRect.minX > 2,
+                hasMoreAfter: geometry.visibleRect.maxX < geometry.contentSize.width - 2
+            )
+        } action: { _, new in dockEdges = new }
         .frame(height: ChromeMetrics.buttonHeight)
         .padding(.vertical, ChromeMetrics.railPadding)
-        // Room for the page chevrons drawn over each end, so they sit beside the buttons and not on them.
-        .padding(.horizontal, sheets.count > 1 ? ChromeMetrics.dockChevronRoom : ChromeMetrics.railSidePadding)
         // The height as well as the width, and it is the bar's own number rather than a copy
         // of it: ``dockHeight`` is what the pointer above is placed from, and until this was
         // pinned it was also a number the bar could disagree with. A content-sized bar is
@@ -105,27 +96,28 @@ extension SessionSurface {
     }
 
     /// A hairline where one group of controls ends and the next begins, as the one after the apps already has.
-    private func dockGroupDivider(isShown: Bool) -> some View {
+    private var dockGroupDivider: some View {
         Capsule()
-            .fill(Color.white.opacity(isShown ? 0.16 : 0))
+            .fill(Color.white.opacity(0.16))
             .frame(width: 1, height: ChromeMetrics.dockDividerHeight)
+            .padding(.horizontal, 4)
             .allowsHitTesting(false)
     }
 
+    /// Every cell the width one cell of the first screenful has, so a phone's dock keeps the size it was and the rest scrolls in.
     func dockRow<Item: Identifiable, Content: View>(
         _ items: [Item],
-        columns: Int? = nil,
         @ViewBuilder item: @escaping (Item) -> Content
     ) -> some View {
         HStack(spacing: 0) {
-            ForEach(0..<(columns ?? dockColumnCount), id: \.self) { index in
-                if index < items.count {
-                    item(items[index])
-                } else {
-                    emptyDockSlot
-                }
+            ForEach(items) { entry in
+                item(entry).frame(width: dockCellWidth)
             }
         }
+    }
+
+    private var dockCellWidth: CGFloat {
+        (canvasSize.width * ChromeMetrics.dockWidthFraction - 2 * ChromeMetrics.railSidePadding) / CGFloat(dockColumnCount)
     }
 
     /// One column per cell width the dock has, never fewer than an ordinary phone shows, so a phone is unchanged and a tablet or an unfolded foldable fills its width.
@@ -144,14 +136,13 @@ extension SessionSurface {
     }
 
     var dockSheets: [DockSheet] {
-        let capacity = dockColumnCount
-        let appPages = dockAppSheets(columns: capacity)
+        let appPages = dockAppSheets(columns: dockColumnCount)
         // The apps page already has Apps and Keyboard, so the controls do not offer them a second time.
         let repeated: Set<DockControl> = appPages.isEmpty ? [] : [.sources, .keys]
         let hidden = streamsOneWindowOrApp ? DockControl.needsWholeScreen : []
-        let controls = DockPaging.pages(of: DockControl.portraitGroups, capacity: capacity, excluding: hidden.union(repeated))
-            .enumerated().map { index, page in
-                DockSheet(id: "controls-\(index)", controls: page.items, edits: [], startsGroup: page.startsGroup)
+        let controls = DockPaging.groups(of: DockControl.portraitGroups, excluding: hidden.union(repeated))
+            .enumerated().map { index, group in
+                DockSheet(id: "controls-\(index)", controls: group, edits: [])
             }
         // The app on screen gets the second place: the first sheet never moves, and what the app
         // offers is one swipe away rather than behind every other control.
@@ -163,26 +154,18 @@ extension SessionSurface {
                 sendKey(keyCode: action.keyCode, modifiers: action.modifiers)
             }
         }
-        let app = actions.chunked(into: capacity).enumerated().map { index, chunk in
-            DockSheet(
-                id: "app-\(profile.id)-\(index)",
-                controls: [],
-                edits: chunk,
-                applicationName: profile.name
-            )
-        }
-        return appPages + [first] + app + controls.dropFirst()
+        let app = DockSheet(id: "app-\(profile.id)", controls: [], edits: actions, applicationName: profile.name)
+        return appPages + [first, app] + controls.dropFirst()
     }
 
     @ViewBuilder
     func dockSheetView(_ sheet: DockSheet) -> some View {
         if !sheet.apps.isEmpty {
-            dockRow(dockAppCells(sheet.apps), columns: max(dockColumnCount, Self.dockAppsColumns)) { dockAppCellView($0) }
+            dockRow(dockAppCells(sheet.apps)) { dockAppCellView($0) }
         } else if sheet.edits.isEmpty {
-            // As many cells as there are controls: a page padded to the dock's column count showed holes on the last page of a group.
-            dockRow(sheet.controls, columns: sheet.controls.count) { dockControlView($0) }
+            dockRow(sheet.controls) { dockControlView($0) }
         } else {
-            dockRow(sheet.edits, columns: sheet.edits.count) { edit in
+            dockRow(sheet.edits) { edit in
                 ShortcutRailButton(
                     chord: edit.chord,
                     label: edit.label,
@@ -218,22 +201,26 @@ extension SessionSurface {
 }
 
 extension SessionSurface {
-    /// An arrow at the edge the dock still has pages past, drawn over the tray so it keeps its height and no label is covered.
+    /// An arrow at each edge the dock still runs on past, drawn over the tray so it keeps its height and no label is covered.
     @ViewBuilder
-    func dockPageArrows(_ sheets: [DockSheet]) -> some View {
-        if sheets.count > 1 {
-            let current = sheets.firstIndex { $0.id == dockPage } ?? 0
+    var dockScrollArrows: some View {
+        if dockEdges.hasMoreBefore || dockEdges.hasMoreAfter {
             HStack {
-                dockEdgeFade(.leading, isShown: current > 0) { ScrollChevron(symbol: "chevron.compact.left", isShown: current > 0) }
+                dockEdgeFade(.leading, isShown: dockEdges.hasMoreBefore) { ScrollChevron(symbol: "chevron.compact.left", isShown: dockEdges.hasMoreBefore) }
                 Spacer(minLength: 0)
-                dockEdgeFade(.trailing, isShown: current < sheets.count - 1) { ScrollChevron(symbol: "chevron.compact.right", isShown: current < sheets.count - 1) }
+                dockEdgeFade(.trailing, isShown: dockEdges.hasMoreAfter) { ScrollChevron(symbol: "chevron.compact.right", isShown: dockEdges.hasMoreAfter) }
             }
             .clipShape(RoundedRectangle(cornerRadius: dockCornerRadius, style: .continuous))
             .frame(height: ChromeMetrics.dockCollapsedHeight)
             .frame(maxHeight: .infinity, alignment: .bottom)
-            .animation(Motion.tap, value: current)
+            .animation(Motion.tap, value: dockEdges)
         }
     }
+}
+
+struct DockScrollEdges: Equatable {
+    var hasMoreBefore = false
+    var hasMoreAfter = false
 }
 
 extension SessionSurface {

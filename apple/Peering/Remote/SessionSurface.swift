@@ -63,8 +63,7 @@ struct SessionSurface: View {
     /// How far the system keyboard reaches up from the bottom of the screen, 0 when none is showing (a hardware keyboard shows none).
     @State var keyboardOverlap: CGFloat = 0
     @State var isImmersive = false
-    @State var dockPage: String?
-    @State var dockNudge: CGFloat = 0
+    @State var dockEdges = DockScrollEdges()
     @State var statusBarCollapseTask: Task<Void, Never>?
     /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once first.
     @State var confirmsQuitApplication = false
