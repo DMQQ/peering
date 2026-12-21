@@ -30,7 +30,7 @@ struct ReconnectingCard: View {
                 ConnectingStage(
                     wallpaper: wallpaper, screenDim: 0.3,
                     bottomReserve: ConnectingStage<EmptyView>.textBottom, topReserve: ConnectingStage<EmptyView>.textTop
-                ) { MacLoader(size: 44) }
+                ) { ConnectProgressMark(stage: reached.markStage, isComplete: reached == .recovered, diameter: 58) }
                 VStack(spacing: 0) {
                     Text(title)
                         .font(DisplayFont.display(28))
@@ -156,3 +156,14 @@ private func previewCard(
     previewCard(.redialling(attempt: 2, overRelay: nil), hostName: nil, attempt: 2)
 }
 #endif
+
+private extension ReconnectChecklist.Reached {
+    /// The same mark the connecting screen draws, fed the step this redial has reached: the two screens show one Mac, so they must not animate it two ways.
+    var markStage: Int {
+        switch self {
+        case .nothingYet: 0
+        case .handshake: 1
+        case .ready, .recovered: 2
+        }
+    }
+}
