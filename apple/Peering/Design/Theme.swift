@@ -40,6 +40,8 @@ enum ChromeMetrics {
     static let dockPeek: CGFloat = 26
     /// What the dock keeps clear at each end for a page chevron.
     static let dockChevronRoom: CGFloat = 20
+    /// Every vertical line in the dock: between the apps and their buttons, and between groups of controls.
+    static let dockDividerHeight: CGFloat = 26
 
     /// What a panel above must stay clear of: the dock is one row and never grows.
     static let dockStandingHeight = dockCollapsedHeight

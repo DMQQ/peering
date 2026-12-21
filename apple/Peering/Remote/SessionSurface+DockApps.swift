@@ -118,7 +118,7 @@ extension SessionSurface {
             sourcesButton.overlay(alignment: .leading) {
                 Capsule()
                     .fill(.white.opacity(0.16))
-                    .frame(width: 1, height: 26)
+                    .frame(width: 1, height: ChromeMetrics.dockDividerHeight)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }

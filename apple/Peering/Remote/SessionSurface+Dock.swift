@@ -106,10 +106,9 @@ extension SessionSurface {
 
     /// A hairline where one group of controls ends and the next begins, as the one after the apps already has.
     private func dockGroupDivider(isShown: Bool) -> some View {
-        Rectangle()
+        Capsule()
             .fill(Color.white.opacity(isShown ? 0.16 : 0))
-            .frame(width: 1, height: ChromeMetrics.buttonHeight * 0.6)
-            .offset(x: -1)
+            .frame(width: 1, height: ChromeMetrics.dockDividerHeight)
             .allowsHitTesting(false)
     }
 
@@ -180,9 +179,10 @@ extension SessionSurface {
         if !sheet.apps.isEmpty {
             dockRow(dockAppCells(sheet.apps), columns: max(dockColumnCount, Self.dockAppsColumns)) { dockAppCellView($0) }
         } else if sheet.edits.isEmpty {
-            dockRow(sheet.controls) { dockControlView($0) }
+            // As many cells as there are controls: a page padded to the dock's column count showed holes on the last page of a group.
+            dockRow(sheet.controls, columns: sheet.controls.count) { dockControlView($0) }
         } else {
-            dockRow(sheet.edits) { edit in
+            dockRow(sheet.edits, columns: sheet.edits.count) { edit in
                 ShortcutRailButton(
                     chord: edit.chord,
                     label: edit.label,
@@ -224,13 +224,30 @@ extension SessionSurface {
         if sheets.count > 1 {
             let current = sheets.firstIndex { $0.id == dockPage } ?? 0
             HStack {
-                ScrollChevron(symbol: "chevron.compact.left", isShown: current > 0)
+                dockEdgeFade(.leading, isShown: current > 0) { ScrollChevron(symbol: "chevron.compact.left", isShown: current > 0) }
                 Spacer(minLength: 0)
-                ScrollChevron(symbol: "chevron.compact.right", isShown: current < sheets.count - 1)
+                dockEdgeFade(.trailing, isShown: current < sheets.count - 1) { ScrollChevron(symbol: "chevron.compact.right", isShown: current < sheets.count - 1) }
             }
+            .clipShape(RoundedRectangle(cornerRadius: dockCornerRadius, style: .continuous))
             .frame(height: ChromeMetrics.dockCollapsedHeight)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .animation(Motion.tap, value: current)
         }
+    }
+}
+
+extension SessionSurface {
+    /// A chevron on a fade from translucent black at the edge to nothing, so it reads as the row running on and not as a button laid over the labels.
+    private func dockEdgeFade<Chevron: View>(_ edge: HorizontalEdge, isShown: Bool, @ViewBuilder chevron: () -> Chevron) -> some View {
+        chevron()
+            .frame(width: ChromeMetrics.dockChevronRoom + 18, height: ChromeMetrics.dockCollapsedHeight, alignment: edge == .leading ? .leading : .trailing)
+            .background {
+                LinearGradient(
+                    colors: [.black.opacity(0.22), .black.opacity(0.08), .black.opacity(0)],
+                    startPoint: edge == .leading ? .leading : .trailing,
+                    endPoint: edge == .leading ? .trailing : .leading
+                )
+                .opacity(isShown ? 1 : 0)
+            }
     }
 }
