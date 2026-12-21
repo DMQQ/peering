@@ -2,7 +2,6 @@ import PeeringKit
 import SwiftUI
 
 enum ChromeRegion: Hashable {
-    case leadingRail
     case trailingRail
     /// Reports the wheel's controls, not the whole row: a region over the row's gaps would stop touches reaching the Mac.
     case wheel

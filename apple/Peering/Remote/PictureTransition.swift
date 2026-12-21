@@ -19,11 +19,6 @@ struct PictureTransition {
 
     var zoom: CGFloat
     var pan: CGSize
-    let startZoom: CGFloat
-    let startPan: CGSize
-    let endZoom: CGFloat
-    let endPan: CGSize
-    let startedAt: ContinuousClock.Instant
     var task: Task<Void, Never>?
 
     var settled: Bool

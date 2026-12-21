@@ -139,9 +139,7 @@ extension SessionSurface {
             token: token,
             targetSourceID: sourceID,
             zoom: start.zoom, pan: start.pan,
-            startZoom: start.zoom, startPan: start.pan,
-            endZoom: end.zoom, endPan: end.pan,
-            startedAt: startedAt, task: task,
+            task: task,
             settled: alreadySettled,
             carry: carry
         )
