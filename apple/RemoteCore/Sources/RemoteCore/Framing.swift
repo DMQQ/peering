@@ -106,6 +106,9 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// A file someone on the Mac sent to the phone. JSON-encoded ``FileOffer``. Sent only to a client that set ``ClientHello/acceptsFileOffers``.
     case fileOffer = 0x2E
+
+    /// The host's settings as they stand now. JSON-encoded ``HostSettings``. Sent only to a client that set ``ClientHello/readsHostSettings``.
+    case hostSettings = 0x2F
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

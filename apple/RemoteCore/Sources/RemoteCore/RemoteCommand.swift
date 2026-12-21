@@ -136,6 +136,8 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
     case openNewWindow(bundleIdentifier: String)
     /// Force-quits every copy of the app, as the Mac's Dock does. Sent only to a host that set ``ServerHello/quitsApplications``: an older one cannot decode it.
     case quitApplication(bundleIdentifier: String)
+    /// Changes the Mac host's settings. Sent only to a host that set ``ServerHello/acceptsHostSettings``: an older one cannot decode it.
+    case setHostSettings(HostSettings)
 
     public var coalescing: Coalescing {
         switch self {
@@ -148,7 +150,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .setVideoEnabled, .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails,
              .watchSourceThumbnails, .setPrivacyMode, .lockScreen, .requestClipboard, .pushClipboard,
              .pushClipboardImage, .addVirtualDisplay, .removeVirtualDisplay,
-             .renameVirtualDisplay, .performWindowAction, .openNewWindow, .quitApplication:
+             .renameVirtualDisplay, .performWindowAction, .openNewWindow, .quitApplication, .setHostSettings:
             return .none
         }
     }
@@ -176,7 +178,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails, .watchSourceThumbnails,
              .setPrivacyMode, .lockScreen, .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow, .quitApplication:
+             .performWindowAction, .openNewWindow, .quitApplication, .setHostSettings:
             return false
         }
     }
@@ -192,7 +194,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .refreshSourceThumbnails, .watchSourceThumbnails, .setPrivacyMode, .lockScreen,
              .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow, .quitApplication:
+             .performWindowAction, .openNewWindow, .quitApplication, .setHostSettings:
             return false
         }
     }

@@ -216,7 +216,8 @@ extension ClientSession {
             supportsFrontmostApp: true,
             readsAgentThinking: true,
             readsWallpaper: quiet ? nil : true,
-            acceptsFileOffers: true
+            acceptsFileOffers: true,
+            readsHostSettings: quiet ? nil : true
         ))
 
         lock.withLock {

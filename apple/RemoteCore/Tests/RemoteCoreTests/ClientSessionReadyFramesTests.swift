@@ -153,6 +153,31 @@ extension ClientPairingTests {
             }
         }
 
+        @Test func theMacsSettingsReachTheAppAndAChangeAskedForReachesTheMac() async throws {
+            try await withReadySession { link, session, tape in
+                link.send(.hostSettings, HostSettings(captureFrameRate: 30, keepMacAwake: true, lidCloseRuleInstalled: false))
+                let shown = await tape.wait { if case .hostSettings(let settings) = $0 { return settings } else { return nil } }
+                #expect(shown == HostSettings(captureFrameRate: 30, keepMacAwake: true, lidCloseRuleInstalled: false))
+
+                session.send(.setHostSettings(HostSettings(largerText: true)))
+                var asked: HostSettings?
+                for _ in 0..<20 where asked == nil {
+                    guard let frame = await link.next(within: 5), frame.kind == .command else { continue }
+                    if case .setHostSettings(let patch)? = try? MessageCodec.decode(RemoteCommand.self, from: frame.payload) { asked = patch }
+                }
+                #expect(asked == HostSettings(largerText: true))
+            }
+        }
+
+        @Test func aSettingsFrameThatCannotBeReadIsDroppedAndTheSessionStays() async throws {
+            try await withReadySession { link, session, tape in
+                link.send(Frame(kind: .hostSettings, payload: Data("junk".utf8)))
+                #expect(await settle(link, tape))
+                #expect(session.isReady)
+                #expect(tape.count { if case .hostSettings = $0 { return true } else { return false } } == 0)
+            }
+        }
+
         @Test func aPointerOnAnotherDisplayIsPinnedToTheEdgeOfThePicture() async throws {
             try await withReadySession { link, _, tape in
                 link.send(.pointerReport, NormalizedPoint(x: 0.4, y: -0.6))

@@ -85,7 +85,7 @@ extension ClientPairingTests {
                 #expect(hello.protocolVersion == ProtocolInfo.version)
                 #expect(hello.supportsStreams == nil, "a QUIC connection asked for streams it carries itself")
                 #expect(hello.supportsDirectCandidates == true && hello.supportsFrontmostApp == true)
-                #expect(hello.readsAgentThinking == true && hello.readsWallpaper == true && hello.acceptsFileOffers == true)
+                #expect(hello.readsAgentThinking == true && hello.readsWallpaper == true && hello.acceptsFileOffers == true && hello.readsHostSettings == true)
             }
         }
 

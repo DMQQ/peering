@@ -90,7 +90,7 @@ public enum MacroLimits {
         case .joystickMove, .setCaptureSource, .setStreamQuality, .setVideoEnabled, .refreshSpacePreviews,
              .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails, .watchSourceThumbnails, .setPrivacyMode, .lockScreen,
              .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation, .addVirtualDisplay,
-             .removeVirtualDisplay, .renameVirtualDisplay, .performWindowAction, .quitApplication:
+             .removeVirtualDisplay, .renameVirtualDisplay, .performWindowAction, .quitApplication, .setHostSettings:
             false
         }
     }

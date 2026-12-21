@@ -76,6 +76,11 @@ extension ClientSession {
         case .wallpaper:
             emit(.wallpaper(frame.payload))
 
+        case .hostSettings:
+            if let settings = try? MessageCodec.decode(HostSettings.self, from: frame.payload) {
+                emit(.hostSettings(settings))
+            }
+
         case .fileOffer:
             // Lenient like a notice: an offer this build cannot read costs that file, not the connection.
             if let offer = try? MessageCodec.decode(FileOffer.self, from: frame.payload) {

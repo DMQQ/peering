@@ -80,7 +80,7 @@ extension ClientPairingTests {
                 let delivery = Task { await session.forgetPushTokenQuietly(on: .address(host: "127.0.0.1", port: mac.port), timeout: 10) }
                 let link = try #require(await mac.nextConnection(), "the client never connected")
                 let hello = try await greet(link, serverID: hostID, alreadyPaired: true)
-                #expect(hello.readsWallpaper == nil, "a connection that shows nothing must not ask for the wallpaper")
+                #expect(hello.readsWallpaper == nil && hello.readsHostSettings == nil, "a connection that shows nothing must not ask for the wallpaper or the settings")
                 #expect(hello.supportsDirectCandidates == nil, "a connection that lasts a moment must not start a path probe")
 
                 var sawEmptyForget = false
