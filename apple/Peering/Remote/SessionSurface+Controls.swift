@@ -56,7 +56,7 @@ extension SessionSurface {
     }
 
     var trackpadButton: some View {
-        RailButton(icon: "rectangle.and.hand.point.up.left", label: String(localized: "Trackpad"), selected: openPanel == .trackpad) {
+        RailButton(icon: "rectangle.and.hand.point.up.left", label: String(localized: "Trackpad"), selected: openPanel == .trackpad, iconScale: 0.8) {
             withAnimation(Motion.settle) {
                 openPanel = openPanel == .trackpad ? nil : .trackpad
             }
@@ -64,7 +64,7 @@ extension SessionSurface {
     }
 
     var clipboardButton: some View {
-        RailButton(icon: "doc.on.clipboard", label: String(localized: "Clipboard"), selected: openPanel == .clipboard) {
+        RailButton(icon: "doc.on.clipboard", label: String(localized: "Clipboard"), selected: openPanel == .clipboard, iconScale: 0.85) {
             withAnimation(Motion.settle) {
                 openPanel = openPanel == .clipboard ? nil : .clipboard
             }

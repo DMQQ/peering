@@ -9,6 +9,8 @@ struct RailButtonLabel: View {
     let label: String
     var selected: Bool = false
     var enabled: Bool = true
+    /// Below 1 for a symbol drawn taller than its neighbours at the same point size, so a row of them reads as one size.
+    var iconScale: CGFloat = 1
 
     @Environment(\.controlIsPressed) private var isPressed: Bool
     @Environment(\.railMetrics) private var metrics
@@ -16,7 +18,7 @@ struct RailButtonLabel: View {
     var body: some View {
         VStack(spacing: 2) {
             Image(systemName: icon)
-                .font(.system(size: metrics.iconSize, weight: .medium))
+                .font(.system(size: metrics.iconSize * iconScale, weight: .medium))
                 .foregroundStyle(selected ? ColorPalette.ink : (enabled ? Color.primary : Color.secondary))
             Text(label)
                 .font(.system(size: metrics.captionSize, weight: selected ? .semibold : .regular))
@@ -114,11 +116,12 @@ struct RailButton: View {
     var spokenLabel: String?
     var selected: Bool = false
     var enabled: Bool = true
+    var iconScale: CGFloat = 1
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            RailButtonLabel(icon: icon, label: label, selected: selected, enabled: enabled)
+            RailButtonLabel(icon: icon, label: label, selected: selected, enabled: enabled, iconScale: iconScale)
         }
         .buttonStyle(RailButtonStyle(haptic: true))
         .disabled(!enabled)
