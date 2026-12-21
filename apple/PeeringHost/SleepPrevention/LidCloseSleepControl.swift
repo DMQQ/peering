@@ -77,6 +77,14 @@ enum LidCloseSleepControl {
         )
     }
 
+    /// Everything root owns in one prompt. See ``HostCleanup/sleepUndoScript(cancellingDailyWake:)``.
+    static func undoSleepChanges(cancellingDailyWake: Bool) async -> Outcome {
+        await runAsAdministrator(
+            shellScript: HostCleanup.sleepUndoScript(cancellingDailyWake: cancellingDailyWake),
+            prompt: String(localized: "Peering will let this Mac sleep normally again and remove the administrator rules it added.")
+        )
+    }
+
     /// Turns the setting off from the quit path, where nothing can be waited for.
     @discardableResult
     static func restoreSleepSilently() -> Outcome {

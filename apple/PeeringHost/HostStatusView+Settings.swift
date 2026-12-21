@@ -67,6 +67,10 @@ extension HostStatusView {
 
                 pushTestRow
 #endif
+
+                Divider().padding(.leading, 52)
+
+                CleanupRow()
             }
             .hostPanel()
         }
