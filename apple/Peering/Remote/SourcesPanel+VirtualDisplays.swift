@@ -49,37 +49,7 @@ extension SourcesPanel {
     }
 
     /// The first display is asked for from beside the mosaic entry; the section appears once one exists.
-    var addVirtualDisplayButton: some View {
-        Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            addVirtualDisplay()
-        } label: {
-            VStack(spacing: 2) {
-                if isAddingVirtualDisplay {
-                    ProgressView().controlSize(.small).frame(height: 18)
-                } else {
-                    Image(systemName: "plus.rectangle.on.rectangle")
-                        .font(.system(size: 15, weight: .medium))
-                        .frame(height: 18)
-                }
-                Text("Display")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .foregroundStyle(ColorPalette.ink)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .frame(maxHeight: .infinity)
-            .rowSurface()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.94))
-        .disabled(isAddingVirtualDisplay)
-        .fixedSize(horizontal: true, vertical: false)
-        .accessibilityLabel(String(localized: "Add a virtual display"))
-    }
-
-    private func addVirtualDisplay() {
+    func addVirtualDisplay() {
         isAddingVirtualDisplay = true
         model.send(.addVirtualDisplay(
             name: "",

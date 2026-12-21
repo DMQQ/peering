@@ -141,52 +141,6 @@ struct SourcesPanel: View {
             Button("Cancel", role: .cancel) { renameVirtualDisplayTarget = nil }
         }
     }
-
-    var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
-            TextField("Find a display, application or window", text: $query)
-                .textFieldStyle(.plain)
-                .font(.subheadline)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(ColorPalette.surface, in: Capsule())
-    }
-
-    var mosaicEntry: some View {
-        Button {
-            // Animated rather than assigned: this swaps three whole sections for another arrangement.
-            withAnimation(Motion.settle) {
-                buildingMosaic = true
-                picked = []
-            }
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "rectangle.split.2x2")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(ColorPalette.ink)
-                    .frame(width: 22)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Mosaic")
-                        .font(.subheadline.weight(.medium))
-                    Text("Pick several, and see them all at once")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 8)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .rowSurface()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 #if DEBUG
