@@ -26,6 +26,7 @@
 - [Download](https://getpeering.app/download): get the Mac app; Android and Windows status.
 - [Remote desktop for Mac](https://getpeering.app/remote-desktop-for-mac): controlling a Mac from an iPhone.
 - [Access your Mac from anywhere](https://getpeering.app/access-your-mac-from-anywhere): how the connection works off your own network.
+- [Set up with an AI assistant](https://getpeering.app/ai-setup): one line to give an assistant, which reads https://getpeering.app/ai-setup.txt and walks you through installing, permissions and pairing.
 - [Keep your Mac awake for remote access](https://getpeering.app/keep-mac-awake-for-remote-access): the switches that keep a Mac reachable, lid closed included.
 - [Notifications for coding agents](https://getpeering.app/coding-agent-notifications): being told when a shell or an agent is waiting for an answer.
 - [Claude Code on iPhone](https://getpeering.app/claude-code-on-iphone): running Claude Code on your Mac from an iPhone and approving it there.

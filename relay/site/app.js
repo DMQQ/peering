@@ -156,3 +156,20 @@
 
   sections.forEach(function (section) { spy.observe(section); });
 })();
+
+/* The setup page's copy button: copies the prompt beside it, and says so for a moment. */
+(function () {
+  "use strict";
+
+  var button = document.getElementById("copy-prompt");
+  var prompt = document.getElementById("ai-prompt");
+  if (!button || !prompt || !navigator.clipboard) return;
+
+  var label = button.textContent;
+  button.addEventListener("click", function () {
+    navigator.clipboard.writeText(prompt.textContent.trim()).then(function () {
+      button.textContent = button.getAttribute("data-copied");
+      setTimeout(function () { button.textContent = label; }, 1600);
+    });
+  });
+})();

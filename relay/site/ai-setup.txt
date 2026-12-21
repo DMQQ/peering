@@ -1,0 +1,81 @@
+# Set up Peering with an AI assistant
+
+This file is for an AI assistant helping a person install Peering on their Mac and connect their iPhone to it. Read all of it first, then work through the steps with the person. Peering shows a Mac's screen on an iPhone and lets the iPhone control it.
+
+Requirements: macOS 15 (Sequoia) or later on the Mac, Apple silicon or Intel. iOS 18 or later on the iPhone or iPad.
+
+## Rules for you
+
+- Tell the person what you are about to do before you download, install, open or change anything, and wait for a yes.
+- Never type, ask for, or store a password. The administrator password in step 5 is typed by the person into the system prompt.
+- You cannot grant macOS permissions. Step 3 needs the person to click in System Settings. Say which pane, which switch, and wait.
+- Do not turn off any security feature, and do not edit system files to make Peering work. Everything below uses what the apps offer.
+- If a step does not look like this file says, stop and say what you see. Do not guess. For anything this file does not cover, point the person to https://getpeering.app/support or support@getpeering.app.
+
+## 1. Install Peering for Mac
+
+Download https://getpeering.app/download/Peering.dmg. It is signed and notarised and under 20 MB. Open the disk image, drag Peering to Applications, eject the image, and open Peering from Applications. From a shell:
+
+```
+curl -L -o ~/Downloads/Peering.dmg https://getpeering.app/download/Peering.dmg
+hdiutil attach ~/Downloads/Peering.dmg
+```
+
+Copy Peering.app from the mounted volume to /Applications, then detach the volume and open the app. The Mac app updates itself. To update by hand: Peering menu, Check for Updates.
+
+## 2. Install Peering on the iPhone
+
+The person installs it from the App Store: https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408
+
+The iPhone and Mac apps must be the same version to connect. If one is behind, update it first.
+
+## 3. Allow two permissions on the Mac
+
+The Mac app opens to a screen asking for both and stays there until both are allowed. Each button opens the right pane of System Settings, under Privacy and Security.
+
+- Accessibility. Lets the iPhone's taps and keys become input on the Mac. Without it the person can see the Mac but not control it.
+- Screen Recording. Lets the Mac send its picture. Without it the iPhone shows a black screen. macOS only reads this at launch, so after the person allows it, Peering asks to relaunch. Let it.
+
+Done when the Mac app stops asking and shows that it is hosting. The menu bar icon's dot is blue or green while hosting and red when stopped.
+
+## 4. Pair the iPhone
+
+Put the iPhone and Mac on the same network for the first pairing.
+
+1. On the iPhone, open Peering. If asked, allow Local Network access. It can be changed later in iPhone Settings, Privacy and Security, Local Network.
+2. The iPhone finds the Mac by itself. Choose it.
+3. Both screens show the same six digits. The person checks that they match and confirms on both devices.
+
+Confirming the digits is what pairs them. After that, opening Peering on the iPhone is enough.
+
+If the Mac does not appear:
+
+- Enter the Mac's address and port by hand. They are shown on the Mac.
+- To pair from another network, scan the QR code shown on the Mac from the iPhone app, or type the device ID shown there.
+
+Connecting over the person's own network is free and unlimited. From another network the free plan includes 30 minutes of relay time a day.
+
+## 5. Keep the Mac reachable while away (optional)
+
+A sleeping Mac cannot be reached from another network. The Mac app has four switches, all off until turned on. Offer them, do not turn them on without asking. They are in the Mac app's Settings.
+
+- Keep Mac awake. Stops idle and display sleep while Peering runs. No permission needed. Ends when Peering quits. Does not survive closing the lid.
+- Keep it awake only between certain hours. A schedule for the switch above.
+- Wake it up every day. A daily wake time for a Mac that did fall asleep.
+- Keep running with the lid closed. Asks for the administrator password once, which the person types. While on, the Mac does not sleep at all, so it should sit in the open, not in a bag.
+
+If macOS itself is set to never sleep, that wins over these switches.
+
+## If it will not connect
+
+Work through these in order and report what you find.
+
+1. Are both apps updated to the same version?
+2. Is the Mac hosting? Check the menu bar icon's dot: blue or green is hosting, red is stopped.
+3. Black screen on the iPhone: Screen Recording is not allowed, or Peering has not been relaunched since it was.
+4. The picture shows but taps do nothing: Accessibility is not allowed.
+5. The iPhone cannot find the Mac on the same network: Local Network is off for Peering on the iPhone, or the two are on different networks (a guest network, for example).
+6. Away from home and nothing connects: the Mac is probably asleep. See step 5.
+7. Still stuck: on the Mac, the menu bar panel has Report an issue, which opens an email with the version details filled in. Or write to support@getpeering.app.
+
+More: https://getpeering.app/how-to-pair-iphone-mac and https://getpeering.app/keep-mac-awake-for-remote-access
