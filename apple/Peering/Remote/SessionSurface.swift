@@ -44,6 +44,7 @@ struct SessionSurface: View {
 
     @State var openPanel: Panel?
     @State var openedTrackpadOnArrival = false
+    @State var isDragLocked = false
     @State var showsKeyboardBar = false
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
@@ -201,6 +202,7 @@ struct SessionSurface: View {
         }
         .onChange(of: openPanel) { previous, panel in
             if panel == nil { chromeFrames[.panel] = nil }
+            if panel != .trackpad { releaseDragLock() }
             switch panel {
             case .shortcuts: Analytics.panelOpened(.shortcuts)
             case .trackpad: Analytics.panelOpened(.trackpad)
@@ -229,6 +231,7 @@ struct SessionSurface: View {
             // Covered by the hub is not gone: the hub counts as an open panel until it is popped.
             model.isPanelOpen = showsTerminals
             endHoldDrag()
+            releaseDragLock()
             if openPanel == .sources { stopWatchingSourcePictures() }
         }
         .onChange(of: model.showKeyboard, initial: true) { _, shown in

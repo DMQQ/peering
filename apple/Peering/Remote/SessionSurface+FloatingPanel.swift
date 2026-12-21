@@ -102,7 +102,12 @@ extension SessionSurface {
             AnyView(shortcutsPanel)
         case .trackpad:
             // No top padding: the handle above already leaves the room, and a second margin made the sheet read as taller than the pad in it.
-            AnyView(pointerPad.padding(.horizontal, 10).padding(.bottom, 10).tourAnchor(.screenPointer))
+            AnyView(VStack(spacing: 6) {
+                trackpadActionRow
+                pointerPad.tourAnchor(.screenPointer)
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 10))
         case .clipboard:
             AnyView(ClipboardPanel(chromeFrames: $chromeFrames))
         case .sources:
@@ -115,13 +120,6 @@ extension SessionSurface {
     }
 
     static let panelWidth: CGFloat = 520
-
-    /// A portrait screen has the room under the picture, so the trackpad sheet is already up on arrival. Once: closing it is the user's to keep.
-    func openTrackpadOnFirstPortraitArrival(_ phase: ClientSession.Phase) {
-        guard phase == .ready, !openedTrackpadOnArrival, !deviceIsLandscape, openPanel == nil, !model.showKeyboard else { return }
-        openedTrackpadOnArrival = true
-        withAnimation(Motion.settle) { openPanel = .trackpad }
-    }
 
     /// Two callers: the panel opening, and a session coming up with the panel already open. Hosts take these pictures on demand and prune them, so a relaunched Mac shows outlines until asked again.
     func stopWatchingSourcePictures() {

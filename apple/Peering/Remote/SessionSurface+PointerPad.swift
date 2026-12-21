@@ -32,12 +32,13 @@ extension SessionSurface {
             onTwoFingerTap: sendJoystickRightClick,
             onScroll: { model.send(.scroll(dx: $0.width * ScrollNotch.pixelsPerPoint, dy: $0.height * ScrollNotch.pixelsPerPoint)) },
             onDragBegin: {
+                guard !isDragLocked else { return }
                 isPointerPadDragging = true
                 model.send(.mouseMove(to: remoteCursor))
                 model.send(.mouseDown(button: .left))
             },
             onDragEnd: {
-                guard isPointerPadDragging else { return }
+                guard isPointerPadDragging, !isDragLocked else { return }
                 isPointerPadDragging = false
                 model.send(.mouseUp(button: .left))
             },
