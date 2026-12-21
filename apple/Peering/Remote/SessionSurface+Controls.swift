@@ -181,7 +181,7 @@ extension SessionSurface {
 
     static let statusBarHeight: CGFloat = 44
 
-    func appKeyRow(count: Int) -> some View {
-        AppKeyRow(count: count, send: { sendKey(keyCode: $0.keyCode, modifiers: $0.modifiers) }, pressReturn: { model.pressReturn() })
+    func appKeyRow(count: Int, inRail: Bool = false) -> some View {
+        AppKeyRow(count: count, inRail: inRail, send: { sendKey(keyCode: $0.keyCode, modifiers: $0.modifiers) }, pressReturn: { model.pressReturn() })
     }
 }

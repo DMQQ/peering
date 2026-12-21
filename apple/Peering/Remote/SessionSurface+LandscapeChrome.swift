@@ -25,6 +25,7 @@ extension SessionSurface {
                     if toolsFlyoutIsOpen { toolsFlyout }
                     ControlRail(maxHeight: railMaxHeight(in: available.height)) {
                         toolsButton
+                        appKeyRow(count: 3, inRail: true)
                         landscapeQuickActions
                         escapeButton
                         tabButton
@@ -43,19 +44,8 @@ extension SessionSurface {
                 SessionTabs(chromeFrames: $chromeFrames)
             }
 
-            // The panel comes before the bottom row: below it, it pushed the pointer and keys up under the rail's buttons.
+            // The panel sits at the bottom, clear of both rails.
             ZStack(alignment: .bottom) {
-                HStack(alignment: .bottom, spacing: ChromeMetrics.panelGap) {
-                    Spacer(minLength: 0)
-                    if !model.showKeyboard {
-                        appKeyRow(count: 3)
-                            .reportChromeFrame(.pointer, into: $chromeFrames)
-                            .tourAnchor(.screenPointer)
-                    }
-                }
-                .padding(.horizontal, ChromeMetrics.edgeInset)
-                .padding(.bottom, ChromeMetrics.bottomInset)
-
                 floatingPanel(available, isLandscape: true)
                     .padding(.bottom, ChromeMetrics.bottomInset)
                     .frame(maxWidth: .infinity, alignment: .center)

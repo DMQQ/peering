@@ -6,6 +6,8 @@ import SwiftUI
 struct AppKeyRow: View {
     @Environment(SessionModel.self) private var model
     let count: Int
+    /// Stacked as the rail's own buttons, Enter first, rather than a row of round keys.
+    var inRail = false
     let send: (SuggestedAction) -> Void
     let pressReturn: () -> Void
 
@@ -25,11 +27,23 @@ struct AppKeyRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: ChromeMetrics.panelGap) {
-            ForEach(actions, id: \.id) { action in
-                key(action).transition(.scale(scale: 0.6).combined(with: .opacity))
+        Group {
+            if inRail {
+                RailButton(icon: "return", label: String(localized: "Enter"), action: pressReturn)
+                ForEach(actions, id: \.id) { action in
+                    RailButton(icon: action.symbol, label: action.title) { send(action) }
+                        .contextMenu {
+                            Button(SideKeyChoice.back.title, systemImage: SideKeyChoice.back.symbol) { send(SideKeyChoice.back) }
+                        }
+                }
+            } else {
+                HStack(alignment: .center, spacing: ChromeMetrics.panelGap) {
+                    ForEach(actions, id: \.id) { action in
+                        key(action).transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
+                    QuickKeyButton(icon: "return", label: String(localized: "Enter"), caption: String(localized: "Enter"), action: pressReturn)
+                }
             }
-            QuickKeyButton(icon: "return", label: String(localized: "Enter"), caption: String(localized: "Enter"), action: pressReturn)
         }
         .animation(Motion.settle, value: actions.map(\.id))
         .onChange(of: model.shownApplication?.bundleID, initial: true) { _, bundleID in
