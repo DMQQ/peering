@@ -53,6 +53,14 @@ extension SessionSurface {
         toggleDragLock()
     }
 
+    /// What a portrait screen shows when nothing else is up: the keyboard closing and any other sheet closing both come back to it. A trackpad sheet the user puts away stays away.
+    func returnToTrackpad() {
+        guard !deviceIsLandscape, openPanel == nil, !model.showKeyboard, !model.isShowingMosaic, !isImmersive,
+              model.phase == .ready
+        else { return }
+        withAnimation(Motion.settle) { openPanel = .trackpad }
+    }
+
     /// A portrait screen has the room under the picture, so the trackpad sheet is already up on arrival. Once: closing it is the user's to keep.
     func openTrackpadOnFirstPortraitArrival(_ phase: ClientSession.Phase) {
         guard phase == .ready, !openedTrackpadOnArrival, !deviceIsLandscape, openPanel == nil, !model.showKeyboard else { return }

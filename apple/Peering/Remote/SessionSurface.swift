@@ -207,6 +207,7 @@ struct SessionSurface: View {
         }
         .onChange(of: openPanel) { previous, panel in
             if panel == nil { chromeFrames[.panel] = nil }
+            if panel == nil, let previous, previous != .trackpad { returnToTrackpad() }
             if panel != .trackpad { releaseDragLock() }
             switch panel {
             case .shortcuts: Analytics.panelOpened(.shortcuts)
@@ -239,7 +240,8 @@ struct SessionSurface: View {
             releaseDragLock()
             if openPanel == .sources { stopWatchingSourcePictures() }
         }
-        .onChange(of: model.showKeyboard, initial: true) { _, shown in
+        .onChange(of: model.showKeyboard, initial: true) { was, shown in
+            if !shown, was { returnToTrackpad() }
             if shown {
                 // No animation of its own: the bar sits on the keyboard's safe area, so the keyboard's movement carries it. A spring beside it lagged the keyboard.
                 showsKeyboardBar = true
