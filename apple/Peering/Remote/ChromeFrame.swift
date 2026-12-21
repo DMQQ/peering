@@ -16,7 +16,6 @@ enum ChromeRegion: Hashable {
     case sessionTabs
     case dock
     /// The landscape tools flyout's two button stacks and its wheel.
-    case tools
     case immersiveEscape
 }
 

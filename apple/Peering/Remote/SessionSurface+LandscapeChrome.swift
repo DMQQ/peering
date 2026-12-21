@@ -24,14 +24,29 @@ extension SessionSurface {
                     // Above the tray, which the open card covers.
                     .zIndex(1)
                     Spacer(minLength: 0)
-                    if toolsFlyoutIsOpen { toolsFlyout }
-                    ControlRail(maxHeight: landscapeRailMaxHeight(in: fullHeight)) {
-                        toolsButton
-                        appKeyRow(count: 3, inRail: true)
-                        landscapeQuickActions
-                        escapeButton
-                        tabButton
-                        navigationButtons
+                    // The wheel under the rail: the rail scrolls to what does not fit, and this is the one control that must not.
+                    VStack(spacing: ChromeMetrics.panelGap) {
+                        ControlRail(maxHeight: landscapeRailMaxHeight(in: fullHeight) - Self.landscapeWheelHeight - ChromeMetrics.panelGap) {
+                            sourcesButton
+                            keysButton
+                            appKeyRow(count: 3, inRail: true)
+                            shortcutsButton
+                            clipboardButton
+                            landscapeQuickActions
+                            escapeButton
+                            tabButton
+                            navigationButtons
+                            filesButton
+                            modeButton
+                        }
+                        ScrollWheelView(
+                            onNotch: wheelNotch(_:),
+                            label: wheelLabel,
+                            position: interactionMode == .observe ? zoomPosition : nil,
+                            width: RailMetrics.roomy.width,
+                            height: Self.landscapeWheelHeight
+                        )
+                        .reportChromeFrame(.wheel, into: $chromeFrames)
                     }
                     .reportChromeFrame(.trailingRail, into: $chromeFrames)
                     .tourAnchor(.screenRail)
@@ -59,50 +74,12 @@ extension SessionSurface {
         .chromeFramePresence(.sessionTabs, into: $chromeFrames, when: hasSeveralMacs && statusBarExpanded)
         .chromeFramePresence(.dock, into: $chromeFrames, when: applicationTrayIsOffered)
         .environment(\.railMetrics, .roomy)
-        .chromeFramePresence(.tools, into: $chromeFrames, when: toolsFlyoutIsOpen)
-        .chromeFramePresence(.wheel, into: $chromeFrames, when: toolsFlyoutIsOpen)
-        // A panel opens over the middle, where the flyout's columns would cover its edge.
-        .onChange(of: openPanel) { _, panel in
-            if panel != nil { withAnimation(Motion.settle) { toolsFlyoutIsOpen = false } }
-        }
-    }
-
-    var toolsButton: some View {
-        RailButton(
-            icon: "slider.horizontal.3",
-            label: String(localized: "Tools"),
-            selected: toolsFlyoutIsOpen
-        ) {
-            withAnimation(Motion.settle) { toolsFlyoutIsOpen.toggle() }
-        }
-    }
-
-    /// Opened from the rail's first button and drawn as the rails are, so it reads as more of the same column: the tools in two stacks and the scroll wheel.
-    private var toolsFlyout: some View {
-        let stackHeight = RailMetrics.roomy.buttonHeight * 3 + ChromeMetrics.buttonGap * 2 + ChromeMetrics.railPadding * 2
-        return HStack(alignment: .top, spacing: ChromeMetrics.panelGap) {
-            ControlRail(maxHeight: stackHeight) {
-                keysButton
-                shortcutsButton
-                clipboardButton
-            }
-            ControlRail(maxHeight: stackHeight) {
-                filesButton
-                modeButton
-                sourcesButton
-            }
-            ScrollWheelView(
-                onNotch: wheelNotch(_:),
-                label: wheelLabel,
-                position: interactionMode == .observe ? zoomPosition : nil
-            )
-            .reportChromeFrame(.wheel, into: $chromeFrames)
-        }
-        .reportChromeFrame(.tools, into: $chromeFrames)
-        .transition(.move(edge: .trailing).combined(with: .opacity))
+        .chromeFramePresence(.wheel, into: $chromeFrames, when: true)
     }
 
     /// Top to bottom with the same margins as the left column: nothing is stacked under this rail now, so it takes the whole height.
+    static let landscapeWheelHeight: CGFloat = 112
+
     private func landscapeRailMaxHeight(in availableHeight: CGFloat) -> CGFloat {
         availableHeight - ChromeMetrics.edgeInset * 2
     }

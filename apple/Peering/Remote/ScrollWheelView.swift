@@ -15,6 +15,9 @@ struct ScrollWheelView: View {
     /// Nil when the wheel has no value to show: scrolling the Mac has no position to report, so the rim turns. Set, the control becomes a gauge and the rim is replaced by a fill.
     var position: CGFloat?
 
+    var width: CGFloat = ChromeMetrics.panelWidth
+    var height: CGFloat = ChromeMetrics.wheelHeight
+
     /// One ridge to a notch, so the rim is the count.
     private static let ridgeSpacing: CGFloat = 9
 
@@ -50,7 +53,7 @@ struct ScrollWheelView: View {
             chevron("chevron.down", notch: 1)
         }
         .padding(.vertical, ChromeMetrics.panelPadding)
-        .frame(width: ChromeMetrics.panelWidth, height: ChromeMetrics.wheelHeight)
+        .frame(width: width, height: height)
         .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
         // The detent: a tick in the hand as the notch goes out, so the count is available without looking.
         .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: detents)

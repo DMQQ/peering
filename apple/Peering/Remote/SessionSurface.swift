@@ -57,7 +57,6 @@ struct SessionSurface: View {
     @Namespace var floatingSurface
     @State var statusBarExpanded = false
     @State var collapsedBarWidth: CGFloat = 0
-    @State var toolsFlyoutIsOpen = false
     @State var confirmsSleepMac = false
     @State var landscapeStatusHeight: CGFloat = 0
     @State var statusCardContentHeight: CGFloat = 0
