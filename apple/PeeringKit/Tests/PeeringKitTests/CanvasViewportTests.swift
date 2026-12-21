@@ -157,4 +157,14 @@ struct CanvasViewportTests {
         let middle = CanvasViewport.wheelPosition(zoom: 2)
         #expect(middle > 0.3 && middle < 0.6)
     }
+
+    @Test("A slider position gives back the zoom it was read from, and stays inside the range")
+    func wheelPositionRoundTrips() {
+        for zoom: CGFloat in [0.75, 1, 2, 5.5, 8] {
+            let back = CanvasViewport.zoom(atWheelPosition: CanvasViewport.wheelPosition(zoom: zoom))
+            #expect(abs(back - zoom) < 0.0001)
+        }
+        #expect(abs(CanvasViewport.zoom(atWheelPosition: -1) - 0.75) < 0.0001)
+        #expect(abs(CanvasViewport.zoom(atWheelPosition: 3) - 8) < 0.0001)
+    }
 }

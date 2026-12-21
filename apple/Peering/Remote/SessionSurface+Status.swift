@@ -30,18 +30,14 @@ extension SessionSurface {
     )
 
     /// The card the landscape pill's state button opens: its closed form is a narrow column, so there is no bar width to open into.
-    static let landscapeCardWidth: CGFloat = 640
+    static let landscapeCardWidth: CGFloat = 340
 
     /// Portrait opens nearly to the glass: tied to the closed bar's measured width it came out short whenever the names were short.
     /// Not edge to edge: the display's round corners would cut a flush panel.
     /// Landscape keeps the closed bar's width: the panel shares the screen with the rails.
     /// Nil until the closed bar has been measured once.
     func expandedPanelWidth(availableWidth: CGFloat) -> CGFloat? {
-        // Two columns, so the card is wide rather than tall; it gives way to the rails on a narrow screen.
-        if deviceIsLandscape, !DeviceScene.isBookShaped {
-            let rails = (RailMetrics.roomy.width + ChromeMetrics.panelGap) * 2 + ChromeMetrics.edgeInset * 2
-            return min(Self.landscapeCardWidth, max(availableWidth - rails, 420))
-        }
+        if deviceIsLandscape, !DeviceScene.isBookShaped { return Self.landscapeCardWidth }
         guard collapsedBarWidth > 0, availableWidth > 0 else { return nil }
         guard !deviceIsLandscape else { return collapsedBarWidth }
         return availableWidth - ChromeMetrics.edgeInset * 2
