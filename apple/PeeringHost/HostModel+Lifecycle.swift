@@ -45,6 +45,7 @@ extension HostModel {
         wireVideo(of: server, to: coordinator)
         wireInput(of: server, to: coordinator)
         wireClipboard(of: server)
+        wireHostSettings(of: server)
         self.server = server
         startListening(server, device: device, identity: identity)
         QuicSpike.start(identity: identity)

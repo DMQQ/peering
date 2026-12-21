@@ -17,6 +17,8 @@ final class HostServerCallbacks: @unchecked Sendable {
     private var videoKeyRequest: (@Sendable (Data?, RelaySession, Bool, RelayControlBridge?) -> Data?)?
     private var videoEnabled: (@Sendable (Data?, Bool) -> Void)?
     private var clientVideoCodecs: (@Sendable (Data?, [String]?) -> Void)?
+    private var hostSettings: (@Sendable (Data?, HostSettings?, @escaping @Sendable (HostSettings) -> Void) -> Void)?
+    private var hostSettingsClientLeft: (@Sendable (Data?) -> Void)?
     private var requestClipboard: (@Sendable (@escaping @Sendable (ClipboardPayload?) -> Void) -> Void)?
     private var receiveClipboard: (@Sendable (ClipboardPayload, @escaping @Sendable () -> Void) -> Void)?
 
@@ -92,6 +94,18 @@ final class HostServerCallbacks: @unchecked Sendable {
     var onClientVideoCodecs: (@Sendable (Data?, [String]?) -> Void)? {
         get { lock.withLock { clientVideoCodecs } }
         set { lock.withLock { clientVideoCodecs = newValue } }
+    }
+
+    /// A client's key, what it wants changed (`nil` when it only wants to be told), and where to send the settings as they stand afterwards.
+    var onHostSettings: (@Sendable (Data?, HostSettings?, @escaping @Sendable (HostSettings) -> Void) -> Void)? {
+        get { lock.withLock { hostSettings } }
+        set { lock.withLock { hostSettings = newValue } }
+    }
+
+    /// Called with a client's key once its last session has ended.
+    var onHostSettingsClientLeft: (@Sendable (Data?) -> Void)? {
+        get { lock.withLock { hostSettingsClientLeft } }
+        set { lock.withLock { hostSettingsClientLeft = newValue } }
     }
 
     var onRequestClipboard: (@Sendable (@escaping @Sendable (ClipboardPayload?) -> Void) -> Void)? {

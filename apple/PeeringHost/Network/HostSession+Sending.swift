@@ -56,6 +56,12 @@ extension HostSession {
         send(MessageKind.fileOffer, offer)
     }
 
+    /// A client that did not ask for it fails on the unknown kind.
+    func sendHostSettings(_ settings: HostSettings) {
+        guard isAuthorized, clientReadsHostSettings else { return }
+        send(MessageKind.hostSettings, settings)
+    }
+
     func sendFieldState(_ state: FieldState) {
         guard isAuthorized else { return }
         send(MessageKind.fieldState, state)

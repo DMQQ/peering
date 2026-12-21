@@ -131,6 +131,7 @@ final class HostSession: @unchecked Sendable {
     var clientSupportsFrontmostApp = false
     var clientReadsAgentThinking = false
     var clientReadsWallpaper = false
+    var clientReadsHostSettings = false
     var clientAcceptsFileOffers = false
     /// Held until the session is authorized, so a stranger's hello reaches nothing outside this session.
     var declaredVideoCodecs: [String]?

@@ -58,7 +58,11 @@ extension HostServer {
 
     /// Routes what a phone asks for to the part of the host that answers it.
     private func installRequestHandlers(on session: HostSession) {
-        session.onCommand = { [weak self] command in
+        session.onCommand = { [weak self, weak session] command in
+            if case .setHostSettings(let patch) = command {
+                self?.answerHostSettings(of: session, patch: patch)
+                return
+            }
             self?.callbacks.onCommand?(command)
         }
         session.onRequestClipboard = { [weak self] reply in
@@ -123,6 +127,7 @@ extension HostServer {
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
             if let link = controlPeer.quic { server.announceCandidates(on: link) }
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
+            if session.clientReadsHostSettings { server.answerHostSettings(of: session, patch: nil) }
             if session.clientReadsWallpaper {
                 Task { @MainActor in WallpaperSnapshot.make { [weak session] jpeg in session?.sendWallpaper(jpeg) } }
             }
@@ -172,11 +177,18 @@ extension HostServer {
         if !session.isVideoConnection, !connections.isAuthorized(key: session.peerPublicKey) {
             closeVideoConnections(for: session.peerPublicKey)
             callbacks.onClientVideoCodecs?(session.peerPublicKey, nil)
+            callbacks.onHostSettingsClientLeft?(session.peerPublicKey)
         }
         if let relayBridge {
             relayBridge.cancel()
             connections.releaseActiveTunnel(bridge: relayBridge)
         }
+    }
+
+    /// Applies what a phone asked to change, if anything, and tells that phone how the settings stand.
+    private func answerHostSettings(of session: HostSession?, patch: HostSettings?) {
+        guard let session, session.isAuthorized, let handler = callbacks.onHostSettings else { return }
+        handler(session.peerPublicKey, patch) { [weak session] settings in session?.sendHostSettings(settings) }
     }
 
     private func closeVideoConnections(for clientKey: Data?) {

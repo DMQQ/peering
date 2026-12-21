@@ -182,6 +182,9 @@ final class HostModel {
 
     @ObservationIgnored let largerText = LargerTextWhileStreaming()
 
+    /// The phone whose resolution, frame rate and larger-text choices are in force. See ``HostSettings``.
+    @ObservationIgnored var streamPreferenceOwner: Data?
+
     /// The last source that was counted, so a phone replaying its source on every reconnect is not counted as a change each time.
     @ObservationIgnored var lastCountedCaptureSource: CaptureSource?
 

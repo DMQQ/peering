@@ -13,7 +13,10 @@ final class LargerTextWhileStreaming {
 
     private var changed: (display: CGDirectDisplayID, original: CGDisplayMode)?
 
-    var isEnabled: Bool { UserDefaults.standard.bool(forKey: Self.defaultsKey) }
+    /// The connected phone's own choice, which wins over the Mac's stored one while it streams.
+    var sessionOverride: Bool?
+
+    var isEnabled: Bool { sessionOverride ?? UserDefaults.standard.bool(forKey: Self.defaultsKey) }
 
     /// Returns true when the display's mode changed, so the caller re-reads the stream's size.
     @discardableResult

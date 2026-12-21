@@ -137,6 +137,7 @@ extension HostSession {
         clientSupportsFrontmostApp = hello.supportsFrontmostApp == true
         clientReadsAgentThinking = hello.readsAgentThinking == true
         clientReadsWallpaper = hello.readsWallpaper == true
+        clientReadsHostSettings = hello.readsHostSettings == true
         clientAcceptsFileOffers = hello.acceptsFileOffers == true
     }
 
@@ -160,6 +161,7 @@ extension HostSession {
             answersPathPings: true,
             acceptsClientCandidates: true,
             quitsApplications: true,
+            acceptsHostSettings: true,
             hostAppVersion: build.appVersion,
             hostAppBuild: build.appBuild,
             hostSystemVersion: build.systemVersion
