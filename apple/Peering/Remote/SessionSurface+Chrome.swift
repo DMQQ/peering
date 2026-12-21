@@ -131,13 +131,6 @@ extension SessionSurface {
             ZStack(alignment: .bottom) {
                 trackpadBand
                 if !model.showKeyboard {
-                    portraitPointer
-                        .reportChromeFrame(.pointer, into: $chromeFrames)
-                        .tourAnchor(.screenPointer)
-                    // On the dock, centred across: `maxHeight: .infinity` alone put the key row mid-screen, where no thumb reaches.
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                        .padding(.bottom, dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap)
-
                     // A ZStack rather than a Group: Group has no container of its own to animate.
                     ZStack(alignment: .bottomLeading) {
                         if !model.isShowingMosaic {

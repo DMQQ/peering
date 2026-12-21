@@ -14,9 +14,7 @@ extension SessionSurface {
               let pixelSize = model.capturePixelSize, canvasSize.width > 0
         else { return nil }
         let picture = CanvasGeometry.videoRect(bounds: canvasSize, pixelSize: pixelSize)
-        // The key row and the wheel both stand in the lower chrome: the pad stays above whichever is higher.
-        let floor = [chromeFrames[.pointer]?.minY, chromeFrames[.wheel]?.minY].compactMap { $0 }.min()
-        guard let floor else { return nil }
+        guard let floor = chromeFrames[.wheel]?.minY else { return nil }
         let top = picture.maxY + Self.bandGap
         let height = min(floor - Self.bandGap - top, Self.trackpadBandMostHeight)
         guard height >= Self.trackpadBandLeastHeight else { return nil }
@@ -33,6 +31,7 @@ extension SessionSurface {
                         .frame(width: frame.width)
                         .offset(x: frame.minX, y: frame.minY)
                         .reportChromeFrame(.trackpadBand, into: $chromeFrames)
+                        .tourAnchor(.screenPointer)
                         .transition(.opacity)
                 }
             }

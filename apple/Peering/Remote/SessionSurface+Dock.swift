@@ -204,10 +204,6 @@ extension SessionSurface {
         }
     }
 
-    var portraitPointer: some View {
-        appKeyRow(count: 4)
-            .padding(.horizontal, ChromeMetrics.edgeInset)
-    }
 }
 
 extension SessionSurface {
