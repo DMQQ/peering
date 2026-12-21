@@ -108,6 +108,7 @@ extension MacSession {
         // Also when this Mac's own ID becomes known, which the widget's list is keyed by. See ``SessionModel/publishOpenMacs()``.
         model.publishOpenMacs()
         applyInitialQuality()
+        sendStreamChoices()
         wire?.sendTerminal(.list)
         refreshAgentSessions()
         // Every arrival at `.ready`: the Mac keeps a scope only for the connection that made it, so a reconnect must announce this phone's id again.
@@ -196,5 +197,6 @@ extension MacSession {
         }
         model.latchedModifiers = []
         privacyModeEnabled = false
+        hostSettings = nil
     }
 }

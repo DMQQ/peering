@@ -39,7 +39,6 @@ final class MacSession: Identifiable {
     var wire: ClientSession?
 
     var hostID: String?
-
     var hostName: String?
 
     /// Chosen from the hello, and from the last hello this host sent until the next one arrives, so a connect that fails first still names the right kind of computer.
@@ -76,6 +75,7 @@ final class MacSession: Identifiable {
 
     /// The host always restores brightness when the last client disconnects.
     var privacyModeEnabled = false
+    var hostSettings: HostSettings?
 
     // MARK: - The picture
     var catalog: CaptureCatalog?

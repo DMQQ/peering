@@ -78,6 +78,8 @@ extension MacSession {
         case .textFocus(let focus):
             macFocus.textFieldFocused = focus.isEditable
             if isActive { model.textFocusChanged(focus) }
+        case .hostSettings(let settings):
+            hostSettings = settings
         case .wallpaper(let jpeg):
             if let hostID { WallpaperStore.save(jpeg, hostID: hostID) }
         case .fileOffer(let offer):
