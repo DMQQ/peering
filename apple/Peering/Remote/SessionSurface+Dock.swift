@@ -50,12 +50,13 @@ extension SessionSurface {
                     Rectangle().fill(.white.opacity(0.12)).frame(width: width, height: 1)
                 }
                 // The dock's own frame, not the tray's: the tray changes size every frame of a drag, and reporting that wrote to the screen's state each time.
-                dockCard(width: width)
+                dockCard(width: width, isUnderPanel: panelOpen)
                     .reportChromeFrame(.dock, into: $chromeFrames)
                     .zIndex(1)
             }
             .clipShape(shape)
-            .background { TrayGlass(drag: panelDragState, topRadius: topRadius, bottomRadius: dockCornerRadius) }
+            // Open, the panel and the dock are one surface; closed, each page of the dock is a card of its own.
+            .background { if panelOpen { TrayGlass(drag: panelDragState, topRadius: topRadius, bottomRadius: dockCornerRadius) } }
 
         }
         .frame(width: width)
@@ -64,15 +65,21 @@ extension SessionSurface {
 
     var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
 
-    private func dockCard(width: CGFloat) -> some View {
+    private func dockCard(width: CGFloat, isUnderPanel: Bool) -> some View {
         let sheets = dockSheets
         // The next page's first button shows at the edge so the row reads as scrollable; a lone page fills the width.
         let peek = sheets.count > 1 ? ChromeMetrics.dockPeek : 0
+        let gap = sheets.count > 1 ? ChromeMetrics.dockPillGap : 0
+        let pill = RoundedRectangle(cornerRadius: dockCornerRadius, style: .continuous)
         return ScrollView(.horizontal, showsIndicators: false) {
             // Lazy: only the sheet on screen is built, where every sheet's buttons used to be made at connect, under the connecting fade.
             LazyHStack(spacing: 0) {
                 ForEach(sheets) { sheet in
                     dockSheetView(sheet)
+                        .padding(.horizontal, ChromeMetrics.railSidePadding)
+                        .frame(height: dockCardHeight)
+                        .background { dockPillBackground(pill, isUnderPanel: isUnderPanel) }
+                        .padding(.trailing, gap)
                         .containerRelativeFrame(.horizontal) { length, _ in length - peek }
                         .id(sheet.id)
                 }
@@ -89,9 +96,7 @@ extension SessionSurface {
             isOnFirstPage: dockPage == nil || dockPage == sheets.first?.id,
             nudge: $dockNudge
         )
-        .frame(height: ChromeMetrics.buttonHeight)
-        .padding(.vertical, ChromeMetrics.railPadding)
-        .padding(.horizontal, ChromeMetrics.railSidePadding)
+        .frame(height: dockCardHeight)
         // The height as well as the width, and it is the bar's own number rather than a copy
         // of it: ``dockHeight`` is what the pointer above is placed from, and until this was
         // pinned it was also a number the bar could disagree with. A content-sized bar is
@@ -100,6 +105,15 @@ extension SessionSurface {
         // picture, for the whole of the key row's room. Fixed, the two readings of "how
         // tall is the dock" cannot drift.
         .frame(width: width, height: dockCardHeight)
+    }
+
+    @ViewBuilder
+    private func dockPillBackground(_ shape: RoundedRectangle, isUnderPanel: Bool) -> some View {
+        if isUnderPanel {
+            shape.fill(Color.white.opacity(0.07))
+        } else {
+            Color.clear.glassSurface(in: shape)
+        }
     }
 
     func dockRow<Item: Identifiable, Content: View>(
@@ -123,7 +137,7 @@ extension SessionSurface {
         let grid = canvasSize.width * ChromeMetrics.dockWidthFraction - 2 * ChromeMetrics.railSidePadding
         let fit = ChromeCapacity.columns(gridWidth: grid, cellWidth: ChromeMetrics.dockCellWidth, atLeast: ChromeMetrics.dockColumns)
         // No wider than the controls there are, or they would huddle at one end of a wide dock.
-        return max(ChromeMetrics.dockColumns, min(fit, DockControl.portraitCore.count))
+        return max(ChromeMetrics.dockColumns, min(fit, DockControl.portraitCount))
     }
 
     /// A display and a mosaic show the whole Mac; a window or an app shows only itself, so anything that opens over the desktop is lost in it.
@@ -139,10 +153,11 @@ extension SessionSurface {
         // The apps page already has Apps and Keyboard, so the controls do not offer them a second time.
         let repeated: Set<DockControl> = appPages.isEmpty ? [] : [.sources, .keys]
         let hidden = streamsOneWindowOrApp ? DockControl.needsWholeScreen : []
-        let controls = DockControl.portrait(columns: capacity, hiding: hidden).filter { !repeated.contains($0) }
-            .chunked(into: capacity).enumerated().map { index, chunk in
-                DockSheet(id: "controls-\(index)", controls: chunk, edits: [])
+        let controls = DockControl.portraitGroups(hiding: hidden.union(repeated)).enumerated().flatMap { group, members in
+            members.chunked(into: capacity).enumerated().map { index, chunk in
+                DockSheet(id: "controls-\(group)-\(index)", controls: chunk, edits: [])
             }
+        }
         // The app on screen gets the second place: the first sheet never moves, and what the app
         // offers is one swipe away rather than behind every other control.
         guard let profile = activeApplicationProfile, let first = controls.first else {
