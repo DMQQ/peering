@@ -165,6 +165,7 @@ extension SessionSurface {
         withAnimation(Motion.morph) {
             statusBarExpanded = true
         }
+        model.refreshMacHostSettings()
         // Held so a manual collapse cancels the timer: otherwise the pending collapse fires anyway and springs a hand-closed panel shut again.
         statusBarCollapseTask?.cancel()
         guard autoCollapses else { return }

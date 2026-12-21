@@ -9,6 +9,12 @@ extension SessionModel {
         phase == .ready && activeSession?.wire?.serverHello?.acceptsHostSettings == true
     }
 
+    /// The Mac only reports its settings in answer to a message, and the screen-size step count depends on what is streamed, so asking again with nothing to change brings the figures up to date.
+    func refreshMacHostSettings() {
+        guard canChangeMacHost else { return }
+        send(.setHostSettings(HostSettings()))
+    }
+
     /// The stream choices are this phone's own and are remembered for every Mac. The rest are the Mac's and go only while connected.
     func changeMacHost(_ patch: HostSettings) {
         PhoneStreamChoices().remember(patch)
