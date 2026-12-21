@@ -55,6 +55,7 @@ extension SessionSurface {
             },
             onPinchEnded: {
                 isPinchingPicture = false
+                logPictureState("pinch ended")
                 settlePanIntoRange()
             },
             onPanCanvas: { translation in
@@ -66,6 +67,7 @@ extension SessionSurface {
             },
             onSizeChange: { size in
                 canvasSize = size
+                logPictureState("canvas resized")
                 // A turn of the phone changes how far the picture may be panned, and a pan kept from the other orientation left it off the new frame.
                 settlePanIntoRange()
             },

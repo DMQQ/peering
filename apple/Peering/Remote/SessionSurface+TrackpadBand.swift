@@ -38,6 +38,9 @@ extension SessionSurface {
             .ignoresSafeArea()
             .allowsHitTesting(frame != nil)
             .chromeFramePresence(.trackpadBand, into: $chromeFrames, when: frame != nil)
+            .onChange(of: frame) { _, shown in
+                model.activeSession?.logEvent("trackpad band \(shown.map { "shown \(Int($0.width))x\(Int($0.height)) at y \(Int($0.minY))" } ?? "hidden")")
+            }
             .animation(Motion.settle, value: frame != nil)
     }
 }

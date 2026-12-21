@@ -25,6 +25,9 @@ final class VideoHostView: UIView {
 
     let displayView = VideoDisplayView()
 
+    /// Told the clip rectangle and the window's bounds after each layout, for the session log.
+    var onLayout: ((_ clip: CGRect, _ window: CGRect?) -> Void)?
+
     /// The outgoing picture, still, under the live one. A source change cannot be made atomic (the layer swaps contents on the render server's clock, the transform is written by the main thread), so the outgoing picture is held at its own scale and cross-faded, and the mismatched pair is never drawn.
     /// An image, not a second decoder: a decoder needs reference frames, so it showed a run's first frame until it caught up. See ``VideoRenderer/displayedPicture()``.
     let stillContentView = UIView()
@@ -69,6 +72,7 @@ final class VideoHostView: UIView {
             container.bounds = CGRect(origin: .zero, size: size)
             container.center = CGPoint(x: size.width / 2, y: size.height / 2)
         }
+        onLayout?(clipView.frame, window?.bounds)
     }
 
     @available(*, unavailable)
