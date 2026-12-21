@@ -9,7 +9,6 @@ extension SessionSurface {
             if canChangeScreenScale {
                 screenScaleRow
             }
-            pictureZoomRow
             Controls.divider
             statusCardGrid
             Controls.divider

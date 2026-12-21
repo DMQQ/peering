@@ -28,19 +28,6 @@ extension SessionSurface {
 
     static let zoomPerPixel: CGFloat = 1.0 / 400
 
-    var pictureZoomRow: some View {
-        PictureZoomSlider(
-            zoom: zoom,
-            // Held open while the thumb is down: the card closes itself after a moment, which would take the slider away mid-drag.
-            onEditingChanged: { if $0 { statusBarCollapseTask?.cancel() } },
-            setZoom: { newZoom in
-                releaseCaretFollow()
-                zoom = newZoom
-                pan = newZoom <= 1 ? .zero : clampedPan(pan)
-            }
-        )
-    }
-
     /// Zooming back out past the fit drops the pan, exactly as the pinch does: the pan limits
     /// shrink with the picture, so at 1× every offset is already out of bounds and holding one
     /// would leave the picture pinned off-centre for no reason the user can see.
