@@ -12,7 +12,7 @@ struct RailMetrics: Equatable {
     static let standard = RailMetrics(width: ChromeMetrics.panelWidth, buttonHeight: ChromeMetrics.buttonHeight, iconSize: 23, captionSize: 10, cornerRadius: ChromeMetrics.panelWidth / 2)
 
     /// Landscape rails sit at the edge under a thumb with room to spare, and the buttons were small for it.
-    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11, cornerRadius: 22)
+    static let roomy = RailMetrics(width: 54, buttonHeight: 56, iconSize: 21, captionSize: 10, cornerRadius: 18)
 }
 
 private struct RailMetricsKey: EnvironmentKey {
