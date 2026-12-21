@@ -193,7 +193,7 @@ extension SessionSurface {
 
     func resetPicture() {
         zoom = 1
-        pan = .zero
+        pan = fittedRestPan
     }
 }
 
