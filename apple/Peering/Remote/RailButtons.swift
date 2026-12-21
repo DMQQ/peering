@@ -9,17 +9,25 @@ struct RailButtonLabel: View {
     let label: String
     var selected: Bool = false
     var enabled: Bool = true
-    /// Below 1 for a symbol drawn taller than its neighbours at the same point size, so a row of them reads as one size.
-    var iconScale: CGFloat = 1
 
     @Environment(\.controlIsPressed) private var isPressed: Bool
     @Environment(\.railMetrics) private var metrics
 
     var body: some View {
         VStack(spacing: 2) {
+            // The state is a pill behind the icon alone, as in a tab bar: a fill behind the whole cell was as wide as the cell, which in the dock is far wider than the button reads.
+            // Fitted into one box: symbols drawn at the same point size differ a lot in height (the clipboard and trackpad stood well above the folder), so a row read as mixed sizes.
             Image(systemName: icon)
-                .font(.system(size: metrics.iconSize * iconScale, weight: .medium))
+                .resizable()
+                .scaledToFit()
+                .fontWeight(.medium)
                 .foregroundStyle(selected ? ColorPalette.accent : (enabled ? Color.primary : Color.secondary))
+                .frame(width: metrics.iconSize * 1.05, height: metrics.iconSize * 0.85)
+                .frame(width: metrics.iconSize * 2.3, height: metrics.iconSize * 1.4)
+                .background {
+                    Capsule()
+                        .fill(isPressed ? ColorPalette.pressedFill : (selected ? ColorPalette.accent.opacity(0.22) : Color.clear))
+                }
             Text(label)
                 .font(.system(size: metrics.captionSize, weight: selected ? .semibold : .regular))
                 .foregroundStyle(selected ? ColorPalette.accent : Color.secondary)
@@ -28,17 +36,6 @@ struct RailButtonLabel: View {
         }
         .frame(minWidth: metrics.width - 8, maxWidth: .infinity)
         .frame(height: metrics.buttonHeight)
-        // A stadium like the rail it sits in: the rail's ends and the button's ends are the only two curves on screen and must match.
-        .background {
-            // The press is drawn over the state so a selected control flashes without losing the blue that says it is on.
-            // A soft blue tint with the icon and caption in blue, set in from the button's edge: a solid blue block swallowed the neighbouring chevron and shouted over the picture.
-            let shape = RoundedRectangle(cornerRadius: min(metrics.cornerRadius - ChromeMetrics.railPadding, 18), style: .continuous)
-            shape
-                .fill(selected ? ColorPalette.accent.opacity(0.18) : Color.clear)
-                .overlay { shape.fill(isPressed ? ColorPalette.pressedFill : Color.clear) }
-                .padding(.horizontal, 4)
-                .padding(.vertical, 2)
-        }
         .animation(Motion.tap, value: selected)
         .animation(Motion.tap, value: enabled)
     }
@@ -119,12 +116,11 @@ struct RailButton: View {
     var spokenLabel: String?
     var selected: Bool = false
     var enabled: Bool = true
-    var iconScale: CGFloat = 1
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            RailButtonLabel(icon: icon, label: label, selected: selected, enabled: enabled, iconScale: iconScale)
+            RailButtonLabel(icon: icon, label: label, selected: selected, enabled: enabled)
         }
         .buttonStyle(RailButtonStyle(haptic: true))
         .disabled(!enabled)
