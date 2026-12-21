@@ -9,12 +9,28 @@ extension SessionSurface {
 
     /// The actions a pointer is used with, on top of the pad: a held selection, and the three edits that follow it.
     var trackpadActionRow: some View {
-        HStack(spacing: 0) {
-            RailButton(icon: "cursorarrow.motionlines", label: String(localized: "Dragging"), selected: isDragLocked) { toggleDragLock() }
-            RailButton(icon: "doc.on.doc", label: String(localized: "Copy")) { sendKey(keyCode: Self.keyC, modifiers: .command) }
-            RailButton(icon: "doc.on.clipboard", label: String(localized: "Paste")) { sendKey(keyCode: Self.keyV, modifiers: .command) }
-            RailButton(icon: "arrow.uturn.backward", label: String(localized: "Undo")) { sendKey(keyCode: Self.keyZ, modifiers: .command) }
+        HStack(spacing: 6) {
+            trackpadActionButton("cursorarrow.motionlines", String(localized: "Dragging"), selected: isDragLocked) { toggleDragLock() }
+            trackpadActionButton("doc.on.doc", String(localized: "Copy")) { sendKey(keyCode: Self.keyC, modifiers: .command) }
+            trackpadActionButton("doc.on.clipboard", String(localized: "Paste")) { sendKey(keyCode: Self.keyV, modifiers: .command) }
+            trackpadActionButton("arrow.uturn.backward", String(localized: "Undo")) { sendKey(keyCode: Self.keyZ, modifiers: .command) }
         }
+    }
+
+    /// A filled capsule, not glass: it sits inside the panel's own glass.
+    private func trackpadActionButton(_ symbol: String, _ title: String, selected: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol).font(.system(size: 14, weight: .medium))
+                Text(title).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(selected ? ColorPalette.accent : ColorPalette.ink)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(selected ? ColorPalette.accent.opacity(0.22) : Color.white.opacity(0.07), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(RailButtonStyle(haptic: true))
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
     /// The button stays down until it is pressed again, so a selection can be stretched across several strokes of the pad.
