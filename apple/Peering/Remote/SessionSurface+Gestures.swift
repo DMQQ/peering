@@ -66,6 +66,8 @@ extension SessionSurface {
             },
             onSizeChange: { size in
                 canvasSize = size
+                // A turn of the phone changes how far the picture may be panned, and a pan kept from the other orientation left it off the new frame.
+                settlePanIntoRange()
             },
             interactionMode: interactionMode,
             // The drawn scale, not `zoom` alone: `scalesToFill` enlarges without moving `zoom`. A hundredth of slack so a return to 1.0 counts as fitted.
