@@ -228,7 +228,12 @@ struct FirstConnectionScreen: View {
 
     @ViewBuilder
     private var footer: some View {
-        if !isConnected { footerButton }
+        if !isConnected {
+            VStack(spacing: 0) {
+                if isIdle { AISetupLink() }
+                footerButton
+            }
+        }
     }
 
     private var footerButton: some View {

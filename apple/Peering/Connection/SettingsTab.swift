@@ -31,6 +31,7 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.streamQuality) var streamQuality: SessionModel.StreamQuality = .auto
     @State var deviceNameDraft = ""
     @State var showingMailComposer = false
+    @State var copiedAISetup = false
     @State var showsRedeemAlert = false
     @State var redeemDraft = ""
     @State var redeemFailure: String?

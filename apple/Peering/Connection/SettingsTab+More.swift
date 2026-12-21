@@ -55,6 +55,21 @@ extension SettingsTab {
     /// How to get going again and how to tell us when something is wrong: the rows a person reaches for when stuck.
     var helpSection: some View {
         Controls.card(String(localized: "Help")) {
+            actionRow(
+                copiedAISetup ? String(localized: "Copied") : String(localized: "Set up with your AI"),
+                systemImage: "sparkles",
+                trailing: copiedAISetup ? "checkmark" : "doc.on.doc"
+            ) {
+                AISetup.copyPrompt()
+                copiedAISetup = true
+                Task {
+                    try? await Task.sleep(for: .seconds(1.6))
+                    copiedAISetup = false
+                }
+            }
+
+            Controls.divider
+
             actionRow(String(localized: "Show introduction again"), systemImage: "rectangle.stack", trailing: "chevron.right") {
                 hasSeenWelcome = false
             }
