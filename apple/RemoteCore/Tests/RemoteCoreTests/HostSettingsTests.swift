@@ -5,7 +5,7 @@ import Testing
 
 struct HostSettingsTests {
     @Test func commandSurvivesTheWire() throws {
-        let patch = HostSettings(captureFrameRate: 30, largerText: true, keepMacAwake: true)
+        let patch = HostSettings(captureFrameRate: 30, screenScale: 2, keepMacAwake: true)
         let data = try MessageCodec.encode(RemoteCommand.setHostSettings(patch))
         let decoded = try MessageCodec.decode(RemoteCommand.self, from: data)
         #expect(decoded == .setHostSettings(patch))
@@ -22,7 +22,7 @@ struct HostSettingsTests {
     @Test func onlyStreamFieldsMakeThePatchThePhonesOwn() {
         #expect(HostSettings(captureResolution: "half").carriesStreamPreferences)
         #expect(!HostSettings(captureCodec: "h264").carriesStreamPreferences)
-        #expect(HostSettings(largerText: false).carriesStreamPreferences)
+        #expect(HostSettings(screenScale: 0).carriesStreamPreferences)
         #expect(!HostSettings(keepAwakeOnBattery: true, keepRunningWithLidClosed: true).carriesStreamPreferences)
     }
 

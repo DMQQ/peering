@@ -14,7 +14,7 @@ public struct PhoneStreamChoices {
         let patch = HostSettings(
             captureResolution: defaults.string(forKey: PreferenceKeys.macCaptureResolution),
             captureFrameRate: defaults.object(forKey: PreferenceKeys.macCaptureFrameRate) as? Int,
-            largerText: defaults.object(forKey: PreferenceKeys.macLargerText) as? Bool
+            screenScale: defaults.object(forKey: PreferenceKeys.macScreenScale) as? Int
         )
         return patch.carriesStreamPreferences ? patch : nil
     }
@@ -23,6 +23,6 @@ public struct PhoneStreamChoices {
     public func remember(_ patch: HostSettings) {
         if let resolution = patch.captureResolution { defaults.set(resolution, forKey: PreferenceKeys.macCaptureResolution) }
         if let rate = patch.captureFrameRate { defaults.set(rate, forKey: PreferenceKeys.macCaptureFrameRate) }
-        if let on = patch.largerText { defaults.set(on, forKey: PreferenceKeys.macLargerText) }
+        if let scale = patch.screenScale { defaults.set(scale, forKey: PreferenceKeys.macScreenScale) }
     }
 }

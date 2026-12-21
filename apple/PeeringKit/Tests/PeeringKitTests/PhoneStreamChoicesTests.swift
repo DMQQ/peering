@@ -26,9 +26,9 @@ struct PhoneStreamChoicesTests {
     @Test func rememberingOneChoiceKeepsTheOthers() {
         let defaults = freshDefaults()
         let choices = PhoneStreamChoices(defaults: defaults)
-        choices.remember(HostSettings(captureResolution: "half", largerText: true))
+        choices.remember(HostSettings(captureResolution: "half", screenScale: 1))
         choices.remember(HostSettings(captureFrameRate: 30))
-        #expect(choices.patch == HostSettings(captureResolution: "half", captureFrameRate: 30, largerText: true))
+        #expect(choices.patch == HostSettings(captureResolution: "half", captureFrameRate: 30, screenScale: 1))
     }
 
     @Test func macWideFieldsAreNeverRemembered() {

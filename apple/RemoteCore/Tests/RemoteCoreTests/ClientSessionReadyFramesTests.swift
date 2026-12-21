@@ -159,13 +159,13 @@ extension ClientPairingTests {
                 let shown = await tape.wait { if case .hostSettings(let settings) = $0 { return settings } else { return nil } }
                 #expect(shown == HostSettings(captureFrameRate: 30, keepMacAwake: true, lidCloseRuleInstalled: false))
 
-                session.send(.setHostSettings(HostSettings(largerText: true)))
+                session.send(.setHostSettings(HostSettings(screenScale: 2)))
                 var asked: HostSettings?
                 for _ in 0..<20 where asked == nil {
                     guard let frame = await link.next(within: 5), frame.kind == .command else { continue }
                     if case .setHostSettings(let patch)? = try? MessageCodec.decode(RemoteCommand.self, from: frame.payload) { asked = patch }
                 }
-                #expect(asked == HostSettings(largerText: true))
+                #expect(asked == HostSettings(screenScale: 2))
             }
         }
 

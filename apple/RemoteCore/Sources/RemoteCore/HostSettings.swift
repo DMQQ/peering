@@ -9,7 +9,8 @@ public struct HostSettings: Codable, Sendable, Equatable {
     public var captureFrameRate: Int?
     /// `hevc` or `h264`. The Mac's own, not the phone's: the capture pipeline reads it once, so it cannot follow a phone in and out.
     public var captureCodec: String?
-    public var largerText: Bool?
+    /// How much larger the Mac draws its screen while this phone streams: 0 as it is, 1 larger, 2 largest. See ``LargerTextMode``.
+    public var screenScale: Int?
 
     /// The Mac's "Keep Mac awake" switch: an idle-sleep assertion, which needs no permission.
     public var keepMacAwake: Bool?
@@ -27,7 +28,7 @@ public struct HostSettings: Codable, Sendable, Equatable {
         captureResolution: String? = nil,
         captureFrameRate: Int? = nil,
         captureCodec: String? = nil,
-        largerText: Bool? = nil,
+        screenScale: Int? = nil,
         keepMacAwake: Bool? = nil,
         keepAwakeOnBattery: Bool? = nil,
         keepAwakeScheduleEnabled: Bool? = nil,
@@ -40,7 +41,7 @@ public struct HostSettings: Codable, Sendable, Equatable {
         self.captureResolution = captureResolution
         self.captureFrameRate = captureFrameRate
         self.captureCodec = captureCodec
-        self.largerText = largerText
+        self.screenScale = screenScale
         self.keepMacAwake = keepMacAwake
         self.keepAwakeOnBattery = keepAwakeOnBattery
         self.keepAwakeScheduleEnabled = keepAwakeScheduleEnabled
@@ -53,7 +54,7 @@ public struct HostSettings: Codable, Sendable, Equatable {
 
     /// Whether the patch carries a stream field, which the host treats as the sender's own for the length of its session.
     public var carriesStreamPreferences: Bool {
-        captureResolution != nil || captureFrameRate != nil || largerText != nil
+        captureResolution != nil || captureFrameRate != nil || screenScale != nil
     }
 
     /// These settings with a patch laid over them, so a phone can show a change at once and let the host's answer correct it. The lid-close setting is left to that answer: the host may refuse it.
@@ -62,7 +63,7 @@ public struct HostSettings: Codable, Sendable, Equatable {
         merged.captureResolution = patch.captureResolution ?? captureResolution
         merged.captureFrameRate = patch.captureFrameRate ?? captureFrameRate
         merged.captureCodec = patch.captureCodec ?? captureCodec
-        merged.largerText = patch.largerText ?? largerText
+        merged.screenScale = patch.screenScale ?? screenScale
         merged.keepMacAwake = patch.keepMacAwake ?? keepMacAwake
         merged.keepAwakeOnBattery = patch.keepAwakeOnBattery ?? keepAwakeOnBattery
         merged.keepAwakeScheduleEnabled = patch.keepAwakeScheduleEnabled ?? keepAwakeScheduleEnabled

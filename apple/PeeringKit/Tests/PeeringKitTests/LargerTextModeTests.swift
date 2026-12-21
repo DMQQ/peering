@@ -35,4 +35,12 @@ import Testing
     @Test func aScreenAlreadyAtItsLargestHasNothingToChoose() {
         #expect(LargerTextMode.choose(current: laptop[3], among: laptop) == nil)
     }
+
+    @Test func theLargestLevelTakesTheSmallestModeOfTheSameShape() {
+        #expect(LargerTextMode.choose(current: laptop[0], among: laptop, level: 2) == laptop[3])
+    }
+
+    @Test func theLargestLevelStillNeverTakesABlurryOrOddShapedMode() {
+        #expect(LargerTextMode.choose(current: retina(1512, 982), among: [retina(1024, 768)], level: 2) == nil)
+    }
 }

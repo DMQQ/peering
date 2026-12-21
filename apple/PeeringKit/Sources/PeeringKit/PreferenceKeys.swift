@@ -54,7 +54,7 @@ public enum PreferenceKeys {
     /// What this phone asks of a Mac's capture: unset until chosen. See ``PhoneStreamChoices``.
     public static let macCaptureResolution = "Peering.macCaptureResolution"
     public static let macCaptureFrameRate = "Peering.macCaptureFrameRate"
-    public static let macLargerText = "Peering.macLargerText"
+    public static let macScreenScale = "Peering.macScreenScale"
     public static let terminalHistory = "Peering.terminalHistory"
     public static let terminalTextSize = "Peering.terminalTextSize"
     public static let customMacros = "Peering.customMacros"

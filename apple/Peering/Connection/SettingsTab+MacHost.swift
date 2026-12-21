@@ -14,7 +14,7 @@ extension SettingsTab {
 
     private var macHostFooter: String {
         model.canChangeMacHost
-            ? String(localized: "Resolution, frame rate and larger text are yours: the Mac uses them while you are connected and goes back to its own afterwards. The rest change the Mac itself.")
+            ? String(localized: "Resolution, frame rate and screen size are yours: the Mac uses them while you are connected and goes back to its own afterwards. The rest change the Mac itself.")
             : String(localized: "Connect to a Mac to change its power settings. Your own stream choices are kept and sent when you connect.")
     }
 
@@ -38,9 +38,13 @@ extension SettingsTab {
 
         Controls.divider
 
-        Controls.toggle(String(localized: "Larger text while streaming"), systemImage: "textformat.size", isOn: macStreamBinding(
-            shown: \.largerText, stored: $macLargerTextChoice, fallback: false
-        ) { HostSettings(largerText: $0) })
+        Controls.picker(String(localized: "Mac screen size"), systemImage: "textformat.size", selection: macStreamBinding(
+            shown: \.screenScale, stored: $macScreenScaleChoice, fallback: 0
+        ) { HostSettings(screenScale: $0) }) {
+            Text("Normal").tag(0)
+            Text("Larger").tag(1)
+            Text("Largest").tag(2)
+        }
     }
 
     @ViewBuilder private var macPowerRows: some View {

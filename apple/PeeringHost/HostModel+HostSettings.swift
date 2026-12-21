@@ -21,7 +21,7 @@ extension HostModel {
             captureResolution: captureResolution.rawValue,
             captureFrameRate: captureFrameRate.rawValue,
             captureCodec: captureCodec.rawValue,
-            largerText: largerText.isEnabled,
+            screenScale: largerText.level,
             keepMacAwake: preventLidCloseSleep,
             keepAwakeOnBattery: keepAwakeOnBattery,
             keepAwakeScheduleEnabled: keepAwakeScheduleEnabled,
@@ -52,8 +52,8 @@ extension HostModel {
             changesFormat = true
         }
         if changesFormat { applyCaptureFormat() }
-        if let on = patch.largerText {
-            largerText.sessionOverride = on
+        if let level = patch.screenScale {
+            largerText.sessionLevel = min(max(level, 0), 2)
             updateLargerText()
         }
     }
@@ -64,7 +64,7 @@ extension HostModel {
         captureResolution = Self.storedCaptureResolution()
         captureFrameRate = Self.storedCaptureFrameRate()
         applyCaptureFormat()
-        largerText.sessionOverride = nil
+        largerText.sessionLevel = nil
         updateLargerText()
     }
 
