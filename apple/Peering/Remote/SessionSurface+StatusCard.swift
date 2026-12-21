@@ -22,7 +22,8 @@ extension SessionSurface {
             MacAvatar(
                 wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:)),
                 stateTint: connectionDotTint,
-                size: 40
+                size: 40,
+                cornerRadius: deviceIsLandscape && !DeviceScene.isBookShaped ? 12 : nil
             )
             .accessibilityLabel(connectionDotLabel)
             VStack(alignment: .leading, spacing: 1) {

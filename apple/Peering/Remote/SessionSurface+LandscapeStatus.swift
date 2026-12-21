@@ -46,10 +46,11 @@ extension SessionSurface {
             Button { expandStatusBar(autoCollapses: false) } label: {
                 MacAvatar(
                     wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:)),
-                    stateTint: connectionDotTint
+                    stateTint: connectionDotTint,
+                    size: 52,
+                    cornerRadius: RailMetrics.roomy.cornerRadius - (RailMetrics.roomy.width - 52) / 2
                 )
-                .frame(width: 52, height: 52)
-                .contentShape(Circle())
+                .contentShape(Rectangle())
             }
             .buttonStyle(RailButtonStyle(scale: 0.92))
             .accessibilityLabel(model.shownHostName ?? "Mac")

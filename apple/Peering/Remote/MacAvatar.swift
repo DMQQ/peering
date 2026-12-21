@@ -5,6 +5,8 @@ struct MacAvatar: View {
     let wallpaper: WallpaperStore.Prepared?
     let stateTint: Color
     var size: CGFloat = 46
+    /// Nil is a circle. Landscape sets the rail's corner less the margin around the avatar, so it sits concentric in the capsule.
+    var cornerRadius: CGFloat?
 
     var body: some View {
         ZStack {
@@ -18,14 +20,18 @@ struct MacAvatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(Circle())
-        .overlay(Circle().strokeBorder(.white.opacity(0.22), lineWidth: 1))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.white.opacity(0.22), lineWidth: 1))
         .overlay(alignment: .bottomTrailing) {
             StatusDot(tint: stateTint, size: 11)
                 .padding(2)
                 .background(.black.opacity(0.7), in: Circle())
                 .offset(x: 2, y: 2)
         }
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: cornerRadius ?? size / 2, style: .continuous)
     }
 
     @ViewBuilder
