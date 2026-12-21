@@ -19,6 +19,13 @@ struct HostSettingsTests {
         #expect(decoded.keepMacAwake == nil)
     }
 
+    @Test func sleepIsAnActionAPatchCarriesAndNeverStateToKeep() throws {
+        let data = try MessageCodec.encode(HostSettings(sleepNow: true))
+        #expect(try MessageCodec.decode(HostSettings.self, from: data).sleepNow == true)
+        #expect(HostSettings(captureFrameRate: 30).applying(HostSettings(sleepNow: true)).sleepNow == nil)
+        #expect(!HostSettings(sleepNow: true).carriesStreamPreferences)
+    }
+
     @Test func onlyStreamFieldsMakeThePatchThePhonesOwn() {
         #expect(HostSettings(captureResolution: "half").carriesStreamPreferences)
         #expect(!HostSettings(captureCodec: "h264").carriesStreamPreferences)

@@ -9,8 +9,10 @@ public struct HostSettings: Codable, Sendable, Equatable {
     public var captureFrameRate: Int?
     /// `hevc` or `h264`. The Mac's own, not the phone's: the capture pipeline reads it once, so it cannot follow a phone in and out.
     public var captureCodec: String?
-    /// How much larger the Mac draws its screen while this phone streams: 0 as it is, 1 larger, 2 largest. See ``LargerTextMode``.
+    /// How many display modes larger than its own the Mac draws its screen while this phone streams: 0 as it is. See ``LargerTextMode``.
     public var screenScale: Int?
+    /// State only: how many such modes the streamed display has, which is where the phone's slider ends. `nil` when there is none to ask.
+    public var screenScaleSteps: Int?
 
     /// The Mac's "Keep Mac awake" switch: an idle-sleep assertion, which needs no permission.
     public var keepMacAwake: Bool?
@@ -23,12 +25,15 @@ public struct HostSettings: Codable, Sendable, Equatable {
     public var keepRunningWithLidClosed: Bool?
     /// State only. Turning the lid-close setting on the first time needs an administrator password typed at the Mac, so a phone cannot do it until this is `true`.
     public var lidCloseRuleInstalled: Bool?
+    /// An action, not a setting: put the Mac to sleep now. Only ever sent in a patch, never reported back, and not kept by ``applying(_:)``.
+    public var sleepNow: Bool?
 
     public init(
         captureResolution: String? = nil,
         captureFrameRate: Int? = nil,
         captureCodec: String? = nil,
         screenScale: Int? = nil,
+        screenScaleSteps: Int? = nil,
         keepMacAwake: Bool? = nil,
         keepAwakeOnBattery: Bool? = nil,
         keepAwakeScheduleEnabled: Bool? = nil,
@@ -36,12 +41,14 @@ public struct HostSettings: Codable, Sendable, Equatable {
         keepAwakeEndHour: Int? = nil,
         wakeScheduleHour: Int? = nil,
         keepRunningWithLidClosed: Bool? = nil,
-        lidCloseRuleInstalled: Bool? = nil
+        lidCloseRuleInstalled: Bool? = nil,
+        sleepNow: Bool? = nil
     ) {
         self.captureResolution = captureResolution
         self.captureFrameRate = captureFrameRate
         self.captureCodec = captureCodec
         self.screenScale = screenScale
+        self.screenScaleSteps = screenScaleSteps
         self.keepMacAwake = keepMacAwake
         self.keepAwakeOnBattery = keepAwakeOnBattery
         self.keepAwakeScheduleEnabled = keepAwakeScheduleEnabled
@@ -50,6 +57,7 @@ public struct HostSettings: Codable, Sendable, Equatable {
         self.wakeScheduleHour = wakeScheduleHour
         self.keepRunningWithLidClosed = keepRunningWithLidClosed
         self.lidCloseRuleInstalled = lidCloseRuleInstalled
+        self.sleepNow = sleepNow
     }
 
     /// Whether the patch carries a stream field, which the host treats as the sender's own for the length of its session.

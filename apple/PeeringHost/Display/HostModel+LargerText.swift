@@ -2,6 +2,12 @@ import CoreGraphics
 import RemoteCore
 
 extension HostModel {
+    /// The streamed physical display's count of larger modes; 0 for a virtual one, which is already sized for the phone.
+    func screenScaleSteps() -> Int {
+        guard case .display(let id)? = capturingSource, virtualDisplayInstance(for: id) == nil else { return 0 }
+        return largerText.stepCount(of: id)
+    }
+
     /// Only a physical display: one this host made is already sized for the phone.
     func updateLargerText() {
         var display: CGDirectDisplayID?

@@ -1,5 +1,8 @@
 import Foundation
 import RemoteCore
+import os
+
+private let hostSettingsLog = Logger(subsystem: "pl.dmq.peering.host", category: "settings")
 
 extension HostModel {
     func wireHostSettings(of server: HostServer) {
@@ -22,6 +25,7 @@ extension HostModel {
             captureFrameRate: captureFrameRate.rawValue,
             captureCodec: captureCodec.rawValue,
             screenScale: largerText.level,
+            screenScaleSteps: screenScaleSteps(),
             keepMacAwake: preventLidCloseSleep,
             keepAwakeOnBattery: keepAwakeOnBattery,
             keepAwakeScheduleEnabled: keepAwakeScheduleEnabled,
@@ -37,6 +41,15 @@ extension HostModel {
         if patch.carriesStreamPreferences { applyStreamPreferences(patch, from: clientKey) }
         applyMacWideSettings(patch)
         if let wanted = patch.keepRunningWithLidClosed { await applyLidCloseRequest(wanted) }
+        if patch.sleepNow == true { sleepMacNow() }
+    }
+
+    /// `pmset sleepnow` needs no administrator rights. The phone loses its session as the Mac goes down, which is why it asks first.
+    private func sleepMacNow() {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
+        process.arguments = ["sleepnow"]
+        do { try process.run() } catch { hostSettingsLog.error("could not put the Mac to sleep: \(error)") }
     }
 
     /// Held for the length of the sender's session and never written down, so the Mac's own choice is what comes back when the phone leaves.
@@ -53,7 +66,7 @@ extension HostModel {
         }
         if changesFormat { applyCaptureFormat() }
         if let level = patch.screenScale {
-            largerText.sessionLevel = min(max(level, 0), 2)
+            largerText.sessionLevel = max(level, 0)
             updateLargerText()
         }
     }

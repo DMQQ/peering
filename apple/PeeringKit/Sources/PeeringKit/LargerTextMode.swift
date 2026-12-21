@@ -1,5 +1,5 @@
 /// Picks the display mode that draws a Mac's screen larger while a phone watches, the way "Larger Text" does in the
-/// Displays settings: fewer points on the same shape, still at twice the pixels so text stays sharp.
+/// Displays settings: fewer points on the same shape, still at twice the pixels so text stays sharp. The phone picks how many modes to step.
 public enum LargerTextMode {
     public struct Mode: Equatable, Sendable {
         public let pointWidth: Int
@@ -18,17 +18,29 @@ public enum LargerTextMode {
         var aspect: Double { Double(pointWidth) / Double(pointHeight) }
     }
 
-    /// At most this share of the current width: about a third larger, enough to read on a phone without crowding the Mac.
-    static let targetShare = 0.78
+    /// Modes within this share of a kept one's width are the same step. A Mac lists a 16:10 and a notch-shaped mode at almost every width, and two steps that look alike are a slider that does nothing.
+    private static let sameStepShare = 0.03
 
-    /// `level` 1 is about a third larger. Level 2 is the largest the display offers at this shape, as far as macOS lets it go before text stops being sharp.
-    public static func choose(current: Mode, among candidates: [Mode], level: Int = 1) -> Mode? {
-        let smaller = candidates.filter {
-            $0.isRetina && $0.pointWidth < current.pointWidth && abs($0.aspect - current.aspect) < 0.02
+    /// The sharp modes that draw this screen larger, nearest first: twice the pixels, fewer points, a shape near the current one. Of two modes at about one size the one shaped like the current wins.
+    public static func larger(than current: Mode, among candidates: [Mode]) -> [Mode] {
+        let nearer = candidates
+            .filter { $0.isRetina && $0.pointWidth < current.pointWidth && abs($0.aspect - current.aspect) < 0.07 }
+            .sorted {
+                if $0.pointWidth != $1.pointWidth { return $0.pointWidth > $1.pointWidth }
+                return abs($0.aspect - current.aspect) < abs($1.aspect - current.aspect)
+            }
+        var kept: [Mode] = []
+        for mode in nearer {
+            if let last = kept.last, Double(mode.pointWidth) > Double(last.pointWidth) * (1 - sameStepShare) { continue }
+            kept.append(mode)
         }
-        if level >= 2 { return smaller.min { $0.pointWidth < $1.pointWidth } }
-        let ceiling = Double(current.pointWidth) * targetShare
-        let nearTarget = smaller.filter { Double($0.pointWidth) <= ceiling }.max { $0.pointWidth < $1.pointWidth }
-        return nearTarget ?? smaller.min { $0.pointWidth < $1.pointWidth }
+        return kept
+    }
+
+    /// `step` counts modes away from the current one: 1 is the next larger, and past the last it stays on the last. 0 is no change.
+    public static func choose(current: Mode, among candidates: [Mode], step: Int) -> Mode? {
+        guard step > 0 else { return nil }
+        let options = larger(than: current, among: candidates)
+        return options.isEmpty ? nil : options[min(step, options.count) - 1]
     }
 }
