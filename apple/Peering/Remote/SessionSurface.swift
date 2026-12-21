@@ -29,6 +29,7 @@ struct SessionSurface: View {
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
     @State var lastJoystickInput: MonotonicStamp?
     @State var isJoystickTouched = false
+    @State var isHoldDragging = false
     @State var macPointerMoves = 0
     @State var showsConnectingSequence = false
     @State var framesAtSequenceStart: Int?
@@ -112,6 +113,7 @@ struct SessionSurface: View {
                 clientCursor
                 carryingScrim
                 gestures
+                if isHoldDragging { holdDragPill }
                 // Above the gesture surface, which otherwise takes every tap meant for the window's buttons.
                 windowControls
                 remoteNoticeLayer
@@ -230,6 +232,7 @@ struct SessionSurface: View {
         .onDisappear {
             // Covered by the hub is not gone: the hub counts as an open panel until it is popped.
             model.isPanelOpen = showsTerminals
+            endHoldDrag()
             if openPanel == .sources { stopWatchingSourcePictures() }
         }
         .onChange(of: model.showKeyboard, initial: true) { _, shown in

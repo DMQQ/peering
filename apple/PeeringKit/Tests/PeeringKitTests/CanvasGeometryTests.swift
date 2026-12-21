@@ -19,6 +19,20 @@ struct CanvasGeometryTests {
         #expect(abs(actual.x - x) < 1e-9 && abs(actual.y - y) < 1e-9, "got (\(actual.x), \(actual.y)), wanted (\(x), \(y))", sourceLocation: sourceLocation)
     }
 
+    @Test("a finger's travel is the same share of the picture wherever it starts, at any zoom")
+    func travel() {
+        let fitted = CanvasGeometry.normalizedTravel(of: CGSize(width: 100, height: 25), bounds: canvas, pixelSize: mac, zoom: 1)
+        #expect(abs(fitted.width - 0.25) < 1e-9 && abs(fitted.height - 0.1) < 1e-9)
+        let zoomed = CanvasGeometry.normalizedTravel(of: CGSize(width: 100, height: 25), bounds: canvas, pixelSize: mac, zoom: 2)
+        #expect(abs(zoomed.width - 0.125) < 1e-9 && abs(zoomed.height - 0.05) < 1e-9)
+    }
+
+    @Test("with no picture to measure against, a finger carries the pointer nowhere")
+    func travelWithoutAPicture() {
+        #expect(CanvasGeometry.normalizedTravel(of: CGSize(width: 40, height: 40), bounds: .zero, pixelSize: mac, zoom: 1) == .zero)
+        #expect(CanvasGeometry.normalizedTravel(of: CGSize(width: 40, height: 40), bounds: canvas, pixelSize: mac, zoom: 0) == .zero)
+    }
+
     @Test("unzoomed, the picture's corners and centre are the Mac's")
     func fitted() throws {
         let picture = CanvasGeometry.videoRect(bounds: canvas, pixelSize: mac)

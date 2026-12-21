@@ -14,11 +14,9 @@ extension SessionSurface {
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseDown(button: .left))
             },
-            onTouchMove: { point in
-                guard let normalized = normalized(point) else { return }
-                remoteCursor = normalized
-                model.send(.mouseMove(to: normalized))
-            },
+            onCursorMove: { moveCursor(by: $0) },
+            onDragBegin: { beginHoldDrag() },
+            onDragEnd: { endHoldDrag() },
             onTouchUp: { point in
                 guard let normalized = normalized(point) else { return }
                 remoteCursor = normalized

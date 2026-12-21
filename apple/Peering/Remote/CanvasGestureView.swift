@@ -5,7 +5,9 @@ import UIKit
 
 struct CanvasGestureView: UIViewRepresentable {
     var onTouchDown: (CGPoint) -> Void
-    var onTouchMove: (CGPoint) -> Void
+    var onCursorMove: (CGSize) -> Void
+    var onDragBegin: () -> Void
+    var onDragEnd: () -> Void
     var onTouchUp: (CGPoint) -> Void
     var onSecondaryClick: (CGPoint) -> Void
     var onHover: (CGPoint) -> Void = { _ in }
@@ -32,7 +34,9 @@ struct CanvasGestureView: UIViewRepresentable {
         view.isMosaicShowing = isMosaicShowing
         view.handlers = .init(
             onTouchDown: onTouchDown,
-            onTouchMove: onTouchMove,
+            onCursorMove: onCursorMove,
+            onDragBegin: onDragBegin,
+            onDragEnd: onDragEnd,
             onTouchUp: onTouchUp,
             onSecondaryClick: onSecondaryClick,
             onHover: onHover,
@@ -60,7 +64,9 @@ struct CanvasGestureView: UIViewRepresentable {
         view.isMosaicShowing = isMosaicShowing
         view.handlers = .init(
             onTouchDown: onTouchDown,
-            onTouchMove: onTouchMove,
+            onCursorMove: onCursorMove,
+            onDragBegin: onDragBegin,
+            onDragEnd: onDragEnd,
             onTouchUp: onTouchUp,
             onSecondaryClick: onSecondaryClick,
             onHover: onHover,

@@ -52,6 +52,13 @@ public enum CanvasGeometry {
         return NormalizedPoint(x: Double(min(max(x, 0), 1)), y: Double(min(max(y, 0), 1)))
     }
 
+    /// How far a finger's movement carries a pointer, as a fraction of the Mac's width and height. Pan does not enter: it moves the picture, not the distance between two points on it.
+    public static func normalizedTravel(of delta: CGSize, bounds: CGSize, pixelSize: CGSize?, zoom: CGFloat) -> CGSize {
+        let rect = videoRect(bounds: bounds, pixelSize: pixelSize)
+        guard rect.width > 0, rect.height > 0, zoom > 0 else { return .zero }
+        return CGSize(width: delta.width / zoom / rect.width, height: delta.height / zoom / rect.height)
+    }
+
     /// The same mapping as ``point(normalized:bounds:pixelSize:zoom:pan:)``, for a rectangle.
     public static func rect(
         normalized: NormalizedRect,

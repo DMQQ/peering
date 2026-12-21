@@ -20,29 +20,18 @@ extension GestureSurfaceView {
         if isPinching {
             // Dropped, not saved up, or it would land in one jump when the pinch ended.
             gesture.setTranslation(.zero, in: self)
-            guard isEnding, !interactionMode.oneFingerDragPansCanvas else { return }
-            handlers?.onTouchUp(point)
             return
         }
 
+        let moved = gesture.translation(in: self)
+        gesture.setTranslation(.zero, in: self)
+        guard moved != .zero else { return }
+        let travel = CGSize(width: moved.x, height: moved.y)
         if interactionMode.oneFingerDragPansCanvas {
-            let moved = gesture.translation(in: self)
-            gesture.setTranslation(.zero, in: self)
-            guard moved != .zero else { return }
-            handlers?.onPanCanvas(CGSize(width: moved.x, height: moved.y))
-            return
-        }
-
-        switch gesture.state {
-        case .began:
-            // The press goes after the move: the host injects `mouseDown` at the last move's position.
-            handlers?.onTouchDown(point)
-        case .changed:
-            handlers?.onTouchMove(point)
-        case .ended, .cancelled, .failed:
-            handlers?.onTouchUp(point)
-        default:
-            break
+            handlers?.onPanCanvas(travel)
+        } else {
+            // A finger that is moving moves the pointer and presses nothing; the button comes down only for a held finger, see ``handleDragHold``.
+            handlers?.onCursorMove(travel)
         }
     }
 
@@ -79,10 +68,27 @@ extension GestureSurfaceView {
         handlers?.onTouchUp(point)
     }
 
-    @objc func handleSecondaryPress(_ gesture: UILongPressGestureRecognizer) {
-        guard gesture.state == .began else { return }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        handlers?.onSecondaryClick(gesture.location(in: self))
+    @objc func handleDragHold(_ gesture: UILongPressGestureRecognizer) {
+        let point = gesture.location(in: self)
+        switch gesture.state {
+        case .began:
+            isHoldDragging = true
+            lastDragPoint = point
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            handlers?.onDragBegin()
+        case .changed:
+            // With a second finger down the location is the pair's centre; the pinch and the scroll own that movement.
+            let moved = CGSize(width: point.x - lastDragPoint.x, height: point.y - lastDragPoint.y)
+            lastDragPoint = point
+            guard gesture.numberOfTouches == 1, !isPinching, moved != .zero else { return }
+            handlers?.onCursorMove(moved)
+        case .ended, .cancelled, .failed:
+            guard isHoldDragging else { return }
+            isHoldDragging = false
+            handlers?.onDragEnd()
+        default:
+            break
+        }
     }
 
     @objc func handleTwoFingerPan(_ gesture: UIPanGestureRecognizer) {
@@ -151,7 +157,7 @@ extension GestureSurfaceView {
         switch gesture.state {
         case .began:
             // Toggling `isEnabled` cancels a recogniser, ending the Mac's held button or scroll; touches already down are not handed back.
-            for recognizer in [oneFingerPan, twoFingerPan, pinch, secondaryPress] {
+            for recognizer in [oneFingerPan, twoFingerPan, pinch] {
                 recognizer.isEnabled = false
                 recognizer.isEnabled = true
             }

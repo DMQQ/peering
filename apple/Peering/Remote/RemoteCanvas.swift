@@ -6,7 +6,9 @@ import UIKit
 final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerInteractionDelegate {
     struct Handlers {
         var onTouchDown: (CGPoint) -> Void
-        var onTouchMove: (CGPoint) -> Void
+        var onCursorMove: (CGSize) -> Void
+        var onDragBegin: () -> Void
+        var onDragEnd: () -> Void
         var onTouchUp: (CGPoint) -> Void
         var onSecondaryClick: (CGPoint) -> Void
         var onHover: (CGPoint) -> Void
@@ -107,10 +109,10 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         return gesture
     }()
 
-    /// Fails on movement or a lift short of the press, so the drag and tap that wait for it lose nothing.
-    lazy var secondaryPress: UILongPressGestureRecognizer = {
-        let gesture = UILongPressGestureRecognizer(target: self, action: #selector(handleSecondaryPress))
-        gesture.minimumPressDuration = 0.5
+    /// A finger that stays put picks up the Mac's button, and moving on from there drags. Fails on movement or a lift short of the press, so the drag and tap that wait for it lose nothing.
+    lazy var dragHold: UILongPressGestureRecognizer = {
+        let gesture = UILongPressGestureRecognizer(target: self, action: #selector(handleDragHold))
+        gesture.minimumPressDuration = 0.4
         gesture.allowableMovement = 10
         gesture.numberOfTouchesRequired = 1
         return gesture
@@ -143,6 +145,11 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
 
     var pointerScrollPansCanvas = false
 
+    /// Where the held finger was at the last report, so a second finger landing does not move the pointer by the jump of the touches' centre.
+    var lastDragPoint = CGPoint.zero
+
+    var isHoldDragging = false
+
     private var lastReportedSize: CGSize = .zero
 
     override init(frame: CGRect) {
@@ -156,7 +163,7 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         addGestureRecognizer(twoFingerTap)
         addGestureRecognizer(oneFingerTap)
         addGestureRecognizer(mosaicLift)
-        addGestureRecognizer(secondaryPress)
+        addGestureRecognizer(dragHold)
         addGestureRecognizer(multiFingerSwipe)
         addGestureRecognizer(hover)
         addGestureRecognizer(pointerScroll)
@@ -174,8 +181,8 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         // decide it is not a drag, which is most of the press.
         oneFingerPan.require(toFail: mosaicLift)
         oneFingerTap.require(toFail: mosaicLift)
-        oneFingerPan.require(toFail: secondaryPress)
-        oneFingerTap.require(toFail: secondaryPress)
+        oneFingerPan.require(toFail: dragHold)
+        oneFingerTap.require(toFail: dragHold)
 
         // Pinch and two-finger pan must fire at the same time so the user can zoom-and-reposition
         // in one gesture. Without this, iOS picks whichever started first and cancels the other,
@@ -200,7 +207,7 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         // the drag behind it. A refusal here is a failure, which is what the two `require(toFail:)`
         // above are waiting for.
         if gestureRecognizer === mosaicLift, !isMosaicShowing { return false }
-        if gestureRecognizer === secondaryPress || gestureRecognizer === multiFingerSwipe,
+        if gestureRecognizer === dragHold || gestureRecognizer === multiFingerSwipe,
            isMosaicShowing || !interactionMode.tapsReachTheMac {
             return false
         }
@@ -220,6 +227,8 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         // The swipe runs beside the others only so it can begin under fingers that landed apart;
         // its `.began` then cancels them.
         if gestureRecognizer === multiFingerSwipe || other === multiFingerSwipe { return true }
+        // A pinch or two-finger scroll begun while the button is held is the point of holding it: select, then zoom or scroll to the rest of the text.
+        if gestureRecognizer === dragHold || other === dragHold { return gestureRecognizer === pinch || other === pinch || gestureRecognizer === twoFingerPan || other === twoFingerPan }
         let drags: Set<UIGestureRecognizer> = [oneFingerPan, twoFingerPan]
         let involvesPinch = gestureRecognizer === pinch || other === pinch
         let allowed = involvesPinch && !(drags.contains(gestureRecognizer) && drags.contains(other))
