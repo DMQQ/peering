@@ -34,7 +34,13 @@ struct PhoneStreamChoicesTests {
     @Test func macWideFieldsAreNeverRemembered() {
         let defaults = freshDefaults()
         let choices = PhoneStreamChoices(defaults: defaults)
-        choices.remember(HostSettings(captureCodec: "h264", keepMacAwake: true, keepRunningWithLidClosed: true))
+        choices.remember(HostSettings(keepMacAwake: true, keepRunningWithLidClosed: true))
         #expect(choices.patch == nil)
+    }
+
+    @Test func theVideoCodecIsRememberedSoItCanBeChosenWithNoMacConnected() {
+        let defaults = freshDefaults()
+        PhoneStreamChoices(defaults: defaults).remember(HostSettings(captureCodec: "h264"))
+        #expect(PhoneStreamChoices(defaults: defaults).patch == HostSettings(captureCodec: "h264"))
     }
 }

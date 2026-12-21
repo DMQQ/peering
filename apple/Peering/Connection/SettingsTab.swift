@@ -28,6 +28,7 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.macCaptureResolution) var macResolutionChoice = "full"
     @AppStorage(PreferenceKeys.macCaptureFrameRate) var macFrameRateChoice = 60
     @AppStorage(PreferenceKeys.macScreenScale) var macScreenScaleChoice = 0
+    @AppStorage(PreferenceKeys.macCaptureCodec) var macCodecChoice = "hevc"
     @AppStorage(PreferenceKeys.streamQuality) var streamQuality: SessionModel.StreamQuality = .auto
     @State var deviceNameDraft = ""
     @State var showingMailComposer = false

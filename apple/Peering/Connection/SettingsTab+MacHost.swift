@@ -38,6 +38,15 @@ extension SettingsTab {
 
         Controls.divider
 
+        Controls.picker(String(localized: "Video codec"), systemImage: "film.stack", selection: macStreamBinding(
+            shown: \.captureCodec, stored: $macCodecChoice, fallback: "hevc"
+        ) { HostSettings(captureCodec: $0) }) {
+            Text("HEVC").tag("hevc")
+            Text("H.264").tag("h264")
+        }
+
+        Controls.divider
+
         Controls.row(String(localized: "Mac screen size"), systemImage: "textformat.size") {
             Text(macScreenScaleChoice == 0 ? String(localized: "Normal") : "+\(macScreenScaleChoice)")
                 .font(.subheadline)
@@ -53,15 +62,6 @@ extension SettingsTab {
     }
 
     @ViewBuilder private var macPowerRows: some View {
-        Controls.picker(String(localized: "Video codec"), systemImage: "film.stack", selection: macBinding(\.captureCodec, fallback: "hevc") {
-            HostSettings(captureCodec: $0)
-        }) {
-            Text("HEVC").tag("hevc")
-            Text("H.264").tag("h264")
-        }
-
-        Controls.divider
-
         Controls.toggle(String(localized: "Keep Mac awake"), systemImage: "moon.zzz", isOn: macBinding(\.keepMacAwake, fallback: false) {
             HostSettings(keepMacAwake: $0)
         })

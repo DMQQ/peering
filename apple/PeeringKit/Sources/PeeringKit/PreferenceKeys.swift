@@ -51,6 +51,7 @@ public enum PreferenceKeys {
     public static let macCaptureResolution = "Peering.macCaptureResolution"
     public static let macCaptureFrameRate = "Peering.macCaptureFrameRate"
     public static let macScreenScale = "Peering.macScreenScale"
+    public static let macCaptureCodec = "Peering.macCaptureCodec"
     public static let terminalHistory = "Peering.terminalHistory"
     public static let terminalTextSize = "Peering.terminalTextSize"
     public static let customMacros = "Peering.customMacros"
