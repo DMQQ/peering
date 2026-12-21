@@ -29,6 +29,11 @@ struct PermissionOnboardingView: View {
                             title: String(localized: "Accessibility"),
                             detail: String(localized: "Peering uses this to turn gestures and keys from your iPhone into input on this Mac."),
                             consequence: String(localized: "Without it, you can see the Mac but cannot control it."),
+                            steps: [
+                                String(localized: "Press Allow, then Open System Settings in the prompt."),
+                                String(localized: "Switch on Peering in the Accessibility list."),
+                                String(localized: "Come back here. This step finishes by itself."),
+                            ],
                             symbol: "cursorarrow.click.2",
                             granted: permissions.accessibilityGranted,
                             allow: {
@@ -46,6 +51,11 @@ struct PermissionOnboardingView: View {
                             title: String(localized: "Screen Recording"),
                             detail: String(localized: "Peering uses this to send a live picture of this Mac to your iPhone."),
                             consequence: String(localized: "Without it, your iPhone connects to a black screen."),
+                            steps: [
+                                String(localized: "Press Allow, then Open System Settings in the prompt."),
+                                String(localized: "Switch on Peering in the Screen Recording list."),
+                                String(localized: "Press Relaunch Peering so macOS applies it."),
+                            ],
                             symbol: "rectangle.dashed.badge.record",
                             granted: permissions.screenRecordingGranted,
                             allow: {
@@ -111,37 +121,47 @@ struct PermissionOnboardingView: View {
         title: String,
         detail: String,
         consequence: String,
+        steps: [String],
         symbol: String,
         granted: Bool,
         allow: @escaping () -> Void
     ) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: granted ? "checkmark.circle.fill" : symbol)
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(granted ? HostPalette.success : HostPalette.accent)
-                .frame(width: 30, height: 30)
-                .contentTransition(.symbolEffect(.replace))
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
+                Image(systemName: granted ? "checkmark.circle.fill" : symbol)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(granted ? HostPalette.success : HostPalette.accent)
+                    .frame(width: 30, height: 30)
+                    .contentTransition(.symbolEffect(.replace))
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.system(size: 16, weight: .semibold))
 
-                Text(detail)
-                    .hostCaption()
+                    Text(detail)
+                        .hostCaption()
 
-                Text(consequence)
-                    .hostCaption(HostPalette.faint)
+                    Text(consequence)
+                        .hostCaption(HostPalette.faint)
+                }
+
+                Spacer(minLength: 16)
+
+                if granted {
+                    Text("Allowed")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(HostPalette.success)
+                        .frame(minHeight: 30)
+                } else {
+                    allowButton(isNext: isNext, action: allow)
+                }
             }
-
-            Spacer(minLength: 16)
-
-            if granted {
-                Text("Allowed")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(HostPalette.success)
-                    .frame(minHeight: 30)
-            } else {
-                allowButton(isNext: isNext, action: allow)
+            if isNext, !granted {
+                PermissionGuide(
+                    steps: steps,
+                    reassurance: String(localized: "You can turn this off again any time in System Settings.")
+                )
+                .padding(.leading, 46)
             }
         }
         .padding(20)
