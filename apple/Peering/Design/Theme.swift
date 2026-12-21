@@ -38,8 +38,6 @@ enum ChromeMetrics {
     static let dockDotsGap: CGFloat = 6
     /// How much of the next dock page shows at the edge of a dock that pages sideways.
     static let dockPeek: CGFloat = 26
-    /// Between the cards a closed dock is made of.
-    static let dockPillGap: CGFloat = 8
 
     /// What a panel above must stay clear of: the dock is one row and never grows.
     static let dockStandingHeight = dockCollapsedHeight
