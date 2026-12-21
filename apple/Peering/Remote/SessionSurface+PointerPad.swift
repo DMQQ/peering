@@ -5,17 +5,21 @@ import SwiftUI
 extension SessionSurface {
     static let pointerPadHeight: CGFloat = 260
 
-    var pointerPad: some View {
+    var pointerPad: some View { pointerPad(height: Self.pointerPadHeight, outlined: true) }
+
+    /// `outlined` inside a panel's own glass; free-standing it is a filled card like the rest.
+    func pointerPad(height: CGFloat, outlined: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return ZStack {
+            if !outlined { Color.white.opacity(0.07) }
             RemoteDockDotField(touches: pointerPadTouches, ripple: pointerPadRipple)
             RemoteDockPad(actions: pointerPadActions)
         }
         .clipShape(shape)
-        .frame(height: Self.pointerPadHeight)
+        .frame(height: height)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { pointerPadSize = $0 }
         // Outlined, not glass: it sits inside the panel's own glass, and glass on glass reads as one muddy surface.
-        .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 1))
+        .overlay { if outlined { shape.strokeBorder(.white.opacity(0.14), lineWidth: 1) } }
         .contentShape(shape)
         .accessibilityElement()
         .accessibilityLabel(String(localized: "Trackpad"))

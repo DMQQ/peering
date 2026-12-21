@@ -7,6 +7,8 @@ enum ChromeRegion: Hashable {
     /// Reports the wheel's controls, not the whole row: a region over the row's gaps would stop touches reaching the Mac.
     case wheel
     case pointer
+    /// The pad drawn in the free band under a portrait picture.
+    case trackpadBand
     case panel
     case statusBar
     /// The landscape status card when it is open, which reaches past the closed pill it grew from.

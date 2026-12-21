@@ -129,6 +129,7 @@ extension SessionSurface {
         } else {
             // The pointer sits at the screen's centre, so it is drawn under the panel; as an overlay it covered any open panel's controls.
             ZStack(alignment: .bottom) {
+                trackpadBand
                 if !model.showKeyboard {
                     portraitPointer
                         .reportChromeFrame(.pointer, into: $chromeFrames)
