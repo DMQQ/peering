@@ -28,10 +28,10 @@ struct DisconnectLabel: View {
             }
         }
         .font(.system(size: 15, weight: .semibold))
-        .foregroundStyle(.black.opacity(0.85))
+        .foregroundStyle(ColorPalette.danger)
         .frame(maxWidth: .infinity)
         .frame(height: 46)
-        .background(ColorPalette.danger, in: Capsule())
+        .glassSurface(in: Capsule(), interactive: true)
         .contentShape(Capsule())
     }
 }
