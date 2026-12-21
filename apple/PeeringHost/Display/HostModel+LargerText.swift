@@ -13,6 +13,7 @@ extension HostModel {
     func updateLargerText() {
         let display = connectedClients.isEmpty ? nil : scaledDisplay()
         guard largerText.update(display: display), let source = capturingSource else { return }
+        if let display { fitStreamedWindows(onto: display, source: source) }
         // A mode switch is invisible to the display-added/removed notification, so the stream re-reads its size here.
         applyCaptureSource(source)
     }
