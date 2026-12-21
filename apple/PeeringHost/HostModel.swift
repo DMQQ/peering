@@ -181,6 +181,8 @@ final class HostModel {
     }
 
     @ObservationIgnored let largerText = LargerTextWhileStreaming()
+    /// The display chosen to scale for a window or app stream, kept for as long as that source streams: scaling moves the window, and asking again which display holds it can answer with a neighbour.
+    @ObservationIgnored var scaledDisplayChoice: (source: CaptureSource, display: CGDirectDisplayID)?
 
     /// The phone whose resolution, frame rate and larger-text choices are in force. See ``HostSettings``.
     @ObservationIgnored var streamPreferenceOwner: Data?

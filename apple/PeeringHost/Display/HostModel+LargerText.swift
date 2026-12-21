@@ -19,12 +19,18 @@ extension HostModel {
 
     /// The display whose mode the phone's size choice changes: the streamed one, or for a window or an app the display that window is on, since its pixels follow that display's mode.
     private func scaledDisplay() -> CGDirectDisplayID? {
+        guard let source = capturingSource else { return nil }
         let display: CGDirectDisplayID
-        switch capturingSource {
-        case .display(let id)?: display = id
-        case .window(let id)?: display = Self.display(holding: id) ?? CGMainDisplayID()
-        case .application?: display = CGMainDisplayID()
-        default: return nil
+        if let choice = scaledDisplayChoice, choice.source == source {
+            display = choice.display
+        } else {
+            switch source {
+            case .display(let id): display = id
+            case .window(let id): display = Self.display(holding: id) ?? CGMainDisplayID()
+            case .application: display = CGMainDisplayID()
+            default: return nil
+            }
+            scaledDisplayChoice = (source, display)
         }
         return virtualDisplayInstance(for: display) == nil ? display : nil
     }
