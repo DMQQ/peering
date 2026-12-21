@@ -126,12 +126,20 @@ extension SessionSurface {
         return max(ChromeMetrics.dockColumns, min(fit, DockControl.portraitCore.count))
     }
 
+    /// A display and a mosaic show the whole Mac; a window or an app shows only itself, so anything that opens over the desktop is lost in it.
+    var streamsOneWindowOrApp: Bool {
+        guard let id = model.activeSourceID, !model.isShowingMosaic,
+              let kind = model.catalog?.all.first(where: { $0.id == id })?.kind else { return false }
+        return kind != .display
+    }
+
     var dockSheets: [DockSheet] {
         let capacity = dockColumnCount
         let appPages = dockAppSheets(columns: capacity)
         // The apps page already has Apps and Keyboard, so the controls do not offer them a second time.
         let repeated: Set<DockControl> = appPages.isEmpty ? [] : [.sources, .keys]
-        let controls = DockControl.portrait(columns: capacity).filter { !repeated.contains($0) }
+        let hidden = streamsOneWindowOrApp ? DockControl.needsWholeScreen : []
+        let controls = DockControl.portrait(columns: capacity, hiding: hidden).filter { !repeated.contains($0) }
             .chunked(into: capacity).enumerated().map { index, chunk in
                 DockSheet(id: "controls-\(index)", controls: chunk, edits: [])
             }

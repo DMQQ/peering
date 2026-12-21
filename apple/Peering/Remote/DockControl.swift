@@ -22,8 +22,13 @@ enum DockControl: String, CaseIterable, Identifiable {
     static let portraitFillers: [DockControl] = [.tab, .delete, .up, .down, .left, .right]
 
     /// Whole pages at any width: a six-column phone showed one button and five holes on its second page.
-    static func portrait(columns: Int) -> [DockControl] {
-        let spare = ChromeCapacity.fillers(toCompletePagesOf: columns, fixed: portraitCore.count, available: portraitFillers.count)
-        return portraitCore.dropLast() + portraitFillers.prefix(spare) + portraitCore.suffix(1)
+    /// `hiding` for controls that would do nothing on the picture in front of them.
+    static func portrait(columns: Int, hiding: Set<DockControl> = []) -> [DockControl] {
+        let core = portraitCore.filter { !hiding.contains($0) }
+        let spare = ChromeCapacity.fillers(toCompletePagesOf: columns, fixed: core.count, available: portraitFillers.count)
+        return core.dropLast() + portraitFillers.prefix(spare) + core.suffix(1)
     }
+
+    /// What a window or an app stream cannot show: Spotlight and Mission Control draw on the Mac's own screen, which that picture does not include.
+    static let needsWholeScreen: Set<DockControl> = [.spotlight, .missionControl]
 }
