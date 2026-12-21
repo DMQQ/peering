@@ -17,7 +17,7 @@ extension SessionSurface {
         }
     }
 
-    /// A filled capsule, not glass: it sits inside the panel's own glass.
+    /// Glass, as the dock's buttons are; Dragging takes the state blue over it while it is held.
     private func trackpadActionButton(_ symbol: String, _ title: String, selected: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {
@@ -26,7 +26,8 @@ extension SessionSurface {
             }
             .foregroundStyle(selected ? ColorPalette.accent : ColorPalette.ink)
             .frame(maxWidth: .infinity, minHeight: 40)
-            .background(selected ? ColorPalette.accent.opacity(0.22) : Color.white.opacity(0.07), in: Capsule())
+            .glassSurface(in: Capsule(), interactive: true)
+            .overlay { if selected { Capsule().fill(ColorPalette.accent.opacity(0.22)) } }
             .contentShape(Capsule())
         }
         .buttonStyle(RailButtonStyle(haptic: true))
