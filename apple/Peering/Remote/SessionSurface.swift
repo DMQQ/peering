@@ -43,6 +43,7 @@ struct SessionSurface: View {
     @State var rotationRefused = false
 
     @State var openPanel: Panel?
+    @State var openedTrackpadOnArrival = false
     @State var showsKeyboardBar = false
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
@@ -248,8 +249,9 @@ struct SessionSurface: View {
             }
         }
         // Again on reconnect with the grid open: the Mac's window pictures do not survive a relaunch there, and the panel never reopened to ask.
-        .onChange(of: model.phase) { _, phase in
+        .onChange(of: model.phase, initial: true) { _, phase in
             if phase == .ready { askForSourcePictures() }
+            openTrackpadOnFirstPortraitArrival(phase)
         }
         .confirmationDialog(
             model.hostPlatform == .mac ? "Quit the active Mac app?" : "Close the active app?",

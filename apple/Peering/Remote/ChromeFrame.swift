@@ -8,7 +8,6 @@ enum ChromeRegion: Hashable {
     case wheel
     case pointer
     /// The pad drawn in the free band under a portrait picture.
-    case trackpadBand
     case panel
     case statusBar
     /// The landscape status card when it is open, which reaches past the closed pill it grew from.
