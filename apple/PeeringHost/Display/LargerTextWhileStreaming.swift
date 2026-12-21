@@ -16,6 +16,9 @@ final class LargerTextWhileStreaming {
 
     private var changed: (display: CGDirectDisplayID, original: CGDisplayMode, level: Int)?
 
+    /// The display this is holding enlarged, if any.
+    var heldDisplay: CGDirectDisplayID? { changed?.display }
+
     /// The connected phone's own choice, which wins over the Mac's stored one while it streams.
     var sessionLevel: Int?
 
@@ -106,7 +109,22 @@ final class LargerTextWhileStreaming {
             CGCancelDisplayConfiguration(config)
             return false
         }
+        // In the same transaction: left to the system, a mode with another size in points moved the neighbours and the arrangement stayed moved.
+        for (id, origin) in Self.neighbourOrigins(whenResizing: display, to: CGSize(width: mode.width, height: mode.height)) {
+            CGConfigureDisplayOrigin(config, id, Int32(origin.x.rounded()), Int32(origin.y.rounded()))
+        }
         return CGCompleteDisplayConfiguration(config, .forSession) == .success
+    }
+
+    /// Mirrored displays share the one picture and have no place of their own to keep.
+    private static func neighbourOrigins(whenResizing display: CGDirectDisplayID, to size: CGSize) -> [CGDirectDisplayID: CGPoint] {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(UInt32(ids.count), &ids, &count) == .success else { return [:] }
+        let others = ids.prefix(Int(count))
+            .filter { $0 != display && CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }
+            .map { (id: $0, frame: CGDisplayBounds($0)) }
+        return DisplayArrangement.origins(of: others, afterResizing: CGDisplayBounds(display), to: size)
     }
 
     private static func describe(_ mode: CGDisplayMode) -> LargerTextMode.Mode {

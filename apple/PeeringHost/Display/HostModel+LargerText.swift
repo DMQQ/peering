@@ -19,6 +19,8 @@ extension HostModel {
 
     /// The display whose mode the phone's size choice changes: the streamed one, or for a window or an app the display that window is on, since its pixels follow that display's mode.
     private func scaledDisplay() -> CGDirectDisplayID? {
+        // The display already enlarged keeps the job whatever is streamed: scaling moves windows and the capture can fall back to another display and back, and following each of those flipped two displays between modes every two seconds.
+        if let held = largerText.heldDisplay { return held }
         guard let source = capturingSource else { return nil }
         let display: CGDirectDisplayID
         if let choice = scaledDisplayChoice, choice.source == source {
