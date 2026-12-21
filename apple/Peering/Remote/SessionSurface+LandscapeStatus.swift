@@ -25,7 +25,6 @@ extension SessionSurface {
                 Color.clear
                     .frame(width: size.width, height: size.height)
                     .glassSurface(in: shape)
-                    .capsuleRim(in: shape)
             }
             .overlay(alignment: .topLeading) {
                 if expanded {

@@ -23,7 +23,7 @@ extension SessionSurface {
                     .zIndex(1)
                     Spacer(minLength: 0)
                     if toolsFlyoutIsOpen { toolsFlyout }
-                    ControlRail(maxHeight: railMaxHeight(in: available.height)) {
+                    ControlRail(maxHeight: landscapeRailMaxHeight(in: available.height)) {
                         toolsButton
                         appKeyRow(count: 3, inRail: true)
                         landscapeQuickActions
@@ -97,6 +97,11 @@ extension SessionSurface {
         }
         .reportChromeFrame(.tools, into: $chromeFrames)
         .transition(.move(edge: .trailing).combined(with: .opacity))
+    }
+
+    /// Top to bottom with the same margins as the left column: nothing is stacked under this rail now, so it takes the whole height.
+    private func landscapeRailMaxHeight(in availableHeight: CGFloat) -> CGFloat {
+        availableHeight - ChromeMetrics.edgeInset * 2 - ChromeMetrics.bottomInset
     }
 
     /// What the left column has left under the avatar capsule, to the same bottom margin the right rail keeps.

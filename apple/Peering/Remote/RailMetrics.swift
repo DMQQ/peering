@@ -6,13 +6,11 @@ struct RailMetrics: Equatable {
     var buttonHeight: CGFloat
     var iconSize: CGFloat
     var captionSize: CGFloat
-    /// A light edge that fades down the capsule: on the black bars beside the picture the dark glass had no edge to read.
-    var hasRim: Bool
 
-    static let standard = RailMetrics(width: ChromeMetrics.panelWidth, buttonHeight: ChromeMetrics.buttonHeight, iconSize: 23, captionSize: 10, hasRim: false)
+    static let standard = RailMetrics(width: ChromeMetrics.panelWidth, buttonHeight: ChromeMetrics.buttonHeight, iconSize: 23, captionSize: 10)
 
     /// Landscape rails sit at the edge under a thumb with room to spare, and the buttons were small for it.
-    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11, hasRim: true)
+    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11)
 }
 
 private struct RailMetricsKey: EnvironmentKey {
@@ -95,26 +93,6 @@ struct CapsuleControlLabel: View {
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(tint)
                 .frame(width: 48, height: 48)
-        }
-    }
-}
-
-extension View {
-    /// The edge of a capsule as a gradient, bright where the light falls on its top and gone by the bottom, so the glass is bounded without a flat outline or a grey fill.
-    func capsuleRim<S: InsettableShape>(in shape: S, isShown: Bool = true) -> some View {
-        overlay {
-            if isShown {
-                shape
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [.white.opacity(0.55), .white.opacity(0.18), .white.opacity(0.04)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1.5
-                    )
-                    .allowsHitTesting(false)
-            }
         }
     }
 }
