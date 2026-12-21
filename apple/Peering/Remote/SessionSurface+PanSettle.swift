@@ -20,21 +20,21 @@ extension SessionSurface {
     /// How far a fitted picture goes up to clear whatever covers the bottom of the screen, or nil when nothing does or the picture is zoomed in.
     private func coveredPictureLift() -> CGFloat? {
         guard effectiveZoom <= 1.01 else { return nil }
-        let coveredFrom: CGFloat?
-        if openPanel == .trackpad {
-            coveredFrom = chromeFrames[.panel]?.minY
-        } else {
-            coveredFrom = showsKeyboardBar ? keyboardBarTop : nil
-        }
-        guard let coveredFrom, coveredFrom > 0 else { return nil }
+        guard let coveredFrom = coveringPanelTop ?? (showsKeyboardBar ? keyboardBarTop : nil), coveredFrom > 0 else { return nil }
         return CanvasViewport.keyboardLift(
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
             effectiveZoom: effectiveZoom,
             topInset: SceneInsets.shared.top,
             visibleBottom: coveredFrom,
-            restingGap: openPanel == .trackpad ? Self.pictureRestGap : nil
+            restingGap: coveringPanelTop == nil ? nil : Self.pictureRestGap
         )
+    }
+
+    /// Where an open sheet starts. The sources list is the one that does not lift the picture: it is a place to choose another one.
+    var coveringPanelTop: CGFloat? {
+        guard let panel = openPanel, panel != .sources else { return nil }
+        return chromeFrames[.panel]?.minY
     }
 
     /// The picture moves up into the space above the keyboard bar while the keyboard is open, and back by the same amount when it closes.

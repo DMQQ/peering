@@ -171,8 +171,8 @@ struct SessionSurface: View {
             keyboardOverlap = overlap > 220 ? overlap : 0
         }
         .onChange(of: showsKeyboardBar) { _, shown in if !shown { liftPictureForKeyboard(false) } }
-        // The trackpad sheet covers the picture as the keyboard does, so it lifts it the same way.
-        .onChange(of: openPanel == .trackpad ? chromeFrames[.panel]?.minY : nil) { _, top in
+        // A sheet over the picture covers it as the keyboard does, so it lifts it the same way.
+        .onChange(of: coveringPanelTop) { _, top in
             if let top, top > 0 { liftPictureForKeyboard(true, coveredFrom: top) } else if !showsKeyboardBar { liftPictureForKeyboard(false) }
         }
         .onChange(of: keyboardBarTop) { _, top in
