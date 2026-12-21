@@ -74,6 +74,11 @@ extension QuicConnection {
         }
     }
 
+    /// Queues a packet that asks the peer for an acknowledgement and carries nothing else, so no message reaches the other end's code.
+    public func sendAckEliciting() {
+        lock.withLock { _ = quiche_conn_send_ack_eliciting(connection) }
+    }
+
     /// quiche's counters for the whole connection, for a log line when the control channel goes quiet.
     public var transferSummary: String {
         lock.withLock {

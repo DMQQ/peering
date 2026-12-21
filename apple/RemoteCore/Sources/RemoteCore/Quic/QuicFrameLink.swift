@@ -176,6 +176,13 @@ public final class QuicFrameLink: @unchecked Sendable {
         carrier.queue.async { [carrier] in carrier.flush() }
     }
 
+    /// A packet the peer must acknowledge, so a radio that sleeps between pings keeps hearing from this end. Nothing the other side's code ever sees.
+    public func sendKeepAlive() {
+        guard let session = lock.withLock({ session }) else { return }
+        session.connection.sendAckEliciting()
+        carrier.queue.async { [carrier] in carrier.flush() }
+    }
+
     /// Bytes already framed by ``FrameEncoder``, as the picture's sender produces them: split back into frames so each goes where its kind belongs. `completion` runs once the last whole frame in them has been taken.
     public func send(bytes: Data, completion: QuicSession.Completion? = nil) {
         let frames = lock.withLock { () -> [Frame] in

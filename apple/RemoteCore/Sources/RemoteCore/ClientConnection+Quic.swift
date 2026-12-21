@@ -3,6 +3,8 @@ import Foundation
 extension ClientConnection {
     public var isQuic: Bool { quic != nil }
 
+    func sendKeepAlive() { quic?.sendKeepAlive() }
+
     /// Opens the session over QUIC through the relay's UDP port, with this end's relay token in front of every packet, or over its TCP port when UDP to it is blocked.
     public func connectQuic(
         relay: RelaySession,
