@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Steps the Mac's screen larger or back, as far as its display has sharp modes to go. A step is a display mode switch on the Mac and the picture is rebuilt each time, so the change follows the thumb once it has rested a moment instead of firing on every notch it passes.
+/// Steps the Mac's screen larger or back, as far as its display has sharp modes to go. A step is a display mode switch on the Mac and the picture is rebuilt each time, so the change is made when the thumb is lifted, not on every notch it passes.
 struct ScreenScaleSlider: View {
     let steps: Int
     let current: Int
@@ -8,9 +8,6 @@ struct ScreenScaleSlider: View {
     let commit: (Int) -> Void
 
     @State private var dragged: Double?
-    @State private var pending: Task<Void, Never>?
-
-    private static let rest: Duration = .milliseconds(420)
 
     var body: some View {
         HStack(spacing: 10) {
@@ -24,7 +21,7 @@ struct ScreenScaleSlider: View {
             ) { editing in
                 onEditingChanged(editing)
                 guard !editing else { return }
-                settle(after: .zero)
+                commitDragged()
             }
             .tint(ColorPalette.accent)
             .disabled(steps == 0)
@@ -33,22 +30,15 @@ struct ScreenScaleSlider: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
-        .onChange(of: dragged) { _, value in
-            guard value != nil else { return }
-            settle(after: Self.rest)
-        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Mac screen size")
     }
 
-    private func settle(after delay: Duration) {
-        pending?.cancel()
-        pending = Task {
-            try? await Task.sleep(for: delay)
-            guard !Task.isCancelled, let value = dragged else { return }
-            dragged = nil
-            let step = Int(value.rounded())
-            if step != current { commit(step) }
-        }
+    /// Only on release. A switch while the thumb was still down changed the Mac's display under the finger, the card re-laid out and the thumb jumped to the Mac's answer, which is why the slider stuttered and could be left only at its ends.
+    private func commitDragged() {
+        guard let value = dragged else { return }
+        dragged = nil
+        let step = Int(value.rounded())
+        if step != current { commit(step) }
     }
 }
