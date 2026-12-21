@@ -11,6 +11,9 @@ struct PermissionOnboardingView: View {
 
     private var permissions: Permissions { model.permissions }
 
+    /// One filled button at a time: the step to do next. The second Allow and the relaunch wait behind it as plain buttons.
+    private var nextStepIsAccessibility: Bool { !permissions.accessibilityGranted }
+
     var body: some View {
         ZStack {
             HostPalette.backdrop.ignoresSafeArea()
@@ -22,7 +25,7 @@ struct PermissionOnboardingView: View {
 
                     VStack(spacing: 12) {
                         permissionStep(
-                            number: 1,
+                            isNext: nextStepIsAccessibility,
                             title: String(localized: "Accessibility"),
                             detail: String(localized: "Peering uses this to turn gestures and keys from your iPhone into input on this Mac."),
                             consequence: String(localized: "Without it, you can see the Mac but cannot control it."),
@@ -39,7 +42,7 @@ struct PermissionOnboardingView: View {
                         )
 
                         permissionStep(
-                            number: 2,
+                            isNext: !nextStepIsAccessibility,
                             title: String(localized: "Screen Recording"),
                             detail: String(localized: "Peering uses this to send a live picture of this Mac to your iPhone."),
                             consequence: String(localized: "Without it, your iPhone connects to a black screen."),
@@ -58,7 +61,7 @@ struct PermissionOnboardingView: View {
 
                     footer
                 }
-                .frame(maxWidth: 680)
+                .frame(maxWidth: 600)
                 .padding(.horizontal, 36)
                 .padding(.vertical, 44)
                 .frame(maxWidth: .infinity)
@@ -86,7 +89,6 @@ struct PermissionOnboardingView: View {
             Image(nsImage: NSApplication.shared.applicationIconImage)
                 .resizable()
                 .frame(width: 76, height: 76)
-                .shadow(color: .black.opacity(0.42), radius: 18, y: 9)
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
@@ -95,17 +97,17 @@ struct PermissionOnboardingView: View {
                     .tracking(-1)
                     .multilineTextAlignment(.center)
 
-                Text("Both permissions are required. Without them, Peering cannot show or control this Mac.")
+                Text("Two permissions let your iPhone see and control this Mac.")
                     .font(.system(size: 15))
                     .foregroundStyle(HostPalette.muted)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 520)
+                    .frame(maxWidth: 440)
             }
         }
     }
 
     private func permissionStep(
-        number: Int,
+        isNext: Bool,
         title: String,
         detail: String,
         consequence: String,
@@ -113,61 +115,68 @@ struct PermissionOnboardingView: View {
         granted: Bool,
         allow: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(granted ? HostPalette.success.opacity(0.16) : HostPalette.raised)
-                Image(systemName: granted ? "checkmark" : symbol)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(granted ? HostPalette.success : HostPalette.ink)
-            }
-            .frame(width: 46, height: 46)
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: granted ? "checkmark.circle.fill" : symbol)
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(granted ? HostPalette.success : HostPalette.accent)
+                .frame(width: 30, height: 30)
+                .contentTransition(.symbolEffect(.replace))
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 7) {
-                    Text("\(number). \(title)")
-                        .font(.system(size: 15, weight: .semibold))
-                    Text(granted ? "Allowed" : "Required")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(granted ? HostPalette.success : HostPalette.caution)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(
-                            (granted ? HostPalette.success : HostPalette.caution).opacity(0.12),
-                            in: Capsule()
-                        )
-                }
+                Text(title)
+                    .font(.system(size: 16, weight: .semibold))
 
                 Text(detail)
                     .hostCaption()
 
                 Text(consequence)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(HostPalette.ink.opacity(0.82))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .hostCaption(HostPalette.faint)
             }
 
             Spacer(minLength: 16)
 
-            if !granted {
-                Button("Allow", action: allow)
-                    .controlSize(.regular)
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
+            if granted {
+                Text("Allowed")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(HostPalette.success)
+                    .frame(minHeight: 30)
+            } else {
+                allowButton(isNext: isNext, action: allow)
             }
         }
-        .padding(18)
-        .hostPanel()
+        .padding(20)
+        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder
+    private func allowButton(isNext: Bool, action: @escaping () -> Void) -> some View {
+        if isNext {
+            Button("Allow", action: action).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+        } else {
+            Button("Allow", action: action).buttonStyle(.bordered).buttonBorderShape(.capsule)
+        }
+    }
+
+    /// Filled only once Screen Recording has been asked for, since that is the moment a relaunch is the next step.
+    @ViewBuilder
+    private var relaunchButton: some View {
+        if askedScreenRecording {
+            Button("Relaunch Peering") { permissions.relaunch() }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+        } else {
+            Button("Relaunch Peering") { permissions.relaunch() }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+        }
     }
 
     @ViewBuilder
     private var footer: some View {
         if !permissions.screenRecordingGranted {
             VStack(spacing: 9) {
-                Button("Relaunch Peering") { permissions.relaunch() }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                relaunchButton
 
                 Text("After allowing Screen Recording in System Settings, relaunch Peering to apply it.")
                     .font(.caption)

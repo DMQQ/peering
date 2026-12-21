@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
+    "" : {
+
+    },
     " The lid-close switch below needs its administrator rule before this can release it." : {
       "localizations" : {
         "de" : {
@@ -26265,6 +26267,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone 连接期间，这台 Mac 的屏幕会放大显示，效果如同“显示器”设置中的“较大文字”，让文字在手机上依然清晰可读。Mac 本身的屏幕也会随之改变，并在最后一部手机断开后恢复。"
+          }
+        }
+      }
+    },
+    "Two permissions let your iPhone see and control this Mac." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two permissions let your iPhone see and control this Mac."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit zwei Berechtigungen kann dein iPhone diesen Mac sehen und steuern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos permisos permiten que tu iPhone vea y controle este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux autorisations permettent à votre iPhone de voir et de contrôler ce Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due autorizzazioni permettono al tuo iPhone di vedere e controllare questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つの許可で、iPhoneからこのMacを見て操作できるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 가지 권한으로 iPhone에서 이 Mac을 보고 제어할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas permissões deixam o seu iPhone ver e controlar este Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Два разрешения позволяют iPhone видеть этот Mac и управлять им."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两项权限让你的 iPhone 可以查看并控制这台 Mac。"
           }
         }
       }
