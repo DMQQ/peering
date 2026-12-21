@@ -3,6 +3,8 @@ import SwiftUI
 
 extension SessionSurface {
     private static let panSettleDuration: Double = 0.28
+    /// What a panel covering the picture leaves between its edge and the picture's.
+    static let pictureRestGap: CGFloat = 8
 
     /// Eases the picture back inside its allowed range after a pinch.
     func settlePanIntoRange() {
@@ -29,7 +31,8 @@ extension SessionSurface {
                 pixelSize: model.capturePixelSize,
                 effectiveZoom: effectiveZoom,
                 topInset: SceneInsets.shared.top,
-                visibleBottom: visibleBottom
+                visibleBottom: visibleBottom,
+                restingGap: coveredFrom == nil ? nil : Self.pictureRestGap
             )
         } else {
             lift = CanvasViewport.zoomedKeyboardLift(

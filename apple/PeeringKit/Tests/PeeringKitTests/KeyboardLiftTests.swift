@@ -15,6 +15,13 @@ struct KeyboardLiftTests {
         #expect(lift == 156)
     }
 
+    @Test("with a gap given, the picture rests that far above the sheet instead of floating in the middle")
+    func pictureRestsAboveTheSheet() {
+        // The picture draws 251.25 high with its top at 311.375; resting 10 above 500 puts its top at 238.75.
+        let lift = CanvasViewport.keyboardLift(canvas: phone, pixelSize: wide, effectiveZoom: 1, topInset: 62, visibleBottom: 500, restingGap: 10)
+        #expect(abs(lift - 72.625) < 0.001)
+    }
+
     @Test("when the space is shorter than the picture, its top goes to the safe area")
     func shortSpaceMovesToTheTop() {
         let lift = CanvasViewport.keyboardLift(canvas: phone, pixelSize: wide, effectiveZoom: 1, topInset: 62, visibleBottom: 250)
