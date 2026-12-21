@@ -14,6 +14,7 @@ extension HostModel {
         batteryWatchdog?.cancel()
         batteryWatchdog = nil
         restoreSleepDisabledIfOurs()
+        largerText.restoreForTermination()
     }
 
     /// Quitting ends the phones' Live Activity cards before the process goes. False when there is nothing to wait for, and `completion` is then not called.

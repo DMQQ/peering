@@ -6,10 +6,13 @@ import os
 private let largerTextLog = Logger(subsystem: "pl.dmq.peering.host", category: "larger-text")
 
 /// Draws the streamed physical display larger while a phone watches, and puts its mode back afterwards. Changes are
-/// made `.forSession`, so the system restores the display itself if the host quits or crashes mid-stream.
+/// made `.forSession`, which did not put the mode back when the host quit mid-stream: the display stayed enlarged, the next run read that as its own mode, and the phone's slider found one step left. So the original mode is written down and put back at the next launch.
 @MainActor
 final class LargerTextWhileStreaming {
     static let defaultsKey = "largerTextWhileStreaming"
+    private static let pendingRestoreKey = "largerTextPendingRestore"
+
+    init() { restoreInterruptedChange() }
 
     private var changed: (display: CGDirectDisplayID, original: CGDisplayMode, level: Int)?
 
@@ -56,16 +59,44 @@ final class LargerTextWhileStreaming {
             return false
         }
         changed = (display, current, level)
+        UserDefaults.standard.set(
+            ["display": Int(display), "original": Int(current.ioDisplayModeID), "enlarged": Int(mode.ioDisplayModeID)],
+            forKey: Self.pendingRestoreKey
+        )
         largerTextLog.notice("display \(display) drawn at \(choice.pointWidth)x\(choice.pointHeight) points while streaming")
         return true
     }
 
+    /// Quitting while a phone has the screen enlarged would otherwise leave it so.
+    func restoreForTermination() { restore() }
+
+    @discardableResult
     private func restore() -> Bool {
         guard let changed else { return false }
         self.changed = nil
         let restored = apply(changed.original, to: changed.display)
+        if restored { UserDefaults.standard.removeObject(forKey: Self.pendingRestoreKey) }
         if !restored { largerTextLog.error("display \(changed.display) could not be put back to its own mode") }
         return restored
+    }
+
+    /// A mode this host set and never put back, because it quit while streaming. Put back only if the display is still in the mode written down, so a mode the user chose since is left alone.
+    private func restoreInterruptedChange() {
+        let defaults = UserDefaults.standard
+        guard let saved = defaults.dictionary(forKey: Self.pendingRestoreKey) as? [String: Int],
+              let display = saved["display"].map({ CGDirectDisplayID($0) }),
+              let originalID = saved["original"], let enlargedID = saved["enlarged"]
+        else { return }
+        defaults.removeObject(forKey: Self.pendingRestoreKey)
+        guard let current = CGDisplayCopyDisplayMode(display), Int(current.ioDisplayModeID) == enlargedID else { return }
+        let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
+        let modes = CGDisplayCopyAllDisplayModes(display, options) as? [CGDisplayMode] ?? []
+        guard let original = modes.first(where: { Int($0.ioDisplayModeID) == originalID }) else { return }
+        if apply(original, to: display) {
+            largerTextLog.notice("display \(display) put back to its own mode after an interrupted stream")
+        } else {
+            largerTextLog.error("display \(display) could not be put back after an interrupted stream")
+        }
     }
 
     private func apply(_ mode: CGDisplayMode, to display: CGDirectDisplayID) -> Bool {
