@@ -41,14 +41,17 @@ extension SessionSurface {
             .animation(Motion.settle, value: statusCardContentHeight)
     }
 
+    /// Fills the capsule's width less the same margin the rail buttons keep, so the gap round the avatar is the one round every other control.
+    private var avatarSize: CGFloat { RailMetrics.roomy.width - ChromeMetrics.railSidePadding * 2 }
+
     private var verticalStatusPill: some View {
         VStack(spacing: 2) {
             Button { expandStatusBar(autoCollapses: false) } label: {
                 MacAvatar(
                     wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:)),
                     stateTint: connectionDotTint,
-                    size: 52,
-                    cornerRadius: RailMetrics.roomy.cornerRadius - (RailMetrics.roomy.width - 52) / 2
+                    size: avatarSize,
+                    cornerRadius: RailMetrics.roomy.cornerRadius - ChromeMetrics.railSidePadding
                 )
                 .contentShape(Rectangle())
             }
