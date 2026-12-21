@@ -12,7 +12,7 @@ extension SessionSurface {
         let room = availableSize.height - ChromeMetrics.edgeInset * 2
         let cardHeight = min(max(statusCardContentHeight, Self.landscapeCardEstimate), room)
         let size = expanded
-            ? CGSize(width: Self.landscapeCardWidth, height: cardHeight)
+            ? CGSize(width: expandedPanelWidth(availableWidth: availableSize.width) ?? Self.landscapeCardWidth, height: cardHeight)
             : CGSize(width: capsuleWidth, height: max(landscapeStatusHeight, 1))
         let shape = RoundedRectangle(cornerRadius: expanded ? ChromeMetrics.pillExpandedRadius : capsuleWidth / 2, style: .continuous)
 
@@ -25,10 +25,11 @@ extension SessionSurface {
                 Color.clear
                     .frame(width: size.width, height: size.height)
                     .glassSurface(in: shape)
+                    .capsuleRim(in: shape)
             }
             .overlay(alignment: .topLeading) {
                 if expanded {
-                    landscapeStatusCard(shape: shape)
+                    landscapeStatusCard(availableSize: availableSize)
                         .frame(width: size.width, height: size.height, alignment: .topLeading)
                         .clipShape(shape)
                         .reportChromeFrame(.statusCard, into: $chromeFrames)
@@ -66,9 +67,9 @@ extension SessionSurface {
     }
 
     /// Scrolls inside the glass: the card is taller than a phone held sideways, and a glass that scrolled with its rows would leave them on nothing.
-    private func landscapeStatusCard(shape: RoundedRectangle) -> some View {
+    private func landscapeStatusCard(availableSize: CGSize) -> some View {
         ScrollView(.vertical) {
-            expandedStatusContent(availableWidth: Self.landscapeCardWidth)
+            expandedStatusContent(availableWidth: availableSize.width)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { statusCardContentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)

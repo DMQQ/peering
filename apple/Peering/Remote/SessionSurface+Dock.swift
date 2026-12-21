@@ -43,7 +43,7 @@ extension SessionSurface {
             topTrailingRadius: topRadius,
             style: .continuous
         )
-        return AnyView(VStack(spacing: ChromeMetrics.dockDotsGap) {
+        return AnyView(VStack(spacing: 0) {
             VStack(spacing: 0) {
                 if panelOpen {
                     floatingPanel(available, isLandscape: false, connectedWidth: width)
@@ -59,7 +59,7 @@ extension SessionSurface {
 
         }
         .frame(width: width)
-        .overlay(alignment: .bottom) { dockPageDots(dockSheets).offset(y: 12) })
+        .overlay { dockPageArrows(dockSheets) })
     }
 
     var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
@@ -203,20 +203,19 @@ extension SessionSurface {
 }
 
 extension SessionSurface {
-    /// Which page the dock is on, and how many there are: drawn just under the tray, outside its layout, so the tray keeps its height and no label is covered.
+    /// An arrow at the edge the dock still has pages past, drawn over the tray so it keeps its height and no label is covered.
     @ViewBuilder
-    func dockPageDots(_ sheets: [DockSheet]) -> some View {
+    func dockPageArrows(_ sheets: [DockSheet]) -> some View {
         if sheets.count > 1 {
             let current = sheets.firstIndex { $0.id == dockPage } ?? 0
-            HStack(spacing: 4) {
-                ForEach(sheets.indices, id: \.self) { index in
-                    Circle()
-                        .fill(.white.opacity(index == current ? 0.8 : 0.28))
-                        .frame(width: 4, height: 4)
-                }
+            HStack {
+                ScrollChevron(symbol: "chevron.compact.left", isShown: current > 0)
+                Spacer(minLength: 0)
+                ScrollChevron(symbol: "chevron.compact.right", isShown: current < sheets.count - 1)
             }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            .frame(height: ChromeMetrics.dockCollapsedHeight)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .animation(Motion.tap, value: current)
         }
     }
 }

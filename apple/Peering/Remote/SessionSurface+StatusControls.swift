@@ -29,12 +29,13 @@ extension SessionSurface {
                 .menuDanger()
             }
         } label: {
-            Image(systemName: model.privacyModeEnabled ? "lock.shield.fill" : "lock.fill")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(model.privacyModeEnabled ? ColorPalette.accent : ColorPalette.ink)
-                .frame(width: 48, height: 48)
-                .glassWhen(framed, in: Circle())
-                .contentShape(Rectangle())
+            CapsuleControlLabel(
+                symbol: model.privacyModeEnabled ? "lock.shield.fill" : "lock.fill",
+                caption: framed ? nil : String(localized: "Lock"),
+                tint: model.privacyModeEnabled ? ColorPalette.accent : ColorPalette.ink
+            )
+            .glassWhen(framed, in: Circle())
+            .contentShape(Rectangle())
         }
         .menuStyle(.button)
         .buttonStyle(RailButtonStyle(scale: 0.92))
@@ -55,6 +56,7 @@ extension SessionSurface {
             sessionDot(
                 symbol: "rectangle.split.2x2",
                 label: String(localized: "Back to the mosaic"),
+                caption: String(localized: "Mosaic"),
                 tint: ColorPalette.accent,
                 framed: framed
             ) {
@@ -74,6 +76,7 @@ extension SessionSurface {
             sessionDot(
                 symbol: "xmark.rectangle",
                 label: String(localized: "Close the mosaic", table: "Chrome"),
+                caption: String(localized: "Close"),
                 framed: framed
             ) {
                 guard let display = model.catalog?.displays.first ?? model.catalog?.all.first else { return }
@@ -92,6 +95,7 @@ extension SessionSurface {
             label: terminalRunning > 0
                 ? model.hostPlatform.adapt(String(localized: "Mac terminals, \(terminalRunning) running"))
                 : model.hostPlatform.adapt(String(localized: "Open Mac terminals")),
+            caption: String(localized: "Terminal"),
             tint: terminalWantsAttention ? .orange : nil,
             badge: terminalRunning > 0 ? terminalRunning : nil,
             badgeTint: terminalWantsAttention ? .orange : ColorPalette.accent,
@@ -104,6 +108,7 @@ extension SessionSurface {
     func sessionDot(
         symbol: String,
         label: String,
+        caption: String? = nil,
         tint: Color? = nil,
         badge: Int? = nil,
         badgeTint: Color = ColorPalette.accent,
@@ -111,10 +116,7 @@ extension SessionSurface {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(tint ?? ColorPalette.ink)
-                .frame(width: 48, height: 48)
+            CapsuleControlLabel(symbol: symbol, caption: framed ? nil : caption, tint: tint ?? ColorPalette.ink)
                 // Plain glass, with the press answered by the button style so one press gets one answer.
                 .glassWhen(framed, in: Circle())
                 .overlay(alignment: .topTrailing) {

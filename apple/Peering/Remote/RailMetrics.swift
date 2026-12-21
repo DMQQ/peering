@@ -6,11 +6,13 @@ struct RailMetrics: Equatable {
     var buttonHeight: CGFloat
     var iconSize: CGFloat
     var captionSize: CGFloat
+    /// A light edge that fades down the capsule: on the black bars beside the picture the dark glass had no edge to read.
+    var hasRim: Bool
 
-    static let standard = RailMetrics(width: ChromeMetrics.panelWidth, buttonHeight: ChromeMetrics.buttonHeight, iconSize: 23, captionSize: 10)
+    static let standard = RailMetrics(width: ChromeMetrics.panelWidth, buttonHeight: ChromeMetrics.buttonHeight, iconSize: 23, captionSize: 10, hasRim: false)
 
     /// Landscape rails sit at the edge under a thumb with room to spare, and the buttons were small for it.
-    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11)
+    static let roomy = RailMetrics(width: 64, buttonHeight: 70, iconSize: 26, captionSize: 11, hasRim: true)
 }
 
 private struct RailMetricsKey: EnvironmentKey {
@@ -42,19 +44,77 @@ extension View {
                     .frame(height: 30)
             }
         }
-        .overlay(alignment: .top) { overflowChevron("chevron.compact.up", shown: overflow.above) }
-        .overlay(alignment: .bottom) { overflowChevron("chevron.compact.down", shown: overflow.below) }
+        .overlay(alignment: .top) { ScrollChevron(symbol: "chevron.compact.up", isShown: overflow.above) }
+        .overlay(alignment: .bottom) { ScrollChevron(symbol: "chevron.compact.down", isShown: overflow.below) }
         .animation(Motion.tap, value: overflow)
     }
+}
 
-    private func overflowChevron(_ symbol: String, shown: Bool) -> some View {
+/// The arrow that says a strip goes on past its edge: near white and heavy, because the secondary grey vanished against the glass.
+struct ScrollChevron: View {
+    let symbol: String
+    let isShown: Bool
+
+    var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .frame(height: 14)
-            .padding(.vertical, 3)
-            .opacity(shown ? 1 : 0)
+            .font(.system(size: 20, weight: .bold))
+            .foregroundStyle(.white.opacity(0.92))
+            .frame(minWidth: 14, minHeight: 14)
+            .padding(3)
+            .opacity(isShown ? 1 : 0)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// An icon for a round control, or with a caption under it where the control sits in the landscape capsule, whose rail neighbours all carry one.
+struct CapsuleControlLabel: View {
+    let symbol: String
+    var caption: String?
+    var tint: Color = ColorPalette.ink
+
+    @Environment(\.railMetrics) private var metrics
+
+    var body: some View {
+        if let caption {
+            VStack(spacing: 2) {
+                Image(systemName: symbol)
+                    .font(.system(size: metrics.iconSize, weight: .medium))
+                Text(caption)
+                    .font(.system(size: metrics.captionSize))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(tint)
+            .frame(minWidth: metrics.width - 8, maxWidth: .infinity)
+            // Shorter than a rail button: the apps tray below shares this column and needs the height.
+            .frame(height: metrics.buttonHeight - 12)
+        } else {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(tint)
+                .frame(width: 48, height: 48)
+        }
+    }
+}
+
+extension View {
+    /// The edge of a capsule as a gradient, bright where the light falls on its top and gone by the bottom, so the glass is bounded without a flat outline or a grey fill.
+    func capsuleRim<S: InsettableShape>(in shape: S, isShown: Bool = true) -> some View {
+        overlay {
+            if isShown {
+                shape
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.55), .white.opacity(0.18), .white.opacity(0.04)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1.5
+                    )
+                    .allowsHitTesting(false)
+            }
+        }
     }
 }
