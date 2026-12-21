@@ -13,6 +13,14 @@ import Testing
         #expect(!launches.isPending("a", shownApplication: "a", at: start.addingTimeInterval(1)))
     }
 
+    @Test func aNewPictureEndsTheWaitBeforeTheCatalogueNamesItsApp() {
+        var launches = PendingLaunches()
+        launches.begin("a", at: start, showing: "window:1")
+        #expect(launches.isPending("a", shownApplication: nil, shownSourceID: "window:1", at: start.addingTimeInterval(1)))
+        // The Mac's list is coalesced for seconds, so the picture is a different source before any row says whose it is.
+        #expect(!launches.isPending("a", shownApplication: nil, shownSourceID: "app:9", at: start.addingTimeInterval(1)))
+    }
+
     @Test func aRequestThatIsNeverAnsweredStopsCountingAfterTheTimeout() {
         var launches = PendingLaunches()
         launches.begin("a", at: start)

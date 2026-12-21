@@ -5,15 +5,19 @@ public struct PendingLaunches: Sendable, Equatable {
     public static let timeout: TimeInterval = 8
 
     private var started: [String: Date] = [:]
+    private var shownAtStart: [String: String] = [:]
 
     public init() {}
 
-    public mutating func begin(_ bundleIdentifier: String, at now: Date) {
+    public mutating func begin(_ bundleIdentifier: String, at now: Date, showing sourceID: String? = nil) {
         started[bundleIdentifier] = now
+        shownAtStart[bundleIdentifier] = sourceID
     }
 
-    public func isPending(_ bundleIdentifier: String, shownApplication: String?, at now: Date) -> Bool {
+    /// Over when the app is the one shown, or when the picture has become another source than the one on screen at the ask: the Mac's list of apps lags a switch by seconds, and waiting for it to name the app kept the spinner up after the picture had changed.
+    public func isPending(_ bundleIdentifier: String, shownApplication: String?, shownSourceID: String? = nil, at now: Date) -> Bool {
         guard let began = started[bundleIdentifier], shownApplication != bundleIdentifier else { return false }
+        if let shownSourceID, let before = shownAtStart[bundleIdentifier], shownSourceID != before { return false }
         return now.timeIntervalSince(began) < Self.timeout
     }
 
@@ -25,5 +29,6 @@ public struct PendingLaunches: Sendable, Equatable {
     /// Forgets what has timed out. Changing the value is also what makes a view that shows a spinner look again.
     public mutating func prune(at now: Date) {
         started = started.filter { now.timeIntervalSince($0.value) < Self.timeout }
+        shownAtStart = shownAtStart.filter { started[$0.key] != nil }
     }
 }
