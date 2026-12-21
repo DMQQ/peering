@@ -1,8 +1,6 @@
 import Foundation
 
 public enum PreferenceKeys {
-    /// The joystick's orbit folded to its single app key by a swipe toward the stick.
-    public static let foldsJoystickOrbit = "Peering.foldsJoystickOrbit"
     public static let hidesPanelAfterSelect = "Peering.hidesPanelAfterSelect"
     public static let pipAutoStart = "Peering.pipAutoStart"
     /// The round trip in the session pill. Off by default: a number there reads as a warning even at 90 ms.
@@ -49,8 +47,6 @@ public enum PreferenceKeys {
     public static let scalesToFill = "Peering.scalesToFill"
     /// Whether the keyboard bar shows its shortcut keys. Off by default: most typing needs only the field, which is then larger.
     public static let pointerSpeed = "Peering.pointerSpeed"
-    /// Which pointer control portrait shows: a trackpad or the joystick. Landscape always shows the joystick.
-    public static let pointerControl = "Peering.pointerControl"
     /// What this phone asks of a Mac's capture: unset until chosen. See ``PhoneStreamChoices``.
     public static let macCaptureResolution = "Peering.macCaptureResolution"
     public static let macCaptureFrameRate = "Peering.macCaptureFrameRate"

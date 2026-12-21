@@ -5,27 +5,13 @@ import SwiftUI
 import UIKit
 
 extension SessionModel {
-    /// The speeds the joystick's double tap steps through, and back to the start.
     /// Halves for the first step: 1× is too slow for crossing a 5K display and the first thing anyone wants is a little more.
     static let pointerSpeeds: [Double] = [1, 1.5, 2, 2.5, 3]
 
-    func cyclePointerSpeed() {
-        Analytics.featureUsed(.pointerSpeedChanged)
-        let speeds = Self.pointerSpeeds
-        // `firstIndex` on the value, not a stored index: a speed not in the list (an older build's or hand-edited default) restarts the cycle instead of trapping.
-        let index = speeds.firstIndex(of: pointerSpeed) ?? 0
-        setPointerSpeed(speeds[(index + 1) % speeds.count])
-    }
-
     func setPointerSpeed(_ speed: Double) {
+        Analytics.featureUsed(.pointerSpeedChanged)
         pointerSpeed = speed
         UserDefaults.standard.set(speed, forKey: PreferenceKeys.pointerSpeed)
-    }
-
-    var pointerSpeedLabel: String {
-        pointerSpeed == pointerSpeed.rounded()
-            ? "\(Int(pointerSpeed))"
-            : String(format: "%.1f", pointerSpeed)
     }
 
     /// The only path input takes: everything goes through the session's coalescer, so the merge and never-drop rules live in one place.

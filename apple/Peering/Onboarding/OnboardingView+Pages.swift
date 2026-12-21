@@ -8,7 +8,7 @@ extension OnboardingView {
             content: .feature(icon: "hand.point.up.left", screenshot: "AppControls"),
             title: String(localized: "Your Mac, under your fingers"),
             body: """
-                Tap, type, scroll, zoom, use shortcuts, or steer the pointer with the joystick. \
+                Tap, type, scroll, zoom, use shortcuts, or steer the pointer with a finger. \
                 Switch to View only when you just want to watch.
                 """
         ),

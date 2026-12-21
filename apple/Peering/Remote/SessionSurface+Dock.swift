@@ -97,7 +97,7 @@ extension SessionSurface {
         // pinned it was also a number the bar could disagree with. A content-sized bar is
         // only as tall as its contents, and the moment any cell in it is flexible in height
         // the column hands the bar whatever it has going spare, which it did, over the
-        // picture, for the whole of the joystick's room. Fixed, the two readings of "how
+        // picture, for the whole of the key row's room. Fixed, the two readings of "how
         // tall is the dock" cannot drift.
         .frame(width: width, height: dockCardHeight)
     }
@@ -196,21 +196,9 @@ extension SessionSurface {
         }
     }
 
-    /// Both keys are given the same frame whatever size they are drawn at, so the row balances
-    /// around the stick and the stick lands on the centre exactly. Framed to their own widths,
-    /// the smaller Back would leave the stick seven points off the middle, which is the amount
-    /// that reads as the screen being slightly crooked rather than as a mistake.
     var portraitPointer: some View {
-        HStack(alignment: .center, spacing: ChromeMetrics.panelGap) {
-            Group {
-                if pointerControl == .joystick { Color.clear } else { backKey }
-            }
-            .frame(width: ChromeMetrics.quickKeySize, height: ChromeMetrics.quickKeySize)
-            if pointerControl == .joystick { orbitingJoystick(angles: [180, 144, 108, 72, 40]) }
-            returnKey
-                .frame(width: ChromeMetrics.quickKeySize, height: ChromeMetrics.quickKeySize)
-        }
-        .padding(.horizontal, ChromeMetrics.edgeInset)
+        appKeyRow(count: 4)
+            .padding(.horizontal, ChromeMetrics.edgeInset)
     }
 }
 

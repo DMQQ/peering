@@ -109,10 +109,9 @@ extension SessionSurface {
                             .reportChromeFrame(.wheel, into: $chromeFrames)
                         Spacer(minLength: 0)
                         if !model.showKeyboard {
-                            pointerColumn
+                            appKeyRow(count: 3)
                                 .reportChromeFrame(.pointer, into: $chromeFrames)
                                 .tourAnchor(.screenPointer)
-                                .offset(x: DeviceScene.hasReservedStrip ? 0 : joystickColumnOffset)
                         }
                     }
                     .padding(.horizontal, ChromeMetrics.edgeInset)
@@ -152,7 +151,7 @@ extension SessionSurface {
                     portraitPointer
                         .reportChromeFrame(.pointer, into: $chromeFrames)
                         .tourAnchor(.screenPointer)
-                    // On the dock, centred across: `maxHeight: .infinity` alone put the joystick mid-screen, where no thumb reaches.
+                    // On the dock, centred across: `maxHeight: .infinity` alone put the key row mid-screen, where no thumb reaches.
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .padding(.bottom, dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap)
 

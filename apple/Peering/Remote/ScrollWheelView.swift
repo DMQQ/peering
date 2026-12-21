@@ -115,7 +115,7 @@ struct ScrollWheelView: View {
         Capsule()
             .fill(ColorPalette.ink)
             .frame(width: Self.rimWidth + 10, height: 2)
-            // The rim crosses a bright window and a black one, and a two-point white line needs help on the first. The joystick's knob is shadowed for the same reason.
+            // The rim crosses a bright window and a black one, and a two-point white line needs help on the first.
             .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
             .allowsHitTesting(false)
     }

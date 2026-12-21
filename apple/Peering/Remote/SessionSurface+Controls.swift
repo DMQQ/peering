@@ -145,8 +145,7 @@ extension SessionSurface {
     /// button ended up tucked under the return key.
     func railMaxHeight(in availableHeight: CGFloat) -> CGFloat {
         guard availableHeight > 0 else { return .infinity }
-        let pointerColumn = ChromeMetrics.quickKeySize + ChromeMetrics.panelGap + joystickRadius * 2
-        let reserved = pointerColumn
+        let reserved = ChromeMetrics.quickKeySize
             + ChromeMetrics.bottomInset
             + ChromeMetrics.edgeInset * 3
             + ChromeMetrics.panelGap
@@ -193,72 +192,7 @@ extension SessionSurface {
         return ChromeMetrics.edgeInset + ChromeMetrics.panelWidth + ChromeMetrics.panelGap
     }
 
-    var returnKey: some View {
-        QuickKeyButton(icon: "return", label: String(localized: "Enter"), caption: String(localized: "Enter")) { model.pressReturn() }
-    }
-
-    /// ⌘[ is the other spelling of Back and the one that first went here, and it does not work
-    /// everywhere: an arrow key reports the same key code on every keyboard layout, while `[`
-    /// is matched by the *character* the key produces, so on a layout that puts the bracket
-    /// behind a modifier the shortcut never fires. Back is ⌘← in Safari, Chrome, Finder and
-    /// System Settings alike, and the arrow cannot be misread by a layout.
-    var backKey: some View {
-        QuickKeyButton(icon: "chevron.backward", label: String(localized: "Back"), size: 46, caption: String(localized: "Back")) {
-            sendKey(keyCode: 123, modifiers: [.command])
-        }
-    }
-
-    /// The stick with its orbit of app keys; the orbit is drawn outside the stick's frame, into the room the old Back key held.
-    func orbitingJoystick(angles: [Double]) -> some View {
-        joystick()
-            .overlay {
-                JoystickOrbit(angles: angles) { sendKey(keyCode: $0.keyCode, modifiers: $0.modifiers) }
-            }
-    }
-
-    var pointerColumn: some View {
-        VStack(alignment: .trailing, spacing: ChromeMetrics.panelGap) {
-            returnKey
-                .frame(width: joystickRadius * 2)
-            HStack(alignment: .bottom, spacing: ChromeMetrics.panelGap) {
-                Color.clear.frame(width: JoystickOrbit.keySize, height: JoystickOrbit.keySize)
-                orbitingJoystick(angles: [196, 162, 128])
-            }
-        }
-    }
-
-    func joystick(radius: CGFloat = joystickRadius) -> some View {
-        JoystickView(
-            onMove: sendJoystick,
-            onTap: sendJoystickClick,
-            onRightClick: sendJoystickRightClick,
-            onDoubleTap: changePointerSpeed,
-            onTouchChange: { isJoystickTouched = $0 },
-            speedText: speedBadge,
-            pointSize: model.capturePointSize,
-            radius: radius
-        )
-    }
-
-    func changePointerSpeed() {
-        withAnimation(Motion.tap) { model.cyclePointerSpeed() }
-        speedBadge = model.pointerSpeedLabel
-        speedBadgeTask?.cancel()
-        speedBadgeTask = Task {
-            try? await Task.sleep(for: .seconds(1.1))
-            guard !Task.isCancelled else { return }
-            withAnimation(Motion.tap) { speedBadge = nil }
-        }
-    }
-
-    /// iPhone it has somewhere safe to land: the landscape camera-housing safe area on that edge
-    /// absorbs it. An iPad's landscape safe area carries no such margin, so the same push there
-    /// carried the column straight past the physical edge of the display, which is the bug this
-    /// idiom check exists to avoid. `UIDevice`'s idiom rather than the horizontal size class,
-    /// because a Pro Max in landscape is `.regular` too and still has the housing margin the
-    /// centring depends on.
-    var joystickColumnOffset: CGFloat {
-        guard UIDevice.current.userInterfaceIdiom != .pad else { return 0 }
-        return (joystickRadius * 2 - ChromeMetrics.panelWidth) / 2
+    func appKeyRow(count: Int) -> some View {
+        AppKeyRow(count: count, send: { sendKey(keyCode: $0.keyCode, modifiers: $0.modifiers) }, pressReturn: { model.pressReturn() })
     }
 }

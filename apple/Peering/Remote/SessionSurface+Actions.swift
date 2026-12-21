@@ -64,7 +64,7 @@ extension SessionSurface {
     func adoptHostPointer() {
         let age = lastJoystickInput?.elapsedSeconds()
         guard HostPointerAdoption.adopts(
-            isTouched: isJoystickTouched || !pointerPadTouches.isEmpty,
+            isTouched: isHoldDragging || !pointerPadTouches.isEmpty,
             sinceLastMove: age,
             quiet: HostPointerAdoption.joystickQuiet
         ) else { return }

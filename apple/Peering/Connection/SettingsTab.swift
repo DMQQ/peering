@@ -25,7 +25,6 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.suggestsActions) var suggestsActions = true
     @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
     @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
-    @AppStorage(PreferenceKeys.pointerControl) var pointerControl = PointerControl.joystick
     @AppStorage(PreferenceKeys.macCaptureResolution) var macResolutionChoice = "full"
     @AppStorage(PreferenceKeys.macCaptureFrameRate) var macFrameRateChoice = 60
     @AppStorage(PreferenceKeys.macScreenScale) var macScreenScaleChoice = 0

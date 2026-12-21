@@ -3,9 +3,6 @@ import RemoteCore
 import SwiftUI
 import UIKit
 
-/// Must agree with the horizontal offset that centres it on the rail, and with the key stacked on top of it.
-let joystickRadius: CGFloat = 50
-
 struct SessionSurface: View {
     @Environment(SessionModel.self) var model
     @Binding var route: [RemoteRoute]
@@ -28,7 +25,6 @@ struct SessionSurface: View {
     @State var canvasSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
     @State var lastJoystickInput: MonotonicStamp?
-    @State var isJoystickTouched = false
     @State var isHoldDragging = false
     @State var macPointerMoves = 0
     @State var showsConnectingSequence = false
@@ -71,13 +67,10 @@ struct SessionSurface: View {
     @State var confirmsQuitApplication = false
     @State var showsMacFilePicker = false
 
-    @State var speedBadge: String?
     @State var pointerPadSize = CGSize.zero
     @State var isPointerPadDragging = false
     @State var pointerPadTouches: [CGPoint] = []
     @State var pointerPadRipple: RemoteDockRipple?
-    @AppStorage(PreferenceKeys.pointerControl) var pointerControl = PointerControl.joystick
-    @State var speedBadgeTask: Task<Void, Never>?
 
     /// The gesture surface is a UIKit view under SwiftUI's drawing, so a touch aimed at a button reaches it anyway and a slide starts a drag on the Mac.
     @State var chromeFrames: [ChromeRegion: CGRect] = [:]
@@ -152,7 +145,7 @@ struct SessionSurface: View {
             .animation(Motion.settle, value: linkRecovery.stage)
             .onChange(of: linkRecoverySignals, initial: true) { updateLinkRecovery() }
             .task(id: linkRecoveryRecheckAt) { await recheckLinkRecoveryWhenDue() }
-            // On the stack: the tips are drawn around the pill, dock and joystick, so this must be an ancestor of all three.
+            // On the stack: the tips are drawn around the pill, dock and key row, so this must be an ancestor of all three.
             .firstRunTours(dueScreenTours) { $0.markSeen() }
             // The immersive escape disc goes when pressed, so its region is tracked on the stack, which outlives it.
             .chromeFramePresence(.immersiveEscape, into: $chromeFrames, when: isImmersive)

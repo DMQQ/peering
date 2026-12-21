@@ -60,14 +60,6 @@ extension SettingsTab {
 
         Controls.divider
 
-        Controls.picker(String(localized: "Pointer"), systemImage: "cursorarrow.motionlines", selection: $pointerControl) {
-            ForEach(PointerControl.allCases) { control in
-                Text(control.label).tag(control)
-            }
-        }
-
-        Controls.divider
-
         Controls.picker(String(localized: "Pointer speed"), systemImage: "gauge.with.dots.needle.67percent", selection: Binding(
             get: { model.pointerSpeed },
             set: { model.setPointerSpeed($0) }

@@ -210,7 +210,7 @@ nonisolated private final class SettingsObserver: NSObject {
         PreferenceKeys.hidesPanelAfterSelect, PreferenceKeys.pipAutoStart, PreferenceKeys.opensKeyboardForTextFields,
         PreferenceKeys.zoomsToTextFields, PreferenceKeys.allowRelay, PreferenceKeys.requireBiometricUnlock, PreferenceKeys.hostAudioMuted,
         PreferenceKeys.liveActivities, PreferenceKeys.keyboardMode, PreferenceKeys.streamQuality,
-        PreferenceKeys.interactionMode, PreferenceKeys.scalesToFill, PreferenceKeys.pointerControl, PreferenceKeys.analyticsEnabled,
+        PreferenceKeys.interactionMode, PreferenceKeys.scalesToFill, PreferenceKeys.analyticsEnabled,
     ]
     private var started = false
 
