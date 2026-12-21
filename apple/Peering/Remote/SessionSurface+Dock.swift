@@ -110,7 +110,8 @@ extension SessionSurface {
     @ViewBuilder
     private func dockPillBackground(_ shape: RoundedRectangle, isUnderPanel: Bool) -> some View {
         if isUnderPanel {
-            shape.fill(Color.white.opacity(0.07))
+            // Nothing of its own: the panel's glass runs on under the dock, and a fill here read as a grey band across the bottom of the sheet.
+            Color.clear
         } else {
             Color.clear.glassSurface(in: shape)
         }
