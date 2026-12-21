@@ -1,42 +1,5 @@
 import SwiftUI
 
-/// The first screen the app shows, written for someone who has not decided yet. ``skip`` exists so a user who already knows what they want is one tap from the host list.
-struct WelcomeFlow: View {
-    var onFinish: () -> Void
-
-    @State private var stage: Stage = .landing
-
-    private enum Stage { case landing, tour }
-
-    /// The landing leaves to the left, the way the tour's pages move. A cross-fade here read as no animation, since two thirds of the screen is identical before and after.
-    private static let landingLeaves = AnyTransition.asymmetric(
-        insertion: .opacity,
-        removal: .move(edge: .leading).combined(with: .opacity)
-    )
-    private static let tourArrives = AnyTransition.asymmetric(
-        insertion: .move(edge: .trailing).combined(with: .opacity),
-        removal: .opacity
-    )
-
-    var body: some View {
-        ZStack {
-            switch stage {
-            case .landing:
-                WelcomeLanding(
-                    onStart: { withAnimation(Motion.arrive) { stage = .tour } },
-                    onSkip: onFinish
-                )
-                .transition(Self.landingLeaves)
-            case .tour:
-                OnboardingView(onFinish: onFinish)
-                    .transition(Self.tourArrives)
-            }
-        }
-        // Both stages are portrait; this stops the transition rotating halfway under a moving device.
-        .preferredColorScheme(.dark)
-    }
-}
-
 struct WelcomePrimaryButton: View {
     let title: String
     var action: () -> Void
@@ -75,22 +38,4 @@ private struct WelcomeButtonStyle: ButtonStyle {
                 pressed
             }
     }
-}
-
-struct SkipButton: View {
-    var action: () -> Void
-
-    var body: some View {
-        Button("Skip", action: action)
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .buttonStyle(RailButtonStyle(scale: 0.98))
-            .padding(.horizontal, 18)
-            .padding(.top, 6)
-    }
-}
-
-#Preview {
-    WelcomeFlow(onFinish: {})
-        .preferredColorScheme(.dark)
 }

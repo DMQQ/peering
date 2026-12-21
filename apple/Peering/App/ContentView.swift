@@ -90,7 +90,7 @@ struct ContentView: View {
             } else if !hasSeenWelcome, isRemoteScreen {
                 Color.clear
             } else if !hasSeenWelcome {
-                WelcomeFlow {
+                OnboardingFlow {
                     withAnimation(Motion.settle) {
                         // Finishing the tour, first time or replayed, is when the guide is owed: a "later" tapped on an earlier run must not swallow it.
                         hasDismissedFirstConnection = false
