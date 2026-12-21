@@ -174,3 +174,14 @@ extension SessionSurface {
         .buttonStyle(RailButtonStyle(scale: 0.94))
     }
 }
+
+extension SessionSurface {
+    /// Over the picture and under the card, so the open header is what is read and a tap on the picture, which closes it, lands on a darkened screen.
+    var expandedStatusDim: some View {
+        Color.black
+            .opacity(statusBarExpanded ? 0.5 : 0)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .animation(Motion.settle, value: statusBarExpanded)
+    }
+}

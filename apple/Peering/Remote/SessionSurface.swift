@@ -116,6 +116,7 @@ struct SessionSurface: View {
                 remoteNoticeLayer
                 streamPausedLayer
                 mosaicDismissButtons
+                expandedStatusDim
                 sessionChrome(isLandscape: isLandscape, available: proxy.size)
                 remoteDock
 

@@ -75,6 +75,11 @@ final class VideoHostView: UIView {
         onLayout?(clipView.frame, window?.bounds)
     }
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
+    }
+
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not used") }
 }

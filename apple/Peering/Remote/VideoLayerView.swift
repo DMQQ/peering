@@ -52,6 +52,8 @@ struct VideoLayerView: UIViewRepresentable {
 
     func updateUIView(_ view: VideoHostView, context: Context) {
         view.onLayout = onLayout
+        // A turn of the phone changes the window under a view whose own bounds may not move, and the clip and the picture's frame are read from the window.
+        view.setNeedsLayout()
         // Placement is a layer transform with implicit animation off: SwiftUI-applied offsets went through UIKit layout and got Core Animation's quarter-second implicit animation, so a pan trailed the finger.
         // Applied to the content view, not the hosted view (SwiftUI resizes it under any transform, see ``VideoHostView/contentView``) and not the display view (PiP mirrors its layer).
         let target = CanvasGeometry.layerTransform(zoom: zoom, pan: pan)
