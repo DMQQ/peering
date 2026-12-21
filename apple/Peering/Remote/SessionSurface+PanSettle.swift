@@ -10,23 +10,30 @@ extension SessionSurface {
     func settlePanIntoRange() {
         var target = clampedPan(pan)
         // Fitted again, the picture rests where the keyboard or the trackpad sheet leaves it, not in the middle of the screen behind them.
-        if caretFollow == nil, let lift = coveredPictureLift() {
-            target = CGSize(width: target.width, height: -lift)
-            keyboardLiftApplied = lift
-        }
+        if caretFollow == nil, let lift = coveredPictureLift() { target.height = -lift }
         animateViewport(to: PictureViewport(zoom: zoom, pan: target))
     }
 
+    /// Where a fitted picture rests: the middle of the screen, or above whatever covers the bottom of it.
+    var fittedRestPan: CGSize {
+        CGSize(width: 0, height: -(coveredPictureLift() ?? 0))
+    }
+
+    /// Where something other than the picture starts at the bottom of the screen: an open sheet, or the keyboard bar.
+    private var coverTop: CGFloat? {
+        let top = coveringPanelTop ?? (showsKeyboardBar ? keyboardBarTop : nil)
+        return top.flatMap { $0 > 0 ? $0 : nil }
+    }
+
     /// How far a fitted picture goes up to clear whatever covers the bottom of the screen, or nil when nothing does or the picture is zoomed in.
-    private func coveredPictureLift() -> CGFloat? {
-        guard effectiveZoom <= 1.01 else { return nil }
-        guard let coveredFrom = coveringPanelTop ?? (showsKeyboardBar ? keyboardBarTop : nil), coveredFrom > 0 else { return nil }
+    func coveredPictureLift() -> CGFloat? {
+        guard effectiveZoom <= 1.01, let coverTop else { return nil }
         return CanvasViewport.keyboardLift(
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
             effectiveZoom: effectiveZoom,
             topInset: SceneInsets.shared.top,
-            visibleBottom: coveredFrom,
+            visibleBottom: coverTop,
             restingGap: coveringPanelTop == nil ? nil : Self.pictureRestGap
         )
     }
@@ -37,38 +44,32 @@ extension SessionSurface {
         return chromeFrames[.panel]?.minY
     }
 
-    /// The picture moves up into the space above the keyboard bar while the keyboard is open, and back by the same amount when it closes.
-    /// `coveredFrom` is where something other than the keyboard bar starts covering the picture, such as the trackpad sheet.
-    func liftPictureForKeyboard(_ keyboardShown: Bool, coveredFrom: CGFloat? = nil) {
+    /// Puts the picture where the keyboard or an open sheet leaves room for it, and back when nothing covers it.
+    /// A fitted picture is placed outright, from what is on screen now, so it is right after anything else has moved it:
+    /// a new source resets the pan, and a lift remembered from before then pushed the next one too far.
+    /// Only a zoomed picture is moved relative to where it is, and remembers by how much.
+    func restPictureAboveCover() {
         // Following the caret places the picture itself, and puts it back when the keyboard closes.
-        guard caretFollow == nil else { return }
-        let visibleBottom = coveredFrom ?? keyboardBarTop
+        guard caretFollow == nil, !isPinchingPicture else { return }
+        guard effectiveZoom > 1.01 else {
+            keyboardLiftApplied = 0
+            movePanWithKeyboard(to: CGSize(width: pan.width, height: fittedRestPan.height))
+            return
+        }
         let unliftedY = pan.height + keyboardLiftApplied
-        guard keyboardShown else {
+        guard let coverTop else {
             guard keyboardLiftApplied > 0 else { return }
             keyboardLiftApplied = 0
             movePanWithKeyboard(to: clampedPan(CGSize(width: pan.width, height: unliftedY)))
             return
         }
-        let lift: CGFloat
-        if effectiveZoom <= 1.01 {
-            lift = CanvasViewport.keyboardLift(
-                canvas: canvasSize,
-                pixelSize: model.capturePixelSize,
-                effectiveZoom: effectiveZoom,
-                topInset: SceneInsets.shared.top,
-                visibleBottom: visibleBottom,
-                restingGap: coveredFrom == nil ? nil : Self.pictureRestGap
-            )
-        } else {
-            lift = CanvasViewport.zoomedKeyboardLift(
-                canvas: canvasSize,
-                pixelSize: model.capturePixelSize,
-                effectiveZoom: effectiveZoom,
-                panY: unliftedY,
-                visibleBottom: visibleBottom
-            )
-        }
+        let lift = CanvasViewport.zoomedKeyboardLift(
+            canvas: canvasSize,
+            pixelSize: model.capturePixelSize,
+            effectiveZoom: effectiveZoom,
+            panY: unliftedY,
+            visibleBottom: coverTop
+        )
         keyboardLiftApplied = lift
         movePanWithKeyboard(to: CGSize(width: pan.width, height: unliftedY - lift))
     }

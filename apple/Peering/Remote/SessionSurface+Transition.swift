@@ -69,16 +69,17 @@ extension SessionSurface {
         var end = current
         if resetZoom {
             zoom = 1
-            pan = .zero
+            // Where a fitted picture rests under an open sheet, not the middle of the screen: the sheet is still up when the next app arrives.
+            pan = fittedRestPan
             // Walked to the fit rather than snapped, behind the frozen picture, so the old view eases out as the new one arrives.
-            end = (zoom: pictureBaseScale, pan: .zero)
+            end = (zoom: pictureBaseScale, pan: fittedRestPan)
         }
         startTransition(to: sourceID, from: current, to: end, carry: nil)
     }
 
     /// A zoom and pan belong to one screen, window or desktop: at the tap that moves to another, the view eases back to the fit while the Mac is still answering.
     func resetViewForSwitch() {
-        guard zoom != 1 || pan != .zero, let sourceID = model.activeSourceID else { return }
+        guard zoom != 1 || pan != fittedRestPan, let sourceID = model.activeSourceID else { return }
         beginPlainTransition(to: sourceID, resetZoom: true)
     }
 
@@ -169,6 +170,7 @@ extension SessionSurface {
               model.isReadyToPlace(of: model.capturePixelSize ?? .zero)
         else { return }
         self.transition = nil
+        restPictureAboveCover()
     }
 
     /// Nothing for a picture a hero transition already targets, ``openMosaicTile(_:in:)`` and
@@ -185,6 +187,7 @@ extension SessionSurface {
             // points of a canvas whose picture has just changed shape, so left alone it can sit
             // outside the range the new picture allows.
             pan = clampedPan(pan)
+            restPictureAboveCover()
             guard transition?.targetSourceID != current.sourceID else {
                 endTransitionIfReady()
                 return

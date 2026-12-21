@@ -127,7 +127,9 @@ extension SessionSurface {
         )
         let target = follow.viewport(showing: caret, from: PictureViewport(zoom: zoom, pan: pan), heading: caretFollow?.target)
         if target != nil, caretFollow == nil {
-            caretFollow = CaretFollowing(saved: PictureViewport(zoom: zoom, pan: CGSize(width: pan.width, height: pan.height + keyboardLiftApplied)))
+            // A fitted picture goes back to the middle; the keyboard bar's own lift is not part of where it rests.
+            let restingY = effectiveZoom <= 1.01 ? 0 : pan.height + keyboardLiftApplied
+            caretFollow = CaretFollowing(saved: PictureViewport(zoom: zoom, pan: CGSize(width: pan.width, height: restingY)))
             keyboardLiftApplied = 0
         }
         caretFollow?.followedCaret = caret

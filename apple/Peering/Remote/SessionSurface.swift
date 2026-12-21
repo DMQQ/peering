@@ -168,18 +168,12 @@ struct SessionSurface: View {
             let overlap = max(0, screen.bounds.height - end.minY)
             keyboardOverlap = overlap > 220 ? overlap : 0
         }
-        .onChange(of: showsKeyboardBar) { _, shown in if !shown { liftPictureForKeyboard(false) } }
         // A sheet over the picture covers it as the keyboard does, so it lifts it the same way.
-        .onChange(of: coveringPanelTop) { _, top in
-            if let top, top > 0 { liftPictureForKeyboard(true, coveredFrom: top) } else if !showsKeyboardBar { liftPictureForKeyboard(false) }
-        }
+        .onChange(of: showsKeyboardBar) { restPictureAboveCover() }
+        .onChange(of: coveringPanelTop) { restPictureAboveCover() }
+        .onChange(of: keyboardBarTop) { restPictureAboveCover() }
         // The sheet can come up before the picture does, when there is nothing to measure yet, and a picture of another shape needs another lift.
-        .onChange(of: model.capturePixelSize) { _, _ in
-            if let top = coveringPanelTop, top > 0 { liftPictureForKeyboard(true, coveredFrom: top) }
-        }
-        .onChange(of: keyboardBarTop) { _, top in
-            if showsKeyboardBar, top > 0 { liftPictureForKeyboard(true) }
-        }
+        .onChange(of: model.capturePixelSize) { restPictureAboveCover() }
         .background(alignment: .bottomLeading) { hiddenTypingFieldWithCaretFollower }
         .overlay(alignment: .topLeading) { caretResumeLayer }
         .safeAreaInset(edge: .bottom, spacing: 0) {
