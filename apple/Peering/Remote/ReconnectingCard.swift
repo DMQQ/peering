@@ -74,12 +74,7 @@ struct ReconnectingCard: View {
     private func buttons(offersRetry: Bool) -> some View {
         HStack(spacing: 10) {
             Button(action: disconnect) {
-                Label("Disconnect", systemImage: "xmark")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 46)
-                    .glassSurface(in: Capsule(), interactive: true, tint: Color(red: 0.93, green: 0.18, blue: 0.16).opacity(0.9))
+                DisconnectLabel(systemImage: "xmark")
             }
             .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
             if offersRetry {
