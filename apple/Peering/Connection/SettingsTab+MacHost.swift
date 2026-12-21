@@ -38,12 +38,17 @@ extension SettingsTab {
 
         Controls.divider
 
-        Controls.picker(String(localized: "Mac screen size"), systemImage: "textformat.size", selection: macStreamBinding(
-            shown: \.screenScale, stored: $macScreenScaleChoice, fallback: 0
-        ) { HostSettings(screenScale: $0) }) {
-            Text("Normal").tag(0)
-            Text("Larger").tag(1)
-            Text("Largest").tag(2)
+        Controls.row(String(localized: "Mac screen size"), systemImage: "textformat.size") {
+            Text(macScreenScaleChoice == 0 ? String(localized: "Normal") : "+\(macScreenScaleChoice)")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        ScreenScaleSlider(
+            steps: model.macHostSettings?.screenScaleSteps ?? 4,
+            current: macScreenScaleChoice
+        ) { step in
+            macScreenScaleChoice = step
+            model.changeMacHost(HostSettings(screenScale: step))
         }
     }
 
