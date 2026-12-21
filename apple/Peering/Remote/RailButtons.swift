@@ -29,9 +29,10 @@ struct RailButtonLabel: View {
         // A stadium like the rail it sits in: the rail's ends and the button's ends are the only two curves on screen and must match.
         .background {
             // The press is drawn over the state so a selected control flashes without losing the blue that says it is on.
-            Capsule()
+            let shape = RoundedRectangle(cornerRadius: metrics.cornerRadius - ChromeMetrics.railPadding, style: .continuous)
+            shape
                 .fill(selected ? ColorPalette.selectedFill : Color.clear)
-                .overlay { Capsule().fill(isPressed ? ColorPalette.pressedFill : Color.clear) }
+                .overlay { shape.fill(isPressed ? ColorPalette.pressedFill : Color.clear) }
         }
         .animation(Motion.tap, value: selected)
         .animation(Motion.tap, value: enabled)
@@ -193,8 +194,12 @@ struct ControlRail<Content: View>: View {
         .frame(width: metrics.width)
         .frame(maxHeight: maxHeight)
         // A stadium, not a rounded rectangle: at this width a 20pt radius reads as neither pill nor rectangle, and the rail is the only panel taller than wide. Other panels keep `cornerRadius`.
-        .glassSurface(in: Capsule())
+        .glassSurface(in: railShape)
         // Clipped to the same capsule: `glassSurface(in:)` only shapes the background, so content scrolling past a short rail's end shows through the transparent curve.
-        .clipShape(Capsule())
+        .clipShape(railShape)
+    }
+
+    private var railShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: metrics.cornerRadius, style: .continuous)
     }
 }

@@ -14,7 +14,7 @@ extension SessionSurface {
         let size = expanded
             ? CGSize(width: expandedPanelWidth(availableWidth: availableSize.width) ?? Self.landscapeCardWidth, height: cardHeight)
             : CGSize(width: capsuleWidth, height: max(landscapeStatusHeight, 1))
-        let shape = RoundedRectangle(cornerRadius: expanded ? ChromeMetrics.pillExpandedRadius : capsuleWidth / 2, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: expanded ? ChromeMetrics.pillExpandedRadius : RailMetrics.roomy.cornerRadius, style: .continuous)
 
         return verticalStatusPill
             .opacity(expanded ? 0 : 1)
