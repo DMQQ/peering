@@ -59,6 +59,8 @@ extension HostModel {
         defer { virtualDisplayTeardownDepth -= 1 }
         // Before the listener goes: a modifier held when Stop is pressed is as stuck as one from a crashed client, and the cancelled sessions may not report a disconnect.
         input.releaseAll()
+        // The cancelled sessions may not report a disconnect, and nothing else would put the enlarged display back.
+        largerText.restoreForTermination()
         setPrivacyMode(false, counted: false)
         // Nothing is hosted, so nobody needs the Mac held up; starting again puts the keep-awake back.
         Task { await releaseKeepAwake(.hostStopped) }
