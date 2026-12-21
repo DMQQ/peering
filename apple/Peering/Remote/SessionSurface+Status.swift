@@ -29,11 +29,15 @@ extension SessionSurface {
         removal: .opacity.animation(.easeIn(duration: 0.08))
     )
 
+    /// The card the landscape pill's state button opens: its closed form is a narrow column, so there is no bar width to open into.
+    static let landscapeCardWidth: CGFloat = 330
+
     /// Portrait opens nearly to the glass: tied to the closed bar's measured width it came out short whenever the names were short.
     /// Not edge to edge: the display's round corners would cut a flush panel.
     /// Landscape keeps the closed bar's width: the panel shares the screen with the rails.
     /// Nil until the closed bar has been measured once.
     func expandedPanelWidth(availableWidth: CGFloat) -> CGFloat? {
+        if deviceIsLandscape, !DeviceScene.isBookShaped { return Self.landscapeCardWidth }
         guard collapsedBarWidth > 0, availableWidth > 0 else { return nil }
         guard !deviceIsLandscape else { return collapsedBarWidth }
         return availableWidth - ChromeMetrics.edgeInset * 2
@@ -90,51 +94,66 @@ extension SessionSurface {
         .lineLimit(1)
     }
 
+    /// The open card's rows, without its glass, so the landscape card can scroll them inside one.
+    func expandedStatusContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                MacAvatar(
+                    wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:)),
+                    stateTint: connectionDotTint,
+                    size: 40
+                )
+                .accessibilityLabel(connectionDotLabel)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(model.shownHostName ?? "Mac")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    if let screen = model.activeSourceTitle {
+                        Text(screen)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 8)
+            }
+
+            panelInfoTiles
+
+            Controls.divider
+
+            if canChangeScreenScale {
+                screenScaleRow
+
+                Controls.divider
+            }
+
+            // Erased as a crash fix: the panel's mangled type grew too deep, and demangling it overflowed the main thread's stack (SIGSEGV in `decodeMangledType` under `soundButton`).
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                AnyView(panelTiles)
+            }
+
+            Controls.divider
+
+            // A hold, not a tap or a slide: a stray thumb lands on the pill, and the pill's own drag took a slider's.
+            HoldToDisconnectButton { model.disconnect() }
+        }
+        // Wider on the right: a control flush against the glass reads as clipped, a label is fine at the edge.
+        .padding(.leading, 16)
+        .padding(.trailing, 20)
+        .padding(.vertical, 14)
+        // Fixed rather than a floor: a panel that could grow would leave narrower rows ending short of the glass.
+        .frame(width: expandedPanelWidth(availableWidth: availableWidth), alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { collapseStatusBar() }
+    }
+
     func statusPill(availableWidth: CGFloat) -> some View {
         // A `ZStack`, not a `Group`: a `Group` is transparent, so glass, clip and corner were a shape per state and flipping the branch cross-faded two shapes instead of growing one. Top-aligned because both states are briefly present and the pill should only grow downwards.
         ZStack(alignment: .top) {
             if statusBarExpanded {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 8) {
-                        StatusDot(tint: connectionDotTint)
-                            .accessibilityLabel(connectionDotLabel)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(model.shownHostName ?? "Mac")
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                            if let screen = model.activeSourceTitle {
-                                Text(screen)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
-                        }
-                        Spacer(minLength: 8)
-                    }
-
-                    panelInfoTiles
-
-                    Controls.divider
-
-                    // Erased as a crash fix: the panel's mangled type grew too deep, and demangling it overflowed the main thread's stack (SIGSEGV in `decodeMangledType` under `soundButton`).
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                        AnyView(panelTiles)
-                    }
-
-                    Controls.divider
-
-                    // A hold, not a tap or a slide: a stray thumb lands on the pill, and the pill's own drag took a slider's.
-                    HoldToDisconnectButton { model.disconnect() }
-                }
-                // Wider on the right: a control flush against the glass reads as clipped, a label is fine at the edge.
-                .padding(.leading, 16)
-                .padding(.trailing, 20)
-                .padding(.vertical, 14)
-                // Fixed rather than a floor: a panel that could grow would leave narrower rows ending short of the glass.
-                .frame(width: expandedPanelWidth(availableWidth: availableWidth), alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture { collapseStatusBar() }
+                expandedStatusContent(availableWidth: availableWidth)
                 // Opacity only, on its own clock: a scale made the two states cross-fade as if unrelated, and the pill shape carries the movement.
                 .transition(Self.pillContents)
             } else {

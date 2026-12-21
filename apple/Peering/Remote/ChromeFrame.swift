@@ -9,9 +9,13 @@ enum ChromeRegion: Hashable {
     case pointer
     case panel
     case statusBar
+    /// The landscape status card when it is open, which reaches past the closed pill it grew from.
+    case statusCard
     /// Reported as the whole row, unlike the wheel: a press slipping between two tabs should miss, not land on the Mac behind.
     case sessionTabs
     case dock
+    /// The landscape tools flyout's two button stacks and its wheel.
+    case tools
     case immersiveEscape
 }
 

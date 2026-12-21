@@ -53,24 +53,14 @@ extension SessionSurface {
     func sessionChrome(isLandscape: Bool, available: CGSize) -> some View {
         if isImmersive {
             immersiveEscape
+        } else if isLandscape, !DeviceScene.isBookShaped {
+            landscapeChrome(available: available)
         } else if isLandscape || DeviceScene.isBookShaped {
             ZStack(alignment: .top) {
                 // Pinned to the top: a centred rail reaches down far enough for the pointer pad to cover its bottom button.
                 // Inside the safe area: iOS reports symmetric landscape insets whichever side the sensor housing is on, so ignoring them puts buttons under it.
                 VStack(spacing: 0) {
                     HStack(alignment: .top, spacing: ChromeMetrics.panelGap) {
-                        if !DeviceScene.isBookShaped {
-                            ControlRail(maxHeight: railMaxHeight(in: available.height)) {
-                                keysButton
-                                shortcutsButton
-                                clipboardButton
-                                filesButton
-                                modeButton
-                                sourcesButton
-                            }
-                            .reportChromeFrame(.leadingRail, into: $chromeFrames)
-                            .tourAnchor(.screenRail)
-                        }
                         Spacer(minLength: 0)
                         if !DeviceScene.hasReservedStrip {
                             ControlRail(maxHeight: railMaxHeight(in: available.height)) {
@@ -119,11 +109,8 @@ extension SessionSurface {
 
                     floatingPanel(available, isLandscape: true)
                         .padding(.bottom, ChromeMetrics.bottomInset)
-                        .frame(maxWidth: .infinity, alignment: panelAlignmentBesideRail)
-                        .padding(.leading, panelLeadingGapBesideRail)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.trailing, DeviceScene.isBookShaped ? ChromeMetrics.edgeInset : 0)
-
-                    applicationDock
                 }
                 // Anchored by the frame, not the spacer: a panel taller than the screen collapsed the spacer and slid this top-aligned stack up.
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -138,11 +125,6 @@ extension SessionSurface {
                 .sessionTabs,
                 into: $chromeFrames,
                 when: hasSeveralMacs && statusBarExpanded
-            )
-            .chromeFramePresence(
-                .dock,
-                into: $chromeFrames,
-                when: applicationDockIsOffered
             )
         } else {
             // The pointer sits at the screen's centre, so it is drawn under the panel; as an overlay it covered any open panel's controls.

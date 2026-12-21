@@ -11,22 +11,21 @@ struct RailButtonLabel: View {
     var enabled: Bool = true
 
     @Environment(\.controlIsPressed) private var isPressed: Bool
-
-    private static let minimumWidth: CGFloat = ChromeMetrics.panelWidth - 8
+    @Environment(\.railMetrics) private var metrics
 
     var body: some View {
         VStack(spacing: 2) {
             Image(systemName: icon)
-                .font(.system(size: 23, weight: .medium))
+                .font(.system(size: metrics.iconSize, weight: .medium))
                 .foregroundStyle(selected ? ColorPalette.ink : (enabled ? Color.primary : Color.secondary))
             Text(label)
-                .font(.system(size: 10, weight: selected ? .semibold : .regular))
+                .font(.system(size: metrics.captionSize, weight: selected ? .semibold : .regular))
                 .foregroundStyle(selected ? ColorPalette.ink : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .frame(minWidth: Self.minimumWidth, maxWidth: .infinity)
-        .frame(height: ChromeMetrics.buttonHeight)
+        .frame(minWidth: metrics.width - 8, maxWidth: .infinity)
+        .frame(height: metrics.buttonHeight)
         // A stadium like the rail it sits in: the rail's ends and the button's ends are the only two curves on screen and must match.
         .background {
             // The press is drawn over the state so a selected control flashes without losing the blue that says it is on.
@@ -166,6 +165,9 @@ struct ControlRail<Content: View>: View {
     private let content: Content
     private let maxHeight: CGFloat
 
+    @Environment(\.railMetrics) private var metrics
+    @State private var overflow = RailOverflow()
+
     init(maxHeight: CGFloat = .infinity, @ViewBuilder content: () -> Content) {
         self.maxHeight = maxHeight
         self.content = content()
@@ -181,7 +183,14 @@ struct ControlRail<Content: View>: View {
             .padding(.horizontal, ChromeMetrics.railSidePadding)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(width: ChromeMetrics.panelWidth)
+        .onScrollGeometryChange(for: RailOverflow.self) { geometry in
+            RailOverflow(
+                above: geometry.visibleRect.minY > 2,
+                below: geometry.visibleRect.maxY < geometry.contentSize.height - 2
+            )
+        } action: { _, new in overflow = new }
+        .railScrollHints(overflow)
+        .frame(width: metrics.width)
         .frame(maxHeight: maxHeight)
         // A stadium, not a rounded rectangle: at this width a 20pt radius reads as neither pill nor rectangle, and the rail is the only panel taller than wide. Other panels keep `cornerRadius`.
         .glassSurface(in: Capsule())

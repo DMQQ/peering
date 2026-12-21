@@ -4,19 +4,12 @@ import SwiftUI
 import UIKit
 
 extension SessionSurface {
-    var lockDot: some View {
-        Button {
-            model.lockMac()
-        } label: {
-            Image(systemName: model.privacyModeEnabled ? "lock.shield.fill" : "lock.fill")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(model.privacyModeEnabled ? ColorPalette.accent : ColorPalette.ink)
-                .frame(width: 48, height: 48)
-                .glassSurface(in: Circle())
-        }
-        .contentShape(Rectangle())
-        .buttonStyle(RailButtonStyle(scale: 0.92))
-        .contextMenu {
+    var lockDot: some View { lockButton(framed: true) }
+
+    /// `framed` is false inside the landscape pill, which is the one piece of glass its buttons share.
+    /// A tap asks which kind of leaving the Mac alone is meant, rather than locking at once: a lock, a dimmed picture and sleep are three different things to be sure of.
+    func lockButton(framed: Bool) -> some View {
+        Menu {
             // Tinted per item: SwiftUI offers no modifier on a menu's own content.
             Button { model.lockMac() } label: {
                 Label("Lock screen", systemImage: "lock.fill")
@@ -29,18 +22,41 @@ extension SessionSurface {
                 )
             }
             .menuInk()
+            if model.canChangeMacHost {
+                Button(role: .destructive) { confirmsSleepMac = true } label: {
+                    Label("Sleep", systemImage: "moon.zzz.fill")
+                }
+                .menuDanger()
+            }
+        } label: {
+            Image(systemName: model.privacyModeEnabled ? "lock.shield.fill" : "lock.fill")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(model.privacyModeEnabled ? ColorPalette.accent : ColorPalette.ink)
+                .frame(width: 48, height: 48)
+                .glassWhen(framed, in: Circle())
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(RailButtonStyle(scale: 0.92))
+        .confirmationDialog("Put the Mac to sleep?", isPresented: $confirmsSleepMac, titleVisibility: .visible) {
+            Button("Sleep", role: .destructive) { model.changeMacHost(HostSettings(sleepNow: true)) }
+        } message: {
+            Text("This ends the session, and the Mac cannot be reached until something wakes it.")
         }
         .accessibilityLabel("Lock the Mac")
-        .accessibilityHint("Touch and hold for Lock Screen or Dim Displays")
+        .accessibilityHint("Choose Lock Screen, Dim Displays or Sleep")
     }
 
+    var mosaicDot: some View { mosaicButton(framed: true) }
+
     @ViewBuilder
-    var mosaicDot: some View {
+    func mosaicButton(framed: Bool) -> some View {
         if canReturnToMosaic {
             sessionDot(
                 symbol: "rectangle.split.2x2",
                 label: String(localized: "Back to the mosaic"),
-                tint: ColorPalette.accent
+                tint: ColorPalette.accent,
+                framed: framed
             ) {
                 // The picture is asked for at the end of the movement so the canvas arrives around a window already in place.
                 animateBackToMosaic()
@@ -50,12 +66,15 @@ extension SessionSurface {
     }
 
     /// The way out of an arrangement in one tap: back to the Mac's first display, and the arrangement is forgotten so it does not return.
+    var closeMosaicDot: some View { closeMosaicButton(framed: true) }
+
     @ViewBuilder
-    var closeMosaicDot: some View {
+    func closeMosaicButton(framed: Bool) -> some View {
         if model.isShowingMosaic {
             sessionDot(
                 symbol: "xmark.rectangle",
-                label: String(localized: "Close the mosaic", table: "Chrome")
+                label: String(localized: "Close the mosaic", table: "Chrome"),
+                framed: framed
             ) {
                 guard let display = model.catalog?.displays.first ?? model.catalog?.all.first else { return }
                 if let hostID = model.activeSession?.hostID { MosaicArrangementStore.save([], hostID: hostID) }
@@ -65,7 +84,9 @@ extension SessionSurface {
         }
     }
 
-    var terminalDot: some View {
+    var terminalDot: some View { terminalButton(framed: true) }
+
+    func terminalButton(framed: Bool) -> some View {
         sessionDot(
             symbol: terminalRunning > 0 ? "terminal.fill" : "terminal",
             label: terminalRunning > 0
@@ -73,7 +94,8 @@ extension SessionSurface {
                 : model.hostPlatform.adapt(String(localized: "Open Mac terminals")),
             tint: terminalWantsAttention ? .orange : nil,
             badge: terminalRunning > 0 ? terminalRunning : nil,
-            badgeTint: terminalWantsAttention ? .orange : ColorPalette.accent
+            badgeTint: terminalWantsAttention ? .orange : ColorPalette.accent,
+            framed: framed
         ) {
             showsTerminals = true
         }
@@ -85,6 +107,7 @@ extension SessionSurface {
         tint: Color? = nil,
         badge: Int? = nil,
         badgeTint: Color = ColorPalette.accent,
+        framed: Bool = true,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -93,7 +116,7 @@ extension SessionSurface {
                 .foregroundStyle(tint ?? ColorPalette.ink)
                 .frame(width: 48, height: 48)
                 // Plain glass, with the press answered by the button style so one press gets one answer.
-                .glassSurface(in: Circle())
+                .glassWhen(framed, in: Circle())
                 .overlay(alignment: .topTrailing) {
                     if let badge {
                         Text("\(badge)")
@@ -135,12 +158,14 @@ extension SessionSurface {
         .accessibilityLabel(model.hostAudioMuted ? "Unmute the Mac" : "Mute the Mac")
     }
 
-    func expandStatusBar() {
+    /// `autoCollapses` is off for the landscape card, which has rows to scroll to and no 2.5 s to read them in.
+    func expandStatusBar(autoCollapses: Bool = true) {
         withAnimation(Motion.morph) {
             statusBarExpanded = true
         }
         // Held so a manual collapse cancels the timer: otherwise the pending collapse fires anyway and springs a hand-closed panel shut again.
         statusBarCollapseTask?.cancel()
+        guard autoCollapses else { return }
         statusBarCollapseTask = Task {
             try? await Task.sleep(for: .seconds(2.5))
             guard !Task.isCancelled else { return }
@@ -154,5 +179,12 @@ extension SessionSurface {
         withAnimation(Motion.morph) {
             statusBarExpanded = false
         }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func glassWhen<S: InsettableShape>(_ framed: Bool, in shape: S) -> some View {
+        if framed { glassSurface(in: shape) } else { self }
     }
 }

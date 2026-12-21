@@ -55,11 +55,13 @@ struct SessionSurface: View {
     @Namespace var floatingSurface
     @State var statusBarExpanded = false
     @State var collapsedBarWidth: CGFloat = 0
-    @State var applicationDockIsUp = true
+    @State var toolsFlyoutIsOpen = false
+    @State var confirmsSleepMac = false
+    @State var landscapeStatusHeight: CGFloat = 0
+    @State var statusCardContentHeight: CGFloat = 0
     /// How far the system keyboard reaches up from the bottom of the screen, 0 when none is showing (a hardware keyboard shows none).
     @State var keyboardOverlap: CGFloat = 0
     @State var isImmersive = false
-    @State var dockPreviews = ThumbnailImages()
     @State var dockPage: String?
     @State var dockNudge: CGFloat = 0
     @State var statusBarCollapseTask: Task<Void, Never>?
