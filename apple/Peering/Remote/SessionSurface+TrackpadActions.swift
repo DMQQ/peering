@@ -54,18 +54,25 @@ extension SessionSurface {
         toggleDragLock()
     }
 
-    /// What a portrait screen shows when nothing else is up: the keyboard closing and any other sheet closing both come back to it. A trackpad sheet the user puts away stays away.
+    /// A portrait screen always has the trackpad under the picture: other sheets and the keyboard replace it for a while, and nothing puts it away.
+    var keepsTrackpadUp: Bool { !deviceIsLandscape }
+
+    /// A portrait screen with nothing else up is about to show the trackpad.
+    var trackpadIsDue: Bool {
+        !deviceIsLandscape && openPanel == nil && !model.showKeyboard && !model.isShowingMosaic && !isImmersive
+            && model.phase == .ready
+    }
+
+    /// Whatever closed the last sheet or the keyboard comes back to the trackpad.
     func returnToTrackpad() {
-        guard !deviceIsLandscape, openPanel == nil, !model.showKeyboard, !model.isShowingMosaic, !isImmersive,
-              model.phase == .ready
-        else { return }
+        guard trackpadIsDue else { return }
         withAnimation(Motion.settle) { openPanel = .trackpad }
     }
 
-    /// A portrait screen has the room under the picture, so the trackpad sheet is already up on arrival. Once: closing it is the user's to keep.
+    /// A portrait screen has the room under the picture, so the trackpad sheet is already up on arrival.
     func openTrackpadOnFirstPortraitArrival(_ phase: ClientSession.Phase) {
-        guard phase == .ready, !openedTrackpadOnArrival, !deviceIsLandscape, openPanel == nil, !model.showKeyboard else { return }
+        guard phase == .ready, !openedTrackpadOnArrival else { return }
         openedTrackpadOnArrival = true
-        withAnimation(Motion.settle) { openPanel = .trackpad }
+        returnToTrackpad()
     }
 }

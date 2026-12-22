@@ -198,10 +198,16 @@ struct SessionSurface: View {
         .onChange(of: deviceIsLandscape) { _, isLandscape in
             model.refreshMosaicForViewport()
             model.send(.reportDeviceOrientation(isLandscape: isLandscape))
+            // The sheets are laid out for the other orientation, and the picture would keep resting on one that is no longer where it was.
+            if isLandscape, openPanel != nil { withAnimation(Motion.settle) { openPanel = nil } }
+            if !isLandscape { returnToTrackpad() }
         }
         .onChange(of: openPanel) { previous, panel in
-            if panel == nil { chromeFrames[.panel] = nil }
-            if panel == nil, let previous, previous != .trackpad { returnToTrackpad() }
+            if panel == nil {
+                returnToTrackpad()
+                // Not while the trackpad is coming straight back: the sheet's frame going missing for a moment would read as no cover.
+                if openPanel == nil { chromeFrames[.panel] = nil }
+            }
             if panel != .trackpad { releaseDragLock() }
             switch panel {
             case .shortcuts: Analytics.panelOpened(.shortcuts)

@@ -47,6 +47,7 @@ extension SessionSurface {
 
     func leaveImmersive() {
         withAnimation(Motion.settle) { isImmersive = false }
+        returnToTrackpad()
     }
 
     @ViewBuilder

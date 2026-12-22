@@ -32,7 +32,7 @@ extension SessionSurface {
 
     private func panelBody(_ panel: Panel) -> AnyView {
         AnyView(VStack(spacing: 0) {
-            panelHandle
+            if panel == .trackpad, keepsTrackpadUp { Color.clear.frame(height: 10) } else { panelHandle }
             panelContent(panel)
                 .frame(maxWidth: .infinity)
                 .geometryGroup()
@@ -49,7 +49,7 @@ extension SessionSurface {
         return -stretch
     }
 
-    /// Every panel has the same one: drag it down to put it away, which leaves the picture free to use.
+    /// Every panel but the portrait trackpad has the same one: drag it down to put it away, which leaves the picture free to use.
     private var panelHandle: some View {
         Capsule()
             .fill(Color.white.opacity(0.32))
