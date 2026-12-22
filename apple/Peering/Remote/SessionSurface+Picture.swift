@@ -22,7 +22,6 @@ extension SessionSurface {
             pictureSize: model.capturePixelSize ?? .zero,
             zoom: effectiveZoom,
             pan: pan,
-            panFollowsKeyboard: panFollowsKeyboard,
             onLayout: logPictureLayout,
             // While a transition is in flight the frozen layer has its own animated placement; at rest the two are equal, so the cross-fade lands without a jump.
             stillZoom: transition?.zoom ?? effectiveZoom,
@@ -189,10 +188,6 @@ extension SessionSurface {
 
     var pictureBaseScale: CGFloat {
         pictureScale.base(pixelSize: model.capturePixelSize ?? .zero, in: canvasSize)
-    }
-
-    func resetPicture() {
-        animateViewport(to: PictureViewport(zoom: 1, pan: CGSize(width: 0, height: -(coveredPictureLift(atZoom: 1) ?? 0))))
     }
 }
 

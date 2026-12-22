@@ -1,0 +1,72 @@
+import PeeringKit
+import SwiftUI
+
+/// The surface's side of the picture's viewport: what the screen looks like now, handed to ``PictureViewportMachine``, and the clock that runs it. Every decision is the machine's.
+extension SessionSurface {
+    /// What a picture covered at the bottom rests on: the sheet's gap, or none for the keyboard bar, which centres it in the room left.
+    static let pictureRestGap: CGFloat = 8
+
+    var zoom: CGFloat { picture.drawn.zoom }
+    var pan: CGSize { picture.drawn.pan }
+    var isPinchingPicture: Bool { picture.isPinching }
+
+    /// Where something other than the picture starts at the bottom of the screen: an open sheet, or the keyboard bar.
+    private var coverTop: CGFloat? {
+        let top = coveringPanelTop ?? (showsKeyboardBar ? restingKeyboardBarTop : nil)
+        return top.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// Where an open sheet starts. A sheet closing into the trackpad or the keyboard still covers the picture until what replaces it reports itself: a gap of a frame or two would send the picture down and back up.
+    var coveringPanelTop: CGFloat? {
+        let handedOver = openPanel == nil && (trackpadIsDue || (model.showKeyboard && !showsKeyboardBar))
+        guard openPanel != nil || handedOver else { return nil }
+        return chromeFrames[.panel]?.minY
+    }
+
+    /// Where the keyboard bar's top will come to rest. The keyboard's end frame is known as it starts to rise, so the picture moves with it rather than after it; the bar's own top passes through every point on the way.
+    var restingKeyboardBarTop: CGFloat {
+        guard keyboardOverlap > 0, keyboardBarHeight > 0 else { return keyboardBarTop }
+        return canvasSize.height - keyboardOverlap - keyboardBarHeight
+    }
+
+    var pictureScene: PictureViewportMachine.Scene {
+        PictureViewportMachine.Scene(
+            canvas: canvasSize,
+            pixelSize: model.capturePixelSize,
+            baseScale: pictureBaseScale,
+            topInset: SceneInsets.shared.top,
+            coverTop: coverTop,
+            restingGap: coveringPanelTop == nil ? nil : Self.pictureRestGap,
+            margin: panMargin
+        )
+    }
+
+    /// The one way the picture's viewport changes: the machine takes the change, and the clock runs it out.
+    func movePicture(_ change: (inout PictureViewportMachine) -> Void) {
+        change(&picture)
+        guard picture.isMoving else { return }
+        pictureClock.run { seconds in
+            picture.tick(by: seconds)
+        }
+    }
+
+    /// One pinch step on the picture, from the canvas or from the trackpad pad.
+    func zoomPicture(by factor: CGFloat, around centre: CGPoint) {
+        // A pinch takes the picture from any transition in flight, or the two fight the fingers.
+        cancelTransition()
+        movePicture { $0.pinch(by: factor, around: centre) }
+    }
+
+    func finishPictureZoom() {
+        movePicture { $0.endPinch() }
+        logPictureState("pinch ended")
+    }
+
+    /// The pad sits over the picture rather than on it, so a pinch there has no point of the picture under it and zooms about the middle.
+    var canvasCentre: CGPoint { CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2) }
+
+    /// The Reset zoom tile: back to the fit, above whatever covers the bottom.
+    func resetPicture() {
+        movePicture { $0.reset() }
+    }
+}

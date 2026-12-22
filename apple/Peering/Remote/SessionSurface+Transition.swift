@@ -55,8 +55,7 @@ extension SessionSurface {
         // The live layer's own resting state for whatever arrives. Safe to write immediately: it
         // is hidden behind the frozen layer for the whole of the transition, so nothing sees it
         // change.
-        zoom = 1
-        pan = .zero
+        movePicture { $0.jumpToFit(lift: .none) }
 
         return startTransition(to: sourceID, from: start, to: end, carry: carry)
     }
@@ -68,18 +67,17 @@ extension SessionSurface {
         let current = (zoom: effectiveZoom, pan: pan)
         var end = current
         if resetZoom {
-            zoom = 1
             // Where a fitted picture rests under an open sheet, not the middle of the screen: the sheet is still up when the next app arrives.
-            pan = fittedRestPan
+            movePicture { $0.jumpToFit(lift: .atOnce) }
             // Walked to the fit rather than snapped, behind the frozen picture, so the old view eases out as the new one arrives.
-            end = (zoom: pictureBaseScale, pan: fittedRestPan)
+            end = (zoom: pictureBaseScale, pan: picture.drawn.pan)
         }
         startTransition(to: sourceID, from: current, to: end, carry: nil)
     }
 
     /// A zoom and pan belong to one screen, window or desktop: at the tap that moves to another, the view eases back to the fit while the Mac is still answering.
     func resetViewForSwitch() {
-        guard zoom != 1 || pan != fittedRestPan, let sourceID = model.activeSourceID else { return }
+        guard zoom != 1 || pan != picture.fittedRest.pan, let sourceID = model.activeSourceID else { return }
         beginPlainTransition(to: sourceID, resetZoom: true)
     }
 
@@ -168,7 +166,6 @@ extension SessionSurface {
               model.isReadyToPlace(of: model.capturePixelSize ?? .zero)
         else { return }
         self.transition = nil
-        restPictureAboveCover()
     }
 
     /// Nothing for a picture a hero transition already targets, ``openMosaicTile(_:in:)`` and
@@ -181,11 +178,8 @@ extension SessionSurface {
             return
         case .resized:
             // The magnification is kept, because it is a multiple of the fit, and a lane switch
-            // has nothing to do with what the user was looking at. The offset is measured in
-            // points of a canvas whose picture has just changed shape, so left alone it can sit
-            // outside the range the new picture allows.
-            pan = clampedPan(pan)
-            restPictureAboveCover()
+            // has nothing to do with what the user was looking at. The machine brings the offset
+            // inside the range the new picture's shape allows.
             guard transition?.targetSourceID != current.sourceID else {
                 endTransitionIfReady()
                 return

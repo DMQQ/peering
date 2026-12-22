@@ -28,16 +28,10 @@ extension SessionSurface {
 
     static let zoomPerPixel: CGFloat = 1.0 / 400
 
-    /// Zooming back out past the fit drops the pan, exactly as the pinch does: the pan limits
-    /// shrink with the picture, so at 1× every offset is already out of bounds and holding one
-    /// would leave the picture pinned off-centre for no reason the user can see.
+    /// The pan limits shrink with the picture, so the machine re-clamps the pan at every step.
     func zoomByNotch(_ notches: Int) {
         let step = Double(notches) * ScrollNotch.pixels * Double(Self.zoomPerPixel)
-        releaseCaretFollow()
-        zoom = CanvasViewport.wheeled(zoom: zoom, step: step)
-        // Re-clamped, not reset, see `onZoom`. The wheel is a finer control than a pinch and
-        // makes the snap at the end of a zoom-out easier to produce, not harder.
-        pan = clampedPan(pan)
+        movePicture { $0.wheel(step: step) }
     }
 
     func sendJoystick(_ travel: CGSize) {

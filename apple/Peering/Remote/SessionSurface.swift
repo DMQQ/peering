@@ -19,9 +19,9 @@ struct SessionSurface: View {
     @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
     @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
 
-    @State var zoom: CGFloat = 1
-    @State var pan: CGSize = .zero
-    @State var isPinchingPicture = false
+    @State var picture = PictureViewportMachine()
+    @State var pictureClock = PictureClock()
+    @State var caretFollowedPoint: NormalizedPoint?
     @State var canvasSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
     @State var lastJoystickInput: MonotonicStamp?
@@ -49,13 +49,6 @@ struct SessionSurface: View {
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
     @State var keyboardBarHeight: CGFloat = 0
-    @State var panAnimation: Task<Void, Never>?
-    /// Where the move running now is headed, nil when none is: a later placement joins it rather than cutting it off.
-    @State var viewportGoal: PictureViewport?
-    @State var panFollowsKeyboard = false
-    /// How far the picture is moved up for the open keyboard, given back when it closes.
-    @State var keyboardLiftApplied: CGFloat = 0
-    @State var caretFollow: CaretFollowing?
     @Namespace var floatingSurface
     @State var statusBarExpanded = false
     @State var collapsedBarWidth: CGFloat = 0
@@ -170,12 +163,8 @@ struct SessionSurface: View {
             let overlap = max(0, screen.bounds.height - end.minY)
             keyboardOverlap = overlap > 220 ? overlap : 0
         }
-        // A sheet over the picture covers it as the keyboard does, so it lifts it the same way.
-        .onChange(of: showsKeyboardBar) { restPictureAboveCover() }
-        .onChange(of: coveringPanelTop) { restPictureAboveCover() }
-        .onChange(of: keyboardBarTop) { restPictureAboveCover() }
-        // The sheet can come up before the picture does, when there is nothing to measure yet, and a picture of another shape needs another lift.
-        .onChange(of: model.capturePixelSize) { restPictureAboveCover() }
+        // A sheet over the picture covers it as the keyboard does, a turn of the phone or a picture of another shape changes where it may go: all one scene, and the machine decides what it asks of the picture.
+        .onChange(of: pictureScene, initial: true) { _, scene in movePicture { $0.update(scene) } }
         .background(alignment: .bottomLeading) { hiddenTypingFieldWithCaretFollower }
         .overlay(alignment: .topLeading) { caretResumeLayer }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -238,6 +227,7 @@ struct SessionSurface: View {
             model.isPanelOpen = showsTerminals
             endHoldDrag()
             releaseDragLock()
+            pictureClock.stop()
             if openPanel == .sources { stopWatchingSourcePictures() }
         }
         .onChange(of: model.showKeyboard, initial: true) { was, shown in

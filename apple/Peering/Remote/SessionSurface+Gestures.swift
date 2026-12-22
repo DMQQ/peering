@@ -42,34 +42,15 @@ extension SessionSurface {
                     dy: Double(translation.height) * ScrollNotch.pixelsPerPoint
                 ))
             },
-            onZoom: { factor, centre in
-                // A pinch takes the picture from any transition in flight, or the two fight the fingers.
-                cancelTransition()
-                let result = CanvasViewport.pinched(
-                    zoom: zoom, pan: pan, factor: factor, centre: centre, canvas: canvasSize
-                )
-                pan = result.pan
-                zoom = result.zoom
-                isPinchingPicture = true
-                releaseCaretFollow()
-            },
-            onPinchEnded: {
-                isPinchingPicture = false
-                logPictureState("pinch ended")
-                settlePanIntoRange()
-            },
+            onZoom: { factor, centre in zoomPicture(by: factor, around: centre) },
+            onPinchEnded: { finishPictureZoom() },
             onPanCanvas: { translation in
                 cancelTransition()
-                releaseCaretFollow()
-                let moved = CGSize(width: pan.width + translation.width, height: pan.height + translation.height)
-                // Clamped only once the fingers lift: near 1x the allowed range shrinks to nothing, and clamping mid-pinch snapped the picture to the centre under the fingers.
-                pan = isPinchingPicture ? moved : clampedPan(moved)
+                movePicture { $0.pan(by: translation) }
             },
             onSizeChange: { size in
                 canvasSize = size
                 logPictureState("canvas resized")
-                // A turn of the phone changes how far the picture may be panned, and a pan kept from the other orientation left it off the new frame.
-                settlePanIntoRange()
             },
             interactionMode: interactionMode,
             // The drawn scale, not `zoom` alone: `scalesToFill` enlarges without moving `zoom`. A hundredth of slack so a return to 1.0 counts as fitted.
@@ -205,20 +186,6 @@ extension SessionSurface {
             canvas: canvasSize,
             gap: ChromeMetrics.edgeInset * 2
         )
-    }
-
-    var panLimit: CGSize {
-        guard canvasSize.width > 0, canvasSize.height > 0 else { return .zero }
-        return CanvasViewport.panLimit(
-            canvas: canvasSize,
-            picture: CanvasGeometry.videoRect(bounds: canvasSize, pixelSize: model.capturePixelSize).size,
-            effectiveZoom: effectiveZoom,
-            margin: panMargin
-        )
-    }
-
-    func clampedPan(_ proposed: CGSize) -> CGSize {
-        CanvasViewport.clamped(proposed, to: panLimit)
     }
 
     func normalized(_ point: CGPoint) -> NormalizedPoint? {
