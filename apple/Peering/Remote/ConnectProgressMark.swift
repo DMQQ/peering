@@ -61,28 +61,19 @@ struct ConnectProgressMark: View {
         .accessibilityHidden(true)
     }
 
-    /// Driven by the clock, not by a repeating animation: SwiftUI cancels a `repeatForever` when the view re-lays out, and this screen re-lays out as its captions change.
     @ViewBuilder
     private var waiting: some View {
         if reduceMotion {
-            arc(length: 0.12 + 0.38 * reached, turns: 0)
+            Circle()
+                .trim(from: 0, to: arcLength)
+                .stroke(.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
         } else {
-            TimelineView(.animation) { context in
-                let seconds = context.date.timeIntervalSinceReferenceDate
-                let turns = seconds / Self.turnSeconds
-                // The tail catches up with the head and falls behind again, so the arc breathes as it travels.
-                let breath = 0.5 + 0.5 * sin(seconds * 2 * .pi / (Self.turnSeconds * 1.6))
-                arc(length: (0.12 + 0.38 * reached) * (0.72 + 0.28 * breath), turns: turns)
-            }
+            ConnectSpinnerArc(length: arcLength, lineWidth: lineWidth, turnSeconds: Self.turnSeconds)
         }
     }
 
-    private func arc(length: Double, turns: Double) -> some View {
-        Circle()
-            .trim(from: 0, to: min(max(length, 0.05), 0.9))
-            .stroke(.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            .rotationEffect(.degrees(-90 + 360 * turns.truncatingRemainder(dividingBy: 1)))
-    }
+    private var arcLength: Double { 0.12 + 0.38 * reached }
 
     /// Re-read ten times a second rather than animated for good: a step that takes longer keeps creeping, and a step that arrives lengthens the arc in one ease.
     private func follow(stage: Int) async {
