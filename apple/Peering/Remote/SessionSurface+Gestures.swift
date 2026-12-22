@@ -84,8 +84,10 @@ extension SessionSurface {
             onDragStick: { moveDragStick(origin: $0, finger: $1) },
             onPictureTap: {
                 if statusBarExpanded { collapseStatusBar() }
-                // An open panel no longer swallows the tap: the picture stays usable under it, and the panel is closed by its handle.
-                return false
+                // A tap away from a sheet puts it away and goes no further. Not the trackpad, which is where portrait rests.
+                guard let panel = openPanel, panel != .trackpad else { return false }
+                withAnimation(Motion.settle) { openPanel = nil }
+                return true
             },
             onMultiFingerSwipe: { swipe in
                 for command in swipe.commands(spaces: model.catalog?.spaceInfo) { model.send(command) }

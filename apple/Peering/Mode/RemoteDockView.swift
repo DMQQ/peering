@@ -89,6 +89,12 @@ struct RemoteDockView: View {
             RemoteDockPad(actions: padActions)
         }
         .clipShape(shape)
+        // A tap away from a sheet puts it away rather than clicking on the Mac.
+        .overlay {
+            if openPanel != nil {
+                Color.clear.contentShape(Rectangle()).onTapGesture(perform: closePanel)
+            }
+        }
         .overlay(alignment: .topTrailing) {
             Button {
                 withAnimation(Motion.settle) { padFillsScreen.toggle() }
