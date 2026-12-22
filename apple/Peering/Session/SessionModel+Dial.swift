@@ -17,6 +17,11 @@ extension SessionModel {
     ) {
         CrashLog.note("dial \(target.hostID ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
         guard let identity, identityFailure == nil else { return }
+        // Every dial passes here: tapped, resumed, from a widget or a pairing.
+        guard !storeManager.requiresPurchase else {
+            paywallReason = .trial
+            return
+        }
 
         // A Mac already open is brought to the front, not dialled again: two sessions would be two clients on the Mac. Every route passes here.
         // Not for a ladder putting a Mac back: `old` is how it says so.

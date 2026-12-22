@@ -4,23 +4,20 @@ import SwiftUI
 
 extension PaywallView {
     var header: some View {
-        VStack(spacing: 16) {
-            Image(String(localized: "Pears"))
-                .resizable()
-                .scaledToFit()
-                .frame(width: 44, height: 44)
-                .frame(width: 84, height: 84)
-                .glassSurface(in: Circle())
-                .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            PaywallHero()
+                // Past the page's side margins, so the picture reaches the edges.
+                .padding(.horizontal, -20)
 
             VStack(spacing: 10) {
-                Text(reason.title)
-                    .font(DisplayFont.display(32))
-                    .tracking(-1.1)
+                Text(reason.title(freeTrialDays: store.freeTrialDays))
+                    .font(DisplayFont.display(34))
+                    .tracking(-1.2)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
-                Text(reason.detail(for: store.access.plan ?? .free))
+                Text(reason.detail(for: store.access.plan ?? .free, freeTrialDays: store.freeTrialDays))
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.onGlassSecondary)
                     .multilineTextAlignment(.center)
@@ -28,9 +25,10 @@ extension PaywallView {
 
                 remainingMeter
             }
+            // Up into the fade, where the picture has already gone dark.
+            .padding(.top, -56)
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 6)
     }
 
     @ViewBuilder
@@ -88,6 +86,12 @@ extension PaywallView {
                 }
                 .disabled(store.isPurchasing)
 
+                renewalLine(chosen, price: product.displayPrice)
+                    .font(.caption)
+                    .foregroundStyle(ColorPalette.onGlassSecondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+
                 if awaitingApproval {
                     Text("Waiting for approval. This plan starts as soon as whoever has to approve it does, and nothing is charged until then.")
                         .font(.caption)
@@ -96,6 +100,15 @@ extension PaywallView {
                 }
 
             }
+        }
+    }
+
+    /// What the button commits to, in one line under it.
+    private func renewalLine(_ offer: PlanOffer, price: String) -> Text {
+        switch offer {
+        case .lifetime: Text("One payment. It does not renew.")
+        case .subscription where store.freeTrialDays != nil: Text("Then \(price) a month, until you cancel.")
+        case .subscription: Text("Renews every month. Cancel any time.")
         }
     }
 
@@ -128,24 +141,14 @@ extension PaywallView {
         }
     }
 
+    @ViewBuilder
     var footer: some View {
-        VStack(spacing: 18) {
-            if let note = restoreNote ?? store.purchaseError {
-                Text(note)
-                    .font(.caption)
-                    .foregroundStyle(store.purchaseError == nil ? ColorPalette.onGlassSecondary : ColorPalette.danger)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            VStack(spacing: 9) {
-                Text("The subscription renews every month until cancelled, and you can cancel any time in your App Store settings. Lifetime is a single payment that does not renew. Payment is taken from your Apple Account when you confirm.")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.caption2)
-            .foregroundStyle(ColorPalette.onGlassTertiary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
+        if let note = restoreNote ?? store.purchaseError {
+            Text(note)
+                .font(.caption)
+                .foregroundStyle(store.purchaseError == nil ? ColorPalette.onGlassSecondary : ColorPalette.danger)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

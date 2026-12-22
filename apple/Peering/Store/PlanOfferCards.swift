@@ -1,98 +1,64 @@
 import StoreKit
 import SwiftUI
 
-/// (Where the screen offers it) Free, then Pro monthly and Lifetime as one-line rows. Pro's two benefits are written once in the Monthly row's note, since repeating them per plan made the choice look like a choice between feature lists.
+/// Pro monthly and Lifetime as two rows. What either opens is told above them, once.
 struct PlanOfferCards: View {
     @Environment(StoreManager.self) private var store
     @Binding var selection: PlanOffer?
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
             if let monthly = store.product(for: .subscription) {
-                row(
-                    .subscription,
-                    title: String(localized: "Pro"),
-                    note: String(localized: "Unlimited time away, the sharpest relay picture"),
-                    price: monthly.displayPrice,
-                    caption: String(localized: "per month")
-                )
+                row(.subscription, title: String(localized: "Pro"), price: monthly.displayPrice, caption: String(localized: "per month"))
             }
             if let lifetime = store.product(for: .lifetime) {
-                row(
-                    .lifetime,
-                    title: String(localized: "Lifetime"),
-                    note: String(localized: "Everything in Pro, paid once"),
-                    price: lifetime.displayPrice,
-                    caption: String(localized: "one time"),
-                    badge: String(localized: "Best value")
-                )
+                row(.lifetime, title: String(localized: "Lifetime"), price: lifetime.displayPrice, caption: String(localized: "one time"), badge: String(localized: "Best value"))
             }
         }
         .animation(Motion.tap, value: selection)
     }
 
-    private func row(_ offer: PlanOffer?, title: String, note: String, price: String?, caption: String?, badge: String? = nil) -> some View {
+    private func row(_ offer: PlanOffer, title: String, price: String, caption: String, badge: String? = nil) -> some View {
         let isSelected = selection == offer
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return Button { selection = offer } label: {
-            HStack(alignment: .center, spacing: 14) {
+            HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22, weight: .regular))
-                    .foregroundStyle(isSelected ? ColorPalette.accent : ColorPalette.ink.opacity(0.35))
+                    .font(.system(size: 22))
+                    .foregroundStyle(isSelected ? ColorPalette.accent : ColorPalette.ink.opacity(0.3))
                     .contentTransition(.symbolEffect(.replace))
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(ColorPalette.ink)
+                if let badge {
+                    Text(badge)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(ColorPalette.accent, in: Capsule())
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(price)
                         .font(DisplayFont.display(22))
                         .tracking(-0.6)
                         .foregroundStyle(ColorPalette.ink)
-                    Text(note)
-                        .font(.footnote)
+                    Text(caption)
+                        .font(.caption)
                         .foregroundStyle(ColorPalette.onGlassSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Spacer(minLength: 8)
-
-                if let price, let caption {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(price)
-                            .font(DisplayFont.display(26))
-                            .tracking(-0.8)
-                            .foregroundStyle(ColorPalette.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Text(caption)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(ColorPalette.onGlassTertiary)
-                    }
-                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay {
-                shape.strokeBorder(
-                    isSelected ? AnyShapeStyle(ColorPalette.accent) : AnyShapeStyle(.white.opacity(0.16)),
-                    lineWidth: isSelected ? 1.5 : 1
-                )
-            }
-            .overlay(alignment: .topTrailing) {
-                if let badge {
-                    Text(badge.uppercased())
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(0.8)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(ColorPalette.accent, in: Capsule())
-                        // Sits on the card's top edge, half outside it, like a tab.
-                        .offset(x: -18, y: -10)
-                }
-            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 66)
+            // Filled, not outlined: the chosen one takes the state blue as its tone.
+            .background(isSelected ? ColorPalette.accent.opacity(0.24) : ColorPalette.ink.opacity(0.07), in: shape)
             .contentShape(shape)
         }
-        .buttonStyle(RailButtonStyle(scale: 0.985))
+        .buttonStyle(RailButtonStyle(scale: 0.98))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

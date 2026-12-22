@@ -19,34 +19,34 @@ struct PaywallView: View {
 
     var body: some View {
         ZStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
-                    plans
-                    footer
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 36)
-                .padding(.bottom, 24)
-            }
-            // The sheet is dismissed by swiping it down, so a page that fits does not bounce.
-            .scrollBounceBehavior(.basedOnSize)
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 10) {
-                    if justBought == nil {
-                        buyButton
-                    }
-
-                    legalLinks
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, 12)
-            }
-
+            // One or the other: the confirmation has no backdrop of its own to hide a paywall under it.
             if let tier = justBought {
                 ThankYouView(tier: tier, onDismiss: onDismiss)
                     .transition(.opacity)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 28) {
+                        header
+                        if case .trial = reason { PaywallBenefits() }
+                        plans
+                        footer
+                    }
+                    .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                }
+                // The sheet is dismissed by swiping it down, so a page that fits does not bounce.
+                .scrollBounceBehavior(.basedOnSize)
+                .ignoresSafeArea(edges: .top)
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 10) {
+                        buyButton
+
+                        legalLinks
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 12)
+                }
             }
         }
         .animation(Motion.settle, value: justBought != nil)

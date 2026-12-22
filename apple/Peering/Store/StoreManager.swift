@@ -36,6 +36,8 @@ final class StoreManager {
 
     /// Separate from `activeTier != nil`: nil means both "bought nothing" and "not asked yet", and the no-flash rule is that difference.
     private(set) var hasReadEntitlement = false
+    private(set) var isGrandfathered = StoreManager.recordedGrandfathering()
+    private(set) var freeTrialDays: Int?
 
     /// `unknown` until ``refreshEntitlement()`` has run, read from the entitlement and not ``products``, a network fetch that can be late or never answer.
     var access: PlanAccess {
@@ -100,6 +102,7 @@ final class StoreManager {
 
     func start() async {
         await refreshEntitlement()
+        if !isGrandfathered, await Self.downloadedBeforePaywall() { isGrandfathered = true }
         // Not awaited: with no network the retries take half a minute, and the caller has more to set up.
         Task { await fetchProducts() }
     }
@@ -222,6 +225,7 @@ final class StoreManager {
             }
             lifetimeProduct = loaded.first { $0.id == Self.lifetimeProductID }
             productsUnavailable = products.isEmpty
+            freeTrialDays = await Self.freeTrialDays(of: product(for: .pro, period: .monthly))
             return true
         } catch {
             Analytics.failed(error, in: .purchase)

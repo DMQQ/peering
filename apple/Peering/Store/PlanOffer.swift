@@ -19,7 +19,9 @@ extension StoreManager {
     func buttonTitle(for offer: PlanOffer) -> String? {
         guard let product = product(for: offer) else { return nil }
         switch offer {
-        case .subscription: return String(localized: "Continue with Pro · \(product.displayPrice)/mo")
+        case .subscription:
+            if let freeTrialDays { return String(localized: "Start \(freeTrialDays)-day free trial") }
+            return String(localized: "Continue with Pro · \(product.displayPrice)/mo")
         case .lifetime: return String(localized: "Get Lifetime · \(product.displayPrice)")
         }
     }

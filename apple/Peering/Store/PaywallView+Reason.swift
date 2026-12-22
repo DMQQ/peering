@@ -7,6 +7,8 @@ extension PaywallView {
         case quotaExhausted
         case upgrade
         case firstSession
+        /// Nothing bought and not grandfathered: the app connects to nothing until something is.
+        case trial
         case runningLow(remaining: TimeInterval)
 
         /// A mapping rather than a shared enum: the policy decides, and the words live in this view, which PeeringKit cannot see.
@@ -23,12 +25,16 @@ extension PaywallView {
             case .quotaExhausted: "quota_exhausted"
             case .upgrade: "upgrade"
             case .firstSession: "first_session"
+            case .trial: "trial"
             case .runningLow: "running_low"
             }
         }
 
-        var title: String {
+        func title(freeTrialDays: Int?) -> String {
             switch self {
+            case .trial:
+                guard let freeTrialDays else { return String(localized: "Unlock Peering") }
+                return String(localized: "Try Peering free for \(freeTrialDays) days")
             case .quotaExhausted: return String(localized: "Keep going from anywhere")
             case .upgrade: return String(localized: "Connect from anywhere")
             case .firstSession: return String(localized: "Take it with you")
@@ -36,8 +42,12 @@ extension PaywallView {
             }
         }
 
-        func detail(for plan: RelayPlan) -> String {
+        func detail(for plan: RelayPlan, freeTrialDays: Int?) -> String {
             switch self {
+            case .trial:
+                return freeTrialDays == nil
+                    ? String(localized: "Choose a plan to connect to your Mac.")
+                    : String(localized: "Connect to your Mac from anywhere. Cancel any time before the trial ends and you pay nothing.")
             case .quotaExhausted:
                 switch plan {
                 case .free:
