@@ -4,44 +4,6 @@ import SwiftUI
 import UIKit
 
 extension SourcesPanel {
-    /// The heading is a control: tapping it captures the whole application, and the tiles under it are its windows.
-    /// A heading with no application row behind it is not tappable, but its windows are still offered.
-    @ViewBuilder
-    func applicationSection(_ group: ApplicationGroup) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let application = group.application {
-                Button { choose(application) } label: {
-                    applicationHeading(group)
-                }
-                .buttonStyle(RailButtonStyle(scale: 0.97))
-                .accessibilityLabel(spoken(application))
-            } else {
-                applicationHeading(group)
-            }
-
-            // One row per application, scrolling sideways, with the + outside the scroll so it stays in one place.
-            HStack(alignment: .top, spacing: Self.tileGap) {
-                Self.tileRow {
-                    ForEach(group.windows) {
-                        previewTile($0, fallbackIcon: "macwindow", height: Self.packedTileHeight)
-                    }
-                }
-                if !buildingMosaic, let bundle = group.bundleIdentifier {
-                    newWindowTile(bundle)
-                }
-            }
-        }
-        // Room above each application beyond the stack's gap: otherwise the applications read as one long list.
-        .padding(.top, 8)
-    }
-
-    func newWindowTile(_ bundleIdentifier: String) -> some View {
-        addTile(label: String(localized: "New window")) {
-            model.send(.openNewWindow(bundleIdentifier: bundleIdentifier))
-            onSelect()
-        }
-    }
-
     /// Outlined and dashed: a place a tile could be, not one.
     func addTile(
         label: String, busy: Bool = false, disabled: Bool = false,
@@ -68,39 +30,6 @@ extension SourcesPanel {
         .buttonStyle(RailButtonStyle(scale: 0.94))
         .disabled(disabled || busy)
         .accessibilityLabel(busy ? String(localized: "\(label), in progress") : label)
-    }
-
-    /// Marked on the same terms as a tile: in accumulating mode tapping it picks the whole application, and it must show that it took the tap.
-    func applicationHeading(_ group: ApplicationGroup) -> some View {
-        let placed = group.application.map { placement(of: $0) }
-        let marked = placed?.marked ?? false
-
-        return HStack(spacing: 8) {
-            ApplicationIcon(data: group.iconPNGData, fallback: "app", size: 22)
-            Text(group.title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(marked ? ColorPalette.accent : ColorPalette.ink)
-                .lineLimit(1)
-            if marked, placed?.place == nil {
-                // The ordinary pick shows the mark; in accumulating mode the number does, never both.
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 12))
-                    .foregroundStyle(ColorPalette.accent)
-            }
-            if let place = placed?.place {
-                Text("\(place)")
-                    .font(.caption2.weight(.bold).monospacedDigit())
-                    .foregroundStyle(ColorPalette.onInk)
-                    .frame(width: 16, height: 16)
-                    .background(ColorPalette.accent, in: Circle())
-                    .transition(Self.badge)
-            }
-            Spacer(minLength: 8)
-            Text(group.windows.count == 1 ? String(localized: "1 window") : String(localized: "\(group.windows.count) windows"))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        .contentShape(Rectangle())
     }
 
     /// A window match keeps its application's heading; a heading match keeps every window, since "Safari" asks about Safari.

@@ -46,6 +46,8 @@ struct SourcesPanel: View {
     /// The grid is adaptive, so the width is the layout's, and a title clipped to its picture needs it.
     @State var tileCellWidth: CGFloat = 0
     @State var installedCellWidth: CGFloat = 0
+    /// The width the windows are packed into rows across.
+    @State var cloudWidth: CGFloat = 0
 
     @State var query = ""
     /// Windows the on-device model matched to the query by description, best first; used only when no title contains the query.
@@ -95,10 +97,8 @@ struct SourcesPanel: View {
                     // Virtual displays first: below the screens they were easy to miss.
                     if !buildingMosaic { virtualDisplaysSection }
                     screensSection(catalog.displays)
-                    // One section per application with its windows under it: two flat lists of different things make finding your browser a matter of reading both. See ``SourceGrouping``.
-                    ForEach(filteredGroups) { group in
-                        applicationSection(group)
-                    }
+                    applicationChips
+                    windowCloud
                     if !buildingMosaic { installedGrid }
                 } else {
                     HStack(spacing: 12) {
