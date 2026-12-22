@@ -21,12 +21,12 @@ struct RailButtonLabel: View {
                 .resizable()
                 .scaledToFit()
                 .fontWeight(.medium)
-                .foregroundStyle(selected ? ColorPalette.accent : (enabled ? Color.primary : Color.secondary))
+                .foregroundStyle(selected ? Color.white : (enabled ? Color.primary : Color.secondary))
                 .frame(width: metrics.iconSize * 1.05, height: metrics.iconSize * 0.85)
                 .frame(width: metrics.iconSize * 2.3, height: metrics.iconSize * 1.4)
                 .background {
                     Capsule()
-                        .fill(isPressed ? ColorPalette.pressedFill : (selected ? ColorPalette.accent.opacity(0.22) : Color.clear))
+                        .fill(isPressed ? ColorPalette.pressedFill : (selected ? ColorPalette.selectedFill : Color.clear))
                 }
             Text(label)
                 .font(.system(size: metrics.captionSize, weight: selected ? .semibold : .regular))

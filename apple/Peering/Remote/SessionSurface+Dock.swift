@@ -60,13 +60,13 @@ extension SessionSurface {
         return ScrollView(.horizontal, showsIndicators: false) {
             // Lazy: only the cells on screen are built, where every cell used to be made at connect, under the connecting fade.
             LazyHStack(spacing: 0) {
-                ForEach(Array(sheets.enumerated()), id: \.element.id) { index, sheet in
-                    if index > 0 { dockGroupDivider }
-                    dockSheetView(sheet)
+                // A group to a page, so a swipe lands on whole controls and never between two groups.
+                ForEach(sheets) { sheet in
+                    dockSheetView(sheet).frame(width: width)
                 }
             }
-            .padding(.horizontal, ChromeMetrics.railSidePadding)
         }
+        .scrollTargetBehavior(.paging)
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: DockScrollEdges.self) { geometry in
             DockScrollEdges(
@@ -86,16 +86,7 @@ extension SessionSurface {
         .frame(width: width, height: dockCardHeight)
     }
 
-    /// A hairline where one group of controls ends and the next begins, as the one after the apps already has.
-    private var dockGroupDivider: some View {
-        Capsule()
-            .fill(Color.white.opacity(0.16))
-            .frame(width: 1, height: ChromeMetrics.dockDividerHeight)
-            .padding(.horizontal, 4)
-            .allowsHitTesting(false)
-    }
-
-    /// Every cell the width one cell of the first screenful has, so a phone's dock keeps the size it was and the rest scrolls in.
+    /// Every cell the width one cell of a full page has, so a shorter group keeps its buttons the same size, centred on its page.
     func dockRow<Item: Identifiable, Content: View>(
         _ items: [Item],
         @ViewBuilder item: @escaping (Item) -> Content

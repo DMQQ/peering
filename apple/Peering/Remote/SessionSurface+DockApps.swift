@@ -39,7 +39,7 @@ extension SessionSurface {
                 ApplicationIcon(data: app.icon, fallback: "app", size: 40, showsTile: false)
                     .overlay {
                         RoundedRectangle(cornerRadius: 40 * (11.0 / 42.0), style: .continuous)
-                            .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 2)
+                            .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 3)
                     }
                     .modifier(LaunchSpinner(isLaunching: isLaunching, cornerRadius: 40 * (11.0 / 42.0)))
                 Circle()

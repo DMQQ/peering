@@ -60,7 +60,7 @@ extension SessionSurface {
                     cornerRadius: Self.trayIconSize * (11.0 / 42.0),
                     style: .continuous
                 )
-                .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 2)
+                .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 3)
             }
             .overlay(alignment: .topTrailing) {
                 if windows.count > 1 {
