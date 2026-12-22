@@ -12,19 +12,25 @@ struct MacDownloadRow: View {
         HStack(spacing: 4) {
             Link(destination: PeeringSite.download) {
                 HStack(spacing: 12) {
-                    Text(Self.address)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(ColorPalette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.72)
-                    Spacer(minLength: 8)
-                    Image(systemName: "arrow.up.right")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
+                    Image(systemName: "arrow.down")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(ColorPalette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Download for Mac")
+                            .font(.headline)
+                            .foregroundStyle(ColorPalette.ink)
+                        Text(Self.address)
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                    Spacer(minLength: 4)
                 }
-                .padding(.leading, 18)
-                .padding(.vertical, 13)
-                .contentShape(Capsule())
+                .padding(10)
+                .contentShape(Rectangle())
             }
             .buttonStyle(RailButtonStyle(scale: 0.98))
             .accessibilityLabel("Download Peering for Mac from getpeering.app")
@@ -32,7 +38,7 @@ struct MacDownloadRow: View {
             copyButton
         }
         .padding(.trailing, 6)
-        .glassSurface(in: Capsule(), interactive: true)
+        .background(ColorPalette.ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var copyButton: some View {
