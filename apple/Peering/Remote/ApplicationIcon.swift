@@ -16,7 +16,7 @@ struct ApplicationIcon: View {
 
     var body: some View {
         Group {
-            if let data, let image = UIImage(data: data) {
+            if let data, let image = IconImages.image(for: data) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -35,5 +35,19 @@ struct ApplicationIcon: View {
             in: RoundedRectangle(cornerRadius: corner, style: .continuous)
         )
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+    }
+}
+
+/// Icons decoded once. Decoding the PNG in every body made the Apps panel stutter as it opened: its first layout passes redraw every icon.
+@MainActor
+private enum IconImages {
+    private static let cache = NSCache<NSData, UIImage>()
+
+    static func image(for data: Data) -> UIImage? {
+        if let cached = cache.object(forKey: data as NSData) { return cached }
+        guard let decoded = UIImage(data: data) else { return nil }
+        let image = decoded.preparingForDisplay() ?? decoded
+        cache.setObject(image, forKey: data as NSData)
+        return image
     }
 }
