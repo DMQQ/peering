@@ -17,7 +17,9 @@ extension SessionSurface {
     }
 
     /// Where an open sheet starts. A sheet closing into the trackpad or the keyboard still covers the picture until what replaces it reports itself: a gap of a frame or two would send the picture down and back up.
+    /// Never sideways: there a sheet floats over the picture, which stays where it is.
     var coveringPanelTop: CGFloat? {
+        guard !deviceIsLandscape else { return nil }
         let handedOver = openPanel == nil && (trackpadIsDue || (model.showKeyboard && !showsKeyboardBar))
         guard openPanel != nil || handedOver else { return nil }
         return chromeFrames[.panel]?.minY
