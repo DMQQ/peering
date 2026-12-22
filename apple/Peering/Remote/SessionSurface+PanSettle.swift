@@ -6,12 +6,20 @@ extension SessionSurface {
     /// What a panel covering the picture leaves between its edge and the picture's.
     static let pictureRestGap: CGFloat = 8
 
-    /// Eases the picture back inside its allowed range after a pinch.
+    /// Eases the picture back inside its allowed range after a pinch, and to where a sheet or the keyboard leaves it room.
     func settlePanIntoRange() {
-        var target = clampedPan(pan)
-        // Fitted again, the picture rests where the keyboard or the trackpad sheet leaves it, not in the middle of the screen behind them.
-        if caretFollow == nil, let lift = coveredPictureLift() { target.height = -lift }
-        animateViewport(to: PictureViewport(zoom: zoom, pan: target))
+        // The pinch scaled the pan, lift included, so the old lift is taken back before the range is applied and the cover's lift is worked out again.
+        let unlifted = clampedPan(CGSize(width: pan.width, height: pan.height + keyboardLiftApplied))
+        let range = PictureViewport(zoom: zoom, pan: unlifted)
+        guard caretFollow == nil, coverTop != nil,
+              let rest = PictureRest.place(heading: range, zoomedLift: 0, coverTop: coverTop, scene: restScene, clamp: clampedPan)
+        else {
+            keyboardLiftApplied = 0
+            animateViewport(to: range)
+            return
+        }
+        keyboardLiftApplied = rest.zoomedLift
+        animateViewport(to: rest.viewport)
     }
 
     /// Where a fitted picture rests: the middle of the screen, or above whatever covers the bottom of it.
