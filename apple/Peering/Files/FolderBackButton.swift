@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The back button of a folder page, named for the folder above. The system button shows only a chevron here, and hiding it drops the edge swipe, which ``EdgeSwipeBack`` puts back.
+/// The back button of a folder page: the chevron alone, as the title's trail already names what is above. Hiding the system button drops the edge swipe, which ``EdgeSwipeBack`` puts back.
 struct FolderBackButton: ViewModifier {
     let path: String?
     /// The page at this folder has no parent button: the system one leaves the browser.
@@ -16,15 +16,9 @@ struct FolderBackButton: ViewModifier {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { openParent(parent) } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "chevron.left").fontWeight(.semibold)
-                                Text(parent == "/" ? "/" : (parent as NSString).lastPathComponent)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                    .frame(maxWidth: 130, alignment: .leading)
-                                    .fixedSize(horizontal: true, vertical: false)
-                            }
+                            Image(systemName: "chevron.left").fontWeight(.semibold)
                         }
+                        .accessibilityLabel("Back to \(FolderTopBar.title(of: parent, floor: floor))")
                     }
                 }
         } else {
