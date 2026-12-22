@@ -4,59 +4,7 @@ import SwiftUI
 import UIKit
 
 extension SourcesPanel {
-    /// "Which screen" and "which desktop of it" are one question at two depths, so a screen is drawn as its desktops.
-    /// One row per screen: the grouping says which desktops belong to which screen, where one flat strip would show two "Desktop 1".
-    /// A picture for screens and windows, which answer "which had the thing I was on"; applications are identities, so they get an icon.
-    @ViewBuilder
-    func screensSection(_ descriptors: [CaptureSourceDescriptor]) -> some View {
-        // Real screens only, apart from building a mosaic: a virtual display has its own group otherwise, but a mosaic is picked from tiles with a badge showing where each landed, which that group does not draw.
-        let matches = filtered(descriptors).filter { buildingMosaic || !$0.isVirtualDisplay }
-        if !matches.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                SectionLabel(String(localized: "Screens"))
-                if buildingMosaic {
-                    // Said here because the tap moves the Mac: a tile is a live capture, and a desktop not on the display has nothing to capture, so choosing a desktop is choosing which one the screen is on.
-                    // The tap is a move, not a second tile: a screen is one source, so a second desktop replaces the first, and doing it quietly would look like a failure.
-                    Text("Picking a desktop switches that Mac's screen to it. A screen is in the arrangement once, so picking another of its desktops moves that tile rather than adding one.")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(matches) { screenBlock($0) }
-            }
-        }
-    }
-
-    /// Two refusals reach one branch: a Mac with no space catalogue, and one whose Space reader skipped this display, both leave the lookup empty. A search is by window name and desktops have none.
-    /// Desktops are drawn while assembling an arrangement too, where the tap moves the Mac as well as the arrangement: see `chooseDesktopForMosaic`.
-    @ViewBuilder
-    func screenBlock(_ descriptor: CaptureSourceDescriptor) -> some View {
-        if let info = model.catalog?.spaceInfo,
-           Self.showsDesktops(info),
-           query.isEmpty,
-           let display = info.displays.first(where: { descriptor.source == .display($0.displayID) }),
-           display.count > 0 {
-            VStack(alignment: .leading, spacing: 6) {
-                if namesScreen(info, display) { chip(for: display) }
-
-                Self.tileRow {
-                    // Offsets rather than `1...count`, an empty range that traps when a display reports nothing.
-                    ForEach(0..<display.count, id: \.self) { offset in
-                        desktopTile(
-                            display,
-                            index: offset + 1,
-                            screen: descriptor,
-                            showsScreenName: info.displays.count > 1
-                        )
-                    }
-                }
-            }
-        } else {
-            previewTile(descriptor, fallbackIcon: "display", height: Self.packedTileHeight)
-        }
-    }
-
-    /// Drawn when `namesScreen` says so. Above the tiles and hugging its text: display names are arbitrary strings, and a fixed width would truncate real names.
+    /// Names a screen whose current desktop no tile can mark. Hugging its text: display names are arbitrary strings, and a fixed width would truncate real names.
     /// Filled when the video is showing that screen: that is what the app means by "this one is on" (``ColorPalette/selectedFill``).
     func chip(for display: SpaceDisplay) -> some View {
         let showing = isShowing(display)
@@ -90,17 +38,12 @@ extension SourcesPanel {
         model.activeSourceID == CaptureSource.display(display.displayID).stableID
     }
 
-    /// Two reasons: with more than one screen the name says which row belongs to which; with one, the chip carries the mark that this screen is watched, which has nowhere else to live when a fullscreen app is showing (`current` is nil, so no tile is current).
-    func namesScreen(_ info: SpaceInfo, _ display: SpaceDisplay) -> Bool {
-        info.displays.count > 1 || (isShowing(display) && display.current == nil)
-    }
-
     /// A picture because "which one had my browser" is not answerable by a number; each tile was photographed when that desktop was last active.
     /// `isCurrent` is where that screen is (every display has one) and `isLive` is where the phone is looking (exactly one). Suppressing the first made tapping "desktop 2" on a screen already on desktop 2 a visible non-event that read as broken.
-    /// `current` nil means a fullscreen app is on the display and no tile is current; `namesScreen` covers the fact that would be lost.
+    /// `current` nil means a fullscreen app is on the display and no tile is current; the grid puts the screen's chip above itself for that.
     /// In the accumulating mode the tile chooses which desktop the screen contributes by moving the screen there, and the mark sits on the desktop the screen is on, which the finished mosaic will show.
     func desktopTile(
-        _ display: SpaceDisplay, index: Int, screen: CaptureSourceDescriptor, showsScreenName: Bool
+        _ display: SpaceDisplay, index: Int, screen: CaptureSourceDescriptor, showsScreenName: Bool, height: CGFloat
     ) -> some View {
         let showing = isShowing(display)
         let isCurrent = desktopIsCurrent(display, index: index)
@@ -120,7 +63,7 @@ extension SourcesPanel {
             }
         } label: {
             VStack(alignment: .leading, spacing: 5) {
-                Self.tileBox(height: Self.packedTileHeight, shape: shape) {
+                Self.tileBox(height: height, shape: shape) {
                     ColorPalette.surface
                         .overlay {
                             if let data = display.preview(for: index)?.jpegData,
@@ -161,8 +104,14 @@ extension SourcesPanel {
                     )
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if showsScreenName {
+                    Text(name(of: display))
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
-            .frame(width: Self.packedTileHeight * shape)
+            .frame(width: height * shape)
         }
         // The tile that has just become the picture steps forward, as in the grids above. Driven by the desktop being current rather than the mark, which also means something else now: a tile that stepped forward on gaining a number would move in a grid still being chosen from.
         .scaleEffect(isLive ? Self.tileGrowth : 1)

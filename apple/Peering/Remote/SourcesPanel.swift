@@ -48,6 +48,7 @@ struct SourcesPanel: View {
     @State var installedCellWidth: CGFloat = 0
     /// The width the windows are packed into rows across.
     @State var cloudWidth: CGFloat = 0
+    @State var screensWidth: CGFloat = 0
 
     @State var query = ""
     /// Windows the on-device model matched to the query by description, best first; used only when no title contains the query.
