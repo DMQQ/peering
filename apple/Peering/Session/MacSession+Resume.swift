@@ -25,8 +25,9 @@ extension MacSession {
     }
 
     private var hasReconnectWindowPassed: Bool {
-        guard let began = reconnectingSince else { return false }
-        return ContinuousClock.now - began >= .seconds(SessionModel.reconnectWindow)
+        var isAwaitingCode = false
+        if case .confirming = phase { isAwaitingCode = true }
+        return ReconnectWindow.hasPassed(since: reconnectingSince, now: .now, window: SessionModel.reconnectWindow, isAwaitingCode: isAwaitingCode)
     }
 
     /// The `wire == nil` guard stops the retry and the browser both starting an attempt, since the wire is assigned synchronously in ``SessionModel/connect(to:)``.
