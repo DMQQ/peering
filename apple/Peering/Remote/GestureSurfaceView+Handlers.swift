@@ -12,9 +12,12 @@ extension GestureSurfaceView {
             || gesture.state == .failed
         if gesture.state == .began {
             ignoresCurrentGesture = CanvasGeometry.isBlocked(point, regions: blockedRegions)
+            let travelled = gesture.translation(in: self)
+            dragOrigin = CGPoint(x: point.x - travelled.x, y: point.y - travelled.y)
         }
         defer { if isEnding { ignoresCurrentGesture = false } }
         guard !ignoresCurrentGesture else { return }
+        if !interactionMode.oneFingerDragPansCanvas { handlers?.onDragStick(dragOrigin, isEnding ? nil : point) }
 
         // The end is not skipped with the movement: a drag begun before the pinch has the Mac's button down, and needs its release.
         if isPinching {
@@ -74,17 +77,20 @@ extension GestureSurfaceView {
         case .began:
             isHoldDragging = true
             lastDragPoint = point
+            dragOrigin = point
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             handlers?.onDragBegin()
         case .changed:
             // With a second finger down the location is the pair's centre; the pinch and the scroll own that movement.
             let moved = CGSize(width: point.x - lastDragPoint.x, height: point.y - lastDragPoint.y)
             lastDragPoint = point
+            handlers?.onDragStick(dragOrigin, point)
             guard gesture.numberOfTouches == 1, !isPinching, moved != .zero else { return }
             handlers?.onCursorMove(moved)
         case .ended, .cancelled, .failed:
             guard isHoldDragging else { return }
             isHoldDragging = false
+            handlers?.onDragStick(dragOrigin, nil)
             handlers?.onDragEnd()
         default:
             break

@@ -24,6 +24,7 @@ struct CanvasGestureView: UIViewRepresentable {
     var onMosaicLift: (CGPoint) -> Void = { _ in }
     var onMosaicDrag: (CGPoint) -> Void = { _ in }
     var onMosaicDrop: () -> Void = {}
+    var onDragStick: (CGPoint, CGPoint?) -> Void = { _, _ in }
     var onPictureTap: () -> Bool = { false }
     var onMultiFingerSwipe: (TrackpadSwipe) -> Void = { _ in }
     func makeUIView(context: Context) -> GestureSurfaceView {
@@ -49,6 +50,7 @@ struct CanvasGestureView: UIViewRepresentable {
             onMosaicLift: onMosaicLift,
             onMosaicDrag: onMosaicDrag,
             onMosaicDrop: onMosaicDrop,
+            onDragStick: onDragStick,
             onPictureTap: onPictureTap,
             onMultiFingerSwipe: onMultiFingerSwipe
         )
@@ -79,6 +81,7 @@ struct CanvasGestureView: UIViewRepresentable {
             onMosaicLift: onMosaicLift,
             onMosaicDrag: onMosaicDrag,
             onMosaicDrop: onMosaicDrop,
+            onDragStick: onDragStick,
             onPictureTap: onPictureTap,
             onMultiFingerSwipe: onMultiFingerSwipe
         )

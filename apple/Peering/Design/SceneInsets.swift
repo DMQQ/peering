@@ -11,6 +11,7 @@ final class SceneInsets {
     private(set) var trailing: CGFloat = 0
     private(set) var bottom: CGFloat = 0
     private(set) var top: CGFloat = 0
+    private(set) var housingIsTrailing = false
     @ObservationIgnored private var refreshQueued = false
 
     private init() {}
@@ -24,6 +25,9 @@ final class SceneInsets {
             if trailing != insets.right { trailing = insets.right }
             if bottom != insets.bottom { bottom = insets.bottom }
             if top != insets.top { top = insets.top }
+            // Turned end for end, no size or inset changes: only the orientation says where the sensor housing went.
+            let isTrailing = DeviceScene.window?.effectiveGeometry.interfaceOrientation == .landscapeLeft
+            if housingIsTrailing != isTrailing { housingIsTrailing = isTrailing }
         }
     }
 }

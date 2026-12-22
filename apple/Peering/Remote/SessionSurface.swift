@@ -27,6 +27,7 @@ struct SessionSurface: View {
     @State var lastJoystickInput: MonotonicStamp?
     @State var isHoldDragging = false
     @State var macPointerMoves = 0
+    @State var dragStick: DragStick?
     @State var showsConnectingSequence = false
     @State var framesAtSequenceStart: Int?
     @State var restoreWallpaper: WallpaperStore.Prepared?
@@ -98,17 +99,10 @@ struct SessionSurface: View {
                 // Pure black, unlike the backdrop: letterbox bars at 0.04 showed a visible edge against the Mac's own black.
                 Color.black.ignoresSafeArea()
 
-                video
-                mosaicOverlay
-                clientCursor
-                carryingScrim
-                gestures
-                if isHoldDragging { holdDragPill }
-                // Above the gesture surface, which otherwise takes every tap meant for the window's buttons.
-                windowControls
+                pictureLayers
                 remoteNoticeLayer
                 streamPausedLayer
-                mosaicDismissButtons
+                zoomPillLayer
                 expandedStatusDim
                 sessionChrome(isLandscape: isLandscape, available: proxy.size)
                 remoteDock

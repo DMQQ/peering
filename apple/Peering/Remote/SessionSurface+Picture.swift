@@ -22,6 +22,7 @@ extension SessionSurface {
             pictureSize: model.capturePixelSize ?? .zero,
             zoom: effectiveZoom,
             pan: pan,
+            sideInsets: UIEdgeInsets(top: 0, left: pictureSideInsets?.leading ?? 0, bottom: 0, right: pictureSideInsets?.trailing ?? 0),
             onLayout: logPictureLayout,
             // While a transition is in flight the frozen layer has its own animated placement; at rest the two are equal, so the cross-fade lands without a jump.
             stillZoom: transition?.zoom ?? effectiveZoom,
@@ -43,6 +44,10 @@ extension SessionSurface {
             .task(id: PausedCardKey(isWaitingForPicture: model.phase == .ready && !model.isVideoStreaming, connection: model.activeSession.map(ObjectIdentifier.init))) {
                 streamLooksPaused = false
                 guard model.phase == .ready, !model.isVideoStreaming else { return }
+                #if DEBUG
+                // The pretend Mac never sends a picture, and the card would take every tap a UI test makes.
+                if AgentSeed.wantsFakeMac { return }
+                #endif
                 try? await Task.sleep(for: Self.pausedCardDelay)
                 guard !Task.isCancelled else { return }
                 streamLooksPaused = true
@@ -176,8 +181,8 @@ extension SessionSurface {
     var pictureScale: PictureScale {
         PictureScale(
             scalesToFill: scalesToFill,
-            // Portrait has no margin: the pill and dock sit above and below the middle, and an arrangement's canvas is a band across it.
-            inset: deviceIsLandscape ? ChromeMetrics.pictureInset : 0
+            // Portrait has no margin: the pill and dock sit above and below the middle, and an arrangement's canvas is a band across it. Between the landscape rails the canvas is already clear of them.
+            inset: deviceIsLandscape && pictureSideInsets == nil ? ChromeMetrics.pictureInset : 0
         )
     }
 

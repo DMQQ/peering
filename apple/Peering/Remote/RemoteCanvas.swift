@@ -21,6 +21,7 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         var onMosaicLift: (CGPoint) -> Void
         var onMosaicDrag: (CGPoint) -> Void
         var onMosaicDrop: () -> Void
+        var onDragStick: (CGPoint, CGPoint?) -> Void
         var onPictureTap: () -> Bool
         var onMultiFingerSwipe: (TrackpadSwipe) -> Void
     }
@@ -30,6 +31,8 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
     var interactionMode: InteractionMode = .control
 
     var isZoomed = false
+
+    var dragOrigin = CGPoint.zero
 
     var isMosaicShowing = false
 

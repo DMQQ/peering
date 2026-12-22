@@ -16,6 +16,7 @@ struct VideoLayerView: UIViewRepresentable {
     var pictureSize: CGSize = .zero
     var zoom: CGFloat = 1
     var pan: CGSize = .zero
+    var sideInsets = UIEdgeInsets.zero
     var onLayout: ((_ clip: CGRect, _ window: CGRect?) -> Void)?
 
     /// The still carries the transform the picture had before the change; the live layer takes the new one and fades in over it, so the same rectangle sharpens rather than jumps.
@@ -49,6 +50,7 @@ struct VideoLayerView: UIViewRepresentable {
 
     func updateUIView(_ view: VideoHostView, context: Context) {
         view.onLayout = onLayout
+        view.sideInsets = sideInsets
         // A turn of the phone changes the window under a view whose own bounds may not move, and the clip and the picture's frame are read from the window.
         view.setNeedsLayout()
         // Placement is a layer transform with implicit animation off: SwiftUI-applied offsets went through UIKit layout and got Core Animation's quarter-second implicit animation, so a pan trailed the finger.

@@ -14,6 +14,7 @@ enum ChromeRegion: Hashable {
     /// Reported as the whole row, unlike the wheel: a press slipping between two tabs should miss, not land on the Mac behind.
     case sessionTabs
     case dock
+    case zoomPill
     /// The landscape tools flyout's two button stacks and its wheel.
     case immersiveEscape
 }

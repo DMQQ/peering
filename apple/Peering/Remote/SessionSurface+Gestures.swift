@@ -9,7 +9,7 @@ extension SessionSurface {
     var gestures: some View {
         CanvasGestureView(
             onTouchDown: { point in
-                guard let normalized = normalized(point) else { return }
+                guard let normalized = clickTarget(point) else { return }
                 remoteCursor = normalized
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseDown(button: .left))
@@ -18,13 +18,13 @@ extension SessionSurface {
             onDragBegin: { beginHoldDrag() },
             onDragEnd: { endHoldDrag() },
             onTouchUp: { point in
-                guard let normalized = normalized(point) else { return }
+                guard let normalized = clickTarget(point) else { return }
                 remoteCursor = normalized
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseUp(button: .left))
             },
             onSecondaryClick: { point in
-                guard let normalized = normalized(point) else { return }
+                guard let normalized = clickTarget(point) else { return }
                 remoteCursor = normalized
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseDown(button: .right))
@@ -81,6 +81,7 @@ extension SessionSurface {
                 withAnimation(Motion.tap) { targetTile = index }
             },
             onMosaicDrop: { dropHeldTile() },
+            onDragStick: { moveDragStick(origin: $0, finger: $1) },
             onPictureTap: {
                 if statusBarExpanded { collapseStatusBar() }
                 // An open panel no longer swallows the tap: the picture stays usable under it, and the panel is closed by its handle.
@@ -168,7 +169,7 @@ extension SessionSurface {
 
     var blockedRegions: [CGRect] {
         // The panel's region is only real while a panel is open: its view reports once more while it fades out, after the region was cleared.
-        var regions = chromeFrames.filter { $0.key != .panel || openPanel != nil }.map(\.value)
+        var regions = canvasChromeFrames.filter { $0.key != .panel || openPanel != nil }.map(\.value)
         // A modal owns the whole screen: a tap on the pairing prompt must not reach the Mac.
         switch model.phase {
         case .connecting, .handshaking, .confirming:
@@ -182,7 +183,7 @@ extension SessionSurface {
     /// Lets a pan bring a desktop corner out from under the rails and notch. Measured from the reported chrome frames: computing it from the rail's nominal width missed the safe-area inset the rails sit inside (121 points, not 62). Only added to an axis that already overflows, or a drag shows the backdrop.
     var panMargin: CGSize {
         CanvasViewport.chromeMargin(
-            chromeFrames.filter { $0.key != .panel }.map(\.value),
+            canvasChromeFrames.filter { $0.key != .panel && $0.key != .zoomPill }.map(\.value),
             canvas: canvasSize,
             gap: ChromeMetrics.edgeInset * 2
         )

@@ -25,6 +25,9 @@ final class VideoHostView: UIView {
 
     let displayView = VideoDisplayView()
 
+    /// The room the picture leaves at each side of the window. Padding the SwiftUI view does nothing here: the picture is placed by the window's rectangle.
+    var sideInsets = UIEdgeInsets.zero
+
     /// Told the clip rectangle and the window's bounds after each layout, for the session log.
     var onLayout: ((_ clip: CGRect, _ window: CGRect?) -> Void)?
 
@@ -67,10 +70,11 @@ final class VideoHostView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         clipView.frame = window.map { convert($0.bounds, from: $0) } ?? bounds
-        let size = clipView.bounds.size
+        // The clip keeps the whole window, so a zoomed picture still runs under the rails.
+        let picture = clipView.bounds.inset(by: sideInsets)
         for container in [backdropContentView, stillContentView, contentView] {
-            container.bounds = CGRect(origin: .zero, size: size)
-            container.center = CGPoint(x: size.width / 2, y: size.height / 2)
+            container.bounds = CGRect(origin: .zero, size: picture.size)
+            container.center = CGPoint(x: picture.midX, y: picture.midY)
         }
         onLayout?(clipView.frame, window?.bounds)
     }

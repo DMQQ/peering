@@ -11,10 +11,11 @@ enum ChromeMetrics {
     static let railPadding: CGFloat = 4
     static let railSidePadding: CGFloat = 4
     static let edgeInset: CGFloat = 8
+    static let screenEdgeRailGap: CGFloat = 16
     static let bottomInset: CGFloat = 22
     static let panelGap: CGFloat = 8
-    /// The landscape side margin the picture keeps clear of the rails. Applied to the bounds the picture is laid out in, not the video alone, because every window rect is measured against the rectangle the pixels are drawn in.
-    static let pictureInset: CGFloat = 0.125
+    /// The side margin of a landscape picture with no rails to lay it out between. Applied to the bounds the picture is laid out in, not the video alone, because every window rect is measured against the rectangle the pixels are drawn in.
+    static let pictureInset: CGFloat = 0.07
     static let buttonGap: CGFloat = 2
     static let panelPadding: CGFloat = 5
     /// Taller than wide: square left the icon and caption fighting for height.
