@@ -9,6 +9,7 @@ struct PairingCodeEntry: View {
     let code: String
     let hostName: String
     @Binding var submitted: PairingSubmission?
+    let deadline: Date?
 
     @State private var enteredCode = ""
     @State private var isWrong = false
@@ -36,6 +37,8 @@ struct PairingCodeEntry: View {
                         Button("Done") { focused = false }
                     }
                 }
+
+            PairingCountdown(deadline: deadline)
 
             Button {
                 focused = false
@@ -132,7 +135,7 @@ struct PairingCodeEntry: View {
 #if DEBUG
 #Preview("Waiting for the six digits") {
     @Previewable @State var submitted: PairingSubmission?
-    PairingCodeEntry(code: "482931", hostName: PreviewMacs.studio.name, submitted: $submitted)
+    PairingCodeEntry(code: "482931", hostName: PreviewMacs.studio.name, submitted: $submitted, deadline: PairingCountdown.startingDeadline())
         .padding()
         .background(ColorPalette.backdrop)
         .previewEnvironment(.pairedMacsAway)

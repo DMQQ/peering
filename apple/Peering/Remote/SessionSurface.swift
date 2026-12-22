@@ -106,10 +106,6 @@ struct SessionSurface: View {
                 sessionChrome(isLandscape: isLandscape, available: proxy.size)
                 remoteDock
 
-                if case .confirming(let code) = model.phase {
-                    PairingPrompt(code: code, hostName: model.shownHostName ?? String(localized: "this Mac"))
-                }
-
                 // `isBeingPutBack`, not `isResumingAfterDrop`: a cold launch has no `hasBeenReady`, so the narrower flag showed this over the pill's own "Reconnecting…". See ``MacSession/isBeingPutBack``.
                 if showsConnectingSequence {
                     ConnectingSequence(reached: connectStage, hostName: model.shownHostName, wallpaper: restoreWallpaper, disconnect: endShownSession) { endSequence() }

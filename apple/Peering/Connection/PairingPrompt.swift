@@ -7,32 +7,21 @@ struct PairingPrompt: View {
     let code: String
     let hostName: String
     @State private var submitted: PairingSubmission?
-
-    /// A column of words reads best narrow: on a Mac's full display width the steps would stretch into lines nobody follows.
-    private static let contentWidth: CGFloat = 460
+    @State private var deadline: Date? = PairingCountdown.startingDeadline()
 
     var body: some View {
         ZStack {
             ColorPalette.backdrop.ignoresSafeArea()
             TopGlow()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    Text("Pair with “\(hostName)”")
-                        .font(DisplayFont.display(30))
-                        .tracking(-1)
-                        .fixedSize(horizontal: false, vertical: true)
-                    steps
-                }
-                .padding(.horizontal, 22)
-                .padding(.top, 48)
-                .padding(.bottom, 24)
-                .frame(maxWidth: Self.contentWidth, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) {
+            PairingLayout(currentStep: submitted == nil ? 2 : 3) {
+                Text("Pair with “\(hostName)”")
+                    .font(DisplayFont.display(30))
+                    .tracking(-1)
+                    .fixedSize(horizontal: false, vertical: true)
+            } steps: {
+                steps
+            } footer: {
                 Button("Cancel pairing") { model.confirmPairing(accepted: false) }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
@@ -42,6 +31,9 @@ struct PairingPrompt: View {
             }
         }
         .animation(Motion.settle, value: submitted == nil)
+        .onChange(of: submitted != nil) { _, entered in
+            if entered { deadline = PairingCountdown.deadlineAfterEntry(deadline) }
+        }
     }
 
     private var steps: some View {
@@ -51,14 +43,19 @@ struct PairingPrompt: View {
             }
             GuideStepRow(number: 2, state: submitted == nil ? .current : .done, title: String(localized: "Enter the code")) {
                 if submitted == nil {
-                    PairingCodeEntry(code: code, hostName: hostName, submitted: $submitted)
+                    PairingCodeEntry(code: code, hostName: hostName, submitted: $submitted, deadline: deadline)
                 } else {
                     Text("Code entered.").stepDetail()
                 }
             }
+            .id(2)
             GuideStepRow(number: 3, state: submitted == nil ? .pending : .current, title: approveTitle) {
-                if let submitted { PairingApproveDetail(kind: submitted, hostName: hostName) }
+                if let submitted {
+                    PairingApproveDetail(kind: submitted, hostName: hostName)
+                    PairingCountdown(deadline: deadline)
+                }
             }
+            .id(3)
             GuideStepRow(number: 4, state: .pending, title: String(localized: "Connected"), isLast: true) {
                 Text("Peering opens as soon as the Mac approves.").stepDetail()
             }

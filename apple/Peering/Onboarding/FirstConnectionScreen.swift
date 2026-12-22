@@ -13,6 +13,7 @@ struct FirstConnectionScreen: View {
     @Environment(SessionModel.self) var model
     @State var addressCopied = false
     @State private var submitted: PairingSubmission?
+    @State private var deadline: Date?
     @State var showsManualConnection = false
     @State var showsScanner = false
     @State private var scanNote: String?
@@ -40,33 +41,13 @@ struct FirstConnectionScreen: View {
             ColorPalette.backdrop.ignoresSafeArea()
             TopGlow()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(isConnected ? "Paired with “\(hostName)”" : "Connect your first Mac")
-                            .font(DisplayFont.display(32))
-                            .tracking(-1)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .contentTransition(.opacity)
-                        Text(isConnected
-                             ? (waitsForPicture ? "Waiting for the picture to arrive…" : "Opening your Mac…")
-                             : "Peering needs a small app running on your Mac. It takes a minute, and you only do it once.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .appearing(arrived, index: 0, reduceMotion: reduceMotion)
-                    steps
-                }
-                .padding(.horizontal, 22)
-                .padding(.top, 48)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 460, alignment: .leading)
-                .frame(maxWidth: .infinity)
+            PairingLayout(currentStep: currentStep) {
+                header.appearing(arrived, index: 0, reduceMotion: reduceMotion)
+            } steps: {
+                steps
+            } footer: {
+                footer
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { footer }
         }
         .preferredColorScheme(.dark)
         .animation(Motion.settle, value: model.phase)
@@ -78,11 +59,40 @@ struct FirstConnectionScreen: View {
         }
         .task(id: found.isEmpty) { await tick(found: !found.isEmpty) }
         .sensoryFeedback(.selection, trigger: ticked)
-        .onChange(of: model.phase) { _, phase in
-            if case .confirming = phase {} else { submitted = nil }
+        .onChange(of: model.phase, initial: true) { _, phase in
+            guard case .confirming = phase else { return (submitted, deadline) = (nil, nil) }
+            deadline = deadline ?? PairingCountdown.startingDeadline()
+        }
+        .onChange(of: submitted != nil) { _, entered in
+            if entered { deadline = PairingCountdown.deadlineAfterEntry(deadline) }
         }
         .sheet(isPresented: $showsManualConnection) { ManualConnectionSheet().formSheetBackground() }
         .sheet(isPresented: $showsScanner) { scanner }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(isConnected ? "Paired with “\(hostName)”" : "Connect your first Mac")
+                .font(DisplayFont.display(32))
+                .tracking(-1)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
+            Text(isConnected
+                 ? (waitsForPicture ? "Waiting for the picture to arrive…" : "Opening your Mac…")
+                 : "Peering needs a small app running on your Mac. It takes a minute, and you only do it once.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var currentStep: Int {
+        switch stage {
+        case .choosing: ticked >= 2 ? 3 : 1
+        case .connecting: 3
+        case .code: 4
+        case .approving, .connected: 5
+        }
     }
 
     // MARK: - Steps
@@ -97,18 +107,26 @@ struct FirstConnectionScreen: View {
                 }
             }
             .appearing(arrived, index: 1, reduceMotion: reduceMotion)
+            .id(1)
             GuideStepRow(number: 2, state: shownTicked >= 2 ? .done : .current, title: String(localized: "Open it, on the same Wi-Fi")) {
                 if shownTicked < 2 { Text("Keep the Mac awake and on the network this iPhone is on.").stepDetail() }
             }
             .appearing(arrived, index: 2, reduceMotion: reduceMotion)
+            .id(2)
             GuideStepRow(number: 3, state: chooseState, title: String(localized: "Choose your Mac")) { chooseContent }
                 .appearing(arrived, index: 3, reduceMotion: reduceMotion)
+            .id(3)
             GuideStepRow(number: 4, state: codeState, title: String(localized: "Enter the code")) { codeContent }
                 .appearing(arrived, index: 4, reduceMotion: reduceMotion)
+            .id(4)
             GuideStepRow(number: 5, state: approveState, title: approveTitle, isLast: true) {
-                if let submitted { PairingApproveDetail(kind: submitted, hostName: hostName) }
+                if let submitted {
+                    PairingApproveDetail(kind: submitted, hostName: hostName)
+                    PairingCountdown(deadline: deadline)
+                }
             }
             .appearing(arrived, index: 5, reduceMotion: reduceMotion)
+            .id(5)
         }
         .animation(reduceMotion ? nil : Motion.settle, value: ticked)
     }
@@ -185,7 +203,7 @@ struct FirstConnectionScreen: View {
     @ViewBuilder
     private var codeContent: some View {
         switch stage {
-        case .code(let code): PairingCodeEntry(code: code, hostName: hostName, submitted: $submitted)
+        case .code(let code): PairingCodeEntry(code: code, hostName: hostName, submitted: $submitted, deadline: deadline)
         case .approving, .connected: Text("Code entered.").stepDetail()
         case .choosing, .connecting: EmptyView()
         }
