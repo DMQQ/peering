@@ -45,6 +45,7 @@ struct SessionSurface: View {
 
     @State var openPanel: Panel?
     @State var openedTrackpadOnArrival = false
+    @State var isTrackpadDismissed = false
     @State var isDragLocked = false
     @State var showsKeyboardBar = false
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.

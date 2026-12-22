@@ -45,7 +45,9 @@ extension SessionSurface {
     var trackpadButton: some View {
         RailButton(icon: "rectangle.and.hand.point.up.left", label: String(localized: "Trackpad"), selected: openPanel == .trackpad) {
             withAnimation(Motion.settle) {
-                openPanel = openPanel == .trackpad && !keepsTrackpadUp ? nil : .trackpad
+                // Said before the panel changes: closing it is what would otherwise bring the trackpad straight back.
+                isTrackpadDismissed = openPanel == .trackpad
+                openPanel = isTrackpadDismissed ? nil : .trackpad
             }
         }
     }
