@@ -33,33 +33,22 @@ extension SessionSurface {
     }
 
     func sendJoystick(_ travel: CGSize) {
-        // The Mac's mouse may have been moved since, and the host would carry on from there: put it back where the phone has it.
-        if let lastPhoneMove, !lastPhoneMove.isWithin(seconds: 0.5) { model.send(.mouseMove(to: remoteCursor)) }
-        // The speed multiplies the travel here rather than at the joystick, so the drawn cursor
-        // and the Mac's pointer are advanced by the same amount. Scaling one and not the other
-        // is exactly the drift where the arrow on screen stops agreeing with the thing clicking.
+        // The speed multiplies the travel here rather than at the joystick, so every control advances the pointer by it once.
         let speed = CGFloat(model.pointerSpeed)
         let scaled = CGSize(width: travel.width * speed, height: travel.height * speed)
-        model.send(.joystickMove(dx: Double(scaled.width), dy: Double(scaled.height)))
-        // The joystick is the one control that moves the Mac's pointer without the client
-        // knowing where it went. Touch sends an absolute position, so the drawn cursor and the
-        // real one are the same fact; a joystick sends a delta and nothing comes back, because
-        // the protocol does not carry the pointer's position, `InputTransform` has the inverse
-        // for a host that reports it, and no host does. So the client advances its own copy by
-        // the same delta, in the same units.
-        // It is an estimate, and it drifts in exactly one case: the Mac's pointer stopping at a
-        // screen edge while the thumb keeps pushing. The next touch corrects it, because a touch
-        // is absolute.
+        // A position, not a delta: a delta leaves the Mac to decide where the pointer ends up, and its answer arrives late after a network stall.
+        guard model.capturePointSize.width > 0, model.capturePointSize.height > 0 else {
+            model.send(.joystickMove(dx: Double(scaled.width), dy: Double(scaled.height)))
+            return
+        }
         advanceClientCursor(by: scaled)
+        model.send(.mouseMove(to: remoteCursor))
     }
 
-    /// The Mac's watcher reports any pointer move it did not post itself, and while the joystick drives it a few of its own steps look like a hand. Applied, one pulls the drawn cursor to a position from mid-drag. The Mac sends the pointer's true position once the joystick has been still for 0.3 s, which is what lands after this window and corrects the estimate.
     func adoptHostPointer() {
-        let age = lastPhoneMove?.elapsedSeconds()
         guard HostPointerAdoption.adopts(
             isTouched: isHoldDragging || !pointerPadTouches.isEmpty,
-            sinceLastMove: age,
-            quiet: HostPointerAdoption.joystickQuiet
+            hasPlacedPointer: hasPlacedPointer
         ) else { return }
         remoteCursor = model.hostPointer.point
     }
@@ -67,7 +56,7 @@ extension SessionSurface {
     /// The pointer put somewhere by this phone, which from then on outranks the Mac's reports.
     func place(_ point: NormalizedPoint) {
         remoteCursor = point
-        lastPhoneMove = MonotonicStamp()
+        hasPlacedPointer = true
     }
 
     func advanceClientCursor(by travel: CGSize) {
@@ -79,15 +68,15 @@ extension SessionSurface {
     }
 
     func sendJoystickClick() {
-        // Joystick input is relative, so they can drift, physical mouse movement,
-        // edge-clamping, or a first tap before any movement. Sending the position
-        // here makes a joystick tap behave identically to a touch tap.
+        place(remoteCursor)
+        // The Mac's mouse may have moved since: the click goes where the phone draws the pointer.
         model.send(.mouseMove(to: remoteCursor))
         model.send(.mouseDown(button: .left))
         model.send(.mouseUp(button: .left))
     }
 
     func sendJoystickRightClick() {
+        place(remoteCursor)
         model.send(.mouseMove(to: remoteCursor))
         model.send(.mouseDown(button: .right))
         model.send(.mouseUp(button: .right))

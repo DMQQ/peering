@@ -25,13 +25,8 @@ struct RemoteDockView: View {
         // The typing bar floats over the pad: reaching the screen's edge keeps its inset from shrinking the pad.
         .ignoresSafeArea(.container, edges: model.showKeyboard ? .bottom : [])
         .background(ColorPalette.backdrop.ignoresSafeArea())
-        // A report lags the moves just sent, so adopting it mid-swipe snapped the pointer back. Only a move made on the Mac while the pad is idle is adopted.
         .onChange(of: model.hostPointer, initial: true) { _, reported in
-            guard HostPointerAdoption.adopts(
-                isTouched: !touch.points.isEmpty,
-                sinceLastMove: touch.lastMoveAt == .distantPast ? nil : Date.now.timeIntervalSince(touch.lastMoveAt),
-                quiet: HostPointerAdoption.trackpadQuiet
-            ) else { return }
+            guard HostPointerAdoption.adopts(isTouched: !touch.points.isEmpty, hasPlacedPointer: touch.hasPlacedPointer) else { return }
             engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)
         }
         .onDisappear {
@@ -162,7 +157,7 @@ struct RemoteDockView: View {
 
     private var padActions: RemoteDockPadActions {
         RemoteDockPadActions(
-            onMove: { touch.lastMoveAt = .now; run(engineBox.engine.move(dx: $0.width, dy: $0.height, padWidth: 1, padHeight: 1)) },
+            onMove: { run(engineBox.engine.move(dx: $0.width, dy: $0.height, padWidth: 1, padHeight: 1)) },
             onTap: { run(engineBox.engine.tap()) },
             onTwoFingerTap: { run(engineBox.engine.twoFingerTap()) },
             onScroll: { run(engineBox.engine.scroll(dx: $0.width, dy: $0.height)) },
@@ -177,7 +172,9 @@ struct RemoteDockView: View {
     private func run(_ events: [TrackpadEngine.Event]) {
         for event in events {
             switch event {
-            case .move(let x, let y): model.send(.mouseMove(to: NormalizedPoint(x: x, y: y)))
+            case .move(let x, let y):
+                touch.hasPlacedPointer = true
+                model.send(.mouseMove(to: NormalizedPoint(x: x, y: y)))
             case .press(let right): model.send(.mouseDown(button: right ? .right : .left))
             case .release(let right): model.send(.mouseUp(button: right ? .right : .left))
             case .scroll(let dx, let dy): model.send(.scroll(dx: dx, dy: dy))

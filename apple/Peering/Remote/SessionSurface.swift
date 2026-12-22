@@ -24,7 +24,7 @@ struct SessionSurface: View {
     @State var caretFollowedPoint: NormalizedPoint?
     @State var canvasSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
-    @State var lastPhoneMove: MonotonicStamp?
+    @State var hasPlacedPointer = false
     @State var isHoldDragging = false
     @State var dragStick: DragStick?
     @State var showsConnectingSequence = false
@@ -166,7 +166,7 @@ struct SessionSurface: View {
             }
         }
         .onChange(of: connectingTrigger, initial: true) { _, _ in updateConnectingSequence() }
-        .onChange(of: model.hostPointer) { _, reported in
+        .onChange(of: model.hostPointer, initial: true) { _, _ in
             adoptHostPointer()
         }
         // A zoom and pan belong to one picture. Not `initial: true`: the first picture has no previous zoom to invalidate.

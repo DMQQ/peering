@@ -1,11 +1,11 @@
 import PeeringKit
 import SwiftUI
 
-/// Where the fingers are on the pad, and when the pointer last moved. A class of its own so the dock's body does not read it: a view that did was rebuilt on every sample of a 120 Hz drag, and the pointer stuttered behind it.
+/// Where the fingers are on the pad, and whether this pad has moved the pointer. A class of its own so the dock's body does not read it: a view that did was rebuilt on every sample of a 120 Hz drag, and the pointer stuttered behind it.
 @Observable
 final class RemoteDockTouch {
     var points: [CGPoint] = []
-    @ObservationIgnored var lastMoveAt = Date.distantPast
+    @ObservationIgnored var hasPlacedPointer = false
 }
 
 /// The only reader of the finger's position, so a move redraws the dots and nothing else.

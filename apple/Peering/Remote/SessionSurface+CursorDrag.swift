@@ -8,11 +8,10 @@ extension SessionSurface {
         let travel = CanvasGeometry.normalizedTravel(of: delta, bounds: canvasSize, pixelSize: model.capturePixelSize, zoom: effectiveZoom)
         guard travel != .zero else { return }
         let speed = model.pointerSpeed
-        lastPhoneMove = MonotonicStamp()
-        remoteCursor = NormalizedPoint(
+        place(NormalizedPoint(
             x: min(max(remoteCursor.x + Double(travel.width) * speed, 0), 1),
             y: min(max(remoteCursor.y + Double(travel.height) * speed, 0), 1)
-        )
+        ))
         // An absolute position, not a joystick delta: the host posts a delta as a plain move, which would not drag what is held.
         model.send(.mouseMove(to: remoteCursor))
     }
