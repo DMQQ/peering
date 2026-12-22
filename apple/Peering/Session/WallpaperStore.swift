@@ -17,9 +17,7 @@ enum WallpaperStore {
             guard (try? Data(contentsOf: url)) != jpeg else { return }
             do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
             // Replaced, never dropped first: a reconnect on screen lost its background and mark while the new one was decoded.
-            Task { @MainActor in
-                if let ready = await loadPrepared(hostID: hostID) { prepared[hostID] = ready }
-            }
+            Task { _ = await loadPrepared(hostID: hostID) }
             if shareWithWidgets(jpeg, hostID: hostID) { reloadMacWidgets() }
         }
     }
@@ -70,23 +68,36 @@ enum WallpaperStore {
     @MainActor static func cached(hostID: String) -> Prepared? { prepared[hostID] }
 
     @MainActor static func prepareAhead(hostID: String) async {
-        guard prepared[hostID] == nil, let ready = await loadPrepared(hostID: hostID) else { return }
-        prepared[hostID] = ready
+        guard prepared[hostID] == nil else { return }
+        _ = await loadPrepared(hostID: hostID)
     }
 
     /// The wallpaper decoded, and a blurred copy made once. Off the main thread: decoding and a full-screen live blur on
     /// the tap that starts a connection made the connecting screen stutter in.
-    static func loadPrepared(hostID: String) async -> Prepared? {
+    /// Kept for ``cached(hostID:)``: one loader decoding only for itself left the screen that took over from it black while it decoded again.
+    @MainActor static func loadPrepared(hostID: String) async -> Prepared? {
         let url = fileURL(hostID: hostID)
-        return await Task.detached(priority: .userInitiated) { () -> Prepared? in
-            let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                  let sharp = CGImageSourceCreateImageAtIndex(source, 0, options),
-                  let blurred = blurredCopy(of: sharp)
-            else { return nil }
-            return Prepared(sharp: sharp, blurred: blurred)
-        }.value
+        let ready = await Task.detached(priority: .userInitiated) { decode(url) }.value
+        if let ready { prepared[hostID] = ready }
+        return ready
     }
+
+    private nonisolated static func decode(_ url: URL) -> Prepared? {
+        let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let sharp = CGImageSourceCreateImageAtIndex(source, 0, options),
+              let blurred = blurredCopy(of: sharp)
+        else { return nil }
+        return Prepared(sharp: sharp, blurred: blurred)
+    }
+
+    /// The last Mac's picture, decoded before a relaunch draws its first frame: loaded after it, the cover opened on black. Once a launch.
+    @MainActor static let atLaunch: Prepared? = {
+        guard UserDefaults.standard.bool(forKey: SessionModel.resumeKey), let hostID = LastMacStore().lastMac?.hostID else { return nil }
+        let ready = decode(fileURL(hostID: hostID))
+        if let ready { prepared[hostID] = ready }
+        return ready
+    }()
 
     /// A small decoded copy for a row's picture, off the main thread.
     static func thumbnail(hostID: String, maxPixels: Int = 240) async -> CGImage? {

@@ -44,7 +44,7 @@ struct ContentView: View {
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     /// Past this the cover gives way to the tabs even if the Mac has not answered, so a dead Mac cannot hold the app on a loading screen.
     private static let launchHoldCap: Duration = .seconds(12)
-    @State var launchPicture: WallpaperStore.Prepared?
+    @State var launchPicture = WallpaperStore.atLaunch
     @State var launchFailure: String?
     @State var launchConnected = false
     let launchStartedAt = MonotonicStamp()
@@ -147,7 +147,6 @@ struct ContentView: View {
         }
         .task {
             guard holdsLaunch else { return }
-            await loadLaunchPicture()
             // A cap, not the normal end: the cover leaves when the session is ready, or when a failure on it is dismissed.
             try? await Task.sleep(for: Self.launchHoldCap)
             guard launchFailure == nil else { return }

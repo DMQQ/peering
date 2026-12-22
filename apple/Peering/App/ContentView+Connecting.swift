@@ -50,15 +50,6 @@ extension ContentView {
         }
     }
 
-    func loadLaunchPicture() async {
-        guard let hostID = LastMacStore().lastMac?.hostID else { return }
-        if let cached = WallpaperStore.cached(hostID: hostID) {
-            launchPicture = cached
-            return
-        }
-        launchPicture = await WallpaperStore.loadPrepared(hostID: hostID)
-    }
-
     func beginConnecting() {
         guard !holdsLaunch else { return connectingLog.notice("connecting screen skipped: the launch cover is up") }
         guard !coversPairing else { return connectingLog.notice("connecting screen skipped: pairing guide covers it") }
