@@ -61,8 +61,10 @@ public enum CanvasViewport {
             let underfit = max(0, min(1, (1 - effectiveZoom) / underfitRange))
             return underfitTravel * underfit
         }
+        // A picture narrower than the screen stays in the middle: free to move sideways, a pinch slid a tall window off to one side.
+        let isNarrow = effectiveZoom > 1 && picture.width * effectiveZoom <= canvas.width
         return CGSize(
-            width: limit(picture.width, canvas.width, margin.width),
+            width: isNarrow ? 0 : limit(picture.width, canvas.width, margin.width),
             height: limit(picture.height, canvas.height, margin.height)
         )
     }

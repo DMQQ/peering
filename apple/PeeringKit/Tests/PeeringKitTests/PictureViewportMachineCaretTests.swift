@@ -64,4 +64,23 @@ struct PictureViewportMachineCaretTests {
     @Test func aKeystrokeDuringTheZoomInDoesNotStopItHalfway() throws {
         _ = try panAcross(typing: typedSteps, firstKeyAfter: 12)
     }
+
+    @Test func aWindowThatTurnsTallOnTheMacComesBackToTheMiddle() {
+        let wide = PictureViewportMachine.Scene(
+            canvas: CGSize(width: 800, height: 400), pixelSize: CGSize(width: 1600, height: 900),
+            baseScale: 1, topInset: 0, coverTop: nil, restingGap: nil, margin: .zero
+        )
+        var tall = wide
+        tall.pixelSize = CGSize(width: 900, height: 1600)
+        var machine = PictureViewportMachine(scene: wide)
+        machine.pinch(by: 2, around: CGPoint(x: 100, y: 200))
+        machine.endPinch()
+        var frames = 0
+        while machine.tick(by: frame), frames < 1200 { frames += 1 }
+        #expect(machine.drawn.pan.width > 0)
+
+        machine.update(tall)
+        while machine.tick(by: frame), frames < 2400 { frames += 1 }
+        #expect(machine.drawn.pan.width == 0)
+    }
 }

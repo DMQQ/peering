@@ -56,13 +56,14 @@ struct CanvasViewportTests {
         #expect(abs(limit.height - (slack + 150)) < 0.0001)
     }
 
-    @Test("A picture narrower than the canvas can still be dragged once zoomed in")
-    func narrowAxisMovesBeforeItOverflows() {
+    @Test("A picture narrower than the canvas stays in the middle until it overflows")
+    func narrowAxisStaysCentredUntilItOverflows() {
         let limit = CanvasViewport.panLimit(
             canvas: canvas, picture: fitted, effectiveZoom: 1.2, margin: .zero
         )
         #expect(fitted.width * 1.2 < canvas.width)
-        #expect(abs(limit.width - canvas.width * 0.5 * 0.4) < 0.0001)
+        #expect(limit.width == 0)
+        #expect(limit.height > 0)
     }
 
     @Test("By 1.5x a corner of the picture can be brought to the middle of the screen")

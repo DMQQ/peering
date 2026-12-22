@@ -24,9 +24,10 @@ extension PictureViewportMachine {
         isPinching = true
         let current = drawn
         let result = CanvasViewport.pinched(zoom: current.zoom, pan: current.pan, factor: factor, centre: centre, canvas: scene.canvas)
+        let pan = scene.centredIfNarrow(result.pan, zoom: result.zoom)
         zoomSpring.jump(to: Double(result.zoom))
-        acrossSpring.jump(to: Double(result.pan.width))
-        downSpring.jump(to: Double(result.pan.height + lift))
+        acrossSpring.jump(to: Double(pan.width))
+        downSpring.jump(to: Double(pan.height + lift))
     }
 
     public mutating func endPinch() {
@@ -38,7 +39,7 @@ extension PictureViewportMachine {
     public mutating func pan(by translation: CGSize) {
         takeOver()
         let moved = CGSize(width: user.pan.width + translation.width, height: user.pan.height + translation.height)
-        let end = isPinching ? moved : scene.clamped(moved, zoom: user.zoom)
+        let end = isPinching ? scene.centredIfNarrow(moved, zoom: user.zoom) : scene.clamped(moved, zoom: user.zoom)
         acrossSpring.jump(to: Double(end.width))
         downSpring.jump(to: Double(end.height))
     }

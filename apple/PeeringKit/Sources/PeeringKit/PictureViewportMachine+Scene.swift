@@ -42,6 +42,12 @@ extension PictureViewportMachine {
             )
         }
 
+        /// What holds even mid-pinch, when the rest of the range is left alone: a narrow picture does not slide sideways.
+        func centredIfNarrow(_ pan: CGSize, zoom: CGFloat) -> CGSize {
+            guard hasCanvas, baseScale * zoom > 1, panLimit(zoom: zoom).width == 0 else { return pan }
+            return CGSize(width: 0, height: pan.height)
+        }
+
         /// Before a canvas is measured nothing is known to be out of range.
         func clamped(_ pan: CGSize, zoom: CGFloat) -> CGSize {
             hasCanvas ? CanvasViewport.clamped(pan, to: panLimit(zoom: zoom)) : pan
