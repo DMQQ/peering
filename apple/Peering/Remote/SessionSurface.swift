@@ -50,6 +50,8 @@ struct SessionSurface: View {
     @State var keyboardBarTop: CGFloat = 0
     @State var keyboardBarHeight: CGFloat = 0
     @State var panAnimation: Task<Void, Never>?
+    /// Where the move running now is headed, nil when none is: a later placement joins it rather than cutting it off.
+    @State var viewportGoal: PictureViewport?
     @State var panFollowsKeyboard = false
     /// How far the picture is moved up for the open keyboard, given back when it closes.
     @State var keyboardLiftApplied: CGFloat = 0

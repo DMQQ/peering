@@ -192,8 +192,7 @@ extension SessionSurface {
     }
 
     func resetPicture() {
-        zoom = 1
-        pan = fittedRestPan
+        animateViewport(to: PictureViewport(zoom: 1, pan: CGSize(width: 0, height: -(coveredPictureLift(atZoom: 1) ?? 0))))
     }
 }
 
