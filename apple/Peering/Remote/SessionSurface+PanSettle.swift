@@ -25,16 +25,17 @@ extension SessionSurface {
         return top.flatMap { $0 > 0 ? $0 : nil }
     }
 
-    /// How far a picture fitted at `zoom` goes up to clear whatever covers the bottom of the screen, or nil when nothing does or it is zoomed in.
+    /// How far a picture fitted at the given zoom goes up to clear whatever covers the bottom of the screen, or nil when nothing does or it is zoomed in.
     func coveredPictureLift(atZoom requestedZoom: CGFloat? = nil) -> CGFloat? {
-        let effective = pictureBaseScale * (requestedZoom ?? zoom)
-        guard effective <= 1.01, let coverTop else { return nil }
-        return CanvasViewport.keyboardLift(
+        PictureRest.fittedLift(zoom: requestedZoom ?? zoom, coverTop: coverTop, scene: restScene)
+    }
+
+    private var restScene: PictureRest.Scene {
+        PictureRest.Scene(
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
-            effectiveZoom: effective,
+            baseScale: pictureBaseScale,
             topInset: SceneInsets.shared.top,
-            visibleBottom: coverTop,
             restingGap: coveringPanelTop == nil ? nil : Self.pictureRestGap
         )
     }
@@ -55,28 +56,11 @@ extension SessionSurface {
         // Following the caret places the picture itself, and puts it back when the keyboard closes.
         guard caretFollow == nil, !isPinchingPicture else { return }
         let heading = viewportGoal ?? PictureViewport(zoom: zoom, pan: pan)
-        guard pictureBaseScale * heading.zoom > 1.01 else {
-            keyboardLiftApplied = 0
-            let end = CGSize(width: heading.pan.width, height: -(coveredPictureLift(atZoom: heading.zoom) ?? 0))
-            moveToRest(PictureViewport(zoom: heading.zoom, pan: end))
-            return
-        }
-        let unliftedY = heading.pan.height + keyboardLiftApplied
-        guard let coverTop else {
-            guard keyboardLiftApplied > 0 else { return }
-            keyboardLiftApplied = 0
-            moveToRest(PictureViewport(zoom: heading.zoom, pan: clampedPan(CGSize(width: heading.pan.width, height: unliftedY))))
-            return
-        }
-        let lift = CanvasViewport.zoomedKeyboardLift(
-            canvas: canvasSize,
-            pixelSize: model.capturePixelSize,
-            effectiveZoom: pictureBaseScale * heading.zoom,
-            panY: unliftedY,
-            visibleBottom: coverTop
-        )
-        keyboardLiftApplied = lift
-        moveToRest(PictureViewport(zoom: heading.zoom, pan: CGSize(width: heading.pan.width, height: unliftedY - lift)))
+        guard let rest = PictureRest.place(
+            heading: heading, zoomedLift: keyboardLiftApplied, coverTop: coverTop, scene: restScene, clamp: clampedPan
+        ) else { return }
+        keyboardLiftApplied = rest.zoomedLift
+        moveToRest(rest.viewport)
     }
 
     /// A move in progress is steered to the new end; otherwise only the pan moves, and the video layer animates it itself (see ``VideoLayerView/panFollowsKeyboard``).
