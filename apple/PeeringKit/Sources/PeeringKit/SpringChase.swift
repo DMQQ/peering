@@ -20,6 +20,12 @@ public struct SpringChase: Equatable, Sendable {
         velocity = (velocity - omega * push * seconds) * decay
     }
 
+    /// Sets the value outright and stops: a finger or a hard reset takes the value over from the spring.
+    public mutating func jump(to newValue: Double) {
+        value = newValue
+        velocity = 0
+    }
+
     /// Close enough to `target`, and slow enough, that a jump to it the eye cannot see.
     public func hasSettled(at target: Double, within tolerance: Double) -> Bool {
         abs(value - target) < tolerance && abs(velocity) < tolerance * 10
