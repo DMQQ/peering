@@ -41,8 +41,11 @@ final class VirtualDisplay {
     let displayID: CGDirectDisplayID
 
 /// Portrait first regardless of start orientation; setOrientation(landscape:) switches between exactly these two pixel sizes.
-    private let portraitPixelSize: CGSize
-    private let landscapePixelSize: CGSize
+    let portraitPixelSize: CGSize
+    let landscapePixelSize: CGSize
+
+    /// How many steps smaller than made, for the phone's size slider. See `setTextStep(_:)`.
+    var textStep = 0
 
 /// So a repeated report of the same orientation is not a second mode switch.
     private(set) var isLandscape: Bool
@@ -118,7 +121,13 @@ final class VirtualDisplay {
 // The mode is the whole size (see hiDPI above); 60 Hz because a phone cannot show more. The starting mode comes first and is forced again below.
         let portraitMode = modeFactory.init(width: portraitWidth, height: portraitHeight, refreshRate: 60)
         let landscapeMode = modeFactory.init(width: portraitHeight, height: portraitWidth, refreshRate: 60)
-        settings.put(modes: startLandscape ? [landscapeMode, portraitMode] : [portraitMode, landscapeMode])
+        let smaller = (1...VirtualDisplayTextSizes.stepCount).flatMap { step in
+            [portrait, landscape].map { full in
+                let size = VirtualDisplayTextSizes.size(of: full, step: step)
+                return modeFactory.init(width: UInt32(size.width), height: UInt32(size.height), refreshRate: 60)
+            }
+        }
+        settings.put(modes: ((startLandscape ? [landscapeMode, portraitMode] : [portraitMode, landscapeMode]) + smaller) as NSArray)
 
         let proxy = unsafeBitCast(displayObject, to: DisplayReading.self)
         let applied = proxy.apply(settings: settingsObject)
@@ -197,7 +206,7 @@ final class VirtualDisplay {
     func setOrientation(landscape: Bool) -> Bool {
         guard landscape != isLandscape else { return true }
         guard display != nil else { return false }
-        guard Self.applyMode(displayID, size: landscape ? landscapePixelSize : portraitPixelSize) else {
+        guard Self.applyMode(displayID, size: modeSize(landscape: landscape)) else {
             return false
         }
         isLandscape = landscape
@@ -212,12 +221,12 @@ final class VirtualDisplay {
     @discardableResult
     func restoreCurrentMode() -> Bool {
         guard display != nil else { return false }
-        let size = isLandscape ? landscapePixelSize : portraitPixelSize
+        let size = modeSize(landscape: isLandscape)
         return Self.wait(timeout: 1) { Self.applyMode(displayID, size: size) }
     }
 
 /// Public API on purpose: the one step of rotation with a documented entry point.
-    private static func applyMode(_ displayID: CGDirectDisplayID, size: CGSize) -> Bool {
+    static func applyMode(_ displayID: CGDirectDisplayID, size: CGSize) -> Bool {
         guard let modes = CGDisplayCopyAllDisplayModes(displayID, nil) as? [CGDisplayMode],
               let target = modes.first(where: {
                   $0.pixelWidth == Int(size.width) && $0.pixelHeight == Int(size.height)

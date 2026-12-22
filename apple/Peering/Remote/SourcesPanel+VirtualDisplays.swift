@@ -55,7 +55,8 @@ extension SourcesPanel {
             name: "",
             width: VirtualDisplaySizePreset.portraitWidth,
             height: VirtualDisplaySizePreset.portraitHeight,
-            startLandscape: true
+            // Shaped as the phone is held, so it fills the screen it was made for.
+            startLandscape: DeviceScene.isLandscape
         ))
         Task {
             try? await Task.sleep(for: Self.virtualDisplayPendingTimeout)

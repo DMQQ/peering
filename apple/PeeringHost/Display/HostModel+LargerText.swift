@@ -1,18 +1,24 @@
 import CoreGraphics
 import Foundation
+import PeeringKit
 import RemoteCore
 
 extension HostModel {
-    /// The streamed physical display's count of larger modes; 0 for a virtual one, which is already sized for the phone.
+    /// How far the phone's slider can go on the streamed display.
     func screenScaleSteps() -> Int {
         guard let id = scaledDisplay() else { return 0 }
-        return largerText.stepCount(of: id)
+        return virtualDisplayInstance(for: id) == nil ? largerText.stepCount(of: id) : VirtualDisplayTextSizes.stepCount
     }
 
-    /// Only a physical display: one this host made is already sized for the phone.
+    /// A display this host made is drawn larger by its own smaller modes; a physical one by the system's.
     func updateLargerText() {
         let display = connectedClients.isEmpty ? nil : scaledDisplay()
-        guard largerText.update(display: display), let source = capturingSource else { return }
+        let made = display.flatMap { virtualDisplayInstance(for: $0) }
+        var changed = largerText.update(display: made == nil ? display : nil)
+        for other in managedVirtualDisplays where other.setTextStep(other === made ? largerText.level : 0) {
+            changed = true
+        }
+        guard changed, let source = capturingSource else { return }
         if let display { fitStreamedWindows(onto: display, source: source) }
         // A mode switch is invisible to the display-added/removed notification, so the stream re-reads its size here.
         applyCaptureSource(source)
@@ -35,7 +41,7 @@ extension HostModel {
             }
             scaledDisplayChoice = (source, display)
         }
-        return virtualDisplayInstance(for: display) == nil ? display : nil
+        return display
     }
 
     private static func display(holding windowID: UInt32) -> CGDirectDisplayID? {
