@@ -138,7 +138,7 @@ extension SourcesPanel {
 
     /// The picture is drawn at its own shape inside a box that bounds it: filling a 16:10 box cropped a tall window to its middle stripe.
     func previewTile(
-        _ descriptor: CaptureSourceDescriptor, fallbackIcon: String, height: CGFloat? = nil
+        _ descriptor: CaptureSourceDescriptor, fallbackIcon: String, height: CGFloat? = nil, appIcon: Data? = nil
     ) -> some View {
         let placed = placement(of: descriptor)
         let shape = Self.tileShape(for: descriptor)
@@ -198,7 +198,7 @@ extension SourcesPanel {
                 }
 
                 // No wider than the picture it names: a tall window's title ran the cell's full width with the picture at one end. See ``captionWidth(shape:)``.
-                caption(descriptor, isLive: placed.isLive)
+                caption(descriptor, isLive: placed.isLive, appIcon: appIcon)
                     .frame(maxWidth: pictureWidth ?? captionWidth(shape: shape), alignment: .leading)
             }
             .frame(width: pictureWidth)

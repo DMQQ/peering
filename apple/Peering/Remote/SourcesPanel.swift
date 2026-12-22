@@ -98,7 +98,6 @@ struct SourcesPanel: View {
                     // Virtual displays first: below the screens they were easy to miss.
                     if !buildingMosaic { virtualDisplaysSection }
                     screensSection(catalog.displays)
-                    applicationChips
                     windowCloud
                     if !buildingMosaic { installedGrid }
                 } else {

@@ -46,21 +46,29 @@ extension SourcesPanel {
     func caption(
         _ descriptor: CaptureSourceDescriptor,
         isLive: Bool,
-        alignment: HorizontalAlignment = .leading
+        alignment: HorizontalAlignment = .leading,
+        appIcon: Data? = nil
     ) -> some View {
+        HStack(spacing: 6) {
+            if let appIcon { ApplicationIcon(data: appIcon, fallback: "app", size: 26, showsTile: false) }
+            captionText(descriptor, isLive: isLive, alignment: alignment)
+        }
+        .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
+    }
+
+    private func captionText(_ descriptor: CaptureSourceDescriptor, isLive: Bool, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 1) {
             Text(descriptor.title)
-                .font(.system(size: 10, weight: isLive ? .semibold : .regular))
+                .font(.system(size: 12, weight: isLive ? .semibold : .medium))
                 .foregroundStyle(isLive ? ColorPalette.accent : ColorPalette.ink)
                 .lineLimit(1)
             if let subtitle = descriptor.subtitle {
                 Text(subtitle)
-                    .font(.system(size: 9))
+                    .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         }
-        .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
     }
 
     /// The box is the cell wide and `tileAspect` tall, so a narrower picture is drawn narrower and its name must be told by how much.
