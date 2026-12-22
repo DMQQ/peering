@@ -68,11 +68,13 @@ extension SettingsTab {
                 }
             }
 
+#if DEBUG
             Controls.divider
 
             actionRow(String(localized: "Show introduction again"), systemImage: "rectangle.stack", trailing: "chevron.right") {
                 hasSeenWelcome = false
             }
+#endif
 
             Controls.divider
 
