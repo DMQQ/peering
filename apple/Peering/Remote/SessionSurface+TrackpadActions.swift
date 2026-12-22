@@ -63,6 +63,11 @@ extension SessionSurface {
             && model.phase == .ready
     }
 
+    /// Whether a sheet keeps a Mac text field from raising the keyboard. Not the trackpad: it is up all the time in portrait, and tapping a field with it is how typing starts.
+    func coversTyping(_ panel: Panel?) -> Bool {
+        panel != nil && panel != .trackpad
+    }
+
     /// Whatever closed the last sheet or the keyboard comes back to the trackpad.
     func returnToTrackpad() {
         guard trackpadIsDue else { return }
