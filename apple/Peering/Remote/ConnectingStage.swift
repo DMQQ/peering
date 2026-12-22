@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Mac's blurred wallpaper over the whole screen with a drawn Mac in the middle, its screen showing the wallpaper sharp and `mark` over it. Nothing is drawn for a Mac that has never sent a wallpaper.
+/// The Mac's blurred wallpaper over the whole screen with a drawn Mac in the middle, its screen showing the wallpaper sharp and `mark` over it. A Mac that has never sent one gets the mark alone, where the drawn Mac would be.
 struct ConnectingStage<Mark: View>: View {
     let wallpaper: WallpaperStore.Prepared?
     var screenDim = 0.25
@@ -52,6 +52,10 @@ struct ConnectingStage<Mark: View>: View {
                 }
             }
             .transition(.opacity)
+        } else {
+            GeometryReader { proxy in
+                mark().position(x: proxy.size.width * (verticalSizeClass == .compact ? 0.25 : 0.5), y: proxy.size.height / 2)
+            }
         }
     }
 }

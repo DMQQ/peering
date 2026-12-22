@@ -15,7 +15,6 @@ struct ConnectingSequence: View {
     var disconnect: (() -> Void)?
     let finished: () -> Void
 
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var isFinishing = false
     /// A brief light across the Mac's screen the moment the session is up.
     @State private var flash = 0.0
@@ -42,14 +41,7 @@ struct ConnectingSequence: View {
             ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash,
                             bottomReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textBottom,
                             topReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textTop) {
-                screenMark(loaderSize: 44)
-            }
-            // A Mac with no picture of itself has the mark where the drawn Mac would be: the middle, or the left half sideways.
-            if wallpaper == nil {
-                HStack(spacing: 0) {
-                    screenMark(loaderSize: nil).frame(maxWidth: .infinity)
-                    if verticalSizeClass == .compact { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-                }
+                screenMark
             }
             LinkStageText(
                 title: hostName ?? String(localized: "Your Mac"),
@@ -72,11 +64,11 @@ struct ConnectingSequence: View {
     }
 
     @ViewBuilder
-    private func screenMark(loaderSize: CGFloat?) -> some View {
+    private var screenMark: some View {
         if notice?.isFailure == true, !isFinishing {
             ConnectingFailureMark()
         } else {
-            ConnectProgressMark(stage: reached, isComplete: isFinishing, diameter: (loaderSize ?? 34) + 14)
+            ConnectProgressMark(stage: reached, isComplete: isFinishing, diameter: 58)
         }
     }
 

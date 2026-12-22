@@ -34,7 +34,7 @@ struct ReconnectingCard: View {
                 LinkStageText(
                     title: title,
                     detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
-                    isBesideStage: wallpaper != nil
+                    isBesideStage: true
                 ) {
                     ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
                 } buttons: {

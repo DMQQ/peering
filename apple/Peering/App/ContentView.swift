@@ -126,7 +126,7 @@ struct ContentView: View {
                     isConnected: connectingDidSucceed,
                     onDismiss: dismissConnecting,
                     onCancel: cancelConnecting,
-                    stage: model.phase == .handshaking || model.phase == .ready ? 1 : 0,
+                    stage: connectingStep,
                     lastPicture: connectingPicture
                 )
                 .opacity(connectingIsFading ? 0 : 1)

@@ -11,9 +11,17 @@ struct ConnectProgressMark: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// How far the steps have got, 0 to 1, creeping while a step is pending. Sets the arc's length.
-    @State private var reached = 0.0
+    @State private var reached: Double
     @State private var closed: CGFloat = 0
     @State private var checkDrawn: CGFloat = 0
+
+    /// Starts at its step's length: the screen rebuilds the mark when the wallpaper arrives, and from nothing the arc visibly jumped back.
+    init(stage: Int, isComplete: Bool, diameter: CGFloat = 56) {
+        self.stage = stage
+        self.isComplete = isComplete
+        self.diameter = diameter
+        _reached = State(initialValue: ConnectProgress.fraction(stage: stage, secondsInStage: 0))
+    }
 
     private var lineWidth: CGFloat { max(2.5, diameter * 0.055) }
 
@@ -46,7 +54,7 @@ struct ConnectProgressMark: View {
         .frame(width: diameter, height: diameter)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isComplete)
         .task(id: stage) { await follow(stage: stage) }
-        .onChange(of: isComplete) { _, complete in
+        .onChange(of: isComplete, initial: true) { _, complete in
             guard complete else { return }
             close()
         }

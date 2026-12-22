@@ -52,6 +52,9 @@ extension SessionSurface {
                 disconnect: endShownSession,
                 wallpaper: model.currentHostID.flatMap(WallpaperStore.cached(hostID:))
             )
+            .task(id: model.currentHostID) {
+                if let hostID = model.currentHostID { await WallpaperStore.prepareAhead(hostID: hostID) }
+            }
         }
     }
 

@@ -16,9 +16,9 @@ enum WallpaperStore {
             // A Mac sends its wallpaper on every connection. An unchanged one keeps its prepared copy: dropping it left the next connecting screen on black until the picture was decoded again.
             guard (try? Data(contentsOf: url)) != jpeg else { return }
             do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
+            // Replaced, never dropped first: a reconnect on screen lost its background and mark while the new one was decoded.
             Task { @MainActor in
-                prepared[hostID] = nil
-                await prepareAhead(hostID: hostID)
+                if let ready = await loadPrepared(hostID: hostID) { prepared[hostID] = ready }
             }
             if shareWithWidgets(jpeg, hostID: hostID) { reloadMacWidgets() }
         }

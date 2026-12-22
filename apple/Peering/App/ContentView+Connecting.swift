@@ -22,7 +22,7 @@ extension ContentView {
                 model.disconnect()
                 withAnimation(Motion.settle) { holdsLaunch = false }
             },
-            stage: model.phase == .handshaking || model.phase == .ready ? 1 : 0,
+            stage: connectingStep,
             lastPicture: launchPicture
         )
         .transition(.opacity)
@@ -41,6 +41,15 @@ extension ContentView {
         withAnimation(Self.connectingFade) { holdsLaunch = false }
     }
 
+    /// The step a connecting screen is on. Ready is still waiting for the first picture.
+    var connectingStep: Int {
+        switch model.phase {
+        case .handshaking: 1
+        case .ready: 2
+        default: 0
+        }
+    }
+
     func loadLaunchPicture() async {
         guard let hostID = LastMacStore().lastMac?.hostID else { return }
         if let cached = WallpaperStore.cached(hostID: hostID) {
@@ -56,7 +65,8 @@ extension ContentView {
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return connectingLog.notice("connecting screen skipped: session is being put back") }
         connectingLog.notice("connecting screen shown, phase \(String(describing: model.phase), privacy: .public)")
-        connectingPicture = model.currentHostID.flatMap(WallpaperStore.cached(hostID:))
+        // Already up means a dial passing between two states: keep the picture rather than blink to black.
+        connectingPicture = model.currentHostID.flatMap(WallpaperStore.cached(hostID:)) ?? (showsConnecting ? connectingPicture : nil)
         if connectingPicture == nil { loadConnectingPicture(hostID: model.currentHostID) }
 
         connectingDismissTask?.cancel()
