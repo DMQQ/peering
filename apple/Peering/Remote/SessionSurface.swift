@@ -24,14 +24,12 @@ struct SessionSurface: View {
     @State var caretFollowedPoint: NormalizedPoint?
     @State var canvasSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
-    @State var lastJoystickInput: MonotonicStamp?
+    @State var lastPhoneMove: MonotonicStamp?
     @State var isHoldDragging = false
-    @State var macPointerMoves = 0
     @State var dragStick: DragStick?
     @State var showsConnectingSequence = false
     @State var framesAtSequenceStart: Int?
     @State var restoreWallpaper: WallpaperStore.Prepared?
-    @State var showsMacPointerHint = false
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
     @AppStorage(PreferenceKeys.showsPingInPill) var showsPingInPill = false
     @AppStorage(PreferenceKeys.showsVideoStatsInPill) var showsVideoStatsInPill = false

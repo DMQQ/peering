@@ -10,7 +10,7 @@ extension SessionSurface {
         CanvasGestureView(
             onTouchDown: { point in
                 guard let normalized = clickTarget(point) else { return }
-                remoteCursor = normalized
+                place(normalized)
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseDown(button: .left))
             },
@@ -19,20 +19,20 @@ extension SessionSurface {
             onDragEnd: { endHoldDrag() },
             onTouchUp: { point in
                 guard let normalized = clickTarget(point) else { return }
-                remoteCursor = normalized
+                place(normalized)
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseUp(button: .left))
             },
             onSecondaryClick: { point in
                 guard let normalized = clickTarget(point) else { return }
-                remoteCursor = normalized
+                place(normalized)
                 model.send(.mouseMove(to: normalized))
                 model.send(.mouseDown(button: .right))
                 model.send(.mouseUp(button: .right))
             },
             onHover: { point in
                 guard let normalized = normalized(point) else { return }
-                remoteCursor = normalized
+                place(normalized)
                 model.send(.mouseMove(to: normalized))
             },
             onScroll: { translation in

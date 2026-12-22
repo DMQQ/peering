@@ -4,8 +4,6 @@ import SwiftUI
 import UIKit
 import os
 
-private let adoptionLog = Logger(subsystem: "pl.dmq.peering", category: "pointer-adoption")
-
 extension SessionSurface {
     func sendScroll(dy: Double) {
         model.send(.scroll(dx: 0, dy: dy))
@@ -35,7 +33,8 @@ extension SessionSurface {
     }
 
     func sendJoystick(_ travel: CGSize) {
-        lastJoystickInput = MonotonicStamp()
+        // The Mac's mouse may have been moved since, and the host would carry on from there: put it back where the phone has it.
+        if let lastPhoneMove, !lastPhoneMove.isWithin(seconds: 0.5) { model.send(.mouseMove(to: remoteCursor)) }
         // The speed multiplies the travel here rather than at the joystick, so the drawn cursor
         // and the Mac's pointer are advanced by the same amount. Scaling one and not the other
         // is exactly the drift where the arrow on screen stops agreeing with the thing clicking.
@@ -56,20 +55,19 @@ extension SessionSurface {
 
     /// The Mac's watcher reports any pointer move it did not post itself, and while the joystick drives it a few of its own steps look like a hand. Applied, one pulls the drawn cursor to a position from mid-drag. The Mac sends the pointer's true position once the joystick has been still for 0.3 s, which is what lands after this window and corrects the estimate.
     func adoptHostPointer() {
-        let age = lastJoystickInput?.elapsedSeconds()
+        let age = lastPhoneMove?.elapsedSeconds()
         guard HostPointerAdoption.adopts(
             isTouched: isHoldDragging || !pointerPadTouches.isEmpty,
             sinceLastMove: age,
             quiet: HostPointerAdoption.joystickQuiet
         ) else { return }
-        let reported = model.hostPointer.point
-        let jump = hypot(reported.x - remoteCursor.x, reported.y - remoteCursor.y)
-        if jump > 0.02, let age, age < 1 {
-            adoptionLog.debug("adopted a report \(jump, format: .fixed(precision: 3)) of the picture away, last move \(age, format: .fixed(precision: 2)) s ago")
-        }
-        remoteCursor = reported
-        // The settled position the Mac sends after the joystick stops is the phone's own move, not a hand on the Mac.
-        if lastJoystickInput?.isWithin(seconds: 0.8) != true { macPointerMoves += 1 }
+        remoteCursor = model.hostPointer.point
+    }
+
+    /// The pointer put somewhere by this phone, which from then on outranks the Mac's reports.
+    func place(_ point: NormalizedPoint) {
+        remoteCursor = point
+        lastPhoneMove = MonotonicStamp()
     }
 
     func advanceClientCursor(by travel: CGSize) {
@@ -77,7 +75,7 @@ extension SessionSurface {
         guard points.width > 0, points.height > 0 else { return }
         let nx = min(max(Double(CGFloat(remoteCursor.x) + travel.width / points.width), 0), 1)
         let ny = min(max(Double(CGFloat(remoteCursor.y) + travel.height / points.height), 0), 1)
-        remoteCursor = NormalizedPoint(x: nx, y: ny)
+        place(NormalizedPoint(x: nx, y: ny))
     }
 
     func sendJoystickClick() {

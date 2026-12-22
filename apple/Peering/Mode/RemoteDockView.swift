@@ -29,7 +29,7 @@ struct RemoteDockView: View {
         .onChange(of: model.hostPointer, initial: true) { _, reported in
             guard HostPointerAdoption.adopts(
                 isTouched: !touch.points.isEmpty,
-                sinceLastMove: Date.now.timeIntervalSince(touch.lastMoveAt),
+                sinceLastMove: touch.lastMoveAt == .distantPast ? nil : Date.now.timeIntervalSince(touch.lastMoveAt),
                 quiet: HostPointerAdoption.trackpadQuiet
             ) else { return }
             engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)

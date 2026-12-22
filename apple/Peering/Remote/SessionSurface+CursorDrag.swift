@@ -8,7 +8,7 @@ extension SessionSurface {
         let travel = CanvasGeometry.normalizedTravel(of: delta, bounds: canvasSize, pixelSize: model.capturePixelSize, zoom: effectiveZoom)
         guard travel != .zero else { return }
         let speed = model.pointerSpeed
-        lastJoystickInput = MonotonicStamp()
+        lastPhoneMove = MonotonicStamp()
         remoteCursor = NormalizedPoint(
             x: min(max(remoteCursor.x + Double(travel.width) * speed, 0), 1),
             y: min(max(remoteCursor.y + Double(travel.height) * speed, 0), 1)

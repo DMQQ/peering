@@ -147,9 +147,6 @@ extension SessionSurface {
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.9), radius: 0, x: 1.5, y: 1.5)
                     .frame(width: 32, height: 32, alignment: .topLeading)
-                    .overlay(alignment: .bottomTrailing) {
-                        if showsMacPointerHint { macPointerHint.offset(x: 44, y: 14).transition(.opacity) }
-                    }
                     // The symbol's tip is drawn about 3 pt in from its top-left corner (measured at this size and weight), so without this the arrow pointed below and right of the Mac's pointer.
                     .position(x: point.x + 16 - 3, y: point.y + 16 - 2.75)
                     .allowsHitTesting(false)
@@ -157,25 +154,6 @@ extension SessionSurface {
             }
         }
         .ignoresSafeArea()
-        .task(id: macPointerMoves) {
-            guard macPointerMoves > 0 else { return }
-            withAnimation(Motion.tap) { showsMacPointerHint = true }
-            try? await Task.sleep(for: .seconds(1.5))
-            guard !Task.isCancelled else { return }
-            withAnimation(Motion.tap) { showsMacPointerHint = false }
-        }
-    }
-
-    /// Says the pointer is moving under a hand on the Mac, so a cursor that moves by itself is not mistaken for the phone.
-    private var macPointerHint: some View {
-        Label("Mac", systemImage: "laptopcomputer")
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.9))
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(.black.opacity(0.55)))
-            .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 1))
-            .fixedSize()
     }
 
     var pictureScale: PictureScale {

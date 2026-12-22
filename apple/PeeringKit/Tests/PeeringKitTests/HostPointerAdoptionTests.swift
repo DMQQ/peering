@@ -29,4 +29,9 @@ struct HostPointerAdoptionTests {
     @Test func joystickQuietPeriodIsBelowTheHostsSettleDelayOfThreeTenths() {
         #expect(HostPointerAdoption.joystickQuiet < 0.3)
     }
+
+    @Test func reportLongAfterThePhonesLastMoveIsAHandOnTheMacAndDoesNotTakeThePointer() {
+        #expect(!HostPointerAdoption.adopts(isTouched: false, sinceLastMove: 1.5, quiet: HostPointerAdoption.joystickQuiet))
+        #expect(!HostPointerAdoption.adopts(isTouched: false, sinceLastMove: 60, quiet: HostPointerAdoption.trackpadQuiet))
+    }
 }
