@@ -46,7 +46,9 @@ extension SessionSurface {
             onPress: { pointerPadRipple = RemoteDockRipple(point: $0, start: .now) },
             onSwipe: { swipe in
                 for command in swipe.commands(spaces: model.catalog?.spaceInfo) { model.send(command) }
-            }
+            },
+            onZoom: { zoomPicture(by: $0, around: canvasCentre) },
+            onZoomEnd: { finishPictureZoom() }
         )
     }
 

@@ -14,6 +14,9 @@ struct RemoteDockPadActions {
     /// A tap, where it landed: the ripple answers taps only, not the start of a drag.
     var onPress: (CGPoint) -> Void
     var onSwipe: (TrackpadSwipe) -> Void
+    /// A pinch as the scale since the last report. Nil where there is no picture to zoom: the pad then does not listen for a pinch at all, so two fingers there only scroll.
+    var onZoom: ((CGFloat) -> Void)?
+    var onZoomEnd: (() -> Void)?
 }
 
 /// A trackpad surface: one finger moves, a tap clicks, two fingers scroll or right-click, a hold then a move drags.
@@ -43,6 +46,9 @@ struct RemoteDockPad: UIViewRepresentable {
         pan.require(toFail: hold)
         tap.require(toFail: twoTap)
         for recognizer in [hold, pan, scroll, swipe, tap, twoTap] { view.addGestureRecognizer(recognizer) }
+        if actions.onZoom != nil {
+            view.addGestureRecognizer(UIPinchGestureRecognizer(target: coordinator, action: #selector(Coordinator.pinched(_:))))
+        }
         return view
     }
 
@@ -133,6 +139,20 @@ struct RemoteDockPad: UIViewRepresentable {
             let travel = intended(recognizer.translation(in: recognizer.view), in: recognizer.view)
             guard let swipe = TrackpadSwipe(dx: travel.x, dy: travel.y) else { return }
             actions.onSwipe(swipe)
+        }
+
+        @objc func pinched(_ recognizer: UIPinchGestureRecognizer) {
+            showFingers(of: recognizer)
+            switch recognizer.state {
+            case .changed:
+                let scale = recognizer.scale
+                recognizer.scale = 1
+                if let applied = CanvasGestureRouting.pinchScale(for: .changed, scale: scale) { actions.onZoom?(applied) }
+            case .ended, .cancelled, .failed:
+                actions.onZoomEnd?()
+            default:
+                break
+            }
         }
 
         @objc func twoTapped() { actions.onTwoFingerTap() }
