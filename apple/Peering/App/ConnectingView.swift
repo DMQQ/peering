@@ -19,10 +19,7 @@ struct ConnectingView: View {
     var body: some View {
         ZStack {
             ColorPalette.backdrop.ignoresSafeArea()
-            ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName, wallpaper: lastPicture, notice: notice) {}
-        }
-        .overlay(alignment: .bottom) {
-            if failure == nil { ConnectingDisconnectButton(action: onCancel) }
+            ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName, wallpaper: lastPicture, notice: notice, disconnect: onCancel) {}
         }
     }
 

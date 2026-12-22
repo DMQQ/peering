@@ -10,6 +10,8 @@ struct ConnectingStage<Mark: View>: View {
     var topReserve: CGFloat = 0
     @ViewBuilder var mark: () -> Mark
 
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
     /// The room the loaders keep above and below the Mac for their text. Both loaders use these, so the frame stays put when one replaces the other.
     static var textTop: CGFloat { 150 }
     static var textBottom: CGFloat { 200 }
@@ -32,8 +34,12 @@ struct ConnectingStage<Mark: View>: View {
                 GeometryReader { proxy in
                     // The display inside the site's MacBook frame, sized to the screen's width with room for the bezel and base.
                     // Always centred: the room the text needs above and below only limits how big the Mac may be, so it never moves between loaders.
+                    // A sideways phone has no room above and below for the text, which goes beside the Mac instead: the reserves left it a few points tall.
+                    let isShort = verticalSizeClass == .compact
                     let halfRoom = max(min(proxy.size.height / 2 - topReserve, proxy.size.height / 2 - bottomReserve), 0)
-                    let height = min(proxy.size.width * 0.84 / MacStageMetrics.aspect, halfRoom * 2 / 1.12)
+                    let height = isShort
+                        ? min(proxy.size.width * 0.44 / MacStageMetrics.aspect, proxy.size.height * 0.72 / 1.12)
+                        : min(proxy.size.width * 0.84 / MacStageMetrics.aspect, halfRoom * 2 / 1.12)
                     MacDrawing(displayHeight: height) {
                         Image(decorative: wallpaper.sharp, scale: 1)
                             .resizable()
@@ -42,10 +48,20 @@ struct ConnectingStage<Mark: View>: View {
                             .overlay(Color.white.opacity(flash))
                             .overlay { mark() }
                     }
-                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                    .position(x: proxy.size.width * (isShort ? 0.25 : 0.5), y: proxy.size.height / 2)
                 }
             }
             .transition(.opacity)
+        }
+    }
+}
+
+extension View {
+    /// Takes the right half on a sideways phone, where ``ConnectingStage`` draws the Mac in the left one.
+    func besideStage(_ isBeside: Bool) -> some View {
+        HStack(spacing: 0) {
+            if isBeside { Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity) }
+            frame(maxWidth: .infinity)
         }
     }
 }

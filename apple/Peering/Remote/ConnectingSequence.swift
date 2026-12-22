@@ -1,3 +1,4 @@
+import PeeringKit
 import SwiftUI
 import UIKit
 
@@ -10,8 +11,11 @@ struct ConnectingSequence: View {
     var wallpaper: WallpaperStore.Prepared?
     /// A failure or a slow attempt, told on the same stage rather than on a screen of its own.
     var notice: ConnectingNotice?
+    /// Nil leaves the screen without a way out, as a failed attempt's own Dismiss is one.
+    var disconnect: (() -> Void)?
     let finished: () -> Void
 
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var isFinishing = false
     /// A brief light across the Mac's screen the moment the session is up.
     @State private var flash = 0.0
@@ -19,13 +23,17 @@ struct ConnectingSequence: View {
     /// From the moment the session is up until the live picture takes over.
     static let longestFinish: TimeInterval = 0.85
 
-    private static var captions: [String] {
-        [String(localized: "Reaching your Mac"), String(localized: "Securing the connection"), String(localized: "Connected")]
+    private var steps: some View {
+        let checklist = ConnectChecklist(reached: isFinishing ? 3 : reached)
+        return StepChecklist(rows: checklist.rows.map { StepChecklist.Row(title: title($0.step), state: $0.state) }, capacity: 3)
     }
 
-    private var caption: String {
-        if isFinishing { return String(localized: "Connected") }
-        return reached == 0 ? String(localized: "Reaching your Mac") : String(localized: "Securing the connection")
+    private func title(_ step: ConnectChecklist.Step) -> String {
+        switch step {
+        case .reachMac: String(localized: "Reaching your Mac")
+        case .secure: String(localized: "Securing the connection")
+        case .picture: String(localized: "Resuming the picture")
+        }
     }
 
     var body: some View {
@@ -36,54 +44,31 @@ struct ConnectingSequence: View {
                             topReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textTop) {
                 screenMark(loaderSize: 44)
             }
-            // The name and the one line under it ride above the Mac, where they are read first; a failure or a slow attempt keeps the bottom, next to its button.
-            if wallpaper != nil {
-                VStack(spacing: 8) {
-                    heading
-                    if notice == nil { captionRow }
-                    Spacer()
-                    if let notice { noticeBlock(notice) }
+            // A Mac with no picture of itself has the mark where the drawn Mac would be: the middle, or the left half sideways.
+            if wallpaper == nil {
+                HStack(spacing: 0) {
+                    screenMark(loaderSize: nil).frame(maxWidth: .infinity)
+                    if verticalSizeClass == .compact { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                 }
-                .padding(.horizontal, 32)
-                .padding(.top, 64)
-                .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
-                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
-            } else {
-                VStack(spacing: 8) {
-                    Spacer()
-                    screenMark(loaderSize: nil).padding(.bottom, 10)
-                    heading
-                    if let notice { noticeBlock(notice) } else { captionRow }
+            }
+            LinkStageText(
+                title: hostName ?? String(localized: "Your Mac"),
+                detail: notice.flatMap { $0.isFailure ? nil : $0.text } ?? " ",
+                isBesideStage: true
+            ) {
+                if let notice, notice.isFailure { failureCard(notice) } else { steps }
+            } buttons: {
+                if let disconnect, notice?.isFailure != true {
+                    Button(action: disconnect) { DisconnectLabel() }
+                        .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+                        .opacity(isFinishing ? 0 : 1)
                 }
-                .padding(.horizontal, 32)
-                .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
-                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             }
         }
         .animation(.easeInOut(duration: 0.3), value: reached)
         .animation(.easeOut(duration: 0.3), value: isFinishing)
         .animation(Motion.settle, value: notice)
-        .accessibilityElement(children: .combine)
         .task(id: reached) { await finishIfArrived() }
-    }
-
-    private var heading: some View {
-        Text(hostName ?? String(localized: "Your Mac"))
-            .font(DisplayFont.display(28))
-            .foregroundStyle(.white)
-            .lineLimit(1)
-    }
-
-    private var captionRow: some View {
-        // Every caption laid out hidden, so the row keeps the widest one's size and a new step fades in place.
-        ZStack {
-            ForEach(Self.captions, id: \.self) { Text($0).hidden() }
-            Text(caption)
-                .id(caption)
-                .transition(.opacity)
-        }
-        .font(.footnote.weight(.medium))
-        .foregroundStyle(.white.opacity(0.85))
     }
 
     @ViewBuilder
@@ -93,28 +78,6 @@ struct ConnectingSequence: View {
         } else {
             ConnectProgressMark(stage: reached, isComplete: isFinishing, diameter: (loaderSize ?? 34) + 14)
         }
-    }
-
-    private func noticeBlock(_ notice: ConnectingNotice) -> some View {
-        VStack(spacing: 16) {
-            if notice.isFailure {
-                failureCard(notice)
-            } else {
-                Text(notice.text)
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.9))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !notice.actionTitle.isEmpty {
-                    Button(notice.actionTitle, action: notice.action)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .buttonStyle(RailButtonStyle(scale: 0.98))
-                }
-            }
-        }
-        .padding(.top, 6)
-        .transition(.opacity)
     }
 
     /// Glass over any wallpaper, the reason in plain type beside a small mark, and a quiet way out: the message is the content, so the button is not the loudest thing on the screen.

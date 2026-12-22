@@ -31,50 +31,25 @@ struct ReconnectingCard: View {
                     wallpaper: wallpaper, screenDim: 0.3,
                     bottomReserve: ConnectingStage<EmptyView>.textBottom, topReserve: ConnectingStage<EmptyView>.textTop
                 ) { ConnectProgressMark(stage: reached.markStage, isComplete: reached == .recovered, diameter: 58) }
-                VStack(spacing: 0) {
-                    Text(title)
-                        .font(DisplayFont.display(28))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.top, 64)
-                        .contentTransition(.opacity)
-                        .animation(.easeInOut(duration: 0.3), value: title)
-                    // Under the name, where it is read first; a fixed two-line slot so nothing below it moves when the wording changes.
-                    Text(offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail))
-                        .font(.footnote)
-                        .foregroundStyle(.white.opacity(0.75))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2, reservesSpace: true)
-                        .contentTransition(.opacity)
-                        .padding(.top, 8)
-                    Spacer(minLength: 0)
-                    details(offersRetry: offersRetry)
-                        .frame(height: ConnectingStage<EmptyView>.textBottom - ConnectingStage<EmptyView>.bottomInset)
-                        .padding(.bottom, ConnectingStage<EmptyView>.bottomInset)
+                LinkStageText(
+                    title: title,
+                    detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
+                    isBesideStage: wallpaper != nil
+                ) {
+                    ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
+                } buttons: {
+                    buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
                 }
-                .padding(.horizontal, 28)
-                .shadow(color: .black.opacity(0.45), radius: 10, y: 2)
             }
             .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
     }
 
-    /// A fixed block: the steps start at the same place however many there are, and the buttons rest on the bottom edge, so nothing above them shifts when the stage changes.
-    private func details(offersRetry: Bool) -> some View {
-        VStack(spacing: 10) {
-            ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
-                .frame(maxWidth: 340)
-            Spacer(minLength: 0)
-            buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
-        }
-    }
-
     private func buttons(offersRetry: Bool) -> some View {
         HStack(spacing: 10) {
             Button(action: disconnect) {
-                DisconnectLabel(systemImage: "xmark")
+                DisconnectLabel()
             }
             .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
             if offersRetry {
@@ -90,7 +65,6 @@ struct ReconnectingCard: View {
                 .transition(.opacity)
             }
         }
-        .frame(maxWidth: 340)
     }
 
     private var title: String {

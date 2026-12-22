@@ -1,7 +1,7 @@
 import PeeringKit
 import SwiftUI
 
-/// An arc that circles a laptop while the connection works, longer as each step is reached. When the session is up the arc gives way to a ring that closes in the state blue and a check drawn inside it.
+/// An arc that circles a laptop while the connection works, longer as each step is reached. When the session is up the arc gives way to a ring that closes in the state blue, fills, and has a check drawn on it.
 ///
 /// Circling, not filling: a ring that fills to a creeping fraction reads as a stalled one whenever the cover leaves before the last step (a first pairing hands over to its code at about half). An arc that is still moving never claims to be anywhere in particular.
 struct ConnectProgressMark: View {
@@ -25,6 +25,11 @@ struct ConnectProgressMark: View {
             Circle().stroke(.white.opacity(0.16), lineWidth: lineWidth)
             waiting
                 .opacity(isComplete ? 0 : 1)
+            // Fills as the ring closes, so success is one solid blue mark.
+            Circle()
+                .fill(ColorPalette.accent)
+                .scaleEffect(0.5 + 0.5 * closed)
+                .opacity(closed)
             Circle()
                 .trim(from: 0, to: closed)
                 .stroke(ColorPalette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
