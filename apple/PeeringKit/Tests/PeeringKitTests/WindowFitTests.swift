@@ -23,4 +23,27 @@ struct WindowFitTests {
     func aFittingWindowIsLeftAlone() {
         #expect(WindowFit.fitted(CGRect(x: 100, y: 100, width: 500, height: 300), into: display) == nil)
     }
+
+    @Test("a window taller than the display is shortened to it and placed at its top")
+    func aTooTallWindowIsShortened() {
+        let window = CGRect(x: 100, y: 200, width: 400, height: 900)
+        #expect(WindowFit.fitted(window, into: display) == CGRect(x: 100, y: 38, width: 400, height: 562))
+    }
+
+    @Test("a window off the left or top edge is brought in, keeping its size")
+    func aWindowOffTheLeadingEdgesComesIn() {
+        let window = CGRect(x: -80, y: -20, width: 300, height: 200)
+        #expect(WindowFit.fitted(window, into: display) == CGRect(x: 0, y: 38, width: 300, height: 200))
+    }
+
+    @Test("a window exactly the display's size and place already fits")
+    func aWindowTheSizeOfTheDisplayFits() {
+        #expect(WindowFit.fitted(display, into: display) == nil)
+    }
+
+    @Test("a window off the right edge moves left rather than shrinking")
+    func aWindowOffTheRightMovesLeft() {
+        let window = CGRect(x: 800, y: 100, width: 400, height: 200)
+        #expect(WindowFit.fitted(window, into: display) == CGRect(x: 560, y: 100, width: 400, height: 200))
+    }
 }
