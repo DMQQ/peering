@@ -19,6 +19,14 @@ struct CanvasGeometryTests {
         #expect(abs(actual.x - x) < 1e-9 && abs(actual.y - y) < 1e-9, "got (\(actual.x), \(actual.y)), wanted (\(x), \(y))", sourceLocation: sourceLocation)
     }
 
+    @Test("a zoom from the trackpad holds the pointer's spot still, and stays on screen when the pointer is off it")
+    func zoomAnchor() {
+        let pointer = NormalizedPoint(x: 0.75, y: 0.5)
+        #expect(CanvasGeometry.zoomAnchor(pointer: pointer, bounds: canvas, pixelSize: mac, zoom: 1, pan: .zero) == CGPoint(x: 300, y: 400))
+        #expect(CanvasGeometry.zoomAnchor(pointer: pointer, bounds: canvas, pixelSize: mac, zoom: 3, pan: CGSize(width: 400, height: 0)) == CGPoint(x: 400, y: 400))
+        #expect(CanvasGeometry.zoomAnchor(pointer: pointer, bounds: .zero, pixelSize: nil, zoom: 1, pan: .zero) == .zero)
+    }
+
     @Test("a finger's travel is the same share of the picture wherever it starts, at any zoom")
     func travel() {
         let fitted = CanvasGeometry.normalizedTravel(of: CGSize(width: 100, height: 25), bounds: canvas, pixelSize: mac, zoom: 1)

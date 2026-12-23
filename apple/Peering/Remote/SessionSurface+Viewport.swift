@@ -64,8 +64,10 @@ extension SessionSurface {
         logPictureState("pinch ended")
     }
 
-    /// The pad sits over the picture rather than on it, so a pinch there has no point of the picture under it and zooms about the middle.
-    var canvasCentre: CGPoint { CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2) }
+    /// The pad sits over the picture rather than on it, so a pinch there zooms about the Mac's pointer.
+    var pointerZoomAnchor: CGPoint {
+        CanvasGeometry.zoomAnchor(pointer: remoteCursor, bounds: canvasSize, pixelSize: model.capturePixelSize, zoom: effectiveZoom, pan: pan)
+    }
 
     /// The Reset zoom tile: back to the fit, above whatever covers the bottom.
     func resetPicture() {

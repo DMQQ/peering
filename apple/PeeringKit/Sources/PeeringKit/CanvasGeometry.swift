@@ -136,4 +136,12 @@ public enum CanvasGeometry {
             )
         )
     }
+
+    /// Where a pinch with no point of the picture under it zooms about: the pointer as drawn, held on the canvas, or the middle before there is a canvas.
+    public static func zoomAnchor(pointer: NormalizedPoint, bounds: CGSize, pixelSize: CGSize?, zoom: CGFloat, pan: CGSize) -> CGPoint {
+        guard let drawn = point(normalized: pointer, bounds: bounds, pixelSize: pixelSize, zoom: zoom, pan: pan) else {
+            return CGPoint(x: bounds.width / 2, y: bounds.height / 2)
+        }
+        return CGPoint(x: min(max(drawn.x, 0), bounds.width), y: min(max(drawn.y, 0), bounds.height))
+    }
 }

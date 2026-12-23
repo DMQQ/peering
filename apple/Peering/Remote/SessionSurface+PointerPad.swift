@@ -47,7 +47,7 @@ extension SessionSurface {
             onSwipe: { swipe in
                 for command in swipe.commands(spaces: model.catalog?.spaceInfo) { model.send(command) }
             },
-            onZoom: { zoomPicture(by: $0, around: canvasCentre) },
+            onZoom: { zoomPicture(by: $0, around: pointerZoomAnchor) },
             onZoomEnd: { finishPictureZoom() }
         )
     }
