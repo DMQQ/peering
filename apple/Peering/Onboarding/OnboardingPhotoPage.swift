@@ -38,7 +38,9 @@ struct OnboardingPhotoPage: View {
                 .pageLag(isOn: moves)
                 .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36, style: .continuous))
         }
+        .overlay { OnboardingChips(chips: step.chips, isShown: isCurrent, moves: moves) }
         .pageTurn(isOn: moves)
+        // The tiles say again what the words below already do.
         .accessibilityHidden(true)
     }
 
