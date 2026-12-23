@@ -25,6 +25,14 @@ struct OnboardingFlow: View {
                 tour.transition(.opacity.combined(with: .move(edge: .trailing)))
             case .paywall:
                 PaywallView(reason: .trial, onDismiss: finish)
+#if DEBUG
+                    // A phone from before the paywall owes nothing, so this is the way out without buying.
+                    .overlay(alignment: .topTrailing) {
+                        Button { finish() } label: { Text(verbatim: "Skip (debug)") }
+                            .buttonStyle(.bordered)
+                            .padding(12)
+                    }
+#endif
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -89,12 +97,16 @@ struct OnboardingFlow: View {
             withAnimation(Motion.arrive) { page = index + 1 }
             return
         }
+#if DEBUG
+        move(to: .paywall)
+#else
         // Not yet known counts as owing: the paywall lets a subscriber through as soon as the store answers.
         if store.requiresPurchase || store.access == .unknown {
             move(to: .paywall)
         } else {
             finish()
         }
+#endif
     }
 
     private func finish() {
