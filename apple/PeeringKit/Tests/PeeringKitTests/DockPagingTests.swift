@@ -1,17 +1,20 @@
+import PeeringKit
 import Testing
 
-@testable import PeeringKit
-
-@Suite("Grouping the dock")
+@Suite("Dock paging")
 struct DockPagingTests {
-    @Test("excluded items leave, and a group with nothing left is gone")
-    func excludedItemsAndEmptyGroups() {
-        let groups = DockPaging.groups(of: [[1, 2], [3, 4], [5]], excluding: [3, 4])
-        #expect(groups == [[1, 2], [5]])
+    @Test("Pages are evenly filled and keep their order")
+    func pagesAreBalanced() {
+        #expect(DockPaging.pages(of: Array(1...16), size: 6) == [Array(1...6), Array(7...11), Array(12...16)])
     }
 
-    @Test("groups keep their order and are never merged")
-    func groupsStayApart() {
-        #expect(DockPaging.groups(of: [[1, 2, 3], [4, 5], [6]]) == [[1, 2, 3], [4, 5], [6]])
+    @Test("One control past a full page is not left alone on the next")
+    func noOrphan() {
+        #expect(DockPaging.pages(of: Array(1...7), size: 6).map(\.count) == [4, 3])
+    }
+
+    @Test("Nothing to show is no pages")
+    func empty() {
+        #expect(DockPaging.pages(of: [Int](), size: 6).isEmpty)
     }
 }

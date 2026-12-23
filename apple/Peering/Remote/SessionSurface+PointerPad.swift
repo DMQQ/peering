@@ -30,7 +30,7 @@ extension SessionSurface {
             onMove: movePointer(byPadFraction:),
             onTap: sendJoystickClick,
             onTwoFingerTap: sendJoystickRightClick,
-            onScroll: { model.send(.scroll(dx: $0.width * ScrollNotch.pixelsPerPoint, dy: $0.height * ScrollNotch.pixelsPerPoint)) },
+            onScroll: scrollFromPad,
             onDragBegin: {
                 guard !isDragLocked else { return }
                 isPointerPadDragging = true
@@ -50,6 +50,15 @@ extension SessionSurface {
             onZoom: { zoomPicture(by: $0, around: pointerZoomAnchor) },
             onZoomEnd: { finishPictureZoom() }
         )
+    }
+
+    /// As two fingers on the picture do: they move a zoomed picture, and scroll the Mac when it is fitted.
+    private func scrollFromPad(_ travel: CGSize) {
+        if effectiveZoom > 1.01 {
+            movePicture { $0.pan(by: travel) }
+        } else {
+            model.send(.scroll(dx: travel.width * ScrollNotch.pixelsPerPoint, dy: travel.height * ScrollNotch.pixelsPerPoint))
+        }
     }
 
     /// One scale for both axes, taken from the pad's width: a pad is wider than it is tall, so scaling each axis by its own length made a point of upward travel worth three of sideways.

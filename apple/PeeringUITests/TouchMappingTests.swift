@@ -105,6 +105,28 @@ final class TouchMappingTests: XCTestCase {
         }
     }
 
+    /// Sideways the picture sits between the rails, off the screen's middle, and a tap still lands under the finger. The insets are
+    /// an iPhone 17 Pro's with the camera on the left: 62 of safe area, a 54 wide rail and its gaps.
+    @MainActor
+    func testSidewaysTapsLandUnderTheFinger() throws {
+        let app = launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { await MainActor.run { XCUIDevice.shared.orientation = .portrait } }
+        let window = app.windows.firstMatch
+        _ = app.buttons["Paste"].waitForNonExistence(timeout: 5)
+        let screen = window.frame.size
+        let leading: CGFloat = 62 + 8 + 54 + 8
+        let trailing: CGFloat = 8 + 54 + 16
+        let picture = CGSize(width: screen.height * mac.width / mac.height, height: screen.height)
+        let left = leading + (screen.width - leading - trailing - picture.width) / 2
+
+        for point in [CGPoint(x: screen.width * 0.5, y: screen.height * 0.5), CGPoint(x: screen.width * 0.35, y: screen.height * 0.4), CGPoint(x: screen.width * 0.7, y: screen.height * 0.6)] {
+            let sent = try sentSpot(tapping: point, in: app)
+            XCTAssertEqual(sent.x, (point.x - left) / picture.width, accuracy: 0.02, "x for a tap at \(point)")
+            XCTAssertEqual(sent.y, point.y / picture.height, accuracy: 0.02, "y for a tap at \(point)")
+        }
+    }
+
     /// A real pinch, which the app zooms about the fingers' centre: the screen's centre still sends the Mac's, and a tap off centre now reaches a spot nearer the centre than it did unzoomed.
     @MainActor
     func testAPinchZoomBringsOffCentreTapsTowardTheCentre() throws {

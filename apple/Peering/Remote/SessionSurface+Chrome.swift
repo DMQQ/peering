@@ -132,19 +132,27 @@ extension SessionSurface {
                 if !model.showKeyboard {
                     // A ZStack rather than a Group: Group has no container of its own to animate.
                     ZStack(alignment: .bottomLeading) {
-                        if !model.isShowingMosaic {
+                        if showsPortraitWheel {
                             ScrollWheelView(
-                                onNotch: wheelNotch(_:),
+                                onNotch: { wheelNotch($0); stickClicks += 1 },
                                 label: wheelLabel
                             )
                                 .reportChromeFrame(.wheel, into: $chromeFrames)
                                 .transition(.scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
                         }
                     }
-                    .animation(Motion.settle, value: model.isShowingMosaic)
+                    .animation(Motion.settle, value: showsPortraitWheel)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                     .padding(.leading, ChromeMetrics.edgeInset)
-                    .padding(.bottom, dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap)
+                    .padding(.bottom, portraitWheelInset)
+                }
+
+                // Under the dock, so another icon can still be held, and over the picture, so a tap there only closes the card.
+                if dockWindowsApp != nil {
+                    Color.black.opacity(0.001)
+                        .ignoresSafeArea()
+                        .onTapGesture { dockWindowsApp = nil }
+                        .accessibilityHidden(true)
                 }
 
                 VStack(spacing: 0) {
@@ -158,6 +166,9 @@ extension SessionSurface {
                     if !model.showKeyboard {
                         // Partly into the home indicator's band, which holds nothing else.
                         portraitTray(available)
+                            .overlay(alignment: .top) {
+                                dockWindowsCard.alignmentGuide(.top) { $0[.bottom] + 10 }
+                            }
                             .padding(.bottom, -12)
                             .tourAnchor(.screenDock)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -167,7 +178,7 @@ extension SessionSurface {
             // Everything that could follow the keyboard hides while it is up: laid out above it, the dock came back in that raised spot and dropped down from the top.
             .ignoresSafeArea(.keyboard, edges: .bottom)
             // The wheel goes with the keyboard, and a removed view leaves its region behind.
-            .chromeFramePresence(.wheel, into: $chromeFrames, when: !model.showKeyboard && !model.isShowingMosaic)
+            .chromeFramePresence(.wheel, into: $chromeFrames, when: !model.showKeyboard && showsPortraitWheel)
             .chromeFramePresence(.sessionTabs, into: $chromeFrames, when: hasSeveralMacs)
         }
     }

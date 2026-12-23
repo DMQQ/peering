@@ -20,11 +20,15 @@ struct SessionSurface: View {
     @State var picture = PictureViewportMachine()
     @State var pictureClock = PictureClock()
     @State var caretFollowedPoint: NormalizedPoint?
-    @State var canvasSize: CGSize = .zero
+    @State var windowSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
     @State var hasPlacedPointer = false
     @State var isHoldDragging = false
     @State var dragStick: DragStick?
+    @State var stickClicks = 0
+    @State var dockWindowsApp: String?
+    @State var dockWindowsAnchorX: CGFloat = 0
+    @State var stickButtonsHeld: Set<MouseButton> = []
     @State var showsConnectingSequence = false
     @State var framesAtSequenceStart: Int?
     @State var restoreWallpaper: WallpaperStore.Prepared?

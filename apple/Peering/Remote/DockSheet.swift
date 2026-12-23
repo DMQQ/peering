@@ -1,11 +1,19 @@
-import RemoteCore
 import SwiftUI
-import UIKit
 
 struct DockSheet: Identifiable {
     let id: String
-    let controls: [DockControl]
-    let edits: [QuickAction]
-    var applicationName: String? = nil
+    var items: [DockItem] = []
     var apps: [DockApp] = []
+}
+
+enum DockItem: Identifiable {
+    case control(DockControl)
+    case action(QuickAction)
+
+    var id: String {
+        switch self {
+        case .control(let control): control.id
+        case .action(let action): "action-\(action.id)"
+        }
+    }
 }

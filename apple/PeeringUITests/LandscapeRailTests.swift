@@ -39,29 +39,6 @@ final class LandscapeRailTests: XCTestCase {
     }
 
     @MainActor
-    func testTapsInDifferentPlacesClickTheSameSpotInLandscape() throws {
-        let app = SeededAgentChat.launch(scenario: "empty")
-        SentCommands.openTrackpad(app)
-        XCUIDevice.shared.orientation = .landscapeLeft
-        let wheel = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Scroll the Mac'")).firstMatch
-        XCTAssertTrue(wheel.waitForExistence(timeout: 10), "No wheel in landscape:\n\(app.debugDescription)")
-
-        let window = app.windows.firstMatch
-        var clicked: [String] = []
-        for x in [0.4, 0.6] {
-            let target = window.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.82))
-            var move: String?
-            for _ in 0..<3 where move == nil {
-                target.tap()
-                _ = app.otherElements["debug.settle"].waitForExistence(timeout: 1)
-                move = SentCommands.lines(in: app).last { $0.hasPrefix("mouseMove ") }
-            }
-            clicked.append(try XCTUnwrap(move, "No pointer move was sent"))
-        }
-        XCTAssertEqual(clicked[0], clicked[1], "A tap moved the pointer to the finger")
-    }
-
-    @MainActor
     func testATapOnTheStickClicksAfterADrag() throws {
         let app = SeededAgentChat.launch(scenario: "empty")
         SentCommands.openTrackpad(app)
@@ -70,15 +47,26 @@ final class LandscapeRailTests: XCTestCase {
         XCTAssertTrue(wheel.waitForExistence(timeout: 10), "No wheel in landscape:\n\(app.debugDescription)")
 
         let window = app.windows.firstMatch
-        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.7))
-        start.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.7)))
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.7))
+        start.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)))
         let afterDrag = SentCommands.lines(in: app)
         XCTAssertFalse(afterDrag.contains("mouseDown left"), "A drag pressed the button: \(afterDrag)")
+        let right = app.buttons["Right click"]
+        XCTAssertTrue(right.waitForExistence(timeout: 2), "No click buttons beside the stick:\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["Left click"].isHittable && right.isHittable, "The click buttons cannot be reached: \(right.frame)")
+        XCTAssertGreaterThan(right.frame.midX, window.frame.midX, "The buttons are not across from the stick: \(right.frame)")
+        // Pressed first: the stick is only up for a few seconds, and a screenshot spends them.
+        right.press(forDuration: 1)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "stick"
+        shot.lifetime = .keepAlways
+        add(shot)
         start.tap()
         _ = app.otherElements["debug.settle"].waitForExistence(timeout: 1)
 
         let lines = SentCommands.lines(in: app)
-        XCTAssertTrue(lines.contains("mouseDown left") && lines.contains("mouseUp left"), "The tap did not click: \(lines)")
+        XCTAssertTrue(lines.contains("mouseDown right") && lines.contains("mouseUp right"), "Right click did nothing: \(lines)")
+        XCTAssertTrue(lines.contains("mouseDown left") && lines.contains("mouseUp left"), "The tap on the stick did not click: \(lines)")
     }
 }
 

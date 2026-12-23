@@ -1,7 +1,14 @@
-/// Lays the dock's controls out as groups that sit in one row, so Esc never lands beside Trackpad.
+/// Splits the dock's controls into pages that are all about as full as each other, so no page is mostly empty.
 public enum DockPaging {
-    /// `excluding` is dropped first, and a group left empty is dropped with it.
-    public static func groups<Item: Hashable>(of groups: [[Item]], excluding: Set<Item> = []) -> [[Item]] {
-        groups.map { $0.filter { !excluding.contains($0) } }.filter { !$0.isEmpty }
+    /// Order is kept, no page holds more than `size`, and no two pages differ by more than one.
+    public static func pages<Item>(of items: [Item], size: Int) -> [[Item]] {
+        guard !items.isEmpty, size > 0 else { return [] }
+        let count = (items.count + size - 1) / size
+        var start = 0
+        return (0..<count).map { page in
+            let length = items.count / count + (page < items.count % count ? 1 : 0)
+            defer { start += length }
+            return Array(items[start..<start + length])
+        }
     }
 }

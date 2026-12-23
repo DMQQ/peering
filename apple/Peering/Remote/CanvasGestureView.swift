@@ -18,6 +18,8 @@ struct CanvasGestureView: UIViewRepresentable {
     var onSizeChange: (CGSize) -> Void
     var isZoomed: Bool = false
     var blockedRegions: [CGRect] = []
+    /// How far left of the picture area this view starts. Its touches are still reported in the picture area's coordinates.
+    var originShift: CGFloat = 0
     var isMosaicShowing: Bool = false
     var onMosaicTap: (CGPoint) -> Void = { _ in }
     var onMosaicLift: (CGPoint) -> Void = { _ in }
@@ -30,6 +32,7 @@ struct CanvasGestureView: UIViewRepresentable {
         let view = GestureSurfaceView()
         view.isZoomed = isZoomed
         view.blockedRegions = blockedRegions
+        view.bounds.origin.x = -originShift
         view.isMosaicShowing = isMosaicShowing
         view.handlers = .init(
             onTouchDown: onTouchDown,
@@ -60,6 +63,7 @@ struct CanvasGestureView: UIViewRepresentable {
         // replaced on every update rather than captured once in `makeUIView`.
         view.isZoomed = isZoomed
         view.blockedRegions = blockedRegions
+        view.bounds.origin.x = -originShift
         view.isMosaicShowing = isMosaicShowing
         view.handlers = .init(
             onTouchDown: onTouchDown,

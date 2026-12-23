@@ -32,13 +32,15 @@ extension SessionSurface {
     }
 
     var pictureScene: PictureViewportMachine.Scene {
-        PictureViewportMachine.Scene(
+        // The Apps tray is a short visit: the picture stays where it is under it rather than moving away and back.
+        let holds = openPanel == .sources && !deviceIsLandscape
+        return PictureViewportMachine.Scene(
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
             baseScale: pictureBaseScale,
             topInset: SceneInsets.shared.top,
-            coverTop: coverTop,
-            restingGap: coveringPanelTop == nil ? nil : Self.pictureRestGap,
+            coverTop: holds ? picture.scene.coverTop : coverTop,
+            restingGap: holds ? picture.scene.restingGap : (coveringPanelTop == nil ? nil : Self.pictureRestGap),
             margin: panMargin
         )
     }

@@ -24,7 +24,28 @@ extension SessionSurface {
             guard let bundle = row.app.bundleIdentifier else { return nil }
             return DockApp(bundleIdentifier: bundle, title: row.app.title, icon: row.app.icon, isRunning: row.isRunning)
         }
-        return apps.isEmpty ? [] : [DockSheet(id: "apps", controls: [], edits: [], apps: apps)]
+        return apps.isEmpty ? [] : [DockSheet(id: "apps", apps: apps)]
+    }
+
+    /// Over the dock, for the app whose icon was held.
+    var dockWindowsCard: some View {
+        ZStack(alignment: .bottom) {
+            if let app = dockSheets.flatMap(\.apps).first(where: { $0.id == dockWindowsApp }) {
+                DockAppWindowsPanel(app: app) { dockWindowsApp = nil }
+                    .id(app.id)
+                    .offset(x: dockWindowsOffset)
+                    .transition(.scale(scale: 0.92, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(Motion.settle, value: dockWindowsApp)
+        .onChange(of: openPanel) { dockWindowsApp = nil }
+        .onDisappear { dockWindowsApp = nil }
+    }
+
+    /// From the screen's middle towards the held icon, stopping short of the edges.
+    private var dockWindowsOffset: CGFloat {
+        let room = max(0, (canvasSize.width - DockAppWindowsPanel.width) / 2 - ChromeMetrics.edgeInset)
+        return min(max(dockWindowsAnchorX - canvasSize.width / 2, -room), room)
     }
 
     func dockAppButton(_ app: DockApp) -> some View {
@@ -52,37 +73,9 @@ extension SessionSurface {
         }
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
         .disabled(isLaunching && !isOnScreen)
-        .contextMenu { dockAppMenu(app) }
+        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchorX: $dockWindowsAnchorX))
         .accessibilityLabel(app.title)
         .accessibilityValue(app.isRunning ? Text("Open") : Text(verbatim: ""))
-    }
-
-    /// Minimise and Close act on all of the app's windows, as an app's menu in the Mac's Dock does.
-    @ViewBuilder
-    private func dockAppMenu(_ app: DockApp) -> some View {
-        let windowIDs = (model.catalog?.windows ?? []).compactMap { window -> UInt32? in
-            guard window.bundleIdentifier == app.bundleIdentifier, case .window(let id) = window.source else { return nil }
-            return id
-        }
-        Button(String(localized: "New window"), systemImage: "plus.rectangle.on.rectangle") {
-            model.send(.openNewWindow(bundleIdentifier: app.bundleIdentifier))
-        }
-        Button(String(localized: "Open"), systemImage: "arrow.up.forward.app") {
-            model.openApplication(app.bundleIdentifier)
-        }
-        if !windowIDs.isEmpty {
-            Button(String(localized: "Minimise"), systemImage: "minus.rectangle") {
-                for id in windowIDs { model.send(.performWindowAction(windowID: id, action: .minimize)) }
-            }
-            Button(String(localized: "Close"), systemImage: "xmark.rectangle", role: .destructive) {
-                for id in windowIDs { model.closeWindow(id) }
-            }
-        }
-        if app.isRunning, model.activeSession?.wire?.serverHello?.quitsApplications == true {
-            Button(String(localized: "Kill App"), systemImage: "xmark.octagon", role: .destructive) {
-                model.send(.quitApplication(bundleIdentifier: app.bundleIdentifier))
-            }
-        }
     }
 }
 

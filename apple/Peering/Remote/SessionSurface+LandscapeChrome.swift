@@ -23,6 +23,9 @@ extension SessionSurface {
                         }
                         // Above the tray, which the open card covers.
                         .zIndex(1)
+                        .slidAside(.leading, when: railsAreAside)
+                        // Drawn away is not gone: unseen buttons would still take the touch.
+                        .allowsHitTesting(!railsAreAside)
                         Spacer(minLength: 0)
                         // The wheel under the rail: the rail scrolls to what does not fit, and this is the one control that must not.
                         VStack(spacing: ChromeMetrics.panelGap) {
@@ -48,6 +51,8 @@ extension SessionSurface {
                         }
                         .reportChromeFrame(.trailingRail, into: $chromeFrames)
                         .tourAnchor(.screenRail)
+                        .slidAside(.trailing, when: railsAreAside)
+                        .allowsHitTesting(!railsAreAside)
                         // The corner curves away above and below as much as at the side.
                         .padding(.top, edgeRailExtraInset)
                     }
@@ -74,6 +79,8 @@ extension SessionSurface {
             }
         }
         .ignoresSafeArea(.container, edges: .bottom)
+        // A turn to portrait must not leave a stick behind, with the rails away for it, in the next landscape.
+        .onDisappear { dragStick = nil }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
             SceneInsets.shared.refreshSoon()
         }

@@ -10,8 +10,12 @@ extension SessionSurface {
                 mosaicOverlay
                 clientCursor
                 carryingScrim
+                // Out to the screen's edges, so the stick can use the room the rails leave; they sit above and take their own touches.
                 gestures
+                    .padding(.leading, -(pictureSideInsets?.leading ?? 0))
+                    .padding(.trailing, -(pictureSideInsets?.trailing ?? 0))
                 dragStickLayer
+                stickMouseLayer
                 if isHoldDragging || isDragLocked { holdDragPill }
                 // Above the gesture surface, which otherwise takes every tap meant for the window's buttons.
                 windowControls
@@ -21,6 +25,12 @@ extension SessionSurface {
             .padding(.trailing, pictureSideInsets?.trailing ?? 0)
             .ignoresSafeArea()
         }
+    }
+
+    /// Where the picture and its touch layers live: the window, less what the rails take. Mapped against the whole window, the pointer was drawn and clicked a rail's width off.
+    var canvasSize: CGSize {
+        let insets = pictureSideInsets
+        return CGSize(width: max(0, windowSize.width - (insets?.leading ?? 0) - (insets?.trailing ?? 0)), height: windowSize.height)
     }
 
     /// Nil where there are no landscape rails to keep clear of.

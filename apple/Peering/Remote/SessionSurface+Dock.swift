@@ -86,20 +86,17 @@ extension SessionSurface {
         .frame(width: width, height: dockCardHeight)
     }
 
-    /// Every cell the width one cell of a full page has, so a shorter group keeps its buttons the same size, centred on its page.
+    /// The cells share the page's width, so a page a control short of full has no hole at either end.
     func dockRow<Item: Identifiable, Content: View>(
         _ items: [Item],
         @ViewBuilder item: @escaping (Item) -> Content
     ) -> some View {
         HStack(spacing: 0) {
             ForEach(items) { entry in
-                item(entry).frame(width: dockCellWidth)
+                item(entry).frame(maxWidth: .infinity)
             }
         }
-    }
-
-    private var dockCellWidth: CGFloat {
-        (canvasSize.width * ChromeMetrics.dockWidthFraction - 2 * ChromeMetrics.railSidePadding) / CGFloat(dockColumnCount)
+        .padding(.horizontal, ChromeMetrics.railSidePadding)
     }
 
     /// One column per cell width the dock has, never fewer than an ordinary phone shows, so a phone is unchanged and a tablet or an unfolded foldable fills its width.
@@ -122,38 +119,42 @@ extension SessionSurface {
         // The apps page already has Apps and Keyboard, so the controls do not offer them a second time.
         let repeated: Set<DockControl> = appPages.isEmpty ? [] : [.sources, .keys]
         let hidden = streamsOneWindowOrApp ? DockControl.needsWholeScreen : []
-        let controls = DockPaging.groups(of: DockControl.portraitGroups, excluding: hidden.union(repeated))
-            .enumerated().map { index, group in
-                DockSheet(id: "controls-\(index)", controls: group, edits: [])
+        var controls = DockControl.portraitGroups.flatMap { $0 }
+            .filter { !hidden.union(repeated).contains($0) }
+            .map(DockItem.control)
+        // What the app on screen offers follows the first tools, one swipe away rather than behind every other control.
+        if let profile = activeApplicationProfile {
+            let actions = profile.actions.map { action in
+                DockItem.action(QuickAction(chord: action.title, label: action.label, accessibilityLabel: action.detail) {
+                    sendKey(keyCode: action.keyCode, modifiers: action.modifiers)
+                })
             }
-        // The app on screen gets the second place: the first sheet never moves, and what the app
-        // offers is one swipe away rather than behind every other control.
-        guard let profile = activeApplicationProfile, let first = controls.first else {
-            return appPages + controls
+            let tools = DockControl.portraitGroups[0].filter { !hidden.union(repeated).contains($0) }.count
+            controls.insert(contentsOf: actions, at: tools)
         }
-        let actions = profile.actions.map { action in
-            QuickAction(chord: action.title, label: action.label, accessibilityLabel: action.detail) {
-                sendKey(keyCode: action.keyCode, modifiers: action.modifiers)
-            }
+        let pages = DockPaging.pages(of: controls, size: dockColumnCount).enumerated().map { index, items in
+            DockSheet(id: "controls-\(index)", items: items)
         }
-        let app = DockSheet(id: "app-\(profile.id)", controls: [], edits: actions, applicationName: profile.name)
-        return appPages + [first, app] + controls.dropFirst()
+        return appPages + pages
     }
 
     @ViewBuilder
     func dockSheetView(_ sheet: DockSheet) -> some View {
         if !sheet.apps.isEmpty {
             dockRow(dockAppCells(sheet.apps)) { dockAppCellView($0) }
-        } else if sheet.edits.isEmpty {
-            dockRow(sheet.controls) { dockControlView($0) }
         } else {
-            dockRow(sheet.edits) { edit in
-                ShortcutRailButton(
-                    chord: edit.chord,
-                    label: edit.label,
-                    accessibilityLabel: edit.accessibilityLabel,
-                    action: edit.action
-                )
+            dockRow(sheet.items) { entry in
+                switch entry {
+                case .control(let control):
+                    dockControlView(control)
+                case .action(let edit):
+                    ShortcutRailButton(
+                        chord: edit.chord,
+                        label: edit.label,
+                        accessibilityLabel: edit.accessibilityLabel,
+                        action: edit.action
+                    )
+                }
             }
         }
     }

@@ -49,12 +49,13 @@ extension SessionSurface {
                 movePicture { $0.pan(by: translation) }
             },
             onSizeChange: { size in
-                canvasSize = size
+                windowSize = size
                 logPictureState("canvas resized")
             },
             // The drawn scale, not `zoom` alone: a fitted or filled picture is enlarged without moving `zoom`. A hundredth of slack so a return to 1.0 counts as fitted.
             isZoomed: effectiveZoom > 1.01,
             blockedRegions: blockedRegions,
+            originShift: pictureSideInsets?.leading ?? 0,
             isMosaicShowing: model.isShowingMosaic,
             onMosaicTap: { point in
                 // The arrangement being drawn, not the Mac's answer, which after a reorder still names the old one. See ``shownMosaicLayout``.
@@ -170,7 +171,11 @@ extension SessionSurface {
 
     var blockedRegions: [CGRect] {
         // The panel's region is only real while a panel is open: its view reports once more while it fades out, after the region was cleared.
-        var regions = canvasChromeFrames.filter { $0.key != .panel || openPanel != nil }.map(\.value)
+        var regions = canvasChromeFrames
+            .filter { $0.key != .panel || openPanel != nil }
+            // A rail slid away takes no taps: what is seen there is the picture.
+            .filter { !railsAreAside || ![.trailingRail, .wheel, .dock, .statusBar].contains($0.key) }
+            .map(\.value)
         // A modal owns the whole screen: a tap on the pairing prompt must not reach the Mac.
         switch model.phase {
         case .connecting, .handshaking, .confirming:

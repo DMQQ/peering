@@ -5,26 +5,64 @@ import SwiftUI
 extension SessionSurface {
     private static let stickDiameter: CGFloat = 104
     private static let knobDiameter: CGFloat = 44
-    private static let stickLinger: Duration = .seconds(5)
+    private static let stickLinger: Duration = .seconds(3)
 
-    /// Between the landscape rails a finger works the picture as a trackpad: it drags the pointer and clicks where the pointer is.
-    var worksAsTrackpad: Bool {
-        pictureSideInsets != nil && !model.isShowingMosaic
-    }
+    var showsStick: Bool { !model.isShowingMosaic }
 
+    /// Between the landscape rails, where the stick has the room, the rails step aside for it and the mouse joins it.
+    var isSideways: Bool { pictureSideInsets != nil }
+
+    /// A tap goes where it lands, except on the stick left on screen, which clicks at the pointer it just moved.
     func clickTarget(_ point: CGPoint) -> NormalizedPoint? {
-        worksAsTrackpad ? remoteCursor : normalized(point)
+        if showsStick, let dragStick, StickZone.hits(point, stickAt: dragStick.origin, diameter: Self.stickDiameter) {
+            return remoteCursor
+        }
+        return normalized(point)
     }
 
     func moveDragStick(origin: CGPoint, finger: CGPoint?) {
-        guard worksAsTrackpad else { return }
+        // Sideways the stick keeps to the lower corners; upright the screen is too narrow to have corners to spare.
+        let inWindow = CGPoint(x: origin.x + (pictureSideInsets?.leading ?? 0), y: origin.y)
+        guard showsStick, !isSideways || StickZone.allows(inWindow, canvas: windowSize) else { return }
         let stick = DragStick(origin: origin, finger: finger, travel: (Self.stickDiameter - Self.knobDiameter) / 2)
-        withAnimation(Motion.tap) { dragStick = stick }
+        withAnimation(Motion.settle) { dragStick = stick }
+    }
+
+    /// Across the screen from the stick, so the other thumb clicks what this one is pointing at.
+    var stickMouseLayer: some View {
+        ZStack {
+            if let dragStick, showsStick, isSideways {
+                StickMouse(press: pressStickButton, scroll: { wheelNotch($0); stickClicks += 1 })
+                    .position(stickMousePosition(beside: dragStick.origin))
+                    .transition(.opacity)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    /// Placed against the whole window, the rails being away, then put back into the picture area's coordinates.
+    private func stickMousePosition(beside origin: CGPoint) -> CGPoint {
+        let leading = pictureSideInsets?.leading ?? 0
+        let spot = StickZone.clickButtons(for: CGPoint(x: origin.x + leading, y: origin.y), canvas: windowSize, size: StickMouse.size)
+        return CGPoint(x: spot.x - leading, y: spot.y)
+    }
+
+    private func pressStickButton(_ button: MouseButton, down: Bool) {
+        if down { stickButtonsHeld.insert(button) } else if stickButtonsHeld.remove(button) == nil { return }
+        stickClicks += 1
+        // A locked drag already holds the left button: pressing it lets go.
+        if button == .left, down, isDragLocked {
+            stickButtonsHeld.remove(.left)
+            return toggleDragLock()
+        }
+        place(remoteCursor)
+        model.send(.mouseMove(to: remoteCursor))
+        model.send(down ? .mouseDown(button: button) : .mouseUp(button: button))
     }
 
     var dragStickLayer: some View {
         ZStack {
-            if let dragStick, worksAsTrackpad {
+            if let dragStick, showsStick {
                 Circle()
                     .fill(.white.opacity(0.10))
                     .overlay(Circle().strokeBorder(.white.opacity(0.30), lineWidth: 1.5))
@@ -42,11 +80,18 @@ extension SessionSurface {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .task(id: dragStick) {
-            guard dragStick?.isHeld == false else { return }
+        .task(id: StickLinger(stick: dragStick, clicks: stickClicks, isPressed: !stickButtonsHeld.isEmpty)) {
+            guard dragStick?.isHeld == false, stickButtonsHeld.isEmpty else { return }
             try? await Task.sleep(for: Self.stickLinger)
             guard !Task.isCancelled else { return }
             withAnimation(Motion.settle) { dragStick = nil }
         }
     }
+}
+
+/// What restarts the stick's wait before it leaves: moving it, or clicking beside it.
+private struct StickLinger: Equatable {
+    let stick: DragStick?
+    let clicks: Int
+    let isPressed: Bool
 }

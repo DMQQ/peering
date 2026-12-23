@@ -12,7 +12,7 @@ enum DockControl: String, CaseIterable, Identifiable {
 
     static let navigation: [DockControl] = [.up, .down, .left, .right, .delete]
 
-    /// What the dock offers, one group to a page. The tools come first because the apps page already ends in the two that lead them, and a page never mixes a group with another.
+    /// What the dock offers, in order: the tools, then keys. The tools come first because the apps page already ends in the two that lead them.
     static let portraitGroups: [[DockControl]] = [
         [.sources, .keys, .trackpad, .clipboard, .files, .shortcuts],
         [.escape, .tab, .delete, .spotlight, .missionControl],
