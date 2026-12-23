@@ -32,7 +32,23 @@ extension PictureViewportMachine {
 
     public mutating func endPinch() {
         isPinching = false
+        adoptLift()
         settleIntoRange()
+    }
+
+    /// Takes on what the cover now asks for without moving the picture: the difference goes into what the fingers chose.
+    private mutating func adoptLift() {
+        guard caret == nil else { return }
+        let drawnHeight = drawn.pan.height
+        var viewport = user
+        var next = lift
+        // A zoomed picture's lift depends on its pan, which depends on the lift: a few rounds settle it.
+        for _ in 0 ..< 4 {
+            viewport.pan.height = drawnHeight + next
+            next = scene.lift(for: viewport)
+        }
+        liftSpring.jump(to: Double(next))
+        downSpring.jump(to: Double(drawnHeight + next))
     }
 
     /// A drag. Clamped as it goes unless a pinch is on: near 1x the range shrinks to nothing, and clamping mid-pinch snapped the picture to the middle under the fingers.

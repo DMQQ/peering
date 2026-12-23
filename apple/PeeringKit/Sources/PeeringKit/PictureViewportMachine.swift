@@ -87,6 +87,8 @@ public struct PictureViewportMachine: Equatable, Sendable {
                 place(goal)
             }
         }
+        // Held while the fingers are down: the lift follows the zoom, so it would pull the picture out from under them.
+        guard !isPinching else { return isMoving }
         let target = Double(liftTarget)
         liftSpring.step(toward: target, by: seconds, response: Self.liftResponse)
         if liftSpring.hasSettled(at: target, within: 0.25) { liftSpring.jump(to: target) }

@@ -155,6 +155,25 @@ struct PictureViewportMachineTests {
         #expect(machine.drawn.pan.height < -40)
     }
 
+    @Test("the spot under the fingers stays there while a sheet is open, as the pinch runs and after it lets go")
+    func pinchUnderASheetStaysUnderTheFingers() {
+        var machine = Self.machine(cover: 480)
+        Self.settle(&machine)
+        let middle = machine.scene.canvas.height / 2
+        let anchor = CGPoint(x: 200, y: middle + machine.drawn.pan.height - 15)
+        let held = (anchor.y - middle - machine.drawn.pan.height) / machine.drawn.zoom
+        func drawnSpot() -> CGFloat { middle + held * machine.drawn.zoom + machine.drawn.pan.height }
+
+        for _ in 0 ..< 30 {
+            machine.pinch(by: 1.04, around: anchor)
+            machine.tick(by: 1.0 / 60)
+            #expect(abs(drawnSpot() - anchor.y) < 0.5)
+        }
+        machine.endPinch()
+        Self.settle(&machine)
+        #expect(abs(drawnSpot() - anchor.y) < 0.5)
+    }
+
     @Test("a pinch ends while the sheet is still sliding up and the picture still arrives above it")
     func pinchEndsMidSlide() {
         var machine = Self.machine()
