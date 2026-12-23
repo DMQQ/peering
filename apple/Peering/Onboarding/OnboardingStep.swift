@@ -42,12 +42,6 @@ struct OnboardingStep: Identifiable {
         ),
         OnboardingStep(
             id: 5,
-            photo: "OnboardingPermissions",
-            title: String(localized: "Your Mac will ask first"),
-            body: String(localized: "Screen Recording lets it show you the screen. Accessibility lets your taps and typing work there. macOS asks you for both, and you can take them back any time.")
-        ),
-        OnboardingStep(
-            id: 6,
             photo: "OnboardingMac",
             title: String(localized: "Add Peering to your Mac"),
             body: String(localized: "Your iPhone talks to a small free app on your Mac that shares its screen and turns your taps into clicks. Mac App Store apps are not allowed to control the whole computer, so it is a download instead, notarised by Apple, with public code."),

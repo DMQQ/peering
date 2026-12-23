@@ -48695,64 +48695,6 @@
         }
       }
     },
-    "Screen Recording lets it show you the screen. Accessibility lets your taps and typing work there. macOS asks you for both, and you can take them back any time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit „Bildschirmaufnahme“ kann er dir den Bildschirm zeigen. Mit „Bedienungshilfen“ kommen deine Tipper und Eingaben dort an. macOS fragt nach beidem, und du kannst es jederzeit zurücknehmen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grabación de pantalla permite mostrarte la pantalla. Accesibilidad permite que tus toques y tu escritura funcionen allí. macOS te pide ambos y puedes retirarlos cuando quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’enregistrement de l’écran lui permet de vous montrer l’écran. L’accessibilité permet à vos touchers et à votre saisie d’y agir. macOS vous demande les deux, et vous pouvez les retirer à tout moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrazione schermo permette di mostrarti lo schermo. Accessibilità fa funzionare lì i tocchi e ciò che scrivi. macOS ti chiede entrambi e puoi revocarli quando vuoi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「画面収録」で画面を表示し、「アクセシビリティ」でタップや入力が Mac に届きます。どちらも macOS が確認し、いつでも取り消せます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "화면 기록 권한으로 화면을 보여 주고, 손쉬운 사용 권한으로 탭과 입력이 Mac에서 작동합니다. macOS가 두 가지를 모두 물으며 언제든 철회할 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Gravação de Tela permite mostrar a tela a você. A Acessibilidade faz seus toques e sua digitação funcionarem lá. O macOS pede as duas, e você pode revogá-las quando quiser."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Запись экрана» позволяет показывать вам экран. «Универсальный доступ» позволяет вашим касаниям и набору работать на Mac. macOS запросит оба разрешения, и их можно отозвать в любой момент."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“屏幕录制”让它向你显示屏幕，“辅助功能”让你的点按和输入在 Mac 上生效。两项都由 macOS 询问，你可以随时撤销。"
-          }
-        }
-      }
-    },
     "See your screen, tap it, type on it." : {
       "localizations" : {
         "de" : {
@@ -123493,64 +123435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 Mac 需要另一半"
-          }
-        }
-      }
-    },
-    "Your Mac will ask first" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Mac fragt zuerst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu Mac preguntará primero"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre Mac demandera d’abord"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prima il Mac chiederà"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac が先に確認します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac이 먼저 확인합니다"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu Mac vai perguntar antes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сначала Mac спросит"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac 会先征求许可"
           }
         }
       }

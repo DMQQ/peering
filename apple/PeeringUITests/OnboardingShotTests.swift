@@ -16,7 +16,6 @@ final class OnboardingShotTests: XCTestCase {
         "Agents and terminals, too",
         "Private by design",
         "Pair once. Stay connected.",
-        "Your Mac will ask first",
         "Add Peering to your Mac",
     ]
 
