@@ -101,6 +101,29 @@ extension HostModel {
         AXUIElementSetAttributeValue(element, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
+    /// What clicking the app in the Mac's Dock does, minimised windows included, without changing what is cast.
+    func raiseApplication(bundleIdentifier: String, windowID: CGWindowID?) {
+        guard let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+            .first(where: { $0.activationPolicy == .regular })
+        else {
+            record("Could not bring up an app that is not running", level: .failure)
+            return
+        }
+        let pid = running.processIdentifier
+        if windowID == nil {
+            var ref: CFTypeRef?
+            let element = AXUIElementCreateApplication(pid)
+            if AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &ref) == .success,
+               let windows = ref as? [AXUIElement] {
+                for window in windows { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
+            }
+        }
+        bringToFront(running)
+        if let windowID, !focusWindow(windowID, ofProcess: pid) {
+            record("Could not find that window to bring up", level: .failure)
+        }
+    }
+
     /// Executable paths never cross the network.
     func launchApplication(bundleIdentifier: String) {
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")

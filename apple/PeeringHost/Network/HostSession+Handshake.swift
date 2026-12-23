@@ -161,6 +161,7 @@ extension HostSession {
             answersPathPings: true,
             acceptsClientCandidates: true,
             quitsApplications: true,
+            raisesApplications: true,
             acceptsHostSettings: true,
             hostAppVersion: build.appVersion,
             hostAppBuild: build.appBuild,

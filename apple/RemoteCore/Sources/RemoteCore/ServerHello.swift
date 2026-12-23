@@ -36,6 +36,9 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// Whether this host reads ``RemoteCommand/quitApplication(bundleIdentifier:)``. `nil` reads as no: an older host cannot decode it.
     public var quitsApplications: Bool?
 
+    /// Whether this host reads ``RemoteCommand/raiseApplication(bundleIdentifier:windowID:)``. `nil` reads as no.
+    public var raisesApplications: Bool?
+
     /// Whether this host reads ``RemoteCommand/setHostSettings(_:)``. `nil` reads as no: an older host cannot decode it.
     public var acceptsHostSettings: Bool?
 
@@ -63,6 +66,7 @@ public struct ServerHello: Codable, Sendable, Equatable {
         answersPathPings: Bool? = nil,
         acceptsClientCandidates: Bool? = nil,
         quitsApplications: Bool? = nil,
+        raisesApplications: Bool? = nil,
         acceptsHostSettings: Bool? = nil,
         hostAppVersion: String? = nil,
         hostAppBuild: String? = nil,
@@ -82,6 +86,7 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.answersPathPings = answersPathPings
         self.acceptsClientCandidates = acceptsClientCandidates
         self.quitsApplications = quitsApplications
+        self.raisesApplications = raisesApplications
         self.acceptsHostSettings = acceptsHostSettings
         self.hostAppVersion = hostAppVersion
         self.hostAppBuild = hostAppBuild

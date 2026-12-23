@@ -136,6 +136,8 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
     case openNewWindow(bundleIdentifier: String)
     /// Force-quits every copy of the app, as the Mac's Dock does. Sent only to a host that set ``ServerHello/quitsApplications``: an older one cannot decode it.
     case quitApplication(bundleIdentifier: String)
+    /// Brings an app, or one window of it, to the front on the Mac and leaves what is cast alone. Sent only to a host that set ``ServerHello/raisesApplications``.
+    case raiseApplication(bundleIdentifier: String, windowID: UInt32?)
     /// Changes the Mac host's settings. Sent only to a host that set ``ServerHello/acceptsHostSettings``: an older one cannot decode it.
     case setHostSettings(HostSettings)
 
@@ -150,7 +152,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .setVideoEnabled, .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails,
              .watchSourceThumbnails, .setPrivacyMode, .lockScreen, .requestClipboard, .pushClipboard,
              .pushClipboardImage, .addVirtualDisplay, .removeVirtualDisplay,
-             .renameVirtualDisplay, .performWindowAction, .openNewWindow, .quitApplication, .setHostSettings:
+             .renameVirtualDisplay, .performWindowAction, .openNewWindow, .quitApplication, .raiseApplication, .setHostSettings:
             return .none
         }
     }
@@ -160,7 +162,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
     public var isCritical: Bool {
         switch self {
         case .mouseDown, .mouseUp, .keyDown, .keyUp, .setCaptureSource, .launchApplication,
-             .setPrivacyMode, .lockScreen, .pushClipboard, .pushClipboardImage, .setVideoEnabled:
+             .setPrivacyMode, .lockScreen, .pushClipboard, .pushClipboardImage, .setVideoEnabled, .raiseApplication:
             return true
         default:
             return false
@@ -178,7 +180,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails, .watchSourceThumbnails,
              .setPrivacyMode, .lockScreen, .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow, .quitApplication, .setHostSettings:
+             .performWindowAction, .openNewWindow, .quitApplication, .raiseApplication, .setHostSettings:
             return false
         }
     }
@@ -194,7 +196,7 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
              .refreshSourceThumbnails, .watchSourceThumbnails, .setPrivacyMode, .lockScreen,
              .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
              .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow, .quitApplication, .setHostSettings:
+             .performWindowAction, .openNewWindow, .quitApplication, .raiseApplication, .setHostSettings:
             return false
         }
     }
