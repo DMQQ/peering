@@ -23,7 +23,7 @@ extension SessionModel {
         typedDraft = ""
         pendingField = nil
         fieldCaret = nil
-        guard enabled, !isObserving, !isShowingMosaic, !isPanelOpen, !isMacLocked, !connectingCover.isShown else { return }
+        guard enabled, !isShowingMosaic, !isPanelOpen, !isMacLocked, !connectingCover.isShown else { return }
         // Only the screen view has the floating keyboard; in the trackpad or the workspace it opened over a view with its own typing field.
         if let session = activeSession, session.modeResolved, session.mode != .screen { return }
         if focus.isEditable {

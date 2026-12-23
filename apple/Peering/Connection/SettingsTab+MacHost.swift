@@ -19,16 +19,6 @@ extension SettingsTab {
     }
 
     @ViewBuilder private var macStreamRows: some View {
-        Controls.picker(String(localized: "Capture resolution"), systemImage: "rectangle.compress.vertical", selection: macStreamBinding(
-            shown: \.captureResolution, stored: $macResolutionChoice, fallback: "full"
-        ) { HostSettings(captureResolution: $0) }) {
-            Text("Full").tag("full")
-            Text("3/4").tag("threeQuarter")
-            Text("Half").tag("half")
-        }
-
-        Controls.divider
-
         Controls.picker(String(localized: "Frame rate"), systemImage: "speedometer", selection: macStreamBinding(
             shown: \.captureFrameRate, stored: $macFrameRateChoice, fallback: 60
         ) { HostSettings(captureFrameRate: $0) }) {

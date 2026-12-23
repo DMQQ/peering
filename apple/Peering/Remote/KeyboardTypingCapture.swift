@@ -48,10 +48,8 @@ struct KeyboardTypingCapture: UIViewRepresentable {
     }
 
     func updateUIView(_ view: KeyboardTypingView, context: Context) {
-        // Read here, not at construction, because the mode is switchable while the keyboard is up: in keycode mode a correction would arrive as keys for a word nobody typed.
         view.isLarge = isLarge
-        let autocorrects = model.keyboardMode == .unicode
-        view.autocorrectionType = autocorrects ? .yes : .no
+        view.autocorrectionType = .yes
         if view.appliedFieldSerial != model.fieldSerial {
             view.appliedFieldSerial = model.fieldSerial
             view.apply(model.typedDraft, selection: model.draftSelection)

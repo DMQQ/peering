@@ -9,11 +9,8 @@ struct ScrollWheelView: View {
     /// Positive scrolls down, matching the two-finger drag on the picture.
     var onNotch: (Int) -> Void
 
-    /// Only spoken: the same control scrolls the Mac or resizes the picture depending on mode, so its accessibility name must follow.
+    /// Only spoken: its accessibility name.
     var label: String = String(localized: "Scroll the Mac")
-
-    /// Nil when the wheel has no value to show: scrolling the Mac has no position to report, so the rim turns. Set, the control becomes a gauge and the rim is replaced by a fill.
-    var position: CGFloat?
 
     var width: CGFloat = ChromeMetrics.panelWidth
     var height: CGFloat = ChromeMetrics.wheelHeight
@@ -43,9 +40,6 @@ struct ScrollWheelView: View {
     /// A counter of its own rather than the notch count: a coast fires many detents for one roll call, and the haptic trigger counts feedback.
     @State private var detents = 0
 
-    /// Whether this is a wheel or a gauge is whether it has a ``position``. A gauge must not coast (it would run past its own end) nor be spoken about in notches.
-    private var isGauge: Bool { position != nil }
-
     var body: some View {
         VStack(spacing: ChromeMetrics.buttonGap) {
             chevron("chevron.up", notch: -1)
@@ -59,29 +53,19 @@ struct ScrollWheelView: View {
         .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: detents)
         // A coasting wheel must be caught when its control leaves the screen (rotating to portrait), or the Mac keeps scrolling with nothing on screen to stop it.
         .onDisappear { stopSpin() }
-        // Also caught when the mode changes: the rest of a flick would otherwise be spent as zoom steps nobody asked for.
-        .onChange(of: isGauge) { stopSpin() }
     }
 
     /// The whole band is the drag target, not the rim: fourteen points is not reliably findable by a thumb held one-handed.
     private var rim: some View {
         ZStack {
-            if let position {
-                gauge(position)
-            } else {
-                ridges
-                indexMark
-            }
+            ridges
+            indexMark
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(drag)
         .accessibilityLabel(label)
-        .accessibilityHint(
-            isGauge
-                ? "Drag to zoom one step at a time"
-                : "Drag to roll the wheel a line at a time, flick to keep it rolling"
-        )
+        .accessibilityHint("Drag to roll the wheel a line at a time, flick to keep it rolling")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: step(-1)
@@ -121,23 +105,6 @@ struct ScrollWheelView: View {
             // The rim crosses a bright window and a black one, and a two-point white line needs help on the first.
             .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
             .allowsHitTesting(false)
-    }
-
-    /// A fill rising from the bottom is the one shape that reads as this much out of that much without being learned; the old handle that sprang back reported nothing.
-    private func gauge(_ position: CGFloat) -> some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .bottom) {
-                Capsule()
-                    .fill(ColorPalette.surface)
-                    .frame(width: Self.rimWidth)
-
-                Capsule()
-                    .fill(ColorPalette.accent)
-                    .frame(width: Self.rimWidth, height: max(Self.rimWidth, proxy.size.height * position))
-                    .animation(Motion.tap, value: position)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-        }
     }
 
     /// Relative travel (this sample less the last), not the finger's place on the panel: the panel is 120 points tall and a document is not, so a place-to-place mapping (what the slider did) means nothing.
@@ -184,9 +151,9 @@ struct ScrollWheelView: View {
         return velocity
     }
 
-    /// A gauge does not coast (see ``isGauge``), nor does a placed-and-lifted or slowly dragged finger: the wheel must exceed ``WheelSpin/stalling``, so a careful drag does not end in a lurch.
+    /// No coast for a placed-and-lifted or slowly dragged finger: the wheel must exceed ``WheelSpin/stalling``, so a careful drag does not end in a lurch.
     private func startSpin(launch: Double) {
-        guard !isGauge, launch > WheelSpin.stalling else { return }
+        guard launch > WheelSpin.stalling else { return }
         spinTask?.cancel()
 
         let started = MonotonicStamp()

@@ -6,7 +6,7 @@ import UIKit
 enum DockControl: String, CaseIterable, Identifiable {
     case sources, keys, trackpad, clipboard, files, shortcuts, tab
     case left, up, down, right, delete
-    case escape, spotlight, missionControl, mode
+    case escape, spotlight, missionControl
 
     var id: String { rawValue }
 
@@ -14,7 +14,7 @@ enum DockControl: String, CaseIterable, Identifiable {
 
     /// What the dock offers, one group to a page. The tools come first because the apps page already ends in the two that lead them, and a page never mixes a group with another.
     static let portraitGroups: [[DockControl]] = [
-        [.sources, .keys, .trackpad, .clipboard, .files, .shortcuts, .mode],
+        [.sources, .keys, .trackpad, .clipboard, .files, .shortcuts],
         [.escape, .tab, .delete, .spotlight, .missionControl],
         [.left, .up, .down, .right],
     ]

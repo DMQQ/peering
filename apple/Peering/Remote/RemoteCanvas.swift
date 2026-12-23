@@ -28,8 +28,6 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
 
     var handlers: Handlers?
 
-    var interactionMode: InteractionMode = .control
-
     var isZoomed = false
 
     var dragOrigin = CGPoint.zero
@@ -211,7 +209,7 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
         // above are waiting for.
         if gestureRecognizer === mosaicLift, !isMosaicShowing { return false }
         if gestureRecognizer === dragHold || gestureRecognizer === multiFingerSwipe,
-           isMosaicShowing || !interactionMode.tapsReachTheMac {
+           isMosaicShowing {
             return false
         }
         return !blocked

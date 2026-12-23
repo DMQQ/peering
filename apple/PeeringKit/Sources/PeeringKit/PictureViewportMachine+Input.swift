@@ -60,14 +60,6 @@ extension PictureViewportMachine {
         downSpring.jump(to: Double(end.height))
     }
 
-    /// A turn of the zoom wheel (positive zooms out).
-    public mutating func wheel(step: Double) {
-        takeOver()
-        let zoom = CanvasViewport.wheeled(zoom: user.zoom, step: step)
-        let pan = scene.clamped(user.pan, zoom: zoom)
-        place(PictureViewport(zoom: zoom, pan: pan))
-    }
-
     /// Back to the fit, above the cover if there is one.
     public mutating func reset() {
         takeOver()

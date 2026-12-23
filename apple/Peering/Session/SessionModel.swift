@@ -132,10 +132,6 @@ final class SessionModel {
         didSet { UserDefaults.standard.set(manualPort, forKey: Self.manualPortKey) }
     }
 
-    var keyboardMode: KeyboardMode = KeyboardMode(
-        rawValue: UserDefaults.standard.string(forKey: PreferenceKeys.keyboardMode) ?? "unicode"
-    ) ?? .unicode
-    var isObserving = false
     var latchedModifiers: Modifiers = []
     /// Counts the taps that move the picture to another screen, window or desktop, so the view can ease its zoom back at the tap and not when the Mac's answer lands.
     var viewResetRequests = 0
@@ -184,8 +180,6 @@ final class SessionModel {
 
     /// The one case where a session ends and nothing says why: the relay stops splicing silently, so this end sees an ordinary close and reconnects, and the reason first exists when the reconnect is refused with `quotaExceeded`.
     var spentAllowance: RelayPlan?
-    /// What the relay last said about this device's invite code. Nil until asked, or when it could not be.
-    var referral: RelayReferral?
 
     /// `quotaExceeded` looks identical whether the user tapped Connect into a spent allowance or the relay cut a running session, and only the first is a wall they walked into.
     var relaySessionDropped = false

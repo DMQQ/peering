@@ -52,8 +52,7 @@ extension SessionSurface {
                 canvasSize = size
                 logPictureState("canvas resized")
             },
-            interactionMode: interactionMode,
-            // The drawn scale, not `zoom` alone: `scalesToFill` enlarges without moving `zoom`. A hundredth of slack so a return to 1.0 counts as fitted.
+            // The drawn scale, not `zoom` alone: a fitted or filled picture is enlarged without moving `zoom`. A hundredth of slack so a return to 1.0 counts as fitted.
             isZoomed: effectiveZoom > 1.01,
             blockedRegions: blockedRegions,
             isMosaicShowing: model.isShowingMosaic,

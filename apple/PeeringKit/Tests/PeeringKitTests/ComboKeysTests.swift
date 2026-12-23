@@ -18,8 +18,7 @@ struct ComboKeysTests {
 
     @Test("a typed character becomes a keystroke in keycode mode or while a modifier is latched")
     func typedCharacterRoute() {
-        #expect(!ComboKeys.typesAsKeystroke(keycodeMode: false, anyModifierLatched: false))
-        #expect(ComboKeys.typesAsKeystroke(keycodeMode: false, anyModifierLatched: true))
-        #expect(ComboKeys.typesAsKeystroke(keycodeMode: true, anyModifierLatched: false))
+        #expect(!ComboKeys.typesAsKeystroke(anyModifierLatched: false))
+        #expect(ComboKeys.typesAsKeystroke(anyModifierLatched: true))
     }
 }

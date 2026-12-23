@@ -131,8 +131,7 @@ extension SessionSurface {
 
     var clientCursor: some View {
         Group {
-            if interactionMode.tapsReachTheMac,
-               model.phase == .ready,
+            if model.phase == .ready,
                // A mosaic takes no input, so a pointer drawn where the last tap landed would be false. The Mac draws the real pointer into each tile.
                !model.isShowingMosaic,
                let point = CanvasGeometry.point(
@@ -156,9 +155,23 @@ extension SessionSurface {
         .ignoresSafeArea()
     }
 
+    /// A zoomed or lifted picture runs to the top of the screen, where the clock and battery were read over the Mac's menu bar.
+    @ViewBuilder var statusBarBacking: some View {
+        if !deviceIsLandscape {
+            VStack(spacing: 0) {
+                Color.black.frame(height: SceneInsets.shared.top)
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 10)
+                Spacer(minLength: 0)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        }
+    }
+
     var pictureScale: PictureScale {
         PictureScale(
-            scalesToFill: scalesToFill,
+            scalesToFill: false,
             // Portrait has no margin: the pill and dock sit above and below the middle, and an arrangement's canvas is a band across it. Between the landscape rails the canvas is already clear of them.
             inset: deviceIsLandscape && pictureSideInsets == nil ? ChromeMetrics.pictureInset : 0
         )

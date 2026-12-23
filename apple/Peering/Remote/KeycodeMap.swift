@@ -96,7 +96,7 @@ enum KeycodeMap {
         }
     }
 
-    /// US layout only: iOS does not say which layout the Mac uses, so an AZERTY phone in keycode mode produces QWERTY positions. That is why Unicode mode is the default.
+    /// US layout only: iOS does not say which layout the Mac uses, so an AZERTY hardware keyboard produces QWERTY positions. The on-screen keyboard sends text instead.
     static func macOSKeycode(forCharacter character: Character) -> UInt16? {
         // Case is carried by shift, not the keycode; the caller pairs this with ``characterNeedsShift(_:)``.
         let lowered = Character(character.lowercased())

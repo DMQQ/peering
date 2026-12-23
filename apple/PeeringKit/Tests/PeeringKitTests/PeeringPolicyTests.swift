@@ -291,59 +291,6 @@ final class PeeringPolicyTests: XCTestCase {
         XCTAssertEqual(reconstructed.y, original.y, accuracy: 0.001)
     }
 
-    // MARK: - Interaction mode
-
-    func testViewAndScrollTouchesReachTheMac() {
-        let mode = InteractionMode.control
-
-        XCTAssertFalse(mode.oneFingerDragPansCanvas)
-        XCTAssertTrue(mode.tapsReachTheMac)
-    }
-
-    /// Looking closer is not a mode: `CanvasGeometry.normalized` undoes zoom and pan, so the pinch works in both modes and the mode only decides whether a drag pans.
-    func testViewAndScrollZoomsAlwaysButPansOnlyWhenOverflowing() {
-        let mode = InteractionMode.control
-
-        XCTAssertTrue(mode.pinchZoomsCanvas)
-        XCTAssertFalse(mode.twoFingerDragPansCanvas(isZoomed: false))
-        XCTAssertTrue(mode.twoFingerDragPansCanvas(isZoomed: true))
-    }
-
-    func testObserveModeCanInspectThePictureWithoutInput() {
-        let mode = InteractionMode.observe
-
-        XCTAssertTrue(mode.oneFingerDragPansCanvas)
-        XCTAssertFalse(mode.oneFingerDragReachesTheMac)
-        XCTAssertTrue(mode.twoFingerDragPansCanvas(isZoomed: false))
-        XCTAssertTrue(mode.pinchZoomsCanvas)
-        XCTAssertFalse(mode.tapsReachTheMac)
-    }
-
-    /// A drag either moves the picture or is sent to the Mac, never both, over every case so a new mode cannot be both.
-    func testNoModeBothMovesThePictureAndReachesTheMacOnOneDrag() {
-        for mode in InteractionMode.allCases {
-            XCTAssertFalse(mode.oneFingerDragPansCanvas && mode.oneFingerDragReachesTheMac)
-        }
-    }
-
-    func testInteractionModeButtonCyclesThroughEveryMode() {
-        for mode in InteractionMode.allCases {
-            XCTAssertEqual(mode.toggled.toggled, mode)
-        }
-    }
-
-    /// The switch is stored as its raw value, so that string is a persistence format; the default must match the pre-switch behaviour.
-    func testInteractionModeRoundTripsThroughItsStoredValue() {
-        XCTAssertEqual(InteractionMode(rawValue: "control"), .control)
-        XCTAssertEqual(InteractionMode(rawValue: "navigate"), .control)
-        XCTAssertNil(InteractionMode(rawValue: "dragging"))
-    }
-
-    func testEachModeIsDistinguishableOnItsButton() {
-        XCTAssertEqual(Set(InteractionMode.allCases.map(\.label)).count, InteractionMode.allCases.count)
-        XCTAssertEqual(Set(InteractionMode.allCases.map(\.symbol)).count, InteractionMode.allCases.count)
-    }
-
     // MARK: - Pinch and pan arbitration
 
     /// UIKit may end the pinch before its pan: translation accumulated while pinching must already be gone, or the pan delivers the pinch as one jump on release.

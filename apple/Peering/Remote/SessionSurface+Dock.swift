@@ -161,7 +161,6 @@ extension SessionSurface {
     @ViewBuilder
     func dockControlView(_ control: DockControl) -> some View {
         switch control {
-        case .mode: modeButton
         case .sources: sourcesButton
         case .keys: keysButton
         case .shortcuts: shortcutsButton

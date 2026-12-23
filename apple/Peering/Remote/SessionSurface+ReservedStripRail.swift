@@ -46,7 +46,6 @@ extension SessionSurface {
             shortcutsButton
             clipboardButton
             filesButton
-            modeButton
             sourcesButton
         }
         ForEach(quickActions.prefix(shown[0])) { action in

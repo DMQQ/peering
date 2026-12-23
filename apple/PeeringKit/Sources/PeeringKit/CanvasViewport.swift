@@ -21,14 +21,6 @@ public enum CanvasViewport {
         min(max(zoom, minimumZoom), maximumZoom)
     }
 
-    /// Where `zoom` sits on the wheel, 0 at the minimum and 1 at the maximum, on a log scale.
-    public static func wheelPosition(zoom: CGFloat) -> CGFloat {
-        let low = log(minimumZoom)
-        let high = log(maximumZoom)
-        guard high > low, zoom > 0 else { return 0 }
-        return min(max((log(zoom) - low) / (high - low), 0), 1)
-    }
-
     /// Thickness of the overlaid chrome, measured from the rects it reports, plus `gap`.
     /// Each rect counts from the edge it sits against: the nearer of its two distances.
     public static func chromeMargin(_ chrome: [CGRect], canvas: CGSize, gap: CGFloat) -> CGSize {

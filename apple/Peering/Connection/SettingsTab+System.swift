@@ -15,42 +15,6 @@ extension SettingsTab {
         }
     }
 
-    var homeScreenWidgetSection: some View {
-        Controls.card(
-            String(localized: "Home Screen widget"),
-            footer: String(localized: "Add Peering from the widget gallery for one-tap access to your last Mac.")
-        ) {
-            HomeScreenWidgetPreview(
-                hostNames: model.pairedHostIDs.prefix(3).map {
-                    model.macName(hostID: $0)
-                }
-            )
-            .padding(.vertical, 5)
-        }
-    }
-
-    var liveActivitySection: some View {
-        Controls.card(
-            String(localized: "Live Activity")
-        ) {
-            Controls.toggle(String(localized: "Show live activity"), systemImage: "lock.fill", isOn: $liveActivitiesEnabled)
-                .onChange(of: liveActivitiesEnabled) { _, enabled in
-                    SessionActivity.shared.preferenceChanged(enabled: enabled)
-                }
-
-            Controls.divider
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Lock Screen preview")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                LockScreenWidgetPreview()
-                    .opacity(liveActivitiesEnabled ? 1 : 0.45)
-            }
-            .padding(.vertical, 4)
-        }
-    }
-
     /// Not a control: there is nothing to switch, the banner is raised because a shell stopped. The state printed is the system permission, not our preference; a row saying On beside a refused permission would claim something the app cannot do.
     var notificationsSection: some View {
         Controls.card(

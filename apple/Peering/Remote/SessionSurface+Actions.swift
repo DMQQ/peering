@@ -10,26 +10,11 @@ extension SessionSurface {
     }
 
     func wheelNotch(_ notches: Int) {
-        switch interactionMode {
-        case .control: sendScroll(dy: Double(notches) * ScrollNotch.pixels)
-        case .observe: zoomByNotch(notches)
-        }
+        sendScroll(dy: Double(notches) * ScrollNotch.pixels)
     }
 
     var wheelLabel: String {
-        interactionMode == .control ? String(localized: "Scroll the Mac") : String(localized: "Zoom the picture")
-    }
-
-    var zoomPosition: CGFloat {
-        CanvasViewport.wheelPosition(zoom: zoom)
-    }
-
-    static let zoomPerPixel: CGFloat = 1.0 / 400
-
-    /// The pan limits shrink with the picture, so the machine re-clamps the pan at every step.
-    func zoomByNotch(_ notches: Int) {
-        let step = Double(notches) * ScrollNotch.pixels * Double(Self.zoomPerPixel)
-        movePicture { $0.wheel(step: step) }
+        String(localized: "Scroll the Mac")
     }
 
     func sendJoystick(_ travel: CGSize) {

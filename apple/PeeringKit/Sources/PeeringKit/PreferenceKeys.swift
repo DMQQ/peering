@@ -25,10 +25,8 @@ public enum PreferenceKeys {
     public static let allowRelay = "Peering.allowRelay"
     public static let requireBiometricUnlock = "Peering.requireBiometricUnlock"
     public static let hostAudioMuted = "Peering.hostAudioMuted"
-    public static let liveActivities = "Peering.liveActivities"
     /// "Notify me only for decisions": the Mac pushes approvals and questions, not finished turns. Told to each Mac on connect.
     public static let agentDecisionsOnly = "Peering.agentDecisionsOnly"
-    public static let keyboardMode = "Peering.keyboardMode"
     /// Settings is unreachable while connected, so this is a preference and never a command; see ``SessionModel/applyInitialQuality()``.
     public static let streamQuality = "Peering.streamQuality"
     /// A flag rather than `sessionHistory.count == 1`: the history prunes to twenty-five records.
@@ -38,15 +36,10 @@ public enum PreferenceKeys {
     public static let relayRemainingReport = "Peering.relayRemainingReport"
     /// The relay's day bucket (epoch seconds divided into days, see `Relay/src/quota.rs`), not a moment.
     public static let lowRelayOfferWindow = "Peering.lowRelayOfferWindow"
-    /// Persisted so observe mode's no-input promise survives a relaunch.
-    public static let interactionMode = "Peering.interactionMode"
     /// On: the mode picker shows on every connect instead of opening the mode last chosen for that Mac.
     public static let asksSessionModeOnConnect = "Peering.asksSessionModeOnConnect"
-    public static let scalesToFill = "Peering.scalesToFill"
     /// Whether the keyboard bar shows its shortcut keys. Off by default: most typing needs only the field, which is then larger.
     public static let pointerSpeed = "Peering.pointerSpeed"
-    /// What this phone asks of a Mac's capture: unset until chosen. See ``PhoneStreamChoices``.
-    public static let macCaptureResolution = "Peering.macCaptureResolution"
     public static let macCaptureFrameRate = "Peering.macCaptureFrameRate"
     public static let macScreenScale = "Peering.macScreenScale"
     public static let macCaptureCodec = "Peering.macCaptureCodec"

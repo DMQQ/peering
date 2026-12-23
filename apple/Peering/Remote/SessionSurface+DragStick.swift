@@ -9,7 +9,7 @@ extension SessionSurface {
 
     /// Between the landscape rails a finger works the picture as a trackpad: it drags the pointer and clicks where the pointer is.
     var worksAsTrackpad: Bool {
-        pictureSideInsets != nil && interactionMode.tapsReachTheMac && !model.isShowingMosaic
+        pictureSideInsets != nil && !model.isShowingMosaic
     }
 
     func clickTarget(_ point: CGPoint) -> NormalizedPoint? {

@@ -16,7 +16,6 @@ struct CanvasGestureView: UIViewRepresentable {
     var onPinchEnded: () -> Void = {}
     var onPanCanvas: (CGSize) -> Void
     var onSizeChange: (CGSize) -> Void
-    var interactionMode: InteractionMode
     var isZoomed: Bool = false
     var blockedRegions: [CGRect] = []
     var isMosaicShowing: Bool = false
@@ -29,7 +28,6 @@ struct CanvasGestureView: UIViewRepresentable {
     var onMultiFingerSwipe: (TrackpadSwipe) -> Void = { _ in }
     func makeUIView(context: Context) -> GestureSurfaceView {
         let view = GestureSurfaceView()
-        view.interactionMode = interactionMode
         view.isZoomed = isZoomed
         view.blockedRegions = blockedRegions
         view.isMosaicShowing = isMosaicShowing
@@ -60,7 +58,6 @@ struct CanvasGestureView: UIViewRepresentable {
     func updateUIView(_ view: GestureSurfaceView, context: Context) {
         // The closures capture the current view state (zoom, pan, canvas size), so they are
         // replaced on every update rather than captured once in `makeUIView`.
-        view.interactionMode = interactionMode
         view.isZoomed = isZoomed
         view.blockedRegions = blockedRegions
         view.isMosaicShowing = isMosaicShowing

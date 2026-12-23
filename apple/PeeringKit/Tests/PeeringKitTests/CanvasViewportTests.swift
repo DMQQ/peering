@@ -149,13 +149,4 @@ struct CanvasViewportTests {
         #expect(CanvasViewport.wheeled(zoom: 7, step: -2) == 8)
         #expect(CanvasViewport.wheeled(zoom: 1, step: 0) == 1)
     }
-
-    @Test("The wheel reads 0 at the minimum and 1 at the maximum")
-    func wheelEnds() {
-        #expect(CanvasViewport.wheelPosition(zoom: 0.75) == 0)
-        #expect(CanvasViewport.wheelPosition(zoom: 8) == 1)
-        #expect(CanvasViewport.wheelPosition(zoom: 0) == 0)
-        let middle = CanvasViewport.wheelPosition(zoom: 2)
-        #expect(middle > 0.3 && middle < 0.6)
-    }
 }

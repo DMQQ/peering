@@ -17,10 +17,6 @@ final class SessionActivity {
 
     private var current: SessionActivityAttributes.ContentState?
 
-    private var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: PreferenceKeys.liveActivities) as? Bool ?? true
-    }
-
     private init() {}
 
     func sessionMoved(
@@ -33,10 +29,6 @@ final class SessionActivity {
         path: SessionActivityAttributes.Path? = nil,
         sessionCount: Int? = nil
     ) {
-        guard isEnabled else {
-            end()
-            return
-        }
         guard previous != phase else { return }
 
         // A dropped session is put back on its own; the card says so rather than disappearing for the forty seconds the retries take.
@@ -78,7 +70,6 @@ final class SessionActivity {
         path: SessionActivityAttributes.Path? = nil,
         sessionCount: Int? = nil
     ) {
-        guard isEnabled else { return }
         show(.reconnecting, hostName: hostName, startedAt: startedAt, path: path, sessionCount: sessionCount)
     }
 
@@ -89,17 +80,12 @@ final class SessionActivity {
         path: SessionActivityAttributes.Path? = nil,
         sessionCount: Int? = nil
     ) {
-        guard isEnabled else { return }
         show(Self.lostPhase, hostName: hostName, startedAt: startedAt, path: path, sessionCount: sessionCount)
     }
 
     /// A connection that ends while the app is off screen is iOS freezing it, not a fault, and coming back restores it.
     private static var lostPhase: SessionActivityAttributes.Phase {
         UIApplication.shared.applicationState == .active ? .dropped : .paused
-    }
-
-    func preferenceChanged(enabled: Bool) {
-        if !enabled { end() }
     }
 
     /// Not a phase change, so it cannot go through `sessionMoved`: that ignores a seen phase, and a tab switch changes everything but the phase.
@@ -112,7 +98,6 @@ final class SessionActivity {
         path: SessionActivityAttributes.Path?,
         sessionCount: Int
     ) {
-        guard isEnabled else { return }
         guard let activity else { return }
         let state = carryingWork(SessionActivityAttributes.ContentState(
             phase: Self.cardPhase(of: phase, reconnecting: reconnecting),
@@ -127,7 +112,7 @@ final class SessionActivity {
 
     /// Shells and chats come and go without the session moving. Ignored when nothing changed, so a chatty terminal does not re-render the card per keystroke.
     func workChanged(_ work: [SessionActivityAttributes.ContentState.Work]) {
-        guard isEnabled, var state = current, state.work != work else { return }
+        guard var state = current, state.work != work else { return }
         state.work = work
         current = state
         guard let activity, activity.activityState == .active else { return }
@@ -212,7 +197,7 @@ final class SessionActivity {
     }
 
     private func start(_ state: SessionActivityAttributes.ContentState) {
-        guard isEnabled, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         current = state
         do {
             activity = try Activity.request(

@@ -130,19 +130,10 @@ enum Analytics {
         send("relay_allowance_exhausted", ["path": path ?? "unknown"])
     }
 
-    static func referralShared() {
-        send("referral_shared", [:])
-    }
-
-    /// `outcome` is `redeemed` or a ``ReferralRefusal`` case name.
-    static func referralRedeemed(outcome: String) {
-        send("referral_redeemed", ["outcome": outcome])
-    }
-
     enum Feature: String {
         case macro, agentChatStarted, agentChatResumed, agentChatStopped, agentChatContinuedInNew, agentPromptSent, fileUpload, sourceSelected, clipboardPush, sshConnected
-        case pointerSpeedChanged, observeOnlyChanged, privacyModeChanged, macLocked, lockScreenShown
-        case mosaicShown, mosaicTileResized, mosaicTileRemoved, applicationLaunched, keyboardModeChanged
+        case pointerSpeedChanged, privacyModeChanged, macLocked, lockScreenShown
+        case mosaicShown, mosaicTileResized, mosaicTileRemoved, applicationLaunched
         case autoQualityChanged, qualityChanged
         case clipboardPull, clipboardPushAndPaste, clipboardCopyHost, clipboardCopyToPhone, clipboardPushToMac, clipboardHistoryCleared
         case wakeOnLAN, terminalCreated, terminalRunCommand, terminalRenamed, terminalClosed
@@ -209,8 +200,7 @@ nonisolated private final class SettingsObserver: NSObject {
     private static let keys = [
         PreferenceKeys.hidesPanelAfterSelect, PreferenceKeys.pipAutoStart, PreferenceKeys.opensKeyboardForTextFields,
         PreferenceKeys.zoomsToTextFields, PreferenceKeys.allowRelay, PreferenceKeys.requireBiometricUnlock, PreferenceKeys.hostAudioMuted,
-        PreferenceKeys.liveActivities, PreferenceKeys.keyboardMode, PreferenceKeys.streamQuality,
-        PreferenceKeys.interactionMode, PreferenceKeys.scalesToFill, PreferenceKeys.analyticsEnabled,
+        PreferenceKeys.streamQuality, PreferenceKeys.analyticsEnabled,
     ]
     private var started = false
 

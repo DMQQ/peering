@@ -17,7 +17,6 @@ extension SessionModel {
     /// The only path input takes: everything goes through the session's coalescer, so the merge and never-drop rules live in one place.
     func send(_ command: RemoteCommand) {
         // Two rules: observe mode blocks all of `isUserInput`, while a mosaic only lacks a window for a point, so it blocks points and keystrokes but not Space switching. See `isBlockedByMosaic`.
-        guard !isObserving || !command.isUserInput else { return }
         guard !isShowingMosaic || !command.isBlockedByMosaic else { return }
         if case .keyDown(let keyCode, _) = command, !ModifierHoldRule.isModifierKey(keyCode) { nonModifierKeyPresses += 1 }
         #if DEBUG
@@ -28,13 +27,6 @@ extension SessionModel {
         default: break
         }
         session?.send(command)
-    }
-
-    func setObserveOnly(_ enabled: Bool) {
-        Analytics.featureUsed(.observeOnlyChanged)
-        guard enabled != isObserving else { return }
-        if enabled { releaseLatchedModifiers() }
-        isObserving = enabled
     }
 
     /// Every mode that stops the user's keys reaching the Mac must call this: the mode refuses the modifier's own key-up, so later typing would inherit Command or Shift.
@@ -126,12 +118,6 @@ extension SessionModel {
         send(.launchApplication(bundleIdentifier: descriptor.bundleIdentifier))
     }
 
-    func setKeyboardMode(_ mode: KeyboardMode) {
-        Analytics.featureUsed(.keyboardModeChanged)
-        keyboardMode = mode
-        UserDefaults.standard.set(mode.rawValue, forKey: PreferenceKeys.keyboardMode)
-    }
-
     /// Sent as a real modifier key press, not flag bits: `flags` describes one event and does not release the modifier, so the window server would think it held.
     func toggleModifier(_ bit: Modifiers, keyCode: UInt16) {
         let isOn = latchedModifiers.contains(bit)
@@ -168,7 +154,7 @@ extension SessionModel {
             ? ""
             : String((typedPreview + text).suffix(400))
 
-        if !ComboKeys.typesAsKeystroke(keycodeMode: keyboardMode == .keycode, anyModifierLatched: !latchedModifiers.isEmpty) {
+        if !ComboKeys.typesAsKeystroke(anyModifierLatched: !latchedModifiers.isEmpty) {
             send(.textInput(text))
         } else {
             // Per character with latched modifiers attached; a character with no Mac keycode (emoji, CJK) falls back to text injection.
@@ -185,14 +171,13 @@ extension SessionModel {
 
     func handleBackspace() {
         typedPreview = String(typedPreview.dropLast())
-        // Sent in both modes, since Unicode mode has no text to delete over.
+        // A key press: text injection has nothing to delete with.
         press(keyCode: MacKeyCode.delete)
     }
 
+    /// A physical keyboard presses real keys, so Mac shortcuts work from it.
     func handleHardwareKey(_ usage: UIKeyboardHIDUsage, down: Bool, flags: UIKeyModifierFlags) {
-        guard keyboardMode == .keycode,
-              let code = KeycodeMap.macOSKeycode(for: usage)
-        else { return }
+        guard let code = KeycodeMap.macOSKeycode(for: usage) else { return }
         // The latch rides along: a modifier held on the Mac must be in the flags of every event sent meanwhile.
         let modifiers = KeycodeMap.modifiers(from: flags).union(latchedModifiers)
         send(down ? .keyDown(keyCode: code, modifiers: modifiers)

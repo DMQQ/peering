@@ -15,7 +15,6 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.pipAutoStart) var pipAutoStart = true
     @AppStorage(PreferenceKeys.showsPingInPill) var showsPingInPill = false
     @AppStorage(PreferenceKeys.showsVideoStatsInPill) var showsVideoStatsInPill = false
-    @AppStorage(PreferenceKeys.liveActivities) var liveActivitiesEnabled = true
     @AppStorage(PreferenceKeys.agentDecisionsOnly) var agentDecisionsOnly = false
     @AppStorage(PreferenceKeys.asksSessionModeOnConnect) var asksSessionModeOnConnect = false
     @AppStorage(PreferenceKeys.hasSeenWelcome) var hasSeenWelcome = false
@@ -23,19 +22,12 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.opensKeyboardForTextFields) var opensKeyboardForTextFields = true
     @AppStorage(PreferenceKeys.zoomsToTextFields) var zoomsToTextFields = true
     @AppStorage(PreferenceKeys.suggestsActions) var suggestsActions = true
-    @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
-    @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
-    @AppStorage(PreferenceKeys.macCaptureResolution) var macResolutionChoice = "full"
     @AppStorage(PreferenceKeys.macCaptureFrameRate) var macFrameRateChoice = 60
     @AppStorage(PreferenceKeys.macScreenScale) var macScreenScaleChoice = 0
     @AppStorage(PreferenceKeys.macCaptureCodec) var macCodecChoice = "hevc"
-    @AppStorage(PreferenceKeys.streamQuality) var streamQuality: SessionModel.StreamQuality = .auto
     @State var deviceNameDraft = ""
     @State var showingMailComposer = false
     @State var copiedAISetup = false
-    @State var showsRedeemAlert = false
-    @State var redeemDraft = ""
-    @State var redeemFailure: String?
     @FocusState var deviceNameFocused: Bool
     @Environment(\.openURL) var openURL
 
@@ -48,14 +40,10 @@ struct SettingsTab: View {
                     LazyVStack(alignment: .leading, spacing: 30) {
                         deviceSection
                         controlsSection
-                        qualitySection
                         macHostSection
                         remoteAccessSection
-                        inviteSection
                         securitySection
                         pipSection
-                        homeScreenWidgetSection
-                        liveActivitySection
                         notificationsSection
                         if !model.pairedHostIDs.isEmpty { trustedMacsSection }
                         if model.pinsNeedReset { damagedPairingsSection }

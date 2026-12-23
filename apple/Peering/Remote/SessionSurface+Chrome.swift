@@ -94,8 +94,7 @@ extension SessionSurface {
                     HStack(alignment: .bottom, spacing: ChromeMetrics.panelGap) {
                         ScrollWheelView(
                             onNotch: wheelNotch(_:),
-                            label: wheelLabel,
-                            position: interactionMode == .observe ? zoomPosition : nil
+                            label: wheelLabel
                         )
                             .reportChromeFrame(.wheel, into: $chromeFrames)
                         Spacer(minLength: 0)
@@ -136,8 +135,7 @@ extension SessionSurface {
                         if !model.isShowingMosaic {
                             ScrollWheelView(
                                 onNotch: wheelNotch(_:),
-                                label: wheelLabel,
-                                position: interactionMode == .observe ? zoomPosition : nil
+                                label: wheelLabel
                             )
                                 .reportChromeFrame(.wheel, into: $chromeFrames)
                                 .transition(.scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
@@ -171,7 +169,6 @@ extension SessionSurface {
             // The wheel goes with the keyboard, and a removed view leaves its region behind.
             .chromeFramePresence(.wheel, into: $chromeFrames, when: !model.showKeyboard && !model.isShowingMosaic)
             .chromeFramePresence(.sessionTabs, into: $chromeFrames, when: hasSeveralMacs)
-            .animation(Motion.settle, value: interactionMode)
         }
     }
 }

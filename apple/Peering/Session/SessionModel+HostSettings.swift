@@ -27,7 +27,7 @@ extension SessionModel {
 extension MacSession {
     /// Every arrival at ready, a reconnect included: the Mac puts its own values back when a phone leaves.
     func sendStreamChoices() {
-        guard wire?.serverHello?.acceptsHostSettings == true, let patch = PhoneStreamChoices().patch else { return }
-        wire?.send(.setHostSettings(patch))
+        guard wire?.serverHello?.acceptsHostSettings == true else { return }
+        wire?.send(.setHostSettings(PhoneStreamChoices().patch))
     }
 }

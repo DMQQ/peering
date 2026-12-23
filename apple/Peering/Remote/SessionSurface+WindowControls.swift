@@ -6,7 +6,7 @@ extension SessionSurface {
     /// The window being cast, when the Mac is showing one window and nothing else.
     private var castWindowID: UInt32? {
         // The picture's own source, not the one asked for: while an arrangement is up the ask can still name a window.
-        guard model.phase == .ready, interactionMode == .control, model.pictureMosaicLayout == nil,
+        guard model.phase == .ready, model.pictureMosaicLayout == nil,
               let source = model.picture?.sourceID, source.hasPrefix("window:"), source == model.activeSourceID
         else { return nil }
         return UInt32(source.dropFirst("window:".count))

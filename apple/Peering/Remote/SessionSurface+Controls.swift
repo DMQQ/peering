@@ -6,16 +6,6 @@ import UIKit
 extension SessionSurface {
     // MARK: - The six controls
 
-    var modeButton: some View {
-        RailButton(
-            icon: interactionMode.symbol,
-            label: interactionMode.label,
-            selected: interactionMode != .control
-        ) {
-            withAnimation(Motion.settle) { interactionMode = interactionMode.toggled }
-        }
-    }
-
     var sourcesButton: some View {
         RailButton(
             icon: "square.grid.2x2",

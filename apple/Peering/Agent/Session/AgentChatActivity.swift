@@ -19,17 +19,13 @@ final class AgentChatActivity {
     /// How long a launch waits for a Mac to say what its chats are before it ends a card nothing explains.
     static let orphanGraceSeconds = 25
 
-    private var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: PreferenceKeys.liveActivities) as? Bool ?? true
-    }
-
     private init() {}
 
     func update(chats: [AgentChatSnapshot]) {
         hasBeenUpdated = true
         let busy = chats.filter { $0.state == .working || $0.state == .needsYou }
         // Kept while any chat is open: one that has finished stays on the card, a tap from picking it up.
-        guard isEnabled, let top = AgentChatSnapshot.ordered(chats).first else {
+        guard let top = AgentChatSnapshot.ordered(chats).first else {
             end()
             return
         }

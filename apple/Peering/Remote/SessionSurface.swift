@@ -16,8 +16,6 @@ struct SessionSurface: View {
     @State var dictation = VoiceDictation()
     @State var panelDragState = PanelDragState()
     @State var keyStripMode = KeyStrip.Mode.keys
-    @AppStorage(PreferenceKeys.interactionMode) var interactionMode: InteractionMode = .control
-    @AppStorage(PreferenceKeys.scalesToFill) var scalesToFill = false
 
     @State var picture = PictureViewportMachine()
     @State var pictureClock = PictureClock()
@@ -260,9 +258,6 @@ struct SessionSurface: View {
                 return
             }
             presentLandscapeHint()
-        }
-        .onChange(of: interactionMode, initial: true) { _, mode in
-            model.setObserveOnly(mode == .observe)
         }
     }
 

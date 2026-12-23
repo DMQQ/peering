@@ -12,17 +12,9 @@ final class TerminalActivity {
 
     private var activity: Activity<TerminalActivityAttributes>?
 
-    private var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: PreferenceKeys.liveActivities) as? Bool ?? true
-    }
-
     private init() {}
 
     func update(serverName: String, startedAt: Date?, shellCount: Int) {
-        guard isEnabled else {
-            end()
-            return
-        }
         guard shellCount > 0 else {
             end()
             return
@@ -63,7 +55,7 @@ final class TerminalActivity {
     }
 
     private func start(_ state: TerminalActivityAttributes.ContentState) {
-        guard isEnabled, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         do {
             activity = try Activity.request(
                 attributes: TerminalActivityAttributes(),

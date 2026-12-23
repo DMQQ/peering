@@ -22,8 +22,8 @@ public enum ComboKeys {
     public static let all: [Key] = digits + letters + symbols
 
     /// With a modifier latched a typed character is meant as a combo, so it goes as its key rather than as text, in either typing mode.
-    public static func typesAsKeystroke(keycodeMode: Bool, anyModifierLatched: Bool) -> Bool {
-        keycodeMode || anyModifierLatched
+    public static func typesAsKeystroke(anyModifierLatched: Bool) -> Bool {
+        anyModifierLatched
     }
 }
 

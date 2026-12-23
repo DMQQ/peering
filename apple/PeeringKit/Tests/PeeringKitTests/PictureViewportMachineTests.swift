@@ -224,18 +224,6 @@ struct PictureViewportMachineTests {
         #expect(abs(machine.user.pan.width) <= 80)
     }
 
-    @Test("the wheel zooms and keeps the pan in range")
-    func wheelClamps() {
-        var machine = Self.machine()
-        machine.pinch(by: 4, around: CGPoint(x: 390, y: 400))
-        machine.endPinch()
-        machine.pan(by: CGSize(width: -2000, height: 0))
-        machine.wheel(step: 3)
-        let limit = machine.scene.panLimit(zoom: machine.user.zoom)
-        #expect(abs(machine.user.pan.width) <= limit.width + 0.01)
-        #expect(machine.user.zoom >= CanvasViewport.minimumZoom)
-    }
-
     @Test("a turn of the phone brings a pan from the other orientation inside the new range")
     func rotationClamps() {
         var machine = Self.machine()

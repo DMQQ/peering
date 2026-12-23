@@ -37,12 +37,10 @@ extension SessionSurface {
                                 tabButton
                                 navigationButtons
                                 filesButton
-                                modeButton
                             }
                             ScrollWheelView(
                                 onNotch: wheelNotch(_:),
                                 label: wheelLabel,
-                                position: interactionMode == .observe ? zoomPosition : nil,
                                 width: RailMetrics.roomy.width,
                                 height: Self.landscapeWheelHeight
                             )

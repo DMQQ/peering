@@ -17,7 +17,7 @@ extension GestureSurfaceView {
         }
         defer { if isEnding { ignoresCurrentGesture = false } }
         guard !ignoresCurrentGesture else { return }
-        if !interactionMode.oneFingerDragPansCanvas { handlers?.onDragStick(dragOrigin, isEnding ? nil : point) }
+        handlers?.onDragStick(dragOrigin, isEnding ? nil : point)
 
         // The end is not skipped with the movement: a drag begun before the pinch has the Mac's button down, and needs its release.
         if isPinching {
@@ -30,12 +30,8 @@ extension GestureSurfaceView {
         gesture.setTranslation(.zero, in: self)
         guard moved != .zero else { return }
         let travel = CGSize(width: moved.x, height: moved.y)
-        if interactionMode.oneFingerDragPansCanvas {
-            handlers?.onPanCanvas(travel)
-        } else {
-            // A finger that is moving moves the pointer and presses nothing; the button comes down only for a held finger, see ``handleDragHold``.
-            handlers?.onCursorMove(travel)
-        }
+        // A finger that is moving moves the pointer and presses nothing; the button comes down only for a held finger, see ``handleDragHold``.
+        handlers?.onCursorMove(travel)
     }
 
     /// `.failed` is not a drop: nothing was picked up.
@@ -66,7 +62,6 @@ extension GestureSurfaceView {
             return
         }
 
-        guard interactionMode.tapsReachTheMac else { return }
         handlers?.onTouchDown(point)
         handlers?.onTouchUp(point)
     }
@@ -102,7 +97,7 @@ extension GestureSurfaceView {
             let start = gesture.location(in: self)
             ignoresTwoFingerGesture = CanvasGeometry.isBlocked(start, regions: blockedRegions)
             suppressTwoFingerPanUntilEnd = false
-            twoFingerDragPansCanvas = interactionMode.twoFingerDragPansCanvas(isZoomed: isZoomed)
+            twoFingerDragPansCanvas = isZoomed
         }
         if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
             ignoresTwoFingerGesture = false
@@ -153,7 +148,6 @@ extension GestureSurfaceView {
     }
 
     @objc func handleTwoFingerTap(_ gesture: UITapGestureRecognizer) {
-        guard interactionMode.tapsReachTheMac else { return }
         let point = gesture.location(in: self)
         guard !CanvasGeometry.isBlocked(point, regions: blockedRegions) else { return }
         handlers?.onSecondaryClick(point)
@@ -178,7 +172,7 @@ extension GestureSurfaceView {
 
     @objc func handleHover(_ gesture: UIHoverGestureRecognizer) {
         guard gesture.state == .began || gesture.state == .changed else { return }
-        guard interactionMode.tapsReachTheMac, !isMosaicShowing else { return }
+        guard !isMosaicShowing else { return }
         let point = gesture.location(in: self)
         guard !CanvasGeometry.isBlocked(point, regions: blockedRegions) else { return }
         handlers?.onHover(point)
@@ -186,7 +180,7 @@ extension GestureSurfaceView {
 
     @objc func handlePointerScroll(_ gesture: UIPanGestureRecognizer) {
         if gesture.state == .began {
-            pointerScrollPansCanvas = interactionMode.twoFingerDragPansCanvas(isZoomed: isZoomed)
+            pointerScrollPansCanvas = isZoomed
         }
         let moved = gesture.translation(in: self)
         gesture.setTranslation(.zero, in: self)
@@ -194,7 +188,7 @@ extension GestureSurfaceView {
         let translation = CGSize(width: moved.x, height: moved.y)
         if pointerScrollPansCanvas {
             handlers?.onPanCanvas(translation)
-        } else if interactionMode.tapsReachTheMac, !isMosaicShowing {
+        } else if !isMosaicShowing {
             handlers?.onScroll(translation)
         }
     }
@@ -204,7 +198,7 @@ extension GestureSurfaceView {
         regionFor request: UIPointerRegionRequest,
         defaultRegion: UIPointerRegion
     ) -> UIPointerRegion? {
-        guard interactionMode.tapsReachTheMac, !isMosaicShowing,
+        guard !isMosaicShowing,
               !CanvasGeometry.isBlocked(request.location, regions: blockedRegions)
         else { return nil }
         return defaultRegion
