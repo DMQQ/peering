@@ -7,6 +7,12 @@ struct PaywallView: View {
     @Environment(StoreManager.self) var store
     var reason: Reason = .upgrade
     var onDismiss: () -> Void
+    /// The last page of the tour rather than a sheet.
+    var isTourPage = false
+    /// A tour page is built before it is reached, so being built is not being shown.
+    var isShown = true
+
+    @State private var wasShown = false
 
     @State var chosen: PlanOffer? = .subscription
 
@@ -25,7 +31,7 @@ struct PaywallView: View {
                     .transition(.opacity)
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: isTourPage ? 18 : 28) {
                         header
                         if case .trial = reason { PaywallBenefits() }
                         plans
@@ -60,8 +66,12 @@ struct PaywallView: View {
             awaitingApproval = false
             justBought = tier
         }
-        .onAppear { Analytics.paywallShown(reason: reason.analyticsName) }
-        .onDisappear { if justBought == nil { Analytics.paywallDismissed(reason: reason.analyticsName) } }
+        .onChange(of: isShown, initial: true) { _, shown in
+            guard shown, !wasShown else { return }
+            wasShown = true
+            Analytics.paywallShown(reason: reason.analyticsName)
+        }
+        .onDisappear { if wasShown, justBought == nil { Analytics.paywallDismissed(reason: reason.analyticsName) } }
     }
 }
 

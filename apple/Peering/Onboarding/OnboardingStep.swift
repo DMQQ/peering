@@ -14,31 +14,31 @@ struct OnboardingStep: Identifiable {
             id: 0,
             photo: "OnboardingCouch",
             title: String(localized: "Your Mac. Wherever you are."),
-            body: String(localized: "See and control your Mac from this iPhone. A free Peering app on the Mac does the sharing, so you install it there once.")
+            body: String(localized: "Your Mac's screen, live on your iPhone. Stand it up beside you or take it across town. A free Peering app on the Mac does the sharing.")
         ),
         OnboardingStep(
             id: 1,
             photo: "OnboardingDesk",
-            title: String(localized: "Your Mac, under your fingers"),
-            body: String(localized: "Tap, type, scroll, zoom, use shortcuts, or steer the pointer with a finger. Switch to View only when you just want to watch.")
+            title: String(localized: "Your Mac, in your hands"),
+            body: String(localized: "Hold your iPhone sideways for a bigger picture, with your apps on one side and keys on the other. Tap, type, scroll and zoom.")
         ),
         OnboardingStep(
             id: 2,
             photo: "OnboardingAgents",
             title: String(localized: "Agents and terminals, too"),
-            body: String(localized: "Open terminals and coding agents on your Mac, and answer their permission prompts from the Lock Screen.")
+            body: String(localized: "Read what your coding agent did and reply from your iPhone. Its permission prompts reach your Lock Screen too.")
         ),
         OnboardingStep(
             id: 3,
             photo: "OnboardingPrivate",
-            title: String(localized: "Private by design"),
-            body: String(localized: "Everything between your iPhone and your Mac is encrypted end to end. They connect directly where the network allows it, and there is no account to make.")
+            title: String(localized: "Unlock it with Face ID"),
+            body: String(localized: "A locked Mac opens from your iPhone. Everything between them is encrypted end to end, and there is no account.")
         ),
         OnboardingStep(
             id: 4,
             photo: "OnboardingTravel",
-            title: String(localized: "Pair once. Stay connected."),
-            body: String(localized: "Choose your Mac, compare the six-digit code, and Peering remembers it. Next time, reconnect nearby or from another network without pairing again.")
+            title: String(localized: "Pair once with six digits"),
+            body: String(localized: "Your Mac shows a code, you type it on your iPhone, and Peering remembers it. Next time you reconnect without pairing again.")
         ),
         OnboardingStep(
             id: 5,

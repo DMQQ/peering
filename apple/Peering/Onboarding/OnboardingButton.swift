@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The tour's one button: a white pill only as wide as it needs, with an arrow that keeps pointing onward and a light that passes over it.
+/// The tour's one button: a white pill only as wide as it needs unless told to fill, with an arrow that keeps pointing onward and a light that passes over it.
 struct OnboardingButton: View {
     let title: String
+    var fillsWidth = false
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -20,7 +21,7 @@ struct OnboardingButton: View {
             }
             .foregroundStyle(.black)
             .padding(.horizontal, 30)
-            .frame(minWidth: 220, minHeight: 56)
+            .frame(minWidth: 220, maxWidth: fillsWidth ? .infinity : nil, minHeight: 56)
             .background(.white, in: Capsule())
             .overlay { if !reduceMotion { glint } }
             .contentShape(Capsule())
@@ -46,7 +47,7 @@ struct OnboardingButton: View {
 
     private var glint: some View {
         GeometryReader { pill in
-            LinearGradient(colors: [.clear, ColorPalette.accent.opacity(0.22), .clear], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(colors: [.clear, ColorPalette.accent.opacity(0.09), .clear], startPoint: .leading, endPoint: .trailing)
                 .frame(width: pill.size.width * 0.35)
                 .phaseAnimator([false, true]) { view, across in
                     view.offset(x: across ? pill.size.width : -pill.size.width * 0.35)

@@ -226,6 +226,10 @@ final class StoreManager {
             lifetimeProduct = loaded.first { $0.id == Self.lifetimeProductID }
             productsUnavailable = products.isEmpty
             freeTrialDays = await Self.freeTrialDays(of: product(for: .pro, period: .monthly))
+#if DEBUG
+            // Shows the trial's wording before App Store Connect has the offer. A sandbox purchase from it has no trial.
+            freeTrialDays = freeTrialDays ?? 14
+#endif
             return true
         } catch {
             Analytics.failed(error, in: .purchase)

@@ -9,8 +9,10 @@ struct OnboardingPhotoPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    /// The same on every page, so every picture is the same size.
-    private static let copyHeight: CGFloat = 250
+    private static let wordsHeight: CGFloat = 196
+
+    /// The same on every page, so every picture is the same size; the download card needs more room than words do.
+    private var copyHeight: CGFloat { step.offersMacDownload ? 300 : Self.wordsHeight }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -20,7 +22,7 @@ struct OnboardingPhotoPage: View {
                 copy
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(height: Self.copyHeight)
+            .frame(height: copyHeight)
             .frame(maxWidth: horizontalSizeClass == .regular ? 560 : .infinity)
             .padding(.horizontal, 22)
         }
@@ -33,23 +35,10 @@ struct OnboardingPhotoPage: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: card.size.width, height: card.size.height)
-                // The picture lags behind its frame as the page travels.
-                .visualEffect { content, proxy in
-                    let travel = moves ? proxy.frame(in: .scrollView(axis: .horizontal)).minX : 0
-                    return content
-                        .scaleEffect(1 + min(abs(travel) / max(proxy.size.width, 1), 1) * 0.25)
-                        .offset(x: -travel * 0.6)
-                }
+                .pageLag(isOn: moves)
                 .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36, style: .continuous))
         }
-        // The whole card turns and draws back as it leaves, so the change is seen whatever the picture is of.
-        .scrollTransition(.interactive, axis: .horizontal) { content, phase in
-            let turn = moves ? phase.value : 0
-            return content
-                .scaleEffect(1 - abs(turn) * 0.18)
-                .rotation3DEffect(.degrees(turn * -30), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                .opacity(1 - abs(turn) * 0.5)
-        }
+        .pageTurn(isOn: moves)
         .accessibilityHidden(true)
     }
 

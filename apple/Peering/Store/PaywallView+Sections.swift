@@ -5,30 +5,34 @@ import SwiftUI
 extension PaywallView {
     var header: some View {
         VStack(spacing: 0) {
-            PaywallHero()
+            PaywallHero(isCard: isTourPage)
                 // Past the page's side margins, so the picture reaches the edges.
                 .padding(.horizontal, -20)
 
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(reason.title(freeTrialDays: store.freeTrialDays))
                     .font(DisplayFont.display(34))
                     .tracking(-1.2)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
-                Text(reason.detail(for: store.access.plan ?? .free, freeTrialDays: store.freeTrialDays))
+                Text(detail)
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.onGlassSecondary)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 remainingMeter
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             // Up into the fade, where the picture has already gone dark.
-            .padding(.top, -56)
+            .padding(.top, isTourPage ? 18 : -64)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var detail: String {
+        if isTourPage, store.freeTrialDays != nil { return String(localized: "See if it works with your Mac before you pay.") }
+        return reason.detail(for: store.access.plan ?? .free, freeTrialDays: store.freeTrialDays)
     }
 
     @ViewBuilder
@@ -60,7 +64,7 @@ extension PaywallView {
                 loadingPlaceholder
             }
         } else {
-            PlanOfferCards(selection: $chosen)
+            PlanOfferList(selection: $chosen)
         }
     }
 
@@ -68,6 +72,13 @@ extension PaywallView {
     var buyButton: some View {
         if let chosen, let product = store.product(for: chosen), let title = store.buttonTitle(for: chosen) {
             VStack(alignment: .leading, spacing: 10) {
+                // What the button commits to, read before it is pressed.
+                renewalLine(chosen, price: product.displayPrice)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(ColorPalette.ink)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+
                 WelcomePrimaryButton(
                     title: store.isPurchasing ? String(localized: "Contacting the App Store…") : title
                 ) {
@@ -86,12 +97,6 @@ extension PaywallView {
                 }
                 .disabled(store.isPurchasing)
 
-                renewalLine(chosen, price: product.displayPrice)
-                    .font(.caption)
-                    .foregroundStyle(ColorPalette.onGlassSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-
                 if awaitingApproval {
                     Text("Waiting for approval. This plan starts as soon as whoever has to approve it does, and nothing is charged until then.")
                         .font(.caption)
@@ -103,7 +108,7 @@ extension PaywallView {
         }
     }
 
-    /// What the button commits to, in one line under it.
+    /// What the button commits to, in one line above it.
     private func renewalLine(_ offer: PlanOffer, price: String) -> Text {
         switch offer {
         case .lifetime: Text("One payment. It does not renew.")

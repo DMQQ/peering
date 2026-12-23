@@ -9,13 +9,13 @@ import XCTest
 
 final class OnboardingShotTests: XCTestCase {
 
-    /// The tour's pages, in order; the last has Get started instead of Next.
+    /// The tour's pages, in order; the paywall follows the last.
     private let titles = [
         "Your Mac. Wherever you are.",
-        "Your Mac, under your fingers",
+        "Your Mac, in your hands",
         "Agents and terminals, too",
-        "Private by design",
-        "Pair once. Stay connected.",
+        "Unlock it with Face ID",
+        "Pair once with six digits",
         "Add Peering to your Mac",
     ]
 
@@ -66,17 +66,14 @@ final class OnboardingShotTests: XCTestCase {
             let heading = app.staticTexts[title]
             XCTAssertTrue(waitUntilHittable(heading), "Page \(number + 1) should be \(title):\n\(app.debugDescription)")
             capture(app, "tour-\(number + 1)")
-            guard number < titles.count - 1 else { break }
             let next = app.buttons["Next"]
             XCTAssertTrue(waitUntilHittable(next), "Page \(number + 1) has no Next:\n\(app.debugDescription)")
             next.tap()
         }
-        XCTAssertFalse(app.buttons["Next"].exists, "The last page has Get started, not Next")
+        XCTAssertTrue(waitUntilHittable(app.buttons["Restore purchases"]), "No paywall:\n\(app.debugDescription)")
         XCTAssertFalse(app.buttons["Skip"].exists, "The tour can be skipped")
-
-        app.buttons["Get started"].tap()
-        XCTAssertTrue(app.buttons["Restore purchases"].waitForExistence(timeout: 10), "No paywall:\n\(app.debugDescription)")
         sleep(3)
+        XCTAssertFalse(app.buttons["Next"].exists, "The paywall has its own button, not Next")
         capture(app, "tour-9")
     }
 

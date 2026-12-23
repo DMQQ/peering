@@ -3409,6 +3409,64 @@
     "%lld" : {
       "shouldTranslate" : false
     },
+    "%lld days free, then monthly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tage gratis, dann monatlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld días gratis, luego mensual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours offerts, puis mensuel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni gratis, poi mensile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日間無料、以降は月払い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 무료 후 월 결제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dias grátis, depois mensal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld дн. бесплатно, затем помесячно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费 %lld 天，之后按月付费"
+          }
+        }
+      }
+    },
     "%lld Macs found" : {
       "localizations" : {
         "de" : {
@@ -5873,6 +5931,64 @@
     },
     "9:41" : {
       "shouldTranslate" : false
+    },
+    "A locked Mac opens from your iPhone. Everything between them is encrypted end to end, and there is no account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein gesperrter Mac lässt sich vom iPhone aus öffnen. Alles zwischen beiden ist Ende-zu-Ende-verschlüsselt, und ein Konto gibt es nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Mac bloqueado se abre desde tu iPhone. Todo lo que viaja entre ellos está cifrado de extremo a extremo, y no hay cuentas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Mac verrouillé s’ouvre depuis votre iPhone. Tout ce qui circule entre eux est chiffré de bout en bout, et il n’y a aucun compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Mac bloccato si apre da iPhone. Tutto ciò che passa tra i due è crittografato end-to-end, e non serve alcun account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロックされた Mac を iPhone から開けます。両者の通信はすべてエンドツーエンドで暗号化され、アカウントは不要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠긴 Mac을 iPhone에서 열 수 있습니다. 둘 사이의 모든 것은 종단 간 암호화되며 계정은 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um Mac bloqueado se abre pelo iPhone. Tudo entre eles é criptografado de ponta a ponta, e não há conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокированный Mac открывается с iPhone. Всё между ними защищено сквозным шифрованием, а учётная запись не нужна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁定的 Mac 可在 iPhone 上解锁。两者之间的内容均经端到端加密，无需账户。"
+          }
+        }
+      }
     },
     "A Mac" : {
       "localizations" : {
@@ -14799,64 +14915,6 @@
         }
       }
     },
-    "Best value" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestes Angebot"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mejor precio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meilleure offre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miglior valore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いちばんお得"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가장 알뜰한 선택"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melhor valor"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лучшая цена"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最划算"
-          }
-        }
-      }
-    },
     "Biometrics" : {
       "localizations" : {
         "de" : {
@@ -18420,6 +18478,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择你的 Mac"
+          }
+        }
+      }
+    },
+    "Choose your Mac here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle hier deinen Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tu Mac aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez ici votre Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli qui il tuo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここで Mac を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에서 Mac 선택"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha o Mac aqui"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите здесь свой Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此选择你的 Mac"
           }
         }
       }
@@ -24593,6 +24709,64 @@
         }
       }
     },
+    "Copy link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le lien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia link"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクをコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 복사"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать ссылку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝链接"
+          }
+        }
+      }
+    },
     "Copy output" : {
       "localizations" : {
         "de" : {
@@ -29538,122 +29712,6 @@
         }
       }
     },
-    "Download for Mac" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für den Mac laden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descargar para Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Télécharger pour Mac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scarica per Mac"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac 版をダウンロード"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac용 다운로드"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baixar para Mac"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скачать для Mac"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下载 Mac 版"
-          }
-        }
-      }
-    },
-    "Download Peering for Mac from getpeering.app" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lade Peering für Mac von getpeering.app"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descarga Peering para Mac en getpeering.app"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Téléchargez Peering pour Mac sur getpeering.app"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scarica Peering per Mac da getpeering.app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac版Peeringはgetpeering.appからダウンロード"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "getpeering.app에서 Mac용 Peering을 다운로드하세요"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baixe o Peering para Mac em getpeering.app"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скачайте Peering для Mac на getpeering.app"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 getpeering.app 下载 Mac 版 Peering"
-          }
-        }
-      }
-    },
     "Download as zip" : {
       "localizations" : {
         "de" : {
@@ -33564,64 +33622,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按间隔"
-          }
-        }
-      }
-    },
-    "Everything between your iPhone and your Mac is encrypted end to end. They connect directly where the network allows it, and there is no account to make." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles zwischen iPhone und Mac ist Ende-zu-Ende-verschlüsselt. Wo das Netzwerk es zulässt, verbinden sie sich direkt, und ein Konto brauchst du nicht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo que viaja entre tu iPhone y tu Mac está cifrado de extremo a extremo. Se conectan directamente cuando la red lo permite, y no hay que crear ninguna cuenta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout ce qui circule entre votre iPhone et votre Mac est chiffré de bout en bout. Ils se connectent directement quand le réseau le permet, et aucun compte n’est à créer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto ciò che passa tra iPhone e Mac è crittografato end-to-end. Si collegano direttamente quando la rete lo consente e non serve creare un account."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone と Mac の間の通信はすべてエンドツーエンドで暗号化されます。ネットワークが許せば直接接続し、アカウント作成は不要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone과 Mac 사이의 모든 것은 종단 간 암호화됩니다. 네트워크가 허용하면 직접 연결되며, 계정을 만들 필요가 없습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo entre o iPhone e o Mac é criptografado de ponta a ponta. Eles se conectam diretamente quando a rede permite, e não há conta para criar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всё, что передаётся между iPhone и Mac, защищено сквозным шифрованием. Если сеть позволяет, они соединяются напрямую, а учётная запись не нужна."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone 与 Mac 之间的所有内容均经端到端加密。网络允许时两者直接连接，无需注册账户。"
           }
         }
       }
@@ -40166,6 +40166,64 @@
         }
       }
     },
+    "Hold your iPhone sideways for a bigger picture, with your apps on one side and keys on the other. Tap, type, scroll and zoom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte das iPhone quer für ein größeres Bild, mit deinen Apps auf der einen Seite und Tasten auf der anderen. Tippen, schreiben, scrollen und zoomen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gira el iPhone para ver la imagen más grande, con tus apps a un lado y las teclas al otro. Toca, escribe, desplázate y amplía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenez votre iPhone à l’horizontale pour une image plus grande, vos apps d’un côté et les touches de l’autre. Touchez, saisissez, faites défiler et zoomez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni iPhone in orizzontale per un’immagine più grande, con le app da un lato e i tasti dall’altro. Tocca, scrivi, scorri e ingrandisci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone を横向きにすると画面が大きくなり、片側にアプリ、反対側にキーが並びます。タップ、入力、スクロール、ズームができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone을 가로로 들면 화면이 커지고, 한쪽에는 앱이, 다른 쪽에는 키가 놓입니다. 탭, 입력, 스크롤, 확대가 가능합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure o iPhone na horizontal para uma imagem maior, com os apps de um lado e as teclas do outro. Toque, digite, role e amplie."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поверните iPhone горизонтально, чтобы увеличить картинку: приложения с одной стороны, клавиши с другой. Нажимайте, печатайте, прокручивайте и масштабируйте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横握 iPhone，画面更大，一侧是 App，另一侧是按键。可以点按、输入、滚动和缩放。"
+          }
+        }
+      }
+    },
     "Home" : {
       "localizations" : {
         "de" : {
@@ -45952,6 +46010,64 @@
         }
       }
     },
+    "Link copied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace copiado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien copié"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link copiato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link copiado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка скопирована"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接已拷贝"
+          }
+        }
+      }
+    },
     "Links outside localhost are not opened here." : {
       "localizations" : {
         "de" : {
@@ -47993,6 +48109,64 @@
         }
       }
     },
+    "On your Mac, open %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne auf dem Mac %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu Mac, abre %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur votre Mac, ouvrez %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul Mac, apri %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac で %@ を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 %@ 열기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Mac, abra %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Mac откройте %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 上打开 %@"
+          }
+        }
+      }
+    },
     "One payment. It does not renew." : {
       "localizations" : {
         "de" : {
@@ -48051,60 +48225,60 @@
         }
       }
     },
-    "Open terminals and coding agents on your Mac, and answer their permission prompts from the Lock Screen." : {
+    "Open Peering there, on the same Wi-Fi" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne Terminals und Coding-Agents auf deinem Mac und beantworte ihre Berechtigungsanfragen direkt vom Sperrbildschirm."
+            "value" : "Öffne dort Peering, im selben WLAN"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre terminales y agentes de código en tu Mac y responde a sus solicitudes de permiso desde la pantalla de bloqueo."
+            "value" : "Abre Peering allí, en la misma Wi-Fi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez des terminaux et des agents de code sur votre Mac, et répondez à leurs demandes d’autorisation depuis l’écran verrouillé."
+            "value" : "Ouvrez-y Peering, sur le même Wi-Fi"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri terminali e agenti di programmazione sul tuo Mac e rispondi alle loro richieste di permesso dalla schermata di blocco."
+            "value" : "Apri lì Peering, sulla stessa rete Wi-Fi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac でターミナルやコーディングエージェントを開き、許可の確認にはロック画面から応答できます。"
+            "value" : "同じ Wi-Fi でその Mac の Peering を開く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac에서 터미널과 코딩 에이전트를 열고, 권한 요청에는 잠금 화면에서 바로 응답하세요."
+            "value" : "같은 Wi-Fi에서 Mac의 Peering 열기"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra terminais e agentes de programação no seu Mac e responda aos pedidos de permissão pela Tela Bloqueada."
+            "value" : "Abra o Peering nele, na mesma rede Wi-Fi"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывайте на Mac терминалы и агентов для кода и отвечайте на их запросы разрешений с экрана блокировки."
+            "value" : "Откройте на нём Peering в той же сети Wi-Fi"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Mac 上打开终端和编程智能体，并直接在锁定屏幕上回应它们的权限请求。"
+            "value" : "在同一 Wi-Fi 下在 Mac 上打开 Peering"
           }
         }
       }
@@ -48163,6 +48337,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "超过 100 MB"
+          }
+        }
+      }
+    },
+    "Pair once with six digits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einmal mit sechs Ziffern koppeln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaza una vez con seis dígitos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumelez une fois avec six chiffres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbina una volta con sei cifre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6桁の数字で一度だけペアリング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여섯 자리 숫자로 한 번만 페어링"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparelhe uma vez com seis dígitos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно сопряжение по шести цифрам"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六位数字，配对一次"
           }
         }
       }
@@ -48279,64 +48511,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密码请求 · 中继"
-          }
-        }
-      }
-    },
-    "Private by design" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von Grund auf privat"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privado por diseño"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privé par conception"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privato fin dalla progettazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プライバシーを前提に設計"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "처음부터 비공개로 설계"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privado desde o projeto"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Приватность в основе"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从设计上保护隐私"
           }
         }
       }
@@ -48521,6 +48695,64 @@
         }
       }
     },
+    "Read what your coding agent did and reply from your iPhone. Its permission prompts reach your Lock Screen too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies, was dein Coding-Agent getan hat, und antworte vom iPhone aus. Seine Berechtigungsanfragen erscheinen auch auf dem Sperrbildschirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee lo que ha hecho tu agente de programación y respóndele desde el iPhone. Sus solicitudes de permiso también llegan a la pantalla bloqueada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez ce qu’a fait votre agent de code et répondez-lui depuis votre iPhone. Ses demandes d’autorisation arrivent aussi sur l’écran verrouillé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi cosa ha fatto il tuo agente di programmazione e rispondi da iPhone. Le sue richieste di autorizzazione arrivano anche sulla schermata di blocco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コーディングエージェントの作業内容を読み、iPhone から返信できます。許可の確認はロック画面にも届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코딩 에이전트가 한 일을 읽고 iPhone에서 답하세요. 권한 요청은 잠금 화면에도 도착합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia o que o seu agente de código fez e responda pelo iPhone. Os pedidos de permissão dele também chegam à Tela Bloqueada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читайте, что сделал ваш агент для кода, и отвечайте с iPhone. Его запросы разрешений приходят и на экран блокировки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上查看编程代理做了什么并回复。它的权限请求也会出现在锁定屏幕上。"
+          }
+        }
+      }
+    },
     "Remove the quote" : {
       "localizations" : {
         "de" : {
@@ -48695,6 +48927,64 @@
         }
       }
     },
+    "See if it works with your Mac before you pay." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste, ob es mit deinem Mac klappt, bevor du zahlst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que funciona con tu Mac antes de pagar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez que tout marche avec votre Mac avant de payer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica che funzioni con il tuo Mac prima di pagare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払う前に、お使いの Mac で動くか確かめられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제하기 전에 내 Mac에서 잘 되는지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja se funciona com o seu Mac antes de pagar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте, что всё работает с вашим Mac, прежде чем платить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付款前先看看它能否与你的 Mac 配合使用。"
+          }
+        }
+      }
+    },
     "See your screen, tap it, type on it." : {
       "localizations" : {
         "de" : {
@@ -48749,6 +49039,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "看到屏幕，点按它，在上面打字。"
+          }
+        }
+      }
+    },
+    "Send link to my Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link an meinen Mac senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar enlace a mi Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer le lien à mon Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia il link al mio Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac にリンクを送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 Mac으로 링크 보내기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar link para meu Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить ссылку на Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将链接发送到我的 Mac"
           }
         }
       }
@@ -63738,64 +64086,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无需账户，只需配对一次"
-          }
-        }
-      }
-    },
-    "Pair once. Stay connected." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einmal koppeln. Verbunden bleiben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empareja una vez. Sigue conectado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Associez une fois. Restez connecté."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Associa una volta. Resta connesso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一度ペアリングすれば、つながったまま。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 번 페어링하면 계속 연결됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pareie uma vez. Fique conectado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Свяжите один раз. Оставайтесь на связи."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "配对一次。保持连接。"
           }
         }
       }
@@ -80695,64 +80985,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "像以前一样查看并控制屏幕。"
-          }
-        }
-      }
-    },
-    "See and control your Mac from this iPhone. A free Peering app on the Mac does the sharing, so you install it there once." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sieh deinen Mac auf diesem iPhone und steuere ihn. Eine kostenlose Peering-App auf dem Mac übernimmt das Teilen, du installierst sie dort einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mira y controla tu Mac desde este iPhone. Una app gratuita de Peering en el Mac se encarga de compartir, así que la instalas allí una sola vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voyez et contrôlez votre Mac depuis cet iPhone. Une app Peering gratuite sur le Mac se charge du partage : vous l'installez là-bas une seule fois."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda e controlla il tuo Mac da questo iPhone. Un'app Peering gratuita sul Mac si occupa della condivisione, quindi la installi lì una sola volta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPhoneからMacを見て操作できます。共有はMac側の無料のPeeringアプリが行うので、Macに一度だけインストールしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPhone에서 Mac을 보고 제어하세요. 공유는 Mac의 무료 Peering 앱이 맡으므로 Mac에 한 번만 설치하면 됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veja e controle seu Mac a partir deste iPhone. Um app Peering gratuito no Mac cuida do compartilhamento, então você o instala lá uma única vez."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Смотрите и управляйте своим Mac с этого iPhone. Показ экрана берёт на себя бесплатное приложение Peering на Mac, поэтому его нужно установить там один раз."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这部 iPhone 上查看并控制你的 Mac。共享由 Mac 上免费的 Peering App 完成，所以只需在 Mac 上安装一次。"
           }
         }
       }
@@ -114266,6 +114498,64 @@
         }
       }
     },
+    "Unlock it with Face ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Face ID entsperren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquéalo con Face ID"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez-le avec Face ID"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sbloccalo con Face ID"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID でロック解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID로 잠금 해제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie com o Face ID"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокировка по Face ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用面容 ID 解锁"
+          }
+        }
+      }
+    },
     "Unlock Peering" : {
       "localizations" : {
         "de" : {
@@ -123439,6 +123729,64 @@
         }
       }
     },
+    "Your Mac shows a code, you type it on your iPhone, and Peering remembers it. Next time you reconnect without pairing again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Mac zeigt einen Code, du gibst ihn auf dem iPhone ein, und Peering merkt ihn sich. Beim nächsten Mal verbindest du dich ohne erneutes Koppeln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Mac muestra un código, lo escribes en el iPhone y Peering lo recuerda. La próxima vez te reconectas sin volver a enlazar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Mac affiche un code, vous le saisissez sur l’iPhone et Peering s’en souvient. La fois suivante, vous vous reconnectez sans nouveau jumelage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac mostra un codice, lo digiti su iPhone e Peering lo ricorda. La volta successiva ti ricolleghi senza ripetere l’abbinamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac に表示されるコードを iPhone に入力すると、Peering が記憶します。次回はペアリングし直さずに再接続できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에 표시된 코드를 iPhone에 입력하면 Peering이 기억합니다. 다음에는 다시 페어링하지 않고 연결합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac mostra um código, você o digita no iPhone e o Peering o memoriza. Na próxima vez, reconecte sem emparelhar de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac показывает код, вы вводите его на iPhone, и Peering запоминает компьютер. В следующий раз подключение без повторного сопряжения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 显示代码，在 iPhone 上输入后 Peering 会记住。下次重新连接无需再次配对。"
+          }
+        }
+      }
+    },
     "Your Mac's Claude chats" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -123494,6 +123842,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你 Mac 上的 Claude 对话"
+          }
+        }
+      }
+    },
+    "Your Mac's screen, live on your iPhone. Stand it up beside you or take it across town. A free Peering app on the Mac does the sharing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Bildschirm deines Mac, live auf dem iPhone. Stell es neben dich oder nimm es mit in die Stadt. Eine kostenlose Peering-App auf dem Mac übernimmt das Teilen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pantalla de tu Mac, en directo en tu iPhone. Ponlo de pie a tu lado o llévatelo por la ciudad. Una app Peering gratuita en el Mac se encarga de compartirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’écran de votre Mac, en direct sur votre iPhone. Posez-le à côté de vous ou emportez-le en ville. Une app Peering gratuite sur le Mac s’occupe du partage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo schermo del Mac, in diretta su iPhone. Tienilo accanto a te o portalo in giro per la città. Un’app Peering gratuita sul Mac si occupa della condivisione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac の画面を iPhone にリアルタイムで表示。そばに立てて置いても、街へ持ち出しても使えます。共有は Mac 上の無料の Peering アプリが行います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 화면을 iPhone에서 실시간으로 봅니다. 옆에 세워 두거나 밖으로 가지고 나가세요. 공유는 Mac의 무료 Peering 앱이 맡습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tela do Mac, ao vivo no iPhone. Deixe-o em pé ao seu lado ou leve-o pela cidade. Um app Peering gratuito no Mac faz o compartilhamento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран Mac в реальном времени на iPhone. Поставьте его рядом или возьмите с собой в город. Трансляцией занимается бесплатное приложение Peering на Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 屏幕实时显示在 iPhone 上。可以立在手边，也可以带出门。共享由 Mac 上的免费 Peering App 完成。"
           }
         }
       }
@@ -123556,60 +123962,60 @@
         }
       }
     },
-    "Your Mac, under your fingers" : {
+    "Your Mac, in your hands" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Mac, unter deinen Fingern"
+            "value" : "Dein Mac in deiner Hand"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu Mac, bajo tus dedos"
+            "value" : "Tu Mac, en tus manos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre Mac, sous vos doigts"
+            "value" : "Votre Mac entre vos mains"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo Mac, sotto le dita"
+            "value" : "Il tuo Mac, tra le mani"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Macを、あなたの指先に"
+            "value" : "Mac を手の中に"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 Mac을 손끝에서"
+            "value" : "손안의 Mac"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu Mac, sob seus dedos"
+            "value" : "Seu Mac nas suas mãos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш Mac под вашими пальцами"
+            "value" : "Ваш Mac у вас в руках"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Mac，就在指尖"
+            "value" : "Mac，尽在手中"
           }
         }
       }
@@ -124848,7 +125254,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für immer deins"
+            "value" : "Gehört dir für immer"
           }
         },
         "es" : {
@@ -124872,13 +125278,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ずっと使えます"
+            "value" : "買い切り"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영구 소장"
+            "value" : "평생 소장"
           }
         },
         "pt-BR" : {
@@ -124890,13 +125296,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш навсегда"
+            "value" : "Навсегда ваш"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "永久使用"
+            "value" : "永久拥有"
           }
         }
       }
