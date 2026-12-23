@@ -4,7 +4,7 @@ import SwiftUI
 struct PaywallHero: View {
     var body: some View {
         Color.clear
-            .frame(height: 260)
+            .frame(height: 320)
             .overlay {
                 Image("PaywallHero")
                     .resizable()
