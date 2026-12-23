@@ -99,6 +99,7 @@ struct SessionSurface: View {
                 Color.black.ignoresSafeArea()
 
                 pictureLayers
+                statusBarBacking
                 remoteNoticeLayer
                 streamPausedLayer
                 zoomPillLayer
