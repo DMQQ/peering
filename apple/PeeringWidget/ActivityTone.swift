@@ -10,13 +10,13 @@ enum ActivityTone {
     /// A turn that ended well: the app's one accent blue, so it reads apart from the green of work in progress.
     case finished
 
-    /// The whole Lock Screen card, washed in the state's colour over near-black, so a card that needs you is a different card from one that is busy.
+    /// The whole Lock Screen card, solid so no wallpaper shows through: the app's blue at rest, the state's colour when it needs a look.
     var cardTint: Color {
         switch self {
-        case .live: return Color(red: 0.04, green: 0.17, blue: 0.09).opacity(0.88)
-        case .pending: return Color(red: 0.24, green: 0.16, blue: 0.03).opacity(0.9)
-        case .lost: return Color(red: 0.24, green: 0.07, blue: 0.06).opacity(0.9)
-        case .finished: return Color(red: 0.05, green: 0.12, blue: 0.24).opacity(0.9)
+        case .live: return Color(red: 0.06, green: 0.11, blue: 0.20)
+        case .pending: return Color(red: 0.22, green: 0.15, blue: 0.04)
+        case .lost: return Color(red: 0.23, green: 0.08, blue: 0.07)
+        case .finished: return Color(red: 0.07, green: 0.16, blue: 0.32)
         }
     }
 

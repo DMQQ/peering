@@ -31,9 +31,6 @@ struct ActivityCard: View {
     /// Seven glyphs for `1:23:45`; a fixed box, not a maximum, because it decides where the text ends.
     static let timerWidth: CGFloat = 68
 
-    /// Heavy because over a bright wallpaper `.secondary` text read as a grey ghost at 55%.
-    static let backgroundTint = Color.black.opacity(0.7)
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             sessionRow
@@ -215,7 +212,7 @@ private struct ActivityTile: View {
             Circle()
                 .fill(tone.tint)
                 .frame(width: 9, height: 9)
-                .overlay(Circle().strokeBorder(ActivityCard.backgroundTint, lineWidth: 1.5))
+                .overlay(Circle().strokeBorder(tone.cardTint, lineWidth: 1.5))
                 .offset(x: 2, y: 2)
         }
         // The kind is in the glyph, which VoiceOver reads as a symbol name, so the words carry the state.
