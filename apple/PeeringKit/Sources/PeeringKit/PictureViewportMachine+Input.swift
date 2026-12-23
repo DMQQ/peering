@@ -14,6 +14,13 @@ extension PictureViewportMachine {
     public mutating func update(_ new: Scene) {
         let old = scene
         scene = new
+        if old.coverTop != nil, new.coverTop == nil, chosenUnderCover {
+            // Left to the lift springing away, the picture dropped by all of it from where the fingers had put it.
+            chosenUnderCover = false
+            downSpring.jump(to: Double(drawn.pan.height))
+            liftSpring.jump(to: 0)
+            return settleIntoRange()
+        }
         guard !old.sharesPanRange(with: new) else { return }
         settleIntoRange()
     }
@@ -22,6 +29,7 @@ extension PictureViewportMachine {
     public mutating func pinch(by factor: CGFloat, around centre: CGPoint) {
         takeOver()
         isPinching = true
+        if scene.coverTop != nil { chosenUnderCover = true }
         let current = drawn
         let result = CanvasViewport.pinched(zoom: current.zoom, pan: current.pan, factor: factor, centre: centre, canvas: scene.canvas)
         let pan = scene.centredIfNarrow(result.pan, zoom: result.zoom)
@@ -54,6 +62,7 @@ extension PictureViewportMachine {
     /// A drag. Clamped as it goes unless a pinch is on: near 1x the range shrinks to nothing, and clamping mid-pinch snapped the picture to the middle under the fingers.
     public mutating func pan(by translation: CGSize) {
         takeOver()
+        if scene.coverTop != nil { chosenUnderCover = true }
         let moved = CGSize(width: user.pan.width + translation.width, height: user.pan.height + translation.height)
         let end = isPinching ? scene.centredIfNarrow(moved, zoom: user.zoom) : scene.clamped(moved, zoom: user.zoom)
         acrossSpring.jump(to: Double(end.width))
@@ -63,6 +72,7 @@ extension PictureViewportMachine {
     /// Back to the fit, above the cover if there is one.
     public mutating func reset() {
         takeOver()
+        chosenUnderCover = false
         goal = PictureViewport(zoom: 1, pan: .zero)
     }
 
@@ -70,6 +80,7 @@ extension PictureViewportMachine {
     public mutating func jumpToFit(lift mode: LiftOnReset) {
         caret = nil
         isPinching = false
+        chosenUnderCover = false
         place(PictureViewport(zoom: 1, pan: .zero))
         liftSpring.jump(to: mode == .atOnce ? Double(liftTarget) : 0)
     }

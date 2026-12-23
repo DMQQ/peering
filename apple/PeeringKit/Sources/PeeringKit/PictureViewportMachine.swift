@@ -17,6 +17,8 @@ public struct PictureViewportMachine: Equatable, Sendable {
     /// Where the fingers' viewport is headed when something other than a finger is moving it.
     var goal: PictureViewport?
     var caret: CaretState?
+    /// The fingers moved the picture while something covered it: what they chose is what they saw, lift included.
+    var chosenUnderCover = false
 
     struct CaretState: Equatable, Sendable {
         /// Where the picture was before following began: what the end of it gives back.

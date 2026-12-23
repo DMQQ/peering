@@ -276,4 +276,18 @@ struct PictureViewportMachineTests {
         Self.settle(&machine)
         #expect(!machine.isMoving)
     }
+
+    @Test("a picture zoomed over a sheet stays where it is when the sheet closes")
+    func zoomedUnderSheetDoesNotDrop() {
+        var machine = Self.machine(cover: 480)
+        Self.settle(&machine)
+        machine.pinch(by: 2, around: CGPoint(x: 200, y: 250))
+        machine.endPinch()
+        Self.settle(&machine)
+        let seen = machine.drawn
+        machine.update(Self.scene(cover: nil))
+        Self.settle(&machine)
+        #expect(abs(machine.drawn.pan.height - seen.pan.height) < 0.5)
+        #expect(machine.drawn.zoom == seen.zoom)
+    }
 }
