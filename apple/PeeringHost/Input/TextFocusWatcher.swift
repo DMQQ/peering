@@ -58,6 +58,14 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
     }
 
     func clicked(at location: CGPoint) {
+        // Only the element under the finger: focus moves a beat later, and asked this early it can still name the field being left.
+        queue.asyncAfter(deadline: .now() + .milliseconds(30)) { [self] in
+            guard timer != nil, AXIsProcessTrusted(), !OwnWindows.contains(location), !OwnWindows.isFrontmost else { return }
+            var hit: AXUIElement?
+            guard AXUIElementCopyElementAtPosition(systemWide, Float(location.x), Float(location.y), &hit) == .success,
+                  hit.map(Self.isEditable) == true else { return }
+            onChange?(TextFocus(isEditable: true))
+        }
         queue.asyncAfter(deadline: .now() + .milliseconds(150)) { [self] in
             guard timer != nil, AXIsProcessTrusted() else { return }
             let editable = OwnWindows.contains(location) || OwnWindows.isFrontmost ? false : editableElement(at: location)
