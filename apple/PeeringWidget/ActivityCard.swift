@@ -19,6 +19,9 @@ struct ActivityCard: View {
     var ask: String?
     /// Up to three small readings under the header, so a card with no plan and no work is not half empty.
     var facts: [ActivityFact] = []
+    /// Whose wallpaper the card and its tile show.
+    var hostID: String?
+    var brand: AgentBrand?
 
     static let workRows = 3
     /// A card pushed by the Mac names nothing it is doing.
@@ -66,6 +69,7 @@ struct ActivityCard: View {
         // The system rounds the card's corners by about 24pt, so the tile and the clock need more than 14 to stay clear of the curve.
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
+        .background { ActivityBackdrop(hostID: hostID) }
     }
 
     private func workRow(_ item: SessionActivityAttributes.ContentState.Work) -> some View {
@@ -112,7 +116,7 @@ struct ActivityCard: View {
 
     private var sessionRow: some View {
         HStack(spacing: 14) {
-            ActivityTile(symbol: symbol, tone: tone, isTinted: statusSymbol != nil)
+            ActivityTile(symbol: symbol, tone: tone, isTinted: statusSymbol != nil, hostID: hostID, brand: brand)
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
@@ -192,31 +196,46 @@ private struct ActivityAsk: View {
     }
 }
 
-/// The subject of the card: a glyph in a rounded tile with the state in a dot on its corner.
+/// The subject of the card, with the state in a dot on its corner: the agent's mark for a chat, the Mac's wallpaper for a session.
 private struct ActivityTile: View {
     let symbol: String
     let tone: ActivityTone
     let isTinted: Bool
+    let hostID: String?
+    let brand: AgentBrand?
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: ActivityCard.tileCorner, style: .continuous) }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            Image(systemName: symbol)
-                .font(.system(size: ActivityCard.tileGlyph, weight: .medium))
-                .foregroundStyle(isTinted ? tone.tint : .white)
+            Image(systemName: brand?.symbol ?? symbol)
+                .font(.system(size: ActivityCard.tileGlyph, weight: brand == nil ? .medium : .bold))
+                .foregroundStyle(brand == nil && isTinted ? tone.tint : .white)
                 .frame(width: ActivityCard.tile, height: ActivityCard.tile)
-                .background(
-                    isTinted ? tone.tint.opacity(0.2) : .white.opacity(0.12),
-                    in: RoundedRectangle(cornerRadius: ActivityCard.tileCorner, style: .continuous)
-                )
+                .background { fill }
+                .clipShape(shape)
 
             Circle()
                 .fill(tone.tint)
-                .frame(width: 9, height: 9)
-                .overlay(Circle().strokeBorder(tone.cardTint, lineWidth: 1.5))
-                .offset(x: 2, y: 2)
+                .frame(width: 11, height: 11)
+                .overlay(Circle().strokeBorder(.black, lineWidth: 2))
+                .offset(x: 3, y: 3)
         }
         // The kind is in the glyph, which VoiceOver reads as a symbol name, so the words carry the state.
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var fill: some View {
+        if let brand {
+            brand.color
+        } else if let hostID, let wallpaper = WidgetWallpaper.image(hostID: hostID, maxPixels: 140) {
+            Image(decorative: wallpaper, scale: 1)
+                .resizable()
+                .scaledToFill()
+                .overlay(.black.opacity(0.25))
+        } else {
+            isTinted ? tone.tint.opacity(0.22) : Color.white.opacity(0.12)
+        }
     }
 }
 

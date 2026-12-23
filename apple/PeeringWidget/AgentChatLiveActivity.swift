@@ -18,9 +18,11 @@ struct AgentChatLiveActivity: Widget {
                 statusSymbol: mark(chat),
                 // A question waiting makes the plan beside it noise, and the Lock Screen caps the card's height.
                 plan: chat.state == .needsYou ? nil : plan(chat),
-                ask: chat.quote
+                ask: chat.quote,
+                hostID: chat.hostID,
+                brand: AgentBrand(chatSymbol: chat.symbol)
             )
-            .activityBackgroundTint(tone(chat).cardTint)
+            .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
             // The whole card, not just its button: a tap anywhere lands in the chat, finished or not.
             .widgetURL(chat.url)
@@ -31,7 +33,7 @@ struct AgentChatLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     Image(systemName: glyph(chat))
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(tone(chat).tint)
+                        .foregroundStyle(markColor(chat))
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     if let number = chat.planStepNumber, chat.planTotal > 0 {
@@ -81,7 +83,7 @@ struct AgentChatLiveActivity: Widget {
                 }
             } compactLeading: {
                 Image(systemName: glyph(chat))
-                    .foregroundStyle(tone(chat).tint)
+                    .foregroundStyle(markColor(chat))
             } compactTrailing: {
                 if chat.state == .needsYou {
                     Text("\(context.state.waiting)")
@@ -95,7 +97,7 @@ struct AgentChatLiveActivity: Widget {
                 }
             } minimal: {
                 Image(systemName: glyph(chat))
-                    .foregroundStyle(tone(chat).tint)
+                    .foregroundStyle(markColor(chat))
             }
             .keylineTint(tone(chat).tint)
             .widgetURL(chat.url)
@@ -121,7 +123,12 @@ struct AgentChatLiveActivity: Widget {
     }
 
     private func glyph(_ chat: AgentChatSnapshot) -> String {
-        chat.state == .needsYou ? "hand.raised.fill" : chat.symbol
+        chat.state == .needsYou ? "hand.raised.fill" : AgentBrand(chatSymbol: chat.symbol).symbol
+    }
+
+    /// The agent's own colour while it works; a state that wants a look takes over.
+    private func markColor(_ chat: AgentChatSnapshot) -> Color {
+        chat.state == .working ? AgentBrand(chatSymbol: chat.symbol).color : tone(chat).tint
     }
 
     private func status(_ state: AgentChatActivityAttributes.ContentState) -> String {

@@ -19,7 +19,7 @@ struct TerminalLiveActivity: Widget {
                 action: ActivityCardAction(title: actionTitle(for: context.state), url: Self.endURL),
                 facts: facts(for: context.state)
             )
-            .activityBackgroundTint((context.state.phase == .live ? ActivityTone.live : .pending).cardTint)
+            .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {

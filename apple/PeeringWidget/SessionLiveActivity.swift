@@ -18,9 +18,10 @@ struct SessionLiveActivity: Widget {
                 startedAt: context.state.startedAt,
                 action: action(for: context.state.phase),
                 work: context.state.work ?? [],
-                facts: facts(for: context.state)
+                facts: facts(for: context.state),
+                hostID: context.state.shownHostID
             )
-            .activityBackgroundTint(tone(for: context.state.phase).cardTint)
+            .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
             // A dropped card is the way back in anywhere on it, not only on its Restore button.
             .widgetURL([.dropped, .paused].contains(context.state.phase) ? Self.restoreURL : nil)
