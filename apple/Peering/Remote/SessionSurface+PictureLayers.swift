@@ -12,7 +12,7 @@ extension SessionSurface {
                 carryingScrim
                 gestures
                 dragStickLayer
-                if isHoldDragging { holdDragPill }
+                if isHoldDragging || isDragLocked { holdDragPill }
                 // Above the gesture surface, which otherwise takes every tap meant for the window's buttons.
                 windowControls
                 mosaicDismissButtons

@@ -68,6 +68,8 @@ extension SessionSurface {
     }
 
     func sendJoystickClick() {
+        // A click's own mouse-up would let go of a locked button and leave Dragging lit, so the tap ends the drag.
+        guard !isDragLocked else { return toggleDragLock() }
         place(remoteCursor)
         // The Mac's mouse may have moved since: the click goes where the phone draws the pointer.
         model.send(.mouseMove(to: remoteCursor))
