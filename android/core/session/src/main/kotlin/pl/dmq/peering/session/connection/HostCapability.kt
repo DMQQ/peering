@@ -1,5 +1,6 @@
 package pl.dmq.peering.session.connection
 
+import pl.dmq.peering.wire.AddVirtualDisplay
 import pl.dmq.peering.wire.JoystickMove
 import pl.dmq.peering.wire.LaunchApplication
 import pl.dmq.peering.wire.LockScreen
@@ -8,6 +9,8 @@ import pl.dmq.peering.wire.PerformWindowAction
 import pl.dmq.peering.wire.QuitApplication
 import pl.dmq.peering.wire.RefreshSpacePreviews
 import pl.dmq.peering.wire.RemoteCommand
+import pl.dmq.peering.wire.RemoveVirtualDisplay
+import pl.dmq.peering.wire.RenameVirtualDisplay
 import pl.dmq.peering.wire.ServerHello
 import pl.dmq.peering.wire.SetPrivacyMode
 import pl.dmq.peering.wire.SwitchSpace
@@ -25,12 +28,28 @@ enum class HostCapability {
     MacControls,
 
     /** Force-quitting an app: only a host whose hello says so reads the command, whatever its platform. */
-    QuitsApplications;
+    QuitsApplications,
+
+    /** Adding, removing and renaming virtual displays, declared by the host whatever its platform. */
+    ManagesVirtualDisplays,
+
+    /** Bringing an app or window forward without casting it. */
+    RaisesApplications,
+
+    /** Searching the computer's files by name. */
+    SearchesFiles,
+
+    /** Reading and changing the computer app's settings. */
+    AcceptsHostSettings;
 
     fun declaredBy(hello: ServerHello): Boolean = when (this) {
         ScreenControls -> hello.hostPlatform == null || hello.hostPlatform == MAC_PLATFORM || hello.hostPlatform == WINDOWS_PLATFORM
         MacControls -> hello.hostPlatform == null || hello.hostPlatform == MAC_PLATFORM
         QuitsApplications -> hello.quitsApplications == true
+        ManagesVirtualDisplays -> hello.supportsVirtualDisplayManagement == true
+        RaisesApplications -> hello.raisesApplications == true
+        SearchesFiles -> hello.searchesFiles == true
+        AcceptsHostSettings -> hello.acceptsHostSettings == true
     }
 
     companion object {
@@ -39,6 +58,7 @@ enum class HostCapability {
             is LockScreen, is SetPrivacyMode -> ScreenControls
             is SwitchSpace, is SwitchToSpace, is RefreshSpacePreviews, is LaunchApplication, is PerformWindowAction, is OpenNewWindow, is JoystickMove -> MacControls
             is QuitApplication -> QuitsApplications
+            is AddVirtualDisplay, is RemoveVirtualDisplay, is RenameVirtualDisplay -> ManagesVirtualDisplays
             else -> null
         }
     }

@@ -47,6 +47,14 @@ data class ServerHello(
     val acceptsClientCandidates: Boolean? = null,
     /** Whether the host reads [QuitApplication]. Absent means no: an older host cannot decode it. */
     val quitsApplications: Boolean? = null,
+    /** Whether the host adds, removes and renames virtual displays. Absent means no. */
+    val supportsVirtualDisplayManagement: Boolean? = null,
+    /** Whether the host reads [RaiseApplication]. Absent means no: an older host cannot decode it. */
+    val raisesApplications: Boolean? = null,
+    /** Whether the host answers [TerminalRequest.SearchFiles]. Absent means no. */
+    val searchesFiles: Boolean? = null,
+    /** Whether the host reads [SetHostSettings]. Absent means no: an older host cannot decode it. */
+    val acceptsHostSettings: Boolean? = null,
     /** The host app's short version, so a report says which build was on the other end. Absent from an older host. */
     val hostAppVersion: String? = null,
     /** The host app's build number. Absent as [hostAppVersion]. */
