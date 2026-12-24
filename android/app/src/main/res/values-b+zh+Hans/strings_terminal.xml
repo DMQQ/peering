@@ -144,4 +144,12 @@
     <string name="terminal_shell_ended">这个 shell 已结束</string>
     <string name="terminal_reconnect">重新连接</string>
     <string name="terminal_ports_heading">在此手机的浏览器中打开服务器能访问的服务。</string>
+    <string name="ssh_your_servers">你的服务器</string>
+    <string name="ssh_locked">已锁定</string>
+    <string name="ssh_card_connecting">正在连接…</string>
+    <string name="ssh_card_open">已打开 · 点按返回</string>
+    <string name="ssh_card_shell">Shell</string>
+    <string name="ssh_card_empty_title">一触即达你的服务器</string>
+    <string name="ssh_card_empty_body">Linux 主机、树莓派或云服务器。添加一次，轻点即可打开终端。</string>
+    <string name="ssh_card_end_shell">结束%1$s</string>
 </resources>

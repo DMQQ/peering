@@ -149,4 +149,12 @@
     <string name="terminal_shell_ended">Ce shell s\'est terminé</string>
     <string name="terminal_reconnect">Se reconnecter</string>
     <string name="terminal_ports_heading">Ouvrez dans le navigateur de ce téléphone un service visible par le serveur.</string>
+    <string name="ssh_your_servers">Vos serveurs</string>
+    <string name="ssh_locked">Verrouillé</string>
+    <string name="ssh_card_connecting">Connexion…</string>
+    <string name="ssh_card_open">Ouvert · touchez pour revenir</string>
+    <string name="ssh_card_shell">Shell</string>
+    <string name="ssh_card_empty_title">Vos serveurs à portée de doigt</string>
+    <string name="ssh_card_empty_body">Une machine Linux, un Raspberry Pi, un serveur cloud. Ajoutez-le une fois et un toucher ouvre un shell.</string>
+    <string name="ssh_card_end_shell">Fermer %1$s</string>
 </resources>

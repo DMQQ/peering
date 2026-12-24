@@ -32,6 +32,7 @@ internal fun ServersTab(hub: SshHub) {
     val live by servers.live.collectAsState()
     val selected by servers.selected.collectAsState()
     var overlay by remember { mutableStateOf<Overlay?>(null) }
+    var ending by remember { mutableStateOf<LiveServer?>(null) }
     val open = live.firstOrNull { it.id == selected }
 
     if (open != null) {
@@ -46,12 +47,16 @@ internal fun ServersTab(hub: SshHub) {
             },
         )
     } else {
+        val previews by servers.previews.collectAsState()
         ServersScreen(
             hosts = hosts,
-            live = live,
+            shells = shellsStillOpen(live),
+            previews = previews,
             facts = { host -> ServerFacts(servers.hasStoredCredential(host), servers.isKeyKnown(host), servers.storedCredential(host) is SshCredential.Key) },
             actions = ServerRowActions(
                 open = servers::requestOpen,
+                openAnother = servers::openAnother,
+                end = { ending = it },
                 edit = { overlay = Overlay.Editing(it) },
                 showPublicKey = { overlay = Overlay.PublicKey(it) },
                 forgetSignIn = { overlay = Overlay.ForgettingSignIn(it) },
@@ -59,9 +64,10 @@ internal fun ServersTab(hub: SshHub) {
                 delete = { overlay = Overlay.Deleting(it) },
             ),
             onAdd = { overlay = Overlay.Adding },
-            onOpenLive = { servers.select(it.id) },
-            onEnd = { servers.close(it.id) },
         )
+        ending?.let { shell ->
+            EndShellDialog(shell, onEnd = { servers.close(shell.id); ending = null }, onKeep = { ending = null })
+        }
     }
     ServerOverlays(hub, overlay) { overlay = null }
     ServerQuestions(hub)

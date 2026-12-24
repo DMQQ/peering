@@ -159,4 +159,12 @@
     <string name="terminal_shell_ended">Эта оболочка завершилась</string>
     <string name="terminal_reconnect">Переподключиться</string>
     <string name="terminal_ports_heading">Откройте в браузере этого телефона сервис, доступный серверу.</string>
+    <string name="ssh_your_servers">Ваши серверы</string>
+    <string name="ssh_locked">Заблокировано</string>
+    <string name="ssh_card_connecting">Подключение…</string>
+    <string name="ssh_card_open">Открыто · нажмите, чтобы вернуться</string>
+    <string name="ssh_card_shell">Shell</string>
+    <string name="ssh_card_empty_title">Ваши серверы в одно касание</string>
+    <string name="ssh_card_empty_body">Компьютер с Linux, Raspberry Pi, облачный сервер. Добавьте один раз, и касание откроет оболочку.</string>
+    <string name="ssh_card_end_shell">Завершить %1$s</string>
 </resources>

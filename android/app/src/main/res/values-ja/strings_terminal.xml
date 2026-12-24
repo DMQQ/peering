@@ -144,4 +144,12 @@
     <string name="terminal_shell_ended">このシェルは終了しました</string>
     <string name="terminal_reconnect">再接続</string>
     <string name="terminal_ports_heading">サーバーから見えるサービスを、このスマートフォンのブラウザで開きます。</string>
+    <string name="ssh_your_servers">あなたのサーバー</string>
+    <string name="ssh_locked">ロック中</string>
+    <string name="ssh_card_connecting">接続中…</string>
+    <string name="ssh_card_open">実行中・タップで戻る</string>
+    <string name="ssh_card_shell">シェル</string>
+    <string name="ssh_card_empty_title">サーバーへワンタップ</string>
+    <string name="ssh_card_empty_body">Linuxマシン、Raspberry Pi、クラウドサーバー。一度追加すれば、タップでシェルが開きます。</string>
+    <string name="ssh_card_end_shell">%1$sを終了</string>
 </resources>
