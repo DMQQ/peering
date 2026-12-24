@@ -79,9 +79,33 @@ sealed class AgentRequest {
     @Serializable
     data class RunRoutineNow(val id: String) : AgentRequest()
 
+    /** Sent at once when the chat is idle, otherwise held by the Mac until the turn ends. */
+    @Serializable
+    data class Queue(val sessionID: String, val text: String) : AgentRequest()
+
+    /** [text] is what the phone saw at [index], since the queue may have shifted by the time this arrives. */
+    @Serializable
+    data class Unqueue(val sessionID: String, val index: Int, val text: String) : AgentRequest()
+
+    /** A null [cap] clears the chat's cap. */
+    @Serializable
+    data class SetSpendingCap(val sessionID: String, val cap: AgentSpendingCap? = null) : AgentRequest()
+
+    /** Sends on the next message a cap held back. */
+    @Serializable
+    data class ReleaseHeld(val sessionID: String) : AgentRequest()
+
+    /** Whether this phone wants a push for approvals and questions only, not for finished turns. */
+    @Serializable
+    data class SetAlertPreference(val decisionsOnly: Boolean) : AgentRequest()
+
     fun toJson(): String = WireJson.encodeToString(AgentRequestSerializer, this)
 
     companion object {
+        /** A cap with neither limit clears the chat's cap, as none does. */
+        fun spendingCap(sessionID: String, cap: AgentSpendingCap?): SetSpendingCap =
+            SetSpendingCap(sessionID, cap?.takeUnless { it.isEmpty })
+
         fun parse(text: String): AgentRequest = WireJson.decodeFromString(AgentRequestSerializer, text)
     }
 }
@@ -108,6 +132,11 @@ internal object AgentRequestSerializer : SwiftCaseSerializer<AgentRequest>() {
         unionCase<AgentRequest, AgentRequest.SaveRoutine>("saveRoutine"),
         unionCase<AgentRequest, AgentRequest.DeleteRoutine>("deleteRoutine"),
         unionCase<AgentRequest, AgentRequest.RunRoutineNow>("runRoutineNow"),
+        unionCase<AgentRequest, AgentRequest.Queue>("queue"),
+        unionCase<AgentRequest, AgentRequest.Unqueue>("unqueue"),
+        unionCase<AgentRequest, AgentRequest.SetSpendingCap>("setSpendingCap"),
+        unionCase<AgentRequest, AgentRequest.ReleaseHeld>("releaseHeld"),
+        unionCase<AgentRequest, AgentRequest.SetAlertPreference>("setAlertPreference"),
     )
 
     override fun encodeCase(value: AgentRequest): JsonObject = encodeUnion(cases, value)

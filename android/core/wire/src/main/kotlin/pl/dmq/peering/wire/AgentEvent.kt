@@ -73,6 +73,10 @@ sealed class AgentEvent {
     @Serializable
     data class Routines(@SerialName("_0") val routines: List<JsonElement>) : AgentEvent()
 
+    /** The messages waiting behind the chat's running turn, in the order they will go. */
+    @Serializable
+    data class QueueChanged(val sessionID: String, val prompts: List<String>) : AgentEvent()
+
     fun toJson(): String = WireJson.encodeToString(AgentEventSerializer, this)
 
     companion object {
@@ -98,6 +102,7 @@ internal object AgentEventSerializer : SwiftCaseSerializer<AgentEvent>() {
         unionCase<AgentEvent, AgentEvent.Failed>("failed"),
         unionCase<AgentEvent, AgentEvent.Resumable>("resumable"),
         unionCase<AgentEvent, AgentEvent.Routines>("routines"),
+        unionCase<AgentEvent, AgentEvent.QueueChanged>("queueChanged"),
     )
 
     override fun encodeCase(value: AgentEvent): JsonObject = encodeUnion(cases, value)
