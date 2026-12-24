@@ -1,5 +1,8 @@
 package pl.dmq.peering.feature.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
@@ -19,8 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import pl.dmq.peering.R
-import pl.dmq.peering.feature.remote.KeyboardMode
-import pl.dmq.peering.ui.kit.ControlPicker
 import pl.dmq.peering.ui.kit.ControlRow
 import pl.dmq.peering.ui.kit.ControlToggle
 import pl.dmq.peering.ui.kit.ControlsCard
@@ -55,24 +56,8 @@ private fun DeviceNameField(name: String, onRename: (String) -> Unit) {
 
 @Composable
 internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresenter, onOpenDock: () -> Unit) {
-    ControlsCard(stringResource(R.string.settings_controls_heading), footer = stringResource(prefs.keyboardMode.explanationRes())) {
+    ControlsCard(stringResource(R.string.settings_controls_heading)) {
         ControlLink(stringResource(R.string.dock_editor_title), SessionIcons.apps, onOpenDock)
-        ControlsDivider()
-        ControlPicker(
-            title = stringResource(R.string.settings_keyboard),
-            icon = SessionIcons.keyboard,
-            selected = prefs.keyboardMode,
-            options = KeyboardMode.entries,
-            optionTitle = { stringResource(it.labelRes()) },
-            onSelect = presenter::chooseKeyboardMode,
-        )
-        ControlsDivider()
-        ControlToggle(
-            stringResource(R.string.settings_close_panels),
-            SessionIcons.apps,
-            prefs.hidesPanelAfterSelect,
-            presenter::setHidesPanelAfterSelect,
-        )
         ControlsDivider()
         ControlToggle(
             stringResource(R.string.settings_ask_how_to_use),
@@ -82,32 +67,16 @@ internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresente
         )
         ControlsDivider()
         SessionChoiceRows(prefs, presenter)
-        ControlsDivider()
-        ControlToggle(
-            stringResource(R.string.settings_computer_sound),
-            SessionIcons.sound,
-            prefs.playsComputerSound,
-            presenter::setPlaysComputerSound,
-        )
     }
 }
 
 @Composable
-internal fun StreamQualityCard(current: StreamQuality, onChoose: (StreamQuality) -> Unit) {
-    ControlsCard(stringResource(R.string.settings_quality_heading), footer = stringResource(R.string.settings_quality_footer)) {
-        ControlPicker(
-            title = stringResource(R.string.settings_quality_row),
-            icon = SessionIcons.speed,
-            selected = current,
-            options = StreamQuality.entries,
-            optionTitle = { stringResource(it.menuRes()) },
-            onSelect = onChoose,
-        )
-    }
-}
-
-@Composable
-internal fun BackgroundCard(prefs: DevicePrefs, presenter: SettingsPresenter, onNotificationsTurnedOn: () -> Unit) {
+internal fun BackgroundCard(
+    prefs: DevicePrefs,
+    presenter: SettingsPresenter,
+    onNotificationsTurnedOn: () -> Unit,
+    onDecisionsOnly: (Boolean) -> Unit,
+) {
     ControlsCard(stringResource(R.string.settings_background_heading), footer = stringResource(R.string.settings_background_footer)) {
         ControlToggle(
             stringResource(R.string.settings_background_sessions),
@@ -115,6 +84,8 @@ internal fun BackgroundCard(prefs: DevicePrefs, presenter: SettingsPresenter, on
             prefs.keepsSessionInBackground,
             presenter::setKeepsSessionInBackground,
         )
+        ControlsDivider()
+        ControlToggle(stringResource(R.string.settings_decisions_only), Icons.Outlined.PanTool, prefs.notifiesDecisionsOnly, onDecisionsOnly)
         ControlsDivider()
         ControlToggle(
             stringResource(R.string.settings_notifications),
@@ -129,9 +100,14 @@ internal fun BackgroundCard(prefs: DevicePrefs, presenter: SettingsPresenter, on
 }
 
 @Composable
-internal fun RemoteAccessCard(state: SettingsUiState, onAllowRelay: (Boolean) -> Unit, onSeePlans: () -> Unit) {
-    ControlsCard(stringResource(R.string.settings_remote_heading), footer = stringResource(R.string.settings_remote_footer)) {
+internal fun RemoteAccessCard(state: SettingsUiState, privacy: PrivacyMode?, onAllowRelay: (Boolean) -> Unit, onSeePlans: () -> Unit) {
+    val footer = if (privacy != null) R.string.settings_remote_footer_connected else R.string.settings_remote_footer
+    ControlsCard(stringResource(R.string.settings_remote_heading), footer = stringResource(footer)) {
         ControlToggle(stringResource(R.string.settings_allow_relay), AppIcons.network, state.prefs.allowsRelay, onAllowRelay)
+        if (privacy != null) {
+            ControlsDivider()
+            ControlToggle(stringResource(R.string.settings_privacy_mode), Icons.Outlined.DarkMode, privacy.enabled, privacy.onChange)
+        }
         if (!state.relayUnlimited) {
             ControlsDivider()
             ControlLink(stringResource(R.string.settings_upgrade), AppIcons.sparkles, onSeePlans)

@@ -29,4 +29,6 @@ internal object SampleBilling : PaywallBilling {
     override suspend fun restore() = RestoreOutcome.NOTHING_TO_RESTORE
 
     override suspend fun hasPaidRelayAccess() = false
+
+    override suspend fun awaitPaidRelayAccess() = kotlinx.coroutines.awaitCancellation()
 }

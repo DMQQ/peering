@@ -20,9 +20,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import pl.dmq.peering.background.NotificationExplanation
 import pl.dmq.peering.feature.share.sharedFiles
 import pl.dmq.peering.ui.connectPaired
@@ -34,6 +32,7 @@ import pl.dmq.peering.ui.debug.DebugPreview
 import pl.dmq.peering.ui.debug.PREVIEW_EXTRA
 import pl.dmq.peering.ui.nav.PeeringScaffold
 import pl.dmq.peering.ui.OutsideLinkPrompt
+import pl.dmq.peering.ui.PaywallHost
 import pl.dmq.peering.ui.hasLiveSession
 import pl.dmq.peering.ui.openFromWidget
 import pl.dmq.peering.ui.theme.PeeringTheme
@@ -91,7 +90,6 @@ class MainActivity : FragmentActivity(), PermissionHost {
             Toast.makeText(this, R.string.connect_lock_lapsed, Toast.LENGTH_LONG).show()
         }
         locked = appLock.isEnabled() && deviceLockAvailable
-        announceUnreadablePairings()
         followSession()
         followNotificationPermission()
         val preview = if (BuildConfig.DEBUG) intent.getStringExtra(PREVIEW_EXTRA) else null
@@ -118,6 +116,7 @@ class MainActivity : FragmentActivity(), PermissionHost {
                         }
                     }
                     if (!locked) notificationPermission?.let { NotificationExplanation(it) }
+                    if (!locked) wiring?.let { PaywallHost(it) }
                     confirmingLink?.let { OutsideLinkPrompt(it, onConfirm = ::confirmLink, onCancel = ::cancelLink) }
                 }
             }
@@ -148,15 +147,6 @@ class MainActivity : FragmentActivity(), PermissionHost {
         val permission = notificationPermission ?: return
         permission.launchSystemDialog = {
             permissionRequests.request(this, Manifest.permission.POST_NOTIFICATIONS, permission::onSystemDialogAnswered)
-        }
-    }
-
-    private fun announceUnreadablePairings() {
-        val graph = (application as PeeringApplication).graph
-        lifecycleScope.launch {
-            if (withContext(Dispatchers.Default) { graph.takePairingsUnreadable() }) {
-                Toast.makeText(this@MainActivity, R.string.connect_pairings_unreadable, Toast.LENGTH_LONG).show()
-            }
         }
     }
 

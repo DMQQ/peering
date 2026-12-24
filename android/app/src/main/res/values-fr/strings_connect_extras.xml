@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">Réveiller l\'ordinateur sur le réseau local</string>
-    <string name="connect_wake_refusal_no_address">Aucune adresse matérielle enregistrée pour l\'instant. Connectez-vous d\'abord une fois.</string>
-    <string name="connect_wake_refusal_awake">Cet ordinateur est déjà éveillé.</string>
     <string name="connect_wake_no_address">Aucune adresse matérielle n\'est enregistrée pour cet ordinateur, il n\'y a donc nulle part où envoyer un paquet de réveil.</string>
     <string name="connect_wake_unreadable">L\'adresse matérielle enregistrée de cet ordinateur n\'a pas pu être lue, aucun paquet de réveil n\'a donc été envoyé.</string>
     <plurals name="connect_wake_sent">

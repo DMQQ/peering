@@ -14,15 +14,16 @@ import pl.dmq.peering.ui.kit.PeeringAlert
 
 /** The Connect screen. Intents go to [presenter]; the wiring owns the presenter and what connecting and pairing do. */
 @Composable
-fun ConnectRoute(
+internal fun ConnectRoute(
     presenter: ConnectPresenter,
+    home: ConnectHome,
     modifier: Modifier = Modifier,
     protection: AppProtection,
     onScanRequested: (() -> Unit)?,
 ) {
     val state by presenter.state.collectAsState()
     val actions = rememberConnectActions(presenter, onScanRequested)
-    ConnectScreen(state = state, actions = actions, protection = protection, modifier = modifier)
+    ConnectScreen(state = state, actions = actions, home = home, protection = protection, modifier = modifier)
     if (state.forgetTarget != null) {
         ForgetDialog(onConfirm = presenter::confirmForget, onDismiss = presenter::cancelForget)
     }
@@ -31,11 +32,11 @@ fun ConnectRoute(
 @Composable
 private fun ForgetDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     PeeringAlert(
-        title = stringResource(R.string.connect_forget_title),
-        message = stringResource(R.string.connect_forget_text),
-        confirm = stringResource(R.string.connect_forget_confirm),
+        title = stringResource(R.string.mac_forget_title),
+        message = stringResource(R.string.mac_forget_text),
+        confirm = stringResource(R.string.mac_forget),
         onConfirm = onConfirm,
-        cancel = stringResource(R.string.connect_cancel),
+        cancel = stringResource(R.string.mac_cancel),
         onCancel = onDismiss,
         destructive = true,
     )

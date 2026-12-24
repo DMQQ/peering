@@ -128,6 +128,9 @@
                 android:value="Keeps an active remote session to the user's own computer connected while the app is in the background" />
         </service>
         <receiver
+            android:name=".background.TrialReminderReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".background.NoticeActionReceiver"
             android:exported="false" />
         <activity

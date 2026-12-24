@@ -57,6 +57,8 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.WifiOff
@@ -99,8 +101,10 @@ object AppIcons {
     val clockAlert: ImageVector get() = Icons.Outlined.Schedule
     val download: ImageVector get() = Icons.Outlined.Download
     val warning: ImageVector get() = Icons.Outlined.Warning
+    val pause: ImageVector get() = Icons.Outlined.Pause
     val qrScanner: ImageVector get() = Icons.Outlined.QrCodeScanner
     val keyboard: ImageVector get() = Icons.Outlined.Keyboard
+    val timer: ImageVector get() = Icons.Outlined.Timer
     val noAccount: ImageVector get() = Icons.Outlined.PersonOff
     val reconnect: ImageVector get() = Icons.Outlined.Sync
     val display: ImageVector get() = Icons.Outlined.DesktopWindows

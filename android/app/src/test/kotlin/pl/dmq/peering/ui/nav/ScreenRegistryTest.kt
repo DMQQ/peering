@@ -7,13 +7,13 @@ class ScreenRegistryTest {
     @Test
     fun eachDestinationShowsTheSlotRegisteredForIt() {
         val connect: ScreenSlot = {}
-        val sessions: ScreenSlot = {}
+        val servers: ScreenSlot = {}
         val settings: ScreenSlot = {}
         ScreenRegistry.connect = connect
-        ScreenRegistry.sessions = sessions
+        ScreenRegistry.servers = servers
         ScreenRegistry.settings = settings
         assertSame(connect, ScreenRegistry.slotFor(PeeringDestination.Connect))
-        assertSame(sessions, ScreenRegistry.slotFor(PeeringDestination.Sessions))
+        assertSame(servers, ScreenRegistry.slotFor(PeeringDestination.Servers))
         assertSame(settings, ScreenRegistry.slotFor(PeeringDestination.Settings))
     }
 }

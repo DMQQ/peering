@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">Activar ordenador por LAN</string>
-    <string name="connect_wake_refusal_no_address">Aún no hay dirección de hardware guardada. Conéctate una vez primero.</string>
-    <string name="connect_wake_refusal_awake">Ese ordenador ya está activo.</string>
     <string name="connect_wake_no_address">No hay dirección de hardware guardada para ese ordenador, así que no hay a dónde enviar un paquete de activación.</string>
     <string name="connect_wake_unreadable">No se pudo leer la dirección de hardware guardada de ese ordenador, así que no se envió ningún paquete de activación.</string>
     <plurals name="connect_wake_sent">

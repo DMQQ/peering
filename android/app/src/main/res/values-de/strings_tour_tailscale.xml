@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="tour_tailscale_title">Lieber dein eigenes Netzwerk? Nutze Tailscale.</string>
-    <string name="tour_tailscale_body">Peering erreicht deinen Computer schon jetzt von überall über sein Relay. Wenn du es lieber nicht nutzen möchtest, installiere Tailscale auf deinem Computer und deinem Telefon und melde dich mit deinem eigenen Konto an. Es ist kostenlos und verbraucht keine Relay-Zeit.</string>
-    <string name="tour_tailscale_phone">Dein Telefon</string>
-    <string name="tour_tailscale_computer">Dein Computer</string>
-    <string name="tour_tailscale_signed_in">Bei Tailscale angemeldet</string>
-    <string name="tour_tailscale_free">Kostenlos, mit deinem eigenen Konto</string>
-</resources>

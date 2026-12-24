@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
+import pl.dmq.peering.session.relay.RelayAnswers
 import pl.dmq.peering.feature.connect.PresenceSource
 import pl.dmq.peering.session.relay.PresenceWatch
 
@@ -13,6 +14,8 @@ internal class SessionPresence(
     private val relay: PresenceWatch,
 ) : PresenceSource {
     override fun onlineHostIds(): Flow<Set<String>> = relay.onlineHostIds
+
+    override fun relayAnswers(): Flow<RelayAnswers> = relay.answers
 
     override fun connectedHostId(): Flow<String?> = holder.active.flatMapLatest { active ->
         if (active == null) {

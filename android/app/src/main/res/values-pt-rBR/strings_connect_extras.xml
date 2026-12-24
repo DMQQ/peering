@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">Acordar computador pela LAN</string>
-    <string name="connect_wake_refusal_no_address">Ainda não há endereço de hardware salvo. Conecte uma vez primeiro.</string>
-    <string name="connect_wake_refusal_awake">Esse computador já está ligado.</string>
     <string name="connect_wake_no_address">Não há endereço de hardware salvo para esse computador, então não há para onde enviar um pacote de despertar.</string>
     <string name="connect_wake_unreadable">Não foi possível ler o endereço de hardware salvo desse computador, então nenhum pacote de despertar foi enviado.</string>
     <plurals name="connect_wake_sent">

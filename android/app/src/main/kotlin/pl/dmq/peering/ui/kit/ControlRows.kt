@@ -70,7 +70,7 @@ fun ControlLink(
     external: Boolean = false,
     detail: String? = null,
 ) {
-    ControlRow(title, icon, modifier.clip(peeringShapes.extraSmall).tappable(onClick)) {
+    ControlRow(title, icon, modifier.rowPress(onClick)) {
         if (detail != null) Text(detail, style = PeeringText.captionSemibold, color = PeeringColors.muted)
         Icon(
             if (external) AppIcons.openExternal else AppIcons.chevronRight,

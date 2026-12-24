@@ -3,7 +3,6 @@
     <string name="connecting_your_mac">Il tuo Mac</string>
     <string name="connecting_reaching">Connessione al tuo Mac</string>
     <string name="connecting_securing">Protezione della connessione</string>
-    <string name="connecting_connected">Connesso</string>
     <string name="connecting_slow">Sto ancora provando. Il Mac non ha ancora risposto.</string>
     <string name="connecting_dismiss">Chiudi</string>
 </resources>

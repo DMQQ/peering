@@ -5,7 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import pl.dmq.peering.feature.stage.ConnectingCover.Caption
 import pl.dmq.peering.feature.stage.ConnectingCover.Reached
 
 class ConnectingCoverTest {
@@ -27,10 +26,12 @@ class ConnectingCoverTest {
     }
 
     @Test
-    fun theCaptionFollowsTheStepAndEndsOnConnected() {
-        assertEquals(Caption.REACHING, ConnectingCover.caption(Reached.NOTHING, finishing = false))
-        assertEquals(Caption.SECURING, ConnectingCover.caption(Reached.MAC, finishing = false))
-        assertEquals(Caption.CONNECTED, ConnectingCover.caption(Reached.PICTURE, finishing = true))
+    fun theStepListFollowsTheConnectionAndCompletesOnlyOnTheFinish() {
+        assertEquals(0, ConnectingCover.step(Reached.NOTHING, handshaking = false, finishing = false))
+        assertEquals(1, ConnectingCover.step(Reached.NOTHING, handshaking = true, finishing = false))
+        assertEquals(2, ConnectingCover.step(Reached.MAC, handshaking = false, finishing = false))
+        assertEquals(2, ConnectingCover.step(Reached.PICTURE, handshaking = false, finishing = false))
+        assertEquals(3, ConnectingCover.step(Reached.PICTURE, handshaking = false, finishing = true))
     }
 
     @Test

@@ -1,14 +1,19 @@
 package pl.dmq.peering.ui
 
+import pl.dmq.peering.session.history.LastActivityStore
 import pl.dmq.peering.feature.connect.ConnectUiState
 import pl.dmq.peering.feature.ssh.ServersTab
 import pl.dmq.peering.feature.ssh.SshHub
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import android.content.SharedPreferences
 import android.content.Context
 import android.os.Build
 import pl.dmq.peering.feature.sessionmode.SessionModeMemory
 import pl.dmq.peering.session.screen.dock.DockLayoutStore
 import pl.dmq.peering.session.screen.tour.ScreenHints
+import pl.dmq.peering.session.history.LaunchResume
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
@@ -20,6 +25,7 @@ import pl.dmq.peering.feature.stage.CachedMacWallpapers
 import pl.dmq.peering.feature.stage.WallpaperFiles
 import pl.dmq.peering.AppGraph
 import pl.dmq.peering.background.BackgroundWiring
+import pl.dmq.peering.background.TrialReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,7 +37,6 @@ import kotlinx.coroutines.flow.map
 import pl.dmq.peering.ui.wiring.PersistedSessionRecords
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.feature.scan.CameraQrSource
-import pl.dmq.peering.feature.onboarding.FaqScreen
 import pl.dmq.peering.ui.nav.ScreenRegistry
 import pl.dmq.peering.platform.audio.ComputerSound
 import pl.dmq.peering.ui.wiring.ComputerSoundSink
@@ -53,6 +58,9 @@ import pl.dmq.peering.ui.wiring.PreferencesFirstRunStore
 import pl.dmq.peering.ui.wiring.PreferencesSettingsStore
 import pl.dmq.peering.ui.wiring.SessionHolder
 import pl.dmq.peering.billing.PlayBilling
+import pl.dmq.peering.billing.PlanOverride
+import pl.dmq.peering.session.relay.PurchaseRequirement
+import pl.dmq.peering.ui.wiring.ConnectGate
 import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.ui.wiring.PeeringQualitySource
 import pl.dmq.peering.ui.wiring.PreferencesRelayUsageStore
@@ -63,6 +71,7 @@ import pl.dmq.peering.platform.net.WifiLatencyLock
 import android.net.wifi.WifiManager
 import pl.dmq.peering.ui.wiring.FreshTargets
 import pl.dmq.peering.ui.wiring.SessionPortsFactory
+import pl.dmq.peering.ui.wiring.TipsStore
 import pl.dmq.peering.ui.wiring.soundWanted
 import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.ui.wiring.SessionPresence
@@ -72,9 +81,6 @@ import pl.dmq.peering.session.hosts.HostMacAddresses
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.relay.PresenceWatch
-import pl.dmq.peering.session.relay.ReferralClient
-import pl.dmq.peering.feature.settings.InvitePresenter
-import pl.dmq.peering.ui.wiring.RelayInviteService
 
 /** The adapters the screens share, built once for the process. [install] points the tab slots at the real screens. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -90,11 +96,27 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     /** What the Connect tab showed last, so coming back to it starts from that and not from an empty list. */
     var lastConnectState: ConnectUiState? = null
     val qrSource = CameraQrSource()
+    val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
+    val macPasswords = graph.macUnlock.passwords
+    val lastActivity = LastActivityStore(PreferencesKeyValueStore(preferences, writes))
+    val launchResume = LaunchResume(PreferencesKeyValueStore(preferences, writes))
+
+    /** A launch puts a session back once, not on every return to the tab. */
+    var launchResumed = false
+
+    val pairingsUnreadable = mutableStateOf(false)
+
+    init {
+        scope.launch(Dispatchers.Default) { if (graph.takePairingsUnreadable()) pairingsUnreadable.value = true }
+    }
+    /** The tool a card asked for, opened once its session is ready. */
+    var pendingTool by mutableStateOf<PendingTool?>(null)
     val network = ConnectivityNetworkSource(graph.applicationContext)
     val clock: Clock = graph.sessions.clock
     val drafts = PreferencesComposerDrafts(preferences)
     val folderRecents = PreferencesFolderRecents(preferences)
     val firstRun = PreferencesFirstRunStore(preferences)
+    val tips = TipsStore(preferences)
     val settings = PreferencesSettingsStore(preferences)
     val whatsNew = WhatsNewStore(PreferencesKeyValueStore(preferences, writes))
     val devicePrefs = PreferencesDevicePreferences(preferences, Build.MODEL.orEmpty())
@@ -114,7 +136,12 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val phoneNetwork = ConnectivityPhoneNetwork(graph.applicationContext)
     val aliases = HostAliases(PreferencesKeyValueStore(preferences, writes)) { graph.sessions.pins.hostIds().toSet() }
     val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs)
-    val billing = PlayBilling(graph.applicationContext, scope) { graph.sessions.identity.publicKey }.also { it.connect() }
+    val billing: PlayBilling = PlayBilling(graph.applicationContext, scope, { graph.sessions.identity.publicKey }) { trialDays ->
+        background.permission.onNotificationsTurnedOn()
+        TrialReminderScheduler.schedule(graph.applicationContext, trialDays)
+    }.also { it.connect() }
+    val planOverride = PlanOverride(graph.applicationContext)
+    val gate = ConnectGate { PurchaseRequirement.applies(planOverride.hasPlan ?: billing.hasPlan.value) }
     val sessionRecords = PersistedSessionRecords.load(preferences, writes)
     val relayAllowance = RelayAllowanceTracker(
         PreferencesRelayUsageStore(preferences, writes),
@@ -124,7 +151,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
     private val soundWanted = soundWanted(scope, devicePrefs.prefs, processForeground())
-    private val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
     val holder = SessionHolder(
         SessionPortsFactory(
             graph.sessions,
@@ -140,11 +166,13 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
             streamChoices = streamChoices,
             soundWanted = soundWanted,
+            agentDecisionsOnly = { devicePrefs.prefs.value.notifiesDecisionsOnly },
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,
         scope,
         hostMacs,
+        resume = launchResume,
     )
     val hostSettings = ControllerHostSettings(holder, streamChoices, scope)
     val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, devicePrefs)
@@ -167,10 +195,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         clock = graph.sessions.clock,
         scope = scope,
     )
-    val invites = InvitePresenter(
-        RelayInviteService(ReferralClient(graph.sessions.newRelaySignalling(), graph.sessions.identity, graph.sessions.clock)),
-        scope,
-    )
     val presence = SessionPresence(holder, relayPresence)
     internal val pins = graph.sessions.pins
 
@@ -191,8 +215,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     fun install() {
         ScreenRegistry.connect = { ConnectTab(this) }
         ScreenRegistry.servers = { ServersTab(ssh) }
-        ScreenRegistry.sessions = { SessionTab(this) }
-        ScreenRegistry.faq = { FaqScreen() }
         ScreenRegistry.settings = { SettingsTab(this) }
     }
 }

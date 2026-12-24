@@ -182,4 +182,16 @@ class PairingCodePresenterTest {
             presenter.state.value,
         )
     }
+
+    @Test
+    fun theDeadlineShortensOnceTheRightCodeIsIn() = runTest {
+        var now = 0L
+        val presenter = PairingCodePresenter(FakePairingSession(), backgroundScope) { now }
+        assertEquals(180_000L, presenter.deadlineMs)
+        now = 10_000
+        presenter.submitCode("000000")
+        assertEquals(180_000L, presenter.deadlineMs)
+        presenter.submitCode("042317")
+        assertEquals(130_000L, presenter.deadlineMs)
+    }
 }

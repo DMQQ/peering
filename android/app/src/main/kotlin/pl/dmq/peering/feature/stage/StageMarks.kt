@@ -73,47 +73,8 @@ internal fun ConnectingFailureMark(modifier: Modifier = Modifier) {
     }
 }
 
-/** A check drawn in one stroke inside a ring that pops in, for the moment the session is up. */
-@Composable
-internal fun ConnectedMark(modifier: Modifier = Modifier) {
-    val pop = remember { Animatable(0f) }
-    val drawn = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        coroutineScope {
-            launch { pop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)) }
-            launch { drawn.animateTo(1f, tween(CHECK_MS, delayMillis = CHECK_DELAY_MS)) }
-        }
-    }
-    Canvas(
-        modifier
-            .size(MARK_SIZE)
-            .graphicsLayer {
-                val scale = 0.4f + 0.6f * pop.value
-                scaleX = scale
-                scaleY = scale
-                alpha = pop.value.coerceIn(0f, 1f)
-            },
-    ) {
-        drawCircle(PeeringColors.accent)
-        val inset = 15.dp.toPx()
-        val width = size.width - inset * 2
-        val height = size.height - inset * 2
-        val check = Path().apply {
-            moveTo(inset, inset + height / 2 + height * 0.05f)
-            lineTo(inset + width * 0.36f, inset + height - height * 0.12f)
-            lineTo(inset + width, inset + height * 0.12f)
-        }
-        val segment = Path()
-        val measure = PathMeasure().also { it.setPath(check, false) }
-        measure.getSegment(0f, measure.length * drawn.value, segment, true)
-        drawPath(segment, PeeringColors.ink, style = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
-}
-
 private const val SHAKES = 5
 private const val SHAKE_MS = 60
 private const val SHAKE_DELAY_MS = 200
 private const val SHAKE_DP = 5f
 private const val PULSE_MS = 900
-private const val CHECK_MS = 300
-private const val CHECK_DELAY_MS = 120

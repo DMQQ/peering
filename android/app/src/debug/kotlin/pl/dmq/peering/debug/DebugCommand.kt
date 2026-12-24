@@ -29,6 +29,7 @@ sealed interface DebugCommand {
                 "pill" -> oneOf("pill", arg, setOf("open", "close"))
                 "mosaic" -> oneOf("mosaic", arg, setOf("start", "stop"))
                 "onboarding" -> oneOf("onboarding", arg, setOf("reset", "skip"))
+                "plan" -> oneOf("plan", arg, setOf("free", "pro", "real"))
                 "dock" -> dock(arg)
                 "connect" -> if (arg != null && hostId.matches(arg)) Run("connect", arg) else Invalid("connect needs trusted or a host id")
                 "files-open" -> Run("files-open", arg ?: "~")

@@ -54,3 +54,18 @@ val StickMouseShape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp, botto
 
 /** The card over a paused picture. */
 val NoticeCardShape = RoundedCornerShape(32.dp)
+/** The paywall's plan cards, and its photograph where it is a card on a tour page. */
+val PlanCardShape = RoundedCornerShape(18.dp)
+val PhotoCardShape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)
+
+/** A computer's card on the Connect screen. */
+val MacCardShape = RoundedCornerShape(26.dp)
+
+/** The connecting stage's failure card. */
+val StageCardShape = RoundedCornerShape(22.dp)
+
+/** The "Stream paused" card. */
+val PausedCardShape = RoundedCornerShape(32.dp)
+
+/** A step's box on the Add a Mac page. */
+val StepBoxShape = RoundedCornerShape(24.dp)

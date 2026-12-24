@@ -164,6 +164,18 @@ class PairingSessionTest {
         )
     }
 
+    @Test
+    fun theCodeStaysOnScreenPastTheReconnectWindow() = runTest {
+        val rig = pairingRig()
+        rig.controller.connect()
+        settle()
+
+        advanceTimeBy(110_000)
+        runCurrent()
+
+        assertEquals(SessionPhase.EnteringPairingCode(attempts = 0), rig.controller.state.value.phase)
+    }
+
     private fun shownCode(rig: ControllerRig): String = checkNotNull(rig.mac.connections.single().host.shownCode)
 
     private fun otherThan(code: String): String = if (code == "000000") "000001" else "000000"

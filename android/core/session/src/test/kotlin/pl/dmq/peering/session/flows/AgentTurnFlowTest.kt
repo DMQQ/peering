@@ -94,7 +94,7 @@ class AgentTurnFlowTest {
 
         assertEquals("S1", reconnected.chat.state.value.selectedSessionID)
         assertEquals(before, reconnected.chat.state.value.transcriptRows)
-        assertEquals(AgentRequest.History("S1", since = 0), reconnected.sent.last())
+        assertEquals(AgentRequest.History("S1", since = 0), reconnected.sent.filterIsInstance<AgentRequest.History>().last())
     }
 
     /** Lists, starts a chat, and sends [prompt]; the turn stops at its first ask, which is "ask-1". */

@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.connect
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import pl.dmq.peering.feature.pairing.PairingCodeScreen
+import pl.dmq.peering.feature.pairing.PairingMessage
 import pl.dmq.peering.ui.kit.GuideStepState
 
 class FirstConnectionStepsTest {
@@ -31,5 +32,21 @@ class FirstConnectionStepsTest {
     @Test
     fun aFinishedPairingTicksEverything() {
         assertEquals(FirstConnectionSteps(GuideStepState.Done, GuideStepState.Done, GuideStepState.Done), firstConnectionSteps(PairingCodeScreen.Done, listReady = true))
+    }
+
+    @Test
+    fun aFailedPairingGoesBackToChoosing() {
+        val steps = firstConnectionSteps(PairingCodeScreen.Failed(PairingMessage.Unreachable), listReady = true)
+        assertEquals(FirstConnectionSteps(GuideStepState.Current, GuideStepState.Pending, GuideStepState.Pending), steps)
+    }
+
+    @Test
+    fun theStepKeptInViewFollowsThePhase() {
+        assertEquals(1, currentStep(null, ticked = 0))
+        assertEquals(3, currentStep(null, ticked = 2))
+        assertEquals(3, currentStep(PairingCodeScreen.Connecting, ticked = 2))
+        assertEquals(4, currentStep(PairingCodeScreen.EnteringCode(attempts = 0, error = null), ticked = 2))
+        assertEquals(5, currentStep(PairingCodeScreen.Waiting, ticked = 2))
+        assertEquals(5, currentStep(PairingCodeScreen.Done, ticked = 2))
     }
 }

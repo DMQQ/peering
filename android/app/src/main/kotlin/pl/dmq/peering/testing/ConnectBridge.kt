@@ -19,6 +19,7 @@ internal fun ConnectBridge(
     resetTour: () -> Unit,
     skipTour: () -> Unit,
     disconnect: () -> Unit,
+    setPlan: (Boolean?) -> Unit,
 ) {
     val shownStage = rememberUpdatedState(stage)
     val shownTour = rememberUpdatedState(onboarding)
@@ -33,6 +34,7 @@ internal fun ConnectBridge(
                     }
                 },
                 "disconnect" to { disconnect() },
+                "plan" to { arg -> setPlan(if (arg == "real") null else arg == "pro") },
                 "onboarding" to { arg ->
                     if (arg == "reset") resetTour() else skipTour()
                 },

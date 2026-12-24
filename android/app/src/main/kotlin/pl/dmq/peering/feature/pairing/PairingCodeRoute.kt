@@ -21,12 +21,14 @@ fun PairingCodeRoute(
     LaunchedEffect(screen) {
         if (screen == PairingCodeScreen.Cancelled || screen == PairingCodeScreen.Done) onFinished()
     }
-    val actions = remember(presenter, onFinished, onScanRequested) {
+    val actions = remember(presenter, screen, onFinished, onScanRequested) {
         PairingActions(
             onDigitsEntered = { digits -> presenter.submitCode(digits) },
             onCancel = presenter::cancel,
             onFinished = onFinished,
             onScan = onScanRequested,
+            deadlineMs = presenter.deadlineMs,
+            scanned = presenter.scanned,
         )
     }
     BackHandler {

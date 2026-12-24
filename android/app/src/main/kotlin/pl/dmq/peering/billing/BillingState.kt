@@ -19,6 +19,7 @@ sealed interface BillingUnavailable {
 data class StoreOffer(
     val productID: String,
     val displayPrice: String,
+    val freeTrialDays: Int? = null,
 )
 
 sealed interface BillingState {

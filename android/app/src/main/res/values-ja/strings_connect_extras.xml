@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">LANでコンピュータを起動</string>
-    <string name="connect_wake_refusal_no_address">ハードウェアアドレスがまだ保存されていません。先に一度接続してください。</string>
-    <string name="connect_wake_refusal_awake">そのコンピュータはすでに起動しています。</string>
     <string name="connect_wake_no_address">そのコンピュータのハードウェアアドレスが保存されていないため、起動パケットの送信先がありません。</string>
     <string name="connect_wake_unreadable">そのコンピュータの保存済みハードウェアアドレスを読み取れなかったため、起動パケットを送信しませんでした。</string>
     <plurals name="connect_wake_sent">

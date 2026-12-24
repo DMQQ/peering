@@ -28,6 +28,8 @@ data class DevicePrefs(
     val showsPing: Boolean = false,
     val showsVideoStats: Boolean = false,
     val hasSeenLandscapeHint: Boolean = false,
+    /** Agent chats alert for an approval or a question, not for a finished turn. */
+    val notifiesDecisionsOnly: Boolean = false,
 )
 
 val POINTER_SPEEDS = listOf(1.0, 1.5, 2.0, 2.5, 3.0)

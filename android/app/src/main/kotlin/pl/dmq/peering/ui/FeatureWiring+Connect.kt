@@ -5,13 +5,14 @@ import pl.dmq.peering.feature.share.LastComputer
 import pl.dmq.peering.session.controller.ConnectTarget
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.PeerAddress
+import pl.dmq.peering.ui.wiring.ActiveSession
 import pl.dmq.peering.ui.wiring.WakeBroadcast
 import pl.dmq.peering.ui.wiring.pairedTarget
 import pl.dmq.peering.widget.WidgetLink
 
 /** Starts a session with a paired Mac, over the local network when it is seen there. */
 internal fun FeatureWiring.connectPaired(hostId: String) {
-    holder.connect(
+    dial(
         pairedTarget(
             hostId,
             discovery.addressOf(hostId),
@@ -55,8 +56,7 @@ internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
     if (hostId !in pins.hostIds()) {
         // Pairing still has both screens compare six digits, so a link from outside may start it.
         if (link is WidgetLink.Device && devicePrefs.prefs.value.allowsRelay) {
-            startPairing(hostId)
-            pendingSessionView.value = true
+            startPairing(hostId)?.let { pendingSessionView.value = true }
         }
         return
     }
@@ -70,8 +70,9 @@ internal fun FeatureWiring.connectPairedVia(hostId: String, via: ConnectVia) {
     val target = when (via) {
         ConnectVia.Lan -> pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false, phone = phoneNetwork.current(), rememberedHotspot = hotspotAddresses.addressOf(hostId))
         ConnectVia.Relay -> ConnectTarget.Paired(hostId, null, null, relayAllowed = true, relayChosen = true)
+        ConnectVia.Tailscale -> ConnectTarget.Paired(hostId, null, null, relayAllowed = false, tailnet = tailnetAddresses.addressOf(hostId))
     }
-    holder.connect(target)
+    dial(target)
 }
 
 /** Broadcasts the wake packet to each hardware address kept for [hostId]; null when none is kept, else how many were readable. */
@@ -81,7 +82,16 @@ internal fun FeatureWiring.wakeHost(hostId: String): Int? {
 }
 
 internal fun FeatureWiring.startPairing(hostId: String) =
-    holder.connect(ConnectTarget.Pairing(hostId, relayAllowed = devicePrefs.prefs.value.allowsRelay))
+    dial(ConnectTarget.Pairing(hostId, relayAllowed = devicePrefs.prefs.value.allowsRelay))
 
 /** Dials a computer by address alone, the way for a network where it cannot be found by name. */
-internal fun FeatureWiring.startPairingByAddress(address: PeerAddress) = holder.connect(ConnectTarget.Lan(address))
+internal fun FeatureWiring.startPairingByAddress(address: PeerAddress) = dial(ConnectTarget.Lan(address))
+
+/** Dials the computer that refused the last session for being in use again, asking it to drop the other phone. */
+internal fun FeatureWiring.takeOver(): ActiveSession? {
+    val target = holder.lastTarget ?: return null
+    return gate.dial { holder.connect(target, takingOver = true) }
+}
+
+/** The only way to the session holder: the plan gate stands in front of every new connection. */
+private fun FeatureWiring.dial(target: ConnectTarget): ActiveSession? = gate.dial { holder.connect(target) }

@@ -1,5 +1,7 @@
 package pl.dmq.peering.ui.wiring
 
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,6 +20,8 @@ internal class ActiveSession(
     private val networkWatch: Job? = null,
     private val foregroundWatch: Job? = null,
     private val gate: GatedVideoSink? = null,
+    /** How many times a session lost while the app was away has been started again. */
+    val returns: MutableIntState = mutableIntStateOf(0),
 ) {
     /** Set once the connecting stage has played for this session, so reopening its screen does not cover a running picture again. */
     var coverFinished by mutableStateOf(false)
@@ -31,6 +35,9 @@ internal class ActiveSession(
         controller.setPictureEnabled(shown)
         controller.soundWantedChanged()
     }
+
+    /** Whether the computer's displays are dimmed; the computer undoes it on disconnect, as this object does. */
+    var privacyMode by mutableStateOf(false)
 
     fun close() {
         controller.disconnect()

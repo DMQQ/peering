@@ -27,6 +27,11 @@ class PresenceWatch(
 
     val onlineHostIds: StateFlow<Set<String>> = online.asStateFlow()
 
+    private val latest = MutableStateFlow(RelayAnswers())
+
+    /** What the relay last said about each host, and whether it could be asked. */
+    val answers: StateFlow<RelayAnswers> = latest.asStateFlow()
+
     init {
         scope.launch { shown.collectLatest { visible -> if (visible) pollWhileShown() } }
     }
@@ -39,21 +44,25 @@ class PresenceWatch(
         while (true) {
             if (ticker.isDue()) {
                 ticker.markAsked()
-                online.value = askRelay()
+                latest.value = askRelay()
+                online.value = latest.value.hosts.filterValues { it }.keys
             }
             delay(ticker.secondsUntilDue().seconds)
         }
     }
 
-    private suspend fun askRelay(): Set<String> {
+    private suspend fun askRelay(): RelayAnswers {
         val ids = hostIds()
-        if (ids.isEmpty()) return emptySet()
+        if (ids.isEmpty()) return RelayAnswers()
         return try {
-            relay.hostPresence(ids).filterValues { it }.keys
+            RelayAnswers(relay.hostPresence(ids), reachable = true)
         } catch (unreachable: IOException) {
-            emptySet()
+            RelayAnswers(reachable = false)
         } catch (refused: RelaySessionException) {
-            emptySet()
+            RelayAnswers(reachable = false)
         }
     }
 }
+
+/** [hosts] holds true for a host registered with the relay and false for one that is not; [reachable] is null before the first ask. */
+data class RelayAnswers(val hosts: Map<String, Boolean> = emptyMap(), val reachable: Boolean? = null)

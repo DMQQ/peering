@@ -19,14 +19,16 @@ import pl.dmq.peering.feature.scan.ScanMessage
 import pl.dmq.peering.session.controller.PairingCodeError
 import androidx.compose.ui.Modifier
 import pl.dmq.peering.feature.onboarding.OnboardingRoute
-import pl.dmq.peering.feature.onboarding.OnboardingStep
+import pl.dmq.peering.feature.onboarding.OnboardingPresenter
 import pl.dmq.peering.feature.connect.FirstConnectionScreen
 import pl.dmq.peering.feature.connect.ManualAddressSheet
 import pl.dmq.peering.feature.pairing.HostIdEntrySheet
 import pl.dmq.peering.feature.pairing.HostIdEntryState
 import pl.dmq.peering.feature.connect.ConnectActions
 import pl.dmq.peering.feature.connect.AppProtection
+import pl.dmq.peering.feature.connect.ConnectHome
 import pl.dmq.peering.feature.connect.ConnectScreen
+import pl.dmq.peering.feature.connect.MacFacts
 import pl.dmq.peering.feature.connect.ConnectUiState
 import pl.dmq.peering.feature.connect.HostListing
 import pl.dmq.peering.feature.connect.HostRow
@@ -74,15 +76,13 @@ private fun PairingPreview(name: String) {
 @Composable
 private fun OnboardingPreview(name: String) {
     when (name) {
-        "onboarding_landing" -> sampleOnboarding(OnboardingStep.LANDING)
-        "onboarding_1" -> sampleOnboarding(OnboardingStep.INSTALL)
-        "onboarding_2" -> sampleOnboarding(OnboardingStep.PAIR)
-        "onboarding_3" -> sampleOnboarding(OnboardingStep.SOURCES)
-        "onboarding_4" -> sampleOnboarding(OnboardingStep.CONTROLS)
-        "onboarding_5" -> sampleOnboarding(OnboardingStep.FOLLOWS)
-        "onboarding_6" -> sampleOnboarding(OnboardingStep.MOSAIC)
-        "onboarding_7" -> sampleOnboarding(OnboardingStep.NOTIFICATIONS)
-        "onboarding_8" -> sampleOnboarding(OnboardingStep.PLANS)
+        "onboarding_landing" -> sampleOnboarding(OnboardingPresenter.LANDING)
+        "onboarding_1" -> sampleOnboarding(0)
+        "onboarding_2" -> sampleOnboarding(1)
+        "onboarding_3" -> sampleOnboarding(2)
+        "onboarding_4" -> sampleOnboarding(3)
+        "onboarding_5" -> sampleOnboarding(4)
+        "onboarding_6" -> sampleOnboarding(5)
     }
 }
 
@@ -117,13 +117,29 @@ private fun ConnectPreview(name: String) {
 
 @Composable
 private fun connect(phase: NearbyPhase, listing: HostListing) {
-    ConnectScreen(ConnectUiState(listing = listing, nearbyPhase = phase), previewConnect(), AppProtection(enabled = false, available = true, onChange = { note("protect $it") }))
+    ConnectScreen(ConnectUiState(listing = listing, nearbyPhase = phase), previewConnect(), previewHome(), AppProtection(enabled = false, available = true, onChange = { note("protect $it") }))
 }
 
 @Composable
-private fun sampleOnboarding(step: OnboardingStep) {
-    OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, onFinished = { Log.i(TAG, "first run finished") }, startAt = step)
+private fun sampleOnboarding(page: Int) {
+    OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, requiresPurchase = true, onFinished = { Log.i(TAG, "first run finished") }, startAt = page)
 }
+
+private fun previewHome() = ConnectHome(
+    facts = { MacFacts() },
+    hasSavedPassword = { false },
+    failure = null,
+    failureText = null,
+    resume = null,
+    onAcknowledgeFailure = note("acknowledge"),
+    onTakeOver = note("take over"),
+    onOpenTool = { _, tool -> Log.i(TAG, "open $tool") },
+    onResume = { Log.i(TAG, "resume ${it.title}") },
+    onForgetPassword = { Log.i(TAG, "forget password $it") },
+    onAddMac = note("add a computer"),
+    onDismissUnreadable = note("add a computer"),
+    onTourSeen = note("add a computer"),
+)
 
 private const val TAG = "PeeringPreview"
 

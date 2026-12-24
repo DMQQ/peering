@@ -29,12 +29,20 @@ data class PaywallUi(
     val purchase: PurchaseState = PurchaseState.IDLE,
     val restore: RestoreState = RestoreState.IDLE,
 ) {
+    /** Null when there is no free trial or this account has used it. */
+    val freeTrialDays: Int? get() = products.firstOrNull { it.offer == PlanOffer.MONTHLY }?.freeTrialDays
+
     val canBuy: Boolean get() = !entitled && selected != null && purchase != PurchaseState.PURCHASING
 }
 
 /** Why the paywall was opened. The copy for each is chosen by the screen. */
 sealed interface PaywallReason {
     data object Upgrade : PaywallReason
+
+    /** No plan: the app connects to nothing until something is bought. */
+    data object Trial : PaywallReason
+
+    data object FirstSession : PaywallReason
 
     data object RelayTimeSpent : PaywallReason
 

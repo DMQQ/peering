@@ -2,6 +2,7 @@ package pl.dmq.peering.feature.connect
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import pl.dmq.peering.session.history.LastActivity
 import pl.dmq.peering.ui.theme.PeeringTheme
 import pl.dmq.peering.ui.theme.peeringBackdrop
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,28 @@ private val previewActions = ConnectActions(
     onScan = ::ignore,
 )
 
+private val previewHome = ConnectHome(
+    facts = { MacFacts() },
+    hasSavedPassword = { false },
+    failure = null,
+    failureText = null,
+    resume = null,
+    onAcknowledgeFailure = ::ignore,
+    onTakeOver = ::ignore,
+    onOpenTool = ::ignoreTool,
+    onResume = ::ignoreActivity,
+    onForgetPassword = ::ignore,
+    onAddMac = ::ignore,
+    onDismissUnreadable = ::ignore,
+    onTourSeen = ::ignore,
+)
+
+@Suppress("UNUSED_PARAMETER")
+private fun ignoreTool(hostId: String, tool: MacTool) = Unit
+
+@Suppress("UNUSED_PARAMETER")
+private fun ignoreActivity(activity: LastActivity) = Unit
+
 private val pairedRows = listOf(
     HostRow("B1", "Studio computer", HostStatus.Connected, HostRoute.Local),
     HostRow("B2", "Laptop", HostStatus.Online, HostRoute.Relay),
@@ -41,7 +64,7 @@ private val nearbyRows = listOf(HostRow("N1", "Spare laptop", HostStatus.Online,
 
 @Composable
 private fun Frame(state: ConnectUiState) {
-    PeeringTheme { Box(Modifier.peeringBackdrop()) { ConnectScreen(state, previewActions, AppProtection(enabled = false, available = true, onChange = ::ignoreFlag)) } }
+    PeeringTheme { Box(Modifier.peeringBackdrop()) { ConnectScreen(state, previewActions, previewHome, AppProtection(enabled = false, available = true, onChange = ::ignoreFlag)) } }
 }
 
 @Preview(name = "Connect, computers found", showBackground = true, heightDp = 1000)

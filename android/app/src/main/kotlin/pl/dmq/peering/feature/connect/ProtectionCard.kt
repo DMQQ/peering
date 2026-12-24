@@ -30,8 +30,8 @@ internal fun ProtectionCard(protection: AppProtection, modifier: Modifier = Modi
         IconTile(AppIcons.fingerprint)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(stringResource(R.string.connect_protect_title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
-            Text(stringResource(R.string.connect_protect_body), style = PeeringText.caption, color = PeeringColors.muted)
+            Text(stringResource(R.string.protect_title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
+            Text(stringResource(R.string.protect_body, stringResource(R.string.protect_credential)), style = PeeringText.caption, color = PeeringColors.muted)
         }
         Spacer(Modifier.width(8.dp))
         PeeringSwitch(protection.enabled, protection.onChange, enabled = protection.available)

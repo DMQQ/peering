@@ -1,16 +1,13 @@
 package pl.dmq.peering.feature.paywall
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -19,25 +16,25 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.billing.BillingUnavailable
-import pl.dmq.peering.feature.onboarding.PlanOfferCards
-import pl.dmq.peering.feature.onboarding.buttonTitle
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.QuietButton
-import pl.dmq.peering.ui.kit.WelcomePrimaryButton
-import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.peeringBackdrop
 
+private val HeroMinimum = 220.dp
+
 /**
- * The plans (PaywallView.swift): header, plan rows and the renewal note in a scroll, the buy button and the three
- * links in a bar pinned under it.
+ * The plans (PaywallView.swift). The page is fixed where it fits, the photograph giving up height; the buy bar is pinned
+ * under it. A purchase or a restore that lands turns it into the thank you page. [isTourPage] is the last page of the tour.
  */
 @Composable
 fun PaywallScreen(
@@ -45,34 +42,65 @@ fun PaywallScreen(
     reason: PaywallReason,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    isTourPage: Boolean = false,
 ) {
     val ui by presenter.ui.collectAsState()
-    Column(modifier.fillMaxSize().peeringBackdrop()) {
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 18.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            PaywallHeader(reason)
-            Plans(ui, presenter)
-            Footer(ui)
+    val bought = ui.purchase == PurchaseState.PURCHASED || ui.restore == RestoreState.RESTORED
+    Crossfade(bought, modifier.fillMaxSize().peeringBackdrop(), label = "paywall") { done ->
+        if (done) {
+            ThankYouPage(onDismiss)
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    PaywallPage(ui, presenter, reason, isTourPage, maxHeight)
+                }
+                PaywallBar(ui, presenter)
+            }
         }
-        BuyBar(ui, presenter, onDismiss)
+    }
+}
+
+@Composable
+private fun PaywallPage(
+    ui: PaywallUi,
+    presenter: PaywallPresenter,
+    reason: PaywallReason,
+    isTourPage: Boolean,
+    viewport: Dp,
+) {
+    // The title sits up in the fade under a sheet, and below the card on a tour page.
+    val lift = if (isTourPage) (-18).dp else 48.dp
+    Layout(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        content = {
+            PaywallHero(isTourPage)
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                PaywallHeading(reason, ui.freeTrialDays)
+                Plans(ui, presenter)
+                PaywallBenefits()
+                FailureNote(ui)
+            }
+        },
+    ) { measurables, constraints ->
+        val body = measurables[1].measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        val heroHeight = maxOf(HeroMinimum.roundToPx(), viewport.roundToPx() - body.height + lift.roundToPx())
+        val hero = measurables[0].measure(Constraints.fixed(constraints.maxWidth, heroHeight))
+        val bodyTop = heroHeight - lift.roundToPx()
+        layout(constraints.maxWidth, bodyTop + body.height) {
+            hero.place(0, 0)
+            body.place(0, bodyTop)
+        }
     }
 }
 
 @Composable
 private fun Plans(ui: PaywallUi, presenter: PaywallPresenter) {
     when {
-        ui.entitled -> Text(stringResource(R.string.paywall_already_unlimited), style = PeeringText.subheadlineSemibold, color = PeeringColors.added)
         ui.loading -> Row(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalArrangement = Arrangement.Center) {
             PeeringSpinner(color = PeeringColors.ink)
         }
         ui.products.isEmpty() -> Unavailable(ui.unavailable, presenter::load)
-        else -> PlanOfferCards(ui.products, ui.selected, presenter::select)
+        else -> PaywallPlanCards(ui.products, ui.selected, presenter::select)
     }
 }
 
@@ -90,70 +118,18 @@ private fun Unavailable(reason: BillingUnavailable?, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun Footer(ui: PaywallUi) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        val note = when {
-            ui.purchase == PurchaseState.FAILED -> R.string.paywall_purchase_failed to PeeringColors.danger
-            ui.restore == RestoreState.NOTHING_TO_RESTORE -> R.string.paywall_restore_nothing to PeeringColors.muted
-            ui.restore == RestoreState.FAILED -> R.string.paywall_restore_failed to PeeringColors.danger
-            else -> null
-        }
-        if (note != null) Text(stringResource(note.first), style = PeeringText.caption, color = note.second, textAlign = TextAlign.Center)
-        Text(
-            stringResource(R.string.paywall_renewal_note),
-            style = PeeringText.caption2,
-            color = PeeringColors.tertiary,
-            textAlign = TextAlign.Center,
-        )
+private fun FailureNote(ui: PaywallUi) {
+    val note = when {
+        ui.purchase == PurchaseState.FAILED -> R.string.paywall_purchase_failed to PeeringColors.danger
+        ui.restore == RestoreState.NOTHING_TO_RESTORE -> R.string.gate_no_restore to PeeringColors.muted
+        ui.restore == RestoreState.FAILED -> R.string.paywall_restore_failed to PeeringColors.danger
+        else -> return
     }
-}
-
-@Composable
-private fun BuyBar(ui: PaywallUi, presenter: PaywallPresenter, onDismiss: () -> Unit) {
-    val uri = LocalUriHandler.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(PeeringColors.backdrop.copy(alpha = 0.92f))
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        val product = ui.products.firstOrNull { it.offer == ui.selected }
-        if (ui.entitled) {
-            WelcomePrimaryButton(stringResource(R.string.tour_start_using), onDismiss)
-        } else if (product != null) {
-            val purchasing = ui.purchase == PurchaseState.PURCHASING
-            WelcomePrimaryButton(
-                title = if (purchasing) stringResource(R.string.paywall_contacting_store) else product.buttonTitle(),
-                onClick = presenter::buy,
-                enabled = ui.canBuy,
-            )
-            if (ui.purchase == PurchaseState.AWAITING_APPROVAL) {
-                Text(stringResource(R.string.paywall_purchase_pending), style = PeeringText.caption, color = PeeringColors.muted)
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
-            BarLink(stringResource(R.string.paywall_restore), enabled = ui.restore != RestoreState.RESTORING, onClick = presenter::restore)
-            BarLink(stringResource(R.string.tour_privacy)) { uri.openUri("https://getpeering.app/privacy") }
-            BarLink(stringResource(R.string.tour_terms)) { uri.openUri("https://getpeering.app/terms") }
-        }
-        Text(
-            stringResource(R.string.paywall_not_now),
-            style = PeeringText.footnoteMedium,
-            color = PeeringColors.muted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().tappable(onDismiss).padding(vertical = 6.dp),
-        )
-    }
-}
-
-@Composable
-private fun BarLink(title: String, enabled: Boolean = true, onClick: () -> Unit) {
     Text(
-        title,
+        stringResource(note.first),
         style = PeeringText.caption,
-        color = PeeringColors.muted,
-        modifier = Modifier.tappable(onClick, enabled = enabled).padding(vertical = 4.dp),
+        color = note.second,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
     )
 }

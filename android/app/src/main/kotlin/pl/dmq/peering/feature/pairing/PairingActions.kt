@@ -6,4 +6,7 @@ data class PairingActions(
     val onCancel: () -> Unit,
     val onFinished: () -> Unit,
     val onScan: (() -> Unit)?,
+    /** See [PairingCodePresenter.deadlineMs]. */
+    val deadlineMs: Long = 0,
+    val scanned: Boolean = false,
 )

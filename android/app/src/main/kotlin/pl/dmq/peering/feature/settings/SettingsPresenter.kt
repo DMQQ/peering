@@ -6,11 +6,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import pl.dmq.peering.feature.remote.KeyboardMode
 
 class SettingsPresenter(
     private val trusted: TrustedHostStore,
-    private val preferences: SettingsStore,
     private val devicePrefs: DevicePreferences,
     deviceId: String,
     paidRelay: StateFlow<Boolean>,
@@ -22,15 +20,13 @@ class SettingsPresenter(
 
     val state: StateFlow<SettingsUiState> = combine(
         trusted.trustedHosts(),
-        preferences.streamQuality(),
         devicePrefs.prefs,
         paidRelay,
         combine(forgetId, message) { pending, failure -> pending to failure },
-    ) { hosts, quality, prefs, paid, (pendingForget, failure) ->
+    ) { hosts, prefs, paid, (pendingForget, failure) ->
         SettingsUiState(
             trustedHosts = hosts,
             forgetTarget = hosts.firstOrNull { it.id == pendingForget },
-            streamQuality = quality,
             message = failure,
             appVersion = appVersion,
             prefs = prefs,
@@ -57,10 +53,6 @@ class SettingsPresenter(
         message.value = if (trusted.forget(hostId)) null else SettingsMessage.ForgetFailed
     }
 
-    fun chooseStreamQuality(quality: StreamQuality) {
-        message.value = if (preferences.saveStreamQuality(quality)) null else SettingsMessage.QualitySaveFailed
-    }
-
     /** A blank name is ignored: the computer would show nothing for this phone. */
     fun setDeviceName(name: String) {
         val trimmed = name.trim()
@@ -68,14 +60,10 @@ class SettingsPresenter(
         change { it.copy(deviceName = trimmed) }
     }
 
-
-    fun chooseKeyboardMode(mode: KeyboardMode) = change { it.copy(keyboardMode = mode) }
-
     fun setHidesPanelAfterSelect(hides: Boolean) = change { it.copy(hidesPanelAfterSelect = hides) }
 
     fun setAllowsRelay(allows: Boolean) = change { it.copy(allowsRelay = allows) }
 
-    fun setPlaysComputerSound(plays: Boolean) = change { it.copy(playsComputerSound = plays) }
     fun setAsksHowToUse(asks: Boolean) = change { it.copy(asksHowToUse = asks) }
 
     fun choosePointerSpeed(speed: Double) = change { it.copy(pointerSpeed = speed) }
@@ -93,6 +81,8 @@ class SettingsPresenter(
     fun setKeepsSessionInBackground(keeps: Boolean) = change { it.copy(keepsSessionInBackground = keeps) }
 
     fun setNotifies(notifies: Boolean) = change { it.copy(notifies = notifies) }
+
+    fun setNotifiesDecisionsOnly(only: Boolean) = change { it.copy(notifiesDecisionsOnly = only) }
 
     private fun change(edit: (DevicePrefs) -> DevicePrefs) {
         message.value = if (devicePrefs.update(edit)) null else SettingsMessage.PreferenceSaveFailed

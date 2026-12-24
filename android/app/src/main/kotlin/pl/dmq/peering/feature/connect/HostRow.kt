@@ -9,4 +9,6 @@ data class HostRow(
     val status: HostStatus,
     val route: HostRoute = HostRoute.None,
     val wake: WakeState = WakeState.NoAddress,
+    /** The protocol a computer nearby speaks, null when it did not say or is not nearby. */
+    val protocolVersion: Int? = null,
 )

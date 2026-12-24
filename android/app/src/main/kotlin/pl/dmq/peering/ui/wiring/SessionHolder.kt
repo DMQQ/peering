@@ -1,5 +1,7 @@
 package pl.dmq.peering.ui.wiring
 
+import pl.dmq.peering.session.history.LaunchResume
+import pl.dmq.peering.feature.connect.HomeFailure
 import pl.dmq.peering.DebugLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -25,6 +27,7 @@ internal class SessionHolder(
     private val directory: HostDirectory,
     private val scope: CoroutineScope,
     private val macAddresses: HostMacAddresses? = null,
+    private val resume: LaunchResume? = null,
 ) {
     private val current = MutableStateFlow<ActiveSession?>(null)
     private val opened = MutableStateFlow<List<ActiveSession>>(emptyList())
@@ -33,10 +36,23 @@ internal class SessionHolder(
     val active: StateFlow<ActiveSession?> = current.asStateFlow()
     val open: StateFlow<List<ActiveSession>> = opened.asStateFlow()
 
-    fun connect(target: ConnectTarget): ActiveSession {
+    private val lastFailure = MutableStateFlow<HomeFailure?>(null)
+
+    /** Why the latest session failed, kept past its end until the person dismisses it or connects again. */
+    val failure: StateFlow<HomeFailure?> = lastFailure.asStateFlow()
+
+    /** What the latest session dialled. */
+    var lastTarget: ConnectTarget? = null
+        private set
+
+    fun acknowledgeFailure() {
+        lastFailure.value = null
+    }
+
+    fun connect(target: ConnectTarget, takingOver: Boolean = false): ActiveSession {
         opened.value.filterNot { it.isHolding }.forEach(::drop)
         val same = opened.value.firstOrNull { target.hostId != null && it.target.hostId == target.hostId }
-        if (same != null && same.target == target) {
+        if (same != null && same.target == target && !takingOver) {
             activate(same)
             return same
         }
@@ -46,8 +62,10 @@ internal class SessionHolder(
         session.setShown(true)
         opened.value += session
         current.value = session
-        watches[session] = listOf(remember(session), logFailures(session))
-        session.controller.connect()
+        lastTarget = target
+        lastFailure.value = null
+        watches[session] = listOf(remember(session), watchFailures(session))
+        session.controller.connect(takingOver)
         return session
     }
 
@@ -56,6 +74,12 @@ internal class SessionHolder(
         current.value?.setShown(false)
         session.setShown(true)
         current.value = session
+        remembersForLaunch(session)
+    }
+
+    private fun remembersForLaunch(session: ActiveSession) {
+        val hostId = session.target.hostId ?: return
+        if (session.controller.state.value.phase is SessionPhase.Ready) resume?.opened(hostId)
     }
 
     /** Ends one computer's session; if it was the one shown, another open one takes its place. */
@@ -63,11 +87,14 @@ internal class SessionHolder(
         if (session !in opened.value) return
         val wasShown = current.value === session
         drop(session)
-        if (wasShown) opened.value.lastOrNull { it.isHolding }?.let(::activate)
+        if (!wasShown) return
+        val next = opened.value.lastOrNull { it.isHolding }
+        if (next == null) resume?.ended() else activate(next)
     }
 
     fun end() {
         DebugLog.d(TAG) { "session ended by the user" }
+        resume?.ended()
         opened.value.forEach(::drop)
     }
 
@@ -89,18 +116,32 @@ internal class SessionHolder(
             .collect { ready ->
                 DebugLog.d(TAG) { "session ready on ${ready.path}" }
                 session.target.hostId?.let {
+                    if (current.value === session) resume?.opened(it)
                     directory.remember(it, ready.hostName, ready.path)
                     macAddresses?.remember(it, ready.macAddresses)
                 }
             }
     }
 
-    private fun logFailures(session: ActiveSession): Job = scope.launch {
+    private fun watchFailures(session: ActiveSession): Job = scope.launch {
+        val target = session.target
+        var path = target.path
         session.controller.state
             .map { it.phase }
-            .filterIsInstance<SessionPhase.Failed>()
             .distinctUntilChanged()
-            .collect { failed -> DebugLog.w(TAG, { "session failed: ${failed.reason.javaClass.simpleName}" }) }
+            .collect { phase ->
+                when (phase) {
+                    is SessionPhase.Connecting -> path = phase.path
+                    is SessionPhase.Ready -> path = phase.path
+                    is SessionPhase.Failed -> {
+                        DebugLog.w(TAG, { "session failed: ${phase.reason.javaClass.simpleName}" })
+                        val pairingId = target.hostId.takeIf { target is ConnectTarget.Pairing }
+                        lastFailure.value = HomeFailure(phase.reason, path, target.hostId, pairingId)
+                        if (current.value === session) resume?.failed(phase.reason)
+                    }
+                    else -> Unit
+                }
+            }
     }
 
     private companion object {

@@ -69,6 +69,7 @@ internal fun SessionHub(
         }
     }
     HubSessionBridge(active)
+    RecordLastActivity(active, tabs.selected)
     CompositionLocalProvider(
         LocalBorderless provides true,
         LocalHubChrome provides chrome,
