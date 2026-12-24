@@ -281,121 +281,137 @@
   <section class="hero" id="top">
     <div class="glow" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <img class="hero-mark" src="/assets/pears-512.webp" alt="Peering 应用图标" width="96" height="96">
-        <h1>Peering <span>你的 Mac，随时随地。</span></h1>
+      <div class="hero-copy hero-lead">
+        <h1>你的 Mac，<br>随时随地。</h1>
         <p class="body">
-          在你自己的网络中把两台设备配对一次。之后无论你身在何处，它们都能找到彼此，连接的密钥只有它们两台设备持有。
+          在 iPhone 上查看、点按、打字，连接内容只有你的两台设备能读取。
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/zh/download">下载 Mac 版</a>
-          <a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">获取 iPhone 版应用</a>
-          <a class="btn btn-quiet" href="#how">了解工作方式</a>
+          <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">获取 iPhone 应用</a>
         </div>
+        <ul class="hero-points">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14 天免费试用</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>无需账户</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>端到端加密</li>
+        </ul>
       </div>
 
       <div class="hero-stage">
-      <div class="stage">
-        <div class="mac" aria-label="Mac 上的 Peering 主机应用">
-          <div class="mac-lid">
-            <div class="mac-screen">
-              <img src="/assets/app-mac.webp" alt="Mac 上的 Peering：主机应用已连接一部手机，正实时传输 Mac 的屏幕。" width="1512" height="982">
-              <div class="mac-notch" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="mac-base" aria-hidden="true"></div>
-        </div>
-
-        <div class="phone" aria-label="iPhone 上的 Peering 应用，显示“连接”界面">
-          <div class="phone-screen">
-            <img src="/assets/app-connect.webp" alt="iPhone 上的 Peering：“连接”界面，显示附近的 Mac 和受信任的 Mac。" width="603" height="1311">
-          </div>
-          <div class="phone-island" aria-hidden="true"></div>
-        </div>
+        <figure class="hero-photo">
+        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="一只手拿着 iPhone，画面来自身后的 MacBook，两者显示同一页面。" width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        </figure>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="demo">
+    <div class="wrap">
+      <h2>看看实际效果。</h2>
+
+      <div class="demo" data-demo>
+        <div class="demo-tabs" role="tablist" aria-label="演示视频">
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="横握的 iPhone，拇指选择窗口并滚动身后 Mac 上的页面。">
+          <b>操控 Mac</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="iPhone 上的屏幕键盘，正在向 Mac 的终端输入。">
+          <b>想打什么都行</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="iPhone 浏览 Mac 的窗口和应用，并切换到其中一个。">
+          <b>直达任意窗口</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="iPhone 向编程智能体口述消息并阅读回复。">
+          <b>和智能体对话</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="iPhone 锁定 Mac，再用面容 ID 解锁。">
+          <b>锁定与解锁</b><i aria-hidden="true"></i>
+        </button>
+        </div>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
+          <video muted loop playsinline controls preload="none" width="720" height="1280"
+            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="横握的 iPhone，拇指选择窗口并滚动身后 Mac 上的页面。">
+            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section" id="how">
     <div class="wrap">
-      <h2>配对一次，之后随时都在。</h2>
-      <p class="section-lede">
-        第一次三步，之后每次只需一步。
-      </p>
+      <h2>配对一次，之后随时可用。</h2>
 
-      <ol class="steps">
-        <li class="card step">
+      <ol class="steps steps-rows">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="等待六位数字的 iPhone，面前的 Mac 正显示这些数字。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">1</span>
-          <h3>在你自己的网络中配对</h3>
-          <p>
-            在 Mac 上打开 Peering，然后在 iPhone 的“附近”中选择这台 Mac。两块屏幕会显示同样的六位数字。
-          </p>
-          <p>确认之后，两台设备就会记住彼此的密钥。</p>
-          <p><a href="/zh/how-to-pair-iphone-mac">阅读完整的配对指南</a></p>
+          <h3>在自己的网络上配对</h3>
+          <p>在两端打开 Peering，确认六位数字。</p>
+          <p><a href="/zh/how-to-pair-iphone-mac">阅读完整配对指南</a></p>
+          </div>
         </li>
-        <li class="card step">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="横握的 iPhone，选择要显示的 Mac 窗口。" width="1080" height="810" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">2</span>
           <h3>选择要共享的内容</h3>
-          <p>
-            整个显示器、一个正在运行的应用，或者单个窗口。列表是实时的，连你还没打开的应用也在其中。
-          </p>
-          <p>随时在它们之间切换，不会断开连接。</p>
+          <p>一个显示器、一个应用或单个窗口。</p>
+          </div>
         </li>
-        <li class="card step">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="支架上的 iPhone 显示 Mac 的屏幕，身后的 Mac 虚化。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">3</span>
-          <h3>出门去吧</h3>
-          <p>
-            配对之后，两台设备在任何地方都能找到彼此，网络允许时，画面会在它们之间直接传输。
-          </p>
-          <p>锁定手机，会话也不会中断。</p>
+          <h3>出门</h3>
+          <p>无论在哪里，两台设备都能找到彼此。</p>
+          </div>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="section" id="screens">
+  <section class="section" id="anywhere">
     <div class="wrap">
-      <h2>你的 Mac，就在 iPhone 上</h2>
-      <p class="section-lede">
-        真实的应用，就是现在的样子：一个可以用触控板、完整键盘操控的 Mac 桌面，快捷键会跟随你所在的应用，编程智能体需要你时还会提醒你。
-      </p>
+      <h2>在家，在外。</h2>
 
-      <ul class="gallery">
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="一台打开了代码编辑器的 Mac 桌面，正实时串流到运行 Peering 的 iPhone。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>查看并操控你的 Mac</h3>
-          <p>在实时画面上使用触控板和滚动。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-keyboard.webp" alt="iPhone 上的 Peering，完整的屏幕键盘覆盖在 Mac 的代码编辑器之上。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>真正的键盘</h3>
-          <p>修饰键、方向键、表情符号和任何语言。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-shortcuts.webp" alt="iPhone 上 Peering 的快捷键面板，显示 Visual Studio Code 的键盘快捷键。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>感知应用的快捷键</h3>
-          <p>轻点一下，就是你当前所用应用的快捷键组合。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-agents.webp" alt="Peering 的 Mac 终端界面，列出可启动的 Claude Code、Codex、OpenCode 和其他编程智能体。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>一键启动智能体</h3>
-          <p>Claude Code、Codex 等，都运行在你的 Mac 上。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-lock.webp" alt="iPhone 锁定屏幕上的 Peering 通知：一个终端已完成，另一个终端需要批准。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>不错过任何一次批准</h3>
-          <p>锁定屏幕上的提醒，无需打开应用就能回应。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-settings.webp" alt="iPhone 上 Peering 的“设置”界面，显示交互模式、画面适配、键盘和串流质量。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>贴合你的网络环境</h3>
-          <p>画面适配、键盘模式和串流质量。</p>
-        </li>
-      </ul>
-
-      <p class="gallery-more">想知道它的底层是怎么运作的吗？ <a href="/zh/blog">阅读 Peering 如何连接、串流并保护隐私</a>.</p>
     </div>
+
+    <div class="carousel" data-carousel>
+      <ul class="carousel-track" tabindex="0" aria-label="在家和外出时的 Peering">
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="放大查看 Mac 终端的 iPhone，日志行又大又清晰。" width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>整个桌面尽在手机上，文字太小时双指放大。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="iPhone 询问是否用面容 ID 解锁已锁定的 Mac。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Mac 锁住了？用面容 ID 打开。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="横握的 iPhone 显示身后 Mac 的整个桌面。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>整个桌面，一手掌握。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="iPhone 在实时终端上方显示键盘和一排 Mac 按键。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Escape、Command 等按键，就在键盘上方。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="iPhone 显示与 Mac 上运行的 Claude Code 的对话。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>智能体在 Mac 上运行，你在这里阅读。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="横握的 iPhone，拇指在 Mac 终端窗口旁。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>用拇指移动指针。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="iPhone 列出 Mac 的屏幕、窗口和应用。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>屏幕、窗口和应用，一个列表看全。</figcaption></figure>
+          </li>
+      </ul>
+      <div class="carousel-controls">
+        <button type="button" data-step="-1" aria-label="上一张">&#8592;</button>
+        <button type="button" data-step="1" aria-label="下一张">&#8594;</button>
+      </div>
+    </div>
+
   </section>
 
   <section class="section" id="platforms">
@@ -439,269 +455,57 @@
 
   <section class="section" id="features">
     <div class="wrap">
-      <h2>功能一览</h2>
-      <p class="section-lede">
-        全部功能，逐项列出，不做概括。两端都不需要账户。
-      </p>
+      <h2>功能</h2>
 
-      <div class="grid">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3.2v5.4c0 4.3-2.9 7.9-7 9.4-4.1-1.5-7-5.1-7-9.4V6.2z"/><path d="M12 10.4v3.2"/><circle cx="12" cy="8.9" r="1.1"/></svg>
-          <h3>设备之间端到端加密</h3>
-          <p>每台设备生成自己的密钥，并保存在自己的钥匙串中。没有账户，服务器上也不存储任何内容。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 8.4V6.6a2.2 2.2 0 012.2-2.2h1.8"/><path d="M15.6 4.4h1.8a2.2 2.2 0 012.2 2.2v1.8"/><path d="M19.6 15.6v1.8a2.2 2.2 0 01-2.2 2.2h-1.8"/><path d="M8.4 19.6H6.6a2.2 2.2 0 01-2.2-2.2v-1.8"/><path d="M9.4 10.2v1.6M14.6 10.2v1.6"/><path d="M9.8 14.8a3.6 3.6 0 004.4 0"/></svg>
-          <h3>用你的脸来上锁</h3>
-          <p>每次回到应用时都要求 Face ID，这样只有解锁的手机才能打开你的 Mac。</p>
-          <p>SSH 服务器也可以有自己的锁，用你自己设定的密码。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M16.2 17.6l4.2-4.2a1.3 1.3 0 00-1.8-1.8l-4.2 4.2-.5 2.3z"/></svg>
-          <h3>你的 Mac，想怎么叫就怎么叫</h3>
-          <p>把 Mac 重命名成你一眼就认得的名字，或者移除不再使用的那台，直接在那一行上操作即可。</p>
-          <p>这份列表就是配对关系。列表里的 Mac，手机能连上；被你移除的，就连不上了。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
-          <h3>你的每一台 Mac</h3>
-          <p>你可以与你拥有的每一台 Mac 配对，它们都在同一份列表里。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.8" width="8" height="6.2" rx="1.4"/><rect x="13.2" y="6.8" width="8" height="6.2" rx="1.4"/><path d="M10.8 9.9h2.4"/><path d="M5.6 17.6h12.8"/></svg>
-          <h3>同时连接多台</h3>
-          <p>可以同时保持多个会话，在两台机器之间切换只需轻点一下，不必重新连接。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8c2.4 2.4 3.6 5.2 3.6 8.2s-1.2 5.8-3.6 8.2c-2.4-2.4-3.6-5.2-3.6-8.2s1.2-5.8 3.6-8.2z"/><path d="M4.2 9.4h15.6M4.2 14.6h15.6"/></svg>
-          <h3>从任何地方回到你的 Mac</h3>
-          <p>配对之后，即使其中一台设备在另一个网络中，你的两台设备也能找到彼此。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="6" height="13.2" rx="1.8"/><rect x="14.8" y="5.4" width="6" height="13.2" rx="1.8"/><path d="M9.4 12h5.2"/><path d="M12.4 9.6L14.8 12l-2.4 2.4"/></svg>
-          <h3>两台设备之间直连</h3>
-          <p>网络允许时，画面会走一条由两台设备自己找到的路径。</p>
-          <p>只有控制连接会经过中继。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="7.4" width="5.4" height="9.2" rx="1.6"/><rect x="15.2" y="7.4" width="5.4" height="9.2" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M11.2 9.8L8.8 12l2.4 2.2"/><path d="M12.8 14.2L15.2 12l-2.4-2.2"/></svg>
-          <h3>看清走的是哪条路</h3>
-          <p>不必猜你走的是哪条路径：会话界面会显示 LAN、RELAY 或 DIRECT·P2P。</p>
-          <p>信息面板会显示画面所在通道的往返延迟，与控制连接分开计算。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 8.8a12 12 0 0116.4 0"/><path d="M6.8 12.1a7.6 7.6 0 0110.4 0"/><path d="M9.9 15.4a3.2 3.2 0 014.2 0"/><path d="M4.4 4l15.2 16"/></svg>
-          <h3>网络断了，会告诉你</h3>
-          <p>会话进行中切换网络，连接不会报错，而是安静下来：屏幕看上去还活着，其实什么都不动了。</p>
-          <p>Peering 会计算这段安静的时间，十秒后结束会话，让你得到明确的提示，而不是干等着猜。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6l12.2 8.1-5.2 1.1-2.3 5z"/><path d="M4.5 19.5h6"/></svg>
-          <h3>真正由你来操作</h3>
-          <p>指针、键盘、摇杆、滚轮和宏。“控制与缩放”让你的手指直接落在 Mac 上。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><path d="M8.2 9.6h7.6M8.2 13h4.4"/><path d="M15.4 16.6l1.8-1.8-1.8-1.8"/></svg>
-          <h3>只看，或者接管</h3>
-          <p>控制模式会把你的触控发送到 Mac。观看模式只显示屏幕，什么都不发送，适合你只想看着某件事运行的时候。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.4V6.6a2 2 0 012-2h11.4a2 2 0 012 2v2.8"/><path d="M4.6 14.6v2.8a2 2 0 002 2h11.4a2 2 0 002-2v-2.8"/><path d="M9.4 12h5.2M12 9.4L14.6 12 12 14.6"/></svg>
-          <h3>缩放、适应或填满</h3>
-          <p>双指张开放大一个工具栏，或者让 Mac 的屏幕填满手机屏幕，并让你在意的边缘保持在视野内。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><path d="M3.4 8.6h17.2"/><path d="M12 8.6v10.8"/></svg>
-          <h3>一块屏幕、一个应用或单个窗口</h3>
-          <p>Mac 连接的每一个显示器、一个正在运行的应用，或者单个窗口。任意一种都能共享，还能在它们之间切换，无需重新连接。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="14.2" height="10.6" rx="2"/><path d="M6.6 13.4l3-3 2.4 2.4 2.2-1.8 2.8 2.6"/><path d="M17.8 19.6h-6.4"/><path d="M14.8 17.4l2.4 2.2 3.4-3.6"/></svg>
-          <h3>打开你忘了启动的应用</h3>
-          <p>列表是实时的，包含已安装但尚未运行的应用。点一下，Mac 就会把它打开，随后它和其他来源没有区别。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.4a9.6 9.6 0 1115.6 0"/><path d="M12 13.4l4.2-3.8"/><circle cx="12" cy="15.4" r="1.6"/></svg>
-          <h3>宁可降低画质，也不卡住画面</h3>
-          <p>码率会跟随连接实际能承载的水平：延迟升高时降低，稳定后再升回来。</p>
-          <p>如果你想自己决定，也可以手动固定为低、中或高。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
-          <h3>经中继的最清晰画面</h3>
-          <p>在你自己的网络中，画面没有上限，并会根据网络的承载能力自动调整。</p>
-          <p>经中继的会话上限同样很高：数据经中继传输时，码率可以升得很高。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.6h3.4l4-3.2v11.2l-4-3.2H4.4z"/><path d="M15.4 9.4a3.6 3.6 0 010 5.2"/><path d="M17.8 7.2a7 7 0 010 9.6"/></svg>
-          <h3>来自 Mac 的声音</h3>
-          <p>Mac 正在播放的任何声音都会从手机里传出来，你能听到这台机器正在做什么，而不是只看着它默默运行。</p>
-          <p>会话面板里有一个开关，关掉它不会影响画面传输。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 8.6a2.2 2.2 0 012.2-2.2h1.6l1.4-2h6.4l1.4 2h1.6a2.2 2.2 0 012.2 2.2v8.2a2.2 2.2 0 01-2.2 2.2H5.8a2.2 2.2 0 01-2.2-2.2z"/><circle cx="12" cy="12.6" r="3.4"/></svg>
-          <h3>保存你正在看的内容</h3>
-          <p>对会话截屏，并直接交给共享面板，不用先绕道“照片”应用。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="6.4" width="14" height="11.2" rx="2.4"/><path d="M7.4 4.2h11.2a2.4 2.4 0 012.4 2.4v9"/></svg>
-          <h3>你的每一个桌面</h3>
-          <p>你所有的空间，每一个都以画面呈现，而不是一串名字。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
-          <h3>你离开应用，它也继续</h3>
-          <p>画中画悬浮在其他应用之上，让 Mac 的屏幕在你离开应用后依然跟着你。锁定屏幕上的实时活动和主屏幕上还有小组件。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
-          <h3>你的服务器也一样</h3>
-          <p>通过 SSH 添加一台主机，它就和你的 Mac 并排出现在列表里。它的密钥会在第一次连接时校验，也可以有自己的锁。</p>
-          
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.4"/><path d="M7.4 9.8l2.6 2.6-2.6 2.6"/><path d="M12.6 15h4.2"/></svg>
-          <h3>真正的 shell</h3>
-          <p>全屏终端会话，配有专为手机设计的按键行：escape、控制键、方向键，以及按词移动光标。</p>
-          <p>给标签命名，就能同时打开多个。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 16.8v-5.4a5.2 5.2 0 0110.4 0v5.4"/><path d="M4.8 16.8h14.4"/><path d="M10.4 19.2a1.8 1.8 0 003.2 0"/><circle cx="17.6" cy="6.6" r="2"/></svg>
-          <h3>shell 在等你时会通知你</h3>
-          <p>shell 停下来等你回应时，无论是密码提示还是构建完成，都会在你的手机上弹出横幅，而不是等你自己去看。即使应用已关闭，通知也会送达，由 Mac 通过中继发出。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
-          <h3>两台机器上的文件</h3>
-          <p>浏览你的 Mac 或任何已添加服务器的文件夹，打开配置文件或脚本，修改并保存，新建文件，也可以重命名或删除列表中的项目。</p>
-          <p>文件也可以在手机和机器之间传输。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.2"/><path d="M6.6 15.4l3.4-3.4 2.6 2.6 2.2-1.8 2.8 2.6"/><circle cx="8.2" cy="9.4" r="1.2"/></svg>
-          <h3>图片就以图片的方式打开</h3>
-          <p>文件是什么类型，取决于它自身的内容而不是名字：图片会作为图片显示，SVG 则在关闭脚本的情况下渲染。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 7.4a2 2 0 012-2h3.4l2 2.4h7.4a2 2 0 012 2v7.4a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M12 11.6v4.4M9.8 13.8h4.4"/></svg>
-          <h3>新建、重命名、删除</h3>
-          <p>新建文件或文件夹，在任意一行上重命名，删除时会说明会带走什么。</p>
-          <p>在你自己的 Mac 上，删除的项目会进入废纸篓；在服务器上则直接消失，确认提示里会明说。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M10.2 8.6l5.4 3.4-5.4 3.4z"/></svg>
-          <h3>运行你正在看的文件</h3>
-          <p>可执行文件所在的行带有“运行”按钮，并会显示名称和路径供你确认。</p>
-          <p>它发送的是输入到你已有 shell 中的一行命令，所以脚本打印出的内容，就出现在你能读到的地方。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg>
-          <h3>每一次会话，都有记录</h3>
-          <p>每次连接都会记录：持续了多久、走的哪条路径、传输了多少数据，以及 Mac 在过程中发出过哪些提示。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.4" y="4.2" width="13.2" height="16" rx="2.4"/><path d="M9.4 4.2v1.6a1.6 1.6 0 001.6 1.6h2a1.6 1.6 0 001.6-1.6V4.2"/></svg>
-          <h3>共用一个剪贴板</h3>
-          <p>在 iPhone 上复制、在 Mac 上粘贴，或者反过来。最近十二条会被保留，所以你之前复制过的内容依然在。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="8" height="6.2" rx="1.6"/><rect x="12.6" y="4.4" width="8" height="6.2" rx="1.6"/><rect x="3.4" y="13" width="8" height="6.2" rx="1.6"/><rect x="12.6" y="13" width="8" height="6.2" rx="1.6"/></svg>
-          <h3>同时查看多个窗口</h3>
-          <p>挑选窗口、应用或显示器，在手机上按你想要的方式排列，一起查看。每个图块都是实时画面，而不是截图；点一下就能进入其中，整个布局则留在返回控件之后等你。</p>
-          <p>这项功能会让 Mac 更吃力：每个图块都是单独捕获的，所以画面才能保持实时。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="13.6" height="10" rx="2"/><path d="M7 19h6"/><path d="M10 15v4"/><circle cx="19.4" cy="8" r="3.4"/><path d="M19.4 6.4v3.2M17.8 8h3.2"/></svg>
-          <h3>虚拟显示器</h3>
-          <p>虚拟显示器是 Mac 实际上并不存在的一块屏幕。应用请 Mac 创建一块，这部手机随后会像显示其他屏幕一样显示它：Mac 已有的窗口多了一个可去的地方，它同样在同一份列表里命名和移除。</p>
-          <p>每一块都是从应用里创建的，而且绝不会自行创建。创建它的会话结束时，它也随之消失。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="7.6" height="4.4" rx="2.2"/><rect x="12.6" y="4.6" width="8" height="4.4" rx="2.2"/><rect x="3.4" y="11.6" width="17.2" height="7.8" rx="2.2"/><path d="M7 15.6h10"/></svg>
-          <h3>每次都要输入的命令</h3>
-          <p>键盘上方有一排标签，放着你常用的命令和片段，在每个终端里都能用。不点按，什么都不会执行。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="11.6" width="17.2" height="7.8" rx="2.2"/><path d="M7 18.4l2.4-2.4-2.4-2.4"/><path d="M12.2 18.4h4"/></svg>
-          <h3>宏</h3>
-          <p>把一串操作录制一次，之后一键执行：就是你每次坐到那台 Mac 前都要输入的那些内容。</p>
-          <p>保存在手机上，可以编辑，在你运行之前绝不会发送到任何地方。</p>
-        </div>
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2a5.6 5.6 0 015.6 5.6c0 4 1.4 5.4 1.4 5.4H5s1.4-1.4 1.4-5.4A5.6 5.6 0 0112 4.2z"/><path d="M10.2 18.6a2 2 0 003.6 0"/></svg>
-          <h3>需要你时会通知你</h3>
-          <p>当 Mac 在等待配对码、SSH 服务器在要求输入密码，或者某个 shell 停下来等你回应时，你会收到一条通知。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.4" rx="2.8"/><path d="M5.8 11.6a6.2 6.2 0 0012.4 0"/><path d="M12 17.8v2.6"/><path d="M9.4 20.4h5.2"/></svg>
-          <h3>Siri 与快捷指令</h3>
-          <p>让 Siri 连接一台 Mac、在你的某台服务器上打开 shell，或者结束仍在进行的会话，不必先解锁手机再去找应用。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="11.6" rx="2.2"/><path d="M8.6 20.2h6.8"/><path d="M12 17v3.2"/><path d="M7.2 9.6h4.4"/></svg>
-          <h3>Mac 端也是一个应用</h3>
-          <p>它常驻菜单栏，并且可以在登录时自动打开，所以重启不会悄悄中断你的远程访问。</p>
-          <p>它会列出所需的两项权限，每一项都有按钮，直接跳转到对应的系统设置面板。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
-          <h3>把端口隧道转到手机上</h3>
-          <p>转发你的 Mac 或已添加服务器上的任意端口。比如 :3000 上的开发服务器、本地仪表盘、私有 API：在手机的 Safari 中打开，就像两者在同一个网络里一样。</p>
-          <p>它与承载这些隧道的 SSH 连接一并运行。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.4 15.4l4.8 4.8"/><path d="M8.4 10.8h4.8"/><path d="M10.8 8.4v4.8"/></svg>
-          <h3>放大后依然可控</h3>
-          <p>双指张开，放大 Mac 屏幕的任意部分，你的触控依然落在正确的位置上。在完整视图里小得点不中的工具栏，放大之后就能轻松点到。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v7.2"/><path d="M8.1 6.6a6 6 0 108 0"/></svg>
-          <h3>唤醒它，或者隐藏它</h3>
-          <p>连接之前，通过网络唤醒睡眠中的 Mac；不想让路过的人看到屏幕时，也可以把它的屏幕收起来。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
-          <h3>你外出时依然能连上</h3>
-          <p>四个开关，一开始都是关闭的：让这台 Mac 自行保持唤醒、只在选定的时段保持唤醒、每天唤醒一次，或者合上屏幕也保持运行。</p>
-          <p>在<a href="/zh/how-to-pair-iphone-mac">配对指南</a>中有详细的步骤说明。</p>
-        </div>
+      <div class="feature-cards">
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <h3>控制</h3>
+          <ul>
+            <li>指针、触控板和键盘</li>
+            <li>整个屏幕、单个应用或窗口</li>
+            <li>缩放、适应或填充</li>
+            <li>多显示器，包括虚拟显示器</li>
+            <li>声音与共享剪贴板</li>
+            <li>Siri、快捷指令和宏</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
+          <h3>智能体与终端</h3>
+          <ul>
+            <li>Claude Code 及其他智能体</li>
+            <li>需要你时通知你</li>
+            <li>每次会话都有记录</li>
+            <li>真正的终端</li>
+            <li>SSH 连接你的服务器</li>
+            <li>把端口转发到手机</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <h3>文件</h3>
+          <ul>
+            <li>浏览任一台机器</li>
+            <li>双向发送</li>
+            <li>预览图片</li>
+            <li>新建、重命名、删除</li>
+            <li>运行正在查看的文件</li>
+            <li>保存截图</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <h3>连接</h3>
+          <ul>
+            <li>端到端加密</li>
+            <li>面容 ID 锁定</li>
+            <li>同一 Wi-Fi、直连或中继</li>
+            <li>自动重连</li>
+            <li>唤醒 Mac 或隐藏屏幕</li>
+            <li>你拥有的每一台 Mac</li>
+          </ul>
+        </article>
       </div>
     </div>
   </section>

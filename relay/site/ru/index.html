@@ -281,125 +281,137 @@
   <section class="hero" id="top">
     <div class="glow" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <img class="hero-mark" src="/assets/pears-512.webp" alt="Значок приложения Peering" width="96" height="96">
-        <h1>Peering <span>Ваш Mac, откуда угодно.</span></h1>
+      <div class="hero-copy hero-lead">
+        <h1>Ваш Mac <br>откуда угодно.</h1>
         <p class="body">
-          Свяжите устройства один раз, в своей сети. После этого они находят друг друга, где бы
-          вы ни были, по соединению, ключи от которого есть только у них.
+          Смотрите на него, нажимайте и печатайте с iPhone через соединение, которое могут прочитать только ваши два устройства.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/ru/download">Скачать для Mac</a>
-          <a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Получить приложение для iPhone</a>
-          <a class="btn btn-quiet" href="#how">Как это работает</a>
+          <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Скачать приложение для iPhone</a>
         </div>
+        <ul class="hero-points">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14 дней бесплатно</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>Без учётной записи</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>Сквозное шифрование</li>
+        </ul>
       </div>
 
       <div class="hero-stage">
-      <div class="stage">
-        <div class="mac" aria-label="Приложение Peering на Mac">
-          <div class="mac-lid">
-            <div class="mac-screen">
-              <img src="/assets/app-mac.webp" alt="Peering на Mac: приложение на Mac с подключённым телефоном, показывающее экран Mac в прямом эфире." width="1512" height="982">
-              <div class="mac-notch" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="mac-base" aria-hidden="true"></div>
-        </div>
-
-        <div class="phone" aria-label="Приложение Peering на iPhone, экран подключения">
-          <div class="phone-screen">
-            <img src="/assets/app-connect.webp" alt="Peering на iPhone: экран подключения с разделами «Рядом» и «Доверенные Mac»." width="603" height="1311">
-          </div>
-          <div class="phone-island" aria-hidden="true"></div>
-        </div>
+        <figure class="hero-photo">
+        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="Рука держит iPhone, на который транслируется MacBook позади; на обоих одна и та же страница." width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        </figure>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="demo">
+    <div class="wrap">
+      <h2>Посмотрите в деле.</h2>
+
+      <div class="demo" data-demo>
+        <div class="demo-tabs" role="tablist" aria-label="Демонстрационные ролики">
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="iPhone горизонтально: большой палец выбирает окно и прокручивает страницу на Mac позади.">
+          <b>Управляйте Mac</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="Экранная клавиатура iPhone, набор текста в терминале на Mac.">
+          <b>Печатайте что угодно</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="iPhone показывает окна и приложения Mac и переключается на одно из них.">
+          <b>К любому окну</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="iPhone диктует сообщение агенту для кода и читает ответ.">
+          <b>Говорите с агентом</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="iPhone блокирует Mac и снова разблокирует его с помощью Face ID.">
+          <b>Блокировка и разблокировка</b><i aria-hidden="true"></i>
+        </button>
+        </div>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
+          <video muted loop playsinline controls preload="none" width="720" height="1280"
+            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="iPhone горизонтально: большой палец выбирает окно и прокручивает страницу на Mac позади.">
+            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section" id="how">
     <div class="wrap">
-      <h2>Свяжите один раз. Дальше оно просто работает.</h2>
-      <p class="section-lede">
-        Три шага в первый раз и один шаг каждый раз после этого.
-      </p>
+      <h2>Свяжите один раз. Дальше всё просто под рукой.</h2>
 
-      <ol class="steps">
-        <li class="card step">
+      <ol class="steps steps-rows">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="iPhone ждёт шесть цифр перед Mac, который их показывает." width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">1</span>
-          <h3>Свяжите устройства в своей сети</h3>
-          <p>
-            Откройте Peering на Mac, затем выберите его в разделе «Рядом» на iPhone. На обоих
-            экранах появятся одни и те же шесть цифр.
-          </p>
-          <p>Подтвердите их, и два устройства запомнят ключи друг друга.</p>
-          <p><a href="/ru/how-to-pair-iphone-mac">Читать полное руководство по связыванию</a></p>
+          <h3>Свяжите в своей сети</h3>
+          <p>Откройте Peering на обоих и подтвердите шесть цифр.</p>
+          <p><a href="/ru/how-to-pair-iphone-mac">Полное руководство по связыванию</a></p>
+          </div>
         </li>
-        <li class="card step">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="iPhone горизонтально: выбор окна Mac для показа." width="1080" height="810" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">2</span>
-          <h3>Выберите, чем поделиться</h3>
-          <p>
-            Весь дисплей, одно запущенное приложение или одно окно. Список обновляется на лету,
-            включая приложения, которые вы ещё не открывали.
-          </p>
-          <p>Переключайтесь между ними, когда захотите, не разрывая соединения.</p>
+          <h3>Выберите, что показывать</h3>
+          <p>Дисплей, одно приложение или одно окно.</p>
+          </div>
         </li>
-        <li class="card step">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="iPhone на подставке показывает экран Mac, сам Mac позади не в фокусе." width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">3</span>
-          <h3>Выходите из дома</h3>
-          <p>
-            После связывания два устройства находят друг друга из любой точки, а картинка идёт
-            напрямую между ними, если позволяет сеть.
-          </p>
-          <p>Заблокируйте телефон, и сеанс не прервётся.</p>
+          <h3>Выйдите из дома</h3>
+          <p>Устройства находят друг друга откуда угодно.</p>
+          </div>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="section" id="screens">
+  <section class="section" id="anywhere">
     <div class="wrap">
-      <h2>Ваш Mac на iPhone</h2>
-      <p class="section-lede">
-        Настоящее приложение таким, каким оно выглядит сегодня: рабочий стол Mac, которым можно управлять трекпадом и полной клавиатурой, сочетания клавиш под текущее приложение и уведомления, когда вас ждёт агент для программирования.
-      </p>
+      <h2>Дома и в дороге.</h2>
 
-      <ul class="gallery">
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="Рабочий стол Mac с открытым редактором кода, который в реальном времени передаётся на iPhone с Peering." width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Смотрите и управляйте Mac</h3>
-          <p>Трекпад и прокрутка прямо на живой картинке.</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-keyboard.webp" alt="Peering на iPhone: полная экранная клавиатура поверх редактора кода на Mac." width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Настоящая клавиатура</h3>
-          <p>Клавиши-модификаторы, стрелки, эмодзи и любой язык.</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-shortcuts.webp" alt="Панель сочетаний клавиш Peering с горячими клавишами Visual Studio Code на iPhone." width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Сочетания клавиш под приложение</h3>
-          <p>Одно касание для комбинации, которую использует приложение перед вами.</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-agents.webp" alt="Экран терминалов Mac в Peering со списком Claude Code, Codex, OpenCode и других агентов для программирования." width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Запуск агентов одним касанием</h3>
-          <p>Claude Code, Codex и другие, они работают на вашем Mac.</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-lock.webp" alt="Экран блокировки iPhone с уведомлениями Peering: терминал завершил работу и терминалу нужно подтверждение." width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Ни одного пропущенного подтверждения</h3>
-          <p>Уведомления на экране блокировки, ответить можно не открывая приложение.</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-settings.webp" alt="Экран настроек Peering на iPhone: режим управления, масштаб картинки, клавиатура и качество потока." width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Настройка под ваше соединение</h3>
-          <p>Масштаб картинки, режим клавиатуры и качество потока.</p>
-        </li>
-      </ul>
-
-      <p class="gallery-more">Интересно, как это устроено внутри? <a href="/ru/blog">Читайте, как Peering соединяет, передаёт картинку и хранит всё в тайне</a>.</p>
     </div>
+
+    <div class="carousel" data-carousel>
+      <ul class="carousel-track" tabindex="0" aria-label="Peering дома и вне дома">
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="iPhone с увеличенным терминалом Mac, строки журнала крупные и читаемые." width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>Весь рабочий стол на телефоне, а мелкий текст увеличивается двумя пальцами.</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="iPhone предлагает разблокировать Mac с помощью Face ID." width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Mac заблокирован? Откройте его с Face ID.</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="Рука держит горизонтально iPhone, на котором весь рабочий стол Mac позади." width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Весь рабочий стол в одной руке.</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="iPhone с клавиатурой и рядом клавиш Mac над живым терминалом." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Escape, Command и остальные клавиши над клавиатурой.</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="iPhone показывает чат с Claude Code, работающим на Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Агент работает на Mac. Вы читаете здесь.</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="iPhone горизонтально, большой палец рядом с окном терминала на Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Двигайте указатель большим пальцем.</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="iPhone со списком экранов, окон и приложений Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Экраны, окна и приложения в одном списке.</figcaption></figure>
+          </li>
+      </ul>
+      <div class="carousel-controls">
+        <button type="button" data-step="-1" aria-label="Предыдущее фото">&#8592;</button>
+        <button type="button" data-step="1" aria-label="Следующее фото">&#8594;</button>
+      </div>
+    </div>
+
   </section>
 
   <section class="section" id="platforms">
@@ -443,269 +455,57 @@
 
   <section class="section" id="features">
     <div class="wrap">
-      <h2>Возможности</h2>
-      <p class="section-lede">
-        Всё, списком, а не пересказом. Ни одной стороне не нужна учётная запись.
-      </p>
+      <h2>Что он умеет</h2>
 
-      <div class="grid">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3.2v5.4c0 4.3-2.9 7.9-7 9.4-4.1-1.5-7-5.1-7-9.4V6.2z"/><path d="M12 10.4v3.2"/><circle cx="12" cy="8.9" r="1.1"/></svg>
-          <h3>Шифрование от устройства к устройству</h3>
-          <p>Каждое устройство создаёт собственный ключ и хранит его в своей Связке ключей. Учётной записи нет, и на сервере ничего не хранится.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 8.4V6.6a2.2 2.2 0 012.2-2.2h1.8"/><path d="M15.6 4.4h1.8a2.2 2.2 0 012.2 2.2v1.8"/><path d="M19.6 15.6v1.8a2.2 2.2 0 01-2.2 2.2h-1.8"/><path d="M8.4 19.6H6.6a2.2 2.2 0 01-2.2-2.2v-1.8"/><path d="M9.4 10.2v1.6M14.6 10.2v1.6"/><path d="M9.8 14.8a3.6 3.6 0 004.4 0"/></svg>
-          <h3>Защита вашим лицом</h3>
-          <p>Запрашивайте Face ID каждый раз, когда приложение возвращается на экран, и тогда разблокировать Mac может только разблокированный телефон.</p>
-          <p>SSH-сервер тоже может иметь собственную блокировку с вашим кодом-паролем.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M16.2 17.6l4.2-4.2a1.3 1.3 0 00-1.8-1.8l-4.2 4.2-.5 2.3z"/></svg>
-          <h3>Ваши Mac с любыми именами</h3>
-          <p>Переименуйте Mac так, чтобы его было легко узнать, или забудьте тот, который вам больше не нужен, прямо в его строке.</p>
-          <p>Список и есть связывание. Mac из списка телефон может найти, а забытый Mac недоступен.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
-          <h3>Каждый ваш Mac</h3>
-          <p>Связывайте все ваши Mac, и все они будут в одном списке.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.8" width="8" height="6.2" rx="1.4"/><rect x="13.2" y="6.8" width="8" height="6.2" rx="1.4"/><path d="M10.8 9.9h2.4"/><path d="M5.6 17.6h12.8"/></svg>
-          <h3>Несколько сразу</h3>
-          <p>Можно держать несколько открытыми одновременно, так что переключение между двумя машинами это одно касание, а не новое подключение.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8c2.4 2.4 3.6 5.2 3.6 8.2s-1.2 5.8-3.6 8.2c-2.4-2.4-3.6-5.2-3.6-8.2s1.2-5.8 3.6-8.2z"/><path d="M4.2 9.4h15.6M4.2 14.6h15.6"/></svg>
-          <h3>Возвращайтесь откуда угодно</h3>
-          <p>После связывания два устройства находят друг друга, даже когда одно из них находится в другой сети.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="6" height="13.2" rx="1.8"/><rect x="14.8" y="5.4" width="6" height="13.2" rx="1.8"/><path d="M9.4 12h5.2"/><path d="M12.4 9.6L14.8 12l-2.4 2.4"/></svg>
-          <h3>Напрямую между двумя</h3>
-          <p>Если сети позволяют, картинка идёт по пути, который два устройства находят сами.</p>
-          <p>Через релей идёт только соединение управления.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="7.4" width="5.4" height="9.2" rx="1.6"/><rect x="15.2" y="7.4" width="5.4" height="9.2" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M11.2 9.8L8.8 12l2.4 2.2"/><path d="M12.8 14.2L15.2 12l-2.4-2.2"/></svg>
-          <h3>Видно, каким путём пошло</h3>
-          <p>Не нужно гадать, какой путь вы получили: экран сеанса показывает LAN, RELAY или DIRECT·P2P.</p>
-          <p>Панель информации показывает время кругового пути той линии, по которой идёт картинка, отдельно от соединения управления.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 8.8a12 12 0 0116.4 0"/><path d="M6.8 12.1a7.6 7.6 0 0110.4 0"/><path d="M9.9 15.4a3.2 3.2 0 014.2 0"/><path d="M4.4 4l15.2 16"/></svg>
-          <h3>Говорит, когда сеть пропала</h3>
-          <p>Смените сеть во время сеанса, и соединение не оборвётся, а затихнет: экран выглядит живым, но ничего не движется.</p>
-          <p>Peering считает эту тишину и завершает сеанс через десять секунд, так что вы узнаёте об этом, а не гадаете.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6l12.2 8.1-5.2 1.1-2.3 5z"/><path d="M4.5 19.5h6"/></svg>
-          <h3>Вы действительно управляете</h3>
-          <p>Указатель, клавиатура, джойстик, колесо прокрутки и макросы. «Управление и масштаб» ставит ваши пальцы на Mac.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><path d="M8.2 9.6h7.6M8.2 13h4.4"/><path d="M15.4 16.6l1.8-1.8-1.8-1.8"/></svg>
-          <h3>Наблюдайте или берите управление на себя</h3>
-          <p>Режим управления отправляет ваши касания на Mac. Режим наблюдения показывает экран и не отправляет ничего, когда вы хотите только смотреть, как что-то работает.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.4V6.6a2 2 0 012-2h11.4a2 2 0 012 2v2.8"/><path d="M4.6 14.6v2.8a2 2 0 002 2h11.4a2 2 0 002-2v-2.8"/><path d="M9.4 12h5.2M12 9.4L14.6 12 12 14.6"/></svg>
-          <h3>Увеличить, вписать или заполнить</h3>
-          <p>Увеличьте щипком панель инструментов или пусть экран Mac заполнит экран телефона, оставив в кадре нужные вам края.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><path d="M3.4 8.6h17.2"/><path d="M12 8.6v10.8"/></svg>
-          <h3>Экран, приложение или одно окно</h3>
-          <p>Каждый дисплей, подключённый к Mac, одно запущенное приложение или одно окно. Делитесь любым из них и переключайтесь между ними без повторного подключения.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="14.2" height="10.6" rx="2"/><path d="M6.6 13.4l3-3 2.4 2.4 2.2-1.8 2.8 2.6"/><path d="M17.8 19.6h-6.4"/><path d="M14.8 17.4l2.4 2.2 3.4-3.6"/></svg>
-          <h3>Откройте приложение, которое забыли запустить</h3>
-          <p>Список живой и включает приложения, которые установлены, но не запущены. Коснитесь одного, и Mac откроет его, а дальше это такой же источник, как любой другой.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.4a9.6 9.6 0 1115.6 0"/><path d="M12 13.4l4.2-3.8"/><circle cx="12" cy="15.4" r="1.6"/></svg>
-          <h3>Картинка, которая уступает, а не зависает</h3>
-          <p>Битрейт следует за тем, что соединение реально может передать: снижается, когда растёт задержка, и снова повышается, когда она успокаивается.</p>
-          <p>Закрепите его сами на значении «Низкий», «Средний» или «Высокий», если хотите решать сами.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
-          <h3>Самая чёткая картинка через релей</h3>
-          <p>В вашей собственной сети картинка не ограничена и подстраивается под то, что может пропустить сеть.</p>
-          <p>У сеанса через релей тоже высокий потолок: до него может расти скорость, пока данные передаются.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.6h3.4l4-3.2v11.2l-4-3.2H4.4z"/><path d="M15.4 9.4a3.6 3.6 0 010 5.2"/><path d="M17.8 7.2a7 7 0 010 9.6"/></svg>
-          <h3>Звук с Mac</h3>
-          <p>Всё, что играет на Mac, звучит из телефона, так что вы слышите, что делает машина, а не смотрите на это молча.</p>
-          <p>Один переключатель на панели сеанса, и его выключение не затрагивает поток.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 8.6a2.2 2.2 0 012.2-2.2h1.6l1.4-2h6.4l1.4 2h1.6a2.2 2.2 0 012.2 2.2v8.2a2.2 2.2 0 01-2.2 2.2H5.8a2.2 2.2 0 01-2.2-2.2z"/><circle cx="12" cy="12.6" r="3.4"/></svg>
-          <h3>Сохраните то, на что смотрите</h3>
-          <p>Сделайте снимок сеанса и передайте его в меню «Поделиться», без предварительного захода в «Фото».</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="6.4" width="14" height="11.2" rx="2.4"/><path d="M7.4 4.2h11.2a2.4 2.4 0 012.4 2.4v9"/></svg>
-          <h3>Каждый ваш рабочий стол</h3>
-          <p>Все ваши Spaces, каждый показан картинкой, а не списком названий.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
-          <h3>Продолжает работать, когда вы уходите</h3>
-          <p>«Картинка в картинке» поверх других приложений, чтобы экран Mac оставался с вами за пределами приложения. Live Activity на экране блокировки и виджет на экране «Домой» тоже есть.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
-          <h3>И ваши серверы тоже</h3>
-          <p>Добавьте хост по SSH, и он окажется рядом с вашими Mac. Его ключи проверяются в первый раз, и он может иметь собственную блокировку.</p>
-          
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.4"/><path d="M7.4 9.8l2.6 2.6-2.6 2.6"/><path d="M12.6 15h4.2"/></svg>
-          <h3>Настоящий shell</h3>
-          <p>Полноэкранные терминальные сеансы с рядом клавиш, созданным для телефона: escape, управляющие клавиши, стрелки и перемещение по слову.</p>
-          <p>Именованные вкладки позволяют держать несколько открытыми сразу.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 16.8v-5.4a5.2 5.2 0 0110.4 0v5.4"/><path d="M4.8 16.8h14.4"/><path d="M10.4 19.2a1.8 1.8 0 003.2 0"/><circle cx="17.6" cy="6.6" r="2"/></svg>
-          <h3>Сообщает, когда shell ждёт</h3>
-          <p>Shell, который остановился в ожидании ответа, от запроса пароля до завершённой сборки, показывает баннер на телефоне, а не ждёт, пока вы посмотрите сами. Баннер приходит при закрытом приложении, его отправляет Mac через релей.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
-          <h3>Файлы на любой из машин</h3>
-          <p>Просматривайте папки вашего Mac или любого добавленного сервера, открывайте конфигурацию или скрипт, изменяйте и сохраняйте, создавайте новые файлы, переименовывайте и удаляйте то, что в списке.</p>
-          <p>Перенос файла между телефоном и машиной тоже работает.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.2"/><path d="M6.6 15.4l3.4-3.4 2.6 2.6 2.2-1.8 2.8 2.6"/><circle cx="8.2" cy="9.4" r="1.2"/></svg>
-          <h3>Картинка открывается как картинка</h3>
-          <p>Тип файла определяется по его собственным байтам, а не по имени: изображение рисуется как изображение, а SVG отображается с отключёнными скриптами.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 7.4a2 2 0 012-2h3.4l2 2.4h7.4a2 2 0 012 2v7.4a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M12 11.6v4.4M9.8 13.8h4.4"/></svg>
-          <h3>Создать, переименовать, удалить</h3>
-          <p>Новый файл или папка, переименование в любой строке и удаление, которое говорит, что именно оно унесёт с собой.</p>
-          <p>На вашем Mac файл попадает в Корзину, а на сервере исчезает навсегда, и подтверждение скажет об этом.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M10.2 8.6l5.4 3.4-5.4 3.4z"/></svg>
-          <h3>Запустите то, на что смотрите</h3>
-          <p>У исполняемого файла есть кнопка «Запустить», подтверждаемая по его имени и пути.</p>
-          <p>Отправляется строка, набранная в уже открытом shell, так что скрипт, который что-то печатает, печатает это там, где вы можете прочитать.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg>
-          <h3>Каждый сеанс запоминается</h3>
-          <p>Каждое подключение записывается с продолжительностью, способом подключения, объёмом пришедших данных и тем, что Mac сообщил по ходу дела.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.4" y="4.2" width="13.2" height="16" rx="2.4"/><path d="M9.4 4.2v1.6a1.6 1.6 0 001.6 1.6h2a1.6 1.6 0 001.6-1.6V4.2"/></svg>
-          <h3>Один буфер обмена</h3>
-          <p>Скопируйте на iPhone и вставьте на Mac, или наоборот. Последние двенадцать записей хранятся, так что то, что вы скопировали давно, всё ещё ждёт вас.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="8" height="6.2" rx="1.6"/><rect x="12.6" y="4.4" width="8" height="6.2" rx="1.6"/><rect x="3.4" y="13" width="8" height="6.2" rx="1.6"/><rect x="12.6" y="13" width="8" height="6.2" rx="1.6"/></svg>
-          <h3>Несколько окон сразу</h3>
-          <p>Выберите окна, приложения или дисплеи и смотрите их вместе на телефоне, расположив так, как вам нужно. Каждая плитка это живая картинка, а не снимок экрана, и касание плитки открывает её, пока вся раскладка ждёт за кнопкой «Назад».</p>
-          <p>Mac работает для этого усерднее: каждая плитка захватывается отдельно, чтобы картинка оставалась живой.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="13.6" height="10" rx="2"/><path d="M7 19h6"/><path d="M10 15v4"/><circle cx="19.4" cy="8" r="3.4"/><path d="M19.4 6.4v3.2M17.8 8h3.2"/></svg>
-          <h3>Виртуальные дисплеи</h3>
-          <p>Виртуальный дисплей это экран, которого у Mac физически нет. Приложение просит Mac создать его, и этот телефон показывает его как любой другой экран: как ещё одно место для окон, которые уже есть на Mac, с названием и удалением из того же списка.</p>
-          <p>Каждый из них создаётся из приложения, и ни один не создаётся сам по себе. Каждый исчезает вместе с сеансом, в котором он был создан.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="7.6" height="4.4" rx="2.2"/><rect x="12.6" y="4.6" width="8" height="4.4" rx="2.2"/><rect x="3.4" y="11.6" width="17.2" height="7.8" rx="2.2"/><path d="M7 15.6h10"/></svg>
-          <h3>Команды, которые вы набираете каждый раз</h3>
-          <p>Ряд чипов над клавиатурой с командами и сниппетами, к которым вы обращаетесь, в каждом терминале. Ничего не запускается, пока вы не коснётесь.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="11.6" width="17.2" height="7.8" rx="2.2"/><path d="M7 18.4l2.4-2.4-2.4-2.4"/><path d="M12.2 18.4h4"/></svg>
-          <h3>Макросы</h3>
-          <p>Запишите последовательность один раз и запускайте одним касанием: то, что вы набираете каждый раз, когда садитесь за этот Mac.</p>
-          <p>Хранятся на телефоне, редактируются и никуда не отправляются, пока вы их не запустите.</p>
-        </div>
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2a5.6 5.6 0 015.6 5.6c0 4 1.4 5.4 1.4 5.4H5s1.4-1.4 1.4-5.4A5.6 5.6 0 0112 4.2z"/><path d="M10.2 18.6a2 2 0 003.6 0"/></svg>
-          <h3>Сообщает, когда вы нужны</h3>
-          <p>Уведомление, когда Mac ждёт код связывания, SSH-сервер запрашивает пароль или shell остановился в ожидании ответа, которого вы не дали.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.4" rx="2.8"/><path d="M5.8 11.6a6.2 6.2 0 0012.4 0"/><path d="M12 17.8v2.6"/><path d="M9.4 20.4h5.2"/></svg>
-          <h3>Siri и Команды</h3>
-          <p>Попросите Siri подключиться к Mac, открыть shell на одном из ваших серверов или завершить то, что ещё открыто, не разблокируя телефон и не ища приложение.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="11.6" rx="2.2"/><path d="M8.6 20.2h6.8"/><path d="M12 17v3.2"/><path d="M7.2 9.6h4.4"/></svg>
-          <h3>Сторона Mac это тоже приложение</h3>
-          <p>Оно живёт в строке меню и может открываться при входе в систему, так что перезагрузка не прервёт ваш удалённый доступ незаметно.</p>
-          <p>Оно показывает два нужных разрешения, и у каждого есть кнопка, ведущая в нужную панель Системных настроек.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
-          <h3>Пробросьте порт на телефон</h3>
-          <p>Пробрасывайте любой порт с вашего Mac или добавленного сервера. Dev-сервер на :3000, локальная панель, закрытый API: откройте его в Safari на телефоне так, будто оба устройства в одной сети.</p>
-          <p>Работает вместе с SSH-соединениями, которые несут туннели.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.4 15.4l4.8 4.8"/><path d="M8.4 10.8h4.8"/><path d="M10.8 8.4v4.8"/></svg>
-          <h3>Увеличивайте, не теряя управления</h3>
-          <p>Увеличьте щипком любую часть экрана Mac, и ваши касания по-прежнему попадают в нужное место на нём. Панель инструментов, слишком мелкая для касания в полном виде, при увеличении становится вполне доступной.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v7.2"/><path d="M8.1 6.6a6 6 0 108 0"/></svg>
-          <h3>Разбудить или скрыть</h3>
-          <p>Разбудите спящий Mac по сети перед подключением и уберите его экран, когда не хотите, чтобы проходящие мимо его видели.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
-          <h3>Оставайтесь на связи, пока вас нет</h3>
-          <p>Четыре переключателя, все изначально выключены: не давать этому Mac спать самостоятельно, только в выбранные часы, будить его раз в день или держать его работающим с закрытой крышкой.</p>
-          <p>Разобрано по шагам в <a href="/ru/how-to-pair-iphone-mac">руководстве по связыванию</a>.</p>
-        </div>
+      <div class="feature-cards">
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <h3>Управление</h3>
+          <ul>
+            <li>Указатель, трекпад и клавиатура</li>
+            <li>Экран, приложение или одно окно</li>
+            <li>Масштаб, вписать или заполнить</li>
+            <li>Несколько экранов, включая виртуальные</li>
+            <li>Звук и общий буфер обмена</li>
+            <li>Siri, Команды и макросы</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
+          <h3>Агенты и оболочка</h3>
+          <ul>
+            <li>Claude Code и другие агенты</li>
+            <li>Сообщит, когда вы нужны</li>
+            <li>Каждый сеанс сохраняется</li>
+            <li>Настоящий терминал</li>
+            <li>SSH на ваши серверы</li>
+            <li>Туннель порта на телефон</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <h3>Файлы</h3>
+          <ul>
+            <li>Обзор файлов на обеих машинах</li>
+            <li>Передача в обе стороны</li>
+            <li>Просмотр изображений</li>
+            <li>Создать, переименовать, удалить</li>
+            <li>Запуск того, что открыто</li>
+            <li>Сохранить снимок экрана</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <h3>Соединение</h3>
+          <ul>
+            <li>Сквозное шифрование</li>
+            <li>Блокировка с Face ID</li>
+            <li>Та же Wi-Fi, напрямую или через реле</li>
+            <li>Сам переподключается</li>
+            <li>Разбудить Mac или скрыть экран</li>
+            <li>Все ваши Mac</li>
+          </ul>
+        </article>
       </div>
     </div>
   </section>

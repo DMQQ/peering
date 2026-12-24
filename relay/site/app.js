@@ -258,8 +258,7 @@
   }, { threshold: 0.4 }).observe(stage);
 })();
 
-/* The photo carousel scrolls by itself under a finger or a wheel; the buttons move it a picture at
-   a time. */
+/* The photo carousel moves only by hand: a swipe or a wheel, or the buttons a picture at a time. */
 (function () {
   "use strict";
 
@@ -284,35 +283,4 @@
   track.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   update();
-
-  /* Scrolling the page walks the pictures, until a person moves them by hand. */
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  var queued = false;
-  function follow() {
-    queued = false;
-    var box = track.getBoundingClientRect();
-    // From the carousel three quarters in view at the bottom to the same at the top.
-    var from = window.innerHeight - box.height * 0.75;
-    var to = -box.height * 0.25;
-    var progress = Math.min(1, Math.max(0, (from - box.top) / (from - to)));
-    track.scrollLeft = progress * (track.scrollWidth - track.clientWidth);
-  }
-  function onPageScroll() {
-    if (!queued) { queued = true; window.requestAnimationFrame(follow); }
-  }
-  function handOver() {
-    window.removeEventListener("scroll", onPageScroll);
-    track.classList.remove("is-following");
-  }
-  // Snapping would pull each step of the walk to the nearest picture.
-  track.classList.add("is-following");
-  window.addEventListener("scroll", onPageScroll, { passive: true });
-  track.addEventListener("touchstart", handOver, { passive: true, once: true });
-  track.addEventListener("pointerdown", handOver, { once: true });
-  track.addEventListener("wheel", function (event) {
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) handOver();
-  }, { passive: true });
-  buttons.forEach(function (button) { button.addEventListener("click", handOver); });
-  follow();
 })();

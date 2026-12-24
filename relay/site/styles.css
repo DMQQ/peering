@@ -1061,9 +1061,6 @@ a { color: inherit; }
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
   align-items: stretch;
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .plan-card {
@@ -1071,12 +1068,12 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   padding: 36px 28px 30px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
+  background: var(--surface);
+  border-radius: var(--radius);
   text-align: center;
 }
 
-.plan-card-pro { border-color: rgba(10, 132, 255, 0.55); }
+.plan-card-pro { background: rgba(10, 132, 255, 0.14); }
 
 .plan-card .plan-name {
   font-family: var(--display);
@@ -1105,7 +1102,6 @@ a { color: inherit; }
 
 .plan-card .plan-note {
   margin-top: 6px;
-  min-height: 3em;
   font-size: 14px;
   color: var(--ink-50);
 }
@@ -1152,11 +1148,10 @@ a { color: inherit; }
   transform: rotate(-45deg);
 }
 
-.plan-cards ~ .fine { max-width: 720px; margin-left: auto; margin-right: auto; text-align: center; }
+.plan-cards ~ .fine { max-width: 72ch; }
 
 @media (max-width: 860px) {
-  .plan-cards { grid-template-columns: 1fr; gap: 28px; max-width: 420px; }
-  .plan-card .plan-note { min-height: 0; }
+  .plan-cards { grid-template-columns: 1fr; gap: 28px; }
 }
 
 /* ---------- FAQ ---------- */
@@ -1800,7 +1795,6 @@ a { color: inherit; }
   scrollbar-width: none;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
-.carousel-track.is-following { scroll-snap-type: none; }
 
 /* Half the screen across, and never taller than the screen. */
 .carousel-track li { flex: none; width: min(50vw, 82vh); margin: 0; scroll-snap-align: start; }
@@ -1876,10 +1870,13 @@ a { color: inherit; }
 .hero-facts { margin-top: 18px; color: var(--ink-55); font-size: 15px; }
 
 /* Headings only, so each is a row rather than a card with room for a paragraph. */
-.feature-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; margin-top: 40px; }
-.feature-columns h3 { font-size: 22px; margin: 0 0 14px; }
-.feature-columns ul { list-style: none; margin: 0; padding: 0; }
-.feature-columns li { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); color: var(--ink-70); font-size: 15px; line-height: 1.4; }
-@media (max-width: 900px) { .feature-columns { grid-template-columns: repeat(2, 1fr); gap: 32px 20px; } }
+.feature-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 40px; }
+.feature-card { background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.feature-card picture { display: block; }
+.feature-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.feature-card h3 { font-size: 24px; margin: 22px 24px 14px; }
+.feature-card ul { list-style: none; margin: 0; padding: 0 24px 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+.feature-card li { padding: 7px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--ink-70); font-size: 14px; line-height: 1.35; }
+@media (max-width: 760px) { .feature-cards { grid-template-columns: 1fr; } }
 .moment-facts h3 { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .moment-lead { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }

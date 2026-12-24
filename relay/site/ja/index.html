@@ -281,125 +281,137 @@
   <section class="hero" id="top">
     <div class="glow" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <img class="hero-mark" src="/assets/pears-512.webp" alt="Peeringのアプリアイコン" width="96" height="96">
-        <h1>Peering <span>どこからでも、あなたのMacを。</span></h1>
+      <div class="hero-copy hero-lead">
+        <h1>あなたのMacを、<br>どこからでも。</h1>
         <p class="body">
-          自分のネットワークで一度ペアリングするだけ。そのあとは、どこにいても2台が見つけ合い、
-          2台だけが鍵を持つ接続でつながります。
+          iPhoneから画面を見て、クリックし、入力できます。通信を読めるのは、あなたの2台だけです。
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/ja/download">Mac版をダウンロード</a>
-          <a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">iPhoneアプリを入手</a>
-          <a class="btn btn-quiet" href="#how">仕組みを見る</a>
+          <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">iPhoneアプリを入手</a>
         </div>
+        <ul class="hero-points">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14日間の無料トライアル</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>アカウント不要</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>エンドツーエンド暗号化</li>
+        </ul>
       </div>
 
       <div class="hero-stage">
-      <div class="stage">
-        <div class="mac" aria-label="Mac上のPeeringホストアプリ">
-          <div class="mac-lid">
-            <div class="mac-screen">
-              <img src="/assets/app-mac.webp" alt="Mac上のPeering: iPhoneが接続されたホストアプリ。Macの画面がライブでストリーミングされている。" width="1512" height="982">
-              <div class="mac-notch" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="mac-base" aria-hidden="true"></div>
-        </div>
-
-        <div class="phone" aria-label="iPhone上のPeeringアプリ、接続画面">
-          <div class="phone-screen">
-            <img src="/assets/app-connect.webp" alt="iPhone上のPeering: 「近くのMac」と「信頼済みのMac」が並ぶ接続画面。" width="603" height="1311">
-          </div>
-          <div class="phone-island" aria-hidden="true"></div>
-        </div>
+        <figure class="hero-photo">
+        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="背後のMacBookを映すiPhoneを手に持っている。どちらにも同じページが表示されている。" width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        </figure>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="demo">
+    <div class="wrap">
+      <h2>動いているところを見る。</h2>
+
+      <div class="demo" data-demo>
+        <div class="demo-tabs" role="tablist" aria-label="デモ動画">
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="横向きのiPhoneで、親指がウインドウを選び、背後のMacのページをスクロールしている。">
+          <b>Macを操作</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="iPhoneの画面キーボードで、Macのターミナルに入力している。">
+          <b>何でも入力</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="iPhoneでMacのウインドウとアプリを一覧し、ひとつに切り替えている。">
+          <b>ウインドウを切り替え</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="iPhoneでコーディングエージェントに音声でメッセージを送り、返信を読んでいる。">
+          <b>エージェントと会話</b><i aria-hidden="true"></i>
+        </button>
+        <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="iPhoneでMacをロックし、Face IDで再びロックを解除している。">
+          <b>ロックと解除</b><i aria-hidden="true"></i>
+        </button>
+        </div>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
+          <video muted loop playsinline controls preload="none" width="720" height="1280"
+            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="横向きのiPhoneで、親指がウインドウを選び、背後のMacのページをスクロールしている。">
+            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section" id="how">
     <div class="wrap">
-      <h2>一度ペアリングすれば、あとはいつでもそこに。</h2>
-      <p class="section-lede">
-        最初の1回は3ステップ、2回目からは1ステップです。
-      </p>
+      <h2>ペアリングは一度だけ。あとはいつでもそこに。</h2>
 
-      <ol class="steps">
-        <li class="card step">
+      <ol class="steps steps-rows">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="6桁の数字を待つiPhoneと、その数字を表示しているMac。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">1</span>
           <h3>自分のネットワークでペアリング</h3>
-          <p>
-            MacでPeeringを開き、iPhoneの「近く」からそのMacを選びます。2つの画面に同じ6桁の
-            数字が表示されます。
-          </p>
-          <p>数字を確認すると、2台がお互いの鍵を記憶します。</p>
-          <p><a href="/ja/how-to-pair-iphone-mac">ペアリングガイドを読む</a></p>
+          <p>両方でPeeringを開き、6桁の数字を確認します。</p>
+          <p><a href="/ja/how-to-pair-iphone-mac">ペアリングの詳しいガイドを読む</a></p>
+          </div>
         </li>
-        <li class="card step">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="横向きのiPhoneで、表示するMacのウインドウを選んでいる。" width="1080" height="810" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">2</span>
           <h3>共有するものを選ぶ</h3>
-          <p>
-            ディスプレイ全体、実行中のアプリ1つ、またはウインドウ1つ。一覧はライブで、まだ開いて
-            いないアプリも含まれます。
-          </p>
-          <p>接続を切らずに、いつでも切り替えられます。</p>
+          <p>ディスプレイ全体、アプリひとつ、またはウインドウひとつ。</p>
+          </div>
         </li>
-        <li class="card step">
+        <li class="step">
+          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="スタンドに置いたiPhoneがMacの画面を映し、背後のMacはぼやけている。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
+          <div class="step-text">
           <span class="step-n">3</span>
-          <h3>家を出る</h3>
-          <p>
-            ペアリングのあと、2台はどこからでも互いを見つけ、ネットワークが許せば、映像は
-            2台の間を直接流れます。
-          </p>
-          <p>iPhoneをロックしても、セッションは続きます。</p>
+          <h3>外へ出かける</h3>
+          <p>2台はどこにいても互いを見つけます。</p>
+          </div>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="section" id="screens">
+  <section class="section" id="anywhere">
     <div class="wrap">
-      <h2>あなたのMacを、iPhoneで</h2>
-      <p class="section-lede">
-        今のアプリそのままの姿です。トラックパッド、フルキーボード、使っているアプリに合わせて変わるショートカットで操作できるMacのデスクトップと、コーディングエージェントがあなたを必要としたときのアラートです。
-      </p>
+      <h2>家でも、外でも。</h2>
 
-      <ul class="gallery">
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="コードエディタを開いたMacのデスクトップが、Peeringを動かしているiPhoneにライブで映し出されています。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>Macを見て、操作する</h3>
-          <p>ライブ映像の上で、トラックパッドとスクロール。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-keyboard.webp" alt="iPhone版Peeringで、Macのコードエディタの上にフルのスクリーンキーボードを開いたところ。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>本物のキーボード</h3>
-          <p>修飾キー、矢印、絵文字、どんな言語も。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-shortcuts.webp" alt="iPhoneのPeeringのショートカットパネルに、Visual Studio Codeのキーボードショートカットが表示されています。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>アプリに合わせたショートカット</h3>
-          <p>目の前のアプリが使うキーを、1タップで。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-agents.webp" alt="PeeringのMacターミナル画面。起動できるClaude Code、Codex、OpenCodeなどのコーディングエージェントが並んでいます。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>エージェントを1タップで起動</h3>
-          <p>Claude Code、Codexなどを、Macで動かします。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-lock.webp" alt="iPhoneのロック画面に表示されたPeeringの通知。ターミナルが終了したことと、ターミナルが承認を待っていることを知らせています。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>承認を見逃さない</h3>
-          <p>ロック画面のアラートに、アプリを開かずに答えられます。</p>
-        </li>
-        <li>
-          <div class="phone"><div class="phone-screen"><img src="/assets/app-settings.webp" alt="iPhoneのPeeringの設定画面。操作モード、映像のフィット、キーボード、ストリーム画質が表示されています。" width="603" height="1311" loading="lazy"></div><div class="phone-island" aria-hidden="true"></div></div>
-          <h3>接続に合わせて調整</h3>
-          <p>映像のフィット、キーボードモード、ストリーム画質。</p>
-        </li>
-      </ul>
-
-      <p class="gallery-more">仕組みが気になりますか？ <a href="/ja/blog">Peeringがどう接続し、配信し、プライバシーを守るかを読む</a>.</p>
     </div>
+
+    <div class="carousel" data-carousel>
+      <ul class="carousel-track" tabindex="0" aria-label="家と外出先でのPeering">
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="Macのターミナルを拡大したiPhone。ログの行が大きく読みやすい。" width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>デスクトップ全体をスマホに。文字が小さければピンチで拡大。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="ロックされたMacをFace IDで解除するかを尋ねるiPhone。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Macがロック中？ Face IDで開けます。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="背後のMacのデスクトップ全体を映すiPhoneを、横向きに手で持っている。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>デスクトップ全体を、片手に。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="ライブのターミナルの上に、キーボードとMacのキー列を表示したiPhone。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Esc、Commandなどのキーを、キーボードの上に。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="Macで動くClaude Codeとのチャットを表示するiPhone。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>エージェントはMacで動き、ここで読めます。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="横向きのiPhoneと、Macのターミナルウインドウの横に置いた親指。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>親指でポインタを動かす。</figcaption></figure>
+          </li>
+          <li>
+            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="Macの画面、ウインドウ、アプリを一覧表示するiPhone。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>画面、ウインドウ、アプリをひとつのリストに。</figcaption></figure>
+          </li>
+      </ul>
+      <div class="carousel-controls">
+        <button type="button" data-step="-1" aria-label="前の画像">&#8592;</button>
+        <button type="button" data-step="1" aria-label="次の画像">&#8594;</button>
+      </div>
+    </div>
+
   </section>
 
   <section class="section" id="platforms">
@@ -444,268 +456,56 @@
   <section class="section" id="features">
     <div class="wrap">
       <h2>できること</h2>
-      <p class="section-lede">
-        要約ではなく、すべてを一覧にしました。どちらの端末にもアカウントは要りません。
-      </p>
 
-      <div class="grid">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3.2v5.4c0 4.3-2.9 7.9-7 9.4-4.1-1.5-7-5.1-7-9.4V6.2z"/><path d="M12 10.4v3.2"/><circle cx="12" cy="8.9" r="1.1"/></svg>
-          <h3>暗号化は、デバイスからデバイスまで</h3>
-          <p>各デバイスが自分の鍵を作り、自分のキーチェーンに保管します。アカウントはなく、サーバには何も保存されません。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 8.4V6.6a2.2 2.2 0 012.2-2.2h1.8"/><path d="M15.6 4.4h1.8a2.2 2.2 0 012.2 2.2v1.8"/><path d="M19.6 15.6v1.8a2.2 2.2 0 01-2.2 2.2h-1.8"/><path d="M8.4 19.6H6.6a2.2 2.2 0 01-2.2-2.2v-1.8"/><path d="M9.4 10.2v1.6M14.6 10.2v1.6"/><path d="M9.8 14.8a3.6 3.6 0 004.4 0"/></svg>
-          <h3>あなたの顔でロック</h3>
-          <p>アプリに戻るたびにFace IDを求めるようにすれば、ロックされたiPhoneだけがMacのロックを解除できる状態になります。</p>
-          <p>SSHサーバにも、自分で決めたパスコードで専用のロックをかけられます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M16.2 17.6l4.2-4.2a1.3 1.3 0 00-1.8-1.8l-4.2 4.2-.5 2.3z"/></svg>
-          <h3>Macに好きな名前を</h3>
-          <p>わかりやすい名前に変更したり、使わなくなったMacを削除したりできます。行そのものから操作できます。</p>
-          <p>この一覧がペアリングそのものです。一覧にあるMacはiPhoneから届き、削除したMacは届きません。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
-          <h3>お持ちのすべてのMacを</h3>
-          <p>お持ちのすべてのMacとペアリングでき、すべて同じ一覧に並びます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.8" width="8" height="6.2" rx="1.4"/><rect x="13.2" y="6.8" width="8" height="6.2" rx="1.4"/><path d="M10.8 9.9h2.4"/><path d="M5.6 17.6h12.8"/></svg>
-          <h3>複数を同時に</h3>
-          <p>複数を同時に開いたままにできるので、2台のマシンの行き来は、つなぎ直しではなくタップだけで済みます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8c2.4 2.4 3.6 5.2 3.6 8.2s-1.2 5.8-3.6 8.2c-2.4-2.4-3.6-5.2-3.6-8.2s1.2-5.8 3.6-8.2z"/><path d="M4.2 9.4h15.6M4.2 14.6h15.6"/></svg>
-          <h3>どこからでも戻ってこられる</h3>
-          <p>ペアリングのあとは、どちらかが別のネットワークにいても、2台が互いを見つけます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="6" height="13.2" rx="1.8"/><rect x="14.8" y="5.4" width="6" height="13.2" rx="1.8"/><path d="M9.4 12h5.2"/><path d="M12.4 9.6L14.8 12l-2.4 2.4"/></svg>
-          <h3>2台の間を直接</h3>
-          <p>ネットワークが許せば、映像は2台が自分たちで見つけた経路を通ります。</p>
-          <p>リレーを通るのは、制御の接続だけです。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="7.4" width="5.4" height="9.2" rx="1.6"/><rect x="15.2" y="7.4" width="5.4" height="9.2" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M11.2 9.8L8.8 12l2.4 2.2"/><path d="M12.8 14.2L15.2 12l-2.4-2.2"/></svg>
-          <h3>どちらの経路か、見てわかる</h3>
-          <p>どの経路になったか、推測する必要はありません。セッション画面にLAN、RELAY、DIRECT·P2Pのいずれかが表示されます。</p>
-          <p>情報パネルには、映像が流れるレーンの往復時間が、制御の接続とは別に計測されて表示されます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 8.8a12 12 0 0116.4 0"/><path d="M6.8 12.1a7.6 7.6 0 0110.4 0"/><path d="M9.9 15.4a3.2 3.2 0 014.2 0"/><path d="M4.4 4l15.2 16"/></svg>
-          <h3>ネットワークが切れたら、そう伝える</h3>
-          <p>セッションの途中でネットワークが変わっても、接続は失敗せず、ただ静かになります。何も動かないのに、画面は生きているように見えたままです。</p>
-          <p>Peeringはその静けさを数え、10秒続いたらセッションを終了します。迷わせず、きちんとお知らせします。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6l12.2 8.1-5.2 1.1-2.3 5z"/><path d="M4.5 19.5h6"/></svg>
-          <h3>本当に操作できる</h3>
-          <p>ポインタ、キーボード、ジョイスティック、スクロールホイール、マクロ。「操作とズーム」で、指がそのままMacに届きます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"/><path d="M8.2 9.6h7.6M8.2 13h4.4"/><path d="M15.4 16.6l1.8-1.8-1.8-1.8"/></svg>
-          <h3>見るだけにも、操作にも</h3>
-          <p>操作モードでは、タッチがMacに送られます。閲覧のみモードでは画面を表示するだけで、何も送りません。何かが動くのを見ていたいだけのときに便利です。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.4V6.6a2 2 0 012-2h11.4a2 2 0 012 2v2.8"/><path d="M4.6 14.6v2.8a2 2 0 002 2h11.4a2 2 0 002-2v-2.8"/><path d="M9.4 12h5.2M12 9.4L14.6 12 12 14.6"/></svg>
-          <h3>ズーム、フィット、フィル</h3>
-          <p>ピンチして小さなツールバーを拡大したり、Macの画面をiPhoneの画面いっぱいに広げて、大事な端を見えたままにしたりできます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><path d="M3.4 8.6h17.2"/><path d="M12 8.6v10.8"/></svg>
-          <h3>画面、アプリ、ウインドウ1つ</h3>
-          <p>Macにつながっているすべてのディスプレイ、実行中のアプリ1つ、ウインドウ1つ。どれでも共有でき、つなぎ直さずに切り替えられます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="14.2" height="10.6" rx="2"/><path d="M6.6 13.4l3-3 2.4 2.4 2.2-1.8 2.8 2.6"/><path d="M17.8 19.6h-6.4"/><path d="M14.8 17.4l2.4 2.2 3.4-3.6"/></svg>
-          <h3>起動し忘れたアプリも開ける</h3>
-          <p>一覧はライブで、インストール済みで実行中ではないアプリも含まれます。タップするとMacがそのアプリを開き、ほかと同じ共有元として使えます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.4a9.6 9.6 0 1115.6 0"/><path d="M12 13.4l4.2-3.8"/><circle cx="12" cy="15.4" r="1.6"/></svg>
-          <h3>止まらず、折れ曲がる映像</h3>
-          <p>ビットレートは、接続が実際に運べる量に合わせて、遅延が増えると下がり、落ち着くと戻ります。</p>
-          <p>自分で決めたいときは、低、中、高に固定することもできます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
-          <h3>リレー経由で最も鮮明な映像</h3>
-          <p>自分のネットワークでは映像に上限がなく、ネットワークが運べる範囲に合わせて調整します。</p>
-          <p>リレー経由のセッションでも上限は高く設定されています。データが運ばれている間、レートはそこまで上げられます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.6h3.4l4-3.2v11.2l-4-3.2H4.4z"/><path d="M15.4 9.4a3.6 3.6 0 010 5.2"/><path d="M17.8 7.2a7 7 0 010 9.6"/></svg>
-          <h3>Macの音声</h3>
-          <p>Macで再生されている音がiPhoneから聞こえるので、マシンの動作を黙って見るのではなく、音でも把握できます。</p>
-          <p>スイッチはセッションパネルに1つ。オフにしても、ストリームには影響しません。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 8.6a2.2 2.2 0 012.2-2.2h1.6l1.4-2h6.4l1.4 2h1.6a2.2 2.2 0 012.2 2.2v8.2a2.2 2.2 0 01-2.2 2.2H5.8a2.2 2.2 0 01-2.2-2.2z"/><circle cx="12" cy="12.6" r="3.4"/></svg>
-          <h3>見ているものを保存</h3>
-          <p>セッションのスクリーンショットを撮って、そのまま共有シートに渡せます。先に写真アプリを経由する必要はありません。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="6.4" width="14" height="11.2" rx="2.4"/><path d="M7.4 4.2h11.2a2.4 2.4 0 012.4 2.4v9"/></svg>
-          <h3>すべてのデスクトップを</h3>
-          <p>すべてのSpacesが、名前のリストではなく、それぞれ映像として表示されます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
-          <h3>離れても続く</h3>
-          <p>ほかのアプリの上にピクチャインピクチャで表示されるので、アプリの外でもMacの画面がそばに残ります。ロック画面のライブアクティビティとホーム画面のウィジェットもあります。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
-          <h3>サーバにも対応</h3>
-          <p>SSHでホストを追加すると、Macと並んで一覧に表示されます。鍵は最初に確認され、専用のロックをかけることもできます。</p>
-          
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.4"/><path d="M7.4 9.8l2.6 2.6-2.6 2.6"/><path d="M12.6 15h4.2"/></svg>
-          <h3>本物のシェル</h3>
-          <p>iPhone向けに作られたキー行を備えた、全画面のターミナルセッション。escape、コントロールキー、矢印、単語単位の移動が使えます。</p>
-          <p>名前付きタブで、複数を同時に開いておけます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 16.8v-5.4a5.2 5.2 0 0110.4 0v5.4"/><path d="M4.8 16.8h14.4"/><path d="M10.4 19.2a1.8 1.8 0 003.2 0"/><circle cx="17.6" cy="6.6" r="2"/></svg>
-          <h3>シェルが待っているときに通知</h3>
-          <p>パスワードの入力待ちから、ビルドの完了まで、答えを待って止まったシェルは、自分で確認しに行かなくても、iPhoneにバナーで知らせます。アプリを閉じていても届き、Macがリレー経由で送ります。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
-          <h3>どちらのマシンのファイルも</h3>
-          <p>Macや、追加したサーバのフォルダをたどり、設定ファイルやスクリプトを開き、変更して保存し、新規作成や、一覧にあるものの名前変更と削除ができます。</p>
-          <p>iPhoneとマシンの間でファイルを移動することもできます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.2"/><path d="M6.6 15.4l3.4-3.4 2.6 2.6 2.2-1.8 2.8 2.6"/><circle cx="8.2" cy="9.4" r="1.2"/></svg>
-          <h3>画像は画像として開く</h3>
-          <p>ファイルの種類は名前ではなく中身のバイトから判断されます。画像は画像として描画され、SVGはスクリプトをオフにして描画されます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 7.4a2 2 0 012-2h3.4l2 2.4h7.4a2 2 0 012 2v7.4a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M12 11.6v4.4M9.8 13.8h4.4"/></svg>
-          <h3>作成、名前変更、削除</h3>
-          <p>新しいファイルやフォルダ、どの行でもできる名前変更、そして何が一緒に消えるかを示してから行う削除。</p>
-          <p>ご自分のMacではゴミ箱に入りますが、サーバでは完全に消え、確認画面にもそう表示されます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M10.2 8.6l5.4 3.4-5.4 3.4z"/></svg>
-          <h3>見ているものを実行</h3>
-          <p>実行可能な行には「実行」ボタンがあり、名前とパスで確認してから実行します。</p>
-          <p>送られるのは、すでに開いているシェルに打ち込まれる1行です。そのため、何かを出力するスクリプトは、読める場所に出力します。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg>
-          <h3>すべてのセッションを記録</h3>
-          <p>接続はそれぞれ、継続時間、どう接続したか、どれだけのデータが流れたか、途中でMacが何を伝えたかとともに記録されます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.4" y="4.2" width="13.2" height="16" rx="2.4"/><path d="M9.4 4.2v1.6a1.6 1.6 0 001.6 1.6h2a1.6 1.6 0 001.6-1.6V4.2"/></svg>
-          <h3>ひとつのクリップボード</h3>
-          <p>iPhoneでコピーしてMacでペースト、またはその逆ができます。直近の12件が保存されるので、少し前にコピーしたものもまだ残っています。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="8" height="6.2" rx="1.6"/><rect x="12.6" y="4.4" width="8" height="6.2" rx="1.6"/><rect x="3.4" y="13" width="8" height="6.2" rx="1.6"/><rect x="12.6" y="13" width="8" height="6.2" rx="1.6"/></svg>
-          <h3>複数のウインドウを同時に</h3>
-          <p>ウインドウ、アプリ、ディスプレイを選んで、iPhoneにまとめて表示し、好きなように並べられます。どのタイルもスクリーンショットではなくライブの映像で、タップするとそのタイルに入り、全体の配置は戻るボタンの後ろで待っています。</p>
-          <p>これはMacの負荷が高くなります。タイルごとに別々にキャプチャされるため、映像がライブのままになります。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="13.6" height="10" rx="2"/><path d="M7 19h6"/><path d="M10 15v4"/><circle cx="19.4" cy="8" r="3.4"/><path d="M19.4 6.4v3.2M17.8 8h3.2"/></svg>
-          <h3>仮想ディスプレイ</h3>
-          <p>仮想ディスプレイとは、Macが物理的には持っていない画面のことです。アプリがMacに作成を依頼すると、iPhoneはそれをほかの画面と同じように表示します。Macにすでにあるウインドウの置き場所として使え、同じ一覧から名前を付けたり、取り除いたりできます。</p>
-          <p>どれもアプリから作られ、勝手に作られることはありません。作成したセッションが終わると、一緒になくなります。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="7.6" height="4.4" rx="2.2"/><rect x="12.6" y="4.6" width="8" height="4.4" rx="2.2"/><rect x="3.4" y="11.6" width="17.2" height="7.8" rx="2.2"/><path d="M7 15.6h10"/></svg>
-          <h3>毎回打つコマンドを</h3>
-          <p>キーボードの上に並ぶチップの列に、よく使うコマンドとスニペットを入れておけます。どのターミナルでも使えます。タップするまで、何も実行されません。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="11.6" width="17.2" height="7.8" rx="2.2"/><path d="M7 18.4l2.4-2.4-2.4-2.4"/><path d="M12.2 18.4h4"/></svg>
-          <h3>マクロ</h3>
-          <p>一連の操作を一度記録すれば、ワンタップで実行できます。そのMacの前に座るたびに打つものに向いています。</p>
-          <p>iPhoneに保存され、編集もでき、実行するまでどこにも送信されません。</p>
-        </div>
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2a5.6 5.6 0 015.6 5.6c0 4 1.4 5.4 1.4 5.4H5s1.4-1.4 1.4-5.4A5.6 5.6 0 0112 4.2z"/><path d="M10.2 18.6a2 2 0 003.6 0"/></svg>
-          <h3>必要なときに通知</h3>
-          <p>Macがペアリングコードを待っているとき、SSHサーバがパスワードを求めているとき、まだ答えていない質問でシェルが止まっているときに、通知が届きます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.4" rx="2.8"/><path d="M5.8 11.6a6.2 6.2 0 0012.4 0"/><path d="M12 17.8v2.6"/><path d="M9.4 20.4h5.2"/></svg>
-          <h3>SiriとShortcuts</h3>
-          <p>Siriに頼んで、Macに接続したり、サーバでシェルを開いたり、開いたままのものを終了したりできます。iPhoneのロックを解除してアプリを探す必要はありません。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="11.6" rx="2.2"/><path d="M8.6 20.2h6.8"/><path d="M12 17v3.2"/><path d="M7.2 9.6h4.4"/></svg>
-          <h3>Mac側もアプリです</h3>
-          <p>メニューバーに常駐し、ログイン時に開けるので、再起動してもリモートアクセスが気づかないうちに終わることはありません。</p>
-          <p>必要な2つの権限が表示され、それぞれにシステム設定の該当ペインへのボタンがあります。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
-          <h3>ポートをiPhoneにトンネル</h3>
-          <p>Macや、追加したサーバのポートを転送できます。:3000の開発サーバ、ローカルのダッシュボード、プライベートなAPIを、同じネットワークにいるかのように、iPhoneのSafariで開けます。</p>
-          <p>トンネルを運ぶSSH接続と並んで動作します。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.4 15.4l4.8 4.8"/><path d="M8.4 10.8h4.8"/><path d="M10.8 8.4v4.8"/></svg>
-          <h3>ズームしても、操作できる</h3>
-          <p>Macの画面のどの部分でもピンチしてズームでき、タッチは画面上の正しい位置に届きます。全体表示では小さすぎてタップできないツールバーも、ズームすれば問題なく届きます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v7.2"/><path d="M8.1 6.6a6 6 0 108 0"/></svg>
-          <h3>起こす、または隠す</h3>
-          <p>接続する前に、スリープ中のMacをネットワーク経由で起こせます。また、通りかかった人に見られたくないときは、画面を隠せます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
-          <h3>外出中も届くように</h3>
-          <p>スイッチは4つで、最初はすべてオフです。このMacを自動で起きたままにする、決めた時間帯だけ起こしておく、1日1回起こす、蓋を閉じたまま動かし続ける、の4つです。</p>
-          <p><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>で手順を追って説明しています。</p>
-        </div>
+      <div class="feature-cards">
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <h3>操作</h3>
+          <ul>
+            <li>ポインタ、トラックパッド、キーボード</li>
+            <li>画面全体、アプリ、ウインドウ</li>
+            <li>拡大、全体表示、画面に合わせる</li>
+            <li>複数ディスプレイ、仮想も</li>
+            <li>音声と共有クリップボード</li>
+            <li>Siri、ショートカット、マクロ</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
+          <h3>エージェントとシェル</h3>
+          <ul>
+            <li>Claude Codeなどのエージェント</li>
+            <li>対応が必要なときに通知</li>
+            <li>すべてのセッションを記録</li>
+            <li>本物のターミナル</li>
+            <li>サーバーへのSSH</li>
+            <li>ポートをスマホへ転送</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <h3>ファイル</h3>
+          <ul>
+            <li>どちらの端末も閲覧</li>
+            <li>双方向に送信</li>
+            <li>画像をプレビュー</li>
+            <li>作成、名前変更、削除</li>
+            <li>表示中のものを実行</li>
+            <li>スクリーンショットを保存</li>
+          </ul>
+        </article>
+        <article class="feature-card">
+          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <h3>接続</h3>
+          <ul>
+            <li>エンドツーエンド暗号化</li>
+            <li>Face IDロック</li>
+            <li>同じWi-Fi、直接、またはリレー</li>
+            <li>自動で再接続</li>
+            <li>Macを起こす、画面を隠す</li>
+            <li>持っているすべてのMac</li>
+          </ul>
+        </article>
       </div>
     </div>
   </section>
