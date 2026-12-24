@@ -9,6 +9,7 @@ import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.session.video.PictureIdentity
 import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
+import pl.dmq.peering.wire.FrontmostApp
 import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.MosaicLayout
 import pl.dmq.peering.wire.PixelSize
@@ -60,6 +61,10 @@ data class RemoteUiState(
     val changesHostSettings: Boolean = false,
     val runningTerminals: Int = 0,
     val terminalAttention: Boolean = false,
+    /** The application in front on the computer, which suggestions follow when a whole display is watched. */
+    val frontmostApp: FrontmostApp? = null,
+    /** A Windows host, whose modifier keys are Ctrl, Shift and Alt. */
+    val windowsHost: Boolean = false,
 ) {
     val showsMosaic: Boolean get() = chosenSource is CaptureSource.Mosaic
 

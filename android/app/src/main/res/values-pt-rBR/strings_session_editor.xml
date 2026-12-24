@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">Dock</string>
+    <string name="dock_editor_buttons">Botões</string>
+    <string name="dock_editor_add_shortcut">Adicionar atalho</string>
+    <string name="dock_editor_reset">Redefinir o Dock</string>
+    <string name="dock_editor_apps_heading">Apps na primeira página</string>
+    <string name="dock_editor_app_actions">Botões para o app na tela</string>
+    <string name="dock_editor_choose_apps">Escolher apps</string>
+    <string name="dock_editor_new_shortcut">Novo atalho</string>
+    <string name="dock_editor_name">Nome</string>
+    <string name="dock_editor_key">Tecla</string>
+    <string name="dock_editor_cancel">Cancelar</string>
+    <string name="dock_editor_add">Adicionar</string>
+    <string name="dock_editor_apps">Apps</string>
+    <string name="dock_editor_keyboard">Teclado</string>
+    <string name="dock_editor_trackpad">Trackpad</string>
+    <string name="dock_editor_clipboard">Área de transferência</string>
+    <string name="dock_editor_files">Arquivos</string>
+    <string name="dock_editor_shortcuts">Atalhos</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">Return</string>
+    <string name="dock_editor_delete">Excluir</string>
+    <string name="dock_editor_mission_control">Mission Control</string>
+    <string name="dock_editor_up">Subir</string>
+    <string name="dock_editor_down">Baixo</string>
+    <string name="dock_editor_left">Esquerda</string>
+    <string name="dock_editor_right">Direita</string>
+    <string name="dock_editor_search">Buscar</string>
+    <string name="dock_editor_apps_footer">Sem escolhas, aparecem o Dock do computador e os apps abertos.</string>
+    <string name="dock_editor_connect">Conecte-se a um computador para escolher apps.</string>
+    <string name="dock_editor_move_up">Mover para cima</string>
+    <string name="dock_editor_move_down">Mover para baixo</string>
+    <string name="shortcuts_panel_next_key">+ próxima tecla</string>
+    <string name="shortcuts_panel_suggested">Sugerido</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">apagar</string>
+    <string name="shortcuts_panel_return">return</string>
+    <string name="shortcuts_panel_copy">Copiar</string>
+    <string name="shortcuts_panel_paste">Colar</string>
+    <string name="shortcuts_panel_undo">Desfazer</string>
+    <string name="shortcuts_panel_select_all">Selecionar tudo</string>
+    <string name="shortcuts_panel_save">Salvar</string>
+    <string name="shortcuts_panel_find">Buscar</string>
+    <string name="shortcuts_panel_new_tab">Nova aba</string>
+    <string name="shortcuts_panel_close">Fechar</string>
+</resources>

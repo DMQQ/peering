@@ -55,6 +55,8 @@ internal fun remoteUiState(
         hostSettings = session.hostSettings.takeIf { session.takesHostSettings() },
         changesHostSettings = session.takesHostSettings(),
         pictureIdentity = session.videoStream?.let { PictureIdentity.forStream(it, catalogue, session.activeSource) },
+        frontmostApp = session.frontmostApp,
+        windowsHost = ready != null && HostCapability.ScreenControls in ready.capabilities && HostCapability.MacControls !in ready.capabilities,
     )
 }
 

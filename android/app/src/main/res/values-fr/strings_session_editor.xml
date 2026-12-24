@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">Dock</string>
+    <string name="dock_editor_buttons">Boutons</string>
+    <string name="dock_editor_add_shortcut">Ajouter un raccourci</string>
+    <string name="dock_editor_reset">Réinitialiser le Dock</string>
+    <string name="dock_editor_apps_heading">Apps sur la première page</string>
+    <string name="dock_editor_app_actions">Boutons pour l’app à l’écran</string>
+    <string name="dock_editor_choose_apps">Choisir des apps</string>
+    <string name="dock_editor_new_shortcut">Nouveau raccourci</string>
+    <string name="dock_editor_name">Nom</string>
+    <string name="dock_editor_key">Touche</string>
+    <string name="dock_editor_cancel">Annuler</string>
+    <string name="dock_editor_add">Ajouter</string>
+    <string name="dock_editor_apps">Apps</string>
+    <string name="dock_editor_keyboard">Clavier</string>
+    <string name="dock_editor_trackpad">Trackpad</string>
+    <string name="dock_editor_clipboard">Presse-papiers</string>
+    <string name="dock_editor_files">Fichiers</string>
+    <string name="dock_editor_shortcuts">Raccourcis</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">Retour</string>
+    <string name="dock_editor_delete">Supprimer</string>
+    <string name="dock_editor_mission_control">Mission Control</string>
+    <string name="dock_editor_up">Remonter</string>
+    <string name="dock_editor_down">Bas</string>
+    <string name="dock_editor_left">Gauche</string>
+    <string name="dock_editor_right">Droite</string>
+    <string name="dock_editor_search">Rechercher</string>
+    <string name="dock_editor_apps_footer">Sans sélection, le Dock de votre ordinateur et les apps ouvertes s’affichent.</string>
+    <string name="dock_editor_connect">Connectez-vous à un ordinateur pour choisir des apps.</string>
+    <string name="dock_editor_move_up">Monter</string>
+    <string name="dock_editor_move_down">Descendre</string>
+    <string name="shortcuts_panel_next_key">+ touche suivante</string>
+    <string name="shortcuts_panel_suggested">Suggéré</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">effacer</string>
+    <string name="shortcuts_panel_return">retour</string>
+    <string name="shortcuts_panel_copy">Copier</string>
+    <string name="shortcuts_panel_paste">Coller</string>
+    <string name="shortcuts_panel_undo">Annuler</string>
+    <string name="shortcuts_panel_select_all">Tout sélectionner</string>
+    <string name="shortcuts_panel_save">Enregistrer</string>
+    <string name="shortcuts_panel_find">Rechercher</string>
+    <string name="shortcuts_panel_new_tab">Nouvel onglet</string>
+    <string name="shortcuts_panel_close">Fermer</string>
+</resources>

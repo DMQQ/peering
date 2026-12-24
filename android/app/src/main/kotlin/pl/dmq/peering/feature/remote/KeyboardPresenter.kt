@@ -56,6 +56,20 @@ class KeyboardPresenter(
         send(sticky.tap(modifier, timeMs))
     }
 
+    fun onModifierPress(modifier: StickyModifier) {
+        send(sticky.press(modifier))
+    }
+
+    fun onModifierLift(modifier: StickyModifier, timeMs: Long) {
+        send(sticky.lift(modifier, timeMs))
+    }
+
+    /** The key that finishes a combo: it goes with every latched modifier, which are then let go as fingers would be. */
+    fun sendCombo(macKeyCode: Int) {
+        pressKeyWithoutRelease(macKeyCode)
+        send(sticky.releaseAll())
+    }
+
     fun onFunctionKey(key: FunctionKey) {
         pressKey(key.macKeyCode)
     }
