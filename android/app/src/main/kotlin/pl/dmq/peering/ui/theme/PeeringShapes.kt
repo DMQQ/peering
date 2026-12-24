@@ -54,3 +54,6 @@ val StickMouseShape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp, botto
 
 /** The card over a paused picture. */
 val NoticeCardShape = RoundedCornerShape(32.dp)
+
+/** The transfer toast over every screen. */
+val ToastShape = RoundedCornerShape(24.dp)

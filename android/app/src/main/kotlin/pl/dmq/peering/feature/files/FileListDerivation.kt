@@ -60,6 +60,7 @@ internal class FileListDerivation(
             hasEntries = all.isNotEmpty(),
             hiddenMatches = if (view.showsHidden || rows.isNotEmpty()) 0 else matching.count { it.isHidden },
             deletesToTrash = deletesToTrash,
+            transfer = ActiveTransfer.of(browser),
         )
     }
 

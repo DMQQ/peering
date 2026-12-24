@@ -3,9 +3,9 @@
     <string name="received_file_title">%1$s ha inviato un file</string>
     <string name="received_folder_title">%1$s ha inviato una cartella</string>
     <string name="received_detail_size">\u201C%1$s\u201D, %2$s</string>
-    <string name="received_detail_folder">\u201C%1$s\u201D, compressa al salvataggio</string>
-    <string name="received_fetching">Recupero di \u201C%1$s\u201D\u2026</string>
-    <string name="received_saved">\u201C%1$s\u201D \u00e8 pronto da condividere.</string>
+    <string name="received_detail_folder">«%1$s», compresso in ZIP quando lo salvi</string>
+    <string name="received_fetching">Download di «%1$s»…</string>
+    <string name="received_saved">«%1$s» è su questo telefono.</string>
     <string name="received_failed">Non \u00e8 stato possibile recuperare il file.</string>
     <string name="received_unavailable">Questo computer non pu\u00f2 inviare file in questo momento.</string>
     <string name="received_destination_failed">Non c\u2019\u00e8 spazio per tenere il file su questo telefono.</string>
@@ -19,4 +19,5 @@
     <string name="received_done">Fine</string>
     <string name="password_prompt_message">Questo computer chiede una password in una finestra che questa immagine non mostra.</string>
     <string name="password_prompt_show">Mostra tutto lo schermo</string>
+    <string name="received_your_mac">Il tuo Mac</string>
 </resources>

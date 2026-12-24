@@ -103,4 +103,9 @@
     <string name="preview_showing_first">显示 %1$s 中的前 %2$s</string>
     <string name="preview_pdf_too_large">这个 PDF 大小为 %1$s，超出了预览所能承载的范围。</string>
     <string name="preview_loading_size">正在载入 %1$s…</string>
+    <string name="files_downloading_named_percent">正在下载“%1$s”,%2$d%%</string>
+    <string name="files_downloading_named">正在下载“%1$s”…</string>
+    <string name="files_zipping_named">Mac 正在压缩“%1$s”…</string>
+    <string name="files_sending_named">正在发送“%1$s”…</string>
+    <string name="files_keep_open">完成前请保持 Peering 打开。</string>
 </resources>

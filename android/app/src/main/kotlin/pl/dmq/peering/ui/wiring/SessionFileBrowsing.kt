@@ -148,7 +148,10 @@ internal class SessionFileBrowsing(
         }
         if (entries == null) return@queue browser.reportUnreadable(Uri.parse(tree).lastPathSegment.orEmpty())
         try {
-            FolderUploadRun.run(entries, { online.value }, ::sendEntry, browser::reportFolderUpload)
+            FolderUploadRun.run(entries, { online.value }, ::sendEntry, browser::reportFolderUpload) {
+                // Cancel, from any screen, clears the run's progress.
+                browser.state.value.folderUpload == null
+            }
         } finally {
             browser.list(browser.state.value.listing?.path)
         }

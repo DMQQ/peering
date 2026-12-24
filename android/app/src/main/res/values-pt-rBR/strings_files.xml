@@ -103,4 +103,9 @@
     <string name="preview_showing_first">Mostrando os primeiros %1$s de %2$s</string>
     <string name="preview_pdf_too_large">Este PDF tem %1$s, mais do que uma pré-visualização comporta.</string>
     <string name="preview_loading_size">Carregando %1$s…</string>
+    <string name="files_downloading_named_percent">Baixando “%1$s”, %2$d%%</string>
+    <string name="files_downloading_named">Baixando “%1$s”…</string>
+    <string name="files_zipping_named">O Mac está compactando “%1$s”…</string>
+    <string name="files_sending_named">Enviando “%1$s”…</string>
+    <string name="files_keep_open">Mantenha o Peering aberto até terminar.</string>
 </resources>

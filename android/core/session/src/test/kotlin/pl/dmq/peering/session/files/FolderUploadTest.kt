@@ -61,4 +61,14 @@ class FolderUploadTest {
         assertEquals(0, reports.last().sent)
         assertEquals(3, reports.last().failed.size)
     }
+
+    @Test
+    fun cancellingStopsTheRunAndReportsNothingMore() = runTest {
+        val sent = mutableListOf<String>()
+        val reports = mutableListOf<FolderUploadProgress>()
+        var cancelled = false
+        FolderUploadRun.run(FolderWalk.entries(tree, "/x"), { true }, { sent += it.name; cancelled = true; true }, reports::add) { cancelled }
+        assertEquals(listOf("Trip"), sent)
+        assertEquals(1, reports.size)
+    }
 }

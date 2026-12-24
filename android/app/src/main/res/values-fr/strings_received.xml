@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="received_file_title">%1$s a envoy\u00e9 un fichier</string>
-    <string name="received_folder_title">%1$s a envoy\u00e9 un dossier</string>
+    <string name="received_file_title">%1$s a envoyé un fichier</string>
+    <string name="received_folder_title">%1$s a envoyé un dossier</string>
     <string name="received_detail_size">\u00AB %1$s \u00BB, %2$s</string>
-    <string name="received_detail_folder">\u00AB %1$s \u00BB, compress\u00e9 \u00e0 l\u2019enregistrement</string>
-    <string name="received_fetching">R\u00e9cup\u00e9ration de \u00AB %1$s \u00BB\u2026</string>
-    <string name="received_saved">\u00AB %1$s \u00BB est pr\u00eat \u00e0 partager.</string>
+    <string name="received_detail_folder">« %1$s », compressé en ZIP à l\'enregistrement</string>
+    <string name="received_fetching">Téléchargement de « %1$s »…</string>
+    <string name="received_saved">« %1$s » est sur ce téléphone.</string>
     <string name="received_failed">Le fichier n\u2019a pas pu \u00eatre r\u00e9cup\u00e9r\u00e9.</string>
     <string name="received_unavailable">Cet ordinateur ne peut pas envoyer de fichiers pour le moment.</string>
     <string name="received_destination_failed">Pas assez de place pour garder le fichier sur ce t\u00e9l\u00e9phone.</string>
@@ -19,4 +19,5 @@
     <string name="received_done">Termin\u00e9</string>
     <string name="password_prompt_message">Cet ordinateur demande un mot de passe dans une fen\u00eatre que cette image ne montre pas.</string>
     <string name="password_prompt_show">Afficher tout l\u2019\u00e9cran</string>
+    <string name="received_your_mac">Votre Mac</string>
 </resources>

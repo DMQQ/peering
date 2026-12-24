@@ -29,4 +29,9 @@ class OfferTransferTest {
     fun theTransferShownBeforeTheFetchIsNeverItsEnd() {
         assertFalse(OfferTransfer.ends(before, before, "/old"))
     }
+
+    @Test
+    fun aCancelledFetchEndsRatherThanWaitingForEver() {
+        assertTrue(OfferTransfer.ends(FileTransfer.Idle, FileTransfer.Idle, "/offered"))
+    }
 }

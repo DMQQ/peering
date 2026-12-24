@@ -103,6 +103,10 @@ private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Uni
                     header = if (isTab) ({ FilesTabHeader(listUi, list) }) else null,
                 )
             }
+            // A server's transfers belong to no live session, so they have no app-wide toast.
+            if (!listUi.deletesToTrash) {
+                TransferToast(listUi.transfer, { if (it.isDownload) list.cancelDownload() else list.cancelUpload() }, Modifier.align(Alignment.TopCenter))
+            }
             if (isTab) {
                 FilesAddButton(listUi, list, page.uploads, Modifier.align(Alignment.BottomEnd))
             } else if (listUi.path != null) {

@@ -29,6 +29,7 @@ import pl.dmq.peering.ui.connectPaired
 import pl.dmq.peering.ui.displayName
 import pl.dmq.peering.ui.lastComputer
 import pl.dmq.peering.ui.LockScreen
+import pl.dmq.peering.ui.nav.SessionOverlays
 import pl.dmq.peering.ui.nav.SharedFilesHost
 import pl.dmq.peering.ui.debug.DebugPreview
 import pl.dmq.peering.ui.debug.PREVIEW_EXTRA
@@ -115,6 +116,7 @@ class MainActivity : FragmentActivity(), PermissionHost {
                                 endSession = { wiring?.holder?.end() },
                                 active = wiring?.holder?.active?.collectAsState()?.value,
                             )
+                            SessionOverlays(wiring?.holder?.active?.collectAsState()?.value)
                         }
                     }
                     if (!locked) notificationPermission?.let { NotificationExplanation(it) }

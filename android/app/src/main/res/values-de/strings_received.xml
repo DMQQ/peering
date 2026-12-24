@@ -3,9 +3,9 @@
     <string name="received_file_title">%1$s hat eine Datei gesendet</string>
     <string name="received_folder_title">%1$s hat einen Ordner gesendet</string>
     <string name="received_detail_size">\u201E%1$s\u201C, %2$s</string>
-    <string name="received_detail_folder">\u201E%1$s\u201C, wird beim Sichern gezippt</string>
-    <string name="received_fetching">\u201E%1$s\u201C wird geladen\u2026</string>
-    <string name="received_saved">\u201E%1$s\u201C ist bereit zum Teilen.</string>
+    <string name="received_detail_folder">„%1$s“, wird beim Sichern gezippt</string>
+    <string name="received_fetching">„%1$s“ wird geladen …</string>
+    <string name="received_saved">„%1$s“ ist jetzt auf diesem Telefon.</string>
     <string name="received_failed">Die Datei konnte nicht geladen werden.</string>
     <string name="received_unavailable">Dieser Computer kann gerade keine Dateien senden.</string>
     <string name="received_destination_failed">Auf diesem Telefon ist kein Platz f\u00fcr die Datei.</string>
@@ -19,4 +19,5 @@
     <string name="received_done">Fertig</string>
     <string name="password_prompt_message">Dieser Computer fragt in einem Fenster nach einem Passwort, das dieses Bild nicht zeigt.</string>
     <string name="password_prompt_show">Ganzen Bildschirm zeigen</string>
+    <string name="received_your_mac">Dein Mac</string>
 </resources>

@@ -64,7 +64,12 @@ internal class ControllerReceivedFiles(
         try {
             val ended = browser.state.map { it.transfer }.first { OfferTransfer.ends(it, before, offer.path) }
             if (ended is FileTransfer.Finished) downloads.commitAndAwait(ended.expectedMd5) else downloads.settled()
-            if (ended is FileTransfer.Failed || downloads.destinationFailed.value || downloads.corrupt.value) return discard(target)
+            if (ended !is FileTransfer.Finished || downloads.destinationFailed.value || downloads.corrupt.value) {
+                downloads.discard()
+                return discard(target)
+            }
+            // The card says what became of it, so the Files list does not also call it saved.
+            browser.cancelDownload()
         } catch (cancelled: CancellationException) {
             discard(target)
             throw cancelled

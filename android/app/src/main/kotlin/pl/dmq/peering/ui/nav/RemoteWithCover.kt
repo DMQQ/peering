@@ -5,14 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
-import pl.dmq.peering.feature.files.ReceivedFileCard
-import pl.dmq.peering.feature.files.ReceivedFilePresenter
 import pl.dmq.peering.feature.remote.unlock.HostNoticeCards
 import pl.dmq.peering.feature.remote.unlock.MacUnlockHost
-import pl.dmq.peering.ui.wiring.ControllerReceivedFiles
 import pl.dmq.peering.ui.wiring.ControllerSessionSearch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -57,19 +51,12 @@ internal fun RemoteWithCover(
     val lastName = remember(active) { mutableStateOf<String?>(null) }
     shownName?.let { lastName.value = it }
     val wallpaper = active.target.hostId?.let(LocalMacWallpapers.current::cached)
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val received = remember(active) { ReceivedFilePresenter(ControllerReceivedFiles(active.controller, active.downloads, context, scope), scope) }
-    val receivedFile by received.current.collectAsState()
     val search = remember(active) { ControllerSessionSearch(active) }
     Box(Modifier.fillMaxSize()) {
         val hostNotices: @Composable (Boolean, Dp) -> Unit = { keyboardShown, covered ->
             HostNoticeCards(active.controller, active.target.hostId, session, keyboardShown, covered)
         }
         CompositionLocalProvider(LocalFilesPanel provides filesPanel, LocalHostNotices provides hostNotices, LocalSessionSearch provides search) { RemoteRoute(remote) }
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            receivedFile?.let { ReceivedFileCard(it, shownName, received) }
-        }
         MacUnlockHost(active.controller, active.target.hostId, session, shownName)
         ReconnectingOverlay(
             stage = session.recovery.takeIf { active.coverFinished },

@@ -94,6 +94,7 @@ data class FileListUi(
     val hiddenMatches: Int = 0,
     /** Whether a delete can be undone from the computer's Trash. */
     val deletesToTrash: Boolean = true,
+    val transfer: ActiveTransfer? = null,
 ) {
     val isSelecting: Boolean get() = selectedCount > 0
 
