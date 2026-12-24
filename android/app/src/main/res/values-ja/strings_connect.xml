@@ -124,4 +124,24 @@
     <string name="tour_p3_body">ロックされた Mac を スマートフォンから開けます。両者の通信はすべてエンドツーエンドで暗号化され、アカウントは不要です。</string>
     <string name="tour_p4_body">Mac に表示されるコードを スマートフォンに入力すると、Peering が記憶します。次回はペアリングし直さずに再接続できます。</string>
     <string name="tour_p5_body">スマートフォンは、Mac 上の小さな無料アプリと通信します。このアプリが画面を共有し、タップをクリックに変えます。Mac App Store のアプリはコンピュータ全体の操作を許されないため、Apple の公証を受けたダウンロード版として配布し、コードも公開しています。</string>
+    <string name="mac_host_heading">Macホスト</string>
+    <string name="mac_host_footer_connected">解像度、フレームレート、画面サイズはあなた専用です。接続中はMacがそれを使い、切断後は元の設定に戻ります。それ以外はMac本体の設定を変更します。</string>
+    <string name="mac_host_footer_offline">Macに接続すると電源設定を変更できます。ストリームの選択は保存され、接続時に送信されます。</string>
+    <string name="mac_host_frame_rate">フレームレート</string>
+    <string name="mac_host_codec">ビデオコーデック</string>
+    <string name="mac_host_screen_size">Macの画面サイズ</string>
+    <string name="mac_host_normal">標準</string>
+    <string name="mac_host_keep_awake">Macをスリープさせない</string>
+    <string name="mac_host_battery">バッテリー駆動中も維持</string>
+    <string name="mac_host_schedule">スケジュールの時間だけ維持</string>
+    <string name="mac_host_from">開始</string>
+    <string name="mac_host_until">終了</string>
+    <string name="mac_host_lid">蓋を閉じても動作を続ける</string>
+    <string name="mac_host_lid_first">まずMacで一度オンにしてください。そこで求められるパスワードは、ここからは入力できません。</string>
+    <string name="mac_host_daily_wake">毎日の起動</string>
+    <string name="mac_host_wake_off">オフ（Macで設定）</string>
+    <string name="about_heading">情報</string>
+    <string name="about_mac_app">Mac版Peering</string>
+    <string name="about_source">GitHub のソースコード</string>
+    <string name="about_version">バージョン %1$s (%2$s)</string>
 </resources>

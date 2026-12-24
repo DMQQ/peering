@@ -124,4 +124,24 @@
     <string name="tour_p3_body">Un Mac verrouillé s’ouvre depuis votre téléphone. Tout ce qui circule entre eux est chiffré de bout en bout, et il n’y a aucun compte.</string>
     <string name="tour_p4_body">Votre Mac affiche un code, vous le saisissez sur le téléphone et Peering s’en souvient. La fois suivante, vous vous reconnectez sans nouveau jumelage.</string>
     <string name="tour_p5_body">Votre téléphone communique avec une petite app gratuite sur votre Mac qui partage l’écran et transforme vos touchers en clics. Les apps du Mac App Store n’ont pas le droit de contrôler tout l’ordinateur : elle se télécharge donc à part, notarisée par Apple, avec un code public.</string>
+    <string name="mac_host_heading">Hôte Mac</string>
+    <string name="mac_host_footer_connected">La résolution, la fréquence d\'images et la taille de l\'écran sont les vôtres : le Mac les utilise pendant votre connexion, puis revient aux siens. Le reste modifie le Mac lui-même.</string>
+    <string name="mac_host_footer_offline">Connectez-vous à un Mac pour modifier ses réglages d\'énergie. Vos choix de diffusion sont conservés et envoyés à la connexion.</string>
+    <string name="mac_host_frame_rate">Fréquence d\'images</string>
+    <string name="mac_host_codec">Codec vidéo</string>
+    <string name="mac_host_screen_size">Taille de l\'écran du Mac</string>
+    <string name="mac_host_normal">Normal</string>
+    <string name="mac_host_keep_awake">Garder le Mac éveillé</string>
+    <string name="mac_host_battery">Garder éveillé aussi sur batterie</string>
+    <string name="mac_host_schedule">Garder éveillé selon un horaire</string>
+    <string name="mac_host_from">De</string>
+    <string name="mac_host_until">Jusqu\'à</string>
+    <string name="mac_host_lid">Continuer avec l\'écran fermé</string>
+    <string name="mac_host_lid_first">Activez d\'abord ceci une fois sur le Mac. Il y demande un mot de passe qui ne peut pas être saisi d\'ici.</string>
+    <string name="mac_host_daily_wake">Réveil quotidien</string>
+    <string name="mac_host_wake_off">Désactivé, à régler sur le Mac</string>
+    <string name="about_heading">À propos</string>
+    <string name="about_mac_app">Peering pour Mac</string>
+    <string name="about_source">Code source sur GitHub</string>
+    <string name="about_version">Version %1$s (%2$s)</string>
 </resources>

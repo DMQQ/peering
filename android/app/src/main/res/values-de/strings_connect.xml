@@ -124,4 +124,24 @@
     <string name="tour_p3_body">Ein gesperrter Mac lässt sich vom Smartphone aus öffnen. Alles zwischen beiden ist Ende-zu-Ende-verschlüsselt, und ein Konto gibt es nicht.</string>
     <string name="tour_p4_body">Dein Mac zeigt einen Code, du gibst ihn auf dem Smartphone ein, und Peering merkt ihn sich. Beim nächsten Mal verbindest du dich ohne erneutes Koppeln.</string>
     <string name="tour_p5_body">Dein Smartphone spricht mit einer kleinen kostenlosen App auf dem Mac, die den Bildschirm teilt und dein Tippen in Klicks verwandelt. Apps aus dem Mac App Store dürfen nicht den ganzen Computer steuern, deshalb gibt es sie als Download, von Apple notarisiert und mit öffentlichem Code.</string>
+    <string name="mac_host_heading">Mac-Host</string>
+    <string name="mac_host_footer_connected">Auflösung, Bildrate und Bildschirmgröße gehören dir: Der Mac nutzt sie, solange du verbunden bist, und kehrt danach zu seinen eigenen zurück. Alles andere ändert den Mac selbst.</string>
+    <string name="mac_host_footer_offline">Verbinde dich mit einem Mac, um seine Energieeinstellungen zu ändern. Deine eigenen Stream-Einstellungen werden gespeichert und beim Verbinden gesendet.</string>
+    <string name="mac_host_frame_rate">Bildrate</string>
+    <string name="mac_host_codec">Videocodec</string>
+    <string name="mac_host_screen_size">Bildschirmgröße des Mac</string>
+    <string name="mac_host_normal">Normal</string>
+    <string name="mac_host_keep_awake">Mac wach halten</string>
+    <string name="mac_host_battery">Auch im Akkubetrieb wach halten</string>
+    <string name="mac_host_schedule">Nur nach Zeitplan wach halten</string>
+    <string name="mac_host_from">Von</string>
+    <string name="mac_host_until">Bis</string>
+    <string name="mac_host_lid">Bei geschlossenem Deckel weiterlaufen</string>
+    <string name="mac_host_lid_first">Schalte dies zuerst einmal am Mac ein. Dort wird ein Passwort verlangt, das von hier aus nicht eingegeben werden kann.</string>
+    <string name="mac_host_daily_wake">Tägliches Aufwachen</string>
+    <string name="mac_host_wake_off">Aus, am Mac einstellen</string>
+    <string name="about_heading">Über</string>
+    <string name="about_mac_app">Peering für Mac</string>
+    <string name="about_source">Quellcode auf GitHub</string>
+    <string name="about_version">Version %1$s (%2$s)</string>
 </resources>

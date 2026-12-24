@@ -42,7 +42,6 @@ internal fun SettingsTab(wiring: FeatureWiring) {
     val presenter = remember(wiring, scope) {
         SettingsPresenter(
             trusted = wiring.trusted,
-            preferences = wiring.settings,
             devicePrefs = wiring.devicePrefs,
             deviceId = wiring.deviceId,
             paidRelay = wiring.billing.paidRelay,
@@ -71,16 +70,19 @@ private fun rememberSettingsActions(
     val reportSubject = stringResource(R.string.settings_report_subject)
     val reportBody = stringResource(R.string.settings_report_body, version, Build.VERSION.RELEASE)
     return SettingsActions(
-        onOpenLegal = onOpenLegal,
+        onOpenLicences = { onOpenLegal(LegalDocument.OpenSource) },
         onSeePlans = onSeePlans,
         onGetHostApp = { context.openWebPage(DOWNLOAD_URL) },
-        onShowIntroduction = {
-            wiring.firstRun.reset()
-            chrome.open(PeeringDestination.Connect)
+        onShowIntroduction = if (context.isDebuggable) {
+            {
+                wiring.firstRun.reset()
+                chrome.open(PeeringDestination.Connect)
+            }
+        } else {
+            null
         },
         onReportIssue = { context.composeEmail(SUPPORT_ADDRESS, reportSubject, reportBody) },
         onOpenWebPage = { context.openWebPage(it) },
-        onShareInvite = { context.shareText(it) },
         onNotificationsTurnedOn = wiring.background.permission::onNotificationsTurnedOn,
         onCopyDiagnostics = { state ->
             val text = diagnosticsText(version, Build.VERSION.RELEASE, Build.MODEL, state.deviceId, state.trustedHosts.size, state.prefs.allowsRelay, state.relayUnlimited)
@@ -99,8 +101,13 @@ private fun SettingsPageContent(
 ) {
     val context = LocalContext.current
     when (shown) {
-        is SettingsPage.Legal -> LegalPageScreen(document = shown.document, onOpenWebPage = { context.openWebPage(it) })
-        SettingsPage.Root -> SettingsRoute(presenter = presenter, invites = wiring.invites, nowSeconds = wiring.clock::unixSeconds, actions = actions)
+        is SettingsPage.Legal -> LegalPageScreen(document = shown.document)
+        SettingsPage.Root -> SettingsRoute(
+            presenter = presenter,
+            macHost = rememberMacHost(wiring),
+            planOverride = if (context.isDebuggable) rememberPlanOverride(wiring) else null,
+            actions = actions,
+        )
     }
 }
 

@@ -124,4 +124,24 @@
     <string name="tour_p3_body">Um Mac bloqueado se abre pelo celular. Tudo entre eles é criptografado de ponta a ponta, e não há conta.</string>
     <string name="tour_p4_body">O Mac mostra um código, você o digita no celular e o Peering o memoriza. Na próxima vez, reconecte sem emparelhar de novo.</string>
     <string name="tour_p5_body">O celular conversa com um pequeno app gratuito no Mac que compartilha a tela e transforma seus toques em cliques. Apps da Mac App Store não podem controlar o computador inteiro, por isso ele é baixado à parte, autenticado pela Apple e com código público.</string>
+    <string name="mac_host_heading">Host do Mac</string>
+    <string name="mac_host_footer_connected">Resolução, taxa de quadros e tamanho da tela são seus: o Mac os usa enquanto você está conectado e depois volta aos dele. O resto altera o próprio Mac.</string>
+    <string name="mac_host_footer_offline">Conecte-se a um Mac para alterar as configurações de energia dele. Suas escolhas de transmissão ficam salvas e são enviadas ao conectar.</string>
+    <string name="mac_host_frame_rate">Taxa de quadros</string>
+    <string name="mac_host_codec">Codec de vídeo</string>
+    <string name="mac_host_screen_size">Tamanho da tela do Mac</string>
+    <string name="mac_host_normal">Normal</string>
+    <string name="mac_host_keep_awake">Manter o Mac ativo</string>
+    <string name="mac_host_battery">Manter ativo também na bateria</string>
+    <string name="mac_host_schedule">Manter ativo só em um horário</string>
+    <string name="mac_host_from">Das</string>
+    <string name="mac_host_until">Até</string>
+    <string name="mac_host_lid">Continuar com a tampa fechada</string>
+    <string name="mac_host_lid_first">Ative isto uma vez no Mac primeiro. Ele pede uma senha lá que não pode ser digitada daqui.</string>
+    <string name="mac_host_daily_wake">Despertar diário</string>
+    <string name="mac_host_wake_off">Desativado, defina no Mac</string>
+    <string name="about_heading">Sobre</string>
+    <string name="about_mac_app">Peering para Mac</string>
+    <string name="about_source">Código-fonte no GitHub</string>
+    <string name="about_version">Versão %1$s (%2$s)</string>
 </resources>

@@ -7,8 +7,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import pl.dmq.peering.feature.remote.InputMode
-import pl.dmq.peering.feature.remote.KeyboardMode
 
 class SettingsPresenterTest {
     private val alpha = TrustedHost("A", "Alpha")
@@ -16,10 +14,9 @@ class SettingsPresenterTest {
 
     private fun presenter(
         trusted: InMemoryTrustedHostStore = InMemoryTrustedHostStore(listOf(alpha, bravo)),
-        settings: InMemorySettingsStore = InMemorySettingsStore(),
         device: InMemoryDevicePreferences = InMemoryDevicePreferences(),
         scope: CoroutineScope,
-    ) = SettingsPresenter(trusted, settings, device, deviceId = "device-1", paidRelay = MutableStateFlow(false), appVersion = "0.1.0", scope = scope)
+    ) = SettingsPresenter(trusted, device, deviceId = "device-1", paidRelay = MutableStateFlow(false), appVersion = "0.1.0", scope = scope)
 
     @Test
     fun forgetAsksFirstAndRemovesTheHostOnConfirm() = runTest(UnconfinedTestDispatcher()) {
@@ -76,29 +73,6 @@ class SettingsPresenterTest {
     }
 
     @Test
-    fun streamQualityIsSavedAndShownAsChosen() = runTest(UnconfinedTestDispatcher()) {
-        val settings = InMemorySettingsStore()
-        val presenter = presenter(settings = settings, scope = backgroundScope)
-
-        presenter.chooseStreamQuality(StreamQuality.High)
-
-        assertEquals(listOf(StreamQuality.High), settings.saved)
-        assertEquals(StreamQuality.High, presenter.state.value.streamQuality)
-        assertNull(presenter.state.value.message)
-    }
-
-    @Test
-    fun aQualityThatDidNotSaveIsNotShownAsChosen() = runTest(UnconfinedTestDispatcher()) {
-        val settings = InMemorySettingsStore(initial = StreamQuality.Low, saveSucceeds = false)
-        val presenter = presenter(settings = settings, scope = backgroundScope)
-
-        presenter.chooseStreamQuality(StreamQuality.High)
-
-        assertEquals(StreamQuality.Low, presenter.state.value.streamQuality)
-        assertEquals(SettingsMessage.QualitySaveFailed, presenter.state.value.message)
-    }
-
-    @Test
     fun aboutShowsTheInjectedVersion() = runTest(UnconfinedTestDispatcher()) {
         val presenter = presenter(scope = backgroundScope)
 
@@ -128,16 +102,14 @@ class SettingsPresenterTest {
     fun theSessionChoicesAreSavedAsChosen() = runTest(UnconfinedTestDispatcher()) {
         val presenter = presenter(scope = backgroundScope)
 
-        presenter.chooseInteraction(InputMode.OBSERVE)
-        presenter.chooseFill(true)
-        presenter.chooseKeyboardMode(KeyboardMode.KEYCODE)
+        presenter.setOpensKeyboardForTextFields(false)
+        presenter.setZoomsToTextFields(false)
         presenter.setHidesPanelAfterSelect(false)
         presenter.setAllowsRelay(false)
 
         val prefs = presenter.state.value.prefs
-        assertEquals(InputMode.OBSERVE, prefs.interaction)
-        assertEquals(true, prefs.fillsScreen)
-        assertEquals(KeyboardMode.KEYCODE, prefs.keyboardMode)
+        assertEquals(false, prefs.opensKeyboardForTextFields)
+        assertEquals(false, prefs.zoomsToTextFields)
         assertEquals(false, prefs.hidesPanelAfterSelect)
         assertEquals(false, prefs.allowsRelay)
     }

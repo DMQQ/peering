@@ -124,4 +124,24 @@
     <string name="tour_p3_body">Un Mac bloqueado se abre desde tu teléfono. Todo lo que viaja entre ellos está cifrado de extremo a extremo, y no hay cuentas.</string>
     <string name="tour_p4_body">Tu Mac muestra un código, lo escribes en el teléfono y Peering lo recuerda. La próxima vez te reconectas sin volver a enlazar.</string>
     <string name="tour_p5_body">Tu teléfono habla con una pequeña app gratuita en tu Mac que comparte la pantalla y convierte tus toques en clics. Las apps del Mac App Store no pueden controlar todo el ordenador, así que se descarga aparte, notarizada por Apple y con código público.</string>
+    <string name="mac_host_heading">Host Mac</string>
+    <string name="mac_host_footer_connected">La resolución, los fotogramas por segundo y el tamaño de pantalla son tuyos: el Mac los usa mientras estás conectado y luego vuelve a los suyos. Lo demás cambia el propio Mac.</string>
+    <string name="mac_host_footer_offline">Conéctate a un Mac para cambiar sus ajustes de energía. Tus opciones de transmisión se guardan y se envían al conectar.</string>
+    <string name="mac_host_frame_rate">Fotogramas por segundo</string>
+    <string name="mac_host_codec">Códec de vídeo</string>
+    <string name="mac_host_screen_size">Tamaño de pantalla del Mac</string>
+    <string name="mac_host_normal">Normal</string>
+    <string name="mac_host_keep_awake">Mantener el Mac activo</string>
+    <string name="mac_host_battery">Mantener activo también con batería</string>
+    <string name="mac_host_schedule">Mantener activo solo según un horario</string>
+    <string name="mac_host_from">Desde</string>
+    <string name="mac_host_until">Hasta</string>
+    <string name="mac_host_lid">Seguir funcionando con la tapa cerrada</string>
+    <string name="mac_host_lid_first">Actívalo primero una vez en el Mac. Allí pide una contraseña que no se puede escribir desde aquí.</string>
+    <string name="mac_host_daily_wake">Activación diaria</string>
+    <string name="mac_host_wake_off">Desactivado, se ajusta en el Mac</string>
+    <string name="about_heading">Acerca de</string>
+    <string name="about_mac_app">Peering para Mac</string>
+    <string name="about_source">Código fuente en GitHub</string>
+    <string name="about_version">Versión %1$s (%2$s)</string>
 </resources>

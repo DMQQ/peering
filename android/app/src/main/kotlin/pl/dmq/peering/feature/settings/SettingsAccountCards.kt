@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.settings
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,10 +89,10 @@ internal fun MoreCard(actions: SettingsActions, state: SettingsUiState) {
         }
     }
     ControlsCard(stringResource(R.string.settings_more_heading)) {
-        ControlLink(stringResource(R.string.settings_more_host_app), AppIcons.download, actions.onGetHostApp, external = true)
-        ControlsDivider()
-        ControlLink(stringResource(R.string.settings_more_introduction), SessionIcons.introduction, actions.onShowIntroduction)
-        ControlsDivider()
+        actions.onShowIntroduction?.let {
+            ControlLink(stringResource(R.string.settings_more_introduction), SessionIcons.introduction, it)
+            ControlsDivider()
+        }
         ControlLink(stringResource(R.string.settings_more_report), SessionIcons.mail, actions.onReportIssue, external = true)
         ControlsDivider()
         ControlRow(
@@ -108,17 +109,23 @@ internal fun MoreCard(actions: SettingsActions, state: SettingsUiState) {
 }
 
 @Composable
-internal fun LegalCard(onOpen: (LegalDocument) -> Unit, onOpenWebPage: (String) -> Unit) {
-    ControlsCard(stringResource(R.string.settings_legal_heading)) {
-        LegalDocument.entries.forEachIndexed { index, document ->
-            val web = document.webUrl()
-            val open = if (web != null) ({ onOpenWebPage(web) }) else ({ onOpen(document) })
-            ControlLink(stringResource(document.labelRes()), document.icon(), open, external = web != null)
-            if (index < LegalDocument.entries.lastIndex) ControlsDivider()
-        }
+internal fun AboutCard(actions: SettingsActions, version: String) {
+    val context = LocalContext.current
+    val build = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toString() }
+    ControlsCard(stringResource(R.string.about_heading), footer = stringResource(R.string.about_version, version, build)) {
+        ControlLink(stringResource(R.string.about_mac_app), AppIcons.download, actions.onGetHostApp, external = true)
+        ControlsDivider()
+        ControlLink(stringResource(R.string.about_source), AppIcons.document, { actions.onOpenWebPage(SOURCE_URL) }, external = true)
+        ControlsDivider()
+        ControlLink(stringResource(R.string.settings_legal_privacy), AppIcons.privacy, { actions.onOpenWebPage(PRIVACY_URL) }, external = true)
+        ControlsDivider()
+        ControlLink(stringResource(R.string.settings_legal_terms), AppIcons.document, { actions.onOpenWebPage(TERMS_URL) }, external = true)
+        ControlsDivider()
+        ControlLink(stringResource(R.string.settings_legal_open_source), AppIcons.document, actions.onOpenLicences)
     }
 }
 
 private const val COPIED_SHOWN_MILLIS = 2_000L
-
-private fun LegalDocument.icon() = if (this == LegalDocument.Privacy) AppIcons.privacy else AppIcons.document
+private const val SOURCE_URL = "https://github.com/DMQQ/peering"
+private const val PRIVACY_URL = "https://getpeering.app/privacy"
+private const val TERMS_URL = "https://getpeering.app/terms"

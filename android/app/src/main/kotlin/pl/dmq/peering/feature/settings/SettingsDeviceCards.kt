@@ -19,9 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import pl.dmq.peering.R
-import pl.dmq.peering.feature.remote.InputMode
-import pl.dmq.peering.feature.remote.KeyboardMode
-import pl.dmq.peering.ui.kit.ControlPicker
 import pl.dmq.peering.ui.kit.ControlRow
 import pl.dmq.peering.ui.kit.ControlToggle
 import pl.dmq.peering.ui.kit.ControlsCard
@@ -56,41 +53,7 @@ private fun DeviceNameField(name: String, onRename: (String) -> Unit) {
 
 @Composable
 internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresenter) {
-    ControlsCard(stringResource(R.string.settings_controls_heading), footer = stringResource(prefs.keyboardMode.explanationRes())) {
-        ControlPicker(
-            title = stringResource(R.string.settings_interaction),
-            icon = SessionIcons.hand,
-            selected = prefs.interaction,
-            options = listOf(InputMode.DIRECT, InputMode.OBSERVE),
-            optionTitle = { stringResource(it.labelRes()) },
-            onSelect = presenter::chooseInteraction,
-        )
-        ControlsDivider()
-        ControlPicker(
-            title = stringResource(R.string.settings_picture),
-            icon = AppIcons.fit,
-            selected = prefs.fillsScreen,
-            options = listOf(false, true),
-            optionTitle = { stringResource(if (it) R.string.settings_picture_fill else R.string.settings_picture_fit) },
-            onSelect = presenter::chooseFill,
-        )
-        ControlsDivider()
-        ControlPicker(
-            title = stringResource(R.string.settings_keyboard),
-            icon = SessionIcons.keyboard,
-            selected = prefs.keyboardMode,
-            options = KeyboardMode.entries,
-            optionTitle = { stringResource(it.labelRes()) },
-            onSelect = presenter::chooseKeyboardMode,
-        )
-        ControlsDivider()
-        ControlToggle(
-            stringResource(R.string.settings_close_panels),
-            SessionIcons.apps,
-            prefs.hidesPanelAfterSelect,
-            presenter::setHidesPanelAfterSelect,
-        )
-        ControlsDivider()
+    ControlsCard(stringResource(R.string.settings_controls_heading)) {
         ControlToggle(
             stringResource(R.string.settings_ask_how_to_use),
             SessionIcons.apps,
@@ -99,24 +62,24 @@ internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresente
         )
         ControlsDivider()
         ControlToggle(
-            stringResource(R.string.settings_computer_sound),
-            SessionIcons.sound,
-            prefs.playsComputerSound,
-            presenter::setPlaysComputerSound,
+            stringResource(R.string.panel_open_for_text_fields),
+            SessionIcons.keyboard,
+            prefs.opensKeyboardForTextFields,
+            presenter::setOpensKeyboardForTextFields,
         )
-    }
-}
-
-@Composable
-internal fun StreamQualityCard(current: StreamQuality, onChoose: (StreamQuality) -> Unit) {
-    ControlsCard(stringResource(R.string.settings_quality_heading), footer = stringResource(R.string.settings_quality_footer)) {
-        ControlPicker(
-            title = stringResource(R.string.settings_quality_row),
-            icon = SessionIcons.speed,
-            selected = current,
-            options = StreamQuality.entries,
-            optionTitle = { stringResource(it.menuRes()) },
-            onSelect = onChoose,
+        ControlsDivider()
+        ControlToggle(
+            stringResource(R.string.panel_zoom_to_text_fields),
+            AppIcons.fit,
+            prefs.zoomsToTextFields,
+            presenter::setZoomsToTextFields,
+        )
+        ControlsDivider()
+        ControlToggle(
+            stringResource(R.string.settings_close_panels),
+            SessionIcons.apps,
+            prefs.hidesPanelAfterSelect,
+            presenter::setHidesPanelAfterSelect,
         )
     }
 }

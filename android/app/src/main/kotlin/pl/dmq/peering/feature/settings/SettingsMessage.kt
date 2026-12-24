@@ -1,3 +1,3 @@
 package pl.dmq.peering.feature.settings
 
-enum class SettingsMessage { ForgetFailed, QualitySaveFailed, PreferenceSaveFailed }
+enum class SettingsMessage { ForgetFailed, PreferenceSaveFailed }

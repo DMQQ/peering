@@ -124,4 +124,24 @@
     <string name="tour_p3_body">锁定的 Mac 可在手机上解锁。两者之间的内容均经端到端加密，无需账户。</string>
     <string name="tour_p4_body">Mac 显示代码，在手机上输入后 Peering 会记住。下次重新连接无需再次配对。</string>
     <string name="tour_p5_body">手机与 Mac 上的一个免费小应用通信，它共享屏幕并把你的点按变成点击。Mac App Store 中的应用不允许控制整台电脑，因此它以下载方式提供，经过 Apple 公证，代码公开。</string>
+    <string name="mac_host_heading">Mac 主机</string>
+    <string name="mac_host_footer_connected">分辨率、帧率和屏幕大小属于你：连接期间 Mac 会使用它们，断开后恢复自己的设置。其余选项会更改 Mac 本身。</string>
+    <string name="mac_host_footer_offline">连接到 Mac 后可更改其电源设置。你的串流选项会被保存，并在连接时发送。</string>
+    <string name="mac_host_frame_rate">帧率</string>
+    <string name="mac_host_codec">视频编解码器</string>
+    <string name="mac_host_screen_size">Mac 屏幕大小</string>
+    <string name="mac_host_normal">正常</string>
+    <string name="mac_host_keep_awake">保持 Mac 唤醒</string>
+    <string name="mac_host_battery">使用电池时也保持唤醒</string>
+    <string name="mac_host_schedule">仅按计划保持唤醒</string>
+    <string name="mac_host_from">开始</string>
+    <string name="mac_host_until">结束</string>
+    <string name="mac_host_lid">合盖后继续运行</string>
+    <string name="mac_host_lid_first">请先在 Mac 上开启一次。那里会要求输入密码，无法从这里输入。</string>
+    <string name="mac_host_daily_wake">每日唤醒</string>
+    <string name="mac_host_wake_off">关闭，请在 Mac 上设置</string>
+    <string name="about_heading">关于</string>
+    <string name="about_mac_app">Mac 版 Peering</string>
+    <string name="about_source">GitHub 上的源代码</string>
+    <string name="about_version">版本 %1$s (%2$s)</string>
 </resources>

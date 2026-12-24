@@ -76,9 +76,6 @@ import pl.dmq.peering.session.hosts.HostMacAddresses
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.relay.PresenceWatch
-import pl.dmq.peering.session.relay.ReferralClient
-import pl.dmq.peering.feature.settings.InvitePresenter
-import pl.dmq.peering.ui.wiring.RelayInviteService
 import pl.dmq.peering.feature.remote.DockNudgeMemory
 
 /** The adapters the screens share, built once for the process. [install] points the tab slots at the real screens. */
@@ -95,6 +92,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     /** What the Connect tab showed last, so coming back to it starts from that and not from an empty list. */
     var lastConnectState: ConnectUiState? = null
     val qrSource = CameraQrSource()
+    val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
     val macPasswords = graph.macUnlock.passwords
     val lastActivity = LastActivityStore(PreferencesKeyValueStore(preferences, writes))
     /** The tool a card asked for, opened once its session is ready. */
@@ -150,7 +148,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
-            streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes)),
+            streamChoices = streamChoices,
             soundWanted = soundWanted,
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
@@ -177,10 +175,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         hostIds = { graph.sessions.pins.hostIds() },
         clock = graph.sessions.clock,
         scope = scope,
-    )
-    val invites = InvitePresenter(
-        RelayInviteService(ReferralClient(graph.sessions.newRelaySignalling(), graph.sessions.identity, graph.sessions.clock)),
-        scope,
     )
     val presence = SessionPresence(holder, relayPresence)
     internal val pins = graph.sessions.pins
