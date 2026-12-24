@@ -152,7 +152,7 @@ struct SessionSurface: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .macUnlockSheet()
         .macFilePicker(isPresented: $showsMacFilePicker)
-        .spotlight(isPresented: $showsSpotlight)
+        .spotlight(isPresented: $showsSpotlight, tiles: spotlightTiles, commands: spotlightCommands)
         #if DEBUG
         .onChange(of: model.frameArrived > 0, initial: true) { _, arrived in if arrived { applySeededViewport() } }
         #endif

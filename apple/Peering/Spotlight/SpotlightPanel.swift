@@ -4,6 +4,10 @@ import SwiftUI
 
 /// The search card over the live screen: a field and grouped results.
 struct SpotlightPanel: View {
+    /// Shown until something is typed.
+    let tiles: AnyView
+    /// Found by typing only, being the tiles already on show.
+    let commands: [SpotlightEntry]
     let openFile: (RemoteFileMatch) -> Void
     let opening: (OpeningNote?) -> Void
     let close: () -> Void
@@ -21,6 +25,11 @@ struct SpotlightPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             field
+            if query.isEmpty {
+                tiles
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 4)
+            }
             results
         }
         .glassSurface(in: RoundedRectangle(cornerRadius: 24, style: .continuous), tint: .black.opacity(0.08))
@@ -67,7 +76,7 @@ struct SpotlightPanel: View {
     private var entries: [SpotlightEntry] {
         // Only the answer to what is in the field: an older one would list files that no longer match.
         let files = model.fileSearchQuery == query ? model.fileEntries : []
-        return model.spotlightEntries + files
+        return model.spotlightEntries + (query.isEmpty ? [] : commands) + files
     }
 
     private func sections(of entries: [SpotlightEntry]) -> [SpotlightSection] {
