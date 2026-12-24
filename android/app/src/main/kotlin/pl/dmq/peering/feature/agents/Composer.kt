@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -35,59 +35,56 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.MutableStateFlow
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.attach.AttachmentSource
-import pl.dmq.peering.feature.agents.attach.AttachmentTray
-import pl.dmq.peering.feature.remote.dictation.rememberVoiceDictation
+import pl.dmq.peering.feature.remote.dictation.DictationOverlay
+import pl.dmq.peering.feature.remote.dictation.VoiceDictation
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.PeeringMenu
 import pl.dmq.peering.ui.kit.PeeringMenuItem
+import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.PillShape
 
 private val barHeight = 48.dp
 
-/** The options chips over a pill field and a round send button that becomes Queue while a turn runs and Stop when empty. */
+/** The pill field and a round send button that becomes Queue while a turn runs and Stop when empty; dictation takes their place while it listens. */
 @Composable
-fun Composer(
-    presenter: ComposerPresenter,
-    chip: ContextChip?,
-    hints: ComposerHints?,
-    onShowUsage: () -> Unit,
-    onCustomModel: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val ui by presenter.ui.collectAsState()
-    val hint by (hints?.hint ?: remember { MutableStateFlow<ComposerHint>(ComposerHint.None) }).collectAsState()
+internal fun ComposerRow(presenter: ComposerPresenter, ui: ComposerUi, dictation: VoiceDictation, focus: FocusRequester) {
     val pickDocument = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { presenter.attach(AttachmentSource.Document(it.toString())) }
     }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { presenter.attach(AttachmentSource.Photo(it.toString())) }
     }
-    val dictation = rememberVoiceDictation()
-    Column(modifier.fillMaxWidth()) {
-        DictationMessage(dictation)
-        ComposerHintPanel(hint, onSlash = presenter::pickSlash, onMention = presenter::pickMention)
-        OptionsBar(ui, chip, presenter::setPermissionMode, presenter::setModel, onShowUsage, onCustomModel)
-        AttachmentTray(ui.attachments, ui.uploadingName, onRemoveAttached = presenter::detach, onRemoveFailed = presenter::removeFailedAttachment)
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            MessageField(
-                ui = ui,
-                onChange = presenter::onTextChanged,
-                onPickPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                onPickFile = { pickDocument.launch(arrayOf("*/*")) },
-                modifier = Modifier.weight(1f),
-                trailing = { DictationButton(dictation, ui.text, enabled = ui.sessionID != null, onText = presenter::onTextChanged) },
-            )
-            SendButton(ui.action, ui.actionEnabled, presenter::send, presenter::stop)
-        }
+    if (dictation.state == VoiceDictation.State.Listening || dictation.state == VoiceDictation.State.Finishing) {
+        DictationOverlay(dictation, Modifier.heightIn(min = barHeight))
+        return
+    }
+    val working = ui.action != ComposerAction.SEND
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        MessageField(
+            ui = ui,
+            onChange = presenter::onTextChanged,
+            onPickPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onPickFile = { pickDocument.launch(arrayOf("*/*")) },
+            modifier = Modifier.weight(1f).focusRequester(focus).runningEdge(working),
+            trailing = {
+                IconButton(
+                    onClick = { dictation.start { heard -> presenter.dictated(heard, send = dictation.endedByPerson) } },
+                    enabled = ui.sessionID != null,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(SessionIcons.microphone, contentDescription = stringResource(R.string.dictation_start), tint = PeeringColors.ink.copy(alpha = 0.85f), modifier = Modifier.size(20.dp))
+                }
+            },
+        )
+        SendButton(ui.action, ui.actionEnabled, presenter::send, presenter::stop)
     }
 }
 

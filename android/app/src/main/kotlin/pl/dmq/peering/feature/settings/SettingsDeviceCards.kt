@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.agents.AgentIcons
 import pl.dmq.peering.feature.remote.KeyboardMode
 import pl.dmq.peering.ui.kit.ControlPicker
 import pl.dmq.peering.ui.kit.ControlRow
@@ -124,6 +125,13 @@ internal fun BackgroundCard(prefs: DevicePrefs, presenter: SettingsPresenter, on
                 presenter.setNotifies(on)
                 if (on) onNotificationsTurnedOn()
             },
+        )
+        ControlsDivider()
+        ControlToggle(
+            stringResource(R.string.agents_decisions_only),
+            AgentIcons.hand,
+            prefs.decisionsOnlyAlerts,
+            presenter::setDecisionsOnlyAlerts,
         )
     }
 }

@@ -118,7 +118,7 @@ class AgentChatTest {
     }
 
     @Test
-    fun aTurnRunsFromStartToAQueuedPromptBeingReleased() {
+    fun aTurnRunsFromStartWithASecondPromptQueuedOnTheComputer() {
         chat.list()
         chat.onEvent(AgentEvent.Snapshot(listOf(info("A"))))
         chat.start("claude", "/work")
@@ -135,6 +135,7 @@ class AgentChatTest {
         assertEquals(AgentSessionState.AWAITING_APPROVAL, chat.state.value.selected?.state)
 
         chat.prompt("also run the tests")
+        chat.onEvent(AgentEvent.QueueChanged("B", listOf("also run the tests")))
         assertEquals(listOf("also run the tests"), chat.state.value.queuedPrompts)
 
         chat.approve("ask-1", ApprovalAnswer.Allow)
@@ -142,7 +143,6 @@ class AgentChatTest {
         assertTrue(chat.state.value.openApprovals.isEmpty())
 
         chat.onEvent(live("B", 6, AgentStreamPayload.TurnFinished(summary)))
-        assertEquals(emptyList<String>(), chat.state.value.queuedPrompts)
 
         assertEquals(
             listOf(
@@ -150,9 +150,9 @@ class AgentChatTest {
                 AgentRequest.History("A", since = 0),
                 AgentRequest.Start("claude", "/work"),
                 AgentRequest.History("B", since = 0),
-                AgentRequest.Prompt("B", "fix the build"),
+                AgentRequest.Queue("B", "fix the build"),
+                AgentRequest.Queue("B", "also run the tests"),
                 AgentRequest.Approval("B", "ask-1", AgentApprovalDecision.Allow),
-                AgentRequest.Prompt("B", "also run the tests"),
             ),
             sent,
         )
@@ -162,7 +162,7 @@ class AgentChatTest {
     fun aPromptTypedAfterAnIdleChatSendsAtOnce() {
         chat.onEvent(AgentEvent.Created(info("A")))
         chat.prompt("hello")
-        assertEquals(AgentRequest.Prompt("A", "hello"), sent.last())
+        assertEquals(AgentRequest.Queue("A", "hello"), sent.last())
     }
 
     @Test

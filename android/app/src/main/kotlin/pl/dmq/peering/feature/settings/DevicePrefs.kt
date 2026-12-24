@@ -15,6 +15,8 @@ data class DevicePrefs(
     val keepsSessionInBackground: Boolean = true,
     /** Local notifications while connected in the background. */
     val notifies: Boolean = true,
+    /** Agent chats alert for approvals and questions only, not for finished turns. */
+    val decisionsOnlyAlerts: Boolean = false,
     /** Raises the phone keyboard when the computer focuses a text field. */
     val opensKeyboardForTextFields: Boolean = true,
     /** Zooms the picture to readable text and follows the caret while typing. */

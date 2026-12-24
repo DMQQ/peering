@@ -10,6 +10,8 @@ import pl.dmq.peering.feature.sessionmode.SessionModeMemory
 import pl.dmq.peering.session.screen.dock.DockLayoutStore
 import pl.dmq.peering.session.screen.tour.ScreenHints
 import pl.dmq.peering.session.ports.KeyValueStore
+import pl.dmq.peering.ui.wiring.AgentAlerts
+import pl.dmq.peering.ui.wiring.AgentPreferences
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
 import kotlinx.coroutines.CoroutineScope
@@ -141,6 +143,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             streamChoices = streamChoices,
             soundWanted = soundWanted,
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
+            agents = AgentPreferences(PreferencesKeyValueStore(preferences, writes)) { devicePrefs.prefs.value.decisionsOnlyAlerts },
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,
         scope,
@@ -152,6 +155,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
 
     init {
         scope.launch { relayAllowance.trackSessions(relayInUse(holder.active)) }
+        AgentAlerts(graph.applicationContext, holder.open, devicePrefs, processForeground()).start(scope)
         followRelayRemaining(graph.sessions, scope)
         WifiLatencyKeeper(sessionPhases(holder.active), processForeground(), wifiLatency::acquire, wifiLatency::release).start(scope)
         scope.launch {

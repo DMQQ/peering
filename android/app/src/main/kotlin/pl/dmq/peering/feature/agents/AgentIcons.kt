@@ -25,7 +25,12 @@ import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.SubdirectoryArrowRight
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.North
 import androidx.compose.material.icons.outlined.History
@@ -48,6 +53,11 @@ internal object AgentIcons {
     val replay: ImageVector get() = Icons.Outlined.Replay
     val usage: ImageVector get() = Icons.Outlined.Speed
     val plus: ImageVector get() = Icons.Outlined.Add
+    val quote: ImageVector get() = Icons.Outlined.FormatQuote
+    val reasoning: ImageVector get() = Icons.Outlined.Psychology
+    val resume: ImageVector get() = Icons.Outlined.PlayArrow
+    val forward: ImageVector get() = Icons.AutoMirrored.Outlined.ArrowForward
+    val hourglass: ImageVector get() = Icons.Outlined.HourglassEmpty
     val archive: ImageVector get() = Icons.Outlined.Inventory2
     val upLeft: ImageVector get() = Icons.Outlined.NorthWest
     val turnRight: ImageVector get() = Icons.Outlined.SubdirectoryArrowRight

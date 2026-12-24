@@ -1,17 +1,22 @@
 package pl.dmq.peering.ui.wiring
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.feature.agents.AgentsPort
 import pl.dmq.peering.session.agent.AgentChat
 import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.session.agent.ApprovalAnswer
+import pl.dmq.peering.session.agent.TranscriptState
+import pl.dmq.peering.session.agent.github.AgentGitHubByChat
 import pl.dmq.peering.session.agent.changes.AgentChangesByChat
 import pl.dmq.peering.session.preview.PreviewProxyClient
 import pl.dmq.peering.wire.AgentEvent
+import pl.dmq.peering.wire.AgentGitHubAction
 import pl.dmq.peering.wire.AgentPermissionMode
 import pl.dmq.peering.wire.AgentResumableSession
 import pl.dmq.peering.wire.AgentRoutine
+import pl.dmq.peering.wire.AgentSpendingCap
 
 /**
  * The agents screens over the session's agent chat. The chat acts on the selected session, so each call that names a
@@ -24,7 +29,6 @@ internal class ChatAgentsPort(
 ) : AgentsPort {
     override val chats: StateFlow<AgentChatState> get() = chat.state
 
-
     override val resumable: StateFlow<List<AgentResumableSession>?> get() = chat.resumable
 
     override val browseEvents: Flow<AgentEvent> get() = chat.browseEvents
@@ -34,6 +38,14 @@ internal class ChatAgentsPort(
     override val routineFailure: StateFlow<String?> get() = chat.routineFailure
 
     override val changes: StateFlow<AgentChangesByChat> get() = chat.changes
+
+    override val github: StateFlow<AgentGitHubByChat> get() = chat.github
+
+    override val peeks: StateFlow<Map<String, TranscriptState>> get() = chat.peeks
+
+    override val caps: StateFlow<Map<String, AgentSpendingCap>> = chat.guard?.caps ?: MutableStateFlow(emptyMap())
+
+    override val dismissedWarnings: StateFlow<Set<String>> = chat.guard?.dismissedWarnings ?: MutableStateFlow(emptySet())
 
     override fun list() = chat.list()
 
@@ -89,4 +101,29 @@ internal class ChatAgentsPort(
     override fun deleteRoutine(id: String) = chat.deleteRoutine(id)
 
     override fun runRoutineNow(id: String) = chat.runRoutineNow(id)
+
+    override fun end(sessionID: String) = chat.end(sessionID)
+
+    override fun closeIfUnused(sessionID: String) = chat.closeIfUnused(sessionID)
+
+    override fun unqueue(sessionID: String, index: Int) = chat.unqueue(sessionID, index)
+
+    override fun releaseHeld(sessionID: String) = chat.releaseHeld(sessionID)
+
+    override fun approvePlan(sessionID: String, approvalID: String, acceptEditsForTurn: Boolean) =
+        chat.approvePlan(sessionID, approvalID, acceptEditsForTurn)
+
+    override fun setSpendingCap(sessionID: String, cap: AgentSpendingCap?) {
+        chat.guard?.setCap(sessionID, cap)
+    }
+
+    override fun dismissWarning(key: String) {
+        chat.guard?.dismiss(key)
+    }
+
+    override fun peek(cliSessionID: String) = chat.peek(cliSessionID)
+
+    override fun loadGitHub(sessionID: String) = chat.loadGitHub(sessionID)
+
+    override fun performGitHub(sessionID: String, action: AgentGitHubAction) = chat.performGitHub(sessionID, action)
 }

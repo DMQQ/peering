@@ -30,14 +30,6 @@ class ChatSwitcherCardsTest {
     }
 
     @Test
-    fun theTabStripAndTheGridAgreeOnTheOrder() {
-        val state = chats("A", "B", "C")
-        val order = listOf("B", "C", "A")
-
-        assertEquals(ChatTab.of(state, order).map { it.id }, SwitcherCard.of(state, order).map { it.id })
-    }
-
-    @Test
     fun theSelectedChatAndAChatWaitingOnYouAreMarked() {
         val state = AgentChatState(
             sessions = listOf(session("A"), session("B", AgentSessionState.AWAITING_APPROVAL)),

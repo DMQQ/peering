@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.agent.AgentCitation
 import pl.dmq.peering.session.agent.AgentChatSession
 import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.session.agent.ComposerDraft
@@ -145,18 +146,32 @@ class ComposerPresenterTest {
     }
 
     @Test
-    fun modelChoicesAreShownFromTheSession() = runTest {
-        val models = chats(session("S1", models = listOf("opus", "sonnet")))
-        assertEquals(listOf("opus", "sonnet"), Harness(models).presenter.ui.value.modelChoices)
+    fun aTypedModelNameIsSentTrimmedAndABlankOneIsTheDefault() = runTest {
+        val harness = Harness(chats(session("S1", models = listOf("opus"))))
+        harness.presenter.setModel(" claude-next ")
+        harness.presenter.setModel("  ")
+        assertEquals(listOf("model:S1:claude-next", "model:S1:null"), harness.port.calls)
     }
 
     @Test
-    fun aModelOutsideTheChoicesIsNotSentButTheDefaultAlwaysIs() = runTest {
-        val harness = Harness(chats(session("S1", models = listOf("opus"))))
-        harness.presenter.setModel("haiku")
-        harness.presenter.setModel("opus")
-        harness.presenter.setModel(null)
-        assertEquals(listOf("model:S1:opus", "model:S1:null"), harness.port.calls)
+    fun aQuoteGoesOutWithTheMessageAndIsGoneAfterwards() = runTest {
+        val harness = Harness(chats(session("S1")))
+        harness.presenter.quote("the old reply")
+        assertFalse(harness.presenter.ui.value.actionEnabled)
+        harness.presenter.onTextChanged("why?")
+        harness.presenter.send()
+        assertEquals(listOf("prompt:S1:" + AgentCitation.message("the old reply", "why?")), harness.port.calls)
+        assertEquals(null, harness.presenter.ui.value.quote)
+    }
+
+    @Test
+    fun aRecapWaitsInTheBoxOfTheNextNewChatOfThatAgent() = runTest {
+        val harness = Harness(chats(session("S1")))
+        val agentID = harness.port.chats.value.sessions.single().info.agentID
+        harness.presenter.seedNextChat(agentID, "recap")
+        assertEquals("", harness.presenter.ui.value.text)
+        harness.port.chatState.value = chats(session("S1"), session("S2"), selected = "S2")
+        assertEquals("recap", harness.presenter.ui.value.text)
     }
 
     @Test

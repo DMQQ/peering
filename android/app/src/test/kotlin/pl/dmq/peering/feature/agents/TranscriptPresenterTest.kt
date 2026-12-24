@@ -10,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.agent.AgentChatSession
 import pl.dmq.peering.session.agent.AgentChatState
-import pl.dmq.peering.session.agent.PromptQueue
 import pl.dmq.peering.session.agent.TranscriptRow
 import pl.dmq.peering.session.agent.TranscriptState
 import pl.dmq.peering.wire.AgentSessionInfo
@@ -25,7 +24,7 @@ class TranscriptPresenterTest {
     ) = AgentChatSession(
         info = AgentSessionInfo("S1", "claude", "t", "/d", state, lastIndex = 0, createdAt = 0.0),
         transcript = TranscriptState(rows = rows, sessionState = state),
-        prompts = PromptQueue(prompts),
+        queue = prompts,
         historyLoaded = historyLoaded,
     )
 

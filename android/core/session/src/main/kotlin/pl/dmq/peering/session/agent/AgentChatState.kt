@@ -15,7 +15,7 @@ data class AgentChatState(
 
     val openApprovals: List<PendingApproval> get() = pendingApprovals(transcriptRows)
 
-    val queuedPrompts: List<String> get() = selected?.prompts?.prompts.orEmpty()
+    val queuedPrompts: List<String> get() = selected?.queue.orEmpty()
 
     fun session(id: String?): AgentChatSession? = sessions.firstOrNull { it.id == id }
 

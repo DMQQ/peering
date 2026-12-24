@@ -26,7 +26,7 @@ data class ComposerUi(
     val permissionMode: AgentPermissionMode?,
     val permissionModes: List<AgentPermissionMode>,
     val model: String?,
-    val modelChoices: List<String>,
+    val quote: String?,
 )
 
 /** One chip in the tray over the composer. [failure] is set for a file that did not reach the computer. */

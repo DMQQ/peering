@@ -38,7 +38,7 @@ class AgentTurnFlowTest {
     }
 
     @Test
-    fun aPromptQueuedWhileTheTurnWaitsIsSentWhenTheTurnFinishes() {
+    fun aMessageQueuedWhileTheTurnWaitsRunsWhenTheTurnFinishes() {
         val link = AgentLink(host)
         host.queueTurn(firstTurn())
         host.queueTurn(
@@ -51,14 +51,14 @@ class AgentTurnFlowTest {
         startChatAndSend(link, "fix the build")
 
         link.chat.prompt("also run the tests")
+        link.pump()
         assertEquals(listOf("also run the tests"), link.chat.state.value.queuedPrompts)
-        assertTrue(AgentRequest.Prompt("S1", "also run the tests") !in link.sent)
 
         link.chat.approve("ask-1", ApprovalAnswer.Allow)
         link.pump()
 
         assertEquals(emptyList<String>(), link.chat.state.value.queuedPrompts)
-        assertEquals(AgentRequest.Prompt("S1", "also run the tests"), link.sent.last())
+        assertEquals(1, link.sent.count { it == AgentRequest.Queue("S1", "also run the tests") })
         assertEquals(AgentSessionState.IDLE, link.chat.state.value.selected?.state)
         assertTrue(link.chat.state.value.transcriptRows.any { it is TranscriptRow.AssistantText })
     }

@@ -7,7 +7,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import pl.dmq.peering.session.agent.AgentChatPhase
+import pl.dmq.peering.session.agent.AgentExpiry
+import pl.dmq.peering.session.agent.AgentPause
 import pl.dmq.peering.session.agent.AgentChatSession
 import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.session.agent.TranscriptRow
@@ -59,37 +64,54 @@ class ChatPresenterTest {
     }
 
     @Test
-    fun pauseIsOfferedOnlyToAQuietChatWithAConversation() {
-        assertTrue(presenter(port(session())).ui.value.canPause)
-        assertFalse(presenter(port(session(state = AgentSessionState.WORKING))).ui.value.canPause)
-        assertFalse(presenter(port(session(rows = emptyList()))).ui.value.canPause)
-    }
-
-    @Test
-    fun pauseSendsOnceItIsAllowedAndNothingOtherwise() {
-        val allowed = port(session())
-        assertTrue(presenter(allowed).pause())
-        assertEquals(listOf("pause:A"), allowed.calls)
-
-        val refused = port(session(state = AgentSessionState.WORKING))
-        assertFalse(presenter(refused).pause())
-        assertEquals(emptyList<String>(), refused.calls)
-    }
-
-    @Test
     fun theEmptyStateShowsOnceTheHistoryLoadedAndNothingWasSaid() {
-        assertTrue(presenter(port(session(rows = emptyList()))).ui.value.showEmptyState)
-        assertFalse(presenter(port(session(rows = emptyList(), loaded = false))).ui.value.showEmptyState)
-        assertFalse(presenter(port(session())).ui.value.showEmptyState)
+        assertEquals(AgentChatPhase.EMPTY, presenter(port(session(rows = emptyList()))).ui.value.phase)
+        assertEquals(AgentChatPhase.LOADING, presenter(port(session(rows = emptyList(), loaded = false))).ui.value.phase)
+        assertEquals(AgentChatPhase.CONVERSATION, presenter(port(session())).ui.value.phase)
     }
 
     @Test
-    fun aSuggestionIsSentAsAPromptAndAClosedChatIsClosed() {
-        val port = port(session(rows = emptyList()))
+    fun aHistoryThatNeverArrivesIsGivenUpOn() = runTest {
+        val presenter = ChatPresenter(port(session(rows = emptyList(), loaded = false)), backgroundScope)
+        advanceTimeBy(AgentChatPhase.GIVE_UP_MILLIS + 1)
+        assertEquals(AgentChatPhase.EMPTY, presenter.ui.value.phase)
+    }
+
+    @Test
+    fun aStoppedChatIsReadOnlyUntilContinued() {
+        val stopped = listOf(TranscriptRow.User(1, "hi"), TranscriptRow.Notice(2, AgentPause.NOTICE))
+        val presenter = presenter(port(session(state = AgentSessionState.EXITED, rows = stopped)))
+        assertEquals(ChatBottom.PAUSED, presenter.ui.value.bottom)
+        presenter.continueChat()
+        assertEquals(ChatBottom.COMPOSER, presenter.ui.value.bottom)
+    }
+
+    @Test
+    fun anExpiredChatOffersANewOneInTheSameFolderWithARecap() {
+        val port = port(session(rows = listOf(TranscriptRow.User(1, "fix it"), TranscriptRow.Failure(2, AgentExpiry.MESSAGE))))
         val presenter = presenter(port)
-        presenter.suggest("What does this project do?")
-        presenter.close()
-        assertEquals(listOf("prompt:A:What does this project do?", "close:A"), port.calls)
+        assertEquals(ChatBottom.EXPIRED, presenter.ui.value.bottom)
+        assertNotNull(presenter.continueInNewChat())
+        assertEquals(listOf("start:codex:/work"), port.calls)
+    }
+
+    @Test
+    fun endingTheOnlyChatLeavesTheScreenAndEndingOneOfTwoMovesOn() {
+        val alone = port(session())
+        assertTrue(presenter(alone).end())
+
+        val two = FakeAgentsPort(
+            AgentChatState(sessions = listOf(session(), session().let { it.copy(info = it.info.copy(id = "B")) }), selectedSessionID = "A"),
+        )
+        assertFalse(presenter(two).end())
+        assertEquals(listOf("end:A", "select:B"), two.calls)
+    }
+
+    @Test
+    fun aSuggestionIsSentAsAPrompt() {
+        val port = port(session(rows = emptyList()))
+        presenter(port).suggest("What does this project do?")
+        assertEquals(listOf("prompt:A:What does this project do?"), port.calls)
     }
 
     @Test

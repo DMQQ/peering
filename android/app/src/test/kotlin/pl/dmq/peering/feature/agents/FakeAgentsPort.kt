@@ -5,13 +5,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import pl.dmq.peering.session.agent.ApprovalAnswer
+import pl.dmq.peering.session.agent.TranscriptState
+import pl.dmq.peering.session.agent.github.AgentGitHubByChat
 import pl.dmq.peering.session.agent.changes.AgentChangesByChat
 import pl.dmq.peering.session.preview.PreviewProxyClient
 import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.wire.AgentEvent
+import pl.dmq.peering.wire.AgentGitHubAction
 import pl.dmq.peering.wire.AgentPermissionMode
 import pl.dmq.peering.wire.AgentResumableSession
 import pl.dmq.peering.wire.AgentRoutine
+import pl.dmq.peering.wire.AgentSpendingCap
 
 class FakeAgentsPort(
     initial: AgentChatState = AgentChatState(),
@@ -125,5 +129,58 @@ class FakeAgentsPort(
 
     override fun pushChanges(sessionID: String) {
         calls += "push:$sessionID"
+    }
+
+    val githubState = MutableStateFlow<AgentGitHubByChat>(emptyMap())
+    val peeked = MutableStateFlow<Map<String, TranscriptState>>(emptyMap())
+    val capped = MutableStateFlow<Map<String, AgentSpendingCap>>(emptyMap())
+    val dismissed = MutableStateFlow<Set<String>>(emptySet())
+
+    override val github: StateFlow<AgentGitHubByChat> get() = githubState
+
+    override val peeks: StateFlow<Map<String, TranscriptState>> get() = peeked
+
+    override val caps: StateFlow<Map<String, AgentSpendingCap>> get() = capped
+
+    override val dismissedWarnings: StateFlow<Set<String>> get() = dismissed
+
+    override fun end(sessionID: String) {
+        calls += "end:$sessionID"
+    }
+
+    override fun closeIfUnused(sessionID: String) {
+        calls += "closeIfUnused:$sessionID"
+    }
+
+    override fun unqueue(sessionID: String, index: Int) {
+        calls += "unqueue:$sessionID:$index"
+    }
+
+    override fun releaseHeld(sessionID: String) {
+        calls += "releaseHeld:$sessionID"
+    }
+
+    override fun approvePlan(sessionID: String, approvalID: String, acceptEditsForTurn: Boolean) {
+        calls += "approvePlan:$sessionID:$approvalID:$acceptEditsForTurn"
+    }
+
+    override fun setSpendingCap(sessionID: String, cap: AgentSpendingCap?) {
+        calls += "cap:$sessionID:${cap?.costUSD}:${cap?.contextPercent}"
+    }
+
+    override fun dismissWarning(key: String) {
+        calls += "dismissWarning:$key"
+    }
+
+    override fun peek(cliSessionID: String) {
+        calls += "peek:$cliSessionID"
+    }
+
+    override fun loadGitHub(sessionID: String) {
+        calls += "github:$sessionID"
+    }
+
+    override fun performGitHub(sessionID: String, action: AgentGitHubAction) {
+        calls += "githubAction:$sessionID:$action"
     }
 }
