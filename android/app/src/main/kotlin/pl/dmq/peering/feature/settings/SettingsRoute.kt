@@ -24,10 +24,12 @@ class SettingsActions(
     val onGetHostApp: () -> Unit,
     /** Null outside debug builds, as on the iPhone. */
     val onShowIntroduction: (() -> Unit)?,
-    val onReportIssue: () -> Unit,
+    val onReportIssue: (SettingsUiState) -> Unit,
     val onOpenWebPage: (String) -> Unit,
     val onOpenLicences: () -> Unit,
-    val onCopyDiagnostics: (SettingsUiState) -> Unit,
+    /** The header of an export and the attachment of a report. */
+    val diagnostics: (SettingsUiState) -> String,
+    val logs: LogActions,
     /** The user turned notifications on: ask for the permission if it is missing. */
     val onNotificationsTurnedOn: () -> Unit,
     /** The connected computer has to be told again. */
@@ -91,7 +93,7 @@ private fun SectionCard(
         }
         SettingsSection.Trusted -> TrustedHostsCard(state.trustedHosts, presenter::requestForget)
         SettingsSection.Identity -> IdentityCard(state.deviceId, state.trustedHosts.size)
-        SettingsSection.More -> MoreCard(actions, state)
+        SettingsSection.Help -> HelpCard(actions, state)
         SettingsSection.About -> AboutCard(actions, state.appVersion)
         SettingsSection.MacHost, SettingsSection.Developer -> Unit
     }

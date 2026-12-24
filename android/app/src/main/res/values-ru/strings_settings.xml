@@ -75,10 +75,8 @@
     <string name="settings_identity_key_value">P-256, в Keystore</string>
     <string name="settings_identity_paired">Связанные компьютеры</string>
 
-    <string name="settings_more_heading">Ещё</string>
     <string name="settings_more_host_app">Peering для компьютера</string>
     <string name="settings_more_introduction">Показать введение снова</string>
-    <string name="settings_more_copy_diagnostics">Скопировать диагностику</string>
     <string name="settings_more_copied">Скопировано</string>
     <string name="settings_more_report">Сообщить о проблеме</string>
     <string name="settings_report_subject">Проблема в Peering</string>

@@ -186,4 +186,10 @@
     <string name="settings_privacy_mode">Modalità privacy</string>
     <string name="settings_decisions_only">Avvisami solo per le decisioni</string>
     <string name="settings_remote_footer_connected">Il relay connette tra reti. La modalità privacy attenua i display del Mac senza interrompere lo streaming.</string>
+    <string name="settings_help_heading">Aiuto</string>
+    <string name="settings_ai_setup">Configura con la tua IA</string>
+    <string name="settings_logs_export">Esporta i log</string>
+    <string name="settings_logs_clear">Cancella i log</string>
+    <string name="settings_logs_cleared">Cancellati</string>
+    <string name="settings_logs_failed">Impossibile scrivere il file</string>
 </resources>

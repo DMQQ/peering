@@ -186,4 +186,10 @@
     <string name="settings_privacy_mode">Privacy mode</string>
     <string name="settings_decisions_only">Notify me only for decisions</string>
     <string name="settings_remote_footer_connected">Relay connects across networks. Privacy mode dims the Mac\'s displays without stopping the stream.</string>
+    <string name="settings_help_heading">Help</string>
+    <string name="settings_ai_setup">Set up with your AI</string>
+    <string name="settings_logs_export">Export logs</string>
+    <string name="settings_logs_clear">Clear logs</string>
+    <string name="settings_logs_cleared">Cleared</string>
+    <string name="settings_logs_failed">Could not write the file</string>
 </resources>

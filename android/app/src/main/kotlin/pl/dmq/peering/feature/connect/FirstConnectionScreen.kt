@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import pl.dmq.peering.feature.settings.AiSetupLink
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.pairing.PairingActions
 import pl.dmq.peering.feature.pairing.PairingCodeScreen
@@ -72,7 +73,7 @@ fun FirstConnectionScreen(
     }
     PairingLayout(
         header = { Header(pairing, adding, Modifier.appearing(arrived, 0)) },
-        footer = { if (!adding) Footer(pairing, onSkip) },
+        footer = { Footer(pairing, adding, onSkip) },
         modifier = modifier.fillMaxSize().peeringBackdrop().windowInsetsPadding(WindowInsets.statusBars).imePadding(),
         spacing = if (adding) 22.dp else 28.dp,
         topPadding = if (adding) 4.dp else 48.dp,
@@ -129,8 +130,11 @@ private fun Header(pairing: InlinePairing?, adding: Boolean, modifier: Modifier)
 }
 
 @Composable
-private fun ColumnScope.Footer(pairing: InlinePairing?, onSkip: () -> Unit) {
+private fun ColumnScope.Footer(pairing: InlinePairing?, adding: Boolean, onSkip: () -> Unit) {
     if (pairing?.screen == PairingCodeScreen.Done) return
+    if (pairing == null) AiSetupLink()
+    // Adding a Mac has its own Cancel.
+    if (adding) return
     val running = pairing != null && pairing.screen !is PairingCodeScreen.Failed
     TextButton(
         onClick = if (running) pairing.actions.onCancel else onSkip,

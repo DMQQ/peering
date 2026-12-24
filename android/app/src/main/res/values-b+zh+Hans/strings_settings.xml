@@ -75,10 +75,8 @@
     <string name="settings_identity_key_value">P-256，位于 Keystore 中</string>
     <string name="settings_identity_paired">已配对的电脑</string>
 
-    <string name="settings_more_heading">更多</string>
     <string name="settings_more_host_app">电脑版 Peering</string>
     <string name="settings_more_introduction">再次显示介绍</string>
-    <string name="settings_more_copy_diagnostics">拷贝诊断信息</string>
     <string name="settings_more_copied">已拷贝</string>
     <string name="settings_more_report">报告问题</string>
     <string name="settings_report_subject">Peering 问题</string>

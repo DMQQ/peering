@@ -66,10 +66,8 @@
     <string name="settings_identity_key">개인 키</string>
     <string name="settings_identity_key_value">P-256, Keystore에 저장</string>
     <string name="settings_identity_paired">페어링된 컴퓨터</string>
-    <string name="settings_more_heading">더 보기</string>
     <string name="settings_more_host_app">컴퓨터용 Peering</string>
     <string name="settings_more_introduction">소개 다시 보기</string>
-    <string name="settings_more_copy_diagnostics">진단 정보 복사</string>
     <string name="settings_more_copied">복사됨</string>
     <string name="settings_more_report">문제 신고</string>
     <string name="settings_report_subject">Peering 문제</string>

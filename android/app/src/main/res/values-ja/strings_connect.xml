@@ -186,4 +186,10 @@
     <string name="settings_privacy_mode">プライバシーモード</string>
     <string name="settings_decisions_only">判断が必要なときだけ通知</string>
     <string name="settings_remote_footer_connected">リレーはネットワークをまたいで接続します。プライバシーモードは、ストリームを止めずにMacのディスプレイを暗くします。</string>
+    <string name="settings_help_heading">ヘルプ</string>
+    <string name="settings_ai_setup">AIアシスタントでセットアップ</string>
+    <string name="settings_logs_export">ログを書き出す</string>
+    <string name="settings_logs_clear">ログを消去</string>
+    <string name="settings_logs_cleared">消去しました</string>
+    <string name="settings_logs_failed">ファイルを書き込めませんでした</string>
 </resources>

@@ -66,10 +66,8 @@
     <string name="settings_identity_key">秘密鍵</string>
     <string name="settings_identity_key_value">P-256、Keystore内</string>
     <string name="settings_identity_paired">ペアリング済みのコンピュータ</string>
-    <string name="settings_more_heading">その他</string>
     <string name="settings_more_host_app">コンピュータ版Peering</string>
     <string name="settings_more_introduction">紹介をもう一度表示</string>
-    <string name="settings_more_copy_diagnostics">診断情報をコピー</string>
     <string name="settings_more_copied">コピーしました</string>
     <string name="settings_more_report">問題を報告</string>
     <string name="settings_report_subject">Peeringの問題</string>

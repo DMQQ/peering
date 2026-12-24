@@ -66,10 +66,8 @@
     <string name="settings_identity_key">Privater Schlüssel</string>
     <string name="settings_identity_key_value">P-256, im Keystore</string>
     <string name="settings_identity_paired">Gekoppelte Computer</string>
-    <string name="settings_more_heading">Mehr</string>
     <string name="settings_more_host_app">Peering für Computer</string>
     <string name="settings_more_introduction">Einführung erneut zeigen</string>
-    <string name="settings_more_copy_diagnostics">Diagnose kopieren</string>
     <string name="settings_more_copied">Kopiert</string>
     <string name="settings_more_report">Problem melden</string>
     <string name="settings_report_subject">Peering-Problem</string>

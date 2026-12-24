@@ -4,15 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clip
-import kotlinx.coroutines.delay
-import pl.dmq.peering.ui.kit.tappable
-import pl.dmq.peering.ui.theme.peeringShapes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,35 +72,6 @@ internal fun IdentityCard(deviceId: String, pairedCount: Int) {
 }
 
 @Composable
-internal fun MoreCard(actions: SettingsActions, state: SettingsUiState) {
-    var copied by remember { mutableStateOf(false) }
-    LaunchedEffect(copied) {
-        if (copied) {
-            delay(COPIED_SHOWN_MILLIS)
-            copied = false
-        }
-    }
-    ControlsCard(stringResource(R.string.settings_more_heading)) {
-        actions.onShowIntroduction?.let {
-            ControlLink(stringResource(R.string.settings_more_introduction), SessionIcons.introduction, it)
-            ControlsDivider()
-        }
-        ControlLink(stringResource(R.string.settings_more_report), SessionIcons.mail, actions.onReportIssue, external = true)
-        ControlsDivider()
-        ControlRow(
-            stringResource(R.string.settings_more_copy_diagnostics),
-            if (copied) AppIcons.check else AppIcons.copy,
-            Modifier.clip(peeringShapes.extraSmall).tappable({
-                actions.onCopyDiagnostics(state)
-                copied = true
-            }),
-        ) {
-            if (copied) Text(stringResource(R.string.settings_more_copied), style = PeeringText.captionSemibold, color = PeeringColors.accent)
-        }
-    }
-}
-
-@Composable
 internal fun AboutCard(actions: SettingsActions, version: String) {
     val context = LocalContext.current
     val build = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toString() }
@@ -125,7 +88,6 @@ internal fun AboutCard(actions: SettingsActions, version: String) {
     }
 }
 
-private const val COPIED_SHOWN_MILLIS = 2_000L
 private const val SOURCE_URL = "https://github.com/DMQQ/peering"
 private const val PRIVACY_URL = "https://getpeering.app/privacy"
 private const val TERMS_URL = "https://getpeering.app/terms"

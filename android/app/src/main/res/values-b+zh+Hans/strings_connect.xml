@@ -186,4 +186,10 @@
     <string name="settings_privacy_mode">隐私模式</string>
     <string name="settings_decisions_only">仅在需要决定时通知我</string>
     <string name="settings_remote_footer_connected">中继可跨网络连接。隐私模式会在不中断串流的情况下调暗 Mac 的显示器。</string>
+    <string name="settings_help_heading">帮助</string>
+    <string name="settings_ai_setup">让你的 AI 助手来设置</string>
+    <string name="settings_logs_export">导出日志</string>
+    <string name="settings_logs_clear">清除日志</string>
+    <string name="settings_logs_cleared">已清除</string>
+    <string name="settings_logs_failed">无法写入文件</string>
 </resources>

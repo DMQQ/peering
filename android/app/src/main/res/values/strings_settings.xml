@@ -75,10 +75,8 @@
     <string name="settings_identity_key_value">P-256, in the Keystore</string>
     <string name="settings_identity_paired">Paired computers</string>
 
-    <string name="settings_more_heading">More</string>
     <string name="settings_more_host_app">Peering for the computer</string>
     <string name="settings_more_introduction">Show introduction again</string>
-    <string name="settings_more_copy_diagnostics">Copy diagnostics</string>
     <string name="settings_more_copied">Copied</string>
     <string name="settings_more_report">Report an issue</string>
     <string name="settings_report_subject">Peering issue</string>

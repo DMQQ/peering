@@ -186,4 +186,10 @@
     <string name="settings_privacy_mode">Режим конфиденциальности</string>
     <string name="settings_decisions_only">Уведомлять только о решениях</string>
     <string name="settings_remote_footer_connected">Релей соединяет между сетями. Режим конфиденциальности затемняет дисплеи Mac, не останавливая поток.</string>
+    <string name="settings_help_heading">Помощь</string>
+    <string name="settings_ai_setup">Настроить с помощью ИИ</string>
+    <string name="settings_logs_export">Экспортировать журналы</string>
+    <string name="settings_logs_clear">Очистить журналы</string>
+    <string name="settings_logs_cleared">Очищено</string>
+    <string name="settings_logs_failed">Не удалось записать файл</string>
 </resources>

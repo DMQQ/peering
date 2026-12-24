@@ -2,6 +2,11 @@ package pl.dmq.peering
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.Executors
+import pl.dmq.peering.feature.settings.LogArchive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +22,10 @@ import pl.dmq.peering.ui.wiring.HubDependencies
 
 class PeeringApplication : Application() {
     val graph: AppGraph by lazy { AppGraph(this) }
+
+    /** This app's own log lines, for the export in Help. */
+    internal val logArchive by lazy { LogArchive(File(filesDir, "logs")) }
+    private val logWriter = Executors.newSingleThreadExecutor()
 
     /** What the hub's activity reads; null until [onCreate] has built the wiring. */
     internal var hubDependencies: HubDependencies? = null
@@ -43,6 +52,7 @@ class PeeringApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         PlatformLog.enabled = BuildConfig.DEBUG
+        DebugLog.archive = { line -> logWriter.execute { keepLogLine(line) } }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + survivableErrorHandler())
         this.scope = scope
         sharedUploads = sharedUploadsFor(this, scope)
@@ -60,6 +70,15 @@ class PeeringApplication : Application() {
             hostNameOf = { current -> current.target.hostId?.let(wiring::displayName) },
             endSession = wiring.holder::end,
         )
+    }
+
+    private fun keepLogLine(line: String) {
+        try {
+            logArchive.append(line)
+        } catch (failure: IOException) {
+            // Not through DebugLog, which would come back here.
+            Log.w(TAG, "a log line was not kept: ${failure.javaClass.simpleName}")
+        }
     }
 
     private fun deleteStaleGalleryItems() {

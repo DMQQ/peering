@@ -75,10 +75,8 @@
     <string name="settings_identity_key_value">P-256, no Keystore</string>
     <string name="settings_identity_paired">Computadores pareados</string>
 
-    <string name="settings_more_heading">Mais</string>
     <string name="settings_more_host_app">Peering para computador</string>
     <string name="settings_more_introduction">Mostrar a introdução de novo</string>
-    <string name="settings_more_copy_diagnostics">Copiar diagnóstico</string>
     <string name="settings_more_copied">Copiado</string>
     <string name="settings_more_report">Relatar um problema</string>
     <string name="settings_report_subject">Problema no Peering</string>

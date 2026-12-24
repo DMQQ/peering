@@ -186,4 +186,10 @@
     <string name="settings_privacy_mode">Privatmodus</string>
     <string name="settings_decisions_only">Nur bei Entscheidungen benachrichtigen</string>
     <string name="settings_remote_footer_connected">Das Relay verbindet über Netzwerke hinweg. Der Privatmodus dunkelt die Displays des Macs ab, ohne den Stream zu stoppen.</string>
+    <string name="settings_help_heading">Hilfe</string>
+    <string name="settings_ai_setup">Mit deiner KI einrichten</string>
+    <string name="settings_logs_export">Protokolle exportieren</string>
+    <string name="settings_logs_clear">Protokolle löschen</string>
+    <string name="settings_logs_cleared">Gelöscht</string>
+    <string name="settings_logs_failed">Die Datei konnte nicht geschrieben werden</string>
 </resources>

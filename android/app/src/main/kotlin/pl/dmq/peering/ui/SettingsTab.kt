@@ -9,9 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.onboarding.DOWNLOAD_URL
@@ -21,7 +19,6 @@ import pl.dmq.peering.feature.settings.LegalPageScreen
 import pl.dmq.peering.feature.settings.SettingsActions
 import pl.dmq.peering.feature.settings.SettingsPresenter
 import pl.dmq.peering.feature.settings.SettingsRoute
-import pl.dmq.peering.feature.settings.diagnosticsText
 import pl.dmq.peering.ui.kit.DepthTransition
 import pl.dmq.peering.ui.nav.LocalRootChrome
 import pl.dmq.peering.ui.nav.PeeringDestination
@@ -66,9 +63,10 @@ private fun rememberSettingsActions(
 ): SettingsActions {
     val context = LocalContext.current
     val chrome = LocalRootChrome.current
-    val clipboard = LocalClipboardManager.current
+    val logs = rememberLogActions()
+    val build = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toString() }
     val reportSubject = stringResource(R.string.settings_report_subject)
-    val reportBody = stringResource(R.string.settings_report_body, version, Build.VERSION.RELEASE)
+    val reportBody = stringResource(R.string.settings_report_body, "$version ($build)", Build.VERSION.RELEASE)
     return SettingsActions(
         onOpenLicences = { onOpenLegal(LegalDocument.OpenSource) },
         onSeePlans = onSeePlans,
@@ -81,13 +79,14 @@ private fun rememberSettingsActions(
         } else {
             null
         },
-        onReportIssue = { context.composeEmail(SUPPORT_ADDRESS, reportSubject, reportBody) },
+        onReportIssue = { state ->
+            val attachment = context.writeShared("diagnostics.txt", diagnostics(wiring, state, build))
+            context.composeEmail(SUPPORT_ADDRESS, reportSubject, reportBody, attachment)
+        },
         onOpenWebPage = { context.openWebPage(it) },
         onNotificationsTurnedOn = wiring.background.permission::onNotificationsTurnedOn,
-        onCopyDiagnostics = { state ->
-            val text = diagnosticsText(version, Build.VERSION.RELEASE, Build.MODEL, state.deviceId, state.trustedHosts.size, state.prefs.allowsRelay, state.relayUnlimited)
-            clipboard.setText(AnnotatedString(text))
-        },
+        diagnostics = { diagnostics(wiring, it, build) },
+        logs = logs,
         onDecisionsOnlyChanged = { wiring.holder.active.value?.controller?.agentChat?.sendAlertPreference() },
         protection = rememberAppProtection(),
     )
