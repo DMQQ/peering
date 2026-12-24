@@ -76,6 +76,7 @@ internal class ConnectedLink(
     private val silence = SilenceWatch(clock, liveness, readyAtSeconds)
     private val descriptionAsk = DescriptionAsk(clock, readyAtSeconds, mark, ::requestKeyframe)
     val commands = SessionCommands(hello)
+    val hostSound = HostSoundRequest(commands::offer)
 
     init {
         route.transport.onPathValidated {

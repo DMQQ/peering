@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import pl.dmq.peering.session.flows.ScriptedPairingHost
 import pl.dmq.peering.session.history.SessionRecord
+import pl.dmq.peering.wire.SetAudioEnabled
 import pl.dmq.peering.wire.QualityTier
 import pl.dmq.peering.wire.SetStreamQuality
 
@@ -28,7 +29,7 @@ class LanSessionTest {
         assertEquals(listOf(ControlRoute.Direct(ControllerRig.LAN_ADDRESS)), rig.controlRoutes)
         assertEquals(
             listOf(SetStreamQuality(fps = 0, bitrateKbps = QualityTier.HIGH.kbps)),
-            rig.mac.connections.single().phoneFrames.commands(),
+            rig.mac.connections.single().phoneFrames.commands().filterNot { it is SetAudioEnabled },
         )
     }
 }

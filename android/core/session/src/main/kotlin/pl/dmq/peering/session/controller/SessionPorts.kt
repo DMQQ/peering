@@ -20,6 +20,7 @@ import pl.dmq.peering.session.screen.PhoneStreamChoices
  * opened to on the local network, so the next dial can start there before discovery has answered; [tailnetReached] hears the Tailscale address of each host a session opened to. [hostAnnounced] hears the `host:port` addresses a host announces for its networks. [readsWallpaper] is true only where a screen draws the host's wallpaper, and [wallpaperReceived] hears each one. [currentTarget] is read at every dial, so a reconnect after the phone changed networks uses the addresses and network the phone has now, not the ones the session began with.
  * [clipboardHistory] outlives a session when the owner passes the same one to each. [readerContext] is where the control
  * stream is cut into frames, so a large frame is not copied on the thread that draws.
+ * [soundWanted] is false while the computer's sound would be dropped.
  * [streamChoices] is how this phone asks every computer to stream to it.
  * [acceptsFileOffers] is true only where a screen shows the files the computer offers.
  */
@@ -48,4 +49,5 @@ class SessionPorts(
     val readsWallpaper: Boolean = false,
     val wallpaperReceived: (hostId: String, jpeg: ByteArray) -> Unit = { _, _ -> },
     val streamChoices: PhoneStreamChoices = PhoneStreamChoices.unstored(),
+    val soundWanted: () -> Boolean = { true },
 )

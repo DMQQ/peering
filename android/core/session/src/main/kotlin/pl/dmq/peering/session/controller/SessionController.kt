@@ -168,6 +168,11 @@ class SessionController(
         link?.reportBackground(background, probeNow = !background && returnProbe.onReturn())
     }
 
+    /** Sound was muted or unmuted, or the app left or returned to the screen: the computer is told whether to send it. */
+    fun soundWantedChanged() {
+        link?.hostSound?.sync(ports.soundWanted())
+    }
+
     /** The system is short of memory: shells and conversations give up what they only keep as scrollback. */
     fun trimMemory() {
         services.terminals?.trimMemory()

@@ -60,6 +60,7 @@ import pl.dmq.peering.platform.net.WifiLatencyLock
 import android.net.wifi.WifiManager
 import pl.dmq.peering.ui.wiring.FreshTargets
 import pl.dmq.peering.ui.wiring.SessionPortsFactory
+import pl.dmq.peering.ui.wiring.soundWanted
 import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.ui.wiring.SessionPresence
 import pl.dmq.peering.ui.wiring.SurfacePicture
@@ -119,6 +120,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         scope,
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
+    private val soundWanted = soundWanted(scope, devicePrefs.prefs, processForeground())
     val holder = SessionHolder(
         SessionPortsFactory(
             graph.sessions,
@@ -133,6 +135,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
             streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes)),
+            soundWanted = soundWanted,
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,
@@ -150,6 +153,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             power.saving.drop(1).collect { holder.active.value?.controller?.powerSavingChanged() }
         }
         MemoryPressure(graph.applicationContext) { holder.active.value?.controller?.trimMemory() }
+        scope.launch { soundWanted.collect { holder.active.value?.controller?.soundWantedChanged() } }
     }
 
     private val relayPresence = PresenceWatch(

@@ -19,6 +19,7 @@ import pl.dmq.peering.wire.MouseMove
 import pl.dmq.peering.wire.MouseUp
 import pl.dmq.peering.wire.NormalizedPoint
 import pl.dmq.peering.wire.RemoteCommand
+import pl.dmq.peering.wire.SetAudioEnabled
 import pl.dmq.peering.wire.SetStreamQuality
 import pl.dmq.peering.wire.SetVideoEnabled
 
@@ -54,7 +55,7 @@ class CommandSendingTest {
                 MouseMove(NormalizedPoint(0.3, 0.3)),
                 MouseUp(MouseButton.LEFT),
             ),
-            rig.mac.connections.single().phoneFrames.commands().filterNot { it is SetStreamQuality },
+            rig.mac.connections.single().phoneFrames.commands().filterNot { it is SetStreamQuality || it is SetAudioEnabled },
         )
     }
 

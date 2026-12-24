@@ -46,6 +46,9 @@ class ControllerRig(
     /** Where discovery finds the host; a test sets it to move the host to another address. */
     var hostAddress = LAN_ADDRESS
 
+    /** Whether the phone would play the computer's sound; a test sets it and calls soundWantedChanged. */
+    var soundWanted = true
+
     /** When true, starting discovery throws, as NsdManager does with Wi-Fi off. */
     var discoveryFails = false
 
@@ -139,6 +142,7 @@ class ControllerRig(
         tailnetReached = { hostId, address -> reachedOnTailnet[hostId] = address },
         currentTarget = { given -> targetNow(given) },
         readsWallpaper = readsWallpaper,
+        soundWanted = { soundWanted },
         wallpaperReceived = { hostId, jpeg -> wallpapers[hostId] = jpeg },
         hostAnnounced = { hostId, addresses -> announced[hostId] = addresses },
     )

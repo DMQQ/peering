@@ -216,6 +216,7 @@ internal class LinkRunner(
         everReady = true
         onReady()
         if (phoneBackgrounded()) live.reportBackground(true)
+        live.hostSound.sync(ports.soundWanted())
         // The computer puts its own values back when a phone leaves, so every link sends the choices again.
         if (HostCapability.AcceptsHostSettings.declaredBy(hello)) live.commands.offer(SetHostSettings(ports.streamChoices.patch))
         recorder.note("session ready with ${hello.hostName} over ${route.path}")

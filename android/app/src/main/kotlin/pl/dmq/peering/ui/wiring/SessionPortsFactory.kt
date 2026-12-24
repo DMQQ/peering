@@ -3,6 +3,7 @@ package pl.dmq.peering.ui.wiring
 import android.util.Log
 import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.DebugLog
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,7 @@ internal class SessionPortsFactory(
     private val currentTarget: (ConnectTarget) -> ConnectTarget,
     private val wallpaperReceived: (hostId: String, jpeg: ByteArray) -> Unit,
     private val streamChoices: PhoneStreamChoices,
+    private val soundWanted: StateFlow<Boolean>,
     private val deviceName: () -> String,
 ) : SessionOpener {
     private val hostAddresses = HostAddressBook(tailnetAddresses, hotspotAddresses)
@@ -75,6 +77,7 @@ internal class SessionPortsFactory(
             wallpaperReceived = wallpaperReceived,
             clipboardHistory = clipboardHistory,
             streamChoices = streamChoices,
+            soundWanted = { soundWanted.value },
             readerContext = Dispatchers.Default,
             acceptsFileOffers = true,
         )

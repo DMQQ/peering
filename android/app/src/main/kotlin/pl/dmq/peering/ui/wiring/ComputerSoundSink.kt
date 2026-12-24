@@ -2,9 +2,12 @@ package pl.dmq.peering.ui.wiring
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.platform.audio.ComputerSound
@@ -23,6 +26,11 @@ internal class ComputerSoundSink(private val picture: VideoSink, private val sou
         sound.stop()
     }
 }
+
+/** Whether the computer's sound would be heard, so the computer can be told to stop sending it when it would not. */
+internal fun soundWanted(scope: CoroutineScope, prefs: StateFlow<DevicePrefs>, foreground: Flow<Boolean>): StateFlow<Boolean> =
+    combine(prefs, foreground) { settings, onScreen -> settings.playsComputerSound && onScreen }
+        .stateIn(scope, SharingStarted.Eagerly, true)
 
 /** Keeps [ComputerSound] in step with the sound preference and with whether the app is on screen. */
 internal fun ComputerSound.follow(scope: CoroutineScope, prefs: StateFlow<DevicePrefs>, foreground: Flow<Boolean>) {
