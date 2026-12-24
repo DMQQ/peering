@@ -130,7 +130,7 @@ All carry `app_version`, `app_build`, `os_major` (the Mac's macOS major version)
 ### `host_error`
 | Property | Values |
 | --- | --- |
-| `code` | `captureFailed`, `captureStopped`, `permissionRevoked`, `encoderFailed`, `relayDisconnected`, `relayRegistrationFailed`, `virtualDisplayFailed`, `agentCrashed`, `fileTransferFailed`, `pairingRefused`, `hookInstallFailed` |
+| `code` | `captureFailed`, `captureStopped`, `permissionRevoked`, `encoderFailed`, `relayDisconnected`, `relayRegistrationFailed`, `virtualDisplayFailed`, `agentCrashed`, `fileTransferFailed`, `pairingRefused`, `hookInstallFailed`, `relayUDPBlocked` (the relay did not answer over UDP, so the Mac moved to TCP), `relayPhoneNeverArrived` (a relay session was offered and no phone came, on the relay or the LAN) |
 | `stage` | where it happened, where that is meaningful: `capture`, `stream`, `encode`, `start`, `register`, `connection`, `confirm`, `proof`, `approval`, `save`, or an area name (`display`, `agent`, `fileTransfer`, `permission`) |
 | `error_code` | number: OSStatus, errno, SCStreamError or NWError code |
 | `recovered` | boolean, only where the site knows: `true` on the error a capture rebuild answered, sent once the rebuild worked; `false` on `captureFailed` at stage `recovery` when the host gave up |

@@ -712,6 +712,30 @@ verify a release with a bare `curl` of the un-stamped path and call it done. Set
 TTL to "Respect Existing Headers" in the Cloudflare dashboard would fix the general case as well,
 but the stamp is what holds if the setting is ever changed back.
 
+#### Marketing photos and clips
+
+The site's real-life photos and demo loops live under `site/media/v<N>/`, built from raw originals
+by `tools/optimize-media.sh <raw-dir> [version]` (resized, AVIF and WebP, metadata stripped, clips
+silent H.264 with `faststart`, plus a `manifest.json` of sizes). Keep the originals outside the
+repository.
+
+A version folder is immutable. The relay answers anything under `media/v<N>/` with
+`max-age=31536000, immutable` (`src/web/media.rs`), so a changed picture is a new folder, never a
+rewrite, and the page links to the new folder. `.mp4` and `.webm` are served as `video/mp4` and
+`video/webm`; before that they were `application/octet-stream`, which Safari will not play inline.
+This needs a relay build and `tools/deploy-relay.sh`, not only `deploy-site.sh`.
+
+For the edge to keep those headers, the Cloudflare zone needs one rule, which is dashboard
+configuration and so not in this repository: **Caching, Cache Rules, a rule for URI path starting
+with `/media/`**, set to Eligible for cache, Edge TTL "Use cache-control header if present", Browser
+TTL "Respect origin TTL". Without it the zone's Browser Cache TTL replaces the header (see above).
+Then ask the edge, not the box:
+
+    tools/check-media-cache.sh /media/v1/clips/<name>.mp4 /media/v1/photos/<name>-1280.avif
+
+It fails on a wrong content type, a header other than one year immutable, a missing byte range, or
+a second request that is not a cache `HIT`.
+
 #### IPv6
 
 Worth being deliberate about, because a proxied name hides the problem and the direct ports cannot.

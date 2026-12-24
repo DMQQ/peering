@@ -43,6 +43,7 @@ use crate::limits::PeerLimiter;
 use crate::supervise::Health;
 
 mod admission;
+mod media;
 use admission::Admission;
 
 /// The largest request head that will be read: request line and headers together.
@@ -705,6 +706,12 @@ fn percent_decode(input: &str) -> Option<String> {
 }
 
 fn cache_control_for(file: &Path) -> &'static str {
+    // A versioned media folder never changes in place, so anything inside it is held for a year,
+    // whatever its extension. This is what lets the marketing clips be cached at the edge and in
+    // the browser without a query-string stamp on every URL.
+    if media::is_versioned(file) {
+        return "max-age=31536000, immutable";
+    }
     match file.extension().and_then(|e| e.to_str()) {
         // Hash-stamped by deploy-site.sh and the font URL is versioned by name, so these are safe
         // to hold for a year.
@@ -734,6 +741,9 @@ fn content_type(file: &Path) -> &'static str {
         Some("jpg" | "jpeg") => "image/jpeg",
         Some("webp") => "image/webp",
         Some("avif") => "image/avif",
+        // Without these a clip is `application/octet-stream`, which Safari will not play inline.
+        Some("mp4") => "video/mp4",
+        Some("webm") => "video/webm",
         Some("ico") => "image/x-icon",
         Some("woff2") => "font/woff2",
         Some("txt") => "text/plain; charset=utf-8",
@@ -876,6 +886,23 @@ mod tests {
         // what happens here because the root does not exist.
         let response = respond("GET /healthz/../healthz HTTP/1.1\r\n", Path::new("/nope"), &Health::default()).await;
         assert_eq!(response.status, 404);
+    }
+
+    #[test]
+    fn holds_versioned_media_for_a_year_and_other_files_by_type() {
+        let immutable = "max-age=31536000, immutable";
+        assert_eq!(cache_control_for(Path::new("/s/media/v1/clips/control.mp4")), immutable);
+        assert_eq!(cache_control_for(Path::new("/s/media/v1/hero-1280.webp")), immutable);
+        assert_eq!(cache_control_for(Path::new("/s/assets/app-mac.webp")), "max-age=604800");
+        assert_eq!(cache_control_for(Path::new("/s/media/v1")), "no-cache");
+        assert_eq!(cache_control_for(Path::new("/s/clips/control.mp4")), "no-cache");
+        assert_eq!(cache_control_for(Path::new("/s/index.html")), "no-cache");
+    }
+
+    #[test]
+    fn labels_video_so_a_browser_plays_it_inline() {
+        assert_eq!(content_type(Path::new("/s/media/v1/clips/control.mp4")), "video/mp4");
+        assert_eq!(content_type(Path::new("/s/media/v1/clips/control.webm")), "video/webm");
     }
 
     #[test]
