@@ -7,7 +7,8 @@ final class GestureSurfaceView: UIView, UIGestureRecognizerDelegate, UIPointerIn
     struct Handlers {
         var onTouchDown: (CGPoint) -> Void
         var onCursorMove: (CGSize) -> Void
-        var onDragBegin: () -> Void
+        var onDragBegin: (CGPoint) -> Void
+        var onDragMove: (CGPoint, CGSize) -> Void
         var onDragEnd: () -> Void
         var onTouchUp: (CGPoint) -> Void
         var onSecondaryClick: (CGPoint) -> Void

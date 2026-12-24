@@ -24,7 +24,8 @@ extension SessionSurface {
     func moveDragStick(origin: CGPoint, finger: CGPoint?) {
         // Sideways the stick keeps to the lower corners; upright the screen is too narrow to have corners to spare.
         let inWindow = CGPoint(x: origin.x + (pictureSideInsets?.leading ?? 0), y: origin.y)
-        guard showsStick, !isSideways || StickZone.allows(inWindow, canvas: windowSize) else { return }
+        // Not under a finger that is selecting: the stick would cover the text.
+        guard showsStick, isSideways || !isHoldDragging, !isSideways || StickZone.allows(inWindow, canvas: windowSize) else { return }
         let stick = DragStick(origin: origin, finger: finger, travel: (Self.stickDiameter - Self.knobDiameter) / 2)
         withAnimation(Motion.settle) { dragStick = stick }
     }

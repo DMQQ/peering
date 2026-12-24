@@ -15,7 +15,8 @@ extension SessionSurface {
                 model.send(.mouseDown(button: .left))
             },
             onCursorMove: { moveCursor(by: $0) },
-            onDragBegin: { beginHoldDrag() },
+            onDragBegin: { beginHoldDrag(at: $0) },
+            onDragMove: { moveHoldDrag(to: $0, by: $1) },
             onDragEnd: { endHoldDrag() },
             onTouchUp: { point in
                 guard let normalized = clickTarget(point) else { return }

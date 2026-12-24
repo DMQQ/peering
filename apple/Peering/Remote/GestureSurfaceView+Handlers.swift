@@ -75,14 +75,14 @@ extension GestureSurfaceView {
             lastDragPoint = point
             dragOrigin = point
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            handlers?.onDragBegin()
+            handlers?.onDragBegin(point)
         case .changed:
             // With a second finger down the location is the pair's centre; the pinch and the scroll own that movement.
             let moved = CGSize(width: point.x - lastDragPoint.x, height: point.y - lastDragPoint.y)
             lastDragPoint = point
             handlers?.onDragStick(dragOrigin, point)
             guard gesture.numberOfTouches == 1, !isPinching, moved != .zero else { return }
-            handlers?.onCursorMove(moved)
+            handlers?.onDragMove(point, moved)
         case .ended, .cancelled, .failed:
             guard isHoldDragging else { return }
             isHoldDragging = false

@@ -6,7 +6,9 @@ import UIKit
 struct CanvasGestureView: UIViewRepresentable {
     var onTouchDown: (CGPoint) -> Void
     var onCursorMove: (CGSize) -> Void
-    var onDragBegin: () -> Void
+    var onDragBegin: (CGPoint) -> Void
+    /// The finger while the button is held: where it is, and how far it moved.
+    var onDragMove: (CGPoint, CGSize) -> Void
     var onDragEnd: () -> Void
     var onTouchUp: (CGPoint) -> Void
     var onSecondaryClick: (CGPoint) -> Void
@@ -38,6 +40,7 @@ struct CanvasGestureView: UIViewRepresentable {
             onTouchDown: onTouchDown,
             onCursorMove: onCursorMove,
             onDragBegin: onDragBegin,
+            onDragMove: onDragMove,
             onDragEnd: onDragEnd,
             onTouchUp: onTouchUp,
             onSecondaryClick: onSecondaryClick,
@@ -69,6 +72,7 @@ struct CanvasGestureView: UIViewRepresentable {
             onTouchDown: onTouchDown,
             onCursorMove: onCursorMove,
             onDragBegin: onDragBegin,
+            onDragMove: onDragMove,
             onDragEnd: onDragEnd,
             onTouchUp: onTouchUp,
             onSecondaryClick: onSecondaryClick,

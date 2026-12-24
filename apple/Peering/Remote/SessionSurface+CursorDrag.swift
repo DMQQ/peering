@@ -16,10 +16,19 @@ extension SessionSurface {
         model.send(.mouseMove(to: remoteCursor))
     }
 
-    func beginHoldDrag() {
+    /// Upright, the hold presses under the finger, so text is selected where it is touched. Sideways it presses at the pointer, which the stick steers.
+    func beginHoldDrag(at point: CGPoint) {
         withAnimation(Motion.tap) { isHoldDragging = true }
+        if !isSideways, let target = normalized(point) { place(target) }
         model.send(.mouseMove(to: remoteCursor))
         model.send(.mouseDown(button: .left))
+    }
+
+    func moveHoldDrag(to point: CGPoint, by delta: CGSize) {
+        guard !isSideways else { return moveCursor(by: delta) }
+        guard let target = normalized(point) else { return }
+        place(target)
+        model.send(.mouseMove(to: remoteCursor))
     }
 
     func endHoldDrag() {
