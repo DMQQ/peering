@@ -83,6 +83,7 @@ internal fun chromeHandlers(
         onToggleSound = { model.prefs.update { it.copy(playsComputerSound = !it.playsComputerSound) } },
         onScreenScale = { model.changeHostSettings(HostSettings(screenScale = it)) },
         onHoldingScreenScale = { holding -> if (holding) pill.hold() else pill.release() },
+        onSearch = screen::openSearch,
     ),
     onPillTap = pill::onTap,
     onReveal = screen::leaveImmersive,

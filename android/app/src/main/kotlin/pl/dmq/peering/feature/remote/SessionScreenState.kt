@@ -20,12 +20,25 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
     var immersive by mutableStateOf(false)
         private set
     var darkened by mutableStateOf(false)
+    var searchShown by mutableStateOf(false)
+        private set
 
     /** The dialogs the screen can ask: leaving, quitting the computer's application, and the macro editor. */
     var leaveAsked by mutableStateOf(false)
     var quitAsked by mutableStateOf(false)
     var sleepAsked by mutableStateOf(false)
     var macrosOpen by mutableStateOf(false)
+
+    /** One floating thing at a time, as with the panels. */
+    fun openSearch() {
+        openPanel = null
+        keyboardShown = false
+        searchShown = true
+    }
+
+    fun closeSearch() {
+        searchShown = false
+    }
 
     fun togglePanel(panel: SessionPanel) {
         openPanel = panelAfterTap(openPanel, panel)

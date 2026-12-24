@@ -41,6 +41,7 @@ import pl.dmq.peering.feature.remote.dictation.rememberVoiceDictation
 import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
 import pl.dmq.peering.feature.remote.dock.DockApps
 import pl.dmq.peering.feature.remote.dock.LocalDockApps
+import pl.dmq.peering.feature.remote.search.SearchOverlay
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.testing.RemoteBridge
 import pl.dmq.peering.feature.sessionmode.commands
@@ -116,6 +117,7 @@ fun RemoteRoute(model: RemoteModel) {
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
             val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)
             CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)
+            SearchOverlay(model, state, screen, actions, presenters.sources)
             RemoteDialogs(model, screen, actions, customMacros, lastHostName)
         }
     }
@@ -188,7 +190,7 @@ private fun SessionEffects(state: RemoteUiState, prefs: DevicePrefs, screen: Ses
             editable = focus.isEditable,
             enabled = prefs.opensKeyboardForTextFields,
             mosaic = state.showsMosaic,
-            panelOpen = screen.openPanel != null,
+            panelOpen = screen.openPanel != null || screen.searchShown,
             keyboardShown = screen.keyboardShown,
         )
         when (move) {

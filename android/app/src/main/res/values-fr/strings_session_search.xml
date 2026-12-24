@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Rechercher sur votre ordinateur</string>
+    <string name="search_recent">Récents</string>
+    <string name="search_apps">Apps</string>
+    <string name="search_windows">Fenêtres et bureaux</string>
+    <string name="search_actions">Actions</string>
+    <string name="search_files">Fichiers</string>
+    <string name="search_update_host">Mettez à jour Peering sur votre ordinateur pour rechercher des fichiers.</string>
+    <string name="search_no_results">Aucun résultat</string>
+    <string name="search_running">En cours</string>
+    <string name="search_desktop">Bureau %1$d</string>
+    <string name="search_mac_spotlight">Spotlight du Mac</string>
+    <string name="search_start">Démarrer</string>
+    <string name="search_lock">Verrouiller l’ordinateur</string>
+    <string name="search_opening">Ouverture de %1$s</string>
+    <string name="search_close">Fermer</string>
+    <string name="search_clear_query">Effacer</string>
+    <string name="search_action_copy">Copier</string>
+    <string name="search_action_paste">Coller</string>
+    <string name="search_action_cut">Couper</string>
+    <string name="search_action_undo">Annuler</string>
+    <string name="search_action_redo">Rétablir</string>
+    <string name="search_action_select_all">Tout sélectionner</string>
+    <string name="search_action_save">Enregistrer</string>
+    <string name="search_action_find">Rechercher</string>
+    <string name="search_action_new_tab">Nouvel onglet</string>
+    <string name="search_action_reopen_tab">Rouvrir l’onglet</string>
+    <string name="search_action_close">Fermer</string>
+    <string name="search_action_new_window">Nouvelle fenêtre</string>
+    <string name="search_action_reload">Recharger</string>
+    <string name="search_action_quit">Quitter</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">Capture d\'écran</string>
+</resources>

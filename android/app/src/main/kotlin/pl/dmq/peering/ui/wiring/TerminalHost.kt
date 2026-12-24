@@ -68,5 +68,7 @@ internal fun TerminalHost(active: ActiveSession, guideStore: KeyValueStore, fold
         onFiles = onFiles,
         folders = folders,
         recents = recents,
+        openSelected = active.hubRequest == HubRequest.TERMINAL,
+        onOpenedSelected = { active.hubRequest = null },
     )
 }

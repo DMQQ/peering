@@ -2,6 +2,12 @@ package pl.dmq.peering.feature.remote
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +38,10 @@ import pl.dmq.peering.ui.theme.PillShape
 
 /** The closed pill: the computer's avatar, its name, and one line that slides when it is wider than the pill. */
 @Composable
-internal fun ClosedPill(ui: StatusUi, onOpen: () -> Unit) {
+internal fun ClosedPill(ui: StatusUi, onOpen: () -> Unit, onPullDown: () -> Unit) {
     val name = ui.overlay.hostName ?: stringResource(R.string.remote_computer_fallback)
     Row(
-        Modifier.fillMaxWidth().height(ChromeMetrics.pillHeight).tappable(onOpen).padding(start = 10.dp, end = 13.dp),
+        Modifier.fillMaxWidth().height(ChromeMetrics.pillHeight).tappable(onOpen).pulledDown(onPullDown).padding(start = 10.dp, end = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -81,3 +87,28 @@ private fun DetailLine(ui: StatusUi) {
         if (stats != null) Text(stats, style = PeeringText.caption2, color = PeeringColors.muted, maxLines = 1)
     }
 }
+
+/** Fires as the pull passes the mark, not when the finger lifts. */
+@Composable
+private fun Modifier.pulledDown(onPull: () -> Unit): Modifier {
+    val pull by rememberUpdatedState(onPull)
+    return pointerInput(Unit) {
+        var travel = Offset.Zero
+        var fired = false
+        detectDragGestures(
+            onDragStart = {
+                travel = Offset.Zero
+                fired = false
+            },
+        ) { change, amount ->
+            change.consume()
+            travel += amount
+            if (!fired && travel.y > PULL_DISTANCE.toPx() && travel.y > abs(travel.x)) {
+                fired = true
+                pull()
+            }
+        }
+    }
+}
+
+private val PULL_DISTANCE = 24.dp

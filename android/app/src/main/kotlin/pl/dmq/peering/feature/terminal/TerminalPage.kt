@@ -38,6 +38,8 @@ fun TerminalPage(
     folders: FolderPickerPresenter?,
     recents: FolderRecents,
     modifier: Modifier = Modifier,
+    openSelected: Boolean = false,
+    onOpenedSelected: (() -> Unit)? = null,
 ) {
     val name = rememberUpdatedState(computerName)
     val presenter = remember(sessions, folders, recents) {
@@ -55,6 +57,11 @@ fun TerminalPage(
         }
     }
     LaunchedEffect(state) { presenter.onState(state) }
+    LaunchedEffect(openSelected, presenter) {
+        if (!openSelected) return@LaunchedEffect
+        sessions.state.value.selectedID?.let(presenter::open)
+        onOpenedSelected?.invoke()
+    }
     ReportHubPage(HubTab.TERMINALS, atRoot = !inShell && !choosingFolder)
     BackHandler(enabled = inShell, onBack = presenter::back)
     val page = if (inShell) TerminalPageStep.SHELL else if (choosingFolder) TerminalPageStep.FOLDER else TerminalPageStep.LIST

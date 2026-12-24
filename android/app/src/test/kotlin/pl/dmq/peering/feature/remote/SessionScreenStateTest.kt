@@ -83,4 +83,17 @@ class SessionScreenStateTest {
         assertEquals(SessionPanel.CLIPBOARD, restored.openPanel)
         assertTrue(restored.keyboardShown)
     }
+
+    @Test
+    fun `search puts away the panel and the keyboard`() {
+        val screen = SessionScreenState()
+        screen.toggleKeyboard()
+        screen.openSearch()
+        assertEquals(false, screen.keyboardShown)
+        screen.closeSearch()
+        screen.togglePanel(SessionPanel.CLIPBOARD)
+        screen.openSearch()
+        assertEquals(null, screen.openPanel)
+        assertEquals(true, screen.searchShown)
+    }
 }

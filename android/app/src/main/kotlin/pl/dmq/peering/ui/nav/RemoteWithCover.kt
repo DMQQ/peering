@@ -13,6 +13,7 @@ import pl.dmq.peering.feature.files.ReceivedFilePresenter
 import pl.dmq.peering.feature.remote.unlock.HostNoticeCards
 import pl.dmq.peering.feature.remote.unlock.MacUnlockHost
 import pl.dmq.peering.ui.wiring.ControllerReceivedFiles
+import pl.dmq.peering.ui.wiring.ControllerSessionSearch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -29,6 +30,7 @@ import pl.dmq.peering.feature.remote.LocalFilesPanel
 import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.remote.RemoteRoute
+import pl.dmq.peering.feature.remote.search.LocalSessionSearch
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 import pl.dmq.peering.feature.stage.ReconnectProgress
@@ -57,8 +59,9 @@ internal fun RemoteWithCover(
     val scope = rememberCoroutineScope()
     val received = remember(active) { ReceivedFilePresenter(ControllerReceivedFiles(active.controller, active.downloads, context, scope), scope) }
     val receivedFile by received.current.collectAsState()
+    val search = remember(active) { ControllerSessionSearch(active) }
     Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalFilesPanel provides filesPanel) { RemoteRoute(remote) }
+        CompositionLocalProvider(LocalFilesPanel provides filesPanel, LocalSessionSearch provides search) { RemoteRoute(remote) }
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             receivedFile?.let { ReceivedFileCard(it, shownName, received) }
             HostNoticeCards(active.controller, active.target.hostId, session)

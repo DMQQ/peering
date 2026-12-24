@@ -54,7 +54,7 @@ fun StatusTopBar(ui: StatusUi, actions: StatusActions, expanded: Boolean, onTap:
                 .sessionSurface(if (expanded) StatusCardShape else PillShape)
                 .animateContentSize(Motion.spring()),
         ) {
-            if (expanded) StatusCard(ui, actions, onTap) else ClosedPill(ui, onTap)
+            if (expanded) StatusCard(ui, actions, onTap) else ClosedPill(ui, onTap, actions.onSearch)
         }
         AnimatedVisibility(!expanded, enter = Motion.enter, exit = Motion.leave) { TrailingButtons(ui, actions) }
     }
@@ -63,6 +63,7 @@ fun StatusTopBar(ui: StatusUi, actions: StatusActions, expanded: Boolean, onTap:
 @Composable
 private fun TrailingButtons(ui: StatusUi, actions: StatusActions) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        CircleGlassButton(SessionIcons.search, stringResource(R.string.session_search), actions.onSearch)
         if (ui.canReturnToMosaic) {
             CircleGlassButton(AppIcons.grid, stringResource(R.string.session_back_to_mosaic), actions.onBackToMosaic, tint = PeeringColors.accent)
         }
