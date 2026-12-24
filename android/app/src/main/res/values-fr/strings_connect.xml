@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_try_free">Essayez Peering gratuitement pendant %1$d jours</string>
+    <string name="gate_unlock">Débloquer Peering</string>
+    <string name="gate_detail_trial">Connectez-vous à votre Mac de n’importe où. Résiliez avant la fin de l’essai et vous ne payez rien.</string>
+    <string name="gate_detail_choose">Choisissez une formule pour vous connecter à votre Mac.</string>
+    <string name="gate_detail_reminder">%1$d jours gratuits. Un rappel le jour %2$d, si les notifications sont activées.</string>
+    <string name="gate_first_session_title">Emportez-le avec vous</string>
+    <string name="gate_first_session_detail">C\'était votre première session. Le relais est la partie de Peering qui atteint votre Mac quand cet appareil n\'est pas sur le même réseau.</string>
+    <string name="gate_free_then_monthly">%1$d jours offerts, puis mensuel</string>
+    <string name="gate_per_month">par mois</string>
+    <string name="gate_yours_to_keep">À vous pour toujours</string>
+    <string name="gate_start_trial">Commencer l’essai gratuit de %1$d jours</string>
+    <string name="gate_one_payment">Un seul paiement. Sans renouvellement.</string>
+    <string name="gate_then_monthly">Puis %1$s par mois, jusqu’à résiliation.</string>
+    <string name="gate_renews">Renouvelé chaque mois. Résiliable à tout moment.</string>
+    <string name="gate_benefit_network">Accédez à votre Mac depuis n’importe quel réseau, sans limite quotidienne</string>
+    <string name="gate_benefit_terminal">Lancez des terminaux et des agents de code</string>
+    <string name="gate_benefit_files">Transférez des fichiers entre téléphone et Mac</string>
+    <string name="gate_benefit_private">Chiffré de bout en bout, sans compte</string>
+    <string name="gate_you_are_on">Vous êtes sur %1$s.</string>
+    <string name="gate_start_using">Commencer à utiliser Peering</string>
+    <string name="gate_questions">Des questions ou des suggestions ? support@getpeering.app</string>
+    <string name="gate_trial_ends_title">Votre essai gratuit se termine bientôt</string>
+    <string name="gate_trial_ends_body">Il reste deux jours. Résiliez dans Google Play pour ne pas être débité.</string>
+    <string name="gate_no_restore">Aucun achat à restaurer sur ce compte.</string>
+    <string name="gate_contacting">Contact avec Google Play…</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_try_free">Пробуйте Peering бесплатно, дней: %1$d</string>
+    <string name="gate_unlock">Открыть Peering</string>
+    <string name="gate_detail_trial">Подключайтесь к Mac откуда угодно. Отмените до конца пробного периода, и платить не придётся.</string>
+    <string name="gate_detail_choose">Выберите план, чтобы подключаться к Mac.</string>
+    <string name="gate_detail_reminder">%1$d дней бесплатно. Напоминание на %2$d-й день, если уведомления включены.</string>
+    <string name="gate_first_session_title">Берите с собой</string>
+    <string name="gate_first_session_detail">Это был ваш первый сеанс. Релей это часть Peering, которая достигает вашего Mac, когда это устройство не в той же сети.</string>
+    <string name="gate_free_then_monthly">%1$d дн. бесплатно, затем помесячно</string>
+    <string name="gate_per_month">в месяц</string>
+    <string name="gate_yours_to_keep">Навсегда ваш</string>
+    <string name="gate_start_trial">Начать бесплатно, дней: %1$d</string>
+    <string name="gate_one_payment">Один платёж. Без продления.</string>
+    <string name="gate_then_monthly">Затем %1$s в месяц до отмены.</string>
+    <string name="gate_renews">Продлевается ежемесячно. Отмена в любое время.</string>
+    <string name="gate_benefit_network">Доступ к Mac из любой сети без дневного лимита</string>
+    <string name="gate_benefit_terminal">Терминалы и агенты для кода</string>
+    <string name="gate_benefit_files">Переносите файлы между телефоном и Mac</string>
+    <string name="gate_benefit_private">Сквозное шифрование, без учётной записи</string>
+    <string name="gate_you_are_on">У вас %1$s.</string>
+    <string name="gate_start_using">Начать пользоваться Peering</string>
+    <string name="gate_questions">Вопросы или предложения? support@getpeering.app</string>
+    <string name="gate_trial_ends_title">Бесплатный период скоро закончится</string>
+    <string name="gate_trial_ends_body">Осталось два дня. Отмените в Google Play, если не хотите платить.</string>
+    <string name="gate_no_restore">Нет покупок для восстановления в этой учётной записи.</string>
+    <string name="gate_contacting">Связь с Google Play…</string>
+</resources>

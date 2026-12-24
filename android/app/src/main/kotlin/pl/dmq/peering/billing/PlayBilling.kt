@@ -32,6 +32,7 @@ class PlayBilling(
     context: Context,
     private val scope: CoroutineScope,
     private val publicKey: () -> ByteArray,
+    private val onTrialStarted: (trialDays: Int) -> Unit,
 ) : Billing {
     private val client: BillingClient = BillingClient.newBuilder(context)
         .setListener(::onPurchasesUpdated)
@@ -45,6 +46,11 @@ class PlayBilling(
     override val paidRelay: StateFlow<Boolean> = mutablePaid.asStateFlow()
 
     private val mutableEntitlement = MutableStateFlow(RelayEntitlement())
+
+    private val mutableHasPlan = MutableStateFlow<Boolean?>(null)
+
+    /** Null until Play has said what the account owns, or that this device has no billing at all. */
+    val hasPlan: StateFlow<Boolean?> = mutableHasPlan.asStateFlow()
 
     override fun entitlement(): RelayEntitlement = mutableEntitlement.value
 
@@ -67,7 +73,7 @@ class PlayBilling(
     suspend fun purchase(activity: Activity, productID: String): PurchaseResult {
         val product = details[productID] ?: return PurchaseResult.FAILED
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product)
-        product.subscriptionOfferDetails?.firstOrNull()?.let { productParams.setOfferToken(it.offerToken) }
+        chooseOffer(offersOf(product))?.let { productParams.setOfferToken(it.token) }
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(productParams.build()))
             .setObfuscatedAccountId(ObfuscatedAccount.of(publicKey()))
@@ -83,7 +89,10 @@ class PlayBilling(
                 PurchaseResult.FAILED
             }
         }
-        return answer.await()
+        val result = answer.await()
+        val trialDays = chooseOffer(offersOf(product))?.trialDays
+        if (result == PurchaseResult.PURCHASED && trialDays != null) onTrialStarted(trialDays)
+        return result
     }
 
     /** Reads what the account owns and says whether pro is among it. A failed read is [RestoreResult.FAILED], not "nothing". */
@@ -108,7 +117,10 @@ class PlayBilling(
                     connect()
                 }
             }
-            is ConnectionStep.Unavailable -> mutableState.value = BillingState.Unavailable(step.reason)
+            is ConnectionStep.Unavailable -> {
+                mutableState.value = BillingState.Unavailable(step.reason)
+                if (step.reason == BillingUnavailable.NotSupported) mutableHasPlan.value = false
+            }
         }
     }
 
@@ -130,7 +142,7 @@ class PlayBilling(
         mutableState.value = if (loaded.isEmpty()) {
             BillingState.Unavailable(BillingUnavailable.NotConfigured)
         } else {
-            BillingState.Ready(loaded.values.map { StoreOffer(it.productId, displayPrice(it)) })
+            BillingState.Ready(loaded.values.map(::storeOffer))
         }
     }
 
@@ -152,6 +164,7 @@ class PlayBilling(
         val active = activeProPurchase(owned)
         mutableEntitlement.value = entitlementFor(active)
         mutablePaid.value = active != null
+        mutableHasPlan.value = active != null
         return owned
     }
 
@@ -186,7 +199,15 @@ class PlayBilling(
             .setProductList(ids.map { QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(type).build() })
             .build()
 
-    private fun displayPrice(product: ProductDetails): String =
-        product.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
-            ?: product.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty()
+    private fun storeOffer(product: ProductDetails): StoreOffer {
+        val chosen = chooseOffer(offersOf(product))
+        val price = chosen?.displayPrice ?: product.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty()
+        return StoreOffer(product.productId, price, chosen?.trialDays)
+    }
+
+    private fun offersOf(product: ProductDetails): List<SubscriptionOffer> =
+        product.subscriptionOfferDetails.orEmpty().map { offer ->
+            val phases = offer.pricingPhases.pricingPhaseList.map { PricePhase(it.priceAmountMicros, it.billingPeriod, it.formattedPrice) }
+            SubscriptionOffer(offer.offerToken, phases)
+        }
 }

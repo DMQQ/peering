@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_try_free">Peering %1$d일 무료 체험</string>
+    <string name="gate_unlock">Peering 잠금 해제</string>
+    <string name="gate_detail_trial">어디서나 Mac에 연결하세요. 체험 기간이 끝나기 전에 해지하면 요금이 없습니다.</string>
+    <string name="gate_detail_choose">Mac에 연결하려면 요금제를 선택하세요.</string>
+    <string name="gate_detail_reminder">%1$d일 무료. 알림이 켜져 있으면 %2$d일째에 알려드립니다.</string>
+    <string name="gate_first_session_title">가지고 다니세요</string>
+    <string name="gate_first_session_detail">첫 세션이었습니다. 릴레이는 이 기기가 같은 네트워크에 없을 때 Mac에 닿는 Peering의 부분입니다.</string>
+    <string name="gate_free_then_monthly">%1$d일 무료 후 월 결제</string>
+    <string name="gate_per_month">월</string>
+    <string name="gate_yours_to_keep">평생 소장</string>
+    <string name="gate_start_trial">%1$d일 무료 체험 시작</string>
+    <string name="gate_one_payment">한 번만 결제합니다. 갱신되지 않습니다.</string>
+    <string name="gate_then_monthly">이후 해지할 때까지 월 %1$s입니다.</string>
+    <string name="gate_renews">매월 갱신됩니다. 언제든 해지할 수 있습니다.</string>
+    <string name="gate_benefit_network">어느 네트워크에서든 Mac에 연결, 하루 제한 없음</string>
+    <string name="gate_benefit_terminal">터미널과 코딩 에이전트 실행</string>
+    <string name="gate_benefit_files">휴대전화와 Mac 사이에서 파일 이동</string>
+    <string name="gate_benefit_private">종단 간 암호화, 계정 불필요</string>
+    <string name="gate_you_are_on">%1$s을(를) 사용 중입니다.</string>
+    <string name="gate_start_using">Peering 사용 시작</string>
+    <string name="gate_questions">질문이나 제안이 있으신가요? support@getpeering.app</string>
+    <string name="gate_trial_ends_title">무료 체험이 곧 끝납니다</string>
+    <string name="gate_trial_ends_body">이틀 남았습니다. 결제를 원치 않으면 Google Play에서 해지하세요.</string>
+    <string name="gate_no_restore">이 계정에는 복원할 구입 내역이 없습니다.</string>
+    <string name="gate_contacting">Google Play에 연결하는 중…</string>
+</resources>

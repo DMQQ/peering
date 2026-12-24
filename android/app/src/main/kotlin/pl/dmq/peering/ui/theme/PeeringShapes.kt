@@ -35,3 +35,7 @@ val CompactKeyShape = RoundedCornerShape(10.dp)
 
 /** The 28 point icon tile of a file row, radius 8 as the iPhone draws it. */
 val FileTileShape = RoundedCornerShape(8.dp)
+
+/** The paywall's plan cards, and its photograph where it is a card on a tour page. */
+val PlanCardShape = RoundedCornerShape(18.dp)
+val PhotoCardShape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)

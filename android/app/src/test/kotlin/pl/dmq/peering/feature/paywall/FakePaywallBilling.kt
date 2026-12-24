@@ -30,4 +30,8 @@ class FakePaywallBilling(
     }
 
     override suspend fun hasPaidRelayAccess(): Boolean = entitled
+
+    val approved = kotlinx.coroutines.CompletableDeferred<Unit>()
+
+    override suspend fun awaitPaidRelayAccess() = approved.await()
 }

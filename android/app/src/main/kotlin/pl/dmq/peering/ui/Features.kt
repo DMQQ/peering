@@ -18,6 +18,7 @@ import pl.dmq.peering.feature.stage.CachedMacWallpapers
 import pl.dmq.peering.feature.stage.WallpaperFiles
 import pl.dmq.peering.AppGraph
 import pl.dmq.peering.background.BackgroundWiring
+import pl.dmq.peering.background.TrialReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,6 +51,9 @@ import pl.dmq.peering.ui.wiring.PreferencesFirstRunStore
 import pl.dmq.peering.ui.wiring.PreferencesSettingsStore
 import pl.dmq.peering.ui.wiring.SessionHolder
 import pl.dmq.peering.billing.PlayBilling
+import pl.dmq.peering.billing.PlanOverride
+import pl.dmq.peering.session.relay.PurchaseRequirement
+import pl.dmq.peering.ui.wiring.ConnectGate
 import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.ui.wiring.PeeringQualitySource
 import pl.dmq.peering.ui.wiring.PreferencesRelayUsageStore
@@ -111,7 +115,12 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val phoneNetwork = ConnectivityPhoneNetwork(graph.applicationContext)
     val aliases = HostAliases(PreferencesKeyValueStore(preferences, writes)) { graph.sessions.pins.hostIds().toSet() }
     val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs)
-    val billing = PlayBilling(graph.applicationContext, scope) { graph.sessions.identity.publicKey }.also { it.connect() }
+    val billing: PlayBilling = PlayBilling(graph.applicationContext, scope, { graph.sessions.identity.publicKey }) { trialDays ->
+        background.permission.onNotificationsTurnedOn()
+        TrialReminderScheduler.schedule(graph.applicationContext, trialDays)
+    }.also { it.connect() }
+    val planOverride = PlanOverride(graph.applicationContext)
+    val gate = ConnectGate { PurchaseRequirement.applies(planOverride.hasPlan ?: billing.hasPlan.value) }
     val sessionRecords = PersistedSessionRecords.load(preferences, writes)
     val relayAllowance = RelayAllowanceTracker(
         PreferencesRelayUsageStore(preferences, writes),

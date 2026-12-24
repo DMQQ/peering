@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_try_free">Try Peering free for %1$d days</string>
+    <string name="gate_unlock">Unlock Peering</string>
+    <string name="gate_detail_trial">Connect to your Mac from anywhere. Cancel any time before the trial ends and you pay nothing.</string>
+    <string name="gate_detail_choose">Choose a plan to connect to your Mac.</string>
+    <string name="gate_detail_reminder">%1$d days free. A reminder on day %2$d, if notifications are on.</string>
+    <string name="gate_first_session_title">Take it with you</string>
+    <string name="gate_first_session_detail">That was your first session. Relay is the part of Peering that reaches your Mac when this device is not on the same network.</string>
+    <string name="gate_free_then_monthly">%1$d days free, then monthly</string>
+    <string name="gate_per_month">per month</string>
+    <string name="gate_yours_to_keep">Yours to keep</string>
+    <string name="gate_start_trial">Start %1$d-day free trial</string>
+    <string name="gate_one_payment">One payment. It does not renew.</string>
+    <string name="gate_then_monthly">Then %1$s a month, until you cancel.</string>
+    <string name="gate_renews">Renews every month. Cancel any time.</string>
+    <string name="gate_benefit_network">Reach your Mac from any network, with no daily limit</string>
+    <string name="gate_benefit_terminal">Run terminals and coding agents</string>
+    <string name="gate_benefit_files">Move files between your phone and Mac</string>
+    <string name="gate_benefit_private">Encrypted end to end, no account</string>
+    <string name="gate_you_are_on">You are on %1$s.</string>
+    <string name="gate_start_using">Start using Peering</string>
+    <string name="gate_questions">Questions or suggestions? support@getpeering.app</string>
+    <string name="gate_trial_ends_title">Your free trial ends soon</string>
+    <string name="gate_trial_ends_body">Two days are left. Cancel in Google Play if you do not want to be charged.</string>
+    <string name="gate_no_restore">No purchases to restore on this account.</string>
+    <string name="gate_contacting">Contacting Google Play…</string>
+</resources>

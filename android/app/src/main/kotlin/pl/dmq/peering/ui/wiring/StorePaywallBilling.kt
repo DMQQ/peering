@@ -23,7 +23,7 @@ internal class StorePaywallBilling(
     override suspend fun products(): List<PaywallProduct> =
         when (val settled = play.state.first { it !is BillingState.Connecting }) {
             is BillingState.Ready -> settled.offers.mapNotNull { offer ->
-                planOffer(offer.productID)?.let { PaywallProduct(it, offer.productID, offer.displayPrice) }
+                planOffer(offer.productID)?.let { PaywallProduct(it, offer.productID, offer.displayPrice, offer.freeTrialDays) }
             }
             is BillingState.Unavailable -> throw PaywallUnavailable(settled.reason)
             BillingState.Connecting -> throw PaywallUnavailable(BillingUnavailable.StoreUnreachable)
@@ -46,6 +46,10 @@ internal class StorePaywallBilling(
     }
 
     override suspend fun hasPaidRelayAccess(): Boolean = play.paidRelay.value
+
+    override suspend fun awaitPaidRelayAccess() {
+        play.paidRelay.first { it }
+    }
 
     private fun planOffer(productID: String): PlanOffer? = when (productID) {
         PlayProducts.PRO_MONTHLY -> PlanOffer.MONTHLY

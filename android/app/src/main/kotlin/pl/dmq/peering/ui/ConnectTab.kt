@@ -48,6 +48,7 @@ internal fun ConnectTab(wiring: FeatureWiring) {
         resetTour = { wiring.firstRun.reset(); flow.onboarding = true },
         skipTour = { wiring.firstRun.markComplete(); flow.onboarding = false },
         disconnect = { flow.showingSession = false; wiring.holder.end() },
+        setPlan = { wiring.planOverride.hasPlan = it },
     )
     val distances = rememberMotionDistances()
     AnimatedContent(
@@ -78,12 +79,12 @@ private fun rememberConnectPresenter(wiring: FeatureWiring, scope: CoroutineScop
                 flow.showingSession = true
             },
             onPair = { hostId ->
-                flow.beginPairing(wiring, scope, wiring.startPairing(hostId), flow.hostNames[hostId])
+                wiring.startPairing(hostId)?.let { flow.beginPairing(wiring, scope, it, flow.hostNames[hostId]) }
                 flow.scanning = null
             },
             onWake = { hostId -> wiring.wakeHost(hostId) },
             onConnectAddress = { address ->
-                flow.beginPairing(wiring, scope, wiring.startPairingByAddress(PeerAddress(address.host, address.port)), null)
+                wiring.startPairingByAddress(PeerAddress(address.host, address.port))?.let { flow.beginPairing(wiring, scope, it, null) }
             },
             scope = scope,
             network = wiring.network,

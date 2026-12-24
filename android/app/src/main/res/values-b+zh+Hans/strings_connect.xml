@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_try_free">免费试用 Peering %1$d 天</string>
+    <string name="gate_unlock">解锁 Peering</string>
+    <string name="gate_detail_trial">随时随地连接你的 Mac。在试用结束前取消则无需付费。</string>
+    <string name="gate_detail_choose">选择方案即可连接你的 Mac。</string>
+    <string name="gate_detail_reminder">免费 %1$d 天。如已开启通知，将在第 %2$d 天提醒你。</string>
+    <string name="gate_first_session_title">随身携带</string>
+    <string name="gate_first_session_detail">那是你的第一次会话。中继是 Peering 在此设备与 Mac 不在同一网络时到达你的 Mac 的部分。</string>
+    <string name="gate_free_then_monthly">免费 %1$d 天，之后按月付费</string>
+    <string name="gate_per_month">每月</string>
+    <string name="gate_yours_to_keep">永久拥有</string>
+    <string name="gate_start_trial">开始 %1$d 天免费试用</string>
+    <string name="gate_one_payment">一次付款，不会续订。</string>
+    <string name="gate_then_monthly">之后每月 %1$s，直到取消。</string>
+    <string name="gate_renews">按月自动续订，可随时取消。</string>
+    <string name="gate_benefit_network">从任意网络访问你的 Mac，每日无限制</string>
+    <string name="gate_benefit_terminal">运行终端和编程智能体</string>
+    <string name="gate_benefit_files">在手机与 Mac 之间传输文件</string>
+    <string name="gate_benefit_private">端到端加密，无需账户</string>
+    <string name="gate_you_are_on">你正在使用%1$s。</string>
+    <string name="gate_start_using">开始使用 Peering</string>
+    <string name="gate_questions">有问题或建议？support@getpeering.app</string>
+    <string name="gate_trial_ends_title">免费试用即将结束</string>
+    <string name="gate_trial_ends_body">还剩两天。如不想被扣费，请在 Google Play 中取消。</string>
+    <string name="gate_no_restore">此账户没有可恢复的购买项目。</string>
+    <string name="gate_contacting">正在联系 Google Play…</string>
+</resources>

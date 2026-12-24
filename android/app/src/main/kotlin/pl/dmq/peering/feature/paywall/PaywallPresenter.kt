@@ -18,6 +18,15 @@ class PaywallPresenter(
 
     init {
         load()
+        watchForPlan()
+    }
+
+    private fun watchForPlan() {
+        scope.launch {
+            if (billing.hasPaidRelayAccess()) return@launch
+            billing.awaitPaidRelayAccess()
+            model.update { it.copy(purchase = PurchaseState.PURCHASED, entitled = true) }
+        }
     }
 
     fun load() {

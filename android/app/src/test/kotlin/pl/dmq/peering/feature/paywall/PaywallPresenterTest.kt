@@ -63,6 +63,16 @@ class PaywallPresenterTest {
     }
 
     @Test
+    fun anApprovalThatArrivesLaterUnlocks() = runTest {
+        val billing = FakePaywallBilling(purchaseOutcome = PurchaseOutcome.PENDING)
+        val presenter = presenter(billing)
+        presenter.buy()
+        billing.approved.complete(Unit)
+        assertEquals(PurchaseState.PURCHASED, presenter.ui.value.purchase)
+        assertTrue(presenter.ui.value.entitled)
+    }
+
+    @Test
     fun aCancelledOrFailedPurchaseLeavesTheOfferBuyable() = runTest {
         val cancelled = presenter(FakePaywallBilling(purchaseOutcome = PurchaseOutcome.CANCELLED))
         cancelled.buy()

@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.onboarding.DOWNLOAD_URL
 import pl.dmq.peering.feature.paywall.PaywallReason
-import pl.dmq.peering.feature.paywall.PaywallRoute
 import pl.dmq.peering.feature.settings.LegalDocument
 import pl.dmq.peering.feature.settings.LegalPageScreen
 import pl.dmq.peering.feature.settings.SettingsActions
@@ -26,9 +25,7 @@ import pl.dmq.peering.feature.settings.diagnosticsText
 import pl.dmq.peering.ui.kit.DepthTransition
 import pl.dmq.peering.ui.nav.LocalRootChrome
 import pl.dmq.peering.ui.nav.PeeringDestination
-import pl.dmq.peering.ui.wiring.StorePaywallBilling
 import pl.dmq.peering.ui.wiring.composeEmail
-import pl.dmq.peering.ui.wiring.findActivity
 import pl.dmq.peering.ui.wiring.openWebPage
 import pl.dmq.peering.ui.wiring.shareText
 import pl.dmq.peering.ui.wiring.rememberAppProtection
@@ -41,7 +38,6 @@ internal fun SettingsTab(wiring: FeatureWiring) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var legal by rememberSaveable { mutableStateOf<LegalDocument?>(null) }
-    var plans by rememberSaveable { mutableStateOf(false) }
     val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
     val presenter = remember(wiring, scope) {
         SettingsPresenter(
@@ -54,12 +50,11 @@ internal fun SettingsTab(wiring: FeatureWiring) {
             scope = scope,
         )
     }
-    val actions = rememberSettingsActions(wiring, version, onOpenLegal = { legal = it }, onSeePlans = { plans = true })
+    val actions = rememberSettingsActions(wiring, version, onOpenLegal = { legal = it }, onSeePlans = { wiring.gate.paywall.value = PaywallReason.Upgrade })
     BackHandler(enabled = legal != null) { legal = null }
-    BackHandler(enabled = legal == null && plans) { plans = false }
-    val page = legal?.let { SettingsPage.Legal(it) } ?: if (plans) SettingsPage.Plans else SettingsPage.Root
+    val page = legal?.let { SettingsPage.Legal(it) } ?: SettingsPage.Root
     DepthTransition(state = page, depth = { if (it == SettingsPage.Root) 0 else 1 }, label = "settingsPage") { shown ->
-        SettingsPageContent(shown, wiring, presenter, actions, onDismissPlans = { plans = false })
+        SettingsPageContent(shown, wiring, presenter, actions)
     }
 }
 
@@ -101,24 +96,15 @@ private fun SettingsPageContent(
     wiring: FeatureWiring,
     presenter: SettingsPresenter,
     actions: SettingsActions,
-    onDismissPlans: () -> Unit,
 ) {
     val context = LocalContext.current
     when (shown) {
         is SettingsPage.Legal -> LegalPageScreen(document = shown.document, onOpenWebPage = { context.openWebPage(it) })
-        SettingsPage.Plans -> PaywallRoute(
-            billing = remember(wiring) { StorePaywallBilling(wiring.billing) { context.findActivity() } },
-            allowance = wiring.relayAllowance.allowance,
-            reason = PaywallReason.Upgrade,
-            startsWithAllowanceNotice = false,
-            onDismiss = onDismissPlans,
-        )
         SettingsPage.Root -> SettingsRoute(presenter = presenter, invites = wiring.invites, nowSeconds = wiring.clock::unixSeconds, actions = actions)
     }
 }
 
 private sealed interface SettingsPage {
     data object Root : SettingsPage
-    data object Plans : SettingsPage
     data class Legal(val document: LegalDocument) : SettingsPage
 }

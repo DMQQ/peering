@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_try_free">Teste Peering %1$d Tage kostenlos</string>
+    <string name="gate_unlock">Peering freischalten</string>
+    <string name="gate_detail_trial">Verbinde dich von überall mit deinem Mac. Kündigst du vor Ende des Testzeitraums, zahlst du nichts.</string>
+    <string name="gate_detail_choose">Wähle einen Tarif, um dich mit deinem Mac zu verbinden.</string>
+    <string name="gate_detail_reminder">%1$d Tage kostenlos. Erinnerung an Tag %2$d, wenn Mitteilungen aktiv sind.</string>
+    <string name="gate_first_session_title">Nimm es mit</string>
+    <string name="gate_first_session_detail">Das war deine erste Sitzung. Das Relay ist der Teil von Peering, der deinen Mac erreicht, wenn dieses Gerät nicht im selben Netzwerk ist.</string>
+    <string name="gate_free_then_monthly">%1$d Tage gratis, dann monatlich</string>
+    <string name="gate_per_month">pro Monat</string>
+    <string name="gate_yours_to_keep">Gehört dir für immer</string>
+    <string name="gate_start_trial">%1$d Tage kostenlos testen</string>
+    <string name="gate_one_payment">Eine Zahlung. Keine Verlängerung.</string>
+    <string name="gate_then_monthly">Danach %1$s im Monat, bis du kündigst.</string>
+    <string name="gate_renews">Verlängert sich monatlich. Jederzeit kündbar.</string>
+    <string name="gate_benefit_network">Erreiche deinen Mac aus jedem Netzwerk, ohne Tageslimit</string>
+    <string name="gate_benefit_terminal">Terminals und Coding-Agents nutzen</string>
+    <string name="gate_benefit_files">Dateien zwischen Smartphone und Mac übertragen</string>
+    <string name="gate_benefit_private">Ende-zu-Ende-verschlüsselt, ohne Konto</string>
+    <string name="gate_you_are_on">Du nutzt %1$s.</string>
+    <string name="gate_start_using">Peering nutzen</string>
+    <string name="gate_questions">Fragen oder Vorschläge? support@getpeering.app</string>
+    <string name="gate_trial_ends_title">Dein Testzeitraum endet bald</string>
+    <string name="gate_trial_ends_body">Noch zwei Tage. Kündige in Google Play, wenn du nicht zahlen möchtest.</string>
+    <string name="gate_no_restore">Keine Käufe zum Wiederherstellen für dieses Konto.</string>
+    <string name="gate_contacting">Google Play wird kontaktiert…</string>
+</resources>

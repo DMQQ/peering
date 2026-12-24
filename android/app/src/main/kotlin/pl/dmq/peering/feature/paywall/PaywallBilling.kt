@@ -11,6 +11,7 @@ data class PaywallProduct(
     val offer: PlanOffer,
     val productID: String,
     val displayPrice: String,
+    val freeTrialDays: Int? = null,
 )
 
 enum class PurchaseOutcome {
@@ -38,4 +39,7 @@ interface PaywallBilling {
     suspend fun restore(): RestoreOutcome
 
     suspend fun hasPaidRelayAccess(): Boolean
+
+    /** Returns once a plan is active: a purchase that needed approval lands this way. */
+    suspend fun awaitPaidRelayAccess()
 }
