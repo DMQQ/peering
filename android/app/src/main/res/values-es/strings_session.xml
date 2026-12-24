@@ -80,4 +80,11 @@
     <string name="tour_keys_detail">Desde aquí se abren el teclado y el trackpad. En el trackpad, «Arrastrar» mantiene el botón pulsado y tres dedos cambian de escritorio.</string>
     <string name="tour_done">Listo</string>
     <string name="tour_count">%1$d de %2$d</string>
+    <string name="session_end_named_title">¿Cerrar %1$s?</string>
+    <string name="session_end_tab_message">La conexión con él se cierra. El ordenador no se toca y las shells que se ejecutan en él siguen en marcha.</string>
+    <string name="session_end">Cerrar</string>
+    <string name="session_keep_it">Conservarlo</string>
+    <string name="session_end_named">Cerrar %1$s</string>
+    <string name="session_another_computer">Otro ordenador</string>
+    <string name="session_computer">Ordenador</string>
 </resources>

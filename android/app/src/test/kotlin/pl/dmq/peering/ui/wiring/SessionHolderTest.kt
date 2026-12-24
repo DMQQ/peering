@@ -98,4 +98,22 @@ class SessionHolderTest {
         assertEquals(again, holder.active.value)
         holder.end()
     }
+
+    @Test
+    fun connectingToASecondComputerKeepsTheFirstOpen() = runTest {
+        val holder = holder(Opening(ports()))
+        val first = holder.connect(ConnectTarget.Lan(PeerAddress("192.0.2.1", 51515), "h1"))
+        val second = holder.connect(ConnectTarget.Lan(PeerAddress("192.0.2.2", 51515), "h2"))
+        runCurrent()
+
+        assertEquals(listOf(first, second), holder.open.value)
+        assertTrue(first.controller.state.value.phase is SessionPhase.Connecting)
+
+        holder.close(second)
+        runCurrent()
+
+        assertEquals(first, holder.active.value)
+        assertEquals(SessionPhase.Ended, second.controller.state.value.phase)
+        holder.end()
+    }
 }

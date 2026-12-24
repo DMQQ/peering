@@ -80,4 +80,11 @@
     <string name="tour_keys_detail">The keyboard and trackpad open from here. On the trackpad, Dragging holds the button down and three fingers switch desktops.</string>
     <string name="tour_done">Done</string>
     <string name="tour_count">%1$d of %2$d</string>
+    <string name="session_end_named_title">End %1$s?</string>
+    <string name="session_end_tab_message">The connection to it closes. The computer itself is left alone, and the shells running on it keep running.</string>
+    <string name="session_end">End</string>
+    <string name="session_keep_it">Keep it</string>
+    <string name="session_end_named">End %1$s</string>
+    <string name="session_another_computer">Another computer</string>
+    <string name="session_computer">Computer</string>
 </resources>

@@ -80,4 +80,11 @@
     <string name="tour_keys_detail">O teclado e o trackpad abrem por aqui. No trackpad, “Arrastar” mantém o botão pressionado e três dedos trocam de mesa.</string>
     <string name="tour_done">Concluído</string>
     <string name="tour_count">%1$d de %2$d</string>
+    <string name="session_end_named_title">Encerrar %1$s?</string>
+    <string name="session_end_tab_message">A conexão com ele é encerrada. O computador em si não é afetado, e os shells em execução nele continuam rodando.</string>
+    <string name="session_end">Encerrar</string>
+    <string name="session_keep_it">Manter</string>
+    <string name="session_end_named">Encerrar %1$s</string>
+    <string name="session_another_computer">Outro computador</string>
+    <string name="session_computer">Computador</string>
 </resources>

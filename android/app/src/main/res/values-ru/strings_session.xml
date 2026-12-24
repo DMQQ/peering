@@ -80,4 +80,11 @@
     <string name="tour_keys_detail">Отсюда открываются клавиатура и трекпад. На трекпаде «Перетаскивание» удерживает кнопку, а три пальца переключают рабочие столы.</string>
     <string name="tour_done">Готово</string>
     <string name="tour_count">%1$d из %2$d</string>
+    <string name="session_end_named_title">Завершить %1$s?</string>
+    <string name="session_end_tab_message">与它的连接将关闭。电脑本身不受影响，其上运行的 Shell 会继续运行。</string>
+    <string name="session_end">Завершить</string>
+    <string name="session_keep_it">Оставить</string>
+    <string name="session_end_named">Завершить %1$s</string>
+    <string name="session_another_computer">Другой компьютер</string>
+    <string name="session_computer">Компьютер</string>
 </resources>

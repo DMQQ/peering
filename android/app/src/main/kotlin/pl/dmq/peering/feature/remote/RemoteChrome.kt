@@ -1,5 +1,8 @@
 package pl.dmq.peering.feature.remote
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import pl.dmq.peering.ui.kit.Motion
@@ -55,11 +58,21 @@ fun RemoteChrome(
         // While an app's card is up the pill is part of what is dimmed behind it.
         val pillTap = if (card.shownApp != null) card::close else handlers.onPillTap
         val dimmed = Modifier.alpha(if (card.shownApp != null) 0.4f else 1f)
+        val tabs = LocalSessionTabs.current?.takeIf { it.tabs.size > 1 }
         AnimatedVisibility(visible = state.shown, modifier = Modifier.align(Alignment.TopCenter), enter = Motion.enter, exit = Motion.leave) {
             if (landscape) {
-                LandscapeStatus(state.status, handlers.status, state.statusExpanded, pillTap, aside = state.stickShown, modifier = dimmed)
+                Box(Modifier.fillMaxSize()) {
+                    LandscapeStatus(state.status, handlers.status, state.statusExpanded, pillTap, aside = state.stickShown, modifier = dimmed)
+                    // Sideways the strip comes with the open card only, so it does not cover the picture.
+                    if (tabs != null && state.statusExpanded) {
+                        SessionTabStrip(tabs, Modifier.align(Alignment.TopCenter).padding(top = ChromeMetrics.edgeInset).widthIn(max = 420.dp))
+                    }
+                }
             } else {
-                StatusTopBar(state.status, handlers.status, state.statusExpanded, pillTap, dimmed.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus())
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatusTopBar(state.status, handlers.status, state.statusExpanded, pillTap, dimmed.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus())
+                    tabs?.let { SessionTabStrip(it, dimmed) }
+                }
             }
         }
         AnimatedVisibility(
