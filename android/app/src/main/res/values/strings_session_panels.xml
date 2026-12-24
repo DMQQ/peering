@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">Show</string>
+    <string name="clipboard_foreign_text">Text from another app.</string>
+    <string name="clipboard_text_too_long">Text too long to send (%1$s, limit %2$s)</string>
+    <string name="clipboard_checking">Checking…</string>
+</resources>

@@ -10,6 +10,8 @@ internal sealed interface ClipboardFeedback {
 
     data class TooLarge(val bytes: Int) : ClipboardFeedback
 
+    data class TextTooLong(val bytes: Int) : ClipboardFeedback
+
     /** The send did not happen and there is nothing useful to tell the user, such as a session that just ended. */
     data object Silent : ClipboardFeedback
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">Показать</string>
+    <string name="clipboard_foreign_text">Текст из другого приложения.</string>
+    <string name="clipboard_text_too_long">Текст слишком длинный для отправки (%1$s, лимит %2$s)</string>
+    <string name="clipboard_checking">Проверка…</string>
+</resources>

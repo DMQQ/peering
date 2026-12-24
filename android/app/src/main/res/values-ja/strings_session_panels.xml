@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">表示</string>
+    <string name="clipboard_foreign_text">他のアプリからのテキスト。</string>
+    <string name="clipboard_text_too_long">テキストが長すぎて送信できません（%1$s、上限%2$s）</string>
+    <string name="clipboard_checking">確認中…</string>
+</resources>

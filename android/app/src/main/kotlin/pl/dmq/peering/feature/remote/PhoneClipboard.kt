@@ -5,33 +5,49 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import pl.dmq.peering.session.clipboard.ClipboardContent
+import pl.dmq.peering.session.clipboard.KnownPhoneText
 
-/** What the phone's clipboard holds, as far as the panel needs to say: nothing, text to send, a picture, or something else. */
+/** What the phone's clipboard holds, told from its description alone, so that nothing is read until asked. */
 sealed interface PhoneClip {
     data object Empty : PhoneClip
 
-    data class Text(val text: String) : PhoneClip
+    /** [known] is null until this app has read or written this clip; [stamp] tells clips apart. */
+    data class Text(val stamp: Long, val known: String?) : PhoneClip
 
-    /** A picture the clipboard names by [uri]; its bytes are read only when the user sends it. */
-    data class Image(val uri: Uri) : PhoneClip
+    data class Image(val stamp: Long) : PhoneClip
 
     data object Other : PhoneClip
 }
 
-internal fun ClipboardManager.currentClip(context: Context): PhoneClip {
-    val clip = primaryClip?.takeIf { it.itemCount > 0 } ?: return PhoneClip.Empty
-    val item = clip.getItemAt(0)
-    val uri = item.uri
-    if (uri != null && clip.description.hasMimeType("image/*")) return PhoneClip.Image(uri)
-    val text = item.coerceToText(context)?.toString().orEmpty()
+private val knownPhoneText = KnownPhoneText()
+
+internal fun ClipboardManager.describeClip(): PhoneClip {
+    val description = primaryClipDescription ?: return PhoneClip.Empty
     return when {
-        text.isNotEmpty() -> PhoneClip.Text(text)
+        description.hasMimeType("image/*") -> PhoneClip.Image(description.timestamp)
+        description.hasMimeType("text/*") -> PhoneClip.Text(description.timestamp, knownPhoneText.textFor(description.timestamp))
         else -> PhoneClip.Other
     }
 }
 
+/** Reads the clip, which shows the system's notice, so only on a tap. Null when it holds no text. */
+internal fun ClipboardManager.readText(context: Context): String? {
+    val text = primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+    if (text.isNullOrEmpty()) return null
+    rememberText(text)
+    return text
+}
+
+/** The picture a clipboard URI names; its bytes are read only when the user sends it. */
+internal fun ClipboardManager.imageUri(): Uri? = primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+
 internal fun ClipboardManager.copyText(label: String, text: String) {
     setPrimaryClip(ClipData.newPlainText(label, text))
+    rememberText(text)
+}
+
+private fun ClipboardManager.rememberText(text: String) {
+    primaryClipDescription?.let { knownPhoneText.remember(it.timestamp, text) }
 }
 
 internal fun ClipboardManager.copyImage(context: Context, label: String, uri: Uri) {

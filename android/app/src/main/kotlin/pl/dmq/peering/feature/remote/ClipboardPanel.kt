@@ -2,8 +2,6 @@ package pl.dmq.peering.feature.remote
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,8 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import pl.dmq.peering.R
@@ -37,7 +38,6 @@ import pl.dmq.peering.ui.kit.rowSurface
 import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
-import pl.dmq.peering.wire.MAX_CLIPBOARD_IMAGE_BYTES
 
 /** What the Clipboard panel asks of the session. */
 class ClipboardActions(
@@ -62,26 +62,38 @@ private enum class Side { PHONE, COMPUTER }
 @Composable
 fun ClipboardPanel(actions: ClipboardActions, modifier: Modifier = Modifier) {
     var showingHistory by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { actions.onRequestHost() }
+    // What was last sent is what the computer holds now, until it answers again.
+    var sent by remember { mutableStateOf<ClipboardContent?>(null) }
+    LaunchedEffect(actions.host) { sent = null }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { actions.onRequestHost() }
     if (showingHistory) {
-        ClipboardHistoryList(actions, onBack = { showingHistory = false }, modifier)
+        ClipboardHistoryList(actions, onSent = { sent = it }, onBack = { showingHistory = false }, modifier)
     } else {
-        ClipboardOverview(actions, onHistory = { showingHistory = true }, modifier)
+        ClipboardOverview(actions, sent ?: actions.host, onSent = { sent = it }, onHistory = { showingHistory = true }, modifier)
     }
 }
 
 @Composable
-private fun ClipboardOverview(actions: ClipboardActions, onHistory: () -> Unit, modifier: Modifier) {
+private fun ClipboardOverview(
+    actions: ClipboardActions,
+    host: ClipboardContent?,
+    onSent: (ClipboardContent) -> Unit,
+    onHistory: () -> Unit,
+    modifier: Modifier,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val manager = remember(context) { context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager }
-    var phone by remember { mutableStateOf(manager.currentClip(context)) }
+    var phone by remember { mutableStateOf(manager.describeClip()) }
     var confirmed by remember { mutableStateOf<Side?>(null) }
     var feedback by remember { mutableStateOf<ClipboardFeedback>(ClipboardFeedback.Silent) }
     OnPrimaryClipChanged(manager) {
-        phone = manager.currentClip(context)
+        phone = manager.describeClip()
         feedback = ClipboardFeedback.Silent
     }
+    // The clipboard is readable only with window focus, and may have changed while the app was away.
+    val focused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(focused) { if (focused) phone = manager.describeClip() }
     LaunchedEffect(confirmed) {
         if (confirmed != null) {
             delay(CONFIRM_MILLIS)
@@ -90,17 +102,23 @@ private fun ClipboardOverview(actions: ClipboardActions, onHistory: () -> Unit, 
     }
     Column(modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PhoneClipboardRow(
-            actions, phone, feedback,
+            actions, manager, phone, feedback,
+            onShow = {
+                manager.readText(context)
+                phone = manager.describeClip()
+            },
+            onSent = onSent,
             confirmed = confirmed == Side.PHONE,
             onFeedback = { feedback = it },
             onConfirmed = { confirmed = Side.PHONE },
         )
         ComputerClipboardRow(
-            actions.host,
+            host,
+            checking = host == null && actions.ready,
             confirmed = confirmed == Side.COMPUTER,
             onCopy = {
                 scope.launch {
-                    manager.copyContent(context, context.getString(R.string.clipboard_computer), actions.host)
+                    manager.copyContent(context, context.getString(R.string.clipboard_computer), host)
                     confirmed = Side.COMPUTER
                 }
             },
@@ -119,59 +137,13 @@ private fun OnPrimaryClipChanged(manager: ClipboardManager, onChanged: () -> Uni
 }
 
 @Composable
-private fun PhoneClipboardRow(
-    actions: ClipboardActions,
-    phone: PhoneClip,
-    feedback: ClipboardFeedback,
-    confirmed: Boolean,
-    onFeedback: (ClipboardFeedback) -> Unit,
-    onConfirmed: () -> Unit,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    fun sendPhoneImage(uri: Uri, paste: Boolean) {
-        scope.launch {
-            val result = when (val read = ClipboardImages.readPng(context, uri)) {
-                is ImageRead.Png -> actions.onSendImage(read.bytes, paste).feedback()
-                is ImageRead.TooLarge -> ClipboardFeedback.TooLarge(read.bytes)
-                ImageRead.Unreadable -> ClipboardFeedback.Silent
-            }
-            onFeedback(result)
-            if (result == ClipboardFeedback.Confirmed) onConfirmed()
-        }
-    }
-    val text = (phone as? PhoneClip.Text)?.text
-    val pictureUri = (phone as? PhoneClip.Image)?.uri
-    val canSend = actions.ready && (text != null || pictureUri != null)
-    fun send(paste: Boolean, sendText: (String) -> Unit) {
-        if (pictureUri != null) {
-            sendPhoneImage(pictureUri, paste)
-        } else {
-            sendText(text.orEmpty())
-            onConfirmed()
-        }
-    }
-    ClipboardRow(
-        icon = SessionIcons.phone,
-        title = stringResource(R.string.clipboard_phone),
-        detail = phoneDetail(phone, feedback),
-        empty = phone == PhoneClip.Empty,
-        confirmed = confirmed,
-    ) {
-        ClipAction(stringResource(R.string.clipboard_send), enabled = canSend) { send(paste = false, actions.onSend) }
-        ClipAction(stringResource(R.string.clipboard_paste_on_computer), prominent = true, enabled = canSend) {
-            send(paste = true, actions.onPasteOnComputer)
-        }
-    }
-}
-
-@Composable
-private fun ComputerClipboardRow(host: ClipboardContent?, confirmed: Boolean, onCopy: () -> Unit) {
+private fun ComputerClipboardRow(host: ClipboardContent?, checking: Boolean, confirmed: Boolean, onCopy: () -> Unit) {
     val hasHostContent = host is ClipboardContent.Image || (host is ClipboardContent.Text && host.text.isNotEmpty())
     ClipboardRow(
         icon = AppIcons.computer,
         title = stringResource(R.string.clipboard_computer),
         detail = when {
+            checking -> stringResource(R.string.clipboard_checking)
             host == null -> stringResource(R.string.clipboard_not_checked)
             host is ClipboardContent.Image -> stringResource(R.string.clipboard_image)
             host is ClipboardContent.Text && hasHostContent -> host.text
@@ -181,24 +153,6 @@ private fun ComputerClipboardRow(host: ClipboardContent?, confirmed: Boolean, on
         confirmed = confirmed,
     ) {
         ClipAction(stringResource(R.string.clipboard_copy_to_phone), enabled = hasHostContent, onClick = onCopy)
-    }
-}
-
-@Composable
-private fun phoneDetail(phone: PhoneClip, feedback: ClipboardFeedback): String {
-    val context = LocalContext.current
-    return when {
-        feedback is ClipboardFeedback.TooLarge -> stringResource(
-            R.string.clipboard_image_too_large,
-            Formatter.formatShortFileSize(context, feedback.bytes.toLong()),
-            Formatter.formatShortFileSize(context, MAX_CLIPBOARD_IMAGE_BYTES.toLong()),
-        )
-        feedback is ClipboardFeedback.Unsupported -> stringResource(R.string.clipboard_image_unsupported)
-        phone == PhoneClip.Empty -> stringResource(R.string.clipboard_nothing_copied)
-        phone == PhoneClip.Other -> stringResource(R.string.clipboard_other_copied)
-        phone is PhoneClip.Image -> stringResource(R.string.clipboard_image_copied)
-        phone is PhoneClip.Text -> phone.text
-        else -> stringResource(R.string.clipboard_nothing_copied)
     }
 }
 

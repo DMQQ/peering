@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">显示</string>
+    <string name="clipboard_foreign_text">来自其他 App 的文本。</string>
+    <string name="clipboard_text_too_long">文本太长，无法发送（%1$s，上限 %2$s）</string>
+    <string name="clipboard_checking">正在检查…</string>
+</resources>

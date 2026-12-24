@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">보기</string>
+    <string name="clipboard_foreign_text">다른 앱의 텍스트입니다.</string>
+    <string name="clipboard_text_too_long">텍스트가 너무 길어 보낼 수 없습니다(%1$s, 제한 %2$s)</string>
+    <string name="clipboard_checking">확인 중…</string>
+</resources>
