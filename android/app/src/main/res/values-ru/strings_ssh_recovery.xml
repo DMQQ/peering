@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ssh_recovery_ended">Эта оболочка завершилась</string>
     <string name="ssh_recovery_name_not_found">Сервер не найден</string>
     <string name="ssh_recovery_refused">На этом порту ничего не слушает</string>
     <string name="ssh_recovery_unreachable">Сервер недоступен</string>

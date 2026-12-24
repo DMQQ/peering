@@ -56,7 +56,8 @@ internal fun TerminalHost(active: ActiveSession, guideStore: KeyValueStore, fold
     val ready = phase.phase as? SessionPhase.Ready
     val browser = active.controller.files
     val scope = rememberCoroutineScope()
-    val folders = browser?.let { rememberFileBrowsing(active, it) }
+    val files = browser?.let { rememberFileBrowsing(active, it) }
+    val folders = files
         ?.let { port -> remember(port) { FolderPickerPresenter(port, scope) } }
     val recents = remember(folderRecents, active.target.hostId) {
         FolderRecents(folderRecents, active.target.hostId.orEmpty() + TERMINAL_RECENTS_SUFFIX)
@@ -66,6 +67,7 @@ internal fun TerminalHost(active: ActiveSession, guideStore: KeyValueStore, fold
         connected = ready != null,
         computerName = ready?.hostName.orEmpty(),
         onFiles = onFiles,
+        files = files,
         folders = folders,
         recents = recents,
     )

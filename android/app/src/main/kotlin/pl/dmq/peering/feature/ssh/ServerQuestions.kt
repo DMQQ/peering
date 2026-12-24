@@ -43,11 +43,7 @@ private fun rememberDeviceUnlock(servers: SshServers, host: SshHost): () -> Unit
     val title = stringResource(R.string.ssh_unlock_reason, host.displayName)
     return {
         val activity = context.findActivity() as? FragmentActivity
-        if (activity == null || !DeviceUnlock.isAvailable(context)) {
-            // A phone with no screen lock has nothing to ask, and refusing would lock the owner out of their own server.
-            // A passcode lock is not given this way round: its pad is still there.
-            if (host.lock == SshHostLock.BIOMETRICS) servers.unlockedByDevice(host)
-        } else {
+        if (activity != null && DeviceUnlock.isAvailable(context)) {
             DeviceUnlock.prompt(activity, title) { unlocked -> if (unlocked) servers.unlockedByDevice(host) }
         }
     }

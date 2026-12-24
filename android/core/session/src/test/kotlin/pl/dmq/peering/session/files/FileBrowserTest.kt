@@ -67,6 +67,18 @@ class FileBrowserTest {
     }
 
     @Test
+    fun retryingARefusedListingOpensTheScopeAgain() {
+        browser.open()
+        browser.onEvent(TerminalEvent.BrowseFailure(scope, "/Users/me", "refused"))
+        outbox.clear()
+        browser.list("/Users/me")
+        assertEquals(
+            listOf(TerminalRequest.StartBrowser(scope), TerminalRequest.ListDirectory(scope, "/Users/me")),
+            outbox.toList(),
+        )
+    }
+
+    @Test
     fun opensTheScopeThenListsTheHomeFolder() {
         serve()
         browser.open()

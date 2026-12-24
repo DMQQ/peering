@@ -3,6 +3,7 @@ package pl.dmq.peering.ui.kit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +30,7 @@ fun TabScreen(
     detail: String?,
     modifier: Modifier = Modifier,
     bottomClearance: Dp = 36.dp,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ReadableWidth(modifier, max = 640.dp) {
@@ -39,9 +42,12 @@ fun TabScreen(
                 .padding(top = 16.dp, bottom = bottomClearance),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Column(Modifier.fillMaxWidth().semantics { heading() }, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(title, style = PeeringText.display(size = 34f, tracking = -1.2f), color = PeeringColors.ink)
-                if (detail != null) Text(detail, style = PeeringText.subheadline, color = PeeringColors.muted)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(title, style = PeeringText.display(size = 34f, tracking = -1.2f), color = PeeringColors.ink)
+                    if (detail != null) Text(detail, style = PeeringText.subheadline, color = PeeringColors.muted)
+                }
+                action?.invoke()
             }
             content()
         }

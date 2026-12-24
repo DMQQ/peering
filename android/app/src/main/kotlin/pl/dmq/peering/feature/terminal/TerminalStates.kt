@@ -18,6 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
+import pl.dmq.peering.ui.theme.PeeringText
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +33,6 @@ import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.loadingFade
-import pl.dmq.peering.ui.kit.QuietButton
 import pl.dmq.peering.ui.theme.PeeringColors
 
 
@@ -46,19 +48,6 @@ fun TerminalLoading(waitingForConnection: Boolean, modifier: Modifier = Modifier
                 color = PeeringColors.muted,
             )
         }
-    }
-}
-
-/** The list came back empty inside a shell page: the same block as the list page, with its own way to start one. */
-@Composable
-fun TerminalEmpty(onNew: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterVertically),
-    ) {
-        TerminalEmptyBlock()
-        QuietButton(onClick = onNew) { Text(stringResource(R.string.terminal_new)) }
     }
 }
 
@@ -100,18 +89,43 @@ private fun EmptyWindow() {
     }
 }
 
-/** A prompt and its caret, shown after a short wait, so a shell still starting cannot be mistaken for a dead one. */
+/** A prompt, its caret and what is being waited for, so a shell still starting cannot be mistaken for a dead one. */
 @Composable
-fun TerminalStarting(modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.terminal_starting)
-    Box(modifier.fillMaxSize().loadingFade().semantics(mergeDescendants = true) { contentDescription = label }, contentAlignment = Alignment.Center) {
+fun TerminalStarting(title: String, modifier: Modifier = Modifier) {
+    val tick by produceState(0) {
+        while (true) {
+            delay(TICK_MS)
+            value += 1
+        }
+    }
+    val caretLit = tick * TICK_MS % CARET_PERIOD_MS < CARET_LIT_MS
+    Box(modifier.fillMaxSize().semantics(mergeDescendants = true) { contentDescription = title }, contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("❯", color = PeeringColors.accent, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
-                Box(Modifier.size(width = 9.dp, height = 16.dp).background(Color.White))
+                Box(Modifier.size(width = 9.dp, height = 16.dp).background(if (caretLit) Color.White else Color.Transparent))
             }
-            Text("$label...", color = PeeringColors.muted, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+            val dots = tick * TICK_MS / DOT_MS % 3 + 1
+            Text(title + ".".repeat(dots.toInt()), color = PeeringColors.muted, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
         }
+    }
+}
+
+private const val TICK_MS = 100L
+private const val CARET_PERIOD_MS = 1_000L
+private const val CARET_LIT_MS = 620L
+private const val DOT_MS = 400L
+
+/** The shell this screen was showing is gone and there is no other. */
+@Composable
+fun TerminalEnded(modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxSize().padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+    ) {
+        Text(stringResource(R.string.terminal_ended_title), style = PeeringText.subheadlineMedium, color = PeeringColors.ink)
+        Text(stringResource(R.string.terminal_ended_body), style = PeeringText.footnote, color = PeeringColors.muted, textAlign = TextAlign.Center)
     }
 }
 

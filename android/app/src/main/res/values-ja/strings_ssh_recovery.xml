@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ssh_recovery_ended">このシェルは終了しました</string>
     <string name="ssh_recovery_name_not_found">サーバが見つかりません</string>
     <string name="ssh_recovery_refused">そのポートで待ち受けているものがありません</string>
     <string name="ssh_recovery_unreachable">サーバに到達できません</string>

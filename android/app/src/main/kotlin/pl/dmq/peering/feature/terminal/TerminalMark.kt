@@ -31,9 +31,3 @@ fun rememberHasPrinted(sessions: TerminalSessions, id: String): State<Boolean> {
     val frame = sessions.frames(id).collectAsState()
     return remember(frame) { derivedStateOf { frame.value.hasPrinted() } }
 }
-
-/** The history with [command] first, without a repeat of it, cut to [limit] lines. A blank command changes nothing. */
-fun List<String>.withCommand(command: String, limit: Int = 20): List<String> {
-    val line = command.trim()
-    return if (line.isEmpty()) this else (listOf(line) + filterNot { it == line }).take(limit)
-}

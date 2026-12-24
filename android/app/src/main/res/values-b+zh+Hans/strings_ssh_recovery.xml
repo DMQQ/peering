@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ssh_recovery_ended">这个 shell 已结束</string>
     <string name="ssh_recovery_name_not_found">找不到服务器</string>
     <string name="ssh_recovery_refused">这个端口上没有程序在监听</string>
     <string name="ssh_recovery_unreachable">无法访问服务器</string>

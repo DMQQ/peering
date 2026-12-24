@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.FolderRecents
 import pl.dmq.peering.feature.agents.HubGuidePresenter
+import pl.dmq.peering.feature.files.FileBrowsingPort
 import pl.dmq.peering.feature.files.FolderPickerPresenter
 import pl.dmq.peering.feature.remote.HubTab
 import pl.dmq.peering.feature.remote.ReportHubPage
@@ -35,6 +36,7 @@ fun TerminalPage(
     connected: Boolean,
     computerName: String,
     onFiles: (() -> Unit)?,
+    files: FileBrowsingPort?,
     folders: FolderPickerPresenter?,
     recents: FolderRecents,
     modifier: Modifier = Modifier,
@@ -70,9 +72,8 @@ fun TerminalPage(
                 preferences = preferences,
                 connected = connected,
                 onBack = presenter::back,
-                hosted = twoPane,
-                canCreate = false,
                 onEnded = presenter::back,
+                files = files,
             )
         }
     }

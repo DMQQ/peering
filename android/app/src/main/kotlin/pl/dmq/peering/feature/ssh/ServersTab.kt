@@ -32,25 +32,31 @@ internal fun ServersTab(hub: SshHub) {
     val live by servers.live.collectAsState()
     val selected by servers.selected.collectAsState()
     var overlay by remember { mutableStateOf<Overlay?>(null) }
+    var ending by remember { mutableStateOf<LiveServer?>(null) }
     val open = live.firstOrNull { it.id == selected }
 
     if (open != null) {
         SshSessionScreen(
             server = open,
+            open = live,
             hub = hub,
             method = servers.storedCredential(open.host).methodOrPassword(),
-            onBack = { servers.select(null) },
-            onEnd = { servers.close(open.id) },
-            onReconnect = { reconnect(hub, open) },
-            onRecover = { recovery -> recover(hub, open, recovery) { overlay = Overlay.Editing(it) } },
+            onBack = servers::leave,
+            onRecover = { recovery ->
+                if (recovery == SshRecovery.EDIT) overlay = Overlay.Editing(open.host) else servers.recover(open.id, recovery)
+            },
         )
     } else {
+        val previews by servers.previews.collectAsState()
         ServersScreen(
             hosts = hosts,
-            live = live,
+            shells = shellsStillOpen(live),
+            previews = previews,
             facts = { host -> ServerFacts(servers.hasStoredCredential(host), servers.isKeyKnown(host), servers.storedCredential(host) is SshCredential.Key) },
             actions = ServerRowActions(
                 open = servers::requestOpen,
+                openAnother = servers::openAnother,
+                end = { ending = it },
                 edit = { overlay = Overlay.Editing(it) },
                 showPublicKey = { overlay = Overlay.PublicKey(it) },
                 forgetSignIn = { overlay = Overlay.ForgettingSignIn(it) },
@@ -58,35 +64,13 @@ internal fun ServersTab(hub: SshHub) {
                 delete = { overlay = Overlay.Deleting(it) },
             ),
             onAdd = { overlay = Overlay.Adding },
-            onOpenLive = { servers.select(it.id) },
-            onEnd = { servers.close(it.id) },
         )
+        ending?.let { shell ->
+            EndShellDialog(shell, onEnd = { servers.close(shell.id); ending = null }, onKeep = { ending = null })
+        }
     }
     ServerOverlays(hub, overlay) { overlay = null }
     ServerQuestions(hub)
-}
-
-/** What the recovery panel of a failed connection asked for. Editing happens on the list, so the failed connection is closed first. */
-private fun recover(hub: SshHub, server: LiveServer, recovery: SshRecovery, edit: (SshHost) -> Unit) {
-    val host = hub.servers.hosts.value.firstOrNull { it.id == server.id } ?: server.host
-    when (recovery) {
-        SshRecovery.RETRY -> reconnect(hub, server)
-        SshRecovery.ASK_PASSWORD -> hub.servers.askPassword(host)
-        SshRecovery.FORGET_KEY -> {
-            hub.servers.forgetKey(host)
-            reconnect(hub, server)
-        }
-        SshRecovery.EDIT -> {
-            hub.servers.close(server.id)
-            edit(host)
-        }
-    }
-}
-
-private fun reconnect(hub: SshHub, server: LiveServer) {
-    val host = hub.servers.hosts.value.firstOrNull { it.id == server.id } ?: server.host
-    hub.servers.close(server.id)
-    hub.servers.requestOpen(host)
 }
 
 @Composable
@@ -123,5 +107,5 @@ private fun ServerOverlays(hub: SshHub, overlay: Overlay?, dismiss: () -> Unit) 
 private fun save(hub: SshHub, result: EditorResult) {
     hub.servers.save(result.host, result.passcode)
     if (result.forgetCredential) hub.servers.forgetCredential(result.host)
-    hub.servers.apply(result.credential, result.host, remember = true)
+    hub.servers.apply(result.credential, result.host, result.rememberPassword)
 }

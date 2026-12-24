@@ -2,7 +2,7 @@ package pl.dmq.peering.feature.terminal
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -10,11 +10,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.provider.Settings
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.toSize
+import kotlinx.coroutines.delay
+import pl.dmq.peering.session.terminal.LogScroll
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -40,19 +49,25 @@ private fun styleFor(fontSize: Int) =
 private const val DIM_ALPHA = 0.6f
 private const val WIDTH_SAMPLE = 20
 private const val TEXT_CACHE = 512
+private const val BLINK_MS = 550L
+private const val CURSOR_ALPHA = 0.65f
+private val BOTTOM_SLACK = 24.dp
 
 /**
- * Draws a screen in monospaced text, 12 dp in from every edge like the iPhone's log. The frame is read only while
- * drawing, so output redraws this canvas and recomposes nothing. It reports the grid that fits so the shell can be
- * told, shows the tail of the screen when there is more than fits, and scrolls back through history on a vertical
- * drag. A tap is for the caller, which usually raises the keyboard.
+ * Draws a screen in monospaced text, 12 dp in from every edge like the iPhone's log, lines unwrapped. The frame is read
+ * only while drawing, so output redraws this canvas and recomposes nothing. It reports the grid that fits so the shell
+ * can be told, follows the bottom unless scrolled up, and blinks the cursor while [showsCursor]. A tap and a downward
+ * drag are for the caller, which raises and puts away the keyboard.
  */
 @Composable
 fun TerminalCanvas(
     frames: StateFlow<ScreenSnapshot>,
-    onGrid: (columns: Int, rows: Int) -> Unit,
-    onTap: () -> Unit,
+    typing: Boolean,
+    showsCursor: Boolean,
     modifier: Modifier = Modifier,
+    onGrid: ((columns: Int, rows: Int) -> Unit)? = null,
+    onTap: (() -> Unit)? = null,
+    onPullDown: (() -> Unit)? = null,
     fontSize: Int = TerminalTextSize.REGULAR.points,
 ) {
     val frame = frames.collectAsState()
@@ -63,52 +78,100 @@ fun TerminalCanvas(
         Size(measured.width / WIDTH_SAMPLE.toFloat(), measured.height.toFloat())
     }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val back = remember { mutableIntStateOf(0) }
-    var dragged by remember { mutableFloatStateOf(0f) }
+    val scroll = remember(frames) { LogViewport() }
     val columns = (size.width / cell.width).toInt()
     val rows = (size.height / cell.height).toInt()
+    val lit = rememberCursorBlink()
+    val isTyping by rememberUpdatedState(typing)
+    val slack = with(LocalDensity.current) { BOTTOM_SLACK.toPx() }
 
     LaunchedEffect(columns, rows) {
-        if (columns > 0 && rows > 0) onGrid(columns, rows)
+        if (columns > 0 && rows > 0) onGrid?.invoke(columns, rows)
     }
+    LaunchedEffect(frames, cell) {
+        var lines = frames.value.lines.size
+        frames.collect {
+            scroll.fromBottom = LogScroll.follow(scroll.fromBottom, (it.lines.size - lines) * cell.height, slack, isTyping)
+            lines = it.lines.size
+        }
+    }
+    LaunchedEffect(typing) { if (typing) scroll.fromBottom = 0f }
 
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(cell, rows) {
-                detectVerticalDragGestures { _, amount ->
-                    dragged += amount
-                    val lines = (dragged / cell.height).toInt()
-                    if (lines != 0) {
-                        dragged -= lines * cell.height
-                        val limit = (frame.value.lines.size - rows).coerceAtLeast(0)
-                        back.intValue = (back.intValue + lines).coerceIn(0, limit)
-                    }
-                }
-            }
-            .pointerInput(onTap) { detectTapGestures(onTap = { onTap() }) }
+            .logGestures(cell, onTap, onPullDown) { amount, view -> scroll.drag(amount, frame.value, cell, view) }
             .padding(12.dp)
-            .onSizeChanged { size = it },
+            .onSizeChanged { size = it }
+            .clipToBounds(),
     ) {
-        drawScreen(frame.value, measurer, cell, cellStyle, rows, back.intValue)
+        val snapshot = frame.value
+        val top = scroll.top(snapshot, cell, this.size)
+        drawScreen(snapshot, measurer, cell, cellStyle, Offset(-scroll.fromLeft, top))
+        if (showsCursor && snapshot.cursorVisible && lit.value) {
+            val at = Offset(snapshot.cursorColumn * cell.width - scroll.fromLeft, top + snapshot.cursorLine * cell.height)
+            drawRect(PeeringColors.ink.copy(alpha = CURSOR_ALPHA), topLeft = at, size = cell)
+        }
     }
 }
 
-private fun DrawScope.drawScreen(
-    snapshot: ScreenSnapshot,
-    measurer: TextMeasurer,
+/** Drags scroll, and a downward one also puts the keyboard away. */
+@Composable
+private fun Modifier.logGestures(
     cell: Size,
-    cellStyle: TextStyle,
-    rows: Int,
-    requestedBack: Int,
-) {
-    val total = snapshot.lines.size
-    val back = requestedBack.coerceAtMost((total - rows).coerceAtLeast(0))
-    val end = total - back
-    val first = (end - rows).coerceAtLeast(0)
-    for (index in first until end) {
-        val y = (index - first) * cell.height
-        var x = 0f
+    onTap: (() -> Unit)?,
+    onPullDown: (() -> Unit)?,
+    onDrag: (amount: Offset, view: Size) -> Unit,
+): Modifier {
+    val pull by rememberUpdatedState(onPullDown)
+    val tap by rememberUpdatedState(onTap)
+    return pointerInput(cell) {
+        detectDragGestures { _, amount ->
+            if (amount.y > 0) pull?.invoke()
+            onDrag(amount, size.toSize())
+        }
+    }.pointerInput(cell) { detectTapGestures(onTap = { tap?.invoke() }) }
+}
+
+/** Where the log is scrolled to, up from its last line and in from its left edge. */
+private class LogViewport {
+    var fromBottom by mutableFloatStateOf(0f)
+    var fromLeft by mutableFloatStateOf(0f)
+
+    /** The y of the first line. A log shorter than the view starts at its top. */
+    fun top(snapshot: ScreenSnapshot, cell: Size, view: Size): Float {
+        val over = (snapshot.lines.size * cell.height - view.height).coerceAtLeast(0f)
+        return fromBottom.coerceAtMost(over) - over
+    }
+
+    fun drag(amount: Offset, snapshot: ScreenSnapshot, cell: Size, view: Size) {
+        val over = (snapshot.lines.size * cell.height - view.height).coerceAtLeast(0f)
+        fromBottom = (fromBottom + amount.y).coerceIn(0f, over)
+        val widest = snapshot.lines.maxOfOrNull { line -> line.runs.sumOf { it.text.codePointCount(0, it.text.length) } } ?: 0
+        fromLeft = (fromLeft - amount.x).coerceIn(0f, (widest * cell.width - view.width).coerceAtLeast(0f))
+    }
+}
+
+/** True while the blinking cursor is lit; steady where animations are turned off. */
+@Composable
+private fun rememberCursorBlink(): State<Boolean> {
+    val context = LocalContext.current
+    val still = remember(context) { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    return produceState(true, still) {
+        value = true
+        while (!still) {
+            delay(BLINK_MS)
+            value = !value
+        }
+    }
+}
+
+private fun DrawScope.drawScreen(snapshot: ScreenSnapshot, measurer: TextMeasurer, cell: Size, cellStyle: TextStyle, origin: Offset) {
+    val first = (-origin.y / cell.height).toInt().coerceAtLeast(0)
+    val last = minOf(snapshot.lines.size, first + (size.height / cell.height).toInt() + 2)
+    for (index in first until last) {
+        val y = origin.y + index * cell.height
+        var x = origin.x
         for (run in snapshot.lines[index].runs) {
             val width = run.text.codePointCount(0, run.text.length) * cell.width
             drawRun(run, measurer, cellStyle, Offset(x, y), Size(width, cell.height))

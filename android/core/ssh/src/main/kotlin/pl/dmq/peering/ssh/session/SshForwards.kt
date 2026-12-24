@@ -17,25 +17,40 @@ sealed interface ForwardStatus {
     data class Failed(val reason: String) : ForwardStatus
 }
 
-/** The tunnels of one session and whether each is up. Intent (which are enabled) lives on the saved server. */
+/**
+ * The tunnels of one server and whether each is up. Shared by its shells: one connection carries them, and they move
+ * to another shell's when that one ends. Intent (which are enabled) lives on the saved server.
+ */
 class SshForwards {
-    private val handles = HashMap<String, SshForwardHandle>()
+    private class Running(val forward: SshPortForward, val handle: SshForwardHandle)
+
+    private val running = LinkedHashMap<String, Running>()
+    private val links = ArrayList<SshConnection>()
     private val mutableStatus = MutableStateFlow<Map<String, ForwardStatus>>(emptyMap())
-    private var connection: SshConnection? = null
 
     val status: StateFlow<Map<String, ForwardStatus>> = mutableStatus.asStateFlow()
 
     @Synchronized
     fun attach(link: SshConnection) {
-        connection = link
+        links += link
+    }
+
+    @Synchronized
+    fun detach(link: SshConnection) {
+        val carried = links.firstOrNull() === link
+        links.remove(link)
+        if (!carried) return
+        val moved = running.values.map { it.forward }
+        closeAll()
+        if (links.isNotEmpty()) moved.forEach(::start)
     }
 
     @Synchronized
     fun start(forward: SshPortForward) {
-        val link = connection ?: return
-        if (forward.id in handles) return
+        val link = links.firstOrNull() ?: return
+        if (forward.id in running) return
         try {
-            handles[forward.id] = link.forward(forward.localPort, forward.remoteHost, forward.remotePort)
+            running[forward.id] = Running(forward, link.forward(forward.localPort, forward.remoteHost, forward.remotePort))
             mutableStatus.update { it + (forward.id to ForwardStatus.Running) }
         } catch (failure: Exception) {
             val reason = failure.message ?: "The tunnel could not be opened."
@@ -45,15 +60,13 @@ class SshForwards {
 
     @Synchronized
     fun stop(id: String) {
-        handles.remove(id)?.runCatching { close() }
+        running.remove(id)?.handle?.runCatching { close() }
         mutableStatus.update { it + (id to ForwardStatus.Stopped) }
     }
 
-    @Synchronized
-    fun stopAll() {
-        handles.values.forEach { it.runCatching { close() } }
-        handles.clear()
-        connection = null
+    private fun closeAll() {
+        running.values.forEach { it.handle.runCatching { close() } }
+        running.clear()
         mutableStatus.update { current -> current.mapValues { ForwardStatus.Stopped } }
     }
 }

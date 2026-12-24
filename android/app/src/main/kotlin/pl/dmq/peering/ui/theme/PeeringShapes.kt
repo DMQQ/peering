@@ -35,3 +35,9 @@ val CompactKeyShape = RoundedCornerShape(10.dp)
 
 /** The 28 point icon tile of a file row, radius 8 as the iPhone draws it. */
 val FileTileShape = RoundedCornerShape(8.dp)
+
+/** The strip of open shells: the track and the selected tab on it. */
+val TrackShape = RoundedCornerShape(11.dp)
+
+/** The terminal dock with a panel pulled out of it: its bottom stays as round as the shut dock. */
+val DockPanelShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 35.dp, bottomEnd = 35.dp)

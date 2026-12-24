@@ -25,6 +25,7 @@ data class ScreenSnapshot(
     val columns: Int,
     val rows: Int,
     val alternateScreen: Boolean,
+    val cursorVisible: Boolean = true,
 ) {
     companion object {
         val EMPTY = ScreenSnapshot(emptyList(), 0, 0, 80, 24, false)

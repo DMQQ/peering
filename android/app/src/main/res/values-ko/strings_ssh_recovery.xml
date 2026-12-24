@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ssh_recovery_ended">이 셸은 종료되었습니다</string>
     <string name="ssh_recovery_name_not_found">서버를 찾을 수 없음</string>
     <string name="ssh_recovery_refused">그 포트에서 대기 중인 것이 없음</string>
     <string name="ssh_recovery_unreachable">서버에 연결할 수 없음</string>

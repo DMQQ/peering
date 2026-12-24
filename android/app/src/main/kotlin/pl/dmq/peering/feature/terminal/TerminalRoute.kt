@@ -1,14 +1,10 @@
 package pl.dmq.peering.feature.terminal
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -20,14 +16,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import kotlinx.coroutines.launch
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.files.FileBrowsingPort
 import pl.dmq.peering.session.terminal.TerminalSessions
 import pl.dmq.peering.session.terminal.TerminalTab
 import pl.dmq.peering.ui.theme.PeeringColors
@@ -36,9 +32,9 @@ import pl.dmq.peering.ui.theme.PeeringColors
 class TerminalPreferences(val quickCommands: QuickCommands, val textSize: TerminalTextSizeSetting, val agentHistory: AgentLaunchHistory)
 
 /**
- * The shells of one computer, laid out as the iPhone does: a strip of tabs, the output, the key deck and the command
- * line. [connected] is true while the session is live. With [canCreate] false the strip has no plus (the list page starts shells) and [onEnded] runs after one is ended. A [hosted] screen sits under a switcher that already names it and closes
- * it, so it draws no bar of its own: a tab carries each shell's name, rename and end.
+ * One of a Mac's shells as its own screen, laid out as the iPhone does: the strip of shells in the header, the output,
+ * and the dock or the key bar under it. [connected] is true while the session is live. [onEnded] runs after the shell
+ * on screen is ended. With [files] the dock can browse the Mac in place of the terminal.
  */
 @Composable
 fun TerminalRoute(
@@ -47,27 +43,16 @@ fun TerminalRoute(
     connected: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    hosted: Boolean = false,
-    canCreate: Boolean = true,
     onEnded: (() -> Unit)? = null,
+    files: FileBrowsingPort? = null,
 ) {
     val state by sessions.state.collectAsState()
     val selected = state.selected
-    val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val clipboard = LocalClipboardManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val focus = remember { FocusRequester() }
-    val commands by preferences.quickCommands.all.collectAsState()
-    var textSize by remember { mutableStateOf(preferences.textSize.read()) }
-    var command by remember { mutableStateOf("") }
-    var history by remember { mutableStateOf(emptyList<String>()) }
-    var showsHistory by remember { mutableStateOf(false) }
-    var showsKeys by remember { mutableStateOf(false) }
-    var editingCommands by remember { mutableStateOf(false) }
+    val controls = remember { ShellControlsState() }
+    var browsing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<TerminalTab?>(null) }
     var pendingEnd by remember { mutableStateOf<TerminalTab?>(null) }
-    val copied = stringResource(R.string.terminal_copied)
 
     LaunchedEffect(state.failure) {
         state.failure?.let {
@@ -75,109 +60,33 @@ fun TerminalRoute(
             sessions.dismissFailure()
         }
     }
-
-    fun hasOutput(tab: TerminalTab) = sessions.frames(tab.id).value.hasPrinted()
     fun endNow(tab: TerminalTab) {
         sessions.close(tab.id)
         onEnded?.invoke()
     }
     fun requestEnd(tab: TerminalTab) {
-        if (tab.isRunning || hasOutput(tab)) pendingEnd = tab else endNow(tab)
+        if (tab.isRunning || sessions.frames(tab.id).value.hasPrinted()) pendingEnd = tab else endNow(tab)
     }
-    val tabActions = TerminalTabActions(
-        onSelect = { sessions.select(it.id) },
-        onClose = ::requestEnd,
-        onRename = { renaming = it },
-        onCopy = { tab ->
-            clipboard.setText(AnnotatedString(screenText(sessions, tab)))
-            scope.launch { snackbar.showSnackbar(copied) }
-        },
-    )
-    fun send(tab: TerminalTab, text: String) = sessions.input(tab.id, text)
+    val actions = tabActions(sessions, snackbar, ::requestEnd) { renaming = it }
 
-    Scaffold(
-        modifier = modifier,
-        containerColor = PeeringColors.backdrop,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            Column {
-                if (!hosted) TerminalTopBar(selected, onBack, onRename = { renaming = it }, onEnd = ::requestEnd)
+    Box(modifier.fillMaxSize().background(PeeringColors.backdrop)) {
+        Column(Modifier.fillMaxSize()) {
+            TerminalHeader(onBack, onEnd = selected?.let { tab -> { requestEnd(tab) } }) {
                 if (state.tabs.isNotEmpty()) {
-                    TerminalTabStrip(
-                        state.tabs,
-                        state.selectedID,
-                        { rememberHasPrinted(sessions, it.id).value },
-                        tabActions,
-                        onNew = if (canCreate) sessions::open else null,
-                        newEnabled = connected,
-                    )
+                    TerminalTabs(state.tabs, state.selectedID, { rememberHasPrinted(sessions, it.id).value }, actions)
                 }
             }
-        },
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
             when {
                 !state.loaded -> TerminalLoading(waitingForConnection = !connected)
-                selected == null -> TerminalEmpty(onNew = sessions::open)
-                else -> {
-                    Box(Modifier.weight(1f)) {
-                        key(selected.id) {
-                            TerminalOutput(sessions, selected, textSize.points) {
-                                focus.requestFocus()
-                                keyboardController?.show()
-                            }
-                        }
-                    }
-                    if (showsHistory && history.isNotEmpty()) {
-                        TerminalHistoryStrip(history, selected.isRunning, onPick = {
-                            command = it
-                            focus.requestFocus()
-                        })
-                    }
-                    TerminalDeck(onMore = { showsKeys = true }, send = { send(selected, it) }, isEnabled = selected.isRunning)
-                    TerminalCommandBar(
-                        CommandBarState(
-                            text = command,
-                            onText = { command = it },
-                            isRunning = selected.isRunning,
-                            historyVisible = showsHistory,
-                            hasHistory = history.isNotEmpty(),
-                            onToggleHistory = { showsHistory = !showsHistory },
-                            onSubmit = {
-                                send(selected, command + "\r")
-                                history = history.withCommand(command)
-                                command = ""
-                            },
-                            onEnter = { send(selected, "\r") },
-                        ),
-                        focus,
-                    )
+                selected == null -> TerminalEnded()
+                else -> key(selected.id) {
+                    MacShell(sessions, selected, preferences, controls, files, browsing) { browsing = it }
                 }
             }
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
-
-    if (showsKeys && selected != null) {
-        TerminalAllKeys(
-            AllKeysActions(
-                commands = commands,
-                textSize = textSize,
-                send = { send(selected, it) },
-                run = { send(selected, it.command + "\r") },
-                remove = preferences.quickCommands::delete,
-                edit = { editingCommands = true },
-                onTextSize = {
-                    textSize = it
-                    preferences.textSize.write(it)
-                },
-            ),
-            onDismiss = { showsKeys = false },
-        )
-    }
-    if (editingCommands) {
-        QuickCommandEditor(commands, preferences.quickCommands::save, preferences.quickCommands::delete) { editingCommands = false }
-    }
+    BackHandler(enabled = controls.panel != null) { controls.panel = null }
     renaming?.let { tab ->
         RenameTerminalDialog(tab, onCancel = { renaming = null }, onSave = {
             sessions.rename(tab.id, it)
@@ -193,20 +102,58 @@ fun TerminalRoute(
 }
 
 @Composable
-private fun TerminalOutput(sessions: TerminalSessions, tab: TerminalTab, fontSize: Int, onTap: () -> Unit) {
-    val printed by rememberHasPrinted(sessions, tab.id)
-    Box(Modifier.fillMaxSize()) {
-        TerminalCanvas(
-            frames = sessions.frames(tab.id),
-            onGrid = { columns, rows -> sessions.resize(tab.id, columns, rows) },
-            onTap = onTap,
-            fontSize = fontSize,
-            modifier = Modifier.fillMaxSize(),
-        )
-        if (!printed) {
-            Box(Modifier.fillMaxSize().background(PeeringColors.backdrop)) {
-                if (tab.isRunning) TerminalStarting() else TerminalNothingPrinted()
-            }
+private fun tabActions(
+    sessions: TerminalSessions,
+    snackbar: SnackbarHostState,
+    onClose: (TerminalTab) -> Unit,
+    onRename: (TerminalTab) -> Unit,
+): TerminalTabActions {
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
+    val copied = stringResource(R.string.terminal_copied)
+    return TerminalTabActions(
+        onSelect = { sessions.select(it.id) },
+        onClose = onClose,
+        onRename = onRename,
+        onCopy = { tab ->
+            clipboard.setText(AnnotatedString(screenText(sessions, tab)))
+            scope.launch { snackbar.showSnackbar(copied) }
+        },
+    )
+}
+
+@Composable
+private fun MacShell(
+    sessions: TerminalSessions,
+    tab: TerminalTab,
+    preferences: TerminalPreferences,
+    controls: ShellControlsState,
+    files: FileBrowsingPort?,
+    browsing: Boolean,
+    setBrowsing: (Boolean) -> Unit,
+) {
+    val target = ShellTarget(
+        isEnabled = tab.isRunning,
+        isBrowsing = browsing,
+        send = { sessions.input(tab.id, it) },
+        submitted = { sessions.submitted(tab.id, it) },
+        toggleFiles = files?.let { { controls.typing = false; setBrowsing(!browsing) } },
+    )
+    ShellControls(controls, target, preferences) {
+        if (browsing && files != null) {
+            ShellFiles(
+                files,
+                isEnabled = tab.isRunning,
+                endedMessage = R.string.terminal_browse_ended,
+                send = target.send,
+                onClose = { setBrowsing(false) },
+                onReveal = {
+                    setBrowsing(false)
+                    controls.typing = true
+                },
+            )
+        } else {
+            TerminalOutput(sessions, tab, preferences, controls, stringResource(R.string.terminal_starting))
         }
     }
 }

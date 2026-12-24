@@ -20,6 +20,9 @@ class HostKeyGate(
     private val nowMillis: () -> Long,
     private val ask: suspend (HostKeyPrompt) -> Boolean,
 ) {
+    /** Runs once the server's key is trusted, before signing in. */
+    var onAccepted: () -> Unit = {}
+
     /** Returns when the key is trusted; throws [SshFailure.HostKeyChanged] or [SshFailure.HostKeyRejected] otherwise. */
     suspend fun verify(offered: OfferedHostKey) {
         val prompt = offered.prompt
@@ -34,5 +37,6 @@ class HostKeyGate(
                 }
             }
         }
+        onAccepted()
     }
 }

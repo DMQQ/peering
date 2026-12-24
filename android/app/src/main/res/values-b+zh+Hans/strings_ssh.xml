@@ -3,37 +3,23 @@
     <string name="nav_servers">服务器</string>
 
     <string name="ssh_title">服务器</string>
-    <string name="ssh_detail">在你手动添加的机器上打开 shell。</string>
-    <string name="ssh_section_open">已打开</string>
-    <string name="ssh_section_servers">服务器</string>
     <string name="ssh_add">添加服务器</string>
-    <string name="ssh_empty_title">还没有服务器</string>
-    <string name="ssh_empty_body">添加一台可通过 SSH 访问的机器，即可从这里在其上打开 shell。</string>
     <string name="ssh_this_server">这台服务器</string>
 
-    <string name="ssh_row_locked">%1$s · 已锁定</string>
-    <string name="ssh_row_connecting">%1$s · 正在连接</string>
-    <string name="ssh_row_live">%1$s · 在线</string>
-    <string name="ssh_row_ended">%1$s · 已结束</string>
     <string name="ssh_row_more">%1$s 的更多选项</string>
     <string name="ssh_menu_edit">编辑</string>
     <string name="ssh_menu_public_key">公钥</string>
     <string name="ssh_menu_forget_signin">忘记登录方式</string>
     <string name="ssh_menu_forget_key">忘记其密钥</string>
     <string name="ssh_menu_delete">删除</string>
-    <string name="ssh_menu_end">结束连接</string>
 
     <string name="ssh_forget_title">忘记登录方式？</string>
     <string name="ssh_forget_body">下次打开 shell 时，%1$s 会要求输入密码。服务器本身不会有任何改动，已在 authorized_keys 中的密钥也会保留。</string>
     <string name="ssh_forget_confirm">忘记</string>
     <string name="ssh_forget_keep">保留</string>
 
-    <string name="ssh_editor_add_title">新服务器</string>
-    <string name="ssh_editor_edit_title">编辑服务器</string>
     <string name="ssh_save">存储</string>
     <string name="ssh_cancel">取消</string>
-    <string name="ssh_server_card">服务器</string>
-    <string name="ssh_server_footer">“名称”是这一行的显示名称；留空则使用主机。除非你的服务器另有说明，端口为 22。</string>
     <string name="ssh_field_name">名称（可选）</string>
     <string name="ssh_field_host">主机</string>
     <string name="ssh_field_port">端口</string>
@@ -43,7 +29,6 @@
     <string name="ssh_error_port">端口必须是 1 到 65535 之间的数字。</string>
     <string name="ssh_error_user">请输入要登录的用户。</string>
 
-    <string name="ssh_lock_card">锁定</string>
     <string name="ssh_lock_ask">要求</string>
     <string name="ssh_lock_nothing">无</string>
     <string name="ssh_lock_passcode">密码</string>
@@ -55,20 +40,14 @@
     <string name="ssh_lock_again">请再输入一次以确认。</string>
     <string name="ssh_lock_mismatch">两次输入不一致。请重新开始。</string>
     <string name="ssh_lock_enter">打开此服务器之前会要求输入它。</string>
-    <string name="ssh_lock_wrong">密码不正确。</string>
-    <string name="ssh_lock_change">更改密码</string>
-    <string name="ssh_unlock_title">解锁 %1$s</string>
-    <string name="ssh_unlock_device">使用设备解锁</string>
     <string name="ssh_unlock_reason">在 %1$s 上打开 shell。</string>
     <string name="ssh_unlock_delete">删除数字</string>
 
-    <string name="ssh_signin_card">登录方式</string>
     <string name="ssh_signin_using">使用</string>
     <string name="ssh_signin_password">密码</string>
     <string name="ssh_signin_key">密钥</string>
     <string name="ssh_signin_password_footer">打开 shell 时会要求输入密码。在该提示中选择“记住密码”，可将其保存在这部手机的安全存储中。</string>
     <string name="ssh_signin_key_footer">密钥会取代此服务器的密码，而不是与密码并存。私钥部分保存在这部手机的安全存储中；公钥部分则是你要写入服务器 ~/.ssh/authorized_keys 的那一行。</string>
-    <string name="ssh_signin_key_missing">选择密钥</string>
 
     <string name="ssh_key_title">密钥</string>
     <string name="ssh_key_public">公钥</string>
@@ -109,27 +88,11 @@
     <string name="ssh_fail_timeout">服务器未能及时应答。</string>
     <string name="ssh_fail_ended">连接已结束。</string>
 
-    <string name="ssh_password_title">%1$s 的密码</string>
     <string name="ssh_password_field">密码</string>
     <string name="ssh_password_remember">记住密码</string>
     <string name="ssh_password_connect">连接</string>
 
-    <string name="ssh_tab_terminal">终端</string>
-    <string name="ssh_tab_files">文件</string>
-    <string name="ssh_tab_forwards">转发</string>
-    <string name="ssh_connecting">正在连接到 %1$s</string>
-    <string name="ssh_cancel_connecting">取消</string>
-    <string name="ssh_reconnect">重新连接</string>
-    <string name="ssh_close">关闭</string>
-    <string name="ssh_end_title">结束连接？</string>
-    <string name="ssh_end_body">服务器上的 shell 以及其中运行的所有内容都会停止。</string>
-    <string name="ssh_end_confirm">结束</string>
-    <string name="ssh_back">返回服务器</string>
-    <string name="ssh_files_ended">此连接已结束。请重新打开服务器以浏览其文件。</string>
 
-    <string name="ssh_forwards_title">端口转发</string>
-    <string name="ssh_forwards_footer_idle">要建立的隧道列表。每条隧道只在这部手机上监听，因此手机上的其他 App 可以访问服务器能看到的服务。</string>
-    <string name="ssh_forwards_footer_live">转发只在此连接存续期间运行。关闭连接，或离开 App 足够长的时间，转发就会结束，这里没有任何机制能让它在后台保持运行。</string>
     <string name="ssh_forward_add">添加转发</string>
     <string name="ssh_forward_title">端口转发</string>
     <string name="ssh_forward_name">名称（可选）</string>

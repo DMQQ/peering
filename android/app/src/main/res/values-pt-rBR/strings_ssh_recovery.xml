@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ssh_recovery_ended">Este shell terminou</string>
     <string name="ssh_recovery_name_not_found">Servidor não encontrado</string>
     <string name="ssh_recovery_refused">Nada está escutando nessa porta</string>
     <string name="ssh_recovery_unreachable">Servidor inacessível</string>

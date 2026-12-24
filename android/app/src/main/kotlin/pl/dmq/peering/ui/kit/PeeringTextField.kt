@@ -26,6 +26,7 @@ fun PeeringTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     monospaced: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
+    placeholder: String? = null,
 ) {
     val style = MaterialTheme.typography.bodyLarge
     val borderless = LocalBorderless.current
@@ -36,6 +37,7 @@ fun PeeringTextField(
         singleLine = singleLine,
         shape = MaterialTheme.shapes.medium,
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
         textStyle = if (monospaced) style.copy(fontFamily = FontFamily.Monospace) else style,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,

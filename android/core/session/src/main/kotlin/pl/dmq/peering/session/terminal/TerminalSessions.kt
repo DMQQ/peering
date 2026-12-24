@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import pl.dmq.peering.session.terminal.screen.ScreenSnapshot
 import pl.dmq.peering.session.terminal.screen.TerminalEmulator
 import pl.dmq.peering.session.terminal.screen.VtScreen
+import pl.dmq.peering.wire.TerminalAttentionKind
 import pl.dmq.peering.wire.TerminalEvent
 import pl.dmq.peering.wire.TerminalRequest
 import pl.dmq.peering.wire.TerminalSessionInfo
@@ -26,11 +27,14 @@ class TerminalSessions(
     private val send: (TerminalRequest) -> Unit,
     private val newEmulator: (columns: Int, rows: Int) -> TerminalEmulator = ::VtScreen,
     private val scope: CoroutineScope? = null,
+    /** A shell opened by this phone starts at a default size nobody chose, so the first measurement may be shorter. */
+    private val firstSizeReplaces: Boolean = false,
 ) {
     private val lock = Any()
     private val screens = HashMap<String, TerminalEmulator>()
     private val frames = HashMap<String, MutableStateFlow<ScreenSnapshot>>()
     private val dirty = HashSet<String>()
+    private val measured = HashSet<String>()
     private var pendingFrame: Job? = null
     private var pendingRun: String? = null
     private val mutableState = MutableStateFlow(TerminalsState())
@@ -66,7 +70,8 @@ class TerminalSessions(
     fun resize(id: String, columns: Int, rows: Int) {
         val request = synchronized(lock) {
             val tab = mutableState.value.tabs.firstOrNull { it.id == id } ?: return
-            val grown = maxOf(tab.rows, rows.coerceAtLeast(1))
+            val first = measured.add(id) && firstSizeReplaces
+            val grown = if (first) rows.coerceAtLeast(1) else maxOf(tab.rows, rows.coerceAtLeast(1))
             val wide = columns.coerceIn(1, MAX_DIMENSION)
             screens[id]?.resize(wide, grown)
             update(id) { it.copy(columns = wide, rows = grown) }
@@ -74,6 +79,19 @@ class TerminalSessions(
             TerminalRequest.Resize(id, wide, grown.coerceAtMost(MAX_DIMENSION))
         }
         send(request)
+    }
+
+    /**
+     * A command finished on [id]: it names the tab and answers whatever the shell was asking. A password, or a line
+     * typed into a full-screen program, is not a command and never leaves the phone as one.
+     */
+    fun submitted(id: String, command: String) {
+        synchronized(lock) {
+            val tab = mutableState.value.tabs.firstOrNull { it.id == id } ?: return
+            if (tab.attention == TerminalAttentionKind.PASSWORD || screens[id]?.snapshot()?.alternateScreen == true) return
+            update(id) { it.copy(attention = null, failure = null) }
+        }
+        send(TerminalRequest.Retitle(id, command.take(TITLE_LIMIT)))
     }
 
     fun close(id: String) = send(TerminalRequest.Close(id))
@@ -195,6 +213,7 @@ class TerminalSessions(
         screens.remove(id)
         frames.remove(id)
         dirty.remove(id)
+        measured.remove(id)
         val current = mutableState.value
         val tabs = current.tabs.filter { it.id != id }
         val selected = current.selectedID?.takeIf { it != id } ?: tabs.firstOrNull()?.id
@@ -219,6 +238,7 @@ class TerminalSessions(
     private companion object {
         const val PRESSURE_SCROLLBACK_LINES = 200
         const val FRAME_MILLIS = 16L
+        const val TITLE_LIMIT = 200
         const val DEFAULT_COLUMNS = 80
         const val DEFAULT_ROWS = 24
 
