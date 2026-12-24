@@ -55,7 +55,7 @@ fun List<TranscriptRow>.miniatureLines(): List<MiniatureLine> = mapNotNull { row
         is TranscriptRow.Approval -> line(MiniatureKind.TOOL, row.call.title.ifBlank { row.call.name })
         is TranscriptRow.Notice -> line(MiniatureKind.NOTICE, row.text)
         is TranscriptRow.Failure -> line(MiniatureKind.FAILURE, row.message)
-        is TranscriptRow.Plan, is TranscriptRow.Subagent, is TranscriptRow.TurnSummary -> null
+        is TranscriptRow.Thinking, is TranscriptRow.Plan, is TranscriptRow.Subagent, is TranscriptRow.TurnSummary -> null
     }
 }
 

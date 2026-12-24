@@ -32,6 +32,10 @@ sealed class AgentStreamPayload {
     @Serializable
     data class TextFinal(val text: String) : AgentStreamPayload()
 
+    /** A block of the model's reasoning, whole. Sent only to a phone whose hello said it reads it. */
+    @Serializable
+    data class Thinking(val text: String) : AgentStreamPayload()
+
     @Serializable
     data class ToolStarted(val call: AgentToolCall) : AgentStreamPayload()
 
@@ -84,6 +88,7 @@ internal object AgentStreamPayloadSerializer : SwiftCaseSerializer<AgentStreamPa
         unionCase<AgentStreamPayload, AgentStreamPayload.TurnStarted>("turnStarted"),
         unionCase<AgentStreamPayload, AgentStreamPayload.TextDelta>("textDelta"),
         unionCase<AgentStreamPayload, AgentStreamPayload.TextFinal>("textFinal"),
+        unionCase<AgentStreamPayload, AgentStreamPayload.Thinking>("thinking"),
         unionCase<AgentStreamPayload, AgentStreamPayload.ToolStarted>("toolStarted"),
         unionCase<AgentStreamPayload, AgentStreamPayload.ToolFinished>("toolFinished"),
         unionCase<AgentStreamPayload, AgentStreamPayload.ApprovalRequested>("approvalRequested"),

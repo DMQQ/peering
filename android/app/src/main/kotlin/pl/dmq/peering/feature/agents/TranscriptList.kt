@@ -49,7 +49,7 @@ fun TranscriptList(
 ) {
     val ui by presenter.ui.collectAsState()
     val listState = rememberLazyListState()
-    val rows = remember(ui.rows) { ui.rows.filter { it !is TranscriptRow.Approval } }
+    val rows = remember(ui.rows) { ui.rows.filter { it !is TranscriptRow.Approval && it !is TranscriptRow.Thinking } }
     val lastIndex = (if (ui.truncatedAtFront) 1 else 0) + rows.size + ui.queuedPrompts.size + (if (ui.working) 1 else 0) - 1
 
     LaunchedEffect(lastIndex, ui.following) {
@@ -114,7 +114,8 @@ internal fun TranscriptRowView(
         is TranscriptRow.TurnSummary -> TurnSummaryPill(TurnSummaryUi.of(row.summary))
         is TranscriptRow.Notice -> NoticeLine(row.text)
         is TranscriptRow.Failure -> FailureLine(row.message)
-        is TranscriptRow.Approval -> Unit
+        // The reasoning row is not drawn yet.
+        is TranscriptRow.Thinking, is TranscriptRow.Approval -> Unit
     }
 }
 

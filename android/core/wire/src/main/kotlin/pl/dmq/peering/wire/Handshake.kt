@@ -26,6 +26,8 @@ data class ClientHello(
     val readsHostSettings: Boolean? = null,
     /** Whether this phone reads [MessageKind.FrontmostApp]. Absent means no. */
     val supportsFrontmostApp: Boolean? = null,
+    /** Whether this phone decodes [AgentStreamPayload.Thinking]. Absent means no: an unknown case fails the whole message. */
+    val readsAgentThinking: Boolean? = null,
 ) {
     companion object {
         /** The host skips pairing for a pinned key unless the phone says it lost the pin for this Mac. */

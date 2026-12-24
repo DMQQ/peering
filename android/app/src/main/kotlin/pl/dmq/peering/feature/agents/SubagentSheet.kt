@@ -48,7 +48,7 @@ data class SubagentView(val callID: String, val title: String?, val working: Boo
                     callID = row.parentCallID,
                     title = calls[row.parentCallID]?.call?.detail,
                     working = row.transcript.sessionState == AgentSessionState.WORKING,
-                    rows = row.transcript.rows.filter { it !is TranscriptRow.Approval },
+                    rows = row.transcript.rows.filter { it !is TranscriptRow.Approval && it !is TranscriptRow.Thinking },
                 )
             }
         }

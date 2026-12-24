@@ -30,6 +30,7 @@ internal object HandshakeFrames {
             acceptsFileOffers = true.takeIf { config.acceptsFileOffers },
             readsHostSettings = true.takeIf { config.readsHostSettings },
             supportsFrontmostApp = true,
+            readsAgentThinking = true,
         ),
     )
 

@@ -22,5 +22,5 @@ private fun TranscriptRow.characterWeight(): Int = when (this) {
     is TranscriptRow.Notice -> text.length
     is TranscriptRow.Failure -> message.length
     is TranscriptRow.TurnSummary -> 60
-    is TranscriptRow.ToolCall, is TranscriptRow.Plan, is TranscriptRow.Subagent, is TranscriptRow.Approval -> 100
+    is TranscriptRow.Thinking, is TranscriptRow.ToolCall, is TranscriptRow.Plan, is TranscriptRow.Subagent, is TranscriptRow.Approval -> 100
 }

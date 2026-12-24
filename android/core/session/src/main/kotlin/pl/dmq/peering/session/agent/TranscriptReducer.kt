@@ -59,6 +59,7 @@ private fun applyPayload(state: TranscriptState, payload: AgentStreamPayload): T
     is AgentStreamPayload.TurnStarted -> state.copy(sessionState = AgentSessionState.WORKING)
     is AgentStreamPayload.TextDelta -> textDelta(state, payload.text)
     is AgentStreamPayload.TextFinal -> textFinal(state, payload.text)
+    is AgentStreamPayload.Thinking -> thinking(state, payload.text)
     is AgentStreamPayload.ToolStarted -> toolStarted(state, payload)
     is AgentStreamPayload.ToolFinished -> toolFinished(state, payload)
     is AgentStreamPayload.ApprovalRequested -> approvalRequested(state, payload)
@@ -84,6 +85,14 @@ private fun textFinal(state: TranscriptState, text: String): TranscriptState {
     val open = state.openReply() ?: return closed.appendRow { TranscriptRow.AssistantText(it, text) }
     val (index, reply) = open
     return closed.replaceRow(index, reply.copy(text = text)).addSize(text.length - reply.text.length)
+}
+
+private fun thinking(state: TranscriptState, text: String): TranscriptState {
+    val working = state.copy(sessionState = AgentSessionState.WORKING)
+    val last = state.rows.lastOrNull() as? TranscriptRow.Thinking
+        ?: return working.appendRow { TranscriptRow.Thinking(it, text) }
+    val joined = last.text + "\n\n" + text
+    return working.replaceRow(state.rows.lastIndex, last.copy(text = joined)).addSize(joined.length - last.text.length)
 }
 
 private fun toolStarted(state: TranscriptState, payload: AgentStreamPayload.ToolStarted): TranscriptState {
@@ -204,6 +213,7 @@ private fun sizeOf(row: TranscriptRow): Int = when (row) {
     is TranscriptRow.AssistantText -> row.text.length
     is TranscriptRow.ToolCall ->
         (row.output?.length ?: 0) + (row.call.detail?.length ?: 0) + (row.call.diff?.length ?: 0)
+    is TranscriptRow.Thinking -> row.text.length
     is TranscriptRow.Notice -> row.text.length
     is TranscriptRow.Failure -> row.message.length
     is TranscriptRow.Plan, is TranscriptRow.Subagent, is TranscriptRow.TurnSummary, is TranscriptRow.Approval -> 0

@@ -13,6 +13,9 @@ sealed class TranscriptRow {
 
     data class AssistantText(override val id: Long, val text: String) : TranscriptRow()
 
+    /** The model's reasoning; blocks in a row are one. */
+    data class Thinking(override val id: Long, val text: String) : TranscriptRow()
+
     data class ToolCall(
         override val id: Long,
         val call: AgentToolCall,
