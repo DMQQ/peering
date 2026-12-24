@@ -68,6 +68,8 @@ extension SessionSurface {
         let isOnScreen = model.requestedApplicationBundleID == app.bundleIdentifier
         let isLaunching = model.isLaunching(app.bundleIdentifier)
         return Button {
+            // The finger lifting after a hold is not a tap.
+            guard dockWindowsApp != app.bundleIdentifier else { return }
             withAnimation(Motion.settle) { model.toggleApplication(app.bundleIdentifier) }
         } label: {
             VStack(spacing: 3) {

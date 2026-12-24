@@ -14,9 +14,9 @@ struct DockAppWindows: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // High priority, or the button under it fires as well when the finger lifts.
-            // The same finger can slide on into the card and lift on what it wants.
-            .highPriorityGesture(
+            // Beside the button's tap, not above it: at high priority this took every tap and the icons did nothing.
+            // The button ignores the lift while this card is up. The same finger can slide on into the card and lift on what it wants.
+            .simultaneousGesture(
                 LongPressGesture(minimumDuration: 0.35)
                     .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
                     .onChanged { value in
