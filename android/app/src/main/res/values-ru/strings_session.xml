@@ -58,7 +58,6 @@
     <string name="dock_close">Закрыть</string>
     <string name="dock_quit">Завершить</string>
     <string name="dock_save_first_mac">Mac может сначала предложить сохранить открытые документы.</string>
-    <string name="dock_save_first">Приложение может сначала предложить сохранить открытые документы.</string>
     <string name="dock_app_windows">Окна</string>
     <string name="session_play">Пуск</string>
     <string name="session_stop">Стоп</string>

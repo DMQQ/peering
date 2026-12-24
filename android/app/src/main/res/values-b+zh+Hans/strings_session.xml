@@ -58,7 +58,6 @@
     <string name="dock_close">关闭</string>
     <string name="dock_quit">退出</string>
     <string name="dock_save_first_mac">Mac 可能会先要求你存储打开的文稿。</string>
-    <string name="dock_save_first">应用可能会先要求你保存已打开的文稿。</string>
     <string name="dock_app_windows">窗口</string>
     <string name="session_play">播放</string>
     <string name="session_stop">停止</string>

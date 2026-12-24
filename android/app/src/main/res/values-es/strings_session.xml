@@ -58,7 +58,6 @@
     <string name="dock_close">Cerrar</string>
     <string name="dock_quit">Salir</string>
     <string name="dock_save_first_mac">Puede que el Mac te pida primero guardar los documentos abiertos.</string>
-    <string name="dock_save_first">Es posible que la app te pida guardar antes los documentos abiertos.</string>
     <string name="dock_app_windows">Ventanas</string>
     <string name="session_play">Reproducir</string>
     <string name="session_stop">Detener</string>

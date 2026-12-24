@@ -58,7 +58,6 @@
     <string name="dock_close">Fermer</string>
     <string name="dock_quit">Quitter</string>
     <string name="dock_save_first_mac">Le Mac peut d\'abord vous demander d\'enregistrer les documents ouverts.</string>
-    <string name="dock_save_first">L\'app peut d\'abord vous demander d\'enregistrer les documents ouverts.</string>
     <string name="dock_app_windows">Fenêtres</string>
     <string name="session_play">Lecture</string>
     <string name="session_stop">Arrêter</string>

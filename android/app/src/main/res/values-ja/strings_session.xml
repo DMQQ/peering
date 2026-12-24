@@ -58,7 +58,6 @@
     <string name="dock_close">閉じる</string>
     <string name="dock_quit">終了</string>
     <string name="dock_save_first_mac">Macから、先に開いている書類の保存を求められる場合があります。</string>
-    <string name="dock_save_first">アプリが先に開いている書類の保存を求める場合があります。</string>
     <string name="dock_app_windows">ウインドウ</string>
     <string name="session_play">再生</string>
     <string name="session_stop">停止</string>

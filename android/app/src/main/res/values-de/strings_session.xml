@@ -58,7 +58,6 @@
     <string name="dock_close">Schließen</string>
     <string name="dock_quit">Beenden</string>
     <string name="dock_save_first_mac">Der Mac fragt möglicherweise zuerst, ob offene Dokumente gesichert werden sollen.</string>
-    <string name="dock_save_first">Die App fragt eventuell zuerst, ob offene Dokumente gesichert werden sollen.</string>
     <string name="dock_app_windows">Fenster</string>
     <string name="session_play">Abspielen</string>
     <string name="session_stop">Stoppen</string>
