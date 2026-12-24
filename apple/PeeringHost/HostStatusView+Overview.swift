@@ -10,7 +10,6 @@ extension HostStatusView {
             if model.connectedClients.isEmpty {
                 AddPhoneView()
                 FeatureStripView()
-                    .padding(.top, 8)
             } else {
                 deviceList(of: model.connectedClients.map(\.id))
                 if let cost = costText {
