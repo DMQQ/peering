@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import pl.dmq.peering.session.terminal.screen.ScreenSnapshot
 import pl.dmq.peering.session.terminal.screen.TerminalEmulator
 import pl.dmq.peering.session.terminal.screen.VtScreen
+import pl.dmq.peering.wire.TerminalAttentionKind
 import pl.dmq.peering.wire.TerminalEvent
 import pl.dmq.peering.wire.TerminalRequest
 import pl.dmq.peering.wire.TerminalSessionInfo
@@ -78,6 +79,19 @@ class TerminalSessions(
             TerminalRequest.Resize(id, wide, grown.coerceAtMost(MAX_DIMENSION))
         }
         send(request)
+    }
+
+    /**
+     * A command finished on [id]: it names the tab and answers whatever the shell was asking. A password, or a line
+     * typed into a full-screen program, is not a command and never leaves the phone as one.
+     */
+    fun submitted(id: String, command: String) {
+        synchronized(lock) {
+            val tab = mutableState.value.tabs.firstOrNull { it.id == id } ?: return
+            if (tab.attention == TerminalAttentionKind.PASSWORD || screens[id]?.snapshot()?.alternateScreen == true) return
+            update(id) { it.copy(attention = null, failure = null) }
+        }
+        send(TerminalRequest.Retitle(id, command.take(TITLE_LIMIT)))
     }
 
     fun close(id: String) = send(TerminalRequest.Close(id))
@@ -224,6 +238,7 @@ class TerminalSessions(
     private companion object {
         const val PRESSURE_SCROLLBACK_LINES = 200
         const val FRAME_MILLIS = 16L
+        const val TITLE_LIMIT = 200
         const val DEFAULT_COLUMNS = 80
         const val DEFAULT_ROWS = 24
 
