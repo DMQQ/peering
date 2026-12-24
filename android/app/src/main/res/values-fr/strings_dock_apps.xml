@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dock_app_open">Ouvrir</string>
-    <string name="dock_app_kill">Forcer à quitter</string>
-    <string name="dock_app_minimise">Réduire</string>
-    <string name="dock_app_close">Fermer</string>
     <string name="dock_app_is_open">Ouverte</string>
     <string name="dock_app_opening">Ouverture en cours</string>
 </resources>

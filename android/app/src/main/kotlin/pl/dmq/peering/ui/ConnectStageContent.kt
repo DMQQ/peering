@@ -2,7 +2,10 @@ package pl.dmq.peering.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import pl.dmq.peering.feature.remote.LocalDockNudge
+import androidx.compose.runtime.key
+import pl.dmq.peering.feature.remote.LocalDockLayout
+import pl.dmq.peering.feature.remote.LocalScreenHints
+import pl.dmq.peering.feature.remote.LocalSessionTabs
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import pl.dmq.peering.feature.connect.ConnectPresenter
@@ -59,7 +62,7 @@ internal fun ConnectStageContent(
                 )
             }
         }
-        ConnectStage.Session -> session?.let { current -> SessionStage(wiring, flow, current) }
+        ConnectStage.Session -> session?.let { current -> key(current) { SessionStage(wiring, flow, current) } }
         ConnectStage.FirstConnection -> ReadableWidth {
             FirstConnectionRoute(
                 state = connectState,
@@ -83,7 +86,11 @@ internal fun ConnectStageContent(
 
 @Composable
 private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: ActiveSession) {
-    CompositionLocalProvider(LocalDockNudge provides wiring.dockNudge) {
+    CompositionLocalProvider(
+        LocalDockLayout provides wiring.dockLayouts,
+        LocalScreenHints provides wiring.screenHints,
+        LocalSessionTabs provides rememberSessionTabs(wiring),
+    ) {
         SessionScreens(
             active = current,
             picture = wiring.picture,
@@ -109,7 +116,7 @@ private fun finishPairing(wiring: FeatureWiring, flow: ConnectFlow, finished: Pa
     if (finished?.state?.value?.keepsConnection == true) {
         flow.showingSession = true
     } else if (active === flow.pairingSession) {
-        wiring.holder.end()
+        active?.let(wiring.holder::close)
     }
     flow.pairing = null
 }

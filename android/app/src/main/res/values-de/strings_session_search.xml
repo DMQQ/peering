@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Computer durchsuchen</string>
+    <string name="search_recent">Zuletzt</string>
+    <string name="search_apps">Apps</string>
+    <string name="search_windows">Fenster und Schreibtische</string>
+    <string name="search_actions">Aktionen</string>
+    <string name="search_files">Dateien</string>
+    <string name="search_update_host">Aktualisiere Peering auf deinem Computer, um Dateien zu suchen.</string>
+    <string name="search_no_results">Keine Ergebnisse</string>
+    <string name="search_running">Läuft</string>
+    <string name="search_desktop">Schreibtisch %1$d</string>
+    <string name="search_mac_spotlight">Mac-Spotlight</string>
+    <string name="search_start">Start</string>
+    <string name="search_lock">Computer sperren</string>
+    <string name="search_opening">%1$s wird geöffnet</string>
+    <string name="search_close">Schließen</string>
+    <string name="search_clear_query">Löschen</string>
+    <string name="search_action_copy">Kopieren</string>
+    <string name="search_action_paste">Einfügen</string>
+    <string name="search_action_cut">Ausschneiden</string>
+    <string name="search_action_undo">Widerrufen</string>
+    <string name="search_action_redo">Wiederholen</string>
+    <string name="search_action_select_all">Alles auswählen</string>
+    <string name="search_action_save">Sichern</string>
+    <string name="search_action_find">Suchen</string>
+    <string name="search_action_new_tab">Neuer Tab</string>
+    <string name="search_action_reopen_tab">Tab wieder öffnen</string>
+    <string name="search_action_close">Schließen</string>
+    <string name="search_action_new_window">Neues Fenster</string>
+    <string name="search_action_reload">Neu laden</string>
+    <string name="search_action_quit">Beenden</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">Bildschirmfoto</string>
+    <string name="picture_reset_zoom">Zoom zurücksetzen</string>
+    <string name="window_bar_back">Zurück zum Schreibtisch</string>
+    <string name="window_bar_close">Fenster schließen</string>
+</resources>

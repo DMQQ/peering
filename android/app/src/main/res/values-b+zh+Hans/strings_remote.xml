@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">向上滚动一格</string>
     <string name="remote_wheel_down">向下滚动一格</string>
-    <string name="remote_wheel_scroll">滚动电脑</string>
-    <string name="remote_wheel_zoom">缩放画面</string>
-    <string name="remote_joystick">相对指针。拖移以微调光标，轻点以点按，按住以右键点按，连点两次以更改速度。</string>
 
     <string name="remote_reconnecting_short">正在重新连接…</string>
     <string name="remote_pill_open">显示会话控件</string>
@@ -37,14 +34,12 @@
     <string name="remote_dock_apps">App</string>
     <string name="remote_dock_clipboard">剪贴板</string>
     <string name="remote_dock_shortcuts">快捷键</string>
-    <string name="remote_dock_settings">设置</string>
     <string name="remote_dock_left">左</string>
     <string name="remote_dock_up">上</string>
     <string name="remote_dock_down">下</string>
     <string name="remote_dock_right">右</string>
 
     <string name="remote_key_enter">回车</string>
-    <string name="remote_key_back">返回</string>
     <string name="remote_key_escape">退出键</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
@@ -119,49 +114,5 @@
 
     <string name="remote_quit_title">要退出当前 App 吗？</string>
     <string name="remote_quit_message">电脑可能会先要求你存储打开的文稿。</string>
-    <string name="remote_quit_confirm">发送 Cmd+Q</string>
 
-    <string name="panel_keywords_session">会话 电脑 状态 路径 直连 视频 连接 延迟 锁定</string>
-    <string name="panel_keywords_stream">串流 显示器 App 窗口 来源 画质 码率 自动 手动 编码 hevc 声音 音频 音量 静音</string>
-    <string name="panel_keywords_panels">面板 选择后关闭</string>
-    <string name="panel_keywords_privacy">隐私 中继 允许 调暗 显示器 亮度</string>
-    <string name="panel_keywords_keyboard">键盘 unicode keycode</string>
-    <string name="panel_keywords_macros">宏 快捷键</string>
-    <string name="panel_keywords_device">此设备 名称 手机</string>
-    <string name="panel_session">会话</string>
-    <string name="panel_none">无</string>
-    <string name="panel_state">状态</string>
-    <string name="panel_latency">延迟</string>
-    <string name="panel_direct_path">直连路径</string>
-    <string name="panel_direct_not_tried">未尝试</string>
-    <string name="panel_direct_no_address">中继尚未告知电脑所在位置</string>
-    <string name="panel_direct_probing">正在试探 %1$s，暂无回应</string>
-    <string name="panel_direct_unusable">中继给出了 %1$s，但这台手机无法使用</string>
-    <string name="panel_video">视频</string>
-    <string name="panel_lock">锁定电脑 · 在本机解锁</string>
-    <string name="panel_lock_title">要锁定这台电脑吗？</string>
-    <string name="panel_lock_message">电脑会立即锁定。macOS 不允许远程 App 越过登录界面，因此需要有人在电脑旁解锁。电脑唤醒或解锁后，Peering 会重新连接。</string>
-    <string name="panel_lock_confirm">锁定电脑</string>
-    <string name="panel_state_connected">已连接</string>
-    <string name="panel_state_connecting">正在连接</string>
-    <string name="panel_state_reconnecting">已离线，正在重新连接</string>
-    <string name="panel_state_not_streaming">未在串流</string>
-    <string name="panel_stream">串流</string>
-    <string name="panel_display_app_window">显示器、App 或窗口</string>
-    <string name="panel_quality_automatic">自动</string>
-    <string name="panel_quality_manual">手动</string>
-    <string name="panel_quality_auto_note">Peering 会选择码率，并随连接状况调整：帧到达延迟或丢失时调低，连续顺畅一段时间后再调高。低为 2 Mbps，中为 8，高为 20。</string>
-    <string name="panel_quality_manual_note">电脑会按你选择的码率发送画面，无论网络如何变化都保持不变。连接的余量不足时，表现为画面卡顿，而不是画面变柔和：低为 2 Mbps，中为 8，高为 20。</string>
-    <string name="panel_hevc_yes">支持 HEVC</string>
-    <string name="panel_hevc_yes_note">这台手机可以解码 H.265。在电脑上启用 HEVC，可用更低的带宽获得更好的画质。</string>
-    <string name="panel_hevc_no">不支持 HEVC</string>
-    <string name="panel_hevc_no_note">这台手机无法解码 H.265。请在电脑上使用 H.264 以获得最佳性能。</string>
-    <string name="panel_panels">面板</string>
-    <string name="panel_panels_note">选好来源、桌面或 App 后，“App”面板会自动收起。“快捷键”则始终保持打开：它的按钮是按键操作而不是选项，若每按一次就关闭，下一次又得重新打开。</string>
-    <string name="panel_privacy">隐私</string>
-    <string name="panel_allow_relay">允许中继</string>
-    <string name="panel_allow_relay_note">开启：当你的电脑不在此网络时，Peering 会通过中继服务器连接它。连接仍是端到端加密的，中继无法读取，但电脑的设备 ID 和你的连接时间会经过该服务器。关闭：Peering 只会在你们都在的网络上直接连接。</string>
-    <string name="panel_darken">调暗电脑的显示器</string>
-    <string name="panel_darken_note">隐私模式会在不中断串流的情况下调暗电脑的显示器。关闭或断开连接时，一切都会恢复。</string>
-    <string name="panel_macros">宏</string>
 </resources>

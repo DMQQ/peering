@@ -6,6 +6,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
+import pl.dmq.peering.session.screen.VideoCounters
 import pl.dmq.peering.session.agent.AgentChat
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.clipboard.ClipboardPush
@@ -161,6 +162,8 @@ internal class ConnectedLink(
     }
 
     val picturesDelivered: Long get() = pictureCount.get()
+
+    val videoCounters: VideoCounters get() = VideoCounters(picturesDelivered, streamRecord.pictureBytes)
 
     val lastAnswerAtSeconds: Double? get() = liveness.lastPongAtSeconds
 

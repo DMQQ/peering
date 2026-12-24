@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">コンピュータはまだロックされています。パスワードを確認してもう一度お試しください。</string>
     <string name="unlock_failed_asking">コンピュータはまだパスワードを求めています。パスワードを確認してもう一度お試しください。</string>
     <string name="unlock_locked_message">このコンピュータはロックされています。</string>
-    <string name="unlock_locked_hint">ここでロックを解除して、パスワードを入力します。</string>
 </resources>

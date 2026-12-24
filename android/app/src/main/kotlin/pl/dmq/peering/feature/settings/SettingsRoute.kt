@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ class SettingsActions(
     val onSeePlans: () -> Unit,
     val onGetHostApp: () -> Unit,
     val onShowIntroduction: () -> Unit,
+    val onOpenDock: () -> Unit,
     val onReportIssue: () -> Unit,
     val onOpenWebPage: (String) -> Unit,
     val onCopyDiagnostics: (SettingsUiState) -> Unit,
@@ -45,6 +47,7 @@ fun SettingsRoute(
     invites: InvitePresenter,
     nowSeconds: () -> Long,
     actions: SettingsActions,
+    hostSettings: HostSettingsPort,
     modifier: Modifier = Modifier,
 ) {
     val state by presenter.state.collectAsState()
@@ -52,6 +55,7 @@ fun SettingsRoute(
     var query by rememberSaveable { mutableStateOf("") }
     val shown = SettingsSection.entries.filter { SettingsSearch.matches(stringResource(it.keywordsRes), query) }
         .filter { it != SettingsSection.Trusted || state.trustedHosts.isNotEmpty() }
+    LaunchedEffect(hostSettings) { hostSettings.refresh() }
     TabScreen(
         title = stringResource(R.string.settings_title),
         detail = stringResource(R.string.settings_detail),
@@ -62,7 +66,11 @@ fun SettingsRoute(
             Text(stringResource(it.messageRes()), style = PeeringText.footnote, color = PeeringColors.danger)
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            shown.forEach { SectionCard(it, state, presenter, actions, InviteSlot(invites, inviteState, nowSeconds)) }
+            val hostForm by hostSettings.form.collectAsState()
+            shown.forEach {
+                SectionCard(it, state, presenter, actions, InviteSlot(invites, inviteState, nowSeconds))
+                if (it == SettingsSection.Controls) ComputerHostCard(hostForm, hostSettings::change)
+            }
             if (shown.isEmpty()) {
                 Text(
                     stringResource(R.string.settings_no_match, query),
@@ -89,7 +97,7 @@ private fun SectionCard(
 ) {
     when (section) {
         SettingsSection.Device -> DeviceCard(state.prefs.deviceName, presenter::setDeviceName)
-        SettingsSection.Controls -> SessionControlsCard(state.prefs, presenter)
+        SettingsSection.Controls -> SessionControlsCard(state.prefs, presenter, actions.onOpenDock)
         SettingsSection.Quality -> StreamQualityCard(state.streamQuality, presenter::chooseStreamQuality)
         SettingsSection.RemoteAccess -> RemoteAccessCard(state, presenter::setAllowsRelay, actions.onSeePlans)
         SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn)

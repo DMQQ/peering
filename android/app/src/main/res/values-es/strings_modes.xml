@@ -16,8 +16,6 @@
     <string name="dock_space_previous">Escritorio anterior</string>
     <string name="dock_space_next">Escritorio siguiente</string>
     <string name="dock_lock">Bloquear</string>
-    <string name="dock_full_screen">Pantalla completa</string>
-    <string name="dock_exit_full_screen">Salir de pantalla completa</string>
     <string name="dock_desktops">Escritorios</string>
     <string name="dock_desktop_number">Escritorio %1$d</string>
     <string name="dock_type_hint">Escribe en el Mac</string>

@@ -68,8 +68,8 @@ internal class ReconnectCardGate {
     companion object {
         /** A stage that clears sooner than this is never shown: it is a hiccup the link absorbed, not a reconnect. */
         const val SHOW_AFTER_MS = 450L
-        const val FINISH_HOLD_MS = 1_100L
+        const val FINISH_HOLD_MS = 550L
         const val FADE_IN_MS = 600
-        const val FADE_OUT_MS = 450L
+        const val FADE_OUT_MS = 225L
     }
 }

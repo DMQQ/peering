@@ -18,12 +18,6 @@
     <string name="settings_device_footer">接続時にコンピュータに表示される名前です。名前をタップして編集します。</string>
     <string name="settings_device_name">デバイス名</string>
     <string name="settings_controls_heading">セッションのコントロール</string>
-    <string name="settings_interaction">操作</string>
-    <string name="settings_interaction_control">操作</string>
-    <string name="settings_interaction_observe">閲覧のみ</string>
-    <string name="settings_picture">映像</string>
-    <string name="settings_picture_fit">画面に合わせる</string>
-    <string name="settings_picture_fill">画面全体に表示</string>
     <string name="settings_keyboard">キーボード</string>
     <string name="settings_keyboard_unicode">Unicode</string>
     <string name="settings_keyboard_keycode">キーコード</string>

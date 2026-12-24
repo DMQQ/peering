@@ -9,7 +9,6 @@ import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.CaptureSourceDescriptor
 import pl.dmq.peering.wire.CaptureSourceKind
 import pl.dmq.peering.wire.LaunchApplication
-import pl.dmq.peering.wire.OpenNewWindow
 import pl.dmq.peering.wire.PixelSize
 import pl.dmq.peering.wire.RemoteCommand
 import pl.dmq.peering.wire.SetCaptureSource
@@ -125,12 +124,11 @@ class SourcesPresenterTest {
     }
 
     @Test
-    fun `a new window and a launch send their commands`() {
-        presenter.openNewWindow("com.apple.Safari")
+    fun `a launch sends its command`() {
         presenter.launch(InstalledApplication("com.apple.Notes", "Notes", null))
 
         assertEquals(
-            listOf<RemoteCommand>(OpenNewWindow("com.apple.Safari"), LaunchApplication("com.apple.Notes")),
+            listOf<RemoteCommand>(LaunchApplication("com.apple.Notes")),
             sink.sent,
         )
     }

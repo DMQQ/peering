@@ -2,6 +2,11 @@ package pl.dmq.peering.ui.wiring
 
 import android.view.Surface
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -14,17 +19,25 @@ import pl.dmq.peering.feature.remote.HubEntry
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.QualityPort
 import pl.dmq.peering.feature.remote.RemoteModel
-import pl.dmq.peering.feature.remote.dock.ApplicationUsage
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.remote.StatusPillMemory
 import pl.dmq.peering.feature.remote.RemoteUiState
 import pl.dmq.peering.feature.remote.SurfaceListener
 import pl.dmq.peering.feature.remote.relayMinutesLeft
 import pl.dmq.peering.feature.settings.DevicePreferences
 import pl.dmq.peering.session.controller.SessionController
+import pl.dmq.peering.session.controller.changeHostSettings
+import pl.dmq.peering.session.controller.refreshHostSettings
+import pl.dmq.peering.session.controller.videoCounters
+import pl.dmq.peering.session.screen.VideoCounters
+import pl.dmq.peering.session.terminal.TerminalsState
+import pl.dmq.peering.wire.HostSettings
 
 /** The remote screen over the live session: its state, its input, and the picture's surface. */
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class ControllerRemoteModel(
     private val controller: SessionController,
+    override val hostId: String?,
     private val picture: SurfacePicture,
     scope: CoroutineScope,
     override val quality: QualityPort,
@@ -40,8 +53,13 @@ internal class ControllerRemoteModel(
 ) : RemoteModel {
     override val statusPillMemory = StatusPillMemory()
 
-    override val state: StateFlow<RemoteUiState> = combine(controller.state, picture.pixelSize, relayAllowance) { session, pixels, allowance ->
+    private val terminals = controller.state.map { controller.terminals }.distinctUntilChanged()
+        .flatMapLatest { it?.state ?: flowOf(TerminalsState()) }
+
+    override val state: StateFlow<RemoteUiState> = combine(controller.state, picture.pixelSize, relayAllowance, terminals) { session, pixels, allowance, shells ->
+        val running = shells.tabs.count { it.isRunning }
         remoteUiState(session, pixels, hubCapabilities(), relayMinutesLeft(allowance))
+            .copy(runningTerminals = running, terminalAttention = shells.tabs.any { it.attention != null })
     }.stateIn(scope, SharingStarted.Eagerly, RemoteUiState.INITIAL)
 
     override val commands: CommandSink = CommandSink { controller.send(it) }
@@ -70,6 +88,16 @@ internal class ControllerRemoteModel(
             HubEntry.DISCONNECT -> onDisconnect()
         }
     }
+
+    override val videoCounters: VideoCounters? get() = controller.videoCounters
+
+    override fun changeHostSettings(patch: HostSettings) = controller.changeHostSettings(patch)
+
+    override fun refreshHostSettings() {
+        controller.refreshHostSettings()
+    }
+
+    override fun closeMosaic() = controller.closeMosaic()
 
     override fun onStepAway() = onLeave()
 

@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">컴퓨터가 아직 잠겨 있습니다. 비밀번호를 확인하고 다시 시도하세요.</string>
     <string name="unlock_failed_asking">컴퓨터가 아직 비밀번호를 요구합니다. 비밀번호를 확인하고 다시 시도하세요.</string>
     <string name="unlock_locked_message">이 컴퓨터는 잠겨 있습니다.</string>
-    <string name="unlock_locked_hint">여기서 잠금을 해제하고 비밀번호를 입력하세요.</string>
 </resources>

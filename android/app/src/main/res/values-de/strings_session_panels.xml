@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">Anzeigen</string>
+    <string name="clipboard_foreign_text">Text aus einer anderen App.</string>
+    <string name="clipboard_text_too_long">Text zu lang zum Senden (%1$s, Limit %2$s)</string>
+    <string name="clipboard_checking">Wird geprüft…</string>
+    <string name="sources_mosaic_desktop_note">Die Wahl eines Schreibtischs schaltet den Bildschirm dieses Computers darauf um. Ein Bildschirm steht nur einmal in der Anordnung, also verschiebt die Wahl eines anderen seiner Schreibtische diese Kachel, statt eine hinzuzufügen.</string>
+    <string name="sources_display">Display</string>
+    <string name="sources_add_virtual_display">Virtuellen Bildschirm hinzufügen</string>
+</resources>

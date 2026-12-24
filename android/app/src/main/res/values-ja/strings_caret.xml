@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remote_follow_cursor">カーソルを追う</string>
-    <string name="panel_zoom_to_text_fields">テキストフィールドを拡大</string>
-    <string name="panel_zoom_to_text_fields_note">入力中は文字が読める大きさまで拡大し、カーソルの動きに合わせて画面を動かします。</string>
 </resources>

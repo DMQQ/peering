@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Cerca sul computer</string>
+    <string name="search_recent">Recenti</string>
+    <string name="search_apps">App</string>
+    <string name="search_windows">Finestre e scrivanie</string>
+    <string name="search_actions">Azioni</string>
+    <string name="search_files">File</string>
+    <string name="search_update_host">Aggiorna Peering sul computer per cercare i file.</string>
+    <string name="search_no_results">Nessun risultato</string>
+    <string name="search_running">In esecuzione</string>
+    <string name="search_desktop">Scrivania %1$d</string>
+    <string name="search_mac_spotlight">Spotlight del Mac</string>
+    <string name="search_start">Avvia</string>
+    <string name="search_lock">Blocca computer</string>
+    <string name="search_opening">Apertura di %1$s</string>
+    <string name="search_close">Chiudi</string>
+    <string name="search_clear_query">Cancella</string>
+    <string name="search_action_copy">Copia</string>
+    <string name="search_action_paste">Incolla</string>
+    <string name="search_action_cut">Taglia</string>
+    <string name="search_action_undo">Annulla</string>
+    <string name="search_action_redo">Ripeti</string>
+    <string name="search_action_select_all">Seleziona tutto</string>
+    <string name="search_action_save">Salva</string>
+    <string name="search_action_find">Trova</string>
+    <string name="search_action_new_tab">Nuovo pannello</string>
+    <string name="search_action_reopen_tab">Riapri pannello</string>
+    <string name="search_action_close">Chiudi</string>
+    <string name="search_action_new_window">Nuova finestra</string>
+    <string name="search_action_reload">Ricarica</string>
+    <string name="search_action_quit">Esci</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">Schermata</string>
+    <string name="picture_reset_zoom">Ripristina zoom</string>
+    <string name="window_bar_back">Torna alla scrivania</string>
+    <string name="window_bar_close">Chiudi finestra</string>
+</resources>

@@ -289,7 +289,6 @@
     <string name="hub_quality_description">Bildschärfe und Datenverbrauch</string>
     <string name="hub_disconnect_description">Sitzung beenden und zu „Verbinden“ zurückkehren</string>
     <string name="choice_selected">Ausgewählt</string>
-    <string name="overlay_latency">%1$d ms</string>
     <string name="overlay_path_lan">LAN</string>
     <string name="overlay_path_relay">Relay</string>
     <string name="overlay_path_direct">Direkt</string>
@@ -298,10 +297,7 @@
     <string name="overlay_path_direct_description">Direkt verbunden, ohne Relay</string>
     <string name="overlay_picture_waiting">Verbinden</string>
     <string name="overlay_picture_stalled">Warte noch auf das Bild</string>
-    <string name="overlay_picture_failed">Kein Bild vom Computer</string>
-    <string name="overlay_picture_retry">Erneut versuchen</string>
     <string name="remote_waiting_for_video">Warte auf Video</string>
-    <string name="remote_no_picture_yet">Noch kein Bild</string>
     <string name="overlay_picture_paused">Bild pausiert</string>
     <string name="overlay_quota_low">Heute noch %1$d Min. Relay-Zeit übrig</string>
     <string name="overlay_quota_exhausted">Die Relay-Zeit für heute ist aufgebraucht</string>
@@ -439,8 +435,6 @@
     <string name="quality_medium_description">Ein guter Kompromiss für die meisten Verbindungen</string>
     <string name="quality_high_description">Das schärfste Bild, braucht eine schnelle Verbindung</string>
     <string name="quality_explanation">Auto passt die Rate der Verbindung an: nach unten, wenn Bilder spät ankommen oder ausfallen, und wieder nach oben nach einer Weile ohne Probleme. Eine feste Stufe hält ihre Rate.</string>
-    <string name="quality_relay_cap">Bei einer Verbindung über das Relay bleibt das Bild bei 8 Mbit/s, außer dieses Smartphone hat unbegrenzte Relay-Zeit.</string>
-    <string name="quality_save_failed">Die Auswahl konnte auf diesem Smartphone nicht gespeichert werden.</string>
     <string name="paywall_offer_monthly">Monatlich</string>
     <string name="paywall_offer_monthly_detail">Unbegrenztes Relay, monatlich verlängert</string>
     <string name="paywall_unavailable_not_supported">Google Play Billing ist auf diesem Smartphone nicht verfügbar, daher kann hier keine Relay-Zeit gekauft werden.</string>
@@ -532,8 +526,6 @@
     <string name="first_enter_address">Adresse eingeben</string>
     <string name="first_later">Später erledigen</string>
     <string name="settings_computer_sound">Ton vom Computer</string>
-    <string name="panel_sound_on_note">Alles, was der Computer abspielt, kommt aus diesem Smartphone, auch die Töne als Reaktion auf deine Eingaben. Die Lautstärketasten regeln die Lautstärke.</string>
-    <string name="panel_sound_off_note">Der Ton des Computers wird weiterhin gesendet und hier verworfen, ohne abgespielt zu werden.</string>
     <string name="bg_channel_session">Aktive Sitzung</string>
     <string name="bg_channel_session_description">Wird angezeigt, solange Peering eine Verbindung zu deinem Computer hält.</string>
     <string name="bg_channel_approvals">Bestätigungsanfragen</string>

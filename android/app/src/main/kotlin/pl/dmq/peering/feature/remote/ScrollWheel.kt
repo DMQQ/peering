@@ -3,10 +3,10 @@ package pl.dmq.peering.feature.remote
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
 import kotlinx.coroutines.Job
@@ -54,14 +55,15 @@ import pl.dmq.peering.ui.theme.peeringShapes
 
 /**
  * A wheel with detents: chevrons at both ends, a ridged rim between them. A drag rolls it a notch at a time and a flick
- * keeps it coasting. With a [position] it is a gauge instead (the zoom in Observe), a fill rising from the bottom.
+ * keeps it coasting.
  */
 @Composable
 fun ScrollWheel(
     onNotch: (Int) -> Unit,
     label: String,
-    position: Float?,
     modifier: Modifier = Modifier,
+    height: Dp = ChromeMetrics.wheelHeight,
+    outlined: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -72,7 +74,6 @@ fun ScrollWheel(
     var lastSampleMs by remember { mutableLongStateOf(NO_SAMPLE) }
     var spin by remember { mutableStateOfJob() }
     var lastDetentMs by remember { mutableLongStateOf(0L) }
-    val isGauge = position != null
 
     fun detent(spinning: Boolean, now: Long) {
         if (spinning && now - lastDetentMs < DETENT_INTERVAL_MS) return
@@ -99,7 +100,7 @@ fun ScrollWheel(
     }
 
     fun startSpin(launch: Double) {
-        if (isGauge || launch <= WheelSpin.STALLING) return
+        if (launch <= WheelSpin.STALLING) return
         stopSpin()
         val started = SystemClock.uptimeMillis()
         val duration = WheelSpin.duration(launch)
@@ -113,12 +114,12 @@ fun ScrollWheel(
         }
     }
 
-    DisposableEffect(isGauge) { onDispose { spin?.cancel() } }
+    DisposableEffect(Unit) { onDispose { spin?.cancel() } }
 
     Column(
         modifier = modifier
-            .size(width = ChromeMetrics.panelWidth, height = ChromeMetrics.wheelHeight)
-            .sessionSurface(peeringShapes.medium)
+            .size(width = ChromeMetrics.panelWidth, height = height)
+            .then(if (outlined) Modifier.border(1.dp, PeeringColors.ink.copy(alpha = 0.14f), peeringShapes.medium) else Modifier.sessionSurface(peeringShapes.medium))
             .blockTouches()
             .padding(vertical = 5.dp),
     ) {
@@ -128,7 +129,7 @@ fun ScrollWheel(
                 .weight(1f)
                 .fillMaxWidth()
                 .semantics { contentDescription = label }
-                .pointerInput(isGauge) {
+                .pointerInput(Unit) {
                     detectVerticalDragGestures(
                         onDragStart = {
                             stopSpin()
@@ -166,7 +167,7 @@ fun ScrollWheel(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (position != null) Gauge(position) else Ridges(phase)
+            Ridges(phase)
         }
         Chevron(SessionIcons.down, stringResource(R.string.remote_wheel_down)) { step(1) }
     }
@@ -195,13 +196,6 @@ private fun Ridges(phase: Double) {
         }
     }
     Box(Modifier.width(RIM_WIDTH + 10.dp).height(2.dp).clip(PillShape).background(PeeringColors.ink))
-}
-
-@Composable
-private fun Gauge(position: Float) {
-    Box(Modifier.width(RIM_WIDTH).fillMaxSize().clip(PillShape).background(PeeringColors.surface), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.fillMaxWidth().fillMaxHeight(position.coerceIn(0f, 1f).coerceAtLeast(0.1f)).clip(PillShape).background(PeeringColors.accent))
-    }
 }
 
 private fun mutableStateOfJob() = mutableStateOf<Job?>(null)

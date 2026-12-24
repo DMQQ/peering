@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 
 class SettingsPresenter(
@@ -69,9 +68,6 @@ class SettingsPresenter(
         change { it.copy(deviceName = trimmed) }
     }
 
-    fun chooseInteraction(mode: InputMode) = change { it.copy(interaction = mode) }
-
-    fun chooseFill(fills: Boolean) = change { it.copy(fillsScreen = fills) }
 
     fun chooseKeyboardMode(mode: KeyboardMode) = change { it.copy(keyboardMode = mode) }
 
@@ -81,6 +77,18 @@ class SettingsPresenter(
 
     fun setPlaysComputerSound(plays: Boolean) = change { it.copy(playsComputerSound = plays) }
     fun setAsksHowToUse(asks: Boolean) = change { it.copy(asksHowToUse = asks) }
+
+    fun choosePointerSpeed(speed: Double) = change { it.copy(pointerSpeed = speed) }
+
+    fun setOpensKeyboardForTextFields(opens: Boolean) = change { it.copy(opensKeyboardForTextFields = opens) }
+
+    fun setZoomsToTextFields(zooms: Boolean) = change { it.copy(zoomsToTextFields = zooms) }
+
+    fun setSuggestsActions(suggests: Boolean) = change { it.copy(suggestsActions = suggests) }
+
+    fun setShowsPing(shows: Boolean) = change { it.copy(showsPing = shows) }
+
+    fun setShowsVideoStats(shows: Boolean) = change { it.copy(showsVideoStats = shows) }
 
     fun setKeepsSessionInBackground(keeps: Boolean) = change { it.copy(keepsSessionInBackground = keeps) }
 

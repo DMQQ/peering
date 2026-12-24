@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dock_app_open">開く</string>
-    <string name="dock_app_kill">強制終了</string>
-    <string name="dock_app_minimise">しまう</string>
-    <string name="dock_app_close">閉じる</string>
     <string name="dock_app_is_open">起動中</string>
     <string name="dock_app_opening">開いています</string>
 </resources>

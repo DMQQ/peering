@@ -42,6 +42,8 @@ internal fun remoteUiState(
             windowControls = ready?.capabilities?.contains(HostCapability.MacControls) == true,
             desktops = ready?.capabilities?.contains(HostCapability.MacControls) == true,
             quitsApplications = ready?.capabilities?.contains(HostCapability.QuitsApplications) == true,
+            virtualDisplays = ready?.capabilities?.contains(HostCapability.ManagesVirtualDisplays) == true,
+            raisesApplications = ready?.capabilities?.contains(HostCapability.RaisesApplications) == true,
         ),
         screenControls = ready?.capabilities?.contains(HostCapability.ScreenControls) == true,
         mosaic = mosaic,
@@ -51,7 +53,11 @@ internal fun remoteUiState(
         hostField = session.hostField,
         directPath = session.directPath,
         videoStream = session.videoStream,
+        hostSettings = session.hostSettings.takeIf { session.takesHostSettings() },
+        changesHostSettings = session.takesHostSettings(),
         pictureIdentity = session.videoStream?.let { PictureIdentity.forStream(it, catalogue, session.activeSource) },
+        frontmostApp = session.frontmostApp,
+        windowsHost = ready != null && HostCapability.ScreenControls in ready.capabilities && HostCapability.MacControls !in ready.capabilities,
     )
 }
 

@@ -77,10 +77,8 @@ class MosaicPanelTest {
     }
 
     @Test
-    fun `a mosaic hides the joystick the wheel and the cursor`() {
-        assertTrue(ChromePolicy.pointerControlsShown(keyboardShown = false, mosaic = false))
-        assertFalse(ChromePolicy.pointerControlsShown(keyboardShown = false, mosaic = true))
-        assertTrue(ChromePolicy.cursorShown(InputMode.DIRECT, PictureState.LIVE, mosaic = false))
-        assertFalse(ChromePolicy.cursorShown(InputMode.DIRECT, PictureState.LIVE, mosaic = true))
+    fun `a mosaic hides the cursor`() {
+        assertTrue(ChromePolicy.cursorShown(PictureState.LIVE, mosaic = false))
+        assertFalse(ChromePolicy.cursorShown(PictureState.LIVE, mosaic = true))
     }
 }

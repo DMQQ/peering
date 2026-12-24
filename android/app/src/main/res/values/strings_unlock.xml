@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">The computer is still locked. Check the password and try again.</string>
     <string name="unlock_failed_asking">The computer is still asking. Check the password and try again.</string>
     <string name="unlock_locked_message">This computer is locked.</string>
-    <string name="unlock_locked_hint">Unlock it here to type the password.</string>
 </resources>

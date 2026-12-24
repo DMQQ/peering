@@ -281,7 +281,6 @@
     <string name="hub_quality_description">映像の鮮明さとデータ使用量</string>
     <string name="hub_disconnect_description">セッションを終了して「接続」に戻る</string>
     <string name="choice_selected">選択中</string>
-    <string name="overlay_latency">%1$d ms</string>
     <string name="overlay_path_lan">LAN</string>
     <string name="overlay_path_relay">Relay</string>
     <string name="overlay_path_direct">直接</string>
@@ -290,10 +289,7 @@
     <string name="overlay_path_direct_description">リレーを使わず直接接続中</string>
     <string name="overlay_picture_waiting">接続</string>
     <string name="overlay_picture_stalled">映像をまだ待っています</string>
-    <string name="overlay_picture_failed">コンピュータから映像が届きません</string>
-    <string name="overlay_picture_retry">再試行</string>
     <string name="remote_waiting_for_video">映像を待っています</string>
-    <string name="remote_no_picture_yet">映像がまだありません</string>
     <string name="overlay_picture_paused">映像は一時停止中です</string>
     <string name="overlay_quota_low">今日のリレー時間は残り%1$d分です</string>
     <string name="overlay_quota_exhausted">今日のリレー時間を使い切りました</string>
@@ -430,8 +426,6 @@
     <string name="quality_medium_description">ほとんどの接続に適したバランス</string>
     <string name="quality_high_description">最も鮮明な映像、高速な回線が必要</string>
     <string name="quality_explanation">自動は接続に合わせてレートを調整します。フレームが遅れたり欠けたりすると下げ、安定した状態が続くと再び上げます。固定レベルではレートを維持します。</string>
-    <string name="quality_relay_cap">リレー接続では、このスマートフォンのリレー時間が無制限でない限り、映像は8 Mbpsまでに制限されます。</string>
-    <string name="quality_save_failed">この選択をスマートフォンに保存できませんでした。</string>
     <string name="paywall_offer_monthly">月額</string>
     <string name="paywall_offer_monthly_detail">無制限のリレー、毎月更新</string>
     <string name="paywall_unavailable_not_supported">このスマートフォンではGoogle Play Billingを利用できないため、ここではリレー時間を購入できません。</string>
@@ -523,8 +517,6 @@
     <string name="first_enter_address">アドレスを入力</string>
     <string name="first_later">あとで行う</string>
     <string name="settings_computer_sound">コンピュータの音</string>
-    <string name="panel_sound_on_note">コンピュータが再生する音は、送った操作に応じて鳴る音も含めて、このスマートフォンから出ます。音量はボリュームキーで調整します。</string>
-    <string name="panel_sound_off_note">コンピュータの音は引き続き送られますが、再生されずにここで破棄されます。</string>
     <string name="bg_channel_session">アクティブなセッション</string>
     <string name="bg_channel_session_description">Peeringがコンピュータとの接続を保持している間に表示されます。</string>
     <string name="bg_channel_approvals">承認リクエスト</string>

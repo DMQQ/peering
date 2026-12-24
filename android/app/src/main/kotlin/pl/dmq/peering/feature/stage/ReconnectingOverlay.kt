@@ -20,7 +20,7 @@ import pl.dmq.peering.ui.kit.Motion
 
 /**
  * Shows the reconnect card through [ReconnectCardGate]: a blip too short to matter never shows it, and once it has
- * shown it finishes its steps and fades out as one piece. The card fades in over 0.6 s and out over 0.45 s and does
+ * shown it finishes its steps and fades out as one piece. The card fades in over 0.6 s and out over 0.225 s and does
  * not scale on exit.
  */
 @Composable

@@ -24,13 +24,12 @@ private const val CLOSE_MINIMUM_DP = 140.0
  */
 fun overlayTiles(
     layout: MosaicLayout,
-    viewport: CanvasViewport,
-    fit: CanvasRect,
+    shown: CanvasRect,
     drag: MosaicDrag?,
     density: Double,
     titleOf: (CaptureSource) -> String?,
 ): List<OverlayTile> = layout.tiles.indices.mapNotNull { index ->
-    val rest = MosaicHit.tileRect(layout, viewport, fit, index) ?: return@mapNotNull null
+    val rest = MosaicHit.tileRect(layout, shown, index) ?: return@mapNotNull null
     val held = drag?.held == index
     val drawn = if (held && drag != null) rest.copy(left = drag.x - rest.width / 2, top = drag.y - rest.height / 2) else rest
     OverlayTile(

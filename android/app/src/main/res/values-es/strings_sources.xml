@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Pantallas virtuales</string>
     <string name="sources_add_display">Añadir una pantalla</string>
-    <string name="sources_virtual_empty">No hay pantallas virtuales. Añade una para dar a tu teléfono una pantalla propia en el ordenador, con la forma de este teléfono.</string>
     <string name="sources_desktop">Escritorio %d</string>
     <string name="sources_desktop_here">Escritorio %d · aquí</string>
     <string name="sources_action_close">Cerrar ventana</string>

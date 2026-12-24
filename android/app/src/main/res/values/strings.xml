@@ -295,7 +295,6 @@
     <string name="hub_quality_description">Picture sharpness and data use</string>
     <string name="hub_disconnect_description">End the session and return to Connect</string>
     <string name="choice_selected">Selected</string>
-    <string name="overlay_latency">%1$d ms</string>
     <string name="overlay_path_lan">LAN</string>
     <string name="overlay_path_relay">Relay</string>
     <string name="overlay_path_direct">Direct</string>
@@ -304,10 +303,7 @@
     <string name="overlay_path_direct_description">Connected directly, without the relay</string>
     <string name="overlay_picture_waiting">Connecting</string>
     <string name="overlay_picture_stalled">Still waiting for the picture</string>
-    <string name="overlay_picture_failed">No picture from the computer</string>
-    <string name="overlay_picture_retry">Retry</string>
     <string name="remote_waiting_for_video">Waiting for video</string>
-    <string name="remote_no_picture_yet">No picture yet</string>
     <string name="overlay_picture_paused">Picture paused</string>
     <string name="overlay_quota_low">%1$d min of relay time left today</string>
     <string name="overlay_quota_exhausted">Relay time is used up for today</string>
@@ -445,8 +441,6 @@
     <string name="quality_medium_description">A good balance for most connections</string>
     <string name="quality_high_description">The sharpest picture, needs a fast link</string>
     <string name="quality_explanation">Auto moves the rate with the connection: down when frames arrive late or drop, up again after a stretch of clean ones. A fixed level holds its rate.</string>
-    <string name="quality_relay_cap">On a relayed connection the picture stays at 8 Mbps unless this phone has unlimited relay time.</string>
-    <string name="quality_save_failed">The choice could not be saved on this phone.</string>
     <string name="paywall_offer_monthly">Monthly</string>
     <string name="paywall_offer_monthly_detail">Unlimited relay, renewed every month</string>
     <string name="paywall_unavailable_not_supported">Google Play Billing is not available on this phone, so relay time cannot be bought here.</string>
@@ -539,8 +533,6 @@
     <string name="first_enter_address">Enter address</string>
     <string name="first_later">I\'ll do this later</string>
     <string name="settings_computer_sound">Sound from the computer</string>
-    <string name="panel_sound_on_note">Whatever the computer plays comes out of this phone, including the sounds it makes in answer to what you send it. The volume keys set the level.</string>
-    <string name="panel_sound_off_note">The computer\'s sound is still sent, and dropped here without being played.</string>
 
     <string name="bg_channel_session">Active session</string>
     <string name="bg_channel_session_description">Shows while Peering holds a connection to your computer.</string>

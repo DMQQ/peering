@@ -34,8 +34,9 @@ internal fun FunctionKeyGrid(actions: ShortcutsActions) {
         add(
             KeyChip(
                 "fn",
-                { Text("fn", style = PeeringText.subheadlineMedium, color = if (fnLatched) PeeringColors.accent else PeeringColors.ink) },
+                { Text("fn", style = PeeringText.subheadlineMedium, color = PeeringColors.ink) },
                 fnDescription,
+                isOn = fnLatched,
             ) { fnLatched = !fnLatched },
         )
         FunctionKey.entries.forEachIndexed { index, key ->

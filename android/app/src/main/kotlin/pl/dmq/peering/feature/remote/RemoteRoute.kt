@@ -6,10 +6,10 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -34,21 +33,26 @@ import pl.dmq.peering.feature.files.ShareRequest
 import pl.dmq.peering.ui.wiring.findActivity
 import pl.dmq.peering.feature.remote.caret.CaretConditions
 import pl.dmq.peering.feature.remote.caret.CaretFollowEffects
-import pl.dmq.peering.feature.remote.caret.CaretFollower
-import pl.dmq.peering.feature.remote.caret.LocalCaretFollower
 import pl.dmq.peering.feature.remote.caret.LocalTypingArea
 import pl.dmq.peering.feature.remote.caret.TypingArea
-import pl.dmq.peering.feature.remote.caret.rememberCaretFollower
 import pl.dmq.peering.feature.remote.caret.reportsTypingCanvas
 import pl.dmq.peering.feature.remote.dictation.rememberVoiceDictation
+import pl.dmq.peering.feature.remote.notice.SessionNotices
 import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
 import pl.dmq.peering.feature.remote.dock.DockApps
 import pl.dmq.peering.feature.remote.dock.LocalDockApps
+import pl.dmq.peering.feature.remote.search.SearchOverlay
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.testing.RemoteBridge
 import pl.dmq.peering.feature.sessionmode.commands
 import pl.dmq.peering.ui.kit.LocalBorderless
+import pl.dmq.peering.ui.kit.LocalTourAnchors
+import pl.dmq.peering.ui.kit.TourAnchors
 import pl.dmq.peering.wire.ReportDeviceOrientation
+import pl.dmq.peering.feature.remote.caret.LocalCaretResume
+import pl.dmq.peering.session.screen.pointer.PointerDriver
+import pl.dmq.peering.session.screen.pointer.StickPolicy
+import pl.dmq.peering.session.screen.panel.TrackpadDue
 import pl.dmq.peering.wire.SetCaptureSource
 import pl.dmq.peering.wire.spaces
 
@@ -68,7 +72,12 @@ fun RemoteRoute(model: RemoteModel) {
     val spaceDisplay = state.catalog?.spaces?.displays?.firstOrNull()
     canvas.onSwiped = { swipe -> swipe.commands(spaceDisplay, state.sourcesFeatures.desktops).forEach(model.commands::send) }
     val canvasState by canvas.state.collectAsState()
-    val cursor by presenters.tracker.position.collectAsState()
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val trackpadOpen = screen.openPanel == SessionPanel.TRACKPAD
+    val stickShown = StickPolicy.shows(state.showsMosaic, landscape, trackpadOpen)
+    canvas.sideways = { landscape }
+    canvas.stickAllowed = { StickPolicy.shows(state.showsMosaic, landscape, screen.openPanel == SessionPanel.TRACKPAD) }
+    TrackpadEffects(screen, landscape, state)
     val latches by keyboard.latches.collectAsState()
     var lastHostName by rememberSaveable { mutableStateOf<String?>(null) }
     state.hostName?.let { lastHostName = it }
@@ -76,54 +85,66 @@ fun RemoteRoute(model: RemoteModel) {
     ReportOrientation(model, ready = state.hostName != null)
     val pill = rememberStatusPill(model, scope, ready = state.hostName != null)
     val typingArea = remember { TypingArea() }
-    val pixelsPerDp = LocalDensity.current.density.toDouble()
-    val caretFollower = rememberCaretFollower(canvas, typingArea) {
-        CaretConditions(
-            enabled = prefs.zoomsToTextFields,
-            keyboardShown = screen.keyboardShown,
-            pillExpanded = pill.expanded,
-            mosaic = state.showsMosaic,
-            caret = state.hostField?.state?.caret,
-            pointWidth = pointerSize(state).first,
-            pixelsPerDp = pixelsPerDp,
-        )
+    canvas.onPictureTap = {
+        if (pill.expanded) pill.collapse()
+        val closes = screen.openPanel != null && screen.openPanel != SessionPanel.TRACKPAD
+        if (closes) screen.closePanel()
+        closes
     }
-    SessionEffects(state, prefs, screen, canvas, presenters.tracker, presenters.keyboard, presenters.follower, caretFollower)
+    LaunchedEffect(pill.expanded) { if (pill.expanded) model.refreshHostSettings() }
+    SessionEffects(state, prefs, screen, presenters)
     SessionWindow()
     RemoteBridge(screen, pill, actions, model.clipboard)
     RemoteBackHandler(screen)
     val pictureView = remember { PictureViewHolder() }
     val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
-    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom, filesAvailable = LocalFilesPanel.current != null)
-    val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.quality, customMacros, overlay)
+    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model), model.hostId)
+    val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.driver, canvas, customMacros, overlay)
+
+    val hints = LocalScreenHints.current
+    val tour = remember(hints) { SessionTourState(hints) }
+    val anchors = remember { TourAnchors() }
+    val tourReady = state.pictureState == PictureState.LIVE && state.hostName != null && !state.showsMosaic && !screen.immersive
 
     CompositionLocalProvider(
         LocalBorderless provides true,
+        LocalTourAnchors provides anchors.takeIf { tour.tourDue },
+        LocalTourTarget provides tour.target,
         LocalTypingArea provides typingArea,
-        LocalCaretFollower provides caretFollower,
+        LocalCaretResume provides if (canvasState.caretReleased) canvas::resumeCaretFollow else null,
         LocalDockApps provides presenters.dockApps,
     ) {
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            // The picture keeps the whole screen when the keyboard rises: the viewport lifts it above the bar instead.
+            val cutout = Modifier.fillMaxSize().pictureFrame(landscape && !screen.immersive, state.picturePixels)
+            RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = cutout.reportsTypingCanvas())
+            if (tour.tourDue) PictureTourAnchors(canvasState, cutout)
+            MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
+            PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
+            if (!landscape) StatusBarBacking()
+            WindowControlsLayer(model, state, canvasState, canvas, typingArea, cutout)
+            SessionNotices(state, screen, model::onRetryPicture) { model.onHubEntry(HubEntry.DISCONNECT) }
             Box(modifier = Modifier.fillMaxSize().imePadding()) {
-                RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = Modifier.fillMaxSize().displayCutoutPadding().reportsTypingCanvas())
-                val shown = ChromePolicy.cursorShown(prefs.interaction, state.pictureState, state.showsMosaic)
-                MosaicChrome(state, canvasState, canvas, presenters.sources, Modifier.fillMaxSize().displayCutoutPadding())
-                canvasState.picture?.takeIf { shown }?.let { CursorGlyph(cursor, it, Modifier.displayCutoutPadding()) }
                 RemoteChrome(chrome, handlers, panel = { RemotePanel(it, panelContext) })
             }
+            PointerControlsLayer(canvas, canvasState, canvas.picture.canvas, stickShown, landscape, cutout)
+            ZoomPillLayer(canvasState, canvas, screen, typingArea, pill.expanded, state.showsMosaic, landscape, cutout)
+            SurroundingsEffect(canvas, typingArea, screen, landscape, inset = landscape && screen.immersive)
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
-            CaretFollowEffects(caretFollower, typingArea, state.hostField?.state?.caret, screen.keyboardShown)
+            val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)
+            CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)
+            SessionTour(tour, anchors, tourReady, landscape)
+            SearchOverlay(model, state, screen, actions, presenters.sources)
             RemoteDialogs(model, screen, actions, customMacros, lastHostName)
         }
     }
 }
 
 private class SessionPresenters(
-    val tracker: PointerTracker,
+    val driver: PointerDriver,
     val canvas: RemoteCanvasPresenter,
     val keyboard: KeyboardPresenter,
     val sources: SourcesPresenter,
-    val quality: QualitySheetPresenter,
     val actions: RemoteActions,
     val follower: TextFieldFollower,
     val dockApps: DockApps,
@@ -139,23 +160,39 @@ private fun rememberSessionPresenters(
 ): SessionPresenters {
     val prefsNow = rememberUpdatedState(prefs)
     val stateNow = rememberUpdatedState(state)
-    return remember(model) {
-        val tracker = PointerTracker(MosaicGate(model.commands) { stateNow.value.showsMosaic }) { pointerSize(stateNow.value) }
-        val input = ObserveGate(tracker) { prefsNow.value.interaction == InputMode.OBSERVE }
-        val canvas = RemoteCanvasPresenter(input, prefsNow.value.interaction) { tracker.position.value }
+    val presenters = remember(model) {
+        val input = MosaicGate(model.commands) { stateNow.value.showsMosaic }
+        val driver = PointerDriver(input::send, { pointerScreen(stateNow.value) }) { prefsNow.value.pointerSpeed }
         val keyboard = KeyboardPresenter(input) { prefsNow.value.keyboardMode }
         val launcher = ApplicationLauncher(input, model.applicationUsage) { SystemClock.elapsedRealtime() / MILLIS_PER_SECOND }
         SessionPresenters(
-            tracker = tracker,
-            canvas = canvas,
+            driver = driver,
+            canvas = RemoteCanvasPresenter(driver),
             keyboard = keyboard,
             sources = SourcesPresenter(input, launcher),
-            quality = QualitySheetPresenter(model.quality, scope, onNeedsUpgrade = model::onRelayUpgradeRequested),
-            actions = RemoteActions(model, input, screen, canvas, keyboard, { prefsNow.value }, { pointerSize(stateNow.value) }, scope),
+            actions = RemoteActions(model, input, screen, keyboard),
             follower = TextFieldFollower(),
             dockApps = DockApps(input, launcher, model.applicationUsage) { stateNow.value },
         )
     }
+    DisposableEffect(presenters) { onDispose { presenters.driver.releaseAll() } }
+    return presenters
+}
+
+/** Upright the trackpad is up whenever nothing else is, and a turn to landscape puts any panel away. */
+@Composable
+private fun TrackpadEffects(screen: SessionScreenState, landscape: Boolean, state: RemoteUiState) {
+    LaunchedEffect(landscape) { if (landscape) screen.closePanel() }
+    val due = TrackpadDue.isDue(
+        landscape = landscape,
+        dismissed = screen.trackpadDismissed,
+        panelOpen = screen.openPanel != null,
+        keyboardShown = screen.keyboardShown,
+        mosaic = state.showsMosaic,
+        immersive = screen.immersive,
+        ready = state.hostName != null,
+    )
+    LaunchedEffect(due) { if (due) screen.showPanel(SessionPanel.TRACKPAD) }
 }
 
 private fun sessionOverlay(state: RemoteUiState, hostName: String?): SessionOverlayState =
@@ -169,21 +206,11 @@ private fun sessionOverlay(state: RemoteUiState, hostName: String?): SessionOver
     )
 
 @Composable
-private fun SessionEffects(
-    state: RemoteUiState,
-    prefs: DevicePrefs,
-    screen: SessionScreenState,
-    canvas: RemoteCanvasPresenter,
-    tracker: PointerTracker,
-    keyboard: KeyboardPresenter,
-    follower: TextFieldFollower,
-    caretFollower: CaretFollower,
-) {
-    LaunchedEffect(prefs.interaction) {
-        canvas.setMode(prefs.interaction)
-        if (prefs.interaction != InputMode.OBSERVE) screen.lastControl = prefs.interaction
-    }
-    LaunchedEffect(state.hostPointer) { state.hostPointer?.let { tracker.report(it.point) } }
+private fun SessionEffects(state: RemoteUiState, prefs: DevicePrefs, screen: SessionScreenState, presenters: SessionPresenters) {
+    val canvas = presenters.canvas
+    val keyboard = presenters.keyboard
+    val follower = presenters.follower
+    LaunchedEffect(state.hostPointer) { state.hostPointer?.let { presenters.driver.adopt(it.point) } }
     LaunchedEffect(state.mosaic) { canvas.setMosaic(state.mosaic) }
     // A focus that moved while another mode was up is stale, so it does not open the keyboard on arrival.
     val focusOnArrival = remember { state.hostTextFocus?.serial }
@@ -193,9 +220,8 @@ private fun SessionEffects(
         val move = follower.onFocus(
             editable = focus.isEditable,
             enabled = prefs.opensKeyboardForTextFields,
-            observing = prefs.interaction == InputMode.OBSERVE,
             mosaic = state.showsMosaic,
-            panelOpen = screen.openPanel != null,
+            panelOpen = screen.searchShown || (screen.openPanel != null && screen.openPanel != SessionPanel.TRACKPAD),
             keyboardShown = screen.keyboardShown,
         )
         when (move) {
@@ -212,15 +238,9 @@ private fun SessionEffects(
             keyboard.releaseHostField()
         }
     }
-    val fillsScreen = rememberUpdatedState(prefs.fillsScreen)
     LaunchedEffect(state.picturePixels, state.pictureIdentity) {
-        val keepsZoom = canvas.onPictureChanged(state.picturePixels, state.pictureIdentity)
-        if (!keepsZoom) {
-            caretFollower.clear()
-            canvas.fit(fillsScreen.value)
-        }
+        if (!canvas.onPictureChanged(state.picturePixels, state.pictureIdentity)) canvas.endCaretFollow()
     }
-    LaunchedEffect(prefs.fillsScreen) { canvas.fit(prefs.fillsScreen) }
 }
 
 /** Copies the picture and hands it to the system's share sheet, which also offers saving it. Stays on the phone. */
@@ -257,7 +277,8 @@ private fun rememberStatusPill(model: RemoteModel, scope: CoroutineScope, ready:
 private fun RemoteBackHandler(screen: SessionScreenState) {
     BackHandler {
         when (screen.backStep()) {
-            BackStep.CLOSE_PANEL -> screen.closePanel()
+            // Put away with its button's effect, or it would come straight back.
+            BackStep.CLOSE_PANEL -> if (screen.openPanel == SessionPanel.TRACKPAD) screen.togglePanel(SessionPanel.TRACKPAD) else screen.closePanel()
             BackStep.HIDE_KEYBOARD -> screen.hideKeyboard()
             BackStep.ASK_TO_LEAVE -> screen.leaveAsked = true
         }

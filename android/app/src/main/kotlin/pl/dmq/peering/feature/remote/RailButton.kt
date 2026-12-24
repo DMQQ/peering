@@ -6,14 +6,11 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +53,7 @@ private fun Modifier.heardTap(enabled: Boolean = true, onClick: () -> Unit): Mod
 }
 
 /** An icon over a one line label in a stadium cell, the unit of the dock and of the rails. The selected one fills with the blue. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RailButton(
     icon: ImageVector,
@@ -64,23 +62,24 @@ fun RailButton(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
             .widthIn(min = ChromeMetrics.panelWidth - 8.dp)
-            .height(ChromeMetrics.buttonHeight)
+            .height(LocalRailMetrics.current.buttonHeight)
             .clip(PillShape)
             .background(if (selected) PeeringColors.accent else Color.Transparent)
             .alpha(if (enabled) 1f else 0.45f)
-            .heardTap(enabled, onClick)
+            .then(if (onLongClick == null) Modifier.heardTap(enabled, onClick) else Modifier.combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick))
             .semantics { this.selected = selected; contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        Icon(icon, contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(LocalRailMetrics.current.iconSize))
         Text(
             label,
-            style = PeeringText.caption2.copy(fontSize = 9.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+            style = PeeringText.caption2.copy(fontSize = LocalRailMetrics.current.captionSize, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
             color = if (selected) PeeringColors.ink else PeeringColors.muted,
             maxLines = 1,
             overflow = TextOverflow.Clip,
@@ -94,7 +93,7 @@ fun ChordRailButton(chord: String, label: String, onClick: () -> Unit, modifier:
     Column(
         modifier = modifier
             .widthIn(min = ChromeMetrics.panelWidth - 8.dp)
-            .height(ChromeMetrics.buttonHeight)
+            .height(LocalRailMetrics.current.buttonHeight)
             .clip(PillShape)
             .heardTap(onClick = onClick)
             .semantics { contentDescription = label },
@@ -144,20 +143,3 @@ fun CircleGlassButton(
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
-
-/** The rail's own stadium, 54 wide, holding a column of rail buttons that scrolls when the screen is short. */
-@Composable
-fun ControlRail(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(
-        modifier = modifier
-            .width(ChromeMetrics.panelWidth)
-            .sessionSurface(PillShape)
-            .blockTouches()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = ChromeMetrics.railPadding, horizontal = ChromeMetrics.railPadding),
-        verticalArrangement = Arrangement.spacedBy(ChromeMetrics.buttonGap),
-    ) { content() }
-}
-
-/** How tall a rail may be, so it stops above the pointer controls instead of under them. */
-fun Modifier.railMaxHeight(available: Dp): Modifier = if (available > 0.dp) height(available) else fillMaxHeight()

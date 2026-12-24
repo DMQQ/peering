@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remote_follow_cursor">커서 따라가기</string>
-    <string name="panel_zoom_to_text_fields">텍스트 필드 확대</string>
-    <string name="panel_zoom_to_text_fields_note">입력하는 동안 글자를 읽을 수 있는 크기로 확대하고, 커서가 움직이면 따라갑니다.</string>
 </resources>

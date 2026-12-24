@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Telas virtuais</string>
     <string name="sources_add_display">Adicionar uma tela</string>
-    <string name="sources_virtual_empty">Nenhuma tela virtual. Adicione uma para dar ao seu telefone uma tela própria no computador, no formato deste telefone.</string>
     <string name="sources_desktop">Área de trabalho %d</string>
     <string name="sources_desktop_here">Área de trabalho %d · aqui</string>
     <string name="sources_action_close">Fechar janela</string>

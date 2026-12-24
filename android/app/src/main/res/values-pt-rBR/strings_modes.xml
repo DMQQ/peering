@@ -16,8 +16,6 @@
     <string name="dock_space_previous">Área de trabalho anterior</string>
     <string name="dock_space_next">Próxima área de trabalho</string>
     <string name="dock_lock">Bloquear</string>
-    <string name="dock_full_screen">Tela cheia</string>
-    <string name="dock_exit_full_screen">Sair da tela cheia</string>
     <string name="dock_desktops">Mesas</string>
     <string name="dock_desktop_number">Mesa %1$d</string>
     <string name="dock_type_hint">Digite no Mac</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Display virtuali</string>
     <string name="sources_add_display">Aggiungi un display</string>
-    <string name="sources_virtual_empty">Nessun display virtuale. Aggiungine uno per dare al tuo telefono uno schermo tutto suo sul computer, con la forma di questo telefono.</string>
     <string name="sources_desktop">Desktop %d</string>
     <string name="sources_desktop_here">Desktop %d · qui</string>
     <string name="sources_action_close">Chiudi finestra</string>

@@ -9,6 +9,8 @@ import androidx.compose.ui.platform.LocalContext
 import pl.dmq.peering.session.video.MosaicEdit
 import pl.dmq.peering.wire.PixelSize
 
+private fun CanvasRect.scaled(by: Double) = CanvasRect(left * by, top * by, width * by, height * by)
+
 /** The names and close buttons over a mosaic, and the edit a dropped tile makes. Nothing while a single source is up. */
 @Composable
 internal fun MosaicChrome(
@@ -27,9 +29,11 @@ internal fun MosaicChrome(
         }
     }
     val layout = state.mosaic ?: return
-    val fit = canvasState.picture ?: return
+    val density = metrics.density.toDouble()
+    val shown = canvasState.shown?.scaled(density) ?: return
+    val drag = canvasState.drag?.let { it.copy(x = it.x * density, y = it.y * density) }
     val known = state.catalog?.let { it.displays + it.applications + it.windows }.orEmpty()
-    val tiles = overlayTiles(layout, canvasState.viewport, fit, canvasState.drag, metrics.density.toDouble()) { source ->
+    val tiles = overlayTiles(layout, shown, drag, density) { source ->
         known.firstOrNull { it.source == source }?.title
     }
     MosaicOverlay(tiles, onRemove = { index -> sources.edit(layout, MosaicEdit.Remove(index), viewport, state.catalog) }, modifier = modifier)

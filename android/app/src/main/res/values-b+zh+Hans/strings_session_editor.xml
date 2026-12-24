@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">程序坞</string>
+    <string name="dock_editor_buttons">按钮</string>
+    <string name="dock_editor_add_shortcut">添加快捷键</string>
+    <string name="dock_editor_reset">重置程序坞</string>
+    <string name="dock_editor_apps_heading">第一页的应用</string>
+    <string name="dock_editor_app_actions">当前应用的按钮</string>
+    <string name="dock_editor_choose_apps">选择应用</string>
+    <string name="dock_editor_new_shortcut">新建快捷键</string>
+    <string name="dock_editor_name">名称</string>
+    <string name="dock_editor_key">按键</string>
+    <string name="dock_editor_cancel">取消</string>
+    <string name="dock_editor_add">添加</string>
+    <string name="dock_editor_apps">App</string>
+    <string name="dock_editor_keyboard">键盘</string>
+    <string name="dock_editor_trackpad">触控板</string>
+    <string name="dock_editor_clipboard">剪贴板</string>
+    <string name="dock_editor_files">文件</string>
+    <string name="dock_editor_shortcuts">快捷键</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">回车</string>
+    <string name="dock_editor_delete">删除</string>
+    <string name="dock_editor_mission_control">调度中心</string>
+    <string name="dock_editor_up">向上</string>
+    <string name="dock_editor_down">下</string>
+    <string name="dock_editor_left">左</string>
+    <string name="dock_editor_right">右</string>
+    <string name="dock_editor_search">搜索</string>
+    <string name="dock_editor_apps_footer">未选择时显示电脑的程序坞和正在运行的应用。</string>
+    <string name="dock_editor_connect">连接电脑后即可选择应用。</string>
+    <string name="dock_editor_move_up">上移</string>
+    <string name="dock_editor_move_down">下移</string>
+    <string name="shortcuts_panel_next_key">+ 下一个键</string>
+    <string name="shortcuts_panel_suggested">建议</string>
+    <string name="shortcuts_panel_tab">Tab</string>
+    <string name="shortcuts_panel_delete">删除</string>
+    <string name="shortcuts_panel_return">换行</string>
+    <string name="shortcuts_panel_copy">拷贝</string>
+    <string name="shortcuts_panel_paste">粘贴</string>
+    <string name="shortcuts_panel_undo">撤销</string>
+    <string name="shortcuts_panel_select_all">全选</string>
+    <string name="shortcuts_panel_save">存储</string>
+    <string name="shortcuts_panel_find">查找</string>
+    <string name="shortcuts_panel_new_tab">新标签页</string>
+    <string name="shortcuts_panel_close">关闭</string>
+</resources>

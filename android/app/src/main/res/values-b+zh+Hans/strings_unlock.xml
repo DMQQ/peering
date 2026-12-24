@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">电脑仍处于锁定状态。请检查密码后重试。</string>
     <string name="unlock_failed_asking">电脑仍在要求输入密码。请检查密码后重试。</string>
     <string name="unlock_locked_message">这台电脑已锁定。</string>
-    <string name="unlock_locked_hint">在此解锁以输入密码。</string>
 </resources>

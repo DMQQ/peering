@@ -33,17 +33,3 @@ class ChromePolicyTest {
             .forEach { assertTrue(it.name, shown(immersive = true, picture = it)) }
     }
 }
-
-class InputModesTest {
-    @Test
-    fun `the mode button swaps between observing and the control mode last used`() {
-        assertEquals(InputMode.OBSERVE, InputModes.toggled(InputMode.TRACKPAD, lastControl = InputMode.TRACKPAD))
-        assertEquals(InputMode.DIRECT, InputModes.toggled(InputMode.OBSERVE, lastControl = InputMode.DIRECT))
-    }
-
-    @Test
-    fun `observing is never remembered as the control mode`() {
-        assertEquals(InputMode.TRACKPAD, InputModes.controlModeAfter(InputMode.OBSERVE, previous = InputMode.TRACKPAD))
-        assertEquals(InputMode.DIRECT, InputModes.controlModeAfter(InputMode.DIRECT, previous = InputMode.TRACKPAD))
-    }
-}

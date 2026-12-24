@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">搜索你的电脑</string>
+    <string name="search_recent">最近使用</string>
+    <string name="search_apps">App</string>
+    <string name="search_windows">窗口和桌面</string>
+    <string name="search_actions">操作</string>
+    <string name="search_files">文件</string>
+    <string name="search_update_host">请更新电脑上的 Peering 以搜索文件。</string>
+    <string name="search_no_results">无结果</string>
+    <string name="search_running">运行中</string>
+    <string name="search_desktop">桌面 %1$d</string>
+    <string name="search_mac_spotlight">Mac 聚焦</string>
+    <string name="search_start">启动</string>
+    <string name="search_lock">锁定电脑</string>
+    <string name="search_opening">正在打开%1$s</string>
+    <string name="search_close">关闭</string>
+    <string name="search_clear_query">清除</string>
+    <string name="search_action_copy">拷贝</string>
+    <string name="search_action_paste">粘贴</string>
+    <string name="search_action_cut">剪切</string>
+    <string name="search_action_undo">撤销</string>
+    <string name="search_action_redo">重做</string>
+    <string name="search_action_select_all">全选</string>
+    <string name="search_action_save">存储</string>
+    <string name="search_action_find">查找</string>
+    <string name="search_action_new_tab">新标签页</string>
+    <string name="search_action_reopen_tab">重新打开标签页</string>
+    <string name="search_action_close">关闭</string>
+    <string name="search_action_new_window">新窗口</string>
+    <string name="search_action_reload">重新载入</string>
+    <string name="search_action_quit">退出</string>
+    <string name="search_action_spotlight">聚焦</string>
+    <string name="search_action_mission_control">调度中心</string>
+    <string name="search_action_screenshot">截屏</string>
+    <string name="picture_reset_zoom">重置缩放</string>
+    <string name="window_bar_back">返回桌面</string>
+    <string name="window_bar_close">关闭窗口</string>
+</resources>

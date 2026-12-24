@@ -14,12 +14,11 @@ class TextFieldFollower {
     fun onFocus(
         editable: Boolean,
         enabled: Boolean,
-        observing: Boolean,
         mosaic: Boolean,
         panelOpen: Boolean,
         keyboardShown: Boolean,
     ): KeyboardMove {
-        if (!enabled || observing || mosaic || panelOpen) {
+        if (!enabled || mosaic || panelOpen) {
             if (!keyboardShown) openedByFocus = false
             return KeyboardMove.NONE
         }

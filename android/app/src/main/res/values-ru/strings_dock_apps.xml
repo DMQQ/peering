@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dock_app_open">Открыть</string>
-    <string name="dock_app_kill">Завершить принудительно</string>
-    <string name="dock_app_minimise">Свернуть</string>
-    <string name="dock_app_close">Закрыть</string>
     <string name="dock_app_is_open">Открыто</string>
     <string name="dock_app_opening">Открывается</string>
 </resources>

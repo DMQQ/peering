@@ -1,14 +1,11 @@
 package pl.dmq.peering.feature.settings
 
 import kotlinx.coroutines.flow.StateFlow
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 
 /** The choices the Settings tab keeps for this phone, read again by every session. */
 data class DevicePrefs(
     val deviceName: String,
-    val interaction: InputMode = InputMode.DIRECT,
-    val fillsScreen: Boolean = false,
     val keyboardMode: KeyboardMode = KeyboardMode.UNICODE,
     val hidesPanelAfterSelect: Boolean = true,
     val allowsRelay: Boolean = true,
@@ -24,7 +21,16 @@ data class DevicePrefs(
     val zoomsToTextFields: Boolean = true,
     /** Asks how to use a Mac every time a session is ready, instead of opening the way it was last used. */
     val asksHowToUse: Boolean = false,
+    /** How far the pointer goes for a finger's travel. */
+    val pointerSpeed: Double = 1.0,
+    /** Puts actions that suit the application on screen first. */
+    val suggestsActions: Boolean = true,
+    val showsPing: Boolean = false,
+    val showsVideoStats: Boolean = false,
+    val hasSeenLandscapeHint: Boolean = false,
 )
+
+val POINTER_SPEEDS = listOf(1.0, 1.5, 2.0, 2.5, 3.0)
 
 interface DevicePreferences {
     val prefs: StateFlow<DevicePrefs>

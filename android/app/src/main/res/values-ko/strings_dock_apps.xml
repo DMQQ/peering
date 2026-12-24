@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dock_app_open">열기</string>
-    <string name="dock_app_kill">강제 종료</string>
-    <string name="dock_app_minimise">최소화</string>
-    <string name="dock_app_close">닫기</string>
     <string name="dock_app_is_open">열려 있음</string>
     <string name="dock_app_opening">여는 중</string>
 </resources>

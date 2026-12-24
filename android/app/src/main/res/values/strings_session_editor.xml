@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">Dock</string>
+    <string name="dock_editor_buttons">Buttons</string>
+    <string name="dock_editor_add_shortcut">Add shortcut</string>
+    <string name="dock_editor_reset">Reset dock</string>
+    <string name="dock_editor_apps_heading">Apps on the first page</string>
+    <string name="dock_editor_app_actions">Buttons for the app on screen</string>
+    <string name="dock_editor_choose_apps">Choose apps</string>
+    <string name="dock_editor_new_shortcut">New shortcut</string>
+    <string name="dock_editor_name">Name</string>
+    <string name="dock_editor_key">Key</string>
+    <string name="dock_editor_cancel">Cancel</string>
+    <string name="dock_editor_add">Add</string>
+    <string name="dock_editor_apps">Apps</string>
+    <string name="dock_editor_keyboard">Keyboard</string>
+    <string name="dock_editor_trackpad">Trackpad</string>
+    <string name="dock_editor_clipboard">Clipboard</string>
+    <string name="dock_editor_files">Files</string>
+    <string name="dock_editor_shortcuts">Shortcuts</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">Return</string>
+    <string name="dock_editor_delete">Delete</string>
+    <string name="dock_editor_mission_control">Mission Control</string>
+    <string name="dock_editor_up">Up</string>
+    <string name="dock_editor_down">Down</string>
+    <string name="dock_editor_left">Left</string>
+    <string name="dock_editor_right">Right</string>
+    <string name="dock_editor_search">Search</string>
+    <string name="dock_editor_apps_footer">Without picks, your computer\'s Dock and running apps are shown.</string>
+    <string name="dock_editor_connect">Connect to a computer to choose apps.</string>
+    <string name="dock_editor_move_up">Move up</string>
+    <string name="dock_editor_move_down">Move down</string>
+    <string name="shortcuts_panel_next_key">+ next key</string>
+    <string name="shortcuts_panel_suggested">Suggested</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">delete</string>
+    <string name="shortcuts_panel_return">return</string>
+    <string name="shortcuts_panel_copy">Copy</string>
+    <string name="shortcuts_panel_paste">Paste</string>
+    <string name="shortcuts_panel_undo">Undo</string>
+    <string name="shortcuts_panel_select_all">Select all</string>
+    <string name="shortcuts_panel_save">Save</string>
+    <string name="shortcuts_panel_find">Find</string>
+    <string name="shortcuts_panel_new_tab">New tab</string>
+    <string name="shortcuts_panel_close">Close</string>
+</resources>

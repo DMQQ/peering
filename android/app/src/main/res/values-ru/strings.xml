@@ -311,7 +311,6 @@
     <string name="hub_quality_description">Чёткость картинки и расход трафика</string>
     <string name="hub_disconnect_description">Завершить сеанс и вернуться к подключению</string>
     <string name="choice_selected">Выбрано</string>
-    <string name="overlay_latency">%1$d мс</string>
     <string name="overlay_path_lan">LAN</string>
     <string name="overlay_path_relay">Relay</string>
     <string name="overlay_path_direct">Напрямую</string>
@@ -320,10 +319,7 @@
     <string name="overlay_path_direct_description">Подключено напрямую, без релея</string>
     <string name="overlay_picture_waiting">Подключение</string>
     <string name="overlay_picture_stalled">Картинка всё ещё не пришла</string>
-    <string name="overlay_picture_failed">Нет картинки от компьютера</string>
-    <string name="overlay_picture_retry">Повторить</string>
     <string name="remote_waiting_for_video">Ожидание видео</string>
-    <string name="remote_no_picture_yet">Картинки пока нет</string>
     <string name="overlay_picture_paused">Картинка приостановлена</string>
     <string name="overlay_quota_low">Сегодня осталось %1$d мин времени релея</string>
     <string name="overlay_quota_exhausted">Время релея на сегодня исчерпано</string>
@@ -463,8 +459,6 @@
     <string name="quality_medium_description">Хороший баланс для большинства соединений</string>
     <string name="quality_high_description">Самая чёткая картинка, нужен быстрый канал</string>
     <string name="quality_explanation">Авто меняет скорость вслед за соединением: понижает, когда кадры приходят с опозданием или пропадают, и повышает после череды чистых. Фиксированный уровень держит свою скорость.</string>
-    <string name="quality_relay_cap">При подключении через релей картинка остаётся на 8 Мбит/с, если на этом телефоне нет безлимитного времени релея.</string>
-    <string name="quality_save_failed">Не удалось сохранить выбор на этом телефоне.</string>
     <string name="paywall_offer_monthly">Ежемесячно</string>
     <string name="paywall_offer_monthly_detail">Безлимитный релей, продлевается каждый месяц</string>
     <string name="paywall_unavailable_not_supported">Google Play Billing недоступен на этом телефоне, поэтому время релея здесь купить нельзя.</string>
@@ -557,8 +551,6 @@
     <string name="first_enter_address">Ввести адрес</string>
     <string name="first_later">Сделаю это позже</string>
     <string name="settings_computer_sound">Звук с компьютера</string>
-    <string name="panel_sound_on_note">Всё, что воспроизводит компьютер, звучит на этом телефоне, включая звуки в ответ на ваши действия. Уровень задают клавиши громкости.</string>
-    <string name="panel_sound_off_note">Звук компьютера по-прежнему передаётся и отбрасывается здесь без воспроизведения.</string>
 
     <string name="bg_channel_session">Активный сеанс</string>
     <string name="bg_channel_session_description">Показывается, пока Peering держит соединение с вашим компьютером.</string>

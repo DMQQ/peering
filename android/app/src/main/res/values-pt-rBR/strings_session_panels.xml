@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">Mostrar</string>
+    <string name="clipboard_foreign_text">Texto de outro app.</string>
+    <string name="clipboard_text_too_long">Texto longo demais para enviar (%1$s, limite %2$s)</string>
+    <string name="clipboard_checking">Verificando…</string>
+    <string name="sources_mosaic_desktop_note">Escolher uma mesa troca a tela desse computador para ela. Uma tela aparece uma vez no arranjo, então escolher outra de suas mesas move esse bloco em vez de adicionar um.</string>
+    <string name="sources_display">Tela</string>
+    <string name="sources_add_virtual_display">Adicionar um monitor virtual</string>
+</resources>

@@ -1,6 +1,13 @@
 package pl.dmq.peering.ui.kit
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BackHand
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardReturn
@@ -50,6 +57,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 /** The glyphs of the session screen and its panels, named for the SF Symbol each one stands in for. */
 object SessionIcons {
     val apps: ImageVector get() = Icons.Outlined.FilterNone
+    val holding: ImageVector get() = Icons.Filled.BackHand
+
+    /** The pointer: an arrow whose tip is the top left corner of its box. */
+    val pointerArrow: ImageVector by lazy {
+        ImageVector.Builder("PointerArrow", 24.dp, 24.dp, 1f, 1f).path(fill = SolidColor(Color.White)) {
+            moveTo(0f, 0f)
+            lineTo(0f, 0.707f)
+            lineTo(0.201f, 0.512f)
+            lineTo(0.390f, 0.963f)
+            lineTo(0.549f, 0.896f)
+            lineTo(0.360f, 0.445f)
+            lineTo(0.622f, 0.445f)
+            close()
+        }.build()
+    }
+
     val keyboard: ImageVector get() = AppIcons.keyboard
     val keyboardOn: ImageVector get() = Icons.Filled.Keyboard
     val hideKeyboard: ImageVector get() = Icons.Outlined.KeyboardHide
@@ -69,6 +92,8 @@ object SessionIcons {
     val fill: ImageVector get() = Icons.Outlined.AspectRatio
     val dim: ImageVector get() = Icons.Outlined.BrightnessLow
     val bright: ImageVector get() = Icons.Outlined.LightMode
+    val sleep: ImageVector get() = Icons.Outlined.Bedtime
+    val lockedShield: ImageVector get() = Icons.Filled.Shield
     val search: ImageVector get() = Icons.Outlined.Search
     val missionControl: ImageVector get() = Icons.Outlined.Dashboard
     val clearSearch: ImageVector get() = Icons.Outlined.Cancel

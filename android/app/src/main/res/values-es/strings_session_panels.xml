@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">Mostrar</string>
+    <string name="clipboard_foreign_text">Texto de otra app.</string>
+    <string name="clipboard_text_too_long">Texto demasiado largo para enviar (%1$s, límite %2$s)</string>
+    <string name="clipboard_checking">Comprobando…</string>
+    <string name="sources_mosaic_desktop_note">Elegir un escritorio cambia la pantalla de ese ordenador a él. Una pantalla aparece una sola vez en la disposición, así que elegir otro de sus escritorios mueve esa pieza en lugar de añadir una.</string>
+    <string name="sources_display">Pantalla</string>
+    <string name="sources_add_virtual_display">Añadir una pantalla virtual</string>
+</resources>

@@ -7,6 +7,8 @@ import android.content.SharedPreferences
 import android.content.Context
 import android.os.Build
 import pl.dmq.peering.feature.sessionmode.SessionModeMemory
+import pl.dmq.peering.session.screen.dock.DockLayoutStore
+import pl.dmq.peering.session.screen.tour.ScreenHints
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
@@ -33,6 +35,7 @@ import pl.dmq.peering.feature.onboarding.FaqScreen
 import pl.dmq.peering.ui.nav.ScreenRegistry
 import pl.dmq.peering.platform.audio.ComputerSound
 import pl.dmq.peering.ui.wiring.ComputerSoundSink
+import pl.dmq.peering.ui.wiring.ControllerHostSettings
 import pl.dmq.peering.ui.wiring.ConnectivityNetworkSource
 import pl.dmq.peering.ui.wiring.ConnectivityPhoneNetwork
 import pl.dmq.peering.ui.wiring.follow
@@ -72,7 +75,6 @@ import pl.dmq.peering.session.relay.PresenceWatch
 import pl.dmq.peering.session.relay.ReferralClient
 import pl.dmq.peering.feature.settings.InvitePresenter
 import pl.dmq.peering.ui.wiring.RelayInviteService
-import pl.dmq.peering.feature.remote.DockNudgeMemory
 
 /** The adapters the screens share, built once for the process. [install] points the tab slots at the real screens. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,8 +99,9 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val whatsNew = WhatsNewStore(PreferencesKeyValueStore(preferences, writes))
     val devicePrefs = PreferencesDevicePreferences(preferences, Build.MODEL.orEmpty())
     val macros = PreferencesMacroStore(preferences)
+    val dockLayouts = DockLayoutStore(PreferencesKeyValueStore(preferences, writes))
+    val screenHints = ScreenHints(PreferencesKeyValueStore(preferences, writes))
     val sessionModes = SessionModeMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_session_mode", Context.MODE_PRIVATE), writes))
-    val dockNudge = DockNudgeMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_dock_hint", Context.MODE_PRIVATE), writes))
     val applicationFavourites: KeyValueStore =
         PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_application_favourites", Context.MODE_PRIVATE), writes)
     val deviceId: String = graph.sessions.identity.clientId
@@ -121,6 +124,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
     private val soundWanted = soundWanted(scope, devicePrefs.prefs, processForeground())
+    private val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
     val holder = SessionHolder(
         SessionPortsFactory(
             graph.sessions,
@@ -134,7 +138,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
-            streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes)),
+            streamChoices = streamChoices,
             soundWanted = soundWanted,
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
@@ -142,6 +146,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         scope,
         hostMacs,
     )
+    val hostSettings = ControllerHostSettings(holder, streamChoices, scope)
     val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, devicePrefs)
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
 

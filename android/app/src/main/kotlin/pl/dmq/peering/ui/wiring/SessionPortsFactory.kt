@@ -21,6 +21,7 @@ import pl.dmq.peering.session.controller.QualitySource
 import pl.dmq.peering.session.controller.RelayPorts
 import pl.dmq.peering.session.controller.SessionController
 import pl.dmq.peering.session.controller.SessionPorts
+import pl.dmq.peering.session.tabs.GatedVideoSink
 import pl.dmq.peering.session.history.SessionHistory
 import pl.dmq.peering.session.hosts.HostAddressBook
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
@@ -51,6 +52,7 @@ internal class SessionPortsFactory(
         val lane = if (target.mayUseRelay()) UdpLane.bind() else null
         val relay = lane?.let { RelayPorts(sessions.newRelaySignalling(), it, onRelayRemainingSeconds, billing::entitlement) }
         val downloads = SessionDownloads()
+        val gate = GatedVideoSink(picture)
         val ports = SessionPorts(
             identity = sessions.identity,
             clientName = deviceName(),
@@ -59,7 +61,7 @@ internal class SessionPortsFactory(
             clock = sessions.clock,
             control = ControlSockets(sessions.tls, sessions.quic),
             discovery = sessions.discovery,
-            sink = picture,
+            sink = gate,
             downloads = downloads,
             relay = relay,
             quality = quality,
@@ -77,7 +79,7 @@ internal class SessionPortsFactory(
             wallpaperReceived = wallpaperReceived,
             clipboardHistory = clipboardHistory,
             streamChoices = streamChoices,
-            soundWanted = { soundWanted.value },
+            soundWanted = { soundWanted.value && gate.isShown },
             readerContext = Dispatchers.Default,
             acceptsFileOffers = true,
         )
@@ -91,7 +93,7 @@ internal class SessionPortsFactory(
                 if (retry.onForeground(inForeground, controller.state.value.phase)) controller.connect()
             }
         }
-        return ActiveSession(target, controller, lane, downloads, networkWatch, foregroundWatch)
+        return ActiveSession(target, controller, lane, downloads, networkWatch, foregroundWatch, gate)
     }
 }
 

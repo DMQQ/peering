@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">Dock</string>
+    <string name="dock_editor_buttons">Кнопки</string>
+    <string name="dock_editor_add_shortcut">Добавить сочетание</string>
+    <string name="dock_editor_reset">Сбросить Dock</string>
+    <string name="dock_editor_apps_heading">Приложения на первой странице</string>
+    <string name="dock_editor_app_actions">Кнопки для приложения на экране</string>
+    <string name="dock_editor_choose_apps">Выбрать приложения</string>
+    <string name="dock_editor_new_shortcut">Новое сочетание</string>
+    <string name="dock_editor_name">Имя</string>
+    <string name="dock_editor_key">Клавиша</string>
+    <string name="dock_editor_cancel">Отмена</string>
+    <string name="dock_editor_add">Добавить</string>
+    <string name="dock_editor_apps">Приложения</string>
+    <string name="dock_editor_keyboard">Клавиатура</string>
+    <string name="dock_editor_trackpad">Трекпад</string>
+    <string name="dock_editor_clipboard">Буфер обмена</string>
+    <string name="dock_editor_files">Файлы</string>
+    <string name="dock_editor_shortcuts">Сочетания</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">Ввод</string>
+    <string name="dock_editor_delete">Удалить</string>
+    <string name="dock_editor_mission_control">Mission Control</string>
+    <string name="dock_editor_up">Вверх</string>
+    <string name="dock_editor_down">Вниз</string>
+    <string name="dock_editor_left">Влево</string>
+    <string name="dock_editor_right">Вправо</string>
+    <string name="dock_editor_search">Поиск</string>
+    <string name="dock_editor_apps_footer">Без выбора показываются Dock вашего компьютера и открытые приложения.</string>
+    <string name="dock_editor_connect">Подключитесь к компьютеру, чтобы выбрать приложения.</string>
+    <string name="dock_editor_move_up">Переместить вверх</string>
+    <string name="dock_editor_move_down">Переместить вниз</string>
+    <string name="shortcuts_panel_next_key">+ следующая клавиша</string>
+    <string name="shortcuts_panel_suggested">Рекомендуемое</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">удалить</string>
+    <string name="shortcuts_panel_return">return</string>
+    <string name="shortcuts_panel_copy">Скопировать</string>
+    <string name="shortcuts_panel_paste">Вставить</string>
+    <string name="shortcuts_panel_undo">Отменить</string>
+    <string name="shortcuts_panel_select_all">Выбрать все</string>
+    <string name="shortcuts_panel_save">Сохранить</string>
+    <string name="shortcuts_panel_find">Найти</string>
+    <string name="shortcuts_panel_new_tab">Новая вкладка</string>
+    <string name="shortcuts_panel_close">Закрыть</string>
+</resources>

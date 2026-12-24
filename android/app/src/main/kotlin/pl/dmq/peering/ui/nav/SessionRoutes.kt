@@ -51,7 +51,7 @@ import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
-import pl.dmq.peering.feature.remote.dock.ApplicationUsage
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 import pl.dmq.peering.feature.stage.ReconnectingOverlay
@@ -68,6 +68,7 @@ import pl.dmq.peering.ui.wiring.ChatAgentsPort
 import pl.dmq.peering.ui.wiring.ControllerQualityPort
 import pl.dmq.peering.ui.wiring.SessionAttachments
 import pl.dmq.peering.ui.wiring.ControllerRemoteModel
+import pl.dmq.peering.ui.wiring.HubRequest
 import pl.dmq.peering.ui.wiring.rememberFileBrowsing
 import pl.dmq.peering.ui.wiring.StorePaywallBilling
 import pl.dmq.peering.ui.wiring.TerminalHost
@@ -158,6 +159,7 @@ private fun rememberRemoteModel(
     return remember(active) {
         ControllerRemoteModel(
             controller = active.controller,
+            hostId = active.target.hostId,
             picture = picture,
             scope = scope,
             quality = ControllerQualityPort(active.controller, settings, scope),
@@ -224,6 +226,8 @@ internal fun AgentsScreen(
         guideStore = guideStore,
         clock = clock,
         attachments = attachments,
+        openSelected = active.hubRequest == HubRequest.CHAT,
+        onOpenedSelected = { active.hubRequest = null },
     )
 }
 

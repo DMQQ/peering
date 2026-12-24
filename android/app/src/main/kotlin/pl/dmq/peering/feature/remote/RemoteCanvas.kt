@@ -1,6 +1,5 @@
 package pl.dmq.peering.feature.remote
 
-import android.os.SystemClock
 import android.view.SurfaceView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,16 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.input.pointer.changedToDown
-import androidx.compose.ui.input.pointer.changedToUp
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -26,12 +19,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlin.math.roundToInt
-import kotlinx.coroutines.withTimeoutOrNull
 
-/**
- * The picture, hosted in a SurfaceView, under pinch zoom and pan. Pointers are forwarded in untransformed canvas
- * pixels, so the presenter maps them through its own viewport.
- */
+/** The picture, hosted in a SurfaceView, placed by the presenter's viewport, with the gestures made on it. */
 @Composable
 fun RemoteCanvas(
     presenter: RemoteCanvasPresenter,
@@ -42,33 +31,46 @@ fun RemoteCanvas(
     val state by presenter.state.collectAsState()
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current.density.toDouble()
-    LaunchedEffect(presenter, density) { presenter.setPixelsPerDp(density) }
+    FrameClock(presenter, state.moving)
     Box(
         modifier = modifier
             .clipToBounds()
-            .onSizeChanged { presenter.onCanvasSized(it.width.toDouble(), it.height.toDouble()) }
-            .pointerInput(presenter) { forwardPointers(presenter) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } },
+            .onSizeChanged { presenter.onCanvasSized(it.width / density, it.height / density) }
+            .pictureGestures(presenter) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    scaleX = state.viewport.zoom.toFloat()
-                    scaleY = state.viewport.zoom.toFloat()
-                    translationX = state.viewport.panX.toFloat()
-                    translationY = state.viewport.panY.toFloat()
+                    scaleX = state.zoom.toFloat()
+                    scaleY = state.zoom.toFloat()
+                    translationX = (state.panX * density).toFloat()
+                    translationY = (state.panY * density).toFloat()
                 },
         ) {
-            state.picture?.let { PictureSurface(it, surface, pictureView) }
+            state.picture?.let { PictureSurface(it, density, surface, pictureView) }
+        }
+    }
+}
+
+/** Runs the viewport's springs a frame at a time while they have somewhere to go. */
+@Composable
+private fun FrameClock(presenter: RemoteCanvasPresenter, moving: Boolean) {
+    LaunchedEffect(presenter, moving) {
+        if (!moving) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (presenter.state.value.moving) {
+            val now = withFrameNanos { it }
+            presenter.tick((now - last) / NANOS_PER_SECOND)
+            last = now
         }
     }
 }
 
 @Composable
-private fun PictureSurface(fit: CanvasRect, surface: SurfaceListener, pictureView: PictureViewHolder) {
+private fun PictureSurface(fit: CanvasRect, density: Double, surface: SurfaceListener, pictureView: PictureViewHolder) {
     AndroidView(
-        modifier = Modifier.placedAt(fit),
+        modifier = Modifier.placedAt(fit, density),
         factory = { context ->
             SurfaceView(context).apply {
                 holder.addCallback(PictureSurfaceCallback(surface))
@@ -79,38 +81,13 @@ private fun PictureSurface(fit: CanvasRect, surface: SurfaceListener, pictureVie
     )
 }
 
-private fun Modifier.placedAt(rect: CanvasRect): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(Constraints.fixed(rect.width.roundToInt(), rect.height.roundToInt()))
+private fun Modifier.placedAt(rect: CanvasRect, density: Double): Modifier = layout { measurable, constraints ->
+    val width = (rect.width * density).roundToInt()
+    val height = (rect.height * density).roundToInt()
+    val placeable = measurable.measure(Constraints.fixed(width, height))
     layout(constraints.maxWidth, constraints.maxHeight) {
-        placeable.place(rect.left.roundToInt(), rect.top.roundToInt())
+        placeable.place((rect.left * density).roundToInt(), (rect.top * density).roundToInt())
     }
 }
 
-internal suspend fun PointerInputScope.forwardPointers(presenter: RemoteCanvasPresenter, onLifted: () -> Unit) {
-    awaitPointerEventScope {
-        while (true) {
-            val waiting = presenter.holdRemaining(SystemClock.uptimeMillis())
-            val event = if (waiting == null) awaitPointerEvent() else withTimeoutOrNull(waiting) { awaitPointerEvent() }
-            if (event == null) {
-                if (presenter.onHoldElapsed(SystemClock.uptimeMillis())) onLifted()
-                continue
-            }
-            event.changes.forEach { change ->
-                forwardChange(presenter, change)
-                change.consume()
-            }
-        }
-    }
-}
-
-private fun forwardChange(presenter: RemoteCanvasPresenter, change: PointerInputChange) {
-    val id = change.id.value.toInt()
-    val x = change.position.x.toDouble()
-    val y = change.position.y.toDouble()
-    val time = change.uptimeMillis
-    when {
-        change.changedToDown() -> presenter.onPointerDown(id, x, y, time)
-        change.changedToUp() -> presenter.onPointerUp(id, x, y, time)
-        change.positionChanged() -> presenter.onPointerMove(id, x, y, time)
-    }
-}
+private const val NANOS_PER_SECOND = 1_000_000_000.0

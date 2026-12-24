@@ -21,12 +21,6 @@
     <string name="settings_device_name">Nome do dispositivo</string>
 
     <string name="settings_controls_heading">Controles da sessão</string>
-    <string name="settings_interaction">Interação</string>
-    <string name="settings_interaction_control">Controlar</string>
-    <string name="settings_interaction_observe">Somente ver</string>
-    <string name="settings_picture">Imagem</string>
-    <string name="settings_picture_fit">Ajustar à tela</string>
-    <string name="settings_picture_fill">Preencher a tela</string>
     <string name="settings_keyboard">Teclado</string>
     <string name="settings_keyboard_unicode">Unicode</string>
     <string name="settings_keyboard_keycode">Código de tecla</string>

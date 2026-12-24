@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Виртуальные дисплеи</string>
     <string name="sources_add_display">Добавить дисплей</string>
-    <string name="sources_virtual_empty">Виртуальных дисплеев нет. Добавьте один, чтобы дать телефону собственный экран на компьютере, по форме этого телефона.</string>
     <string name="sources_desktop">Рабочий стол %d</string>
     <string name="sources_desktop_here">Рабочий стол %d · здесь</string>
     <string name="sources_action_close">Закрыть окно</string>

@@ -7,12 +7,12 @@ import org.junit.Test
 class PanelTransitionTest {
     @Test
     fun tappingTheOpenPanelsButtonCloses() {
-        assertNull(panelAfterTap(SessionPanel.SETTINGS, SessionPanel.SETTINGS))
+        assertNull(panelAfterTap(SessionPanel.FILES, SessionPanel.FILES))
     }
 
     @Test
     fun tappingAnotherButtonSwitchesDirectlyWithoutPassingThroughClosed() {
-        assertEquals(SessionPanel.CLIPBOARD, panelAfterTap(SessionPanel.SETTINGS, SessionPanel.CLIPBOARD))
+        assertEquals(SessionPanel.CLIPBOARD, panelAfterTap(SessionPanel.FILES, SessionPanel.CLIPBOARD))
     }
 
     @Test
@@ -26,6 +26,6 @@ class PanelTransitionTest {
         assertNull(memory.shown(null))
         assertEquals(SessionPanel.SOURCES, memory.shown(SessionPanel.SOURCES))
         assertEquals(SessionPanel.SOURCES, memory.shown(null))
-        assertEquals(SessionPanel.SETTINGS, memory.shown(SessionPanel.SETTINGS))
+        assertEquals(SessionPanel.FILES, memory.shown(SessionPanel.FILES))
     }
 }

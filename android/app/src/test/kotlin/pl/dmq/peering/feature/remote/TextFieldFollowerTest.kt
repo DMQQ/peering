@@ -11,10 +11,9 @@ class TextFieldFollowerTest {
         editable: Boolean,
         keyboardShown: Boolean = false,
         enabled: Boolean = true,
-        observing: Boolean = false,
         mosaic: Boolean = false,
         panelOpen: Boolean = false,
-    ) = follower.onFocus(editable, enabled, observing, mosaic, panelOpen, keyboardShown)
+    ) = follower.onFocus(editable, enabled, mosaic, panelOpen, keyboardShown)
 
     @Test
     fun `focusing a text field opens the keyboard and leaving it closes the keyboard that was opened`() {
@@ -37,9 +36,8 @@ class TextFieldFollowerTest {
     }
 
     @Test
-    fun `nothing happens with the setting off, while watching, in a mosaic or with a panel open`() {
+    fun `nothing happens with the setting off, in a mosaic or with a panel open`() {
         assertEquals(KeyboardMove.NONE, focus(editable = true, enabled = false))
-        assertEquals(KeyboardMove.NONE, focus(editable = true, observing = true))
         assertEquals(KeyboardMove.NONE, focus(editable = true, mosaic = true))
         assertEquals(KeyboardMove.NONE, focus(editable = true, panelOpen = true))
     }

@@ -21,12 +21,6 @@
     <string name="settings_device_name">Имя устройства</string>
 
     <string name="settings_controls_heading">Управление сеансом</string>
-    <string name="settings_interaction">Взаимодействие</string>
-    <string name="settings_interaction_control">Управление</string>
-    <string name="settings_interaction_observe">Только просмотр</string>
-    <string name="settings_picture">Картинка</string>
-    <string name="settings_picture_fit">Вписать в экран</string>
-    <string name="settings_picture_fill">Заполнить экран</string>
     <string name="settings_keyboard">Клавиатура</string>
     <string name="settings_keyboard_unicode">Unicode</string>
     <string name="settings_keyboard_keycode">Keycode</string>

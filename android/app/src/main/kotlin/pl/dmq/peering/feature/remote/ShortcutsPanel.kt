@@ -1,25 +1,19 @@
 package pl.dmq.peering.feature.remote
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.style.TextOverflow
-import pl.dmq.peering.ui.theme.PillShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import pl.dmq.peering.ui.theme.KeyShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,58 +23,89 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
-import pl.dmq.peering.ui.theme.ChipKeyShape
-import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
+import pl.dmq.peering.ui.theme.PillShape
 
 /** What the Shortcuts panel sends and edits. */
 class ShortcutsActions(
     val onKey: (keyCode: Int, modifiers: Long) -> Unit,
     val onTopRowAction: (keyCode: Int) -> Unit,
-    val onModifier: (StickyModifier) -> Unit,
+    val onModifierPress: (StickyModifier) -> Unit,
+    val onModifierLift: (StickyModifier) -> Unit,
+    val onCombo: (keyCode: Int) -> Unit,
     val onDelete: () -> Unit,
     val onEnter: () -> Unit,
     val onEditMacros: () -> Unit,
 )
 
-private enum class ShortcutSet { APPLICATION, MACROS, FUNCTION_KEYS }
+/** What the panel shows. [typed] is the line being typed while the keyboard is up, else empty. */
+class ShortcutsContent(
+    val profile: ApplicationProfile?,
+    val suggestions: List<SuggestedKey>,
+    val macros: List<Macro>,
+    val latches: Map<StickyModifier, ModifierLatch>,
+    val typed: String,
+    val windowsHost: Boolean,
+)
 
 /**
- * The Shortcuts panel: a set picker (the application on screen, when it has a set, then Shortcuts and F1 to F12),
- * the keys of the chosen set, the latching modifiers, and Delete, Enter and the arrows.
+ * The Shortcuts panel: the typed line, the sets of keys (swapped for the combo picker while a modifier is down), the
+ * modifiers, and Escape, Tab, Delete, Return and the arrows.
  */
 @Composable
-fun ShortcutsPanel(
-    profile: ApplicationProfile?,
-    macros: List<Macro>,
-    latches: Map<StickyModifier, ModifierLatch>,
-    actions: ShortcutsActions,
-    modifier: Modifier = Modifier,
-) {
-    var chosen by rememberSaveable { mutableStateOf<ShortcutSet?>(null) }
-    val sets = listOfNotNull(ShortcutSet.APPLICATION.takeIf { profile != null }, ShortcutSet.MACROS, ShortcutSet.FUNCTION_KEYS)
-    val shown = chosen?.takeIf { it in sets } ?: sets.first()
+fun ShortcutsPanel(content: ShortcutsContent, actions: ShortcutsActions, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SetPicker(sets.map { it to setTitle(it, profile) }, shown) { chosen = it }
+        if (content.typed.isNotEmpty()) TypedPreview(content.typed)
+        val latched = content.latches.filterValues { it != ModifierLatch.OFF }.keys
+        if (latched.isEmpty()) ShortcutSets(content, actions) else ComboKeyPicker(latched, actions.onCombo)
+        ModifierBar(content.latches, content.windowsHost, actions.onModifierPress, actions.onModifierLift)
+        ArrowCluster(actions)
+    }
+}
+
+/** One line that keeps its end in view, where the latest characters are. */
+@Composable
+private fun TypedPreview(text: String) {
+    Box(Modifier.fillMaxWidth().clip(KeyShape).background(PeeringColors.ink.copy(alpha = 0.1f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState(), enabled = false, reverseScrolling = true)) {
+            Text(text, style = PeeringText.footnote.copy(fontFamily = FontFamily.Monospace), color = PeeringColors.ink, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+private enum class ShortcutSet { APPLICATION, SUGGESTED, MACROS, FUNCTION_KEYS }
+
+@Composable
+private fun ShortcutSets(content: ShortcutsContent, actions: ShortcutsActions) {
+    var chosen by rememberSaveable { mutableStateOf<ShortcutSet?>(null) }
+    val sets = listOfNotNull(
+        ShortcutSet.APPLICATION.takeIf { content.profile != null },
+        ShortcutSet.SUGGESTED.takeIf { content.suggestions.isNotEmpty() },
+        ShortcutSet.MACROS,
+        ShortcutSet.FUNCTION_KEYS,
+    )
+    val shown = chosen?.takeIf { it in sets } ?: if (content.profile != null) ShortcutSet.APPLICATION else ShortcutSet.MACROS
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SetPicker(sets.map { it to setTitle(it, content.profile) }, shown) { chosen = it }
         Column(Modifier.heightIn(max = SETS_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
             when (shown) {
-                ShortcutSet.APPLICATION -> profile?.let { ApplicationKeys(it, actions) }
-                ShortcutSet.MACROS -> MacroChips(macros, actions)
+                ShortcutSet.APPLICATION -> content.profile?.let { ApplicationKeys(it, actions) }
+                ShortcutSet.SUGGESTED -> SuggestedKeys(content.suggestions, actions)
+                ShortcutSet.MACROS -> MacroChips(content.macros, actions)
                 ShortcutSet.FUNCTION_KEYS -> FunctionKeyGrid(actions)
             }
         }
-        ModifierRow(latches, actions.onModifier)
-        ArrowCluster(actions)
+        Box(Modifier.fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = 0.12f)))
     }
 }
 
@@ -100,7 +125,7 @@ private fun <T> SetPicker(items: List<Pair<T, String>>, selected: T, onSelect: (
                     .semantics { this.selected = on },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(title, style = PeeringText.subheadline, color = PeeringColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp))
+                Text(title, style = PeeringText.subheadline, color = PeeringColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
     }
@@ -109,96 +134,9 @@ private fun <T> SetPicker(items: List<Pair<T, String>>, selected: T, onSelect: (
 @Composable
 private fun setTitle(set: ShortcutSet, profile: ApplicationProfile?): String = when (set) {
     ShortcutSet.APPLICATION -> profile?.name.orEmpty()
+    ShortcutSet.SUGGESTED -> stringResource(R.string.shortcuts_panel_suggested)
     ShortcutSet.MACROS -> stringResource(R.string.remote_shortcuts_set)
     ShortcutSet.FUNCTION_KEYS -> stringResource(R.string.remote_shortcuts_function_keys)
 }
 
-@Composable
-private fun ApplicationKeys(profile: ApplicationProfile, actions: ShortcutsActions) {
-    KeyChipGrid(
-        profile.actions.map { action ->
-            KeyChip(action.id, { Text(action.title, style = CHIP_TEXT, color = PeeringColors.ink, maxLines = 1) }, action.detail) {
-                actions.onKey(action.keyCode, action.modifiers)
-            }
-        },
-    )
-}
-
-@Composable
-private fun MacroChips(macros: List<Macro>, actions: ShortcutsActions) {
-    val edit = stringResource(R.string.remote_macros_edit)
-    KeyChipGrid(
-        macros.map { macro ->
-            KeyChip(macro.id, { Text(macro.title, style = CHIP_TEXT, color = PeeringColors.ink, maxLines = 1) }, macro.title) {
-                actions.onKey(macro.keyCode, macro.modifiers)
-            }
-        } + KeyChip("edit", { Icon(AppIcons.tune, contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(20.dp)) }, edit, actions.onEditMacros),
-    )
-}
-
-/** A key chip: [content] is its face and [description] what is spoken for it. */
-internal class KeyChip(val id: String, val content: @Composable () -> Unit, val description: String, val onClick: () -> Unit)
-
-/** Chips in equal columns as many as fit at 76 dp, wrapping to rows. */
-@Composable
-internal fun KeyChipGrid(chips: List<KeyChip>) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = ((maxWidth + GAP) / (MIN_CHIP_WIDTH + GAP)).toInt().coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-            chips.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    row.forEach { chip -> ChipCell(chip, Modifier.weight(1f)) }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChipCell(chip: KeyChip, modifier: Modifier) {
-    Box(
-        modifier
-            .heightIn(min = 44.dp)
-            .clip(ChipKeyShape)
-            .background(PeeringColors.ink.copy(alpha = 0.1f))
-            .tappable(chip.onClick)
-            .semantics { contentDescription = chip.description },
-        contentAlignment = Alignment.Center,
-    ) { chip.content() }
-}
-
-@Composable
-private fun ArrowCluster(actions: ShortcutsActions) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelKey(SessionIcons.delete, stringResource(R.string.remote_key_delete), 64.dp, actions.onDelete)
-        PanelKey(SessionIcons.enter, stringResource(R.string.remote_key_enter), 64.dp, actions.onEnter)
-        Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PanelKey(SessionIcons.up, stringResource(R.string.remote_arrow_up), 52.dp) { actions.onKey(UP, 0L) }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PanelKey(SessionIcons.left, stringResource(R.string.remote_arrow_left), 52.dp) { actions.onKey(LEFT, 0L) }
-                PanelKey(SessionIcons.down, stringResource(R.string.remote_arrow_down), 52.dp) { actions.onKey(DOWN, 0L) }
-                PanelKey(SessionIcons.right, stringResource(R.string.remote_arrow_right), 52.dp) { actions.onKey(RIGHT, 0L) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PanelKey(icon: ImageVector, label: String, width: Dp, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(width = width, height = 40.dp)
-            .clip(ChipKeyShape)
-            .background(PeeringColors.ink.copy(alpha = 0.1f))
-            .tappable(onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(20.dp)) }
-}
-
-private val CHIP_TEXT = PeeringText.subheadlineMedium
-private val GAP = 8.dp
-private val MIN_CHIP_WIDTH = 76.dp
 private val SETS_MAX_HEIGHT = 208.dp

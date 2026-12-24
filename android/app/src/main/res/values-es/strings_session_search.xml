@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Buscar en tu ordenador</string>
+    <string name="search_recent">Recientes</string>
+    <string name="search_apps">Apps</string>
+    <string name="search_windows">Ventanas y escritorios</string>
+    <string name="search_actions">Acciones</string>
+    <string name="search_files">Archivos</string>
+    <string name="search_update_host">Actualiza Peering en tu ordenador para buscar archivos.</string>
+    <string name="search_no_results">Sin resultados</string>
+    <string name="search_running">En ejecución</string>
+    <string name="search_desktop">Escritorio %1$d</string>
+    <string name="search_mac_spotlight">Spotlight del Mac</string>
+    <string name="search_start">Iniciar</string>
+    <string name="search_lock">Bloquear ordenador</string>
+    <string name="search_opening">Abriendo %1$s</string>
+    <string name="search_close">Cerrar</string>
+    <string name="search_clear_query">Borrar</string>
+    <string name="search_action_copy">Copiar</string>
+    <string name="search_action_paste">Pegar</string>
+    <string name="search_action_cut">Cortar</string>
+    <string name="search_action_undo">Deshacer</string>
+    <string name="search_action_redo">Rehacer</string>
+    <string name="search_action_select_all">Seleccionar todo</string>
+    <string name="search_action_save">Guardar</string>
+    <string name="search_action_find">Buscar</string>
+    <string name="search_action_new_tab">Nueva pestaña</string>
+    <string name="search_action_reopen_tab">Reabrir pestaña</string>
+    <string name="search_action_close">Cerrar</string>
+    <string name="search_action_new_window">Nueva ventana</string>
+    <string name="search_action_reload">Recargar</string>
+    <string name="search_action_quit">Salir</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">Captura de pantalla</string>
+    <string name="picture_reset_zoom">Restablecer zoom</string>
+    <string name="window_bar_back">Volver al escritorio</string>
+    <string name="window_bar_close">Cerrar ventana</string>
+</resources>

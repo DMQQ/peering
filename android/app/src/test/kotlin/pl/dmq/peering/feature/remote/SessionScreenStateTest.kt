@@ -31,15 +31,15 @@ class SessionScreenStateTest {
 
     @Test
     fun theSamePanelToggledTwiceCloses() {
-        state.togglePanel(SessionPanel.SETTINGS)
-        state.togglePanel(SessionPanel.SETTINGS)
+        state.togglePanel(SessionPanel.FILES)
+        state.togglePanel(SessionPanel.FILES)
 
         assertNull(state.openPanel)
     }
 
     @Test
     fun anotherPanelReplacesTheOpenOne() {
-        state.togglePanel(SessionPanel.SETTINGS)
+        state.togglePanel(SessionPanel.FILES)
         state.togglePanel(SessionPanel.SOURCES)
 
         assertEquals(SessionPanel.SOURCES, state.openPanel)
@@ -74,8 +74,6 @@ class SessionScreenStateTest {
 
         assertNull(restored.openPanel)
         assertFalse(restored.keyboardShown)
-        assertEquals(InputMode.DIRECT, restored.lastControl)
-        assertEquals(JoystickMath.SPEEDS.first(), restored.speed, 0.0)
     }
 
     @Test
@@ -84,5 +82,18 @@ class SessionScreenStateTest {
 
         assertEquals(SessionPanel.CLIPBOARD, restored.openPanel)
         assertTrue(restored.keyboardShown)
+    }
+
+    @Test
+    fun `search puts away the panel and the keyboard`() {
+        val screen = SessionScreenState()
+        screen.toggleKeyboard()
+        screen.openSearch()
+        assertEquals(false, screen.keyboardShown)
+        screen.closeSearch()
+        screen.togglePanel(SessionPanel.CLIPBOARD)
+        screen.openSearch()
+        assertEquals(null, screen.openPanel)
+        assertEquals(true, screen.searchShown)
     }
 }

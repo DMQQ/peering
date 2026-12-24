@@ -73,28 +73,31 @@ class StatusPillPresenterTest {
     }
 
     @Test
-    fun aPillOpenedByTapStaysOpen() {
+    fun aPillOpenedByTapClosesByItself() {
         pill.onTap()
-        pass(10_000)
-        assertTrue(pill.expanded)
+        pass(2_501)
+        assertFalse(pill.expanded)
     }
 
     @Test
-    fun aTapDuringTheTimerCancelsItSoALaterOpenIsNotClosedByIt() {
+    fun aTapDuringTheTimerCancelsItSoALaterOpenGetsItsWholeTime() {
         pill.onReady(true)
         pass(1_000)
         pill.onTap()
         assertFalse(pill.expanded)
         pill.onTap()
-        pass(5_000)
+        pass(2_000)
         assertTrue(pill.expanded)
     }
 
     @Test
-    fun touchingAControlKeepsTheAutoOpenedPillOpen() {
-        pill.onReady(true)
-        pill.onInteraction()
+    fun holdingASliderKeepsTheCardOpenUntilItIsLetGo() {
+        pill.onTap()
+        pill.hold()
         pass(10_000)
         assertTrue(pill.expanded)
+        pill.release()
+        pass(2_501)
+        assertFalse(pill.expanded)
     }
 }

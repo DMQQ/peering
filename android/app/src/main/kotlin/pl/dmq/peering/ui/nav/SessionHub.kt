@@ -36,6 +36,7 @@ import pl.dmq.peering.ui.kit.Motion
 import pl.dmq.peering.ui.kit.rememberMotionDistances
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.wiring.ActiveSession
+import pl.dmq.peering.ui.wiring.HubRequest
 import pl.dmq.peering.ui.wiring.PreferencesKeyValueStore
 import pl.dmq.peering.ui.wiring.preferenceWrites
 import pl.dmq.peering.ui.wiring.TerminalHost
@@ -60,6 +61,13 @@ internal fun SessionHub(
     val density = LocalDensity.current
     val switcherInset = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + HubTabBarHeight
     HubBridge(tabs, chrome, onClose)
+    LaunchedEffect(active.hubRequest) {
+        when (active.hubRequest) {
+            HubRequest.CHAT -> tabs.select(HubTab.AGENTS)
+            HubRequest.TERMINAL -> tabs.select(HubTab.TERMINALS)
+            null -> Unit
+        }
+    }
     HubSessionBridge(active)
     CompositionLocalProvider(
         LocalBorderless provides true,

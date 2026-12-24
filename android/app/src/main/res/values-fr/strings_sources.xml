@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Écrans virtuels</string>
     <string name="sources_add_display">Ajouter un écran</string>
-    <string name="sources_virtual_empty">Aucun écran virtuel. Ajoutez-en un pour donner à votre téléphone un écran à lui sur l\'ordinateur, à la forme de ce téléphone.</string>
     <string name="sources_desktop">Bureau %d</string>
     <string name="sources_desktop_here">Bureau %d · ici</string>
     <string name="sources_action_close">Fermer la fenêtre</string>
