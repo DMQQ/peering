@@ -21,6 +21,9 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
         private set
     var darkened by mutableStateOf(false)
 
+    /** Kept here so the keyboard bar opens on the set it was left on. */
+    val keyStripMode = mutableStateOf(KeyStripMode.KEYS)
+
     /** The dialogs the screen can ask: leaving, quitting the computer's application, and the macro editor. */
     var leaveAsked by mutableStateOf(false)
     var quitAsked by mutableStateOf(false)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">完成</string>
+    <string name="key_strip_cut">剪切</string>
+    <string name="key_strip_redo">重做</string>
+    <string name="key_strip_reopen_tab">重新打开标签页</string>
+    <string name="key_strip_reload">重新载入</string>
+    <string name="key_strip_return">回车</string>
+</resources>

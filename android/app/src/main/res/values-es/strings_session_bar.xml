@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Listo</string>
+    <string name="key_strip_cut">Cortar</string>
+    <string name="key_strip_redo">Rehacer</string>
+    <string name="key_strip_reopen_tab">Reabrir pestaña</string>
+    <string name="key_strip_reload">Recargar</string>
+    <string name="key_strip_return">Intro</string>
+</resources>

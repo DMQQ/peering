@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">완료</string>
+    <string name="key_strip_cut">잘라내기</string>
+    <string name="key_strip_redo">실행 복귀</string>
+    <string name="key_strip_reopen_tab">탭 다시 열기</string>
+    <string name="key_strip_reload">새로고침</string>
+    <string name="key_strip_return">리턴</string>
+</resources>

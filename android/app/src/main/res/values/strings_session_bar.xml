@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Done</string>
+    <string name="key_strip_cut">Cut</string>
+    <string name="key_strip_redo">Redo</string>
+    <string name="key_strip_reopen_tab">Reopen tab</string>
+    <string name="key_strip_reload">Reload</string>
+    <string name="key_strip_return">Return</string>
+</resources>

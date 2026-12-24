@@ -66,4 +66,14 @@ class ShortcutRulesTest {
         assertEquals("general.paste", ShortcutSuggestions.ids(emptyList(), isTyping = true).first())
         assertEquals("general.find", ShortcutSuggestions.ids(emptyList(), isTyping = false).first())
     }
+
+    @Test
+    fun `suggested keys lead the row and the same keystroke is not listed twice`() {
+        val suggested = listOf("app.paste" to 9, "app.run" to 15)
+        val general = listOf("copy" to 8, "paste" to 9, "find" to 3)
+
+        val ordered = ShortcutSuggestions.ordered(suggested, general) { it.second }
+
+        assertEquals(listOf("app.paste", "app.run", "copy", "find"), ordered.map { it.first })
+    }
 }

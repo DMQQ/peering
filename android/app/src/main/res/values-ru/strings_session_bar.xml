@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Готово</string>
+    <string name="key_strip_cut">Вырезать</string>
+    <string name="key_strip_redo">Повторить</string>
+    <string name="key_strip_reopen_tab">Открыть вкладку снова</string>
+    <string name="key_strip_reload">Перезагрузить</string>
+    <string name="key_strip_return">Ввод</string>
+</resources>

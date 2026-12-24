@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Concluído</string>
+    <string name="key_strip_cut">Recortar</string>
+    <string name="key_strip_redo">Refazer</string>
+    <string name="key_strip_reopen_tab">Reabrir aba</string>
+    <string name="key_strip_reload">Recarregar</string>
+    <string name="key_strip_return">Return</string>
+</resources>

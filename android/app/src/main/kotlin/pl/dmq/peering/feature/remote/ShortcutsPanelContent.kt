@@ -35,7 +35,7 @@ private fun shortcutsActions(context: PanelContext) = ShortcutsActions(
     onEditMacros = { context.screen.macrosOpen = true },
 )
 
-private fun suggestionContext(state: RemoteUiState, keyboardShown: Boolean): SuggestionContext? {
+internal fun suggestionContext(state: RemoteUiState, keyboardShown: Boolean): SuggestionContext? {
     val watched = state.catalog?.let { it.displays + it.applications + it.windows }
         ?.firstOrNull { it.source == state.chosenSource }
         ?.let { SuggestionContext.Watched(it.kind, it.title, it.subtitle, it.bundleIdentifier) }

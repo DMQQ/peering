@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">完了</string>
+    <string name="key_strip_cut">カット</string>
+    <string name="key_strip_redo">やり直す</string>
+    <string name="key_strip_reopen_tab">タブを再度開く</string>
+    <string name="key_strip_reload">再読み込み</string>
+    <string name="key_strip_return">リターン</string>
+</resources>

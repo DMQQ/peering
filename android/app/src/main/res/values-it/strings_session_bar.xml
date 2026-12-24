@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Fine</string>
+    <string name="key_strip_cut">Taglia</string>
+    <string name="key_strip_redo">Ripeti</string>
+    <string name="key_strip_reopen_tab">Riapri pannello</string>
+    <string name="key_strip_reload">Ricarica</string>
+    <string name="key_strip_return">Invio</string>
+</resources>

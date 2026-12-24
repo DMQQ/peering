@@ -105,9 +105,10 @@ internal fun chromeHandlers(
         onModifier = { keyboard.onModifierTap(it, SystemClock.uptimeMillis()) },
         onKey = actions::sendKey,
         onEnter = keyboard::pressEnter,
-        onDelete = keyboard::onSoftKeyboardDelete,
         dictation = dictation,
         onDictated = keyboard::onDictated,
+        mode = screen.keyStripMode,
+        suggestions = suggestionContext(model.state.value, screen.keyboardShown),
     ),
 )
 

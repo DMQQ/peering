@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Fertig</string>
+    <string name="key_strip_cut">Ausschneiden</string>
+    <string name="key_strip_redo">Wiederholen</string>
+    <string name="key_strip_reopen_tab">Tab wieder öffnen</string>
+    <string name="key_strip_reload">Neu laden</string>
+    <string name="key_strip_return">Eingabe</string>
+</resources>

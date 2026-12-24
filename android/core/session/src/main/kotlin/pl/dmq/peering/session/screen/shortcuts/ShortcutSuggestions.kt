@@ -12,4 +12,10 @@ object ShortcutSuggestions {
         val general = (if (isTyping) typing else browsing).map { "general.$it" }
         return (applicationIds.take(APPLICATION_COUNT) + general).distinct().take(MAXIMUM_COUNT)
     }
+
+    /** The suggested keys first, then the rest of [others] that are not the same keystroke. */
+    fun <T> ordered(suggested: List<T>, others: List<T>, keystroke: (T) -> Any): List<T> {
+        val taken = suggested.map(keystroke).toSet()
+        return suggested + others.filterNot { keystroke(it) in taken }
+    }
 }
