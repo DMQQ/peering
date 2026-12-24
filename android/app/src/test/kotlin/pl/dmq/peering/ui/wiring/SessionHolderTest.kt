@@ -116,4 +116,19 @@ class SessionHolderTest {
         assertEquals(SessionPhase.Ended, second.controller.state.value.phase)
         holder.end()
     }
+
+    @Test
+    fun takingOverDialsAgainWhereAPlainRepeatKeepsTheSession() = runTest {
+        val holder = holder(Opening(ports()))
+        val target = ConnectTarget.Lan(PeerAddress("192.0.2.1", 51515), "h1")
+        val first = holder.connect(target)
+
+        assertEquals(first, holder.connect(target))
+        val again = holder.connect(target, takingOver = true)
+        runCurrent()
+
+        assertEquals(listOf(again), holder.open.value)
+        assertEquals(SessionPhase.Ended, first.controller.state.value.phase)
+        holder.end()
+    }
 }
