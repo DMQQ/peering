@@ -134,7 +134,7 @@ extension HostModel {
         // Captured directly, not through self: hopping to the main actor would put every pointer event behind SwiftUI.
         let input = self.input
         let textFocusWatcher = self.textFocusWatcher
-        let offDesktopGate = OffDesktopInputGate { command in
+        let offDesktopGate = OffDesktopInputGate(raise: { [weak self] source in self?.raiseSource(for: source) }) { command in
             input.perform(command)
             switch command {
             case .mouseUp(.left): textFocusWatcher.clicked(at: input.clickLocation)

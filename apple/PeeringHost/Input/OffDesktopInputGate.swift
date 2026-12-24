@@ -1,5 +1,7 @@
+import AppKit
 import CoreGraphics
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -11,8 +13,12 @@ final class OffDesktopInputGate: @unchecked Sendable {
 
     private static let arrivalTimeout: Duration = .milliseconds(1500)
     private static let passwordFieldDelay: Duration = .milliseconds(600)
+    private static let raiseSettle: Duration = .milliseconds(150)
 
-    init(deliver: @escaping @Sendable (RemoteCommand) -> Void) {
+    private let raise: @MainActor @Sendable (CaptureSource) -> Void
+
+    init(raise: @escaping @MainActor @Sendable (CaptureSource) -> Void, deliver: @escaping @Sendable (RemoteCommand) -> Void) {
+        self.raise = raise
         self.deliver = deliver
     }
 
@@ -29,6 +35,10 @@ final class OffDesktopInputGate: @unchecked Sendable {
             return
         }
         guard case .window(let windowID)? = source, !Self.isOnScreen(windowID) else {
+            if let source, command.needsFocus, Self.isBehindAnotherApp(source) {
+                holdWhileRaising(command, source: source)
+                return
+            }
             holdForTouchIDDialog(command)
             return
         }
@@ -43,6 +53,24 @@ final class OffDesktopInputGate: @unchecked Sendable {
             }
             flush()
         }
+    }
+
+    private func holdWhileRaising(_ command: RemoteCommand, source: CaptureSource) {
+        lock.withLock { held = [command] }
+        Task.detached { [self] in
+            await raise(source)
+            try? await Task.sleep(for: Self.raiseSettle)
+            flush()
+        }
+    }
+
+    private static func isBehindAnotherApp(_ source: CaptureSource) -> Bool {
+        let front = NSWorkspace.shared.frontmostApplication
+        return TypingFocusRule.needsRaise(
+            owner: HostModel.owningProcess(of: source),
+            frontmost: front?.processIdentifier,
+            frontmostIsOrdinaryApp: front?.activationPolicy == .regular
+        )
     }
 
     /// A typed key with the Touch ID dialog up: press its password button first, and hold the keys until the dialog has made its field and taken the keyboard.
@@ -95,6 +123,14 @@ private extension RemoteCommand {
     var isTyping: Bool {
         switch self {
         case .keyDown, .textInput: return true
+        default: return false
+        }
+    }
+
+    /// Not scrolling, which goes to whatever is under the pointer wherever the keyboard is.
+    var needsFocus: Bool {
+        switch self {
+        case .mouseDown, .keyDown, .textInput: return true
         default: return false
         }
     }
