@@ -1,5 +1,7 @@
 package pl.dmq.peering.feature.files
 
+import android.os.Build
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,8 +41,10 @@ import pl.dmq.peering.ui.theme.PillShape
 @Composable
 fun ReceivedFileCard(ui: ReceivedFileUi, hostName: String?, progress: String?, presenter: ReceivedFilePresenter, modifier: Modifier = Modifier) {
     val shape = MaterialTheme.shapes.large
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(ui.offer.id) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    val view = LocalView.current
+    // The success tick arrived with Android 11; before it the long press one stands in.
+    val tick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
+    LaunchedEffect(ui.offer.id) { view.performHapticFeedback(tick) }
     Column(
         modifier
             .fillMaxWidth()

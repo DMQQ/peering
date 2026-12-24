@@ -1,5 +1,10 @@
 package pl.dmq.peering.ui.nav
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,10 +49,18 @@ internal fun SessionOverlays(active: ActiveSession?) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
             TransferToast(transfer, { cancel(it, browser, active) })
-            offer?.let {
-                val progress = transfer?.takeIf(ActiveTransfer::isDownload)?.let { running -> transferLine(running) }
-                val computer = (session.phase as? SessionPhase.Ready)?.hostName
-                ReceivedFileCard(it, computer, progress, received, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+            var shown by remember(active) { mutableStateOf(offer) }
+            if (offer != null) shown = offer
+            AnimatedVisibility(
+                visible = offer != null,
+                enter = slideInVertically { -it } + fadeIn(),
+                exit = slideOutVertically { -it } + fadeOut(),
+            ) {
+                shown?.let {
+                    val progress = transfer?.takeIf(ActiveTransfer::isDownload)?.let { running -> transferLine(running) }
+                    val computer = (session.phase as? SessionPhase.Ready)?.hostName
+                    ReceivedFileCard(it, computer, progress, received, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                }
             }
         }
     }
