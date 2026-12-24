@@ -38,7 +38,6 @@ struct MacsWidgetView: View {
     private func small(_ row: MacsEntry.Row) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                if row.status.isWorthAChip { MacStatusChip(status: row.status) }
                 Spacer(minLength: 4)
                 actionLink(row, compact: true)
             }
@@ -48,7 +47,7 @@ struct MacsWidgetView: View {
                 .foregroundStyle(.white)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
-            MacStatusTime(status: row.status)
+            MacStatusLine(status: row.status, showsGlyph: false)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(MacWidgetAction(status: row.status, id: row.mac.id).url)
@@ -57,16 +56,12 @@ struct MacsWidgetView: View {
     private func medium(_ row: MacsEntry.Row) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                if row.status.isWorthAChip { MacStatusChip(status: row.status).padding(.bottom, 2) }
                 Text(row.mac.name)
                     .font(WidgetStyle.display(20)).tracking(WidgetStyle.tracking(for: 20))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if !row.status.isWorthAChip {
-                    Text(row.status.label).font(WidgetStyle.detail).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                }
-                MacStatusTime(status: row.status)
+                MacStatusLine(status: row.status, showsGlyph: false)
                 MacAgentStat(row: row)
                 Spacer(minLength: 4)
                 actionLink(row, compact: false)
@@ -113,14 +108,12 @@ struct MacsWidgetView: View {
     /// The first Mac's name, its status and its action, beside or under its picture.
     private func hero(_ row: MacsEntry.Row, nameSize: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            MacStatusChip(status: row.status)
-                .padding(.bottom, 3)
             Text(row.mac.name)
                 .font(WidgetStyle.display(nameSize)).tracking(WidgetStyle.tracking(for: nameSize))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            MacStatusTime(status: row.status)
+            MacStatusLine(status: row.status, showsGlyph: false)
             Spacer(minLength: 4)
             actionLink(row, compact: false)
         }

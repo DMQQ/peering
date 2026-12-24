@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One reading on the card: a small glyph and label over a value, which may be a live clock.
+/// One reading on the card: a glyph and a value, which may be a clock time. The label is for VoiceOver.
 struct ActivityFact: Identifiable {
     enum Value {
         case text(String)
@@ -13,31 +13,28 @@ struct ActivityFact: Identifiable {
     let value: Value
 }
 
-struct FactTile: View {
+struct FactChip: View {
     let fact: ActivityFact
+    let fill: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label(fact.label, systemImage: fact.symbol)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1)
+        HStack(spacing: 4) {
+            Image(systemName: fact.symbol)
             valueText
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.92))
-                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // The size of the button beside them: smaller, on a Lock Screen, they were not readable.
+        .font(.system(size: 15, weight: .bold, design: .rounded))
+        .foregroundStyle(ActivityPaint.ink)
+        .lineLimit(1)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-        }
+        .widgetGlass(fill, in: Capsule())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: fact.label))
+        .accessibilityValue(valueText)
     }
 
-    @ViewBuilder
-    private var valueText: some View {
+    private var valueText: Text {
         switch fact.value {
         case .text(let text): Text(text)
         case .since(let date): Text(date, style: .time)

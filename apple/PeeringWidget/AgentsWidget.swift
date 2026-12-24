@@ -9,7 +9,7 @@ struct AgentsWidget: Widget {
         StaticConfiguration(kind: "PeeringAgents", provider: AgentsProvider()) { entry in
             FamilyReader { family in
                 AgentsEntryView(entry: entry, family: family)
-                    .peeringWidgetContainer { WidgetBackdrop() }
+                    .peeringWidgetContainer { WallpaperBackdrop(wallpaper: entry.wallpaper, style: .ambient) }
             }
         }
         .configurationDisplayName("Agents")
@@ -35,7 +35,8 @@ private struct AgentsProvider: TimelineProvider {
 
     private func current(at date: Date) -> AgentsEntry {
         let chats = SharedStore.agentChats
-        return AgentsEntry(date: date, chats: chats, updatedAt: chats.map(\.updatedAt).max())
+        let wallpaper = chats.first?.hostID.flatMap { WidgetWallpaper.image(hostID: $0, maxPixels: 400) }
+        return AgentsEntry(date: date, chats: chats, updatedAt: chats.map(\.updatedAt).max(), wallpaper: wallpaper)
     }
 }
 
@@ -43,6 +44,8 @@ struct AgentsEntry: TimelineEntry {
     let date: Date
     let chats: [AgentChatSnapshot]
     let updatedAt: Date?
+    /// Of the Mac the first chat runs on.
+    var wallpaper: CGImage?
 
     var waiting: Int { chats.filter { $0.state == .needsYou }.count }
     var working: Int { chats.filter { $0.state == .working }.count }
@@ -55,7 +58,12 @@ struct AgentsEntryView: View {
 
     var body: some View {
         switch family {
-        case .systemMedium: list(limit: 2)
+        case .systemMedium:
+            if entry.chats.count == 1, let chat = entry.chats.first {
+                AgentHero(chat: chat, isStale: entry.isStale).widgetURL(chat.url)
+            } else {
+                list(limit: 2)
+            }
         case .systemLarge: list(limit: 4)
         case .accessoryRectangular: rectangular
         case .accessoryCircular: circular
@@ -124,7 +132,7 @@ struct AgentsEntryView: View {
     }
 
     private func detail(for chat: AgentChatSnapshot) -> String {
-        chat.hasUnfinishedPlan && !entry.isStale ? planText(chat) : line(for: chat)
+        chat.hasUnfinishedPlan && !entry.isStale ? planText(chat) : chat.line(isStale: entry.isStale)
     }
 
     // MARK: Lock Screen
@@ -140,7 +148,7 @@ struct AgentsEntryView: View {
                 Text(top.title)
                     .font(.caption)
                     .lineLimit(1)
-                Text(top.hasUnfinishedPlan && !entry.isStale ? planText(top) : line(for: top))
+                Text(top.hasUnfinishedPlan && !entry.isStale ? planText(top) : top.line(isStale: entry.isStale))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -173,16 +181,6 @@ struct AgentsEntryView: View {
         if entry.waiting > 0 { return String(localized: "\(entry.waiting) waiting on you") }
         if entry.working > 0 { return String(localized: "\(entry.working) working") }
         return entry.chats.isEmpty ? String(localized: "Agents") : String(localized: "\(entry.chats.count) ready")
-    }
-
-    private func line(for chat: AgentChatSnapshot) -> String {
-        if entry.isStale { return String(localized: "Open Peering to refresh") }
-        switch chat.state {
-        case .needsYou: return String(localized: "Waiting on you")
-        case .working: return chat.activity ?? String(localized: "Working")
-        case .finished: return String(localized: "Finished")
-        case .failed: return String(localized: "Stopped with an error")
-        }
     }
 
     private func planText(_ chat: AgentChatSnapshot) -> String {

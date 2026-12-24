@@ -15,7 +15,7 @@ struct AgentChatRow: View {
                         .font(WidgetStyle.rowTitle)
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    Text(subtitle)
+                    Text(chat.line(isStale: isStale))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(chat.state == .needsYou || chat.state == .failed ? AgentStateTile.tint(chat.state) : .white.opacity(0.55))
                         .lineLimit(1)
@@ -36,19 +36,22 @@ struct AgentChatRow: View {
             }
         }
     }
+}
 
-    private var subtitle: String {
+extension AgentChatSnapshot {
+    /// What the chat is doing, in one line.
+    func line(isStale: Bool) -> String {
         if isStale { return String(localized: "Open Peering to refresh") }
-        switch chat.state {
-        case .needsYou: return chat.activity.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Waiting on you")
-        case .working: return chat.activity ?? String(localized: "Working")
+        switch state {
+        case .needsYou: return activity.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Waiting on you")
+        case .working: return activity ?? String(localized: "Working")
         case .finished: return String(localized: "Finished")
         case .failed: return String(localized: "Stopped with an error")
         }
     }
 }
 
-/// A chat's state as a tile: a blue wash and a raised hand while it waits, a progress ring while it works through a plan, a tick when done.
+/// The agent's mark on its colour, with the chat's state in the corner.
 struct AgentStateTile: View {
     let chat: AgentChatSnapshot
     var size: CGFloat = 40
@@ -62,29 +65,36 @@ struct AgentStateTile: View {
         }
     }
 
-    private var glyph: String {
+    private var stateGlyph: String {
         switch chat.state {
         case .needsYou: "hand.raised.fill"
-        case .failed: "exclamationmark.triangle.fill"
+        case .failed: "exclamationmark"
         case .finished: "checkmark"
-        case .working: chat.symbol
+        case .working: "ellipsis"
+        }
+    }
+
+    private var stateFill: Color {
+        switch chat.state {
+        case .needsYou: WidgetStyle.state
+        case .failed: WidgetStyle.danger
+        case .working, .finished: Color(white: 0.24)
         }
     }
 
     var body: some View {
-        ZStack {
-            if chat.state == .working, chat.planTotal > 0 {
-                ProgressRing(done: chat.planDone, total: chat.planTotal, size: size, lineWidth: 3)
-            } else {
-                RoundedRectangle(cornerRadius: size * 0.286, style: .continuous)
-                    .fill(chat.state == .needsYou ? WidgetStyle.state.opacity(0.28) : .white.opacity(0.1))
-                    .frame(width: size, height: size)
+        let brand = AgentBrand(chatSymbol: chat.symbol)
+        ActivityBadge(symbol: brand.symbol, hue: brand.color, size: size)
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: stateGlyph)
+                    .font(.system(size: size * 0.2, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .background(stateFill, in: Circle())
+                    .overlay(Circle().strokeBorder(WidgetStyle.backdrop, lineWidth: 1.5))
+                    .offset(x: size * 0.12, y: size * 0.12)
             }
-            Image(systemName: glyph)
-                .font(.system(size: size * 0.4, weight: .semibold))
-                .foregroundStyle(Self.tint(chat.state))
-        }
-        .widgetAccentable(chat.state == .needsYou)
+            .widgetAccentable(chat.state == .needsYou)
     }
 }
 
@@ -100,20 +110,17 @@ struct AgentsHeader: View {
                 .foregroundStyle(.white.opacity(0.5))
             Spacer(minLength: 0)
             if waiting > 0 {
-                pill(String(localized: "\(waiting) waiting"), color: WidgetStyle.stateOnDark, wash: WidgetStyle.state.opacity(0.25))
+                count(String(localized: "\(waiting) waiting"), color: WidgetStyle.stateOnDark)
             }
             if working > 0 {
-                pill(String(localized: "\(working) working"), color: .white.opacity(0.8), wash: .white.opacity(0.1))
+                count(String(localized: "\(working) working"), color: .white.opacity(0.7))
             }
         }
     }
 
-    private func pill(_ text: String, color: Color, wash: Color) -> some View {
+    private func count(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(color)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 3)
-            .background(wash, in: Capsule())
     }
 }

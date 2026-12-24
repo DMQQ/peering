@@ -10,21 +10,21 @@ struct ActivityCardPlan {
 
 struct PlanBar: View {
     let plan: ActivityCardPlan
-    var tone: ActivityTone?
+    let hue: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            PlanSegments(done: plan.done, total: plan.total, current: tone?.tint)
+            PlanSegments(done: plan.done, total: plan.total, current: hue, filled: hue, track: hue.opacity(0.22))
             HStack(spacing: 6) {
                 if let number = plan.stepNumber {
                     Text("Step \(number) of \(plan.total)")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .font(.caption2.weight(.bold))
+                        .fixedSize()
                 }
                 if let step = plan.step {
                     Text(step)
                         .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.55))
+                        .opacity(0.65)
                         .lineLimit(1)
                 }
             }
@@ -38,11 +38,13 @@ struct PlanSegments: View {
     let total: Int
     /// The step in hand takes the card's state colour when it has one, so a plan waiting on you reads as waiting.
     var current: Color?
+    var filled: Color = .white.opacity(0.85)
+    var track: Color = .white.opacity(0.14)
 
     private func segment(_ index: Int) -> AnyShapeStyle {
-        if index < done { return AnyShapeStyle(.white.opacity(0.85)) }
+        if index < done { return AnyShapeStyle(filled) }
         if index == done { return current.map { AnyShapeStyle($0.opacity(0.9)) } ?? AnyShapeStyle(.white.opacity(0.4)) }
-        return AnyShapeStyle(.white.opacity(0.14))
+        return AnyShapeStyle(track)
     }
 
     var body: some View {
@@ -51,14 +53,14 @@ struct PlanSegments: View {
                 ForEach(0..<total, id: \.self) { index in
                     Capsule()
                         .fill(segment(index))
-                        .frame(height: 5)
+                        .frame(height: 7)
                 }
             }
         } else {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.14))
-                    Capsule().fill(.white.opacity(0.85))
+                    Capsule().fill(track)
+                    Capsule().fill(filled)
                         .frame(width: geometry.size.width * CGFloat(done) / CGFloat(max(total, 1)))
                 }
             }

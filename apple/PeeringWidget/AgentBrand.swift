@@ -8,6 +8,11 @@ struct AgentBrand {
     let symbol: String
     let color: Color
 
+    /// The vendor's own icon, where the catalogue holds one, keyed by the glyph that stands for that agent.
+    static func artwork(for symbol: String) -> String? {
+        symbol == "asterisk" ? "AgentClaude" : nil
+    }
+
     init(chatSymbol: String) {
         switch chatSymbol {
         case "sparkles": self.init(name: "Claude Code", symbol: "asterisk", color: Color(red: 0.85, green: 0.47, blue: 0.34))

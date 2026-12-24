@@ -12,6 +12,7 @@ struct SessionLiveActivity: Widget {
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
             ActivityCard(
                 symbol: "macbook",
+                marksSubject: false,
                 tone: tone(for: context.state.phase),
                 name: context.state.shownHostName,
                 status: statusText(for: context.state),
@@ -21,45 +22,26 @@ struct SessionLiveActivity: Widget {
                 facts: facts(for: context.state),
                 hostID: context.state.shownHostID
             )
-            .activityBackgroundTint(.black)
-            .activitySystemActionForegroundColor(.white)
+            .activityBackgroundTint(ActivityPaint.paper)
+            .activitySystemActionForegroundColor(ActivityPaint.ink)
             // A dropped card is the way back in anywhere on it, not only on its Restore button.
             .widgetURL([.dropped, .paused].contains(context.state.phase) ? Self.restoreURL : nil)
         } dynamicIsland: { context in
             DynamicIsland {
-                // Both regions claim the full width and align inside it; otherwise the timer sits wherever the Mac's name ends.
-                DynamicIslandExpandedRegion(.leading) {
-                    Label(context.state.shownHostName, systemImage: symbol(for: context.state.phase))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(tone(for: context.state.phase).tint)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                DynamicIslandExpandedRegion(.trailing) {
-                    elapsed(context)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
-                        Text(statusText(for: context.state))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        Spacer()
-                        if ![.dropped, .paused].contains(context.state.phase) {
-                            Link(destination: Self.endURL) {
-                                Text("End")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(.white.opacity(0.85))
-                                    .padding(.horizontal, 11)
-                                    .padding(.vertical, 4)
-                                    .background(.white.opacity(0.15), in: Capsule())
-                            }
+                    ActivityIslandContent(
+                        symbol: "macbook",
+                        hue: tone(for: context.state.phase).tint,
+                        tone: tone(for: context.state.phase),
+                        name: context.state.shownHostName,
+                        status: statusText(for: context.state),
+                        startedAt: context.state.startedAt,
+                        action: action(for: context.state.phase)
+                    ) {
+                        if let work = context.state.work, !work.isEmpty {
+                            ActivityWorkList(work: work, limit: ActivityCard.workRows)
                         }
                     }
-                    .frame(maxWidth: .infinity)
                 }
             } compactLeading: {
                 Image(systemName: symbol(for: context.state.phase))
@@ -73,8 +55,7 @@ struct SessionLiveActivity: Widget {
                 Image(systemName: symbol(for: context.state.phase))
                     .foregroundStyle(tone(for: context.state.phase).tint)
             }
-            // Monochrome: the default keyline is the accent colour, which would look foreign.
-            .keylineTint(.white)
+            .keylineTint(tone(for: context.state.phase).tint)
         }
     }
 }
@@ -84,8 +65,8 @@ struct SessionLiveActivity: Widget {
 private func elapsed(_ context: ActivityViewContext<SessionActivityAttributes>) -> some View {
     if let started = context.state.startedAt {
         Text(started, style: .timer)
-            .font(.title3.monospacedDigit())
-            .foregroundStyle(.white.opacity(0.75))
+            .font(.system(.body, design: .rounded).weight(.bold).monospacedDigit())
+            .foregroundStyle(tone(for: context.state.phase).tint)
             // A `.timer` draws at the leading edge whatever its frame, see ``ActivityCard``.
             .multilineTextAlignment(.trailing)
     }
@@ -125,12 +106,11 @@ private func tone(for phase: SessionActivityAttributes.Phase) -> ActivityTone {
     }
 }
 
-/// What the card has room for when the Mac has no work to list: how it is connected, how many Macs are open, and when this one started.
+/// What the card has room for when the Mac has no work to list: how it is connected and when it started.
 private func facts(for state: SessionActivityAttributes.ContentState) -> [ActivityFact] {
     var facts: [ActivityFact] = []
     let path = state.path.map { $0.rawValue } ?? String(localized: "Waiting")
     facts.append(ActivityFact(id: "path", symbol: "point.3.connected.trianglepath.dotted", label: String(localized: "Connection"), value: .text(path)))
-    facts.append(ActivityFact(id: "macs", symbol: "macbook", label: String(localized: "Macs open"), value: .text("\(state.sessionCount ?? 1)")))
     if let started = state.startedAt {
         facts.append(ActivityFact(id: "since", symbol: "clock", label: String(localized: "Started"), value: .since(started)))
     }
@@ -140,8 +120,8 @@ private func facts(for state: SessionActivityAttributes.ContentState) -> [Activi
 /// The way back in when the session was lost, otherwise the way out; a dropped card has no End.
 private func action(for phase: SessionActivityAttributes.Phase) -> ActivityCardAction {
     phase == .dropped || phase == .paused
-        ? ActivityCardAction(title: String(localized: "Restore"), url: SessionLiveActivity.restoreURL)
-        : ActivityCardAction(title: String(localized: "End"), url: SessionLiveActivity.endURL)
+        ? ActivityCardAction(title: String(localized: "Restore"), url: SessionLiveActivity.restoreURL, isProminent: true)
+        : ActivityCardAction(title: String(localized: "End"), url: SessionLiveActivity.endURL, isEnding: true)
 }
 
 /// The phase as a glyph, the island's mark.

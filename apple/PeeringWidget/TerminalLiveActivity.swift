@@ -12,56 +12,39 @@ struct TerminalLiveActivity: Widget {
         ActivityConfiguration(for: TerminalActivityAttributes.self) { context in
             ActivityCard(
                 symbol: "terminal",
-                tone: context.state.phase == .live ? .live : .pending,
+                tone: tone(for: context.state.phase),
                 name: context.state.serverName,
                 status: statusText(for: context.state),
                 startedAt: context.state.startedAt,
-                action: ActivityCardAction(title: actionTitle(for: context.state), url: Self.endURL),
+                action: ActivityCardAction(title: actionTitle(for: context.state), url: Self.endURL, isEnding: true),
                 facts: facts(for: context.state)
             )
-            .activityBackgroundTint(.black)
-            .activitySystemActionForegroundColor(.white)
+            .activityBackgroundTint(ActivityPaint.paper)
+            .activitySystemActionForegroundColor(ActivityPaint.ink)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Label(context.state.serverName, systemImage: "terminal")
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                DynamicIslandExpandedRegion(.trailing) {
-                    terminalElapsed(context)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
-                        Text(statusText(for: context.state))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        Spacer()
-                        Link(destination: Self.endURL) {
-                            Text(actionTitle(for: context.state))
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.85))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 4)
-                                .background(.white.opacity(0.15), in: Capsule())
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
+                    ActivityIslandContent(
+                        symbol: "terminal",
+                        hue: tone(for: context.state.phase).tint,
+                        tone: tone(for: context.state.phase),
+                        name: context.state.serverName,
+                        status: statusText(for: context.state),
+                        startedAt: context.state.startedAt,
+                        action: ActivityCardAction(title: actionTitle(for: context.state), url: Self.endURL, isEnding: true)
+                    ) {}
                 }
             } compactLeading: {
                 Image(systemName: "terminal")
+                    .foregroundStyle(tone(for: context.state.phase).tint)
             } compactTrailing: {
                 terminalElapsed(context)
                     .frame(maxWidth: 46)
             } minimal: {
                 Image(systemName: "terminal")
+                    .foregroundStyle(tone(for: context.state.phase).tint)
             }
-            .keylineTint(.white)
+            .keylineTint(tone(for: context.state.phase).tint)
         }
     }
 }
@@ -70,11 +53,15 @@ struct TerminalLiveActivity: Widget {
 private func terminalElapsed(_ context: ActivityViewContext<TerminalActivityAttributes>) -> some View {
     if let started = context.state.startedAt {
         Text(started, style: .timer)
-            .font(.title3.monospacedDigit())
-            .foregroundStyle(.white.opacity(0.75))
+            .font(.system(.body, design: .rounded).weight(.bold).monospacedDigit())
+            .foregroundStyle(tone(for: context.state.phase).tint)
             // A `.timer` draws at the leading edge whatever its frame, see ``ActivityCard``.
             .multilineTextAlignment(.trailing)
     }
+}
+
+private func tone(for phase: TerminalActivityAttributes.Phase) -> ActivityTone {
+    phase == .live ? .live : .pending
 }
 
 /// The state, with the shell count folded in when there is more than one.

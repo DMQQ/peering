@@ -1,21 +1,29 @@
 import SwiftUI
 
-/// A session's state, as the colour of the dot on its tile.
-///
-/// The colours are copies of `ColorPalette`'s (`Peering/Design/Theme.swift`), which this target cannot link.
+/// A session's state, as the colour it gives its card.
 enum ActivityTone {
     case live
     case pending
     case lost
-    /// A turn that ended well: the app's one accent blue, so it reads apart from the green of work in progress.
     case finished
 
-    var tint: Color {
-        switch self {
-        case .live: return .green
-        case .pending: return Color(red: 0.97, green: 0.75, blue: 0.35)
-        case .lost: return Color(red: 0.98, green: 0.45, blue: 0.40)
-        case .finished: return Color(red: 0.40, green: 0.65, blue: 1.0)
-        }
-    }
+    /// Glyphs, text, dots and the island's outline. The app's one state blue for anything going well, red for a failure.
+    var tint: Color { self == .lost ? WidgetStyle.danger : WidgetStyle.stateOnDark }
+
+    /// Behind white text, where the lighter blue of ``tint`` would be unreadable.
+    var fill: Color { self == .lost ? Color(red: 0.78, green: 0.22, blue: 0.20) : Color(red: 0.0, green: 0.42, blue: 0.86) }
+}
+
+/// The app is dark whatever the system's appearance, and its card with it.
+enum ActivityPaint {
+    static let paper = WidgetStyle.backdrop
+    static let ink = Color.white
+    static let quietInk = ink.opacity(0.72)
+    static let quietFill = ink.opacity(0.16)
+    /// Behind what ends something.
+    static let endFill = ink.opacity(0.16)
+    static let endInk = WidgetStyle.danger
+
+    /// Chips and the quoted command: neutral, so the white text on them reads.
+    static let wash = ink.opacity(0.12)
 }

@@ -14,72 +14,37 @@ struct AgentChatLiveActivity: Widget {
                 tone: tone(chat),
                 name: chat.title,
                 status: status(context.state),
-                action: ActivityCardAction(title: chat.state == .needsYou ? String(localized: "Review") : String(localized: "Open"), url: chat.url, isProminent: chat.state == .needsYou),
-                statusSymbol: mark(chat),
+                action: action(chat),
                 // A question waiting makes the plan beside it noise, and the Lock Screen caps the card's height.
                 plan: chat.state == .needsYou ? nil : plan(chat),
                 ask: chat.quote,
                 hostID: chat.hostID,
                 brand: AgentBrand(chatSymbol: chat.symbol)
             )
-            .activityBackgroundTint(.black)
-            .activitySystemActionForegroundColor(.white)
+            .activityBackgroundTint(ActivityPaint.paper)
+            .activitySystemActionForegroundColor(ActivityPaint.ink)
             // The whole card, not just its button: a tap anywhere lands in the chat, finished or not.
             .widgetURL(chat.url)
         } dynamicIsland: { context in
             let chat = context.state.resolvedChat
             return DynamicIsland {
-                // The glyph alone on the left and the step count on the right: the sensor takes the middle of the top row, so a title put there was cut to "Claude Code ·…" with the rest of the island empty.
-                DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: glyph(chat))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(markColor(chat))
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    if let number = chat.planStepNumber, chat.planTotal > 0 {
-                        Text("\(number)/\(chat.planTotal)")
-                            .font(.title3.monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.75))
-                    }
-                }
-                // Full width, so the title and what the agent is doing have room to read.
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(chat.title)
-                            .font(.headline)
-                            .foregroundStyle(tone(chat).tint)
-                            .lineLimit(1)
-                        Text(status(context.state))
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.8))
-                            .lineLimit(2)
+                    ActivityIslandContent(
+                        symbol: glyph(chat),
+                        hue: markColor(chat),
+                        badge: AgentBrand(chatSymbol: chat.symbol).color,
+                        tone: tone(chat),
+                        name: chat.title,
+                        status: status(context.state),
+                        figure: figure(chat),
+                        action: action(chat)
+                    ) {
                         if let ask = chat.quote {
-                            Text(ask)
-                                .font(.system(.footnote, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.92))
-                                .lineLimit(2)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(tone(chat).tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                .padding(.top, 2)
-                            if chat.state == .needsYou {
-                            Link(destination: chat.url) {
-                                Text("Review")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.black.opacity(0.85))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(tone(chat).tint, in: Capsule())
-                            }
-                            .padding(.top, 4)
-                            }
+                            ActivityAsk(text: ask, fill: ActivityPaint.wash)
                         } else if chat.hasUnfinishedPlan {
-                            PlanSegments(done: chat.planDone, total: chat.planTotal)
-                                .padding(.top, 2)
+                            PlanSegments(done: chat.planDone, total: chat.planTotal, current: markColor(chat), filled: markColor(chat))
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } compactLeading: {
                 Image(systemName: glyph(chat))
@@ -93,13 +58,13 @@ struct AgentChatLiveActivity: Widget {
                         .font(.caption.monospacedDigit())
                 } else {
                     Image(systemName: mark(chat))
-                        .foregroundStyle(tone(chat).tint)
+                        .foregroundStyle(markColor(chat))
                 }
             } minimal: {
                 Image(systemName: glyph(chat))
                     .foregroundStyle(markColor(chat))
             }
-            .keylineTint(tone(chat).tint)
+            .keylineTint(markColor(chat))
             .widgetURL(chat.url)
         }
     }
@@ -122,14 +87,21 @@ struct AgentChatLiveActivity: Widget {
         }
     }
 
+    private func action(_ chat: AgentChatSnapshot) -> ActivityCardAction {
+        let waiting = chat.state == .needsYou
+        return ActivityCardAction(title: waiting ? String(localized: "Review") : String(localized: "Open"), url: chat.url, isProminent: waiting)
+    }
+
+    private func figure(_ chat: AgentChatSnapshot) -> String? {
+        guard let number = chat.planStepNumber, chat.planTotal > 0 else { return nil }
+        return "\(number)/\(chat.planTotal)"
+    }
+
     private func glyph(_ chat: AgentChatSnapshot) -> String {
         chat.state == .needsYou ? "hand.raised.fill" : AgentBrand(chatSymbol: chat.symbol).symbol
     }
 
-    /// The agent's own colour while it works; a state that wants a look takes over.
-    private func markColor(_ chat: AgentChatSnapshot) -> Color {
-        chat.state == .working ? AgentBrand(chatSymbol: chat.symbol).color : tone(chat).tint
-    }
+    private func markColor(_ chat: AgentChatSnapshot) -> Color { tone(chat).tint }
 
     private func status(_ state: AgentChatActivityAttributes.ContentState) -> String {
         let chat = state.chat

@@ -75,7 +75,7 @@ struct WidgetActionLabel: View {
                 Image(systemName: systemImage)
                     .font(.system(size: 13, weight: .bold))
                     .frame(width: 30, height: 30)
-                    .background(WidgetStyle.state, in: Circle())
+                    .widgetGlass(WidgetStyle.state, in: Circle())
                     .accessibilityLabel(Text(verbatim: title))
             } else {
                 HStack(spacing: 5) {
@@ -87,7 +87,7 @@ struct WidgetActionLabel: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 32)
-                .background(WidgetStyle.state, in: Capsule())
+                .widgetGlass(WidgetStyle.state, in: Capsule())
             }
         }
         .foregroundStyle(.white)

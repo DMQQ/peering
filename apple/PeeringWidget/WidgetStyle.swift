@@ -22,6 +22,18 @@ enum WidgetStyle {
     static let heading: Font = .system(size: 12, weight: .semibold)
 }
 
+extension View {
+    /// A button or chip as glass where the system has it, and as a flat fill before that.
+    @ViewBuilder
+    func widgetGlass<S: Shape>(_ fill: Color, in shape: S) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.tint(fill), in: shape)
+        } else {
+            background(fill, in: shape)
+        }
+    }
+}
+
 /// Reads the family once, so a layout takes it as a value and draws the same outside a widget (`Tools/WidgetRender`).
 struct FamilyReader<Content: View>: View {
     @Environment(\.widgetFamily) private var family
