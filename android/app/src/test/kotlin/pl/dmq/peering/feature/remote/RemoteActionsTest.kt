@@ -22,6 +22,7 @@ import pl.dmq.peering.wire.Modifiers
 import pl.dmq.peering.wire.PushClipboard
 import pl.dmq.peering.wire.QualityTier
 import pl.dmq.peering.wire.RemoteCommand
+import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.Scroll
 import pl.dmq.peering.wire.SetPrivacyMode
 
@@ -61,6 +62,9 @@ class RemoteActionsTest {
         override fun onRetryPicture() = Unit
         override fun onRelayUpgradeRequested() = Unit
         override fun onChangeMode() = Unit
+        override fun changeHostSettings(patch: HostSettings) = Unit
+        override fun refreshHostSettings() = Unit
+        override fun closeMosaic() = Unit
     }
 
     private fun actions(scope: CoroutineScope): RemoteActions {

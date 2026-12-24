@@ -22,4 +22,24 @@
     <string name="session_lid_note">Attivalo prima una volta sul computer. Lì chiede una password che non si può digitare da qui.</string>
     <string name="session_daily_wake">Riattivazione giornaliera</string>
     <string name="session_daily_wake_off">Disattivato, si imposta sul computer</string>
+    <string name="session_hold_disconnect">Tieni premuto per disconnettere</string>
+    <string name="session_keep_holding">Continua a tenere premuto</string>
+    <string name="session_disconnecting">Disconnessione</string>
+    <string name="session_disconnect">Disconnetti</string>
+    <string name="session_connection">Connessione</string>
+    <string name="session_ping">Ping</string>
+    <string name="session_none">Nessuno</string>
+    <string name="session_mute">Muto</string>
+    <string name="session_unmute">Riattiva audio</string>
+    <string name="session_reset_zoom">Ripristina zoom</string>
+    <string name="session_mode">Modalità</string>
+    <string name="session_mosaic">Mosaico</string>
+    <string name="session_close">Chiudi</string>
+    <string name="session_back_to_mosaic">Torna al mosaico</string>
+    <string name="session_close_mosaic">Chiudi il mosaico</string>
+    <string name="session_sleep">Stop</string>
+    <string name="session_search">Cerca</string>
+    <string name="session_sleep_title">Mettere il computer in stop?</string>
+    <string name="session_sleep_message">La sessione termina e il computer non è raggiungibile finché qualcosa non lo riattiva.</string>
+    <string name="session_terminals_running">Terminali, %1$d in esecuzione</string>
 </resources>

@@ -1,6 +1,8 @@
 package pl.dmq.peering.ui.kit
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardReturn
@@ -69,6 +71,8 @@ object SessionIcons {
     val fill: ImageVector get() = Icons.Outlined.AspectRatio
     val dim: ImageVector get() = Icons.Outlined.BrightnessLow
     val bright: ImageVector get() = Icons.Outlined.LightMode
+    val sleep: ImageVector get() = Icons.Outlined.Bedtime
+    val lockedShield: ImageVector get() = Icons.Filled.Shield
     val search: ImageVector get() = Icons.Outlined.Search
     val missionControl: ImageVector get() = Icons.Outlined.Dashboard
     val clearSearch: ImageVector get() = Icons.Outlined.Cancel

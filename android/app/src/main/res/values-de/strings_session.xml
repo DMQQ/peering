@@ -22,4 +22,24 @@
     <string name="session_lid_note">Schalte dies zuerst einmal am Computer ein. Dort wird ein Passwort verlangt, das von hier aus nicht eingegeben werden kann.</string>
     <string name="session_daily_wake">Tägliches Aufwachen</string>
     <string name="session_daily_wake_off">Aus, am Computer einstellen</string>
+    <string name="session_hold_disconnect">Zum Trennen halten</string>
+    <string name="session_keep_holding">Weiter halten</string>
+    <string name="session_disconnecting">Wird getrennt</string>
+    <string name="session_disconnect">Trennen</string>
+    <string name="session_connection">Verbindung</string>
+    <string name="session_ping">Ping</string>
+    <string name="session_none">Keine</string>
+    <string name="session_mute">Stumm</string>
+    <string name="session_unmute">Ton ein</string>
+    <string name="session_reset_zoom">Zoom zurücksetzen</string>
+    <string name="session_mode">Modus</string>
+    <string name="session_mosaic">Mosaik</string>
+    <string name="session_close">Schließen</string>
+    <string name="session_back_to_mosaic">Zurück zum Mosaik</string>
+    <string name="session_close_mosaic">Mosaik schließen</string>
+    <string name="session_sleep">Ruhezustand</string>
+    <string name="session_search">Suchen</string>
+    <string name="session_sleep_title">Computer in den Ruhezustand versetzen?</string>
+    <string name="session_sleep_message">Damit endet die Sitzung, und der Computer ist erst wieder erreichbar, wenn ihn etwas aufweckt.</string>
+    <string name="session_terminals_running">Terminals, %1$d aktiv</string>
 </resources>

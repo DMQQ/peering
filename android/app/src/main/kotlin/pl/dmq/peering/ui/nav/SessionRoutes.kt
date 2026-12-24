@@ -158,6 +158,7 @@ private fun rememberRemoteModel(
     return remember(active) {
         ControllerRemoteModel(
             controller = active.controller,
+            hostId = active.target.hostId,
             picture = picture,
             scope = scope,
             quality = ControllerQualityPort(active.controller, settings, scope),

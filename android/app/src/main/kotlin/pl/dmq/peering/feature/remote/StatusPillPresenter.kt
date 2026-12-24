@@ -17,9 +17,8 @@ class StatusPillMemory {
 }
 
 /**
- * Whether the status pill is open. It opens by itself once when the session becomes ready and closes again after
- * [autoCloseMillis]; a tap toggles it and, opened that way, it stays until tapped. Touching a control inside it cancels
- * the automatic close. The state lives here rather than in a composable so a recomposition cannot reset it.
+ * Whether the status pill is open. It opens by itself once when the session becomes ready and on a tap, and closes again
+ * after [autoCloseMillis]. The state lives here rather than in a composable so a recomposition cannot reset it.
  */
 class StatusPillPresenter(
     private val scope: CoroutineScope,
@@ -38,21 +37,29 @@ class StatusPillPresenter(
         if (!isReady) memory.announced = false
         if (!becameReady || memory.announced) return
         memory.announced = true
-        expanded = true
+        open()
+    }
+
+    fun onTap() {
+        if (expanded) collapse() else open()
+    }
+
+    /** Keeps the card open while a finger is on something in it that would be taken away by closing. */
+    fun hold() {
         timer?.cancel()
+    }
+
+    fun release() {
+        if (expanded) open()
+    }
+
+    private fun open() {
+        timer?.cancel()
+        expanded = true
         timer = scope.launch {
             delay(autoCloseMillis)
             expanded = false
         }
-    }
-
-    fun onTap() {
-        timer?.cancel()
-        expanded = !expanded
-    }
-
-    fun onInteraction() {
-        timer?.cancel()
     }
 
     fun collapse() {

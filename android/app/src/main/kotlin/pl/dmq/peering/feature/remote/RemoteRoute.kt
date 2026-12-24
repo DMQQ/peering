@@ -88,13 +88,14 @@ fun RemoteRoute(model: RemoteModel) {
             pixelsPerDp = pixelsPerDp,
         )
     }
+    LaunchedEffect(pill.expanded) { if (pill.expanded) model.refreshHostSettings() }
     SessionEffects(state, prefs, screen, canvas, presenters.tracker, presenters.keyboard, presenters.follower, caretFollower)
     SessionWindow()
     RemoteBridge(screen, pill, actions, model.clipboard)
     RemoteBackHandler(screen)
     val pictureView = remember { PictureViewHolder() }
     val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
-    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom, filesAvailable = LocalFilesPanel.current != null)
+    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState.viewport.zoom, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model))
     val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.quality, customMacros, overlay)
 
     CompositionLocalProvider(

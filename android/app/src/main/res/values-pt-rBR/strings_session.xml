@@ -22,4 +22,24 @@
     <string name="session_lid_note">Primeiro ative uma vez no computador. Ele pede uma senha que não pode ser digitada daqui.</string>
     <string name="session_daily_wake">Despertar diário</string>
     <string name="session_daily_wake_off">Desativado, ajuste no computador</string>
+    <string name="session_hold_disconnect">Segure para desconectar</string>
+    <string name="session_keep_holding">Continue segurando</string>
+    <string name="session_disconnecting">Desconectando</string>
+    <string name="session_disconnect">Desconectar</string>
+    <string name="session_connection">Conexão</string>
+    <string name="session_ping">Ping</string>
+    <string name="session_none">Nenhum</string>
+    <string name="session_mute">Silenciar</string>
+    <string name="session_unmute">Ativar som</string>
+    <string name="session_reset_zoom">Redefinir zoom</string>
+    <string name="session_mode">Modo</string>
+    <string name="session_mosaic">Mosaico</string>
+    <string name="session_close">Fechar</string>
+    <string name="session_back_to_mosaic">Voltar ao mosaico</string>
+    <string name="session_close_mosaic">Fechar o mosaico</string>
+    <string name="session_sleep">Repouso</string>
+    <string name="session_search">Buscar</string>
+    <string name="session_sleep_title">Colocar o computador em repouso?</string>
+    <string name="session_sleep_message">Isso encerra a sessão, e o computador não poderá ser acessado até que algo o desperte.</string>
+    <string name="session_terminals_running">Terminais, %1$d em execução</string>
 </resources>

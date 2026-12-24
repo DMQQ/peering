@@ -12,6 +12,16 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import pl.dmq.peering.feature.remote.caret.reportsTypingStatus
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -37,6 +47,19 @@ fun RemoteChrome(
         AnimatedVisibility(visible = state.shown, enter = Motion.enter, exit = Motion.leave) {
             if (landscape) LandscapeChrome(state, handlers, panel) else PortraitChrome(state, handlers, panel)
         }
+    }
+    if (state.shown && state.statusExpanded) StatusScrim(handlers.onPillTap)
+    Box(modifier.fillMaxSize().windowInsetsPadding(insets)) {
+        AnimatedVisibility(visible = state.shown, modifier = Modifier.align(Alignment.TopCenter), enter = Motion.enter, exit = Motion.leave) {
+            val width = if (landscape) Modifier.widthIn(max = LANDSCAPE_BAR_WIDTH) else Modifier
+            StatusTopBar(
+                state.status,
+                handlers.status,
+                state.statusExpanded,
+                handlers.onPillTap,
+                width.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus(),
+            )
+        }
         AnimatedVisibility(
             visible = state.immersive && !state.shown,
             modifier = Modifier.align(Alignment.TopEnd).padding(ChromeMetrics.edgeInset),
@@ -47,6 +70,23 @@ fun RemoteChrome(
         }
     }
 }
+
+/** Dims what is behind the open card and takes the touch: a tap or a drag beside it closes it and reaches nothing underneath. */
+@Composable
+private fun StatusScrim(onClose: () -> Unit) {
+    val close by rememberUpdatedState(onClose)
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f))
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown().consume()
+                    close()
+                }
+            },
+    )
+}
+
+private val LANDSCAPE_BAR_WIDTH = 460.dp
 
 @Composable
 internal fun wheelLabel(state: ChromeState): String =

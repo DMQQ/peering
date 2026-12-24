@@ -22,4 +22,24 @@
     <string name="session_lid_note">먼저 컴퓨터에서 한 번 켜세요. 거기서 암호를 요청하며 여기서는 입력할 수 없습니다.</string>
     <string name="session_daily_wake">매일 깨우기</string>
     <string name="session_daily_wake_off">꺼짐, 컴퓨터에서 설정</string>
+    <string name="session_hold_disconnect">길게 눌러 연결 해제</string>
+    <string name="session_keep_holding">계속 누르세요</string>
+    <string name="session_disconnecting">연결 해제 중</string>
+    <string name="session_disconnect">연결 해제</string>
+    <string name="session_connection">연결</string>
+    <string name="session_ping">핑</string>
+    <string name="session_none">없음</string>
+    <string name="session_mute">음소거</string>
+    <string name="session_unmute">음소거 해제</string>
+    <string name="session_reset_zoom">확대/축소 재설정</string>
+    <string name="session_mode">모드</string>
+    <string name="session_mosaic">모자이크</string>
+    <string name="session_close">닫기</string>
+    <string name="session_back_to_mosaic">모자이크로 돌아가기</string>
+    <string name="session_close_mosaic">모자이크 닫기</string>
+    <string name="session_sleep">잠자기</string>
+    <string name="session_search">검색</string>
+    <string name="session_sleep_title">컴퓨터를 잠자기 상태로 전환할까요?</string>
+    <string name="session_sleep_message">세션이 종료되며, 무언가가 깨우기 전까지 컴퓨터에 연결할 수 없습니다.</string>
+    <string name="session_terminals_running">터미널, %1$d개 실행 중</string>
 </resources>

@@ -35,3 +35,7 @@ val CompactKeyShape = RoundedCornerShape(10.dp)
 
 /** The 28 point icon tile of a file row, radius 8 as the iPhone draws it. */
 val FileTileShape = RoundedCornerShape(8.dp)
+
+/** The status card and the controls in it. */
+val StatusCardShape = RoundedCornerShape(26.dp)
+val ControlTileShape = RoundedCornerShape(14.dp)

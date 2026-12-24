@@ -1,5 +1,6 @@
 package pl.dmq.peering.session.controller
 
+import java.util.concurrent.atomic.AtomicLong
 import pl.dmq.peering.session.ports.VideoSink
 import pl.dmq.peering.wire.AudioStreamConfig
 import pl.dmq.peering.wire.EncodedAudioFrame
@@ -17,7 +18,15 @@ internal class StreamRecord(private val inner: VideoSink) : VideoSink {
         inner.onConfig(config)
     }
 
-    override fun onFrame(frame: EncodedVideoFrame) = inner.onFrame(frame)
+    private val received = AtomicLong()
+
+    /** Bytes of every picture passed on, which the bit rate shown to the user is measured from. */
+    val pictureBytes: Long get() = received.get()
+
+    override fun onFrame(frame: EncodedVideoFrame) {
+        received.addAndGet(frame.data.size.toLong())
+        inner.onFrame(frame)
+    }
 
     override fun onAudioConfig(config: AudioStreamConfig) = inner.onAudioConfig(config)
 

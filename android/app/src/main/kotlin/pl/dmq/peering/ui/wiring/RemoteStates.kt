@@ -52,6 +52,8 @@ internal fun remoteUiState(
         hostField = session.hostField,
         directPath = session.directPath,
         videoStream = session.videoStream,
+        hostSettings = session.hostSettings.takeIf { session.takesHostSettings() },
+        changesHostSettings = session.takesHostSettings(),
         pictureIdentity = session.videoStream?.let { PictureIdentity.forStream(it, catalogue, session.activeSource) },
     )
 }

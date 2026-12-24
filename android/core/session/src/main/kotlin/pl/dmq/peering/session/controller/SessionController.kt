@@ -126,6 +126,14 @@ class SessionController(
         return true
     }
 
+    /** Leaves an arrangement for the computer's first display and forgets it, so it is not offered as a way back. */
+    fun closeMosaic() {
+        val display = state.value.catalogue?.displays?.firstOrNull() ?: return
+        if (!chooseSource(display.source)) return
+        selection.forgetMosaic()
+        update { it.copy(rememberedMosaic = null) }
+    }
+
     /**
      * Pauses or resumes the host's video. The picture reads as paused only when the host accepted the change. Asked
      * between links, the choice is kept and the next link sends it; that link is the only place a pause is sent again.

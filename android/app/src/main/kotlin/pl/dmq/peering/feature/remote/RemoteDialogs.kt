@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.PeeringAlert
+import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.Modifiers
 
 /** The questions the session screen asks before it does something it cannot take back, and the macro editor. */
@@ -40,6 +41,20 @@ internal fun RemoteDialogs(
             },
             cancel = stringResource(R.string.remote_leave_cancel),
             onCancel = { screen.quitAsked = false },
+            destructive = true,
+        )
+    }
+    if (screen.sleepAsked) {
+        PeeringAlert(
+            title = stringResource(R.string.session_sleep_title),
+            message = stringResource(R.string.session_sleep_message),
+            confirm = stringResource(R.string.session_sleep),
+            onConfirm = {
+                screen.sleepAsked = false
+                model.changeHostSettings(HostSettings(sleepNow = true))
+            },
+            cancel = stringResource(R.string.remote_leave_cancel),
+            onCancel = { screen.sleepAsked = false },
             destructive = true,
         )
     }

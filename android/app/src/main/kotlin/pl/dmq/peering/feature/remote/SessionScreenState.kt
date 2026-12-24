@@ -27,6 +27,7 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
     /** The dialogs the screen can ask: leaving, quitting the computer's application, and the macro editor. */
     var leaveAsked by mutableStateOf(false)
     var quitAsked by mutableStateOf(false)
+    var sleepAsked by mutableStateOf(false)
     var macrosOpen by mutableStateOf(false)
 
     fun togglePanel(panel: SessionPanel) {

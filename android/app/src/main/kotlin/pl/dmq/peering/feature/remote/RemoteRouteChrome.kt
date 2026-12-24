@@ -6,6 +6,10 @@ import kotlin.math.ln
 import kotlin.math.roundToInt
 import pl.dmq.peering.feature.remote.dictation.VoiceDictation
 import pl.dmq.peering.feature.settings.DevicePrefs
+import pl.dmq.peering.session.screen.HostSettingsForm
+import pl.dmq.peering.wire.CaptureSource
+import pl.dmq.peering.wire.HostSettings
+import pl.dmq.peering.wire.SetCaptureSource
 import pl.dmq.peering.wire.MouseButton
 
 internal fun chromeState(
@@ -16,6 +20,7 @@ internal fun chromeState(
     pill: StatusPillPresenter,
     zoom: Double,
     filesAvailable: Boolean,
+    readings: SessionReadings,
 ): ChromeState = ChromeState(
     shown = ChromePolicy.shown(screen.immersive, state.pictureState, state.reconnecting),
     immersive = screen.immersive,
@@ -26,9 +31,17 @@ internal fun chromeState(
         mosaicWindows = state.mosaic?.tiles?.size,
         darkened = screen.darkened,
         screenControls = state.screenControls,
-        fills = prefs.fillsScreen,
         zoomPercent = (zoom * 100).roundToInt().takeIf { it > ZOOMED_PERCENT },
-        hubTabs = HubPresenter().offeredTabs(state.capabilities),
+        terminalOffered = HubPresenter().offeredTabs(state.capabilities).isNotEmpty(),
+        runningTerminals = state.runningTerminals,
+        terminalAttention = state.terminalAttention,
+        canReturnToMosaic = state.canReturnToMosaic,
+        soundOn = prefs.playsComputerSound,
+        showsPing = prefs.showsPing,
+        showsVideoStats = prefs.showsVideoStats,
+        host = HostSettingsForm(HostSettings(), state.hostSettings, state.changesHostSettings),
+        rate = readings.rate,
+        wallpaper = readings.wallpaper,
     ),
     statusExpanded = pill.expanded,
     openPanel = screen.openPanel,
@@ -56,19 +69,24 @@ internal fun chromeHandlers(
     onScreenshot: () -> Unit,
 ): ChromeHandlers = ChromeHandlers(
     status = StatusActions(
-        onLock = { pill.onInteraction(); actions.lock() },
-        onToggleDark = { pill.onInteraction(); actions.toggleDark() },
-        onToggleFill = { pill.onInteraction(); actions.toggleFill() },
-        onScreenshot = { pill.onInteraction(); onScreenshot() },
-        onResetZoom = { pill.onInteraction(); canvas.fitToCanvas() },
+        onLock = actions::lock,
+        onToggleDark = actions::toggleDark,
+        onSleep = { screen.sleepAsked = true },
+        onScreenshot = onScreenshot,
+        onResetZoom = canvas::fitToCanvas,
         onImmersive = {
             pill.collapse()
             screen.enterImmersive()
         },
         onStepAway = model::onStepAway,
-        onOpenHub = { model.onHubEntry(HubEntry.HUB) },
+        onOpenTerminal = { model.onHubEntry(HubEntry.HUB) },
         onChangeMode = model::onChangeMode,
-        onQuit = { model.onHubEntry(HubEntry.DISCONNECT) },
+        onDisconnect = { model.onHubEntry(HubEntry.DISCONNECT) },
+        onBackToMosaic = { model.state.value.rememberedMosaic?.let { model.commands.send(SetCaptureSource(CaptureSource.Mosaic(it))) } },
+        onCloseMosaic = model::closeMosaic,
+        onToggleSound = { model.prefs.update { it.copy(playsComputerSound = !it.playsComputerSound) } },
+        onScreenScale = { model.changeHostSettings(HostSettings(screenScale = it)) },
+        onHoldingScreenScale = { holding -> if (holding) pill.hold() else pill.release() },
     ),
     onPillTap = pill::onTap,
     onReveal = screen::leaveImmersive,

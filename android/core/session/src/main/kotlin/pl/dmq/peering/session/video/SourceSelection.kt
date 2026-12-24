@@ -36,6 +36,10 @@ class SourceSelection(restored: CaptureSource? = null) {
     private var lostCheckPending = false
     private var lostCheckDueAt: Double? = null
 
+    fun forgetMosaic() {
+        rememberedMosaic = null
+    }
+
     fun choose(source: CaptureSource): RemoteCommand {
         val previous = chosen?.let(::descriptorFor)
         val next = descriptorFor(source)

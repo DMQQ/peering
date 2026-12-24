@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,7 +16,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.feature.remote.caret.FollowCursorButton
 import pl.dmq.peering.feature.remote.caret.reportsTypingKeyboardBar
-import pl.dmq.peering.feature.remote.caret.reportsTypingStatus
 
 /**
  * The landscape arrangement: a rail down each side of the top, the status bar between them, the wheel and the pointer
@@ -33,7 +31,6 @@ internal fun LandscapeChrome(
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val railHeight = (maxHeight - POINTER_COLUMN - ChromeMetrics.bottomInset - ChromeMetrics.edgeInset * 2 - ChromeMetrics.panelGap).coerceAtLeast(MIN_RAIL)
-        val barWidth = (maxWidth - (ChromeMetrics.panelWidth + ChromeMetrics.edgeInset + ChromeMetrics.panelGap) * 2).coerceIn(0.dp, STATUS_MAX_WIDTH)
         Row(
             Modifier.fillMaxSize().padding(start = ChromeMetrics.edgeInset, end = ChromeMetrics.edgeInset, top = ChromeMetrics.edgeInset),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -49,10 +46,6 @@ internal fun LandscapeChrome(
                     .forEach { DockControlButton(it, state, handlers) }
             }
         }
-        SessionStatusBar(
-            state.status, handlers.status, state.statusExpanded, handlers.onPillTap,
-            Modifier.align(Alignment.TopCenter).padding(top = ChromeMetrics.edgeInset).widthIn(max = barWidth).reportsTypingStatus(),
-        )
         if (state.pointerControlsShown) {
             Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = ChromeMetrics.edgeInset).padding(bottom = ChromeMetrics.bottomInset),
@@ -76,5 +69,4 @@ internal fun LandscapeChrome(
 
 private val POINTER_COLUMN: Dp = ChromeMetrics.quickKeySize + ChromeMetrics.panelGap + ChromeMetrics.joystickRadius * 2
 private val MIN_RAIL: Dp = 140.dp
-private val STATUS_MAX_WIDTH: Dp = 460.dp
 private val STATUS_BAR: Dp = 44.dp

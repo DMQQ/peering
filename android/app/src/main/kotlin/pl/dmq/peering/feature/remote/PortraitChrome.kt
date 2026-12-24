@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.feature.remote.caret.FollowCursorButton
 import pl.dmq.peering.feature.remote.caret.reportsTypingKeyboardBar
-import pl.dmq.peering.feature.remote.caret.reportsTypingStatus
 
 /**
  * The portrait arrangement: the status bar across the top; the wheel and the pointer row standing on the dock; the dock
@@ -49,10 +48,6 @@ internal fun PortraitChrome(
             PointerRow(handlers.pointer, state.speedText, Modifier.align(Alignment.BottomCenter).padding(bottom = pointerLift))
         }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            SessionStatusBar(
-                state.status, handlers.status, state.statusExpanded, handlers.onPillTap,
-                Modifier.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus(),
-            )
             Box(Modifier.weight(1f))
             FloatingPanel(state.openPanel, panelHeight, Modifier.padding(bottom = if (state.openPanel != null) ChromeMetrics.panelGap else 0.dp), panel)
             if (state.keyboardShown) {

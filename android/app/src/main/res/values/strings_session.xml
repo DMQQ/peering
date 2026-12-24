@@ -22,4 +22,24 @@
     <string name="session_lid_note">Turn this on once at the computer first. It asks for a password there that cannot be typed from here.</string>
     <string name="session_daily_wake">Daily wake</string>
     <string name="session_daily_wake_off">Off, set at the computer</string>
+    <string name="session_hold_disconnect">Hold to disconnect</string>
+    <string name="session_keep_holding">Keep holding</string>
+    <string name="session_disconnecting">Disconnecting</string>
+    <string name="session_disconnect">Disconnect</string>
+    <string name="session_connection">Connection</string>
+    <string name="session_ping">Ping</string>
+    <string name="session_none">None</string>
+    <string name="session_mute">Mute</string>
+    <string name="session_unmute">Unmute</string>
+    <string name="session_reset_zoom">Reset zoom</string>
+    <string name="session_mode">Mode</string>
+    <string name="session_mosaic">Mosaic</string>
+    <string name="session_close">Close</string>
+    <string name="session_back_to_mosaic">Back to the mosaic</string>
+    <string name="session_close_mosaic">Close the mosaic</string>
+    <string name="session_sleep">Sleep</string>
+    <string name="session_search">Search</string>
+    <string name="session_sleep_title">Put the computer to sleep?</string>
+    <string name="session_sleep_message">This ends the session, and the computer cannot be reached until something wakes it.</string>
+    <string name="session_terminals_running">Terminals, %1$d running</string>
 </resources>

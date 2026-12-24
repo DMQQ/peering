@@ -22,4 +22,24 @@
     <string name="session_lid_note">Сначала один раз включите это на самом компьютере. Там потребуется пароль, который нельзя ввести отсюда.</string>
     <string name="session_daily_wake">Ежедневное пробуждение</string>
     <string name="session_daily_wake_off">Выкл., настраивается на компьютере</string>
+    <string name="session_hold_disconnect">Удерживайте, чтобы отключиться</string>
+    <string name="session_keep_holding">Продолжайте удерживать</string>
+    <string name="session_disconnecting">Отключение</string>
+    <string name="session_disconnect">Отключиться</string>
+    <string name="session_connection">Подключение</string>
+    <string name="session_ping">Пинг</string>
+    <string name="session_none">Нет</string>
+    <string name="session_mute">Без звука</string>
+    <string name="session_unmute">Включить звук</string>
+    <string name="session_reset_zoom">Сбросить масштаб</string>
+    <string name="session_mode">Режим</string>
+    <string name="session_mosaic">Мозаика</string>
+    <string name="session_close">Закрыть</string>
+    <string name="session_back_to_mosaic">Назад к мозаике</string>
+    <string name="session_close_mosaic">Закрыть мозаику</string>
+    <string name="session_sleep">Сон</string>
+    <string name="session_search">Поиск</string>
+    <string name="session_sleep_title">Перевести компьютер в режим сна?</string>
+    <string name="session_sleep_message">Сеанс завершится, и компьютер будет недоступен, пока что-нибудь его не разбудит.</string>
+    <string name="session_terminals_running">Терминалы, запущено: %1$d</string>
 </resources>
