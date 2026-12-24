@@ -26,6 +26,7 @@ struct HostMenuBarContent: View {
                 }
                 fileSendNoticeWithoutPhone
                 sleepCard
+                resourcesRow
             }
 
             footer

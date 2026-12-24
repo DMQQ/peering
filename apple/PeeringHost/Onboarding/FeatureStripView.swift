@@ -18,11 +18,13 @@ struct FeatureStripView: View {
                 card("FeatureApps", "Open any app")
                 card("FeatureTerminal", "Use your terminal and agents")
             }
+            .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) {
                 card("FeatureAgents", "Chat with Claude Code")
                 card("FeatureDesk", "Turn it sideways")
                 card("FeatureControls", "Trackpad and shortcuts")
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .task { await advance() }
     }
@@ -50,7 +52,8 @@ struct FeatureStripView: View {
                 .padding(.bottom, 2)
         }
         .padding(6)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // As tall as the row's tallest, so a title that wraps does not leave its neighbours short.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .hostPanel()
         .accessibilityElement(children: .combine)
         .onHover { isInside in
