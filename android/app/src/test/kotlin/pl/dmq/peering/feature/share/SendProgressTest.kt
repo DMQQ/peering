@@ -30,6 +30,7 @@ class SendProgressTest {
         assertEquals(SendAction.SEND, SendAction.of(started = false, uploading = false, hasFolder = true))
         assertEquals(SendAction.SENDING, SendAction.of(started = true, uploading = true, hasFolder = true))
         assertEquals(SendAction.DONE, SendAction.of(started = true, uploading = false, hasFolder = true))
+        assertEquals(listOf(SendAction.SEND, SendAction.DONE), SendAction.entries.filter { it.isAvailable })
     }
 
     @Test

@@ -82,6 +82,6 @@ internal class SharedUploads(
     fun sweep(nowMillis: Long) = staging.sweep(nowMillis, SWEEP_AGE_MILLIS)
 
     private companion object {
-        const val SWEEP_AGE_MILLIS = 60 * 60 * 1000L
+        const val SWEEP_AGE_MILLIS = 24 * 60 * 60 * 1000L
     }
 }

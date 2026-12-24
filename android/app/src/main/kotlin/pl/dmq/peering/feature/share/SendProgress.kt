@@ -49,6 +49,8 @@ internal enum class SendAction {
     DONE,
     ;
 
+    val isAvailable: Boolean get() = this == SEND || this == DONE
+
     companion object {
         fun of(started: Boolean, uploading: Boolean, hasFolder: Boolean, preparing: Boolean = false): SendAction = when {
             started && uploading -> SENDING
