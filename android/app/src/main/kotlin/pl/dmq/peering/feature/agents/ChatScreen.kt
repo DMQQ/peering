@@ -1,6 +1,9 @@
 package pl.dmq.peering.feature.agents
 
 import android.app.Activity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +43,7 @@ fun ChatScreen(
     composer: ComposerPresenter,
     hints: ComposerHints?,
     templates: PromptTemplatesPresenter,
+    chatGuide: HubGuidePresenter,
     port: AgentsPort,
     tabOrder: ChatTabOrder,
     onBackToList: () -> Unit,
@@ -114,6 +118,8 @@ fun ChatScreen(
                     AgentChatPhase.LOADING -> HistoryLoading()
                     AgentChatPhase.EMPTY -> EmptyChat(
                         ui = ui,
+                        guide = chatGuide,
+                        compact = WindowInsets.ime.getBottom(LocalDensity.current) > 0,
                         templates = saved.entries,
                         onSuggest = chat::suggest,
                         onSaveTemplate = templates::add,

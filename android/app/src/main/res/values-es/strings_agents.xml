@@ -111,4 +111,8 @@
     <string name="agents_plan_edits_note">Las ediciones se aplican sin preguntar hasta que termine el turno. Los comandos siguen preguntando.</string>
     <string name="agents_end_keep">Conservarlo</string>
     <string name="agents_end">Cerrar</string>
+    <string name="agents_guide_slash">Escribe / o @</string>
+    <string name="agents_guide_slash_detail">Una barra lista los comandos del agente. Una arroba lo apunta a un archivo de la carpeta.</string>
+    <string name="agents_guide_changes">Mira qué cambió</string>
+    <string name="agents_guide_changes_detail">Más y luego Cambios muestra los archivos que editó el agente.</string>
 </resources>

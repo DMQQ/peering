@@ -111,4 +111,8 @@
     <string name="agents_plan_edits_note">Edits go through without asking until the turn ends. Commands still ask.</string>
     <string name="agents_end_keep">Keep it</string>
     <string name="agents_end">End</string>
+    <string name="agents_guide_slash">Type / or @</string>
+    <string name="agents_guide_slash_detail">A slash lists the agent\'s commands. An at sign points it at a file in the folder.</string>
+    <string name="agents_guide_changes">See what it changed</string>
+    <string name="agents_guide_changes_detail">More, then Changes, shows the files the agent edited.</string>
 </resources>

@@ -111,4 +111,8 @@
     <string name="agents_plan_edits_note">Änderungen laufen bis zum Ende des Durchlaufs ohne Nachfrage durch. Befehle fragen weiterhin.</string>
     <string name="agents_end_keep">Behalten</string>
     <string name="agents_end">Beenden</string>
+    <string name="agents_guide_slash">Tippe / oder @</string>
+    <string name="agents_guide_slash_detail">Ein Schrägstrich listet die Befehle des Agenten auf. Ein At-Zeichen verweist auf eine Datei im Ordner.</string>
+    <string name="agents_guide_changes">Sieh, was er geändert hat</string>
+    <string name="agents_guide_changes_detail">„Mehr“ und dann „Änderungen“ zeigt die Dateien, die der Agent bearbeitet hat.</string>
 </resources>

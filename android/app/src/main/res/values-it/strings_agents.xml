@@ -111,4 +111,8 @@
     <string name="agents_plan_edits_note">Le modifiche passano senza chiedere fino alla fine del turno. I comandi chiedono ancora.</string>
     <string name="agents_end_keep">Mantieni</string>
     <string name="agents_end">Termina</string>
+    <string name="agents_guide_slash">Scrivi / o @</string>
+    <string name="agents_guide_slash_detail">Una barra elenca i comandi dell’agente. Una chiocciola lo indirizza a un file nella cartella.</string>
+    <string name="agents_guide_changes">Guarda cosa ha cambiato</string>
+    <string name="agents_guide_changes_detail">Altro, poi Modifiche, mostra i file modificati dall’agente.</string>
 </resources>

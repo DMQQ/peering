@@ -29,6 +29,8 @@ import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.ui.kit.rememberWidthClass
 import pl.dmq.peering.session.ports.KeyValueStore
 
+private const val CHAT_GUIDE_KEY = "Peering.chatGuideSeen"
+
 /**
  * The agents feature as one screen: the hub of chats, and the chat open on it. Everything the screens need arrives
  * through [port].
@@ -54,6 +56,7 @@ fun AgentsRoute(
     }
     val guide = remember(guideStore) { HubGuidePresenter(guideStore) }
     val chat = remember(port) { ChatPresenter(port, scope) }
+    val chatGuide = remember(guideStore) { HubGuidePresenter(guideStore, CHAT_GUIDE_KEY) }
     val templates = remember(guideStore) { PromptTemplatesPresenter(PromptTemplateStore(guideStore)) }
     val transcript = remember(port) { TranscriptPresenter(port.chats, scope) }
     val composer = remember(port, attachments) {
@@ -126,6 +129,7 @@ fun AgentsRoute(
                         composer = composer,
                         hints = hints,
                         templates = templates,
+                        chatGuide = chatGuide,
                         port = port,
                         tabOrder = tabOrder,
                         onBackToList = { showingChat = false },

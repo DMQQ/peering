@@ -115,4 +115,8 @@
     <string name="agents_plan_edits_note">Правки проходят без вопросов до конца хода. Команды по-прежнему спрашивают.</string>
     <string name="agents_end_keep">Оставить</string>
     <string name="agents_end">Завершить</string>
+    <string name="agents_guide_slash">Введите / или @</string>
+    <string name="agents_guide_slash_detail">Косая черта показывает команды агента. Знак @ указывает на файл в папке.</string>
+    <string name="agents_guide_changes">Посмотрите, что он изменил</string>
+    <string name="agents_guide_changes_detail">«Ещё», затем «Изменения» показывает файлы, которые изменил агент.</string>
 </resources>

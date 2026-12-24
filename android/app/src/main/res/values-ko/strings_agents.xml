@@ -109,4 +109,8 @@
     <string name="agents_plan_edits_note">턴이 끝날 때까지 편집은 묻지 않고 적용됩니다. 명령은 계속 묻습니다.</string>
     <string name="agents_end_keep">유지</string>
     <string name="agents_end">종료</string>
+    <string name="agents_guide_slash">/ 또는 @ 입력</string>
+    <string name="agents_guide_slash_detail">슬래시는 에이전트의 명령을 보여 줍니다. 앳 기호는 폴더 안의 파일을 가리킵니다.</string>
+    <string name="agents_guide_changes">변경 내용 보기</string>
+    <string name="agents_guide_changes_detail">더 보기, 변경 사항을 누르면 에이전트가 편집한 파일이 표시됩니다.</string>
 </resources>

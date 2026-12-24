@@ -111,4 +111,8 @@
     <string name="agents_plan_edits_note">Les modifications passent sans demande jusqu’à la fin du tour. Les commandes demandent toujours.</string>
     <string name="agents_end_keep">Conserver</string>
     <string name="agents_end">Fermer</string>
+    <string name="agents_guide_slash">Tapez / ou @</string>
+    <string name="agents_guide_slash_detail">Une barre oblique liste les commandes de l’agent. Un arobase le dirige vers un fichier du dossier.</string>
+    <string name="agents_guide_changes">Voir ce qu’il a modifié</string>
+    <string name="agents_guide_changes_detail">Plus, puis Modifications, affiche les fichiers modifiés par l’agent.</string>
 </resources>

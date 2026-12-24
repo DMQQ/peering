@@ -109,4 +109,8 @@
     <string name="agents_plan_edits_note">ターンが終わるまで編集は確認なしで適用されます。コマンドは引き続き確認します。</string>
     <string name="agents_end_keep">残す</string>
     <string name="agents_end">終了</string>
+    <string name="agents_guide_slash">/ または @ を入力</string>
+    <string name="agents_guide_slash_detail">スラッシュでエージェントのコマンドが一覧表示されます。アットマークでフォルダ内のファイルを指定できます。</string>
+    <string name="agents_guide_changes">変更内容を確認</string>
+    <string name="agents_guide_changes_detail">「その他」から「変更」を選ぶと、エージェントが編集したファイルが表示されます。</string>
 </resources>

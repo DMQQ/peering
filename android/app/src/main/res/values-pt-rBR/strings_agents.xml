@@ -113,4 +113,8 @@
     <string name="agents_plan_edits_note">As edições passam sem perguntar até o turno terminar. Comandos ainda perguntam.</string>
     <string name="agents_end_keep">Manter</string>
     <string name="agents_end">Encerrar</string>
+    <string name="agents_guide_slash">Digite / ou @</string>
+    <string name="agents_guide_slash_detail">A barra lista os comandos do agente. A arroba o aponta para um arquivo da pasta.</string>
+    <string name="agents_guide_changes">Veja o que ele mudou</string>
+    <string name="agents_guide_changes_detail">Mais e depois Alterações mostra os arquivos que o agente editou.</string>
 </resources>
