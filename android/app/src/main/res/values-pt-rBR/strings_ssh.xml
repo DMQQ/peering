@@ -114,22 +114,7 @@
     <string name="ssh_password_remember">Lembrar</string>
     <string name="ssh_password_connect">Conectar</string>
 
-    <string name="ssh_tab_terminal">Terminal</string>
-    <string name="ssh_tab_files">Arquivos</string>
-    <string name="ssh_tab_forwards">Redirecionamentos</string>
-    <string name="ssh_connecting">Conectando a %1$s</string>
-    <string name="ssh_cancel_connecting">Cancelar</string>
-    <string name="ssh_reconnect">Reconectar</string>
-    <string name="ssh_close">Fechar</string>
-    <string name="ssh_end_title">Encerrar a conexão?</string>
-    <string name="ssh_end_body">Os shells no servidor são interrompidos, junto com tudo o que estiver rodando neles.</string>
-    <string name="ssh_end_confirm">Encerrar</string>
-    <string name="ssh_back">Voltar aos servidores</string>
-    <string name="ssh_files_ended">Esta conexão terminou. Abra o servidor de novo para navegar pelos arquivos.</string>
 
-    <string name="ssh_forwards_title">Redirecionamentos de porta</string>
-    <string name="ssh_forwards_footer_idle">Uma lista de túneis a configurar. Cada um escuta só neste telefone, para que outro app do telefone alcance um serviço que o servidor enxerga.</string>
-    <string name="ssh_forwards_footer_live">Um redirecionamento dura enquanto esta conexão durar. Fechá-la, ou sair do app por tempo suficiente, o encerra, e nada aqui o mantém ativo em segundo plano.</string>
     <string name="ssh_forward_add">Adicionar um redirecionamento</string>
     <string name="ssh_forward_title">Redirecionamento de porta</string>
     <string name="ssh_forward_name">Nome (opcional)</string>

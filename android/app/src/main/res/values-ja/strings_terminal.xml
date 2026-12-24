@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hub_terminal">ターミナル</string>
     <string name="hub_terminals">ターミナル</string>
     <string name="hub_close">閉じる</string>
     <string name="session_unavailable_terminal">このコンピュータはターミナルに対応していません。</string>
-    <string name="terminal_title">ターミナル</string>
     <string name="terminal_back">ターミナルに戻る</string>
     <string name="terminal_new">新規ターミナル</string>
     <string name="terminal_folder_recents">最近のフォルダ</string>
@@ -17,7 +15,7 @@
     <string name="terminal_end">終了</string>
     <string name="terminal_keep">残す</string>
     <string name="terminal_end_title">%1$sを終了しますか？</string>
-    <string name="terminal_end_detail">その中で動いているシェルは停止します。コンピュータや他のターミナルには影響しません。</string>
+    <string name="terminal_end_detail">その中で動いているシェルは停止します。Macと他のターミナルには影響しません。</string>
     <string name="terminal_copy">画面をコピー</string>
     <string name="terminal_copied">コピーしました</string>
     <string name="terminal_loading">ターミナルを探しています</string>
@@ -26,15 +24,7 @@
     <string name="terminal_empty_body">コンピュータ上の本物のシェルを、ここから操作できます。接続を切っても動き続けます。</string>
     <string name="terminal_starting">ログインシェルを起動中</string>
     <string name="terminal_nothing_printed">何も出力されませんでした。</string>
-    <string name="terminal_screen_description">ターミナル画面。タップして入力します。</string>
-    <string name="terminal_placeholder">コマンドを入力</string>
-    <string name="terminal_placeholder_exited">プロセスが終了しました</string>
-    <string name="terminal_send">送信</string>
-    <string name="terminal_enter">Enter</string>
     <string name="terminal_hide_keyboard">キーボードを隠す</string>
-    <string name="terminal_history_show">コマンド履歴を表示</string>
-    <string name="terminal_history_hide">コマンド履歴を隠す</string>
-    <string name="terminal_more_keys">その他のキーとクイックコマンド</string>
     <string name="terminal_quick_commands">クイックコマンド</string>
     <string name="terminal_quick_add">追加</string>
     <string name="terminal_quick_edit">編集</string>
@@ -131,4 +121,27 @@
     <plurals name="terminal_age_months">
         <item quantity="other">%1$dか月前</item>
     </plurals>
+    <string name="terminal_header_back">戻る</string>
+    <string name="terminal_dock_keyboard">キーボード</string>
+    <string name="terminal_dock_keys">キー</string>
+    <string name="terminal_dock_ports">ポート</string>
+    <string name="terminal_dock_new">新規シェル</string>
+    <string name="terminal_key_done">完了</string>
+    <string name="terminal_key_return">リターン</string>
+    <string name="terminal_close_panel">パネルを閉じる</string>
+    <string name="terminal_ended_title">このターミナルは終了しました。</string>
+    <string name="terminal_ended_body">Macのターミナルから新しく開いてください。</string>
+    <string name="terminal_browse_ended">このシェルは終了しました。Macのファイルを閲覧するには、新しいターミナルを開いてください。</string>
+    <string name="terminal_shell_browse_ended">このシェルは終了しました。サーバのファイルを閲覧するには、新しいシェルを開いてください。</string>
+    <string name="terminal_connecting_to">%1$sに接続中</string>
+    <string name="terminal_shell_end_detail">サーバのシェルは、その中で動いているものとともに停止します。他のシェルには影響しません。</string>
+    <string name="terminal_step_reaching">サーバーに接続中</string>
+    <string name="terminal_step_signing_in">ログイン中</string>
+    <string name="terminal_step_opening">シェルを開いています</string>
+    <string name="terminal_forward_start">開始</string>
+    <string name="terminal_forward_stop">停止</string>
+    <string name="terminal_ports_footer">フォワードはこのシェルが動いている間だけ動きます。シェルを閉じるか、Appを十分長く離れると終了し、ここにはバックグラウンドで動くものはありません。</string>
+    <string name="terminal_shell_ended">このシェルは終了しました</string>
+    <string name="terminal_reconnect">再接続</string>
+    <string name="terminal_ports_heading">サーバーから見えるサービスを、このスマートフォンのブラウザで開きます。</string>
 </resources>

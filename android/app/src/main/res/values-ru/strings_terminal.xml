@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hub_terminal">Терминал</string>
     <string name="hub_terminals">Терминалы</string>
     <string name="hub_close">Закрыть</string>
     <string name="session_unavailable_terminal">Этот компьютер не предоставляет терминалы.</string>
-    <string name="terminal_title">Терминал</string>
     <string name="terminal_back">Назад к терминалам</string>
     <string name="terminal_new">Новый терминал</string>
     <string name="terminal_folder_recents">Недавние папки</string>
@@ -17,7 +15,7 @@
     <string name="terminal_end">Завершить</string>
     <string name="terminal_keep">Оставить</string>
     <string name="terminal_end_title">Завершить %1$s?</string>
-    <string name="terminal_end_detail">Оболочка, запущенная в нём, остановится. Ваш компьютер и остальные терминалы не затрагиваются.</string>
+    <string name="terminal_end_detail">Работающий в нём shell останавливается. Ваш Mac и остальные терминалы не затрагиваются.</string>
     <string name="terminal_copy">Копировать экран</string>
     <string name="terminal_copied">Скопировано</string>
     <string name="terminal_loading">Поиск терминалов</string>
@@ -26,15 +24,7 @@
     <string name="terminal_empty_body">Настоящая оболочка на вашем компьютере, которой вы управляете отсюда. Она продолжает работать, когда вы отключаетесь.</string>
     <string name="terminal_starting">Запуск оболочки входа</string>
     <string name="terminal_nothing_printed">Ничего не было выведено.</string>
-    <string name="terminal_screen_description">Экран терминала. Коснитесь, чтобы вводить.</string>
-    <string name="terminal_placeholder">Введите команду</string>
-    <string name="terminal_placeholder_exited">Процесс завершился</string>
-    <string name="terminal_send">Отправить</string>
-    <string name="terminal_enter">Enter</string>
     <string name="terminal_hide_keyboard">Скрыть клавиатуру</string>
-    <string name="terminal_history_show">Показать историю команд</string>
-    <string name="terminal_history_hide">Скрыть историю команд</string>
-    <string name="terminal_more_keys">Другие клавиши и быстрые команды</string>
     <string name="terminal_quick_commands">Быстрые команды</string>
     <string name="terminal_quick_add">Добавить</string>
     <string name="terminal_quick_edit">Изменить</string>
@@ -146,4 +136,27 @@
         <item quantity="many">%1$d месяцев назад</item>
         <item quantity="other">%1$d месяца назад</item>
     </plurals>
+    <string name="terminal_header_back">Назад</string>
+    <string name="terminal_dock_keyboard">Клавиатура</string>
+    <string name="terminal_dock_keys">Клавиши</string>
+    <string name="terminal_dock_ports">Порты</string>
+    <string name="terminal_dock_new">Новый shell</string>
+    <string name="terminal_key_done">Готово</string>
+    <string name="terminal_key_return">Ввод</string>
+    <string name="terminal_close_panel">Закрыть панель</string>
+    <string name="terminal_ended_title">Этот терминал завершил работу.</string>
+    <string name="terminal_ended_body">Откройте новый из терминалов Mac.</string>
+    <string name="terminal_browse_ended">Этот shell завершён. Откройте новый терминал, чтобы просматривать файлы вашего Mac.</string>
+    <string name="terminal_shell_browse_ended">Этот shell завершён. Откройте новый shell, чтобы просматривать файлы сервера.</string>
+    <string name="terminal_connecting_to">Подключение к %1$s</string>
+    <string name="terminal_shell_end_detail">Shell на сервере останавливается вместе со всем, что в нём работает. Ваши другие shell не затрагиваются.</string>
+    <string name="terminal_step_reaching">Связь с сервером</string>
+    <string name="terminal_step_signing_in">Вход</string>
+    <string name="terminal_step_opening">Открытие оболочки</string>
+    <string name="terminal_forward_start">Пуск</string>
+    <string name="terminal_forward_stop">Стоп</string>
+    <string name="terminal_ports_footer">Переадресация работает, пока работает этот shell. Закрытие shell или достаточно долгий уход из приложения завершает её, и ничто здесь не может работать в фоне.</string>
+    <string name="terminal_shell_ended">Эта оболочка завершилась</string>
+    <string name="terminal_reconnect">Переподключиться</string>
+    <string name="terminal_ports_heading">Откройте в браузере этого телефона сервис, доступный серверу.</string>
 </resources>

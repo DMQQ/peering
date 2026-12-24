@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hub_terminal">终端</string>
     <string name="hub_terminals">终端</string>
     <string name="hub_close">关闭</string>
     <string name="session_unavailable_terminal">这台电脑不提供终端。</string>
-    <string name="terminal_title">终端</string>
     <string name="terminal_back">返回终端列表</string>
     <string name="terminal_new">新建终端</string>
     <string name="terminal_folder_recents">最近使用的文件夹</string>
@@ -17,7 +15,7 @@
     <string name="terminal_end">结束</string>
     <string name="terminal_keep">保留</string>
     <string name="terminal_end_title">要结束 %1$s 吗？</string>
-    <string name="terminal_end_detail">其中运行的 shell 会停止。你的电脑和其余终端不受影响。</string>
+    <string name="terminal_end_detail">其中运行的 Shell 会停止。你的 Mac 和其余终端不受影响。</string>
     <string name="terminal_copy">拷贝屏幕</string>
     <string name="terminal_copied">已拷贝</string>
     <string name="terminal_loading">正在查找终端</string>
@@ -26,15 +24,7 @@
     <string name="terminal_empty_body">你电脑上的真实 shell，在这里操作。断开连接后它仍会继续运行。</string>
     <string name="terminal_starting">正在启动登录 shell</string>
     <string name="terminal_nothing_printed">没有输出任何内容。</string>
-    <string name="terminal_screen_description">终端屏幕。轻点以输入。</string>
-    <string name="terminal_placeholder">输入命令</string>
-    <string name="terminal_placeholder_exited">进程已退出</string>
-    <string name="terminal_send">发送</string>
-    <string name="terminal_enter">回车</string>
     <string name="terminal_hide_keyboard">隐藏键盘</string>
-    <string name="terminal_history_show">显示命令历史记录</string>
-    <string name="terminal_history_hide">隐藏命令历史记录</string>
-    <string name="terminal_more_keys">更多按键与快捷命令</string>
     <string name="terminal_quick_commands">快捷命令</string>
     <string name="terminal_quick_add">添加</string>
     <string name="terminal_quick_edit">编辑</string>
@@ -131,4 +121,27 @@
     <plurals name="terminal_age_months">
         <item quantity="other">%1$d 个月前</item>
     </plurals>
+    <string name="terminal_header_back">返回</string>
+    <string name="terminal_dock_keyboard">键盘</string>
+    <string name="terminal_dock_keys">按键</string>
+    <string name="terminal_dock_ports">端口</string>
+    <string name="terminal_dock_new">新建 Shell</string>
+    <string name="terminal_key_done">完成</string>
+    <string name="terminal_key_return">回车</string>
+    <string name="terminal_close_panel">关闭面板</string>
+    <string name="terminal_ended_title">此终端已结束。</string>
+    <string name="terminal_ended_body">请从 Mac 终端中新建一个。</string>
+    <string name="terminal_browse_ended">此 Shell 已结束。请打开一个新终端来浏览你的 Mac 的文件。</string>
+    <string name="terminal_shell_browse_ended">此 Shell 已结束。请打开一个新 Shell 来浏览服务器的文件。</string>
+    <string name="terminal_connecting_to">正在连接 %1$s</string>
+    <string name="terminal_shell_end_detail">服务器上的 Shell 会停止，其中运行的一切也会停止。你的其他 Shell 不受影响。</string>
+    <string name="terminal_step_reaching">正在连接服务器</string>
+    <string name="terminal_step_signing_in">正在登录</string>
+    <string name="terminal_step_opening">正在打开终端</string>
+    <string name="terminal_forward_start">启动</string>
+    <string name="terminal_forward_stop">停止</string>
+    <string name="terminal_ports_footer">转发在这个 Shell 运行期间运行。关闭 Shell，或离开 App 足够久，就会结束它，这里没有任何东西可以在后台运行。</string>
+    <string name="terminal_shell_ended">这个 shell 已结束</string>
+    <string name="terminal_reconnect">重新连接</string>
+    <string name="terminal_ports_heading">在此手机的浏览器中打开服务器能访问的服务。</string>
 </resources>

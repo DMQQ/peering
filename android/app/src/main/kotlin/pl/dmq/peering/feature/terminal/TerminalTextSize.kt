@@ -1,6 +1,8 @@
 package pl.dmq.peering.feature.terminal
 
 import androidx.annotation.StringRes
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.R
 import pl.dmq.peering.session.ports.KeyValueStore
 
@@ -13,10 +15,18 @@ enum class TerminalTextSize(val points: Int, @StringRes val label: Int) {
 }
 
 class TerminalTextSizeSetting(private val store: KeyValueStore) {
+    private val current by lazy { MutableStateFlow(read()) }
+
+    /** The size in use, for the views that redraw when it changes. */
+    val size: StateFlow<TerminalTextSize> get() = current
+
     fun read(): TerminalTextSize =
         TerminalTextSize.entries.firstOrNull { it.points == store.read(KEY)?.toIntOrNull() } ?: TerminalTextSize.REGULAR
 
-    fun write(size: TerminalTextSize) = store.write(KEY, size.points.toString())
+    fun write(size: TerminalTextSize) {
+        store.write(KEY, size.points.toString())
+        current.value = size
+    }
 
     private companion object {
         const val KEY = "terminal_text_size"

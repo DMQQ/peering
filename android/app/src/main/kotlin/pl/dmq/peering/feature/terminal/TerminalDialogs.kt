@@ -31,7 +31,7 @@ fun EndTerminalPrompt(tab: TerminalTab, onEnd: () -> Unit, onKeep: () -> Unit) {
     )
 }
 
-/** An alert with a Name field; an empty name is not saved. */
+/** An alert with a Name field. */
 @Composable
 fun RenameTerminalDialog(tab: TerminalTab, onSave: (String) -> Unit, onCancel: () -> Unit) {
     var name by remember(tab.id) { mutableStateOf(tab.name) }
@@ -42,7 +42,7 @@ fun RenameTerminalDialog(tab: TerminalTab, onSave: (String) -> Unit, onCancel: (
             PeeringTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.terminal_rename_name), modifier = Modifier.fillMaxWidth())
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank()) {
+            TextButton(onClick = { onSave(name.trim()) }) {
                 Text(stringResource(R.string.terminal_save), color = PeeringColors.accent)
             }
         },

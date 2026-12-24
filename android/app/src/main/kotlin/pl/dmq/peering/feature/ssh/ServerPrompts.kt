@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
+import pl.dmq.peering.ssh.session.LiveServer
 import pl.dmq.peering.ssh.hostkey.HostKeyPrompt
 import pl.dmq.peering.ssh.model.SshHost
 import pl.dmq.peering.ssh.model.SshKeyPair
@@ -130,13 +131,13 @@ internal fun DeleteServerDialog(host: SshHost, onDelete: () -> Unit, onKeep: () 
 }
 
 @Composable
-internal fun EndConnectionDialog(onEnd: () -> Unit, onKeep: () -> Unit) {
+internal fun EndShellDialog(shell: LiveServer, onEnd: () -> Unit, onKeep: () -> Unit) {
     PeeringAlert(
-        title = stringResource(R.string.ssh_end_title),
-        message = stringResource(R.string.ssh_end_body),
-        confirm = stringResource(R.string.ssh_end_confirm),
+        title = stringResource(R.string.terminal_end_title, shell.host.displayName),
+        message = stringResource(R.string.terminal_shell_end_detail),
+        confirm = stringResource(R.string.terminal_end),
         onConfirm = onEnd,
-        cancel = stringResource(R.string.ssh_forget_keep),
+        cancel = stringResource(R.string.terminal_keep),
         onCancel = onKeep,
         destructive = true,
     )

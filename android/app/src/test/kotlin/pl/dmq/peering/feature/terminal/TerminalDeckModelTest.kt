@@ -25,14 +25,7 @@ class TerminalDeckModelTest {
     }
 
     @Test
-    fun historyKeepsTheNewestFirstWithoutRepeats() {
-        val history = emptyList<String>().withCommand("ls").withCommand("pwd").withCommand(" ls ").withCommand("")
-        assertEquals(listOf("ls", "pwd"), history)
-        assertEquals(2, listOf("a", "b", "c").withCommand("d", limit = 2).size)
-    }
-
-    @Test
-    fun theDeckSendsTheSequencesAShellReads() {
+    fun theKeysSendTheSequencesAShellReads() {
         assertEquals("\u0003", TerminalKeySpecs.interrupt.bytes)
         assertEquals(listOf("\u001B[D", "\u001B[A", "\u001B[B", "\u001B[C"), TerminalKeySpecs.arrows.map { it.bytes })
         assertEquals(4, TerminalKeySpecs.groups.size)

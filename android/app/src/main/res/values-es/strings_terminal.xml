@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hub_terminal">Terminal</string>
     <string name="hub_terminals">Terminales</string>
     <string name="hub_close">Cerrar</string>
     <string name="session_unavailable_terminal">Este ordenador no ofrece terminales.</string>
-    <string name="terminal_title">Terminal</string>
     <string name="terminal_back">Volver a los terminales</string>
     <string name="terminal_new">Nuevo terminal</string>
     <string name="terminal_folder_recents">Carpetas recientes</string>
@@ -17,7 +15,7 @@
     <string name="terminal_end">Cerrar</string>
     <string name="terminal_keep">Conservarlo</string>
     <string name="terminal_end_title">¿Terminar %1$s?</string>
-    <string name="terminal_end_detail">El shell que se ejecuta en él se detiene. Tu ordenador y el resto de los terminales no se tocan.</string>
+    <string name="terminal_end_detail">El shell que se ejecuta en él se detiene. Tu Mac y el resto de los terminales no se tocan.</string>
     <string name="terminal_copy">Copiar pantalla</string>
     <string name="terminal_copied">Copiado</string>
     <string name="terminal_loading">Buscando terminales</string>
@@ -26,15 +24,7 @@
     <string name="terminal_empty_body">Un shell real en tu ordenador, controlado desde aquí. Sigue ejecutándose cuando te desconectas.</string>
     <string name="terminal_starting">Iniciando shell de inicio de sesión</string>
     <string name="terminal_nothing_printed">No se imprimió nada.</string>
-    <string name="terminal_screen_description">Pantalla del terminal. Toca para escribir.</string>
-    <string name="terminal_placeholder">Escribe un comando</string>
-    <string name="terminal_placeholder_exited">El proceso terminó</string>
-    <string name="terminal_send">Enviar</string>
-    <string name="terminal_enter">Intro</string>
     <string name="terminal_hide_keyboard">Ocultar el teclado</string>
-    <string name="terminal_history_show">Mostrar el historial de comandos</string>
-    <string name="terminal_history_hide">Ocultar el historial de comandos</string>
-    <string name="terminal_more_keys">Más teclas y comandos rápidos</string>
     <string name="terminal_quick_commands">Comandos rápidos</string>
     <string name="terminal_quick_add">Añadir</string>
     <string name="terminal_quick_edit">Editar</string>
@@ -136,4 +126,27 @@
         <item quantity="one">hace %1$d mes</item>
         <item quantity="other">hace %1$d meses</item>
     </plurals>
+    <string name="terminal_header_back">Atrás</string>
+    <string name="terminal_dock_keyboard">Teclado</string>
+    <string name="terminal_dock_keys">Teclas</string>
+    <string name="terminal_dock_ports">Puertos</string>
+    <string name="terminal_dock_new">Nuevo shell</string>
+    <string name="terminal_key_done">Listo</string>
+    <string name="terminal_key_return">Intro</string>
+    <string name="terminal_close_panel">Cerrar panel</string>
+    <string name="terminal_ended_title">Este terminal ha terminado.</string>
+    <string name="terminal_ended_body">Abre uno nuevo desde los terminales del Mac.</string>
+    <string name="terminal_browse_ended">Este shell ha terminado. Abre un terminal nuevo para explorar los archivos de tu Mac.</string>
+    <string name="terminal_shell_browse_ended">Este shell ha terminado. Abre un shell nuevo para explorar los archivos del servidor.</string>
+    <string name="terminal_connecting_to">Conectando con %1$s</string>
+    <string name="terminal_shell_end_detail">El shell del servidor se detiene, junto con todo lo que se ejecuta en él. Tus otros shells no se tocan.</string>
+    <string name="terminal_step_reaching">Contactando con el servidor</string>
+    <string name="terminal_step_signing_in">Iniciando sesión</string>
+    <string name="terminal_step_opening">Abriendo el shell</string>
+    <string name="terminal_forward_start">Iniciar</string>
+    <string name="terminal_forward_stop">Detener</string>
+    <string name="terminal_ports_footer">Un reenvío funciona mientras lo hace este shell. Cerrar el shell, o salir de la app durante bastante tiempo, lo termina, y nada aquí puede ejecutarse en segundo plano.</string>
+    <string name="terminal_shell_ended">Esta shell ha terminado</string>
+    <string name="terminal_reconnect">Reconectar</string>
+    <string name="terminal_ports_heading">Abre en el navegador de este teléfono un servicio que el servidor pueda ver.</string>
 </resources>

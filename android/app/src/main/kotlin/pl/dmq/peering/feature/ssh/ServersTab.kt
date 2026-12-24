@@ -37,11 +37,10 @@ internal fun ServersTab(hub: SshHub) {
     if (open != null) {
         SshSessionScreen(
             server = open,
+            open = live,
             hub = hub,
             method = servers.storedCredential(open.host).methodOrPassword(),
             onBack = servers::leave,
-            onEnd = { servers.close(open.id) },
-            onReconnect = { servers.recover(open.id, SshRecovery.RETRY) },
             onRecover = { recovery ->
                 if (recovery == SshRecovery.EDIT) overlay = Overlay.Editing(open.host) else servers.recover(open.id, recovery)
             },

@@ -114,22 +114,7 @@
     <string name="ssh_password_remember">Запомнить</string>
     <string name="ssh_password_connect">Подключиться</string>
 
-    <string name="ssh_tab_terminal">Терминал</string>
-    <string name="ssh_tab_files">Файлы</string>
-    <string name="ssh_tab_forwards">Переадресации</string>
-    <string name="ssh_connecting">Подключение к %1$s</string>
-    <string name="ssh_cancel_connecting">Отмена</string>
-    <string name="ssh_reconnect">Подключиться снова</string>
-    <string name="ssh_close">Закрыть</string>
-    <string name="ssh_end_title">Завершить соединение?</string>
-    <string name="ssh_end_body">Оболочки на сервере остановятся вместе со всем, что в них запущено.</string>
-    <string name="ssh_end_confirm">Завершить</string>
-    <string name="ssh_back">Назад к серверам</string>
-    <string name="ssh_files_ended">Это соединение завершено. Откройте сервер снова, чтобы просмотреть его файлы.</string>
 
-    <string name="ssh_forwards_title">Переадресации портов</string>
-    <string name="ssh_forwards_footer_idle">Список туннелей для настройки. Каждый слушает только на этом телефоне, так что другое приложение на телефоне может достучаться до службы, которую видит сервер.</string>
-    <string name="ssh_forwards_footer_live">Проброс работает, пока работает это соединение. Закрытие его или долгий выход из приложения завершает проброс, и ничто здесь не держит его в фоне.</string>
     <string name="ssh_forward_add">Добавить перенаправление</string>
     <string name="ssh_forward_title">Проброс порта</string>
     <string name="ssh_forward_name">Имя (необязательно)</string>

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hub_terminal">터미널</string>
     <string name="hub_terminals">터미널</string>
     <string name="hub_close">닫기</string>
     <string name="session_unavailable_terminal">이 컴퓨터는 터미널을 제공하지 않습니다.</string>
-    <string name="terminal_title">터미널</string>
     <string name="terminal_back">터미널 목록으로 돌아가기</string>
     <string name="terminal_new">새 터미널</string>
     <string name="terminal_folder_recents">최근 폴더</string>
@@ -17,7 +15,7 @@
     <string name="terminal_end">종료</string>
     <string name="terminal_keep">유지</string>
     <string name="terminal_end_title">%1$s을(를) 종료할까요?</string>
-    <string name="terminal_end_detail">그 안에서 실행 중인 셸이 중지됩니다. 컴퓨터와 나머지 터미널에는 영향이 없습니다.</string>
+    <string name="terminal_end_detail">그 안에서 실행 중인 셸이 중지됩니다. Mac과 나머지 터미널은 건드리지 않습니다.</string>
     <string name="terminal_copy">화면 복사</string>
     <string name="terminal_copied">복사됨</string>
     <string name="terminal_loading">터미널을 찾는 중</string>
@@ -26,15 +24,7 @@
     <string name="terminal_empty_body">여기서 조작하는 컴퓨터의 실제 셸입니다. 연결을 해제해도 계속 실행됩니다.</string>
     <string name="terminal_starting">로그인 셸 시작 중</string>
     <string name="terminal_nothing_printed">출력된 것이 없습니다.</string>
-    <string name="terminal_screen_description">터미널 화면. 탭하여 입력합니다.</string>
-    <string name="terminal_placeholder">명령 입력</string>
-    <string name="terminal_placeholder_exited">프로세스 종료됨</string>
-    <string name="terminal_send">보내기</string>
-    <string name="terminal_enter">Enter</string>
     <string name="terminal_hide_keyboard">키보드 숨기기</string>
-    <string name="terminal_history_show">명령 기록 보기</string>
-    <string name="terminal_history_hide">명령 기록 숨기기</string>
-    <string name="terminal_more_keys">더 많은 키와 빠른 명령</string>
     <string name="terminal_quick_commands">빠른 명령</string>
     <string name="terminal_quick_add">추가</string>
     <string name="terminal_quick_edit">편집</string>
@@ -131,4 +121,27 @@
     <plurals name="terminal_age_months">
         <item quantity="other">%1$d개월 전</item>
     </plurals>
+    <string name="terminal_header_back">뒤로</string>
+    <string name="terminal_dock_keyboard">키보드</string>
+    <string name="terminal_dock_keys">키</string>
+    <string name="terminal_dock_ports">포트</string>
+    <string name="terminal_dock_new">새 셸</string>
+    <string name="terminal_key_done">완료</string>
+    <string name="terminal_key_return">리턴</string>
+    <string name="terminal_close_panel">패널 닫기</string>
+    <string name="terminal_ended_title">이 터미널은 종료되었습니다.</string>
+    <string name="terminal_ended_body">Mac 터미널에서 새로 여세요.</string>
+    <string name="terminal_browse_ended">이 셸은 종료되었습니다. Mac의 파일을 탐색하려면 새 터미널을 여세요.</string>
+    <string name="terminal_shell_browse_ended">이 셸은 종료되었습니다. 서버의 파일을 탐색하려면 새 셸을 여세요.</string>
+    <string name="terminal_connecting_to">%1$s에 연결 중</string>
+    <string name="terminal_shell_end_detail">서버의 셸이 그 안에서 실행 중인 모든 것과 함께 중지됩니다. 다른 셸은 건드리지 않습니다.</string>
+    <string name="terminal_step_reaching">서버에 연결 중</string>
+    <string name="terminal_step_signing_in">로그인 중</string>
+    <string name="terminal_step_opening">셸 여는 중</string>
+    <string name="terminal_forward_start">시작</string>
+    <string name="terminal_forward_stop">중지</string>
+    <string name="terminal_ports_footer">포워드는 이 셸이 실행되는 동안 실행됩니다. 셸을 닫거나 앱을 충분히 오래 떠나면 끝나며, 여기 어떤 것도 백그라운드에서 실행될 수 없습니다.</string>
+    <string name="terminal_shell_ended">이 셸은 종료되었습니다</string>
+    <string name="terminal_reconnect">다시 연결</string>
+    <string name="terminal_ports_heading">서버에서 접근할 수 있는 서비스를 이 휴대전화의 브라우저에서 여세요.</string>
 </resources>

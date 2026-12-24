@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="hub_terminal">Terminal</string>
     <string name="hub_terminals">Terminals</string>
     <string name="hub_close">Close</string>
     <string name="session_unavailable_terminal">This computer does not offer terminals.</string>
-    <string name="terminal_title">Terminal</string>
     <string name="terminal_back">Back to terminals</string>
     <string name="terminal_new">New terminal</string>
     <string name="terminal_folder_recents">Recent folders</string>
@@ -17,7 +15,7 @@
     <string name="terminal_end">End</string>
     <string name="terminal_keep">Keep it</string>
     <string name="terminal_end_title">End %1$s?</string>
-    <string name="terminal_end_detail">The shell running in it stops. Your computer and the rest of the terminals are left alone.</string>
+    <string name="terminal_end_detail">The shell running in it stops. Your Mac and the rest of the terminals are left alone.</string>
     <string name="terminal_copy">Copy screen</string>
     <string name="terminal_copied">Copied</string>
     <string name="terminal_loading">Looking for terminals</string>
@@ -26,15 +24,7 @@
     <string name="terminal_empty_body">A real shell on your computer, driven from here. It keeps running when you disconnect.</string>
     <string name="terminal_starting">Starting login shell</string>
     <string name="terminal_nothing_printed">Nothing was printed.</string>
-    <string name="terminal_screen_description">Terminal screen. Tap to type.</string>
-    <string name="terminal_placeholder">Type a command</string>
-    <string name="terminal_placeholder_exited">Process exited</string>
-    <string name="terminal_send">Send</string>
-    <string name="terminal_enter">Enter</string>
     <string name="terminal_hide_keyboard">Hide keyboard</string>
-    <string name="terminal_history_show">Show command history</string>
-    <string name="terminal_history_hide">Hide command history</string>
-    <string name="terminal_more_keys">More keys and quick commands</string>
     <string name="terminal_quick_commands">Quick commands</string>
     <string name="terminal_quick_add">Add</string>
     <string name="terminal_quick_edit">Edit</string>
@@ -136,4 +126,27 @@
         <item quantity="one">%1$d month ago</item>
         <item quantity="other">%1$d months ago</item>
     </plurals>
+    <string name="terminal_header_back">Back</string>
+    <string name="terminal_dock_keyboard">Keyboard</string>
+    <string name="terminal_dock_keys">Keys</string>
+    <string name="terminal_dock_ports">Ports</string>
+    <string name="terminal_dock_new">New shell</string>
+    <string name="terminal_key_done">Done</string>
+    <string name="terminal_key_return">Return</string>
+    <string name="terminal_close_panel">Close panel</string>
+    <string name="terminal_ended_title">This terminal has ended.</string>
+    <string name="terminal_ended_body">Open a new one from Mac terminals.</string>
+    <string name="terminal_browse_ended">This shell has ended. Open a new terminal to browse your Mac\'s files.</string>
+    <string name="terminal_shell_browse_ended">This shell has ended. Open a new shell to browse the server\'s files.</string>
+    <string name="terminal_connecting_to">Connecting to %1$s</string>
+    <string name="terminal_shell_end_detail">The shell on the server stops, along with anything running in it. Your other shells are left alone.</string>
+    <string name="terminal_step_reaching">Reaching the server</string>
+    <string name="terminal_step_signing_in">Signing in</string>
+    <string name="terminal_step_opening">Opening the shell</string>
+    <string name="terminal_forward_start">Start</string>
+    <string name="terminal_forward_stop">Stop</string>
+    <string name="terminal_ports_footer">A forward runs while this shell does. Closing the shell, or leaving the app for long enough, ends it, and nothing here can run in the background.</string>
+    <string name="terminal_shell_ended">This shell has ended</string>
+    <string name="terminal_reconnect">Reconnect</string>
+    <string name="terminal_ports_heading">Open this phone\'s browser on a service the server can see.</string>
 </resources>

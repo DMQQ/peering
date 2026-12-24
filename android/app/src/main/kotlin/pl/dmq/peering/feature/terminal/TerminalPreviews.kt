@@ -57,21 +57,22 @@ private fun TerminalStartingPreview() {
 
 @Preview(showBackground = true, backgroundColor = 0xFF0A0A0B, widthDp = 360, heightDp = 640)
 @Composable
-private fun TerminalEmptyPreview() {
-    PeeringTheme {
-        TerminalRoute(
-            remember { TerminalSessions(send = ::discard).also { it.onEvent(TerminalEvent.Snapshot(emptyList())) } },
-            remember { preferences() },
-            connected = true,
-            onBack = ::leave,
-        )
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF0A0A0B, widthDp = 360, heightDp = 640)
-@Composable
 private fun TerminalWaitingPreview() {
     PeeringTheme {
         TerminalRoute(remember { TerminalSessions(send = ::discard) }, remember { preferences() }, connected = false, onBack = ::leave)
     }
 }
+
+private fun tabsOf(vararg names: String): @Composable () -> Unit = {
+    PeeringTheme {
+        TerminalRoute(remember { sessionWith(*names) }, remember { preferences() }, connected = true, onBack = ::leave)
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0A0A0B, widthDp = 360, heightDp = 200)
+@Composable
+private fun TerminalOneTabPreview() = tabsOf("zsh")()
+
+@Preview(showBackground = true, backgroundColor = 0xFF0A0A0B, widthDp = 360, heightDp = 200)
+@Composable
+private fun TerminalManyTabsPreview() = tabsOf("zsh", "a very long shell name that is cut off", "build", "logs", "ssh")()

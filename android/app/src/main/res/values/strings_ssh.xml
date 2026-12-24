@@ -114,22 +114,7 @@
     <string name="ssh_password_remember">Remember it</string>
     <string name="ssh_password_connect">Connect</string>
 
-    <string name="ssh_tab_terminal">Terminal</string>
-    <string name="ssh_tab_files">Files</string>
-    <string name="ssh_tab_forwards">Forwards</string>
-    <string name="ssh_connecting">Connecting to %1$s</string>
-    <string name="ssh_cancel_connecting">Cancel</string>
-    <string name="ssh_reconnect">Reconnect</string>
-    <string name="ssh_close">Close</string>
-    <string name="ssh_end_title">End the connection?</string>
-    <string name="ssh_end_body">The shells on the server stop, along with anything running in them.</string>
-    <string name="ssh_end_confirm">End</string>
-    <string name="ssh_back">Back to servers</string>
-    <string name="ssh_files_ended">This connection has ended. Open the server again to browse its files.</string>
 
-    <string name="ssh_forwards_title">Port forwards</string>
-    <string name="ssh_forwards_footer_idle">A list of tunnels to set up. Each one listens on this phone only, so another app on the phone can reach a service the server can see.</string>
-    <string name="ssh_forwards_footer_live">A forward runs for as long as this connection does. Closing it, or leaving the app for long enough, ends it, and nothing here keeps it alive in the background.</string>
     <string name="ssh_forward_add">Add a forward</string>
     <string name="ssh_forward_title">Port forward</string>
     <string name="ssh_forward_name">Name (optional)</string>
