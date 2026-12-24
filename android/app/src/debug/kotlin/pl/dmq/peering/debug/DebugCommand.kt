@@ -11,7 +11,7 @@ sealed interface DebugCommand {
     companion object {
         private val tabs = setOf("connect", "sessions", "faq", "settings")
         private val hubs = setOf("agents", "terminals", "files", "close")
-        private val panels = setOf("apps", "keyboard", "clipboard", "shortcuts", "settings", "close")
+        private val panels = setOf("apps", "keyboard", "clipboard", "shortcuts", "trackpad", "close")
         private val hostId = Regex("[A-Za-z0-9_.:-]{1,128}")
         private const val MAX_TEXT = 500
         private const val MAX_PAGE = 99

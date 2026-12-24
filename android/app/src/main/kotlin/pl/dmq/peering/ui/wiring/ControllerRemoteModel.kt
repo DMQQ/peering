@@ -19,7 +19,7 @@ import pl.dmq.peering.feature.remote.HubEntry
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.QualityPort
 import pl.dmq.peering.feature.remote.RemoteModel
-import pl.dmq.peering.feature.remote.dock.ApplicationUsage
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.remote.StatusPillMemory
 import pl.dmq.peering.feature.remote.RemoteUiState
 import pl.dmq.peering.feature.remote.SurfaceListener

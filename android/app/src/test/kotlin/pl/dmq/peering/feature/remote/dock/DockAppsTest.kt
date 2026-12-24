@@ -6,6 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
+import pl.dmq.peering.session.screen.dock.AppActionKind
+import pl.dmq.peering.wire.RaiseApplication
 import pl.dmq.peering.feature.remote.RecordingCommandSink
 import pl.dmq.peering.feature.remote.RemoteUiState
 import pl.dmq.peering.feature.remote.SourcesFeatures
@@ -65,7 +68,7 @@ class DockAppsTest {
 
     @Test
     fun theDockLeadsWithWhatIsOpenThenTheDocksOrder() {
-        val apps = dock().apps(limit = 3)
+        val apps = dock().apps(perPage = 3)
 
         assertEquals(listOf("com.apple.Safari", "com.apple.Mail", "com.apple.Notes"), apps.map { it.bundleIdentifier })
         assertEquals(listOf(true, true, false), apps.map { it.isRunning })
@@ -75,7 +78,7 @@ class DockAppsTest {
     fun aHostThatIsNotAMacHasNoDockToCopy() {
         state = state.copy(sourcesFeatures = SourcesFeatures())
 
-        assertTrue(dock().apps(limit = 3).isEmpty())
+        assertTrue(dock().apps(perPage = 3).isEmpty())
     }
 
     @Test
@@ -117,18 +120,15 @@ class DockAppsTest {
     }
 
     @Test
-    fun theMenuActsOnEveryWindowOfTheApp() {
+    fun closingAllWindowsClosesEachAndNewWindowAsksForOne() {
         val dock = dock()
-        val safari = dock.apps(3).first { it.bundleIdentifier == "com.apple.Safari" }
+        val safari = dock.first("com.apple.Safari")
 
-        dock.menu(safari).filterIsInstance<DockAppAction.Minimise>().forEach { dock.perform(safari, it) }
-        dock.menu(safari).filterIsInstance<DockAppAction.Close>().forEach { dock.perform(safari, it) }
-        dock.perform(safari, DockAppAction.NewWindow)
+        dock.perform(safari, AppActionKind.CLOSE_WINDOWS)
+        dock.perform(safari, AppActionKind.NEW_WINDOW)
 
         assertEquals(
             listOf(
-                PerformWindowAction(21, WindowAction.MINIMIZE),
-                PerformWindowAction(22, WindowAction.MINIMIZE),
                 PerformWindowAction(21, WindowAction.CLOSE),
                 PerformWindowAction(22, WindowAction.CLOSE),
                 OpenNewWindow("com.apple.Safari"),
@@ -138,25 +138,30 @@ class DockAppsTest {
     }
 
     @Test
-    fun anAppWithNoWindowOffersNoMinimiseOrClose() {
+    fun anAppWithNoWindowOffersNothingToClose() {
         val dock = dock()
-        val mail = dock.apps(3).first { it.bundleIdentifier == "com.apple.Mail" }
 
-        assertEquals(listOf(DockAppAction.NewWindow, DockAppAction.Open), dock.menu(mail))
+        assertEquals(listOf(AppActionKind.OPEN, AppActionKind.NEW_WINDOW), dock.actions(dock.first("com.apple.Mail")))
     }
 
     @Test
-    fun killAppIsOfferedOnlyForARunningAppOnAMacThatReadsTheCommand() {
+    fun quitAndBringUpAreOfferedOnlyForARunningAppOnAMacThatReadsThem() {
         val older = dock()
-        val safari = older.apps(3).first { it.bundleIdentifier == "com.apple.Safari" }
-        val notes = older.apps(3).first { it.bundleIdentifier == "com.apple.Notes" }
-        assertFalse(DockAppAction.KillApp in older.menu(safari))
+        assertFalse(AppActionKind.QUIT in older.actions(older.first("com.apple.Safari")))
 
-        state = state.copy(sourcesFeatures = SourcesFeatures(windowControls = true, quitsApplications = true))
+        state = state.copy(sourcesFeatures = SourcesFeatures(windowControls = true, quitsApplications = true, raisesApplications = true))
         val newer = dock()
-        assertTrue(DockAppAction.KillApp in newer.menu(safari))
-        assertFalse(DockAppAction.KillApp in newer.menu(notes))
-        newer.perform(safari, DockAppAction.KillApp)
-        assertEquals(listOf(QuitApplication("com.apple.Safari")), sink.sent)
+        val safari = newer.first("com.apple.Safari")
+        assertTrue(AppActionKind.QUIT in newer.actions(safari))
+        assertFalse(AppActionKind.QUIT in newer.actions(newer.first("com.apple.Notes")))
+
+        newer.perform(safari, AppActionKind.BRING_UP)
+        newer.perform(safari, AppActionKind.QUIT)
+
+        assertEquals(listOf(SetCaptureSource(display.source), RaiseApplication("com.apple.Safari"), QuitApplication("com.apple.Safari")), sink.sent)
     }
+
+    private fun DockApps.apps(perPage: Int): List<DockApp> = pages(perPage + 2, emptyList()).firstOrNull().orEmpty()
+
+    private fun DockApps.first(bundleIdentifier: String): DockApp = apps(8).first { it.bundleIdentifier == bundleIdentifier }
 }

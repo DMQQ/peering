@@ -46,4 +46,18 @@
     <string name="session_right_click">右键点按</string>
     <string name="session_dragging">拖移中</string>
     <string name="session_scroll_computer">滚动电脑</string>
+    <string name="dock_trackpad">触控板</string>
+    <string name="dock_return">回车</string>
+    <string name="dock_close_panel">关闭面板</string>
+    <string name="dock_bring_up">调到前台</string>
+    <string name="dock_no_windows">没有打开的窗口</string>
+    <string name="dock_close_all_windows">关闭所有窗口</string>
+    <string name="dock_quit_app">退出应用</string>
+    <string name="dock_quit_title">退出 %1$s？</string>
+    <string name="dock_close_all_title">关闭 %1$s 的所有窗口？</string>
+    <string name="dock_close">关闭</string>
+    <string name="dock_quit">退出</string>
+    <string name="dock_save_first_mac">Mac 可能会先要求你存储打开的文稿。</string>
+    <string name="dock_save_first">应用可能会先要求你保存已打开的文稿。</string>
+    <string name="dock_app_windows">窗口</string>
 </resources>

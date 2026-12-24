@@ -46,4 +46,18 @@
     <string name="session_right_click">Clic droit</string>
     <string name="session_dragging">Glissement</string>
     <string name="session_scroll_computer">Faire défiler l’ordinateur</string>
+    <string name="dock_trackpad">Trackpad</string>
+    <string name="dock_return">Retour</string>
+    <string name="dock_close_panel">Fermer le panneau</string>
+    <string name="dock_bring_up">Mettre au premier plan</string>
+    <string name="dock_no_windows">Aucune fenêtre ouverte</string>
+    <string name="dock_close_all_windows">Fermer toutes les fenêtres</string>
+    <string name="dock_quit_app">Quitter l\'app</string>
+    <string name="dock_quit_title">Quitter %1$s ?</string>
+    <string name="dock_close_all_title">Fermer toutes les fenêtres de %1$s ?</string>
+    <string name="dock_close">Fermer</string>
+    <string name="dock_quit">Quitter</string>
+    <string name="dock_save_first_mac">Le Mac peut d\'abord vous demander d\'enregistrer les documents ouverts.</string>
+    <string name="dock_save_first">L\'app peut d\'abord vous demander d\'enregistrer les documents ouverts.</string>
+    <string name="dock_app_windows">Fenêtres</string>
 </resources>

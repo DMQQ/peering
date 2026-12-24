@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.alpha
+import pl.dmq.peering.feature.remote.dock.DockCardState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -42,10 +45,11 @@ fun RemoteChrome(
 ) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val card = remember { DockCardState() }
     Box(modifier.fillMaxSize().windowInsetsPadding(insets)) {
         PictureStatus(state.overlay.picture, state.overlay.hostName, handlers.onRetry, Modifier.align(Alignment.Center))
         AnimatedVisibility(visible = state.shown, enter = Motion.enter, exit = Motion.leave) {
-            if (landscape) LandscapeChrome(state, handlers, panel) else PortraitChrome(state, handlers, panel)
+            if (landscape) LandscapeChrome(state, handlers, panel) else PortraitChrome(state, handlers, card, panel)
         }
     }
     if (state.shown && state.statusExpanded) StatusScrim(handlers.onPillTap)
@@ -56,8 +60,9 @@ fun RemoteChrome(
                 state.status,
                 handlers.status,
                 state.statusExpanded,
-                handlers.onPillTap,
-                width.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus(),
+                // While an app's card is up the pill is part of what is dimmed behind it.
+                if (card.shownApp != null) card::close else handlers.onPillTap,
+                width.padding(top = ChromeMetrics.edgeInset).alpha(if (card.shownApp != null) 0.4f else 1f).reportsTypingStatus(),
             )
         }
         AnimatedVisibility(

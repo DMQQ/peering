@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import pl.dmq.peering.feature.remote.CommandSink
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.wire.LaunchApplication
 
 /**

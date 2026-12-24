@@ -16,7 +16,7 @@ private val panels = mapOf(
     "apps" to SessionPanel.SOURCES,
     "clipboard" to SessionPanel.CLIPBOARD,
     "shortcuts" to SessionPanel.SHORTCUTS,
-    "settings" to SessionPanel.SETTINGS,
+    "trackpad" to SessionPanel.TRACKPAD,
 )
 
 /** The remote screen's panels, pill, immersive and keyboard flags, driven through the screen state the buttons write to. */

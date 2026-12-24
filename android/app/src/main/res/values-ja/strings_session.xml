@@ -46,4 +46,18 @@
     <string name="session_right_click">右クリック</string>
     <string name="session_dragging">ドラッグ中</string>
     <string name="session_scroll_computer">コンピュータをスクロール</string>
+    <string name="dock_trackpad">トラックパッド</string>
+    <string name="dock_return">リターン</string>
+    <string name="dock_close_panel">パネルを閉じる</string>
+    <string name="dock_bring_up">手前に表示</string>
+    <string name="dock_no_windows">開いているウインドウはありません</string>
+    <string name="dock_close_all_windows">すべてのウインドウを閉じる</string>
+    <string name="dock_quit_app">アプリを終了</string>
+    <string name="dock_quit_title">%1$sを終了しますか？</string>
+    <string name="dock_close_all_title">%1$sのすべてのウインドウを閉じますか？</string>
+    <string name="dock_close">閉じる</string>
+    <string name="dock_quit">終了</string>
+    <string name="dock_save_first_mac">Macから、先に開いている書類の保存を求められる場合があります。</string>
+    <string name="dock_save_first">アプリが先に開いている書類の保存を求める場合があります。</string>
+    <string name="dock_app_windows">ウインドウ</string>
 </resources>

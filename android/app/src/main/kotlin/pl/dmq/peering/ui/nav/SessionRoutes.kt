@@ -51,7 +51,7 @@ import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
-import pl.dmq.peering.feature.remote.dock.ApplicationUsage
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 import pl.dmq.peering.feature.stage.ReconnectingOverlay

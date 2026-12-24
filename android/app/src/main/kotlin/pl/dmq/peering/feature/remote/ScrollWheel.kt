@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.remote
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.floor
 import kotlinx.coroutines.Job
@@ -60,6 +62,8 @@ fun ScrollWheel(
     onNotch: (Int) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    height: Dp = ChromeMetrics.wheelHeight,
+    outlined: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -114,8 +118,8 @@ fun ScrollWheel(
 
     Column(
         modifier = modifier
-            .size(width = ChromeMetrics.panelWidth, height = ChromeMetrics.wheelHeight)
-            .sessionSurface(peeringShapes.medium)
+            .size(width = ChromeMetrics.panelWidth, height = height)
+            .then(if (outlined) Modifier.border(1.dp, PeeringColors.ink.copy(alpha = 0.14f), peeringShapes.medium) else Modifier.sessionSurface(peeringShapes.medium))
             .blockTouches()
             .padding(vertical = 5.dp),
     ) {

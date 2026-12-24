@@ -289,7 +289,6 @@
     <string name="hub_quality_description">Netteté de l\'image et consommation de données</string>
     <string name="hub_disconnect_description">Terminer la session et revenir à Connexion</string>
     <string name="choice_selected">Sélectionné</string>
-    <string name="overlay_latency">%1$d ms</string>
     <string name="overlay_path_lan">LAN</string>
     <string name="overlay_path_relay">Relay</string>
     <string name="overlay_path_direct">Directe</string>
@@ -439,8 +438,6 @@
     <string name="quality_medium_description">Un bon équilibre pour la plupart des connexions</string>
     <string name="quality_high_description">L\'image la plus nette, demande une connexion rapide</string>
     <string name="quality_explanation">Auto ajuste le débit selon la connexion : il baisse quand les images arrivent en retard ou se perdent, et remonte après une série d\'images propres. Un niveau fixe garde son débit.</string>
-    <string name="quality_relay_cap">Sur une connexion par relais, l\'image reste à 8 Mbit/s sauf si ce téléphone a un temps de relais illimité.</string>
-    <string name="quality_save_failed">Le choix n\'a pas pu être enregistré sur ce téléphone.</string>
     <string name="paywall_offer_monthly">Mensuel</string>
     <string name="paywall_offer_monthly_detail">Relais illimité, renouvelé chaque mois</string>
     <string name="paywall_unavailable_not_supported">Google Play Billing n\'est pas disponible sur ce téléphone, le temps de relais ne peut donc pas être acheté ici.</string>
@@ -532,8 +529,6 @@
     <string name="first_enter_address">Saisir l\'adresse</string>
     <string name="first_later">Je le ferai plus tard</string>
     <string name="settings_computer_sound">Son de l\'ordinateur</string>
-    <string name="panel_sound_on_note">Tout ce que joue l\'ordinateur sort de ce téléphone, y compris les sons qu\'il émet en réponse à ce que vous lui envoyez. Les touches de volume règlent le niveau.</string>
-    <string name="panel_sound_off_note">Le son de l\'ordinateur est toujours envoyé, mais abandonné ici sans être joué.</string>
     <string name="bg_channel_session">Session active</string>
     <string name="bg_channel_session_description">S\'affiche tant que Peering garde une connexion avec votre ordinateur.</string>
     <string name="bg_channel_approvals">Demandes d\'approbation</string>

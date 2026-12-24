@@ -46,4 +46,18 @@
     <string name="session_right_click">Clic derecho</string>
     <string name="session_dragging">Arrastrando</string>
     <string name="session_scroll_computer">Desplazar el ordenador</string>
+    <string name="dock_trackpad">Trackpad</string>
+    <string name="dock_return">Intro</string>
+    <string name="dock_close_panel">Cerrar panel</string>
+    <string name="dock_bring_up">Traer al frente</string>
+    <string name="dock_no_windows">No hay ventanas abiertas</string>
+    <string name="dock_close_all_windows">Cerrar todas las ventanas</string>
+    <string name="dock_quit_app">Salir de la app</string>
+    <string name="dock_quit_title">¿Salir de %1$s?</string>
+    <string name="dock_close_all_title">¿Cerrar todas las ventanas de %1$s?</string>
+    <string name="dock_close">Cerrar</string>
+    <string name="dock_quit">Salir</string>
+    <string name="dock_save_first_mac">Puede que el Mac te pida primero guardar los documentos abiertos.</string>
+    <string name="dock_save_first">Es posible que la app te pida guardar antes los documentos abiertos.</string>
+    <string name="dock_app_windows">Ventanas</string>
 </resources>

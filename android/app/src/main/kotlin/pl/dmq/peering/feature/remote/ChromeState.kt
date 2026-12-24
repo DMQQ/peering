@@ -1,7 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 /** The panels that open over the picture, one at a time. */
-enum class SessionPanel { SHORTCUTS, CLIPBOARD, SOURCES, SETTINGS, FILES }
+enum class SessionPanel { SHORTCUTS, TRACKPAD, CLIPBOARD, SOURCES, FILES }
 
 /** Everything the session chrome draws from. */
 class ChromeState(
@@ -16,8 +16,12 @@ class ChromeState(
     /** A finger's stick is on screen, which brings the portrait wheel with it. */
     val stickShown: Boolean = false,
     val mosaic: Boolean = false,
-    /** Whether the computer is a Mac, whose Spotlight and Mission Control chords the dock sends. */
-    val macChords: Boolean = false,
+    /** Whether the computer is a Mac, which has Mission Control. */
+    val macHost: Boolean = true,
+    /** The picture is one window or app, so what opens over the desktop is not in it. */
+    val oneWindow: Boolean = false,
+    /** The computer's paired id, which the dock's pinned apps are kept under. */
+    val hostId: String? = null,
     /** Whether the computer offers its files, which the dock's Get file opens. */
     val filesAvailable: Boolean = false,
 ) {
@@ -31,6 +35,7 @@ class ChromeHandlers(
     val onReveal: () -> Unit,
     val onRetry: () -> Unit,
     val onPanel: (SessionPanel) -> Unit,
+    val onClosePanel: () -> Unit,
     val onKeyboard: () -> Unit,
     val onKey: (keyCode: Int, modifiers: Long) -> Unit,
     val onDelete: () -> Unit,

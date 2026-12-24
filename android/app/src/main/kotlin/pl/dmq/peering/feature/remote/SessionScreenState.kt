@@ -21,6 +21,10 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
         private set
     var darkened by mutableStateOf(false)
 
+    /** The person put the trackpad away with its button, so it does not come back by itself. */
+    var trackpadDismissed by mutableStateOf(false)
+        private set
+
     /** The dialogs the screen can ask: leaving, quitting the computer's application, and the macro editor. */
     var leaveAsked by mutableStateOf(false)
     var quitAsked by mutableStateOf(false)
@@ -28,6 +32,8 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
     var macrosOpen by mutableStateOf(false)
 
     fun togglePanel(panel: SessionPanel) {
+        // Said before the panel changes: closing it is what would otherwise bring the trackpad straight back.
+        if (panel == SessionPanel.TRACKPAD) trackpadDismissed = openPanel == panel
         openPanel = panelAfterTap(openPanel, panel)
         if (openPanel != null) keyboardShown = false
     }
@@ -68,11 +74,12 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
             return SessionScreenState(openPanel = panel, keyboardShown = saved.getOrNull(1) as? Boolean ?: false).also {
                 it.immersive = saved.getOrNull(2) as? Boolean ?: false
                 it.darkened = saved.getOrNull(3) as? Boolean ?: false
+                it.trackpadDismissed = saved.getOrNull(4) as? Boolean ?: false
             }
         }
 
         val Saver: Saver<SessionScreenState, Any> = listSaver(
-            save = { listOf(it.openPanel?.name, it.keyboardShown, it.immersive, it.darkened) },
+            save = { listOf(it.openPanel?.name, it.keyboardShown, it.immersive, it.darkened, it.trackpadDismissed) },
             restore = ::restored,
         )
     }

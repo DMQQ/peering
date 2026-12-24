@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import pl.dmq.peering.feature.settings.DevicePrefs
+import pl.dmq.peering.session.screen.pointer.PointerDriver
 
 /** What the panels need that the screen already holds. */
 internal class PanelContext(
@@ -15,7 +16,8 @@ internal class PanelContext(
     val actions: RemoteActions,
     val keyboard: KeyboardPresenter,
     val sources: SourcesPresenter,
-    val quality: QualitySheetPresenter,
+    val driver: PointerDriver,
+    val canvas: RemoteCanvasPresenter,
     val customMacros: List<Macro>,
     val overlay: SessionOverlayState,
 )
@@ -24,13 +26,12 @@ internal class PanelContext(
 @Composable
 internal fun RemotePanel(panel: SessionPanel, context: PanelContext) {
     val latches by context.keyboard.latches.collectAsState()
-    val ui by context.quality.ui.collectAsState()
     val macros = remember(context.customMacros) { Macros.defaults + context.customMacros }
     when (panel) {
         SessionPanel.SHORTCUTS -> ShortcutsPanelContent(context, macros, latches)
         SessionPanel.CLIPBOARD -> ClipboardPanelContent(context)
         SessionPanel.SOURCES -> SourcesPanelContent(context)
-        SessionPanel.SETTINGS -> SettingsPanelContent(context, ui, macros)
+        SessionPanel.TRACKPAD -> TrackpadPanel(context)
         SessionPanel.FILES -> LocalFilesPanel.current?.invoke { context.screen.closePanel() }
     }
 }
@@ -62,29 +63,5 @@ private fun SourcesPanelContent(context: PanelContext) {
         onPicked = { if (context.prefs.hidesPanelAfterSelect) context.screen.closePanel() },
         mosaic = MosaicPanel(context.state.mosaic, context.state.rememberedMosaic),
         features = context.state.sourcesFeatures,
-    )
-}
-
-@Composable
-private fun SettingsPanelContent(context: PanelContext, ui: QualitySheetUi, macros: List<Macro>) {
-    SessionSettingsPanel(
-        model = SessionSettingsModel(
-            context.overlay, context.prefs, ui, context.screen.darkened, macros,
-            SessionFacts.of(context.state.directPath, context.state.videoStream),
-        ),
-        actions = SessionSettingsActions(
-            onShowSources = { context.screen.showPanel(SessionPanel.SOURCES) },
-            onChooseQuality = context.quality::choose,
-            onSetHidesPanel = { value -> context.model.prefs.update { it.copy(hidesPanelAfterSelect = value) } },
-            onSetAllowsRelay = { value -> context.model.prefs.update { it.copy(allowsRelay = value) } },
-            onSetPlaysSound = { value -> context.model.prefs.update { it.copy(playsComputerSound = value) } },
-            onToggleDark = context.actions::toggleDark,
-            onKeyboardMode = { mode -> context.model.prefs.update { it.copy(keyboardMode = mode) } },
-            onSetOpensKeyboard = { value -> context.model.prefs.update { it.copy(opensKeyboardForTextFields = value) } },
-            onSetZoomsToTextFields = { value -> context.model.prefs.update { it.copy(zoomsToTextFields = value) } },
-            onLock = context.actions::lock,
-            onRename = { name -> if (name.isNotBlank()) context.model.prefs.update { it.copy(deviceName = name.trim()) } },
-            onRunMacro = context.actions::runMacro,
-        ),
     )
 }

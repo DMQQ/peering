@@ -1,4 +1,4 @@
-package pl.dmq.peering.feature.remote.dock
+package pl.dmq.peering.session.screen.dock
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

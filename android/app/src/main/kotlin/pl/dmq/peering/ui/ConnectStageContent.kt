@@ -2,7 +2,7 @@ package pl.dmq.peering.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import pl.dmq.peering.feature.remote.LocalDockNudge
+import pl.dmq.peering.feature.remote.LocalDockLayout
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import pl.dmq.peering.feature.connect.ConnectPresenter
@@ -83,7 +83,7 @@ internal fun ConnectStageContent(
 
 @Composable
 private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: ActiveSession) {
-    CompositionLocalProvider(LocalDockNudge provides wiring.dockNudge) {
+    CompositionLocalProvider(LocalDockLayout provides wiring.dockLayouts) {
         SessionScreens(
             active = current,
             picture = wiring.picture,

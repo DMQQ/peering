@@ -49,6 +49,7 @@ import pl.dmq.peering.wire.ReportDeviceOrientation
 import pl.dmq.peering.feature.remote.caret.LocalCaretResume
 import pl.dmq.peering.session.screen.pointer.PointerDriver
 import pl.dmq.peering.session.screen.pointer.StickPolicy
+import pl.dmq.peering.session.screen.panel.TrackpadDue
 import pl.dmq.peering.wire.SetCaptureSource
 import pl.dmq.peering.wire.spaces
 
@@ -69,9 +70,11 @@ fun RemoteRoute(model: RemoteModel) {
     canvas.onSwiped = { swipe -> swipe.commands(spaceDisplay, state.sourcesFeatures.desktops).forEach(model.commands::send) }
     val canvasState by canvas.state.collectAsState()
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val stickShown = StickPolicy.shows(state.showsMosaic, landscape, trackpadOpen = false)
+    val trackpadOpen = screen.openPanel == SessionPanel.TRACKPAD
+    val stickShown = StickPolicy.shows(state.showsMosaic, landscape, trackpadOpen)
     canvas.sideways = { landscape }
-    canvas.stickAllowed = { StickPolicy.shows(state.showsMosaic, landscape, trackpadOpen = false) }
+    canvas.stickAllowed = { StickPolicy.shows(state.showsMosaic, landscape, screen.openPanel == SessionPanel.TRACKPAD) }
+    TrackpadEffects(screen, landscape, state)
     val latches by keyboard.latches.collectAsState()
     var lastHostName by rememberSaveable { mutableStateOf<String?>(null) }
     state.hostName?.let { lastHostName = it }
@@ -81,7 +84,7 @@ fun RemoteRoute(model: RemoteModel) {
     val typingArea = remember { TypingArea() }
     canvas.onPictureTap = {
         if (pill.expanded) pill.collapse()
-        val closes = screen.openPanel != null
+        val closes = screen.openPanel != null && screen.openPanel != SessionPanel.TRACKPAD
         if (closes) screen.closePanel()
         closes
     }
@@ -92,8 +95,8 @@ fun RemoteRoute(model: RemoteModel) {
     RemoteBackHandler(screen)
     val pictureView = remember { PictureViewHolder() }
     val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
-    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model))
-    val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.quality, customMacros, overlay)
+    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model), model.hostId)
+    val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.driver, canvas, customMacros, overlay)
 
     CompositionLocalProvider(
         LocalBorderless provides true,
@@ -126,7 +129,6 @@ private class SessionPresenters(
     val canvas: RemoteCanvasPresenter,
     val keyboard: KeyboardPresenter,
     val sources: SourcesPresenter,
-    val quality: QualitySheetPresenter,
     val actions: RemoteActions,
     val follower: TextFieldFollower,
     val dockApps: DockApps,
@@ -152,7 +154,6 @@ private fun rememberSessionPresenters(
             canvas = RemoteCanvasPresenter(driver),
             keyboard = keyboard,
             sources = SourcesPresenter(input, launcher),
-            quality = QualitySheetPresenter(model.quality, scope, onNeedsUpgrade = model::onRelayUpgradeRequested),
             actions = RemoteActions(model, input, screen, keyboard),
             follower = TextFieldFollower(),
             dockApps = DockApps(input, launcher, model.applicationUsage) { stateNow.value },
@@ -160,6 +161,22 @@ private fun rememberSessionPresenters(
     }
     DisposableEffect(presenters) { onDispose { presenters.driver.releaseAll() } }
     return presenters
+}
+
+/** Upright the trackpad is up whenever nothing else is, and a turn to landscape puts any panel away. */
+@Composable
+private fun TrackpadEffects(screen: SessionScreenState, landscape: Boolean, state: RemoteUiState) {
+    LaunchedEffect(landscape) { if (landscape) screen.closePanel() }
+    val due = TrackpadDue.isDue(
+        landscape = landscape,
+        dismissed = screen.trackpadDismissed,
+        panelOpen = screen.openPanel != null,
+        keyboardShown = screen.keyboardShown,
+        mosaic = state.showsMosaic,
+        immersive = screen.immersive,
+        ready = state.hostName != null,
+    )
+    LaunchedEffect(due) { if (due) screen.showPanel(SessionPanel.TRACKPAD) }
 }
 
 private fun sessionOverlay(state: RemoteUiState, hostName: String?): SessionOverlayState =
@@ -188,7 +205,7 @@ private fun SessionEffects(state: RemoteUiState, prefs: DevicePrefs, screen: Ses
             editable = focus.isEditable,
             enabled = prefs.opensKeyboardForTextFields,
             mosaic = state.showsMosaic,
-            panelOpen = screen.openPanel != null,
+            panelOpen = screen.openPanel != null && screen.openPanel != SessionPanel.TRACKPAD,
             keyboardShown = screen.keyboardShown,
         )
         when (move) {
@@ -244,7 +261,8 @@ private fun rememberStatusPill(model: RemoteModel, scope: CoroutineScope, ready:
 private fun RemoteBackHandler(screen: SessionScreenState) {
     BackHandler {
         when (screen.backStep()) {
-            BackStep.CLOSE_PANEL -> screen.closePanel()
+            // Put away with its button's effect, or it would come straight back.
+            BackStep.CLOSE_PANEL -> if (screen.openPanel == SessionPanel.TRACKPAD) screen.togglePanel(SessionPanel.TRACKPAD) else screen.closePanel()
             BackStep.HIDE_KEYBOARD -> screen.hideKeyboard()
             BackStep.ASK_TO_LEAVE -> screen.leaveAsked = true
         }

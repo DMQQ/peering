@@ -1,7 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 import kotlinx.coroutines.flow.StateFlow
-import pl.dmq.peering.feature.remote.dock.ApplicationUsage
+import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.settings.DevicePreferences
 import pl.dmq.peering.session.screen.VideoCounters
 import pl.dmq.peering.wire.HostSettings

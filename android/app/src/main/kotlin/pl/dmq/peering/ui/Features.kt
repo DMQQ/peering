@@ -74,7 +74,6 @@ import pl.dmq.peering.session.relay.PresenceWatch
 import pl.dmq.peering.session.relay.ReferralClient
 import pl.dmq.peering.feature.settings.InvitePresenter
 import pl.dmq.peering.ui.wiring.RelayInviteService
-import pl.dmq.peering.feature.remote.DockNudgeMemory
 
 /** The adapters the screens share, built once for the process. [install] points the tab slots at the real screens. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -101,7 +100,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val macros = PreferencesMacroStore(preferences)
     val dockLayouts = DockLayoutStore(PreferencesKeyValueStore(preferences, writes))
     val sessionModes = SessionModeMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_session_mode", Context.MODE_PRIVATE), writes))
-    val dockNudge = DockNudgeMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_dock_hint", Context.MODE_PRIVATE), writes))
     val applicationFavourites: KeyValueStore =
         PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_application_favourites", Context.MODE_PRIVATE), writes)
     val deviceId: String = graph.sessions.identity.clientId

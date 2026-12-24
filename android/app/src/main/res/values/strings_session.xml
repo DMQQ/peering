@@ -46,4 +46,18 @@
     <string name="session_right_click">Right click</string>
     <string name="session_dragging">Dragging</string>
     <string name="session_scroll_computer">Scroll the computer</string>
+    <string name="dock_trackpad">Trackpad</string>
+    <string name="dock_return">Return</string>
+    <string name="dock_close_panel">Close panel</string>
+    <string name="dock_bring_up">Bring up</string>
+    <string name="dock_no_windows">No open windows</string>
+    <string name="dock_close_all_windows">Close all windows</string>
+    <string name="dock_quit_app">Quit app</string>
+    <string name="dock_quit_title">Quit %1$s?</string>
+    <string name="dock_close_all_title">Close every window of %1$s?</string>
+    <string name="dock_close">Close</string>
+    <string name="dock_quit">Quit</string>
+    <string name="dock_save_first_mac">The Mac may ask you to save open documents first.</string>
+    <string name="dock_save_first">The app may ask you to save open documents first.</string>
+    <string name="dock_app_windows">Windows</string>
 </resources>

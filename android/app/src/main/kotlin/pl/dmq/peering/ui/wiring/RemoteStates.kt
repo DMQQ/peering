@@ -43,6 +43,7 @@ internal fun remoteUiState(
             desktops = ready?.capabilities?.contains(HostCapability.MacControls) == true,
             quitsApplications = ready?.capabilities?.contains(HostCapability.QuitsApplications) == true,
             virtualDisplays = ready?.capabilities?.contains(HostCapability.ManagesVirtualDisplays) == true,
+            raisesApplications = ready?.capabilities?.contains(HostCapability.RaisesApplications) == true,
         ),
         screenControls = ready?.capabilities?.contains(HostCapability.ScreenControls) == true,
         mosaic = mosaic,

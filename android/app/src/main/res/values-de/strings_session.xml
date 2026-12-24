@@ -46,4 +46,18 @@
     <string name="session_right_click">Rechtsklick</string>
     <string name="session_dragging">Ziehen</string>
     <string name="session_scroll_computer">Computer scrollen</string>
+    <string name="dock_trackpad">Trackpad</string>
+    <string name="dock_return">Eingabe</string>
+    <string name="dock_close_panel">Bereich schließen</string>
+    <string name="dock_bring_up">Nach vorne holen</string>
+    <string name="dock_no_windows">Keine offenen Fenster</string>
+    <string name="dock_close_all_windows">Alle Fenster schließen</string>
+    <string name="dock_quit_app">App beenden</string>
+    <string name="dock_quit_title">%1$s beenden?</string>
+    <string name="dock_close_all_title">Alle Fenster von %1$s schließen?</string>
+    <string name="dock_close">Schließen</string>
+    <string name="dock_quit">Beenden</string>
+    <string name="dock_save_first_mac">Der Mac fragt möglicherweise zuerst, ob offene Dokumente gesichert werden sollen.</string>
+    <string name="dock_save_first">Die App fragt eventuell zuerst, ob offene Dokumente gesichert werden sollen.</string>
+    <string name="dock_app_windows">Fenster</string>
 </resources>

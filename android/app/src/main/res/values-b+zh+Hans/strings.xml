@@ -287,7 +287,6 @@
     <string name="hub_quality_description">画面清晰度与数据用量</string>
     <string name="hub_disconnect_description">结束会话并返回“连接”</string>
     <string name="choice_selected">已选择</string>
-    <string name="overlay_latency">%1$d 毫秒</string>
     <string name="overlay_path_lan">局域网</string>
     <string name="overlay_path_relay">中继</string>
     <string name="overlay_path_direct">直连</string>
@@ -436,8 +435,6 @@
     <string name="quality_medium_description">适合大多数连接的平衡之选</string>
     <string name="quality_high_description">画面最清晰，需要高速连接</string>
     <string name="quality_explanation">“自动”会随连接状况调整码率：帧到达延迟或丢失时调低，连续顺畅一段时间后再调高。固定档位则保持其码率不变。</string>
-    <string name="quality_relay_cap">在中继连接上，除非这台手机拥有不限时的中继，否则画面保持在 8 Mbps。</string>
-    <string name="quality_save_failed">无法在这台手机上存储该选择。</string>
     <string name="paywall_offer_monthly">每月</string>
     <string name="paywall_offer_monthly_detail">不限时的中继，每月续订</string>
     <string name="paywall_unavailable_not_supported">这台手机无法使用 Google Play 结算，因此无法在此购买中继时间。</string>
@@ -530,8 +527,6 @@
     <string name="first_enter_address">输入地址</string>
     <string name="first_later">稍后再做</string>
     <string name="settings_computer_sound">电脑的声音</string>
-    <string name="panel_sound_on_note">电脑播放的任何声音都会从这台手机发出，包括它对你所发内容作出的提示音。音量键用于调节音量。</string>
-    <string name="panel_sound_off_note">电脑的声音仍会发送过来，但会在此被丢弃而不播放。</string>
 
     <string name="bg_channel_session">活动会话</string>
     <string name="bg_channel_session_description">Peering 与你的电脑保持连接时显示。</string>

@@ -14,17 +14,13 @@ object ChromeMetrics {
     val quickKeySize = 60.dp
     val backKeySize = 46.dp
     val railPadding = 4.dp
-    val dockToggleWidth = 52.dp
-    val dockSlotHeight = 56.dp
-    val dockSlotMinWidth = 52.dp
-    val dockToggleHeight = 62.dp
+    val dockHeight = 70.dp
     val circleButton = 48.dp
     val pillHeight = 56.dp
     val joystickRadius = 50.dp
     val panelMaxWidth = 520.dp
     val panelMaxWidthWide = 720.dp
-    const val DOCK_WIDTH_FRACTION = 0.9f
-    val dockMaxWidth = 640.dp
+    const val DOCK_WIDTH_FRACTION = 0.96f
     val pillCollapsedRadius = 30.dp
     val pillExpandedRadius = 26.dp
 }

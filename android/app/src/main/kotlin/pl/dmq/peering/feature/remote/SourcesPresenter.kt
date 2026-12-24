@@ -177,6 +177,8 @@ data class SourcesFeatures(
     val quitsApplications: Boolean = false,
     /** Whether the computer adds, removes and renames virtual displays; one that does not say so is offered none of it. */
     val virtualDisplays: Boolean = false,
+    /** Whether the computer brings an app forward without casting it. */
+    val raisesApplications: Boolean = false,
 )
 
 enum class TileAction { CLOSE, MINIMISE, ZOOM, REMOVE, RENAME }

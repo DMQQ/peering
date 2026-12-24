@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.feature.remote.caret.FollowCursorButton
 import pl.dmq.peering.feature.remote.caret.reportsTypingKeyboardBar
+import pl.dmq.peering.session.screen.dock.DockButton
 
 /**
  * The landscape arrangement: a rail down each side, the status bar between them, and the panel over the middle.
@@ -33,18 +34,18 @@ internal fun LandscapeChrome(
             verticalAlignment = Alignment.Top,
         ) {
             ControlRail(Modifier.heightIn(max = railHeight)) {
-                listOf(DockControl.KEYS, DockControl.SHORTCUTS, DockControl.CLIPBOARD, DockControl.SOURCES, DockControl.SETTINGS)
+                listOf(DockButton.KEYS, DockButton.SHORTCUTS, DockButton.CLIPBOARD, DockButton.SOURCES)
                     .forEach { DockControlButton(it, state, handlers) }
             }
             ControlRail(Modifier.heightIn(max = railHeight)) {
                 QuickActions.defaults.forEach { action -> ChordRailButton(action.chord, action.label, { handlers.onChord(action) }) }
-                listOf(DockControl.ESCAPE, DockControl.TAB, DockControl.UP, DockControl.DOWN, DockControl.LEFT, DockControl.RIGHT, DockControl.DELETE)
+                listOf(DockButton.ESCAPE, DockButton.TAB, DockButton.UP, DockButton.DOWN, DockButton.LEFT, DockButton.RIGHT, DockButton.DELETE)
                     .forEach { DockControlButton(it, state, handlers) }
             }
         }
-        val panelHeight = (maxHeight - STATUS_BAR - ChromeMetrics.edgeInset * 2).coerceAtLeast(MIN_RAIL)
+        val panelHeight = (maxHeight - PANEL_HEADROOM).coerceAtLeast(MIN_RAIL)
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = if (state.keyboardShown) 0.dp else ChromeMetrics.bottomInset)) {
-            FloatingPanel(state.openPanel, panelHeight, Modifier, panel)
+            FloatingPanel(state.openPanel, panelHeight, onClose = handlers.onClosePanel, content = panel)
             if (state.keyboardShown) {
                 FollowCursorButton(Modifier.align(Alignment.End))
                 KeyboardBar(handlers.keyboardKeys, Modifier.padding(horizontal = ChromeMetrics.edgeInset).reportsTypingKeyboardBar(), landscape = true)
@@ -54,4 +55,4 @@ internal fun LandscapeChrome(
 }
 
 private val MIN_RAIL: Dp = 140.dp
-private val STATUS_BAR: Dp = 44.dp
+private val PANEL_HEADROOM: Dp = 60.dp

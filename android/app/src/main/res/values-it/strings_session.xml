@@ -46,4 +46,18 @@
     <string name="session_right_click">Clic destro</string>
     <string name="session_dragging">Trascinamento</string>
     <string name="session_scroll_computer">Scorri il computer</string>
+    <string name="dock_trackpad">Trackpad</string>
+    <string name="dock_return">Invio</string>
+    <string name="dock_close_panel">Chiudi pannello</string>
+    <string name="dock_bring_up">Porta in primo piano</string>
+    <string name="dock_no_windows">Nessuna finestra aperta</string>
+    <string name="dock_close_all_windows">Chiudi tutte le finestre</string>
+    <string name="dock_quit_app">Esci dall\'app</string>
+    <string name="dock_quit_title">Uscire da %1$s?</string>
+    <string name="dock_close_all_title">Chiudere tutte le finestre di %1$s?</string>
+    <string name="dock_close">Chiudi</string>
+    <string name="dock_quit">Esci</string>
+    <string name="dock_save_first_mac">Il Mac potrebbe prima chiederti di salvare i documenti aperti.</string>
+    <string name="dock_save_first">L\'app potrebbe chiederti prima di salvare i documenti aperti.</string>
+    <string name="dock_app_windows">Finestre</string>
 </resources>

@@ -46,4 +46,18 @@
     <string name="session_right_click">Правый клик</string>
     <string name="session_dragging">Перетаскивание</string>
     <string name="session_scroll_computer">Прокрутить компьютер</string>
+    <string name="dock_trackpad">Трекпад</string>
+    <string name="dock_return">Ввод</string>
+    <string name="dock_close_panel">Закрыть панель</string>
+    <string name="dock_bring_up">На передний план</string>
+    <string name="dock_no_windows">Нет открытых окон</string>
+    <string name="dock_close_all_windows">Закрыть все окна</string>
+    <string name="dock_quit_app">Завершить приложение</string>
+    <string name="dock_quit_title">Завершить %1$s?</string>
+    <string name="dock_close_all_title">Закрыть все окна %1$s?</string>
+    <string name="dock_close">Закрыть</string>
+    <string name="dock_quit">Завершить</string>
+    <string name="dock_save_first_mac">Mac может сначала предложить сохранить открытые документы.</string>
+    <string name="dock_save_first">Приложение может сначала предложить сохранить открытые документы.</string>
+    <string name="dock_app_windows">Окна</string>
 </resources>

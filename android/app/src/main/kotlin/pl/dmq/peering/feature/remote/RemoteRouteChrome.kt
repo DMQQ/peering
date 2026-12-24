@@ -19,6 +19,7 @@ internal fun chromeState(
     canvas: CanvasUiState,
     filesAvailable: Boolean,
     readings: SessionReadings,
+    hostId: String?,
 ): ChromeState = ChromeState(
     shown = ChromePolicy.shown(screen.immersive, state.pictureState, state.reconnecting),
     immersive = screen.immersive,
@@ -47,7 +48,9 @@ internal fun chromeState(
     profile = ApplicationProfiles.forBundle(state.sourceBundleId),
     stickShown = canvas.stick != null,
     mosaic = state.showsMosaic,
-    macChords = state.sourcesFeatures.desktops,
+    macHost = !state.windowsHost,
+    oneWindow = !state.showsMosaic && isOneWindow(state),
+    hostId = hostId,
     filesAvailable = filesAvailable,
 )
 
@@ -88,6 +91,7 @@ internal fun chromeHandlers(
     onReveal = screen::leaveImmersive,
     onRetry = model::onRetryPicture,
     onPanel = screen::togglePanel,
+    onClosePanel = screen::closePanel,
     onKeyboard = {
         follower.keyboardToggledByHand()
         screen.toggleKeyboard()
@@ -110,5 +114,10 @@ internal fun chromeHandlers(
         onDictated = keyboard::onDictated,
     ),
 )
+
+private fun isOneWindow(state: RemoteUiState): Boolean {
+    val chosen = state.chosenSource ?: return false
+    return state.catalog?.displays.orEmpty().none { it.source == chosen }
+}
 
 private const val ZOOMED_PERCENT = 101

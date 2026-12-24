@@ -31,15 +31,15 @@ class SessionScreenStateTest {
 
     @Test
     fun theSamePanelToggledTwiceCloses() {
-        state.togglePanel(SessionPanel.SETTINGS)
-        state.togglePanel(SessionPanel.SETTINGS)
+        state.togglePanel(SessionPanel.FILES)
+        state.togglePanel(SessionPanel.FILES)
 
         assertNull(state.openPanel)
     }
 
     @Test
     fun anotherPanelReplacesTheOpenOne() {
-        state.togglePanel(SessionPanel.SETTINGS)
+        state.togglePanel(SessionPanel.FILES)
         state.togglePanel(SessionPanel.SOURCES)
 
         assertEquals(SessionPanel.SOURCES, state.openPanel)
