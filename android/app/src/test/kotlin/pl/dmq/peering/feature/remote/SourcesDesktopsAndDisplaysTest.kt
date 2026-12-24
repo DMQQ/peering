@@ -21,7 +21,7 @@ import pl.dmq.peering.wire.WindowAction
 class SourcesDesktopsAndDisplaysTest {
     private val sink = RecordingCommandSink()
     private val presenter = SourcesPresenter(sink)
-    private val mac = SourcesFeatures(windowControls = true, desktops = true)
+    private val mac = SourcesFeatures(windowControls = true, desktops = true, virtualDisplays = true)
 
     @Test
     fun `switching to a desktop sends the display and its position`() {
@@ -80,6 +80,13 @@ class SourcesDesktopsAndDisplaysTest {
 
         assertEquals(listOf(TileAction.CLOSE, TileAction.MINIMISE, TileAction.ZOOM), presenter.actionsFor(window, mac))
         assertEquals(emptyList<TileAction>(), presenter.actionsFor(window, SourcesFeatures()))
+    }
+
+    @Test
+    fun `a host that does not manage virtual displays offers nothing on one`() {
+        val added = descriptor(CaptureSource.Display(5), managed = true)
+
+        assertEquals(emptyList<TileAction>(), presenter.actionsFor(added, mac.copy(virtualDisplays = false)))
     }
 
     @Test

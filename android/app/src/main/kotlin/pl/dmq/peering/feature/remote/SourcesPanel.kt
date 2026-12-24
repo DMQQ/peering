@@ -131,7 +131,7 @@ private fun LazyListScope.sourceLists(
             onPicked()
         }
     }
-    val showsVirtual = building == null
+    val showsVirtual = building == null && features.virtualDisplays
     if (showsVirtual) {
         item(key = "virtual") {
             VirtualDisplaysSection(catalog.displays.filter { it.isManagedVirtualDisplay }, marking, features, presenter, pick)

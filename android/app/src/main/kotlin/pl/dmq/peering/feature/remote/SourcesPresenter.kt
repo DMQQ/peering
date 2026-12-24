@@ -136,7 +136,7 @@ class SourcesPresenter(private val sink: CommandSink, private val launcher: Appl
     fun actionsFor(descriptor: CaptureSourceDescriptor, features: SourcesFeatures): List<TileAction> = when (descriptor.source) {
         is CaptureSource.Window -> if (features.windowControls) listOf(TileAction.CLOSE, TileAction.MINIMISE, TileAction.ZOOM) else emptyList()
         is CaptureSource.Display ->
-            if (descriptor.isManagedVirtualDisplay) listOf(TileAction.REMOVE, TileAction.RENAME) else emptyList()
+            if (features.virtualDisplays && descriptor.isManagedVirtualDisplay) listOf(TileAction.REMOVE, TileAction.RENAME) else emptyList()
         else -> emptyList()
     }
 
@@ -181,6 +181,8 @@ data class SourcesFeatures(
     val desktops: Boolean = false,
     /** Whether the computer reads the command that force-quits an app, which the dock's menu offers only then. */
     val quitsApplications: Boolean = false,
+    /** Whether the computer adds, removes and renames virtual displays; one that does not say so is offered none of it. */
+    val virtualDisplays: Boolean = false,
 )
 
 enum class TileAction { CLOSE, MINIMISE, ZOOM, REMOVE, RENAME }
