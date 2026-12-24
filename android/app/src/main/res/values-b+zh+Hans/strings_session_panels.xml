@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_show">显示</string>
+    <string name="clipboard_foreign_text">来自其他 App 的文本。</string>
+    <string name="clipboard_text_too_long">文本太长，无法发送（%1$s，上限 %2$s）</string>
+    <string name="clipboard_checking">正在检查…</string>
+    <string name="sources_mosaic_desktop_note">选择桌面会将那台电脑的屏幕切换到该桌面。一块屏幕在排列中只出现一次，因此选择它的另一个桌面会移动那个图块，而不是新增一个。</string>
+    <string name="sources_display">显示器</string>
+    <string name="sources_add_virtual_display">添加虚拟显示器</string>
+</resources>

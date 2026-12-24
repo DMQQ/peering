@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 import pl.dmq.peering.R
 import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.clipboard.ClipboardEntry
+import pl.dmq.peering.session.clipboard.ClipboardTextLimit
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.PeeringAlert
 import pl.dmq.peering.ui.kit.PeeringMenu
@@ -53,7 +54,12 @@ import pl.dmq.peering.ui.theme.peeringShapes
  * deleting it. Clear asks first, since the list is the only copy.
  */
 @Composable
-internal fun ClipboardHistoryList(actions: ClipboardActions, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ClipboardHistoryList(
+    actions: ClipboardActions,
+    onSent: (ClipboardContent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val manager = remember(context) { context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager }
@@ -67,14 +73,17 @@ internal fun ClipboardHistoryList(actions: ClipboardActions, onBack: () -> Unit,
                 HistoryEntryRow(
                     entry = entry,
                     copied = justCopied == entry.id,
-                    canSend = actions.ready,
+                    canSend = actions.ready && entry.content.fits(),
                     onCopy = {
                         scope.launch {
                             manager.copyContent(context, context.getString(R.string.clipboard_history), entry.content)
                             justCopied = entry.id
                         }
                     },
-                    onSend = { actions.sendEntry(entry.content) },
+                    onSend = {
+                        actions.sendEntry(entry.content)
+                        onSent(entry.content)
+                    },
                     onDelete = { actions.onRemoveEntry(entry.id) },
                 )
             }
@@ -97,6 +106,8 @@ private fun ClipboardActions.sendEntry(content: ClipboardContent) {
         is ClipboardContent.Image -> onSendImage(content.png, false)
     }
 }
+
+private fun ClipboardContent.fits(): Boolean = this !is ClipboardContent.Text || ClipboardTextLimit.oversizeBytes(text) == null
 
 @Composable
 private fun HistoryHeader(onBack: () -> Unit, hasEntries: Boolean, onClear: () -> Unit) {

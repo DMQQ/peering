@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">가상 디스플레이</string>
     <string name="sources_add_display">디스플레이 추가</string>
-    <string name="sources_virtual_empty">가상 디스플레이가 없습니다. 하나 추가하면 컴퓨터에 이 휴대전화 모양의 전용 화면이 생깁니다.</string>
     <string name="sources_desktop">데스크탑 %d</string>
     <string name="sources_desktop_here">데스크탑 %d · 여기</string>
     <string name="sources_action_close">윈도우 닫기</string>

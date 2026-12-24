@@ -17,7 +17,6 @@ import pl.dmq.peering.wire.RenameVirtualDisplay
 import pl.dmq.peering.wire.SwitchToSpace
 import pl.dmq.peering.wire.WindowAction
 import pl.dmq.peering.wire.MosaicLayout
-import pl.dmq.peering.wire.OpenNewWindow
 import pl.dmq.peering.wire.PixelSize
 import pl.dmq.peering.wire.SetCaptureSource
 import pl.dmq.peering.wire.WatchSourceThumbnails
@@ -81,11 +80,6 @@ class SourcesPresenter(private val sink: CommandSink, private val launcher: Appl
         sink.send(SetCaptureSource(CaptureSource.Mosaic(layout)))
     }
 
-    /** Opens a new window in the application on the computer, which then appears among its windows. */
-    fun openNewWindow(bundleIdentifier: String) {
-        sink.send(OpenNewWindow(bundleIdentifier))
-    }
-
     /**
      * Opens an application the computer has installed and is not running. Asked again while it is still opening, nothing is
      * sent: [shownApplication] is the app whose picture has arrived, which is what ends the wait.
@@ -116,8 +110,8 @@ class SourcesPresenter(private val sink: CommandSink, private val launcher: Appl
     }
 
     /** One fixed shape, a real phone panel in landscape: a virtual display is worked at like a monitor. */
-    fun addVirtualDisplay() {
-        sink.send(AddVirtualDisplay(name = "", width = VIRTUAL_DISPLAY_WIDTH, height = VIRTUAL_DISPLAY_HEIGHT, startLandscape = true))
+    fun addVirtualDisplay(startLandscape: Boolean) {
+        sink.send(AddVirtualDisplay("", VIRTUAL_DISPLAY_WIDTH, VIRTUAL_DISPLAY_HEIGHT, startLandscape))
     }
 
     fun removeVirtualDisplay(displayId: Long) {

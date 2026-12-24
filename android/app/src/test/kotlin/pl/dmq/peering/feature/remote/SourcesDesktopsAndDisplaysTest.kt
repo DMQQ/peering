@@ -49,21 +49,20 @@ class SourcesDesktopsAndDisplaysTest {
     }
 
     @Test
-    fun `a screen is named with two screens, or when a full screen app hides its desktop and it is shown`() {
+    fun `only the shown screen with no current desktop is named on its own`() {
         val onDesktop = SpaceDisplay(1, 2, current = 1, previews = emptyList())
         val fullScreen = SpaceDisplay(1, 2, current = null, previews = emptyList())
 
-        assertTrue(namesScreen(2, showing = false, display = onDesktop))
-        assertFalse(namesScreen(1, showing = true, display = onDesktop))
-        assertTrue(namesScreen(1, showing = true, display = fullScreen))
-        assertFalse(namesScreen(1, showing = false, display = fullScreen))
+        assertTrue(needsScreenChip(showing = true, display = fullScreen))
+        assertFalse(needsScreenChip(showing = false, display = fullScreen))
+        assertFalse(needsScreenChip(showing = true, display = onDesktop))
     }
 
     @Test
-    fun `adding a display asks for the phone shaped landscape display with no name`() {
-        presenter.addVirtualDisplay()
+    fun `adding a display asks for the phone shaped display with no name, turned as the phone is held`() {
+        presenter.addVirtualDisplay(startLandscape = false)
 
-        assertEquals(listOf<RemoteCommand>(AddVirtualDisplay("", 1290, 2796, true)), sink.sent)
+        assertEquals(listOf<RemoteCommand>(AddVirtualDisplay("", 1290, 2796, false)), sink.sent)
     }
 
     @Test
