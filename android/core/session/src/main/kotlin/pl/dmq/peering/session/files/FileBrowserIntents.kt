@@ -23,11 +23,11 @@ internal object FileBrowserIntents {
     }
 
     fun preview(browserID: String, state: FileBrowserState, path: String): FileBrowserStep = FileBrowserStep(
-        state.copy(preview = FilePreview(path)),
+        state.copy(preview = FilePreview(path), save = state.save?.takeIf { it.path == path }),
         listOf(TerminalRequest.ReadFile(browserID, path)),
     )
 
-    fun closePreview(state: FileBrowserState): FileBrowserStep = FileBrowserStep(state.copy(preview = null))
+    fun closePreview(state: FileBrowserState): FileBrowserStep = FileBrowserStep(state.copy(preview = null, save = null))
 
     /** A folder is zipped on the Mac first; the zip is then read like a file. Starting replaces any running download. */
     fun download(browserID: String, state: FileBrowserState, path: String, isFolder: Boolean): FileBrowserStep {

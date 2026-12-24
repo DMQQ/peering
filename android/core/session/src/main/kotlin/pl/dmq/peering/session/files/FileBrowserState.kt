@@ -12,6 +12,8 @@ data class FileBrowserState(
     val transfer: FileTransfer = FileTransfer.Idle,
     val changes: FileChanges = FileChanges(),
     val upload: FileUpload = FileUpload.Idle,
+    val folderUpload: FolderUploadProgress? = null,
+    val save: FileSave? = null,
     /** The last search asked for, or null before one. */
     val search: FileSearch? = null,
 )

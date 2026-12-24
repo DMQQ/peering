@@ -23,13 +23,13 @@ import java.util.UUID
  * [writeDownloadRange] in the order the plan accepts them, so the caller owns the file and its cleanup on failure.
  */
 class FileBrowser(
-    private val browserID: String = UUID.randomUUID().toString().uppercase(),
-    private val send: (TerminalRequest) -> Unit,
+    internal val browserID: String = UUID.randomUUID().toString().uppercase(),
+    internal val send: (TerminalRequest) -> Unit,
     private val writeDownloadRange: (offset: Long, bytes: ByteArray) -> Unit,
     private val downloadBacklog: () -> Int = { 0 },
     private val uploadTimeout: (totalBytes: Long) -> Duration = TransferLimits::uploadTimeout,
 ) {
-    private val mutableState = MutableStateFlow(FileBrowserState())
+    internal val mutableState = MutableStateFlow(FileBrowserState())
     private val heldReads = ArrayDeque<TerminalRequest>()
 
     val state: StateFlow<FileBrowserState> = mutableState.asStateFlow()
@@ -190,6 +190,7 @@ class FileBrowser(
 
     fun cancelUpload() {
         if (mutableState.value.upload is FileUpload.Running) setUpload(FileUpload.Idle)
+        mutableState.update { it.copy(folderUpload = null) }
     }
 
     fun onEvent(event: TerminalEvent) {
@@ -216,7 +217,7 @@ class FileBrowser(
         }
     }
 
-    private fun commit(step: FileBrowserStep) {
+    internal fun commit(step: FileBrowserStep) {
         mutableState.value = step.state
         if (step.state.transfer !is FileTransfer.Running) heldReads.clear()
         step.piece?.let { writeDownloadRange(it.offset, it.bytes) }
