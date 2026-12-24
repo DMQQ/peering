@@ -19,7 +19,6 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
         private set
     var immersive by mutableStateOf(false)
         private set
-    var darkened by mutableStateOf(false)
     var searchShown by mutableStateOf(false)
         private set
 
@@ -89,13 +88,12 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
             val panel = (saved.getOrNull(0) as? String)?.let { name -> SessionPanel.entries.firstOrNull { it.name == name } }
             return SessionScreenState(openPanel = panel, keyboardShown = saved.getOrNull(1) as? Boolean ?: false).also {
                 it.immersive = saved.getOrNull(2) as? Boolean ?: false
-                it.darkened = saved.getOrNull(3) as? Boolean ?: false
-                it.trackpadDismissed = saved.getOrNull(4) as? Boolean ?: false
+                it.trackpadDismissed = saved.getOrNull(3) as? Boolean ?: false
             }
         }
 
         val Saver: Saver<SessionScreenState, Any> = listSaver(
-            save = { listOf(it.openPanel?.name, it.keyboardShown, it.immersive, it.darkened, it.trackpadDismissed) },
+            save = { listOf(it.openPanel?.name, it.keyboardShown, it.immersive, it.trackpadDismissed) },
             restore = ::restored,
         )
     }

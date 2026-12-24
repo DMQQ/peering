@@ -160,6 +160,7 @@ private fun rememberRemoteModel(
         ControllerRemoteModel(
             controller = active.controller,
             hostId = active.target.hostId,
+            privacyMode = active.privacy,
             picture = picture,
             scope = scope,
             quality = ControllerQualityPort(active.controller, settings, scope),

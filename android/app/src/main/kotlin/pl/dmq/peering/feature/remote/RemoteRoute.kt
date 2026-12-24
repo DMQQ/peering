@@ -98,7 +98,7 @@ fun RemoteRoute(model: RemoteModel) {
     RemoteBackHandler(screen)
     val pictureView = remember { PictureViewHolder() }
     val handlers = chromeHandlers(model, screen, pill, actions, canvas, keyboard, latches, presenters.follower, rememberVoiceDictation(), shareScreenshot(pictureView, scope))
-    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model), model.hostId)
+    val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model), model.hostId, model.privacyMode.value)
     val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.driver, canvas, customMacros, overlay)
 
     val hints = LocalScreenHints.current

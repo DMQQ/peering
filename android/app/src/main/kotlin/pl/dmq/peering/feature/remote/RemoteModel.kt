@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.remote
 
+import androidx.compose.runtime.MutableState
 import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.settings.DevicePreferences
@@ -18,6 +19,9 @@ interface RemoteModel {
 
     /** The picture quality the Settings panel reads and changes. */
     val quality: QualityPort
+
+    /** Whether the computer's displays are dimmed. It lives with the session, which the Settings tab also changes it through. */
+    val privacyMode: MutableState<Boolean>
 
     /** Whether this session has already opened its status pill by itself. */
     val statusPillMemory: StatusPillMemory

@@ -37,7 +37,8 @@ internal class ActiveSession(
     }
 
     /** Whether the computer's displays are dimmed; the computer undoes it on disconnect, as this object does. */
-    var privacyMode by mutableStateOf(false)
+    val privacy = mutableStateOf(false)
+    var privacyMode by privacy
 
     fun close() {
         controller.disconnect()

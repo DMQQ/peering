@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.remote
 
 import android.view.Surface
+import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import pl.dmq.peering.session.clipboard.ClipboardEntry
 import pl.dmq.peering.session.clipboard.ClipboardPush
@@ -29,6 +30,7 @@ class RemoteActionsTest {
 
     private val model = object : RemoteModel {
         override val statusPillMemory = StatusPillMemory()
+        override val privacyMode = mutableStateOf(false)
         override val state: StateFlow<RemoteUiState> = MutableStateFlow(RemoteUiState.INITIAL)
         override val commands: CommandSink = sink
         override val surface = object : SurfaceListener {
@@ -75,6 +77,14 @@ class RemoteActionsTest {
         actions.toggleDark()
 
         assertEquals(listOf<RemoteCommand>(LockScreen, SetPrivacyMode(true), SetPrivacyMode(false)), sink.sent)
+    }
+
+    @Test
+    fun aReopenedScreenBringsBackDisplaysTheLastOneDarkened() = runTest(UnconfinedTestDispatcher()) {
+        actions().toggleDark()
+        actions().toggleDark()
+
+        assertEquals(listOf<RemoteCommand>(SetPrivacyMode(true), SetPrivacyMode(false)), sink.sent)
     }
 
     @Test

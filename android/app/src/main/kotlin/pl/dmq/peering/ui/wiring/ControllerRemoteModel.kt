@@ -1,6 +1,7 @@
 package pl.dmq.peering.ui.wiring
 
 import android.view.Surface
+import androidx.compose.runtime.MutableState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -38,6 +39,7 @@ import pl.dmq.peering.wire.HostSettings
 internal class ControllerRemoteModel(
     private val controller: SessionController,
     override val hostId: String?,
+    override val privacyMode: MutableState<Boolean>,
     private val picture: SurfacePicture,
     scope: CoroutineScope,
     override val quality: QualityPort,

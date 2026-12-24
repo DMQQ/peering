@@ -24,8 +24,9 @@ class RemoteActions(
     fun lock() = input.send(LockScreen)
 
     fun toggleDark() {
-        screen.darkened = !screen.darkened
-        input.send(SetPrivacyMode(screen.darkened))
+        val darkened = !model.privacyMode.value
+        model.privacyMode.value = darkened
+        input.send(SetPrivacyMode(darkened))
     }
 
     fun click(button: MouseButton) {

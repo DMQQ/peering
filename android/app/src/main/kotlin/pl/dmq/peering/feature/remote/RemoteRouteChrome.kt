@@ -20,6 +20,7 @@ internal fun chromeState(
     filesAvailable: Boolean,
     readings: SessionReadings,
     hostId: String?,
+    darkened: Boolean,
 ): ChromeState = ChromeState(
     shown = ChromePolicy.shown(screen.immersive, state.pictureState, state.reconnecting),
     immersive = screen.immersive,
@@ -28,7 +29,7 @@ internal fun chromeState(
         overlay = overlay,
         sourceTitle = state.sourceTitle,
         mosaicWindows = state.mosaic?.tiles?.size,
-        darkened = screen.darkened,
+        darkened = darkened,
         screenControls = state.screenControls,
         zoomPercent = (canvas.zoom * 100).roundToInt().takeIf { it > ZOOMED_PERCENT },
         terminalOffered = HubPresenter().offeredTabs(state.capabilities).isNotEmpty(),
