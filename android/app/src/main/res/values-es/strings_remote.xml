@@ -107,7 +107,6 @@
     <string name="mosaic_tile_window">Ventana</string>
     <string name="remote_quit_title">¿Salir de la app activa?</string>
     <string name="remote_quit_message">Puede que el ordenador te pida guardar antes los documentos abiertos.</string>
-    <string name="remote_quit_confirm">Enviar Cmd+Q</string>
     <string name="panel_keywords_session">sesión ordenador estado ruta directo vídeo conexión latencia bloqueo</string>
     <string name="panel_keywords_stream">transmisión pantalla app ventana fuente calidad tasa de bits automático manual códec hevc sonido audio volumen silencio</string>
     <string name="panel_keywords_panels">paneles cerrar tras seleccionar</string>

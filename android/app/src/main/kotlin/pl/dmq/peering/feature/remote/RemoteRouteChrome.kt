@@ -86,7 +86,6 @@ internal fun chromeHandlers(
     ),
     onPillTap = pill::onTap,
     onReveal = screen::leaveImmersive,
-    onRetry = model::onRetryPicture,
     onPanel = screen::togglePanel,
     onKeyboard = {
         follower.keyboardToggledByHand()

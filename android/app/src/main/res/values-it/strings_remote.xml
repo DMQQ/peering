@@ -107,7 +107,6 @@
     <string name="mosaic_tile_window">Finestra</string>
     <string name="remote_quit_title">Chiudere l\'app attiva?</string>
     <string name="remote_quit_message">Il computer potrebbe chiederti prima di salvare i documenti aperti.</string>
-    <string name="remote_quit_confirm">Invia Cmd+Q</string>
     <string name="panel_keywords_session">sessione computer stato percorso diretto video connessione latenza blocco</string>
     <string name="panel_keywords_stream">streaming display app finestra sorgente qualità bitrate automatico manuale codec hevc audio suono volume muto</string>
     <string name="panel_keywords_panels">pannelli chiudi dopo la selezione</string>

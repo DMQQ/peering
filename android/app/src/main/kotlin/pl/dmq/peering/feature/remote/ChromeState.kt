@@ -29,7 +29,6 @@ class ChromeHandlers(
     val status: StatusActions,
     val onPillTap: () -> Unit,
     val onReveal: () -> Unit,
-    val onRetry: () -> Unit,
     val onPanel: (SessionPanel) -> Unit,
     val onKeyboard: () -> Unit,
     val onKey: (keyCode: Int, modifiers: Long) -> Unit,

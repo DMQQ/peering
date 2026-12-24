@@ -23,12 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.remote.LocalFilesPanel
 import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.remote.RemoteRoute
+import pl.dmq.peering.feature.remote.notice.LocalHostNotices
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 import pl.dmq.peering.feature.stage.ReconnectProgress
@@ -58,10 +60,12 @@ internal fun RemoteWithCover(
     val received = remember(active) { ReceivedFilePresenter(ControllerReceivedFiles(active.controller, active.downloads, context, scope), scope) }
     val receivedFile by received.current.collectAsState()
     Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalFilesPanel provides filesPanel) { RemoteRoute(remote) }
+        val hostNotices: @Composable (Boolean, Dp) -> Unit = { keyboardShown, covered ->
+            HostNoticeCards(active.controller, active.target.hostId, session, keyboardShown, covered)
+        }
+        CompositionLocalProvider(LocalFilesPanel provides filesPanel, LocalHostNotices provides hostNotices) { RemoteRoute(remote) }
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             receivedFile?.let { ReceivedFileCard(it, shownName, received) }
-            HostNoticeCards(active.controller, active.target.hostId, session)
         }
         MacUnlockHost(active.controller, active.target.hostId, session, shownName)
         ReconnectingOverlay(

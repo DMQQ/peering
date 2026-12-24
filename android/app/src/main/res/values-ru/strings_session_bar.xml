@@ -6,4 +6,19 @@
     <string name="key_strip_reopen_tab">Открыть вкладку снова</string>
     <string name="key_strip_reload">Перезагрузить</string>
     <string name="key_strip_return">Ввод</string>
+    <string name="notice_stream_paused">Поток приостановлен</string>
+    <string name="notice_opening_video">Открывается видеоканал…</string>
+    <string name="notice_no_video">Нет видеопотока</string>
+    <string name="notice_tap_unlock">Нажмите «Разблокировать», чтобы ввести пароль.</string>
+    <string name="notice_lock_elsewhere">Экран блокировки находится на дисплее, а не в том, что вы смотрите.</string>
+    <string name="notice_display_gone">Этот дисплей больше не подключён. Выберите другой в разделе «Источники».</string>
+    <string name="notice_capture_failed">Изображение остановилось, и этот компьютер не смог запустить его снова. Подключитесь заново, чтобы повторить попытку, или проверьте «Запись экрана» и дисплей на компьютере.</string>
+    <string name="notice_screen_recording">Этот компьютер не может записывать свой экран. Кто-то должен разрешить Peering «Запись экрана» в Системных настройках, затем завершить Peering на компьютере и открыть его снова.</string>
+    <string name="notice_screen_asleep">Экран этого компьютера находится в режиме сна.</string>
+    <string name="notice_privacy_failed">Режиму конфиденциальности не удалось затемнить дисплеи этого компьютера.</string>
+    <string name="notice_privacy_uncovered">Некоторые дисплеи этого компьютера всё ещё видны: режим конфиденциальности не смог их закрыть.</string>
+    <string name="notice_quit_title_windows">Закрыть активное приложение?</string>
+    <string name="notice_quit_send_mac">Отправить ⌘Q</string>
+    <string name="notice_quit_send_windows">Отправить Alt+F4</string>
+    <string name="notice_quit_message_windows">Приложение может сначала предложить сохранить открытые документы.</string>
 </resources>

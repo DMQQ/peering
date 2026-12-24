@@ -6,4 +6,19 @@
     <string name="key_strip_reopen_tab">タブを再度開く</string>
     <string name="key_strip_reload">再読み込み</string>
     <string name="key_strip_return">リターン</string>
+    <string name="notice_stream_paused">ストリームを一時停止中</string>
+    <string name="notice_opening_video">映像チャンネルを開いています…</string>
+    <string name="notice_no_video">映像ストリームなし</string>
+    <string name="notice_tap_unlock">パスワードを入力するには「ロック解除」をタップします。</string>
+    <string name="notice_lock_elsewhere">ロック画面はディスプレイ上にあり、表示中の映像の中にはありません。</string>
+    <string name="notice_display_gone">そのディスプレイはもう接続されていません。「ソース」から別のものを選んでください。</string>
+    <string name="notice_capture_failed">映像が止まり、このコンピュータでは再開できませんでした。再接続してもう一度試すか、コンピュータの画面収録とディスプレイを確認してください。</string>
+    <string name="notice_screen_recording">このコンピュータは画面を収録できません。コンピュータの前にいる人が、システム設定でPeeringに画面収録を許可し、コンピュータ上でPeeringを終了してから開き直す必要があります。</string>
+    <string name="notice_screen_asleep">このコンピュータの画面はスリープ中です。</string>
+    <string name="notice_privacy_failed">プライバシーモードでこのコンピュータのディスプレイを暗くできませんでした。</string>
+    <string name="notice_privacy_uncovered">このコンピュータの一部のディスプレイはまだ見える状態です。プライバシーモードで覆えませんでした。</string>
+    <string name="notice_quit_title_windows">アクティブなアプリを閉じますか？</string>
+    <string name="notice_quit_send_mac">⌘Qを送信</string>
+    <string name="notice_quit_send_windows">Alt+F4 を送信</string>
+    <string name="notice_quit_message_windows">アプリが先に開いている書類の保存を求める場合があります。</string>
 </resources>

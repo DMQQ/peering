@@ -6,4 +6,19 @@
     <string name="key_strip_reopen_tab">Reabrir pestaña</string>
     <string name="key_strip_reload">Recargar</string>
     <string name="key_strip_return">Intro</string>
+    <string name="notice_stream_paused">Transmisión en pausa</string>
+    <string name="notice_opening_video">Abriendo el canal de vídeo…</string>
+    <string name="notice_no_video">Sin transmisión de vídeo</string>
+    <string name="notice_tap_unlock">Toca Desbloquear para escribir la contraseña.</string>
+    <string name="notice_lock_elsewhere">Su pantalla de bloqueo está en el monitor, no en lo que estás viendo.</string>
+    <string name="notice_display_gone">Esa pantalla ya no está conectada. Elige otra en Fuentes.</string>
+    <string name="notice_capture_failed">La imagen se detuvo y este ordenador no pudo reiniciarla. Vuelve a conectar para intentarlo de nuevo, o revisa la Grabación de pantalla y la pantalla del ordenador.</string>
+    <string name="notice_screen_recording">Este ordenador no puede grabar su pantalla. Alguien tiene que permitir la Grabación de pantalla para Peering en Ajustes del Sistema, y luego salir de Peering en el ordenador y abrirlo de nuevo.</string>
+    <string name="notice_screen_asleep">La pantalla de este ordenador está en reposo.</string>
+    <string name="notice_privacy_failed">El modo privado no pudo oscurecer las pantallas de este ordenador.</string>
+    <string name="notice_privacy_uncovered">Algunas pantallas de este ordenador siguen visibles: el modo privado no pudo cubrirlas.</string>
+    <string name="notice_quit_title_windows">¿Cerrar la app activa?</string>
+    <string name="notice_quit_send_mac">Enviar ⌘Q</string>
+    <string name="notice_quit_send_windows">Enviar Alt+F4</string>
+    <string name="notice_quit_message_windows">Es posible que la app te pida guardar antes los documentos abiertos.</string>
 </resources>

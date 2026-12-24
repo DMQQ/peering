@@ -290,10 +290,7 @@
     <string name="overlay_path_direct_description">リレーを使わず直接接続中</string>
     <string name="overlay_picture_waiting">接続</string>
     <string name="overlay_picture_stalled">映像をまだ待っています</string>
-    <string name="overlay_picture_failed">コンピュータから映像が届きません</string>
-    <string name="overlay_picture_retry">再試行</string>
     <string name="remote_waiting_for_video">映像を待っています</string>
-    <string name="remote_no_picture_yet">映像がまだありません</string>
     <string name="overlay_picture_paused">映像は一時停止中です</string>
     <string name="overlay_quota_low">今日のリレー時間は残り%1$d分です</string>
     <string name="overlay_quota_exhausted">今日のリレー時間を使い切りました</string>

@@ -30,20 +30,7 @@ internal fun RemoteDialogs(
             destructive = true,
         )
     }
-    if (screen.quitAsked) {
-        PeeringAlert(
-            title = stringResource(R.string.remote_quit_title),
-            message = stringResource(R.string.remote_quit_message),
-            confirm = stringResource(R.string.remote_quit_confirm),
-            onConfirm = {
-                screen.quitAsked = false
-                actions.sendKey(QUIT_KEY, Modifiers.COMMAND)
-            },
-            cancel = stringResource(R.string.remote_leave_cancel),
-            onCancel = { screen.quitAsked = false },
-            destructive = true,
-        )
-    }
+    if (screen.quitAsked) QuitDialog(model.state.value.windowsHost, screen, actions)
     if (screen.sleepAsked) {
         PeeringAlert(
             title = stringResource(R.string.session_sleep_title),
@@ -68,4 +55,21 @@ internal fun RemoteDialogs(
     }
 }
 
+@Composable
+private fun QuitDialog(windows: Boolean, screen: SessionScreenState, actions: RemoteActions) {
+    PeeringAlert(
+        title = stringResource(if (windows) R.string.notice_quit_title_windows else R.string.remote_quit_title),
+        message = stringResource(if (windows) R.string.notice_quit_message_windows else R.string.remote_quit_message),
+        confirm = stringResource(if (windows) R.string.notice_quit_send_windows else R.string.notice_quit_send_mac),
+        onConfirm = {
+            screen.quitAsked = false
+            if (windows) actions.sendKey(F4_KEY, Modifiers.OPTION) else actions.sendKey(QUIT_KEY, Modifiers.COMMAND)
+        },
+        cancel = stringResource(R.string.remote_leave_cancel),
+        onCancel = { screen.quitAsked = false },
+        destructive = true,
+    )
+}
+
 private const val QUIT_KEY = 12
+private const val F4_KEY = 118

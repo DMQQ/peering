@@ -118,7 +118,6 @@
 
     <string name="remote_quit_title">Выйти из активного приложения?</string>
     <string name="remote_quit_message">Компьютер может сначала предложить сохранить открытые документы.</string>
-    <string name="remote_quit_confirm">Отправить Cmd+Q</string>
 
     <string name="panel_keywords_session">сеанс компьютер состояние путь напрямую видео соединение задержка блокировка session computer state path direct video connection latency lock</string>
     <string name="panel_keywords_stream">поток дисплей приложение окно источник качество битрейт авто вручную кодек hevc звук аудио громкость stream display app window source quality bitrate automatic manual codec sound audio volume mute</string>

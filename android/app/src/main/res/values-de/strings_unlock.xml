@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">Der Computer ist noch gesperrt. Prüfe das Passwort und versuche es erneut.</string>
     <string name="unlock_failed_asking">Der Computer fragt weiter nach dem Passwort. Prüfe es und versuche es erneut.</string>
     <string name="unlock_locked_message">Dieser Computer ist gesperrt.</string>
-    <string name="unlock_locked_hint">Entsperre ihn hier, um das Passwort einzugeben.</string>
 </resources>

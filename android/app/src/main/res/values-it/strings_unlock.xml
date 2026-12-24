@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">Il computer è ancora bloccato. Controlla la password e riprova.</string>
     <string name="unlock_failed_asking">Il computer chiede ancora la password. Controllala e riprova.</string>
     <string name="unlock_locked_message">Questo computer è bloccato.</string>
-    <string name="unlock_locked_hint">Sbloccalo qui per digitare la password.</string>
 </resources>

@@ -117,7 +117,6 @@
 
     <string name="remote_quit_title">Sair do app ativo?</string>
     <string name="remote_quit_message">O computador pode pedir para você salvar os documentos abertos antes.</string>
-    <string name="remote_quit_confirm">Enviar Cmd+Q</string>
 
     <string name="panel_keywords_session">sessão computador estado caminho direto vídeo conexão latência bloqueio</string>
     <string name="panel_keywords_stream">transmissão tela app janela fonte qualidade taxa de bits automático manual codec hevc som áudio volume mudo</string>

@@ -115,7 +115,6 @@
 
     <string name="remote_quit_title">要退出当前 App 吗？</string>
     <string name="remote_quit_message">电脑可能会先要求你存储打开的文稿。</string>
-    <string name="remote_quit_confirm">发送 Cmd+Q</string>
 
     <string name="panel_keywords_session">会话 电脑 状态 路径 直连 视频 连接 延迟 锁定</string>
     <string name="panel_keywords_stream">串流 显示器 App 窗口 来源 画质 码率 自动 手动 编码 hevc 声音 音频 音量 静音</string>

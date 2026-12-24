@@ -6,4 +6,19 @@
     <string name="key_strip_reopen_tab">Reopen tab</string>
     <string name="key_strip_reload">Reload</string>
     <string name="key_strip_return">Return</string>
+    <string name="notice_stream_paused">Stream paused</string>
+    <string name="notice_opening_video">Opening the video channel…</string>
+    <string name="notice_no_video">No video stream</string>
+    <string name="notice_tap_unlock">Tap Unlock to type the password.</string>
+    <string name="notice_lock_elsewhere">Its lock screen is on the display, not in what you are viewing.</string>
+    <string name="notice_display_gone">That display is no longer connected. Choose another from Sources.</string>
+    <string name="notice_capture_failed">The picture stopped and this computer could not start it again. Reconnect to try once more, or check Screen Recording and the display on the computer.</string>
+    <string name="notice_screen_recording">This computer cannot record its screen. Someone there has to allow Screen Recording for Peering in System Settings, then quit Peering on the computer and open it again.</string>
+    <string name="notice_screen_asleep">This computer\'s screen is asleep.</string>
+    <string name="notice_privacy_failed">Privacy Mode could not darken this computer\'s displays.</string>
+    <string name="notice_privacy_uncovered">Some of this computer\'s displays are still visible: Privacy Mode could not cover them.</string>
+    <string name="notice_quit_title_windows">Close the active app?</string>
+    <string name="notice_quit_send_mac">Send ⌘Q</string>
+    <string name="notice_quit_send_windows">Send Alt+F4</string>
+    <string name="notice_quit_message_windows">The app may ask you to save open documents first.</string>
 </resources>

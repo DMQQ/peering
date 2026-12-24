@@ -6,4 +6,19 @@
     <string name="key_strip_reopen_tab">탭 다시 열기</string>
     <string name="key_strip_reload">새로고침</string>
     <string name="key_strip_return">리턴</string>
+    <string name="notice_stream_paused">스트림 일시 중지됨</string>
+    <string name="notice_opening_video">비디오 채널을 여는 중…</string>
+    <string name="notice_no_video">비디오 스트림 없음</string>
+    <string name="notice_tap_unlock">암호를 입력하려면 잠금 해제를 탭하세요.</string>
+    <string name="notice_lock_elsewhere">잠금 화면은 디스플레이에 있으며, 보고 있는 화면 안에 있지 않습니다.</string>
+    <string name="notice_display_gone">해당 디스플레이가 더 이상 연결되어 있지 않습니다. 소스에서 다른 디스플레이를 선택하세요.</string>
+    <string name="notice_capture_failed">화면이 멈췄고 이 컴퓨터에서 다시 시작하지 못했습니다. 다시 연결해 보거나, 컴퓨터의 화면 기록과 디스플레이를 확인하세요.</string>
+    <string name="notice_screen_recording">이 컴퓨터가 화면을 기록할 수 없습니다. 컴퓨터 앞에 있는 사람이 시스템 설정에서 Peering에 화면 기록을 허용한 다음, 컴퓨터에서 Peering을 종료하고 다시 열어야 합니다.</string>
+    <string name="notice_screen_asleep">이 컴퓨터의 화면이 잠자기 상태입니다.</string>
+    <string name="notice_privacy_failed">개인정보 보호 모드로 이 컴퓨터의 디스플레이를 어둡게 하지 못했습니다.</string>
+    <string name="notice_privacy_uncovered">이 컴퓨터의 일부 디스플레이가 여전히 보입니다. 개인정보 보호 모드가 이를 가리지 못했습니다.</string>
+    <string name="notice_quit_title_windows">활성 앱을 닫을까요?</string>
+    <string name="notice_quit_send_mac">⌘Q 보내기</string>
+    <string name="notice_quit_send_windows">Alt+F4 보내기</string>
+    <string name="notice_quit_message_windows">앱이 먼저 열려 있는 문서를 저장하라고 요청할 수 있습니다.</string>
 </resources>

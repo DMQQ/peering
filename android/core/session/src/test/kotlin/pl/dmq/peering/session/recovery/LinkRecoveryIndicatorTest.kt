@@ -79,9 +79,9 @@ class LinkRecoveryIndicatorTest {
 
         val recheck = indicator.update(signals(answeredAt = 2.0), now = 2.0)
 
-        assertEquals(2.6, recheck!!, 1e-9)
+        assertEquals(2.3, recheck!!, 1e-9)
         assertNotNull(indicator.stage)
-        assertNull(indicator.update(signals(answeredAt = 2.0), now = 2.6))
+        assertNull(indicator.update(signals(answeredAt = 2.0), now = 2.31))
         assertNull(indicator.stage)
     }
 
@@ -90,11 +90,11 @@ class LinkRecoveryIndicatorTest {
         val indicator = LinkRecoveryIndicator()
         indicator.update(signals(stalled = true), now = 1.0)
         indicator.update(signals(answeredAt = 2.0), now = 2.0)
-        indicator.update(signals(stalled = true, answeredAt = 2.0), now = 2.3)
+        indicator.update(signals(stalled = true, answeredAt = 2.0), now = 2.2)
 
         val recheck = indicator.update(signals(answeredAt = 3.0), now = 3.0)
 
-        assertEquals(3.6, recheck!!, 1e-9)
+        assertEquals(3.3, recheck!!, 1e-9)
     }
 
     @Test

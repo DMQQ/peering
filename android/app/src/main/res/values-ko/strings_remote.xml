@@ -106,7 +106,6 @@
     <string name="mosaic_tile_window">창</string>
     <string name="remote_quit_title">활성 앱을 종료할까요?</string>
     <string name="remote_quit_message">컴퓨터가 먼저 열린 문서를 저장하라고 물을 수 있습니다.</string>
-    <string name="remote_quit_confirm">Cmd+Q 보내기</string>
     <string name="panel_keywords_session">세션 컴퓨터 상태 경로 직접 영상 연결 지연 잠금 session</string>
     <string name="panel_keywords_stream">스트림 디스플레이 앱 창 소스 품질 비트레이트 자동 수동 코덱 hevc 소리 오디오 볼륨 음소거 stream</string>
     <string name="panel_keywords_panels">패널 선택 후 닫기</string>

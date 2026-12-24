@@ -6,4 +6,19 @@
     <string name="key_strip_reopen_tab">重新打开标签页</string>
     <string name="key_strip_reload">重新载入</string>
     <string name="key_strip_return">回车</string>
+    <string name="notice_stream_paused">串流已暂停</string>
+    <string name="notice_opening_video">正在打开视频通道…</string>
+    <string name="notice_no_video">没有视频流</string>
+    <string name="notice_tap_unlock">轻点“解锁”以输入密码。</string>
+    <string name="notice_lock_elsewhere">它的锁定屏幕在显示器上，不在你正在查看的画面中。</string>
+    <string name="notice_display_gone">该显示器已不再连接。请从“来源”中选择另一个。</string>
+    <string name="notice_capture_failed">画面已停止，这台电脑无法重新启动它。请重新连接再试一次，或检查电脑上的“屏幕录制”和显示器。</string>
+    <string name="notice_screen_recording">这台电脑无法录制屏幕。需要有人在“系统设置”中允许 Peering 使用“屏幕录制”，然后在电脑上退出 Peering 并重新打开。</string>
+    <string name="notice_screen_asleep">这台电脑的屏幕处于睡眠状态。</string>
+    <string name="notice_privacy_failed">隐私模式无法调暗这台电脑的显示器。</string>
+    <string name="notice_privacy_uncovered">这台电脑的部分显示器仍然可见：隐私模式无法将其遮盖。</string>
+    <string name="notice_quit_title_windows">要关闭当前应用吗？</string>
+    <string name="notice_quit_send_mac">发送 ⌘Q</string>
+    <string name="notice_quit_send_windows">发送 Alt+F4</string>
+    <string name="notice_quit_message_windows">应用可能会先要求你保存已打开的文稿。</string>
 </resources>
