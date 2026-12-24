@@ -107,6 +107,13 @@ sealed class AgentRequest {
     @Serializable
     data class PeekResumable(val cliSessionID: String) : AgentRequest()
 
+    /** The folder's branch on GitHub. */
+    @Serializable
+    data class GitHub(val sessionID: String) : AgentRequest()
+
+    @Serializable
+    data class GitHubAction(val sessionID: String, val action: AgentGitHubAction) : AgentRequest()
+
     fun toJson(): String = WireJson.encodeToString(AgentRequestSerializer, this)
 
     companion object {
@@ -147,6 +154,8 @@ internal object AgentRequestSerializer : SwiftCaseSerializer<AgentRequest>() {
         unionCase<AgentRequest, AgentRequest.SetAlertPreference>("setAlertPreference"),
         unionCase<AgentRequest, AgentRequest.ApprovePlan>("approvePlan"),
         unionCase<AgentRequest, AgentRequest.PeekResumable>("peekResumable"),
+        unionCase<AgentRequest, AgentRequest.GitHub>("github"),
+        unionCase<AgentRequest, AgentRequest.GitHubAction>("githubAction"),
     )
 
     override fun encodeCase(value: AgentRequest): JsonObject = encodeUnion(cases, value)

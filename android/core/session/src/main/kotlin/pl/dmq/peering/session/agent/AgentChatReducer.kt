@@ -25,6 +25,8 @@ internal object AgentChatReducer {
         is AgentEvent.Routines,
         is AgentEvent.QueueChanged,
         is AgentEvent.ResumablePeek,
+        is AgentEvent.GitHub,
+        is AgentEvent.GitHubResult,
         -> AgentChatStep(state)
     }
 

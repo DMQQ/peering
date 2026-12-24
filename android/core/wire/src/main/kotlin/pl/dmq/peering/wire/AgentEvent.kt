@@ -84,6 +84,13 @@ sealed class AgentEvent {
         @Serializable(with = AgentStreamEventsSerializer::class) val events: List<AgentStreamEvent>,
     ) : AgentEvent()
 
+    /** Sent only in answer to a GitHub request. */
+    @Serializable
+    data class GitHub(val sessionID: String, val report: AgentGitHubReport) : AgentEvent()
+
+    @Serializable
+    data class GitHubResult(val sessionID: String, val result: AgentGitHubResult) : AgentEvent()
+
     fun toJson(): String = WireJson.encodeToString(AgentEventSerializer, this)
 
     companion object {
@@ -111,6 +118,8 @@ internal object AgentEventSerializer : SwiftCaseSerializer<AgentEvent>() {
         unionCase<AgentEvent, AgentEvent.Routines>("routines"),
         unionCase<AgentEvent, AgentEvent.QueueChanged>("queueChanged"),
         unionCase<AgentEvent, AgentEvent.ResumablePeek>("resumablePeek"),
+        unionCase<AgentEvent, AgentEvent.GitHub>("github"),
+        unionCase<AgentEvent, AgentEvent.GitHubResult>("githubResult"),
     )
 
     override fun encodeCase(value: AgentEvent): JsonObject = encodeUnion(cases, value)
