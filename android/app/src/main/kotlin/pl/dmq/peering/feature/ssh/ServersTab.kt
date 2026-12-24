@@ -107,5 +107,5 @@ private fun ServerOverlays(hub: SshHub, overlay: Overlay?, dismiss: () -> Unit) 
 private fun save(hub: SshHub, result: EditorResult) {
     hub.servers.save(result.host, result.passcode)
     if (result.forgetCredential) hub.servers.forgetCredential(result.host)
-    hub.servers.apply(result.credential, result.host, remember = true)
+    hub.servers.apply(result.credential, result.host, result.rememberPassword)
 }

@@ -3,37 +3,23 @@
     <string name="nav_servers">Серверы</string>
 
     <string name="ssh_title">Серверы</string>
-    <string name="ssh_detail">Оболочки на машинах, добавленных вручную.</string>
-    <string name="ssh_section_open">Открытые</string>
-    <string name="ssh_section_servers">Серверы</string>
     <string name="ssh_add">Добавить сервер</string>
-    <string name="ssh_empty_title">Серверов пока нет</string>
-    <string name="ssh_empty_body">Добавьте машину, доступную по SSH, и открывайте на ней оболочку отсюда.</string>
     <string name="ssh_this_server">Этот сервер</string>
 
-    <string name="ssh_row_locked">%1$s · Заблокирован</string>
-    <string name="ssh_row_connecting">%1$s · Подключение</string>
-    <string name="ssh_row_live">%1$s · Активен</string>
-    <string name="ssh_row_ended">%1$s · Завершён</string>
     <string name="ssh_row_more">Другие параметры для %1$s</string>
     <string name="ssh_menu_edit">Изменить</string>
     <string name="ssh_menu_public_key">Открытый ключ</string>
     <string name="ssh_menu_forget_signin">Забыть способ входа</string>
     <string name="ssh_menu_forget_key">Забыть его ключ</string>
     <string name="ssh_menu_delete">Удалить</string>
-    <string name="ssh_menu_end">Завершить соединение</string>
 
     <string name="ssh_forget_title">Забыть способ входа?</string>
     <string name="ssh_forget_body">%1$s запросит пароль при следующем открытии оболочки. Сам сервер не затрагивается, а любой ключ, уже лежащий в authorized_keys, там остаётся.</string>
     <string name="ssh_forget_confirm">Забыть</string>
     <string name="ssh_forget_keep">Оставить</string>
 
-    <string name="ssh_editor_add_title">Новый сервер</string>
-    <string name="ssh_editor_edit_title">Изменить сервер</string>
     <string name="ssh_save">Сохранить</string>
     <string name="ssh_cancel">Отмена</string>
-    <string name="ssh_server_card">Сервер</string>
-    <string name="ssh_server_footer">Имя задаёт название строки; если оно пусто, используется хост. Порт 22, если ваш сервер не говорит иное.</string>
     <string name="ssh_field_name">Имя (необязательно)</string>
     <string name="ssh_field_host">Хост</string>
     <string name="ssh_field_port">Порт</string>
@@ -43,7 +29,6 @@
     <string name="ssh_error_port">Порт должен быть числом от 1 до 65535.</string>
     <string name="ssh_error_user">Введите пользователя для входа.</string>
 
-    <string name="ssh_lock_card">Блокировка</string>
     <string name="ssh_lock_ask">Запрашивать</string>
     <string name="ssh_lock_nothing">Ничего</string>
     <string name="ssh_lock_passcode">Код-пароль</string>
@@ -55,20 +40,14 @@
     <string name="ssh_lock_again">Ещё раз, чтобы быть уверенным.</string>
     <string name="ssh_lock_mismatch">Эти два не совпали. Начните заново.</string>
     <string name="ssh_lock_enter">Это спросят, прежде чем этот сервер откроется.</string>
-    <string name="ssh_lock_wrong">Это не тот код-пароль.</string>
-    <string name="ssh_lock_change">Изменить код-пароль</string>
-    <string name="ssh_unlock_title">Разблокировать %1$s</string>
-    <string name="ssh_unlock_device">Разблокировать устройством</string>
     <string name="ssh_unlock_reason">Открыть оболочку на %1$s.</string>
     <string name="ssh_unlock_delete">Удалить цифру</string>
 
-    <string name="ssh_signin_card">Входить с помощью</string>
     <string name="ssh_signin_using">Через</string>
     <string name="ssh_signin_password">Пароль</string>
     <string name="ssh_signin_key">Ключ</string>
     <string name="ssh_signin_password_footer">Пароль запрашивается при открытии оболочки. Выберите в этом запросе «Запомнить», чтобы сохранить его в защищённом хранилище этого телефона.</string>
     <string name="ssh_signin_key_footer">Ключ заменяет пароль для этого сервера, а не лежит рядом с ним. Закрытая половина хранится в защищённом хранилище этого телефона; открытая половина это строка, которую вы кладёте в ~/.ssh/authorized_keys на сервере.</string>
-    <string name="ssh_signin_key_missing">Выберите ключ</string>
 
     <string name="ssh_key_title">Ключ</string>
     <string name="ssh_key_public">Открытый ключ</string>
@@ -109,7 +88,6 @@
     <string name="ssh_fail_timeout">Сервер не ответил вовремя.</string>
     <string name="ssh_fail_ended">Соединение завершилось.</string>
 
-    <string name="ssh_password_title">Пароль для %1$s</string>
     <string name="ssh_password_field">Пароль</string>
     <string name="ssh_password_remember">Запомнить</string>
     <string name="ssh_password_connect">Подключиться</string>

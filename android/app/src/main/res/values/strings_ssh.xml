@@ -3,37 +3,23 @@
     <string name="nav_servers">Servers</string>
 
     <string name="ssh_title">Servers</string>
-    <string name="ssh_detail">Shells on machines you added by hand.</string>
-    <string name="ssh_section_open">Open</string>
-    <string name="ssh_section_servers">Servers</string>
     <string name="ssh_add">Add a server</string>
-    <string name="ssh_empty_title">No servers yet</string>
-    <string name="ssh_empty_body">Add a machine you can reach over SSH, and open a shell on it from here.</string>
     <string name="ssh_this_server">This server</string>
 
-    <string name="ssh_row_locked">%1$s · Locked</string>
-    <string name="ssh_row_connecting">%1$s · Connecting</string>
-    <string name="ssh_row_live">%1$s · Live</string>
-    <string name="ssh_row_ended">%1$s · Ended</string>
     <string name="ssh_row_more">More options for %1$s</string>
     <string name="ssh_menu_edit">Edit</string>
     <string name="ssh_menu_public_key">Public key</string>
     <string name="ssh_menu_forget_signin">Forget how to sign in</string>
     <string name="ssh_menu_forget_key">Forget its key</string>
     <string name="ssh_menu_delete">Delete</string>
-    <string name="ssh_menu_end">End connection</string>
 
     <string name="ssh_forget_title">Forget how to sign in?</string>
     <string name="ssh_forget_body">%1$s will ask for a password the next time you open a shell. Nothing on the server itself is touched, and any key already in authorized_keys stays there.</string>
     <string name="ssh_forget_confirm">Forget</string>
     <string name="ssh_forget_keep">Keep it</string>
 
-    <string name="ssh_editor_add_title">New server</string>
-    <string name="ssh_editor_edit_title">Edit server</string>
     <string name="ssh_save">Save</string>
     <string name="ssh_cancel">Cancel</string>
-    <string name="ssh_server_card">Server</string>
-    <string name="ssh_server_footer">Name is what the row is called; leave it empty and the host is used. The port is 22 unless your server says otherwise.</string>
     <string name="ssh_field_name">Name (optional)</string>
     <string name="ssh_field_host">Host</string>
     <string name="ssh_field_port">Port</string>
@@ -43,7 +29,6 @@
     <string name="ssh_error_port">The port has to be a number from 1 to 65535.</string>
     <string name="ssh_error_user">Enter the user to sign in as.</string>
 
-    <string name="ssh_lock_card">Lock</string>
     <string name="ssh_lock_ask">Ask for</string>
     <string name="ssh_lock_nothing">Nothing</string>
     <string name="ssh_lock_passcode">Passcode</string>
@@ -55,20 +40,14 @@
     <string name="ssh_lock_again">Once more, to be sure of it.</string>
     <string name="ssh_lock_mismatch">Those two did not match. Start again.</string>
     <string name="ssh_lock_enter">You will be asked for this before this server opens.</string>
-    <string name="ssh_lock_wrong">That is not the passcode.</string>
-    <string name="ssh_lock_change">Change passcode</string>
-    <string name="ssh_unlock_title">Unlock %1$s</string>
-    <string name="ssh_unlock_device">Unlock with your device</string>
     <string name="ssh_unlock_reason">Open a shell on %1$s.</string>
     <string name="ssh_unlock_delete">Delete digit</string>
 
-    <string name="ssh_signin_card">Sign in with</string>
     <string name="ssh_signin_using">Using</string>
     <string name="ssh_signin_password">Password</string>
     <string name="ssh_signin_key">Key</string>
     <string name="ssh_signin_password_footer">You are asked for the password when you open a shell. Choose Remember it in that prompt to keep it in this phone\'s secure storage.</string>
     <string name="ssh_signin_key_footer">A key replaces the password for this server, it does not sit beside one. The private half is kept in this phone\'s secure storage; the public half is the line you put in ~/.ssh/authorized_keys on the server.</string>
-    <string name="ssh_signin_key_missing">Choose a key</string>
 
     <string name="ssh_key_title">Key</string>
     <string name="ssh_key_public">Public key</string>
@@ -109,7 +88,6 @@
     <string name="ssh_fail_timeout">The server did not answer in time.</string>
     <string name="ssh_fail_ended">The connection ended.</string>
 
-    <string name="ssh_password_title">Password for %1$s</string>
     <string name="ssh_password_field">Password</string>
     <string name="ssh_password_remember">Remember it</string>
     <string name="ssh_password_connect">Connect</string>

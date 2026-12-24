@@ -6,7 +6,25 @@ enum class SshHostDraftProblem { MISSING_HOST, MISSING_USER, BAD_PORT, PASSCODE_
 /** Where a numbered setup step stands. */
 enum class SshSetupStepState { DONE, CURRENT, PENDING }
 
+/** What saving does to the saved sign-in. */
+sealed interface SshSecretChange {
+    data object Unchanged : SshSecretChange
+
+    data object Forget : SshSecretChange
+
+    data class Use(val credential: SshCredential) : SshSecretChange
+}
+
 object SshHostDraft {
+    /** An empty password box keeps what is saved: forgetting is the card's own menu. */
+    fun secretChange(method: SshAuthMethod, password: String, key: SshKeyPair?, keyChanged: Boolean): SshSecretChange = when {
+        method == SshAuthMethod.PASSWORD ->
+            if (password.isEmpty()) SshSecretChange.Unchanged else SshSecretChange.Use(SshCredential.Password(password))
+        !keyChanged -> SshSecretChange.Unchanged
+        key == null -> SshSecretChange.Forget
+        else -> SshSecretChange.Use(SshCredential.Key(key))
+    }
+
     fun port(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in 1..65535 }
 
     /** The first problem in the order the form shows its fields, so the sentence points at the highest one to fix. */

@@ -6,7 +6,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import pl.dmq.peering.ui.kit.AppIcons
+import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.wiring.DeviceUnlock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,7 +34,7 @@ import pl.dmq.peering.ui.kit.PeeringSheet
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
-/** Asked before a locked server opens. The device's own unlock is offered whichever lock is set, so a wrong passcode is never a dead end for biometrics. */
+/** Asked before a locked server opens: its own passcode, or the device's unlock, whichever it is locked with. */
 @Composable
 internal fun UnlockSheet(
     host: SshHost,
@@ -36,21 +47,48 @@ internal fun UnlockSheet(
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            Text(stringResource(R.string.ssh_unlock_title, host.displayName), style = PeeringText.display(size = 28f, tracking = -0.8f), color = PeeringColors.ink)
+            LockHeader(host)
             if (host.lock == SshHostLock.PASSCODE) {
                 PasscodePad(
-                    prompt = stringResource(R.string.ssh_lock_enter),
+                    prompt = stringResource(if (failures > 0) R.string.ssh_passcode_wrong else R.string.ssh_passcode_hint),
                     resetKey = failures,
                     onComplete = onPasscode,
-                    error = if (failures > 0) stringResource(R.string.ssh_lock_wrong) else null,
+                    rejected = failures > 0,
                 )
             } else {
-                Text(stringResource(R.string.ssh_lock_footer_device), style = PeeringText.subheadline, color = PeeringColors.muted)
+                DeviceEntry(onDevice)
             }
-            LinkButton(stringResource(R.string.ssh_unlock_device), onDevice)
+            LinkButton(stringResource(R.string.ssh_cancel), onDismiss)
         }
+    }
+}
+
+@Composable
+private fun LockHeader(host: SshHost) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.padding(bottom = 8.dp).size(60.dp).background(PeeringColors.containerHigh, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(AppIcons.encrypted, stringResource(R.string.ssh_locked), tint = PeeringColors.ink, modifier = Modifier.size(22.dp))
+        }
+        Text(host.displayName, style = PeeringText.display(size = 22f), color = PeeringColors.ink, maxLines = 2, textAlign = TextAlign.Center)
+        Text(host.detail, style = PeeringText.caption.copy(fontFamily = FontFamily.Monospace), color = PeeringColors.muted, maxLines = 1)
+    }
+}
+
+/** A phone with no screen lock has no way to answer, and says so. */
+@Composable
+private fun DeviceEntry(onDevice: () -> Unit) {
+    val context = LocalContext.current
+    val available = remember(context) { DeviceUnlock.isAvailable(context) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        InkButton(onDevice, enabled = available) {
+            Text(stringResource(R.string.ssh_unlock_with, stringResource(R.string.ssh_lock_device)))
+        }
+        Text(
+            stringResource(if (available) R.string.ssh_device_only else R.string.ssh_no_screen_lock),
+            style = PeeringText.caption, color = PeeringColors.muted, textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -67,7 +105,13 @@ internal fun PasscodeSetSheet(onSet: (String) -> Unit, onDismiss: () -> Unit) {
         ) {
             Text(stringResource(R.string.ssh_lock_choose), style = PeeringText.display(size = 28f, tracking = -0.8f), color = PeeringColors.ink)
             PasscodePad(
-                prompt = stringResource(if (first == null) R.string.ssh_lock_choose else R.string.ssh_lock_again),
+                prompt = stringResource(
+                    when {
+                        first != null -> R.string.ssh_lock_again
+                        mismatches > 0 -> R.string.ssh_lock_mismatch
+                        else -> R.string.ssh_lock_enter
+                    },
+                ),
                 resetKey = first to mismatches,
                 onComplete = { digits ->
                     val earlier = first
@@ -80,7 +124,7 @@ internal fun PasscodeSetSheet(onSet: (String) -> Unit, onDismiss: () -> Unit) {
                         }
                     }
                 },
-                error = if (mismatches > 0 && first == null) stringResource(R.string.ssh_lock_mismatch) else null,
+                rejected = mismatches > 0 && first == null,
             )
         }
     }
