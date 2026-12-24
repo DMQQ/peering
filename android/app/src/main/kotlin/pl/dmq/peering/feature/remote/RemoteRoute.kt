@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
@@ -106,7 +105,7 @@ fun RemoteRoute(model: RemoteModel) {
     ) {
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
             // The picture keeps the whole screen when the keyboard rises: the viewport lifts it above the bar instead.
-            val cutout = Modifier.fillMaxSize().displayCutoutPadding()
+            val cutout = Modifier.fillMaxSize().pictureFrame(landscape && !screen.immersive, state.picturePixels)
             RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = cutout.reportsTypingCanvas())
             MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
             PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
@@ -115,7 +114,7 @@ fun RemoteRoute(model: RemoteModel) {
                 RemoteChrome(chrome, handlers, panel = { RemotePanel(it, panelContext) })
             }
             PointerControlsLayer(canvas, canvasState, canvas.picture.canvas, stickShown, landscape, cutout)
-            SurroundingsEffect(canvas, typingArea, screen, landscape)
+            SurroundingsEffect(canvas, typingArea, screen, landscape, inset = landscape && screen.immersive)
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
             val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)
             CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)

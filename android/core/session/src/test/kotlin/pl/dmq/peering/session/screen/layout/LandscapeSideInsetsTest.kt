@@ -2,43 +2,31 @@ package pl.dmq.peering.session.screen.layout
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import pl.dmq.peering.session.screen.pointer.ScreenSize
+import pl.dmq.peering.session.screen.shortcuts.SideKeys
 
 class LandscapeSideInsetsTest {
-    private fun insets(housingIsTrailing: Boolean) = LandscapeSideInsets.of(
-        safeLeading = 62.0, safeTrailing = 62.0, housingIsTrailing = housingIsTrailing,
-        railWidth = 54.0, gap = 8.0, edgeGap = 16.0,
-    )
+    private fun insets(housingIsTrailing: Boolean) = LandscapeSideInsets(40.0, 40.0, housingIsTrailing, railWidth = 54.0, gap = 8.0, edgeGap = 16.0)
 
     @Test
-    fun `the trailing rail moves to the edge when the housing is on the other side`() {
-        val result = insets(housingIsTrailing = false)
+    fun `the trailing rail leaves the housing's margin when the housing is on the other side`() {
+        val away = insets(housingIsTrailing = false)
 
-        assertEquals(62.0, result.trailingRailOutset, 0.0)
-        assertEquals(132.0, result.leading, 0.0)
-        assertEquals(78.0, result.trailing, 0.0)
-        assertEquals(16.0, result.trailingRailPadding, 0.0)
+        assertEquals(110.0, away.leading, 0.0)
+        assertEquals(78.0, away.trailing, 0.0)
+        assertEquals(110.0, insets(housingIsTrailing = true).trailing, 0.0)
     }
 
     @Test
-    fun `the trailing rail stays inside the safe area under the housing`() {
-        val result = insets(housingIsTrailing = true)
-
-        assertEquals(0.0, result.trailingRailOutset, 0.0)
-        assertEquals(result.leading, result.trailing, 0.0)
+    fun `a narrow picture stays in the screen's middle`() {
+        assertEquals(110.0 to 110.0, insets(false).around(400.0, 800.0, 900.0, 400.0))
+        assertEquals(110.0 to 78.0, insets(false).around(1600.0, 900.0, 900.0, 400.0))
     }
 
     @Test
-    fun `a tall picture stays centred on the screen`() {
-        val sides = insets(false).around(ScreenSize(900.0, 1600.0), ScreenSize(874.0, 402.0))
-
-        assertEquals(132.0 to 132.0, sides)
-    }
-
-    @Test
-    fun `a wide picture uses all the room between the rails`() {
-        val sides = insets(false).around(ScreenSize(1600.0, 900.0), ScreenSize(874.0, 402.0))
-
-        assertEquals(132.0 to 78.0, sides)
+    fun `the side keys lead with the app's own and repeat no keystroke`() {
+        assertEquals(SideKeys.Kind.PLAYS, SideKeys.kind("com.spotify.client"))
+        assertEquals(SideKeys.Kind.EDITS, SideKeys.kind("com.jetbrains.intellij"))
+        assertEquals(null, SideKeys.kind("com.example"))
+        assertEquals(listOf("a", "c"), SideKeys.orbit("a", listOf("b", "c"), 2) { (if (it == "c") 2 else 1) to 0L })
     }
 }

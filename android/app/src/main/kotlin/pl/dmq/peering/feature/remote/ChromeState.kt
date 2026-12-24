@@ -1,5 +1,7 @@
 package pl.dmq.peering.feature.remote
 
+import pl.dmq.peering.session.screen.shortcuts.SuggestionContext
+
 /** The panels that open over the picture, one at a time. */
 enum class SessionPanel { SHORTCUTS, TRACKPAD, CLIPBOARD, SOURCES, FILES }
 
@@ -20,6 +22,9 @@ class ChromeState(
     val macHost: Boolean = true,
     /** The picture is one window or app, so what opens over the desktop is not in it. */
     val oneWindow: Boolean = false,
+    /** The app on screen, and what to suggest for it. */
+    val bundleId: String? = null,
+    val suggestion: SuggestionContext? = null,
     /** The computer's paired id, which the dock's pinned apps are kept under. */
     val hostId: String? = null,
     /** Whether the computer offers its files, which the dock's Get file opens. */

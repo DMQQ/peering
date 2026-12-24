@@ -60,4 +60,8 @@
     <string name="dock_save_first_mac">O Mac pode pedir para salvar os documentos abertos primeiro.</string>
     <string name="dock_save_first">O app pode pedir para salvar os documentos abertos primeiro.</string>
     <string name="dock_app_windows">Janelas</string>
+    <string name="session_play">Reproduzir</string>
+    <string name="session_stop">Parar</string>
+    <string name="session_back">Voltar</string>
+    <string name="session_no_windows_open">Nenhuma janela aberta</string>
 </resources>

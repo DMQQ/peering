@@ -98,18 +98,38 @@ private fun Badge(count: Int, color: Color, modifier: Modifier = Modifier) {
 /** A tap asks which kind of leaving the computer alone is meant, rather than locking at once. */
 @Composable
 private fun LockButton(ui: StatusUi, actions: StatusActions) {
+    LockMenu(ui, actions) { open ->
+        CircleGlassButton(
+            icon = if (ui.darkened) SessionIcons.lockedShield else AppIcons.encrypted,
+            label = stringResource(R.string.remote_lock_description),
+            onClick = open,
+            tint = if (ui.darkened) PeeringColors.accent else PeeringColors.ink,
+        )
+    }
+}
+
+/** The lock button as the landscape capsule draws it. */
+@Composable
+internal fun LockRailButton(ui: StatusUi, actions: StatusActions) {
+    LockMenu(ui, actions) { open ->
+        RailButton(
+            if (ui.darkened) SessionIcons.lockedShield else AppIcons.encrypted,
+            stringResource(R.string.remote_lock_description),
+            open,
+            selected = ui.darkened,
+        )
+    }
+}
+
+@Composable
+private fun LockMenu(ui: StatusUi, actions: StatusActions, button: @Composable (open: () -> Unit) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val pick = { action: () -> Unit ->
         open = false
         action()
     }
     Box {
-        CircleGlassButton(
-            icon = if (ui.darkened) SessionIcons.lockedShield else AppIcons.encrypted,
-            label = stringResource(R.string.remote_lock_description),
-            onClick = { open = true },
-            tint = if (ui.darkened) PeeringColors.accent else PeeringColors.ink,
-        )
+        button { open = true }
         PeeringMenu(expanded = open, onDismiss = { open = false }) {
             if (ui.screenControls) {
                 LockItem(R.string.remote_menu_lock, AppIcons.encrypted) { pick(actions.onLock) }

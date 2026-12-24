@@ -51,6 +51,8 @@ internal fun chromeState(
     macHost = !state.windowsHost,
     oneWindow = !state.showsMosaic && isOneWindow(state),
     hostId = hostId,
+    bundleId = state.sourceBundleId ?: state.frontmostApp?.bundleIdentifier,
+    suggestion = suggestionContext(state, screen.keyboardShown),
     filesAvailable = filesAvailable,
 )
 

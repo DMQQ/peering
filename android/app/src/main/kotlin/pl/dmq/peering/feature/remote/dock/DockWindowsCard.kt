@@ -102,7 +102,7 @@ internal fun DockWindowsHost(apps: DockApps?, shown: List<DockApp>, card: DockCa
             }
         }
     }
-    asked?.let { confirmation -> ConfirmDestructive(confirmation, onDone = { asked = null }) { apps?.perform(confirmation.app, confirmation.action) } }
+    asked?.let { it -> ConfirmDestructive(it.app, it.action, onDone = { asked = null }) { apps?.perform(it.app, it.action) } }
 }
 
 @Composable
@@ -180,10 +180,10 @@ private fun ActionRows(actions: List<AppActionKind>, card: DockCardState, onPick
 }
 
 @Composable
-private fun ConfirmDestructive(confirmation: Confirmation, onDone: () -> Unit, onConfirm: () -> Unit) {
-    val quits = confirmation.action == AppActionKind.QUIT
+internal fun ConfirmDestructive(app: DockApp, action: AppActionKind, onDone: () -> Unit, onConfirm: () -> Unit) {
+    val quits = action == AppActionKind.QUIT
     PeeringAlert(
-        title = stringResource(if (quits) R.string.dock_quit_title else R.string.dock_close_all_title, confirmation.app.title),
+        title = stringResource(if (quits) R.string.dock_quit_title else R.string.dock_close_all_title, app.title),
         message = stringResource(R.string.dock_save_first_mac),
         confirm = stringResource(if (quits) R.string.dock_quit else R.string.dock_close),
         onConfirm = {
@@ -196,7 +196,7 @@ private fun ConfirmDestructive(confirmation: Confirmation, onDone: () -> Unit, o
     )
 }
 
-private fun AppActionKind.label(): Int = when (this) {
+internal fun AppActionKind.label(): Int = when (this) {
     AppActionKind.BRING_UP -> R.string.dock_bring_up
     AppActionKind.OPEN -> R.string.dock_app_open
     AppActionKind.NEW_WINDOW -> R.string.sources_new_window

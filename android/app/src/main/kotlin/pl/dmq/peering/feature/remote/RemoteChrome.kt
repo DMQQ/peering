@@ -20,7 +20,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -54,16 +53,15 @@ fun RemoteChrome(
     }
     if (state.shown && state.statusExpanded) StatusScrim(handlers.onPillTap)
     Box(modifier.fillMaxSize().windowInsetsPadding(insets)) {
+        // While an app's card is up the pill is part of what is dimmed behind it.
+        val pillTap = if (card.shownApp != null) card::close else handlers.onPillTap
+        val dimmed = Modifier.alpha(if (card.shownApp != null) 0.4f else 1f)
         AnimatedVisibility(visible = state.shown, modifier = Modifier.align(Alignment.TopCenter), enter = Motion.enter, exit = Motion.leave) {
-            val width = if (landscape) Modifier.widthIn(max = LANDSCAPE_BAR_WIDTH) else Modifier
-            StatusTopBar(
-                state.status,
-                handlers.status,
-                state.statusExpanded,
-                // While an app's card is up the pill is part of what is dimmed behind it.
-                if (card.shownApp != null) card::close else handlers.onPillTap,
-                width.padding(top = ChromeMetrics.edgeInset).alpha(if (card.shownApp != null) 0.4f else 1f).reportsTypingStatus(),
-            )
+            if (landscape) {
+                LandscapeStatus(state.status, handlers.status, state.statusExpanded, pillTap, aside = state.stickShown, modifier = dimmed)
+            } else {
+                StatusTopBar(state.status, handlers.status, state.statusExpanded, pillTap, dimmed.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus())
+            }
         }
         AnimatedVisibility(
             visible = state.immersive && !state.shown,
@@ -90,5 +88,3 @@ private fun StatusScrim(onClose: () -> Unit) {
             },
     )
 }
-
-private val LANDSCAPE_BAR_WIDTH = 460.dp

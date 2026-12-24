@@ -12,13 +12,25 @@ data class QuickAction(
     val confirms: Boolean = false,
 )
 
-/** The edit chords the dock and the landscape rail always offer. Quit can lose unsaved work, so it asks first. */
+/** The edit chords the landscape rail and the trackpad offer. Quit can lose unsaved work, so it asks first. */
 object QuickActions {
-    val defaults: List<QuickAction> = listOf(
-        QuickAction("copy", "⌘C", "Copy", keyCode = 8, modifiers = Modifiers.COMMAND),
-        QuickAction("paste", "⌘V", "Paste", keyCode = 9, modifiers = Modifiers.COMMAND),
-        QuickAction("undo", "⌘Z", "Undo", keyCode = 6, modifiers = Modifiers.COMMAND),
-        QuickAction("cut", "⌘X", "Cut", keyCode = 7, modifiers = Modifiers.COMMAND),
-        QuickAction("quit", "⌘Q", "Quit", keyCode = 12, modifiers = Modifiers.COMMAND, confirms = true),
-    )
+    private const val COPY = 8
+    private const val PASTE = 9
+    private const val UNDO = 6
+    private const val CUT = 7
+    private const val Q = 12
+    private const val F4 = 118
+
+    val defaults: List<QuickAction> = of(windows = false)
+
+    fun of(windows: Boolean): List<QuickAction> {
+        fun edit(id: String, letter: String, label: String, keyCode: Int) =
+            QuickAction(id, if (windows) "Ctrl+$letter" else "⌘$letter", label, keyCode, Modifiers.COMMAND)
+        val quit = if (windows) {
+            QuickAction("quit", "Alt+F4", "Quit", F4, Modifiers.OPTION, confirms = true)
+        } else {
+            QuickAction("quit", "⌘Q", "Quit", Q, Modifiers.COMMAND, confirms = true)
+        }
+        return listOf(edit("copy", "C", "Copy", COPY), edit("paste", "V", "Paste", PASTE), edit("undo", "Z", "Undo", UNDO), edit("cut", "X", "Cut", CUT), quit)
+    }
 }

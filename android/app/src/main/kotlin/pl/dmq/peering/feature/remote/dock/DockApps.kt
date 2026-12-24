@@ -87,6 +87,10 @@ class DockApps(
         if (isInView(app) && display != null) sink.send(SetCaptureSource(display.source)) else open(app)
     }
 
+    /** The apps with something open, for the tray beside a landscape picture. */
+    fun running(): List<DockApp> = state().catalog?.applications.orEmpty()
+        .mapNotNull { source -> source.bundleIdentifier?.let { DockApp(it, source.title, source.iconPNGData, isRunning = true) } }
+
     fun windows(app: DockApp): List<CaptureSourceDescriptor> =
         state().catalog?.windows.orEmpty().filter { it.bundleIdentifier == app.bundleIdentifier }
 

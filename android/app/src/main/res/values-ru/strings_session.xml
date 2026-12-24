@@ -60,4 +60,8 @@
     <string name="dock_save_first_mac">Mac может сначала предложить сохранить открытые документы.</string>
     <string name="dock_save_first">Приложение может сначала предложить сохранить открытые документы.</string>
     <string name="dock_app_windows">Окна</string>
+    <string name="session_play">Пуск</string>
+    <string name="session_stop">Стоп</string>
+    <string name="session_back">Назад</string>
+    <string name="session_no_windows_open">Нет открытых окон</string>
 </resources>

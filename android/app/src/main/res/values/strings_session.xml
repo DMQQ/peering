@@ -60,4 +60,8 @@
     <string name="dock_save_first_mac">The Mac may ask you to save open documents first.</string>
     <string name="dock_save_first">The app may ask you to save open documents first.</string>
     <string name="dock_app_windows">Windows</string>
+    <string name="session_play">Play</string>
+    <string name="session_stop">Stop</string>
+    <string name="session_back">Back</string>
+    <string name="session_no_windows_open">No windows open</string>
 </resources>

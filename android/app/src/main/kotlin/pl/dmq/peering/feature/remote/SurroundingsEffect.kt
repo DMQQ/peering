@@ -22,7 +22,7 @@ import pl.dmq.peering.feature.remote.caret.TypingArea
  * pan may bring a corner out from under. The Apps sheet is a short visit, so the picture stays where it was under it.
  */
 @Composable
-internal fun SurroundingsEffect(canvas: RemoteCanvasPresenter, area: TypingArea, screen: SessionScreenState, landscape: Boolean) {
+internal fun SurroundingsEffect(canvas: RemoteCanvasPresenter, area: TypingArea, screen: SessionScreenState, landscape: Boolean, inset: Boolean) {
     val density = LocalDensity.current
     val scale = density.density.toDouble()
     val panel = screen.openPanel
@@ -36,7 +36,7 @@ internal fun SurroundingsEffect(canvas: RemoteCanvasPresenter, area: TypingArea,
         coverTop = cover?.top?.takeIf { it > 0 },
         restingGap = if (sheet != null) SHEET_GAP else null,
         chrome = listOfNotNull(area.inCanvas(area.status, scale), area.inCanvas(area.dock, scale).takeUnless { screen.keyboardShown }),
-        inset = if (landscape) LANDSCAPE_INSET else 0.0,
+        inset = if (inset) PICTURE_INSET else 0.0,
     )
     LaunchedEffect(surroundings) { canvas.surround(surroundings) }
 }
@@ -51,4 +51,4 @@ internal fun StatusBarBacking() {
 }
 
 private const val SHEET_GAP = 8.0
-private const val LANDSCAPE_INSET = 0.07
+private const val PICTURE_INSET = 0.07
