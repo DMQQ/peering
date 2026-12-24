@@ -99,6 +99,14 @@ sealed class AgentRequest {
     @Serializable
     data class SetAlertPreference(val decisionsOnly: Boolean) : AgentRequest()
 
+    /** Allows a plan; with [acceptEditsForTurn] edits then go through unasked until the turn ends. */
+    @Serializable
+    data class ApprovePlan(val sessionID: String, val approvalID: String, val acceptEditsForTurn: Boolean) : AgentRequest()
+
+    /** The end of a resumable conversation, to look at without continuing it. */
+    @Serializable
+    data class PeekResumable(val cliSessionID: String) : AgentRequest()
+
     fun toJson(): String = WireJson.encodeToString(AgentRequestSerializer, this)
 
     companion object {
@@ -137,6 +145,8 @@ internal object AgentRequestSerializer : SwiftCaseSerializer<AgentRequest>() {
         unionCase<AgentRequest, AgentRequest.SetSpendingCap>("setSpendingCap"),
         unionCase<AgentRequest, AgentRequest.ReleaseHeld>("releaseHeld"),
         unionCase<AgentRequest, AgentRequest.SetAlertPreference>("setAlertPreference"),
+        unionCase<AgentRequest, AgentRequest.ApprovePlan>("approvePlan"),
+        unionCase<AgentRequest, AgentRequest.PeekResumable>("peekResumable"),
     )
 
     override fun encodeCase(value: AgentRequest): JsonObject = encodeUnion(cases, value)

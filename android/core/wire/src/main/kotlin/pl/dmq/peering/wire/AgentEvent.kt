@@ -77,6 +77,13 @@ sealed class AgentEvent {
     @Serializable
     data class QueueChanged(val sessionID: String, val prompts: List<String>) : AgentEvent()
 
+    /** The answer to [AgentRequest.PeekResumable], indexed from 1. Empty when the file is gone. */
+    @Serializable
+    data class ResumablePeek(
+        val cliSessionID: String,
+        @Serializable(with = AgentStreamEventsSerializer::class) val events: List<AgentStreamEvent>,
+    ) : AgentEvent()
+
     fun toJson(): String = WireJson.encodeToString(AgentEventSerializer, this)
 
     companion object {
@@ -103,6 +110,7 @@ internal object AgentEventSerializer : SwiftCaseSerializer<AgentEvent>() {
         unionCase<AgentEvent, AgentEvent.Resumable>("resumable"),
         unionCase<AgentEvent, AgentEvent.Routines>("routines"),
         unionCase<AgentEvent, AgentEvent.QueueChanged>("queueChanged"),
+        unionCase<AgentEvent, AgentEvent.ResumablePeek>("resumablePeek"),
     )
 
     override fun encodeCase(value: AgentEvent): JsonObject = encodeUnion(cases, value)
