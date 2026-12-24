@@ -27,6 +27,18 @@ extension SessionSurface {
         }
     }
 
+    /// What the walkthrough rings for the gesture steps: the middle of the picture, leaving its card somewhere to stand.
+    var tourPictureSpot: some View {
+        // Sized by layout alone: the tour takes the targets present on its first pass, before the window has been measured.
+        Color.clear
+            .frame(maxHeight: 240)
+            .tourAnchor(.screenPicture)
+            .padding(.horizontal, 28)
+            // Upright the picture sits above centre, clear of whatever sheet is open under it.
+            .padding(.bottom, deviceIsLandscape ? 0 : 240)
+            .allowsHitTesting(false)
+    }
+
     /// Where the picture and its touch layers live: the window, less what the rails take. Mapped against the whole window, the pointer was drawn and clicked a rail's width off.
     var canvasSize: CGSize {
         let insets = pictureSideInsets

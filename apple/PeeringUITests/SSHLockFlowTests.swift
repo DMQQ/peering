@@ -34,7 +34,7 @@ final class SSHLockFlowTests: XCTestCase {
         // Argument domain: seeding the container plist does not outrank the app's own defaults.
         app.launchArguments = [
             "-Peering.hasSeenWelcome", "1", "-Peering.hasSeenTourConnect", "1", "-Peering.hasSeenTourServers", "1",
-            "-Peering.hasSeenTourShell", "1", "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenTourScreen", "1",
+            "-Peering.hasSeenTourShell", "1", "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenScreenWalkthrough", "1",
         ]
         app.launch()
 

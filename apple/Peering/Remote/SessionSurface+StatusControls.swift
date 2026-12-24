@@ -87,6 +87,10 @@ extension SessionSurface {
         }
     }
 
+    var searchDot: some View {
+        sessionDot(symbol: "magnifyingglass", label: String(localized: "Search"), action: openSpotlight)
+    }
+
     var terminalDot: some View { terminalButton(framed: true) }
 
     func terminalButton(framed: Bool) -> some View {

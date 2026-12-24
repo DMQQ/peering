@@ -242,6 +242,7 @@ public struct AgentTranscript: Equatable {
         guard turnStarts.count > 1, let cut = turnStarts.dropFirst().first else { return false }
         let dropped = items[0..<cut]
         bytes -= dropped.reduce(0) { $0 + Self.approximateBytes(of: $1) }
+        for case .tool(_, let tool) in dropped { children[tool.call.id] = nil }
         items.removeFirst(cut)
         truncatedAtFront = true
         return true

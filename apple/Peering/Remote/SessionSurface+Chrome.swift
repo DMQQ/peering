@@ -80,13 +80,13 @@ extension SessionSurface {
                 }
 
                 // Capped at the space between the rails: the pill hugs a window title, which can be 74 characters, and grew over both rails. See ``SessionSurface/statusBarWidthCap(in:)``.
-                statusBar(availableWidth: available.width)
+                dimmingBehind(statusBar(availableWidth: available.width)
                     .frame(maxWidth: statusBarWidthCap(in: available.width))
                     .frame(maxWidth: .infinity, alignment: DeviceScene.isBookShaped ? .leading : .center)
-                    .padding(.leading, DeviceScene.isBookShaped ? ChromeMetrics.edgeInset : 0)
-                    .tourAnchor(.screenStatus)
+                    .padding(.leading, DeviceScene.isBookShaped ? ChromeMetrics.edgeInset : 0))
                 if hasSeveralMacs, statusBarExpanded {
                     SessionTabs(chromeFrames: $chromeFrames)
+                        .zIndex(2)
                 }
 
                 // The panel comes before the bottom row: below it, it pushed the pointer and keys up under the rail's buttons.
@@ -97,11 +97,11 @@ extension SessionSurface {
                             label: wheelLabel
                         )
                             .reportChromeFrame(.wheel, into: $chromeFrames)
+                            .tourAnchor(.screenScroll)
                         Spacer(minLength: 0)
                         if !model.showKeyboard {
                             appKeyRow(count: 3)
                                 .reportChromeFrame(.pointer, into: $chromeFrames)
-                                .tourAnchor(.screenPointer)
                         }
                     }
                     .padding(.horizontal, ChromeMetrics.edgeInset)
@@ -132,6 +132,11 @@ extension SessionSurface {
                 if !model.showKeyboard {
                     // A ZStack rather than a Group: Group has no container of its own to animate.
                     ZStack(alignment: .bottomLeading) {
+                        // Reported while the wheel is away too: the walkthrough takes its targets before showing any.
+                        Color.clear
+                            .frame(width: ChromeMetrics.panelWidth, height: ChromeMetrics.wheelHeight)
+                            .tourAnchor(.screenScroll)
+                            .allowsHitTesting(false)
                         if showsPortraitWheel {
                             ScrollWheelView(
                                 onNotch: { wheelNotch($0); stickClicks += 1 },
@@ -149,25 +154,32 @@ extension SessionSurface {
 
                 // Under the dock, so another icon can still be held, and over the picture, so a tap there only closes the card.
                 if dockWindowsApp != nil {
-                    Color.black.opacity(0.001)
+                    Color.black.opacity(0.5)
                         .ignoresSafeArea()
                         .onTapGesture { dockWindowsApp = nil }
+                        .transition(.opacity)
                         .accessibilityHidden(true)
                 }
 
                 VStack(spacing: 0) {
-                    statusBar(availableWidth: available.width)
-                        .tourAnchor(.screenStatus)
+                    dimmingBehind(statusBar(availableWidth: available.width)
+                        // Dimmed with the rest, and its taps fall through to the dim, which closes the card.
+                        .opacity(dockWindowsApp == nil ? 1 : 0.4)
+                        .allowsHitTesting(dockWindowsApp == nil))
                     if hasSeveralMacs {
                         SessionTabs(chromeFrames: $chromeFrames)
                             .padding(.top, 6)
+                            .zIndex(2)
                     }
                     Spacer(minLength: 0)
                     if !model.showKeyboard {
                         // Partly into the home indicator's band, which holds nothing else.
                         portraitTray(available)
-                            .overlay(alignment: .top) {
-                                dockWindowsCard.alignmentGuide(.top) { $0[.bottom] + 10 }
+                            // Standing on the icons themselves, over whatever sheet is open above them.
+                            .overlay(alignment: .bottom) {
+                                dockWindowsCard
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.bottom, dockHeight - 4)
                             }
                             .padding(.bottom, -12)
                             .tourAnchor(.screenDock)
@@ -175,6 +187,7 @@ extension SessionSurface {
                     }
                 }
             }
+            .animation(Motion.tap, value: dockWindowsApp == nil)
             // Everything that could follow the keyboard hides while it is up: laid out above it, the dock came back in that raised spot and dropped down from the top.
             .ignoresSafeArea(.keyboard, edges: .bottom)
             // The wheel goes with the keyboard, and a removed view leaves its region behind.

@@ -5,27 +5,14 @@ import SwiftUI
 
 extension HostMenuBarContent {
     var footer: some View {
-        HStack(spacing: 8) {
-            Button { openMainWindow() } label: {
-                Text(model.permissions.allRequiredGranted ? "Open Peering" : "Finish Setup")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.primary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 32)
-                    .background(Color.primary.opacity(0.14), in: RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.2))
-                    )
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressableStyle())
-
-            iconButton("exclamationmark.bubble", help: String(localized: "Report an issue")) {
+        VStack(spacing: 0) {
+            Divider().padding(.bottom, 6)
+            MenuRow(title: "Open Peering", symbol: "macwindow") { openMainWindow() }
+            MenuRow(title: "Report an issue", symbol: "exclamationmark.bubble") {
                 dismissMenuBar()
                 NSWorkspace.shared.open(HostStatusView.reportURL)
             }
-            iconButton("power.circle", help: String(localized: "Quit Peering")) {
+            MenuRow(title: "Quit Peering", symbol: "power", shortcut: "⌘Q") {
                 model.stop()
                 NSApp.terminate(nil)
             }
@@ -38,16 +25,14 @@ extension HostMenuBarContent {
             if let title {
                 Text(title)
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.secondary.opacity(0.75))
+                    .foregroundStyle(Color.secondary)
+                    .accessibilityAddTraits(.isHeader)
             }
             content()
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(
-            RoundedRectangle(cornerRadius: HostPalette.controlRadius + 2, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.12))
-        )
+        .hostPanel()
     }
 
     func switchRow(_ title: String, symbol: String, isOn: Binding<Bool>, note: String?) -> some View {
@@ -66,7 +51,7 @@ extension HostMenuBarContent {
             }
             .padding(.top, 5)
             Spacer(minLength: 0)
-            Toggle("", isOn: isOn)
+            Toggle(title, isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.mini)
@@ -83,25 +68,46 @@ extension HostMenuBarContent {
             .animation(HostMotion.state, value: lit)
     }
 
-    private func iconButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Color.secondary)
-                .frame(width: 30, height: 30)
-                .overlay(
-                    RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.12))
-                )
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableStyle())
-        .help(help)
-        .accessibilityLabel(help)
-    }
-
     func openMainWindow() {
         dismissMenuBar()
         MainWindowOpener.show()
+    }
+}
+
+/// A full width, labelled row that lights under the pointer, as a menu item does.
+private struct MenuRow: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    var shortcut: String?
+    let action: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.system(size: 13))
+                Spacer(minLength: 0)
+                if let shortcut {
+                    Text(verbatim: shortcut)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+            .background(isHovering ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .foregroundStyle(isHovering ? Color.white : Color.primary)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .animation(HostMotion.hover, value: isHovering)
+        .onHover { isHovering = $0 }
     }
 }

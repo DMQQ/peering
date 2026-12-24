@@ -31,11 +31,11 @@ extension SessionSurface {
                 caretFollowedPoint = nil
                 movePicture { $0.endCaretFollow() }
             }
-            // Another source resets the zoom, so there is nothing to give back; a resize (a quality lane switch) keeps it.
+            // Another source resets the zoom, so following starts over; a resize (a quality lane switch) keeps it.
             .onChange(of: model.picture) { previous, current in
                 guard let previous, let current, previous.change(to: current) == .replaced else { return }
                 caretFollowedPoint = nil
-                movePicture { $0.abandonCaretFollow() }
+                movePicture { $0.endCaretFollow() }
             }
     }
 

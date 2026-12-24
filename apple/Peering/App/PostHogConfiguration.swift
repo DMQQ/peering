@@ -32,6 +32,8 @@ enum PostHogConfiguration {
         config.captureScreenViews = false
         config.preloadFeatureFlags = false
         config.sessionReplay = false
+        // Unused, and on by default it runs a hook on every layout pass in the app.
+        config.surveys = false
         config.errorTrackingConfig.autoCapture = true
         config.logs.serviceName = "maccast-ios"
         config.setBeforeSend { event in

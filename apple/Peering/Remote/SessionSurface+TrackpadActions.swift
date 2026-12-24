@@ -3,18 +3,26 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
+    private static let keyTab: UInt16 = 48
+    private static let keyReturn: UInt16 = 36
     private static let keyC: UInt16 = 8
     private static let keyV: UInt16 = 9
     private static let keyZ: UInt16 = 6
 
-    /// The actions a pointer is used with, on top of the pad: a held selection, and the three edits that follow it.
+    /// The actions a pointer is used with, on top of the pad: a held selection, the keys that finish a field, and the edits.
     var trackpadActionRow: some View {
-        HStack(spacing: 6) {
-            trackpadActionButton("cursorarrow.motionlines", String(localized: "Dragging"), selected: isDragLocked) { toggleDragLock() }
-            trackpadActionButton("doc.on.doc", String(localized: "Copy")) { sendKey(keyCode: Self.keyC, modifiers: .command) }
-            trackpadActionButton("doc.on.clipboard", String(localized: "Paste")) { sendKey(keyCode: Self.keyV, modifiers: .command) }
-            trackpadActionButton("arrow.uturn.backward", String(localized: "Undo")) { sendKey(keyCode: Self.keyZ, modifiers: .command) }
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                trackpadActionButton("cursorarrow.motionlines", String(localized: "Dragging"), selected: isDragLocked) { toggleDragLock() }
+                trackpadActionButton("arrow.right.to.line", String(localized: "Tab")) { sendKey(keyCode: Self.keyTab, modifiers: []) }
+                trackpadActionButton("return", String(localized: "Enter")) { sendKey(keyCode: Self.keyReturn, modifiers: []) }
+                trackpadActionButton("doc.on.doc", String(localized: "Copy")) { sendKey(keyCode: Self.keyC, modifiers: .command) }
+                trackpadActionButton("doc.on.clipboard", String(localized: "Paste")) { sendKey(keyCode: Self.keyV, modifiers: .command) }
+                trackpadActionButton("arrow.uturn.backward", String(localized: "Undo")) { sendKey(keyCode: Self.keyZ, modifiers: .command) }
+            }
         }
+        .scrollIndicators(.hidden)
+        .clipShape(Capsule())
     }
 
     /// Glass, as the dock's buttons are; Dragging takes the state blue over it while it is held.
@@ -25,7 +33,8 @@ extension SessionSurface {
                 Text(title).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .foregroundStyle(selected ? ColorPalette.accent : ColorPalette.ink)
-            .frame(maxWidth: .infinity, minHeight: 40)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 40)
             .glassSurface(in: Capsule(), interactive: true)
             .overlay { if selected { Capsule().fill(ColorPalette.accent.opacity(0.22)) } }
             .contentShape(Capsule())

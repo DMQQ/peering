@@ -201,7 +201,11 @@ nonisolated final class TextFocusWatcher: @unchecked Sendable {
             .map(watchedBundleIDs.contains) ?? false
 
         var text: String?
-        if !isSecure, !isTerminal {
+        // Asked first: copying a long document ten times a second only to drop it costs both apps.
+        var countValue: CFTypeRef?
+        let isTooLong = AXUIElementCopyAttributeValue(element, kAXNumberOfCharactersAttribute as CFString, &countValue) == .success
+            && (countValue as? Int ?? 0) > Self.longestReadableText
+        if !isSecure, !isTerminal, !isTooLong {
             var value: CFTypeRef?
             if AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &value) == .success,
                let string = value as? String,

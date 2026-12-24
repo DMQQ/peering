@@ -129,6 +129,11 @@ struct ContentView: View {
                     stage: connectingStep,
                     lastPicture: connectingPicture
                 )
+                .modifier(GrowFromCard(origin: model.connectingCover.origin) {
+                    if let hostID = model.currentHostID {
+                        MacCard(hostID: hostID, name: model.macName(hostID: hostID), detail: String(localized: "Connecting…"), status: .online)
+                    }
+                })
                 .opacity(connectingIsFading ? 0 : 1)
                 // Stops taking taps as soon as it starts leaving: opacity is a paint, not a permission. While up it keeps hit testing so a tap during a handshake cannot start a second connection.
                 .allowsHitTesting(!connectingIsFading)
@@ -141,7 +146,7 @@ struct ContentView: View {
             guard showsConnecting, connectingPicture == nil else { return }
             loadConnectingPicture(hostID: hostID)
         }
-        .onChange(of: showsConnecting, initial: true) { _, shown in model.connectingCover.isShown = shown }
+        .onChange(of: showsConnecting || holdsLaunch, initial: true) { _, shown in model.connectingCover.isShown = shown }
         .onChange(of: isConnectingPhase, initial: true) { _, connecting in
             connecting ? beginConnecting() : endConnecting()
         }

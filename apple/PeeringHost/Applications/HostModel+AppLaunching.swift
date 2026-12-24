@@ -35,13 +35,20 @@ extension HostModel {
         guard let window = Self.accessibilityWindow(windowID, ofProcess: pid) else { return false }
         AXUIElementPerformAction(window, kAXRaiseAction as CFString)
         AXUIElementSetAttributeValue(
-            AXUIElementCreateApplication(pid), kAXFocusedWindowAttribute as CFString, window
+            Self.axApplication(pid), kAXFocusedWindowAttribute as CFString, window
         )
         return true
     }
 
+    /// The default timeout is seconds per call, on the main actor: a hung app froze the host with it.
+    static func axApplication(_ pid: pid_t) -> AXUIElement {
+        let element = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(element, 0.25)
+        return element
+    }
+
     static func accessibilityWindow(_ windowID: CGWindowID, ofProcess pid: pid_t) -> AXUIElement? {
-        let appElement = AXUIElementCreateApplication(pid)
+        let appElement = Self.axApplication(pid)
         var ref: CFTypeRef?
         guard let target = Self.windowFrame(windowID),
               AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &ref) == .success,
@@ -97,7 +104,7 @@ extension HostModel {
     /// Both: activate makes it the frontmost process (menu bar, Dock, Cmd-Tab); the AX frontmost attribute brings its windows forward.
     func bringToFront(_ application: NSRunningApplication) {
         application.activate(options: [.activateAllWindows])
-        let element = AXUIElementCreateApplication(application.processIdentifier)
+        let element = Self.axApplication(application.processIdentifier)
         AXUIElementSetAttributeValue(element, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
@@ -112,7 +119,7 @@ extension HostModel {
         let pid = running.processIdentifier
         if windowID == nil {
             var ref: CFTypeRef?
-            let element = AXUIElementCreateApplication(pid)
+            let element = Self.axApplication(pid)
             if AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &ref) == .success,
                let windows = ref as? [AXUIElement] {
                 for window in windows { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
@@ -196,7 +203,7 @@ extension HostModel {
 
     func relocateWindows(ofPID pid: pid_t, toDisplay displayID: UInt32) -> Bool {
         var ref: CFTypeRef?
-        let appElement = AXUIElementCreateApplication(pid)
+        let appElement = Self.axApplication(pid)
         guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &ref) == .success,
               let windows = ref as? [AXUIElement], !windows.isEmpty
         else { return false }

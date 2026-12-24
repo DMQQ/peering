@@ -21,6 +21,12 @@ struct StreamRoutingTests {
         #expect(try request(.archiveFolder(sessionID: session, path: "/a")) == .files)
     }
 
+    @Test func openingABrowseScopeTravelsWithTheListingThatNeedsIt() throws {
+        #expect(try request(.startBrowser(id: session)) == .files)
+        #expect(try request(.searchFiles(sessionID: session, query: "report")) == .files)
+        #expect(try event(.fileMatches(sessionID: session, query: "report", matches: [])) == .files)
+    }
+
     @Test func terminalRequestsStayOnTheTerminalStream() throws {
         #expect(try request(.list) == .terminal)
         #expect(try request(.input(sessionID: session, data: Data("ls".utf8))) == .terminal)

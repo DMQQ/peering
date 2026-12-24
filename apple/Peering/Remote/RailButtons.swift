@@ -102,7 +102,7 @@ struct RailButtonStyle: ButtonStyle {
             .environment(\.controlIsPressed, configuration.isPressed)
             .scaleEffect(configuration.isPressed ? scale : 1)
             .opacity(configuration.isPressed ? 0.6 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .animation(.highlight(configuration.isPressed), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: configuration.isPressed) { _, pressed in
                 haptic && pressed
             }

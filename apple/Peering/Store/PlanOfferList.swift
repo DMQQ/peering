@@ -1,18 +1,17 @@
 import StoreKit
 import SwiftUI
 
-/// Pro monthly and Lifetime as two rows of type, a hairline between them.
+/// Pro monthly and Lifetime as two filled cards; the chosen one takes the blue.
 struct PlanOfferList: View {
     @Environment(StoreManager.self) private var store
     @Binding var selection: PlanOffer?
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 10) {
             if let monthly = store.product(for: .subscription) {
                 row(.subscription, title: String(localized: "Pro"), detail: monthlyDetail, price: monthly.displayPrice)
             }
             if let lifetime = store.product(for: .lifetime) {
-                Divider().overlay(ColorPalette.ink.opacity(0.06))
                 row(.lifetime, title: String(localized: "Lifetime"), detail: String(localized: "Yours to keep"), price: lifetime.displayPrice)
             }
         }
@@ -44,7 +43,12 @@ struct PlanOfferList: View {
                     .font(.body.weight(.semibold).monospacedDigit())
                     .foregroundStyle(ColorPalette.ink)
             }
+            .padding(.horizontal, 16)
             .padding(.vertical, 14)
+            .background(
+                isSelected ? ColorPalette.accent.opacity(0.22) : ColorPalette.ink.opacity(0.07),
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(RailButtonStyle(scale: 0.98))

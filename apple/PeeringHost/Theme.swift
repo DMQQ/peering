@@ -7,10 +7,10 @@ enum HostPalette {
     static let backdrop = Color(red: 0.04, green: 0.04, blue: 0.045)
 
     /// A panel resting on the stage.
-    static let surface = Color.white.opacity(0.045)
+    static let surface = Color.white.opacity(0.07)
     /// A row, tile or hover inside a panel. Twice the panel's own lift, so the two never read
     /// as the same surface at two sizes.
-    static let raised = Color.white.opacity(0.085)
+    static let raised = Color.white.opacity(0.13)
 
     static let stageLight = LinearGradient(
         colors: [Color.white.opacity(0.035), .clear],
@@ -28,12 +28,6 @@ enum HostPalette {
     // MARK: Edges
 
     static let hairline = Color.white.opacity(0.08)
-    static let litEdge = LinearGradient(
-        colors: [Color.white.opacity(0.18), Color.white.opacity(0.04)],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-
     /// What the system-drawn controls are tinted with, and a trap worth writing down.
     static let controlTint = Color.primary
 
@@ -49,7 +43,7 @@ enum HostPalette {
 
     // MARK: Measure
 
-    static let panelRadius: CGFloat = 18
+    static let panelRadius: CGFloat = 14
     static let controlRadius: CGFloat = 10
 }
 
@@ -72,6 +66,12 @@ extension View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    func hostBody(_ color: Color = HostPalette.muted) -> some View {
+        font(.system(size: 13))
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     func hostSwitch() -> some View {
         labelsHidden()
             .toggleStyle(.switch)
@@ -79,77 +79,46 @@ extension View {
             .tint(HostPalette.accent)
     }
 
+    /// A card is a lighter tone of the page behind it: no border, no shadow.
     func hostPanel(cornerRadius: CGFloat = HostPalette.panelRadius) -> some View {
         background(HostPalette.surface, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(HostPalette.litEdge, lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.34), radius: 16, y: 7)
-    }
-
-    /// The live stream's frame: the one object in the window that is not a panel.
-    func hostPrimaryPanel(cornerRadius: CGFloat = HostPalette.panelRadius) -> some View {
-        padding(3)
-            .background(HostPalette.surface, in: RoundedRectangle(cornerRadius: cornerRadius + 3, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius + 3, style: .continuous)
-                    .strokeBorder(HostPalette.litEdge, lineWidth: 1)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(HostPalette.hairline, lineWidth: 1)
-                    .padding(3)
-            }
-            .shadow(color: .black.opacity(0.5), radius: 28, y: 12)
     }
 }
 
-/// The window's primary action, and the only control that gets a fill of its own.
-struct HostHostingButtonStyle: ButtonStyle {
-    let isHosting: Bool
+/// Every button in the window: filled, so it reads as one; blue for the thing to do next.
+struct HostButtonStyle: ButtonStyle {
+    var isPrimary = false
 
     func makeBody(configuration: Configuration) -> some View {
-        HostingButtonBody(isHosting: isHosting, configuration: configuration)
+        HostButtonBody(isPrimary: isPrimary, configuration: configuration)
     }
 
-    /// A view rather than a modifier chain, because the outline needs to know the pointer is on
-    /// it and a `ButtonStyle` has nowhere to keep that.
-    private struct HostingButtonBody: View {
-        let isHosting: Bool
+    /// A view, because hover needs somewhere to live and a `ButtonStyle` has nowhere.
+    private struct HostButtonBody: View {
+        let isPrimary: Bool
         let configuration: Configuration
 
-        @State private var hovering = false
+        @State private var isHovering = false
+        @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
             configuration.label
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isHosting ? HostPalette.ink : .white)
-                .background(
-                    isHosting
-                        ? (hovering ? HostPalette.raised : Color.clear)
-                        : HostPalette.accent,
-                    in: RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-                        .strokeBorder(
-                            isHosting
-                                ? AnyShapeStyle(HostPalette.litEdge)
-                                : AnyShapeStyle(Color.white.opacity(0.22)),
-                            lineWidth: 1
-                        )
-                }
-                .scaleEffect(configuration.isPressed ? 0.98 : 1)
-                .opacity(configuration.isPressed ? 0.85 : 1)
-                .shadow(
-                    color: isHosting ? .clear : HostPalette.accent.opacity(configuration.isPressed ? 0.12 : 0.28),
-                    radius: configuration.isPressed ? 3 : 10,
-                    y: configuration.isPressed ? 1 : 5
-                )
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 30)
+                .background(isPrimary ? HostPalette.accent : HostPalette.raised, in: Capsule())
+                .brightness(isHovering && isEnabled ? 0.08 : 0)
+                .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+                .contentShape(Capsule())
                 .animation(HostMotion.press, value: configuration.isPressed)
-                .animation(HostMotion.hover, value: hovering)
-                .onHover { hovering = $0 }
+                .animation(HostMotion.hover, value: isHovering)
+                .onHover { isHovering = $0 }
         }
     }
+}
+
+extension ButtonStyle where Self == HostButtonStyle {
+    static var hostPrimary: HostButtonStyle { HostButtonStyle(isPrimary: true) }
+    static var hostSecondary: HostButtonStyle { HostButtonStyle() }
 }

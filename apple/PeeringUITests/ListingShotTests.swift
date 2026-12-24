@@ -20,7 +20,7 @@ final class ListingShotTests: XCTestCase {
         app.launchArguments = [
             "-Peering.hasSeenWelcome", "1", "-Peering.hasSeenTourConnect", "1",
             "-Peering.hasSeenTourServers", "1", "-Peering.hasSeenTourShell", "1",
-            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenTourScreen", "1",
+            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenScreenWalkthrough", "1",
             "-AppleLanguages", "(\(L["lang"]!))", "-AppleLocale", L["locale"]!,
             "-Peering.seedAgentHistory", "1", "-Peering.showAllAgents", "1", "-Peering.seedAgentChat", "1", "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
         ]
@@ -88,7 +88,7 @@ final class ListingShotTests: XCTestCase {
         app.launchArguments = [
             "-Peering.hasSeenWelcome", "1", "-Peering.hasSeenTourConnect", "1",
             "-Peering.hasSeenTourServers", "1", "-Peering.hasSeenTourShell", "1",
-            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenTourScreen", "1",
+            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenScreenWalkthrough", "1",
             "-AppleLanguages", "(\(L["lang"]!))", "-AppleLocale", L["locale"]!,
             "-Peering.seedAgentHistory", "1", "-Peering.showAllAgents", "1", "-Peering.seedAgentChat", "1",
             "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",

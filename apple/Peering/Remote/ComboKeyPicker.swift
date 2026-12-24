@@ -72,6 +72,7 @@ private struct ComboKeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .environment(\.controlIsPressed, configuration.isPressed)
+            .animation(.highlight(configuration.isPressed), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: configuration.isPressed) { _, pressed in
                 pressed
             }

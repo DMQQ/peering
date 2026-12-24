@@ -29,7 +29,7 @@ final class TourFlowTests: XCTestCase {
     }
 
     private let connectFirstStep = "This card has the Mac download"
-    private let connectSecondStep = "appears here while Peering is"
+    private let connectSecondStep = "the ready ones first"
     private let connectThirdStep = "type or scan the device ID"
     private let serversFirstStep = "Machines you added by hand. Tap one"
     private let serversSecondStep = "A hostname and a key or a password"

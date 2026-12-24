@@ -107,14 +107,6 @@ final class HostServer: @unchecked Sendable {
         activityPublisher.hostStopping(completion: completion)
     }
 
-    func registeredPushTokens() -> [String] {
-        terminalManager.registeredPushTokens()
-    }
-
-    func connectedPushClientCount() -> Int {
-        terminalManager.connectedPushClientCount()
-    }
-
     func start() throws {
         guard listener == nil else { return }
         FileDescriptorLimit.raise()
@@ -154,6 +146,8 @@ final class HostServer: @unchecked Sendable {
                 ?? QuicListener(port: 0, configuration: configuration, label: "pl.dmq.peering.host.quic")
             quic.onLink = { [weak self] link, relay in self?.awaitHandshake(of: link, relay: relay) }
             quic.onRelayAdopted = { [weak self] link, relay in self?.adoptRelay(relay, for: link) }
+            quic.onRelayCarriedOverTCP = { HostTelemetry.error(.relayUDPBlocked, stage: .connection) }
+            quic.onRelayUnused = { HostTelemetry.error(.relayPhoneNeverArrived, stage: .connection) }
             quicListener = quic
             candidateObserver = NetworkChangeObserver { [weak self] in
                 NATMappingCache.shared.invalidate()
@@ -218,8 +212,10 @@ final class HostServer: @unchecked Sendable {
             reaper = nil
             listener?.cancel()
             listener = nil
-            quicListener?.cancel()
+            // Closed only after the sessions' goodbyes have left: cancelling it drops every QUIC connection at once, and the phones retried a Mac that had stopped on purpose.
+            let quic = quicListener
             quicListener = nil
+            queue.asyncAfter(deadline: .now() + 0.6) { quic?.cancel() }
             candidateObserver?.cancel()
             candidateObserver = nil
             quicPortMapping.stop()

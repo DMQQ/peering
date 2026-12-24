@@ -13,8 +13,6 @@ final class VoiceDictation {
     enum State: Equatable {
         case idle
         case listening
-        /// Quiet followed speech, so listening stopped on its own: the words wait for Done.
-        case stopped
         case denied
         case unavailable
     }
@@ -25,17 +23,17 @@ final class VoiceDictation {
 
     var isActive: Bool { state != .idle }
 
-    /// Listening, or holding words for Done: the keyboard's shortcut keys are out of the way for both.
-    var isListeningUI: Bool { state == .listening || state == .stopped }
+    /// The keyboard's shortcut keys are out of the way while this is on.
+    var isListeningUI: Bool { state == .listening }
 
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var task: SFSpeechRecognitionTask?
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var pause = DictationPause()
-    @ObservationIgnored private var onFinish: ((String) -> Void)?
+    @ObservationIgnored private var onFinish: ((String, Bool) -> Void)?
 
-    /// `onFinish` gets what was heard, once, when listening ends by `finish()` or by the recogniser's own end.
-    func start(onFinish: @escaping (String) -> Void) {
+    /// `onFinish` gets what was heard, once; the flag is true only when Done was tapped, not when quiet or the recogniser ended it.
+    func start(onFinish: @escaping (String, Bool) -> Void) {
         guard state == .idle || state == .denied || state == .unavailable else { return }
         self.onFinish = onFinish
         transcript = ""
@@ -44,15 +42,10 @@ final class VoiceDictation {
         Task { await begin() }
     }
 
-    /// Delivers what was heard so far, after giving the recogniser a moment to settle its last word.
+    /// Delivers the partial transcript at once: waiting for the recogniser's final result held the words back by up to a second after the tap.
     func finish() {
-        if state == .stopped {
-            deliver()
-            return
-        }
         guard state == .listening else { return }
-        // The partial transcript is already what was said: waiting for the recogniser's final result held the words back by up to a second after the tap.
-        deliver()
+        deliver(confirmed: true)
     }
 
     func cancel() {
@@ -154,29 +147,27 @@ final class VoiceDictation {
         levels.add(decibels: decibels)
         let level = DictationLevels.level(forDecibels: decibels)
         guard pause.observe(level: level, at: ProcessInfo.processInfo.systemUptime) else { return }
-        state = .stopped
-        stopAudio()
-        request?.endAudio()
+        deliver(confirmed: false)
     }
 
     private func heard(_ text: String?, isFinal: Bool, failed: Bool) {
-        guard state == .listening || state == .stopped else { return }
+        guard state == .listening else { return }
         if let text, !text.isEmpty { transcript = text }
-        if state == .stopped || onFinish == nil { return }
-        if isFinal { deliver() }
+        if onFinish == nil { return }
+        if isFinal { deliver(confirmed: false) }
         if failed, state == .listening, transcript.isEmpty {
             teardown()
             state = .unavailable
         }
     }
 
-    private func deliver() {
+    private func deliver(confirmed: Bool) {
         let heard = transcript
         let handler = onFinish
         onFinish = nil
         teardown()
         state = .idle
-        handler?(heard)
+        handler?(heard, confirmed)
     }
 
     // MARK: - Stopping

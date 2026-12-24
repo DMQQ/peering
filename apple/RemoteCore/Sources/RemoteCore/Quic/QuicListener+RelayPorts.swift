@@ -39,9 +39,12 @@ extension QuicListener {
             write(packet.bytes, to: packet.destination, from: entry.replyFrom[packet.destination], through: fd)
             return
         }
-        // The relay forwards by the token in front; a peer reached directly through the same socket gets the packet bare.
-        let bytes = packet.destination == port.route.address ? port.route.token + packet.bytes : packet.bytes
-        write(bytes, to: packet.destination, through: port.fd)
+        // A peer reached directly through the same socket gets the packet bare.
+        if packet.destination == port.route.address {
+            writeToRelay(packet.bytes, through: port)
+        } else {
+            write(packet.bytes, to: packet.destination, through: port.fd)
+        }
     }
 
     /// From `source` when given and still this Mac's; otherwise the kernel picks.
@@ -61,7 +64,62 @@ extension QuicListener {
     /// The token alone tells the relay where this port is.
     func bind(_ port: RelayPort) {
         port.lastBound = .now
-        write(port.route.token, to: port.route.address, through: port.fd)
+        writeToRelay(Data(), through: port)
+    }
+
+    /// The relay forwards by the token in front. A port moved to TCP sends no more UDP: the relay keeps one address for each end.
+    private func writeToRelay(_ payload: Data, through port: RelayPort) {
+        if let carrier = port.carrier {
+            carrier.send(payload)
+        } else {
+            write(port.route.token + payload, to: port.route.address, through: port.fd)
+        }
+    }
+
+    /// Nobody can reach a port the relay never heard from, and one lost datagram was enough for that: ask until it answers, then try TCP.
+    func probeRelay(_ port: RelayPort) {
+        guard port.route.stream != nil else { return }
+        for delay in [0.0, 0.4, 0.8] {
+            queue.asyncAfter(deadline: .now() + delay) { [weak self, weak port] in
+                guard let self, let port, isWaitingForRelay(port) else { return }
+                write(port.route.token + RelayStreamFrames.ping, to: port.route.address, through: port.fd)
+            }
+        }
+        queue.asyncAfter(deadline: .now() + 1.5) { [weak self, weak port] in
+            guard let self, let port, isWaitingForRelay(port) else { return }
+            carryOverTCP(port)
+        }
+    }
+
+    private func isWaitingForRelay(_ port: RelayPort) -> Bool {
+        ports[port.fd] === port && port.owner == nil && !port.answered && port.carrier == nil
+    }
+
+    /// The relay's answer to a ping, or our ping forwarded back by a relay too old to answer it: neither is for quiche.
+    func isRelayProbe(_ packet: Data, from: QuicAddress, port: RelayPort) -> Bool {
+        guard packet == RelayStreamFrames.pong || packet == RelayStreamFrames.ping else { return false }
+        if packet == RelayStreamFrames.pong, from == port.route.address { port.answered = true }
+        return true
+    }
+
+    private func carryOverTCP(_ port: RelayPort) {
+        guard let route = port.route.stream,
+              let carrier = RelayStreamCarrier(route: route, token: port.route.token, queue: queue) else { return }
+        carrier.onPacket = { [weak self, weak port] packet in
+            guard let self, let port else { return }
+            var touched: Set<ObjectIdentifier> = []
+            take(packet, from: port.route.address, to: nil, port: port, descriptor: port.fd, touched: &touched)
+            serve(all: touched)
+        }
+        // An older relay closes a video token on its TCP port; UDP stays the route then.
+        carrier.onFailed = { [weak self, weak port, weak carrier] in
+            guard let self, let port, port.carrier === carrier else { return }
+            port.carrier = nil
+            bind(port)
+        }
+        port.carrier = carrier
+        bind(port)
+        onRelayCarriedOverTCP?()
     }
 
     func startHousekeeping() {
@@ -81,7 +139,10 @@ extension QuicListener {
         }
         for port in ports.values {
             guard port.owner != nil else {
-                if now - port.opened > Self.relayArrivalWindow { close(port) }
+                if now - port.opened > Self.relayArrivalWindow {
+                    if !entries.values.contains(where: { $0.opened >= port.opened }) { onRelayUnused?() }
+                    close(port)
+                }
                 continue
             }
             let idle = now - (port.lastHeard ?? port.opened)
@@ -99,5 +160,6 @@ extension QuicListener {
             entry.replyVia = entry.replyVia.filter { $0.value != port.fd }
         }
         port.source?.cancel()
+        port.carrier?.cancel()
     }
 }

@@ -201,16 +201,6 @@ final class CapturePipeline: @unchecked Sendable {
         }
     }
 
-    /// A still of what is streaming, or nil. Kept off the stream's own frames so the host window's refresh stays off the capture queue. Nil when synthetic.
-    func snapshot(maxWidth: Int) async -> CGImage? {
-        guard case .capture(let resolver, _, _) = backend,
-              let source = lock.withLock({ source }),
-              // A canvas cannot be photographed; show nothing rather than one window posing as the mosaic.
-              !source.isMosaic
-        else { return nil }
-        return await resolver.snapshot(of: source, maxWidth: maxWidth)
-    }
-
     /// Empty when synthetic.
     func catalog() async throws -> CaptureCatalog {
         switch backend {

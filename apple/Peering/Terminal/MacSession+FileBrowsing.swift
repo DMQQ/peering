@@ -182,8 +182,14 @@ extension MacSession {
         uploadFailures.removeValue(forKey: id)
     }
 
-    func clearPendingBrowsing(for id: UUID) {
-        pendingDirectories = pendingDirectories.filter { $0.terminalID != id }
+    /// A refused listing ends in an error with a retry, not in a folder that loads for ever. The
+    /// Mac may have dropped this phone's scope, so it is opened again for that retry.
+    func failPendingBrowsing(for id: UUID, message: String) {
+        let refused = pendingDirectories.filter { $0.terminalID == id }
+        guard !refused.isEmpty else { return }
+        pendingDirectories.subtract(refused)
+        for key in refused { browseFailures[key] = message }
+        if id == browserID { openFileScope() }
     }
 
     func forgetBrowsing(for id: UUID) {

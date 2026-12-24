@@ -43,7 +43,7 @@ extension AgentChatScreen {
         )
     }
 
-    /// Spoken words land at the end of the draft, where a correction can still reach them before it is sent.
+    /// Spoken words land at the end of the draft. Ended by a pause they wait there to be corrected; Done sends them.
     func insertDictation(_ spoken: String, into id: UUID) {
         let current = drafts[id] ?? ""
         drafts[id] = current + DictationText.insertion(after: current, spoken: spoken)

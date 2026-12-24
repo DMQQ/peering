@@ -7,33 +7,36 @@ struct MacThumbnail: View {
 
     let hostID: String
     let status: Status
+    /// The screen's width; everything else is drawn in proportion to it.
+    var displayWidth: CGFloat = 46
+    /// Off where the surface around it already says whether the Mac is up.
+    var showsDot = true
     @State private var wallpaper: CGImage?
-
-    private static let displayWidth: CGFloat = 46
-    private static let bezel: CGFloat = 2
 
     var body: some View { AnyView(content) }
 
     /// Fills only, in proportions from ``MacStageMetrics``: ``MacDrawing``'s stroked lid, copied inside a list row's
     /// button, was in every crash of a broken incremental build, and fills cost nothing to keep.
     private var content: some View {
-        let displayHeight = Self.displayWidth / MacStageMetrics.aspect
-        let lidWidth = Self.displayWidth + Self.bezel * 2
+        let scale = displayWidth / 46
+        let bezel = 2 * scale
+        let displayHeight = displayWidth / MacStageMetrics.aspect
+        let lidWidth = displayWidth + bezel * 2
         return VStack(spacing: 0) {
             screen
                 .saturation(status == .offline ? 0 : 1)
                 .opacity(status == .offline ? 0.45 : 1)
-                .frame(width: Self.displayWidth, height: displayHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 1.5, style: .continuous))
-                .padding(Self.bezel)
-                .background(.black, in: UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 1.5, bottomTrailingRadius: 1.5, topTrailingRadius: 4, style: .continuous))
-            UnevenRoundedRectangle(bottomLeadingRadius: 2, bottomTrailingRadius: 2, style: .continuous)
+                .frame(width: displayWidth, height: displayHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 1.5 * scale, style: .continuous))
+                .padding(bezel)
+                .background(.black, in: UnevenRoundedRectangle(topLeadingRadius: 4 * scale, bottomLeadingRadius: 1.5 * scale, bottomTrailingRadius: 1.5 * scale, topTrailingRadius: 4 * scale, style: .continuous))
+            UnevenRoundedRectangle(bottomLeadingRadius: 2 * scale, bottomTrailingRadius: 2 * scale, style: .continuous)
                 .fill(LinearGradient(colors: [MacStageMetrics.baseTop.mix(with: .white, by: 0.25), MacStageMetrics.baseBottom], startPoint: .top, endPoint: .bottom))
-                .frame(width: lidWidth * MacStageMetrics.baseOverhang, height: 2.5)
+                .frame(width: lidWidth * MacStageMetrics.baseOverhang, height: 2.5 * scale)
         }
         .padding(4)
         .overlay(alignment: .bottomTrailing) {
-            if status != .offline {
+            if status != .offline, showsDot {
                 StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 9)
                     .padding(1.5)
                     .background(ColorPalette.backdrop, in: Circle())
@@ -42,7 +45,7 @@ struct MacThumbnail: View {
         }
         .animation(Motion.settle, value: status)
         .task(id: hostID) {
-            let image = await WallpaperStore.thumbnail(hostID: hostID)
+            let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: max(240, Int(displayWidth * 3)))
             withAnimation(.easeOut(duration: 0.2)) { wallpaper = image }
             await WallpaperStore.prepareAhead(hostID: hostID)
         }

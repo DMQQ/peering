@@ -16,13 +16,7 @@ extension HostStatusView {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 8)
-            // Shown only where it fits: the window sizes to its content, so a card that forced
-            // height here made the sidebar taller than the screen and looped layout into a crash.
-            ViewThatFits(in: .vertical) {
-                sidebarQRCode
-                Color.clear.frame(height: 0)
-            }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            Spacer(minLength: 0)
             if let version = updater.availableVersion {
                 updateBanner(version)
                     .padding(10)
@@ -31,38 +25,6 @@ extension HostStatusView {
         }
         .animation(HostMotion.state, value: updater.availableVersion)
         .background(HostPalette.backdrop)
-    }
-
-    @ViewBuilder
-    var sidebarQRCode: some View {
-        if PairingPayload.canonicalIdentifier(model.deviceID) != nil,
-           let image = qrCode(encoding: PairingPayload.encode(hostID: model.deviceID)) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Add this Mac")
-                    .font(HostDisplayFont.display(15))
-                    .tracking(-0.2)
-                    .foregroundStyle(HostPalette.ink)
-                Image(nsImage: image)
-                    .interpolation(.none)
-                    .resizable()
-                    .frame(width: 132, height: 132)
-                    .padding(10)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel("This Mac's device ID, as a QR code")
-                Text("Scan with Peering on your iPhone, from any network.")
-                    .font(.caption2)
-                    .foregroundStyle(HostPalette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .hostPanel(cornerRadius: HostPalette.panelRadius - 4)
-            .padding(.horizontal, 10)
-            .padding(.bottom, 10)
-            .opacity(model.status.isListening ? 1 : 0.4)
-            .help(model.status.isListening ? model.deviceID : String(localized: "Press Start first: a Mac that is not hosting cannot be reached by this code."))
-        }
     }
 
     func updateBanner(_ version: String) -> some View {
@@ -138,8 +100,8 @@ extension HostStatusView {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Peering")
-                        .font(HostDisplayFont.display(19))
+                    Text("Peering for Mac")
+                        .font(HostDisplayFont.display(16))
                         .tracking(-0.5)
                     Text(model.deviceName)
                         .font(.caption)
@@ -149,38 +111,6 @@ extension HostStatusView {
 
                 Spacer(minLength: 0)
             }
-
-            // The sentence can outrun the column, so it truncates and carries the whole text as a tooltip.
-            HStack(spacing: 7) {
-                Circle()
-                    .fill(statusColor)
-                    .frame(width: 7, height: 7)
-                    .shadow(color: statusColor.opacity(0.6), radius: 4)
-                Text(statusText)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(model.connectedClients.isEmpty ? HostPalette.muted : HostPalette.ink)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 9)
-            .frame(height: 24)
-            .background(HostPalette.raised, in: Capsule())
-            .overlay { Capsule().strokeBorder(HostPalette.hairline, lineWidth: 1) }
-            .help(statusText)
-
-            // The frame goes on the label, not the button: a bordered button sizes itself to its label.
-            Button {
-                model.status.isListening ? model.stop() : model.start()
-            } label: {
-                Text(model.status.isListening ? "Stop" : "Start")
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 34)
-            }
-            .buttonStyle(HostHostingButtonStyle(isHosting: model.status.isListening))
-            .animation(HostMotion.state, value: model.status.isListening)
-
-            Text(verbatim: String(localized: "Port \(model.boundPort) · protocol v\(ProtocolInfo.version)"))
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(HostPalette.faint)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 14)

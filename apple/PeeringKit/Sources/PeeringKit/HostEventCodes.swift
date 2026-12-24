@@ -23,6 +23,7 @@ public enum HostEventCodes {
     public enum ErrorCode: String, Sendable, CaseIterable {
         case captureFailed, captureStopped, permissionRevoked, encoderFailed, relayDisconnected, relayRegistrationFailed
         case virtualDisplayFailed, agentCrashed, fileTransferFailed, pairingRefused, hookInstallFailed
+        case relayUDPBlocked, relayPhoneNeverArrived
     }
 
     /// Where an error happened, in the words `docs/analytics-events.md` lists for the `stage` property.

@@ -7,21 +7,18 @@ struct PictureViewportMachineFollowTests {
     typealias Machine = PictureViewportMachine
     typealias Base = PictureViewportMachineTests
 
-    @Test("following the caret gives the old viewport back when it ends, with the sheet's lift on top")
-    func caretFollowRestores() {
+    @Test("closing the keyboard keeps the zoom the caret follow reached, for the person to reset")
+    func caretFollowStaysZoomed() {
         var machine = Base.machine()
         machine.update(Base.scene(cover: 480))
         Base.settle(&machine)
-        let saved = machine.user
         machine.follow(PictureViewport(zoom: 2, pan: CGSize(width: 40, height: -90)))
         Base.settle(&machine)
-        #expect(machine.drawn == PictureViewport(zoom: 2, pan: CGSize(width: 40, height: -90)))
         #expect(machine.isFollowingCaret)
         machine.endCaretFollow()
         Base.settle(&machine)
-        #expect(machine.user == saved)
+        #expect(machine.user.zoom == 2)
         #expect(!machine.isFollowingCaret)
-        #expect(abs(Base.bottomEdge(machine.drawn, scene: machine.scene) - 472) < 0.01)
     }
 
     @Test("a picture the user moved is left where it is when the keyboard closes, and not followed again until resumed")

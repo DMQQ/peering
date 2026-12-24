@@ -11,31 +11,26 @@ extension HomeTab {
     func pairedRow(_ hostID: String) -> some View {
         let reach = model.reachability(ofHost: hostID)
         let isActive = model.currentHostID == hostID && model.phase == .ready
-        return HStack(spacing: 10) {
-            Button { model.openMac(hostID: hostID) } label: {
-                HStack(spacing: 12) {
-                    MacThumbnail(hostID: hostID, status: isActive ? .connected : (reach.isReachable ? .online : .offline))
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(model.macName(hostID: hostID))
-                            .font(.body.weight(.semibold))
-                            .lineLimit(1)
-                        Text(pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive))
-                            .font(.footnote)
-                            .foregroundStyle(isActive ? ColorPalette.accent : .secondary)
-                            .lineLimit(1)
-                    }
-
-                    Spacer(minLength: 8)
-
-                    // No chevron: tapping connects, an action rather than a place.
+        return ZStack(alignment: .topTrailing) {
+            Button {
+                model.connectingCover.origin = cardFrames[hostID]
+                model.openMac(hostID: hostID)
+            } label: {
+                MacCard(
+                    hostID: hostID,
+                    name: model.macName(hostID: hostID),
+                    detail: pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive),
+                    status: isActive ? .connected : (reach.isReachable ? .online : .offline)
+                )
+                // No chevron: tapping connects, an action rather than a place.
+                .overlay(alignment: .bottomTrailing) {
                     if model.isWaitingForHost {
-                        ProgressView().controlSize(.mini)
+                        ProgressView().controlSize(.small).padding(16)
                     }
                 }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RailButtonStyle(scale: 0.98))
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cardFrames[hostID] = $0 }
             // Not disabled for the open Mac, for the reason it is not gated: this is the way back to it.
             .disabled(model.isBusy && !isActive)
 
@@ -88,21 +83,20 @@ extension HomeTab {
                     .menuDanger()
                 }
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(.secondary)
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 36, height: 36)
+                    .background(.black.opacity(0.28), in: Circle())
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(RailButtonStyle())
             .menuInk()
             .accessibilityLabel("More connection options")
             .accessibilityIdentifier("connection-options-\(hostID)")
+            .padding(8)
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 8)
-        .padding(.vertical, 12)
-        .rowSurface()
     }
 
     /// Two of these four sentences are admissions, hence ``SessionModel/Reachability`` rather than a Bool: "Last used" says it has not found out whether the Mac is up, and even "Not reachable" is not "offline", since a Mac can be awake on its own network while registered nowhere.
@@ -148,42 +142,19 @@ extension HomeTab {
         return (String(localized: "Wake Mac on LAN"), !reach.isReachable)
     }
 
-    func hostRow(_ host: DiscoveredHost) -> some View {
-        HStack(spacing: 12) {
-            MacThumbnail(hostID: host.id, status: .online)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Online")
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(model.displayName(forHostID: host.id) ?? host.name)
-                    .font(.body.weight(.semibold))
-                HStack(spacing: 6) {
-                    Text(host.id.prefix(8))
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                    if host.interfaceCount > 1 {
-                        Text("· \(host.interfaceCount) interfaces")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            Spacer(minLength: 8)
-
-            // A Mac this app cannot talk to is told what to do, not a version number (it stays in the diagnostics).
-            if let version = host.protocolVersion, version != ProtocolInfo.version {
-                Text("UPDATE")
-                    .font(.caption2.weight(.semibold))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(ColorPalette.selectedFill, in: Capsule())
-            }
+    /// A Mac on this network that has never been paired. One this app cannot talk to is told what to do, not a version number (it stays in the diagnostics).
+    func nearbyRow(_ host: DiscoveredHost) -> some View {
+        Button { model.openMac(hostID: host.id) } label: {
+            MacCard(
+                hostID: host.id,
+                name: model.displayName(forHostID: host.id) ?? host.name,
+                detail: String(localized: "Nearby · tap to pair"),
+                status: .online,
+                tag: isCompatible(host) ? nil : String(localized: "UPDATE")
+            )
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .rowSurface()
-        .contentShape(Rectangle())
+        .buttonStyle(RailButtonStyle(scale: 0.98))
+        .disabled(model.isBusy || !isCompatible(host))
     }
 
     /// Shown only while the key cannot be loaded or made. No reset: a new identity is a new client ID and a fresh free allowance. The model builds the identity in `init`, so the next launch is a real retry.

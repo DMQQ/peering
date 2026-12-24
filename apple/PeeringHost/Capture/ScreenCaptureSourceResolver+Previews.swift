@@ -32,7 +32,8 @@ extension ScreenCaptureSourceResolver {
             return displays.first { $0.displayID == chosen }
         }
         guard let display = departing,
-              let content = try? await shareableContent(),
+              // A stale list will do for a display, and enumerating again would hold up the desktop switch.
+              let content = lock.withLock({ snapshot }),
               let screen = content.displays.first(where: { $0.displayID == display.displayID }),
               let shot = await spacePreviews.capture(
                 spaceID: display.activeID,

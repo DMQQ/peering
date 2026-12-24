@@ -10,6 +10,12 @@ extension SessionSurface {
     static var dockAppsColumns: Int { 6 }
 
     func dockAppSheets(columns: Int) -> [DockSheet] {
+        let usage = model.currentHostID.map { ApplicationUsage(hostID: $0).counts } ?? [:]
+        let key = DockAppSheetCache.Key(catalog: model.catalog, layout: storedDockLayout, usage: usage, columns: columns)
+        return DockAppSheetCache.sheets(for: key) { builtDockAppSheets(columns: columns, usage: usage) }
+    }
+
+    private func builtDockAppSheets(columns: Int, usage: [String: Int]) -> [DockSheet] {
         guard let catalog = model.catalog else { return [] }
         let rows = DockApplicationOrder.rows(
             dock: catalog.dockBundleIdentifiers ?? [],
@@ -18,26 +24,36 @@ extension SessionSurface {
             runningBundles: Set(catalog.runningBundleIdentifiers ?? []),
             bundleIdentifier: \.bundleIdentifier
         )
-        let usage = model.currentHostID.map { ApplicationUsage(hostID: $0).counts } ?? [:]
-        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: max(0, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells), bundleIdentifier: \.bundleIdentifier)
-        let apps = picked.compactMap { row -> DockApp? in
-            guard let bundle = row.app.bundleIdentifier else { return nil }
-            return DockApp(bundleIdentifier: bundle, title: row.app.title, icon: row.app.icon, isRunning: row.isRunning)
+        let pins = model.currentHostID.map { dockLayout.pins(host: $0) } ?? []
+        if !pins.isEmpty {
+            // The person's own choice, in their order, over as many pages as it needs.
+            let chosen = pins.compactMap { pin in rows.first { $0.app.bundleIdentifier == pin.bundleIdentifier } }
+            let size = max(1, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells)
+            return DockPaging.pages(of: chosen.compactMap(dockApp), size: size).enumerated().map { DockSheet(id: "apps-\($0)", apps: $1) }
         }
+        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: max(0, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells), bundleIdentifier: \.bundleIdentifier)
+        let apps = picked.compactMap(dockApp)
         return apps.isEmpty ? [] : [DockSheet(id: "apps", apps: apps)]
+    }
+
+    private func dockApp(_ row: DockApplicationRow<DockAppSource>) -> DockApp? {
+        guard let bundle = row.app.bundleIdentifier else { return nil }
+        return DockApp(bundleIdentifier: bundle, title: row.app.title, icon: row.app.icon, isRunning: row.isRunning)
     }
 
     /// Over the dock, for the app whose icon was held.
     var dockWindowsCard: some View {
         ZStack(alignment: .bottom) {
-            if let app = dockSheets.flatMap(\.apps).first(where: { $0.id == dockWindowsApp }) {
-                DockAppWindowsPanel(app: app) { dockWindowsApp = nil }
-                    .id(app.id)
+            // Asked first: building the sheets on every animation frame for a card that is not up cost the pinch.
+            if dockWindowsApp != nil, let app = dockSheets.flatMap(\.apps).first(where: { $0.id == dockWindowsApp }) {
+                let tip = dockWindowsAnchorX - canvasSize.width / 2 - dockWindowsOffset
+                DockAppWindowsPanel(app: app, tipOffset: tip) { dockWindowsApp = nil }
+                    // No identity per app: one card slides to the next icon and changes what it holds.
+                    .transition(reducesMotion ? .opacity : .scale(scale: 0.92, anchor: UnitPoint(x: 0.5 + tip / DockAppWindowsPanel.width, y: 1)).combined(with: .opacity))
                     .offset(x: dockWindowsOffset)
-                    .transition(.scale(scale: 0.92, anchor: .bottom).combined(with: .opacity))
             }
         }
-        .animation(Motion.settle, value: dockWindowsApp)
+        .animation(.snappy(duration: 0.22, extraBounce: 0), value: dockWindowsApp)
         .onChange(of: openPanel) { dockWindowsApp = nil }
         .onDisappear { dockWindowsApp = nil }
     }

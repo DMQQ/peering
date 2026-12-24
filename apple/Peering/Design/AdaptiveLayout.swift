@@ -30,6 +30,11 @@ enum DeviceScene {
         window?.effectiveGeometry.interfaceOrientation.isLandscape ?? false
     }
 
+    /// An iPad or the foldable: a screen near enough square that cards sized for a narrow phone look small on it.
+    static var hasRoomyScreen: Bool {
+        window.map { ScreenShape.isBookShaped(size: $0.screen.bounds.size) } ?? false
+    }
+
     /// The width the foldable's outer display reserves down its right edge for the camera hole and the clock. The inner display reserves none.
     static var trailingInset: CGFloat {
         SceneInsets.shared.refreshSoon()

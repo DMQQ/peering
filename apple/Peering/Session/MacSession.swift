@@ -302,7 +302,7 @@ final class MacSession: Identifiable {
 
     /// Held, not asked per appearance, so stepping into a folder and back out is instant. See ``RemoteDirectoryKey``.
     var directories: [RemoteDirectoryKey: RemoteDirectory] = [:]
-
+    var fileSearch: (query: String, matches: [RemoteFileMatch])?
     var browsingPaths: [UUID: String] = [:]
     var pendingDirectories: Set<RemoteDirectoryKey> = []
     var browseFailures: [RemoteDirectoryKey: String] = [:]

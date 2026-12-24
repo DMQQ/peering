@@ -8,28 +8,15 @@ extension HomeTab {
     // MARK: Cards
 
     var connectionsSection: some View {
-        VStack(spacing: 0) {
-            // Anchored after the padding so the highlight rings the block the eye sees, not the text inside.
-            nearbyCardContent
-                .padding(16)
-                .tourAnchor(.connectNearby)
-            Divider()
-                .overlay(Color.white.opacity(0.1))
-            pairedCardContent
-                .padding(16)
-                .tourAnchor(.connectTrusted)
-            Divider()
-                .overlay(Color.white.opacity(0.1))
-            remotePairingEntry
-                .tourAnchor(.connectRemote)
-        }
-        .cardBackground()
+        macListContent
+            .tourAnchor(.connectMacs)
     }
 
-    var nearbyCardContent: some View {
-        VStack(alignment: .leading, spacing: 14) {
+    var macListContent: some View {
+        let macs = listedMacs
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                sectionLabel(String(localized: "Nearby"), systemImage: "dot.radiowaves.left.and.right")
+                sectionLabel(String(localized: "Your Macs"), systemImage: "laptopcomputer")
                 Spacer()
 
                 Button { showsManualConnection = true } label: {
@@ -64,25 +51,21 @@ extension HomeTab {
                 .accessibilityLabel("Search again")
             }
 
-            // The line is drawn in both states rather than inside each: as branches it was a different view either side of the first Mac arriving, and the sentences cross-faded.
-            if !model.hosts.isEmpty {
-                VStack(spacing: 8) {
-                    ForEach(model.hosts) { host in
-                        Button {
-                            model.openMac(hostID: host.id)
-                        } label: {
-                            hostRow(host)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(model.isBusy || !isCompatible(host))
-                        .transition(Self.hostArrival)
+            ForEach(macs) { mac in
+                Group {
+                    if mac.isPaired {
+                        pairedRow(mac.hostID)
+                    } else if let host = model.hosts.first(where: { $0.id == mac.hostID }) {
+                        nearbyRow(host)
                     }
                 }
+                .transition(Self.hostArrival)
             }
 
             if model.localNetworkDenied { LocalNetworkNotice() }
 
-            if model.hosts.isEmpty {
+            // The line is drawn in both states rather than inside each: as branches it was a different view either side of the first Mac arriving, and the sentences cross-faded.
+            if macs.isEmpty {
                 nearbyEmptyState
             } else {
                 Text(model.browseStatus)
@@ -91,7 +74,16 @@ extension HomeTab {
             }
         }
         // On the container, not each row: a transition cannot move a neighbour.
-        .animation(reduceMotion ? nil : Motion.settle, value: model.hosts)
+        .animation(reduceMotion ? nil : Motion.settle, value: macs)
+    }
+
+    private var listedMacs: [MacList.Entry] {
+        MacList.ordered(
+            paired: model.pairedHostIDs,
+            nearby: model.hosts.map(\.id),
+            active: model.phase == .ready ? model.currentHostID : nil,
+            reachable: Set(model.pairedHostIDs.filter { model.reachability(ofHost: $0).isReachable })
+        )
     }
 
     private var isSearching: Bool { isSearchingAgain || model.hosts.isEmpty }
@@ -128,56 +120,6 @@ extension HomeTab {
     )
 
     /// Rarely needed once a Mac is paired, so a quiet line under the list rather than a card of its own.
-    var remotePairingEntry: some View {
-        Button {
-            showsRemotePairing = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "globe")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(ColorPalette.accent)
-                Text("Pair with a Mac elsewhere")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(ColorPalette.ink)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text("Type or scan the device ID shown on it."))
-    }
-
-    var pairedCardContent: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionLabel(String(localized: "Trusted Macs"), systemImage: "checkmark.shield")
-
-            if model.pairedHostIDs.isEmpty {
-                HStack(spacing: 12) {
-                    IconTile(symbol: "shield")
-                    Text("A Mac appears here after your first secure pairing.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 4)
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(model.pairedHostIDs, id: \.self) { hostID in
-                        pairedRow(hostID)
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     var firstPairingCard: some View {
         HStack(alignment: .top, spacing: 12) {
             IconTile(symbol: "wifi")
@@ -198,7 +140,7 @@ extension HomeTab {
                 .controlSize(.small)
                 .padding(.vertical, 4)
 
-                Text("On the same network, choose your Mac from Nearby. If it is somewhere else, pair with the device ID from Devices in Peering on the Mac. Someone has to be at the Mac either way: it shows six digits and you enter them here.")
+                Text("On the same network, choose your Mac under Your Macs. If it is somewhere else, pair with the device ID from Devices in Peering on the Mac. Someone has to be at the Mac either way: it shows six digits and you enter them here.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

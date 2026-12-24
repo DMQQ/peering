@@ -62,6 +62,7 @@ extension GestureSurfaceView {
             return
         }
 
+        TapMark.show(at: point, in: self)
         handlers?.onTouchDown(point)
         handlers?.onTouchUp(point)
     }
@@ -150,6 +151,7 @@ extension GestureSurfaceView {
     @objc func handleTwoFingerTap(_ gesture: UITapGestureRecognizer) {
         let point = gesture.location(in: self)
         guard !CanvasGeometry.isBlocked(point, regions: blockedRegions) else { return }
+        TapMark.show(at: point, in: self)
         handlers?.onSecondaryClick(point)
     }
 

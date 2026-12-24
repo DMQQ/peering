@@ -3,18 +3,20 @@ import SwiftUI
 
 extension SessionSurface {
     private var showsZoomPill: Bool {
-        zoom > 1.01 && !model.isShowingMosaic && openPanel == nil && !statusBarExpanded && !isHoldDragging
+        zoom > 1.01 && !model.isShowingMosaic && (openPanel == nil || openPanel == .trackpad) && !statusBarExpanded && !isHoldDragging
     }
 
-    /// Top centre of the picture, under the status bar where one runs along the top.
+    /// Just above the keyboard while typing, where the thumb is; otherwise top centre, under the status bar where one runs along the top.
     var zoomPillLayer: some View {
         let insets = pictureSideInsets
         let statusBottom = deviceIsLandscape ? nil : chromeFrames[.statusBar]?.maxY
+        let aboveKeyboard = showsKeyboardBar && restingKeyboardBarTop > 0
         return ZStack {
             if showsZoomPill {
                 zoomPill
-                    .padding(.top, (statusBottom ?? SceneInsets.shared.top) + ChromeMetrics.edgeInset)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, aboveKeyboard ? 0 : (statusBottom ?? SceneInsets.shared.top) + ChromeMetrics.edgeInset)
+                    .padding(.bottom, aboveKeyboard ? canvasSize.height - restingKeyboardBarTop + ChromeMetrics.edgeInset : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: aboveKeyboard ? .bottom : .top)
                     .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
         }

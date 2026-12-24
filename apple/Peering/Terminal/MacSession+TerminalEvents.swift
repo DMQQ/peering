@@ -126,6 +126,8 @@ extension MacSession {
                 terminals[index].failure = status == 0 ? nil : String(localized: "Exited with status \(status)")
             }
             append(note: String(localized: "Terminal exited with status \(status)"))
+        case .fileMatches(_, let query, let matches):
+            fileSearch = (query, matches)
         case .directory(let id, let path, let entries, let truncated):
             let key = RemoteDirectoryKey(terminalID: id, path: path)
             directories[key] = RemoteDirectory(entries: entries, isTruncated: truncated)
@@ -247,7 +249,7 @@ extension MacSession {
             if let id, let index = terminals.firstIndex(where: { $0.id == id }) {
                 terminals[index].failure = message
             }
-            if let id { clearPendingBrowsing(for: id) }
+            if let id { failPendingBrowsing(for: id, message: message) }
             // And a run whose shell never arrived is dropped here rather than kept. It is the one
             // thing in this file that outlives the request that set it, and a command left waiting
             // would be fired into whatever shell was opened next, a file the user asked to run

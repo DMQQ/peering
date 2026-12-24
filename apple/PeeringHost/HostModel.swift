@@ -218,8 +218,6 @@ final class HostModel {
     var server: HostServer?
     var relayRegistration: RelayHostRegistration?
 
-    /// Only half the answer: whether the relay then reached APNs is not visible from this Mac.
-    var pushTestResult: LocalizedStringResource?
 
     var nativeTerminalWatcher: NativeTerminalWatcher?
     let terminalHooks = TerminalHookController()
@@ -231,12 +229,12 @@ final class HostModel {
     /// Bounded: an unbounded array in @Observable state re-renders forever.
     static let maxEvents = 60
 
-    var port: UInt16 = HostModel.storedPort()
+    var port: UInt16 = ProtocolInfo.defaultPort
 
     // MARK: - Capture
 
-    var captureResolution: CaptureResolution = HostModel.storedCaptureResolution()
-    var captureFrameRate: CaptureFrameRate = HostModel.storedCaptureFrameRate()
+    var captureResolution: CaptureResolution = .full
+    var captureFrameRate: CaptureFrameRate = .sixty
     var captureCodec: VideoCodec = HostModel.storedCaptureCodec()
 
     // MARK: - Virtual display

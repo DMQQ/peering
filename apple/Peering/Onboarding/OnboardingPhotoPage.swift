@@ -7,12 +7,13 @@ struct OnboardingPhotoPage: View {
     let isCurrent: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     private static let wordsHeight: CGFloat = 196
 
     /// The same on every page, so every picture is the same size; the download card needs more room than words do.
-    private var copyHeight: CGFloat { step.offersMacDownload ? 300 : Self.wordsHeight }
+    private var copyHeight: CGFloat { step.offersMacDownload ? 360 : Self.wordsHeight }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -33,15 +34,20 @@ struct OnboardingPhotoPage: View {
         return GeometryReader { card in
             Image(step.photo)
                 .resizable()
+                .accessibilityHidden(true)
                 .scaledToFill()
                 .frame(width: card.size.width, height: card.size.height)
+                .overlay {
+                    if moves, let url = step.clip.flatMap({ Bundle.main.url(forResource: $0, withExtension: "mp4") }) {
+                        StepClip(url: url, isPlaying: isCurrent && scenePhase == .active)
+                    }
+                }
                 .pageLag(isOn: moves)
                 .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36, style: .continuous))
         }
-        .overlay { OnboardingChips(chips: step.chips, isShown: isCurrent, moves: moves) }
+        // The tiles say again what the words below already do, and take no touch from the play button under them.
+        .overlay { OnboardingChips(chips: step.chips, isShown: isCurrent, moves: moves).accessibilityHidden(true).allowsHitTesting(false) }
         .pageTurn(isOn: moves)
-        // The tiles say again what the words below already do.
-        .accessibilityHidden(true)
     }
 
     private var copy: some View {

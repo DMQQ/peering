@@ -8,7 +8,8 @@ struct PaywallHero: View {
 
     var body: some View {
         Color.clear
-            .frame(height: isCard ? 310 : 370)
+            // Takes what the words and the button leave.
+            .frame(minHeight: 220, idealHeight: 220, maxHeight: .infinity)
             .overlay {
                 Image("PaywallHero")
                     .resizable()

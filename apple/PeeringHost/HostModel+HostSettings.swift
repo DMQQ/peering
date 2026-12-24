@@ -52,7 +52,7 @@ extension HostModel {
         do { try process.run() } catch { hostSettingsLog.error("could not put the Mac to sleep: \(error)") }
     }
 
-    /// Held for the length of the sender's session and never written down, so the Mac's own choice is what comes back when the phone leaves.
+    /// Held for the length of the sender's session and never written down, so the defaults are what come back when the phone leaves.
     private func applyStreamPreferences(_ patch: HostSettings, from clientKey: Data?) {
         streamPreferenceOwner = clientKey
         var changesFormat = false
@@ -74,8 +74,8 @@ extension HostModel {
     func restoreStoredStreamSettings(afterLeaving clientKey: Data?) {
         guard let owner = streamPreferenceOwner, owner == clientKey else { return }
         streamPreferenceOwner = nil
-        captureResolution = Self.storedCaptureResolution()
-        captureFrameRate = Self.storedCaptureFrameRate()
+        captureResolution = .full
+        captureFrameRate = .sixty
         applyCaptureFormat()
         largerText.sessionLevel = nil
         updateLargerText()

@@ -44,6 +44,8 @@ public final class QuicFrameLink: @unchecked Sendable {
     private var _onEstablished: (@Sendable () -> Void)?
     private var announcedEstablished = false
     private var reportedClosed = false
+    /// The link closed with no close handler set: the next one set is owed the news.
+    private var closeUnheard = false
     /// Frames already split from bytes handed to ``send(bytes:completion:)``, which may cut a frame in two.
     private var outgoingDecoder = FrameDecoder()
     /// Frames sent before the first packet created the session; sent the moment it exists.
@@ -71,7 +73,19 @@ public final class QuicFrameLink: @unchecked Sendable {
     /// The reason, when the peer or quiche gave one. Called once.
     public var onClose: (@Sendable (String?) -> Void)? {
         get { lock.withLock { _onClose } }
-        set { lock.withLock { _onClose = newValue } }
+        set {
+            // A Mac too busy to start the session in time set this on a dead link, never heard, and kept that phone's session for good.
+            let owed = lock.withLock { () -> Bool in
+                guard reportedClosed else {
+                    _onClose = newValue
+                    return false
+                }
+                defer { if newValue != nil { closeUnheard = false } }
+                return closeUnheard && newValue != nil
+            }
+            guard owed, let newValue else { return }
+            carrier.queue.async { newValue(nil) }
+        }
     }
 
     /// Once the handshake is done and the peer's certificate is known.
@@ -268,6 +282,8 @@ public final class QuicFrameLink: @unchecked Sendable {
             let handler = _onClose
             let held = early
             early = []
+            closeUnheard = handler == nil
+            undelivered = []
             _onClose = nil
             _onFrame = nil
             _onEstablished = nil

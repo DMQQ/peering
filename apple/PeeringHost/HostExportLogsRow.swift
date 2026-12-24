@@ -11,7 +11,8 @@ struct HostExportLogsRow: View {
     @State private var cleared = false
 
     var body: some View {
-        HStack {
+        // Not a stack: each button wraps on its own.
+        Group {
             Button {
                 export()
             } label: {

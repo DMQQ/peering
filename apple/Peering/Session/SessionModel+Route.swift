@@ -51,7 +51,7 @@ extension SessionModel {
             bonjourHost: hosts.first { $0.id == hostID },
             rememberedLANHost: lastLANHosts[hostID],
             hotspotAddress: RememberedMacAddresses.hotspotAddress(for: hostID),
-            tailnetAddress: pinned && HostCandidates.thisDeviceOnTailnet() ? RememberedMacAddresses.tailnetAddress(for: hostID) : nil,
+            tailnetAddress: pinned && TailnetPresence.isUp ? RememberedMacAddresses.tailnetAddress(for: hostID) : nil,
             relay: pinned && allowsRelay ? relayTarget(hostID: hostID, name: name) : nil
         )
     }

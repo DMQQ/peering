@@ -12,9 +12,7 @@ extension SessionSurface {
                 VStack(spacing: 0) {
                     HStack(alignment: .top, spacing: ChromeMetrics.panelGap) {
                         VStack(alignment: .leading, spacing: ChromeMetrics.panelGap) {
-                            landscapeStatusBar(availableSize: available)
-                                .tourAnchor(.screenStatus)
-                                .zIndex(1)
+                            dimmingBehind(landscapeStatusBar(availableSize: available))
                             if applicationTrayIsOffered {
                                 applicationTray(maxHeight: trayMaxHeight(in: chrome.size.height))
                                     .reportChromeFrame(.dock, into: $chromeFrames)
@@ -48,6 +46,7 @@ extension SessionSurface {
                                 height: Self.landscapeWheelHeight
                             )
                             .reportChromeFrame(.wheel, into: $chromeFrames)
+                            .tourAnchor(.screenScroll)
                         }
                         .reportChromeFrame(.trailingRail, into: $chromeFrames)
                         .tourAnchor(.screenRail)
@@ -63,9 +62,12 @@ extension SessionSurface {
 
                     Spacer(minLength: 0)
                 }
+                // Over the sheet below, so the open card's dim reaches it.
+                .zIndex(1)
 
                 if hasSeveralMacs, statusBarExpanded {
                     SessionTabs(chromeFrames: $chromeFrames)
+                        .zIndex(2)
                 }
 
                 // The panel sits at the bottom, clear of both rails.

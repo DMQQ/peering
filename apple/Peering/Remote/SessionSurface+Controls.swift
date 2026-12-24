@@ -22,6 +22,7 @@ extension SessionSurface {
             label: String(localized: "Keyboard"),
             selected: model.showKeyboard
         ) { model.showKeyboard.toggle() }
+        .tourAnchor(.screenKeys)
     }
 
     var shortcutsButton: some View {

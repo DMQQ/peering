@@ -40,6 +40,12 @@ public final class QuicListener: @unchecked Sendable {
     /// A connection that already existed arrived through a newly attached relay port: a session carried from the LAN onto the relay. Called on `queue`.
     public var onRelayAdopted: (@Sendable (QuicFrameLink, QuicEndpoint.RelayRoute) -> Void)?
 
+    /// The relay did not answer over UDP and a port moved to its TCP one. Called on `queue`.
+    public var onRelayCarriedOverTCP: (@Sendable () -> Void)?
+
+    /// A relay port's arrival window passed with no phone, through it or on the LAN. Called on `queue`.
+    public var onRelayUnused: (@Sendable () -> Void)?
+
     public enum Failure: Error {
         case socket(Int32)
     }
@@ -75,6 +81,7 @@ public final class QuicListener: @unchecked Sendable {
             ports[portFD] = port
             port.source = startReading(portFD, port: port)
             bind(port)
+            probeRelay(port)
         }
     }
 
@@ -94,7 +101,10 @@ public final class QuicListener: @unchecked Sendable {
             byID = [:]
             for entry in stopping { entry.link.closed() }
             housekeeping?.cancel()
-            for port in ports.values { port.source?.cancel() }
+            for port in ports.values {
+                port.source?.cancel()
+                port.carrier?.cancel()
+            }
             ports = [:]
             source?.cancel()
         }
@@ -118,31 +128,39 @@ public final class QuicListener: @unchecked Sendable {
         var touched: Set<ObjectIdentifier> = []
         while true {
             guard let received = PacketInfo.receive(descriptor, into: &buffer) else { break }
-            let packet = Data(buffer[0..<received.count])
-            let from = received.from
-            if let answer = DirectProbe.reply(to: packet) {
-                write(answer, to: from, from: received.to, through: descriptor)
-                continue
-            }
-            guard let header = QuicConnection.header(of: packet) else { continue }
-            let existing = byID[header.destinationID]
-            let opensConnection = existing == nil && header.isInitial
-            guard let key = existing ?? (opensConnection ? accept(from: from, port: port) : nil),
-                  let entry = entries[key] else { continue }
-            // A client repeats its first Initial under its own random id until it hears a reply; that repeat must reach this connection and not open another.
-            if opensConnection { entry.initialID = header.destinationID; byID[header.destinationID] = key }
-            // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket carried a packet is this class's business, kept in `replyVia`.
-            let receipt = entry.connection.receive(packet, from: from, to: local)
-            if receipt == .refused || (receipt == .unread && existing == nil) {
-                if existing == nil { remove(key) }
-                continue
-            }
-            // An unread packet may still have closed the connection (a stateless reset), so serve looks, but nothing about the path is learned from it.
-            touched.insert(key)
-            guard receipt == .taken else { continue }
-            entry.lastHeard = .now
-            noteArrival(of: entry, key: key, from: from, to: received.to, port: port, wasKnown: existing != nil)
+            take(Data(buffer[0..<received.count]), from: received.from, to: received.to, port: port, descriptor: descriptor, touched: &touched)
         }
+        serve(all: touched)
+    }
+
+    /// One packet, from a socket or from a relay port's TCP carrier. Connections it reached are added to `touched`.
+    func take(_ packet: Data, from: QuicAddress, to: in6_addr?, port: RelayPort?, descriptor: Int32, touched: inout Set<ObjectIdentifier>) {
+        if let port, isRelayProbe(packet, from: from, port: port) { return }
+        if let answer = DirectProbe.reply(to: packet) {
+            write(answer, to: from, from: to, through: descriptor)
+            return
+        }
+        guard let header = QuicConnection.header(of: packet) else { return }
+        let existing = byID[header.destinationID]
+        let opensConnection = existing == nil && header.isInitial
+        guard let key = existing ?? (opensConnection ? accept(from: from, port: port) : nil),
+              let entry = entries[key] else { return }
+        // A client repeats its first Initial under its own random id until it hears a reply; that repeat must reach this connection and not open another.
+        if opensConnection { entry.initialID = header.destinationID; byID[header.destinationID] = key }
+        // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket carried a packet is this class's business, kept in `replyVia`.
+        let receipt = entry.connection.receive(packet, from: from, to: local)
+        if receipt == .refused || (receipt == .unread && existing == nil) {
+            if existing == nil { remove(key) }
+            return
+        }
+        // An unread packet may still have closed the connection (a stateless reset), so serve looks, but nothing about the path is learned from it.
+        touched.insert(key)
+        guard receipt == .taken else { return }
+        entry.lastHeard = .now
+        noteArrival(of: entry, key: key, from: from, to: to, port: port, wasKnown: existing != nil)
+    }
+
+    func serve(all touched: Set<ObjectIdentifier>) {
         for key in touched {
             guard let entry = entries[key] else { continue }
             serve(entry, key: key)

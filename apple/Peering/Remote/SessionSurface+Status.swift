@@ -51,6 +51,7 @@ extension SessionSurface {
             }
             statusPill(availableWidth: availableWidth)
             if !statusBarExpanded {
+                searchDot.layoutPriority(1)
                 mosaicDot.layoutPriority(1)
                 closeMosaicDot.layoutPriority(1)
                 terminalDot.layoutPriority(1)
@@ -152,6 +153,10 @@ extension SessionSurface {
                 .frame(height: 56)
                 .contentShape(pillShape)
                 .onTapGesture { expandStatusBar() }
+                // Opens as the pull passes the mark, not when the finger lifts.
+                .gesture(DragGesture(minimumDistance: 16).onChanged { drag in
+                    if !showsSpotlight, drag.translation.height > 24, drag.translation.height > abs(drag.translation.width) { openSpotlight() }
+                })
                 .transition(Self.closedPillContents)
             }
         }
@@ -176,8 +181,15 @@ extension SessionSurface {
 }
 
 extension SessionSurface {
-    /// Over the picture and under the card, so the open header is what is read and a tap on the picture, which closes it, lands on a darkened screen.
-    var expandedStatusDim: some View {
+    /// Puts the open card's dim right behind it, over everything else the screen holds: a layer under the whole chrome left the dock and its sheets lit.
+    func dimmingBehind(_ header: some View) -> some View {
+        // Oversized, since it is only as placed as the header it hangs from.
+        header
+            .background { expandedStatusDim.frame(width: 3000, height: 3000) }
+            .zIndex(1)
+    }
+
+    private var expandedStatusDim: some View {
         Color.black
             .opacity(statusBarExpanded ? 0.5 : 0)
             .ignoresSafeArea()

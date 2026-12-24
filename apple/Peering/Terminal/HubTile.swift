@@ -7,18 +7,19 @@ struct HubTile<Face: View, Mark: View>: View {
     var waitsOnYou = false
     var isTargeted = false
     var isZoomSource = true
-    var faceHeight: CGFloat = HubTile.height
+    /// `nil` for the usual height on this screen.
+    var faceHeight: CGFloat?
     @ViewBuilder let face: Face
     @ViewBuilder let mark: Mark
 
-    static var height: CGFloat { 230 }
+    private var height: CGFloat { faceHeight ?? (DeviceScene.hasRoomyScreen ? 320 : 230) }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         VStack(alignment: .leading, spacing: 8) {
             face
                 .frame(maxWidth: .infinity)
-                .frame(height: faceHeight)
+                .frame(height: height)
                 .clipShape(shape)
                 .glassSurface(in: shape, tint: waitsOnYou ? ColorPalette.accent : nil)
                 .overlay { if isTargeted { shape.fill(.white.opacity(0.08)) } }

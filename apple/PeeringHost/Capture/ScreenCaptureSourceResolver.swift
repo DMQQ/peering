@@ -58,7 +58,16 @@ final class ScreenCaptureSourceResolver: CaptureSourceResolver, @unchecked Senda
     private var hasAudience = false
 
     func setHasAudience(_ connected: Bool) {
-        lock.withLock { hasAudience = connected }
+        let arrived = lock.withLock {
+            defer { hasAudience = connected }
+            return connected && !hasAudience
+        }
+        // An app installed since the host started is otherwise never listed.
+        guard arrived else { return }
+        Task.detached(priority: .utility) { [weak self] in
+            let installed = Self.installedApplications()
+            self?.lock.withLock { self?.installedApplicationsCache = installed }
+        }
     }
 
     /// Long enough that a desktop being worked on is not photographed every couple of seconds, short enough to look current.
@@ -86,6 +95,8 @@ final class ScreenCaptureSourceResolver: CaptureSourceResolver, @unchecked Senda
                 let watched = self?.lock.withLock { self?.hasAudience ?? false } ?? false
                 try? await Task.sleep(for: watched ? Self.spacePollInterval : Self.idleSpacePollInterval)
                 guard !Task.isCancelled, let self else { return }
+                // Nobody to show: the desktop-change observer still photographs each one as it is visited.
+                guard watched else { continue }
                 self.invalidateIfWindowsOpenedOrClosed()
                 await self.captureActiveSpacePreview()
             }
@@ -121,7 +132,7 @@ final class ScreenCaptureSourceResolver: CaptureSourceResolver, @unchecked Senda
             if let cached = byProcess.index(forKey: processID) {
                 return byProcess[cached].value
             }
-            let data = ScreenCaptureSourceResolver.applicationIcon(for: processID)
+            let data = RunningIcons.icon(for: processID)
             byProcess[processID] = data
             return data
         }

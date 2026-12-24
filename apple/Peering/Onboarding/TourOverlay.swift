@@ -18,7 +18,8 @@ private struct TourAnchorKey: PreferenceKey {
 
 extension View {
     func tourAnchor(_ target: TourTarget) -> some View {
-        anchorPreference(key: TourAnchorKey.self, value: .bounds) { [target: $0] }
+        // Transform, not set: setting replaces what the views inside reported, and a ringed button inside a ringed rail was lost.
+        transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { $0[target] = $1 }
     }
 }
 
@@ -28,6 +29,7 @@ extension View {
     /// Shows the tours that are due, in the order given and never two at once. What is owed is the screen's decision.
     func firstRunTours(
         _ dueTours: [Tour],
+        onStep: @escaping (TourTarget?) -> Void = { _ in },
         onDismiss: @escaping (Tour) -> Void
     ) -> some View {
         overlayPreferenceValue(TourAnchorKey.self) { anchors in
@@ -38,7 +40,7 @@ extension View {
                     let rect = proxy[anchor]
                     return TourVisibility.isOnScreen(rect, in: bounds) ? rect : nil
                 }
-                TourLayer(dueTours: dueTours, bounds: bounds, rects: rects, onDismiss: onDismiss)
+                TourLayer(dueTours: dueTours, bounds: bounds, rects: rects, onStep: onStep, onDismiss: onDismiss)
             }
         }
     }
@@ -48,6 +50,7 @@ private struct TourLayer: View {
     let dueTours: [Tour]
     let bounds: CGRect
     let rects: [TourTarget: CGRect]
+    let onStep: (TourTarget?) -> Void
     let onDismiss: (Tour) -> Void
 
     @State private var run: TourRun?
@@ -67,7 +70,8 @@ private struct TourLayer: View {
             }
         }
         // The ring travels between steps rather than jumping.
-        .animation(Motion.settle, value: run?.current?.target)
+        .animation(Motion.settle, value: run?.current?.id)
+        .onChange(of: run?.current?.target) { _, target in onStep(target) }
         // `initial: true`: a screen reached for the first time already owes the tour, and a plain `onChange` would wait for a flag change.
         .onChange(of: dueTours, initial: true) { _, _ in startIfIdle() }
         // The screen arriving brings the controls, so every pass is a chance to start.
@@ -135,7 +139,7 @@ private struct TourLayer: View {
             RoundedRectangle(cornerRadius: 16).fill(.white.opacity(0.1)).frame(height: 80)
         }
         .padding(24)
-        .tourAnchor(.connectNearby)
+        .tourAnchor(.connectMacs)
     }
     .firstRunTours([.connect]) { _ in }
     .preferredColorScheme(.dark)

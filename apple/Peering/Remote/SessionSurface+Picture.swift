@@ -141,18 +141,30 @@ extension SessionSurface {
                    zoom: effectiveZoom,
                    pan: pan
                ) {
-                Image(systemName: "cursorarrow")
-                    .font(.system(size: 25, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.9), radius: 0, x: 1.5, y: 1.5)
-                    .frame(width: 32, height: 32, alignment: .topLeading)
-                    // The symbol's tip is drawn about 3 pt in from its top-left corner (measured at this size and weight), so without this the arrow pointed below and right of the Mac's pointer.
+                ClickRing(clicks: pointerClicks)
+                    .position(point)
+                pointerGlyph
                     .position(x: point.x + 16 - 3, y: point.y + 16 - 2.75)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
         }
         .ignoresSafeArea()
+    }
+
+    /// Whether the Mac's button is held, by any of the ways there are to drag.
+    private var isHoldingSomething: Bool {
+        isHoldDragging || isPointerPadDragging || isDragLocked || stickButtonsHeld.contains(.left)
+    }
+
+    /// The arrow, or a blue grabbing hand while something is being dragged. SF Symbols has no closed fist.
+    private var pointerGlyph: some View {
+        Image(systemName: isHoldingSomething ? "hand.pinch.fill" : "cursorarrow")
+            .font(.system(size: 25, weight: .semibold))
+            .foregroundStyle(isHoldingSomething ? ColorPalette.accent : .white)
+            .shadow(color: .black.opacity(0.9), radius: 0, x: 1.5, y: 1.5)
+            // The arrow's tip is drawn about 3 pt in from its top-left corner (measured at this size and weight), so without the offset at the call it pointed below and right of the Mac's pointer.
+            .frame(width: 32, height: 32, alignment: .topLeading)
     }
 
     /// A zoomed or lifted picture runs to the top of the screen, where the clock and battery were read over the Mac's menu bar.

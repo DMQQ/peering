@@ -6,7 +6,9 @@ struct ShortcutSets: View {
     let application: (name: String, row: AnyView)?
     let functionKeys: AnyView
 
-    private enum Set: Hashable { case application, macros, functionKeys }
+    private enum Set: Hashable { case application, suggested, macros, functionKeys }
+
+    @Environment(SessionModel.self) private var model
 
     @State private var chosen: Set?
     @State private var keysHeight: CGFloat?
@@ -18,6 +20,7 @@ struct ShortcutSets: View {
     private var sets: [(Set, String)] {
         var sets: [(Set, String)] = []
         if let application { sets.append((.application, application.name)) }
+        if model.suggestionContext != nil { sets.append((.suggested, String(localized: "Suggested"))) }
         sets.append((.macros, String(localized: "Shortcuts")))
         sets.append((.functionKeys, "F1–F12"))
         return sets
@@ -30,7 +33,6 @@ struct ShortcutSets: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SuggestedActionsRow()
             Picker("Shortcut set", selection: Binding(
                 get: { shown },
                 set: { chosen = $0 }
@@ -61,6 +63,7 @@ extension ShortcutSets {
     private var keys: some View {
         switch shown {
         case .application: application?.row
+        case .suggested: SuggestedActionsRow()
         case .macros: MacroBar()
         case .functionKeys: functionKeys
         }

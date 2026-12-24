@@ -8,6 +8,8 @@ struct RemoteDockPadActions {
     var onTap: () -> Void
     var onTwoFingerTap: () -> Void
     var onScroll: (CGSize) -> Void
+    /// Two fingers moving while they pinch: the picture follows them, and the Mac is not scrolled.
+    var onPinchMove: (CGSize) -> Void = { _ in }
     var onDragBegin: () -> Void
     var onDragEnd: () -> Void
     var onTouch: ([CGPoint]) -> Void
@@ -47,7 +49,10 @@ struct RemoteDockPad: UIViewRepresentable {
         tap.require(toFail: twoTap)
         for recognizer in [hold, pan, scroll, swipe, tap, twoTap] { view.addGestureRecognizer(recognizer) }
         if actions.onZoom != nil {
-            view.addGestureRecognizer(UIPinchGestureRecognizer(target: coordinator, action: #selector(Coordinator.pinched(_:))))
+            let pinch = UIPinchGestureRecognizer(target: coordinator, action: #selector(Coordinator.pinched(_:)))
+            pinch.delegate = coordinator
+            scroll.delegate = coordinator
+            view.addGestureRecognizer(pinch)
         }
         return view
     }
@@ -62,7 +67,15 @@ struct RemoteDockPad: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(actions: actions) }
 
-    final class Coordinator: NSObject {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// Set by a pinch and held until the two-finger drag beside it ends, or the fingers still down would scroll the Mac.
+        private var hasPinched = false
+
+        /// Only the pinch and the two-finger drag run together.
+        func gestureRecognizer(_ first: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            let pair = [first, other]
+            return pair.contains { $0 is UIPinchGestureRecognizer } && pair.contains { ($0 as? UIPanGestureRecognizer)?.maximumNumberOfTouches == 2 }
+        }
         var actions: RemoteDockPadActions
         private var lastHoldPoint = CGPoint.zero
         init(actions: RemoteDockPadActions) {
@@ -122,10 +135,12 @@ struct RemoteDockPad: UIViewRepresentable {
 
         @objc func scrolled(_ recognizer: UIPanGestureRecognizer) {
             showFingers(of: recognizer)
+            if recognizer.state == .ended || recognizer.state == .cancelled { hasPinched = false }
             guard recognizer.state == .changed else { return }
             let delta = intended(recognizer.translation(in: recognizer.view), in: recognizer.view)
             recognizer.setTranslation(.zero, in: recognizer.view)
-            actions.onScroll(CGSize(width: delta.x, height: delta.y))
+            let travel = CGSize(width: delta.x, height: delta.y)
+            if hasPinched { actions.onPinchMove(travel) } else { actions.onScroll(travel) }
         }
 
         @objc func tapped(_ recognizer: UITapGestureRecognizer) {
@@ -144,11 +159,15 @@ struct RemoteDockPad: UIViewRepresentable {
         @objc func pinched(_ recognizer: UIPinchGestureRecognizer) {
             showFingers(of: recognizer)
             switch recognizer.state {
+            case .began:
+                hasPinched = true
             case .changed:
                 let scale = recognizer.scale
                 recognizer.scale = 1
                 if let applied = CanvasGestureRouting.pinchScale(for: .changed, scale: scale) { actions.onZoom?(applied) }
             case .ended, .cancelled, .failed:
+                // With no drag running beside it, nothing else would clear the latch.
+                if recognizer.numberOfTouches == 0 { hasPinched = false }
                 actions.onZoomEnd?()
             default:
                 break

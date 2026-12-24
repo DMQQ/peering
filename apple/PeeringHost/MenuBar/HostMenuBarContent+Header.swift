@@ -20,13 +20,14 @@ extension HostMenuBarContent {
                     Circle()
                         .fill(statusColor)
                         .frame(width: 6, height: 6)
-                        .shadow(color: statusColor.opacity(0.7), radius: 3)
                     Text(statusText)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(Color.secondary)
                         .lineLimit(1)
+                        .contentTransition(.opacity)
                 }
             }
+            .accessibilityElement(children: .combine)
 
             Spacer(minLength: 0)
 
@@ -37,21 +38,13 @@ extension HostMenuBarContent {
     }
 
     private var powerButton: some View {
-        let on = model.status.isListening
-        return Button {
-            on ? model.stop() : model.start()
-        } label: {
-            Image(systemName: "power")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(on ? Color.white : Color.secondary)
-                .frame(width: 28, height: 28)
-                .background(on ? AnyShapeStyle(Color.accentColor.opacity(0.9)) : AnyShapeStyle(Color.primary.opacity(0.08)), in: Circle())
-                .overlay(Circle().strokeBorder(on ? .clear : Color.primary.opacity(0.12)))
-                .contentShape(Circle())
+        let isOn = model.status.isListening
+        return Button(isOn ? "Stop" : "Start") {
+            isOn ? model.stop() : model.start()
         }
-        .buttonStyle(PressableStyle())
-        .help(on ? "Stop hosting" : "Start hosting")
-        .accessibilityLabel(on ? "Stop hosting" : "Start hosting")
+        .buttonStyle(HostButtonStyle(isPrimary: !isOn))
+        .help(isOn ? "Stop hosting" : "Start hosting")
+        .accessibilityLabel(isOn ? "Stop hosting" : "Start hosting")
     }
 
     private var statusColor: Color {

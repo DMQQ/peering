@@ -16,7 +16,7 @@ extension PaywallView {
                     .fixedSize(horizontal: false, vertical: true)
 
                 // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
-                Text(detail)
+                Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.onGlassSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -25,13 +25,16 @@ extension PaywallView {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Up into the fade, where the picture has already gone dark.
-            .padding(.top, isTourPage ? 18 : -64)
+            .padding(.top, isTourPage ? 18 : -48)
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var detail: String {
-        if isTourPage, store.freeTrialDays != nil { return String(localized: "See if it works with your Mac before you pay.") }
+    /// On a trial, when the reminder comes: the price and the cancelling are said over the button.
+    private var subtitle: String {
+        if isTrial, let days = store.freeTrialDays, let day = TrialReminder.day(trialDays: days) {
+            return String(localized: "\(days) days free. A reminder on day \(day), if notifications are on.")
+        }
         return reason.detail(for: store.access.plan ?? .free, freeTrialDays: store.freeTrialDays)
     }
 
@@ -86,6 +89,9 @@ extension PaywallView {
                         switch await store.purchase(product) {
                         case .purchased:
                             justBought = .pro
+                            if chosen == .subscription, let days = store.freeTrialDays {
+                                await TrialReminderScheduler.schedule(trialDays: days)
+                            }
                         case .pending:
                             awaitingApproval = true
                         case .cancelled:

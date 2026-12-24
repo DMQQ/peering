@@ -7,14 +7,15 @@ struct OnboardingLandingPage: View {
     var onContinue: () -> Void
 
     @State private var appeared = false
+    @State private var reel: Int? = 0
+    @State private var progress = ReelProgress()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            footage
+            LandingReel(isPlaying: isCurrent && scenePhase == .active, page: $reel, progress: progress)
                 .ignoresSafeArea()
-                .accessibilityHidden(true)
 
             LinearGradient(
                 stops: [.init(color: .clear, location: 0.52), .init(color: ColorPalette.backdrop.opacity(0.8), location: 0.71), .init(color: ColorPalette.backdrop, location: 0.82)],
@@ -22,8 +23,11 @@ struct OnboardingLandingPage: View {
                 endPoint: .bottom
             )
             .ignoresSafeArea()
+            // It covers the clips, which are swiped through it.
+            .allowsHitTesting(false)
 
             VStack(alignment: .leading, spacing: 14) {
+                ReelDots(page: $reel, progress: progress, moves: !reduceMotion)
                 line(delay: 0.15) {
                     Text("Your Mac, from anywhere.")
                         .font(DisplayFont.display(44))
@@ -46,25 +50,11 @@ struct OnboardingLandingPage: View {
             .frame(maxWidth: 460, alignment: .leading)
             .padding(.horizontal, 24)
             .padding(.bottom, 18)
+            // The whole block, not just its glyphs: a swipe between the words would otherwise turn the clips.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .onAppear { appeared = true }
-    }
-
-    /// Fitted to the width and held to the top: filling the screen put the typing under the headline.
-    private var footage: some View {
-        Color.clear
-            .overlay(alignment: .top) {
-                // The first frame, seen until the player has one and instead of it where motion is turned down.
-                Image("OnboardingLanding")
-                    .resizable()
-                    .aspectRatio(9 / 16, contentMode: .fit)
-                    .overlay {
-                        if !reduceMotion {
-                            ClipReel(isPlaying: isCurrent && scenePhase == .active)
-                        }
-                    }
-            }
-            .clipped()
     }
 
     /// Each line rises a beat after the one above it.

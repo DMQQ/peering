@@ -157,6 +157,8 @@ extension ContentView {
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) { showsConnecting = false }
+            // A later connect from a menu or a shortcut has no card to open out of.
+            model.connectingCover.origin = nil
             connectingSince = nil
             connectingIsSlow = false
             connectingDidSucceed = false

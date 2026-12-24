@@ -87,7 +87,7 @@ extension PictureViewportMachine {
 
     /// Takes the picture to where showing the caret needs it, from where it is. The first call keeps the viewport to give back.
     public mutating func follow(_ target: PictureViewport) {
-        if caret == nil { caret = CaretState(saved: user) }
+        if caret == nil { caret = CaretState() }
         guard caret?.isReleased == false else { return }
         goal = target
     }
@@ -104,15 +104,8 @@ extension PictureViewportMachine {
         caret?.isReleased = false
     }
 
-    /// The keyboard closed: the picture goes back to where it was, unless the user moved it since.
+    /// The keyboard closed, or another picture replaced this one: the zoom stays where it is, for the person to reset.
     public mutating func endCaretFollow() {
-        guard let state = caret else { return }
-        caret = nil
-        if !state.isReleased { goal = state.saved }
-    }
-
-    /// Another picture replaced the one being followed: there is nothing to give back.
-    public mutating func abandonCaretFollow() {
         caret = nil
     }
 

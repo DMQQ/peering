@@ -5,7 +5,13 @@ import SwiftUI
 struct HubSplitView: View {
     @Binding var route: [RemoteRoute]
 
-    static let sidebarWidth: CGFloat = 360
+    private static let narrowSidebar: CGFloat = 360
+    @State private var width: CGFloat = 0
+
+    /// Wider where the screen has the room, so its two columns of tiles grow with it.
+    private var sidebarWidth: CGFloat {
+        DeviceScene.hasRoomyScreen ? min(480, max(Self.narrowSidebar, width * 0.42)) : Self.narrowSidebar
+    }
 
     private var steps: Binding<[TerminalFlowStep]> {
         Binding(
@@ -30,7 +36,7 @@ struct HubSplitView: View {
                     }
             }
             .environment(\.horizontalSizeClass, .compact)
-            .frame(width: Self.sidebarWidth)
+            .frame(width: sidebarWidth)
 
             Rectangle()
                 .fill(.white.opacity(0.12))
@@ -44,6 +50,7 @@ struct HubSplitView: View {
                     }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(ColorPalette.backdrop.ignoresSafeArea())
         .preferredColorScheme(.dark)
     }

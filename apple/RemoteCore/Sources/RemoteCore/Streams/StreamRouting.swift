@@ -36,7 +36,7 @@ public enum StreamRouting {
     }
 
     private static let fileCases: Set<String> = [
-        "listDirectory", "readFile", "readRange", "archiveFolder", "beginWrite", "writeChunk", "changeFile",
+        "startBrowser", "searchFiles", "fileMatches", "listDirectory", "readFile", "readRange", "archiveFolder", "beginWrite", "writeChunk", "changeFile",
         "directory", "fileContents", "fileRange", "archiveReady", "transferFailure", "browseFailure",
         "wroteFile", "writeFailure", "fileOperationDone", "fileOperationFailure",
     ]

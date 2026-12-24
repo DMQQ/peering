@@ -3,9 +3,24 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    static let pointerPadHeight: CGFloat = 260
+    static let pointerPadHeight: CGFloat = 228
 
     var pointerPad: some View { pointerPad(height: Self.pointerPadHeight, outlined: true) }
+
+    /// Upright the pad brings its own wheel: the free-standing one is under the panel.
+    var trackpadRow: some View {
+        HStack(spacing: ChromeMetrics.panelGap) {
+            if windowSize.height > windowSize.width {
+                ScrollWheelView(
+                    onNotch: wheelNotch(_:),
+                    label: wheelLabel,
+                    height: Self.pointerPadHeight,
+                    outlined: true
+                )
+            }
+            pointerPad
+        }
+    }
 
     /// `outlined` inside a panel's own glass; free-standing it is a filled card like the rest.
     func pointerPad(height: CGFloat, outlined: Bool) -> some View {
@@ -31,6 +46,7 @@ extension SessionSurface {
             onTap: sendJoystickClick,
             onTwoFingerTap: sendJoystickRightClick,
             onScroll: scrollFromPad,
+            onPinchMove: { travel in movePicture { $0.pan(by: travel) } },
             onDragBegin: {
                 guard !isDragLocked else { return }
                 isPointerPadDragging = true

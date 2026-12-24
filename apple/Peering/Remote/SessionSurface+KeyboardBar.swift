@@ -7,20 +7,23 @@ extension SessionSurface {
     /// One scrolling row: the iPhone keyboard types, deletes and returns through a hidden field, and the row sends the keys it lacks. With the keyboard up the dock and rails are behind it, so this row is all there is to press.
     var keyboardInputBar: some View {
         ZStack {
-            // Everything scrolls together: a fixed button beside a scrolling strip had keys sliding under it.
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    hideKeyboardKey
-                    StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
-                        dictation.start { [model] spoken in model.insertDictation(spoken) }
+            HStack(spacing: 0) {
+                // Return stays put, outside the strip that scrolls; the scroll view clips, so no key slides under it.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        hideKeyboardKey
+                        StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
+                            dictation.start { [model] spoken, _ in model.insertDictation(spoken) }
+                        }
+                        StripKey(label: .symbol(keyStripMode.next.symbol), name: keyStripMode.next.name) {
+                            withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
+                        }
+                        Divider().frame(height: 24).overlay(Color.white.opacity(0.2))
+                        KeyStrip(mode: keyStripMode) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
                     }
-                    StripKey(label: .symbol(keyStripMode.next.symbol), name: keyStripMode.next.name) {
-                        withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
-                    }
-                    Divider().frame(height: 24).overlay(Color.white.opacity(0.2))
-                    KeyStrip(mode: keyStripMode) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
+                    .padding(.horizontal, 10)
                 }
-                .padding(.horizontal, 10)
+                returnKey.padding(.trailing, 10)
             }
             .opacity(dictation.isActive ? 0 : 1)
             .allowsHitTesting(!dictation.isActive)
@@ -40,7 +43,7 @@ extension SessionSurface {
     @ViewBuilder
     private var dictationOverlay: some View {
         switch dictation.state {
-        case .listening, .stopped:
+        case .listening:
             DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() })
         case .denied, .unavailable:
             DictationNotice(denied: dictation.state == .denied) { dictation.dismissMessage() }
@@ -68,6 +71,11 @@ extension SessionSurface {
 }
 
 extension SessionSurface {
+    /// Always in the same place: nobody goes looking for it along a scrolling strip.
+    private var returnKey: some View {
+        StripKey(label: .symbol("return"), name: String(localized: "Return")) { sendKey(keyCode: 36, modifiers: []) }
+    }
+
     /// A word on a blue pill, unlike every key beside it: the keyboard glyph alone did not read as the way to close.
     var hideKeyboardKey: some View {
         Button {

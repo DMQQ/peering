@@ -14,7 +14,8 @@ extension HostServer {
                 return
             }
             do {
-                try listener.attachRelay(QuicEndpoint.RelayRoute(address: relayAddress, token: relaySession.videoToken))
+                let tcp = QuicEndpoint.StreamRoute(host: relaySession.controlHost, port: relaySession.controlPort)
+                try listener.attachRelay(QuicEndpoint.RelayRoute(address: relayAddress, token: relaySession.videoToken, stream: tcp))
             } catch {
                 Analytics.failed(error, in: .network)
                 emit(.failed("Could not wait for the phone over QUIC: \(error.localizedDescription)"))

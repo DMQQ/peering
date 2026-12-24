@@ -7,6 +7,8 @@ struct OnboardingStep: Identifiable {
     let photo: String
     let title: String
     let body: String
+    /// A bundled clip that plays over the picture. The picture is its first frame, so nothing jumps when it starts.
+    var clip: String? = nil
     /// What floats on the photograph.
     var chips: [OnboardingChips.Chip] = []
     var offersMacDownload = false
@@ -18,15 +20,18 @@ struct OnboardingStep: Identifiable {
             title: String(localized: "Your Mac. Wherever you are."),
             body: String(localized: "Your Mac's screen, live on your iPhone. Stand it up beside you or take it across town. A free Peering app on the Mac does the sharing."),
             chips: [
-                .init(symbol: "wifi", text: String(localized: "At home or away")),
-                .init(symbol: "gift", text: String(localized: "Free app on your Mac")),
+                .init(symbol: "wifi", text: String(localized: "Same Wi-Fi")),
+                .init(symbol: "arrow.left.arrow.right", text: String(localized: "Peer to peer")),
+                .init(symbol: "network", text: String(localized: "Tailscale")),
+                .init(symbol: "antenna.radiowaves.left.and.right", text: String(localized: "Relay")),
             ]
         ),
         OnboardingStep(
             id: 1,
-            photo: "OnboardingDesk",
+            photo: "OnboardingClipDesk",
             title: String(localized: "Your Mac, in your hands"),
             body: String(localized: "Hold your iPhone sideways for a bigger picture, with your apps on one side and keys on the other. Tap, type, scroll and zoom."),
+            clip: "StepDesk",
             chips: [
                 .init(symbol: "hand.tap", text: String(localized: "Tap, type, scroll, zoom")),
                 .init(symbol: "rectangle.on.rectangle", text: String(localized: "Any app or display")),
@@ -34,9 +39,10 @@ struct OnboardingStep: Identifiable {
         ),
         OnboardingStep(
             id: 2,
-            photo: "OnboardingAgents",
+            photo: "OnboardingClipAgents",
             title: String(localized: "Agents and terminals, too"),
             body: String(localized: "Read what your coding agent did and reply from your iPhone. Its permission prompts reach your Lock Screen too."),
+            clip: "StepAgents",
             chips: [
                 .init(symbol: "terminal", text: String(localized: "Reply from your iPhone")),
                 .init(symbol: "bell.badge", text: String(localized: "Approve from the Lock Screen")),
@@ -44,9 +50,10 @@ struct OnboardingStep: Identifiable {
         ),
         OnboardingStep(
             id: 3,
-            photo: "OnboardingPrivate",
+            photo: "OnboardingClipUnlock",
             title: String(localized: "Unlock it with Face ID"),
             body: String(localized: "A locked Mac opens from your iPhone. Everything between them is encrypted end to end, and there is no account."),
+            clip: "StepUnlock",
             chips: [
                 .init(symbol: "lock", text: String(localized: "End to end encrypted")),
                 .init(symbol: "person.crop.circle.badge.xmark", text: String(localized: "No account")),

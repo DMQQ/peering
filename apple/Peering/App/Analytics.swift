@@ -181,6 +181,8 @@ enum Analytics {
         SettingsObserver.shared.start()
     }
 
+    private static let sendQueue = DispatchQueue(label: "pl.dmq.peering.analytics", qos: .utility)
+
     static func send(_ event: String, _ properties: [String: Any]) {
         guard isEnabled, PostHogConfiguration.isConfigured else { return }
         var props: [String: Any] = properties
@@ -191,7 +193,9 @@ enum Analytics {
         // A session's own event has already named its Mac, which may no longer be the open one.
         props.merge(hostBuildProperties()) { own, _ in own }
         props["os_major"] = UIDevice.current.systemVersion.split(separator: ".").first.map(String.init) ?? ""
-        PostHogSDK.shared.capture(event, properties: props)
+        // Off the main thread: the SDK writes and flushes each event to disk where it is called, which froze the session screen.
+        nonisolated(unsafe) let sent = props
+        sendQueue.async { PostHogSDK.shared.capture(event, properties: sent) }
     }
 }
 

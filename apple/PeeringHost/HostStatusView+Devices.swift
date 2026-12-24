@@ -3,179 +3,79 @@ import RemoteCore
 import SwiftUI
 
 extension HostStatusView {
-    /// A pin carries no name, so an unattached device is named from the last time it connected.
     var devicesSection: some View {
-        // One card with a hairline between the lists: one shadow and border for the whole.
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    sectionHeading(String(localized: "Devices"), detail: String(localized: "Phones trusted to reach this Mac."))
-                    Spacer()
-                    if !model.pairedClientIDs.isEmpty {
-                        Button("Forget all", role: .destructive) { model.unpairAll() }
-                            .controlSize(.small)
-                    }
-                }
-
-                if model.pairedClientIDs.isEmpty {
-                    HStack(spacing: 12) {
-                        Image(systemName: "iphone.slash")
-                            .font(.title3)
-                            .foregroundStyle(HostPalette.faint)
-                        Text("No iPhones paired yet")
-                            .font(.callout)
-                            .foregroundStyle(HostPalette.muted)
-                    }
-                    .padding(.vertical, 8)
-                } else {
-                    let connected = model.connectedClients
-                    let offline = model.pairedClientIDs.filter { !model.isConnected($0) }
-
-                    VStack(spacing: 0) {
-                        ForEach(Array(connected.enumerated()), id: \.element.id) { index, client in
-                            if index > 0 { Divider().padding(.leading, 44) }
-                            deviceRow(
-                                name: client.name,
-                                id: client.id,
-                                detail: String(localized: "Connected · \(client.elapsedDescription())"),
-                                connected: true
-                            )
-                        }
-                        ForEach(Array(offline.enumerated()), id: \.element) { index, id in
-                            if index > 0 || !connected.isEmpty { Divider().padding(.leading, 44) }
-                            deviceRow(
-                                name: model.displayName(for: id),
-                                id: id,
-                                detail: String(localized: "Trusted · not connected"),
-                                connected: false
-                            )
-                        }
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                sectionHeading(String(localized: "Devices"), detail: String(localized: "Phones trusted to reach this Mac."))
+                Spacer()
+                if !model.pairedClientIDs.isEmpty {
+                    Button("Forget all", role: .destructive) { model.unpairAll() }
+                        .buttonStyle(.hostSecondary)
                 }
             }
-            .padding(16)
 
-            Divider().padding(.leading, 16)
-
-            remotePairingSection
+            if model.pairedClientIDs.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("No iPhones paired yet").hostBody()
+                    Button("Add your iPhone") {
+                        withAnimation(HostMotion.state) { section = .overview }
+                    }
+                    .buttonStyle(.hostPrimary)
+                }
                 .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .hostPanel()
+            } else {
+                let offline = model.pairedClientIDs.filter { !model.isConnected($0) }
+                deviceList(of: model.connectedClients.map(\.id) + offline)
+            }
+        }
+    }
+
+    func deviceList(of ids: [String]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(ids.enumerated()), id: \.element) { index, id in
+                if index > 0 { Divider().padding(.leading, 62) }
+                deviceRow(id: id)
+            }
         }
         .hostPanel()
     }
 
-    /// The ID is not a secret: it is an address, and pairing still needs the six digits read out and compared, so a screenshot is no way in.
-    var remotePairingSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionHeading(
-                String(localized: "Pair from another network"),
-                detail: String(localized: "An iPhone that is not on this network reaches this Mac by its ID. Type or scan it there, then read out the six digits when this window shows them.")
-            )
-
-            // The ID is the relay registration name and stops working when hosting stops.
-            if !model.status.isListening {
-                Text("Press Start first. A Mac that is not hosting is not registered with the relay, so no device can reach it by this ID.")
-                    .font(.caption)
-                    .foregroundStyle(HostPalette.caution)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            HStack(alignment: .top, spacing: 12) {
-                // Only for an ID that could be dialled: a code for an unregistered ID would send someone to the relay with a value no Mac has.
-                if PairingPayload.canonicalIdentifier(model.deviceID) != nil,
-                   let image = qrCode(encoding: PairingPayload.encode(hostID: model.deviceID)) {
-                    Image(nsImage: image)
-                        .interpolation(.none)
-                        .resizable()
-                        .frame(width: 84, height: 84)
-                        .padding(8)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .accessibilityLabel("This Mac's device ID, as a QR code")
-                }
-
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(model.deviceID)
-                        .font(.system(size: 11, design: .monospaced))
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Button("Copy ID") {
-                        let board = NSPasteboard.general
-                        board.clearContents()
-                        board.setString(model.deviceID, forType: .string)
-                    }
-                    .controlSize(.small)
-                    .help("Copies the device ID on its own, for pasting into Peering on the iPhone")
-                }
-
-                Spacer(minLength: 0)
-            }
-        }
-    }
-
-    func deviceRow(name: String, id: String, detail: String, connected: Bool) -> some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(connected ? HostPalette.success.opacity(0.13) : HostPalette.raised)
-                Image(systemName: connected ? "iphone.radiowaves.left.and.right" : "iphone")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(connected ? HostPalette.success : HostPalette.faint)
-            }
-            .frame(width: 36, height: 36)
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(connected ? HostPalette.success.opacity(0.18) : HostPalette.hairline)
-            }
+    /// A pin carries no name, so an unattached device is named from the last time it connected.
+    private func deviceRow(id: String) -> some View {
+        let client = model.connectedClients.first { $0.id == id }
+        let name = client?.name ?? model.displayName(for: id)
+        let isConnected = client != nil
+        return HStack(spacing: 12) {
+            Image(systemName: isConnected ? "iphone.radiowaves.left.and.right" : "iphone")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(isConnected ? HostPalette.success : HostPalette.muted)
+                .frame(width: 36, height: 36)
+                .background(HostPalette.raised, in: Circle())
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(.subheadline.weight(.medium))
+                    .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(connected ? HostPalette.success : HostPalette.muted)
+                Text(client.map { String(localized: "Connected · \($0.elapsedDescription())") } ?? String(localized: "Trusted · not connected"))
+                    .hostCaption(isConnected ? HostPalette.success : HostPalette.muted)
                     .monospacedDigit()
             }
+            .accessibilityElement(children: .combine)
+            .help(String(localized: "Device ID \(id)"))
             Spacer(minLength: 12)
-            if connected {
-                Text("LIVE")
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(0.7)
-                    .foregroundStyle(HostPalette.success)
-
-                // Ends the session and keeps the trust, the smaller of the two actions.
-                Button {
-                    model.disconnect(clientID: id)
-                } label: {
-                    Image(systemName: "bolt.slash")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 20, height: 20)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(hoveredDeviceID == id ? HostPalette.ink : HostPalette.muted)
-                .help(String(localized: "Disconnect \(name). It stays trusted and can reconnect"))
+            if isConnected {
+                Button("Disconnect") { model.disconnect(clientID: id) }
+                    .buttonStyle(.hostSecondary)
+                    .help(String(localized: "Disconnect \(name). It stays trusted and can reconnect"))
+                    .accessibilityLabel(String(localized: "Disconnect \(name). It stays trusted and can reconnect"))
             }
-            Button(role: .destructive) {
-                forgetDevice = (id, name)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .semibold))
-                    .frame(width: 20, height: 20)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(hoveredDeviceID == id ? HostPalette.danger : HostPalette.faint)
-            .help(String(localized: "Forget \(name). It will have to pair again"))
+            Button("Forget", role: .destructive) { forgetDevice = (id, name) }
+                .buttonStyle(.hostSecondary)
+                .help(String(localized: "Forget \(name). It will have to pair again"))
+                .accessibilityLabel(String(localized: "Forget \(name). It will have to pair again"))
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(
-            hoveredDeviceID == id ? HostPalette.raised : .clear,
-            in: RoundedRectangle(cornerRadius: 11, style: .continuous)
-        )
-        .scaleEffect(hoveredDeviceID == id ? 1.004 : 1)
-        .contentShape(Rectangle())
-        .onHover { hovering in
-            withAnimation(HostMotion.hover) { hoveredDeviceID = hovering ? id : nil }
-        }
-        .help(String(localized: "Device ID \(id)"))
+        .padding(14)
     }
 }

@@ -46,19 +46,23 @@ private struct DictationWords: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
             } else {
-                HStack(spacing: 6) {
-                    ForEach(Array(words.enumerated()), id: \.offset) { index, word in
-                        let isNewest = index == words.count - 1
-                        Text(word)
-                            .font(.system(size: 17, weight: isNewest ? .semibold : .medium))
-                            .foregroundStyle(isNewest ? AnyShapeStyle(DictationTint.newestWord) : AnyShapeStyle(.white.opacity(0.7)))
-                            .shadow(color: isNewest ? DictationTint.glow : .clear, radius: 7)
-                            .lineLimit(1)
-                            .fixedSize()
-                            .transition(.blurReplace.combined(with: .offset(y: 8)))
+                // An overlay on an empty box: fixed-size words in the layout itself widen the whole bar with every one said.
+                Color.clear.overlay(alignment: .trailing) {
+                    HStack(spacing: 6) {
+                        // Only the tail can be seen, and every word is a view.
+                        ForEach(Array(words.enumerated().suffix(24)), id: \.offset) { index, word in
+                            let isNewest = index == words.count - 1
+                            Text(word)
+                                .font(.system(size: 17, weight: isNewest ? .semibold : .medium))
+                                .foregroundStyle(isNewest ? AnyShapeStyle(DictationTint.newestWord) : AnyShapeStyle(.white.opacity(0.7)))
+                                .shadow(color: isNewest ? DictationTint.glow : .clear, radius: 7)
+                                .lineLimit(1)
+                                .fixedSize()
+                                .transition(.blurReplace.combined(with: .offset(y: 8)))
+                        }
                     }
+                    .fixedSize()
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .clipped()

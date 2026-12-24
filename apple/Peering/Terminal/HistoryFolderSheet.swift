@@ -7,6 +7,8 @@ struct HistoryFolderSheet: View {
     let entries: [HistoryCard.Entry]
 
     @State private var query = ""
+    /// Run once the sheet is gone: a terminal pushed while it was still leaving is the suspected History crash.
+    @State private var picked: HistoryCard.Entry?
 
     private var shown: [HistoryCard.Entry] { entries.filter { $0.matches(query) } }
 
@@ -38,12 +40,13 @@ struct HistoryFolderSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onDisappear { picked?.run() }
     }
 
     private func card(_ entry: HistoryCard.Entry) -> some View {
         HistoryEntryCard(entry: entry, symbol: entry.symbol) {
+            picked = entry
             dismiss()
-            entry.run()
         }
     }
 }

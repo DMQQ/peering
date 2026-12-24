@@ -44,6 +44,7 @@ struct ReconnectingCard: View {
             .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
+        .logsLoader("reconnect", step: reached.markStage, hasWallpaper: wallpaper != nil)
     }
 
     private func buttons(offersRetry: Bool) -> some View {

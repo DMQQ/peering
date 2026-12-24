@@ -41,10 +41,6 @@ extension VideoCoordinator {
         pipeline.watchSourceThumbnails(watching)
     }
 
-    func snapshot(maxWidth: Int) async -> CGImage? {
-        await pipeline.snapshot(maxWidth: maxWidth)
-    }
-
     func setStreamQuality(fps: Int, bitrateKbps: Int) {
         if let framesPerSecond = StreamQualityLimits.clampedFramesPerSecond(fps) {
             lock.withLock { requestedFramesPerSecond = framesPerSecond }

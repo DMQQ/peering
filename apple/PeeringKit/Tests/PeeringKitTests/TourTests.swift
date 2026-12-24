@@ -12,23 +12,27 @@ final class TourTests: XCTestCase {
 
     // MARK: The script
 
-    /// Every tour has two to four steps (the owner's bound). This checks what is written, since missing controls drop steps at run time.
-    func testEveryTourIsTwoToFourSteps() {
-        for tour in Tour.allCases {
+    /// Every tour has two to four steps (the owner's bound). The screen's is the walkthrough of its gestures, five on screen, and is held to that below.
+    func testEveryTourButTheScreensIsTwoToFourSteps() {
+        for tour in Tour.allCases where tour != .screen {
             XCTAssertGreaterThanOrEqual(tour.steps.count, 2, "\(tour) should have at least two steps.")
             XCTAssertLessThanOrEqual(tour.steps.count, 4, "\(tour) should have at most four steps.")
         }
     }
 
-    /// No tour points at the same control twice.
-    func testNoTourRepeatsATarget() {
+    /// Upright the controls are a dock, sideways two rails: each gets the same five steps.
+    func testTheScreenWalkthroughIsFiveStepsEitherWayUp() {
+        let upright = TourRun(tour: .screen, appearing: [.screenPicture, .screenStick, .screenScroll, .screenDock, .screenKeys])
+        let sideways = TourRun(tour: .screen, appearing: [.screenPicture, .screenStick, .screenScroll, .screenRail, .screenKeys])
+        XCTAssertEqual(upright?.count, 5)
+        XCTAssertEqual(sideways?.count, 5)
+        XCTAssertEqual(upright?.steps.map(\.title), sideways?.steps.map(\.title))
+    }
+
+    /// Steps may share a control, so they are told apart by more than it.
+    func testEveryStepHasItsOwnIdentity() {
         for tour in Tour.allCases {
-            let targets = tour.steps.map(\.target)
-            XCTAssertEqual(
-                Set(targets).count,
-                targets.count,
-                "\(tour) points at the same control twice."
-            )
+            XCTAssertEqual(Set(tour.steps.map(\.id)).count, tour.steps.count, "\(tour) has two steps under one identity.")
         }
     }
 

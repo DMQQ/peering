@@ -33,7 +33,9 @@ extension SessionSurface {
 
     var pictureScene: PictureViewportMachine.Scene {
         // The Apps tray is a short visit: the picture stays where it is under it rather than moving away and back.
-        let holds = openPanel == .sources && !deviceIsLandscape
+        // Held until the next sheet reports itself too: resting on the closed tray's frame for a moment threw the picture up, then down.
+        let trayFrameLeftOver = appsTrayTop != nil && chromeFrames[.panel]?.minY == appsTrayTop
+        let holds = (openPanel == .sources || trayFrameLeftOver) && !deviceIsLandscape
         return PictureViewportMachine.Scene(
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
@@ -41,7 +43,8 @@ extension SessionSurface {
             topInset: SceneInsets.shared.top,
             coverTop: holds ? picture.scene.coverTop : coverTop,
             restingGap: holds ? picture.scene.restingGap : (coveringPanelTop == nil ? nil : Self.pictureRestGap),
-            margin: panMargin
+            // Held with the rest: the wheel beside the tray widens it, and losing that on close moved a panned picture.
+            margin: holds ? picture.scene.margin : panMargin
         )
     }
 

@@ -15,7 +15,17 @@ struct DockAppWindows: ViewModifier {
     func body(content: Content) -> some View {
         content
             // High priority, or the button under it fires as well when the finger lifts.
-            .highPriorityGesture(LongPressGesture(minimumDuration: 0.35).onEnded { _ in show() })
+            // The same finger can slide on into the card and lift on what it wants.
+            .highPriorityGesture(
+                LongPressGesture(minimumDuration: 0.35)
+                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+                    .onChanged { value in
+                        guard case .second(true, let drag) = value else { return }
+                        if shownApp != app.bundleIdentifier { show() }
+                        if let drag { SlidePick.dockCard.slide(to: drag.location) }
+                    }
+                    .onEnded { _ in SlidePick.dockCard.release() }
+            )
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { midX = $0 }
             .sensoryFeedback(.impact(weight: .medium), trigger: shownApp == app.bundleIdentifier) { _, shown in shown }
             .accessibilityAction(named: Text("Windows")) { show() }
@@ -29,6 +39,8 @@ struct DockAppWindows: ViewModifier {
 
 struct DockAppWindowsPanel: View {
     let app: DockApp
+    /// The held icon, across from the card's middle.
+    let tipOffset: CGFloat
     var close: () -> Void
 
     @Environment(SessionModel.self) private var model
@@ -43,10 +55,27 @@ struct DockAppWindowsPanel: View {
     private var canRaise: Bool { model.activeSession?.wire?.serverHello?.raisesApplications == true }
 
     var body: some View {
+        ZStack(alignment: .top) {
+            content
+                .id(app.id)
+                .transition(.opacity.combined(with: .blurReplace))
+        }
+        .padding(16)
+        .frame(width: Self.width, alignment: .leading)
+        .padding(.bottom, CalloutShape.tipHeight)
+        .glassSurface(in: CalloutShape(tipOffset: tipOffset))
+        .accessibilityAction(.escape, close)
+        .task(id: app.id) { model.send(.refreshSourceThumbnails) }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(app.title)
-                .font(.headline)
-                .lineLimit(1)
+            HStack(spacing: 10) {
+                ApplicationIcon(data: app.icon, fallback: "app", size: 28, showsTile: false)
+                Text(app.title)
+                    .font(.headline)
+                    .lineLimit(1)
+            }
 
             if windows.isEmpty {
                 Text("No open windows")
@@ -63,11 +92,7 @@ struct DockAppWindowsPanel: View {
 
             actions
         }
-        .padding(16)
-        .frame(width: Self.width, alignment: .leading)
-        .glassSurface(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .accessibilityAction(.escape, close)
-        .onAppear { model.send(.refreshSourceThumbnails) }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func tile(_ window: CaptureSourceDescriptor) -> some View {
@@ -108,9 +133,15 @@ struct DockAppWindowsPanel: View {
             guard case .window(let id) = window.source else { return nil }
             return id
         }
-        VStack(spacing: 8) {
-            ForEach(entries(closing: windowIDs), id: \.title) { entry in row(entry) }
+        let entries = entries(closing: windowIDs)
+        VStack(spacing: 6) {
+            ForEach(entries.filter { !$0.isDestructive }, id: \.title) { row($0) }
+            if entries.contains(where: \.isDestructive) {
+                Divider().overlay(.white.opacity(0.14)).padding(.vertical, 4)
+                ForEach(entries.filter(\.isDestructive), id: \.title) { row($0) }
+            }
         }
+        .simultaneousGesture(SlidePick.dockCard.drag)
     }
 
     private func entries(closing windowIDs: [UInt32]) -> [Entry] {
@@ -154,19 +185,23 @@ struct DockAppWindowsPanel: View {
             entry.action()
             close()
         } label: {
-            HStack {
-                Text(entry.title)
-                Spacer()
+            HStack(spacing: 10) {
                 Image(systemName: entry.symbol)
+                    .frame(width: 20)
+                Text(entry.title)
+                Spacer(minLength: 0)
             }
             .font(.subheadline)
             .foregroundStyle(entry.isDestructive ? Color.red : ColorPalette.ink)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 48)
-            .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(minHeight: 40)
             .contentShape(Rectangle())
         }
-        .buttonStyle(RailButtonStyle(scale: 0.98))
+        .buttonStyle(RowPressStyle())
+        // Per app: the card moves from icon to icon, and a row must never act for the one before.
+        .slideTarget("\(app.id):\(entry.title)", on: SlidePick.dockCard) {
+            entry.action()
+            close()
+        }
     }
 
     /// Raised on the Mac and seen on its screen: a phone showing one window or app goes back to the whole display first.

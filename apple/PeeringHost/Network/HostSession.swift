@@ -253,7 +253,8 @@ final class HostSession: @unchecked Sendable {
             return
         }
         connection.send(FrameEncoder.encode(Frame(kind: .error, payload: payload))) { [connection] _ in
-            connection.cancel()
+            // "Sent" means queued: over QUIC an immediate close throws the queued bytes away.
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.3) { connection.cancel() }
         }
     }
 
@@ -279,12 +280,10 @@ final class HostSession: @unchecked Sendable {
     func sendCatalog(_ catalog: CaptureCatalog) {
         guard isAuthorized else { return }
         guard catalog != lastSentCatalog else { return }
+        if lastSentCatalog == nil, !catalog.installedApplications.isEmpty {
+            send(MessageKind.catalog, catalog.withoutInstalledApplications)
+        }
         lastSentCatalog = catalog
         send(MessageKind.catalog, catalog)
     }
-
-
-
-
-
 }

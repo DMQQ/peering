@@ -54,5 +54,5 @@ public enum PreferenceKeys {
     public static let hasSeenTourServers = "Peering.hasSeenTourServers"
     public static let hasSeenTourShell = "Peering.hasSeenTourShell"
     public static let hasSeenTourTerminal = "Peering.hasSeenTourTerminal"
-    public static let hasSeenTourScreen = "Peering.hasSeenTourScreen"
+    public static let hasSeenTourScreen = "Peering.hasSeenScreenWalkthrough"
 }

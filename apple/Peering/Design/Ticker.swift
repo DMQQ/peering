@@ -16,7 +16,7 @@ struct Ticker: View {
 
     var body: some View {
         // Driven by the clock, not a repeating animation: the figures in the line change twice a second, and each re-layout cancelled a `repeatForever`.
-        TimelineView(.animation(paused: !isSliding || reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isSliding || reduceMotion)) { timeline in
             let elapsed = timeline.date.timeIntervalSince(crossingBegan)
             let isDone = motion.crossingIsDone(sinceCrossingBegan: elapsed, contentWidth: contentWidth)
             // Zero on the frame a crossing ends: the copy stands where the line rests, so nothing is seen to move.

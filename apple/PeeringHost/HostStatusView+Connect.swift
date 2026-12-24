@@ -4,60 +4,6 @@ import SwiftUI
 
 extension HostStatusView {
     @ViewBuilder
-    var connectSection: some View {
-        if model.connectedClients.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                sectionHeading(
-                    String(localized: "Connect"),
-                    detail: model.status.isListening
-                        ? String(localized: "This Mac is available on your network.")
-                        : String(localized: "Press Start to make this Mac available.")
-                )
-
-                HStack(alignment: .top, spacing: 12) {
-                    connectRow(
-                        symbol: "wifi",
-                        title: String(localized: "On the same network"),
-                        detail: String(localized: "Open Peering on your iPhone. It finds this Mac by itself, and shows a code to confirm the first time.")
-                    )
-                    connectRow(
-                        symbol: "number",
-                        title: String(localized: "By address"),
-                        detail: String(localized: "If discovery is blocked where you are, enter this Mac's address and port \(String(model.boundPort)) by hand.")
-                    )
-                    connectRow(
-                        symbol: "qrcode",
-                        title: String(localized: "From anywhere"),
-                        detail: String(localized: "Scan the code in the sidebar with Peering. Once paired, this Mac stays reachable through the relay on any network.")
-                    )
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    func connectRow(symbol: String, title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(HostPalette.ink)
-                .frame(width: 32, height: 32)
-                .background(HostPalette.raised, in: Circle())
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-            Text(detail)
-                .hostCaption()
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(
-            RoundedRectangle(cornerRadius: HostPalette.panelRadius, style: .continuous)
-                .strokeBorder(HostPalette.litEdge, lineWidth: 1)
-        )
-    }
-
-    @ViewBuilder
     var pairingSection: some View {
         if let pairing = model.pairing, !pairing.needsApproval {
             HStack(spacing: 24) {
@@ -90,7 +36,7 @@ extension HostStatusView {
 
                 if let image = qrCode(encoding: PairingPayload.encode(code: pairing.code, secret: pairing.secret)) {
                     Image(nsImage: image)
-                        .interpolation(.none)
+                        .interpolation(.high)
                         .resizable()
                         .frame(width: 126, height: 126)
                         .padding(10)
@@ -145,21 +91,14 @@ extension HostStatusView {
             }
             .hostPanel()
 
-            // Screen Recording is read once at process start, so a grant made while open needs a relaunch; Accessibility is re-read on every check.
             HStack(spacing: 8) {
                 Button("Check again") { model.refreshPermissions() }
-                    .controlSize(.small)
+                    .buttonStyle(.hostSecondary)
                 if !model.permissions.screenRecordingGranted {
                     Button("Relaunch Peering") { model.permissions.relaunch() }
-                        .controlSize(.small)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hostPrimary)
+                        .help("Screen Recording is only read when the app starts, so it needs a relaunch to take effect.")
                 }
-                Text(model.permissions.screenRecordingGranted
-                     ? "Accessibility is picked up straight away. Screen Recording needs a relaunch."
-                     : "Screen Recording is only read when the app starts, so it needs a relaunch to take effect.")
-                    .font(.caption)
-                    .foregroundStyle(HostPalette.faint)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -190,8 +129,8 @@ extension HostStatusView {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(HostPalette.ink)
             } else {
-                Button("Allow", action: request).controlSize(.small)
-                Button("Settings", action: openSettings).controlSize(.small)
+                Button("Allow", action: request).buttonStyle(.hostPrimary)
+                Button("Settings", action: openSettings).buttonStyle(.hostSecondary)
             }
         }
         .padding(.horizontal, 14)

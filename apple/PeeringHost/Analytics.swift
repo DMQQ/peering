@@ -97,7 +97,7 @@ enum Analytics {
 nonisolated private final class SettingsObserver: NSObject {
     nonisolated(unsafe) static let shared = SettingsObserver()
     private static let keys = [
-        PreferenceKeys.analyticsEnabled, "hostShowsPreview", "captureResolution", "captureFrameRate", "captureCodec",
+        PreferenceKeys.analyticsEnabled, "captureCodec",
         "keepRunningWithLidClosed", "keepAwakeScheduleEnabled", "preventLidCloseSleep",
     ]
     private var started = false

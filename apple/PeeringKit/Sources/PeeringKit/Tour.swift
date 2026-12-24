@@ -4,9 +4,7 @@ import Foundation
 /// Something a first-run tour can point at. A target nobody reported is absent, so its step is dropped.
 public enum TourTarget: String, CaseIterable, Sendable {
     case connectFirstPairing
-    case connectNearby
-    case connectRemote
-    case connectTrusted
+    case connectMacs
     case serversOpen
     case serversList
     case serversAdd
@@ -14,10 +12,12 @@ public enum TourTarget: String, CaseIterable, Sendable {
     case shellOutput
     case terminalDeck
     case terminalInput
-    case screenStatus
+    case screenPicture
+    case screenStick
+    case screenScroll
+    case screenKeys
     case screenDock
     case screenRail
-    case screenPointer
 }
 
 public struct TourStep: Identifiable, Equatable, Sendable {
@@ -25,7 +25,7 @@ public struct TourStep: Identifiable, Equatable, Sendable {
     public let title: String
     public let detail: String
 
-    public var id: TourTarget { target }
+    public var id: String { "\(target.rawValue) \(title)" }
 
     public init(target: TourTarget, title: String, detail: String) {
         self.target = target
@@ -77,19 +77,9 @@ public enum Tour: String, CaseIterable, Identifiable, Sendable {
                     detail: String(localized: "Both ends run Peering. This card has the Mac download and what pairing asks for.")
                 ),
                 TourStep(
-                    target: .connectNearby,
-                    title: String(localized: "Nearby"),
-                    detail: String(localized: "A Mac on this network appears here while Peering is running on it. Tap one to connect and pair.")
-                ),
-                TourStep(
-                    target: .connectRemote,
-                    title: String(localized: "Another network"),
-                    detail: String(localized: "For a Mac that discovery cannot reach: type or scan the device ID it shows.")
-                ),
-                TourStep(
-                    target: .connectTrusted,
-                    title: String(localized: "Trusted Macs"),
-                    detail: String(localized: "Macs you have paired with live here, and connect without a code.")
+                    target: .connectMacs,
+                    title: String(localized: "Your Macs"),
+                    detail: String(localized: "Paired Macs and new ones on this network, the ready ones first. Tap one to connect.")
                 ),
             ]
         case .servers:
@@ -140,25 +130,35 @@ public enum Tour: String, CaseIterable, Identifiable, Sendable {
         case .screen:
             [
                 TourStep(
-                    target: .screenStatus,
-                    title: String(localized: "The connection"),
-                    detail: String(localized: "How the picture is getting here: which path, how far behind, and how fast. Tap it for the rest.")
+                    target: .screenPicture,
+                    title: String(localized: "Pointer and clicks"),
+                    detail: String(localized: "Tap to click right there. Drag to move the pointer, and hold first to drag things. Two fingers tap for a right click.")
+                ),
+                TourStep(
+                    target: .screenStick,
+                    title: String(localized: "Joystick and mouse"),
+                    detail: String(localized: "A drag leaves a joystick, and tapping it clicks. Sideways, a mouse joins it across the screen: hold its buttons, roll its wheel.")
+                ),
+                TourStep(
+                    target: .screenScroll,
+                    title: String(localized: "Zoom and scroll"),
+                    detail: String(localized: "Pinch to zoom, two fingers to scroll, or to look around while zoomed in. Tap the percentage to reset.")
                 ),
                 // Dock or rails, never both; the absent one is dropped like any absent target.
                 TourStep(
                     target: .screenDock,
-                    title: String(localized: "The controls"),
-                    detail: String(localized: "Keys, shortcuts and everything this Mac can show, along the bottom. The chevron opens the rest.")
+                    title: String(localized: "Dock and apps"),
+                    detail: String(localized: "Touch and hold an app for its windows, and to bring it up on the Mac.")
                 ),
                 TourStep(
                     target: .screenRail,
-                    title: String(localized: "The controls"),
-                    detail: String(localized: "Keys, shortcuts and everything this Mac can show, in the two rails at the edges of the picture.")
+                    title: String(localized: "Dock and apps"),
+                    detail: String(localized: "Touch and hold an app for the list of its windows.")
                 ),
                 TourStep(
-                    target: .screenPointer,
-                    title: String(localized: "The pointer"),
-                    detail: String(localized: "Drag anywhere in the circle to move the Mac's pointer. The keys beside it send Return and Back.")
+                    target: .screenKeys,
+                    title: String(localized: "Keyboard and trackpad"),
+                    detail: String(localized: "The keyboard and trackpad open from here. On the trackpad, Dragging holds the button down and three fingers switch desktops.")
                 ),
             ]
         }

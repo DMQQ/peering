@@ -12,11 +12,6 @@ extension HostModel {
         clientNames[clientID] ?? clientID
     }
 
-    /// nil when nothing is captured, not the last picture, which would claim the phone can see something it cannot.
-    func snapshot(maxWidth: Int = 640) async -> CGImage? {
-        await coordinator?.snapshot(maxWidth: maxWidth)
-    }
-
     var capturingSourceTitle: String? {
         guard let capturingSource, let catalog else { return nil }
         return catalog.all.first { $0.source == capturingSource }?.title

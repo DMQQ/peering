@@ -22,12 +22,16 @@ struct SessionSurface: View {
     @State var caretFollowedPoint: NormalizedPoint?
     @State var windowSize: CGSize = .zero
     @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
+    @State var pointerClicks = 0
     @State var hasPlacedPointer = false
     @State var isHoldDragging = false
     @State var dragStick: DragStick?
     @State var stickClicks = 0
     @State var dockWindowsApp: String?
+    /// What the walkthrough is ringing, so a control that is usually hidden shows for its tip.
+    @State var tourSpot: TourTarget?
     @State var dockWindowsAnchorX: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) var reducesMotion
     @State var stickButtonsHeld: Set<MouseButton> = []
     @State var showsConnectingSequence = false
     @State var framesAtSequenceStart: Int?
@@ -44,10 +48,13 @@ struct SessionSurface: View {
     @State var rotationRefused = false
 
     @State var openPanel: Panel?
+    /// Where the Apps tray's top last was, to tell its leftover frame from that of whatever replaces it.
+    @State var appsTrayTop: CGFloat?
     @State var openedTrackpadOnArrival = false
     @State var isTrackpadDismissed = false
     @State var isDragLocked = false
     @State var showsKeyboardBar = false
+    @AppStorage(DockLayout.storageKey) var storedDockLayout = ""
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
     @State var keyboardBarHeight: CGFloat = 0
@@ -65,6 +72,7 @@ struct SessionSurface: View {
     /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once first.
     @State var confirmsQuitApplication = false
     @State var showsMacFilePicker = false
+    @State var showsSpotlight = false
 
     @State var pointerPadSize = CGSize.zero
     @State var isPointerPadDragging = false
@@ -101,11 +109,13 @@ struct SessionSurface: View {
                 Color.black.ignoresSafeArea()
 
                 pictureLayers
+                // Not in the picture's layers: those move when a sheet covers them, and a highlight carried off screen drops its tip.
+                tourPictureSpot
+                tourStickSpot
                 statusBarBacking
                 remoteNoticeLayer
                 streamPausedLayer
                 zoomPillLayer
-                expandedStatusDim
                 sessionChrome(isLandscape: isLandscape, available: proxy.size)
                 remoteDock
 
@@ -135,7 +145,7 @@ struct SessionSurface: View {
             .onChange(of: linkRecoverySignals, initial: true) { updateLinkRecovery() }
             .task(id: linkRecoveryRecheckAt) { await recheckLinkRecoveryWhenDue() }
             // On the stack: the tips are drawn around the pill, dock and key row, so this must be an ancestor of all three.
-            .firstRunTours(dueScreenTours) { $0.markSeen() }
+            .firstRunTours(dueScreenTours, onStep: { tourSpot = $0 }) { $0.markSeen() }
             // The immersive escape disc goes when pressed, so its region is tracked on the stack, which outlives it.
             .chromeFramePresence(.immersiveEscape, into: $chromeFrames, when: isImmersive)
         }
@@ -143,6 +153,7 @@ struct SessionSurface: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .macUnlockSheet()
         .macFilePicker(isPresented: $showsMacFilePicker)
+        .spotlight(isPresented: $showsSpotlight)
         #if DEBUG
         .onChange(of: model.frameArrived > 0, initial: true) { _, arrived in if arrived { applySeededViewport() } }
         #endif
@@ -182,6 +193,11 @@ struct SessionSurface: View {
             if isLandscape, openPanel != nil { withAnimation(Motion.settle) { openPanel = nil } }
             if !isLandscape { returnToTrackpad() }
         }
+        .onChange(of: chromeFrames[.panel]?.minY) { _, top in
+            // Cleared by the next sheet's frame: kept, it held the old scene for any later sheet with the same top.
+            appsTrayTop = openPanel == .sources ? top : (top == appsTrayTop ? top : nil)
+        }
+        .onChange(of: openPanel) { _, panel in if panel == .sources { appsTrayTop = chromeFrames[.panel]?.minY } }
         .onChange(of: openPanel) { previous, panel in
             if panel == nil {
                 returnToTrackpad()

@@ -4,10 +4,11 @@ import SwiftUI
 /// The status item and its popover. An `NSPopover` is centred under the item and draws its own
 /// arrow, which `MenuBarExtra`'s window style can do neither of.
 @MainActor
-final class MenuBarController: NSObject {
+final class MenuBarController: NSObject, NSPopoverDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
     private var dropTarget: StatusItemDropTarget?
+    private var outsideClicks: Any?
 
     init(model: HostModel, updater: Updater) {
         super.init()
@@ -45,6 +46,7 @@ final class MenuBarController: NSObject {
 
     private func configurePopover(model: HostModel, updater: Updater) {
         popover.behavior = .transient
+        popover.delegate = self
         popover.animates = true
         popover.appearance = NSAppearance(named: .darkAqua)
         let content = HostMenuBarContent()
@@ -77,7 +79,21 @@ final class MenuBarController: NSObject {
             NSApp.activate(ignoringOtherApps: true)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
+            closeOnOutsideClick()
         }
+    }
+
+    /// `.transient` only sees outside clicks while the app is active, and macOS often refuses an accessory app that activation, so the popover stayed open.
+    private func closeOnOutsideClick() {
+        guard outsideClicks == nil else { return }
+        outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            Task { @MainActor in self?.popover.performClose(nil) }
+        }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
+        outsideClicks = nil
     }
 }
 

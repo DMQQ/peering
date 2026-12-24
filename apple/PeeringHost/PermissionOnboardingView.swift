@@ -24,50 +24,16 @@ struct PermissionOnboardingView: View {
                     header
 
                     VStack(spacing: 12) {
-                        permissionStep(
-                            isNext: nextStepIsAccessibility,
-                            title: String(localized: "Accessibility"),
-                            detail: String(localized: "Peering uses this to turn gestures and keys from your iPhone into input on this Mac."),
-                            consequence: String(localized: "Without it, you can see the Mac but cannot control it."),
-                            steps: [
-                                String(localized: "Press Allow, then Open System Settings in the prompt."),
-                                String(localized: "Switch on Peering in the Accessibility list."),
-                                String(localized: "Come back here. This step finishes by itself."),
-                            ],
-                            symbol: "cursorarrow.click.2",
-                            granted: permissions.accessibilityGranted,
-                            allow: {
-                                if askedAccessibility {
-                                    permissions.openAccessibilitySettings()
-                                } else {
-                                    askedAccessibility = true
-                                    permissions.requestAccessibility()
-                                }
-                            },
-                        )
-
-                        permissionStep(
-                            isNext: !nextStepIsAccessibility,
-                            title: String(localized: "Screen Recording"),
-                            detail: String(localized: "Peering uses this to send a live picture of this Mac to your iPhone."),
-                            consequence: String(localized: "Without it, your iPhone connects to a black screen."),
-                            steps: [
-                                String(localized: "Press Allow, then Open System Settings in the prompt."),
-                                String(localized: "Switch on Peering in the Screen Recording list."),
-                                String(localized: "Press Relaunch Peering so macOS applies it."),
-                            ],
-                            symbol: "rectangle.dashed.badge.record",
-                            granted: permissions.screenRecordingGranted,
-                            allow: {
-                                if askedScreenRecording {
-                                    permissions.openScreenRecordingSettings()
-                                } else {
-                                    askedScreenRecording = true
-                                    permissions.requestScreenRecording()
-                                }
-                            },
-                        )
+                        if nextStepIsAccessibility {
+                            accessibilityStep
+                        } else {
+                            Label("Accessibility allowed", systemImage: "checkmark.circle.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(HostPalette.success)
+                            screenRecordingStep
+                        }
                     }
+                    .animation(HostMotion.state, value: nextStepIsAccessibility)
 
                     footer
                 }
@@ -94,8 +60,55 @@ struct PermissionOnboardingView: View {
         }
     }
 
+    private var accessibilityStep: some View {
+        permissionStep(
+            title: String(localized: "Accessibility"),
+            detail: String(localized: "Peering uses this to turn gestures and keys from your iPhone into input on this Mac."),
+            steps: [
+                String(localized: "Press Allow, then Open System Settings in the prompt."),
+                String(localized: "Switch on Peering in the Accessibility list."),
+                String(localized: "Come back here. This step finishes by itself."),
+            ],
+            symbol: "cursorarrow.click.2",
+            isPrimary: true,
+            allow: {
+                if askedAccessibility {
+                    permissions.openAccessibilitySettings()
+                } else {
+                    askedAccessibility = true
+                    permissions.requestAccessibility()
+                }
+            }
+        )
+    }
+
+    private var screenRecordingStep: some View {
+        permissionStep(
+            title: String(localized: "Screen Recording"),
+            detail: String(localized: "Peering uses this to send a live picture of this Mac to your iPhone."),
+            steps: [
+                String(localized: "Press Allow, then Open System Settings in the prompt."),
+                String(localized: "Switch on Peering in the Screen Recording list."),
+                String(localized: "Press Relaunch Peering so macOS applies it."),
+            ],
+            symbol: "rectangle.dashed.badge.record",
+            // Once asked, relaunching is the next thing to do.
+            isPrimary: !askedScreenRecording,
+            allow: {
+                if askedScreenRecording {
+                    permissions.openScreenRecordingSettings()
+                } else {
+                    askedScreenRecording = true
+                    permissions.requestScreenRecording()
+                }
+            }
+        )
+    }
+
     private var header: some View {
         VStack(spacing: 16) {
+            StepProgressView(step: 1)
+
             Image(nsImage: NSApplication.shared.applicationIconImage)
                 .resizable()
                 .frame(width: 76, height: 76)
@@ -117,107 +130,61 @@ struct PermissionOnboardingView: View {
     }
 
     private func permissionStep(
-        isNext: Bool,
         title: String,
         detail: String,
-        consequence: String,
         steps: [String],
         symbol: String,
-        granted: Bool,
+        isPrimary: Bool,
         allow: @escaping () -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 16) {
-                Image(systemName: granted ? "checkmark.circle.fill" : symbol)
+                Image(systemName: symbol)
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(granted ? HostPalette.success : HostPalette.accent)
+                    .foregroundStyle(HostPalette.accent)
                     .frame(width: 30, height: 30)
-                    .contentTransition(.symbolEffect(.replace))
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.system(size: 16, weight: .semibold))
-
+                        .accessibilityAddTraits(.isHeader)
                     Text(detail)
-                        .hostCaption()
-
-                    Text(consequence)
-                        .hostCaption(HostPalette.faint)
+                        .hostBody()
                 }
 
                 Spacer(minLength: 16)
 
-                if granted {
-                    Text("Allowed")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(HostPalette.success)
-                        .frame(minHeight: 30)
-                } else {
-                    allowButton(isNext: isNext, action: allow)
-                }
+                Button("Allow", action: allow)
+                    .buttonStyle(HostButtonStyle(isPrimary: isPrimary))
+                    .accessibilityLabel(Text("Allow") + Text(verbatim: " " + title))
             }
-            if isNext, !granted {
-                PermissionGuide(
-                    steps: steps,
-                    reassurance: String(localized: "You can turn this off again any time in System Settings.")
-                )
-                .padding(.leading, 46)
-            }
+            PermissionGuide(
+                steps: steps,
+                reassurance: String(localized: "You can turn this off again any time in System Settings.")
+            )
+            .padding(.leading, 46)
         }
         .padding(20)
-        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .hostPanel()
         .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder
-    private func allowButton(isNext: Bool, action: @escaping () -> Void) -> some View {
-        if isNext {
-            Button("Allow", action: action).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
-        } else {
-            Button("Allow", action: action).buttonStyle(.bordered).buttonBorderShape(.capsule)
-        }
-    }
-
-    /// Filled only once Screen Recording has been asked for, since that is the moment a relaunch is the next step.
-    @ViewBuilder
-    private var relaunchButton: some View {
-        if askedScreenRecording {
-            Button("Relaunch Peering") { permissions.relaunch() }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-        } else {
-            Button("Relaunch Peering") { permissions.relaunch() }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-        }
-    }
-
-    @ViewBuilder
     private var footer: some View {
-        if !permissions.screenRecordingGranted {
-            VStack(spacing: 9) {
-                relaunchButton
-
-                Text("After allowing Screen Recording in System Settings, relaunch Peering to apply it.")
-                    .font(.caption)
-                    .foregroundStyle(HostPalette.faint)
-                    .multilineTextAlignment(.center)
-            }
-        } else if !permissions.accessibilityGranted {
+        if !nextStepIsAccessibility {
+            Button("Relaunch Peering") { permissions.relaunch() }
+                .buttonStyle(HostButtonStyle(isPrimary: askedScreenRecording))
+        } else if askedAccessibility {
             VStack(spacing: 9) {
                 Button("Check Accessibility") { permissions.recheckAccessibility() }
-                    .controlSize(.large)
+                    .buttonStyle(.hostSecondary)
                 if permissions.accessibilityRecheckFoundDenied {
                     // The tick in System Settings belongs to one signed copy of the app. After the app is replaced by a copy signed differently the box still looks ticked and means nothing.
                     Text("Still not allowed. If Peering is already ticked in Accessibility, select it, remove it with the minus button and add it again.")
-                        .font(.caption)
-                        .foregroundStyle(HostPalette.caution)
+                        .hostCaption(HostPalette.caution)
                         .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Peering will continue automatically as soon as both permissions are allowed.")
-                    .font(.caption)
-                    .foregroundStyle(HostPalette.faint)
             }
         }
     }

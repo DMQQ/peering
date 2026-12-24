@@ -104,7 +104,7 @@ extension SessionSurface {
             // No top padding: the handle above already leaves the room, and a second margin made the sheet read as taller than the pad in it.
             AnyView(VStack(spacing: 6) {
                 trackpadActionRow
-                pointerPad.tourAnchor(.screenPointer)
+                trackpadRow
             }
             .padding(.horizontal, 10)
             .padding(.bottom, 10))

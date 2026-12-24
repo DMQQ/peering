@@ -38,6 +38,14 @@ extension SessionSurface {
             VStack(spacing: 0) {
                 if panelOpen {
                     floatingPanel(available, isLandscape: false, connectedWidth: width)
+                        // The screen's dim is under the tray, so a held app's card needs its own over the sheet.
+                        .overlay {
+                            if dockWindowsApp != nil {
+                                Color.black.opacity(0.5)
+                                    .onTapGesture { dockWindowsApp = nil }
+                                    .accessibilityHidden(true)
+                            }
+                        }
                     Rectangle().fill(.white.opacity(0.12)).frame(width: width, height: 1)
                 }
                 // The dock's own frame, not the tray's: the tray changes size every frame of a drag, and reporting that wrote to the screen's state each time.
@@ -114,28 +122,40 @@ extension SessionSurface {
         return kind != .display
     }
 
+    var dockLayout: DockLayout { DockLayoutCache.layout(storedDockLayout) }
+
     var dockSheets: [DockSheet] {
+        let layout = dockLayout
         let appPages = dockAppSheets(columns: dockColumnCount)
         // The apps page already has Apps and Keyboard, so the controls do not offer them a second time.
         let repeated: Set<DockControl> = appPages.isEmpty ? [] : [.sources, .keys]
-        let hidden = streamsOneWindowOrApp ? DockControl.needsWholeScreen : []
-        var controls = DockControl.portraitGroups.flatMap { $0 }
-            .filter { !hidden.union(repeated).contains($0) }
-            .map(DockItem.control)
+        let hidden = (streamsOneWindowOrApp ? DockControl.needsWholeScreen : []).union(repeated)
+        let builtIn = DockControl.portraitGroups.flatMap { $0 }.map(\.id)
+        var controls = layout.arranged(builtIn).compactMap { id in
+            if let control = DockControl(rawValue: id) { return hidden.contains(control) ? nil : DockItem.control(control) }
+            return layout.shortcut(id).map(dockShortcut)
+        }
         // What the app on screen offers follows the first tools, one swipe away rather than behind every other control.
-        if let profile = activeApplicationProfile {
+        if layout.showsAppActions, let profile = activeApplicationProfile {
             let actions = profile.actions.map { action in
                 DockItem.action(QuickAction(chord: action.title, label: action.label, accessibilityLabel: action.detail) {
                     sendKey(keyCode: action.keyCode, modifiers: action.modifiers)
                 })
             }
-            let tools = DockControl.portraitGroups[0].filter { !hidden.union(repeated).contains($0) }.count
-            controls.insert(contentsOf: actions, at: tools)
+            let tools = DockControl.portraitGroups[0].filter { !hidden.contains($0) }.count
+            controls.insert(contentsOf: actions, at: min(tools, controls.count))
         }
         let pages = DockPaging.pages(of: controls, size: dockColumnCount).enumerated().map { index, items in
             DockSheet(id: "controls-\(index)", items: items)
         }
         return appPages + pages
+    }
+
+    private func dockShortcut(_ shortcut: DockLayout.Shortcut) -> DockItem {
+        let chord = KeyChoice.chord(keyCode: shortcut.keyCode, modifiers: shortcut.modifiers)
+        return .action(QuickAction(chord: chord, label: shortcut.label, accessibilityLabel: shortcut.label) {
+            sendKey(keyCode: shortcut.keyCode, modifiers: shortcut.modifiers)
+        })
     }
 
     @ViewBuilder
@@ -170,8 +190,8 @@ extension SessionSurface {
         case .files: filesButton
         case .escape: escapeButton
         case .tab: tabButton
-        case .spotlight: spotlightButton
         case .missionControl: missionControlButton
+        case .enter: RailButton(icon: "return", label: String(localized: "Return")) { sendKey(keyCode: 36) }
         case .up: RailButton(icon: "chevron.up", label: "Up") { sendKey(keyCode: 126) }
         case .down: RailButton(icon: "chevron.down", label: String(localized: "Down")) { sendKey(keyCode: 125) }
         case .left: RailButton(icon: "chevron.left", label: String(localized: "Left")) { sendKey(keyCode: 123) }

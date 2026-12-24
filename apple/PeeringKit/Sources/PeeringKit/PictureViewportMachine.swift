@@ -22,7 +22,6 @@ public struct PictureViewportMachine: Equatable, Sendable {
 
     struct CaretState: Equatable, Sendable {
         /// Where the picture was before following began: what the end of it gives back.
-        var saved: PictureViewport
         /// The user moved the picture since: it stays where they put it until the keyboard closes.
         var isReleased = false
     }

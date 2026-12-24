@@ -162,6 +162,7 @@ extension HostSession {
             acceptsClientCandidates: true,
             quitsApplications: true,
             raisesApplications: true,
+            searchesFiles: true,
             acceptsHostSettings: true,
             hostAppVersion: build.appVersion,
             hostAppBuild: build.appBuild,

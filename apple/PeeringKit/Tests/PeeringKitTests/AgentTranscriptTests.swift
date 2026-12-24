@@ -188,4 +188,21 @@ final class AgentTranscriptTests: XCTestCase {
         XCTAssertFalse(firstKept.hasPrefix("turn 1"), "the oldest whole turn should be the one dropped")
         XCTAssertEqual(reply(transcript), chunk)
     }
+
+    func testTrimmingADroppedTaskAlsoFreesWhatItsSubAgentDid() {
+        var transcript = AgentTranscript()
+        transcript.apply(event(1, .userPrompt(text: "turn 1")))
+        transcript.apply(event(2, .toolStarted(call: call(id: "task1", name: "Task"))))
+        transcript.apply(event(3, .child(parentCallID: "task1", event: .textFinal(text: "searched"))))
+        XCTAssertNotNil(transcript.children["task1"])
+
+        let chunk = String(repeating: "x", count: AgentLimits.maximumTranscriptBytes / 2 + 1)
+        for turn in 2...3 {
+            transcript.apply(event(UInt64(turn) * 10, .userPrompt(text: "turn \(turn)")))
+            transcript.apply(event(UInt64(turn) * 10 + 1, .textFinal(text: chunk)))
+        }
+
+        XCTAssertTrue(transcript.truncatedAtFront)
+        XCTAssertNil(transcript.children["task1"])
+    }
 }

@@ -40,8 +40,20 @@ struct ApplicationIcon: View {
 
 /// Icons decoded once. Decoding the PNG in every body made the Apps panel stutter as it opened: its first layout passes redraw every icon.
 @MainActor
-private enum IconImages {
+enum IconImages {
     private static let cache = NSCache<NSData, UIImage>()
+
+    /// Decodes ahead of the first draw, off the main actor.
+    static func prepare(_ icons: [Data]) {
+        let missing = icons.filter { cache.object(forKey: $0 as NSData) == nil }
+        guard !missing.isEmpty else { return }
+        Task {
+            for data in missing {
+                guard let image = await UIImage(data: data)?.byPreparingForDisplay() else { continue }
+                cache.setObject(image, forKey: data as NSData)
+            }
+        }
+    }
 
     static func image(for data: Data) -> UIImage? {
         if let cached = cache.object(forKey: data as NSData) { return cached }

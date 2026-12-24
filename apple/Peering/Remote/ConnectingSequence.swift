@@ -14,6 +14,8 @@ struct ConnectingSequence: View {
     /// Nil leaves the screen without a way out, as a failed attempt's own Dismiss is one.
     var disconnect: (() -> Void)?
     let finished: () -> Void
+    /// Names this screen in the log.
+    var logName = "session"
 
     @State private var isFinishing = false
     /// A brief light across the Mac's screen the moment the session is up.
@@ -61,6 +63,7 @@ struct ConnectingSequence: View {
         .animation(.easeOut(duration: 0.3), value: isFinishing)
         .animation(Motion.settle, value: notice)
         .task(id: reached) { await finishIfArrived() }
+        .logsLoader(logName, step: reached, hasWallpaper: wallpaper != nil)
     }
 
     @ViewBuilder

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Small glass tiles afloat on a step's photograph, each one thing the app does.
+/// Small tiles afloat on a step's photograph, each one thing the app does.
 struct OnboardingChips: View {
     struct Chip {
         let symbol: String
@@ -14,10 +14,10 @@ struct OnboardingChips: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(chips.enumerated()), id: \.offset) { index, chip in
-                // The first rides high on the left and the last low on the right, clear of the middle of the picture.
+                // Spread down the picture from side to side, so each is read on its own.
                 if index > 0 { Spacer(minLength: 0) }
                 tile(chip, index: index)
-                    .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : .trailing)
+                    .frame(maxWidth: .infinity, alignment: index.isMultiple(of: 2) ? .leading : .trailing)
             }
         }
         .padding(.horizontal, 18)

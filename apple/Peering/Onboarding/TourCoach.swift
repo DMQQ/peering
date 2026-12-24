@@ -238,7 +238,7 @@ private nonisolated struct TourCalloutShape: InsettableShape {
     ZStack {
         ColorPalette.backdrop
         TourCoach(
-            step: TourStep(target: .connectNearby, title: "Nearby Macs", detail: "Every Mac on this Wi-Fi shows up here, ready to tap."),
+            step: TourStep(target: .connectMacs, title: "Nearby Macs", detail: "Every Mac on this Wi-Fi shows up here, ready to tap."),
             number: 1,
             count: 3,
             hole: CGRect(x: 40, y: 200, width: 310, height: 64),
@@ -254,7 +254,7 @@ private nonisolated struct TourCalloutShape: InsettableShape {
     ZStack {
         ColorPalette.backdrop
         TourCoach(
-            step: TourStep(target: .connectRemote, title: "Remote from anywhere", detail: "Reach a Mac from another network through the relay."),
+            step: TourStep(target: .connectMacs, title: "Your Macs", detail: "The ready ones first."),
             number: 3,
             count: 3,
             hole: CGRect(x: 40, y: 600, width: 310, height: 64),

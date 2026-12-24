@@ -12,6 +12,7 @@ struct HomeTab: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @State var showsManualConnection = false
+    @State var cardFrames: [String: CGRect] = [:]
     @State var isSearchingAgain = false
     @State var showsRemotePairing = false
     @State var markZoom: CGFloat = 0
@@ -56,29 +57,11 @@ struct HomeTab: View {
                             ))
                             .connectEntrance(visible: sectionsVisible, reduceMotion: reduceMotion)
 
-                            if showsUnacknowledgedFailure {
-                                connectionFailureCard
-                                    .connectEntrance(
-                                        visible: sectionsVisible,
-                                        reduceMotion: reduceMotion
-                                    )
-                            }
-
-                            if let failure = model.identityFailure {
-                                identityFailureCard(failure)
-                                    .connectEntrance(
-                                        visible: sectionsVisible,
-                                        reduceMotion: reduceMotion
-                                    )
-                            }
-
-                            if model.pinsUnreadableNoticeShown {
-                                pinsUnreadableCard
-                                    .connectEntrance(
-                                        visible: sectionsVisible,
-                                        reduceMotion: reduceMotion
-                                    )
-                            }
+                            noticeCards
+                                .connectEntrance(
+                                    visible: sectionsVisible,
+                                    reduceMotion: reduceMotion
+                                )
 
                             resumeCard
                                 .connectEntrance(
@@ -96,11 +79,6 @@ struct HomeTab: View {
                             }
 
                             connectionsSection
-                                .connectEntrance(
-                                    visible: sectionsVisible,
-                                    reduceMotion: reduceMotion
-                                )
-                            RelayAllowanceCard()
                                 .connectEntrance(
                                     visible: sectionsVisible,
                                     reduceMotion: reduceMotion
@@ -123,6 +101,12 @@ struct HomeTab: View {
             .firstRunTours(dueConnectTours) { $0.markSeen() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Pair with a Mac elsewhere", systemImage: "plus") { showsRemotePairing = true }
+                        .accessibilityHint(Text("Type or scan the device ID shown on it."))
+                }
+            }
             // Polled from the tab, not the model: `.task` is cancelled when the view goes away, so the relay is asked only while the answer is on screen.
             .task {
                 while !Task.isCancelled {

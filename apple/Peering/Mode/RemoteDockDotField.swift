@@ -13,7 +13,7 @@ struct RemoteDockDotField: View {
     private static let rippleSpeed: CGFloat = 420
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
             Canvas { context, size in
                 draw(in: &context, size: size, now: timeline.date)
             }

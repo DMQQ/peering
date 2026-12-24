@@ -45,7 +45,4 @@ protocol CaptureSourceResolver: Sendable {
 
     /// ScreenCaptureKit lists windows it will not render; only a capture that produced no frame separates them. See ``ScreenCaptureSourceResolver/uncapturable``.
     func markUncapturable(_ source: CaptureSource)
-
-    /// A screenshot, not a stream frame: reaching into the capture queue for a thumbnail would put this window's refresh in front of the phone's.
-    func snapshot(of source: CaptureSource, maxWidth: Int) async -> CGImage?
 }

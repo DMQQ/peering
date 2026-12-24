@@ -13,7 +13,7 @@ struct AgentComposer: View {
     var attach: ((AttachSource) -> Void)?
     let stop: () -> Void
     let dictation: VoiceDictation
-    let dictated: (String) -> Void
+    let dictated: (String, Bool) -> Void
 
     /// While a turn runs, typing turns Stop into a send that queues.
     private var showsStop: Bool { isWorking && !canSend }
@@ -24,7 +24,7 @@ struct AgentComposer: View {
                 .opacity(dictation.isActive ? 0 : 1)
                 .allowsHitTesting(!dictation.isActive)
             switch dictation.state {
-            case .listening, .stopped:
+            case .listening:
                 DictationOverlay(dictation: dictation, finish: { dictation.finish() }, cancel: { dictation.cancel() }, buttonSize: InputBar.height)
             case .denied, .unavailable:
                 DictationNotice(denied: dictation.state == .denied) { dictation.dismissMessage() }
@@ -98,7 +98,7 @@ struct AgentComposer: View {
     @Previewable @FocusState var focused: Bool
     AgentComposer(
         text: $text, isFocused: $focused, isWorking: false, canSend: false,
-        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _, _ in }
     )
     .agentPreviewCanvas()
 }
@@ -108,7 +108,7 @@ struct AgentComposer: View {
     @Previewable @FocusState var focused: Bool
     AgentComposer(
         text: $text, isFocused: $focused, isWorking: false, canSend: true,
-        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _, _ in }
     )
     .agentPreviewCanvas()
 }
@@ -118,7 +118,7 @@ struct AgentComposer: View {
     @Previewable @FocusState var focused: Bool
     AgentComposer(
         text: $text, isFocused: $focused, isWorking: true, canSend: false,
-        send: {}, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+        send: {}, stop: {}, dictation: VoiceDictation(), dictated: { _, _ in }
     )
     .agentPreviewCanvas()
 }
@@ -128,7 +128,7 @@ struct AgentComposer: View {
     @Previewable @FocusState var focused: Bool
     AgentComposer(
         text: $text, isFocused: $focused, isWorking: true, canSend: true,
-        send: {}, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+        send: {}, stop: {}, dictation: VoiceDictation(), dictated: { _, _ in }
     )
     .agentPreviewCanvas()
 }
@@ -138,7 +138,7 @@ struct AgentComposer: View {
     @Previewable @FocusState var focused: Bool
     AgentComposer(
         text: $text, isFocused: $focused, isWorking: false, canSend: true,
-        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _ in }
+        send: {}, attach: { _ in }, stop: {}, dictation: VoiceDictation(), dictated: { _, _ in }
     )
     .agentPreviewCanvas()
     .onAppear { focused = true }

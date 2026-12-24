@@ -30,18 +30,12 @@ struct PaywallView: View {
                 ThankYouView(tier: tier, onDismiss: onDismiss)
                     .transition(.opacity)
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: isTourPage ? 18 : 28) {
-                        header
-                        if case .trial = reason { PaywallBenefits() }
-                        plans
-                        footer
-                    }
-                    .padding(.horizontal, 20)
-                        .padding(.bottom, 24)
+                // Fixed where it fits, which the photograph makes sure of by giving up height; scrolling
+                // only for the largest text sizes.
+                ViewThatFits(in: .vertical) {
+                    page
+                    ScrollView { page }
                 }
-                // The sheet is dismissed by swiping it down, so a page that fits does not bounce.
-                .scrollBounceBehavior(.basedOnSize)
                 .ignoresSafeArea(edges: .top)
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 10) {
@@ -52,12 +46,14 @@ struct PaywallView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
                     .padding(.bottom, 12)
+                    .background(ColorPalette.backdrop)
                 }
             }
         }
         .animation(Motion.settle, value: justBought != nil)
-        // The system's own sheet, as the pairing and unlock sheets: on iOS 26 it floats as glass.
-        .presentationDetents([.fraction(0.86), .large])
+        .presentationDetents([.large])
+        // Opaque, unlike the other sheets: glass greyed the page and left the buy bar a black band on it.
+        .presentationBackground(ColorPalette.backdrop)
         .presentationDragIndicator(.visible)
         .task { await store.start() }
         // An approved Ask to Buy, a renewal and a restore all land here via `Transaction.updates`: nothing left to sell.
@@ -72,6 +68,24 @@ struct PaywallView: View {
             Analytics.paywallShown(reason: reason.analyticsName)
         }
         .onDisappear { if wasShown, justBought == nil { Analytics.paywallDismissed(reason: reason.analyticsName) } }
+    }
+}
+
+extension PaywallView {
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            header
+            plans
+            PaywallBenefits()
+            footer
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+
+    var isTrial: Bool {
+        if case .trial = reason { return true }
+        return false
     }
 }
 

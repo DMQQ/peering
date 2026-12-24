@@ -12,6 +12,17 @@ extension SessionModel {
 
     var browserID: UUID? { activeSession?.browserID }
 
+    var canSearchFiles: Bool { activeSession?.wire?.serverHello?.searchesFiles == true }
+
+    var fileSearchQuery: String? { activeSession?.fileSearch?.query }
+
+    func searchFiles(_ query: String) {
+        guard canSearchFiles, query.count >= 2, let session = activeSession else { return }
+        // Opened again each time: the Mac drops a phone's oldest scope when it redials often.
+        session.openFileScope()
+        session.wire?.sendTerminal(.searchFiles(sessionID: session.browserID, query: query))
+    }
+
     func openFileScope() { activeSession?.openFileScope() }
 
     var browserPath: String? {

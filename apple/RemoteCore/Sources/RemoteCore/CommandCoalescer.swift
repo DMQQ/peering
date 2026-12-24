@@ -22,6 +22,9 @@ public final class CommandCoalescer: @unchecked Sendable {
     private let sink: @Sendable (RemoteCommand) -> Void
 
     private var pending: [RemoteCommand] = []
+    /// Drained and not yet handed to `sink`, and whether a thread is handing them over: one at a time, or a click overtakes the move before it.
+    private var outbox: [RemoteCommand] = []
+    private var isDelivering = false
     private var lastFlush: TimeInterval = 0
     private var timer: DispatchSourceTimer?
 
@@ -71,22 +74,40 @@ public final class CommandCoalescer: @unchecked Sendable {
         lock.lock()
         insert(command)
         let due = command.coalescing == .none || now() - lastFlush >= interval
-        let batch = due ? drain() : []
+        if due { outbox += drain() }
         let waiting = !pending.isEmpty
         lock.unlock()
 
-        for item in batch { sink(item) }
+        deliver()
         if waiting { start() }
     }
 
 /// Sends whatever is pending. Disarms the timer when the queue comes back empty.
     public func flush() {
         lock.lock()
-        let batch = drain()
-        let idle = pending.isEmpty
+        outbox += drain()
+        // Disarmed under the same lock: decided first and cancelled later, it took the timer a new delta was relying on.
+        let spent = pending.isEmpty ? timer : nil
+        if spent != nil { timer = nil }
         lock.unlock()
-        for item in batch { sink(item) }
-        if idle { stop() }
+        spent?.cancel()
+        deliver()
+    }
+
+    /// Hands the outbox to `sink` in order, outside the lock. A thread that finds another at it leaves its commands for that one.
+    private func deliver() {
+        lock.lock()
+        guard !isDelivering else { lock.unlock(); return }
+        isDelivering = true
+        while !outbox.isEmpty {
+            let batch = outbox
+            outbox = []
+            lock.unlock()
+            for item in batch { sink(item) }
+            lock.lock()
+        }
+        isDelivering = false
+        lock.unlock()
     }
 
     // MARK: - Queue handling (call with `lock` held)

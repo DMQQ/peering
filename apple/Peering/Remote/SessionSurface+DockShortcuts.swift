@@ -3,17 +3,11 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The shortcuts panel's own Spotlight chord, and on Windows its Win key, the nearest thing to Spotlight there.
-    var spotlightButton: some View {
-        let isMac = model.hostPlatform == .mac
-        let macro = Macro.defaults(for: model.hostPlatform).first { $0.id == (isMac ? "spotlight" : "start") }
-        return RailButton(
-            icon: "magnifyingglass",
-            label: isMac ? String(localized: "Spotlight") : String(localized: "Start"),
-            enabled: macro != nil
-        ) {
-            if let macro { model.run(macro) }
-        }
+    /// One floating thing at a time, as with the panels.
+    func openSpotlight() {
+        withAnimation(Motion.settle) { openPanel = nil }
+        model.showKeyboard = false
+        showsSpotlight = true
     }
 
     /// The chord is the suggestion catalogue's, the only place it is written down. Windows has no equivalent key, so the button is off there.

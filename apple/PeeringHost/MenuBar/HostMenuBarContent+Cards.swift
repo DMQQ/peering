@@ -26,15 +26,8 @@ extension HostMenuBarContent {
                     .padding(.vertical, 4)
                     .background(Color.accentColor, in: Capsule())
             }
-            .padding(10)
-            .background(
-                Color.accentColor.opacity(0.14),
-                in: RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.4))
-            )
+            .padding(12)
+            .background(Color.accentColor.opacity(0.18), in: RoundedRectangle(cornerRadius: HostPalette.panelRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
@@ -44,16 +37,26 @@ extension HostMenuBarContent {
 
     var setupCard: some View {
         card {
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "lock.shield")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.orange)
+                    .foregroundStyle(HostPalette.caution)
+                    .accessibilityHidden(true)
                 Text("Peering needs Screen Recording and Accessibility before a phone can connect.")
-                    .font(.caption)
-                    .foregroundStyle(Color.secondary)
+                    .font(.system(size: 12))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Button("Finish Setup") { openMainWindow() }
+                .buttonStyle(.hostPrimary)
         }
+    }
+
+    var addPhoneButton: some View {
+        Button { openMainWindow() } label: {
+            Label("Add your iPhone", systemImage: "plus")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.hostPrimary)
     }
 
     var devicesCard: some View {
@@ -101,7 +104,7 @@ extension HostMenuBarContent {
             .foregroundStyle(Color.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 1.5)
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.18)))
+            .background(HostPalette.raised, in: Capsule())
             .help(Self.pathHelp(path))
     }
 
@@ -123,171 +126,45 @@ extension HostMenuBarContent {
         return String(localized: "≈ \(cpu) CPU · \(HostResourceSampler.networkText(rates.bytesPerSecond / share))")
     }
 
-    var awakeCard: some View {
-        card(title: String(localized: "Staying awake")) {
-            VStack(spacing: 10) {
+    var sleepCard: some View {
+        card(title: String(localized: "Sleep")) {
+            switchRow(
+                String(localized: "Keep Mac reachable"),
+                symbol: "wifi",
+                isOn: Binding(
+                    get: { model.preventLidCloseSleep },
+                    set: { model.setPreventLidCloseSleep($0) }
+                ),
+                note: model.keepAwakeWithheld ? String(localized: "Not being held: this Mac sleeps on its own") : nil
+            )
+
+            // Setting it up needs the explanation in the window, so the switch appears once that is done.
+            if model.lidCloseRuleInstalled == true {
+                let notInForce = model.keepRunningWithLidClosed && !model.keepAwakeWithheld
+                    && model.lidCloseSystemState == .off
                 switchRow(
-                    String(localized: "Keep Mac reachable"),
-                    symbol: "wifi",
+                    String(localized: "Run with the lid closed"),
+                    symbol: "laptopcomputer",
                     isOn: Binding(
-                        get: { model.preventLidCloseSleep },
-                        set: { model.setPreventLidCloseSleep($0) }
+                        get: { model.keepRunningWithLidClosed },
+                        set: { wanted in Task { await model.setKeepRunningWithLidClosed(wanted) } }
                     ),
-                    note: model.keepAwakeWithheld ? String(localized: "Not being held: this Mac sleeps on its own") : nil
+                    note: notInForce ? String(localized: "Not in force: this Mac still sleeps on a closed lid") : nil
                 )
-
-                lidCloseRow
-
-                if model.asksToReleaseKeepAwake {
-                    Button {
-                        Task { await model.releaseKeepAwakeNow() }
-                    } label: {
-                        Text("Nobody is connected: let this Mac sleep")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Color.primary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                            .background(Color.primary.opacity(0.08), in: Capsule())
-                    }
-                    .buttonStyle(PressableStyle())
-                }
-
-                Divider().overlay(Color.primary.opacity(0.12))
-
-                awakeHoursRow
+                .disabled(model.lidCloseBusy)
             }
-        }
-    }
 
-    @ViewBuilder
-    private var lidCloseRow: some View {
-        if model.lidCloseRuleInstalled == true {
-            let notInForce = model.keepRunningWithLidClosed && !model.keepAwakeWithheld
-                && model.lidCloseSystemState == .off
-            switchRow(
-                String(localized: "Run with the lid closed"),
-                symbol: "laptopcomputer",
-                isOn: Binding(
-                    get: { model.keepRunningWithLidClosed },
-                    set: { wanted in Task { await model.setKeepRunningWithLidClosed(wanted) } }
-                ),
-                note: notInForce ? String(localized: "Not in force: this Mac still sleeps on a closed lid") : nil
-            )
-            .disabled(model.lidCloseBusy)
-        } else {
-            Button { openMainWindow() } label: {
-                HStack(spacing: 9) {
-                    rowIcon("laptopcomputer")
-                    Text("Run with the lid closed")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.primary)
-                    Spacer(minLength: 0)
-                    Text("Set up")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Color.secondary)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(Color.secondary.opacity(0.75))
+            if model.asksToReleaseKeepAwake {
+                Button {
+                    Task { await model.releaseKeepAwakeNow() }
+                } label: {
+                    Text("Nobody is connected: let this Mac sleep")
+                        .frame(maxWidth: .infinity)
                 }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressableStyle())
-        }
-    }
-
-    private var awakeHoursRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            switchRow(
-                String(localized: "Only during set hours"),
-                symbol: "clock",
-                isOn: Binding(
-                    get: { model.keepAwakeScheduleEnabled },
-                    set: { model.setKeepAwakeSchedule(enabled: $0) }
-                ),
-                note: nil
-            )
-
-            if model.keepAwakeScheduleEnabled {
-                HStack(spacing: 6) {
-                    hourPicker(
-                        get: { model.keepAwakeStartHour },
-                        set: { model.setKeepAwakeHours(start: $0, end: model.keepAwakeEndHour) }
-                    )
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(Color.secondary.opacity(0.75))
-                    hourPicker(
-                        get: { model.keepAwakeEndHour },
-                        set: { model.setKeepAwakeHours(start: model.keepAwakeStartHour, end: $0) }
-                    )
-                    Spacer(minLength: 0)
-                    if model.keepAwakeEndHour < model.keepAwakeStartHour {
-                        Text("Overnight")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(Color.secondary)
-                    }
-                }
-                .padding(.leading, 35)
+                .buttonStyle(.hostSecondary)
                 .transition(.opacity)
             }
         }
-        .animation(HostMotion.state, value: model.keepAwakeScheduleEnabled)
-    }
-
-    private func hourPicker(get: @escaping () -> Int, set: @escaping (Int) -> Void) -> some View {
-        Menu {
-            ForEach(0..<24, id: \.self) { hour in
-                Button(String(format: "%02d:00", hour)) { set(hour) }
-            }
-        } label: {
-            Text(String(format: "%02d:00", get()))
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundStyle(Color.primary)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Color.primary.opacity(0.08), in: Capsule())
-    }
-
-    var resourcesRow: some View {
-        let rates = model.resources.rates
-        let memory = model.resources.memoryBytes
-        return HStack(spacing: 0) {
-            reading("CPU", rates.map(HostResourceSampler.cpuPercent) ?? "…")
-            readingDivider
-            reading(String(localized: "Memory"), memory > 0 ? HostResourceSampler.memoryText(memory) : "…")
-            readingDivider
-            reading(String(localized: "Sent"), rates.map { HostResourceSampler.networkText($0.bytesPerSecond) } ?? "…")
-        }
-        .padding(.vertical, 9)
-        .overlay(
-            RoundedRectangle(cornerRadius: HostPalette.controlRadius + 2, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.12))
-        )
-    }
-
-    private var readingDivider: some View {
-        Rectangle()
-            .fill(Color.primary.opacity(0.1))
-            .frame(width: 1, height: 26)
-    }
-
-    private func reading(_ label: String, _ value: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                .foregroundStyle(Color.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .contentTransition(.numericText())
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(Color.secondary.opacity(0.8))
-        }
-        .frame(maxWidth: .infinity)
+        .animation(HostMotion.state, value: model.asksToReleaseKeepAwake)
     }
 }

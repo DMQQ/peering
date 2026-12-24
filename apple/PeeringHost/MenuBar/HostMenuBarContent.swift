@@ -9,7 +9,7 @@ struct HostMenuBarContent: View {
     @Environment(\.dismissMenuBar) var dismissMenuBar
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             header
 
             if let version = updater.availableVersion {
@@ -19,12 +19,13 @@ struct HostMenuBarContent: View {
             if !model.permissions.allRequiredGranted {
                 setupCard
             } else {
-                if !model.connectedClients.isEmpty {
+                if model.connectedClients.isEmpty {
+                    addPhoneButton
+                } else {
                     devicesCard
                 }
                 fileSendNoticeWithoutPhone
-                awakeCard
-                resourcesRow
+                sleepCard
             }
 
             footer

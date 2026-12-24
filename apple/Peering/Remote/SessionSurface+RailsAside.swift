@@ -1,3 +1,4 @@
+import PeeringKit
 import SwiftUI
 
 extension SessionSurface {
@@ -7,11 +8,11 @@ extension SessionSurface {
 
 extension SessionSurface {
     /// Upright the wheel is out only while it has a use: beside the stick, or with a panel open.
-    var showsPortraitWheel: Bool { showsStick && (dragStick != nil || openPanel != nil) }
+    var showsPortraitWheel: Bool { tourSpot == .screenScroll || (showsStick && (dragStick != nil || openPanel != nil)) }
 
     /// Above the dock, and above the panel when the stick is up over one.
     var portraitWheelInset: CGFloat {
-        if dragStick != nil, let panelTop = coveringPanelTop { return canvasSize.height - panelTop + ChromeMetrics.panelGap }
+        if dragStick != nil || tourSpot == .screenScroll, let panelTop = coveringPanelTop { return canvasSize.height - panelTop + ChromeMetrics.panelGap }
         return dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap
     }
 }

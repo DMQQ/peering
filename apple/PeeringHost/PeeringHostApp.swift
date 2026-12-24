@@ -106,7 +106,7 @@ struct PeeringHostApp: App {
                 // confirmation dialog) would come back in the Mac's own appearance and land
                 .preferredColorScheme(.dark)
         }
-        .defaultSize(width: 1200, height: 870)
+        .defaultSize(width: 980, height: 760)
         .windowResizability(.contentSize)
 
         .commands {

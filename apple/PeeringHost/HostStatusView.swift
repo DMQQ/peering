@@ -32,45 +32,23 @@ enum HostSection: String, CaseIterable, Identifiable {
 struct HostStatusView: View {
     @Environment(HostModel.self) var model
     @Environment(Updater.self) var updater
-    @Environment(\.controlActiveState) private var controlActiveState
     @State var section: HostSection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(initialSection: HostSection = .overview) {
         _section = State(initialValue: initialSection)
     }
 
-    /// Held by the view: the task is cancelled with it, which stops a hidden window screenshotting the Mac every couple of seconds.
-    @State var preview: CGImage?
-
-    /// A draft: the model setter restarts the listener, so binding directly would restart the server on every keystroke. Committed on Return or focus loss, and reverted if not a usable port.
-    @State var portDraft = ""
-    @FocusState var portFocused: Bool
     @State var forgetDevice: (id: String, name: String)?
-    @State var hoveredDeviceID: String?
     @State var hoveredSection: HostSection?
-    @State var heroHovered = false
-
-    /// Off, the snapshot loop does not run at all: the preview is the only thing this app does that touches the screen unasked. Not a privacy control; a connected iPhone sees the same screen either way.
-    @AppStorage("hostShowsPreview") var showsPreview = true
     @AppStorage(PreferenceKeys.analyticsEnabled) var analyticsEnabled = true
 
-    private struct PreviewKey: Equatable {
-        let source: CaptureSource?
-        let enabled: Bool
-        let isWatched: Bool
-    }
-
-    /// Each snapshot builds a capture stream and wakes the system's replayd, so nobody-is-looking costs nothing: the picture lives on the Overview pane of the active window.
-    private var previewIsWatched: Bool { section == .overview && controlActiveState != .inactive }
-
-
-    /// Named because the picture height is computed from the width this leaves.
     static let paneInset: CGFloat = 26
 
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 250)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 260, max: 320)
         } detail: {
             ZStack {
                 HostPalette.backdrop.ignoresSafeArea()
@@ -84,6 +62,8 @@ struct HostStatusView: View {
                         }
 
                         pane
+                            .id(section)
+                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 10)))
                     }
                     .padding(.horizontal, Self.paneInset)
                     .padding(.top, 22)
@@ -100,23 +80,9 @@ struct HostStatusView: View {
         // Ink, not the accent: a window-wide tint paints every system button blue, including destructive ones, and drowns the one blue that means something.
         .tint(HostPalette.controlTint)
         // The ideal is load-bearing: windowResizability(.contentSize) sizes the window to what content asks for, and a minimum alone gave a 900 wide window despite defaultSize 1200.
-        .frame(minWidth: 900, idealWidth: 1200, minHeight: 620, idealHeight: 870)
+        .frame(minWidth: 900, idealWidth: 980, minHeight: 620, idealHeight: 760)
         .task { model.start() }
         .pairingApprovalSheet(model.pairing) { model.resolvePairing(approved: $0) }
-        // Keyed on the source so a switch refreshes at once, and on the switch so turning the preview off cancels the loop (the only way to stop taking screenshots).
-        .task(id: PreviewKey(source: model.capturingSource, enabled: showsPreview, isWatched: previewIsWatched)) {
-            // capturingSource is the gate: with no device there is no coordinator and snapshot() answers nil, and writing that nil every two seconds invalidated the whole window.
-            guard showsPreview, previewIsWatched, model.capturingSource != nil else {
-                preview = nil
-                return
-            }
-            while !Task.isCancelled {
-                let shot = await model.snapshot()
-                guard !Task.isCancelled else { return }
-                preview = shot
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
         // A statement and two actions, not a question: a yes/no title made the right answer the button that did the opposite. Let it sleep is the default because a wrong answer costs one reconnect.
         .alert(
             "This Mac is being kept awake and nothing is connected",
@@ -161,20 +127,11 @@ struct HostStatusView: View {
     var pane: some View {
         switch section {
         case .overview:
-            // The picture and how to get here only; devices and the log have their own panes.
-            VStack(alignment: .leading, spacing: 24) {
-                nowShowingSection
-                connectSection
-            }
+            overviewSection
         case .devices:
             devicesSection
         case .settings:
-            VStack(alignment: .leading, spacing: 24) {
-                settingsSection
-                permissionsSection
-                privacyNote
-                aboutSection
-            }
+            settingsSection
         }
     }
 

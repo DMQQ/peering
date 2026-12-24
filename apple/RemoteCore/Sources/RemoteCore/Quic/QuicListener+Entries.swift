@@ -34,6 +34,9 @@ extension QuicListener {
         var owner: ObjectIdentifier?
         var lastHeard: ContinuousClock.Instant?
         var lastBound = ContinuousClock.now
+        /// The relay answered over UDP, so it knows where this port is.
+        var answered = false
+        var carrier: RelayStreamCarrier?
 
         init(fd: Int32, route: QuicEndpoint.RelayRoute) {
             self.fd = fd

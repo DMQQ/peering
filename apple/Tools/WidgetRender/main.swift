@@ -89,11 +89,13 @@ MainActor.assumeIsolated {
         chat("Widget redesign", "peering/apple", .working, symbol: "paintbrush", done: 3, total: 7),
         chat("Release notes", "site", .finished, symbol: "doc.text"),
     ]
-    let agents = AgentsEntry(date: now, chats: chats, updatedAt: now)
+    let agents = AgentsEntry(date: now, chats: chats, updatedAt: now, wallpaper: wallpaper(0, maxPixels: 400))
+    let one = AgentsEntry(date: now, chats: [chat("Horizontal view video frame sizing", "peering/apple", .finished, symbol: "sparkles")], updatedAt: now, wallpaper: wallpaper(0, maxPixels: 400))
     let working = AgentsEntry(date: now, chats: [chats[1]], updatedAt: now)
     render("agents-small", Size.small, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemSmall))
     render("agents-small-plan", Size.small, background: WidgetBackdrop(), content: AgentsEntryView(entry: working, family: .systemSmall))
     render("agents-medium", Size.medium, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemMedium))
+    render("agents-medium-one", Size.medium, background: WallpaperBackdrop(wallpaper: one.wallpaper, style: .ambient), content: AgentsEntryView(entry: one, family: .systemMedium))
     render("agents-large", Size.large, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemLarge))
 
     let waiting = ApprovalsEntry(date: now, waiting: [chats[0], chat("Delete old builds?", "tools", .needsYou, symbol: "trash")])

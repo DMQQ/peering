@@ -15,6 +15,9 @@ struct ScrollWheelView: View {
     var width: CGFloat = ChromeMetrics.panelWidth
     var height: CGFloat = ChromeMetrics.wheelHeight
 
+    /// Inside a panel's own glass it is a line, as the trackpad beside it is.
+    var outlined = false
+
     /// One ridge to a notch, so the rim is the count.
     private static let ridgeSpacing: CGFloat = 9
 
@@ -48,7 +51,7 @@ struct ScrollWheelView: View {
         }
         .padding(.vertical, ChromeMetrics.panelPadding)
         .frame(width: width, height: height)
-        .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
+        .modifier(WheelSurface(outlined: outlined))
         // The detent: a tick in the hand as the notch goes out, so the count is available without looking.
         .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: detents)
         // A coasting wheel must be caught when its control leaves the screen (rotating to portrait), or the Mac keeps scrolling with nothing on screen to stop it.
@@ -206,5 +209,18 @@ struct ScrollWheelView: View {
             .frame(width: 32, height: 22)
             .contentShape(Rectangle())
             .onTapGesture { step(notch) }
+    }
+}
+
+private struct WheelSurface: ViewModifier {
+    let outlined: Bool
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous)
+        if outlined {
+            content.overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 1))
+        } else {
+            content.glassSurface(in: shape)
+        }
     }
 }

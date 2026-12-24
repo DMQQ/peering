@@ -7,7 +7,8 @@ extension SessionSurface {
     private static let knobDiameter: CGFloat = 44
     private static let stickLinger: Duration = .seconds(3)
 
-    var showsStick: Bool { !model.isShowingMosaic }
+    /// Upright with the trackpad open there is a pointer control on screen already.
+    var showsStick: Bool { !model.isShowingMosaic && (isSideways || openPanel != .trackpad) }
 
     /// Between the landscape rails, where the stick has the room, the rails step aside for it and the mouse joins it.
     var isSideways: Bool { pictureSideInsets != nil }
@@ -50,6 +51,7 @@ extension SessionSurface {
     private func pressStickButton(_ button: MouseButton, down: Bool) {
         if down { stickButtonsHeld.insert(button) } else if stickButtonsHeld.remove(button) == nil { return }
         stickClicks += 1
+        if down { pointerClicks += 1 }
         // A locked drag already holds the left button: pressing it lets go.
         if button == .left, down, isDragLocked {
             stickButtonsHeld.remove(.left)
@@ -60,19 +62,42 @@ extension SessionSurface {
         model.send(down ? .mouseDown(button: button) : .mouseUp(button: button))
     }
 
+    private func stickFace(knob: CGSize) -> some View {
+        Circle()
+            .fill(.white.opacity(0.10))
+            .overlay(Circle().strokeBorder(.white.opacity(0.30), lineWidth: 1.5))
+            .frame(width: Self.stickDiameter, height: Self.stickDiameter)
+            .overlay {
+                Circle()
+                    .fill(.white.opacity(0.45))
+                    .frame(width: Self.knobDiameter, height: Self.knobDiameter)
+                    .offset(knob)
+            }
+    }
+
+    /// The joystick, and sideways its mouse, drawn for the walkthrough's tip about them. Sized by layout alone, like the picture's spot.
+    var tourStickSpot: some View {
+        HStack(spacing: 0) {
+            stickFace(knob: .zero)
+            if isSideways {
+                Spacer(minLength: 0)
+                StickMouse(press: { _, _ in }, scroll: { _ in })
+            }
+        }
+        .opacity(tourSpot == .screenStick ? 1 : 0)
+        .padding(8)
+        .tourAnchor(.screenStick)
+        .padding(.horizontal, 24)
+        .padding(.bottom, isSideways ? 24 : 240)
+        .frame(maxHeight: .infinity, alignment: isSideways ? .bottom : .center)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     var dragStickLayer: some View {
         ZStack {
             if let dragStick, showsStick {
-                Circle()
-                    .fill(.white.opacity(0.10))
-                    .overlay(Circle().strokeBorder(.white.opacity(0.30), lineWidth: 1.5))
-                    .frame(width: Self.stickDiameter, height: Self.stickDiameter)
-                    .overlay {
-                        Circle()
-                            .fill(.white.opacity(0.45))
-                            .frame(width: Self.knobDiameter, height: Self.knobDiameter)
-                            .offset(dragStick.knob)
-                    }
+                stickFace(knob: dragStick.knob)
                     .position(dragStick.origin)
                     .transition(.opacity)
             }

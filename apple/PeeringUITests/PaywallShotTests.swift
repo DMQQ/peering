@@ -21,7 +21,7 @@ final class PaywallShotTests: XCTestCase {
         app.launchArguments = [
             "-Peering.hasSeenWelcome", "1", "-Peering.hasDismissedFirstConnection", "1", "-Peering.hasSeenTourConnect", "1",
             "-Peering.hasSeenTourServers", "1", "-Peering.hasSeenTourShell", "1",
-            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenTourScreen", "1",
+            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenScreenWalkthrough", "1",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
         ]

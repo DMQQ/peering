@@ -6,7 +6,6 @@ struct FirstConnectionOnboardingView: View {
     @Environment(HostModel.self) private var model
     let onContinue: () -> Void
 
-    @State private var localAddress: String?
 
     var body: some View {
         ZStack {
@@ -21,28 +20,12 @@ struct FirstConnectionOnboardingView: View {
                         livePairingCard
                     }
 
-                    VStack(spacing: 0) {
-                        row(
-                            symbol: "wifi",
-                            title: String(localized: "On the same network"),
-                            detail: String(localized: "Open Peering on your iPhone. It finds this Mac by itself, and shows a code to confirm the first time.")
-                        )
-                        Divider().padding(.leading, 52)
-                        row(
-                            symbol: "number",
-                            title: String(localized: "By address"),
-                            detail: localAddress.map { String(localized: "If discovery is blocked where you are, enter \($0):\(model.boundPort) on your iPhone by hand.") }
-                                ?? String(localized: "If discovery is blocked where you are, enter this Mac's address and port \(model.boundPort) by hand.")
-                        )
-                    }
-                    .hostPanel()
+                    AddPhoneView()
 
-                    remoteQRCard
+                    FeatureStripView()
 
                     Button("Skip for now", action: onContinue)
-                        .controlSize(.regular)
-                        .buttonStyle(.plain)
-                        .foregroundStyle(HostPalette.faint)
+                        .buttonStyle(.hostSecondary)
                 }
                 .frame(maxWidth: 680)
                 .padding(.horizontal, 36)
@@ -52,7 +35,6 @@ struct FirstConnectionOnboardingView: View {
         }
         .frame(minWidth: 720, idealWidth: 900, minHeight: 560, idealHeight: 680)
         .task { model.start() }
-        .task { localAddress = localIPv4Address() }
         .onChange(of: model.connectedClients.isEmpty) { _, isEmpty in
             if !isEmpty { onContinue() }
         }
@@ -61,11 +43,7 @@ struct FirstConnectionOnboardingView: View {
 
     private var header: some View {
         VStack(spacing: 16) {
-            Image(systemName: "iphone.and.arrow.forward")
-                .font(.system(size: 40, weight: .medium))
-                .foregroundStyle(HostPalette.ink)
-                .frame(width: 76, height: 76)
-                .background(HostPalette.raised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            StepProgressView(step: 3)
 
             VStack(spacing: 8) {
                 Text("Pair your first iPhone")
@@ -99,7 +77,7 @@ struct FirstConnectionOnboardingView: View {
 
                 if let image = qrCodeImage(encoding: PairingPayload.encode(code: pairing.code, secret: pairing.secret)) {
                     Image(nsImage: image)
-                        .interpolation(.none)
+                        .interpolation(.high)
                         .resizable()
                         .frame(width: 180, height: 180)
                         .padding(12)
@@ -129,63 +107,6 @@ struct FirstConnectionOnboardingView: View {
             .padding(16)
             .hostPanel()
         }
-    }
-
-    @ViewBuilder
-    private var remoteQRCard: some View {
-        if PairingPayload.canonicalIdentifier(model.deviceID) != nil,
-           let image = qrCodeImage(encoding: PairingPayload.encode(hostID: model.deviceID)) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(nsImage: image)
-                    .interpolation(.none)
-                    .resizable()
-                    .frame(width: 96, height: 96)
-                    .padding(8)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityLabel("This Mac's device ID, as a QR code")
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("From another network")
-                        .font(.subheadline.weight(.medium))
-                    Text("Not on this Wi-Fi? Scan this from Peering on your iPhone, or type the ID in by hand.")
-                        .hostCaption()
-
-                    Text(model.deviceID)
-                        .font(.system(size: 11, design: .monospaced))
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Button("Copy ID") {
-                        let board = NSPasteboard.general
-                        board.clearContents()
-                        board.setString(model.deviceID, forType: .string)
-                    }
-                    .controlSize(.small)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(14)
-            .hostPanel()
-        }
-    }
-
-    private func row(symbol: String, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(HostPalette.muted)
-                .frame(width: 26, height: 26)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(detail)
-                    .hostCaption()
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
     }
 }
 

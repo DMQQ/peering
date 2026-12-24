@@ -17,6 +17,7 @@ struct TerminalWireTests {
             .agents,
             .create,
             .startBrowser(id: id),
+            .searchFiles(sessionID: id, query: "report"),
             .input(sessionID: id, data: Data([0x1B, 0x5B, 0x41, 0x00])),
             .resize(sessionID: id, columns: 120, rows: 36),
             .rename(sessionID: id, name: "Build"),

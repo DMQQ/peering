@@ -82,7 +82,10 @@ extension AgentChatScreen {
                         : nil,
                     stop: { model.interruptAgent(session.id) },
                     dictation: dictation,
-                    dictated: { insertDictation($0, into: session.id) }
+                    dictated: { spoken, confirmed in
+                        insertDictation(spoken, into: session.id)
+                        if confirmed { send(session) }
+                    }
                 )
             }
         }

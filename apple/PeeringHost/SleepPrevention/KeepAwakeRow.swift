@@ -16,11 +16,7 @@ struct KeepAwakeRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Keep Mac awake")
                     .font(.subheadline.weight(.medium))
-                // Says which of the two switches this is, because the second one is about the same
-                // subject and costs something: this holds an idle-sleep assertion, which needs no
-                // permission and is released when Peering quits, and it does not keep a closed Mac
-                // running. The row below does.
-                Text("Keeps this Mac awake while it is plugged in: no idle sleep, no display sleep, and no permission prompt. It does not survive the lid being shut, and the row about the lid is the one that does. Lifted automatically when Peering quits.")
+                Text("No idle or display sleep while plugged in. Lifted when Peering quits.")
                     .hostCaption()
 
                 // **The line that says the switch is on and nothing is happening.** Without it the

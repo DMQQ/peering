@@ -5,6 +5,8 @@ struct MacFilePicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pages: [Page] = []
     var destinationAction: DestinationAction?
+    /// The folder the first page shows; the Mac's home without one.
+    var startPath: String?
 
     private enum Page: Hashable {
         case folder(String)
@@ -13,7 +15,7 @@ struct MacFilePicker: View {
 
     var body: some View {
         NavigationStack(path: $pages) {
-            page(nil)
+            page(startPath)
                 .navigationDestination(for: Page.self) { destination($0) }
         }
         .accessibilityIdentifier("macFilePicker")

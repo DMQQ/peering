@@ -44,7 +44,16 @@ final class OnboardingShotTests: XCTestCase {
         XCTAssertTrue(waitUntilHittable(start), "No landing screen:\n\(app.debugDescription)")
         sleep(1)
         capture(app, "tour-0")
+
+        // Across the picture a swipe turns the clips; across the headline it turns the page.
         app.swipeLeft()
+        XCTAssertTrue(app.buttons["Video 2"].isSelected, "A swipe on the clip did not show the next one:\n\(app.debugDescription)")
+        capture(app, "tour-reel")
+        app.buttons["Video 1"].tap()
+        let landing = app.coordinate(withNormalizedOffset: .zero)
+        let screen = app.windows.firstMatch.frame.size
+        landing.withOffset(CGVector(dx: screen.width * 0.9, dy: screen.height * 0.74))
+            .press(forDuration: 0.05, thenDragTo: landing.withOffset(CGVector(dx: screen.width * 0.1, dy: screen.height * 0.74)))
 
         // The pages are dragged as well as stepped by the button.
         XCTAssertTrue(waitUntilHittable(app.staticTexts[titles[0]]), "No first page:\n\(app.debugDescription)")

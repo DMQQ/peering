@@ -116,6 +116,19 @@ public enum TerminalRequest: Codable, Equatable, Sendable {
     case changeFile(sessionID: UUID, operation: RemoteFileOperation)
     /// The phone's APNs token, sent at ready and on change, so the host can wake an unreachable phone when a terminal needs attention.
     case registerPushToken(Data)
+    /// Files and folders under the home folder by name, from the Mac's index. Sent only to a host that set ``ServerHello/searchesFiles``: an older one cannot decode it.
+    case searchFiles(sessionID: UUID, query: String)
+}
+
+public struct RemoteFileMatch: Codable, Equatable, Sendable, Identifiable {
+    public let path: String
+    public let isDirectory: Bool
+    public var id: String { path }
+
+    public init(path: String, isDirectory: Bool) {
+        self.path = path
+        self.isDirectory = isDirectory
+    }
 }
 
 public enum TerminalAttentionKind: String, Codable, Equatable, Sendable {
@@ -126,6 +139,8 @@ public enum TerminalAttentionKind: String, Codable, Equatable, Sendable {
 /// Terminal state and byte output sent by the host. Output remains bytes because a PTY may
 /// split UTF-8 scalars between reads and emits ANSI control sequences by design.
 public enum TerminalEvent: Codable, Equatable, Sendable {
+    /// The answer to ``TerminalRequest/searchFiles(sessionID:query:)``; `query` says which keystroke it answers.
+    case fileMatches(sessionID: UUID, query: String, matches: [RemoteFileMatch])
     case snapshot([TerminalSessionInfo])
     case agents(installed: [String])
     case created(TerminalSessionInfo)

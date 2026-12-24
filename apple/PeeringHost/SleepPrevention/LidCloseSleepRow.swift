@@ -19,7 +19,7 @@ struct LidCloseSleepRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Keep running with the lid closed")
                         .font(.subheadline.weight(.medium))
-                    Text("Survives the lid being shut, which the switch above does not. macOS only offers this through pmset, so it needs your administrator password once, and while it is on the Mac does not sleep at all: leave it open to the air rather than shut in a bag. Undone when Peering quits, and repaired at the next launch if it is force quit instead.")
+                    Text("Needs your administrator password once. The Mac then does not sleep at all, so keep it out of bags.")
                         .hostCaption()
                 }
 

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AwaySwitchesOnboardingView: View {
+    @Environment(HostModel.self) private var model
     let onContinue: () -> Void
 
     var body: some View {
@@ -12,16 +13,7 @@ struct AwaySwitchesOnboardingView: View {
                 VStack(spacing: 30) {
                     header
 
-                    VStack(spacing: 0) {
-                        KeepAwakeRow()
-                        Divider().padding(.leading, 52)
-                        KeepAwakeScheduleRow()
-                        Divider().padding(.leading, 52)
-                        WakeScheduleRow()
-                        Divider().padding(.leading, 52)
-                        LidCloseSleepRow()
-                    }
-                    .hostPanel()
+                    reachableSwitch
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("After a restart")
@@ -35,8 +27,7 @@ struct AwaySwitchesOnboardingView: View {
                     }
 
                     Button("Continue", action: onContinue)
-                        .controlSize(.large)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hostPrimary)
                 }
                 .frame(maxWidth: 680)
                 .padding(.horizontal, 36)
@@ -47,13 +38,28 @@ struct AwaySwitchesOnboardingView: View {
         .frame(minWidth: 720, idealWidth: 900, minHeight: 560, idealHeight: 680)
     }
 
+    private var reachableSwitch: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Keep this Mac reachable")
+                    .font(.system(size: 14, weight: .semibold))
+                Text("No idle sleep while it is plugged in. Lid, hours and daily wake are in Settings.")
+                    .hostBody()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle("Keep this Mac reachable", isOn: Binding(
+                get: { model.preventLidCloseSleep },
+                set: { model.setPreventLidCloseSleep($0) }
+            ))
+            .hostSwitch()
+        }
+        .padding(16)
+        .hostPanel()
+    }
+
     private var header: some View {
         VStack(spacing: 16) {
-            Image(systemName: "moon.zzz.fill")
-                .font(.system(size: 40, weight: .medium))
-                .foregroundStyle(HostPalette.ink)
-                .frame(width: 76, height: 76)
-                .background(HostPalette.raised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            StepProgressView(step: 2)
 
             VStack(spacing: 8) {
                 Text("Leaving this Mac at home")
@@ -61,11 +67,8 @@ struct AwaySwitchesOnboardingView: View {
                     .tracking(-1)
                     .multilineTextAlignment(.center)
 
-                Text("Optional, and all off to begin with. Turn them on to close the lid, walk out, and still reach this Mac from your iPhone. Change these anytime from Settings.")
-                    .font(.system(size: 15))
-                    .foregroundStyle(HostPalette.muted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 520)
+                Text("Optional. You can change this any time in Settings.")
+                    .hostBody()
             }
         }
     }

@@ -86,7 +86,7 @@ final class NativeTerminalWatcher: @unchecked Sendable {
 // MARK: -
 
 /// Watches one running terminal process via AXObserver.
-private final class TerminalAppWatch: @unchecked Sendable {
+final class TerminalAppWatch: @unchecked Sendable {
     let pid: pid_t
     let appName: String
     let onAttention: @Sendable (String, CGWindowID?) -> Void
@@ -211,50 +211,11 @@ private final class TerminalAppWatch: @unchecked Sendable {
     // MARK: - Detection
 
     private func textAreaChanged(_ element: AXUIElement) {
-        var ref: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &ref) == .success,
-              let text = ref as? String, !text.isEmpty else { return }
-        let tail = String(text.suffix(4_096))
+        // On the main run loop: a busy terminal must not hold it, nor hand over its whole scrollback per line.
+        AXUIElementSetMessagingTimeout(element, 0.25)
+        guard let tail = Self.tail(of: element), !tail.isEmpty else { return }
         let key = CFHash(element)
         schedule(text: tail, title: Self.windowTitle(of: element), windowID: Self.windowID(of: element), key: key)
-    }
-
-    private static func windowID(of element: AXUIElement) -> CGWindowID? {
-        var windowRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXWindowAttribute as CFString, &windowRef) == .success,
-              let windowRef,
-              CFGetTypeID(windowRef) == AXUIElementGetTypeID()
-        else { return nil }
-        var id: CGWindowID = 0
-        guard _AXUIElementGetWindow(windowRef as! AXUIElement, &id) == .success, id != 0 else { return nil }
-        return id
-    }
-
-    /// What the window this text area lives in is called.
-    private static func windowTitle(of element: AXUIElement) -> String? {
-        var windowRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXWindowAttribute as CFString, &windowRef) == .success,
-              let windowRef,
-              CFGetTypeID(windowRef) == AXUIElementGetTypeID()
-        else { return nil }
-
-        var titleRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(
-            windowRef as! AXUIElement, kAXTitleAttribute as CFString, &titleRef
-        ) == .success,
-            let title = shortName(ofWindow: titleRef as? String)
-        else { return nil }
-        return title
-    }
-
-    /// The window's title without the emulator's own tail.
-    private static func shortName(ofWindow title: String?) -> String? {
-        guard let title, !title.isEmpty else { return nil }
-        let gridTail = #"\s*[—–-]\s*\d+\s*[×x]\s*\d+\s*$"#
-        guard let tail = title.range(of: gridTail, options: .regularExpression) else { return title }
-        let name = String(title[title.startIndex..<tail.lowerBound])
-            .trimmingCharacters(in: .whitespaces)
-        return name.isEmpty ? nil : name
     }
 
     private func schedule(text: String, title: String?, windowID: CGWindowID?, key: CFHashCode) {
@@ -287,8 +248,3 @@ private final class TerminalAppWatch: @unchecked Sendable {
         onAttention(message, windowID)
     }
 }
-
-/// Maps an Accessibility window to its window server ID. Private, and used by every window
-/// manager on the Mac for want of a public equivalent; the host ships outside the App Store.
-@_silgen_name("_AXUIElementGetWindow")
-private func _AXUIElementGetWindow(_ element: AXUIElement, _ id: UnsafeMutablePointer<CGWindowID>) -> AXError

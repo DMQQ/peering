@@ -29,6 +29,15 @@ extension SettingsTab {
     /// demangled (SIGSEGV in `decodeMangledType` under `controlsSection`).
     var controlsSection: some View {
         Controls.card(String(localized: "Session controls")) {
+            NavigationLink {
+                DockEditorScreen()
+            } label: {
+                Controls.row(String(localized: "Dock"), systemImage: "dock.rectangle") {
+                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                }
+            }
+            .buttonStyle(.plain)
+            Controls.divider
             AnyView(VStack(alignment: .leading, spacing: 12) { controlsPictureRows })
             Controls.divider
             AnyView(VStack(alignment: .leading, spacing: 12) { controlsTypingRows })

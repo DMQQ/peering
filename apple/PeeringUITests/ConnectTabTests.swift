@@ -20,7 +20,7 @@ final class ConnectTabTests: XCTestCase {
         app.launchArguments = [
             "-Peering.hasSeenWelcome", "1", "-Peering.hasDismissedFirstConnection", "1", "-Peering.hasSeenTourConnect", "1",
             "-Peering.hasSeenTourServers", "1", "-Peering.hasSeenTourShell", "1",
-            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenTourScreen", "1",
+            "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenScreenWalkthrough", "1",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-Peering.seedConnectState", state,
             "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
@@ -30,13 +30,9 @@ final class ConnectTabTests: XCTestCase {
     }
 
     @MainActor
-    func testWithNothingPairedTrustedMacsSaysHowOneArrivesAndNearbyIsLooking() throws {
+    func testWithNoMacsTheListSaysItIsStillLooking() throws {
         let app = launch("noMacs")
-        XCTAssertTrue(
-            app.staticTexts["A Mac appears here after your first secure pairing."].waitForExistence(timeout: 10),
-            "\(app.debugDescription)"
-        )
-        XCTAssertTrue(app.staticTexts["Looking for Macs on this network…"].exists, "Nearby should say it is still looking.")
+        XCTAssertTrue(app.staticTexts["Looking for Macs on this network…"].waitForExistence(timeout: 10), "\(app.debugDescription)")
     }
 
     @MainActor

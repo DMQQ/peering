@@ -46,6 +46,14 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
         return installedApplications.filter { !runningBundleIDs.contains($0.bundleIdentifier) }
     }
 
+    /// Sent ahead of the whole on a new connection: the installed apps' icons are megabytes, and everything else waited behind them.
+    public var withoutInstalledApplications: CaptureCatalog {
+        CaptureCatalog(
+            displays: displays, applications: applications, windows: windows, spaceInfo: spaceInfo,
+            dockBundleIdentifiers: dockBundleIdentifiers, runningBundleIdentifiers: runningBundleIdentifiers
+        )
+    }
+
     private enum CodingKeys: String, CodingKey {
         case displays, applications, windows, installedApplications, spaceInfo, dockBundleIdentifiers, runningBundleIdentifiers
     }

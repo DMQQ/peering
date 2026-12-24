@@ -27,7 +27,7 @@ final class TerminalSessionManager: @unchecked Sendable {
     var archiveDirectories: [String: [URL]] = [:]
 
     /// The file-browsing scopes that are not shells, by the id the phone made for each.
-    var browsers: [UUID: String] = [:]
+    var browsers = BrowseScopes(limit: TerminalSessionManager.maximumBrowsersPerClient)
     /// More than a phone uses, so a bug that opens a scope per request is caught.
     static let maximumBrowsersPerClient = 4
 
@@ -54,15 +54,6 @@ final class TerminalSessionManager: @unchecked Sendable {
         PushTokenStore.shared.seen(clientID: clientID)
     }
 
-    /// Every token this Mac holds, whether or not the phone that gave it is connected.
-    func registeredPushTokens() -> [String] {
-        Array(PushTokenStore.shared.tokensByClient().values)
-    }
-
-    func connectedPushClientCount() -> Int {
-        let clients = PushTokenStore.shared.tokensByClient().keys
-        return lock.withLock { clients.filter { sinks[$0] != nil }.count }
-    }
     static let maximumHistoryBytes = 512 * 1024
     static let historySlackBytes = 64 * 1024
     static let exitedHistoryBytes = 8 * 1024
@@ -141,12 +132,15 @@ final class TerminalSessionManager: @unchecked Sendable {
             do { try session.master.write(contentsOf: data) }
             catch { sink(.failed(sessionID: id, message: "Could not write to the terminal.")) }
 
-        case .startBrowser(let id):
-            lock.withLock {
-                if browsers.count(where: { $0.value == clientID }) < Self.maximumBrowsersPerClient {
-                    browsers[id] = clientID
-                }
+        case .searchFiles(let id, let query):
+            guard canBrowse(id, ownerClientID: clientID) else {
+                sink(.failed(sessionID: id, message: "That terminal is no longer running."))
+                return
             }
+            search(id: id, query: query, sink: sink)
+
+        case .startBrowser(let id):
+            lock.withLock { browsers.open(id, for: clientID) }
 
         case .listDirectory(let id, let path):
             guard canBrowse(id, ownerClientID: clientID) else {
@@ -245,7 +239,7 @@ final class TerminalSessionManager: @unchecked Sendable {
     /// or a browsing scope it opened with ``TerminalRequest/startBrowser(id:)``.
     func canBrowse(_ id: UUID, ownerClientID: String) -> Bool {
         if liveSession(id, ownerClientID: ownerClientID) != nil { return true }
-        return lock.withLock { browsers[id] == ownerClientID }
+        return lock.withLock { browsers.allows(id, for: ownerClientID) }
     }
 
     func disconnect(clientID: String) {
@@ -254,7 +248,7 @@ final class TerminalSessionManager: @unchecked Sendable {
         let abandoned = lock.withLock { () -> [PendingWrite] in
             let mine = writes.values.filter { $0.ownerClientID == clientID }
             writes = writes.filter { $0.value.ownerClientID != clientID }
-            browsers = browsers.filter { $0.value != clientID }
+            browsers.close(for: clientID)
             _ = sinks.removeValue(forKey: clientID)
             return mine
         }
