@@ -4,6 +4,7 @@ import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.wire.CaptureCatalog
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.FileOffer
+import pl.dmq.peering.wire.FrontmostApp
 import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.MosaicLayout
 import pl.dmq.peering.wire.NoticePayload
@@ -51,6 +52,8 @@ data class SessionUiState(
     val fileOffers: List<FileOffer> = emptyList(),
     /** The host's app, build and system versions from its hello, for support logs; null before the hello or for a host that sends none. */
     val hostVersions: HostVersions? = null,
+    /** The application in front on the computer, or null before it said. */
+    val frontmostApp: FrontmostApp? = null,
     /** The computer app's settings, or null before it reported any, as a host that reports none. */
     val hostSettings: HostSettings? = null,
     /** The codec and size of the stream last configured, or null before the computer sent one. */

@@ -4,6 +4,7 @@ import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.files.FileOfferInbox
+import pl.dmq.peering.wire.FrontmostApp
 import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.NoticePayload
 
@@ -49,6 +50,11 @@ internal class HostReports(private val history: ClipboardHistory) {
     var field: HostField? = null
         private set
 
+    /** The application in front on the computer, or null before it said. */
+    @Volatile
+    var frontmostApp: FrontmostApp? = null
+        private set
+
     /** The computer app's settings, or null before it reported any. */
     @Volatile
     var settings: HostSettings? = null
@@ -80,6 +86,7 @@ internal class HostReports(private val history: ClipboardHistory) {
                 field = null
             }
             is SessionEvent.HostFieldState -> field = HostField(event.state.clamped(), (field?.serial ?: 0) + 1)
+            is SessionEvent.HostFrontmostApp -> frontmostApp = event.app
             is SessionEvent.HostSettingsReported -> settings = event.settings
             is SessionEvent.HostFileOffer -> fileOffers.add(event.offer)
             else -> Unit

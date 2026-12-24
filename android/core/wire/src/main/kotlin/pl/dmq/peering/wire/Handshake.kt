@@ -22,6 +22,8 @@ data class ClientHello(
     val acceptsFileOffers: Boolean? = null,
     /** Whether this phone reads [MessageKind.HostSettings]. Absent means no. */
     val readsHostSettings: Boolean? = null,
+    /** Whether this phone reads [MessageKind.FrontmostApp]. Absent means no. */
+    val supportsFrontmostApp: Boolean? = null,
 ) {
     companion object {
         /** The host skips pairing for a pinned key unless the phone says it lost the pin for this Mac. */

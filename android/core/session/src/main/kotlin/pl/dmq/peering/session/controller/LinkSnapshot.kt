@@ -33,6 +33,7 @@ internal fun SessionUiState.showingLink(
     hostVersions = HostVersions.of(live.hello),
     fileOffers = live.reports.fileOffers.offers,
     hostSettings = live.reports.settings,
+    frontmostApp = live.reports.frontmostApp,
 )
 
 private fun SessionPhase.withPath(path: SessionRecord.Path): SessionPhase =
