@@ -1,12 +1,10 @@
 package pl.dmq.peering.feature.remote
 
-import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import pl.dmq.peering.feature.settings.DevicePrefs
-import pl.dmq.peering.wire.Modifiers
 
 /** What the panels need that the screen already holds. */
 internal class PanelContext(
@@ -35,23 +33,6 @@ internal fun RemotePanel(panel: SessionPanel, context: PanelContext) {
         SessionPanel.SETTINGS -> SettingsPanelContent(context, ui, macros)
         SessionPanel.FILES -> LocalFilesPanel.current?.invoke { context.screen.closePanel() }
     }
-}
-
-@Composable
-private fun ShortcutsPanelContent(context: PanelContext, macros: List<Macro>, latches: Map<StickyModifier, ModifierLatch>) {
-    ShortcutsPanel(
-        profile = ApplicationProfiles.forBundle(context.state.sourceBundleId),
-        macros = macros,
-        latches = latches,
-        actions = ShortcutsActions(
-            onKey = context.actions::sendKey,
-            onTopRowAction = { code -> context.actions.sendKey(code, Modifiers.TOP_ROW_ACTION) },
-            onModifier = { context.keyboard.onModifierTap(it, SystemClock.uptimeMillis()) },
-            onDelete = context.keyboard::onSoftKeyboardDelete,
-            onEnter = context.keyboard::pressEnter,
-            onEditMacros = { context.screen.macrosOpen = true },
-        ),
-    )
 }
 
 @Composable

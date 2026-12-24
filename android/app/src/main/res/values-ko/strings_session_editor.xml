@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">앱을 선택하려면 컴퓨터에 연결하세요.</string>
     <string name="dock_editor_move_up">위로 이동</string>
     <string name="dock_editor_move_down">아래로 이동</string>
+    <string name="shortcuts_panel_next_key">+ 다음 키</string>
+    <string name="shortcuts_panel_suggested">추천</string>
+    <string name="shortcuts_panel_tab">탭</string>
+    <string name="shortcuts_panel_delete">삭제</string>
+    <string name="shortcuts_panel_return">리턴</string>
+    <string name="shortcuts_panel_copy">복사</string>
+    <string name="shortcuts_panel_paste">붙여넣기</string>
+    <string name="shortcuts_panel_undo">실행 취소</string>
+    <string name="shortcuts_panel_select_all">모두 선택</string>
+    <string name="shortcuts_panel_save">저장</string>
+    <string name="shortcuts_panel_find">찾기</string>
+    <string name="shortcuts_panel_new_tab">새로운 탭</string>
+    <string name="shortcuts_panel_close">닫기</string>
 </resources>

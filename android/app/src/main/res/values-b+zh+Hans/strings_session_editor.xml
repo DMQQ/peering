@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">连接电脑后即可选择应用。</string>
     <string name="dock_editor_move_up">上移</string>
     <string name="dock_editor_move_down">下移</string>
+    <string name="shortcuts_panel_next_key">+ 下一个键</string>
+    <string name="shortcuts_panel_suggested">建议</string>
+    <string name="shortcuts_panel_tab">Tab</string>
+    <string name="shortcuts_panel_delete">删除</string>
+    <string name="shortcuts_panel_return">换行</string>
+    <string name="shortcuts_panel_copy">拷贝</string>
+    <string name="shortcuts_panel_paste">粘贴</string>
+    <string name="shortcuts_panel_undo">撤销</string>
+    <string name="shortcuts_panel_select_all">全选</string>
+    <string name="shortcuts_panel_save">存储</string>
+    <string name="shortcuts_panel_find">查找</string>
+    <string name="shortcuts_panel_new_tab">新标签页</string>
+    <string name="shortcuts_panel_close">关闭</string>
 </resources>

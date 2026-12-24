@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">アプリを選ぶにはコンピュータに接続してください。</string>
     <string name="dock_editor_move_up">上へ移動</string>
     <string name="dock_editor_move_down">下へ移動</string>
+    <string name="shortcuts_panel_next_key">+ 次のキー</string>
+    <string name="shortcuts_panel_suggested">おすすめ</string>
+    <string name="shortcuts_panel_tab">タブ</string>
+    <string name="shortcuts_panel_delete">削除</string>
+    <string name="shortcuts_panel_return">リターン</string>
+    <string name="shortcuts_panel_copy">コピー</string>
+    <string name="shortcuts_panel_paste">ペースト</string>
+    <string name="shortcuts_panel_undo">取り消す</string>
+    <string name="shortcuts_panel_select_all">すべて選択</string>
+    <string name="shortcuts_panel_save">保存</string>
+    <string name="shortcuts_panel_find">検索</string>
+    <string name="shortcuts_panel_new_tab">新規タブ</string>
+    <string name="shortcuts_panel_close">閉じる</string>
 </resources>

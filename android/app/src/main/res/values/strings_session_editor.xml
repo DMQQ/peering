@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">Connect to a computer to choose apps.</string>
     <string name="dock_editor_move_up">Move up</string>
     <string name="dock_editor_move_down">Move down</string>
+    <string name="shortcuts_panel_next_key">+ next key</string>
+    <string name="shortcuts_panel_suggested">Suggested</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">delete</string>
+    <string name="shortcuts_panel_return">return</string>
+    <string name="shortcuts_panel_copy">Copy</string>
+    <string name="shortcuts_panel_paste">Paste</string>
+    <string name="shortcuts_panel_undo">Undo</string>
+    <string name="shortcuts_panel_select_all">Select all</string>
+    <string name="shortcuts_panel_save">Save</string>
+    <string name="shortcuts_panel_find">Find</string>
+    <string name="shortcuts_panel_new_tab">New tab</string>
+    <string name="shortcuts_panel_close">Close</string>
 </resources>

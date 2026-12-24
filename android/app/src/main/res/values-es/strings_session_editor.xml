@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">Conéctate a un ordenador para elegir apps.</string>
     <string name="dock_editor_move_up">Subir</string>
     <string name="dock_editor_move_down">Bajar</string>
+    <string name="shortcuts_panel_next_key">+ siguiente tecla</string>
+    <string name="shortcuts_panel_suggested">Sugerido</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">borrar</string>
+    <string name="shortcuts_panel_return">intro</string>
+    <string name="shortcuts_panel_copy">Copiar</string>
+    <string name="shortcuts_panel_paste">Pegar</string>
+    <string name="shortcuts_panel_undo">Deshacer</string>
+    <string name="shortcuts_panel_select_all">Seleccionar todo</string>
+    <string name="shortcuts_panel_save">Guardar</string>
+    <string name="shortcuts_panel_find">Buscar</string>
+    <string name="shortcuts_panel_new_tab">Nueva pestaña</string>
+    <string name="shortcuts_panel_close">Cerrar</string>
 </resources>

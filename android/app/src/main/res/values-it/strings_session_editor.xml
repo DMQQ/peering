@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">Collegati a un computer per scegliere le app.</string>
     <string name="dock_editor_move_up">Sposta su</string>
     <string name="dock_editor_move_down">Sposta giù</string>
+    <string name="shortcuts_panel_next_key">+ tasto successivo</string>
+    <string name="shortcuts_panel_suggested">Suggerito</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">cancella</string>
+    <string name="shortcuts_panel_return">invio</string>
+    <string name="shortcuts_panel_copy">Copia</string>
+    <string name="shortcuts_panel_paste">Incolla</string>
+    <string name="shortcuts_panel_undo">Annulla</string>
+    <string name="shortcuts_panel_select_all">Seleziona tutto</string>
+    <string name="shortcuts_panel_save">Salva</string>
+    <string name="shortcuts_panel_find">Trova</string>
+    <string name="shortcuts_panel_new_tab">Nuovo pannello</string>
+    <string name="shortcuts_panel_close">Chiudi</string>
 </resources>

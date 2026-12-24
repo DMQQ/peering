@@ -31,4 +31,17 @@
     <string name="dock_editor_connect">Подключитесь к компьютеру, чтобы выбрать приложения.</string>
     <string name="dock_editor_move_up">Переместить вверх</string>
     <string name="dock_editor_move_down">Переместить вниз</string>
+    <string name="shortcuts_panel_next_key">+ следующая клавиша</string>
+    <string name="shortcuts_panel_suggested">Рекомендуемое</string>
+    <string name="shortcuts_panel_tab">tab</string>
+    <string name="shortcuts_panel_delete">удалить</string>
+    <string name="shortcuts_panel_return">return</string>
+    <string name="shortcuts_panel_copy">Скопировать</string>
+    <string name="shortcuts_panel_paste">Вставить</string>
+    <string name="shortcuts_panel_undo">Отменить</string>
+    <string name="shortcuts_panel_select_all">Выбрать все</string>
+    <string name="shortcuts_panel_save">Сохранить</string>
+    <string name="shortcuts_panel_find">Найти</string>
+    <string name="shortcuts_panel_new_tab">Новая вкладка</string>
+    <string name="shortcuts_panel_close">Закрыть</string>
 </resources>
