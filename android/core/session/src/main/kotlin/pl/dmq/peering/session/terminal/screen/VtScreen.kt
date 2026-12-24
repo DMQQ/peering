@@ -26,6 +26,9 @@ class VtScreen(columns: Int = 80, rows: Int = 24) : TerminalEmulator {
     private var pendingWrap = false
     private var alternate = false
 
+    /** Set by `CSI ?25l`, which programs that draw their own cursor send. */
+    internal var cursorHidden = false
+
     override fun feed(bytes: ByteArray) {
         for (byte in bytes) parser.consume(byte.toInt() and 0xFF)
     }
@@ -64,6 +67,7 @@ class VtScreen(columns: Int = 80, rows: Int = 24) : TerminalEmulator {
             columns = columns,
             rows = rows,
             alternateScreen = alternate,
+            cursorVisible = !cursorHidden,
         )
     }
 

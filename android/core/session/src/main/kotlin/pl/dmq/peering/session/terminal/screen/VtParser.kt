@@ -81,12 +81,15 @@ internal class VtParser(private val screen: VtScreen) {
         }
     }
 
-    /** The alternate screen is the one mode honoured, and only private: `CSI 1049h` is not `CSI ?1049h`. */
+    /** The alternate screen and the cursor are the modes honoured, and only private: `CSI 1049h` is not `CSI ?1049h`. */
     private fun setModes(enabled: Boolean) {
         for (index in 0 until MODE_LIMIT) {
             val code = number(index, -1)
             if (code < 0) return
-            if (code == 47 || code == 1047 || code == 1049) screen.alternateScreen(enabled)
+            when (code) {
+                CURSOR -> screen.cursorHidden = !enabled
+                47, 1047, 1049 -> screen.alternateScreen(enabled)
+            }
         }
     }
 
@@ -123,6 +126,7 @@ internal class VtParser(private val screen: VtScreen) {
         const val QUESTION = 0x3F.toByte()
         const val PARAMETER_LIMIT = 32
         const val MODE_LIMIT = 8
+        const val CURSOR = 25
         val C1_CONTROLS = 0x80..0x9F
     }
 }

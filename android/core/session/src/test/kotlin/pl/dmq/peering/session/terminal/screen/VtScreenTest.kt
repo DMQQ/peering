@@ -2,6 +2,7 @@ package pl.dmq.peering.session.terminal.screen
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class VtScreenTest {
@@ -158,4 +159,23 @@ class VtScreenTest {
         repeat(3_000) { screen.write("x\r\n") }
         assertTrue(screen.snapshot().lines.size <= 2_002)
     }
+
+    @Test
+    fun aProgramCanHideAndShowTheCursor() {
+        val screen = VtScreen(20, 5)
+        screen.feed("\u001B[?25l".toByteArray())
+        assertFalse(screen.snapshot().cursorVisible)
+        screen.feed("\u001B[?25h".toByteArray())
+        assertTrue(screen.snapshot().cursorVisible)
+    }
+
+    @Test
+    fun hidingTheCursorInTheSameSequenceAsTheAlternateScreenKeepsBoth() {
+        val screen = VtScreen(20, 5)
+        screen.feed("\u001B[?1049;25l".toByteArray())
+        screen.feed("\u001B[?1049h".toByteArray())
+        assertTrue(screen.snapshot().alternateScreen)
+        assertFalse(screen.snapshot().cursorVisible)
+    }
+
 }
