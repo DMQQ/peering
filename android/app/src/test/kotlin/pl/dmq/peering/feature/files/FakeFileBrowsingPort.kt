@@ -80,6 +80,10 @@ class FakeFileBrowsingPort(initial: FileBrowserState = FileBrowserState()) : Fil
         calls += "save:$path:${bytes.decodeToString()}"
     }
 
+    override fun cancelPlaybackFetch(path: String) {
+        calls += "cancelPlayback:$path"
+    }
+
     override fun cancelUpload() {
         calls += "cancelUpload"
     }

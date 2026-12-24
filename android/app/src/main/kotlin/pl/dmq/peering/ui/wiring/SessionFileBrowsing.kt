@@ -50,6 +50,7 @@ internal class SessionFileBrowsing(
     private val scope: CoroutineScope,
     private val terminals: TerminalSessions? = null,
     override val deletesToTrash: Boolean = true,
+    private val playback: SessionPlayback? = null,
 ) : FileBrowsingPort {
     private var uploadJob: Job? = null
     private val sending = MutableStateFlow(0)
@@ -88,6 +89,7 @@ internal class SessionFileBrowsing(
 
     override fun download(path: String, destination: String, isFolder: Boolean) {
         val uri = Uri.parse(destination)
+        if (!isFolder && playback?.copy(path, uri) == true) return
         val started = downloads.startIfFree({ browser.state.value.transfer is FileTransfer.Running }) { startDownload(path, uri, isFolder) }
         if (!started) refuse(uri, destinationFailed = false)
     }
@@ -157,6 +159,12 @@ internal class SessionFileBrowsing(
     }
 
     override fun retryPreview(path: String) = browser.retryPreview(path)
+
+    override suspend fun fetchForPlayback(path: String): String? = playback?.fetch(path)
+
+    override fun cancelPlaybackFetch(path: String) {
+        playback?.cancel(path)
+    }
 
     private fun queue(work: suspend () -> Unit) {
         val previous = uploadJob

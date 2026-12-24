@@ -53,7 +53,7 @@
     <string name="preview_wrap">自动换行</string>
     <string name="preview_scroll">横向滚动长行</string>
     <string name="preview_empty">此文件为空。</string>
-    <string name="preview_picture_too_large">这张图片有 %1$s，超出了预览所能承载的大小。你可以改为下载它。</string>
+    <string name="preview_picture_too_large">这张图片大小为 %1$s，超出了预览所能承载的范围。</string>
     <string name="preview_share_title">分享 %1$s</string>
     <string name="files_put_path">将路径放入命令行</string>
     <string name="files_run">在新终端中运行</string>
@@ -97,4 +97,10 @@
     <string name="files_folder_sent">已发送 %1$d/%2$d。</string>
     <string name="files_folder_failed">已发送 %1$d/%2$d。无法发送 %3$s%4$s。</string>
     <string name="files_folder_more">" 以及另外 %1$d 个"</string>
+    <string name="preview_edit">编辑此文件</string>
+    <string name="preview_save">存储</string>
+    <string name="preview_saving">正在存储…</string>
+    <string name="preview_showing_first">显示 %1$s 中的前 %2$s</string>
+    <string name="preview_pdf_too_large">这个 PDF 大小为 %1$s，超出了预览所能承载的范围。</string>
+    <string name="preview_loading_size">正在载入 %1$s…</string>
 </resources>

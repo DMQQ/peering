@@ -12,6 +12,17 @@ data class FilePreviewUi(
     val canSaveToPhotos: Boolean = false,
     /** Whether the whole file is text the clipboard can take. */
     val canCopy: Boolean = false,
+    /** False for a file cut short, which would be saved as though it were whole. */
+    val canDownload: Boolean = true,
+    val canEdit: Boolean = false,
+    val editing: TextDraft? = null,
+    val isSaving: Boolean = false,
+    val hasChanges: Boolean = false,
+    val saveFailure: String? = null,
+    /** The bytes read, of [totalBytes], and when the file last changed if the folder listing knew. */
+    val shownBytes: Long? = null,
+    val totalBytes: Long? = null,
+    val modifiedEpochMillis: Long? = null,
 ) {
     val canWrap: Boolean get() = content is PreviewContent.Text
 }
@@ -42,8 +53,11 @@ sealed interface PreviewContent {
 
     data object Empty : PreviewContent
 
+    /** A video, fetched whole before it plays. */
+    data class Video(val totalBytes: Long) : PreviewContent
+
     /** A picture or document cut at the cap, which cannot be drawn in part. */
-    data class TooLarge(val totalBytes: Long) : PreviewContent
+    data class TooLarge(val totalBytes: Long, val isDocument: Boolean = false) : PreviewContent
 
     /** The file is not something this screen draws: text that is not UTF-8, or a kind it has no viewer for. */
     data class Unsupported(val kind: RemoteFileKind?) : PreviewContent

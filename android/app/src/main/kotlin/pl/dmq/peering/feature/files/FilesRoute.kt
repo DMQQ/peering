@@ -48,6 +48,8 @@ fun FilesRoute(
         val open = previewUi
         if (online && open != null && (open.content is PreviewContent.Loading || open.content is PreviewContent.Failed)) port.preview(open.path)
     }
+    val loading = previewUi?.takeIf { it.content is PreviewContent.Loading }?.path
+    LaunchedEffect(loading, online) { if (loading != null && online) preview.keepAsking(loading) }
     FileLaunchers(list, preview)
     // The Get file panel shares the browser's one preview slot with the Files tab, so leaving it must not leave a file open there.
     if (picksToSave) {
@@ -62,6 +64,7 @@ fun FilesRoute(
 
     fun goBack() {
         when {
+            previewUi?.editing != null -> preview.cancelEdit()
             previewUi != null -> preview.close()
             !list.back() -> onBack()
         }

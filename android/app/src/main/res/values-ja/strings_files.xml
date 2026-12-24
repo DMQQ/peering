@@ -53,7 +53,7 @@
     <string name="preview_wrap">長い行を折り返す</string>
     <string name="preview_scroll">長い行をスクロール</string>
     <string name="preview_empty">このファイルは空です。</string>
-    <string name="preview_picture_too_large">この画像は%1$sあり、プレビューで扱える大きさを超えています。代わりにダウンロードできます。</string>
+    <string name="preview_picture_too_large">この画像は%1$sあり、プレビューで扱える大きさを超えています。</string>
     <string name="preview_share_title">%1$sを共有</string>
     <string name="files_put_path">パスをコマンドラインに入力</string>
     <string name="files_run">新規ターミナルで実行</string>
@@ -97,4 +97,10 @@
     <string name="files_folder_sent">%1$d/%2$d を送信しました。</string>
     <string name="files_folder_failed">%1$d/%2$d を送信しました。%3$s%4$sを送信できませんでした。</string>
     <string name="files_folder_more">ほか%1$d件</string>
+    <string name="preview_edit">このファイルを編集</string>
+    <string name="preview_save">保存</string>
+    <string name="preview_saving">保存中…</string>
+    <string name="preview_showing_first">%1$s中の先頭%2$sを表示</string>
+    <string name="preview_pdf_too_large">このPDFは%1$sあり、プレビューで扱える大きさを超えています。</string>
+    <string name="preview_loading_size">%1$sを読み込み中…</string>
 </resources>

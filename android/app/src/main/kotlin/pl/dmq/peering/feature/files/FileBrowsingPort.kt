@@ -56,6 +56,12 @@ interface FileBrowsingPort {
     /** Writes [bytes] over the file at [path]; [FileBrowserState.save] says how it went. */
     fun save(path: String, bytes: ByteArray) = Unit
 
+    /** Fetches the video at [path] to a local copy and returns where it is, or null when it could not be. */
+    suspend fun fetchForPlayback(path: String): String? = null
+
+    /** Ends the fetch of [fetchForPlayback], leaving any other download running. */
+    fun cancelPlaybackFetch(path: String) = Unit
+
     /** Asks for the preview of [path] again, after it went unanswered. */
     fun retryPreview(path: String) = preview(path)
 

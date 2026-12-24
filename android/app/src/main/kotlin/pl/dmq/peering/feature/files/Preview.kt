@@ -35,8 +35,15 @@ fun FilePreviewScreen(presenter: FilePreviewPresenter, modifier: Modifier = Modi
     val ui by presenter.ui.collectAsState()
     val current = ui ?: return
     Column(modifier = modifier.fillMaxSize()) {
-        PreviewBody(current, modifier = Modifier.weight(1f))
+        val body = Modifier.weight(1f)
+        val content = current.content
+        when {
+            current.editing != null -> PreviewEditorView(current, current.editing, presenter, body)
+            content is PreviewContent.Video -> VideoPreview(current, content, presenter, body)
+            else -> PreviewBody(current, body)
+        }
         PreviewDownload(current.download, presenter)
+        PreviewStatusLine(current)
     }
 }
 
@@ -54,10 +61,14 @@ internal fun PreviewBody(ui: FilePreviewUi, modifier: Modifier) {
         is PreviewContent.Pdf -> PdfPreviewView(content.bytes, modifier)
         PreviewContent.Empty -> PreviewNotice(stringResource(R.string.preview_empty), PeeringColors.muted, modifier)
         is PreviewContent.TooLarge -> PreviewNotice(
-            stringResource(R.string.preview_picture_too_large, fileSizeLabel(content.totalBytes)),
+            stringResource(
+                if (content.isDocument) R.string.preview_pdf_too_large else R.string.preview_picture_too_large,
+                fileSizeLabel(content.totalBytes),
+            ),
             PeeringColors.muted,
             modifier,
         )
+        is PreviewContent.Video -> Unit
         is PreviewContent.Unsupported -> PreviewNotice(
             stringResource(
                 if (content.kind == RemoteFileKind.TEXT) R.string.preview_unsupported_text else R.string.preview_unsupported_kind,

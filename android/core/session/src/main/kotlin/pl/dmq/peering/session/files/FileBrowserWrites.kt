@@ -34,6 +34,9 @@ suspend fun FileBrowser.save(path: String, bytes: ByteArray) {
         ?: mutableState.update { state -> state.copy(save = state.save?.copy(isSaving = false, failure = SAVE_TIMED_OUT)) }
 }
 
+/** [path] was saved from a copy already on the phone, so it ends as a finished download does. */
+fun FileBrowser.reportDownloaded(path: String) = mutableState.update { it.copy(transfer = FileTransfer.Finished(path)) }
+
 /** The progress of a folder being sent, or null to clear it. */
 fun FileBrowser.reportFolderUpload(progress: FolderUploadProgress?) = mutableState.update { it.copy(folderUpload = progress) }
 

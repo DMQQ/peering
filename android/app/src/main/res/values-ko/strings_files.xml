@@ -53,7 +53,7 @@
     <string name="preview_wrap">긴 줄 줄바꿈</string>
     <string name="preview_scroll">긴 줄 스크롤</string>
     <string name="preview_empty">이 파일은 비어 있습니다.</string>
-    <string name="preview_picture_too_large">이 사진은 %1$s로, 미리보기에서 처리할 수 있는 크기를 넘습니다. 대신 다운로드할 수 있습니다.</string>
+    <string name="preview_picture_too_large">이 사진은 %1$s로, 미리보기가 담을 수 있는 크기를 넘습니다.</string>
     <string name="preview_share_title">%1$s 공유</string>
     <string name="files_put_path">경로를 명령줄에 입력</string>
     <string name="files_run">새 터미널에서 실행</string>
@@ -97,4 +97,10 @@
     <string name="files_folder_sent">%1$d/%2$d 전송 완료.</string>
     <string name="files_folder_failed">%1$d/%2$d 전송 완료. %3$s%4$s 전송 실패.</string>
     <string name="files_folder_more">" 외 %1$d개"</string>
+    <string name="preview_edit">이 파일 편집</string>
+    <string name="preview_save">저장</string>
+    <string name="preview_saving">저장 중…</string>
+    <string name="preview_showing_first">%1$s 중 처음 %2$s 표시 중</string>
+    <string name="preview_pdf_too_large">이 PDF는 %1$s로, 미리보기가 담을 수 있는 크기를 넘습니다.</string>
+    <string name="preview_loading_size">%1$s 불러오는 중…</string>
 </resources>

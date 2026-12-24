@@ -53,7 +53,7 @@
     <string name="preview_wrap">Ajustar las líneas largas</string>
     <string name="preview_scroll">Desplazar las líneas largas</string>
     <string name="preview_empty">Este archivo está vacío.</string>
-    <string name="preview_picture_too_large">Esta imagen ocupa %1$s, más de lo que puede llevar una vista previa. Puedes descargarla en su lugar.</string>
+    <string name="preview_picture_too_large">Esta imagen es %1$s, más de lo que cabe en una vista previa.</string>
     <string name="preview_share_title">Compartir %1$s</string>
     <string name="files_put_path">Poner la ruta en la línea de comandos</string>
     <string name="files_run">Ejecutar en un terminal nuevo</string>
@@ -97,4 +97,10 @@
     <string name="files_folder_sent">Enviados %1$d de %2$d.</string>
     <string name="files_folder_failed">Enviados %1$d de %2$d. No se pudieron enviar %3$s%4$s.</string>
     <string name="files_folder_more">" y %1$d más"</string>
+    <string name="preview_edit">Editar este archivo</string>
+    <string name="preview_save">Guardar</string>
+    <string name="preview_saving">Guardando…</string>
+    <string name="preview_showing_first">Mostrando los primeros %1$s de %2$s</string>
+    <string name="preview_pdf_too_large">Este PDF pesa %1$s, más de lo que cabe en una vista previa.</string>
+    <string name="preview_loading_size">Cargando %1$s…</string>
 </resources>

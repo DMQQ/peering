@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.files
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,11 @@ class FilePreviewPresenter(
     private val destinationPath = MutableStateFlow<String?>(null)
     private val wrapChoice = MutableStateFlow<Pair<String, Boolean>?>(null)
     private val pendingShare = MutableStateFlow<ShareRequest?>(null)
+    private val editor = PreviewEditor(port, scope)
+    private val inlineVideo = InlineVideo(port, scope)
+
+    /** The video being fetched or ready to play. */
+    val video: StateFlow<VideoState?> = inlineVideo.state
 
     /** The file whose destination the screen should ask for, or null while no picker is due. */
     val destinationRequest: StateFlow<String?> = pendingPath.asStateFlow()
@@ -46,9 +52,10 @@ class FilePreviewPresenter(
         port.destinationFailed,
         destinationPath,
         wrapChoice,
-    ) { browser, failed, path, wrap ->
-        derive(browser, failed && path == browser.preview?.path, wrap)
-    }.stateIn(scope, SharingStarted.Eagerly, derive(port.state.value, false, null))
+        editor.draft,
+    ) { browser, failed, path, wrap, draft ->
+        derive(browser, failed && path == browser.preview?.path, wrap, draft)
+    }.stateIn(scope, SharingStarted.Eagerly, derive(port.state.value, false, null, null))
 
     fun download() {
         val path = port.state.value.preview?.path ?: return
@@ -108,9 +115,39 @@ class FilePreviewPresenter(
 
     fun cancelDownload() = port.cancelDownload()
 
-    fun close() = port.closePreview()
+    fun close() {
+        inlineVideo.stop()
+        editor.cancel()
+        port.closePreview()
+    }
 
-    private fun derive(browser: FileBrowserState, destinationFailed: Boolean, wrap: Pair<String, Boolean>?): FilePreviewUi? {
+    fun edit() {
+        val preview = port.state.value.preview?.takeIf(::isEditable) ?: return
+        editor.begin(preview.path, TextPreview.text(preview.contents) ?: return)
+    }
+
+    fun type(text: String) = editor.type(text)
+
+    fun cancelEdit() = editor.cancel()
+
+    fun save() = editor.save()
+
+    fun play(path: String) = inlineVideo.play(path)
+
+    /** A preview that stays unanswered is asked for again, twice, since a lost request looks exactly like a slow one. */
+    suspend fun keepAsking(path: String) {
+        repeat(EXTRA_ATTEMPTS) {
+            delay(ANSWER_WAIT_MILLIS)
+            val preview = port.state.value.preview
+            if (preview?.path != path || !preview.isLoading) return
+            port.retryPreview(path)
+        }
+    }
+
+    private fun isEditable(preview: FilePreview): Boolean =
+        isWhole(preview) && preview.kind == RemoteFileKind.TEXT && TextPreview.text(preview.contents) != null
+
+    private fun derive(browser: FileBrowserState, destinationFailed: Boolean, wrap: Pair<String, Boolean>?, draft: TextDraft?): FilePreviewUi? {
         val preview = browser.preview ?: return null
         val content = content(preview)
         return FilePreviewUi(
@@ -121,7 +158,22 @@ class FilePreviewPresenter(
             canShare = isWhole(preview),
             canSaveToPhotos = GalleryTarget.of(preview.path) != null,
             canCopy = isWhole(preview) && preview.kind == RemoteFileKind.TEXT && TextPreview.lines(preview.contents) != null,
+            canDownload = !preview.isTruncated || preview.kind == RemoteFileKind.VIDEO,
+            canEdit = isEditable(preview),
+            editing = draft?.takeIf { it.path == preview.path },
+            isSaving = browser.save?.isSaving == true,
+            hasChanges = draft != null && !draft.text.toByteArray().contentEquals(preview.contents),
+            saveFailure = browser.save?.takeIf { it.path == preview.path }?.failure,
+            shownBytes = preview.contents.size.toLong().takeIf { preview.isComplete && preview.kind != RemoteFileKind.VIDEO },
+            totalBytes = preview.totalBytes,
+            modifiedEpochMillis = modified(browser, preview.path),
         )
+    }
+
+    private fun modified(browser: FileBrowserState, path: String): Long? {
+        val listing = browser.listing?.takeIf { it.path == FilePath.parent(path) } ?: return null
+        val entry = listing.entries.firstOrNull { it.name == FilePath.name(path) } ?: return null
+        return FileRowUi(entry, FileGlyph.of(entry), isSelected = false).modifiedEpochMillis
     }
 
     private fun isWhole(preview: FilePreview): Boolean = preview.isComplete && !preview.isTruncated && preview.failure == null
@@ -132,12 +184,14 @@ class FilePreviewPresenter(
             val total = preview.totalBytes
             return PreviewContent.Loading(total?.takeIf { it > 0 }?.let { preview.contents.size.toDouble() / it })
         }
+        // Only the header came: the player fetches the rest.
+        if (preview.kind == RemoteFileKind.VIDEO) return PreviewContent.Video(preview.totalBytes ?: 0L)
         return when (preview.kind) {
             RemoteFileKind.TEXT -> textContent(preview)
             RemoteFileKind.IMAGE ->
                 if (preview.isTruncated) PreviewContent.TooLarge(preview.totalBytes ?: 0L) else PreviewContent.Image(preview.contents)
             RemoteFileKind.PDF ->
-                if (preview.isTruncated) PreviewContent.TooLarge(preview.totalBytes ?: 0L) else PreviewContent.Pdf(preview.contents)
+                if (preview.isTruncated) PreviewContent.TooLarge(preview.totalBytes ?: 0L, isDocument = true) else PreviewContent.Pdf(preview.contents)
             else -> PreviewContent.Unsupported(preview.kind)
         }
     }
@@ -172,6 +226,8 @@ class FilePreviewPresenter(
 
     private companion object {
         val MARKDOWN_EXTENSIONS = setOf("md", "markdown")
+        const val EXTRA_ATTEMPTS = 2
+        const val ANSWER_WAIT_MILLIS = 8_000L
         val DATA_EXTENSIONS = setOf("json", "csv", "tsv", "log", "xml", "plist", "yaml", "yml", "toml", "ini")
     }
 }

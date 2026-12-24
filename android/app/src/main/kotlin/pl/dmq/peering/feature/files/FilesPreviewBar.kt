@@ -9,6 +9,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -34,13 +36,22 @@ import pl.dmq.peering.ui.theme.PeeringColors
 @Composable
 fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: Boolean = false) {
     TopAppBar(
-        title = { Text(FilePath.name(ui.path), maxLines = 1) },
+        title = { Text(FilePath.name(ui.path), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             IconButton(onClick = presenter::close) {
                 Icon(AppIcons.close, contentDescription = stringResource(R.string.preview_close))
             }
         },
         actions = {
+            if (ui.editing != null) {
+                EditActions(ui, presenter)
+                return@TopAppBar
+            }
+            if (ui.canEdit) {
+                IconButton(onClick = presenter::edit) {
+                    Icon(AppIcons.edit, contentDescription = stringResource(R.string.preview_edit))
+                }
+            }
             if (ui.canWrap) {
                 IconButton(onClick = presenter::toggleWrap) {
                     Icon(
@@ -55,7 +66,7 @@ fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: 
                     Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = stringResource(R.string.preview_save_to_photos))
                 }
             }
-            SaveMenu(ui, presenter)
+            if (ui.canDownload) SaveMenu(ui, presenter)
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = if (floating) PeeringColors.backdrop.copy(alpha = FLOATING_BAR_ALPHA) else Color.Transparent,
@@ -67,6 +78,19 @@ fun PreviewTopBar(ui: FilePreviewUi, presenter: FilePreviewPresenter, floating: 
 }
 
 private const val FLOATING_BAR_ALPHA = 0.6f
+
+/** While editing, Save and Cancel sit at the top, since the keyboard covers the foot. */
+@Composable
+private fun EditActions(ui: FilePreviewUi, presenter: FilePreviewPresenter) {
+    val canSave = ui.hasChanges && !ui.isSaving
+    TextButton(onClick = presenter::cancelEdit) { Text(stringResource(R.string.files_cancel), color = PeeringColors.ink) }
+    TextButton(onClick = presenter::save, enabled = canSave) {
+        Text(
+            stringResource(if (ui.isSaving) R.string.preview_saving else R.string.preview_save),
+            color = if (canSave) PeeringColors.accent else PeeringColors.tertiary,
+        )
+    }
+}
 
 /** The ways to keep the open file: hand it to another app, download it to a place the person picks, or copy its text. */
 @Composable

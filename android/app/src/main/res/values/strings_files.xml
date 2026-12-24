@@ -53,7 +53,7 @@
     <string name="preview_wrap">Wrap long lines</string>
     <string name="preview_scroll">Scroll long lines</string>
     <string name="preview_empty">This file is empty.</string>
-    <string name="preview_picture_too_large">This picture is %1$s, more than a preview can carry. You can download it instead.</string>
+    <string name="preview_picture_too_large">This picture is %1$s, which is more than a preview can carry.</string>
     <string name="preview_share_title">Share %1$s</string>
     <string name="files_put_path">Put path in command line</string>
     <string name="files_run">Run in a new terminal</string>
@@ -97,4 +97,10 @@
     <string name="files_folder_sent">Sent %1$d of %2$d.</string>
     <string name="files_folder_failed">Sent %1$d of %2$d. Could not send %3$s%4$s.</string>
     <string name="files_folder_more">" and %1$d more"</string>
+    <string name="preview_edit">Edit this file</string>
+    <string name="preview_save">Save</string>
+    <string name="preview_saving">Saving…</string>
+    <string name="preview_showing_first">Showing the first %1$s of %2$s</string>
+    <string name="preview_pdf_too_large">This PDF is %1$s, which is more than a preview can carry.</string>
+    <string name="preview_loading_size">Loading %1$s…</string>
 </resources>

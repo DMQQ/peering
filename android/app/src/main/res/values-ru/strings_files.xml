@@ -53,7 +53,7 @@
     <string name="preview_wrap">Переносить длинные строки</string>
     <string name="preview_scroll">Прокручивать длинные строки</string>
     <string name="preview_empty">Этот файл пуст.</string>
-    <string name="preview_picture_too_large">Размер этой картинки %1$s, больше, чем может передать превью. Вместо этого её можно скачать.</string>
+    <string name="preview_picture_too_large">Это изображение весит %1$s, больше, чем вмещает просмотр.</string>
     <string name="preview_share_title">Поделиться %1$s</string>
     <string name="files_put_path">Вставить путь в командную строку</string>
     <string name="files_run">Запустить в новом терминале</string>
@@ -97,4 +97,10 @@
     <string name="files_folder_sent">Отправлено %1$d из %2$d.</string>
     <string name="files_folder_failed">Отправлено %1$d из %2$d. Не удалось отправить %3$s%4$s.</string>
     <string name="files_folder_more">" и ещё %1$d"</string>
+    <string name="preview_edit">Редактировать этот файл</string>
+    <string name="preview_save">Сохранить</string>
+    <string name="preview_saving">Сохранение…</string>
+    <string name="preview_showing_first">Показаны первые %1$s из %2$s</string>
+    <string name="preview_pdf_too_large">Этот PDF весит %1$s, больше, чем вмещает просмотр.</string>
+    <string name="preview_loading_size">Загрузка: %1$s…</string>
 </resources>
