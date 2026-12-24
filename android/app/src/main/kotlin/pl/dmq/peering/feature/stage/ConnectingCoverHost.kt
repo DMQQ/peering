@@ -1,8 +1,10 @@
 package pl.dmq.peering.feature.stage
 
 import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
@@ -32,6 +34,7 @@ internal fun ConnectingCoverHost(
     active: ActiveSession,
     phase: SessionPhase,
     pictureArrived: Boolean,
+    handshaking: Boolean,
     hostName: String?,
     onDismiss: () -> Unit,
     onGiveUp: () -> Unit,
@@ -59,9 +62,11 @@ internal fun ConnectingCoverHost(
         if (failed || wait == null || !covering) return@LaunchedEffect
         delay(wait)
         finishing = true
+        // After the ring has closed and the check has begun, so the light lands on the finished mark.
+        delay(FLASH_DELAY_MS)
         flash.animateTo(FLASH_PEAK, tween(FLASH_IN_MS))
         flash.animateTo(0f, tween(FLASH_OUT_MS))
-        delay((ConnectingCover.FINISH_MS - FLASH_IN_MS - FLASH_OUT_MS).coerceAtLeast(0L))
+        delay((ConnectingCover.FINISH_MS - FLASH_DELAY_MS - FLASH_IN_MS - FLASH_OUT_MS).coerceAtLeast(0L))
         covering = false
         active.coverFinished = true
     }
@@ -78,12 +83,14 @@ internal fun ConnectingCoverHost(
     val wallpaper by produceState<ImageBitmap?>(null, wallpapers, hostId) {
         value = hostId?.let { withContext(Dispatchers.IO) { wallpapers.cached(it) } }
     }
-    AnimatedVisibility(visible = covering, exit = fadeOut(tween(FADE_MS))) {
-        ConnectingSequence(reached, finishing, hostName, wallpaper, notice, flash.value, onGiveUp)
+    AnimatedVisibility(visible = covering, exit = fadeOut(tween(FADE_MS, easing = FastOutSlowInEasing))) {
+        BackHandler(enabled = !finishing, onBack = onGiveUp)
+        ConnectingSequence(ConnectingCover.step(reached, handshaking, finishing), hostName, wallpaper, notice, flash.value, onGiveUp)
     }
 }
 
 private const val FLASH_PEAK = 0.35f
-private const val FLASH_IN_MS = 120
-private const val FLASH_OUT_MS = 500
+private const val FLASH_DELAY_MS = 300L
+private const val FLASH_IN_MS = 100
+private const val FLASH_OUT_MS = 350
 private const val FADE_MS = 340

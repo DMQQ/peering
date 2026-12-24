@@ -144,4 +144,7 @@
     <string name="about_mac_app">Mac용 Peering</string>
     <string name="about_source">GitHub 소스 코드</string>
     <string name="about_version">버전 %1$s (%2$s)</string>
+    <string name="stream_paused_title">스트림 일시 중지됨</string>
+    <string name="stream_paused_none">비디오 스트림 없음</string>
+    <string name="stream_paused_opening">비디오 채널을 여는 중…</string>
 </resources>

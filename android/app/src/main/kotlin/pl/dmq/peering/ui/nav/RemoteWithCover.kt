@@ -30,6 +30,7 @@ import pl.dmq.peering.feature.remote.PictureState
 import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.remote.RemoteRoute
 import pl.dmq.peering.feature.stage.ConnectingCoverHost
+import pl.dmq.peering.feature.stage.StreamPausedCard
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 import pl.dmq.peering.feature.stage.ReconnectProgress
 import pl.dmq.peering.feature.stage.ReconnectingOverlay
@@ -75,10 +76,20 @@ internal fun RemoteWithCover(
             onRetry = active.controller::retryNow,
             onDisconnect = onDisconnect,
         )
+        StreamPausedCard(
+            session = active,
+            sessionReady = phase is SessionPhase.Ready && active.coverFinished,
+            hasPicture = picture.pictureState != PictureState.WAITING && picture.pictureState != PictureState.STALLED && picture.pictureState != PictureState.FAILED,
+            stalled = picture.pictureState != PictureState.WAITING,
+            reconnecting = session.recovery != null,
+            onRetry = { active.controller.retryPicture() },
+            onDisconnect = onDisconnect,
+        )
         ConnectingCoverHost(
             active = active,
             phase = phase,
             pictureArrived = picture.pictureState != PictureState.WAITING,
+            handshaking = session.handshaking,
             hostName = shownName,
             onDismiss = onDisconnect,
             onGiveUp = onDisconnect,

@@ -144,4 +144,7 @@
     <string name="about_mac_app">Mac 版 Peering</string>
     <string name="about_source">GitHub 上的源代码</string>
     <string name="about_version">版本 %1$s (%2$s)</string>
+    <string name="stream_paused_title">串流已暂停</string>
+    <string name="stream_paused_none">没有视频流</string>
+    <string name="stream_paused_opening">正在打开视频通道…</string>
 </resources>

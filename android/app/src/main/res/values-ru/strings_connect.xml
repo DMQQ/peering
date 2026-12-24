@@ -144,4 +144,7 @@
     <string name="about_mac_app">Peering для Mac</string>
     <string name="about_source">Исходный код на GitHub</string>
     <string name="about_version">Версия %1$s (%2$s)</string>
+    <string name="stream_paused_title">Поток приостановлен</string>
+    <string name="stream_paused_none">Нет видеопотока</string>
+    <string name="stream_paused_opening">Открывается видеоканал…</string>
 </resources>

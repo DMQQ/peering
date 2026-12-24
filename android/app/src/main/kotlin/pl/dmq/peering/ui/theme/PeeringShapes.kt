@@ -42,3 +42,9 @@ val PhotoCardShape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)
 
 /** A computer's card on the Connect screen. */
 val MacCardShape = RoundedCornerShape(26.dp)
+
+/** The connecting stage's failure card. */
+val StageCardShape = RoundedCornerShape(22.dp)
+
+/** The "Stream paused" card. */
+val PausedCardShape = RoundedCornerShape(32.dp)
