@@ -60,6 +60,8 @@ pub enum MessageKind {
     Wallpaper = 0x2D,
     /// A file someone on this PC sent to the phone. JSON `FileOffer`. Sent only to a client that set `accepts_file_offers`.
     FileOffer = 0x2E,
+    /// The Mac's stream and power settings. JSON. Sent only to a client that set `reads_host_settings`.
+    HostSettings = 0x2F,
 }
 
 impl MessageKind {
@@ -111,6 +113,7 @@ impl MessageKind {
             0x2C => PathPong,
             0x2D => Wallpaper,
             0x2E => FileOffer,
+            0x2F => HostSettings,
             _ => return None,
         })
     }

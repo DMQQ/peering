@@ -186,8 +186,7 @@ internal class LinkRunner(
             videoCodecs = ports.videoCodecs,
             acceptsFileOffers = ports.acceptsFileOffers,
             readsWallpaper = ports.readsWallpaper,
-            // The QUIC library's frame decoder (windows/crates/peering-wire) has no kind 0x2F and closes on it.
-            readsHostSettings = !route.quic,
+            readsHostSettings = true,
             takesOver = takesOver,
         )
         val shaking = SessionHandshake(

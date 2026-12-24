@@ -123,7 +123,7 @@ class HostSettingsSessionTest {
     }
 
     @Test
-    fun theHelloAsksForReportsOnlyWhereThePhoneCanReadThem() = runTest {
+    fun theHelloAsksForReportsOverQuicAsOverTls() = runTest {
         val overTls = lanRig(ScriptedMac())
         val overQuic = lanRig(ScriptedMac(quic = true))
         overTls.controller.connect()
@@ -131,6 +131,6 @@ class HostSettingsSessionTest {
         settle()
 
         assertEquals(true, overTls.mac.hello().readsHostSettings)
-        assertNull(overQuic.mac.hello().readsHostSettings)
+        assertEquals(true, overQuic.mac.hello().readsHostSettings)
     }
 }
