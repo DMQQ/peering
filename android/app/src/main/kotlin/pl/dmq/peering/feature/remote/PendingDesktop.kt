@@ -22,6 +22,5 @@ fun desktopIsCurrent(display: SpaceDisplay, index: Int, pending: PendingDesktop?
 fun desktopIsLive(showing: Boolean, display: SpaceDisplay, index: Int, pending: PendingDesktop?): Boolean =
     showing && desktopIsCurrent(display, index, pending)
 
-/** The screen's name is drawn above its desktops with more than one screen, or when it is the one shown and a full screen app hides its current desktop. */
-fun namesScreen(screenCount: Int, showing: Boolean, display: SpaceDisplay): Boolean =
-    screenCount > 1 || (showing && display.current == null)
+/** A full screen app leaves no desktop current, so the screen being watched would carry no mark at all. */
+fun needsScreenChip(showing: Boolean, display: SpaceDisplay): Boolean = showing && display.current == null

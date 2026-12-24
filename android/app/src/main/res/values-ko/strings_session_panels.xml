@@ -4,4 +4,7 @@
     <string name="clipboard_foreign_text">다른 앱의 텍스트입니다.</string>
     <string name="clipboard_text_too_long">텍스트가 너무 길어 보낼 수 없습니다(%1$s, 제한 %2$s)</string>
     <string name="clipboard_checking">확인 중…</string>
+    <string name="sources_mosaic_desktop_note">데스크탑을 선택하면 해당 컴퓨터의 화면이 그 데스크탑으로 전환됩니다. 화면은 배열에 한 번만 들어가므로, 같은 화면의 다른 데스크탑을 선택하면 타일이 추가되지 않고 이동합니다.</string>
+    <string name="sources_display">디스플레이</string>
+    <string name="sources_add_virtual_display">가상 디스플레이 추가</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="clipboard_foreign_text">Testo da un\'altra app.</string>
     <string name="clipboard_text_too_long">Testo troppo lungo da inviare (%1$s, limite %2$s)</string>
     <string name="clipboard_checking">Verifica…</string>
+    <string name="sources_mosaic_desktop_note">Scegliere una scrivania porta lo schermo di quel computer su di essa. Uno schermo compare una sola volta nella disposizione, quindi sceglierne un\'altra scrivania sposta quel riquadro invece di aggiungerne uno.</string>
+    <string name="sources_display">Display</string>
+    <string name="sources_add_virtual_display">Aggiungi un display virtuale</string>
 </resources>

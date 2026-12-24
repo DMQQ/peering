@@ -4,4 +4,7 @@
     <string name="clipboard_foreign_text">Text from another app.</string>
     <string name="clipboard_text_too_long">Text too long to send (%1$s, limit %2$s)</string>
     <string name="clipboard_checking">Checking…</string>
+    <string name="sources_mosaic_desktop_note">Picking a desktop switches that computer\'s screen to it. A screen is in the arrangement once, so picking another of its desktops moves that tile rather than adding one.</string>
+    <string name="sources_display">Display</string>
+    <string name="sources_add_virtual_display">Add a virtual display</string>
 </resources>

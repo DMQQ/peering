@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">虚拟显示器</string>
     <string name="sources_add_display">添加显示器</string>
-    <string name="sources_virtual_empty">没有虚拟显示器。添加一个，即可在电脑上为你的手机提供专属屏幕，形状与这台手机一致。</string>
     <string name="sources_desktop">桌面 %d</string>
     <string name="sources_desktop_here">桌面 %d · 当前</string>
     <string name="sources_action_close">关闭窗口</string>

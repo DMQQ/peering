@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,12 +25,8 @@ import kotlinx.coroutines.delay
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.PeeringTextField
 import pl.dmq.peering.ui.theme.PeeringColors
-import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.CaptureSourceDescriptor
-
-/** Longer than the host's retries to confirm a display, so an honest failure gives the spinner up and a success clears it sooner. */
-private const val PENDING_MILLIS = 7_000L
 
 /**
  * Its own group: a virtual display looks like a real monitor elsewhere in the panel, and this heading says everything
@@ -42,58 +37,39 @@ internal fun VirtualDisplaysSection(
     displays: List<CaptureSourceDescriptor>,
     marking: Marking,
     features: SourcesFeatures,
+    add: VirtualDisplayAdd,
     presenter: SourcesPresenter,
     pick: (SourceTile) -> Unit,
 ) {
-    var adding by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf(emptySet<String>()) }
     var renaming by remember { mutableStateOf<CaptureSourceDescriptor?>(null) }
-    LaunchedEffect(displays.size) { adding = false }
     LaunchedEffect(displays.map { it.id }) { removing = removing.intersect(displays.map { it.id }.toSet()) }
-    LaunchedEffect(adding) {
-        if (adding) {
-            delay(PENDING_MILLIS)
-            adding = false
-        }
-    }
     LaunchedEffect(removing) {
         if (removing.isNotEmpty()) {
-            delay(PENDING_MILLIS)
+            delay(VIRTUAL_DISPLAY_PENDING_MILLIS)
             removing = emptySet()
         }
     }
-    val add = {
-        adding = true
-        presenter.addVirtualDisplay()
-    }
-    val atLimit = displays.size >= MAX_MANAGED_DISPLAYS
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(R.string.sources_section_virtual))
-        if (displays.isEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AddTile(stringResource(R.string.sources_add_display), add, busy = adding)
-                Text(stringResource(R.string.sources_virtual_empty), style = PeeringText.caption, color = PeeringColors.muted)
-            }
-        } else {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                displays.forEach { descriptor ->
-                    val tile = marking.tile(presenter, descriptor)
-                    val controls = presenter.actionsFor(descriptor, features).map { action ->
-                        TileControl(action) {
-                            when (action) {
-                                TileAction.RENAME -> renaming = descriptor
-                                TileAction.REMOVE -> {
-                                    removing = removing + descriptor.id
-                                    presenter.perform(descriptor, action)
-                                }
-                                else -> presenter.perform(descriptor, action)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+            displays.forEach { descriptor ->
+                val tile = marking.tile(presenter, descriptor)
+                val controls = presenter.actionsFor(descriptor, features).map { action ->
+                    TileControl(action) {
+                        when (action) {
+                            TileAction.RENAME -> renaming = descriptor
+                            TileAction.REMOVE -> {
+                                removing = removing + descriptor.id
+                                presenter.perform(descriptor, action)
                             }
+                            else -> presenter.perform(descriptor, action)
                         }
                     }
-                    PreviewTile(tile, { pick(tile) }, controls = controls, dimmed = descriptor.id in removing)
                 }
-                if (!atLimit) AddTile(stringResource(R.string.sources_add_display), add, busy = adding)
+                PreviewTile(tile, { pick(tile) }, controls = controls, dimmed = descriptor.id in removing)
             }
+            AddTile(stringResource(R.string.sources_add_display), add.start, busy = add.busy, enabled = displays.size < MAX_MANAGED_DISPLAYS)
         }
     }
     renaming?.let { target ->

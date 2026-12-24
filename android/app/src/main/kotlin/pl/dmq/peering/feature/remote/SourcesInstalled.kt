@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -36,18 +37,19 @@ import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.peeringShapes
 
-/** What the computer has installed and is not running, five to a row. [shownApplication] is the app whose picture is up, which ends an app's wait. */
+/** What the computer has installed and is not running, four to a row. [shownApplication] is the app whose picture is up, which ends an app's wait. */
 internal fun LazyListScope.installedGrid(
     installed: List<InstalledApplication>,
     presenter: SourcesPresenter,
     shownApplication: String?,
+    iconSize: Dp,
     onPicked: () -> Unit,
 ) {
     if (installed.isEmpty()) return
     item(key = "installed-title") { SectionTitle(stringResource(R.string.sources_installed)) }
     items(installed.chunked(ICON_COLUMNS), key = { row -> "installed-${row.first().title}" }) { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            row.forEach { application -> InstalledCell(application, presenter, shownApplication, onPicked, Modifier.weight(1f)) }
+            row.forEach { application -> InstalledCell(application, presenter, shownApplication, iconSize, onPicked, Modifier.weight(1f)) }
             repeat(ICON_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
@@ -63,6 +65,7 @@ private fun InstalledCell(
     application: InstalledApplication,
     presenter: SourcesPresenter,
     shownApplication: String?,
+    iconSize: Dp,
     onPicked: () -> Unit,
     modifier: Modifier,
 ) {
@@ -85,14 +88,14 @@ private fun InstalledCell(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            ApplicationIcon(application.iconData, 56.dp)
+            ApplicationIcon(application.iconData, iconSize)
             if (launching) {
-                Box(Modifier.size(56.dp).clip(peeringShapes.extraSmall).background(PeeringColors.onInk.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) { PeeringSpinner(size = 22.dp) }
+                Box(Modifier.size(iconSize).clip(peeringShapes.extraSmall).background(PeeringColors.onInk.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) { PeeringSpinner(size = 22.dp) }
             }
         }
         Text(application.title, style = PeeringText.caption2.copy(fontSize = 10.sp), color = PeeringColors.ink, maxLines = 2, textAlign = TextAlign.Center)
     }
 }
 
-private const val ICON_COLUMNS = 5
+internal const val ICON_COLUMNS = 4
 private const val WAIT_STEP_MILLIS = 100L

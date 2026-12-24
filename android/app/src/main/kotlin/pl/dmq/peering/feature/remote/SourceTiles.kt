@@ -1,21 +1,24 @@
 package pl.dmq.peering.feature.remote
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,14 +30,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,8 +50,8 @@ import androidx.compose.ui.unit.sp
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.SessionIcons
-import pl.dmq.peering.ui.kit.rememberDecodedBitmap
 import pl.dmq.peering.ui.kit.pressFeedback
+import pl.dmq.peering.ui.kit.rememberDecodedBitmap
 import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -60,8 +64,22 @@ private const val MIN_SHAPE = 0.4f
 private const val MAX_SHAPE = 2.5f
 private const val DEFAULT_SHAPE = 1.6f
 
-/** The height every picture tile is drawn at; its width follows the shape of what it shows. */
-val TILE_HEIGHT: Dp = 98.dp
+/** The height a picture tile is drawn at outside a packed row; its width follows the shape of what it shows. */
+val TILE_HEIGHT: Dp = 97.5.dp
+
+val TILE_GAP: Dp = 8.dp
+
+/** The tile that is the picture steps forward by a quarter of the gap either side. */
+private const val LIVE_SCALE = 1.045f
+
+/** The shape a source is drawn at, held within bounds so that no tile is a sliver. */
+internal fun tileShape(width: Double, height: Double): Float =
+    if (width > 0 && height > 0) (width / height).toFloat().coerceIn(MIN_SHAPE, MAX_SHAPE) else DEFAULT_SHAPE
+
+internal fun tileShape(tile: SourceTile): Float {
+    val thumbnail = tile.thumbnail ?: return tileShape(tile.pixelSize.width, tile.pixelSize.height)
+    return tileShape(thumbnail.width.toDouble(), thumbnail.height.toDouble())
+}
 
 /** A picture of a screen or window with its name and owner under it, outlined in the blue while it is the one on screen. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -73,16 +91,22 @@ internal fun PreviewTile(
     badge: Int? = null,
     controls: List<TileControl> = emptyList(),
     dimmed: Boolean = false,
+    height: Dp = TILE_HEIGHT,
+    appIcon: String? = null,
 ) {
     val live = tile.selected && badge == null
     var controlsShown by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
-    val shape = (tile.thumbnail?.let { it.width.toFloat() / it.height } ?: pixelShape(tile)).coerceIn(MIN_SHAPE, MAX_SHAPE)
-    val width = TILE_HEIGHT * shape
+    val width = height * tileShape(tile)
+    val scale by animateFloatAsState(if (live) LIVE_SCALE else 1f, label = "liveTile")
     Column(
         modifier
             .width(width)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .alpha(if (dimmed) 0.5f else 1f)
             .pressFeedback(interaction)
             .combinedClickable(
@@ -108,7 +132,7 @@ internal fun PreviewTile(
     ) {
         Box(
             Modifier
-                .size(width, TILE_HEIGHT)
+                .size(width, height)
                 .clip(peeringShapes.extraSmall)
                 .background(PeeringColors.surface)
                 .border(
@@ -119,17 +143,33 @@ internal fun PreviewTile(
         ) {
             TilePicture(tile)
             badge?.let { PlaceBadge(it, Modifier.align(Alignment.TopEnd).padding(4.dp)) }
-            if (controlsShown) TileControlBar(controls, onDone = { controlsShown = false }, Modifier.align(Alignment.BottomCenter).padding(6.dp))
+            if (controlsShown) {
+                TileControlBar(controls, onDone = { controlsShown = false }, Modifier.align(Alignment.BottomCenter).padding(6.dp), stacked = width < controlRowWidth(controls.size))
+            }
         }
-        Text(
-            tile.title,
-            style = PeeringText.caption2.copy(fontSize = 10.sp, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal),
-            color = if (live) PeeringColors.accent else PeeringColors.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        tile.subtitle?.let {
-            Text(it, style = PeeringText.caption2.copy(fontSize = 9.sp), color = PeeringColors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TileCaption(tile, live, appIcon)
+    }
+}
+
+@Composable
+private fun TileCaption(tile: SourceTile, live: Boolean, appIcon: String?) {
+    Row(
+        Modifier.padding(top = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        appIcon?.let { ApplicationIcon(it, 26.dp, AppIcons.window) }
+        Column {
+            Text(
+                tile.title,
+                style = PeeringText.caption.copy(fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium),
+                color = if (live) PeeringColors.accent else PeeringColors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            tile.subtitle?.let {
+                Text(it, style = PeeringText.caption2.copy(fontSize = 10.sp), color = PeeringColors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -140,11 +180,6 @@ internal fun PlaceBadge(place: Int, modifier: Modifier = Modifier) {
     Box(modifier.size(18.dp).background(PeeringColors.accent, CircleShape), contentAlignment = Alignment.Center) {
         Text(place.toString(), style = PeeringText.caption2.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold), color = PeeringColors.ink)
     }
-}
-
-private fun pixelShape(tile: SourceTile): Float {
-    val size = tile.pixelSize
-    return if (size.width > 0 && size.height > 0) (size.width / size.height).toFloat() else DEFAULT_SHAPE
 }
 
 @Composable
@@ -174,13 +209,14 @@ internal fun ApplicationIcon(data: String?, size: Dp, fallback: ImageVector = Ap
 
 /** Dashed and empty: a place a tile could be. Tapping it makes one. */
 @Composable
-internal fun AddTile(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) {
+internal fun AddTile(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, enabled: Boolean = true) {
     val line = PeeringColors.ink.copy(alpha = 0.18f)
     Box(
         modifier
             .size(TILE_HEIGHT * 0.75f, TILE_HEIGHT)
             .clip(peeringShapes.extraSmall)
-            .tappable(onClick, enabled = !busy)
+            .alpha(if (enabled) 1f else 0.4f)
+            .tappable(onClick, enabled = enabled && !busy)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

@@ -4,4 +4,7 @@
     <string name="clipboard_foreign_text">他のアプリからのテキスト。</string>
     <string name="clipboard_text_too_long">テキストが長すぎて送信できません（%1$s、上限%2$s）</string>
     <string name="clipboard_checking">確認中…</string>
+    <string name="sources_mosaic_desktop_note">デスクトップを選ぶと、そのコンピュータの画面がそのデスクトップに切り替わります。画面は配置に一度だけ入るので、同じ画面の別のデスクトップを選ぶと、タイルが追加されずに移動します。</string>
+    <string name="sources_display">ディスプレイ</string>
+    <string name="sources_add_virtual_display">仮想ディスプレイを追加</string>
 </resources>

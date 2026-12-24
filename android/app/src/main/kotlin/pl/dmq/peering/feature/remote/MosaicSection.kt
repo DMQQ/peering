@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.ControlIcon
 import pl.dmq.peering.ui.kit.ControlsDivider
 import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.TonalButton
@@ -27,8 +26,8 @@ import pl.dmq.peering.ui.kit.rowSurface
 import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
-import pl.dmq.peering.wire.MosaicLayout
 import pl.dmq.peering.wire.CaptureSource
+import pl.dmq.peering.wire.MosaicLayout
 
 /** What the Apps panel knows about mosaics; null where the computer cannot compose one. */
 data class MosaicPanel(val active: MosaicLayout?, val remembered: MosaicLayout?) {
@@ -36,23 +35,6 @@ data class MosaicPanel(val active: MosaicLayout?, val remembered: MosaicLayout?)
     val arrangement: MosaicLayout? get() = active ?: remembered
 
     val sources: List<CaptureSource> get() = arrangement?.tiles?.map { it.source }.orEmpty()
-}
-
-/** The way in, before any mosaic has been built this session. */
-@Composable
-internal fun MosaicEntryRow(onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().rowSurface().tappable(onClick).padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        ControlIcon(AppIcons.grid)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(stringResource(R.string.mosaic_title), style = PeeringText.subheadlineMedium, color = PeeringColors.ink)
-            Text(stringResource(R.string.mosaic_subtitle), style = PeeringText.caption2, color = PeeringColors.muted)
-        }
-        Icon(AppIcons.chevronRight, contentDescription = null, tint = PeeringColors.tertiary, modifier = Modifier.size(16.dp))
-    }
 }
 
 /** Once a mosaic exists: the way back to it while a single source is up, and the way to change what is in it. */

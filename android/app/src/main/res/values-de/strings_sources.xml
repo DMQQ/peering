@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Virtuelle Displays</string>
     <string name="sources_add_display">Display hinzufügen</string>
-    <string name="sources_virtual_empty">Keine virtuellen Displays. Füge eines hinzu, um deinem Smartphone auf dem Computer einen eigenen Bildschirm in seiner Form zu geben.</string>
     <string name="sources_desktop">Schreibtisch %d</string>
     <string name="sources_desktop_here">Schreibtisch %d · hier</string>
     <string name="sources_action_close">Fenster schließen</string>

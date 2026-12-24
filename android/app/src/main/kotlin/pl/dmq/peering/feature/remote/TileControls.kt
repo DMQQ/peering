@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.remote
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import pl.dmq.peering.R
@@ -32,23 +34,35 @@ private val Red = Color(0xFFFF5F57)
 private val Yellow = Color(0xFFFFBD2E)
 private val Green = Color(0xFF29C940)
 private const val HIDE_AFTER_MILLIS = 4_000L
+private val CONTROL_SIZE = 24.dp
+private val CONTROL_GAP = 8.dp
 
 /** The one place the panel uses colours other than the state blue: they quote the Mac's title bar buttons. */
 @Composable
-internal fun TileControlBar(controls: List<TileControl>, onDone: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TileControlBar(controls: List<TileControl>, onDone: () -> Unit, modifier: Modifier = Modifier, stacked: Boolean = false) {
     LaunchedEffect(controls.size) {
         delay(HIDE_AFTER_MILLIS)
         onDone()
     }
-    Row(
-        modifier.background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(5.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val surface = modifier.background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(5.dp)
+    if (stacked) {
+        Column(surface, verticalArrangement = Arrangement.spacedBy(6.dp)) { ControlButtons(controls, onDone) }
+    } else {
+        Row(surface, horizontalArrangement = Arrangement.spacedBy(CONTROL_GAP), verticalAlignment = Alignment.CenterVertically) {
+            ControlButtons(controls, onDone)
+        }
+    }
+}
+
+/** The width the controls take side by side; a narrower tile stacks them. */
+internal fun controlRowWidth(count: Int): Dp = CONTROL_SIZE * count + CONTROL_GAP * (count - 1).coerceAtLeast(0) + 10.dp
+
+@Composable
+private fun ControlButtons(controls: List<TileControl>, onDone: () -> Unit) {
         controls.forEach { control ->
             val label = stringResource(control.action.label)
             Box(
-                Modifier.size(24.dp).background(control.action.colour, CircleShape)
+                Modifier.size(CONTROL_SIZE).background(control.action.colour, CircleShape)
                     .pressable({
                         control.onClick()
                         onDone()
@@ -59,7 +73,6 @@ internal fun TileControlBar(controls: List<TileControl>, onDone: () -> Unit, mod
                 Icon(control.action.icon, contentDescription = null, tint = Color.Black.copy(alpha = 0.6f), modifier = Modifier.size(13.dp))
             }
         }
-    }
 }
 
 private val TileAction.colour: Color get() = when (this) {

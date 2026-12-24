@@ -4,4 +4,7 @@
     <string name="clipboard_foreign_text">Текст из другого приложения.</string>
     <string name="clipboard_text_too_long">Текст слишком длинный для отправки (%1$s, лимит %2$s)</string>
     <string name="clipboard_checking">Проверка…</string>
+    <string name="sources_mosaic_desktop_note">Выбор рабочего стола переключает экран этого компьютера на него. Экран входит в раскладку один раз, поэтому выбор другого его рабочего стола перемещает эту плитку, а не добавляет новую.</string>
+    <string name="sources_display">Дисплей</string>
+    <string name="sources_add_virtual_display">Добавить виртуальный дисплей</string>
 </resources>

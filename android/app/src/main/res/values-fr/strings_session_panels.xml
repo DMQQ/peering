@@ -4,4 +4,7 @@
     <string name="clipboard_foreign_text">Texte d\'une autre app.</string>
     <string name="clipboard_text_too_long">Texte trop long pour être envoyé (%1$s, limite %2$s)</string>
     <string name="clipboard_checking">Vérification…</string>
+    <string name="sources_mosaic_desktop_note">Choisir un bureau fait basculer l\'écran de cet ordinateur dessus. Un écran n\'apparaît qu\'une fois dans la disposition, donc choisir un autre de ses bureaux déplace cette vignette au lieu d\'en ajouter une.</string>
+    <string name="sources_display">Écran</string>
+    <string name="sources_add_virtual_display">Ajouter un écran virtuel</string>
 </resources>

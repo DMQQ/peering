@@ -2,7 +2,6 @@
 <resources>
     <string name="sources_section_virtual">Virtual displays</string>
     <string name="sources_add_display">Add a display</string>
-    <string name="sources_virtual_empty">No virtual displays. Add one to give your phone a screen of its own on the computer, the shape of this phone.</string>
     <string name="sources_desktop">Desktop %d</string>
     <string name="sources_desktop_here">Desktop %d · here</string>
     <string name="sources_action_close">Close window</string>
