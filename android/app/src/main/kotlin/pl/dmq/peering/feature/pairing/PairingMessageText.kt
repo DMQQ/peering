@@ -11,6 +11,7 @@ internal fun PairingMessage.text(): String = when (this) {
     PairingMessage.ProtocolMismatch -> stringResource(R.string.pairing_failed_protocol)
     PairingMessage.HostIdMismatch -> stringResource(R.string.pairing_failed_host_id)
     PairingMessage.PinMismatch -> stringResource(R.string.pairing_failed_pin)
+    PairingMessage.AnotherPhone -> stringResource(R.string.session_failed_another_phone)
     PairingMessage.NoPinOnFile -> stringResource(R.string.pairing_failed_no_pin)
     PairingMessage.CommitmentMismatch -> stringResource(R.string.pairing_failed_commitment)
     is PairingMessage.Refused -> hostReason

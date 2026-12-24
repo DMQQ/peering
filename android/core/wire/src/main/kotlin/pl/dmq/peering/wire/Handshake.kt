@@ -12,6 +12,8 @@ data class ClientHello(
     val protocolVersion: Int,
     val wantsPairing: Boolean,
     val lostPairing: Boolean? = null,
+    /** Set when the person chose to displace the phone using this computer. Honoured only for a phone whose key it has pinned. */
+    val takesOver: Boolean? = null,
     val resumeSource: JsonElement? = null,
     val clientPlatform: String? = null,
     /** Codec names this phone decodes, best first. Absent means the phone decodes both. */
@@ -143,6 +145,9 @@ data class ErrorPayload(val code: String, val message: String) {
     companion object {
         /** The user pressed Stop on the host. The client must not reconnect. */
         const val HOST_STOPPED_CODE = "hostStopped"
+
+        /** Another phone is using this computer; the newcomer may offer to take over. */
+        const val ANOTHER_DEVICE_CODE = "anotherDevice"
     }
 }
 

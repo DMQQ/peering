@@ -19,4 +19,5 @@
     <string name="link_open_message">Un lien extérieur à Peering veut se connecter à l’un de vos ordinateurs. Continuez seulement si vous l’avez ouvert vous-même.</string>
     <string name="link_pair_message">Un lien extérieur à Peering veut jumeler un ordinateur. Continuez seulement si vous l’avez ouvert vous-même.</string>
     <string name="link_open_confirm">Continuer</string>
+    <string name="session_failed_another_phone">Un autre téléphone utilise cet ordinateur. Attendez qu\'il ait fini, ou prenez la main s\'il est à vous.</string>
 </resources>

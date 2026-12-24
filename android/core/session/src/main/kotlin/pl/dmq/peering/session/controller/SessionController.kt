@@ -81,9 +81,10 @@ class SessionController(
     /** Whether the host runs scheduled agent routines: a Mac does, a Windows host does not. */
     val routinesOffered: Boolean get() = link?.hello?.let(HostCapability.MacControls::declaredBy) == true
 
-    /** Starts the session. Does nothing while one is already running. */
-    fun connect() {
+    /** Starts the session. Does nothing while one is already running. [takingOver] asks a paired computer to drop the phone using it. */
+    fun connect(takingOver: Boolean = false) {
         if (job?.isActive == true) return
+        runner.takesOverNextDial = takingOver
         runner.forgetReadiness()
         reconnect = ReconnectSupervisor(ports.clock)
         recorder.restartTiming()

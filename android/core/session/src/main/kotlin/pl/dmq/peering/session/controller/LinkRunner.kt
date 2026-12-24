@@ -46,6 +46,10 @@ internal class LinkRunner(
     var everReady = false
         private set
 
+    /** Set by the person for the next dial alone. */
+    var takesOverNextDial = false
+
+    private var takesOver = false
     private var activeHandshake: SessionHandshake? = null
     private var currentEnd: CompletableDeferred<LinkEnd>? = null
     private var dialling: Deferred<OpenedRoute>? = null
@@ -78,6 +82,8 @@ internal class LinkRunner(
 
     /** One attempt at a control connection, from opening the route until the link ends. */
     suspend fun run(): LinkOutcome = coroutineScope {
+        takesOver = takesOverNextDial
+        takesOverNextDial = false
         val route = try {
             dial()
         } catch (failure: CancellationException) {
@@ -182,6 +188,7 @@ internal class LinkRunner(
             readsWallpaper = ports.readsWallpaper,
             // The QUIC library's frame decoder (windows/crates/peering-wire) has no kind 0x2F and closes on it.
             readsHostSettings = !route.quic,
+            takesOver = takesOver,
         )
         val shaking = SessionHandshake(
             config = config,

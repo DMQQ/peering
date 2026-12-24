@@ -4,6 +4,8 @@ package pl.dmq.peering.feature.pairing
 sealed interface PairingMessage {
     data object UnexpectedFrame : PairingMessage
 
+    data object AnotherPhone : PairingMessage
+
     data object Malformed : PairingMessage
 
     data object ProtocolMismatch : PairingMessage

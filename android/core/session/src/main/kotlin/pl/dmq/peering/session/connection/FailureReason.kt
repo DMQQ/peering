@@ -26,6 +26,9 @@ sealed interface FailureReason {
 
     data object PairingNotSaved : FailureReason
 
+    /** Another phone is using the computer. Taking over displaces it. */
+    data object AnotherDevice : FailureReason
+
     /** The Mac could not be reached on the network, or did not answer in time. */
     data object Unreachable : FailureReason
 }

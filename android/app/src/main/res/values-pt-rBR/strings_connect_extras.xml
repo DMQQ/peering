@@ -20,4 +20,5 @@
     <string name="link_open_message">Um link de fora do Peering quer se conectar a um dos seus computadores. Continue só se você mesmo o abriu.</string>
     <string name="link_pair_message">Um link de fora do Peering quer parear um computador. Continue só se você mesmo o abriu.</string>
     <string name="link_open_confirm">Continuar</string>
+    <string name="session_failed_another_phone">Outro celular está usando este computador. Espere ele terminar ou assuma o controle se for seu.</string>
 </resources>

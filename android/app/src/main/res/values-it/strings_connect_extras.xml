@@ -19,4 +19,5 @@
     <string name="link_open_message">Un link esterno a Peering vuole collegarsi a uno dei tuoi computer. Continua solo se l’hai aperto tu.</string>
     <string name="link_pair_message">Un link esterno a Peering vuole abbinare un computer. Continua solo se l’hai aperto tu.</string>
     <string name="link_open_confirm">Continua</string>
+    <string name="session_failed_another_phone">Un altro telefono sta usando questo computer. Aspetta che finisca, oppure subentra se è tuo.</string>
 </resources>

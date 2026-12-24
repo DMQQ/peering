@@ -19,4 +19,5 @@
     <string name="link_open_message">Ein Link außerhalb von Peering möchte eine Verbindung zu einem deiner Computer herstellen. Fahre nur fort, wenn du ihn selbst geöffnet hast.</string>
     <string name="link_pair_message">Ein Link außerhalb von Peering möchte einen Computer koppeln. Fahre nur fort, wenn du ihn selbst geöffnet hast.</string>
     <string name="link_open_confirm">Fortfahren</string>
+    <string name="session_failed_another_phone">Ein anderes Smartphone benutzt diesen Computer. Warte, bis es fertig ist, oder übernimm, falls es deins ist.</string>
 </resources>

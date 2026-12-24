@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import pl.dmq.peering.session.testing.FakePinStore
 import pl.dmq.peering.session.testing.FixedRandom
+import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 
 class PairingRefusalTest {
@@ -48,5 +49,14 @@ class PairingRefusalTest {
         val actions = machine.onFrame(HostFrames.pairResult(accepted = true))
 
         assertEquals(listOf(ClientAction.Failed(FailureReason.UnexpectedFrame(MessageKind.PairResult, "pairCommit"))), actions)
+    }
+
+    @Test
+    fun aComputerBusyWithAnotherPhoneIsNamedAsSuch() {
+        val machine = machine()
+        machine.start()
+        val refusal = Frame(MessageKind.Error, """{"code":"anotherDevice","message":"Another device is using this Mac."}""".toByteArray())
+
+        assertEquals(listOf(ClientAction.Failed(FailureReason.AnotherDevice)), machine.onFrame(refusal))
     }
 }

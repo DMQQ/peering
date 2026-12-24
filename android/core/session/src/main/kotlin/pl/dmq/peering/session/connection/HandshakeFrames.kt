@@ -22,6 +22,7 @@ internal object HandshakeFrames {
             protocolVersion = PROTOCOL_VERSION,
             wantsPairing = !knowsHost,
             lostPairing = if (config.dialledHostId != null && !knowsHost) true else null,
+            takesOver = true.takeIf { knowsHost && config.takesOver },
             resumeSource = config.resumeSource.takeIf { knowsHost },
             clientPlatform = config.clientPlatform,
             videoCodecs = config.videoCodecs,

@@ -3,6 +3,7 @@ package pl.dmq.peering.session.connection
 import java.security.MessageDigest
 import pl.dmq.peering.session.ports.PinStore
 import pl.dmq.peering.session.ports.Random
+import pl.dmq.peering.wire.ErrorPayload
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.PROTOCOL_VERSION
@@ -105,6 +106,7 @@ class ClientStateMachine(
         HandshakeFrames.json(MessageKind.PairConfirm, PairConfirm.serializer(), PairConfirm(false))
 
     private fun onServerHello(frame: Frame): List<ClientAction> {
+        if (isAnotherDeviceRefusal(frame)) return fail(FailureReason.AnotherDevice)
         if (frame.kind != MessageKind.ServerHello) return fail(FailureReason.UnexpectedFrame(frame.kind, "serverHello"))
         val hello = HandshakeFrames.decode(frame, ServerHello.serializer())
             ?: return fail(FailureReason.MalformedMessage(frame.kind))
@@ -126,6 +128,10 @@ class ClientStateMachine(
         }
         return if (hello.alreadyPaired) becomeReady(hello) else beginPairing()
     }
+
+    private fun isAnotherDeviceRefusal(frame: Frame): Boolean =
+        frame.kind == MessageKind.Error &&
+            HandshakeFrames.decode(frame, ErrorPayload.serializer())?.code == ErrorPayload.ANOTHER_DEVICE_CODE
 
     private fun beginPairing(): List<ClientAction> {
         val ephemeral = random.bytes(EPHEMERAL_SIZE).also { it[0] = UNCOMPRESSED_POINT }

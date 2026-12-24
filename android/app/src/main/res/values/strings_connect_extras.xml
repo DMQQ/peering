@@ -19,4 +19,5 @@
     <string name="link_open_message">A link from outside Peering asked to connect to one of your computers. Continue only if you opened it yourself.</string>
     <string name="link_pair_message">A link from outside Peering asked to pair with a computer. Continue only if you opened it yourself.</string>
     <string name="link_open_confirm">Continue</string>
+    <string name="session_failed_another_phone">Another phone is using this computer. Wait for it to finish, or take over if it is yours.</string>
 </resources>

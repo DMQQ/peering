@@ -18,4 +18,5 @@
     <string name="link_open_message">来自 Peering 之外的链接请求连接到你的一台电脑。仅当是你自己打开的时才继续。</string>
     <string name="link_pair_message">来自 Peering 之外的链接请求与一台电脑配对。仅当是你自己打开的时才继续。</string>
     <string name="link_open_confirm">继续</string>
+    <string name="session_failed_another_phone">另一部手机正在使用这台电脑。请等它用完，或者如果那是你的手机，就接管。</string>
 </resources>
