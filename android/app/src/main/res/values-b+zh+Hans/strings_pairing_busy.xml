@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="pairing_entry_busy">请先断开与当前电脑的连接，再配对这台电脑。</string>
-</resources>

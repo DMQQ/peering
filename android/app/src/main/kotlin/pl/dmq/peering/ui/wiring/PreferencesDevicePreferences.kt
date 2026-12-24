@@ -33,10 +33,6 @@ internal class PreferencesDevicePreferences(
             .putBoolean(OPENS_KEYBOARD, next.opensKeyboardForTextFields)
             .putBoolean(ZOOMS_TO_TEXT_FIELDS, next.zoomsToTextFields)
             .putBoolean(ASKS_HOW_TO_USE, next.asksHowToUse)
-            .putFloat(POINTER_SPEED, next.pointerSpeed.toFloat())
-            .putBoolean(SUGGESTS_ACTIONS, next.suggestsActions)
-            .putBoolean(SHOWS_PING, next.showsPing)
-            .putBoolean(SHOWS_VIDEO_STATS, next.showsVideoStats)
             .putBoolean(DECISIONS_ONLY, next.notifiesDecisionsOnly)
             .commit()
         if (saved) state.value = next
@@ -56,10 +52,6 @@ internal class PreferencesDevicePreferences(
         opensKeyboardForTextFields = preferences.getBoolean(OPENS_KEYBOARD, true),
         zoomsToTextFields = preferences.getBoolean(ZOOMS_TO_TEXT_FIELDS, true),
         asksHowToUse = preferences.getBoolean(ASKS_HOW_TO_USE, false),
-        pointerSpeed = preferences.getFloat(POINTER_SPEED, 1f).toDouble(),
-        suggestsActions = preferences.getBoolean(SUGGESTS_ACTIONS, true),
-        showsPing = preferences.getBoolean(SHOWS_PING, false),
-        showsVideoStats = preferences.getBoolean(SHOWS_VIDEO_STATS, false),
         notifiesDecisionsOnly = preferences.getBoolean(DECISIONS_ONLY, false),
     )
 
@@ -68,10 +60,6 @@ internal class PreferencesDevicePreferences(
 
     private companion object {
         const val ASKS_HOW_TO_USE = "asks_how_to_use"
-        const val POINTER_SPEED = "pointer_speed"
-        const val SUGGESTS_ACTIONS = "suggests_actions"
-        const val SHOWS_PING = "shows_ping"
-        const val SHOWS_VIDEO_STATS = "shows_video_stats"
         const val DECISIONS_ONLY = "agent_decisions_only"
         const val NAME = "device_name"
         const val INTERACTION = "interaction"

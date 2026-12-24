@@ -1,11 +1,8 @@
 package pl.dmq.peering.feature.settings
 
-import java.text.NumberFormat
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PanTool
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
@@ -25,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import pl.dmq.peering.R
-import pl.dmq.peering.ui.kit.ControlPicker
 import pl.dmq.peering.ui.kit.ControlRow
 import pl.dmq.peering.ui.kit.ControlToggle
 import pl.dmq.peering.ui.kit.ControlsCard
@@ -68,15 +64,6 @@ internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresente
             presenter::setAsksHowToUse,
         )
         ControlsDivider()
-        ControlPicker(
-            title = stringResource(R.string.settings_pointer_speed),
-            icon = Icons.Outlined.Speed,
-            selected = prefs.pointerSpeed,
-            options = POINTER_SPEEDS,
-            optionTitle = { speedText(it) },
-            onSelect = presenter::setPointerSpeed,
-        )
-        ControlsDivider()
         ControlToggle(
             stringResource(R.string.panel_open_for_text_fields),
             SessionIcons.keyboard,
@@ -91,18 +78,12 @@ internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresente
             presenter::setZoomsToTextFields,
         )
         ControlsDivider()
-        ControlToggle(stringResource(R.string.settings_suggested_actions), AppIcons.sparkles, prefs.suggestsActions, presenter::setSuggestsActions)
-        ControlsDivider()
         ControlToggle(
             stringResource(R.string.settings_close_panels),
             SessionIcons.apps,
             prefs.hidesPanelAfterSelect,
             presenter::setHidesPanelAfterSelect,
         )
-        ControlsDivider()
-        ControlToggle(stringResource(R.string.settings_show_ping), AppIcons.timer, prefs.showsPing, presenter::setShowsPing)
-        ControlsDivider()
-        ControlToggle(stringResource(R.string.settings_video_stats), Icons.Outlined.MonitorHeart, prefs.showsVideoStats, presenter::setShowsVideoStats)
     }
 }
 
@@ -150,7 +131,3 @@ internal fun RemoteAccessCard(state: SettingsUiState, privacy: PrivacyMode?, onA
         }
     }
 }
-
-private val POINTER_SPEEDS = listOf(1.0, 1.5, 2.0, 2.5, 3.0)
-
-private fun speedText(speed: Double): String = NumberFormat.getNumberInstance().format(speed) + "\u00D7"

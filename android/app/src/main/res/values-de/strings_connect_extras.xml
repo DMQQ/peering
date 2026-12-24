@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">Computer per LAN aufwecken</string>
-    <string name="connect_wake_refusal_no_address">Noch keine Hardware-Adresse gespeichert. Verbinde dich zuerst einmal.</string>
-    <string name="connect_wake_refusal_awake">Dieser Computer ist bereits wach.</string>
     <string name="connect_wake_no_address">Für diesen Computer ist keine Hardware-Adresse gespeichert, daher gibt es kein Ziel für ein Wecksignal.</string>
     <string name="connect_wake_unreadable">Die gespeicherte Hardware-Adresse dieses Computers konnte nicht gelesen werden, daher wurde kein Wecksignal gesendet.</string>
     <plurals name="connect_wake_sent">

@@ -24,11 +24,6 @@ data class DevicePrefs(
     val zoomsToTextFields: Boolean = true,
     /** Asks how to use a Mac every time a session is ready, instead of opening the way it was last used. */
     val asksHowToUse: Boolean = false,
-    /** How far the cursor goes for one drag of the pointer. */
-    val pointerSpeed: Double = 1.0,
-    val suggestsActions: Boolean = true,
-    val showsPing: Boolean = false,
-    val showsVideoStats: Boolean = false,
     /** Agent chats alert for an approval or a question, not for a finished turn. */
     val notifiesDecisionsOnly: Boolean = false,
 )

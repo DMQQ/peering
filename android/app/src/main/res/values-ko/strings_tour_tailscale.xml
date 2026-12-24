@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="tour_tailscale_title">내 네트워크를 쓰고 싶다면 Tailscale</string>
-    <string name="tour_tailscale_body">Peering은 이미 릴레이를 통해 어디서든 컴퓨터에 연결됩니다. 릴레이를 쓰고 싶지 않다면 컴퓨터와 휴대폰에 Tailscale을 설치하고 본인 계정으로 로그인하세요. 무료이며 릴레이 시간을 쓰지 않습니다.</string>
-    <string name="tour_tailscale_phone">내 휴대폰</string>
-    <string name="tour_tailscale_computer">내 컴퓨터</string>
-    <string name="tour_tailscale_signed_in">Tailscale에 로그인됨</string>
-    <string name="tour_tailscale_free">무료, 본인 계정으로</string>
-</resources>

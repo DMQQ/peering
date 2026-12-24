@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="tour_tailscale_title">¿Prefieres tu propia red? Usa Tailscale.</string>
-    <string name="tour_tailscale_body">Peering ya llega a tu ordenador desde cualquier lugar a través de su relé. Si prefieres no usarlo, instala Tailscale en tu ordenador y en tu teléfono e inicia sesión con tu propia cuenta. Es gratis y no gasta tiempo de relé.</string>
-    <string name="tour_tailscale_phone">Tu teléfono</string>
-    <string name="tour_tailscale_computer">Tu ordenador</string>
-    <string name="tour_tailscale_signed_in">Sesión iniciada en Tailscale</string>
-    <string name="tour_tailscale_free">Gratis, con tu propia cuenta</string>
-</resources>

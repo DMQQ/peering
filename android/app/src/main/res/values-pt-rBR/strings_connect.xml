@@ -174,15 +174,10 @@
     <string name="pair_sheet_placeholder">Cole ou digite o ID do dispositivo</string>
     <string name="pair_sheet_paste">Colar</string>
     <string name="pair_sheet_scan">Escanear código</string>
-    <string name="pair_sheet_scan_title">Escaneie o código do Mac</string>
     <string name="pair_sheet_remote_off">O acesso remoto está desativado em Ajustes. Ative para alcançar um Mac de outra rede.</string>
     <string name="pair_sheet_busy">Desconecte-se primeiro do seu Mac atual e depois emparelhe este.</string>
     <string name="add_mac_cancel">Cancelar</string>
     <string name="failure_pairings_title">Não foi possível ler seus Macs pareados</string>
-    <string name="settings_pointer_speed">Velocidade do ponteiro</string>
-    <string name="settings_suggested_actions">Ações sugeridas</string>
-    <string name="settings_show_ping">Mostrar ping</string>
-    <string name="settings_video_stats">Mostrar estatísticas de vídeo</string>
     <string name="settings_privacy_mode">Modo Privacidade</string>
     <string name="settings_decisions_only">Notificar só para decisões</string>
     <string name="settings_remote_footer_connected">O relay conecta entre redes. O Modo Privacidade escurece as telas do Mac sem interromper a transmissão.</string>

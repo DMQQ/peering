@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">Разбудить компьютер по LAN</string>
-    <string name="connect_wake_refusal_no_address">Аппаратного адреса пока нет. Сначала подключитесь один раз.</string>
-    <string name="connect_wake_refusal_awake">Этот компьютер уже не спит.</string>
     <string name="connect_wake_no_address">Для этого компьютера нет сохранённого аппаратного адреса, поэтому отправлять пакет пробуждения некуда.</string>
     <string name="connect_wake_unreadable">Не удалось прочитать сохранённый аппаратный адрес этого компьютера, поэтому пакет пробуждения не отправлен.</string>
     <plurals name="connect_wake_sent">

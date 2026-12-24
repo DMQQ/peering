@@ -174,15 +174,10 @@
     <string name="pair_sheet_placeholder">Вставьте или введите ID устройства</string>
     <string name="pair_sheet_paste">Вставить</string>
     <string name="pair_sheet_scan">Сканировать код</string>
-    <string name="pair_sheet_scan_title">Отсканируйте код Mac</string>
     <string name="pair_sheet_remote_off">Удалённый доступ отключён в Настройках. Включите его, чтобы подключаться к Mac из другой сети.</string>
     <string name="pair_sheet_busy">Сначала отключитесь от текущего Mac, затем создайте пару с этим.</string>
     <string name="add_mac_cancel">Отмена</string>
     <string name="failure_pairings_title">Не удалось прочитать список связанных Mac</string>
-    <string name="settings_pointer_speed">Скорость указателя</string>
-    <string name="settings_suggested_actions">Рекомендуемые действия</string>
-    <string name="settings_show_ping">Показывать пинг</string>
-    <string name="settings_video_stats">Показывать статистику видео</string>
     <string name="settings_privacy_mode">Режим конфиденциальности</string>
     <string name="settings_decisions_only">Уведомлять только о решениях</string>
     <string name="settings_remote_footer_connected">Релей соединяет между сетями. Режим конфиденциальности затемняет дисплеи Mac, не останавливая поток.</string>

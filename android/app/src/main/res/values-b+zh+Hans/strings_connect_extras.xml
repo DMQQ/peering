@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">通过局域网唤醒电脑</string>
-    <string name="connect_wake_refusal_no_address">尚无硬件地址记录。请先连接一次。</string>
-    <string name="connect_wake_refusal_awake">该电脑已处于唤醒状态。</string>
     <string name="connect_wake_no_address">没有该电脑的硬件地址记录，因此无处发送唤醒包。</string>
     <string name="connect_wake_unreadable">无法读取该电脑已存储的硬件地址，因此未发送唤醒包。</string>
     <plurals name="connect_wake_sent">

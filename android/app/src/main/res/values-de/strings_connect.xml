@@ -174,15 +174,10 @@
     <string name="pair_sheet_placeholder">Geräte-ID einfügen oder eingeben</string>
     <string name="pair_sheet_paste">Einfügen</string>
     <string name="pair_sheet_scan">Code scannen</string>
-    <string name="pair_sheet_scan_title">Code des Macs scannen</string>
     <string name="pair_sheet_remote_off">Der Fernzugriff ist in den Einstellungen ausgeschaltet. Schalte ihn ein, um einen Mac aus einem anderen Netzwerk zu erreichen.</string>
     <string name="pair_sheet_busy">Trenne zuerst die Verbindung zu deinem aktuellen Mac und kopple dann diesen.</string>
     <string name="add_mac_cancel">Abbrechen</string>
     <string name="failure_pairings_title">Deine gekoppelten Macs konnten nicht gelesen werden</string>
-    <string name="settings_pointer_speed">Zeigergeschwindigkeit</string>
-    <string name="settings_suggested_actions">Vorgeschlagene Aktionen</string>
-    <string name="settings_show_ping">Ping anzeigen</string>
-    <string name="settings_video_stats">Videostatistik anzeigen</string>
     <string name="settings_privacy_mode">Privatmodus</string>
     <string name="settings_decisions_only">Nur bei Entscheidungen benachrichtigen</string>
     <string name="settings_remote_footer_connected">Das Relay verbindet über Netzwerke hinweg. Der Privatmodus dunkelt die Displays des Macs ab, ohne den Stream zu stoppen.</string>

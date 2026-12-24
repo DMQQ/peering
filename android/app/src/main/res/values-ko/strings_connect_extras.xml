@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="connect_wake">LAN에서 컴퓨터 깨우기</string>
-    <string name="connect_wake_refusal_no_address">저장된 하드웨어 주소가 아직 없습니다. 먼저 한 번 연결하세요.</string>
-    <string name="connect_wake_refusal_awake">해당 컴퓨터는 이미 켜져 있습니다.</string>
     <string name="connect_wake_no_address">해당 컴퓨터의 저장된 하드웨어 주소가 없어 깨우기 패킷을 보낼 곳이 없습니다.</string>
     <string name="connect_wake_unreadable">해당 컴퓨터에 저장된 하드웨어 주소를 읽을 수 없어 깨우기 패킷을 보내지 않았습니다.</string>
     <plurals name="connect_wake_sent">

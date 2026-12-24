@@ -11,7 +11,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 
 /** Where the controls a tour points at are, read from the views themselves. One that is gone or scrolled away has no entry. */
-class TourAnchors {
+class ConnectTourAnchors {
     val bounds = mutableStateMapOf<Any, Rect>()
 
     fun report(key: Any, rect: Rect) {
@@ -20,9 +20,9 @@ class TourAnchors {
 }
 
 @Composable
-fun rememberTourAnchors(): TourAnchors = remember { TourAnchors() }
+fun rememberConnectTourAnchors(): ConnectTourAnchors = remember { ConnectTourAnchors() }
 
-fun Modifier.tourAnchor(anchors: TourAnchors, key: Any): Modifier = composed {
+fun Modifier.connectTourAnchor(anchors: ConnectTourAnchors, key: Any): Modifier = composed {
     DisposableEffect(anchors, key) { onDispose { anchors.bounds.remove(key) } }
     onGloballyPositioned { anchors.report(key, it.boundsInRoot()) }
 }

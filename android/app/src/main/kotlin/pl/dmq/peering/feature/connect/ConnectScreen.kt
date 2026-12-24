@@ -3,8 +3,8 @@ package pl.dmq.peering.feature.connect
 import androidx.compose.foundation.layout.Box
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.TourLayer
-import pl.dmq.peering.ui.kit.rememberTourAnchors
-import pl.dmq.peering.ui.kit.tourAnchor
+import pl.dmq.peering.ui.kit.rememberConnectTourAnchors
+import pl.dmq.peering.ui.kit.connectTourAnchor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +41,7 @@ internal fun ConnectScreen(
     bottomClearance: Dp = 36.dp,
 ) {
     var renamingId by rememberSaveable { mutableStateOf<String?>(null) }
-    val anchors = rememberTourAnchors()
+    val anchors = rememberConnectTourAnchors()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -54,9 +54,9 @@ internal fun ConnectScreen(
         ConnectHeader(home.onAddMac)
         Notices(state, actions, home)
         if (state.loaded && state.listing.paired.isEmpty()) {
-            Box(Modifier.tourAnchor(anchors, ConnectTourTarget.FirstPairing)) { FirstConnectionCard() }
+            Box(Modifier.connectTourAnchor(anchors, ConnectTourTarget.FirstPairing)) { FirstConnectionCard() }
         }
-        Box(Modifier.tourAnchor(anchors, ConnectTourTarget.Macs)) {
+        Box(Modifier.connectTourAnchor(anchors, ConnectTourTarget.Macs)) {
             MacListSection(state, actions, home, onRename = { renamingId = it.id })
         }
         ProtectionCard(protection)

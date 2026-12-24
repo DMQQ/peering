@@ -174,15 +174,10 @@
     <string name="pair_sheet_placeholder">Collez ou saisissez l’identifiant de l’appareil</string>
     <string name="pair_sheet_paste">Coller</string>
     <string name="pair_sheet_scan">Scanner le code</string>
-    <string name="pair_sheet_scan_title">Scannez le code du Mac</string>
     <string name="pair_sheet_remote_off">L\'accès à distance est désactivé dans Réglages. Activez-le pour joindre un Mac depuis un autre réseau.</string>
     <string name="pair_sheet_busy">Déconnectez-vous d’abord de votre Mac actuel, puis jumelez celui-ci.</string>
     <string name="add_mac_cancel">Annuler</string>
     <string name="failure_pairings_title">Vos Mac associés n\'ont pas pu être lus</string>
-    <string name="settings_pointer_speed">Vitesse du pointeur</string>
-    <string name="settings_suggested_actions">Actions suggérées</string>
-    <string name="settings_show_ping">Afficher le ping</string>
-    <string name="settings_video_stats">Afficher les stats vidéo</string>
     <string name="settings_privacy_mode">Mode confidentiel</string>
     <string name="settings_decisions_only">Me notifier uniquement pour les décisions</string>
     <string name="settings_remote_footer_connected">Le relais connecte entre réseaux. Le mode confidentiel atténue les écrans du Mac sans arrêter le flux.</string>

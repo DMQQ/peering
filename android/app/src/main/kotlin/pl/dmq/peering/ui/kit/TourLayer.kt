@@ -33,7 +33,7 @@ private const val SETTLE_MS = 600L
  * called only when it was read to the end or skipped, so one abandoned by the screen changing is still owed.
  */
 @Composable
-fun TourLayer(steps: List<Pair<Any, TourStepText>>, anchors: TourAnchors, onSeen: () -> Unit, modifier: Modifier = Modifier) {
+fun TourLayer(steps: List<Pair<Any, TourStepText>>, anchors: ConnectTourAnchors, onSeen: () -> Unit, modifier: Modifier = Modifier) {
     var run by remember { mutableStateOf<TourRun<Any>?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     val appearing = anchors.bounds.keys.toSet()
