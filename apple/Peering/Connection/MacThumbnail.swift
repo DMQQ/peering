@@ -35,7 +35,7 @@ struct MacThumbnail: View {
                 .background(MacStageMetrics.lid, in: lid(corner: corner))
                 // The rim is a second, lighter lid showing around the first.
                 .padding(rim)
-                .background(.white.opacity(0.22), in: lid(corner: corner + rim))
+                .background(PhoneStageMetrics.rim, in: lid(corner: corner + rim))
             base(width: (lidWidth + rim * 2) * MacStageMetrics.baseOverhang, height: max(2, lidWidth * MacStageMetrics.baseHeight))
         }
         .padding(4)
@@ -71,11 +71,14 @@ struct MacThumbnail: View {
     private func base(width: CGFloat, height: CGFloat) -> some View {
         let radius = height * MacStageMetrics.baseCorner
         return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)
-            .fill(LinearGradient(colors: [MacStageMetrics.baseTop.mix(with: .white, by: 0.35), MacStageMetrics.baseBottom], startPoint: .top, endPoint: .bottom))
+            .fill(LinearGradient(colors: [MacStageMetrics.baseTop, MacStageMetrics.baseBottom], startPoint: .top, endPoint: .bottom))
             .frame(width: width, height: height)
             .overlay(alignment: .top) {
+                Rectangle().fill(MacStageMetrics.hinge).frame(height: 1)
+            }
+            .overlay(alignment: .top) {
                 UnevenRoundedRectangle(bottomLeadingRadius: height, bottomTrailingRadius: height, style: .continuous)
-                    .fill(.black.opacity(0.55))
+                    .fill(MacStageMetrics.scoop)
                     .frame(width: width * MacStageMetrics.scoopWidth, height: height * MacStageMetrics.scoopHeight)
             }
     }
