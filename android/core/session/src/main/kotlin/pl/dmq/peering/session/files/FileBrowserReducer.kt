@@ -9,6 +9,8 @@ internal object FileBrowserReducer {
         // The Mac echoes the id in uppercase, as Swift writes a UUID, so the match ignores case.
         if (sessionOf(event)?.equals(browserID, ignoreCase = true) != true) return FileBrowserStep(state)
         return when (event) {
+            is TerminalEvent.FileMatches ->
+                FileBrowserStep(if (state.search?.query == event.query) state.copy(search = FileSearch(event.query, event.matches)) else state)
             is TerminalEvent.Directory -> directory(state, event.path, event.entries, event.truncated)
             is TerminalEvent.BrowseFailure -> browseFailure(state, event.path, event.message)
             is TerminalEvent.FileContents -> fileContents(state, event)
@@ -24,6 +26,7 @@ internal object FileBrowserReducer {
     }
 
     private fun sessionOf(event: TerminalEvent): String? = when (event) {
+        is TerminalEvent.FileMatches -> event.sessionID
         is TerminalEvent.Directory -> event.sessionID
         is TerminalEvent.BrowseFailure -> event.sessionID
         is TerminalEvent.FileContents -> event.sessionID

@@ -119,6 +119,10 @@ sealed class TerminalEvent {
     @Serializable
     data class Failed(val sessionID: String? = null, val message: String) : TerminalEvent()
 
+    /** The answer to [TerminalRequest.SearchFiles]; [query] says which keystroke it answers. */
+    @Serializable
+    data class FileMatches(val sessionID: String, val query: String, val matches: List<RemoteFileMatch>) : TerminalEvent()
+
     fun toJson(): String = WireJson.encodeToString(TerminalEventSerializer, this)
 
     companion object {
@@ -148,6 +152,7 @@ internal object TerminalEventSerializer : SwiftCaseSerializer<TerminalEvent>() {
         unionCase<TerminalEvent, TerminalEvent.FileOperationDone>("fileOperationDone"),
         unionCase<TerminalEvent, TerminalEvent.FileOperationFailure>("fileOperationFailure"),
         unionCase<TerminalEvent, TerminalEvent.Failed>("failed"),
+        unionCase<TerminalEvent, TerminalEvent.FileMatches>("fileMatches"),
     )
 
     override fun encodeCase(value: TerminalEvent): JsonObject = encodeUnion(cases, value)

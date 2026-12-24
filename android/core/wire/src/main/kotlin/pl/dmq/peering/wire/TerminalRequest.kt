@@ -80,6 +80,10 @@ sealed class TerminalRequest {
         val tokenBytes: ByteArray get() = token.fromBase64()
     }
 
+    /** Sent only to a host that set [ServerHello.searchesFiles]: an older one cannot decode it. [sessionID] is the browser's. */
+    @Serializable
+    data class SearchFiles(val sessionID: String, val query: String) : TerminalRequest()
+
     fun toJson(): String = WireJson.encodeToString(TerminalRequestSerializer, this)
 
     companion object {
@@ -106,6 +110,7 @@ internal object TerminalRequestSerializer : SwiftCaseSerializer<TerminalRequest>
         unionCase<TerminalRequest, TerminalRequest.WriteChunk>("writeChunk"),
         unionCase<TerminalRequest, TerminalRequest.ChangeFile>("changeFile"),
         unionCase<TerminalRequest, TerminalRequest.RegisterPushToken>("registerPushToken"),
+        unionCase<TerminalRequest, TerminalRequest.SearchFiles>("searchFiles"),
     )
 
     override fun encodeCase(value: TerminalRequest): JsonObject = encodeUnion(cases, value)

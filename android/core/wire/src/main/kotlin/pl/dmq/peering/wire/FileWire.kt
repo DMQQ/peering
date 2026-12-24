@@ -36,6 +36,10 @@ data class RemoteDirectoryEntry(
     }
 }
 
+/** A file or folder found by name. */
+@Serializable
+data class RemoteFileMatch(val path: String, val isDirectory: Boolean)
+
 /** What a created entry is. Narrower than [RemoteFileKind], which says how a file is drawn. */
 @Serializable
 enum class RemoteEntryKind {

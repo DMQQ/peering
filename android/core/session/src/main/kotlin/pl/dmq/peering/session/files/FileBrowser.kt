@@ -40,6 +40,13 @@ class FileBrowser(
         list(initialPath)
     }
 
+    /** The scope is opened again each time: the Mac drops a phone's oldest scope when it redials often. */
+    fun search(query: String) {
+        mutableState.update { it.copy(search = FileSearch(query)) }
+        send(TerminalRequest.StartBrowser(browserID))
+        send(TerminalRequest.SearchFiles(browserID, query))
+    }
+
     fun list(path: String?) = commit(FileBrowserIntents.list(browserID, mutableState.value, path))
 
     fun openEntry(entry: RemoteDirectoryEntry) =
