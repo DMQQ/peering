@@ -17,12 +17,6 @@ struct SearchOpeningTests {
         #expect(opening.isOver(shownSourceID: nil, isLaunchPending: false, elapsed: 3))
     }
 
-    @Test("an app raised on a shown display has nothing to wait for, so the note goes by itself")
-    func raised() {
-        #expect(!SearchOpening.raised.isOver(shownSourceID: "display:1", isLaunchPending: false, elapsed: 1))
-        #expect(SearchOpening.raised.isOver(shownSourceID: "display:1", isLaunchPending: false, elapsed: 1.3))
-    }
-
     @Test("the note neither flashes by nor stays forever")
     func bounds() {
         let opening = SearchOpening.source("window:2")

@@ -92,7 +92,7 @@ struct TabChip<Mark: View, Name: View>: View {
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(.secondary)
                             .frame(width: 22, height: 32)
-                            .contentShape(Rectangle())
+                            .fingerTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(closeLabel)
@@ -113,6 +113,9 @@ struct TabChip<Mark: View, Name: View>: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, onSelect)
     }
 }
 

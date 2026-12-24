@@ -9,6 +9,21 @@ public enum MacKeyCode {
     public static let shift: UInt16 = 56
     public static let option: UInt16 = 58
     public static let control: UInt16 = 59
+    public static let c: UInt16 = 8
+    public static let q: UInt16 = 12
+    public static let x: UInt16 = 7
+    public static let z: UInt16 = 6
+    public static let tab: UInt16 = 48
+    public static let escape: UInt16 = 53
+    public static let f4: UInt16 = 118
+    public static let home: UInt16 = 115
+    public static let end: UInt16 = 119
+    public static let pageUp: UInt16 = 116
+    public static let pageDown: UInt16 = 121
+    public static let left: UInt16 = 123
+    public static let right: UInt16 = 124
+    public static let down: UInt16 = 125
+    public static let up: UInt16 = 126
 }
 
 extension Modifiers {

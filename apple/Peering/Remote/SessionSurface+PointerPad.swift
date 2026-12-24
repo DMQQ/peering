@@ -77,15 +77,11 @@ extension SessionSurface {
         }
     }
 
-    /// One scale for both axes, taken from the pad's width: a pad is wider than it is tall, so scaling each axis by its own length made a point of upward travel worth three of sideways.
     private func movePointer(byPadFraction fraction: CGSize) {
         let points = model.capturePointSize
-        guard pointerPadSize.width > 0, points.width > 0 else { return }
-        let scale = points.width * TrackpadEngine.defaultSensitivity
-        let travel = CGSize(
-            width: fraction.width * scale,
-            height: fraction.height * pointerPadSize.height / pointerPadSize.width * scale
-        )
+        guard points.width > 0 else { return }
+        let raw = TrackpadEngine.travel(padFraction: fraction, padSize: pointerPadSize, screen: points)
+        let travel = CGSize(width: raw.width * TrackpadEngine.defaultSensitivity, height: raw.height * TrackpadEngine.defaultSensitivity)
         if isPointerPadDragging {
             // The host posts a joystick move as a plain mouse move, which would not drag what is held; an absolute position with the button down does.
             let speed = CGFloat(model.pointerSpeed)

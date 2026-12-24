@@ -63,7 +63,7 @@ struct FilePreviewPanel: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(ColorPalette.ink)
                         .frame(width: 30, height: 30)
-                        .contentShape(Rectangle())
+                        .fingerTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back to the folder")
@@ -90,7 +90,7 @@ struct FilePreviewPanel: View {
                         // Accent on the unusual state: wrapping is the default, so tinting it would mark every file ever opened.
                         .foregroundStyle(wraps ? Color.secondary : ColorPalette.accent)
                         .frame(width: 30, height: 30)
-                        .contentShape(Rectangle())
+                        .fingerTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(wraps ? "Scroll long lines" : "Wrap long lines")
@@ -119,7 +119,7 @@ struct FilePreviewPanel: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: 30, height: 30)
-                            .contentShape(Rectangle())
+                            .fingerTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Download to this device")
@@ -131,7 +131,7 @@ struct FilePreviewPanel: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: 30, height: 30)
-                            .contentShape(Rectangle())
+                            .fingerTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Edit this file")
@@ -143,7 +143,7 @@ struct FilePreviewPanel: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: 30, height: 30)
-                            .contentShape(Rectangle())
+                            .fingerTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Put path in command line")

@@ -43,15 +43,6 @@ extension SessionModel {
         return (relaySecondsRemainingEstimate ?? 0) / allowance
     }
 
-    /// Read off the visible twenty-five records: hidden quota bookkeeping must not enlarge a statistic the list cannot show. A session still up has no record yet.
-    var directPathSummary: DirectPathSummary? {
-        DirectPathSummary(over: Array(sessionHistory.prefix(SessionHistoryStore.visibleLimit)))
-    }
-
-    var recentSessionSummary: SessionHistorySummary {
-        SessionHistorySummary(records: sessionHistory)
-    }
-
     /// The relay's own arithmetic (`Relay/src/quota.rs`), so meter, bar and the server's counter turn over together.
     var relayWindowNumber: Double { RelayAllowance.windowNumber(at: Date()) }
 

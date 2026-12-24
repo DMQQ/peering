@@ -204,11 +204,7 @@ extension SourcesPanel {
     func switchToDesktop(display: SpaceDisplay, index: Int) {
         askForDesktop(display, index: index)
 
-        let source = CaptureSource.display(display.displayID)
-        if model.activeSourceID != source.stableID {
-            // Through the model so the choice is recorded: the raw send moved the host without `activeSourceID`, so the next tap back looked like no move.
-            model.selectSource(source)
-        }
+        model.followDisplay(display.displayID)
         // Stays up until the Mac is on that desktop, so the change is seen to finish; a Mac that never gets there lets go after a few seconds.
         Task {
             for _ in 0..<30 where !isCurrentDesktop(display: display, index: index) {

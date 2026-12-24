@@ -3,22 +3,16 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    private static let keyTab: UInt16 = 48
-    private static let keyReturn: UInt16 = 36
-    private static let keyC: UInt16 = 8
-    private static let keyV: UInt16 = 9
-    private static let keyZ: UInt16 = 6
-
     /// The actions a pointer is used with, on top of the pad: a held selection, the keys that finish a field, and the edits.
     var trackpadActionRow: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 6) {
                 trackpadActionButton("cursorarrow.motionlines", String(localized: "Dragging"), selected: isDragLocked) { toggleDragLock() }
-                trackpadActionButton("arrow.right.to.line", String(localized: "Tab")) { sendKey(keyCode: Self.keyTab, modifiers: []) }
-                trackpadActionButton("return", String(localized: "Enter")) { sendKey(keyCode: Self.keyReturn, modifiers: []) }
-                trackpadActionButton("doc.on.doc", String(localized: "Copy")) { sendKey(keyCode: Self.keyC, modifiers: .command) }
-                trackpadActionButton("doc.on.clipboard", String(localized: "Paste")) { sendKey(keyCode: Self.keyV, modifiers: .command) }
-                trackpadActionButton("arrow.uturn.backward", String(localized: "Undo")) { sendKey(keyCode: Self.keyZ, modifiers: .command) }
+                trackpadActionButton("arrow.right.to.line", String(localized: "Tab")) { sendKey(keyCode: MacKeyCode.tab, modifiers: []) }
+                trackpadActionButton("return", String(localized: "Enter")) { sendKey(keyCode: MacKeyCode.returnKey, modifiers: []) }
+                ForEach([EditShortcut.copy, .paste, .undo], id: \.self) { edit in
+                    trackpadActionButton(edit.symbol, edit.title) { sendKey(keyCode: edit.keyCode, modifiers: .command) }
+                }
             }
         }
         .scrollIndicators(.hidden)

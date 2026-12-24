@@ -58,7 +58,7 @@ struct AgentGuardBanner: View {
             } label: {
                 Image(systemName: "xmark").font(.system(size: 11, weight: .bold))
                     .frame(width: 28, height: 28)
-                    .contentShape(Rectangle())
+                    .fingerTarget()
             }
             .foregroundStyle(.white.opacity(0.55))
             .accessibilityLabel(Text("Dismiss"))

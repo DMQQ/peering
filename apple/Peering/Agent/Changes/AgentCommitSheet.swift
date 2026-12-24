@@ -77,7 +77,7 @@ struct AgentCommitSheet: View {
             ) { confirmsCommit = true }
         }
         .padding(16)
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14)))
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .confirmationDialog(commitTitle, isPresented: $confirmsCommit, titleVisibility: .visible) {
             Button("Commit") {
                 model.commitAgentChanges(sessionID, paths: chosen.map(\.path), message: message)
@@ -143,7 +143,7 @@ struct AgentCommitSheet: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14)))
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func resultTitle(_ result: AgentGitResult) -> LocalizedStringKey {
@@ -176,7 +176,7 @@ struct AgentCommitSheet: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14)))
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func primaryButton(_ title: LocalizedStringKey, isBusy: Bool, isEnabled: Bool, action: @escaping () -> Void) -> some View {

@@ -42,27 +42,6 @@ struct WidgetDot: View {
     }
 }
 
-/// How far through its plan a chat is, as a blue arc on a faint track.
-struct ProgressRing: View {
-    let done: Int
-    let total: Int
-    var size: CGFloat = 40
-    var lineWidth: CGFloat = 4
-
-    var body: some View {
-        let fraction = total > 0 ? min(1, Double(done) / Double(total)) : 0
-        ZStack {
-            Circle().stroke(.white.opacity(0.12), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(WidgetStyle.stateOnDark, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .widgetAccentable()
-        }
-        .frame(width: size, height: size)
-    }
-}
-
 /// A widget's primary action, blue as the app's primary buttons are. Round with only its symbol where words do not fit.
 struct WidgetActionLabel: View {
     let title: String

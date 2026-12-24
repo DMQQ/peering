@@ -52,11 +52,12 @@ extension AgentChangeFileScreen {
             Button { review.remove(comment) } label: {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white.opacity(0.5))
                     .frame(width: 24, height: 24)
+                    .fingerTarget()
             }
             .accessibilityLabel(Text("Remove comment"))
         }
         .padding(10)
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.white.opacity(0.14)))
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     var composer: some View {

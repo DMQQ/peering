@@ -75,35 +75,4 @@ extension SessionSurface {
         model.press(keyCode: keyCode, modifiers: modifiers)
     }
 
-    func compactKeyButton(
-        icon: String,
-        keyCode: UInt16,
-        large: Bool = false,
-        action: (() -> Void)? = nil
-    ) -> some View {
-        compactCapButton(icon: icon, large: large) { (action ?? { sendKey(keyCode: keyCode) })() }
-    }
-
-    @ViewBuilder
-    func compactCapButton(icon: String, filled: Bool = false, large: Bool = false, action: @escaping () -> Void) -> some View {
-        let size = large ? CGSize(width: 54, height: 42) : CGSize(width: 40, height: 32)
-        let glyph: CGFloat = large ? 18 : 14
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        Button(action: action) {
-            if filled {
-                Image(systemName: icon)
-                    .font(.system(size: glyph, weight: .bold))
-                    .foregroundStyle(ColorPalette.onInk)
-                    .frame(width: size.width, height: size.height)
-                    .glassSurface(in: shape, interactive: true, tint: .white.opacity(0.85))
-            } else {
-                // Yields width on a narrow phone: the keyboard bar's key row adds up to more than a 402pt screen with every key at full size, and a row wider than the screen drags the header pill's buttons off both edges.
-                Image(systemName: icon)
-                    .font(.system(size: glyph, weight: .semibold))
-                    .frame(minWidth: large ? size.width : 28, idealWidth: size.width, maxWidth: size.width, minHeight: size.height, maxHeight: size.height)
-                    .glassSurface(in: shape, interactive: true)
-            }
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.86, haptic: true))
-    }
 }

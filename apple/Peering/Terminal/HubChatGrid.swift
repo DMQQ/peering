@@ -78,7 +78,7 @@ struct HubChatGrid: View {
                 .menuInk()
             Button("Rename", systemImage: "character.cursor.ibeam") { rename(card) }
                 .menuInk()
-            Button("Close", systemImage: "xmark", role: .destructive) { close(card) }
+            Button("End", systemImage: "xmark", role: .destructive) { close(card) }
                 .menuDanger()
         }
         .accessibilityIdentifier("chat-row")

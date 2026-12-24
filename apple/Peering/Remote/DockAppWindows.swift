@@ -52,8 +52,6 @@ struct DockAppWindowsPanel: View {
         (model.catalog?.windows ?? []).filter { $0.bundleIdentifier == app.bundleIdentifier }
     }
 
-    private var canRaise: Bool { model.activeSession?.wire?.serverHello?.raisesApplications == true }
-
     var body: some View {
         ZStack(alignment: .top) {
             content
@@ -97,11 +95,8 @@ struct DockAppWindowsPanel: View {
 
     private func tile(_ window: CaptureSourceDescriptor) -> some View {
         Button {
-            if canRaise, case .window(let id) = window.source {
-                bringUp(windowID: id)
-            } else {
-                model.selectSource(window.source)
-            }
+            // As picking a window does everywhere else; "Bring up" below is the one that raises it on the Mac.
+            model.selectSource(window.source)
             close()
         } label: {
             VStack(alignment: .leading, spacing: 6) {
@@ -129,60 +124,20 @@ struct DockAppWindowsPanel: View {
     }
 
     @ViewBuilder private var actions: some View {
-        let windowIDs = windows.compactMap { window -> UInt32? in
-            guard case .window(let id) = window.source else { return nil }
-            return id
-        }
-        let entries = entries(closing: windowIDs)
+        let entries = model.appActions(bundleIdentifier: app.bundleIdentifier, name: app.title, isRunning: app.isRunning)
         VStack(spacing: 6) {
-            ForEach(entries.filter { !$0.isDestructive }, id: \.title) { row($0) }
+            ForEach(entries.filter { !$0.isDestructive }) { row($0) }
             if entries.contains(where: \.isDestructive) {
                 Divider().overlay(.white.opacity(0.14)).padding(.vertical, 4)
-                ForEach(entries.filter(\.isDestructive), id: \.title) { row($0) }
+                ForEach(entries.filter(\.isDestructive)) { row($0) }
             }
         }
         .simultaneousGesture(SlidePick.dockCard.drag)
     }
 
-    private func entries(closing windowIDs: [UInt32]) -> [Entry] {
-        var entries: [Entry] = []
-        if canRaise, app.isRunning {
-            entries.append(Entry(title: String(localized: "Bring up"), symbol: "arrow.up.forward.square") { bringUp(windowID: nil) })
-        }
-        entries.append(Entry(title: String(localized: "Open"), symbol: "arrow.up.forward.app") { model.openApplication(app.bundleIdentifier) })
-        entries.append(Entry(title: String(localized: "New window"), symbol: "plus.rectangle.on.rectangle") {
-            model.send(.openNewWindow(bundleIdentifier: app.bundleIdentifier))
-        })
-        if !windowIDs.isEmpty {
-            entries.append(Entry(title: String(localized: "Close"), symbol: "xmark.rectangle", isDestructive: true) {
-                for id in windowIDs { model.closeWindow(id) }
-            })
-        }
-        if app.isRunning, model.activeSession?.wire?.serverHello?.quitsApplications == true {
-            entries.append(Entry(title: String(localized: "Kill App"), symbol: "xmark.octagon", isDestructive: true) {
-                model.send(.quitApplication(bundleIdentifier: app.bundleIdentifier))
-            })
-        }
-        return entries
-    }
-
-    private struct Entry {
-        let title: String
-        let symbol: String
-        var isDestructive = false
-        let action: () -> Void
-
-        init(title: String, symbol: String, isDestructive: Bool = false, action: @escaping () -> Void) {
-            self.title = title
-            self.symbol = symbol
-            self.isDestructive = isDestructive
-            self.action = action
-        }
-    }
-
-    private func row(_ entry: Entry) -> some View {
+    private func row(_ entry: AppAction) -> some View {
         Button(role: entry.isDestructive ? .destructive : nil) {
-            entry.action()
+            entry.perform()
             close()
         } label: {
             HStack(spacing: 10) {
@@ -192,22 +147,16 @@ struct DockAppWindowsPanel: View {
                 Spacer(minLength: 0)
             }
             .font(.subheadline)
-            .foregroundStyle(entry.isDestructive ? Color.red : ColorPalette.ink)
+            .foregroundStyle(entry.isDestructive ? ColorPalette.danger : ColorPalette.ink)
+            .padding(.horizontal, 14)
             .frame(minHeight: 40)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPressStyle())
         // Per app: the card moves from icon to icon, and a row must never act for the one before.
         .slideTarget("\(app.id):\(entry.title)", on: SlidePick.dockCard) {
-            entry.action()
+            entry.perform()
             close()
         }
-    }
-
-    /// Raised on the Mac and seen on its screen: a phone showing one window or app goes back to the whole display first.
-    private func bringUp(windowID: UInt32?) {
-        let showsDisplay = model.catalog?.displays.contains { $0.id == model.activeSourceID } == true
-        if !showsDisplay, let display = model.catalog?.displays.first { model.selectSource(display.source) }
-        model.send(.raiseApplication(bundleIdentifier: app.bundleIdentifier, windowID: windowID))
     }
 }

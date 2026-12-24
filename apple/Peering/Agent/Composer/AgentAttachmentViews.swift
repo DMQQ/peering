@@ -74,7 +74,7 @@ struct AgentFileChip: View {
                         .foregroundStyle(.white.opacity(0.7))
                         .frame(width: 22, height: 22)
                         .background(.white.opacity(0.12), in: Circle())
-                        .contentShape(Circle())
+                        .fingerTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove")

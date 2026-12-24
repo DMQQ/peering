@@ -19,7 +19,7 @@ extension TerminalScreen {
             onSelect: { withAnimation(Motion.tap) { currentID = terminal.id } },
             onClose: { requestClose(terminal) },
             // The cross is on the tab, as in the SSH terminal: a fixed close button closed the selected tab, not the one being pointed at.
-            closeLabel: String(localized: "Close \(terminal.name)")
+            closeLabel: String(localized: "End \(terminal.name)")
         ) {
             mark(for: state)
         } name: {

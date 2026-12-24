@@ -133,8 +133,7 @@ struct AgentEmptyChat: View {
                         .offset(x: 66 * cos(t * 0.9), y: 66 * sin(t * 0.9) * 0.55)
                 }
             }
-            Image(systemName: agent?.symbol ?? "sparkles")
-                .font(.system(size: 34, weight: .medium))
+            AgentMark(symbol: agent?.symbol, size: 44)
                 .foregroundStyle(ColorPalette.ink)
                 .symbolEffect(.breathe, isActive: !reduceMotion)
                 .frame(width: 88, height: 88)

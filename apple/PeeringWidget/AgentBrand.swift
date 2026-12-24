@@ -2,16 +2,11 @@ import SwiftUI
 
 /// Which agent a chat runs, told from the symbol the card already carries, so a pushed card needs nothing new on the wire.
 ///
-/// The marks are a glyph on a colour of our choosing, not the vendors' logos.
+/// The colour behind a mark is ours; the mark is the vendor's where one ships.
 struct AgentBrand {
     let name: String
     let symbol: String
     let color: Color
-
-    /// The vendor's own icon, where the catalogue holds one, keyed by the glyph that stands for that agent.
-    static func artwork(for symbol: String) -> String? {
-        symbol == "asterisk" ? "AgentClaude" : nil
-    }
 
     init(chatSymbol: String) {
         switch chatSymbol {

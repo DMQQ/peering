@@ -7,6 +7,7 @@ struct RemoteDockView: View {
     @Environment(SessionModel.self) private var model
     /// Held by reference: a struct in @State rebuilt the whole dock on every move of a drag.
     @State private var engineBox = RemoteDockEngineBox()
+    @State private var padSize = CGSize.zero
     @State private var touch = RemoteDockTouch()
     @State private var ripple: RemoteDockRipple?
     @State private var openPanel: RemoteDockPanel?
@@ -82,6 +83,7 @@ struct RemoteDockView: View {
         return ZStack {
             RemoteDockTouchField(touch: touch, ripple: ripple)
             RemoteDockPad(actions: padActions)
+                .onGeometryChange(for: CGSize.self, of: \.size) { padSize = $0 }
         }
         .clipShape(shape)
         // A tap away from a sheet puts it away rather than clicking on the Mac.
@@ -99,6 +101,7 @@ struct RemoteDockView: View {
                     .foregroundStyle(ColorPalette.ink)
                     .frame(width: 36, height: 36)
                     .glassSurface(in: Circle(), interactive: true)
+                    .fingerTarget()
             }
             .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
             .padding(8)
@@ -157,7 +160,7 @@ struct RemoteDockView: View {
 
     private var padActions: RemoteDockPadActions {
         RemoteDockPadActions(
-            onMove: { run(engineBox.engine.move(dx: $0.width, dy: $0.height, padWidth: 1, padHeight: 1)) },
+            onMove: movePointer(byPadFraction:),
             onTap: { run(engineBox.engine.tap()) },
             onTwoFingerTap: { run(engineBox.engine.twoFingerTap()) },
             onScroll: { run(engineBox.engine.scroll(dx: $0.width, dy: $0.height)) },
@@ -167,6 +170,14 @@ struct RemoteDockView: View {
             onPress: { ripple = RemoteDockRipple(point: $0, start: .now) },
             onSwipe: swiped
         )
+    }
+
+    private func movePointer(byPadFraction fraction: CGSize) {
+        // Before the first picture there is no screen to measure against, and the fraction moves as it is.
+        let screen = model.capturePointSize.width > 0 ? model.capturePointSize : padSize
+        let travel = TrackpadEngine.travel(padFraction: fraction, padSize: padSize, screen: screen)
+        let speed = CGFloat(model.pointerSpeed)
+        run(engineBox.engine.move(dx: travel.width * speed, dy: travel.height * speed, padWidth: screen.width, padHeight: screen.height))
     }
 
     private func run(_ events: [TrackpadEngine.Event]) {

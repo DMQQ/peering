@@ -2,8 +2,10 @@ import SwiftUI
 
 /// What the Agents page holds while the Mac is still answering: a section label and three rows shaped like chat cards, so the page does not jump when the real ones arrive.
 struct AgentsPagePlaceholder: View {
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reducesMotion)) { timeline in
             let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.6) / 1.6
             VStack(alignment: .leading, spacing: 10) {
                 bar(width: 70, height: 10, phase: phase)
@@ -29,10 +31,7 @@ struct AgentsPagePlaceholder: View {
             Spacer(minLength: 0)
         }
         .padding(14)
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(.white.opacity(0.1), lineWidth: 1)
-        }
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func bar(width: CGFloat, height: CGFloat, phase: Double) -> some View {

@@ -17,11 +17,7 @@ struct PictureTransition {
     let token: UUID
     let targetSourceID: String?
 
-    var zoom: CGFloat
-    var pan: CGSize
-    var task: Task<Void, Never>?
-
-    var settled: Bool
+    var settled = false
 
     var carry: HeroCarry?
 }

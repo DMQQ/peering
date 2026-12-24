@@ -11,6 +11,8 @@ struct SpotlightEntry: Identifiable {
         case desktop(display: UInt32, index: Int)
         case open(InAppBannerTarget)
         case press(keyCode: UInt16, modifiers: Modifiers)
+        /// Asked about first, so not a plain key press.
+        case quit
         case macro(Macro)
         case lock
         case file(RemoteFileMatch)

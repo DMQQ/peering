@@ -11,6 +11,7 @@ struct SheetCloseButton: View {
                 .foregroundStyle(ColorPalette.onGlassSecondary)
                 .frame(width: 30, height: 30)
                 .background(.quaternary, in: Circle())
+                .fingerTarget()
         }
         .buttonStyle(.plain)
         .padding(16)

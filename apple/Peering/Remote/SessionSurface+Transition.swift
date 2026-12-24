@@ -29,48 +29,42 @@ extension SessionSurface {
         model.returnToMosaic()
     }
 
-    /// **The one animation in this app that moves a picture rather than the whole live layer.** The
-    /// frozen layer's own content never changes for the life of this transition, so unlike the
-    /// mosaic's first design there is nothing here for a decoder to race: the zoom and the pan are
-    /// walked on a plain per-frame timer, same as any other view state, because nothing downstream
-    /// of them is fighting a second writer on a different clock.
-    @discardableResult
+    /// **The one movement of a picture rather than of the whole live layer.** The frozen layer's content never changes
+    /// while it travels, so there is nothing here for a decoder to race.
     func beginHeroTransition(
         to sourceID: String?,
         target: (zoom: CGFloat, pan: CGSize),
         carry: HeroCarry
-    ) -> Task<Void, Never> {
+    ) {
         // **Nothing to animate over means no animation.** A freeze is the frame the live layer is
         // showing at this instant, so it cannot be the wrong tile or the wrong shape, but a layer
         // that has displayed nothing yet has nothing to give, and switching plainly is the honest
         // answer for a picture no one has seen.
-        guard model.renderer.freezeCurrentFrame() else {
-            return Task {}
-        }
+        guard model.renderer.freezeCurrentFrame() else { return }
 
         let base = pictureBaseScale
-        let start = (zoom: effectiveZoom, pan: pan)
-        let end = (zoom: base * target.zoom, pan: target.pan)
+        let start = PictureViewport(zoom: effectiveZoom, pan: pan)
+        let end = PictureViewport(zoom: base * target.zoom, pan: target.pan)
 
         // The live layer's own resting state for whatever arrives. Safe to write immediately: it
         // is hidden behind the frozen layer for the whole of the transition, so nothing sees it
         // change.
         movePicture { $0.jumpToFit(lift: .none) }
 
-        return startTransition(to: sourceID, from: start, to: end, carry: carry)
+        startTransition(to: sourceID, from: start, to: end, carry: carry)
     }
 
     private func beginPlainTransition(to sourceID: String?, resetZoom: Bool) {
         // The same rule as a hero: no frozen picture, no transition. A cross-fade from an image
         // nobody froze would put an older picture on screen for the whole of it.
         guard model.renderer.freezeCurrentFrame() else { return }
-        let current = (zoom: effectiveZoom, pan: pan)
+        let current = PictureViewport(zoom: effectiveZoom, pan: pan)
         var end = current
         if resetZoom {
             // Where a fitted picture rests under an open sheet, not the middle of the screen: the sheet is still up when the next app arrives.
             movePicture { $0.jumpToFit(lift: .atOnce) }
             // Walked to the fit rather than snapped, behind the frozen picture, so the old view eases out as the new one arrives.
-            end = (zoom: pictureBaseScale, pan: picture.drawn.pan)
+            end = PictureViewport(zoom: pictureBaseScale, pan: picture.drawn.pan)
         }
         startTransition(to: sourceID, from: current, to: end, carry: nil)
     }
@@ -81,70 +75,25 @@ extension SessionSurface {
         beginPlainTransition(to: sourceID, resetZoom: true)
     }
 
-    @discardableResult
-    private func startTransition(
-        to sourceID: String?,
-        from start: (zoom: CGFloat, pan: CGSize),
-        to end: (zoom: CGFloat, pan: CGSize),
-        carry: HeroCarry?
-    ) -> Task<Void, Never> {
-        transition?.task?.cancel()
-
-        let startedAt = ContinuousClock().now
-        let alreadySettled = start.zoom == end.zoom && start.pan == end.pan
+    private func startTransition(to sourceID: String?, from start: PictureViewport, to end: PictureViewport, carry: HeroCarry?) {
         let token = UUID()
-        // Fixed rather than the default: the `PictureTransition` below and every reader of
-        // `transition?.token` after it have to agree on the same value, and generating a second
-        // one there would make ``endTransitionIfReady()``'s comparisons meaningless.
-
-        let task = Task { @MainActor in
-            guard !alreadySettled else { return }
-            let clock = ContinuousClock()
-            while true {
-                guard var current = transition, current.token == token else { return }
-                let seconds = (clock.now - startedAt) / .seconds(1)
-                let progress = Motion.settleProgress(at: seconds, response: Motion.pictureResponse)
-                if seconds >= Motion.pictureResponse * 1.6 {
-                    current.zoom = end.zoom
-                    current.pan = end.pan
-                    current.settled = true
-                    if current.carry?.carriesOutOfArrangement == false,
-                       let arrangement = model.renderer.mosaicSnapshot {
-                        model.renderer.hold(arrangement)
-                        let canvas = CGSize(
-                            width: CGFloat(arrangement.width),
-                            height: CGFloat(arrangement.height)
-                        )
-                        current.zoom = pictureScale.base(pixelSize: canvas, in: canvasSize)
-                        current.pan = .zero
-                    }
-                    transition = current
-                    endTransitionIfReady()
-                    return
-                }
-                current.zoom = start.zoom + (end.zoom - start.zoom) * progress
-                current.pan = CGSize(
-                    width: start.pan.width + (end.pan.width - start.pan.width) * progress,
-                    height: start.pan.height + (end.pan.height - start.pan.height) * progress
-                )
-                transition = current
-                try? await Task.sleep(for: .milliseconds(16))
-                guard !Task.isCancelled else { return }
-            }
-        }
-
-        transition = PictureTransition(
-            token: token,
-            targetSourceID: sourceID,
-            zoom: start.zoom, pan: start.pan,
-            task: task,
-            settled: alreadySettled,
-            carry: carry
-        )
-
+        transition = PictureTransition(token: token, targetSourceID: sourceID, carry: carry)
+        movePicture { $0.moveStill(from: start, to: end) }
         armTransitionDeadline(token: token)
-        if alreadySettled { endTransitionIfReady() }
-        return task
+        settleTransitionIfArrived()
+    }
+
+    /// Run by the picture's clock: once the frozen picture is where it was going, the live one may take over.
+    func settleTransitionIfArrived() {
+        guard var current = transition, !current.settled, picture.still?.hasArrived == true else { return }
+        current.settled = true
+        transition = current
+        if current.carry?.carriesOutOfArrangement == false, let arrangement = model.renderer.mosaicSnapshot {
+            model.renderer.hold(arrangement)
+            let canvas = CGSize(width: CGFloat(arrangement.width), height: CGFloat(arrangement.height))
+            picture.holdStill(at: PictureViewport(zoom: pictureScale.base(pixelSize: canvas, in: canvasSize), pan: .zero))
+        }
+        endTransitionIfReady()
     }
 
     /// A transition that never ends leaves the picture frozen for good: the config it is waiting
@@ -156,7 +105,7 @@ extension SessionSurface {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))
             guard transition?.token == token else { return }
-            transition = nil
+            cancelTransition()
         }
     }
 
@@ -165,7 +114,7 @@ extension SessionSurface {
               model.picture?.sourceID == transition.targetSourceID,
               model.isReadyToPlace(of: model.capturePixelSize ?? .zero)
         else { return }
-        self.transition = nil
+        cancelTransition()
     }
 
     /// Nothing for a picture a hero transition already targets, ``openMosaicTile(_:in:)`` and
@@ -195,9 +144,9 @@ extension SessionSurface {
     }
 
     func cancelTransition() {
-        guard let transition else { return }
-        transition.task?.cancel()
-        self.transition = nil
+        guard transition != nil else { return }
+        transition = nil
+        picture.dropStill()
     }
 
     /// **Called when the connection leaves `.ready`, because none of it survives the connection it

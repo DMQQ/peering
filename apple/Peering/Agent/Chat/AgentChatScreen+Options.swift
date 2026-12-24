@@ -99,7 +99,7 @@ extension AgentChatScreen {
             Button("Rename", systemImage: "character.cursor.ibeam") { beginRename(session) }
             Divider()
             Button(role: .destructive) { pendingClose = session } label: {
-                Label("Close chat", systemImage: "xmark")
+                Label("End chat", systemImage: "xmark")
             }
         } label: {
             Image(systemName: "ellipsis")

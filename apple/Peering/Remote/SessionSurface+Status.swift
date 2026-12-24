@@ -193,7 +193,11 @@ extension SessionSurface {
         Color.black
             .opacity(statusBarExpanded ? 0.5 : 0)
             .ignoresSafeArea()
-            .allowsHitTesting(false)
+            // Takes the touch as well as the light: a tap or drag beside the card closes it and reaches nothing underneath.
+            .contentShape(Rectangle())
+            .allowsHitTesting(statusBarExpanded)
+            .onTapGesture { collapseStatusBar() }
+            .gesture(DragGesture(minimumDistance: 4).onChanged { _ in collapseStatusBar() })
             .animation(Motion.settle, value: statusBarExpanded)
     }
 }

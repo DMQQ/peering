@@ -115,7 +115,7 @@ struct AgentGitHubSheet: View {
         VStack(alignment: .leading, spacing: 12, content: content)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14)))
+            .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func actionButton(_ title: LocalizedStringKey, action: AgentGitHubAction) -> some View {
@@ -125,10 +125,7 @@ struct AgentGitHubSheet: View {
                 if isBusy { ProgressView().tint(.white) }
                 Text(title).font(.system(size: 15, weight: .semibold))
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background(ColorPalette.accent.opacity(busy == nil ? 1 : 0.35), in: Capsule())
+            .primaryCapsule(isEnabled: busy == nil || isBusy)
         }
         .disabled(busy != nil)
     }

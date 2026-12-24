@@ -207,7 +207,7 @@ struct ScrollWheelView: View {
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(.secondary)
             .frame(width: 32, height: 22)
-            .contentShape(Rectangle())
+            .fingerTarget()
             .onTapGesture { step(notch) }
     }
 }

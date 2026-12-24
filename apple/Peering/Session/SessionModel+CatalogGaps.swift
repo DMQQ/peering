@@ -21,9 +21,7 @@ extension SessionModel {
 
     /// A window or app shown on its own that the Mac closed, quit or minimised is left for the first display, as closing it from here does: its last frame otherwise stayed up, as if it were still open.
     private func leaveLostSource() {
-        guard let catalog, let activeSourceID, catalog.hasLost(sourceID: activeSourceID),
-              let display = catalog.displays.first?.source
-        else { return }
-        selectSource(display)
+        guard let catalog, let activeSourceID, catalog.hasLost(sourceID: activeSourceID) else { return }
+        showMainDisplay()
     }
 }

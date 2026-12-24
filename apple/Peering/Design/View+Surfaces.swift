@@ -39,22 +39,7 @@ extension View {
     }
 
     func cardBackground() -> some View {
-        self
-            .background {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(.clear)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [.white.opacity(0.20), .white.opacity(0.05)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1
-                    )
-            }
+        background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     func rowSurface() -> some View {

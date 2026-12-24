@@ -71,12 +71,20 @@ extension SettingsTab {
         Controls.card(String(localized: "Trusted Macs")) {
             ForEach(Array(model.pairedHostIDs.enumerated()), id: \.element) { index, hostID in
                 Controls.row(model.displayName(forHostID: hostID) ?? hostID, systemImage: "macbook") {
-                    Button("Forget", role: .destructive) { model.forget(hostID: hostID) }
+                    Button("Forget", role: .destructive) { forgetTarget = hostID }
                         .font(.subheadline)
                         .foregroundStyle(ColorPalette.danger)
                 }
                 if index < model.pairedHostIDs.count - 1 { Controls.divider }
             }
+        }
+        .alert("Forget this Mac?", isPresented: Binding(get: { forgetTarget != nil }, set: { if !$0 { forgetTarget = nil } })) {
+            Button("Forget", role: .destructive) {
+                if let forgetTarget { model.forget(hostID: forgetTarget) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This Mac will be removed from Trusted Macs. You can re-pair it at any time.")
         }
     }
 

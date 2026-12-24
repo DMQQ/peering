@@ -70,7 +70,6 @@ struct SessionSurface: View {
     @State var dockEdges = DockScrollEdges()
     @State var statusBarCollapseTask: Task<Void, Never>?
     /// Unlike copy or paste, `⌘Q` can discard unsaved work, so the permanent button asks once first.
-    @State var confirmsQuitApplication = false
     @State var showsMacFilePicker = false
     @State var showsSpotlight = false
 
@@ -260,17 +259,7 @@ struct SessionSurface: View {
             if phase == .ready { askForSourcePictures() }
             openTrackpadOnFirstPortraitArrival(phase)
         }
-        .confirmationDialog(
-            model.hostPlatform == .mac ? "Quit the active Mac app?" : "Close the active app?",
-            isPresented: $confirmsQuitApplication,
-            titleVisibility: .visible
-        ) {
-            Button(model.hostPlatform == .mac ? "Send ⌘Q" : "Send Alt+F4", role: .destructive) {
-                quitActiveApplication()
-            }
-        } message: {
-            Text(model.hostPlatform == .mac ? "The Mac may ask you to save open documents first." : "The app may ask you to save open documents first.")
-        }
+        .modifier(DestructiveConfirmation())
         .onChange(of: model.frameArrived) { _, _ in endTransitionIfReady() }
         .onChange(of: model.phase, initial: true) { _, phase in
             guard phase == .ready else {

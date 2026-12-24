@@ -28,7 +28,7 @@ struct AgentQuoteCard: View {
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.white.opacity(0.7))
                         .frame(width: 22, height: 22)
-                        .contentShape(Rectangle())
+                        .fingerTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove the quote")

@@ -9,7 +9,7 @@ extension TerminalHubScreen {
     }
 
     /// Conversations found on the Mac and chats stopped here, newest first. Nothing is remembered on the phone, so the list never shows entries the Mac is about to replace.
-    private var historyEntries: [HistoryCard.Entry] {
+    private var historyEntries: [HistoryEntry] {
         let onMac = (model.resumableSessions ?? [])
             .filter { !$0.mayBeOpenElsewhere }
             .map { (date: $0.modifiedAt, entry: macEntry($0)) }
@@ -44,7 +44,7 @@ extension TerminalHubScreen {
                 Controls.sectionLabel(String(localized: "History"), systemImage: "clock.arrow.circlepath")
                 HistoryFolderCard(entries: all) { showsHistory = true }
             }
-            .sheet(isPresented: $showsHistory) { HistoryFolderSheet(entries: all) }
+            .sheet(isPresented: $showsHistory) { HistoryFolderSheet(entries: all).formSheetBackground() }
             .padding(.top, 20)
         } else if activeOnMac.isEmpty, model.resumableSessions?.isEmpty == true {
             Text("No Claude conversations found on your Mac. Chats from your Desktop, Documents or Downloads only show up once Peering is allowed there: on the Mac, open System Settings, Privacy & Security, Files and Folders.")
@@ -55,8 +55,8 @@ extension TerminalHubScreen {
         }
     }
 
-    private func macEntry(_ session: AgentResumableSession) -> HistoryCard.Entry {
-        HistoryCard.Entry(
+    private func macEntry(_ session: AgentResumableSession) -> HistoryEntry {
+        HistoryEntry(
             id: session.id,
             symbol: "sparkles",
             title: session.title,
@@ -64,7 +64,7 @@ extension TerminalHubScreen {
             date: session.modifiedAt,
             isLive: false,
             isEnabled: true,
-            confirmation: session.mayBeOpenElsewhere ? HistoryCard.Confirmation(
+            confirmation: session.mayBeOpenElsewhere ? HistoryConfirmation(
                 title: "This conversation may be open on your Mac",
                 message: "It was written to a moment ago. If a terminal still has it open, both would add to the same conversation.",
                 proceed: "Continue here anyway"
@@ -75,9 +75,9 @@ extension TerminalHubScreen {
         }
     }
 
-    private func pausedEntry(_ card: AgentCardDigest) -> HistoryCard.Entry {
+    private func pausedEntry(_ card: AgentCardDigest) -> HistoryEntry {
         let folder = (card.directory as NSString).lastPathComponent
-        return HistoryCard.Entry(
+        return HistoryEntry(
             id: card.id.uuidString,
             symbol: TerminalAgent.all.first { $0.id == card.agentID }?.symbol ?? "sparkles",
             title: card.title,
@@ -115,13 +115,14 @@ extension TerminalHubScreen {
             }
             .sheet(isPresented: $showsTerminalHistory) {
                 HistoryFolderSheet(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry))
+                    .formSheetBackground()
             }
             .padding(.top, 20)
         }
     }
 
-    private func terminalEntry(_ folder: AgentFolderHistory.Entry) -> HistoryCard.Entry {
-        HistoryCard.Entry(
+    private func terminalEntry(_ folder: AgentFolderHistory.Entry) -> HistoryEntry {
+        HistoryEntry(
             id: folder.path,
             symbol: "terminal",
             title: AgentFolderPath.name(of: folder.path),

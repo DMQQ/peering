@@ -9,6 +9,8 @@ import CoreGraphics
 public struct PictureViewportMachine: Equatable, Sendable {
     public internal(set) var scene = Scene.empty
     public internal(set) var isPinching = false
+    /// Apart from the live picture: it runs on the same clock and nothing else touches it.
+    public internal(set) var still: PictureStill?
 
     var zoomSpring = SpringChase(value: 1)
     var acrossSpring = SpringChase(value: 0)
@@ -60,7 +62,7 @@ public struct PictureViewportMachine: Equatable, Sendable {
     public var caretGoal: PictureViewport? { caret == nil ? nil : goal }
 
     public var isMoving: Bool {
-        goal != nil || abs(Double(liftTarget) - liftSpring.value) > 0.01 || abs(liftSpring.velocity) > 0.1
+        still?.hasArrived == false || goal != nil || abs(Double(liftTarget) - liftSpring.value) > 0.01 || abs(liftSpring.velocity) > 0.1
     }
 
     /// Where a fitted picture is drawn at rest right now: the middle, or above what covers the bottom.
@@ -77,6 +79,7 @@ public struct PictureViewportMachine: Equatable, Sendable {
     /// Advances by `seconds`. Returns whether anything is still moving, so the caller can stop its clock.
     @discardableResult
     public mutating func tick(by seconds: Double) -> Bool {
+        still?.step(by: seconds)
         if let goal, !isPinching {
             let response = caret == nil ? Self.settleResponse : Self.caretResponse
             zoomSpring.step(toward: Double(goal.zoom), by: seconds, response: response)

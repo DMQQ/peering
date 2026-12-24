@@ -30,21 +30,6 @@ enum PhoneStageMetrics {
     }
 }
 
-/// The one phone the tour holds up, built only at size one and scaled by the stage (see ``OnboardingView/stageLayout(in:)``), so it is never drawn small and scaled up. Proportions are the marketing site's mockup.
-struct PhoneStage<Screen: View>: View {
-    @ViewBuilder var screen: () -> Screen
-
-    var body: some View {
-        GeometryReader { proxy in
-            // Both height and width are asked: a short, wide window runs off the edge on a height-only sum.
-            let screenHeight = PhoneStageMetrics.screenHeight(in: proxy.size)
-
-            PhoneDrawing(screenWidth: screenHeight * PhoneStageMetrics.aspect) { screen() }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-}
-
 struct PhoneDrawing<Screen: View>: View {
     let screenWidth: CGFloat
     @ViewBuilder var screen: () -> Screen
@@ -88,66 +73,3 @@ struct PhoneDrawing<Screen: View>: View {
 
 // MARK: - Tablet frame
 
-/// Matched to the site's phone mockup in method: fractions of screen width. Based on a portrait iPad Pro 11-inch (834x1194 points), with a thinner bezel and gentler corners.
-enum TabletStageMetrics {
-    static var aspect: CGFloat { 834.0 / 1194.0 }
-
-    static let bezel: CGFloat = 10.0 / 834.0
-
-    static let bodyCorner: CGFloat = 0.068
-    static let screenCorner: CGFloat = 0.056
-
-    static let body = Color.black
-
-    static func screenHeight(in box: CGSize) -> CGFloat {
-        let byHeight = box.height / (1 + 2 * aspect * bezel)
-        let byWidth = box.width / (aspect * (1 + 2 * bezel))
-        return max(min(byHeight, byWidth), 1)
-    }
-}
-
-struct TabletDrawing<Screen: View>: View {
-    let screenWidth: CGFloat
-    @ViewBuilder var screen: () -> Screen
-
-    var body: some View {
-        let screenHeight = screenWidth / TabletStageMetrics.aspect
-        let bezel = screenWidth * TabletStageMetrics.bezel
-        let bodyWidth = screenWidth + bezel * 2
-        let bodyHeight = screenHeight + bezel * 2
-        let bodyShape = RoundedRectangle(
-            cornerRadius: bodyWidth * TabletStageMetrics.bodyCorner,
-            style: .continuous
-        )
-
-        bodyShape
-            .fill(TabletStageMetrics.body)
-            .overlay {
-                screen()
-                    .frame(width: screenWidth, height: screenHeight)
-                    .clipShape(
-                        RoundedRectangle(
-                            cornerRadius: screenWidth * TabletStageMetrics.screenCorner,
-                            style: .continuous
-                        )
-                    )
-            }
-            .frame(width: bodyWidth, height: bodyHeight)
-            .overlay {
-                bodyShape.strokeBorder(PhoneStageMetrics.rim, lineWidth: PhoneStageMetrics.rimWidth)
-            }
-            .shadow(color: .black.opacity(0.55), radius: 22, y: 10)
-    }
-}
-
-struct TabletStage<Screen: View>: View {
-    @ViewBuilder var screen: () -> Screen
-
-    var body: some View {
-        GeometryReader { proxy in
-            let screenHeight = TabletStageMetrics.screenHeight(in: proxy.size)
-            TabletDrawing(screenWidth: screenHeight * TabletStageMetrics.aspect) { screen() }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-}

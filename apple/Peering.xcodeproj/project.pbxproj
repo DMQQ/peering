@@ -37,7 +37,9 @@
 		C2C03B15305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C03B13305809EC00ABF943 /* SessionActivityAttributes.swift */; };
 		C2C03B16305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C03B13305809EC00ABF943 /* SessionActivityAttributes.swift */; };
 		C8D5E2F3A41B5C6D7E8F9A01 /* WidgetWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */; };
+		D9E6F3A4B52C6D7E8F9A0B11 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */; };
 		C8D5E2F3A41B5C6D7E8F9A02 /* WidgetWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */; };
+		D9E6F3A4B52C6D7E8F9A0B12 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */; };
 		D4A10001305B000100ABF943 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C2C03AF73058094900ABF943 /* WidgetKit.framework */; };
 		D4A10002305B000100ABF943 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C2C03AF93058094A00ABF943 /* SwiftUI.framework */; };
 		D4A10003305B000100ABF943 /* PeeringHostWidgetExtension.appex in Embed Host Widget Extension */ = {isa = PBXBuildFile; fileRef = D4A10006305B000100ABF943 /* PeeringHostWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -162,6 +164,7 @@
 		C2C03AF93058094A00ABF943 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		C2C03B13305809EC00ABF943 /* SessionActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityAttributes.swift; sourceTree = "<group>"; };
 		C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetWallpaper.swift; sourceTree = "<group>"; };
+		D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
 		D4A10006305B000100ABF943 /* PeeringHostWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeeringHostWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9A91476ADA04FA37C424E36 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
@@ -407,6 +410,7 @@
 				AE0000000000000000000000 /* HostKey.swift */,
 				B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */,
 				C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */,
+				D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -847,6 +851,7 @@
 				AE0100000000000000000000 /* HostKey.swift in Sources */,
 				B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */,
 				C8D5E2F3A41B5C6D7E8F9A01 /* WidgetWallpaper.swift in Sources */,
+				D9E6F3A4B52C6D7E8F9A0B11 /* Brand.swift in Sources */,
 				C2C03B16305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00001000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00001000000000000000AA /* AgentChatSnapshot.swift in Sources */,
@@ -886,6 +891,7 @@
 				AE0200000000000000000000 /* HostKey.swift in Sources */,
 				B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */,
 				C8D5E2F3A41B5C6D7E8F9A02 /* WidgetWallpaper.swift in Sources */,
+				D9E6F3A4B52C6D7E8F9A0B12 /* Brand.swift in Sources */,
 				C2C03B15305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00002000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00002000000000000000AA /* AgentChatSnapshot.swift in Sources */,

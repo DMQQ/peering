@@ -101,7 +101,7 @@ struct AgentPreviewSheet: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(ColorPalette.ink)
                 .frame(width: 36, height: 36)
-                .contentShape(Circle())
+                .fingerTarget()
         }
         .accessibilityLabel(Text(label))
     }
@@ -122,6 +122,7 @@ struct AgentPreviewSheet: View {
                 .foregroundStyle(ColorPalette.ink)
                 .frame(width: 36, height: 36)
                 .glassSurface(in: Circle(), interactive: true)
+                .fingerTarget()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Exit full screen"))

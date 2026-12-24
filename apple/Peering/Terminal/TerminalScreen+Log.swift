@@ -137,7 +137,7 @@ extension TerminalScreen {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(showsHistory ? ColorPalette.accent : Color.secondary)
                             .frame(width: 28, height: 36)
-                            .contentShape(Rectangle())
+                            .fingerTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(showsHistory ? "Hide command history" : "Show command history")

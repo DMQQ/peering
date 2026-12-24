@@ -58,11 +58,11 @@ extension SessionSurface {
     }
 
     var escapeButton: some View {
-        RailButton(icon: "escape", label: "Esc") { sendKey(keyCode: 53) }
+        RailButton(icon: "escape", label: "Esc") { sendKey(keyCode: MacKeyCode.escape) }
     }
 
     var tabButton: some View {
-        RailButton(icon: "arrow.right.to.line", label: String(localized: "Tab")) { sendKey(keyCode: 48) }
+        RailButton(icon: "arrow.right.to.line", label: String(localized: "Tab")) { sendKey(keyCode: MacKeyCode.tab) }
     }
 
     @ViewBuilder
@@ -78,21 +78,13 @@ extension SessionSurface {
     }
 
     var quickActions: [QuickAction] {
-        [
-            QuickAction(chord: commandChord("C"), label: String(localized: "Copy"), accessibilityLabel: String(localized: "Copy")) {
-                sendKey(keyCode: 8, modifiers: [.command])
-            },
-            QuickAction(chord: commandChord("V"), label: String(localized: "Paste"), accessibilityLabel: String(localized: "Paste")) {
-                sendKey(keyCode: 9, modifiers: [.command])
-            },
-            QuickAction(chord: commandChord("Z"), label: String(localized: "Undo"), accessibilityLabel: String(localized: "Undo")) {
-                sendKey(keyCode: 6, modifiers: [.command])
-            },
-            QuickAction(chord: commandChord("X"), label: "Cut", accessibilityLabel: "Cut") {
-                sendKey(keyCode: 7, modifiers: [.command])
-            },
+        [EditShortcut.copy, .paste, .undo, .cut].map { edit in
+            QuickAction(chord: commandChord(edit.letter), label: edit.title, accessibilityLabel: edit.title) {
+                sendKey(keyCode: edit.keyCode, modifiers: [.command])
+            }
+        } + [
             QuickAction(chord: quitChord, label: String(localized: "Quit"), accessibilityLabel: String(localized: "Quit active application")) {
-                confirmsQuitApplication = true
+                model.destructiveRequest = .quitFrontmost
             },
         ]
     }
@@ -102,15 +94,6 @@ extension SessionSurface {
     }
 
     var quitChord: String { model.hostPlatform == .windows ? "Alt+F4" : "⌘Q" }
-
-    /// The shortcut that quits the active application on the host.
-    func quitActiveApplication() {
-        if model.hostPlatform == .windows {
-            sendKey(keyCode: 118, modifiers: [.option])
-        } else {
-            sendKey(keyCode: 12, modifiers: [.command])
-        }
-    }
 
     @ViewBuilder
     var navigationButtons: some View {

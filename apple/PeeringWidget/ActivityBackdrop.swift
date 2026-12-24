@@ -45,17 +45,24 @@ struct ActivityBadge: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Self.corner(size), style: .continuous)
-        if let artwork = AgentBrand.artwork(for: symbol) {
-            Image(artwork)
+        let artwork = AgentArtwork.asset(for: symbol)
+        // Claude's is a whole icon with its own background; the others are glyphs for the agent's colour.
+        if artwork == "AgentClaude" {
+            Image("AgentClaude")
                 .resizable()
                 .frame(width: size, height: size)
                 .clipShape(shape)
         } else {
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.45, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: size, height: size)
-                .background(hue, in: shape)
+            Group {
+                if let artwork {
+                    Image(artwork).resizable().scaledToFit().frame(width: size * 0.6, height: size * 0.6)
+                } else {
+                    Image(systemName: symbol).font(.system(size: size * 0.45, weight: .bold))
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(hue, in: shape)
         }
     }
 }

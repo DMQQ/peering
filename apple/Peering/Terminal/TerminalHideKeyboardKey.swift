@@ -10,7 +10,7 @@ struct TerminalHideKeyboardKey: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(.secondary)
                 .frame(width: 28, height: 36)
-                .contentShape(Rectangle())
+                .fingerTarget()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Hide keyboard")

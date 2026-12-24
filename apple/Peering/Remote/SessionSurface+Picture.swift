@@ -25,8 +25,8 @@ extension SessionSurface {
             sideInsets: UIEdgeInsets(top: 0, left: pictureSideInsets?.leading ?? 0, bottom: 0, right: pictureSideInsets?.trailing ?? 0),
             onLayout: logPictureLayout,
             // While a transition is in flight the frozen layer has its own animated placement; at rest the two are equal, so the cross-fade lands without a jump.
-            stillZoom: transition?.zoom ?? effectiveZoom,
-            stillPan: transition?.pan ?? pan,
+            stillZoom: picture.still?.viewport.zoom ?? effectiveZoom,
+            stillPan: picture.still?.viewport.pan ?? pan,
             showsStill: transition != nil,
             stillPicture: model.renderer.stillPicture,
             backdropPicture: returningMosaic,

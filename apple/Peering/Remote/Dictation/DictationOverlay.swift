@@ -14,7 +14,6 @@ struct DictationOverlay: View {
             VStack(alignment: .leading, spacing: 6) {
                 DictationWaveform(levels: dictation.levels.bars, isLive: dictation.state == .listening)
                     .frame(height: 46)
-                    .background { DictationAura(level: dictation.state == .listening ? dictation.levels.bars.last ?? 0 : 0) }
                 DictationWords(text: dictation.transcript, placeholder: placeholder)
                     .frame(height: 24)
             }
@@ -54,8 +53,7 @@ private struct DictationWords: View {
                             let isNewest = index == words.count - 1
                             Text(word)
                                 .font(.system(size: 17, weight: isNewest ? .semibold : .medium))
-                                .foregroundStyle(isNewest ? AnyShapeStyle(DictationTint.newestWord) : AnyShapeStyle(.white.opacity(0.7)))
-                                .shadow(color: isNewest ? DictationTint.glow : .clear, radius: 7)
+                                .foregroundStyle(isNewest ? AnyShapeStyle(ColorPalette.ink) : AnyShapeStyle(.white.opacity(0.7)))
                                 .lineLimit(1)
                                 .fixedSize()
                                 .transition(.blurReplace.combined(with: .offset(y: 8)))
@@ -94,7 +92,7 @@ struct DictationWaveform: View {
                     height: height
                 )
                 let position = Double(index + 1) / Double(count)
-                let colour = DictationTint.bar.mix(with: .white, by: 1 - position)
+                let colour = ColorPalette.accent.mix(with: .white, by: 1 - position)
                 context.fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(colour.opacity(isLive ? 0.3 + 0.7 * position : 0.3)))
             }
         }
@@ -153,28 +151,6 @@ struct DictationRoundButton: View {
         }
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
         .accessibilityLabel(label)
-    }
-}
-
-/// The one blue the app has, lightened, so speech reads as live without a second hue: the newest bars and word lean toward it, the older ones fade to white and out.
-private enum DictationTint {
-    static let bar = Color(red: 0.45, green: 0.72, blue: 1.0)
-    static let glow = bar.opacity(0.55)
-    static let newestWord = LinearGradient(colors: [.white, Color(red: 0.72, green: 0.86, blue: 1.0)], startPoint: .top, endPoint: .bottom)
-}
-
-/// A soft light behind the waveform that swells with the voice, so the bar feels like it is listening and not only drawing.
-private struct DictationAura: View {
-    let level: Float
-
-    var body: some View {
-        Capsule()
-            .fill(DictationTint.bar)
-            .opacity(0.05 + Double(level) * 0.28)
-            .blur(radius: 16)
-            .padding(.horizontal, 24)
-            .animation(.easeOut(duration: 0.14), value: level)
-            .accessibilityHidden(true)
     }
 }
 

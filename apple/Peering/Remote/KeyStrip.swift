@@ -71,21 +71,21 @@ struct KeyStrip: View {
         HStack(spacing: 6) {
             switch mode {
             case .keys:
-                StripKey(label: .text("esc")) { sendKey(53, []) }
-                StripKey(label: .symbol("arrow.right.to.line"), name: String(localized: "tab")) { sendKey(48, []) }
+                StripKey(label: .text("esc")) { sendKey(MacKeyCode.escape, []) }
+                StripKey(label: .symbol("arrow.right.to.line"), name: String(localized: "tab")) { sendKey(MacKeyCode.tab, []) }
                 ForEach(modifierKeys, id: \.keyCode) { key in
                     StripKey(label: .text(key.symbol), isOn: model.latchedModifiers.contains(key.bit)) {
                         model.toggleModifier(key.bit, keyCode: key.keyCode)
                     }
                 }
-                StripKey(label: .symbol("chevron.left"), name: String(localized: "Left")) { sendKey(123, []) }
-                StripKey(label: .symbol("chevron.up"), name: String(localized: "Up")) { sendKey(126, []) }
-                StripKey(label: .symbol("chevron.down"), name: String(localized: "Down")) { sendKey(125, []) }
-                StripKey(label: .symbol("chevron.right"), name: String(localized: "Right")) { sendKey(124, []) }
-                StripKey(label: .text("home")) { sendKey(115, []) }
-                StripKey(label: .text("end")) { sendKey(119, []) }
-                StripKey(label: .text("pg up")) { sendKey(116, []) }
-                StripKey(label: .text("pg dn")) { sendKey(121, []) }
+                StripKey(label: .symbol("chevron.left"), name: String(localized: "Left")) { sendKey(MacKeyCode.left, []) }
+                StripKey(label: .symbol("chevron.up"), name: String(localized: "Up")) { sendKey(MacKeyCode.up, []) }
+                StripKey(label: .symbol("chevron.down"), name: String(localized: "Down")) { sendKey(MacKeyCode.down, []) }
+                StripKey(label: .symbol("chevron.right"), name: String(localized: "Right")) { sendKey(MacKeyCode.right, []) }
+                StripKey(label: .text("home")) { sendKey(MacKeyCode.home, []) }
+                StripKey(label: .text("end")) { sendKey(MacKeyCode.end, []) }
+                StripKey(label: .text("pg up")) { sendKey(MacKeyCode.pageUp, []) }
+                StripKey(label: .text("pg dn")) { sendKey(MacKeyCode.pageDown, []) }
             case .shortcuts:
                 ForEach(shortcuts, id: \.action.id) { shortcut in
                     StripKey(label: .text(shortcut.action.title), isSuggested: shortcut.isSuggested) {

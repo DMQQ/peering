@@ -65,12 +65,10 @@ extension SessionSurface {
     }
 
     func dockAppButton(_ app: DockApp) -> some View {
-        let isOnScreen = activeApplicationBundleID == app.bundleIdentifier
+        let isOnScreen = model.requestedApplicationBundleID == app.bundleIdentifier
         let isLaunching = model.isLaunching(app.bundleIdentifier)
         return Button {
-            if !(isOnScreen && showWholeScreen()) {
-                model.openApplication(app.bundleIdentifier)
-            }
+            withAnimation(Motion.settle) { model.toggleApplication(app.bundleIdentifier) }
         } label: {
             VStack(spacing: 3) {
                 ApplicationIcon(data: app.icon, fallback: "app", size: 40, showsTile: false)

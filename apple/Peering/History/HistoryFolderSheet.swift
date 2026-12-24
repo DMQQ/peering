@@ -4,13 +4,13 @@ import SwiftUI
 struct HistoryFolderSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    let entries: [HistoryCard.Entry]
+    let entries: [HistoryEntry]
 
     @State private var query = ""
     /// Run once the sheet is gone: a terminal pushed while it was still leaving is the suspected History crash.
-    @State private var picked: HistoryCard.Entry?
+    @State private var picked: HistoryEntry?
 
-    private var shown: [HistoryCard.Entry] { entries.filter { $0.matches(query) } }
+    private var shown: [HistoryEntry] { entries.filter { $0.matches(query) } }
 
     var body: some View {
         NavigationStack {
@@ -43,7 +43,7 @@ struct HistoryFolderSheet: View {
         .onDisappear { picked?.run() }
     }
 
-    private func card(_ entry: HistoryCard.Entry) -> some View {
+    private func card(_ entry: HistoryEntry) -> some View {
         HistoryEntryCard(entry: entry, symbol: entry.symbol) {
             picked = entry
             dismiss()
@@ -53,7 +53,7 @@ struct HistoryFolderSheet: View {
 
 /// One past or open-elsewhere conversation as a card. Where the Mac may still have it open, a tap asks first.
 struct HistoryEntryCard: View {
-    let entry: HistoryCard.Entry
+    let entry: HistoryEntry
     let symbol: String
     let run: () -> Void
 
@@ -66,8 +66,7 @@ struct HistoryEntryCard: View {
             HubTile(id: UUID(), title: entry.title, isZoomSource: false) {
                 HistoryEntryFace(entry: entry)
             } mark: {
-                Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .medium))
+                AgentMark(symbol: symbol, size: 14)
                     .foregroundStyle(.white.opacity(0.7))
             }
         }
@@ -84,7 +83,7 @@ struct HistoryEntryCard: View {
 }
 
 private struct HistoryEntryFace: View {
-    let entry: HistoryCard.Entry
+    let entry: HistoryEntry
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -110,7 +109,7 @@ private struct HistoryEntryFace: View {
 
 /// The History card on the Agents page: how many conversations there are, and the newest few stacked as lines.
 struct HistoryFolderCard: View {
-    let entries: [HistoryCard.Entry]
+    let entries: [HistoryEntry]
     let open: () -> Void
 
     var body: some View {

@@ -44,7 +44,7 @@ struct RemoteDockDesktopsPanel: View {
         let isCurrent = display.current == index
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Button {
-            model.send(.switchToSpace(display: display.displayID, index: index))
+            model.showDesktop(display: display.displayID, index: index)
             onClose()
         } label: {
             VStack(alignment: .leading, spacing: 6) {

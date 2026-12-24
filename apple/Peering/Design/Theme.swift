@@ -52,30 +52,10 @@ enum ChromeMetrics {
 }
 
 enum Motion {
-    /// The spring behind ``settle`` as numbers: the picture's zoom and pan are a `UIView` layer transform written per frame, so the curve must be evaluated, not handed to SwiftUI.
     static let settleResponse: Double = 0.34
     static let settleDamping: Double = 0.84
 
-    static let pictureResponse: Double = 0.24
-
     static let settle = Animation.spring(response: settleResponse, dampingFraction: settleDamping)
-
-    /// The spring's own solution, so a movement outside the animation system matches. Damping of 1 or more is treated as 1 (critically damped).
-    static func settleProgress(
-        at time: Double,
-        response: Double = settleResponse,
-        damping: Double = settleDamping
-    ) -> Double {
-        guard time > 0 else { return 0 }
-        let omega = 2 * Double.pi / response
-        let zeta = min(max(damping, 0), 1)
-        guard zeta < 1 else {
-            return 1 - exp(-omega * time) * (1 + omega * time)
-        }
-        let damped = omega * (1 - zeta * zeta).squareRoot()
-        return 1 - exp(-zeta * omega * time)
-            * (cos(damped * time) + (zeta * omega / damped) * sin(damped * time))
-    }
 
     static let tap = Animation.smooth(duration: 0.18)
 
@@ -101,13 +81,13 @@ enum ColorPalette {
     /// A fade alone cannot show a press over video: dimming a white glyph reads as switching off.
     static let pressedFill = Color.white.opacity(0.22)
 
-    static let danger = Color(red: 0.98, green: 0.45, blue: 0.40)
+    static let danger = BrandColor.danger
     static let caution = Color(red: 0.97, green: 0.75, blue: 0.35)
     /// Added lines in a diff, the one green outside latency. Removed lines reuse ``danger``.
     static let added = Color(red: 0.36, green: 0.82, blue: 0.51)
     static let surface = Color.white.opacity(0.07)
     /// Near-black rather than black: pure #000 next to a video's blacks makes the picture look inset.
-    static let backdrop = Color(red: 0.04, green: 0.04, blue: 0.045)
+    static let backdrop = BrandColor.backdrop
     /// A sheet sits over the screen it was opened from, which is already ``backdrop``: on the same colour its edge and its content vanish into the page. A step lighter, still dark and tinted, keeps it apart without turning it grey.
     static let sheetBackdrop = Color(red: 0.095, green: 0.095, blue: 0.105)
 

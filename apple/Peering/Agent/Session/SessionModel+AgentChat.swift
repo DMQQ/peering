@@ -3,10 +3,6 @@ import RemoteCore
 import SwiftUI
 
 extension SessionModel {
-    var availableChatAgents: [TerminalAgent] {
-        availableAgents.filter(\.supportsChat)
-    }
-
     var agentSessions: [RemoteAgentSession] { activeSession?.agentSessions ?? [] }
 
     var agentPicker: AgentPickerState { activeSession?.agentPicker ?? AgentPickerState() }
@@ -14,11 +10,6 @@ extension SessionModel {
     var selectedAgentSessionID: UUID? {
         get { activeSession?.selectedAgentSessionID }
         set { activeSession?.selectedAgentSessionID = newValue }
-    }
-
-    var selectedAgentSession: RemoteAgentSession? {
-        guard let id = activeSession?.selectedAgentSessionID else { return nil }
-        return activeSession?.agentSessions.first { $0.id == id }
     }
 
     /// Written back to nil when taken, so the same arrival is not opened twice.
@@ -32,10 +23,6 @@ extension SessionModel {
         guard !name.isEmpty,
               let index = activeSession?.agentSessions.firstIndex(where: { $0.id == id }) else { return }
         activeSession?.agentSessions[index].title = name
-    }
-
-    var hasAgentApprovalWaiting: Bool {
-        agentSessions.contains { !$0.transcript.pendingApprovals.isEmpty }
     }
 
     func refreshAgentSessions() { activeSession?.refreshAgentSessions() }

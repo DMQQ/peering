@@ -18,6 +18,17 @@ Contents: [1. What this is](#1-what-this-is) · [2. Commands](#2-commands-that-a
 [QUIC transport](#quic-transport) · [QUIC on Windows and Android](#quic-on-windows-and-android) ·
 [9. Reference](#9-reference). Domain words: [GLOSSARY.md](GLOSSARY.md).
 
+## One route per action
+
+Several places offer the same action. Each goes through one method, so they behave alike; a new entry
+point calls it rather than repeating its steps.
+
+- Open an app: `SessionModel.openApplication` (`toggleApplication` where a second tap gives the screen back).
+  Only this records that a launch is awaited, which is how the phone learns which window it is shown.
+- An app's menu: `SessionModel.appActions`. Anything that can lose work sets `destructiveRequest`.
+- Screens and desktops: `showMainDisplay`, `showDesktop`, `followDisplay`, `closeMosaic`.
+- Moving the picture: `movePicture`, into `PictureViewportMachine` (the frozen picture of a switch included).
+
 ## 1. What this is
 
 A cross-platform remote desktop system:

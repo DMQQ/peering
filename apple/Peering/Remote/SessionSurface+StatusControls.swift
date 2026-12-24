@@ -79,9 +79,7 @@ extension SessionSurface {
                 caption: String(localized: "Close"),
                 framed: framed
             ) {
-                guard let display = model.catalog?.displays.first ?? model.catalog?.all.first else { return }
-                if let hostID = model.activeSession?.hostID { MosaicArrangementStore.save([], hostID: hostID) }
-                withAnimation(Motion.settle) { model.selectSource(display) }
+                withAnimation(Motion.settle) { model.closeMosaic() }
             }
             .transition(.scale.combined(with: .opacity))
         }

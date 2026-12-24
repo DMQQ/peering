@@ -24,6 +24,13 @@ public struct TrackpadEngine: Sendable {
         self.sensitivity = sensitivity
     }
 
+    /// What a finger's move across a pad is worth on the Mac's screen, in points. One scale for both axes, taken from the
+    /// pad's width: scaling each axis by its own length made a point of upward travel worth more than one of sideways.
+    public static func travel(padFraction: CGSize, padSize: CGSize, screen: CGSize) -> CGSize {
+        guard padSize.width > 0 else { return .zero }
+        return CGSize(width: padFraction.width * screen.width, height: padFraction.height * padSize.height / padSize.width * screen.width)
+    }
+
     /// The Mac's own report of where the pointer is, so the first move starts from the truth.
     public mutating func adopt(x: Double, y: Double) {
         self.x = Self.clamp(x)

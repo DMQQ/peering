@@ -28,6 +28,7 @@ struct DockEditorScreen: View {
             ShortcutEditorSheet { label, keyCode, modifiers in
                 change { $0.add(label: label, keyCode: keyCode, modifiers: modifiers) }
             }
+            .formSheetBackground()
         }
     }
 

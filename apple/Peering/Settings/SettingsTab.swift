@@ -28,6 +28,7 @@ struct SettingsTab: View {
     @State var deviceNameDraft = ""
     @State var showingMailComposer = false
     @State var copiedAISetup = false
+    @State var forgetTarget: String?
     @FocusState var deviceNameFocused: Bool
     @Environment(\.openURL) var openURL
 

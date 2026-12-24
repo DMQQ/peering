@@ -74,7 +74,7 @@ extension HomeTab {
     var connectionFailureCard: some View {
         HStack(alignment: .top, spacing: 12) {
             IconTile(symbol: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+                .foregroundStyle(ColorPalette.danger)
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(failurePresentation.title)
@@ -107,6 +107,7 @@ extension HomeTab {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
+                    .fingerTarget()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Dismiss error")

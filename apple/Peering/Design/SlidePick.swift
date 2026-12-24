@@ -80,7 +80,7 @@ extension Animation {
 
 private extension View {
     func rowHighlight(_ isOn: Bool) -> some View {
-        background(ColorPalette.ink.opacity(isOn ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        background(ColorPalette.ink.opacity(isOn ? 0.12 : 0), in: Capsule())
             .animation(.highlight(isOn), value: isOn)
     }
 }

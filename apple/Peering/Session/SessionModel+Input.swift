@@ -113,11 +113,6 @@ extension SessionModel {
         session?.selectCaptureSource(source)
     }
 
-    func launchApplication(_ descriptor: InstalledApplicationDescriptor) {
-        Analytics.featureUsed(.applicationLaunched)
-        send(.launchApplication(bundleIdentifier: descriptor.bundleIdentifier))
-    }
-
     /// Sent as a real modifier key press, not flag bits: `flags` describes one event and does not release the modifier, so the window server would think it held.
     func toggleModifier(_ bit: Modifiers, keyCode: UInt16) {
         let isOn = latchedModifiers.contains(bit)

@@ -9,21 +9,6 @@ extension SessionSurface {
         model.catalog?.applications ?? []
     }
 
-    var activeApplicationBundleID: String? {
-        guard let id = model.activeSourceID,
-              let descriptor = model.catalog?.all.first(where: { $0.id == id })
-        else { return nil }
-        return descriptor.bundleIdentifier
-    }
-
-    /// A second tap on the app already in view gives the whole screen back: a single app's window is hard to get out of otherwise. Says whether there was a screen to give.
-    @discardableResult
-    func showWholeScreen() -> Bool {
-        guard let display = model.catalog?.displays.first else { return false }
-        withAnimation(Motion.settle) { model.selectSource(display.source) }
-        return true
-    }
-
     var applicationTrayIsOffered: Bool {
         !applicationDockItems.isEmpty && !model.showKeyboard
     }
@@ -39,15 +24,16 @@ extension SessionSurface {
 
     func applicationTrayItem(_ descriptor: CaptureSourceDescriptor) -> some View {
         let isOnScreen = descriptor.bundleIdentifier != nil
-            && descriptor.bundleIdentifier == activeApplicationBundleID
+            && descriptor.bundleIdentifier == model.requestedApplicationBundleID
         let windows = applicationWindows(of: descriptor)
 
         return Button {
-            if isOnScreen, showWholeScreen() {
-                // Done by the call above.
-            } else if descriptor.id != model.activeSourceID {
-                // Only when it is not already the source: asking again is a stream torn down and built again for the same window, which the user pays for in black frames.
-                withAnimation(Motion.settle) { model.selectSource(descriptor) }
+            withAnimation(Motion.settle) {
+                if let bundle = descriptor.bundleIdentifier {
+                    model.toggleApplication(bundle)
+                } else {
+                    model.selectSource(descriptor)
+                }
             }
         } label: {
             ApplicationIcon(
@@ -73,6 +59,7 @@ extension SessionSurface {
                         .offset(x: 2, y: -2)
                 }
             }
+            .modifier(LaunchSpinner(isLaunching: descriptor.bundleIdentifier.map(model.isLaunching) ?? false, cornerRadius: Self.trayIconSize * (11.0 / 42.0)))
             .padding(2)
             .contentShape(Rectangle())
         }
@@ -88,6 +75,15 @@ extension SessionSurface {
                             withAnimation(Motion.settle) { model.selectSource(window) }
                                         } label: {
                             Label(window.title, systemImage: "macwindow")
+                        }
+                    }
+                }
+            }
+            if let bundle = descriptor.bundleIdentifier {
+                Section {
+                    ForEach(model.appActions(bundleIdentifier: bundle, name: descriptor.title, isRunning: true)) { action in
+                        Button(role: action.isDestructive ? .destructive : nil, action: action.perform) {
+                            Label(action.title, systemImage: action.symbol)
                         }
                     }
                 }

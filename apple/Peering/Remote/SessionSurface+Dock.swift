@@ -191,12 +191,12 @@ extension SessionSurface {
         case .escape: escapeButton
         case .tab: tabButton
         case .missionControl: missionControlButton
-        case .enter: RailButton(icon: "return", label: String(localized: "Return")) { sendKey(keyCode: 36) }
-        case .up: RailButton(icon: "chevron.up", label: "Up") { sendKey(keyCode: 126) }
-        case .down: RailButton(icon: "chevron.down", label: String(localized: "Down")) { sendKey(keyCode: 125) }
-        case .left: RailButton(icon: "chevron.left", label: String(localized: "Left")) { sendKey(keyCode: 123) }
-        case .right: RailButton(icon: "chevron.right", label: String(localized: "Right")) { sendKey(keyCode: 124) }
-        case .delete: RailButton(icon: "delete.backward", label: "Delete") { model.handleBackspace() }
+        case .enter: RailButton(icon: "return", label: String(localized: "Return")) { sendKey(keyCode: MacKeyCode.returnKey) }
+        case .up: RailButton(icon: "chevron.up", label: String(localized: "Up")) { sendKey(keyCode: MacKeyCode.up) }
+        case .down: RailButton(icon: "chevron.down", label: String(localized: "Down")) { sendKey(keyCode: MacKeyCode.down) }
+        case .left: RailButton(icon: "chevron.left", label: String(localized: "Left")) { sendKey(keyCode: MacKeyCode.left) }
+        case .right: RailButton(icon: "chevron.right", label: String(localized: "Right")) { sendKey(keyCode: MacKeyCode.right) }
+        case .delete: RailButton(icon: "delete.backward", label: String(localized: "Delete")) { model.handleBackspace() }
         }
     }
 

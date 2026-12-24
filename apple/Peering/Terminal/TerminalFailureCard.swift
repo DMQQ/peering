@@ -44,7 +44,7 @@ struct TerminalFailureCard: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
                     .frame(width: 24, height: 24)
-                    .contentShape(Rectangle())
+                    .fingerTarget()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Dismiss"))

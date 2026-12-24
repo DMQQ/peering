@@ -89,13 +89,15 @@ struct SpotlightPanel: View {
                     Text(title(of: section.kind))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 24)
                         .padding(.top, 10)
                     ForEach(section.items) { item in
                         if let entry = byID[item.id] {
                             Button { pick(entry.id) } label: { SpotlightRow(entry: entry) }
                                 .buttonStyle(RowPressStyle())
                                 .slideTarget(entry.id, on: slidePick) { pick(entry.id) }
+                                // The lit row floats inside the card, as a row of the system's context menu does.
+                                .padding(.horizontal, 10)
                         }
                     }
                 }

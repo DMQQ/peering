@@ -73,7 +73,7 @@ extension SessionSurface {
 extension SessionSurface {
     /// Always in the same place: nobody goes looking for it along a scrolling strip.
     private var returnKey: some View {
-        StripKey(label: .symbol("return"), name: String(localized: "Return")) { sendKey(keyCode: 36, modifiers: []) }
+        StripKey(label: .symbol("return"), name: String(localized: "Return")) { sendKey(keyCode: MacKeyCode.returnKey, modifiers: []) }
     }
 
     /// A word on a blue pill, unlike every key beside it: the keyboard glyph alone did not read as the way to close.

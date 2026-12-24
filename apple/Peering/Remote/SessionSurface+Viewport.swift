@@ -53,7 +53,9 @@ extension SessionSurface {
         change(&picture)
         guard picture.isMoving else { return }
         pictureClock.run { seconds in
-            picture.tick(by: seconds)
+            let moving = picture.tick(by: seconds)
+            settleTransitionIfArrived()
+            return moving
         }
     }
 

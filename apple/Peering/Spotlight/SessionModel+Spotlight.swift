@@ -58,8 +58,12 @@ extension SessionModel {
     }
 
     private var actionEntries: [SpotlightEntry] {
-        var entries = SuggestedActionCatalog.general.map { action in
-            SpotlightEntry("action:\(action.id)", .actions, action.title, symbol: action.symbol, action: .press(keyCode: action.keyCode, modifiers: action.modifiers))
+        let isWindows = hostPlatform == .windows
+        var entries = SuggestedActionCatalog.general.filter { !(isWindows && $0.id == "general.missioncontrol") }.map { action in
+            if action.id == "general.quit" {
+                return SpotlightEntry("action:\(action.id)", .actions, action.title, symbol: action.symbol, action: .quit)
+            }
+            return SpotlightEntry("action:\(action.id)", .actions, action.title, symbol: action.symbol, action: .press(keyCode: action.keyCode, modifiers: action.modifiers))
         }
         if let macro = Macro.defaults(for: hostPlatform).first(where: { $0.id == (hostPlatform == .mac ? "spotlight" : "start") }) {
             let title = hostPlatform == .mac ? String(localized: "Mac Spotlight") : String(localized: "Start")
@@ -73,10 +77,7 @@ extension SessionModel {
     func openingNote(for entry: SpotlightEntry) -> OpeningNote? {
         let waitsFor: SearchOpening
         switch entry.action {
-        case .raise(let app):
-            let staysOnDisplay = activeSession?.wire?.serverHello?.raisesApplications == true
-                && catalog?.all.first { $0.id == activeSourceID }?.kind == .display
-            waitsFor = staysOnDisplay ? .raised : .source(app.id)
+        case .raise(let app): waitsFor = app.bundleIdentifier.map { .application($0) } ?? .source(app.id)
         case .launch(let app): waitsFor = .application(app.bundleIdentifier)
         case .show(let source): waitsFor = .source(source.id)
         default: return nil
@@ -87,21 +88,17 @@ extension SessionModel {
     /// A file is the panel's to show, so it is not performed here.
     func perform(_ action: SpotlightEntry.Action) {
         switch action {
+        // The dock's own route, running or not: only an open that is waited for tells this end which window it is then shown.
         case .raise(let app):
-            if let bundle = app.bundleIdentifier, activeSession?.wire?.serverHello?.raisesApplications == true {
-                send(.raiseApplication(bundleIdentifier: bundle, windowID: nil))
-                // A stream of one window would not show the app that was just brought up.
-                if catalog?.all.first(where: { $0.id == activeSourceID })?.kind != .display { selectSource(app) }
-            } else {
-                selectSource(app)
-            }
+            if let bundle = app.bundleIdentifier { openApplication(bundle) } else { selectSource(app) }
         case .launch(let app): openApplication(app.bundleIdentifier)
         case .show(let source): selectSource(source)
-        case .desktop(let display, let index): send(.switchToSpace(display: display, index: index))
+        case .desktop(let display, let index): showDesktop(display: display, index: index)
         case .open(let target): InAppBanner.shared.openRequest = target
         case .press(let keyCode, let modifiers): press(keyCode: keyCode, modifiers: modifiers)
         case .macro(let macro): run(macro)
         case .lock: lockMac()
+        case .quit: destructiveRequest = .quitFrontmost
         case .file: break
         }
     }

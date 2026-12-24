@@ -9,8 +9,7 @@ struct ChatBoardRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: agent?.symbol ?? "sparkles")
-                .font(.system(size: 15, weight: .medium))
+            AgentMark(symbol: agent?.symbol, size: 18)
                 .foregroundStyle(ColorPalette.ink)
                 .frame(width: 34, height: 34)
                 .overlay {

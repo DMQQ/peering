@@ -109,7 +109,12 @@ private func tone(for phase: SessionActivityAttributes.Phase) -> ActivityTone {
 /// What the card has room for when the Mac has no work to list: how it is connected and when it started.
 private func facts(for state: SessionActivityAttributes.ContentState) -> [ActivityFact] {
     var facts: [ActivityFact] = []
-    let path = state.path.map { $0.rawValue } ?? String(localized: "Waiting")
+    let path = switch state.path {
+    case .lan: "LAN"
+    case .relay: String(localized: "Relay")
+    case .direct: String(localized: "Direct")
+    case nil: String(localized: "Waiting")
+    }
     facts.append(ActivityFact(id: "path", symbol: "point.3.connected.trianglepath.dotted", label: String(localized: "Connection"), value: .text(path)))
     if let started = state.startedAt {
         facts.append(ActivityFact(id: "since", symbol: "clock", label: String(localized: "Started"), value: .since(started)))

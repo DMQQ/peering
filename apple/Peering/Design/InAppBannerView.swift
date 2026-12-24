@@ -106,7 +106,7 @@ struct InAppBannerView: View {
                     .rotationEffect(.degrees(expanded ? 180 : 0))
                     .frame(width: 34, height: 34)
                     .background(.white.opacity(0.08), in: Circle())
-                    .contentShape(Circle())
+                    .fingerTarget()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(expanded ? "Collapse" : "Expand")

@@ -186,17 +186,6 @@ final class StoreManager {
         products.first { $0.id == tier.productID(for: period) }
     }
 
-    func priceLabel(for tier: Tier, period: BillingPeriod) -> String? {
-        guard let product = product(for: tier, period: period) else { return nil }
-        return "\(product.displayPrice) / \(period.name)"
-    }
-
-    /// Shorter only: a longer button label wraps on a small phone.
-    func compactPriceLabel(for tier: Tier, period: BillingPeriod) -> String? {
-        guard let product = product(for: tier, period: period) else { return nil }
-        return "\(product.displayPrice)/\(period.shortName)"
-    }
-
     // MARK: - Private
 
     private func fetchProducts() async {

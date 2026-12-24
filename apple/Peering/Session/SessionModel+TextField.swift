@@ -13,9 +13,7 @@ extension SessionModel {
     func closeWindow(_ windowID: UInt32) {
         showKeyboard = false
         send(.performWindowAction(windowID: windowID, action: .close))
-        if activeSourceID == CaptureSource.window(windowID).stableID, let display = catalog?.displays.first?.source {
-            selectSource(display)
-        }
+        if activeSourceID == CaptureSource.window(windowID).stableID { showMainDisplay() }
     }
 
     func textFocusChanged(_ focus: TextFocus) {

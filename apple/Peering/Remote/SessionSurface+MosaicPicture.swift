@@ -71,15 +71,15 @@ extension SessionSurface {
     /// Only this window of the frozen snapshot is shown: scaling the whole snapshot would move every other tile too.
     /// Nil except for the outward direction of a directional transition.
     var carriedWindow: CGRect? {
-        guard let transition, let carry = transition.carry, carry.carriesOutOfArrangement else {
+        guard let carry = transition?.carry, carry.carriesOutOfArrangement, let still = picture.still?.viewport else {
             return nil
         }
         return CanvasGeometry.rect(
             normalized: carry.frozenAnchor,
             bounds: canvasSize,
             pixelSize: carry.frozenSize,
-            zoom: transition.zoom,
-            pan: transition.pan
+            zoom: still.zoom,
+            pan: still.pan
         )
     }
 
@@ -167,8 +167,9 @@ extension SessionSurface {
                                     height: Self.dismissalDiameter
                                 )
                                 .glassSurface(in: Circle())
+                                .fingerTarget()
                         }
-                        .contentShape(Circle())
+                        .accessibilityLabel(String(localized: "Remove window"))
                         .buttonStyle(RailButtonStyle(scale: 0.92))
                         .position(
                             x: rect.maxX - Self.dismissalInset - Self.dismissalDiameter / 2,

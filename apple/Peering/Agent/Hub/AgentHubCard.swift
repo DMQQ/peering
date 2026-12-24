@@ -103,8 +103,7 @@ struct AgentHubCard: View {
                         .frame(width: 50 + 18 * phase, height: 50 + 18 * phase)
                 }
             }
-            Image(systemName: agent.symbol)
-                .font(.system(size: 20, weight: .medium))
+            AgentMark(symbol: agent.symbol, size: 26)
                 .foregroundStyle(ColorPalette.ink)
                 .frame(width: 50, height: 50)
                 .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 15, style: .continuous))

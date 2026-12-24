@@ -93,10 +93,6 @@ struct TerminalDeck: View {
         TerminalKeyChip(title: title, label: label, height: 44, width: 38) { send(bytes) }
     }
 
-    private func flexKey(_ title: String, label: String, bytes: String) -> some View {
-        TerminalKeyChip(title: title, label: label, flexible: true) { send(bytes) }
-    }
-
     private var hairline: some View {
         Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
     }

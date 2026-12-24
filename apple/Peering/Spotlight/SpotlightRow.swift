@@ -22,7 +22,7 @@ struct SpotlightRow: View {
             Spacer(minLength: 0)
         }
         .foregroundStyle(ColorPalette.ink)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .padding(.vertical, 7)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
