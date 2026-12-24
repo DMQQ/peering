@@ -109,10 +109,12 @@ fun RemoteRoute(model: RemoteModel) {
             MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
             PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
             if (!landscape) StatusBarBacking()
+            WindowControlsLayer(model, state, canvasState, canvas, typingArea, cutout)
             Box(modifier = Modifier.fillMaxSize().imePadding()) {
                 RemoteChrome(chrome, handlers, panel = { RemotePanel(it, panelContext) })
             }
             PointerControlsLayer(canvas, canvasState, canvas.picture.canvas, stickShown, landscape, cutout)
+            ZoomPillLayer(canvasState, canvas, screen, typingArea, pill.expanded, state.showsMosaic, landscape, cutout)
             SurroundingsEffect(canvas, typingArea, screen, landscape)
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
             val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)

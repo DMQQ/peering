@@ -33,4 +33,7 @@
     <string name="search_action_spotlight">Spotlight</string>
     <string name="search_action_mission_control">Mission Control</string>
     <string name="search_action_screenshot">スクリーンショット</string>
+    <string name="picture_reset_zoom">ズームをリセット</string>
+    <string name="window_bar_back">デスクトップに戻る</string>
+    <string name="window_bar_close">ウインドウを閉じる</string>
 </resources>

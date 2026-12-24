@@ -33,4 +33,7 @@
     <string name="search_action_spotlight">Spotlight</string>
     <string name="search_action_mission_control">Mission Control</string>
     <string name="search_action_screenshot">Снимок экрана</string>
+    <string name="picture_reset_zoom">Сбросить масштаб</string>
+    <string name="window_bar_back">Назад к рабочему столу</string>
+    <string name="window_bar_close">Закрыть окно</string>
 </resources>

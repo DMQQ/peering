@@ -251,6 +251,7 @@ class RemoteCanvasPresenter(
     internal fun publish() {
         uiState.value = CanvasUiState(
             zoom = picture.effective.zoom,
+            magnification = picture.machine.drawn.zoom,
             panX = picture.effective.pan.width,
             panY = picture.effective.pan.height,
             picture = picture.fitted(),
@@ -261,6 +262,7 @@ class RemoteCanvasPresenter(
             pointer = picture.point(driver.cursor),
             holding = driver.isHolding,
             dragging = driver.isDragLocked || driver.isHoldDragging,
+            holdDragging = driver.isHoldDragging,
             clicks = driver.clicks,
             stickScrolls = stickScrolls,
             buttonsHeld = driver.isStickButtonHeld,

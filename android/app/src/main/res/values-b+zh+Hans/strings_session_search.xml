@@ -33,4 +33,7 @@
     <string name="search_action_spotlight">聚焦</string>
     <string name="search_action_mission_control">调度中心</string>
     <string name="search_action_screenshot">截屏</string>
+    <string name="picture_reset_zoom">重置缩放</string>
+    <string name="window_bar_back">返回桌面</string>
+    <string name="window_bar_close">关闭窗口</string>
 </resources>

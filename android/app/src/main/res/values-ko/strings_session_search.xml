@@ -33,4 +33,7 @@
     <string name="search_action_spotlight">Spotlight</string>
     <string name="search_action_mission_control">Mission Control</string>
     <string name="search_action_screenshot">스크린샷</string>
+    <string name="picture_reset_zoom">확대/축소 재설정</string>
+    <string name="window_bar_back">데스크톱으로 돌아가기</string>
+    <string name="window_bar_close">윈도우 닫기</string>
 </resources>

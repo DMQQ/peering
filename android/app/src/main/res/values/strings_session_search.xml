@@ -33,4 +33,7 @@
     <string name="search_action_spotlight">Spotlight</string>
     <string name="search_action_mission_control">Mission Control</string>
     <string name="search_action_screenshot">Screenshot</string>
+    <string name="picture_reset_zoom">Reset zoom</string>
+    <string name="window_bar_back">Back to the desktop</string>
+    <string name="window_bar_close">Close window</string>
 </resources>
