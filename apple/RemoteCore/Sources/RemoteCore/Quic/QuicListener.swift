@@ -86,28 +86,35 @@ public final class QuicListener: @unchecked Sendable {
     }
 
     public func cancel() {
-        queue.async { [self] in
-            guard !closed else { return }
-            // The closes go out before `closed` is set, which the pacer checks. Every link is told, or phones hear nothing until their watchdogs fire and the Mac's waiting sends never finish.
-            let stopping = Array(entries.values)
-            for entry in stopping {
-                entry.timer?.cancel()
-                entry.connection.close(reason: "listener stopped")
-                flush(entry)
-                entry.pacer?.writeAll()
-            }
-            closed = true
-            entries = [:]
-            byID = [:]
-            for entry in stopping { entry.link.closed() }
-            housekeeping?.cancel()
-            for port in ports.values {
-                port.source?.cancel()
-                port.carrier?.cancel()
-            }
-            ports = [:]
-            source?.cancel()
+        queue.async { [self] in stopOnQueue() }
+    }
+
+    /// For a process about to exit: an asynchronous cancel never ran, and each phone sat out its silence watchdog.
+    public func cancelAndWait() {
+        queue.sync { stopOnQueue() }
+    }
+
+    private func stopOnQueue() {
+        guard !closed else { return }
+        // The closes go out before `closed` is set, which the pacer checks. Every link is told, or phones hear nothing until their watchdogs fire and the Mac's waiting sends never finish.
+        let stopping = Array(entries.values)
+        for entry in stopping {
+            entry.timer?.cancel()
+            entry.connection.close(reason: "listener stopped")
+            flush(entry)
+            entry.pacer?.writeAll()
         }
+        closed = true
+        entries = [:]
+        byID = [:]
+        for entry in stopping { entry.link.closed() }
+        housekeeping?.cancel()
+        for port in ports.values {
+            port.source?.cancel()
+            port.carrier?.cancel()
+        }
+        ports = [:]
+        source?.cancel()
     }
 
     // MARK: - On `queue`

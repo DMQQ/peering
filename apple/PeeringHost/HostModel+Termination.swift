@@ -7,6 +7,7 @@ extension HostModel {
     func prepareForTermination() {
         virtualDisplayTeardownDepth += 1
         publishHostWidgetState(listening: false)
+        server?.closeConnectionsForQuit()
         // First: the window server collecting a virtual display at exit is an undocumented courtesy.
         virtualDisplayCreationGeneration &+= 1
         removeAllManagedVirtualDisplays()

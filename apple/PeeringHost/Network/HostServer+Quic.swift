@@ -106,3 +106,10 @@ extension HostServer {
 struct WeakPeer {
     weak var peer: PeerConnection?
 }
+
+extension HostServer {
+    /// Quit only. No goodbye frame, on purpose: after "host stopped" a phone stops retrying, and an update or relaunch is back in seconds.
+    func closeConnectionsForQuit() {
+        queue.sync { quicListener }?.cancelAndWait()
+    }
+}
