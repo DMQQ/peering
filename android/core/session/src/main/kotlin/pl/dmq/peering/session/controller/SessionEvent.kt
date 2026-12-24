@@ -6,6 +6,7 @@ import pl.dmq.peering.session.video.LaneOutput
 import pl.dmq.peering.wire.FieldStatePayload
 import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
+import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.NormalizedPoint
 import pl.dmq.peering.wire.NoticePayload
 import pl.dmq.peering.wire.RemoteCommand
@@ -51,6 +52,9 @@ sealed interface SessionEvent {
 
     /** The Mac offered the phone a file. */
     data class HostFileOffer(val offer: FileOffer) : SessionEvent
+
+    /** The computer app's settings as they stand now. */
+    data class HostSettingsReported(val settings: HostSettings) : SessionEvent
 
     /** The link must end with [end]. */
     data class Finish(val end: LinkEnd) : SessionEvent

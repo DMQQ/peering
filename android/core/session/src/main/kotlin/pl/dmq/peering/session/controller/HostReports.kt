@@ -4,6 +4,7 @@ import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.files.FileOfferInbox
+import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.NoticePayload
 
 /** What the host last reported on one link. Written by the link's coroutine, read when the state is published. */
@@ -48,6 +49,16 @@ internal class HostReports(private val history: ClipboardHistory) {
     var field: HostField? = null
         private set
 
+    /** The computer app's settings, or null before it reported any. */
+    @Volatile
+    var settings: HostSettings? = null
+        private set
+
+    /** Shows a change the phone just sent, until the computer's report corrects it. */
+    fun showPatch(patch: HostSettings) {
+        settings = settings?.applying(patch)
+    }
+
     /** The files the computer offered that the person has not answered. */
     val fileOffers = FileOfferInbox()
 
@@ -69,6 +80,7 @@ internal class HostReports(private val history: ClipboardHistory) {
                 field = null
             }
             is SessionEvent.HostFieldState -> field = HostField(event.state.clamped(), (field?.serial ?: 0) + 1)
+            is SessionEvent.HostSettingsReported -> settings = event.settings
             is SessionEvent.HostFileOffer -> fileOffers.add(event.offer)
             else -> Unit
         }

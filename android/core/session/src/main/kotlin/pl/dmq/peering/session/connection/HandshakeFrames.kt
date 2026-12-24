@@ -27,6 +27,7 @@ internal object HandshakeFrames {
             videoCodecs = config.videoCodecs,
             readsWallpaper = true.takeIf { config.readsWallpaper },
             acceptsFileOffers = true.takeIf { config.acceptsFileOffers },
+            readsHostSettings = true.takeIf { config.readsHostSettings },
         ),
     )
 

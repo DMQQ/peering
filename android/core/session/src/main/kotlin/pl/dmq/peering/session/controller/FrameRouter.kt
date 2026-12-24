@@ -19,6 +19,7 @@ import pl.dmq.peering.wire.DirectCandidates
 import pl.dmq.peering.wire.ErrorPayload
 import pl.dmq.peering.wire.FileOffer
 import pl.dmq.peering.wire.Frame
+import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.NormalizedPoint
 import pl.dmq.peering.wire.NoticeCode
@@ -80,6 +81,8 @@ internal class FrameRouter(
         MessageKind.FileOffer -> onFileOffer(frame)
         MessageKind.Wallpaper ->
             if (readsWallpaper && frame.payload.size in 1..MAX_WALLPAPER_BYTES) listOf(SessionEvent.HostWallpaper(frame.payload)) else emptyList()
+        MessageKind.HostSettings ->
+            HandshakeFrames.decode(frame, HostSettings.serializer())?.let { listOf(SessionEvent.HostSettingsReported(it)) }.orEmpty()
         MessageKind.DirectCandidates ->
             HandshakeFrames.decode(frame, DirectCandidates.serializer())?.let { listOf(SessionEvent.HostAddresses(it.addresses)) }.orEmpty()
         else -> emptyList()

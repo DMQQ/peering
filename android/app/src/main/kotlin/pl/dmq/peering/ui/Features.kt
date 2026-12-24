@@ -60,6 +60,7 @@ import pl.dmq.peering.platform.net.WifiLatencyLock
 import android.net.wifi.WifiManager
 import pl.dmq.peering.ui.wiring.FreshTargets
 import pl.dmq.peering.ui.wiring.SessionPortsFactory
+import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.ui.wiring.SessionPresence
 import pl.dmq.peering.ui.wiring.SurfacePicture
 import pl.dmq.peering.session.clipboard.ClipboardHistory
@@ -131,6 +132,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
+            streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes)),
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,

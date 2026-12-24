@@ -21,6 +21,7 @@ import pl.dmq.peering.session.relay.RelayConnect
 import pl.dmq.peering.session.video.SourceSelection
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.ServerHello
+import pl.dmq.peering.wire.SetHostSettings
 import kotlin.coroutines.coroutineContext
 
 /** Holds one control connection at a time: opens the route, runs the handshake, serves the session and tears it all down. */
@@ -179,6 +180,8 @@ internal class LinkRunner(
             videoCodecs = ports.videoCodecs,
             acceptsFileOffers = ports.acceptsFileOffers,
             readsWallpaper = ports.readsWallpaper,
+            // The QUIC library's frame decoder (windows/crates/peering-wire) has no kind 0x2F and closes on it.
+            readsHostSettings = !route.quic,
         )
         val shaking = SessionHandshake(
             config = config,
@@ -213,6 +216,8 @@ internal class LinkRunner(
         everReady = true
         onReady()
         if (phoneBackgrounded()) live.reportBackground(true)
+        // The computer puts its own values back when a phone leaves, so every link sends the choices again.
+        if (HostCapability.AcceptsHostSettings.declaredBy(hello)) live.commands.offer(SetHostSettings(ports.streamChoices.patch))
         recorder.note("session ready with ${hello.hostName} over ${route.path}")
         recorder.mark("handshake done")
         if (route.path == SessionRecord.Path.LAN) ports.lanReached(hello.serverID, route.videoPeer)

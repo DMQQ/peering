@@ -38,7 +38,7 @@ import pl.dmq.peering.wire.SetVideoEnabled
 class SessionController(
     private val scope: CoroutineScope,
     private val target: ConnectTarget,
-    private val ports: SessionPorts,
+    internal val ports: SessionPorts,
     private val history: SessionHistory,
 ) {
     init {
@@ -60,7 +60,7 @@ class SessionController(
     private val services: SessionServices = SessionServices(ports) { runner.link }
     private val runner = LinkRunner(target, ports, selection, services, recorder, prompt, ::update, ::pictureArrived, ::publish, ::linkReady) { backgrounded }
     private val handover = LanHandover(target, ports)
-    private val link: ConnectedLink? get() = runner.link
+    internal val link: ConnectedLink? get() = runner.link
     private val recovery = SessionRecovery(ports.clock)
 
     /** The agent chat, present once a session has been ready. */
@@ -269,7 +269,7 @@ class SessionController(
         update { it.copy(recovery = stage) }
     }
 
-    private fun publish(live: ConnectedLink) {
+    internal fun publish(live: ConnectedLink) {
         val stage = recovery.refresh(state.value.phase, live, reconnect.attempt, target.path == SessionRecord.Path.RELAY)
         update { it.showingLink(live, stage, selection, !pictureEnabled, ports.quality) }
     }

@@ -32,6 +32,7 @@ internal fun SessionUiState.showingLink(
     videoStream = live.videoStream,
     hostVersions = HostVersions.of(live.hello),
     fileOffers = live.reports.fileOffers.offers,
+    hostSettings = live.reports.settings,
 )
 
 private fun SessionPhase.withPath(path: SessionRecord.Path): SessionPhase =
