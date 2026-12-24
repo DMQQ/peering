@@ -14,12 +14,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -27,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.stage.LocalCardLift
+import pl.dmq.peering.ui.kit.MacMetrics
 import pl.dmq.peering.ui.kit.MacThumbnail
 import pl.dmq.peering.ui.kit.greyscale
 import pl.dmq.peering.ui.kit.rememberMacWallpaper
@@ -48,15 +55,27 @@ internal fun MacCard(
     modifier: Modifier = Modifier,
     tag: String? = null,
     footerHeight: Dp = 0.dp,
+    showsMac: Boolean = true,
 ) {
-    Box(modifier.fillMaxWidth().clip(MacCardShape).background(PeeringColors.surface)) {
+    val lift = LocalCardLift.current.takeIf { showsMac }
+    val bounds = remember(hostId) { CardBounds() }
+    fun note() {
+        val card = bounds.card ?: return
+        lift?.note(hostId, card, bounds.screen ?: return)
+    }
+    Box(modifier.fillMaxWidth().onGloballyPositioned { bounds.card = it.boundsInWindow(); note() }.clip(MacCardShape).background(PeeringColors.surface)) {
         CardBackdrop(hostId, presence == MacPresence.Offline, Modifier.matchParentSize())
         Column(
             Modifier.fillMaxWidth().padding(16.dp).padding(bottom = footerHeight),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            MacThumbnail(hostId, presence == MacPresence.Offline, 216.dp, Modifier.padding(top = 8.dp))
+            val density = LocalDensity.current
+            val screen = Modifier.padding(top = 8.dp).onGloballyPositioned { placed ->
+                bounds.screen = with(density) { screenOf(placed.boundsInWindow(), THUMBNAIL_WIDTH.toPx()) }
+                note()
+            }
+            MacThumbnail(hostId, presence == MacPresence.Offline, THUMBNAIL_WIDTH, screen.alpha(if (showsMac) 1f else 0f))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(name, style = PeeringText.display(28f), color = PeeringColors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -74,6 +93,20 @@ internal fun MacCard(
         }
     }
 }
+
+/** Where one card and its little screen were last laid out. */
+private class CardBounds {
+    var card: Rect? = null
+    var screen: Rect? = null
+}
+
+/** The screen inside a drawn Mac's [frame]: centred, under the lid's bezel. */
+private fun screenOf(frame: Rect, width: Float): Rect {
+    val top = frame.top + width * MacMetrics.BEZEL
+    return Rect(frame.center.x - width / 2, top, frame.center.x + width / 2, top + width / MacMetrics.ASPECT)
+}
+
+private val THUMBNAIL_WIDTH = 216.dp
 
 @Composable
 private fun DetailLine(detail: String, presence: MacPresence) {

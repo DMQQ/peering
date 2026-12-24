@@ -107,6 +107,7 @@ private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: Acti
             hostName = current.target.hostId?.let(wiring::displayName),
             onClose = { flow.showingSession = false },
             onDisconnect = {
+                if (!current.coverFinished) flow.lift.giveBack(current.target.hostId)
                 flow.showingSession = false
                 wiring.pendingTool = null
                 // A computer in use keeps its card, which is where taking over is offered.

@@ -1,8 +1,16 @@
 package pl.dmq.peering.ui
 
+import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -11,8 +19,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
+import pl.dmq.peering.R
 import pl.dmq.peering.feature.connect.ConnectPresenter
+import pl.dmq.peering.feature.connect.MacCard
+import pl.dmq.peering.feature.connect.MacPresence
+import pl.dmq.peering.feature.connect.SHORTCUTS_HEIGHT
+import pl.dmq.peering.feature.stage.CardLift
+import pl.dmq.peering.feature.stage.LocalCardLift
+import pl.dmq.peering.feature.stage.MacGrowFromCard
 import pl.dmq.peering.feature.whatsnew.WhatsNewHost
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.PeerAddress
@@ -54,17 +70,42 @@ internal fun ConnectTab(wiring: FeatureWiring) {
         setPlan = { wiring.planOverride.hasPlan = it },
     )
     val distances = rememberMotionDistances()
-    AnimatedContent(
-        targetState = stage,
-        modifier = Modifier.fillMaxSize(),
-        transitionSpec = {
-            motionTransition(stageMotion(initialState.depth, initialState.live, targetState.depth, targetState.live), distances)
-        },
-        label = "connectStage",
-    ) { shown ->
-        ConnectStageContent(shown, wiring, flow, connect, connectState, presenting, session)
+    CompositionLocalProvider(LocalCardLift provides flow.lift) {
+        AnimatedContent(
+            targetState = stage,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                val lift = flow.lift.current
+                when {
+                    lift == null -> motionTransition(stageMotion(initialState.depth, initialState.live, targetState.depth, targetState.live), distances)
+                    lift.returning -> EnterTransition.None togetherWith ExitTransition.None
+                    // What is under the growing card stays put until the card covers it.
+                    else -> fadeIn(tween(1, delayMillis = LIFT_MS)) togetherWith fadeOut(tween(1, delayMillis = LIFT_MS))
+                }
+            },
+            label = "connectStage",
+        ) { shown ->
+            ConnectStageContent(shown, wiring, flow, connect, connectState, presenting, session)
+        }
+    }
+    CardLiftOverlay(flow.lift, wiring)
+}
+
+/** With animations off there is no travel: the connecting screen only fades in. */
+private fun ConnectFlow.openCard(wiring: FeatureWiring, hostId: String) {
+    if (ValueAnimator.areAnimatorsEnabled()) lift.open(hostId, wiring.displayName(hostId) ?: hostId)
+}
+
+@Composable
+private fun CardLiftOverlay(lift: CardLift, wiring: FeatureWiring) {
+    val current = lift.current ?: return
+    val wallpaper = remember(current.hostId) { wiring.wallpapers.cached(current.hostId) }
+    MacGrowFromCard(current, wallpaper, onDone = lift::done) {
+        MacCard(current.hostId, current.name, stringResource(R.string.mac_connecting), MacPresence.Online, footerHeight = SHORTCUTS_HEIGHT, showsMac = false)
     }
 }
+
+private const val LIFT_MS = 450
 
 @Composable
 private fun rememberConnectPresenter(wiring: FeatureWiring, scope: CoroutineScope, flow: ConnectFlow): ConnectPresenter =
@@ -74,10 +115,12 @@ private fun rememberConnectPresenter(wiring: FeatureWiring, scope: CoroutineScop
             presence = wiring.presence,
             qrSource = wiring.qrSource,
             onConnect = { hostId ->
+                flow.openCard(wiring, hostId)
                 wiring.connectOrResume(hostId)
                 flow.showingSession = true
             },
             onConnectVia = { hostId, via ->
+                flow.openCard(wiring, hostId)
                 wiring.connectPairedVia(hostId, via)
                 flow.showingSession = true
             },

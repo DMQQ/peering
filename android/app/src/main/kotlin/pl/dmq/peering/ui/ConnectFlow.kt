@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
+import pl.dmq.peering.feature.stage.CardLift
 import pl.dmq.peering.feature.pairing.PairingCodePresenter
 import pl.dmq.peering.ui.wiring.ActiveSession
 import pl.dmq.peering.ui.wiring.ControllerPairingSession
@@ -32,6 +33,7 @@ internal class ConnectFlow(onboarding: Boolean, showingSession: Boolean = false,
     var pairingSession by mutableStateOf<ActiveSession?>(null)
     var pairingHostName by mutableStateOf<String?>(null)
     var pairingInline by mutableStateOf(false)
+    val lift = CardLift()
     val hostNames = mutableMapOf<String, String>()
 
     fun beginPairing(wiring: FeatureWiring, scope: CoroutineScope, session: ActiveSession, hostName: String?) {

@@ -47,16 +47,17 @@ internal fun MacStage(
     screenDim: Float = 0.25f,
     flash: Float = 0f,
     arrival: StageArrival? = null,
-    mark: @Composable () -> Unit,
+    mark: (@Composable () -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val compact = MacStageLayout.isCompact(maxWidth.value, maxHeight.value)
         if (wallpaper == null) {
             val shift = maxWidth * (MacStageLayout.centreShare(compact) - 0.5f)
-            Box(Modifier.align(Alignment.Center).offset(x = shift)) { mark() }
+            Box(Modifier.align(Alignment.Center).offset(x = shift)) { mark?.invoke() }
             return@BoxWithConstraints
         }
-        StageBackdrop(wallpaper, Modifier.alpha(arrival?.progress ?: 1f))
+        val landed = (arrival?.progress ?: 1f).coerceIn(0f, 1f)
+        StageBackdrop(wallpaper, Modifier.alpha(landed))
         // Centred in what the system bars leave, so the Mac sits where the text above and below it expects.
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val displayWidth = MacStageLayout.displayWidthDp(maxWidth.value, maxHeight.value, compact)
@@ -67,7 +68,7 @@ internal fun MacStage(
                         Image(bitmap = wallpaper, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         Box(Modifier.fillMaxSize().background(PeeringColors.onInk.copy(alpha = screenDim)))
                         Box(Modifier.fillMaxSize().background(PeeringColors.ink.copy(alpha = flash)))
-                        Box(Modifier.fillMaxSize().alpha(arrival?.progress ?: 1f), contentAlignment = Alignment.Center) { mark() }
+                        Box(Modifier.fillMaxSize().alpha(landed), contentAlignment = Alignment.Center) { mark?.invoke() }
                     }
                 }
             }
