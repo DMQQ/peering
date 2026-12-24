@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">Dock</string>
+    <string name="dock_editor_buttons">ボタン</string>
+    <string name="dock_editor_add_shortcut">ショートカットを追加</string>
+    <string name="dock_editor_reset">Dockをリセット</string>
+    <string name="dock_editor_apps_heading">最初のページのアプリ</string>
+    <string name="dock_editor_app_actions">画面のアプリ用ボタン</string>
+    <string name="dock_editor_choose_apps">アプリを選択</string>
+    <string name="dock_editor_new_shortcut">新規ショートカット</string>
+    <string name="dock_editor_name">名前</string>
+    <string name="dock_editor_key">キー</string>
+    <string name="dock_editor_cancel">キャンセル</string>
+    <string name="dock_editor_add">追加</string>
+    <string name="dock_editor_apps">App</string>
+    <string name="dock_editor_keyboard">キーボード</string>
+    <string name="dock_editor_trackpad">トラックパッド</string>
+    <string name="dock_editor_clipboard">クリップボード</string>
+    <string name="dock_editor_files">ファイル</string>
+    <string name="dock_editor_shortcuts">ショートカット</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">リターン</string>
+    <string name="dock_editor_delete">削除</string>
+    <string name="dock_editor_mission_control">Mission Control</string>
+    <string name="dock_editor_up">上へ</string>
+    <string name="dock_editor_down">下</string>
+    <string name="dock_editor_left">左</string>
+    <string name="dock_editor_right">右</string>
+    <string name="dock_editor_search">検索</string>
+    <string name="dock_editor_apps_footer">選ばない場合は、コンピュータのDockと起動中のアプリが表示されます。</string>
+    <string name="dock_editor_connect">アプリを選ぶにはコンピュータに接続してください。</string>
+    <string name="dock_editor_move_up">上へ移動</string>
+    <string name="dock_editor_move_down">下へ移動</string>
+</resources>

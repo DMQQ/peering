@@ -30,6 +30,7 @@ class SettingsActions(
     val onSeePlans: () -> Unit,
     val onGetHostApp: () -> Unit,
     val onShowIntroduction: () -> Unit,
+    val onOpenDock: () -> Unit,
     val onReportIssue: () -> Unit,
     val onOpenWebPage: (String) -> Unit,
     val onCopyDiagnostics: (SettingsUiState) -> Unit,
@@ -96,7 +97,7 @@ private fun SectionCard(
 ) {
     when (section) {
         SettingsSection.Device -> DeviceCard(state.prefs.deviceName, presenter::setDeviceName)
-        SettingsSection.Controls -> SessionControlsCard(state.prefs, presenter)
+        SettingsSection.Controls -> SessionControlsCard(state.prefs, presenter, actions.onOpenDock)
         SettingsSection.Quality -> StreamQualityCard(state.streamQuality, presenter::chooseStreamQuality)
         SettingsSection.RemoteAccess -> RemoteAccessCard(state, presenter::setAllowsRelay, actions.onSeePlans)
         SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn)

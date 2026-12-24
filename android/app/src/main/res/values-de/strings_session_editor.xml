@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_editor_title">Dock</string>
+    <string name="dock_editor_buttons">Tasten</string>
+    <string name="dock_editor_add_shortcut">Kurzbefehl hinzufügen</string>
+    <string name="dock_editor_reset">Dock zurücksetzen</string>
+    <string name="dock_editor_apps_heading">Apps auf der ersten Seite</string>
+    <string name="dock_editor_app_actions">Tasten für die App auf dem Bildschirm</string>
+    <string name="dock_editor_choose_apps">Apps wählen</string>
+    <string name="dock_editor_new_shortcut">Neuer Kurzbefehl</string>
+    <string name="dock_editor_name">Name</string>
+    <string name="dock_editor_key">Taste</string>
+    <string name="dock_editor_cancel">Abbrechen</string>
+    <string name="dock_editor_add">Hinzufügen</string>
+    <string name="dock_editor_apps">Apps</string>
+    <string name="dock_editor_keyboard">Tastatur</string>
+    <string name="dock_editor_trackpad">Trackpad</string>
+    <string name="dock_editor_clipboard">Zwischenablage</string>
+    <string name="dock_editor_files">Dateien</string>
+    <string name="dock_editor_shortcuts">Kurzbefehle</string>
+    <string name="dock_editor_tab">Tab</string>
+    <string name="dock_editor_return">Eingabe</string>
+    <string name="dock_editor_delete">Löschen</string>
+    <string name="dock_editor_mission_control">Mission Control</string>
+    <string name="dock_editor_up">Nach oben</string>
+    <string name="dock_editor_down">Runter</string>
+    <string name="dock_editor_left">Links</string>
+    <string name="dock_editor_right">Rechts</string>
+    <string name="dock_editor_search">Suchen</string>
+    <string name="dock_editor_apps_footer">Ohne Auswahl erscheinen das Dock deines Computers und laufende Apps.</string>
+    <string name="dock_editor_connect">Verbinde dich mit einem Computer, um Apps zu wählen.</string>
+    <string name="dock_editor_move_up">Nach oben</string>
+    <string name="dock_editor_move_down">Nach unten</string>
+</resources>

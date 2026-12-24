@@ -55,8 +55,10 @@ private fun DeviceNameField(name: String, onRename: (String) -> Unit) {
 }
 
 @Composable
-internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresenter) {
+internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresenter, onOpenDock: () -> Unit) {
     ControlsCard(stringResource(R.string.settings_controls_heading), footer = stringResource(prefs.keyboardMode.explanationRes())) {
+        ControlLink(stringResource(R.string.dock_editor_title), SessionIcons.apps, onOpenDock)
+        ControlsDivider()
         ControlPicker(
             title = stringResource(R.string.settings_interaction),
             icon = SessionIcons.hand,
