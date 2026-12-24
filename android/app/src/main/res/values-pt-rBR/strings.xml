@@ -384,8 +384,6 @@
     <string name="welcome_title">Seu computador. Onde você estiver.</string>
     <string name="welcome_body">Veja e controle cada tela, app e Space do seu computador pelo telefone.</string>
     <string name="welcome_start">Veja como funciona</string>
-    <string name="tour_skip">Pular</string>
-    <string name="tour_next">Avançar</string>
     <string name="chip_encrypted">Criptografia de ponta a ponta</string>
     <string name="chip_no_account">Sem conta</string>
     <string name="chip_free_own_network">Grátis na sua própria rede</string>

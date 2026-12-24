@@ -368,8 +368,6 @@
     <string name="welcome_title">Il tuo computer. Ovunque tu sia.</string>
     <string name="welcome_body">Guarda e controlla dal telefono ogni display, app e Spazio del tuo computer.</string>
     <string name="welcome_start">Scopri come funziona</string>
-    <string name="tour_skip">Salta</string>
-    <string name="tour_next">Avanti</string>
     <string name="chip_encrypted">Crittografia end-to-end</string>
     <string name="chip_no_account">Nessun account</string>
     <string name="chip_free_own_network">Gratis sulla tua rete</string>

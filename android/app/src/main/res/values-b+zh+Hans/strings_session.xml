@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">长按 App 可列出其窗口。</string>
     <string name="tour_keys_title">键盘与触控板</string>
     <string name="tour_keys_detail">键盘和触控板从这里打开。在触控板上，“拖移”会按住按键，三指切换桌面。</string>
-    <string name="tour_done">完成</string>
-    <string name="tour_count">%1$d / %2$d</string>
     <string name="session_end_named_title">结束%1$s？</string>
     <string name="session_end_tab_message">与它的连接将关闭。电脑本身不受影响，其上运行的 Shell 会继续运行。</string>
     <string name="session_end">结束</string>

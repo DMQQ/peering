@@ -11,10 +11,10 @@ import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 import pl.dmq.peering.R
 import pl.dmq.peering.session.screen.tour.ScreenHints
-import pl.dmq.peering.session.screen.tour.TourRun
+import pl.dmq.peering.session.tour.TourRun
 import pl.dmq.peering.session.screen.tour.TourTarget
-import pl.dmq.peering.ui.kit.CoachStep
-import pl.dmq.peering.ui.kit.CoachTour
+import pl.dmq.peering.ui.kit.TourOverlay
+import pl.dmq.peering.ui.kit.TourStepText
 import pl.dmq.peering.ui.kit.TourAnchors
 
 private const val SETTLE_MILLIS = 600L
@@ -23,7 +23,7 @@ private const val SETTLE_MILLIS = 600L
 internal class SessionTourState(private val hints: ScreenHints?) {
     var hintShown by mutableStateOf(false)
         private set
-    var run by mutableStateOf<TourRun?>(null)
+    var run by mutableStateOf<TourRun<TourTarget>?>(null)
         private set
     val tourDue: Boolean get() = hints?.sawTour == false
     val target: TourTarget? get() = run?.current
@@ -39,12 +39,12 @@ internal class SessionTourState(private val hints: ScreenHints?) {
     }
 
     fun start(appearing: Set<TourTarget>) {
-        if (run == null && tourDue) run = TourRun.start(appearing)
+        if (run == null && tourDue) run = TourRun.start(TourTarget.entries, appearing)
     }
 
     fun advance() {
-        val next = run?.advanced() ?: return
-        if (next.isFinished) end() else run = next
+        val shown = run ?: return
+        run = shown.next() ?: return end()
     }
 
     fun end() {
@@ -61,11 +61,11 @@ internal fun SessionTour(state: SessionTourState, anchors: TourAnchors, ready: B
         if (!ready || state.hintShown) return@LaunchedEffect
         // The chrome has to be placed before the steps can know which controls are there.
         delay(SETTLE_MILLIS)
-        state.start(rects.keys)
+        state.start(rects.keys.filterIsInstance<TourTarget>().toSet())
     }
     LandscapeHint(state.hintShown, state::dismissHint)
     val run = state.run ?: return
-    val target = run.current ?: return
+    val target = run.current
     val hole = rects[target]
     if (hole == null) {
         LaunchedEffect(target) {
@@ -74,7 +74,8 @@ internal fun SessionTour(state: SessionTourState, anchors: TourAnchors, ready: B
         }
         return
     }
-    CoachTour(CoachStep(stringResource(title(target)), stringResource(detail(target)), run.number, run.count), hole, state::advance, state::end)
+    val step = TourStepText(stringResource(title(target)), stringResource(detail(target)))
+    TourOverlay(hole, step, run.number, run.count, state::advance, state::end)
 }
 
 private fun title(target: TourTarget): Int = when (target) {

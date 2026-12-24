@@ -393,8 +393,6 @@
     <string name="welcome_title">Ваш компьютер. Где бы вы ни были.</string>
     <string name="welcome_body">Просматривайте и управляйте каждым дисплеем, приложением и Space на компьютере с телефона.</string>
     <string name="welcome_start">Как это работает</string>
-    <string name="tour_skip">Пропустить</string>
-    <string name="tour_next">Далее</string>
     <string name="chip_encrypted">Сквозное шифрование</string>
     <string name="chip_no_account">Без аккаунта</string>
     <string name="chip_free_own_network">Бесплатно в вашей сети</string>

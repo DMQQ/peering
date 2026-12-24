@@ -359,8 +359,6 @@
     <string name="welcome_title">あなたのコンピュータを、どこにいても。</string>
     <string name="welcome_body">コンピュータのすべてのディスプレイ、App、Spaceを、スマートフォンから見て操作できます。</string>
     <string name="welcome_start">仕組みを見る</string>
-    <string name="tour_skip">スキップ</string>
-    <string name="tour_next">次へ</string>
     <string name="chip_encrypted">エンドツーエンド暗号化</string>
     <string name="chip_no_account">アカウント不要</string>
     <string name="chip_free_own_network">自宅のネットワークでは無料</string>

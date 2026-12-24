@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">Halte eine App gedrückt für die Liste ihrer Fenster.</string>
     <string name="tour_keys_title">Tastatur und Trackpad</string>
     <string name="tour_keys_detail">Hier öffnest du Tastatur und Trackpad. Auf dem Trackpad hält „Ziehen“ die Taste gedrückt, und drei Finger wechseln den Schreibtisch.</string>
-    <string name="tour_done">Fertig</string>
-    <string name="tour_count">%1$d von %2$d</string>
     <string name="session_end_named_title">%1$s beenden?</string>
     <string name="session_end_tab_message">Die Verbindung zu ihm wird getrennt. Der Computer selbst bleibt unberührt, und die darauf laufenden Shells laufen weiter.</string>
     <string name="session_end">Beenden</string>

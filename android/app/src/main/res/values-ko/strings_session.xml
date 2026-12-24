@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">앱을 길게 누르면 창 목록이 나옵니다.</string>
     <string name="tour_keys_title">키보드와 트랙패드</string>
     <string name="tour_keys_detail">키보드와 트랙패드는 여기에서 엽니다. 트랙패드에서 ‘드래그’는 버튼을 누른 상태로 유지하고, 세 손가락으로 데스크탑을 전환합니다.</string>
-    <string name="tour_done">완료</string>
-    <string name="tour_count">%1$d / %2$d</string>
     <string name="session_end_named_title">%1$s을(를) 종료할까요?</string>
     <string name="session_end_tab_message">연결이 닫힙니다. 컴퓨터는 그대로이며 실행 중인 셸은 계속 실행됩니다.</string>
     <string name="session_end">종료</string>

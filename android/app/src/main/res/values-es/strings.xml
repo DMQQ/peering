@@ -368,8 +368,6 @@
     <string name="welcome_title">Tu ordenador. Estés donde estés.</string>
     <string name="welcome_body">Ve y controla cada pantalla, app y Space de tu ordenador desde el teléfono.</string>
     <string name="welcome_start">Ver cómo funciona</string>
-    <string name="tour_skip">Omitir</string>
-    <string name="tour_next">Siguiente</string>
     <string name="chip_encrypted">Cifrado de extremo a extremo</string>
     <string name="chip_no_account">Sin cuenta</string>
     <string name="chip_free_own_network">Gratis en tu propia red</string>

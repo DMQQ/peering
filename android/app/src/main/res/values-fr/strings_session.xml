@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">Maintenez une app pour la liste de ses fenêtres.</string>
     <string name="tour_keys_title">Clavier et trackpad</string>
     <string name="tour_keys_detail">Le clavier et le trackpad s’ouvrent ici. Sur le trackpad, « Glisser » maintient le bouton enfoncé et trois doigts changent de bureau.</string>
-    <string name="tour_done">OK</string>
-    <string name="tour_count">%1$d sur %2$d</string>
     <string name="session_end_named_title">Fermer %1$s ?</string>
     <string name="session_end_tab_message">La connexion avec lui se ferme. L\'ordinateur lui-même n\'est pas touché, et les shells qui y tournent continuent de tourner.</string>
     <string name="session_end">Fermer</string>

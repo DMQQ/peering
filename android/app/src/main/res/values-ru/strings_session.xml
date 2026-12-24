@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">Удерживайте программу, чтобы увидеть список её окон.</string>
     <string name="tour_keys_title">Клавиатура и трекпад</string>
     <string name="tour_keys_detail">Отсюда открываются клавиатура и трекпад. На трекпаде «Перетаскивание» удерживает кнопку, а три пальца переключают рабочие столы.</string>
-    <string name="tour_done">Готово</string>
-    <string name="tour_count">%1$d из %2$d</string>
     <string name="session_end_named_title">Завершить %1$s?</string>
     <string name="session_end_tab_message">与它的连接将关闭。电脑本身不受影响，其上运行的 Shell 会继续运行。</string>
     <string name="session_end">Завершить</string>

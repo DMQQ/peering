@@ -368,8 +368,6 @@
     <string name="welcome_title">Votre ordinateur. Où que vous soyez.</string>
     <string name="welcome_body">Voyez et contrôlez chaque écran, app et Espace de votre ordinateur depuis votre téléphone.</string>
     <string name="welcome_start">Voir comment ça marche</string>
-    <string name="tour_skip">Passer</string>
-    <string name="tour_next">Suivant</string>
     <string name="chip_encrypted">Chiffré de bout en bout</string>
     <string name="chip_no_account">Sans compte</string>
     <string name="chip_free_own_network">Gratuit sur votre réseau</string>

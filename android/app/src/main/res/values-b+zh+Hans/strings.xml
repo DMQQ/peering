@@ -366,8 +366,6 @@
     <string name="welcome_title">你的电脑，无论你在哪里。</string>
     <string name="welcome_body">用手机查看并控制电脑上的每个显示器、App 和空间。</string>
     <string name="welcome_start">了解使用方式</string>
-    <string name="tour_skip">跳过</string>
-    <string name="tour_next">下一步</string>
     <string name="chip_encrypted">端到端加密</string>
     <string name="chip_no_account">无需账户</string>
     <string name="chip_free_own_network">自己的网络免费</string>

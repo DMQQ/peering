@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">アプリを長押しするとウインドウの一覧が表示されます。</string>
     <string name="tour_keys_title">キーボードとトラックパッド</string>
     <string name="tour_keys_detail">キーボードとトラックパッドはここから開きます。トラックパッドでは「ドラッグ」でボタンを押したままにでき、3本指でデスクトップを切り替えます。</string>
-    <string name="tour_done">完了</string>
-    <string name="tour_count">%1$d / %2$d</string>
     <string name="session_end_named_title">%1$sを終了しますか？</string>
     <string name="session_end_tab_message">接続が閉じられます。コンピュータ自体はそのままで、実行中のシェルは動き続けます。</string>
     <string name="session_end">終了</string>

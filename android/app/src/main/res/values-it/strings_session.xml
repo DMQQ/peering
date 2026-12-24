@@ -62,8 +62,6 @@
     <string name="tour_rail_detail">Tieni premuta un’app per l’elenco delle sue finestre.</string>
     <string name="tour_keys_title">Tastiera e trackpad</string>
     <string name="tour_keys_detail">Da qui si aprono tastiera e trackpad. Sul trackpad, «Trascina» tiene premuto il tasto e tre dita cambiano scrivania.</string>
-    <string name="tour_done">Fine</string>
-    <string name="tour_count">%1$d di %2$d</string>
     <string name="session_end_named_title">Terminare %1$s?</string>
     <string name="session_end_tab_message">La connessione si chiude. Il computer resta com\'è e le shell in esecuzione continuano a girare.</string>
     <string name="session_end">Termina</string>

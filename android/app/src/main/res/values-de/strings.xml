@@ -368,8 +368,6 @@
     <string name="welcome_title">Dein Computer. Wo immer du bist.</string>
     <string name="welcome_body">Sieh und steuere jedes Display, jede App und jeden Schreibtisch deines Computers von deinem Smartphone aus.</string>
     <string name="welcome_start">So funktioniert es</string>
-    <string name="tour_skip">Überspringen</string>
-    <string name="tour_next">Weiter</string>
     <string name="chip_encrypted">Ende-zu-Ende-verschlüsselt</string>
     <string name="chip_no_account">Kein Konto</string>
     <string name="chip_free_own_network">Gratis im eigenen Netzwerk</string>
