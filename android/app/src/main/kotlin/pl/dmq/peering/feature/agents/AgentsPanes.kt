@@ -11,12 +11,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import pl.dmq.peering.ui.kit.rememberListPaneWidth
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.DepthTransition
 import pl.dmq.peering.ui.theme.EmptyState
 import pl.dmq.peering.ui.theme.PeeringColors
 
-private val LIST_PANE_WIDTH = 380.dp
 
 /**
  * The hub and the open chat. On a narrow window the chat takes the screen over the hub; on a wide one the hub stays as a
@@ -32,7 +32,7 @@ internal fun AgentsPanes(
 ) {
     if (twoPane) {
         Row(modifier.fillMaxSize()) {
-            Box(Modifier.width(LIST_PANE_WIDTH).fillMaxHeight()) { hub() }
+            Box(Modifier.width(rememberListPaneWidth()).fillMaxHeight()) { hub() }
             VerticalDivider(color = PeeringColors.hairline)
             Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 if (chatOpen) {

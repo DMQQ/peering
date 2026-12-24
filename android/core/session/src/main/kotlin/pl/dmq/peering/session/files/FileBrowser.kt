@@ -47,7 +47,11 @@ class FileBrowser(
         send(TerminalRequest.SearchFiles(browserID, query))
     }
 
-    fun list(path: String?) = commit(FileBrowserIntents.list(browserID, mutableState.value, path))
+    fun list(path: String?) {
+        // A refused listing may mean the Mac dropped this scope, so the retry opens it again.
+        if (mutableState.value.browseFailure != null) send(TerminalRequest.StartBrowser(browserID))
+        commit(FileBrowserIntents.list(browserID, mutableState.value, path))
+    }
 
     fun openEntry(entry: RemoteDirectoryEntry) =
         commit(FileBrowserIntents.openEntry(browserID, mutableState.value, entry))
