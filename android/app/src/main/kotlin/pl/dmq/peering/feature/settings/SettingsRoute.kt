@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,7 +44,7 @@ class SettingsActions(
 @Composable
 fun SettingsRoute(
     presenter: SettingsPresenter,
-    macHost: MacHost,
+    hostSettings: HostSettingsPort,
     privacy: PrivacyMode?,
     planOverride: PlanOverrideChoice?,
     actions: SettingsActions,
@@ -64,7 +65,11 @@ fun SettingsRoute(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(30.dp)) {
             shown.forEach { section ->
                 when (section) {
-                    SettingsSection.MacHost -> MacHostCard(macHost)
+                    SettingsSection.MacHost -> {
+                        val form by hostSettings.form.collectAsState()
+                        LaunchedEffect(hostSettings, form.canChange) { hostSettings.refresh() }
+                        MacHostCard(form, hostSettings::change)
+                    }
                     SettingsSection.Developer -> planOverride?.let { DeveloperCard(it) }
                     else -> SectionCard(section, state, privacy, presenter, actions)
                 }

@@ -120,7 +120,7 @@ private fun SettingsPageContent(
         SettingsPage.Dock -> DockEditorPage(wiring, presenter)
         SettingsPage.Root -> SettingsRoute(
             presenter = presenter,
-            macHost = rememberMacHost(wiring),
+            hostSettings = wiring.hostSettings,
             privacy = rememberPrivacyMode(wiring),
             planOverride = if (context.isDebuggable) rememberPlanOverride(wiring) else null,
             actions = actions,

@@ -13,127 +13,110 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.util.Locale
-import kotlin.math.roundToInt
 import pl.dmq.peering.R
+import pl.dmq.peering.session.screen.HostSettingsForm
 import pl.dmq.peering.ui.kit.ControlPicker
 import pl.dmq.peering.ui.kit.ControlRow
 import pl.dmq.peering.ui.kit.ControlsCard
 import pl.dmq.peering.ui.kit.ControlsDivider
 import pl.dmq.peering.ui.kit.PeeringSwitch
+import pl.dmq.peering.ui.kit.ScreenScaleSlider
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.wire.HostSettings
 
 /** The computer's own settings, changed from here (SettingsTab+MacHost.swift). */
 @Composable
-internal fun MacHostCard(host: MacHost) {
-    val footer = if (host.canChange) R.string.mac_host_footer_connected else R.string.mac_host_footer_offline
+internal fun MacHostCard(form: HostSettingsForm, change: (HostSettings) -> Unit) {
+    val footer = if (form.canChange) R.string.mac_host_footer_connected else R.string.mac_host_footer_offline
     ControlsCard(stringResource(R.string.mac_host_heading), footer = stringResource(footer)) {
-        StreamRows(host)
+        StreamRows(form, change)
         ControlsDivider()
-        Column(Modifier.alpha(if (host.canChange) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PowerRows(host)
+        Column(Modifier.alpha(if (form.canChange) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PowerRows(form, change)
         }
     }
 }
 
 @Composable
-private fun StreamRows(host: MacHost) {
+private fun StreamRows(form: HostSettingsForm, change: (HostSettings) -> Unit) {
     ControlPicker(
         title = stringResource(R.string.mac_host_frame_rate),
         icon = Icons.Outlined.Speed,
-        selected = host.frameRate,
+        selected = form.frameRate,
         options = listOf(30, 60),
         optionTitle = { "$it fps" },
-        onSelect = { host.change(HostSettings(captureFrameRate = it)) },
+        onSelect = { change(HostSettings(captureFrameRate = it)) },
     )
     ControlsDivider()
     ControlPicker(
         title = stringResource(R.string.mac_host_codec),
         icon = Icons.Outlined.Movie,
-        selected = host.codec,
-        options = listOf(MacHost.CODEC_HEVC, MacHost.CODEC_H264),
-        optionTitle = { if (it == MacHost.CODEC_H264) "H.264" else "HEVC" },
-        onSelect = { host.change(HostSettings(captureCodec = it)) },
+        selected = form.codec,
+        options = listOf("hevc", "h264"),
+        optionTitle = { if (it == "h264") "H.264" else "HEVC" },
+        onSelect = { change(HostSettings(captureCodec = it)) },
     )
     ControlsDivider()
-    ScreenSizeRows(host)
-}
-
-@Composable
-private fun ScreenSizeRows(host: MacHost) {
-    var step by remember(host.screenScale) { mutableFloatStateOf(host.screenScale.toFloat()) }
     ControlRow(stringResource(R.string.mac_host_screen_size), Icons.Outlined.FormatSize) {
-        val shown = step.roundToInt()
-        Value(if (shown == 0) stringResource(R.string.mac_host_normal) else "+$shown")
+        Value(if (form.screenScale == 0) stringResource(R.string.mac_host_normal) else "+${form.screenScale}")
     }
-    Slider(
-        value = step,
-        onValueChange = { step = it },
-        onValueChangeFinished = { host.change(HostSettings(screenScale = step.roundToInt())) },
-        valueRange = 0f..host.screenScaleSteps.toFloat(),
-        steps = (host.screenScaleSteps - 1).coerceAtLeast(0),
-        colors = SliderDefaults.colors(thumbColor = PeeringColors.accent, activeTrackColor = PeeringColors.accent),
+    ScreenScaleSlider(
+        steps = form.screenScaleSteps,
+        current = form.screenScale,
+        label = stringResource(R.string.mac_host_screen_size),
+        onCommit = { change(HostSettings(screenScale = it)) },
     )
 }
 
 @Composable
-private fun PowerRows(host: MacHost) {
-    val live = host.live
-    Toggle(R.string.mac_host_keep_awake, Icons.Outlined.Bedtime, live?.keepMacAwake == true, host.canChange) {
-        host.change(HostSettings(keepMacAwake = it))
+private fun PowerRows(form: HostSettingsForm, change: (HostSettings) -> Unit) {
+    Toggle(R.string.mac_host_keep_awake, Icons.Outlined.Bedtime, form.keepsAwake, form.canChange) {
+        change(HostSettings(keepMacAwake = it))
     }
     ControlsDivider()
-    Toggle(R.string.mac_host_battery, Icons.Outlined.BatteryFull, live?.keepAwakeOnBattery == true, host.canChange) {
-        host.change(HostSettings(keepAwakeOnBattery = it))
+    Toggle(R.string.mac_host_battery, Icons.Outlined.BatteryFull, form.keepsAwakeOnBattery, form.canChange) {
+        change(HostSettings(keepAwakeOnBattery = it))
     }
     ControlsDivider()
-    ScheduleRows(host)
+    ScheduleRows(form, change)
     ControlsDivider()
-    LidRow(host)
+    LidRow(form, change)
     ControlsDivider()
     ControlRow(stringResource(R.string.mac_host_daily_wake), Icons.Outlined.Alarm) {
-        Value(live?.wakeScheduleHour?.let(::hourText) ?: stringResource(R.string.mac_host_wake_off))
+        Value(form.wakeHour?.let(::hourText) ?: stringResource(R.string.mac_host_wake_off))
     }
 }
 
 @Composable
-private fun ScheduleRows(host: MacHost) {
-    val scheduled = host.live?.keepAwakeScheduleEnabled == true
-    Toggle(R.string.mac_host_schedule, Icons.Outlined.Schedule, scheduled, host.canChange) {
-        host.change(HostSettings(keepAwakeScheduleEnabled = it))
+private fun ScheduleRows(form: HostSettingsForm, change: (HostSettings) -> Unit) {
+    Toggle(R.string.mac_host_schedule, Icons.Outlined.Schedule, form.scheduled, form.canChange) {
+        change(HostSettings(keepAwakeScheduleEnabled = it))
     }
-    if (!scheduled || !host.canChange) return
+    if (!form.scheduled || !form.canChange) return
     ControlsDivider()
-    HourPicker(R.string.mac_host_from, Icons.Outlined.WbSunny, host.live?.keepAwakeStartHour ?: MacHost.DEFAULT_START_HOUR) {
-        host.change(HostSettings(keepAwakeStartHour = it))
+    HourPicker(R.string.mac_host_from, Icons.Outlined.WbSunny, form.scheduleStartHour) {
+        change(HostSettings(keepAwakeStartHour = it))
     }
     ControlsDivider()
-    HourPicker(R.string.mac_host_until, Icons.Outlined.WbTwilight, host.live?.keepAwakeEndHour ?: MacHost.DEFAULT_END_HOUR) {
-        host.change(HostSettings(keepAwakeEndHour = it))
+    HourPicker(R.string.mac_host_until, Icons.Outlined.WbTwilight, form.scheduleEndHour) {
+        change(HostSettings(keepAwakeEndHour = it))
     }
 }
 
 @Composable
-private fun LidRow(host: MacHost) {
-    val on = host.live?.keepRunningWithLidClosed == true
-    Toggle(R.string.mac_host_lid, Icons.Outlined.LaptopMac, on, host.canChange && host.canToggleLidClosed) {
-        host.change(HostSettings(keepRunningWithLidClosed = it))
+private fun LidRow(form: HostSettingsForm, change: (HostSettings) -> Unit) {
+    Toggle(R.string.mac_host_lid, Icons.Outlined.LaptopMac, form.runsWithLidClosed, form.lidSwitchEnabled) {
+        change(HostSettings(keepRunningWithLidClosed = it))
     }
-    if (host.live?.lidCloseRuleInstalled != true && !on) {
+    if (form.showsLidNote) {
         Text(stringResource(R.string.mac_host_lid_first), style = PeeringText.caption, color = PeeringColors.muted)
     }
 }
