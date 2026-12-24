@@ -68,6 +68,7 @@ import pl.dmq.peering.platform.net.WifiLatencyLock
 import android.net.wifi.WifiManager
 import pl.dmq.peering.ui.wiring.FreshTargets
 import pl.dmq.peering.ui.wiring.SessionPortsFactory
+import pl.dmq.peering.ui.wiring.TipsStore
 import pl.dmq.peering.ui.wiring.soundWanted
 import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.ui.wiring.SessionPresence
@@ -113,6 +114,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val drafts = PreferencesComposerDrafts(preferences)
     val folderRecents = PreferencesFolderRecents(preferences)
     val firstRun = PreferencesFirstRunStore(preferences)
+    val tips = TipsStore(preferences)
     val settings = PreferencesSettingsStore(preferences)
     val whatsNew = WhatsNewStore(PreferencesKeyValueStore(preferences, writes))
     val devicePrefs = PreferencesDevicePreferences(preferences, Build.MODEL.orEmpty())

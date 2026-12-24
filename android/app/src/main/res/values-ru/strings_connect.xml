@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Очистить журналы</string>
     <string name="settings_logs_cleared">Очищено</string>
     <string name="settings_logs_failed">Не удалось записать файл</string>
+    <string name="coach_first_title">Первое подключение</string>
+    <string name="coach_first_detail">Peering работает на обоих концах. На этой карточке загрузка для Mac и то, что нужно для сопряжения.</string>
+    <string name="coach_macs_detail">Сопряжённые Mac и новые в этой сети, сначала доступные. Коснитесь, чтобы подключиться.</string>
+    <string name="coach_progress">%1$d из %2$d</string>
+    <string name="coach_skip">Пропустить</string>
+    <string name="coach_done">Готово</string>
+    <string name="coach_next">Далее</string>
+    <string name="settings_show_tips">Показать подсказки снова</string>
 </resources>

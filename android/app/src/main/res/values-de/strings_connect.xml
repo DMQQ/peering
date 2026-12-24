@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Protokolle löschen</string>
     <string name="settings_logs_cleared">Gelöscht</string>
     <string name="settings_logs_failed">Die Datei konnte nicht geschrieben werden</string>
+    <string name="coach_first_title">Erste Verbindung</string>
+    <string name="coach_first_detail">Auf beiden Seiten läuft Peering. Diese Karte hat den Mac-Download und was zum Koppeln nötig ist.</string>
+    <string name="coach_macs_detail">Gekoppelte Macs und neue in diesem Netzwerk, die bereiten zuerst. Zum Verbinden antippen.</string>
+    <string name="coach_progress">%1$d von %2$d</string>
+    <string name="coach_skip">Überspringen</string>
+    <string name="coach_done">Fertig</string>
+    <string name="coach_next">Weiter</string>
+    <string name="settings_show_tips">Tipps erneut zeigen</string>
 </resources>

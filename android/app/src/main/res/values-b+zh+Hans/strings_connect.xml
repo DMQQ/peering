@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">清除日志</string>
     <string name="settings_logs_cleared">已清除</string>
     <string name="settings_logs_failed">无法写入文件</string>
+    <string name="coach_first_title">首次连接</string>
+    <string name="coach_first_detail">两端都要运行 Peering。这张卡片提供 Mac 版下载和配对所需的信息。</string>
+    <string name="coach_macs_detail">已配对的 Mac 和此网络中的新 Mac，可用的排在前面。轻点即可连接。</string>
+    <string name="coach_progress">%1$d / %2$d</string>
+    <string name="coach_skip">跳过</string>
+    <string name="coach_done">完成</string>
+    <string name="coach_next">下一步</string>
+    <string name="settings_show_tips">再次显示提示</string>
 </resources>

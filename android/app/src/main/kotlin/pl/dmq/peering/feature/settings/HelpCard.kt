@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.settings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +41,8 @@ internal fun HelpCard(actions: SettingsActions, state: SettingsUiState) {
             ControlLink(stringResource(R.string.settings_more_introduction), SessionIcons.introduction, it)
             ControlsDivider()
         }
+        ControlLink(stringResource(R.string.settings_show_tips), Icons.Outlined.Lightbulb, actions.onShowTips)
+        ControlsDivider()
         ControlLink(stringResource(R.string.settings_more_report), SessionIcons.mail, { actions.onReportIssue(state) }, external = true)
         ControlsDivider()
         LogRows(actions.logs, header = { actions.diagnostics(state) })

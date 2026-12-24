@@ -79,6 +79,10 @@ private fun rememberSettingsActions(
         } else {
             null
         },
+        onShowTips = {
+            wiring.tips.reset()
+            chrome.open(PeeringDestination.Connect)
+        },
         onReportIssue = { state ->
             val attachment = context.writeShared("diagnostics.txt", diagnostics(wiring, state, build))
             context.composeEmail(SUPPORT_ADDRESS, reportSubject, reportBody, attachment)

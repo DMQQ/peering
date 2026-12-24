@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Effacer les journaux</string>
     <string name="settings_logs_cleared">Effacé</string>
     <string name="settings_logs_failed">Impossible d’écrire le fichier</string>
+    <string name="coach_first_title">Première connexion</string>
+    <string name="coach_first_detail">Peering tourne sur les deux appareils. Cette carte contient le téléchargement Mac et ce que demande l\'appairage.</string>
+    <string name="coach_macs_detail">Les Mac jumelés et les nouveaux de ce réseau, les disponibles d’abord. Touchez-en un pour vous connecter.</string>
+    <string name="coach_progress">%1$d sur %2$d</string>
+    <string name="coach_skip">Passer</string>
+    <string name="coach_done">OK</string>
+    <string name="coach_next">Suivant</string>
+    <string name="settings_show_tips">Revoir les astuces</string>
 </resources>

@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Cancella i log</string>
     <string name="settings_logs_cleared">Cancellati</string>
     <string name="settings_logs_failed">Impossibile scrivere il file</string>
+    <string name="coach_first_title">Prima connessione</string>
+    <string name="coach_first_detail">Peering gira su entrambi i lati. Questa scheda ha il download per Mac e ciò che serve per accoppiare.</string>
+    <string name="coach_macs_detail">I Mac abbinati e quelli nuovi su questa rete, prima quelli pronti. Toccane uno per connetterti.</string>
+    <string name="coach_progress">%1$d di %2$d</string>
+    <string name="coach_skip">Salta</string>
+    <string name="coach_done">Fine</string>
+    <string name="coach_next">Avanti</string>
+    <string name="settings_show_tips">Mostra di nuovo i suggerimenti</string>
 </resources>

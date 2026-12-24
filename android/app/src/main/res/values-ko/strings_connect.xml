@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">로그 지우기</string>
     <string name="settings_logs_cleared">지워짐</string>
     <string name="settings_logs_failed">파일을 쓸 수 없습니다</string>
+    <string name="coach_first_title">첫 연결</string>
+    <string name="coach_first_detail">양쪽 모두 Peering이 필요합니다. 이 카드에 Mac용 다운로드와 페어링 안내가 있습니다.</string>
+    <string name="coach_macs_detail">페어링한 Mac과 이 네트워크의 새 Mac이 준비된 순서로 표시됩니다. 탭하여 연결하세요.</string>
+    <string name="coach_progress">%1$d / %2$d</string>
+    <string name="coach_skip">건너뛰기</string>
+    <string name="coach_done">완료</string>
+    <string name="coach_next">다음</string>
+    <string name="settings_show_tips">팁 다시 보기</string>
 </resources>

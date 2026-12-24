@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Borrar registros</string>
     <string name="settings_logs_cleared">Borrado</string>
     <string name="settings_logs_failed">No se pudo escribir el archivo</string>
+    <string name="coach_first_title">Primera conexión</string>
+    <string name="coach_first_detail">Peering se ejecuta en ambos lados. Esta tarjeta tiene la descarga para Mac y lo que pide el emparejamiento.</string>
+    <string name="coach_macs_detail">Los Mac enlazados y los nuevos de esta red, primero los disponibles. Toca uno para conectarte.</string>
+    <string name="coach_progress">%1$d de %2$d</string>
+    <string name="coach_skip">Omitir</string>
+    <string name="coach_done">Listo</string>
+    <string name="coach_next">Siguiente</string>
+    <string name="settings_show_tips">Mostrar los consejos otra vez</string>
 </resources>

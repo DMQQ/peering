@@ -24,6 +24,7 @@ class SettingsActions(
     val onGetHostApp: () -> Unit,
     /** Null outside debug builds, as on the iPhone. */
     val onShowIntroduction: (() -> Unit)?,
+    val onShowTips: () -> Unit,
     val onReportIssue: (SettingsUiState) -> Unit,
     val onOpenWebPage: (String) -> Unit,
     val onOpenLicences: () -> Unit,

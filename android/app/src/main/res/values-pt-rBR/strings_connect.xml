@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Limpar registros</string>
     <string name="settings_logs_cleared">Limpo</string>
     <string name="settings_logs_failed">Não foi possível gravar o arquivo</string>
+    <string name="coach_first_title">Primeira conexão</string>
+    <string name="coach_first_detail">O Peering roda nos dois lados. Este cartão tem o download para Mac e o que o emparelhamento pede.</string>
+    <string name="coach_macs_detail">Macs pareados e novos nesta rede, os prontos primeiro. Toque em um para conectar.</string>
+    <string name="coach_progress">%1$d de %2$d</string>
+    <string name="coach_skip">Pular</string>
+    <string name="coach_done">Concluído</string>
+    <string name="coach_next">Avançar</string>
+    <string name="settings_show_tips">Mostrar as dicas de novo</string>
 </resources>

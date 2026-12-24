@@ -192,4 +192,12 @@
     <string name="settings_logs_clear">Clear logs</string>
     <string name="settings_logs_cleared">Cleared</string>
     <string name="settings_logs_failed">Could not write the file</string>
+    <string name="coach_first_title">First connection</string>
+    <string name="coach_first_detail">Both ends run Peering. This card has the Mac download and what pairing asks for.</string>
+    <string name="coach_macs_detail">Paired Macs and new ones on this network, the ready ones first. Tap one to connect.</string>
+    <string name="coach_progress">%1$d of %2$d</string>
+    <string name="coach_skip">Skip</string>
+    <string name="coach_done">Done</string>
+    <string name="coach_next">Next</string>
+    <string name="settings_show_tips">Show tips again</string>
 </resources>

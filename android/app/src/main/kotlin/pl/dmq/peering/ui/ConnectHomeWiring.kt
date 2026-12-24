@@ -56,6 +56,8 @@ internal fun rememberConnectHome(wiring: FeatureWiring, flow: ConnectFlow): Conn
         onAddMac = { flow.addingMac = true },
         pairingsUnreadable = wiring.pairingsUnreadable.value,
         onDismissUnreadable = { wiring.pairingsUnreadable.value = false },
+        tourDue = wiring.tips.connectDue,
+        onTourSeen = wiring.tips::connectSeen,
     )
 }
 
