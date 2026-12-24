@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">설정에서 원격 접근이 꺼져 있습니다. 다른 네트워크의 Mac에 접속하려면 켜세요.</string>
     <string name="pair_sheet_busy">먼저 현재 Mac과의 연결을 끊은 다음 이 Mac을 페어링하세요.</string>
     <string name="add_mac_cancel">취소</string>
+    <string name="failure_pairings_title">페어링한 Mac을 읽을 수 없습니다</string>
 </resources>

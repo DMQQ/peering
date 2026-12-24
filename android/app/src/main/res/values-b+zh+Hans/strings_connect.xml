@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">“设置”中已关闭远程访问。打开它才能从其他网络连接 Mac。</string>
     <string name="pair_sheet_busy">请先断开与当前 Mac 的连接，然后再配对这台 Mac。</string>
     <string name="add_mac_cancel">取消</string>
+    <string name="failure_pairings_title">无法读取已配对的 Mac</string>
 </resources>

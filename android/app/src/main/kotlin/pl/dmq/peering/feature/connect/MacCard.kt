@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -78,7 +81,7 @@ internal fun MacCard(
             MacThumbnail(hostId, presence == MacPresence.Offline, THUMBNAIL_WIDTH, screen.alpha(if (showsMac) 1f else 0f))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(name, style = PeeringText.display(28f), color = PeeringColors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    MacName(name)
                     DetailLine(detail, presence)
                 }
                 if (tag != null) {
@@ -107,6 +110,20 @@ private fun screenOf(frame: Rect, width: Float): Rect {
 }
 
 private val THUMBNAIL_WIDTH = 216.dp
+
+/** Up to two lines, shrinking to 80 percent before the name is cut. */
+@Composable
+private fun MacName(name: String) {
+    var scale by remember(name) { mutableFloatStateOf(1f) }
+    Text(
+        name,
+        style = PeeringText.display(28f * scale),
+        color = PeeringColors.ink,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (it.hasVisualOverflow && scale > 0.8f) scale = (scale - 0.05f).coerceAtLeast(0.8f) },
+    )
+}
 
 @Composable
 private fun DetailLine(detail: String, presence: MacPresence) {

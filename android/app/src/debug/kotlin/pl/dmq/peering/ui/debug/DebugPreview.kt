@@ -137,6 +137,7 @@ private fun previewHome() = ConnectHome(
     onResume = { Log.i(TAG, "resume ${it.title}") },
     onForgetPassword = { Log.i(TAG, "forget password $it") },
     onAddMac = note("add a computer"),
+    onDismissUnreadable = note("add a computer"),
 )
 
 private const val TAG = "PeeringPreview"

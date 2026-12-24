@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">L\'accès à distance est désactivé dans Réglages. Activez-le pour joindre un Mac depuis un autre réseau.</string>
     <string name="pair_sheet_busy">Déconnectez-vous d’abord de votre Mac actuel, puis jumelez celui-ci.</string>
     <string name="add_mac_cancel">Annuler</string>
+    <string name="failure_pairings_title">Vos Mac associés n\'ont pas pu être lus</string>
 </resources>

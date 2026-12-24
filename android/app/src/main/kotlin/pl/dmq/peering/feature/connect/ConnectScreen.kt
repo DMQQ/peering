@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.connect
 
+import pl.dmq.peering.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
@@ -64,8 +66,24 @@ internal fun ConnectScreen(
 
 @Composable
 private fun Notices(state: ConnectUiState, actions: ConnectActions, home: ConnectHome) {
-    home.failure?.let { FailureCard(it, home.failureText.orEmpty(), home, onSearchNearby = actions.onSearchAgain) }
-    state.message?.let { NoticeCard(it.text(), actions.onDismissMessage, isFailure = it.isFailure) }
+    val notices = buildList<@Composable () -> Unit> {
+        home.failure?.let { failure ->
+            add { FailureCard(failure, home.failureText.orEmpty(), home, onSearchNearby = actions.onSearchAgain) }
+        }
+        if (home.pairingsUnreadable) {
+            add {
+                NoticeCard(
+                    stringResource(R.string.connect_pairings_unreadable),
+                    home.onDismissUnreadable,
+                    title = stringResource(R.string.failure_pairings_title),
+                )
+            }
+        }
+        state.message?.let { message ->
+            add { NoticeCard(message.text(), actions.onDismissMessage, isFailure = message.isFailure) }
+        }
+    }
+    NoticePager(notices)
 }
 
 @Composable

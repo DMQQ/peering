@@ -15,4 +15,7 @@ internal data class ConnectHome(
     val onResume: (LastActivity) -> Unit,
     val onForgetPassword: (hostId: String) -> Unit,
     val onAddMac: () -> Unit,
+    /** The stored pairings could not be read, not yet dismissed. */
+    val pairingsUnreadable: Boolean = false,
+    val onDismissUnreadable: () -> Unit,
 )

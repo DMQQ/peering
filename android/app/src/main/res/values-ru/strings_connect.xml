@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">Удалённый доступ отключён в Настройках. Включите его, чтобы подключаться к Mac из другой сети.</string>
     <string name="pair_sheet_busy">Сначала отключитесь от текущего Mac, затем создайте пару с этим.</string>
     <string name="add_mac_cancel">Отмена</string>
+    <string name="failure_pairings_title">Не удалось прочитать список связанных Mac</string>
 </resources>

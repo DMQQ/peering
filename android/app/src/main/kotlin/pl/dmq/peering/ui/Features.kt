@@ -100,6 +100,12 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
 
     /** A launch puts a session back once, not on every return to the tab. */
     var launchResumed = false
+
+    val pairingsUnreadable = mutableStateOf(false)
+
+    init {
+        scope.launch(Dispatchers.Default) { if (graph.takePairingsUnreadable()) pairingsUnreadable.value = true }
+    }
     /** The tool a card asked for, opened once its session is ready. */
     var pendingTool by mutableStateOf<PendingTool?>(null)
     val network = ConnectivityNetworkSource(graph.applicationContext)

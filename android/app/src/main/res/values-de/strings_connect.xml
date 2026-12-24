@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">Der Fernzugriff ist in den Einstellungen ausgeschaltet. Schalte ihn ein, um einen Mac aus einem anderen Netzwerk zu erreichen.</string>
     <string name="pair_sheet_busy">Trenne zuerst die Verbindung zu deinem aktuellen Mac und kopple dann diesen.</string>
     <string name="add_mac_cancel">Abbrechen</string>
+    <string name="failure_pairings_title">Deine gekoppelten Macs konnten nicht gelesen werden</string>
 </resources>

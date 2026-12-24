@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">リモートアクセスは設定でオフになっています。別のネットワークからMacに接続するにはオンにしてください。</string>
     <string name="pair_sheet_busy">まず現在のMacとの接続を解除してから、このMacをペアリングしてください。</string>
     <string name="add_mac_cancel">キャンセル</string>
+    <string name="failure_pairings_title">ペアリング済みのMacを読み込めませんでした</string>
 </resources>

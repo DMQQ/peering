@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">El acceso remoto está desactivado en Ajustes. Actívalo para llegar a un Mac desde otra red.</string>
     <string name="pair_sheet_busy">Desconéctate primero de tu Mac actual y luego enlaza este.</string>
     <string name="add_mac_cancel">Cancelar</string>
+    <string name="failure_pairings_title">No se pudieron leer tus Mac emparejados</string>
 </resources>

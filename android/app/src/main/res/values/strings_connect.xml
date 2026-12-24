@@ -178,4 +178,5 @@
     <string name="pair_sheet_remote_off">Remote access is turned off in Settings. Turn it on to reach a Mac from another network.</string>
     <string name="pair_sheet_busy">Disconnect from your current Mac first, then pair this one.</string>
     <string name="add_mac_cancel">Cancel</string>
+    <string name="failure_pairings_title">Your paired Macs could not be read</string>
 </resources>

@@ -84,7 +84,7 @@ private fun Arriving(content: @Composable () -> Unit) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) { progress.animateTo(1f, tween(300)) }
     Box(
-        Modifier.graphicsLayer {
+        Modifier.animatesPlacement().graphicsLayer {
             alpha = progress.value
             translationY = (1f - progress.value) * 8.dp.toPx()
         },

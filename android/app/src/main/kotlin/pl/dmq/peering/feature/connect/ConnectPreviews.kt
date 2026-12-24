@@ -44,6 +44,7 @@ private val previewHome = ConnectHome(
     onResume = ::ignoreActivity,
     onForgetPassword = ::ignore,
     onAddMac = ::ignore,
+    onDismissUnreadable = ::ignore,
 )
 
 @Suppress("UNUSED_PARAMETER")
