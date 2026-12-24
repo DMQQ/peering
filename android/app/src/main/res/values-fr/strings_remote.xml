@@ -106,5 +106,4 @@
     <string name="mosaic_tile_window">Fenêtre</string>
     <string name="remote_quit_title">Quitter l\'app active ?</string>
     <string name="remote_quit_message">L\'ordinateur peut vous demander d\'abord d\'enregistrer les documents ouverts.</string>
-    <string name="remote_quit_confirm">Envoyer Cmd+Q</string>
 </resources>

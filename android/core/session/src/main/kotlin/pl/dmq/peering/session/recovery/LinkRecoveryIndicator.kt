@@ -86,7 +86,7 @@ class LinkRecoveryIndicator {
 
     companion object {
         /** Pongs come every second, so this is long enough to see the stall come back and short enough not to hold a working picture behind a card. */
-        const val HEALTHY_HOLD_SECONDS = 0.6
+        const val HEALTHY_HOLD_SECONDS = 0.3
 
         /** How long a link that answers but shows no picture is waited on before the indicator comes down anyway: a still screen sends nothing until it is asked. */
         const val PICTURE_WAIT_SECONDS = 4.0

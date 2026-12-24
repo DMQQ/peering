@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">OK</string>
+    <string name="key_strip_cut">Couper</string>
+    <string name="key_strip_redo">Rétablir</string>
+    <string name="key_strip_reopen_tab">Rouvrir l’onglet</string>
+    <string name="key_strip_reload">Recharger</string>
+    <string name="key_strip_return">Retour</string>
+    <string name="notice_stream_paused">Flux en pause</string>
+    <string name="notice_opening_video">Ouverture du canal vidéo…</string>
+    <string name="notice_no_video">Aucun flux vidéo</string>
+    <string name="notice_tap_unlock">Touchez Déverrouiller pour saisir le mot de passe.</string>
+    <string name="notice_lock_elsewhere">Son écran de verrouillage est sur l\'écran, pas dans ce que vous regardez.</string>
+    <string name="notice_display_gone">Cet écran n\'est plus connecté. Choisissez-en un autre dans Sources.</string>
+    <string name="notice_capture_failed">L\'image s\'est arrêtée et cet ordinateur n\'a pas pu la relancer. Reconnectez-vous pour réessayer, ou vérifiez l\'Enregistrement d\'écran et l\'écran de l\'ordinateur.</string>
+    <string name="notice_screen_recording">Cet ordinateur ne peut pas enregistrer son écran. Quelqu\'un doit autoriser l\'Enregistrement d\'écran pour Peering dans Réglages Système, puis quitter Peering sur l\'ordinateur et le rouvrir.</string>
+    <string name="notice_screen_asleep">L\'écran de cet ordinateur est en veille.</string>
+    <string name="notice_privacy_failed">Le mode confidentiel n\'a pas pu assombrir les écrans de cet ordinateur.</string>
+    <string name="notice_privacy_uncovered">Certains écrans de cet ordinateur sont encore visibles : le mode confidentiel n\'a pas pu les couvrir.</string>
+    <string name="notice_quit_title_windows">Fermer l\'app active ?</string>
+    <string name="notice_quit_send_mac">Envoyer ⌘Q</string>
+    <string name="notice_quit_send_windows">Envoyer Alt+F4</string>
+    <string name="notice_quit_message_windows">L\'app peut d\'abord vous demander d\'enregistrer les documents ouverts.</string>
+</resources>

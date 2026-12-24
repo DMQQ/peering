@@ -105,5 +105,4 @@
     <string name="mosaic_tile_window">창</string>
     <string name="remote_quit_title">활성 앱을 종료할까요?</string>
     <string name="remote_quit_message">컴퓨터가 먼저 열린 문서를 저장하라고 물을 수 있습니다.</string>
-    <string name="remote_quit_confirm">Cmd+Q 보내기</string>
 </resources>

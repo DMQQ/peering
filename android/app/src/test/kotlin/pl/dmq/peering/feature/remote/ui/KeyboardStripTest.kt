@@ -32,6 +32,7 @@ class KeyboardStripTest {
     private val keys = mutableListOf<Pair<Int, Long>>()
     private val modifiers = mutableListOf<StickyModifier>()
     private var hidden = 0
+    private var returns = 0
 
     private fun show(latches: Map<StickyModifier, ModifierLatch> = emptyMap()) {
         val dictation = VoiceDictation(ApplicationProvider.getApplicationContext(), hasMicrophone = { false }, askMicrophone = {})
@@ -43,8 +44,7 @@ class KeyboardStripTest {
                         onHide = { hidden++ },
                         onModifier = { modifiers += it },
                         onKey = { code, with -> keys += code to with },
-                        onEnter = {},
-                        onDelete = {},
+                        onEnter = { returns++ },
                         dictation = dictation,
                         onDictated = {},
                     ),
@@ -130,5 +130,16 @@ class KeyboardStripTest {
         show(latches = mapOf(StickyModifier.SHIFT to ModifierLatch.LOCKED))
 
         rule.onNodeWithText("⇧•").assertExists()
+    }
+
+    @Test
+    fun `return stays in every mode and delete is left to the phone's keyboard`() {
+        show()
+        rule.onNodeWithContentDescription("Delete").assertDoesNotExist()
+        pressNamed("Shortcuts")
+
+        rule.onNodeWithContentDescription("Return").performClick()
+
+        assertEquals(1, returns)
     }
 }

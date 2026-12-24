@@ -116,6 +116,5 @@
 
     <string name="remote_quit_title">Sair do app ativo?</string>
     <string name="remote_quit_message">O computador pode pedir para você salvar os documentos abertos antes.</string>
-    <string name="remote_quit_confirm">Enviar Cmd+Q</string>
 
 </resources>

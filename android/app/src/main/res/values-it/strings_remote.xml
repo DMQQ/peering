@@ -106,5 +106,4 @@
     <string name="mosaic_tile_window">Finestra</string>
     <string name="remote_quit_title">Chiudere l\'app attiva?</string>
     <string name="remote_quit_message">Il computer potrebbe chiederti prima di salvare i documenti aperti.</string>
-    <string name="remote_quit_confirm">Invia Cmd+Q</string>
 </resources>

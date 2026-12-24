@@ -114,6 +114,5 @@
 
     <string name="remote_quit_title">要退出当前 App 吗？</string>
     <string name="remote_quit_message">电脑可能会先要求你存储打开的文稿。</string>
-    <string name="remote_quit_confirm">发送 Cmd+Q</string>
 
 </resources>

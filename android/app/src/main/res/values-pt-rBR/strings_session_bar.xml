@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Concluído</string>
+    <string name="key_strip_cut">Recortar</string>
+    <string name="key_strip_redo">Refazer</string>
+    <string name="key_strip_reopen_tab">Reabrir aba</string>
+    <string name="key_strip_reload">Recarregar</string>
+    <string name="key_strip_return">Return</string>
+    <string name="notice_stream_paused">Transmissão pausada</string>
+    <string name="notice_opening_video">Abrindo o canal de vídeo…</string>
+    <string name="notice_no_video">Sem transmissão de vídeo</string>
+    <string name="notice_tap_unlock">Toque em Desbloquear para digitar a senha.</string>
+    <string name="notice_lock_elsewhere">A tela de bloqueio está no monitor, não no que você está vendo.</string>
+    <string name="notice_display_gone">Essa tela não está mais conectada. Escolha outra em Fontes.</string>
+    <string name="notice_capture_failed">A imagem parou e este computador não conseguiu reiniciá-la. Reconecte para tentar de novo ou verifique a Gravação de Tela e o monitor do computador.</string>
+    <string name="notice_screen_recording">Este computador não consegue gravar a própria tela. Alguém precisa permitir a Gravação de Tela para o Peering em Ajustes do Sistema, depois encerrar o Peering no computador e abri-lo de novo.</string>
+    <string name="notice_screen_asleep">A tela deste computador está em repouso.</string>
+    <string name="notice_privacy_failed">O Modo Privacidade não conseguiu escurecer as telas deste computador.</string>
+    <string name="notice_privacy_uncovered">Alguns monitores deste computador ainda estão visíveis: o Modo Privacidade não conseguiu cobri-los.</string>
+    <string name="notice_quit_title_windows">Fechar o app ativo?</string>
+    <string name="notice_quit_send_mac">Enviar ⌘Q</string>
+    <string name="notice_quit_send_windows">Enviar Alt+F4</string>
+    <string name="notice_quit_message_windows">O app pode pedir para salvar os documentos abertos primeiro.</string>
+</resources>

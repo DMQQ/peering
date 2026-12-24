@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Fine</string>
+    <string name="key_strip_cut">Taglia</string>
+    <string name="key_strip_redo">Ripeti</string>
+    <string name="key_strip_reopen_tab">Riapri pannello</string>
+    <string name="key_strip_reload">Ricarica</string>
+    <string name="key_strip_return">Invio</string>
+    <string name="notice_stream_paused">Streaming in pausa</string>
+    <string name="notice_opening_video">Apertura del canale video…</string>
+    <string name="notice_no_video">Nessuno streaming video</string>
+    <string name="notice_tap_unlock">Tocca Sblocca per digitare la password.</string>
+    <string name="notice_lock_elsewhere">La schermata di blocco è sul display, non in ciò che stai guardando.</string>
+    <string name="notice_display_gone">Quel display non è più connesso. Scegline un altro da Sorgenti.</string>
+    <string name="notice_capture_failed">L\'immagine si è fermata e questo computer non è riuscito a riavviarla. Riconnettiti per riprovare, oppure controlla Registrazione schermo e lo schermo del computer.</string>
+    <string name="notice_screen_recording">Questo computer non può registrare il proprio schermo. Qualcuno deve consentire la Registrazione schermo per Peering in Impostazioni di Sistema, poi chiudere Peering sul computer e riaprirlo.</string>
+    <string name="notice_screen_asleep">Lo schermo di questo computer è in stop.</string>
+    <string name="notice_privacy_failed">La modalità privacy non è riuscita a oscurare i display di questo computer.</string>
+    <string name="notice_privacy_uncovered">Alcuni display di questo computer sono ancora visibili: la modalità privacy non è riuscita a coprirli.</string>
+    <string name="notice_quit_title_windows">Chiudere l\'app attiva?</string>
+    <string name="notice_quit_send_mac">Invia ⌘Q</string>
+    <string name="notice_quit_send_windows">Invia Alt+F4</string>
+    <string name="notice_quit_message_windows">L\'app potrebbe chiederti prima di salvare i documenti aperti.</string>
+</resources>

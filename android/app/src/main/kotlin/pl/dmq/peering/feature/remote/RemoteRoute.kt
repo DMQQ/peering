@@ -37,6 +37,7 @@ import pl.dmq.peering.feature.remote.caret.LocalTypingArea
 import pl.dmq.peering.feature.remote.caret.TypingArea
 import pl.dmq.peering.feature.remote.caret.reportsTypingCanvas
 import pl.dmq.peering.feature.remote.dictation.rememberVoiceDictation
+import pl.dmq.peering.feature.remote.notice.SessionNotices
 import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
 import pl.dmq.peering.feature.remote.dock.DockApps
 import pl.dmq.peering.feature.remote.dock.LocalDockApps
@@ -110,6 +111,7 @@ fun RemoteRoute(model: RemoteModel) {
             MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
             PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
             if (!landscape) StatusBarBacking()
+            SessionNotices(state, screen, model::onRetryPicture) { model.onHubEntry(HubEntry.DISCONNECT) }
             Box(modifier = Modifier.fillMaxSize().imePadding()) {
                 RemoteChrome(chrome, handlers, panel = { RemotePanel(it, panelContext) })
             }

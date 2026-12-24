@@ -38,11 +38,11 @@ class ReconnectCardGateTest {
         val gate = shown()
         gate.update(null, linkRecovered = true, nowMs = 1_000)
         assertTrue(gate.recovered && gate.visible)
-        assertEquals(2_100L, gate.nextWakeMs())
-        gate.advance(2_100)
+        assertEquals(1_550L, gate.nextWakeMs())
+        gate.advance(1_550)
         assertTrue(gate.present && !gate.visible)
-        assertEquals(2_550L, gate.nextWakeMs())
-        gate.advance(2_550)
+        assertEquals(1_775L, gate.nextWakeMs())
+        gate.advance(1_775)
         assertFalse(gate.present)
     }
 

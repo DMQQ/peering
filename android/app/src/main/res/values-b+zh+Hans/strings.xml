@@ -295,10 +295,7 @@
     <string name="overlay_path_direct_description">已直接连接，未经过中继</string>
     <string name="overlay_picture_waiting">正在连接</string>
     <string name="overlay_picture_stalled">仍在等待画面</string>
-    <string name="overlay_picture_failed">电脑没有画面</string>
-    <string name="overlay_picture_retry">重试</string>
     <string name="remote_waiting_for_video">正在等待视频</string>
-    <string name="remote_no_picture_yet">暂无画面</string>
     <string name="overlay_picture_paused">画面已暂停</string>
     <string name="overlay_quota_low">今天的中继时间还剩 %1$d 分钟</string>
     <string name="overlay_quota_exhausted">今天的中继时间已用完</string>

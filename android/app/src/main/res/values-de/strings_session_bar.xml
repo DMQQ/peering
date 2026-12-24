@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_strip_done">Fertig</string>
+    <string name="key_strip_cut">Ausschneiden</string>
+    <string name="key_strip_redo">Wiederholen</string>
+    <string name="key_strip_reopen_tab">Tab wieder öffnen</string>
+    <string name="key_strip_reload">Neu laden</string>
+    <string name="key_strip_return">Eingabe</string>
+    <string name="notice_stream_paused">Stream pausiert</string>
+    <string name="notice_opening_video">Videokanal wird geöffnet…</string>
+    <string name="notice_no_video">Kein Videostream</string>
+    <string name="notice_tap_unlock">Tippe auf Entsperren, um das Passwort einzugeben.</string>
+    <string name="notice_lock_elsewhere">Der Sperrbildschirm liegt auf dem Display, nicht in dem, was du siehst.</string>
+    <string name="notice_display_gone">Dieses Display ist nicht mehr verbunden. Wähle unter „Quellen“ ein anderes.</string>
+    <string name="notice_capture_failed">Das Bild ist stehen geblieben und dieser Computer konnte es nicht neu starten. Verbinde dich erneut, um es noch einmal zu versuchen, oder prüfe Bildschirmaufnahme und Display am Computer.</string>
+    <string name="notice_screen_recording">Dieser Computer kann seinen Bildschirm nicht aufnehmen. Jemand am Computer muss Peering in den Systemeinstellungen die Bildschirmaufnahme erlauben, dann Peering auf dem Computer beenden und erneut öffnen.</string>
+    <string name="notice_screen_asleep">Der Bildschirm dieses Computers ist im Ruhezustand.</string>
+    <string name="notice_privacy_failed">Der Privatmodus konnte die Displays dieses Computers nicht abdunkeln.</string>
+    <string name="notice_privacy_uncovered">Einige Displays dieses Computers sind noch sichtbar: Der Privatmodus konnte sie nicht abdecken.</string>
+    <string name="notice_quit_title_windows">Aktive App schließen?</string>
+    <string name="notice_quit_send_mac">⌘Q senden</string>
+    <string name="notice_quit_send_windows">Alt+F4 senden</string>
+    <string name="notice_quit_message_windows">Die App fragt eventuell zuerst, ob offene Dokumente gesichert werden sollen.</string>
+</resources>

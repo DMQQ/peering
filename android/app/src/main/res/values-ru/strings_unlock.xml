@@ -21,5 +21,4 @@
     <string name="unlock_failed_locked">Компьютер всё ещё заблокирован. Проверьте пароль и повторите попытку.</string>
     <string name="unlock_failed_asking">Компьютер всё ещё запрашивает пароль. Проверьте его и повторите попытку.</string>
     <string name="unlock_locked_message">Этот компьютер заблокирован.</string>
-    <string name="unlock_locked_hint">Разблокируйте его здесь, чтобы ввести пароль.</string>
 </resources>

@@ -297,10 +297,7 @@
     <string name="overlay_path_direct_description">Conectado directamente, sin el relay</string>
     <string name="overlay_picture_waiting">Conexión</string>
     <string name="overlay_picture_stalled">Aún se espera la imagen</string>
-    <string name="overlay_picture_failed">No hay imagen del ordenador</string>
-    <string name="overlay_picture_retry">Reintentar</string>
     <string name="remote_waiting_for_video">Esperando el vídeo</string>
-    <string name="remote_no_picture_yet">Aún no hay imagen</string>
     <string name="overlay_picture_paused">Imagen en pausa</string>
     <string name="overlay_quota_low">Hoy quedan %1$d min de tiempo de relay</string>
     <string name="overlay_quota_exhausted">Se agotó el tiempo de relay de hoy</string>

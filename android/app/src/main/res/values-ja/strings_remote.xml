@@ -105,5 +105,4 @@
     <string name="mosaic_tile_window">ウインドウ</string>
     <string name="remote_quit_title">アクティブなAppを終了しますか？</string>
     <string name="remote_quit_message">コンピュータが、開いている書類を先に保存するよう求める場合があります。</string>
-    <string name="remote_quit_confirm">Cmd+Qを送信</string>
 </resources>
