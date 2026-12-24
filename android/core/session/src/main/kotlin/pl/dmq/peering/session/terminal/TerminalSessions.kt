@@ -26,11 +26,14 @@ class TerminalSessions(
     private val send: (TerminalRequest) -> Unit,
     private val newEmulator: (columns: Int, rows: Int) -> TerminalEmulator = ::VtScreen,
     private val scope: CoroutineScope? = null,
+    /** A shell opened by this phone starts at a default size nobody chose, so the first measurement may be shorter. */
+    private val firstSizeReplaces: Boolean = false,
 ) {
     private val lock = Any()
     private val screens = HashMap<String, TerminalEmulator>()
     private val frames = HashMap<String, MutableStateFlow<ScreenSnapshot>>()
     private val dirty = HashSet<String>()
+    private val measured = HashSet<String>()
     private var pendingFrame: Job? = null
     private var pendingRun: String? = null
     private val mutableState = MutableStateFlow(TerminalsState())
@@ -66,7 +69,8 @@ class TerminalSessions(
     fun resize(id: String, columns: Int, rows: Int) {
         val request = synchronized(lock) {
             val tab = mutableState.value.tabs.firstOrNull { it.id == id } ?: return
-            val grown = maxOf(tab.rows, rows.coerceAtLeast(1))
+            val first = measured.add(id) && firstSizeReplaces
+            val grown = if (first) rows.coerceAtLeast(1) else maxOf(tab.rows, rows.coerceAtLeast(1))
             val wide = columns.coerceIn(1, MAX_DIMENSION)
             screens[id]?.resize(wide, grown)
             update(id) { it.copy(columns = wide, rows = grown) }
@@ -195,6 +199,7 @@ class TerminalSessions(
         screens.remove(id)
         frames.remove(id)
         dirty.remove(id)
+        measured.remove(id)
         val current = mutableState.value
         val tabs = current.tabs.filter { it.id != id }
         val selected = current.selectedID?.takeIf { it != id } ?: tabs.firstOrNull()?.id

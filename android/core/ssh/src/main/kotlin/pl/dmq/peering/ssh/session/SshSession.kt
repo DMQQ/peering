@@ -43,10 +43,11 @@ class SshSession(
     private val gate: HostKeyGate,
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
+    private val tunnels: SshForwards = SshForwards(),
 ) {
     private val mutablePhase = MutableStateFlow<SshPhase>(SshPhase.Connecting)
     private val listeners = CopyOnWriteArrayList<(TerminalEvent) -> Unit>()
-    private val tunnels = SshForwards()
+    private val mutableStage = MutableStateFlow(SshConnectStage.REACHING)
     private val lock = Any()
     private val waiting = ArrayList<TerminalRequest>()
     private var bridge: SshWireBridge? = null
@@ -56,6 +57,17 @@ class SshSession(
     val phase: StateFlow<SshPhase> = mutablePhase.asStateFlow()
 
     val forwardStatus: StateFlow<Map<String, ForwardStatus>> = tunnels.status
+
+    val stage: StateFlow<SshConnectStage> = mutableStage.asStateFlow()
+
+    /** Whether a shell was ever up, which decides what an ended one offers. */
+    @Volatile
+    var wasLive = false
+        private set
+
+    init {
+        gate.onAccepted = { mutableStage.compareAndSet(SshConnectStage.REACHING, SshConnectStage.SIGNING_IN) }
+    }
 
     fun addListener(listener: (TerminalEvent) -> Unit) {
         listeners += listener
@@ -93,12 +105,17 @@ class SshSession(
             return finish(SshFailure.Transport(failure.message ?: "The connection failed."))
         }
         link.onLost { reason -> lost(reason) }
-        val wire = SshWireBridge(link, scope, io) { event -> listeners.forEach { it(event) } }
+        mutableStage.value = SshConnectStage.OPENING_SHELL
+        val wire = SshWireBridge(link, scope, io) { event ->
+            listeners.forEach { it(event) }
+            if (event is TerminalEvent.Exited) shellExited()
+        }
         tunnels.attach(link)
         synchronized(lock) {
             bridge = wire
             connection = link
         }
+        wasLive = true
         mutablePhase.value = SshPhase.Live
         wire.send(TerminalRequest.Create)
         val queued = synchronized(lock) { waiting.toList().also { waiting.clear() } }
@@ -131,10 +148,16 @@ class SshSession(
     }
 
     private fun lost(reason: String?) {
-        if (mutablePhase.value !is SshPhase.Live) return
+        val ended = SshPhase.Ended(SshFailure.Transport(reason ?: "The connection ended."))
+        if (!mutablePhase.compareAndSet(SshPhase.Live, ended)) return
         synchronized(lock) { bridge }?.connectionLost()
         teardown()
-        mutablePhase.value = SshPhase.Ended(SshFailure.Transport(reason ?: "The connection ended."))
+    }
+
+    /** One shell to a connection: with it gone there is nothing left to hold open. A lost link reports its own reason first. */
+    private fun shellExited() {
+        if (!mutablePhase.compareAndSet(SshPhase.Live, SshPhase.Ended(null))) return
+        scope.launch(io) { teardown() }
     }
 
     private fun finish(failure: SshFailure) {
@@ -148,7 +171,7 @@ class SshSession(
                 connection = null
             }
         }
-        tunnels.stopAll()
+        link?.let(tunnels::detach)
         wire?.close()
         link?.runCatching { close() }
     }

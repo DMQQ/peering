@@ -22,6 +22,7 @@ import pl.dmq.peering.ssh.session.SshServers
 import pl.dmq.peering.ssh.store.SshCredentialStore
 import pl.dmq.peering.ssh.store.SshHostStore
 import pl.dmq.peering.ssh.store.SshPasscodeStore
+import pl.dmq.peering.ssh.store.SshPreviewStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ServersTest {
@@ -33,7 +34,7 @@ class ServersTest {
 
     private fun TestScope.servers() = SshServers(
         SshHostStore(secrets), SshCredentialStore(secrets), SshPasscodeStore(secrets, FixedRandom(3)),
-        KnownHostsStore(secrets), transport, this, UnconfinedTestDispatcher(testScheduler), { clock }, { "id${ids++}" },
+        KnownHostsStore(secrets), SshPreviewStore(secrets), transport, this, UnconfinedTestDispatcher(testScheduler), { clock }, { "id${ids++}" },
     )
 
     @Test
@@ -57,7 +58,7 @@ class ServersTest {
         servers.apply(SshCredential.Password("pw"), host, remember = true)
         servers.requestOpen(host)
         advanceUntilIdle()
-        assertEquals(host.id, servers.selected.value)
+        assertEquals(servers.live.value.single().id, servers.selected.value)
         assertEquals(SshCredential.Password("pw"), transport.seen!!.credential)
         assertEquals(SshPhase.Live, servers.live.value.single().session.phase.value)
         assertEquals(100L, servers.hosts.value.single().lastConnectedAt)
@@ -146,12 +147,12 @@ class ServersTest {
         servers.requestOpen(locked)
         assertNull(servers.gate.value)
         assertEquals(1, servers.live.value.size)
-        assertEquals(locked.id, servers.selected.value)
+        assertEquals(servers.live.value.single().id, servers.selected.value)
         servers.closeAll()
     }
 
     @Test
-    fun deletingAServerForgetsItsSecretsAndItsKeyAndClosesItsConnection() = runTest {
+    fun deletingAServerForgetsItsSecretsAndItsKeyButLeavesItsRunningShell() = runTest {
         val servers = servers()
         servers.save(host)
         servers.apply(SshCredential.Password("pw"), host, remember = true)
@@ -160,10 +161,11 @@ class ServersTest {
         advanceUntilIdle()
         servers.delete(host)
         assertTrue(servers.hosts.value.isEmpty())
-        assertTrue(servers.live.value.isEmpty())
+        assertEquals(1, servers.live.value.size)
         assertFalse(servers.hasStoredCredential(host))
         assertFalse(servers.isKeyKnown(host))
-        assertTrue(transport.connectionClosed)
+        assertFalse(transport.connectionClosed)
+        servers.closeAll()
     }
 
     @Test
@@ -182,7 +184,7 @@ class ServersTest {
         servers.apply(SshCredential.Password("pw"), host, remember = true)
         servers.requestOpen(host)
         advanceUntilIdle()
-        servers.close(host.id)
+        servers.close(servers.live.value.single().id)
         assertNull(servers.selected.value)
         assertTrue(servers.live.value.isEmpty())
     }

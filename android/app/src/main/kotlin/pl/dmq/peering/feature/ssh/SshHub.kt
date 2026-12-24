@@ -20,6 +20,7 @@ import pl.dmq.peering.ssh.store.PrefixedKeyValueStore
 import pl.dmq.peering.ssh.store.SshCredentialStore
 import pl.dmq.peering.ssh.store.SshHostStore
 import pl.dmq.peering.ssh.store.SshPasscodeStore
+import pl.dmq.peering.ssh.store.SshPreviewStore
 import pl.dmq.peering.sshj.SshjTransport
 import pl.dmq.peering.ui.wiring.PreferencesKeyValueStore
 import java.util.UUID
@@ -33,6 +34,7 @@ internal class SshHub(graph: AppGraph, private val scope: CoroutineScope, prefer
         credentials = SshCredentialStore(secrets),
         passcodes = SshPasscodeStore(secrets, SecureRandomSource()),
         knownHosts = KnownHostsStore(secrets),
+        previewStore = SshPreviewStore(secrets),
         transport = SshjTransport(),
         scope = scope,
         io = Dispatchers.IO,

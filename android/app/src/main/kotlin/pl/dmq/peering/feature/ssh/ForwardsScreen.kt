@@ -33,19 +33,20 @@ import java.util.UUID
 @Composable
 internal fun ForwardsScreen(server: LiveServer, servers: SshServers) {
     val hosts by servers.hosts.collectAsState()
-    val status by server.session.forwardStatus.collectAsState()
-    val forwards = hosts.firstOrNull { it.id == server.id }?.forwards ?: server.host.forwards
+    val hostId = server.host.id
+    val status by remember(hostId) { servers.forwardStatus(hostId) }.collectAsState()
+    val forwards = hosts.firstOrNull { it.id == hostId }?.forwards ?: server.host.forwards
     var editing by remember { mutableStateOf<SshPortForward?>(null) }
     var adding by remember { mutableStateOf(false) }
 
     fun saveForwards(list: List<SshPortForward>) {
-        val host = hosts.firstOrNull { it.id == server.id } ?: return
+        val host = hosts.firstOrNull { it.id == hostId } ?: return
         servers.save(host.copy(forwards = list))
     }
 
     fun toggle(forward: SshPortForward, on: Boolean) {
         saveForwards(forwards.map { if (it.id == forward.id) it.copy(isEnabled = on) else it })
-        if (on) server.session.startForward(forward) else server.session.stopForward(forward.id)
+        if (on) servers.startForward(hostId, forward) else servers.stopForward(hostId, forward.id)
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
@@ -73,13 +74,13 @@ internal fun ForwardsScreen(server: LiveServer, servers: SshServers) {
             onSave = { forward ->
                 val known = forwards.any { it.id == forward.id }
                 saveForwards(if (known) forwards.map { if (it.id == forward.id) forward else it } else forwards + forward)
-                server.session.stopForward(forward.id)
-                if (forward.isEnabled) server.session.startForward(forward)
+                servers.stopForward(hostId, forward.id)
+                if (forward.isEnabled) servers.startForward(hostId, forward)
                 adding = false
                 editing = null
             },
             onDelete = { forward ->
-                server.session.stopForward(forward.id)
+                servers.stopForward(hostId, forward.id)
                 saveForwards(forwards.filterNot { it.id == forward.id })
                 editing = null
             },

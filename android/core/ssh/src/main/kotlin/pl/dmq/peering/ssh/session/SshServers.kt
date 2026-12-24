@@ -15,16 +15,14 @@ import pl.dmq.peering.ssh.hostkey.KnownHostsStore
 import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ssh.model.SshHost
 import pl.dmq.peering.ssh.model.SshHostLock
+import pl.dmq.peering.ssh.model.SshPortForward
+import pl.dmq.peering.ssh.model.SshScreenTail
 import pl.dmq.peering.ssh.store.SshCredentialStore
 import pl.dmq.peering.ssh.store.SshHostStore
 import pl.dmq.peering.ssh.store.SshPasscodeStore
+import pl.dmq.peering.ssh.store.SshPreviewStore
+import pl.dmq.peering.ssh.transport.SshRecovery
 import pl.dmq.peering.ssh.transport.SshTransport
-
-/** A connection with its shells' screens. [id] is the server's, so tapping a server that is already open finds it. */
-class LiveServer(val session: SshSession, val terminals: TerminalSessions) {
-    val host: SshHost get() = session.host
-    val id: String get() = host.id
-}
 
 /** What stands between a tap and the shell. Only one is asked at a time. */
 sealed interface OpenGate {
@@ -44,6 +42,7 @@ class SshServers(
     private val credentials: SshCredentialStore,
     private val passcodes: SshPasscodeStore,
     private val knownHosts: KnownHostsStore,
+    private val previewStore: SshPreviewStore,
     private val transport: SshTransport,
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
@@ -51,6 +50,13 @@ class SshServers(
     private val newId: () -> String,
 ) {
     val prompter = HostKeyPrompter()
+    private val forwards = HashMap<String, SshForwards>()
+    private val mutablePreviews = MutableStateFlow(previewStore.all())
+    private val mutablePendingPanel = MutableStateFlow<SshShellPanel?>(null)
+
+    /** Each server's last lines, by host id. */
+    val previews: StateFlow<Map<String, List<String>>> = mutablePreviews.asStateFlow()
+    val pendingPanel: StateFlow<SshShellPanel?> = mutablePendingPanel.asStateFlow()
 
     private val mutableHosts = MutableStateFlow(SshHostStore.ordered(hostStore.load()))
     private val mutableLive = MutableStateFlow<List<LiveServer>>(emptyList())
@@ -60,7 +66,7 @@ class SshServers(
     val hosts: StateFlow<List<SshHost>> = mutableHosts.asStateFlow()
     val live: StateFlow<List<LiveServer>> = mutableLive.asStateFlow()
 
-    /** The id of the open server on screen, or null for the list. */
+    /** The id of the shell on screen, or null for the list. */
     val selected: StateFlow<String?> = mutableSelected.asStateFlow()
     val gate: StateFlow<OpenGate?> = mutableGate.asStateFlow()
 
@@ -84,11 +90,12 @@ class SshServers(
         return if (remember || credential is SshCredential.Key) credentials.save(credential, host.id) else credentials.remove(host.id)
     }
 
+    /** A shell still running on a deleted server stays up, and stays listed until it is left. */
     fun delete(host: SshHost) {
-        close(host.id)
         credentials.remove(host.id)
         passcodes.remove(host.id)
         knownHosts.forget(host.endpoint)
+        forgetPreview(host.id)
         persist { list -> list.filterNot { it.id == host.id } }
     }
 
@@ -109,15 +116,54 @@ class SshServers(
         knownHosts.forget(host.endpoint)
     }
 
-    /** The stored password was just turned down: ends the failed connection and asks for another before dialling again. */
-    fun askPassword(host: SshHost) {
-        close(host.id)
-        mutableGate.value = OpenGate.NeedsPassword(host)
+    /** The server's running shells, oldest first. */
+    fun shells(hostId: String): List<LiveServer> = mutableLive.value.filter { it.host.id == hostId && !it.isOver }
+
+    fun forwardStatus(hostId: String): StateFlow<Map<String, ForwardStatus>> = forwards(hostId).status
+
+    fun startForward(hostId: String, forward: SshPortForward) {
+        scope.launch(io) { forwards(hostId).start(forward) }
     }
 
-    fun requestOpen(host: SshHost) {
-        if (mutableLive.value.any { it.id == host.id }) return select(host.id)
+    fun stopForward(hostId: String, id: String) {
+        scope.launch(io) { forwards(hostId).stop(id) }
+    }
+
+    /** The one door: a running shell is returned to, a locked server asks first. [panel] is what to show once it is up. */
+    fun requestOpen(host: SshHost, panel: SshShellPanel? = null) {
+        mutablePendingPanel.value = panel
+        shells(host.id).firstOrNull()?.let { return select(it.id) }
         if (host.lock.isLocked) mutableGate.value = OpenGate.Locked(host) else proceed(host)
+    }
+
+    fun takePendingPanel(): SshShellPanel? = mutablePendingPanel.value.also { mutablePendingPanel.value = null }
+
+    /** A second shell on a machine already in view, so not through its lock. */
+    fun openAnother(host: SshHost) {
+        val credential = credentials.credential(host.id) ?: shells(host.id).lastOrNull()?.credential
+        if (credential == null) mutableGate.value = OpenGate.NeedsPassword(host) else connect(host, credential)
+    }
+
+    fun recover(shellId: String, recovery: SshRecovery) {
+        val shell = mutableLive.value.firstOrNull { it.id == shellId } ?: return
+        val host = mutableHosts.value.firstOrNull { it.id == shell.host.id } ?: shell.host
+        when (recovery) {
+            SshRecovery.RETRY -> retry(shell, host)
+            SshRecovery.ASK_PASSWORD -> {
+                close(shellId)
+                mutableGate.value = OpenGate.NeedsPassword(host)
+            }
+            SshRecovery.FORGET_KEY -> {
+                forgetKey(host)
+                retry(shell, host)
+            }
+            SshRecovery.EDIT -> Unit
+        }
+    }
+
+    private fun retry(shell: LiveServer, host: SshHost) {
+        close(shell.id)
+        connect(host, credentials.credential(host.id) ?: shell.credential)
     }
 
     /** Called once the device's own unlock (biometrics or its fallback) has been satisfied. */
@@ -145,13 +191,33 @@ class SshServers(
         mutableSelected.value = id
     }
 
-    /** Ends the connection, answers its pending host-key questions with no, and removes it. */
+    /** Ends the shell, answers its pending host-key questions with no, and removes it. */
     fun close(id: String) {
         val server = mutableLive.value.firstOrNull { it.id == id } ?: return
+        savePreview(id)
         prompter.refuse(id)
         server.session.close()
         mutableLive.update { list -> list.filterNot { it.id == id } }
-        if (mutableSelected.value == id) mutableSelected.value = null
+        if (mutableSelected.value == id) mutableSelected.value = mutableLive.value.lastOrNull()?.id
+    }
+
+    /** Back to the list: running shells stay up, ended ones are not worth returning to. */
+    fun leave() {
+        mutableLive.value.forEach { savePreview(it.id) }
+        mutableLive.update { list -> list.filterNot { it.isOver } }
+        mutableSelected.value = null
+    }
+
+    /** Kept on the phone in the open, so never for a server behind a lock. */
+    fun savePreview(shellId: String) {
+        val shell = mutableLive.value.firstOrNull { it.id == shellId } ?: return
+        val host = mutableHosts.value.firstOrNull { it.id == shell.host.id } ?: shell.host
+        if (host.lock.isLocked) return forgetPreview(host.id)
+        val tab = shell.terminals.state.value.tabs.firstOrNull() ?: return
+        val lines = SshScreenTail.lines(shell.terminals.snapshot(tab.id).lines.map { it.text })
+        if (lines.isEmpty()) return
+        previewStore.save(lines, host.id)
+        mutablePreviews.value = previewStore.all()
     }
 
     fun closeAll() {
@@ -160,6 +226,13 @@ class SshServers(
         mutableLive.value = emptyList()
         mutableSelected.value = null
     }
+
+    private fun forgetPreview(hostId: String) {
+        previewStore.remove(hostId)
+        mutablePreviews.value = previewStore.all()
+    }
+
+    private fun forwards(hostId: String): SshForwards = synchronized(forwards) { forwards.getOrPut(hostId) { SshForwards() } }
 
     private fun accept(host: SshHost) {
         mutableGate.value = null
@@ -172,13 +245,13 @@ class SshServers(
     }
 
     private fun connect(host: SshHost, credential: SshCredential) {
-        val gate = HostKeyGate(knownHosts, nowMillis) { prompt -> prompter.ask(prompt, host.id) }
-        val session = SshSession(host, credential, transport, gate, scope, io)
-        val terminals = TerminalSessions(send = session::send, scope = scope)
+        val id = newId()
+        val gate = HostKeyGate(knownHosts, nowMillis) { prompt -> prompter.ask(prompt, id) }
+        val session = SshSession(host, credential, transport, gate, scope, io, forwards(host.id))
+        val terminals = TerminalSessions(send = session::send, scope = scope, firstSizeReplaces = true)
         session.addListener(terminals::onEvent)
-        val server = LiveServer(session, terminals)
-        mutableLive.update { it + server }
-        mutableSelected.value = host.id
+        mutableLive.update { it + LiveServer(id, session, terminals, credential) }
+        mutableSelected.value = id
         session.connect()
         scope.launch {
             if (session.phase.first { it !is SshPhase.Connecting } is SshPhase.Live) markConnected(host.id)

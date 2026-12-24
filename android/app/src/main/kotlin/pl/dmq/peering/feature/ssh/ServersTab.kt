@@ -39,10 +39,12 @@ internal fun ServersTab(hub: SshHub) {
             server = open,
             hub = hub,
             method = servers.storedCredential(open.host).methodOrPassword(),
-            onBack = { servers.select(null) },
+            onBack = servers::leave,
             onEnd = { servers.close(open.id) },
-            onReconnect = { reconnect(hub, open) },
-            onRecover = { recovery -> recover(hub, open, recovery) { overlay = Overlay.Editing(it) } },
+            onReconnect = { servers.recover(open.id, SshRecovery.RETRY) },
+            onRecover = { recovery ->
+                if (recovery == SshRecovery.EDIT) overlay = Overlay.Editing(open.host) else servers.recover(open.id, recovery)
+            },
         )
     } else {
         ServersScreen(
@@ -64,29 +66,6 @@ internal fun ServersTab(hub: SshHub) {
     }
     ServerOverlays(hub, overlay) { overlay = null }
     ServerQuestions(hub)
-}
-
-/** What the recovery panel of a failed connection asked for. Editing happens on the list, so the failed connection is closed first. */
-private fun recover(hub: SshHub, server: LiveServer, recovery: SshRecovery, edit: (SshHost) -> Unit) {
-    val host = hub.servers.hosts.value.firstOrNull { it.id == server.id } ?: server.host
-    when (recovery) {
-        SshRecovery.RETRY -> reconnect(hub, server)
-        SshRecovery.ASK_PASSWORD -> hub.servers.askPassword(host)
-        SshRecovery.FORGET_KEY -> {
-            hub.servers.forgetKey(host)
-            reconnect(hub, server)
-        }
-        SshRecovery.EDIT -> {
-            hub.servers.close(server.id)
-            edit(host)
-        }
-    }
-}
-
-private fun reconnect(hub: SshHub, server: LiveServer) {
-    val host = hub.servers.hosts.value.firstOrNull { it.id == server.id } ?: server.host
-    hub.servers.close(server.id)
-    hub.servers.requestOpen(host)
 }
 
 @Composable
