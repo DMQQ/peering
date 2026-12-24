@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -38,9 +40,15 @@ import pl.dmq.peering.ui.theme.ToastShape
 @Composable
 internal fun TransferToast(transfer: ActiveTransfer?, onCancel: (ActiveTransfer) -> Unit, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf<ActiveTransfer?>(null) }
+    var isVisible by remember { mutableStateOf(false) }
     if (transfer != null) shown = transfer
+    // Held a moment after the last transfer, so a run of files does not make it blink.
+    LaunchedEffect(transfer != null) {
+        if (transfer == null) delay(LINGER_MILLIS)
+        isVisible = transfer != null
+    }
     AnimatedVisibility(
-        visible = transfer != null,
+        visible = isVisible,
         modifier = modifier,
         enter = slideInVertically { -it } + fadeIn(),
         exit = slideOutVertically { -it } + fadeOut(),
@@ -48,6 +56,8 @@ internal fun TransferToast(transfer: ActiveTransfer?, onCancel: (ActiveTransfer)
         shown?.let { current -> TransferCard(current) { onCancel(current) } }
     }
 }
+
+private const val LINGER_MILLIS = 500L
 
 @Composable
 private fun TransferCard(transfer: ActiveTransfer, onCancel: () -> Unit) {
