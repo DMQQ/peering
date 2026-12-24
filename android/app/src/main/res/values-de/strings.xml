@@ -327,11 +327,7 @@
     <string name="files_loading">Ordner wird geladen</string>
     <string name="files_retry">Erneut versuchen</string>
     <string name="files_empty_title">Hier ist nichts</string>
-    <string name="files_folder_empty">Dieser Ordner ist leer.</string>
     <string name="files_truncated">Es werden nur die ersten Einträge angezeigt. Der Computer hat mehr in diesem Ordner.</string>
-    <string name="files_sort_name">Name</string>
-    <string name="files_sort_size">Größe</string>
-    <string name="files_sort_modified">Geändert</string>
     <string name="files_show_hidden">Versteckt</string>
     <string name="files_up_one_level">Eine Ebene nach oben</string>
     <string name="preview_close">Schließen</string>

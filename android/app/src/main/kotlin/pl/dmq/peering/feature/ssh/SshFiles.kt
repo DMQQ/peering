@@ -31,7 +31,7 @@ internal class SshFiles(server: LiveServer, resolver: ContentResolver, parent: C
     private val online = server.session.phase.map { it is SshPhase.Live }
         .stateIn(scope, SharingStarted.Eagerly, server.session.phase.value is SshPhase.Live)
 
-    val port: FileBrowsingPort = SessionFileBrowsing(browser, downloads, resolver, online, scope)
+    val port: FileBrowsingPort = SessionFileBrowsing(browser, downloads, resolver, online, scope, deletesToTrash = false)
 
     init {
         server.session.addListener(browser::onEvent)

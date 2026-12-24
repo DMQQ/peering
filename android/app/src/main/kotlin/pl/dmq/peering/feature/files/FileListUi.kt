@@ -1,7 +1,10 @@
 package pl.dmq.peering.feature.files
 
+import pl.dmq.peering.session.files.FileKind
 import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.session.files.FileUpload
+import pl.dmq.peering.session.files.FolderArrangement
+import pl.dmq.peering.session.files.FolderUploadProgress
 import pl.dmq.peering.wire.RemoteDirectoryEntry
 import pl.dmq.peering.wire.RemoteEntryKind
 
@@ -11,6 +14,8 @@ enum class FileListStatus {
     OFFLINE,
     EMPTY,
     NO_MATCH,
+    FILTERED,
+    ALL_HIDDEN,
     CONTENT,
 }
 
@@ -22,6 +27,7 @@ data class FileRowUi(
 ) {
     val name: String get() = entry.name
     val isFolder: Boolean get() = entry.isDirectory
+    val kind: FileKind get() = FileKind.of(entry.name, entry.isDirectory, entry.isExecutable)
     val modifiedEpochMillis: Long? get() = entry.modified?.let { (it * MILLIS + APPLE_EPOCH_MILLIS).toLong() }
 
     private companion object {
@@ -48,9 +54,9 @@ sealed interface FileDialog {
     }
 
     /** The one guard between a tap and a program running on the computer, so it is asked every time. */
-    data class ConfirmRun(val entry: RemoteDirectoryEntry) : FileDialog
+    data class ConfirmRun(val entry: RemoteDirectoryEntry, val path: String) : FileDialog
 
-    data class ConfirmDelete(val entries: List<RemoteDirectoryEntry>) : FileDialog {
+    data class ConfirmDelete(val entries: List<RemoteDirectoryEntry>, val toTrash: Boolean = true) : FileDialog {
         val includesFolder: Boolean get() = entries.any { it.isDirectory }
     }
 }
@@ -66,7 +72,7 @@ data class FileListUi(
     val isTruncated: Boolean,
     val isRefreshing: Boolean,
     val canGoUp: Boolean,
-    val sort: FileSort,
+    val arrangement: FolderArrangement,
     val showsHidden: Boolean,
     val query: String,
     val selectedCount: Int,
@@ -75,12 +81,23 @@ data class FileListUi(
     val isChanging: Boolean,
     val isOffline: Boolean,
     val upload: FileUpload,
+    val folderUpload: FolderUploadProgress? = null,
     val download: DownloadStatus,
     /** True while there is a running shell to put a path on or to run a file beside. */
     val canUseShell: Boolean = false,
+    /** A browser for everyone: no permission bits, breadcrumbs or `..`, and nothing above [floor]. */
+    val isPlain: Boolean = false,
+    val floor: String? = null,
+    /** Whether the folder holds anything at all, shown or not. */
+    val hasEntries: Boolean = false,
+    /** How many hidden files match the search while none that shows does. */
+    val hiddenMatches: Int = 0,
+    /** Whether a delete can be undone from the computer's Trash. */
+    val deletesToTrash: Boolean = true,
 ) {
     val isSelecting: Boolean get() = selectedCount > 0
 
     /** New entries, renames and deletes wait for a folder, a live link and the last change's answer. */
-    val canChange: Boolean get() = path != null && !isOffline && !isChanging && upload !is FileUpload.Running
+    val canChange: Boolean
+        get() = path != null && !isOffline && !isChanging && upload !is FileUpload.Running && folderUpload?.isRunning != true
 }

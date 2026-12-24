@@ -319,11 +319,7 @@
     <string name="files_loading">폴더를 불러오는 중</string>
     <string name="files_retry">다시 시도</string>
     <string name="files_empty_title">비어 있음</string>
-    <string name="files_folder_empty">이 폴더는 비어 있습니다.</string>
     <string name="files_truncated">처음 일부 항목만 표시됩니다. 컴퓨터의 이 폴더에는 더 많은 항목이 있습니다.</string>
-    <string name="files_sort_name">이름</string>
-    <string name="files_sort_size">크기</string>
-    <string name="files_sort_modified">수정됨</string>
     <string name="files_show_hidden">숨김</string>
     <string name="files_up_one_level">한 단계 위로</string>
     <string name="preview_close">닫기</string>

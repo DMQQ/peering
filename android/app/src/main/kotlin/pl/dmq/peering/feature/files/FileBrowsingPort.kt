@@ -47,8 +47,17 @@ interface FileBrowsingPort {
 
     fun dismissFailures()
 
-    /** Sends each document, named by [sources] as content addresses, into the folder on screen, one after another. */
-    fun upload(sources: List<String>)
+    /** Sends each document, named by [sources] as content addresses, into [folder] or the folder on screen, one after another. */
+    fun upload(sources: List<String>, folder: String? = null)
+
+    /** Sends the whole folder picked at [tree], with everything in it, into [folder] or the folder on screen. */
+    fun uploadFolder(tree: String, folder: String? = null) = Unit
+
+    /** Writes [bytes] over the file at [path]; [FileBrowserState.save] says how it went. */
+    fun save(path: String, bytes: ByteArray) = Unit
+
+    /** Asks for the preview of [path] again, after it went unanswered. */
+    fun retryPreview(path: String) = preview(path)
 
     fun cancelUpload()
 
@@ -57,6 +66,9 @@ interface FileBrowsingPort {
 
     /** The shell a file can be sent to, or null where the computer has none to offer. */
     val shell: ShellActions? get() = null
+
+    /** False where a delete cannot be undone, as on a server. */
+    val deletesToTrash: Boolean get() = true
 }
 
 /** What the file list can do with the computer's shells: put a path on the command line of the one in use, or run a file in a new one. */

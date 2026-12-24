@@ -327,11 +327,7 @@
     <string name="files_loading">Caricamento della cartella</string>
     <string name="files_retry">Riprova</string>
     <string name="files_empty_title">Niente qui</string>
-    <string name="files_folder_empty">Questa cartella è vuota.</string>
     <string name="files_truncated">Sono mostrati solo i primi elementi. Il computer ne contiene altri in questa cartella.</string>
-    <string name="files_sort_name">Nome</string>
-    <string name="files_sort_size">Dimensione</string>
-    <string name="files_sort_modified">Modificato</string>
     <string name="files_show_hidden">Nascosti</string>
     <string name="files_up_one_level">Su di un livello</string>
     <string name="preview_close">Chiudi</string>

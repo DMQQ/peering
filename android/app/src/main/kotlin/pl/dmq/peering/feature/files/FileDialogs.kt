@@ -81,13 +81,16 @@ private fun NameDialogField(dialog: FileDialog.Name, presenter: FileListPresente
 @Composable
 private fun DeleteDialog(dialog: FileDialog.ConfirmDelete, presenter: FileListPresenter) {
     val single = dialog.entries.singleOrNull()
+    val title = when {
+        single == null -> stringResource(R.string.files_delete_title_many, dialog.entries.size)
+        dialog.includesFolder -> stringResource(R.string.files_delete_title_all, single.name)
+        else -> stringResource(R.string.files_delete_title_one, single.name)
+    }
+    val scope = stringResource(if (dialog.includesFolder) R.string.files_delete_folder else R.string.files_delete_file)
+    val hint = stringResource(if (dialog.toTrash) R.string.files_delete_trash else R.string.files_delete_forever)
     PeeringAlert(
-        title = if (single != null) {
-            stringResource(R.string.files_delete_title_one, single.name)
-        } else {
-            stringResource(R.string.files_delete_title_many, dialog.entries.size)
-        },
-        message = stringResource(if (dialog.includesFolder) R.string.files_delete_folder else R.string.files_delete_file),
+        title = title,
+        message = "$scope $hint",
         confirm = stringResource(if (dialog.includesFolder) R.string.files_delete_all else R.string.files_delete),
         onConfirm = presenter::confirmDelete,
         cancel = stringResource(R.string.files_cancel),
@@ -100,8 +103,8 @@ private fun DeleteDialog(dialog: FileDialog.ConfirmDelete, presenter: FileListPr
 private fun RunDialog(dialog: FileDialog.ConfirmRun, presenter: FileListPresenter) {
     PeeringAlert(
         title = stringResource(R.string.files_run_title),
-        message = stringResource(R.string.files_run_message, dialog.entry.name),
-        confirm = stringResource(R.string.files_run),
+        message = stringResource(R.string.files_run_message, dialog.path),
+        confirm = stringResource(R.string.files_run_confirm),
         onConfirm = presenter::confirmRun,
         cancel = stringResource(R.string.files_cancel),
         onCancel = presenter::dismissDialog,

@@ -325,11 +325,7 @@
     <string name="files_loading">正在载入文件夹</string>
     <string name="files_retry">重试</string>
     <string name="files_empty_title">这里没有内容</string>
-    <string name="files_folder_empty">此文件夹为空。</string>
     <string name="files_truncated">仅显示前面的部分项目。电脑上此文件夹中还有更多。</string>
-    <string name="files_sort_name">名称</string>
-    <string name="files_sort_size">大小</string>
-    <string name="files_sort_modified">修改日期</string>
     <string name="files_show_hidden">隐藏项</string>
     <string name="files_up_one_level">上一级</string>
     <string name="preview_close">关闭</string>

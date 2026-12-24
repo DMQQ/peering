@@ -349,11 +349,7 @@
     <string name="files_loading">Загрузка папки</string>
     <string name="files_retry">Повторить</string>
     <string name="files_empty_title">Здесь пусто</string>
-    <string name="files_folder_empty">Эта папка пуста.</string>
     <string name="files_truncated">Показаны только первые элементы. В этой папке на компьютере их больше.</string>
-    <string name="files_sort_name">Имя</string>
-    <string name="files_sort_size">Размер</string>
-    <string name="files_sort_modified">Изменён</string>
     <string name="files_show_hidden">Скрытые</string>
     <string name="files_up_one_level">На уровень выше</string>
     <string name="preview_close">Закрыть</string>

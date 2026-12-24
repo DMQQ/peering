@@ -319,11 +319,7 @@
     <string name="files_loading">フォルダを読み込み中</string>
     <string name="files_retry">再試行</string>
     <string name="files_empty_title">ここには何もありません</string>
-    <string name="files_folder_empty">このフォルダは空です。</string>
     <string name="files_truncated">最初の項目のみ表示しています。コンピュータには、このフォルダにさらに項目があります。</string>
-    <string name="files_sort_name">名前</string>
-    <string name="files_sort_size">サイズ</string>
-    <string name="files_sort_modified">変更済み</string>
     <string name="files_show_hidden">非表示</string>
     <string name="files_up_one_level">一つ上の階層へ</string>
     <string name="preview_close">閉じる</string>

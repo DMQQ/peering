@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.session.files.FileUpload
+import pl.dmq.peering.session.files.FolderUploadProgress
 import pl.dmq.peering.session.files.UploadFailure
 import pl.dmq.peering.ui.theme.PeeringColors
 
@@ -30,6 +31,9 @@ fun FileBanners(ui: FileListUi, presenter: FileListPresenter, modifier: Modifier
         }
         ui.changeFailure?.let { Banner(it, PeeringColors.caution, onDismiss = presenter::dismissFailures) }
         UploadBanner(ui.upload, presenter)
+        ui.folderUpload?.takeIf { !it.isRunning }?.let {
+            Banner(folderUploadLine(it), if (it.failed.isEmpty() && !it.isEmpty) PeeringColors.added else PeeringColors.caution, onDismiss = presenter::dismissFailures)
+        }
         DownloadBanner(ui.download, presenter)
     }
 }
@@ -86,3 +90,19 @@ private fun Banner(text: String, tint: Color, onDismiss: (() -> Unit)? = null) {
         }
     }
 }
+
+/** What a folder run says while it goes, and what it came to. */
+@Composable
+internal fun folderUploadLine(progress: FolderUploadProgress): String = when {
+    progress.isEmpty -> stringResource(R.string.files_folder_upload_empty)
+    progress.isRunning -> stringResource(R.string.files_folder_sending, progress.sent, progress.total, progress.current)
+    progress.failed.isEmpty() -> stringResource(R.string.files_folder_sent, progress.sent, progress.total)
+    else -> {
+        val names = progress.failed.take(NAMED_FAILURES).joinToString(", ")
+        val more = progress.failed.size - NAMED_FAILURES
+        val rest = if (more > 0) stringResource(R.string.files_folder_more, more) else ""
+        stringResource(R.string.files_folder_failed, progress.sent, progress.total, names, rest)
+    }
+}
+
+private const val NAMED_FAILURES = 3
