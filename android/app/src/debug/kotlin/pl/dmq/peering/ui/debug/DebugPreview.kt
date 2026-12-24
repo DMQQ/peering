@@ -19,7 +19,7 @@ import pl.dmq.peering.feature.scan.ScanMessage
 import pl.dmq.peering.session.controller.PairingCodeError
 import androidx.compose.ui.Modifier
 import pl.dmq.peering.feature.onboarding.OnboardingRoute
-import pl.dmq.peering.feature.onboarding.OnboardingStep
+import pl.dmq.peering.feature.onboarding.OnboardingPresenter
 import pl.dmq.peering.feature.connect.FirstConnectionScreen
 import pl.dmq.peering.feature.connect.ManualAddressSheet
 import pl.dmq.peering.feature.pairing.HostIdEntrySheet
@@ -76,15 +76,13 @@ private fun PairingPreview(name: String) {
 @Composable
 private fun OnboardingPreview(name: String) {
     when (name) {
-        "onboarding_landing" -> sampleOnboarding(OnboardingStep.LANDING)
-        "onboarding_1" -> sampleOnboarding(OnboardingStep.INSTALL)
-        "onboarding_2" -> sampleOnboarding(OnboardingStep.PAIR)
-        "onboarding_3" -> sampleOnboarding(OnboardingStep.SOURCES)
-        "onboarding_4" -> sampleOnboarding(OnboardingStep.CONTROLS)
-        "onboarding_5" -> sampleOnboarding(OnboardingStep.FOLLOWS)
-        "onboarding_6" -> sampleOnboarding(OnboardingStep.MOSAIC)
-        "onboarding_7" -> sampleOnboarding(OnboardingStep.NOTIFICATIONS)
-        "onboarding_8" -> sampleOnboarding(OnboardingStep.PLANS)
+        "onboarding_landing" -> sampleOnboarding(OnboardingPresenter.LANDING)
+        "onboarding_1" -> sampleOnboarding(0)
+        "onboarding_2" -> sampleOnboarding(1)
+        "onboarding_3" -> sampleOnboarding(2)
+        "onboarding_4" -> sampleOnboarding(3)
+        "onboarding_5" -> sampleOnboarding(4)
+        "onboarding_6" -> sampleOnboarding(5)
     }
 }
 
@@ -123,8 +121,8 @@ private fun connect(phase: NearbyPhase, listing: HostListing) {
 }
 
 @Composable
-private fun sampleOnboarding(step: OnboardingStep) {
-    OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, onFinished = { Log.i(TAG, "first run finished") }, startAt = step)
+private fun sampleOnboarding(page: Int) {
+    OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, requiresPurchase = true, onFinished = { Log.i(TAG, "first run finished") }, startAt = page)
 }
 
 private fun previewHome() = ConnectHome(

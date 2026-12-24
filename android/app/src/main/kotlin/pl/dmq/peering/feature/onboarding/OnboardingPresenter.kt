@@ -6,41 +6,34 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * The first run: a landing and a tour that ends on the plans, and a flag in [store] set once the user finishes or skips
- * it. A completed first run stays completed, so a later launch does not show it again.
+ * The first run: a landing, the tour's pages, and the paywall as one page more for anyone who has to buy. A flag in
+ * [store] is set once it is finished, so a later launch does not show it again.
  */
 class OnboardingPresenter(
     private val store: FirstRunStore,
-    startAt: OnboardingStep = OnboardingStep.LANDING,
+    startAt: Int = LANDING,
 ) {
-    private val model = MutableStateFlow(OnboardingUi(step = startAt, completed = store.isComplete()))
+    private val model = MutableStateFlow(OnboardingUi(page = startAt, completed = store.isComplete()))
     val ui: StateFlow<OnboardingUi> = model.asStateFlow()
 
-    fun next() {
+    fun goTo(page: Int) {
+        if (model.value.completed) return
+        model.update { it.copy(page = page.coerceAtLeast(LANDING)) }
+    }
+
+    /** The button under the pages: the next one of [pageCount], or out of the first run from the last. */
+    fun advance(pageCount: Int) {
         val current = model.value
         if (current.completed) return
-        val following = current.step.next()
-        if (following == null) finish() else model.update { it.copy(step = following) }
+        if (current.page >= pageCount - 1) finish() else goTo(current.page + 1)
     }
 
-    fun goTo(step: OnboardingStep) {
-        if (model.value.completed || !step.isTourPage) return
-        model.update { it.copy(step = step) }
-    }
-
-    /** One step back, the first tour page returning to the landing. False on the landing, where back leaves the first run's screen. */
+    /** One step back. False on the landing, where back leaves the first run's screen. */
     fun back(): Boolean {
         val current = model.value
-        val earlier = current.step.previous()
-        if (current.completed || earlier == null) return false
-        model.update { it.copy(step = earlier) }
+        if (current.completed || current.page == LANDING) return false
+        goTo(current.page - 1)
         return true
-    }
-
-    /** From the landing it leaves the first run; inside the tour it jumps to the plans, the page every route ends on. */
-    fun skip() {
-        val step = model.value.step
-        if (step == OnboardingStep.LANDING || step == OnboardingStep.PLANS) finish() else goTo(OnboardingStep.PLANS)
     }
 
     fun finish() {
@@ -48,4 +41,11 @@ class OnboardingPresenter(
         store.markComplete()
         model.update { it.copy(completed = true) }
     }
+
+    companion object {
+        const val LANDING = -1
+    }
 }
+
+/** The pages after the landing: the tour, and the paywall when [endsOnPaywall]. */
+internal fun pageCount(endsOnPaywall: Boolean): Int = onboardingPages.size + if (endsOnPaywall) 1 else 0

@@ -2,6 +2,7 @@ package pl.dmq.peering.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import pl.dmq.peering.feature.remote.LocalDockNudge
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +50,7 @@ internal fun ConnectStageContent(
             OnboardingRoute(
                 store = wiring.firstRun,
                 billing = remember(wiring) { StorePaywallBilling(wiring.billing) { context.findActivity() } },
+                requiresPurchase = (wiring.planOverride.hasPlan ?: wiring.billing.hasPlan.collectAsState().value) != true,
                 onFinished = { flow.onboarding = false },
             )
         }
