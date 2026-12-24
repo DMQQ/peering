@@ -408,6 +408,7 @@ a { color: inherit; }
 /* The hero runs wider than the rest of the page. Every other section is a column of words and
    wants the measure a column of words wants; this one is a word and a machine side by side, and a
    1080 column leaves a band of nothing down each edge that the machine could have had. */
+.bar .wrap,
 .hero .wrap {
   max-width: 1560px;
   padding: 0 clamp(24px, 3.5vw, 56px);
@@ -445,6 +446,28 @@ a { color: inherit; }
   flex-direction: column;
   align-items: center;
 }
+
+/* The home page leads with what it does; the name is already in the bar. Translated pages keep the mark and name. */
+.hero .hero-lead h1 { font-size: clamp(38px, 3.9vw, 64px); line-height: 1.05; letter-spacing: -0.035em; }
+.hero-lead .body { font-size: clamp(18px, 1.5vw, 21px); max-width: 30em; margin-top: 24px; }
+.hero-lead .cta-row { margin-top: 36px; }
+/* Three facts as one ruled strip under the buttons, not a checklist. */
+.hero-points {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  width: 100%;
+  max-width: 30em;
+  margin: 36px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+.hero-points li { padding: 0 14px; color: var(--ink-70); font-size: 14px; font-weight: 500; line-height: 1.35; }
+.hero-points li:first-child { padding-left: 0; }
+.hero-points li + li { border-left: 1px solid rgba(255, 255, 255, 0.1); }
+.hero-points svg { display: block; width: 22px; height: 22px; margin-bottom: 10px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .hero-mark {
   display: block;
@@ -803,14 +826,15 @@ a { color: inherit; }
    section heading at 54 points with eighteens underneath is a title and a caption, and the caption
    is the thing being read. */
 .section h2 {
-  font-size: clamp(34px, 5.1vw, 54px);
-  max-width: 16em;
+  font-size: clamp(44px, 7.4vw, 88px);
+  letter-spacing: -0.03em;
+  max-width: 14em;
 }
 
 .section-lede {
-  margin-top: 18px;
+  margin-top: 22px;
   color: var(--ink-55);
-  font-size: 19px;
+  font-size: clamp(19px, 2.2vw, 23px);
   max-width: 42em;
 }
 
@@ -842,6 +866,32 @@ a { color: inherit; }
   font-variant-numeric: tabular-nums;
   margin-bottom: 16px;
 }
+
+/* A picture and what it shows, side by side and swapping sides down the page: no card around either. */
+.steps.steps-rows { margin-top: 56px; grid-template-columns: minmax(0, 1fr); gap: clamp(56px, 8vw, 104px); }
+.steps-rows .step {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  padding: 0;
+}
+.steps-rows .step:nth-child(even) .step-photo { order: 1; }
+.steps-rows .step-n {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  justify-content: flex-start;
+  font-family: var(--display);
+  font-size: clamp(56px, 7vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.22);
+  margin-bottom: 12px;
+}
+.steps-rows .step-text h3 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 14px; }
+.steps-rows .step-text p { font-size: 18px; max-width: 42ch; }
 
 /* The card's headings are the display face, like every other heading on the page. They were the
    system face, following the app's rule that the display face is for names and not for labels, but
@@ -1008,9 +1058,12 @@ a { color: inherit; }
 .plan-cards {
   margin-top: 44px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
   align-items: stretch;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .plan-card {
@@ -1099,56 +1152,11 @@ a { color: inherit; }
   transform: rotate(-45deg);
 }
 
-.plan-list li.no { color: var(--ink-50); }
-.plan-list li.no s { text-decoration-color: rgba(255, 255, 255, 0.25); }
-.plan-list li.no::before {
-  width: 8px;
-  height: 0;
-  border-left: 0;
-  border-bottom: 1.8px solid rgba(255, 255, 255, 0.25);
-  transform: none;
-  top: 0.7em;
-}
-
-.plan-shared-title {
-  margin-top: 56px;
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.plan-shared {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  columns: 3;
-  column-gap: 28px;
-  font-size: 14.5px;
-  color: var(--ink-55);
-}
-
-.plan-shared li {
-  position: relative;
-  break-inside: avoid;
-  padding: 6px 0 6px 24px;
-}
-
-.plan-shared li::before {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: 0.8em;
-  width: 10px;
-  height: 5px;
-  border-left: 1.8px solid rgba(255, 255, 255, 0.42);
-  border-bottom: 1.8px solid rgba(255, 255, 255, 0.42);
-  transform: rotate(-45deg);
-}
+.plan-cards ~ .fine { max-width: 720px; margin-left: auto; margin-right: auto; text-align: center; }
 
 @media (max-width: 860px) {
-  .plan-cards { grid-template-columns: 1fr; gap: 28px; max-width: 420px; margin-left: auto; margin-right: auto; }
+  .plan-cards { grid-template-columns: 1fr; gap: 28px; max-width: 420px; }
   .plan-card .plan-note { min-height: 0; }
-  .plan-shared { columns: 1; }
 }
 
 /* ---------- FAQ ---------- */
@@ -1210,13 +1218,6 @@ a { color: inherit; }
   margin-top: var(--step);
 }
 
-.foot-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 28px;
-}
-
 .foot-brand {
   display: flex;
   align-items: center;
@@ -1226,26 +1227,65 @@ a { color: inherit; }
   font-size: 17px;
 }
 
+.foot-cols {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+
+.foot-head {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.foot-cols ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.foot-cols a {
+  display: block;
+  padding: 6px 0;
+}
+
 .foot-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 22px;
-  font-size: 15px;
-  margin-left: auto;
+  gap: 10px 18px;
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
 }
 
+.foot-cols a,
 .foot-links a {
   text-decoration: none;
   color: var(--ink-55);
+  overflow-wrap: anywhere;
   transition: color 0.16s ease;
 }
 
+.foot-cols a:hover,
 .foot-links a:hover { color: var(--ink); }
 
 .foot-fine {
-  flex-basis: 100%;
+  margin-top: 18px;
   font-size: 13px;
   color: var(--ink-50);
+}
+
+@media (max-width: 860px) {
+  .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 340px) {
+  .foot-cols { grid-template-columns: 1fr; }
 }
 
 /* ---------- Arrival ---------- */
@@ -1476,6 +1516,8 @@ a { color: inherit; }
   }
   .stage .phone { margin-left: calc(var(--display) * -0.10); }
   .steps, .grid, .privacy-notes { grid-template-columns: 1fr; }
+  .steps-rows .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .steps-rows .step:nth-child(even) .step-photo { order: 0; }
   .grid.platforms { grid-template-columns: 1fr; }
 }
 
@@ -1602,3 +1644,242 @@ a { color: inherit; }
 .doc code { font-family: var(--mono); font-size: 0.92em; color: var(--ink-70); }
 .doc .lede { margin-top: 20px; font-size: 19px; line-height: 1.55; color: var(--ink-70); }
 .doc .post-nav ul { margin-top: 12px; }
+
+/* ---------- Real photographs and clips ---------- */
+
+/* The hero's picture. A real photograph, filled with the page's own surface tone while it loads and
+   with no border, because a card here is a lighter tone of the page rather than an outline. */
+.hero-photo {
+  margin: 0;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.hero-photo picture,
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-photo img { object-fit: cover; object-position: 50% 40%; }
+
+@media (min-width: 1000px) {
+  /* The stage is a query container stretched to the height of the screen, so the photograph takes
+     all of it and crops, rather than being sized against it like the devices were. */
+  .hero-photo { max-width: none; height: 100%; aspect-ratio: auto; }
+  .hero-inner { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); }
+}
+
+@media (min-width: 1000px) and (min-height: 1250px) {
+  .hero-photo { height: auto; aspect-ratio: 4 / 5; max-width: 620px; }
+}
+
+/* ---------- Demo clips ---------- */
+
+.demo {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(28px, 6vw, 88px);
+  align-items: center;
+}
+
+.demo-tabs { display: grid; gap: 10px; }
+
+.demo-tab {
+  position: relative;
+  min-height: 64px;
+  align-content: center;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 18px 22px 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-55);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1), color 0.18s cubic-bezier(0.23, 1, 0.32, 1), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.demo-tab b {
+  font-family: var(--display);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-70);
+}
+
+.demo-tab span { font-size: 17px; }
+.demo-tab:active { transform: scale(0.985); }
+
+.demo-tab[aria-selected="true"] { background: var(--surface-raised); color: var(--ink-70); }
+.demo-tab[aria-selected="true"] b { color: var(--ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .demo-tab:hover { background: var(--surface); }
+  .demo-tab[aria-selected="true"]:hover { background: var(--surface-raised); }
+}
+
+/* The clip's progress, along the bottom of the chosen tab. The script sets --progress as it plays. */
+.demo-tab i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  opacity: 0;
+}
+.demo-tab[aria-selected="true"] i { opacity: 1; }
+
+.demo-stage {
+  /* Bounded by the window's height too, so the whole 9:16 clip and the bar above fit on one screen. */
+  width: min(340px, 72vw, calc((100vh - 200px) * 9 / 16));
+  aspect-ratio: 9 / 16;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.demo-stage { position: relative; }
+.demo-stage video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The last frame of the clip being left, over the player until the next one has a picture. */
+.demo-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+}
+.demo-stage canvas.is-held { opacity: 1; }
+.demo-stage canvas.is-leaving { opacity: 0; transition: opacity 500ms ease; }
+
+@media (max-width: 800px) {
+  .demo { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .demo-stage { order: -1; }
+  .demo-tabs {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    width: calc(100% + 48px);
+  }
+  .demo-tab { flex: none; width: 250px; scroll-snap-align: start; background: var(--surface); }
+}
+
+/* ---------- Home or away ---------- */
+
+.carousel { margin-top: 48px; }
+
+.carousel-track {
+  --edge: max(20px, calc((100% - 1080px) / 2));
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--edge);
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track.is-following { scroll-snap-type: none; }
+
+/* Half the screen across, and never taller than the screen. */
+.carousel-track li { flex: none; width: min(50vw, 82vh); margin: 0; scroll-snap-align: start; }
+.carousel-track figure { margin: 0; }
+.carousel-track img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.carousel-track figcaption { margin-top: 14px; color: var(--ink-70); font-size: 19px; line-height: 1.4; }
+
+.carousel-controls { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
+.carousel-controls button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+  transition: opacity 200ms ease, transform 120ms ease;
+}
+.carousel-controls button:active { transform: scale(0.94); }
+.carousel-controls button:disabled { opacity: 0.35; cursor: default; }
+
+@media (max-width: 900px) {
+  .carousel-track li { width: 86vw; }
+  .carousel-track img { aspect-ratio: 4 / 5; }
+}
+
+/* A photograph at the top of each step. */
+.step-photo { margin: -8px -4px 20px; }
+.step-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+/* The words under the carousel. */
+.moment-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 48px;
+  margin-top: 56px;
+}
+.moment-facts h3 { font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -0.02em; }
+.moment-facts p { margin-top: 10px; color: var(--ink-55); font-size: 17px; line-height: 1.55; }
+
+.moment-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px clamp(32px, 6vw, 88px);
+  align-items: end;
+  margin-top: 72px;
+}
+.moment-lead h3 { font-size: clamp(34px, 4.6vw, 60px); letter-spacing: -0.03em; max-width: 11em; }
+.moment-lead p { color: var(--ink-70); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .moment-facts, .moment-lead { grid-template-columns: minmax(0, 1fr); }
+}
+
+.hero-facts { margin-top: 18px; color: var(--ink-55); font-size: 15px; }
+
+/* Headings only, so each is a row rather than a card with room for a paragraph. */
+.feature-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; margin-top: 40px; }
+.feature-columns h3 { font-size: 22px; margin: 0 0 14px; }
+.feature-columns ul { list-style: none; margin: 0; padding: 0; }
+.feature-columns li { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); color: var(--ink-70); font-size: 15px; line-height: 1.4; }
+@media (max-width: 900px) { .feature-columns { grid-template-columns: repeat(2, 1fr); gap: 32px 20px; } }
+.moment-facts h3 { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.moment-lead { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }

@@ -156,7 +156,7 @@
 <ul>
   <li>iPhone과 Mac을 맞춰 주기 위한 기기 식별자와 Mac의 이름.</li>
   <li>어느 서버나 그렇듯 각 기기가 접속해 오는 네트워크 주소. 이를 서로에게 전달해 직접 경로를 시도할 수 있게 합니다.</li>
-  <li>하루 30분의 무료 사용량을 적용하기 위한, 사용 중인 플랜과 소비한 릴레이 시간.</li>
+  <li>하루 사용 한도가 있을 경우 적용하기 위한, 사용 중인 플랜과 소비한 릴레이 시간.</li>
   <li>세션이 존재한다는 사실, 시작 시각, 지속 시간.</li>
 </ul>
 <p>
@@ -205,7 +205,7 @@ datagram = token | counter | ciphertext | tag</pre>
 
 <h2>계정 대신 증명</h2>
 <p>
-  무료 사용량은 무언가에 연결되어야 합니다. 계정 대신 기기가 자신의 키로 짧은 메시지에 서명하고,
+  사용 한도는 무언가에 연결되어야 합니다. 계정 대신 기기가 자신의 키로 짧은 메시지에 서명하고,
   릴레이는 5분 이내의 시간 창 안에서 서명을 확인합니다. 이렇게 하면 사용량이 초기화할 수 있는 ID가 아니라 키에 묶이며,
   개인 키를 가진 사람이 아니면 등록된 Mac을 사칭할 수 없습니다.
 </p>
@@ -248,29 +248,49 @@ datagram = token | counter | ciphertext | tag</pre>
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="가이드, 법적 고지, 지원">
-      <a href="/ko/blog">블로그</a>
-      <a href="/ko/how-to-pair-iphone-mac">페어링 가이드</a>
-      <a href="/ko/remote-desktop-for-mac">원격 데스크톱</a>
-      <a href="/ko/access-your-mac-from-anywhere">어디서나 접속</a>
-      <a href="/ko/keep-mac-awake-for-remote-access">집에 둔 Mac</a>
-      <a href="/ko/coding-agent-notifications">코딩 에이전트</a>
-      <a href="/ko/remote-desktop-apps-compared">앱 비교</a>
-      <a href="/ko/screens-alternative">Screens 대안</a>
-      <a href="/ko/best-remote-desktop-app-for-ipad">iPad용 추천</a>
-      <a href="/ko/apple-remote-desktop-alternative">ARD 대안</a>
-      <a href="/ko/apple-remote-desktop-vs-screen-sharing">ARD와 화면 공유</a>
-      <a href="/ko/screens-vs-jump-desktop">Screens와 Jump</a>
-      <a href="/ko/rustdesk-alternative-for-mac">RustDesk 대안</a>
-      <a href="/ko/control-mac-from-android">안드로이드로 Mac 제어</a>
-      <a href="/ko/claude-code-on-android">안드로이드에서 Claude Code</a>
-      <a href="/ko/chrome-remote-desktop-alternative">크롬 원격 데스크톱 대안</a>
-      <a href="/ko/teamviewer-alternative-for-mac">팀뷰어 대안</a>
-      <a href="/ko/control-windows-pc-from-phone">휴대폰으로 Windows 제어</a>
-      <a href="/ko/download">다운로드</a>
-      <a href="/ko/privacy">개인정보 처리방침</a>
-      <a href="/ko/terms">이용약관</a>
-      <a href="/ko/support">지원</a>
+    <nav class="foot-cols" aria-label="가이드, 법적 고지, 지원">
+      <div>
+        <p class="foot-head">제품</p>
+        <ul>
+          <li><a href="/ko/download">다운로드</a></li>
+          <li><a href="/ko/how-to-pair-iphone-mac">페어링 가이드</a></li>
+          <li><a href="/ko/blog">블로그</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">가이드</p>
+        <ul>
+          <li><a href="/ko/remote-desktop-for-mac">원격 데스크톱</a></li>
+          <li><a href="/ko/access-your-mac-from-anywhere">어디서나 접속</a></li>
+          <li><a href="/ko/keep-mac-awake-for-remote-access">집에 둔 Mac</a></li>
+          <li><a href="/ko/coding-agent-notifications">코딩 에이전트</a></li>
+          <li><a href="/ko/claude-code-on-android">안드로이드에서 Claude Code</a></li>
+          <li><a href="/ko/control-mac-from-android">안드로이드로 Mac 제어</a></li>
+          <li><a href="/ko/control-windows-pc-from-phone">휴대폰으로 Windows 제어</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">비교</p>
+        <ul>
+          <li><a href="/ko/remote-desktop-apps-compared">앱 비교</a></li>
+          <li><a href="/ko/screens-alternative">Screens 대안</a></li>
+          <li><a href="/ko/screens-vs-jump-desktop">Screens와 Jump</a></li>
+          <li><a href="/ko/best-remote-desktop-app-for-ipad">iPad용 추천</a></li>
+          <li><a href="/ko/apple-remote-desktop-alternative">ARD 대안</a></li>
+          <li><a href="/ko/apple-remote-desktop-vs-screen-sharing">ARD와 화면 공유</a></li>
+          <li><a href="/ko/rustdesk-alternative-for-mac">RustDesk 대안</a></li>
+          <li><a href="/ko/chrome-remote-desktop-alternative">크롬 원격 데스크톱 대안</a></li>
+          <li><a href="/ko/teamviewer-alternative-for-mac">팀뷰어 대안</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">지원 및 약관</p>
+        <ul>
+          <li><a href="/ko/support">지원</a></li>
+          <li><a href="/ko/privacy">개인정보 처리방침</a></li>
+          <li><a href="/ko/terms">이용약관</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/blog/what-the-relay-can-see" hreflang="en" lang="en">English</a>

@@ -48,11 +48,10 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 10 이상, iOS 18 이상, macOS 15 이상",
   "description": "Google 계정 없이 안드로이드, iPhone, iPad로 내 Mac을 제어. 소리, Mac 키, 파일, 코딩 에이전트까지.",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -79,7 +78,7 @@
       "name": "Peering도 크롬 원격 데스크톱처럼 무료인가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "내 네트워크에서는 시간 제한 없이 무료입니다. 다른 네트워크에서는 무료에 하루 30분이 포함되며, Pro는 월 $2.99, 평생은 한 번 $24.99입니다."
+        "text": "아니요. Pro는 iPhone과 iPad에서 14일 무료 체험 후 월 $2.99이고, 평생은 한 번 $24.99입니다."
       }
     },
     {
@@ -160,7 +159,7 @@
           <tr><td>계정</td><td>없음</td><td>Google 계정 필요</td></tr>
           <tr><td>제어 대상</td><td>Mac, Windows는 초기 베타</td><td>Windows, Mac, Linux</td></tr>
           <tr><td>제어하는 기기</td><td>안드로이드(출시 예정), iPhone, iPad</td><td>안드로이드, iPhone, iPad, 모든 데스크톱 브라우저</td></tr>
-          <tr><td>가격</td><td>집에서는 무료, 밖에서는 하루 30분 무료. 무제한은 월 $2.99 또는 한 번 $24.99</td><td>무료</td></tr>
+          <tr><td>가격</td><td>14일 무료 체험. 월 $2.99 또는 한 번 $24.99</td><td>무료</td></tr>
           <tr><td>휴대폰으로 Mac 소리</td><td>지원</td><td>Mac 호스트에서는 확인하지 못함*</td></tr>
           <tr><td>휴대폰에서 파일 전송</td><td>양방향, 미리보기 포함</td><td>확인한 범위에서는 브라우저 버전만*</td></tr>
           <tr><td>Mac 키(Command, Option, F1~F12)</td><td>보조 키 고정이 되는 키보드 바</td><td>모바일에서는 기본 수준</td></tr>
@@ -216,15 +215,14 @@
     <h2>옮겨 가기</h2>
     <p>
       결정하는 동안 같은 Mac에서 둘 다 쓸 수 있습니다. <a href="/ko/download">Mac용 Peering</a>을 설치하고 화면 기록과
-      손쉬운 사용을 허용한 뒤, 휴대폰 앱을 설치하고 집 네트워크에서 페어링하세요. 내 네트워크에서는 비용도 시간 제한도 없으니
-      체험 기간을 신경 쓸 필요가 없습니다. 만족스러우면 Mac의 로그인 항목에서 크롬 원격 데스크톱 호스트를 지우세요.
+      손쉬운 사용을 허용한 뒤, 휴대폰 앱을 설치하고 집 네트워크에서 페어링하세요. 그런 다음 14일 무료 체험을 시작하세요. 만족스러우면 Mac의 로그인 항목에서 크롬 원격 데스크톱 호스트를 지우세요.
     </p>
 
     <h2>자주 묻는 질문</h2>
     <h3>Google 계정 없이 쓰는 크롬 원격 데스크톱 대안이 있나요?</h3>
     <p>네. Peering에는 계정이 아예 없습니다. 휴대폰과 Mac이 여섯 자리 코드로 페어링하고 서로의 키를 신뢰합니다.</p>
     <h3>Peering도 크롬 원격 데스크톱처럼 무료인가요?</h3>
-    <p>내 네트워크에서는 시간 제한 없이 무료입니다. 다른 네트워크에서는 무료에 하루 30분이 포함되며, Pro는 월 $2.99, 평생은 한 번 $24.99입니다.</p>
+    <p>아니요. Pro는 iPhone과 iPad에서 14일 무료 체험 후 월 $2.99이고, 평생은 한 번 $24.99입니다.</p>
     <h3>Peering으로 Windows나 Linux를 제어할 수 있나요?</h3>
     <p>Linux는 안 됩니다. Windows 호스트는 초기 베타로, 아직 실제 PC에서 실행된 적이 없습니다. 지금 여러 운영체제를 섞어 쓴다면 크롬 원격 데스크톱이 더 넓게 지원합니다.</p>
     <h3>웹 브라우저에서도 되나요?</h3>
@@ -255,29 +253,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="가이드, 법적 고지, 지원">
-      <a href="/ko/blog">Blog</a>
-      <a href="/ko/how-to-pair-iphone-mac">페어링 가이드</a>
-      <a href="/ko/remote-desktop-for-mac">원격 데스크톱</a>
-      <a href="/ko/access-your-mac-from-anywhere">어디서나 접속</a>
-      <a href="/ko/keep-mac-awake-for-remote-access">집에 둔 Mac</a>
-      <a href="/ko/coding-agent-notifications">코딩 에이전트</a>
-      <a href="/ko/remote-desktop-apps-compared">앱 비교</a>
-      <a href="/ko/screens-alternative">Screens 대안</a>
-      <a href="/ko/best-remote-desktop-app-for-ipad">iPad용 추천</a>
-      <a href="/ko/apple-remote-desktop-alternative">ARD 대안</a>
-      <a href="/ko/apple-remote-desktop-vs-screen-sharing">ARD와 화면 공유</a>
-      <a href="/ko/screens-vs-jump-desktop">Screens와 Jump</a>
-      <a href="/ko/rustdesk-alternative-for-mac">RustDesk 대안</a>
-      <a href="/ko/control-mac-from-android">안드로이드로 Mac 제어</a>
-      <a href="/ko/claude-code-on-android">안드로이드에서 Claude Code</a>
-      <a href="/ko/chrome-remote-desktop-alternative">크롬 원격 데스크톱 대안</a>
-      <a href="/ko/teamviewer-alternative-for-mac">팀뷰어 대안</a>
-      <a href="/ko/control-windows-pc-from-phone">휴대폰으로 Windows 제어</a>
-      <a href="/ko/download">다운로드</a>
-      <a href="/ko/privacy">개인정보 처리방침</a>
-      <a href="/ko/terms">이용약관</a>
-      <a href="/ko/support">지원</a>
+    <nav class="foot-cols" aria-label="가이드, 법적 고지, 지원">
+      <div>
+        <p class="foot-head">제품</p>
+        <ul>
+          <li><a href="/ko/download">다운로드</a></li>
+          <li><a href="/ko/how-to-pair-iphone-mac">페어링 가이드</a></li>
+          <li><a href="/ko/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">가이드</p>
+        <ul>
+          <li><a href="/ko/remote-desktop-for-mac">원격 데스크톱</a></li>
+          <li><a href="/ko/access-your-mac-from-anywhere">어디서나 접속</a></li>
+          <li><a href="/ko/keep-mac-awake-for-remote-access">집에 둔 Mac</a></li>
+          <li><a href="/ko/coding-agent-notifications">코딩 에이전트</a></li>
+          <li><a href="/ko/claude-code-on-android">안드로이드에서 Claude Code</a></li>
+          <li><a href="/ko/control-mac-from-android">안드로이드로 Mac 제어</a></li>
+          <li><a href="/ko/control-windows-pc-from-phone">휴대폰으로 Windows 제어</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">비교</p>
+        <ul>
+          <li><a href="/ko/remote-desktop-apps-compared">앱 비교</a></li>
+          <li><a href="/ko/screens-alternative">Screens 대안</a></li>
+          <li><a href="/ko/screens-vs-jump-desktop">Screens와 Jump</a></li>
+          <li><a href="/ko/best-remote-desktop-app-for-ipad">iPad용 추천</a></li>
+          <li><a href="/ko/apple-remote-desktop-alternative">ARD 대안</a></li>
+          <li><a href="/ko/apple-remote-desktop-vs-screen-sharing">ARD와 화면 공유</a></li>
+          <li><a href="/ko/rustdesk-alternative-for-mac">RustDesk 대안</a></li>
+          <li><a href="/ko/chrome-remote-desktop-alternative">크롬 원격 데스크톱 대안</a></li>
+          <li><a href="/ko/teamviewer-alternative-for-mac">팀뷰어 대안</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">지원 및 약관</p>
+        <ul>
+          <li><a href="/ko/support">지원</a></li>
+          <li><a href="/ko/privacy">개인정보 처리방침</a></li>
+          <li><a href="/ko/terms">이용약관</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/chrome-remote-desktop-alternative" hreflang="en" lang="en">English</a>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering: Remote Desktop für den Mac, vom iPhone aus</title>
-<meta name="description" content="Steuere deinen Mac von überall mit dem iPhone. Einmal koppeln, ohne Konto, Ende-zu-Ende-verschlüsselt und kostenlos im eigenen Netzwerk. Android kommt bald, Windows ist in der Beta.">
+<meta name="description" content="Steuere deinen Mac von überall mit dem iPhone. Einmal koppeln, ohne Konto, Ende-zu-Ende-verschlüsselt. Pro mit 14 Tagen Gratistest oder Lebenslang. Android kommt bald, Windows ist in der Beta.">
 <link rel="canonical" href="https://getpeering.app/de/">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de/">
@@ -82,12 +82,10 @@
   "downloadUrl": "https://getpeering.app/download",
   "installUrl": "https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408",
   "screenshot": "https://getpeering.app/assets/og/home-de.png",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "description": "Kostenlos im eigenen Netzwerk, mit 30 Minuten Relay-Zeit am Tag. Pro gibt es monatlich, oder du kaufst Lebenslang einmal für unbegrenzte Relay-Zeit."
-  }
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ]
 }
 </script>
 <script type="application/ld+json">
@@ -181,7 +179,63 @@
       "name": "Können mehrere iPhones mit demselben Mac verbunden sein?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ja, in jedem Tarif. Ein Mac begrenzt nicht, wie vielen iPhones er vertraut."
+        "text": "Ja. Ein Mac begrenzt nicht, wie vielen iPhones er vertraut."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Brauche ich einen Tarif, um die App im eigenen Netzwerk zu nutzen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja. Die App verbindet sich mit Pro, auch während der kostenlosen Testphase, oder mit Lebenslang, sowohl in deinem eigenen Netzwerk als auch von überall sonst."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wie funktioniert der kostenlose Test?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro beginnt mit 14 kostenlosen Tagen, einmal pro Apple Account. Danach kostet es $2.99 im Monat (US-Preis), bis du kündigst. Die App zeigt dir den Preis für dein Land, bevor du startest."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wie kündige ich?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Öffne auf dem iPhone oder iPad die Einstellungen, tippe auf deinen Namen, dann auf Abonnements, und kündige dort Peering. Tu das mindestens einen Tag vor Ende der Testphase, dann wird nichts berechnet. Die App zu löschen kündigt ein Abonnement nicht."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Was ist der Unterschied zwischen Pro und Lebenslang?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nur die Art, wie du bezahlst. Beide geben dir alle Funktionen und unbegrenzte Zeit über das Relay. Pro läuft monatlich, Lebenslang wird einmal bezahlt und verlängert sich nie."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Funktioniert es auf dem iPad?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, auf jedem iPad mit iOS 18 oder neuer. Ein Kauf gehört zu deinem Apple Account: Auf einem zweiten Gerät, das mit demselben Account angemeldet ist, nutzt du „Käufe wiederherstellen“."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kann ich einen gesperrten Mac entsperren?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja. Das Telefon tippt dein Mac-Passwort in den Sperrbildschirm. Du kannst das Passwort im Schlüsselbund des iPhones speichern und mit Face ID freigeben."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Welche Coding-Agenten kann ich nutzen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Claude Code, Codex und OpenCode, installiert auf deinem Mac. Vom Telefon aus sprichst du mit ihnen, liest ihre Änderungen, committest und pushst und beantwortest Berechtigungsanfragen."
       }
     },
     {
@@ -368,7 +422,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
           <h3>Android-Telefone und -Tablets</h3>
           <p>Android 10 oder neuer. Bald bei Google Play.</p>
-          <p>Dieselbe Kopplung und dieselben Tarife wie auf dem iPhone: kostenlos im eigenen Netzwerk mit 30 Minuten Relay-Zeit am Tag, oder Pro monatlich oder Lebenslang ohne Grenze.</p>
+          <p>Dieselbe Kopplung wie auf dem iPhone, mit Pro monatlich oder Lebenslang.</p>
         </div>
 
         <div class="card feature">
@@ -420,7 +474,7 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
           <h3>Jeder Mac, den du besitzt</h3>
-          <p>Koppele jeden Mac, den du besitzt, in jedem Tarif, und alle stehen in derselben Liste.</p>
+          <p>Koppele jeden Mac, den du besitzt, und alle stehen in derselben Liste.</p>
         </div>
 
         <div class="card feature">
@@ -496,8 +550,8 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
           <h3>Das schärfste Bild über das Relay</h3>
-          <p>Im eigenen Netzwerk ist das Bild in jedem Tarif unbegrenzt, und jeder Tarif passt sich dem Netzwerk an.</p>
-          <p>Was Pro ändert, ist die Obergrenze bei einer Relay-Sitzung: wie weit die Rate steigen darf, während die Bytes getragen werden.</p>
+          <p>Im eigenen Netzwerk ist das Bild unbegrenzt und passt sich an, was das Netzwerk tragen kann.</p>
+          <p>Auch eine Relay-Sitzung bekommt eine hohe Obergrenze: wie weit die Rate steigen darf, während die Bytes getragen werden.</p>
         </div>
 
         <div class="card feature">
@@ -522,14 +576,13 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
           <h3>Läuft weiter, wenn du gehst</h3>
-          <p>Bild-in-Bild über deinen anderen Apps, damit der Bildschirm des Mac auch außerhalb der App bei dir bleibt. Die Live-Aktivität auf dem Sperrbildschirm und das Widget auf dem Home-Bildschirm gibt es in jedem Tarif.</p>
+          <p>Bild-in-Bild über deinen anderen Apps, damit der Bildschirm des Mac auch außerhalb der App bei dir bleibt. Dazu gibt es eine Live-Aktivität auf dem Sperrbildschirm und ein Widget auf dem Home-Bildschirm.</p>
         </div>
 
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
           <h3>Auch deine Server</h3>
           <p>Füge einen Host über SSH hinzu, und er steht neben deinen Macs. Seine Schlüssel werden beim ersten Mal geprüft, und er kann eine eigene Sperre bekommen.</p>
-          <p>In jedem Tarif kostenlos.</p>
         </div>
 
         <div class="card feature">
@@ -549,7 +602,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
           <h3>Dateien, auf jedem Rechner</h3>
           <p>Navigiere durch die Ordner deines Mac oder eines beliebigen Servers, den du hinzugefügt hast, öffne eine Konfiguration oder ein Skript, ändere und speichere es, lege neue an und benenne Aufgelistetes um oder lösche es.</p>
-          <p>Eine Datei zwischen Telefon und Rechner zu verschieben geht ebenfalls in jedem Tarif.</p>
+          <p>Dateien lassen sich auch zwischen Telefon und Rechner verschieben.</p>
         </div>
 
         <div class="card feature">
@@ -633,7 +686,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
           <h3>Tunnel einen Port auf dein Telefon</h3>
           <p>Leite jeden Port deines Mac oder eines hinzugefügten Servers weiter. Ein Dev-Server auf :3000, ein lokales Dashboard, eine private API: Öffne sie in Safari auf deinem Telefon, als wären beide im selben Netzwerk.</p>
-          <p>In jedem Tarif, zusammen mit den SSH-Verbindungen, die die Tunnel tragen.</p>
+          <p>Es läuft zusammen mit den SSH-Verbindungen, die die Tunnel tragen.</p>
         </div>
 
         <div class="card feature">
@@ -652,7 +705,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
           <h3>Bleib erreichbar, wenn du unterwegs bist</h3>
           <p>Vier Schalter, anfangs alle aus: diesen Mac von selbst wach halten, nur zu gewählten Zeiten, einmal am Tag aufwecken oder bei geschlossenem Deckel laufen lassen.</p>
-          <p>In jedem Tarif kostenlos, Schritt für Schritt in der <a href="/de/how-to-pair-iphone-mac">Kopplungsanleitung</a> beschrieben.</p>
+          <p>Schritt für Schritt in der <a href="/de/how-to-pair-iphone-mac">Kopplungsanleitung</a> beschrieben.</p>
         </div>
       </div>
     </div>
@@ -714,25 +767,18 @@
     <div class="wrap">
       <h2>Preise</h2>
       <p class="section-lede">
-        Dein eigenes Netzwerk ist kostenlos und unbegrenzt, für immer. Das Relay erreicht deinen Mac von woanders aus: Kostenlos bringt 30 Minuten am Tag mit, Pro und Lebenslang haben keine Grenze.
+        Teste Pro 14 Tage kostenlos oder kauf Lebenslang einmal. Beides gibt dir alle Funktionen, im eigenen Netzwerk und von überall sonst, ohne Limit bei der Relay-Zeit.
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
-          <h3 class="plan-name">Kostenlos</h3>
-          <p class="plan-price">$0</p>
-          <p class="plan-note">im eigenen Netzwerk, so lange du willst</p>
-          <ul class="plan-list">
-            <li class="yes"><span>Relay-Zeit pro Tag</span> <b>30 Minuten</b></li>
-            <li class="no"><s>Das schärfste Bild über das Relay</s></li>
-          </ul>
-        </article>
-        <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/Monat</span></p>
-          <p class="plan-note">Unbegrenzt unterwegs, schärfstes Bild über das Relay</p>
+          <p class="plan-note">14 Tage kostenlos, dann $2.99 im Monat</p>
           <ul class="plan-list">
-            <li class="yes"><span>Relay-Zeit pro Tag</span> <b>unbegrenzt</b></li>
+            <li class="yes">Kostenloser Test einmal pro Apple Account</li>
+            <li class="yes">Alle Funktionen</li>
+            <li class="yes">Unterwegs unbegrenzt über das Relay</li>
             <li class="yes">Das schärfste Bild über das Relay</li>
           </ul>
         </article>
@@ -742,41 +788,16 @@
           <p class="plan-price">$24.99<span>einmalig</span></p>
           <p class="plan-note">Alles aus Pro, einmal bezahlt</p>
           <ul class="plan-list">
-            <li class="yes"><span>Relay-Zeit pro Tag</span> <b>unbegrenzt</b></li>
+            <li class="yes">Kein Abo, nichts zu verlängern</li>
+            <li class="yes">Alle Funktionen</li>
+            <li class="yes">Unterwegs unbegrenzt über das Relay</li>
             <li class="yes">Das schärfste Bild über das Relay</li>
           </ul>
         </article>
       </div>
 
-      <h3 class="plan-shared-title">Enthalten in jedem Tarif</h3>
-      <ul class="plan-shared">
-        <li>Macs, mit denen du koppeln kannst</li>
-        <li>Ton vom Mac</li>
-        <li>Bild-in-Bild</li>
-        <li>Dateien, die in beide Richtungen wandern</li>
-        <li>Verlauf der Zwischenablage</li>
-        <li>Benachrichtigt, wenn ein Terminal dich braucht</li>
-        <li>Mehrere Shells gleichzeitig, als Tabs</li>
-        <li>Mehrere Macs gleichzeitig offen</li>
-        <li>Mehrere Fenster in einem Bild</li>
-        <li>Virtuelle Displays auf dem Telefon</li>
-        <li>Makros, Snippets und Schnellbefehle</li>
-        <li>Jedes Display, jede App und jedes Fenster</li>
-        <li>Eine Shell nach der anderen</li>
-        <li>SSH-Server, mit gespeicherten Schlüsseln</li>
-        <li>SSH-Portweiterleitung</li>
-        <li>Der Dateibrowser, mit Bearbeiten und Ausführen</li>
-        <li>Zwischenablage, in beide Richtungen</li>
-        <li>Tastatur, Zeiger, Trackpad und Scrollrad</li>
-        <li>Beobachten-Modus</li>
-        <li>Privatmodus</li>
-        <li>Screenshots, Widgets, Live-Aktivität und Siri</li>
-        <li>Wake on LAN, Spaces und Sitzungsverlauf</li>
-        <li>Mitteilungen, wenn der Mac auf dich wartet</li>
-      </ul>
-
       <p class="fine">
-        Die gezeigten Preise sind US-Preise. Der App Store legt sie je Land fest und zeigt sie vor dem Kauf in der App an. Pro verlängert sich automatisch bis zur Kündigung, und du kannst jederzeit in deinen App-Store-Einstellungen kündigen. Lebenslang wird einmal bezahlt und verlängert sich nicht.
+        Die gezeigten Preise sind US-Preise. Der App Store legt sie je Land fest und zeigt sie vor dem Kauf in der App an. Nach der 14-tägigen Testphase verlängert sich Pro automatisch bis zur Kündigung. Kündigst du mindestens einen Tag vor Ende der Testphase in deinen App-Store-Einstellungen, wird nichts berechnet. Lebenslang wird einmal bezahlt und verlängert sich nicht.
       </p>
     </div>
   </section>
@@ -883,7 +904,49 @@
         <details>
           <summary>Können mehrere iPhones mit demselben Mac verbunden sein?</summary>
           <p>
-            Ja, in jedem Tarif. Ein Mac begrenzt nicht, wie vielen iPhones er vertraut.
+            Ja. Ein Mac begrenzt nicht, wie vielen iPhones er vertraut.
+          </p>
+        </details>
+        <details>
+          <summary>Brauche ich einen Tarif, um die App im eigenen Netzwerk zu nutzen?</summary>
+          <p>
+            Ja. Die App verbindet sich mit Pro, auch während der kostenlosen Testphase, oder mit Lebenslang, sowohl in deinem eigenen Netzwerk als auch von überall sonst.
+          </p>
+        </details>
+        <details>
+          <summary>Wie funktioniert der kostenlose Test?</summary>
+          <p>
+            Pro beginnt mit 14 kostenlosen Tagen, einmal pro Apple Account. Danach kostet es $2.99 im Monat (US-Preis), bis du kündigst. Die App zeigt dir den Preis für dein Land, bevor du startest.
+          </p>
+        </details>
+        <details>
+          <summary>Wie kündige ich?</summary>
+          <p>
+            Öffne auf dem iPhone oder iPad die Einstellungen, tippe auf deinen Namen, dann auf Abonnements, und kündige dort Peering. Tu das mindestens einen Tag vor Ende der Testphase, dann wird nichts berechnet. Die App zu löschen kündigt ein Abonnement nicht.
+          </p>
+        </details>
+        <details>
+          <summary>Was ist der Unterschied zwischen Pro und Lebenslang?</summary>
+          <p>
+            Nur die Art, wie du bezahlst. Beide geben dir alle Funktionen und unbegrenzte Zeit über das Relay. Pro läuft monatlich, Lebenslang wird einmal bezahlt und verlängert sich nie.
+          </p>
+        </details>
+        <details>
+          <summary>Funktioniert es auf dem iPad?</summary>
+          <p>
+            Ja, auf jedem iPad mit iOS 18 oder neuer. Ein Kauf gehört zu deinem Apple Account: Auf einem zweiten Gerät, das mit demselben Account angemeldet ist, nutzt du „Käufe wiederherstellen“.
+          </p>
+        </details>
+        <details>
+          <summary>Kann ich einen gesperrten Mac entsperren?</summary>
+          <p>
+            Ja. Das Telefon tippt dein Mac-Passwort in den Sperrbildschirm. Du kannst das Passwort im Schlüsselbund des iPhones speichern und mit Face ID freigeben.
+          </p>
+        </details>
+        <details>
+          <summary>Welche Coding-Agenten kann ich nutzen?</summary>
+          <p>
+            Claude Code, Codex und OpenCode, installiert auf deinem Mac. Vom Telefon aus sprichst du mit ihnen, liest ihre Änderungen, committest und pushst und beantwortest Berechtigungsanfragen.
           </p>
         </details>
         <details>
@@ -907,29 +970,49 @@
       <img src="/assets/pears-128.webp" alt="Peering" width="24" height="24">
       <span aria-hidden="true">Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Anleitungen, Rechtliches und Support">
-      <a href="/de/blog">Blog</a>
-      <a href="/de/how-to-pair-iphone-mac">Kopplungsanleitung</a>
-      <a href="/de/remote-desktop-for-mac">Remote Desktop</a>
-      <a href="/de/access-your-mac-from-anywhere">Von überall</a>
-      <a href="/de/keep-mac-awake-for-remote-access">Mac zu Hause</a>
-      <a href="/de/coding-agent-notifications">Coding-Agenten</a>
-      <a href="/de/remote-desktop-apps-compared">Apps im Vergleich</a>
-      <a href="/de/screens-alternative">Screens-Alternative</a>
-      <a href="/de/best-remote-desktop-app-for-ipad">Beste App fürs iPad</a>
-      <a href="/de/apple-remote-desktop-alternative">ARD-Alternativen</a>
-      <a href="/de/apple-remote-desktop-vs-screen-sharing">ARD vs. Bildschirmfreigabe</a>
-      <a href="/de/screens-vs-jump-desktop">Screens vs. Jump</a>
-      <a href="/de/rustdesk-alternative-for-mac">RustDesk-Alternative</a>
-      <a href="/de/control-mac-from-android">Mac mit Android steuern</a>
-      <a href="/de/claude-code-on-android">Claude Code auf Android</a>
-      <a href="/de/chrome-remote-desktop-alternative">Chrome-Remote-Desktop-Alternative</a>
-      <a href="/de/teamviewer-alternative-for-mac">TeamViewer-Alternative</a>
-      <a href="/de/control-windows-pc-from-phone">Windows vom Handy</a>
-      <a href="/de/download">Download</a>
-      <a href="/de/privacy">Datenschutz</a>
-      <a href="/de/terms">Nutzungsbedingungen</a>
-      <a href="/de/support">Support</a>
+    <nav class="foot-cols" aria-label="Anleitungen, Rechtliches und Support">
+      <div>
+        <p class="foot-head">Produkt</p>
+        <ul>
+          <li><a href="/de/download">Download</a></li>
+          <li><a href="/de/how-to-pair-iphone-mac">Kopplungsanleitung</a></li>
+          <li><a href="/de/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Anleitungen</p>
+        <ul>
+          <li><a href="/de/remote-desktop-for-mac">Remote Desktop</a></li>
+          <li><a href="/de/access-your-mac-from-anywhere">Von überall</a></li>
+          <li><a href="/de/keep-mac-awake-for-remote-access">Mac zu Hause</a></li>
+          <li><a href="/de/coding-agent-notifications">Coding-Agenten</a></li>
+          <li><a href="/de/claude-code-on-android">Claude Code auf Android</a></li>
+          <li><a href="/de/control-mac-from-android">Mac mit Android steuern</a></li>
+          <li><a href="/de/control-windows-pc-from-phone">Windows vom Handy</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Vergleiche</p>
+        <ul>
+          <li><a href="/de/remote-desktop-apps-compared">Apps im Vergleich</a></li>
+          <li><a href="/de/screens-alternative">Screens-Alternative</a></li>
+          <li><a href="/de/screens-vs-jump-desktop">Screens vs. Jump</a></li>
+          <li><a href="/de/best-remote-desktop-app-for-ipad">Beste App fürs iPad</a></li>
+          <li><a href="/de/apple-remote-desktop-alternative">ARD-Alternativen</a></li>
+          <li><a href="/de/apple-remote-desktop-vs-screen-sharing">ARD vs. Bildschirmfreigabe</a></li>
+          <li><a href="/de/rustdesk-alternative-for-mac">RustDesk-Alternative</a></li>
+          <li><a href="/de/chrome-remote-desktop-alternative">Chrome-Remote-Desktop-Alternative</a></li>
+          <li><a href="/de/teamviewer-alternative-for-mac">TeamViewer-Alternative</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Hilfe und Rechtliches</p>
+        <ul>
+          <li><a href="/de/support">Support</a></li>
+          <li><a href="/de/privacy">Datenschutz</a></li>
+          <li><a href="/de/terms">Nutzungsbedingungen</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/" hreflang="en" lang="en">English</a>

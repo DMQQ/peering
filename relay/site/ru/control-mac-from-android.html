@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Управление Mac с Android: бесплатно по Wi-Fi · Peering</title>
+<title>Управление Mac с Android без аккаунта · Peering</title>
 <meta name="description" content="Удалённый доступ к Mac с телефона на Android: указатель, клавиатура, терминал и агенты для кода, сквозное шифрование, без аккаунта.">
 <link rel="canonical" href="https://getpeering.app/ru/control-mac-from-android">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/control-mac-from-android">
@@ -21,17 +21,17 @@
 <meta property="og:site_name" content="Peering">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://getpeering.app/ru/control-mac-from-android">
-<meta property="og:title" content="Управление Mac с Android: бесплатно по Wi-Fi · Peering">
+<meta property="og:title" content="Управление Mac с Android без аккаунта · Peering">
 <meta property="og:description" content="Удалённый доступ к Mac с телефона на Android: указатель, клавиатура, терминал и агенты для кода, сквозное шифрование, без аккаунта.">
 <meta property="og:image" content="https://getpeering.app/assets/og/control-mac-from-android.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Управление Mac с Android: бесплатно по Wi-Fi · Peering">
+<meta property="og:image:alt" content="Управление Mac с Android без аккаунта · Peering">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Управление Mac с Android: бесплатно по Wi-Fi · Peering">
+<meta name="twitter:title" content="Управление Mac с Android без аккаунта · Peering">
 <meta name="twitter:description" content="Удалённый доступ к Mac с телефона на Android: указатель, клавиатура, терминал и агенты для кода, сквозное шифрование, без аккаунта.">
 <meta name="twitter:image" content="https://getpeering.app/assets/og/control-mac-from-android.png">
-<meta name="twitter:image:alt" content="Управление Mac с Android: бесплатно по Wi-Fi · Peering">
+<meta name="twitter:image:alt" content="Управление Mac с Android без аккаунта · Peering">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -48,11 +48,10 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 10 или новее, iOS 18 или новее, macOS 15 или новее",
   "description": "Удалённый доступ к Mac с телефона на Android: указатель, клавиатура, терминал и агенты для кода, сквозное шифрование, без аккаунта.",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -102,7 +101,7 @@
       "name": "Работает ли это, когда я не дома?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Да. Peering сначала пробует прямой путь между устройствами, а если не выходит, использует релей, который не может прочитать сеанс. Бесплатный тариф включает 30 минут релея в день; Pro или «Навсегда» снимают ограничение."
+        "text": "Да. Peering сначала пробует прямой путь между устройствами, а если не выходит, использует релей, который не может прочитать сеанс. "
       }
     },
     {
@@ -115,10 +114,10 @@
     },
     {
       "@type": "Question",
-      "name": "Есть ли бесплатный способ подключиться к Mac с Android?",
+      "name": "Сколько стоит подключаться к Mac с Android?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Peering бесплатен в вашей собственной сети без ограничения по времени и включает 30 минут в день из других сетей. Chrome Remote Desktop тоже бесплатен, но требует аккаунт Google."
+        "text": "Peering стоит 2,99 $ в месяц (Pro) или 24,99 $ один раз («Навсегда»), это цены для США. Chrome Remote Desktop бесплатен, но требует аккаунт Google."
       }
     },
     {
@@ -296,7 +295,7 @@
     </p>
 
     <h2>Сколько это стоит</h2>
-    <p>Бесплатно в вашей сети без ограничения по времени, плюс 30 минут релея в день, чтобы подключаться к компьютеру из другой сети. Pro (2,99 $ в месяц) или «Навсегда» (24,99 $ один раз) снимают дневное ограничение. Это цены для США; Google Play покажет вашу цену в местной валюте.</p>
+    <p>Pro (2,99 $ в месяц) или «Навсегда» (24,99 $ один раз). Это цены для США; Google Play покажет вашу цену в местной валюте.</p>
 
     <h2>Чего оно не умеет</h2>
     <p>
@@ -316,11 +315,11 @@
     <h3>Какие версии Android поддерживаются?</h3>
     <p>Android 10 или новее, на телефонах и планшетах.</p>
     <h3>Работает ли это, когда я не дома?</h3>
-    <p>Да. Peering сначала пробует прямой путь между устройствами, а если не выходит, использует релей, который не может прочитать сеанс. Бесплатный тариф включает 30 минут релея в день; Pro или «Навсегда» снимают ограничение.</p>
+    <p>Да. Peering сначала пробует прямой путь между устройствами, а если не выходит, использует релей, который не может прочитать сеанс. </p>
     <h3>Может ли Microsoft Remote Desktop управлять Mac с Android?</h3>
     <p>Нет. Приложение Remote Desktop от Microsoft работает по RDP, а в macOS нет RDP-сервера. Чтобы управлять Mac с Android, нужно приложение со своим хостом для Mac, например Peering.</p>
-    <h3>Есть ли бесплатный способ подключиться к Mac с Android?</h3>
-    <p>Peering бесплатен в вашей собственной сети без ограничения по времени и включает 30 минут в день из других сетей. Chrome Remote Desktop тоже бесплатен, но требует аккаунт Google.</p>
+    <h3>Сколько стоит подключаться к Mac с Android?</h3>
+    <p>Peering стоит 2,99 $ в месяц (Pro) или 24,99 $ один раз («Навсегда»), это цены для США. Chrome Remote Desktop бесплатен, но требует аккаунт Google.</p>
     <h3>Можно ли слышать звук Mac на телефоне?</h3>
     <p>Да. Включите звук Mac в панели сеанса.</p>
 
@@ -350,29 +349,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Руководства, правовая информация и поддержка">
-      <a href="/ru/blog">Blog</a>
-      <a href="/ru/how-to-pair-iphone-mac">Руководство по связыванию</a>
-      <a href="/ru/remote-desktop-for-mac">Удалённый рабочий стол</a>
-      <a href="/ru/access-your-mac-from-anywhere">Откуда угодно</a>
-      <a href="/ru/keep-mac-awake-for-remote-access">Mac дома</a>
-      <a href="/ru/coding-agent-notifications">Агенты для кода</a>
-      <a href="/ru/remote-desktop-apps-compared">Сравнение приложений</a>
-      <a href="/ru/screens-alternative">Альтернатива Screens</a>
-      <a href="/ru/best-remote-desktop-app-for-ipad">Лучшее для iPad</a>
-      <a href="/ru/apple-remote-desktop-alternative">Альтернативы ARD</a>
-      <a href="/ru/apple-remote-desktop-vs-screen-sharing">ARD или «Общий экран»</a>
-      <a href="/ru/screens-vs-jump-desktop">Screens или Jump</a>
-      <a href="/ru/rustdesk-alternative-for-mac">Альтернатива RustDesk</a>
-      <a href="/ru/control-mac-from-android">Mac с Android</a>
-      <a href="/ru/claude-code-on-android">Claude Code на Android</a>
-      <a href="/ru/chrome-remote-desktop-alternative">Альтернатива Chrome Remote Desktop</a>
-      <a href="/ru/teamviewer-alternative-for-mac">Альтернатива TeamViewer</a>
-      <a href="/ru/control-windows-pc-from-phone">Windows с телефона</a>
-      <a href="/ru/download">Скачать</a>
-      <a href="/ru/privacy">Конфиденциальность</a>
-      <a href="/ru/terms">Условия</a>
-      <a href="mailto:support@getpeering.app">Поддержка</a>
+    <nav class="foot-cols" aria-label="Руководства, правовая информация и поддержка">
+      <div>
+        <p class="foot-head">Продукт</p>
+        <ul>
+          <li><a href="/ru/download">Скачать</a></li>
+          <li><a href="/ru/how-to-pair-iphone-mac">Руководство по связыванию</a></li>
+          <li><a href="/ru/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Руководства</p>
+        <ul>
+          <li><a href="/ru/remote-desktop-for-mac">Удалённый рабочий стол</a></li>
+          <li><a href="/ru/access-your-mac-from-anywhere">Откуда угодно</a></li>
+          <li><a href="/ru/keep-mac-awake-for-remote-access">Mac дома</a></li>
+          <li><a href="/ru/coding-agent-notifications">Агенты для кода</a></li>
+          <li><a href="/ru/claude-code-on-android">Claude Code на Android</a></li>
+          <li><a href="/ru/control-mac-from-android">Mac с Android</a></li>
+          <li><a href="/ru/control-windows-pc-from-phone">Windows с телефона</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Сравнения</p>
+        <ul>
+          <li><a href="/ru/remote-desktop-apps-compared">Сравнение приложений</a></li>
+          <li><a href="/ru/screens-alternative">Альтернатива Screens</a></li>
+          <li><a href="/ru/screens-vs-jump-desktop">Screens или Jump</a></li>
+          <li><a href="/ru/best-remote-desktop-app-for-ipad">Лучшее для iPad</a></li>
+          <li><a href="/ru/apple-remote-desktop-alternative">Альтернативы ARD</a></li>
+          <li><a href="/ru/apple-remote-desktop-vs-screen-sharing">ARD или «Общий экран»</a></li>
+          <li><a href="/ru/rustdesk-alternative-for-mac">Альтернатива RustDesk</a></li>
+          <li><a href="/ru/chrome-remote-desktop-alternative">Альтернатива Chrome Remote Desktop</a></li>
+          <li><a href="/ru/teamviewer-alternative-for-mac">Альтернатива TeamViewer</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Поддержка и документы</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">Поддержка</a></li>
+          <li><a href="/ru/privacy">Конфиденциальность</a></li>
+          <li><a href="/ru/terms">Условия</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/control-mac-from-android" hreflang="en" lang="en">English</a>

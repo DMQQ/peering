@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "photos": [
+    {"name": "desk", "width": 1350, "height": 1688, "bytes": 55404, "widths": [640,1280,1350]},
+    {"name": "hero", "width": 1512, "height": 1890, "bytes": 85974, "widths": [640,1280,1512]},
+    {"name": "keyboard", "width": 1080, "height": 1350, "bytes": 57764, "widths": [640,1080]},
+    {"name": "pointer", "width": 1080, "height": 1350, "bytes": 35960, "widths": [640,1080]},
+    {"name": "step-away", "width": 1350, "height": 1012, "bytes": 35528, "widths": [640,1280,1350]},
+    {"name": "step-pair", "width": 1350, "height": 1012, "bytes": 49524, "widths": [640,1280,1350]},
+    {"name": "step-share", "width": 1080, "height": 810, "bytes": 60178, "widths": [640,1080]},
+    {"name": "unlock", "width": 1350, "height": 1688, "bytes": 30158, "widths": [640,1280,1350]},
+    {"name": "voice", "width": 1080, "height": 1350, "bytes": 49618, "widths": [640,1080]},
+    {"name": "windows", "width": 1080, "height": 1350, "bytes": 52466, "widths": [640,1080]},
+    {"name": "zoom", "width": 1640, "height": 922, "bytes": 80378, "widths": [640,1280,1640]}
+  ],
+  "clips": [
+    {"name": "demo-agents", "width": 718, "height": 1280, "seconds": 9.0, "bytes": 859782},
+    {"name": "demo-drive", "width": 720, "height": 1280, "seconds": 9.0, "bytes": 717339},
+    {"name": "demo-type", "width": 720, "height": 1280, "seconds": 6.5, "bytes": 587187},
+    {"name": "demo-unlock", "width": 718, "height": 1280, "seconds": 6.0, "bytes": 598887},
+    {"name": "demo-windows", "width": 720, "height": 1280, "seconds": 7.6, "bytes": 1392149}
+  ]
+}

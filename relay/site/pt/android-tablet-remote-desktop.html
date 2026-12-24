@@ -48,11 +48,10 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 10 ou posterior, iOS 18 ou posterior, macOS 15 ou posterior",
   "description": "Use um tablet Android como área de trabalho remota do Mac: a tela inteira, um teclado de verdade, chats de agentes em dois painéis e arquivos. Sem conta.",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -99,10 +98,10 @@
     },
     {
       "@type": "Question",
-      "name": "É grátis?",
+      "name": "Quanto custa?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Grátis na sua própria rede, sem limite de tempo. Fora de casa, o plano grátis inclui 30 minutos de relay por dia; Pro ou Vitalício remove o limite."
+        "text": "O Pro custa US$ 2,99 por mês e o Vitalício US$ 24,99 uma vez. Esses são os preços nos EUA."
       }
     }
   ]
@@ -217,7 +216,7 @@
     <p>
       Um tablet no Wi-Fi do hotel chega ao Mac do mesmo jeito que um celular: por um caminho direto se as
       redes permitirem, senão por um relay criptografado que não consegue ver a sessão. Se o tablet não tiver
-      dados móveis, o roteador do celular resolve. Grátis na sua própria rede, sem limite de tempo, mais 30 minutos por dia de relay para acessar o computador a partir de outra rede. Pro (US$ 2,99 por mês) ou Vitalício (US$ 24,99 uma vez) remove o limite diário. Esses são os preços nos EUA; o Google Play mostra o seu na moeda local.
+      dados móveis, o roteador do celular resolve. Pro (US$ 2,99 por mês) ou Vitalício (US$ 24,99 uma vez). Esses são os preços nos EUA; o Google Play mostra o seu na moeda local.
     </p>
 
     <h2>O que saber antes</h2>
@@ -237,8 +236,8 @@
     <p>Sim. Em uma janela grande, a central de agentes fica ao lado do chat aberto, os painéis da sessão ficam mais largos e as listas aparecem ao lado dos detalhes.</p>
     <h3>Posso usar um teclado físico?</h3>
     <p>Você pode digitar com a barra de teclado, que acrescenta Command, Option, Control, Escape e as teclas de função que o teclado de um tablet pode não ter.</p>
-    <h3>É grátis?</h3>
-    <p>Grátis na sua própria rede, sem limite de tempo. Fora de casa, o plano grátis inclui 30 minutos de relay por dia; Pro ou Vitalício remove o limite.</p>
+    <h3>Quanto custa?</h3>
+    <p>O Pro custa US$ 2,99 por mês e o Vitalício US$ 24,99 uma vez. Esses são os preços nos EUA.</p>
 
     <div class="cta-row">
       <a class="btn btn-primary" href="/pt/download">Baixar o Peering para Mac</a>
@@ -265,29 +264,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Guias, legal e suporte">
-      <a href="/pt/blog">Blog</a>
-      <a href="/pt/how-to-pair-iphone-mac">Guia de pareamento</a>
-      <a href="/pt/remote-desktop-for-mac">Área de trabalho remota</a>
-      <a href="/pt/access-your-mac-from-anywhere">De qualquer lugar</a>
-      <a href="/pt/keep-mac-awake-for-remote-access">Mac em casa</a>
-      <a href="/pt/coding-agent-notifications">Agentes de código</a>
-      <a href="/pt/remote-desktop-apps-compared">Comparar apps</a>
-      <a href="/pt/screens-alternative">Alternativa ao Screens</a>
-      <a href="/pt/best-remote-desktop-app-for-ipad">Melhor para iPad</a>
-      <a href="/pt/apple-remote-desktop-alternative">Alternativas ao ARD</a>
-      <a href="/pt/apple-remote-desktop-vs-screen-sharing">ARD vs Compartilhamento de Tela</a>
-      <a href="/pt/screens-vs-jump-desktop">Screens vs Jump</a>
-      <a href="/pt/rustdesk-alternative-for-mac">Alternativa ao RustDesk</a>
-      <a href="/pt/control-mac-from-android">Mac pelo Android</a>
-      <a href="/pt/claude-code-on-android">Claude Code no Android</a>
-      <a href="/pt/chrome-remote-desktop-alternative">Alternativa ao Chrome Remote Desktop</a>
-      <a href="/pt/teamviewer-alternative-for-mac">Alternativa ao TeamViewer</a>
-      <a href="/pt/control-windows-pc-from-phone">Windows pelo celular</a>
-      <a href="/pt/download">Baixar</a>
-      <a href="/pt/privacy">Privacidade</a>
-      <a href="/pt/terms">Termos</a>
-      <a href="/pt/support">Suporte</a>
+    <nav class="foot-cols" aria-label="Guias, legal e suporte">
+      <div>
+        <p class="foot-head">Produto</p>
+        <ul>
+          <li><a href="/pt/download">Baixar</a></li>
+          <li><a href="/pt/how-to-pair-iphone-mac">Guia de pareamento</a></li>
+          <li><a href="/pt/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Guias</p>
+        <ul>
+          <li><a href="/pt/remote-desktop-for-mac">Área de trabalho remota</a></li>
+          <li><a href="/pt/access-your-mac-from-anywhere">De qualquer lugar</a></li>
+          <li><a href="/pt/keep-mac-awake-for-remote-access">Mac em casa</a></li>
+          <li><a href="/pt/coding-agent-notifications">Agentes de código</a></li>
+          <li><a href="/pt/claude-code-on-android">Claude Code no Android</a></li>
+          <li><a href="/pt/control-mac-from-android">Mac pelo Android</a></li>
+          <li><a href="/pt/control-windows-pc-from-phone">Windows pelo celular</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Comparações</p>
+        <ul>
+          <li><a href="/pt/remote-desktop-apps-compared">Comparar apps</a></li>
+          <li><a href="/pt/screens-alternative">Alternativa ao Screens</a></li>
+          <li><a href="/pt/screens-vs-jump-desktop">Screens vs Jump</a></li>
+          <li><a href="/pt/best-remote-desktop-app-for-ipad">Melhor para iPad</a></li>
+          <li><a href="/pt/apple-remote-desktop-alternative">Alternativas ao ARD</a></li>
+          <li><a href="/pt/apple-remote-desktop-vs-screen-sharing">ARD vs Compartilhamento de Tela</a></li>
+          <li><a href="/pt/rustdesk-alternative-for-mac">Alternativa ao RustDesk</a></li>
+          <li><a href="/pt/chrome-remote-desktop-alternative">Alternativa ao Chrome Remote Desktop</a></li>
+          <li><a href="/pt/teamviewer-alternative-for-mac">Alternativa ao TeamViewer</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Ajuda e termos</p>
+        <ul>
+          <li><a href="/pt/support">Suporte</a></li>
+          <li><a href="/pt/privacy">Privacidade</a></li>
+          <li><a href="/pt/terms">Termos</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/android-tablet-remote-desktop" hreflang="en" lang="en">English</a>

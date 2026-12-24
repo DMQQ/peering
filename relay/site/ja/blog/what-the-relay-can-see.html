@@ -156,7 +156,7 @@
 <ul>
   <li>デバイス識別子とMacの名前。iPhoneとMacを対応づけるためです。</li>
   <li>各デバイスの接続元のネットワークアドレス。どのサーバーにも見えるもので、直接の経路を試せるように、リレーは相手のアドレスをそれぞれに渡します。</li>
-  <li>使っているプラン、使ったリレー時間。1日30分という無料の枠を適用するためです。</li>
+  <li>使っているプラン、使ったリレー時間。1日の利用枠を適用する場合に使います。</li>
   <li>セッションが存在すること、いつ始まったか、どれだけ続いたか。</li>
 </ul>
 <p>
@@ -204,7 +204,7 @@ datagram = token | counter | ciphertext | tag</pre>
 
 <h2>アカウントの代わりの証明</h2>
 <p>
-  無料の枠は、何かに結びつける必要があります。アカウントの代わりに、デバイスは自分の鍵で短いメッセージに署名し、リレーは5分の枠内でその署名を確認します。
+  利用枠は、何かに結びつける必要があります。アカウントの代わりに、デバイスは自分の鍵で短いメッセージに署名し、リレーは5分の枠内でその署名を確認します。
   これにより、枠はリセットできるIDではなく鍵に結びつき、秘密鍵を持たない誰も、登録済みのMacになりすませません。
 </p>
 
@@ -245,29 +245,49 @@ datagram = token | counter | ciphertext | tag</pre>
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="ガイド、法務、サポート">
-      <a href="/ja/blog">ブログ</a>
-      <a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>
-      <a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a>
-      <a href="/ja/access-your-mac-from-anywhere">どこからでも</a>
-      <a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a>
-      <a href="/ja/coding-agent-notifications">コーディングエージェント</a>
-      <a href="/ja/remote-desktop-apps-compared">アプリ比較</a>
-      <a href="/ja/screens-alternative">Screensの代替</a>
-      <a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a>
-      <a href="/ja/apple-remote-desktop-alternative">ARDの代替</a>
-      <a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a>
-      <a href="/ja/screens-vs-jump-desktop">ScreensとJump</a>
-      <a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a>
-      <a href="/ja/control-mac-from-android">AndroidからMac</a>
-      <a href="/ja/claude-code-on-android">AndroidでClaude Code</a>
-      <a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a>
-      <a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a>
-      <a href="/ja/control-windows-pc-from-phone">スマホからWindows</a>
-      <a href="/ja/download">ダウンロード</a>
-      <a href="/ja/privacy">プライバシー</a>
-      <a href="/ja/terms">利用規約</a>
-      <a href="mailto:support@getpeering.app">サポート</a>
+    <nav class="foot-cols" aria-label="ガイド、法務、サポート">
+      <div>
+        <p class="foot-head">製品</p>
+        <ul>
+          <li><a href="/ja/download">ダウンロード</a></li>
+          <li><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a></li>
+          <li><a href="/ja/blog">ブログ</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">ガイド</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a></li>
+          <li><a href="/ja/access-your-mac-from-anywhere">どこからでも</a></li>
+          <li><a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a></li>
+          <li><a href="/ja/coding-agent-notifications">コーディングエージェント</a></li>
+          <li><a href="/ja/claude-code-on-android">AndroidでClaude Code</a></li>
+          <li><a href="/ja/control-mac-from-android">AndroidからMac</a></li>
+          <li><a href="/ja/control-windows-pc-from-phone">スマホからWindows</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">比較</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-apps-compared">アプリ比較</a></li>
+          <li><a href="/ja/screens-alternative">Screensの代替</a></li>
+          <li><a href="/ja/screens-vs-jump-desktop">ScreensとJump</a></li>
+          <li><a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a></li>
+          <li><a href="/ja/apple-remote-desktop-alternative">ARDの代替</a></li>
+          <li><a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a></li>
+          <li><a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a></li>
+          <li><a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a></li>
+          <li><a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">サポートと規約</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">サポート</a></li>
+          <li><a href="/ja/privacy">プライバシー</a></li>
+          <li><a href="/ja/terms">利用規約</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/blog/what-the-relay-can-see" hreflang="en" lang="en">English</a>

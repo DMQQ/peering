@@ -107,7 +107,7 @@
       "name": "どのプランで使えますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "どのプランでも使えます。ターミナル、SSH、通知はすべてのプランで動き、有料プランで変わるのは、別のネットワークからMacにつなぐときの1日30分の制限だけです。"
+        "text": "ターミナル、SSH、通知はProと買い切りのどちらにも含まれます。Proは14日間の無料トライアルから始まります。"
       }
     }
   ]
@@ -185,7 +185,7 @@
 
     <h2>料金</h2>
     <p>
-      ターミナル、サーバーへのSSH、ファイルブラウザ、シェルが待っていることの通知は、どのプランでも無料です。Pro（月額$2.99）または買い切り（$24.99、一度だけのお支払い）なら、別のネットワークからMacにつなぐときの1日30分の制限もなくなります。
+      Pro（月額$2.99、14日間の無料トライアル付き）または買い切り（$24.99、一度だけのお支払い）。どちらにも、ターミナル、サーバーへのSSH、ファイルブラウザ、シェルが待っていることの通知が含まれます。
     </p>
 
     <h2>よくある質問</h2>
@@ -196,7 +196,7 @@
     <h3>iPhoneアプリを開いておく必要はありますか？</h3>
     <p>いいえ。Macがリレー経由でバナーを送るので、アプリを閉じていても、iPhoneがロックされていても届きます。</p>
     <h3>どのプランで使えますか？</h3>
-    <p>どのプランでも使えます。ターミナル、SSH、通知はすべてのプランで動き、有料プランで変わるのは、別のネットワークからMacにつなぐときの1日30分の制限だけです。</p>
+    <p>ターミナル、SSH、通知はProと買い切りのどちらにも含まれます。Proは14日間の無料トライアルから始まります。</p>
 
     <div class="cta-row">
       <a class="btn btn-primary" href="/ja/download">Mac版Peeringをダウンロード</a>
@@ -220,29 +220,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="ガイド、法務、サポート">
-      <a href="/ja/blog">Blog</a>
-      <a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>
-      <a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a>
-      <a href="/ja/access-your-mac-from-anywhere">どこからでも</a>
-      <a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a>
-      <a href="/ja/coding-agent-notifications">コーディングエージェント</a>
-      <a href="/ja/remote-desktop-apps-compared">アプリ比較</a>
-      <a href="/ja/screens-alternative">Screensの代替</a>
-      <a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a>
-      <a href="/ja/apple-remote-desktop-alternative">ARDの代替</a>
-      <a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a>
-      <a href="/ja/screens-vs-jump-desktop">ScreensとJump</a>
-      <a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a>
-      <a href="/ja/control-mac-from-android">AndroidからMac</a>
-      <a href="/ja/claude-code-on-android">AndroidでClaude Code</a>
-      <a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a>
-      <a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a>
-      <a href="/ja/control-windows-pc-from-phone">スマホからWindows</a>
-      <a href="/ja/download">ダウンロード</a>
-      <a href="/ja/privacy">プライバシー</a>
-      <a href="/ja/terms">利用規約</a>
-      <a href="mailto:support@getpeering.app">サポート</a>
+    <nav class="foot-cols" aria-label="ガイド、法務、サポート">
+      <div>
+        <p class="foot-head">製品</p>
+        <ul>
+          <li><a href="/ja/download">ダウンロード</a></li>
+          <li><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a></li>
+          <li><a href="/ja/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">ガイド</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a></li>
+          <li><a href="/ja/access-your-mac-from-anywhere">どこからでも</a></li>
+          <li><a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a></li>
+          <li><a href="/ja/coding-agent-notifications">コーディングエージェント</a></li>
+          <li><a href="/ja/claude-code-on-android">AndroidでClaude Code</a></li>
+          <li><a href="/ja/control-mac-from-android">AndroidからMac</a></li>
+          <li><a href="/ja/control-windows-pc-from-phone">スマホからWindows</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">比較</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-apps-compared">アプリ比較</a></li>
+          <li><a href="/ja/screens-alternative">Screensの代替</a></li>
+          <li><a href="/ja/screens-vs-jump-desktop">ScreensとJump</a></li>
+          <li><a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a></li>
+          <li><a href="/ja/apple-remote-desktop-alternative">ARDの代替</a></li>
+          <li><a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a></li>
+          <li><a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a></li>
+          <li><a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a></li>
+          <li><a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">サポートと規約</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">サポート</a></li>
+          <li><a href="/ja/privacy">プライバシー</a></li>
+          <li><a href="/ja/terms">利用規約</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/coding-agent-notifications" hreflang="en" lang="en">English</a>

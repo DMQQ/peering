@@ -53,7 +53,7 @@ If the Mac does not appear:
 - Enter the Mac's address and port by hand. They are shown on the Mac.
 - To pair from another network, scan the QR code shown on the Mac from the iPhone app, or type the device ID shown there.
 
-Connecting over the person's own network is free and unlimited. From another network the free plan includes 30 minutes of relay time a day.
+Connecting needs Pro ($2.99 a month, US price, with a 14-day free trial) or Lifetime ($24.99 once). There is no free plan.
 
 ## 5. Keep the Mac reachable while away (optional)
 

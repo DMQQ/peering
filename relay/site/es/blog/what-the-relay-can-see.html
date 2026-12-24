@@ -157,7 +157,7 @@
 <ul>
   <li>Identificadores de dispositivo y el nombre del Mac, para poder emparejar un teléfono con un Mac.</li>
   <li>La dirección de red desde la que se conecta cada dispositivo, como cualquier servidor, y entrega a cada dispositivo la del otro para que prueben un camino directo.</li>
-  <li>Qué plan se usa y cuánto tiempo de relay se ha gastado, para aplicar la asignación gratuita de 30 minutos al día.</li>
+  <li>Qué plan se usa y cuánto tiempo de relay se ha gastado, para aplicar cualquier asignación diaria.</li>
   <li>Que existe una sesión, cuándo empezó y cuánto duró.</li>
 </ul>
 <p>
@@ -209,7 +209,7 @@ datagram = token | counter | ciphertext | tag</pre>
 
 <h2>Pruebas en lugar de cuentas</h2>
 <p>
-  La asignación gratuita tiene que asociarse a algo. En lugar de una cuenta, los dispositivos firman un breve
+  Una asignación tiene que asociarse a algo. En lugar de una cuenta, los dispositivos firman un breve
   mensaje con su propia clave, y el relay comprueba la firma dentro de una ventana de cinco minutos. Eso vincula la asignación a
   una clave y no a un ID que se pueda restablecer, y hace que nadie pueda suplantar a un Mac registrado sin
   tener su clave privada.
@@ -253,29 +253,49 @@ datagram = token | counter | ciphertext | tag</pre>
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Guías, información legal y soporte">
-      <a href="/es/blog">Blog</a>
-      <a href="/es/how-to-pair-iphone-mac">Guía de emparejamiento</a>
-      <a href="/es/remote-desktop-for-mac">Escritorio remoto</a>
-      <a href="/es/access-your-mac-from-anywhere">Desde cualquier lugar</a>
-      <a href="/es/keep-mac-awake-for-remote-access">Mac en casa</a>
-      <a href="/es/coding-agent-notifications">Agentes de programación</a>
-      <a href="/es/remote-desktop-apps-compared">Comparar apps</a>
-      <a href="/es/screens-alternative">Alternativa a Screens</a>
-      <a href="/es/best-remote-desktop-app-for-ipad">La mejor para iPad</a>
-      <a href="/es/apple-remote-desktop-alternative">Alternativas a ARD</a>
-      <a href="/es/apple-remote-desktop-vs-screen-sharing">ARD vs Compartir pantalla</a>
-      <a href="/es/screens-vs-jump-desktop">Screens vs Jump</a>
-      <a href="/es/rustdesk-alternative-for-mac">Alternativa a RustDesk</a>
-      <a href="/es/control-mac-from-android">Mac desde Android</a>
-      <a href="/es/claude-code-on-android">Claude Code en Android</a>
-      <a href="/es/chrome-remote-desktop-alternative">Alternativa a Chrome Remote Desktop</a>
-      <a href="/es/teamviewer-alternative-for-mac">Alternativa a TeamViewer</a>
-      <a href="/es/control-windows-pc-from-phone">Windows desde el móvil</a>
-      <a href="/es/download">Descargar</a>
-      <a href="/es/privacy">Privacidad</a>
-      <a href="/es/terms">Términos</a>
-      <a href="mailto:support@getpeering.app">Soporte</a>
+    <nav class="foot-cols" aria-label="Guías, información legal y soporte">
+      <div>
+        <p class="foot-head">Producto</p>
+        <ul>
+          <li><a href="/es/download">Descargar</a></li>
+          <li><a href="/es/how-to-pair-iphone-mac">Guía de emparejamiento</a></li>
+          <li><a href="/es/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Guías</p>
+        <ul>
+          <li><a href="/es/remote-desktop-for-mac">Escritorio remoto</a></li>
+          <li><a href="/es/access-your-mac-from-anywhere">Desde cualquier lugar</a></li>
+          <li><a href="/es/keep-mac-awake-for-remote-access">Mac en casa</a></li>
+          <li><a href="/es/coding-agent-notifications">Agentes de programación</a></li>
+          <li><a href="/es/claude-code-on-android">Claude Code en Android</a></li>
+          <li><a href="/es/control-mac-from-android">Mac desde Android</a></li>
+          <li><a href="/es/control-windows-pc-from-phone">Windows desde el móvil</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Comparativas</p>
+        <ul>
+          <li><a href="/es/remote-desktop-apps-compared">Comparar apps</a></li>
+          <li><a href="/es/screens-alternative">Alternativa a Screens</a></li>
+          <li><a href="/es/screens-vs-jump-desktop">Screens vs Jump</a></li>
+          <li><a href="/es/best-remote-desktop-app-for-ipad">La mejor para iPad</a></li>
+          <li><a href="/es/apple-remote-desktop-alternative">Alternativas a ARD</a></li>
+          <li><a href="/es/apple-remote-desktop-vs-screen-sharing">ARD vs Compartir pantalla</a></li>
+          <li><a href="/es/rustdesk-alternative-for-mac">Alternativa a RustDesk</a></li>
+          <li><a href="/es/chrome-remote-desktop-alternative">Alternativa a Chrome Remote Desktop</a></li>
+          <li><a href="/es/teamviewer-alternative-for-mac">Alternativa a TeamViewer</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Ayuda y aviso legal</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">Soporte</a></li>
+          <li><a href="/es/privacy">Privacidad</a></li>
+          <li><a href="/es/terms">Términos</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/blog/what-the-relay-can-see" hreflang="en" lang="en">English</a>

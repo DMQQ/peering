@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AndroidからMacを遠隔操作する方法 · Peering</title>
-<meta name="description" content="AndroidスマホからMacの画面を見て操作。ポインタ、キーボード、ターミナルまで。アカウント不要、エンドツーエンド暗号化、自宅では無料。">
+<meta name="description" content="AndroidスマホからMacの画面を見て操作。ポインタ、キーボード、ターミナルまで。アカウント不要、エンドツーエンド暗号化。">
 <link rel="canonical" href="https://getpeering.app/ja/control-mac-from-android">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/control-mac-from-android">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de/control-mac-from-android">
@@ -47,12 +47,11 @@
   "url": "https://getpeering.app/ja/",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 10以降、iOS 18以降、macOS 15以降",
-  "description": "AndroidスマホからMacの画面を見て操作。ポインタ、キーボード、ターミナル、コーディングエージェントまで、エンドツーエンド暗号化でアカウント不要。自宅では無料。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "description": "AndroidスマホからMacの画面を見て操作。ポインタ、キーボード、ターミナル、コーディングエージェントまで、エンドツーエンド暗号化でアカウント不要。",
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -103,7 +102,7 @@
       "name": "外出先からでも使えますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "はい。Peeringはまずデバイス同士の直接経路を試し、つながらなければセッションを読めないリレーに切り替えます。無料プランではリレー時間が1日30分まで、Proまたは買い切りなら制限はありません。"
+        "text": "はい。Peeringはまずデバイス同士の直接経路を試し、つながらなければセッションを読めないリレーに切り替えます。"
       }
     },
     {
@@ -116,10 +115,10 @@
     },
     {
       "@type": "Question",
-      "name": "AndroidからMacに無料でリモート接続する方法は？",
+      "name": "AndroidからMacにリモート接続するにはいくらかかりますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Peeringは自分のネットワーク内なら時間制限なしで無料、別のネットワークからも1日30分まで無料です。Chromeリモートデスクトップも無料ですが、Googleアカウントが必要です。"
+        "text": "PeeringはProが月額$2.99、買い切りが一度だけの$24.99です（米国の価格）。Chromeリモートデスクトップは無料ですが、Googleアカウントが必要です。"
       }
     },
     {
@@ -286,7 +285,7 @@
     </p>
 
     <h2>料金</h2>
-    <p>自分のネットワーク内では無料で時間制限もなく、別のネットワークからつなぐリレー時間も1日30分まで無料です。Pro（月額$2.99）または買い切り（$24.99、一度だけのお支払い）なら1日の制限がなくなります。これは米国での価格で、Google Playでは現地通貨で表示されます。</p>
+    <p>Pro（月額$2.99）または買い切り（$24.99、一度だけのお支払い）。これは米国での価格で、Google Playでは現地通貨で表示されます。</p>
 
     <h2>できないこと</h2>
     <p>
@@ -305,11 +304,11 @@
     <h3>対応するAndroidのバージョンは？</h3>
     <p>Android 10以降のスマートフォンとタブレットです。</p>
     <h3>外出先からでも使えますか？</h3>
-    <p>はい。Peeringはまずデバイス同士の直接経路を試し、つながらなければセッションを読めないリレーに切り替えます。無料プランではリレー時間が1日30分まで、Proまたは買い切りなら制限はありません。</p>
+    <p>はい。Peeringはまずデバイス同士の直接経路を試し、つながらなければセッションを読めないリレーに切り替えます。</p>
     <h3>Microsoft リモート デスクトップでAndroidからMacを操作できますか？</h3>
     <p>いいえ。MicrosoftのリモートデスクトップアプリはRDPを使いますが、macOSにはRDPサーバーがありません。AndroidからMacを操作するには、Peeringのように専用のMacホストを持つアプリが必要です。</p>
-    <h3>AndroidからMacに無料でリモート接続する方法は？</h3>
-    <p>Peeringは自分のネットワーク内なら時間制限なしで無料、別のネットワークからも1日30分まで無料です。Chromeリモートデスクトップも無料ですが、Googleアカウントが必要です。</p>
+    <h3>AndroidからMacにリモート接続するにはいくらかかりますか？</h3>
+    <p>PeeringはProが月額$2.99、買い切りが一度だけの$24.99です（米国の価格）。Chromeリモートデスクトップは無料ですが、Googleアカウントが必要です。</p>
     <h3>Macの音をスマホで聞けますか？</h3>
     <p>はい。セッションパネルでMacのサウンドをオンにしてください。</p>
 
@@ -339,29 +338,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="ガイド、法務、サポート">
-      <a href="/ja/blog">Blog</a>
-      <a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>
-      <a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a>
-      <a href="/ja/access-your-mac-from-anywhere">どこからでも</a>
-      <a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a>
-      <a href="/ja/coding-agent-notifications">コーディングエージェント</a>
-      <a href="/ja/remote-desktop-apps-compared">アプリ比較</a>
-      <a href="/ja/screens-alternative">Screensの代替</a>
-      <a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a>
-      <a href="/ja/apple-remote-desktop-alternative">ARDの代替</a>
-      <a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a>
-      <a href="/ja/screens-vs-jump-desktop">ScreensとJump</a>
-      <a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a>
-      <a href="/ja/control-mac-from-android">AndroidからMac</a>
-      <a href="/ja/claude-code-on-android">AndroidでClaude Code</a>
-      <a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a>
-      <a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a>
-      <a href="/ja/control-windows-pc-from-phone">スマホからWindows</a>
-      <a href="/ja/download">ダウンロード</a>
-      <a href="/ja/privacy">プライバシー</a>
-      <a href="/ja/terms">利用規約</a>
-      <a href="mailto:support@getpeering.app">サポート</a>
+    <nav class="foot-cols" aria-label="ガイド、法務、サポート">
+      <div>
+        <p class="foot-head">製品</p>
+        <ul>
+          <li><a href="/ja/download">ダウンロード</a></li>
+          <li><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a></li>
+          <li><a href="/ja/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">ガイド</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a></li>
+          <li><a href="/ja/access-your-mac-from-anywhere">どこからでも</a></li>
+          <li><a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a></li>
+          <li><a href="/ja/coding-agent-notifications">コーディングエージェント</a></li>
+          <li><a href="/ja/claude-code-on-android">AndroidでClaude Code</a></li>
+          <li><a href="/ja/control-mac-from-android">AndroidからMac</a></li>
+          <li><a href="/ja/control-windows-pc-from-phone">スマホからWindows</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">比較</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-apps-compared">アプリ比較</a></li>
+          <li><a href="/ja/screens-alternative">Screensの代替</a></li>
+          <li><a href="/ja/screens-vs-jump-desktop">ScreensとJump</a></li>
+          <li><a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a></li>
+          <li><a href="/ja/apple-remote-desktop-alternative">ARDの代替</a></li>
+          <li><a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a></li>
+          <li><a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a></li>
+          <li><a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a></li>
+          <li><a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">サポートと規約</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">サポート</a></li>
+          <li><a href="/ja/privacy">プライバシー</a></li>
+          <li><a href="/ja/terms">利用規約</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/control-mac-from-android" hreflang="en" lang="en">English</a>

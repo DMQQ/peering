@@ -48,11 +48,10 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 10以降、iOS 18以降、macOS 15以降",
   "description": "Windows版Peering Hostは初期ベータ。画面、マウス、キーボード、ターミナル、Claude Codeのチャットをスマホで。できることとできないこと。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -207,7 +206,7 @@
 
     <h2>料金</h2>
     <p>
-      Macと同じです。自分のネットワーク内では無料、別のネットワークからはリレー時間が1日30分、Proまたは買い切りで無制限。
+      Macと同じです。Proの月額か買い切りで、ProにはiPhoneとiPadで14日間の無料トライアルがあります。
       プランはスマホにひもづくので、ペアリングしたすべてのコンピュータに適用されます。
     </p>
 
@@ -248,29 +247,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="ガイド、法務、サポート">
-      <a href="/ja/blog">Blog</a>
-      <a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>
-      <a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a>
-      <a href="/ja/access-your-mac-from-anywhere">どこからでも</a>
-      <a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a>
-      <a href="/ja/coding-agent-notifications">コーディングエージェント</a>
-      <a href="/ja/remote-desktop-apps-compared">アプリ比較</a>
-      <a href="/ja/screens-alternative">Screensの代替</a>
-      <a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a>
-      <a href="/ja/apple-remote-desktop-alternative">ARDの代替</a>
-      <a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a>
-      <a href="/ja/screens-vs-jump-desktop">ScreensとJump</a>
-      <a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a>
-      <a href="/ja/control-mac-from-android">AndroidからMac</a>
-      <a href="/ja/claude-code-on-android">AndroidでClaude Code</a>
-      <a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a>
-      <a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a>
-      <a href="/ja/control-windows-pc-from-phone">スマホからWindows</a>
-      <a href="/ja/download">ダウンロード</a>
-      <a href="/ja/privacy">プライバシー</a>
-      <a href="/ja/terms">利用規約</a>
-      <a href="mailto:support@getpeering.app">サポート</a>
+    <nav class="foot-cols" aria-label="ガイド、法務、サポート">
+      <div>
+        <p class="foot-head">製品</p>
+        <ul>
+          <li><a href="/ja/download">ダウンロード</a></li>
+          <li><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a></li>
+          <li><a href="/ja/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">ガイド</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a></li>
+          <li><a href="/ja/access-your-mac-from-anywhere">どこからでも</a></li>
+          <li><a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a></li>
+          <li><a href="/ja/coding-agent-notifications">コーディングエージェント</a></li>
+          <li><a href="/ja/claude-code-on-android">AndroidでClaude Code</a></li>
+          <li><a href="/ja/control-mac-from-android">AndroidからMac</a></li>
+          <li><a href="/ja/control-windows-pc-from-phone">スマホからWindows</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">比較</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-apps-compared">アプリ比較</a></li>
+          <li><a href="/ja/screens-alternative">Screensの代替</a></li>
+          <li><a href="/ja/screens-vs-jump-desktop">ScreensとJump</a></li>
+          <li><a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a></li>
+          <li><a href="/ja/apple-remote-desktop-alternative">ARDの代替</a></li>
+          <li><a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a></li>
+          <li><a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a></li>
+          <li><a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a></li>
+          <li><a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">サポートと規約</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">サポート</a></li>
+          <li><a href="/ja/privacy">プライバシー</a></li>
+          <li><a href="/ja/terms">利用規約</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/control-windows-pc-from-phone" hreflang="en" lang="en">English</a>

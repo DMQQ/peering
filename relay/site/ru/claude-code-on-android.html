@@ -48,11 +48,10 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android 10 или новее, iOS 18 или новее, macOS 15 или новее",
   "description": "Claude Code, Codex и OpenCode работают на вашем Mac, а чат на Android: запускайте агентов, отвечайте на вопросы и разрешайте команды из уведомления.",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -224,7 +223,7 @@
 
     <h2>Сколько это стоит</h2>
     <p>
-      Агенты, терминал и оповещения есть в любом тарифе. Бесплатно в вашей сети без ограничения по времени, плюс 30 минут релея в день, чтобы подключаться к компьютеру из другой сети. Pro (2,99 $ в месяц) или «Навсегда» (24,99 $ один раз) снимают дневное ограничение. Это цены для США; Google Play покажет вашу цену в местной валюте.
+      Агенты, терминал и оповещения включены. Pro (2,99 $ в месяц) или «Навсегда» (24,99 $ один раз). Это цены для США; Google Play покажет вашу цену в местной валюте.
     </p>
 
     <h2>Вопросы</h2>
@@ -264,29 +263,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Руководства, правовая информация и поддержка">
-      <a href="/ru/blog">Blog</a>
-      <a href="/ru/how-to-pair-iphone-mac">Руководство по связыванию</a>
-      <a href="/ru/remote-desktop-for-mac">Удалённый рабочий стол</a>
-      <a href="/ru/access-your-mac-from-anywhere">Откуда угодно</a>
-      <a href="/ru/keep-mac-awake-for-remote-access">Mac дома</a>
-      <a href="/ru/coding-agent-notifications">Агенты для кода</a>
-      <a href="/ru/remote-desktop-apps-compared">Сравнение приложений</a>
-      <a href="/ru/screens-alternative">Альтернатива Screens</a>
-      <a href="/ru/best-remote-desktop-app-for-ipad">Лучшее для iPad</a>
-      <a href="/ru/apple-remote-desktop-alternative">Альтернативы ARD</a>
-      <a href="/ru/apple-remote-desktop-vs-screen-sharing">ARD или «Общий экран»</a>
-      <a href="/ru/screens-vs-jump-desktop">Screens или Jump</a>
-      <a href="/ru/rustdesk-alternative-for-mac">Альтернатива RustDesk</a>
-      <a href="/ru/control-mac-from-android">Mac с Android</a>
-      <a href="/ru/claude-code-on-android">Claude Code на Android</a>
-      <a href="/ru/chrome-remote-desktop-alternative">Альтернатива Chrome Remote Desktop</a>
-      <a href="/ru/teamviewer-alternative-for-mac">Альтернатива TeamViewer</a>
-      <a href="/ru/control-windows-pc-from-phone">Windows с телефона</a>
-      <a href="/ru/download">Скачать</a>
-      <a href="/ru/privacy">Конфиденциальность</a>
-      <a href="/ru/terms">Условия</a>
-      <a href="mailto:support@getpeering.app">Поддержка</a>
+    <nav class="foot-cols" aria-label="Руководства, правовая информация и поддержка">
+      <div>
+        <p class="foot-head">Продукт</p>
+        <ul>
+          <li><a href="/ru/download">Скачать</a></li>
+          <li><a href="/ru/how-to-pair-iphone-mac">Руководство по связыванию</a></li>
+          <li><a href="/ru/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Руководства</p>
+        <ul>
+          <li><a href="/ru/remote-desktop-for-mac">Удалённый рабочий стол</a></li>
+          <li><a href="/ru/access-your-mac-from-anywhere">Откуда угодно</a></li>
+          <li><a href="/ru/keep-mac-awake-for-remote-access">Mac дома</a></li>
+          <li><a href="/ru/coding-agent-notifications">Агенты для кода</a></li>
+          <li><a href="/ru/claude-code-on-android">Claude Code на Android</a></li>
+          <li><a href="/ru/control-mac-from-android">Mac с Android</a></li>
+          <li><a href="/ru/control-windows-pc-from-phone">Windows с телефона</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Сравнения</p>
+        <ul>
+          <li><a href="/ru/remote-desktop-apps-compared">Сравнение приложений</a></li>
+          <li><a href="/ru/screens-alternative">Альтернатива Screens</a></li>
+          <li><a href="/ru/screens-vs-jump-desktop">Screens или Jump</a></li>
+          <li><a href="/ru/best-remote-desktop-app-for-ipad">Лучшее для iPad</a></li>
+          <li><a href="/ru/apple-remote-desktop-alternative">Альтернативы ARD</a></li>
+          <li><a href="/ru/apple-remote-desktop-vs-screen-sharing">ARD или «Общий экран»</a></li>
+          <li><a href="/ru/rustdesk-alternative-for-mac">Альтернатива RustDesk</a></li>
+          <li><a href="/ru/chrome-remote-desktop-alternative">Альтернатива Chrome Remote Desktop</a></li>
+          <li><a href="/ru/teamviewer-alternative-for-mac">Альтернатива TeamViewer</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Поддержка и документы</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">Поддержка</a></li>
+          <li><a href="/ru/privacy">Конфиденциальность</a></li>
+          <li><a href="/ru/terms">Условия</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/claude-code-on-android" hreflang="en" lang="en">English</a>

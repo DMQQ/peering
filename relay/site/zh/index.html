@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering：用 iPhone 远程控制 Mac</title>
-<meta name="description" content="随时随地用 iPhone 控制你的 Mac。只需配对一次，无需账户，端到端加密，在本地网络中可免费使用。Android 即将推出，Windows 处于测试阶段。">
+<meta name="description" content="随时随地用 iPhone 控制你的 Mac。只需配对一次，无需账户，端到端加密。Pro 可免费试用 14 天，也可买终身版。Android 即将推出，Windows 处于测试阶段。">
 <link rel="canonical" href="https://getpeering.app/zh/">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de/">
@@ -81,12 +81,10 @@
   "downloadUrl": "https://getpeering.app/zh/download",
   "installUrl": "https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408",
   "screenshot": "https://getpeering.app/assets/og/home-zh.png",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "description": "在你自己的网络中免费使用，每天含 30 分钟中继时间。Pro 按月订阅，也可以一次性购买终身版，获得不限时的中继。"
-  }
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ]
 }
 </script>
 <script type="application/ld+json">
@@ -179,7 +177,63 @@
       "name": "多台 iPhone 可以连接同一台 Mac 吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "可以，所有套餐都一样。Mac 不限制它信任的 iPhone 数量。"
+        "text": "可以。Mac 不限制它信任的 iPhone 数量。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "在自己的网络上使用也需要套餐吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "需要。应用凭 Pro（含免费试用期）或终身版连接，无论在你自己的网络上还是从其他任何地方。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "免费试用是怎么回事？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro 以 14 天免费开始，每个 Apple 账户一次。之后每月 $2.99（美国价格），直到你取消。开始之前，应用会显示你所在国家或地区的价格。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "如何取消订阅？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在 iPhone 或 iPad 上打开“设置”，轻点你的姓名，然后轻点“订阅”，在那里取消 Peering。至少在试用结束前一天取消，就不会扣费。删除应用并不会取消订阅。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Pro 和终身版有什么区别？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "只是付款方式不同。两者都包含全部功能，经中继的时间不限。Pro 按月付费，终身版一次付清，永不续订。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持 iPad 吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持，任何运行 iOS 18 或更高版本的 iPad 都可以。购买记录归属于你的 Apple 账户：在登录同一账户的第二台设备上，使用“恢复购买”。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能解锁已锁定的 Mac 吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以。手机会在锁定屏幕上输入你的 Mac 密码。你可以把密码保存在 iPhone 的钥匙串中，用面容 ID 调出。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "可以使用哪些编程智能体？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "安装在你 Mac 上的 Claude Code、Codex 和 OpenCode。你可以在手机上与它们对话、查看改动、提交并推送，还能回应权限请求。"
       }
     },
     {
@@ -362,7 +416,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
           <h3>Android 手机和平板</h3>
           <p>Android 10 或更高版本。即将登陆 Google Play。</p>
-          <p>配对方式和套餐与 iPhone 相同：在你自己的网络中免费，每天含 30 分钟中继时间；Pro 按月订阅或终身版则不限时。</p>
+          <p>配对方式与 iPhone 相同，提供 Pro 月付或终身版。</p>
         </div>
 
         <div class="card feature">
@@ -414,7 +468,7 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
           <h3>你的每一台 Mac</h3>
-          <p>在任何套餐里，你都可以与你拥有的每一台 Mac 配对，它们都在同一份列表里。</p>
+          <p>你可以与你拥有的每一台 Mac 配对，它们都在同一份列表里。</p>
         </div>
 
         <div class="card feature">
@@ -490,8 +544,8 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
           <h3>经中继的最清晰画面</h3>
-          <p>在你自己的网络中，所有套餐的画面都没有上限，所有套餐也都会根据网络自动调整。</p>
-          <p>Pro 改变的是经中继会话的上限：数据经中继传输时，码率最高能升到多少。</p>
+          <p>在你自己的网络中，画面没有上限，并会根据网络的承载能力自动调整。</p>
+          <p>经中继的会话上限同样很高：数据经中继传输时，码率可以升得很高。</p>
         </div>
 
         <div class="card feature">
@@ -516,14 +570,14 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
           <h3>你离开应用，它也继续</h3>
-          <p>画中画悬浮在其他应用之上，让 Mac 的屏幕在你离开应用后依然跟着你。锁定屏幕上的实时活动和主屏幕上的小组件，所有套餐都有。</p>
+          <p>画中画悬浮在其他应用之上，让 Mac 的屏幕在你离开应用后依然跟着你。锁定屏幕上的实时活动和主屏幕上还有小组件。</p>
         </div>
 
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
           <h3>你的服务器也一样</h3>
           <p>通过 SSH 添加一台主机，它就和你的 Mac 并排出现在列表里。它的密钥会在第一次连接时校验，也可以有自己的锁。</p>
-          <p>所有套餐都免费。</p>
+          
         </div>
 
         <div class="card feature">
@@ -543,7 +597,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
           <h3>两台机器上的文件</h3>
           <p>浏览你的 Mac 或任何已添加服务器的文件夹，打开配置文件或脚本，修改并保存，新建文件，也可以重命名或删除列表中的项目。</p>
-          <p>在手机和机器之间传输文件，所有套餐同样支持。</p>
+          <p>文件也可以在手机和机器之间传输。</p>
         </div>
 
         <div class="card feature">
@@ -627,7 +681,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
           <h3>把端口隧道转到手机上</h3>
           <p>转发你的 Mac 或已添加服务器上的任意端口。比如 :3000 上的开发服务器、本地仪表盘、私有 API：在手机的 Safari 中打开，就像两者在同一个网络里一样。</p>
-          <p>所有套餐都支持，与承载这些隧道的 SSH 连接一并提供。</p>
+          <p>它与承载这些隧道的 SSH 连接一并运行。</p>
         </div>
 
         <div class="card feature">
@@ -646,7 +700,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
           <h3>你外出时依然能连上</h3>
           <p>四个开关，一开始都是关闭的：让这台 Mac 自行保持唤醒、只在选定的时段保持唤醒、每天唤醒一次，或者合上屏幕也保持运行。</p>
-          <p>所有套餐都免费，在<a href="/zh/how-to-pair-iphone-mac">配对指南</a>中有详细的步骤说明。</p>
+          <p>在<a href="/zh/how-to-pair-iphone-mac">配对指南</a>中有详细的步骤说明。</p>
         </div>
       </div>
     </div>
@@ -702,25 +756,18 @@
     <div class="wrap">
       <h2>价格</h2>
       <p class="section-lede">
-        在你自己的网络中，免费且不限时，永远如此。中继用来从别处连到你的 Mac：免费套餐每天包含 30 分钟，Pro 和终身版没有限制。
+        免费试用 Pro 14 天，或一次买断终身版。两者都包含全部功能，无论在你自己的网络上还是从其他任何地方，中继时间都不设限制。
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
-          <h3 class="plan-name">免费</h3>
-          <p class="plan-price">$0</p>
-          <p class="plan-note">在你自己的网络中，想用多久都行</p>
-          <ul class="plan-list">
-            <li class="yes"><span>每天的中继时间</span> <b>30 分钟</b></li>
-            <li class="no"><s>经中继的最清晰画面</s></li>
-          </ul>
-        </article>
-        <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/月</span></p>
-          <p class="plan-note">外出无限时长,中继下最清晰的画面</p>
+          <p class="plan-note">14 天免费，之后每月 $2.99</p>
           <ul class="plan-list">
-            <li class="yes"><span>每天的中继时间</span> <b>不限</b></li>
+            <li class="yes">每个 Apple 账户可免费试用一次</li>
+            <li class="yes">全部功能</li>
+            <li class="yes">经中继的外出时间不限</li>
             <li class="yes">经中继的最清晰画面</li>
           </ul>
         </article>
@@ -728,40 +775,15 @@
           <span class="plan-badge">最超值</span>
           <h3 class="plan-name">终身</h3>
           <p class="plan-price">$24.99<span>一次性</span></p>
-          <p class="plan-note">Pro 的全部功能,一次付清</p>
+          <p class="plan-note">Pro 的全部功能，一次付清</p>
           <ul class="plan-list">
-            <li class="yes"><span>每天的中继时间</span> <b>不限</b></li>
+            <li class="yes">无需订阅，没有任何东西要续订</li>
+            <li class="yes">全部功能</li>
+            <li class="yes">经中继的外出时间不限</li>
             <li class="yes">经中继的最清晰画面</li>
           </ul>
         </article>
       </div>
-
-      <h3 class="plan-shared-title">所有套餐都包含</h3>
-      <ul class="plan-shared">
-        <li>可配对的 Mac</li>
-        <li>来自 Mac 的声音</li>
-        <li>画中画</li>
-        <li>双向传输的文件</li>
-        <li>剪贴板历史记录</li>
-        <li>终端需要你时通知</li>
-        <li>以标签页同时打开多个 shell</li>
-        <li>同时打开多台 Mac</li>
-        <li>一个画面里显示多个窗口</li>
-        <li>手机上的虚拟显示器</li>
-        <li>宏、片段和快捷命令</li>
-        <li>所有显示器、应用和窗口</li>
-        <li>一次一个 shell</li>
-        <li>SSH 服务器，可保存密钥</li>
-        <li>SSH 端口转发</li>
-        <li>文件浏览器，可编辑和运行</li>
-        <li>双向剪贴板</li>
-        <li>键盘、指针、触控板和滚轮</li>
-        <li>观看模式</li>
-        <li>隐私模式</li>
-        <li>截屏、小组件、实时活动和 Siri</li>
-        <li>Wake on LAN、空间和会话历史记录</li>
-        <li>Mac 在等你时发出的通知</li>
-      </ul>
 
       <p class="fine">
         所示价格为美国地区价格。App Store 按国家或地区定价，并在购买前于应用中显示。Pro 会自动续订，直到你取消，你可以随时在 App Store 设置中取消。终身版只需付费一次，不会续订。
@@ -849,7 +871,49 @@
         <details>
           <summary>多台 iPhone 可以连接同一台 Mac 吗？</summary>
           <p>
-            可以，所有套餐都一样。Mac 不限制它信任的 iPhone 数量。
+            可以。Mac 不限制它信任的 iPhone 数量。
+          </p>
+        </details>
+        <details>
+          <summary>在自己的网络上使用也需要套餐吗？</summary>
+          <p>
+            需要。应用凭 Pro（含免费试用期）或终身版连接，无论在你自己的网络上还是从其他任何地方。
+          </p>
+        </details>
+        <details>
+          <summary>免费试用是怎么回事？</summary>
+          <p>
+            Pro 以 14 天免费开始，每个 Apple 账户一次。之后每月 $2.99（美国价格），直到你取消。开始之前，应用会显示你所在国家或地区的价格。
+          </p>
+        </details>
+        <details>
+          <summary>如何取消订阅？</summary>
+          <p>
+            在 iPhone 或 iPad 上打开“设置”，轻点你的姓名，然后轻点“订阅”，在那里取消 Peering。至少在试用结束前一天取消，就不会扣费。删除应用并不会取消订阅。
+          </p>
+        </details>
+        <details>
+          <summary>Pro 和终身版有什么区别？</summary>
+          <p>
+            只是付款方式不同。两者都包含全部功能，经中继的时间不限。Pro 按月付费，终身版一次付清，永不续订。
+          </p>
+        </details>
+        <details>
+          <summary>支持 iPad 吗？</summary>
+          <p>
+            支持，任何运行 iOS 18 或更高版本的 iPad 都可以。购买记录归属于你的 Apple 账户：在登录同一账户的第二台设备上，使用“恢复购买”。
+          </p>
+        </details>
+        <details>
+          <summary>能解锁已锁定的 Mac 吗？</summary>
+          <p>
+            可以。手机会在锁定屏幕上输入你的 Mac 密码。你可以把密码保存在 iPhone 的钥匙串中，用面容 ID 调出。
+          </p>
+        </details>
+        <details>
+          <summary>可以使用哪些编程智能体？</summary>
+          <p>
+            安装在你 Mac 上的 Claude Code、Codex 和 OpenCode。你可以在手机上与它们对话、查看改动、提交并推送，还能回应权限请求。
           </p>
         </details>
         <details>
@@ -870,29 +934,49 @@
       <img src="/assets/pears-128.webp" alt="Peering" width="24" height="24">
       <span aria-hidden="true">Peering</span>
     </div>
-    <nav class="foot-links" aria-label="指南、法律信息与支持">
-      <a href="/zh/blog">Blog</a>
-      <a href="/zh/how-to-pair-iphone-mac">配对指南</a>
-      <a href="/zh/remote-desktop-for-mac">远程桌面</a>
-      <a href="/zh/access-your-mac-from-anywhere">随时随地</a>
-      <a href="/zh/keep-mac-awake-for-remote-access">家里的 Mac</a>
-      <a href="/zh/coding-agent-notifications">编程代理</a>
-      <a href="/zh/remote-desktop-apps-compared">应用对比</a>
-      <a href="/zh/screens-alternative">Screens 替代方案</a>
-      <a href="/zh/best-remote-desktop-app-for-ipad">最佳 iPad 应用</a>
-      <a href="/zh/apple-remote-desktop-alternative">ARD 替代方案</a>
-      <a href="/zh/apple-remote-desktop-vs-screen-sharing">ARD 与屏幕共享</a>
-      <a href="/zh/screens-vs-jump-desktop">Screens 与 Jump</a>
-      <a href="/zh/rustdesk-alternative-for-mac">RustDesk 替代方案</a>
-      <a href="/zh/control-mac-from-android">安卓控制 Mac</a>
-      <a href="/zh/claude-code-on-android">安卓上的 Claude Code</a>
-      <a href="/zh/chrome-remote-desktop-alternative">Chrome 远程桌面替代方案</a>
-      <a href="/zh/teamviewer-alternative-for-mac">TeamViewer 替代方案</a>
-      <a href="/zh/control-windows-pc-from-phone">手机控制 Windows</a>
-      <a href="/zh/download">下载</a>
-      <a href="/zh/privacy">隐私</a>
-      <a href="/zh/terms">条款</a>
-      <a href="/zh/support">支持</a>
+    <nav class="foot-cols" aria-label="指南、法律信息与支持">
+      <div>
+        <p class="foot-head">产品</p>
+        <ul>
+          <li><a href="/zh/download">下载</a></li>
+          <li><a href="/zh/how-to-pair-iphone-mac">配对指南</a></li>
+          <li><a href="/zh/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">指南</p>
+        <ul>
+          <li><a href="/zh/remote-desktop-for-mac">远程桌面</a></li>
+          <li><a href="/zh/access-your-mac-from-anywhere">随时随地</a></li>
+          <li><a href="/zh/keep-mac-awake-for-remote-access">家里的 Mac</a></li>
+          <li><a href="/zh/coding-agent-notifications">编程代理</a></li>
+          <li><a href="/zh/claude-code-on-android">安卓上的 Claude Code</a></li>
+          <li><a href="/zh/control-mac-from-android">安卓控制 Mac</a></li>
+          <li><a href="/zh/control-windows-pc-from-phone">手机控制 Windows</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">对比</p>
+        <ul>
+          <li><a href="/zh/remote-desktop-apps-compared">应用对比</a></li>
+          <li><a href="/zh/screens-alternative">Screens 替代方案</a></li>
+          <li><a href="/zh/screens-vs-jump-desktop">Screens 与 Jump</a></li>
+          <li><a href="/zh/best-remote-desktop-app-for-ipad">最佳 iPad 应用</a></li>
+          <li><a href="/zh/apple-remote-desktop-alternative">ARD 替代方案</a></li>
+          <li><a href="/zh/apple-remote-desktop-vs-screen-sharing">ARD 与屏幕共享</a></li>
+          <li><a href="/zh/rustdesk-alternative-for-mac">RustDesk 替代方案</a></li>
+          <li><a href="/zh/chrome-remote-desktop-alternative">Chrome 远程桌面替代方案</a></li>
+          <li><a href="/zh/teamviewer-alternative-for-mac">TeamViewer 替代方案</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">支持与条款</p>
+        <ul>
+          <li><a href="/zh/support">支持</a></li>
+          <li><a href="/zh/privacy">隐私</a></li>
+          <li><a href="/zh/terms">条款</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/" hreflang="en" lang="en">English</a>

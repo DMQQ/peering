@@ -48,11 +48,10 @@
   "operatingSystem": "Android 10 o posterior, iOS 18 o posterior, macOS 15 o posterior",
   "description": "Peering Host para Windows es una beta temprana: la pantalla, el ratón, el teclado, terminales y el chat de Claude Code en tu móvil. Qué funciona y qué no.",
   "inLanguage": "es",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ],
   "publisher": {
     "@type": "Organization",
     "name": "Peering",
@@ -215,8 +214,8 @@
 
     <h2>Precios</h2>
     <p>
-      Los mismos que para un Mac: gratis en tu propia red, 30 minutos al día de relay desde otras
-      redes, y Pro o De por vida para uso ilimitado. El plan pertenece al móvil, así que cubre todos
+      Los mismos que para un Mac: Pro mensual o De por vida, con 14 días de prueba gratis de Pro
+      en iPhone y iPad. El plan pertenece al móvil, así que cubre todos
       los ordenadores que emparejes.
     </p>
 
@@ -257,29 +256,49 @@
       <img src="/assets/pears-128.webp" alt="" width="24" height="24">
       <span>Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Guías, información legal y soporte">
-      <a href="/es/blog">Blog</a>
-      <a href="/es/how-to-pair-iphone-mac">Guía de emparejamiento</a>
-      <a href="/es/remote-desktop-for-mac">Escritorio remoto</a>
-      <a href="/es/access-your-mac-from-anywhere">Desde cualquier lugar</a>
-      <a href="/es/keep-mac-awake-for-remote-access">Mac en casa</a>
-      <a href="/es/coding-agent-notifications">Agentes de programación</a>
-      <a href="/es/remote-desktop-apps-compared">Comparar apps</a>
-      <a href="/es/screens-alternative">Alternativa a Screens</a>
-      <a href="/es/best-remote-desktop-app-for-ipad">La mejor para iPad</a>
-      <a href="/es/apple-remote-desktop-alternative">Alternativas a ARD</a>
-      <a href="/es/apple-remote-desktop-vs-screen-sharing">ARD vs Compartir pantalla</a>
-      <a href="/es/screens-vs-jump-desktop">Screens vs Jump</a>
-      <a href="/es/rustdesk-alternative-for-mac">Alternativa a RustDesk</a>
-      <a href="/es/control-mac-from-android">Mac desde Android</a>
-      <a href="/es/claude-code-on-android">Claude Code en Android</a>
-      <a href="/es/chrome-remote-desktop-alternative">Alternativa a Chrome Remote Desktop</a>
-      <a href="/es/teamviewer-alternative-for-mac">Alternativa a TeamViewer</a>
-      <a href="/es/control-windows-pc-from-phone">Windows desde el móvil</a>
-      <a href="/es/download">Descargar</a>
-      <a href="/es/privacy">Privacidad</a>
-      <a href="/es/terms">Términos</a>
-      <a href="mailto:support@getpeering.app">Soporte</a>
+    <nav class="foot-cols" aria-label="Guías, información legal y soporte">
+      <div>
+        <p class="foot-head">Producto</p>
+        <ul>
+          <li><a href="/es/download">Descargar</a></li>
+          <li><a href="/es/how-to-pair-iphone-mac">Guía de emparejamiento</a></li>
+          <li><a href="/es/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Guías</p>
+        <ul>
+          <li><a href="/es/remote-desktop-for-mac">Escritorio remoto</a></li>
+          <li><a href="/es/access-your-mac-from-anywhere">Desde cualquier lugar</a></li>
+          <li><a href="/es/keep-mac-awake-for-remote-access">Mac en casa</a></li>
+          <li><a href="/es/coding-agent-notifications">Agentes de programación</a></li>
+          <li><a href="/es/claude-code-on-android">Claude Code en Android</a></li>
+          <li><a href="/es/control-mac-from-android">Mac desde Android</a></li>
+          <li><a href="/es/control-windows-pc-from-phone">Windows desde el móvil</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Comparativas</p>
+        <ul>
+          <li><a href="/es/remote-desktop-apps-compared">Comparar apps</a></li>
+          <li><a href="/es/screens-alternative">Alternativa a Screens</a></li>
+          <li><a href="/es/screens-vs-jump-desktop">Screens vs Jump</a></li>
+          <li><a href="/es/best-remote-desktop-app-for-ipad">La mejor para iPad</a></li>
+          <li><a href="/es/apple-remote-desktop-alternative">Alternativas a ARD</a></li>
+          <li><a href="/es/apple-remote-desktop-vs-screen-sharing">ARD vs Compartir pantalla</a></li>
+          <li><a href="/es/rustdesk-alternative-for-mac">Alternativa a RustDesk</a></li>
+          <li><a href="/es/chrome-remote-desktop-alternative">Alternativa a Chrome Remote Desktop</a></li>
+          <li><a href="/es/teamviewer-alternative-for-mac">Alternativa a TeamViewer</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Ayuda y aviso legal</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">Soporte</a></li>
+          <li><a href="/es/privacy">Privacidad</a></li>
+          <li><a href="/es/terms">Términos</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/control-windows-pc-from-phone" hreflang="en" lang="en">English</a>

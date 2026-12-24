@@ -1,7 +1,7 @@
 # Peering
 
-> Peering shows your Mac's screen on your iPhone and lets you control it: on your own network for
-> free, or from anywhere through a relay that cannot read the video, since it never holds the key
+> Peering shows your Mac's screen on your iPhone and lets you control it: on your own network,
+> or from anywhere through a relay that cannot read the video, since it never holds the key
 > the two ends exchange to seal it.
 
 ## What it is
@@ -13,7 +13,7 @@
 - Requires macOS 15 (Sequoia) or later on the Mac, and iOS 18 or later on the iPhone or iPad.
 - Android: an app for phones and tablets (Android 10 or later, package pl.dmq.peering) is coming
   soon to Google Play and is not live yet: https://play.google.com/store/apps/details?id=pl.dmq.peering
-  Its plans match iOS: Pro monthly and Lifetime, with 30 minutes of relay time a day free.
+  Its plans match iOS: Pro monthly and Lifetime.
 - Windows: an early Peering Host for Windows PCs is in beta. It has not yet been run on a real
   Windows PC, does less than the Mac host, and has no public download; early access is by email
   to support@getpeering.app.
@@ -59,12 +59,9 @@
 
 ## Pricing
 
-- Free: your own network, unmetered, forever. 30 minutes of relay time a day if you leave your
-  network.
-- Pro ($2.99/month, US price): unlimited relay time and the sharpest relay picture.
+- Pro ($2.99/month, US price): 14-day free trial, once per Apple Account.
 - Lifetime ($24.99 once, US price): everything in Pro, paid once.
-- Every feature works on every plan. The only limit is relay time, which is how long you can reach
-  a Mac from outside its own network. The App Store sets prices per country and the app shows them
+- There is no free plan. Both include every feature, your own network, and unlimited relay time. The App Store sets prices per country and the app shows them
   before you buy. See the pricing table on the home page for the current comparison; it is the
   source of truth, not this file.
 

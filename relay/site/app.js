@@ -173,3 +173,146 @@
     });
   });
 })();
+
+/* The demo clips: choosing a tab swaps the clip in the one player, and a clip plays only while it
+   is on screen. Without this file the first clip still plays, with its own controls. */
+(function () {
+  "use strict";
+
+  var root = document.querySelector("[data-demo]");
+  if (!root) return;
+
+  var video = root.querySelector("video");
+  var source = video.querySelector("source");
+  var stage = root.querySelector(".demo-stage");
+  var tabs = Array.prototype.slice.call(root.querySelectorAll(".demo-tab"));
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var visible = false;
+
+  // A person who asked for less motion gets the poster and the controls, and chooses to play.
+  if (!reduced) video.removeAttribute("controls");
+
+  function setProgress(tab, value) {
+    tab.style.setProperty("--progress", value);
+  }
+
+  var cover = document.createElement("canvas");
+  cover.setAttribute("aria-hidden", "true");
+  stage.appendChild(cover);
+
+  // Without it a new clip cuts in, by way of its poster.
+  function holdLastFrame() {
+    if (reduced || video.readyState < 2) return;
+    cover.width = video.videoWidth;
+    cover.height = video.videoHeight;
+    cover.getContext("2d").drawImage(video, 0, 0);
+    cover.className = "is-held";
+  }
+
+  video.addEventListener("loadeddata", function () {
+    if (cover.className === "is-held") cover.className = "is-leaving";
+  });
+
+  function choose(tab, focus) {
+    holdLastFrame();
+    tabs.forEach(function (other) {
+      var on = other === tab;
+      other.setAttribute("aria-selected", on ? "true" : "false");
+      other.tabIndex = on ? 0 : -1;
+      setProgress(other, 0);
+    });
+    stage.setAttribute("aria-labelledby", tab.id);
+    video.setAttribute("aria-label", tab.getAttribute("data-label"));
+    video.poster = tab.getAttribute("data-poster");
+    source.src = tab.getAttribute("data-clip");
+    video.load();
+    if (visible && !reduced) video.play().catch(function () {});
+    if (focus) tab.focus();
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { choose(tab, false); });
+    tab.addEventListener("keydown", function (event) {
+      var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      choose(tabs[(index + step + tabs.length) % tabs.length], true);
+    });
+  });
+
+  // Every frame while it plays: timeupdate only fires a few times a second, and the bar jumped.
+  function drawProgress() {
+    var current = tabs.filter(function (tab) { return tab.getAttribute("aria-selected") === "true"; })[0];
+    if (current && video.duration) setProgress(current, video.currentTime / video.duration);
+    if (!video.paused && !video.ended) window.requestAnimationFrame(drawProgress);
+  }
+  video.addEventListener("playing", drawProgress);
+  video.addEventListener("seeked", drawProgress);
+
+  if (!("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (entries) {
+    visible = entries[0].isIntersecting;
+    if (reduced) return;
+    if (visible) video.play().catch(function () {});
+    else video.pause();
+  }, { threshold: 0.4 }).observe(stage);
+})();
+
+/* The photo carousel scrolls by itself under a finger or a wheel; the buttons move it a picture at
+   a time. */
+(function () {
+  "use strict";
+
+  var root = document.querySelector("[data-carousel]");
+  if (!root) return;
+
+  var track = root.querySelector(".carousel-track");
+  var buttons = Array.prototype.slice.call(root.querySelectorAll("[data-step]"));
+
+  function update() {
+    var end = track.scrollWidth - track.clientWidth - 2;
+    buttons[0].disabled = track.scrollLeft <= 2;
+    buttons[1].disabled = track.scrollLeft >= end;
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var slide = track.querySelector("li").getBoundingClientRect().width + 20;
+      track.scrollBy({ left: slide * Number(button.getAttribute("data-step")), behavior: "smooth" });
+    });
+  });
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+
+  /* Scrolling the page walks the pictures, until a person moves them by hand. */
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var queued = false;
+  function follow() {
+    queued = false;
+    var box = track.getBoundingClientRect();
+    // From the carousel three quarters in view at the bottom to the same at the top.
+    var from = window.innerHeight - box.height * 0.75;
+    var to = -box.height * 0.25;
+    var progress = Math.min(1, Math.max(0, (from - box.top) / (from - to)));
+    track.scrollLeft = progress * (track.scrollWidth - track.clientWidth);
+  }
+  function onPageScroll() {
+    if (!queued) { queued = true; window.requestAnimationFrame(follow); }
+  }
+  function handOver() {
+    window.removeEventListener("scroll", onPageScroll);
+    track.classList.remove("is-following");
+  }
+  // Snapping would pull each step of the walk to the nearest picture.
+  track.classList.add("is-following");
+  window.addEventListener("scroll", onPageScroll, { passive: true });
+  track.addEventListener("touchstart", handOver, { passive: true, once: true });
+  track.addEventListener("pointerdown", handOver, { once: true });
+  track.addEventListener("wheel", function (event) {
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) handOver();
+  }, { passive: true });
+  buttons.forEach(function (button) { button.addEventListener("click", handOver); });
+  follow();
+})();

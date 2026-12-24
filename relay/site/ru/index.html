@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering: удалённый рабочий стол для Mac с iPhone</title>
-<meta name="description" content="Управляйте Mac с iPhone из любой точки. Свяжите устройства один раз, без учётной записи, со сквозным шифрованием и бесплатной работой в локальной сети. Android скоро, Windows в бета-версии.">
+<meta name="description" content="Управляйте Mac с iPhone из любой точки. Свяжите устройства один раз, без учётной записи, со сквозным шифрованием. Pro с пробным периодом 14 дней бесплатно или «Навсегда». Android скоро, Windows в бета-версии.">
 <link rel="canonical" href="https://getpeering.app/ru/">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de/">
@@ -81,12 +81,10 @@
   "downloadUrl": "https://getpeering.app/ru/download",
   "installUrl": "https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408",
   "screenshot": "https://getpeering.app/assets/og/home-ru.png",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "description": "Бесплатно в вашей собственной сети, плюс 30 минут релея в день. Pro оплачивается помесячно, а «Навсегда» покупается один раз и снимает ограничение времени релея."
-  }
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ]
 }
 </script>
 <script type="application/ld+json">
@@ -179,7 +177,63 @@
       "name": "Могут ли несколько iPhone подключаться к одному Mac?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Да, на любом тарифе. Mac не ограничивает число iPhone, которым он доверяет."
+        "text": "Да. Mac не ограничивает число iPhone, которым он доверяет."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Нужна ли подписка или покупка для работы в моей сети?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. Приложение подключается с Pro, включая бесплатный пробный период, или с «Навсегда», и в вашей собственной сети, и из любого другого места."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как работает бесплатный пробный период?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro начинается с 14 бесплатных дней, один раз на учётную запись Apple. Затем это 2,99 $ в месяц (цена для США), пока вы не отмените подписку. Приложение показывает цену для вашей страны до начала."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как отменить подписку?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "На iPhone или iPad откройте «Настройки», нажмите на своё имя, затем «Подписки» и отмените там Peering. Сделайте это хотя бы за день до конца пробного периода, и деньги не спишутся. Удаление приложения не отменяет подписку."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Чем отличаются Pro и «Навсегда»?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Только способом оплаты. Оба дают все функции и неограниченное время через релей. Pro оплачивается помесячно, а «Навсегда» покупается один раз и не продлевается."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Работает ли это на iPad?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, на любом iPad с iOS 18 или новее. Покупка привязана к вашей учётной записи Apple: на втором устройстве с той же учётной записью используйте «Восстановить покупки»."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Можно ли разблокировать заблокированный Mac?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. Телефон вводит пароль вашего Mac на экране блокировки. Пароль можно сохранить в Связке ключей iPhone и открывать его по Face ID."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Какие агенты для кода можно использовать?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Claude Code, Codex и OpenCode, установленные на вашем Mac. С телефона вы общаетесь с ними, читаете их изменения, делаете коммит и push и отвечаете на запросы разрешений."
       }
     },
     {
@@ -366,7 +420,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
           <h3>Телефоны и планшеты на Android</h3>
           <p>Android 10 или новее. Скоро в Google Play.</p>
-          <p>То же связывание и те же тарифы, что на iPhone: бесплатно в вашей сети с 30 минутами релея в день, или Pro помесячно, или «Навсегда» без ограничений.</p>
+          <p>То же связывание, что на iPhone, с Pro помесячно или «Навсегда».</p>
         </div>
 
         <div class="card feature">
@@ -418,7 +472,7 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
           <h3>Каждый ваш Mac</h3>
-          <p>Связывайте все ваши Mac на любом тарифе, и все они в одном списке.</p>
+          <p>Связывайте все ваши Mac, и все они будут в одном списке.</p>
         </div>
 
         <div class="card feature">
@@ -494,8 +548,8 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
           <h3>Самая чёткая картинка через релей</h3>
-          <p>В вашей собственной сети картинка не ограничена на любом тарифе, и на любом тарифе она подстраивается под сеть.</p>
-          <p>Pro меняет потолок для сеанса через релей: насколько может расти скорость, пока данные передаются.</p>
+          <p>В вашей собственной сети картинка не ограничена и подстраивается под то, что может пропустить сеть.</p>
+          <p>У сеанса через релей тоже высокий потолок: до него может расти скорость, пока данные передаются.</p>
         </div>
 
         <div class="card feature">
@@ -520,14 +574,14 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
           <h3>Продолжает работать, когда вы уходите</h3>
-          <p>«Картинка в картинке» поверх других приложений, чтобы экран Mac оставался с вами за пределами приложения. Live Activity на экране блокировки и виджет на экране «Домой» доступны на любом тарифе.</p>
+          <p>«Картинка в картинке» поверх других приложений, чтобы экран Mac оставался с вами за пределами приложения. Live Activity на экране блокировки и виджет на экране «Домой» тоже есть.</p>
         </div>
 
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
           <h3>И ваши серверы тоже</h3>
           <p>Добавьте хост по SSH, и он окажется рядом с вашими Mac. Его ключи проверяются в первый раз, и он может иметь собственную блокировку.</p>
-          <p>Бесплатно на любом тарифе.</p>
+          
         </div>
 
         <div class="card feature">
@@ -547,7 +601,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
           <h3>Файлы на любой из машин</h3>
           <p>Просматривайте папки вашего Mac или любого добавленного сервера, открывайте конфигурацию или скрипт, изменяйте и сохраняйте, создавайте новые файлы, переименовывайте и удаляйте то, что в списке.</p>
-          <p>Перенос файла между телефоном и машиной тоже работает на любом тарифе.</p>
+          <p>Перенос файла между телефоном и машиной тоже работает.</p>
         </div>
 
         <div class="card feature">
@@ -631,7 +685,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
           <h3>Пробросьте порт на телефон</h3>
           <p>Пробрасывайте любой порт с вашего Mac или добавленного сервера. Dev-сервер на :3000, локальная панель, закрытый API: откройте его в Safari на телефоне так, будто оба устройства в одной сети.</p>
-          <p>На любом тарифе, вместе с SSH-соединениями, которые несут туннели.</p>
+          <p>Работает вместе с SSH-соединениями, которые несут туннели.</p>
         </div>
 
         <div class="card feature">
@@ -650,7 +704,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
           <h3>Оставайтесь на связи, пока вас нет</h3>
           <p>Четыре переключателя, все изначально выключены: не давать этому Mac спать самостоятельно, только в выбранные часы, будить его раз в день или держать его работающим с закрытой крышкой.</p>
-          <p>Бесплатно на любом тарифе, разобрано по шагам в <a href="/ru/how-to-pair-iphone-mac">руководстве по связыванию</a>.</p>
+          <p>Разобрано по шагам в <a href="/ru/how-to-pair-iphone-mac">руководстве по связыванию</a>.</p>
         </div>
       </div>
     </div>
@@ -715,25 +769,18 @@
     <div class="wrap">
       <h2>Тарифы</h2>
       <p class="section-lede">
-        Ваша собственная сеть бесплатна и без счётчика, навсегда. Релей нужен, чтобы достучаться до Mac из другого места: бесплатный тариф даёт 30 минут в день, а у Pro и «Навсегда» ограничений нет.
+        Попробуйте Pro бесплатно 14 дней или купите «Навсегда» один раз. Оба варианта дают все функции, в вашей сети и из любого другого места, без ограничения по времени релея.
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
-          <h3 class="plan-name">Бесплатно</h3>
-          <p class="plan-price">$0</p>
-          <p class="plan-note">в вашей собственной сети, сколько угодно</p>
-          <ul class="plan-list">
-            <li class="yes"><span>Время релея каждый день</span> <b>30 минут</b></li>
-            <li class="no"><s>Самая чёткая картинка через релей</s></li>
-          </ul>
-        </article>
-        <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/мес.</span></p>
-          <p class="plan-note">Без ограничений вне дома, самая чёткая картинка через релей</p>
+          <p class="plan-note">14 дней бесплатно, затем $2.99 в месяц</p>
           <ul class="plan-list">
-            <li class="yes"><span>Время релея каждый день</span> <b>без лимита</b></li>
+            <li class="yes">Пробный период один раз на учётную запись Apple</li>
+            <li class="yes">Все функции</li>
+            <li class="yes">Без ограничения по времени вне дома через релей</li>
             <li class="yes">Самая чёткая картинка через релей</li>
           </ul>
         </article>
@@ -743,41 +790,16 @@
           <p class="plan-price">$24.99<span>разово</span></p>
           <p class="plan-note">Всё из Pro, оплата один раз</p>
           <ul class="plan-list">
-            <li class="yes"><span>Время релея каждый день</span> <b>без лимита</b></li>
+            <li class="yes">Без подписки, продлевать нечего</li>
+            <li class="yes">Все функции</li>
+            <li class="yes">Без ограничения по времени вне дома через релей</li>
             <li class="yes">Самая чёткая картинка через релей</li>
           </ul>
         </article>
       </div>
 
-      <h3 class="plan-shared-title">Входит в каждый тариф</h3>
-      <ul class="plan-shared">
-        <li>Mac, с которыми можно связаться</li>
-        <li>Звук с Mac</li>
-        <li>Картинка в картинке</li>
-        <li>Файлы, которые идут в обе стороны</li>
-        <li>История буфера обмена</li>
-        <li>Оповещение, когда терминалу нужен ответ</li>
-        <li>Несколько shell сразу, во вкладках</li>
-        <li>Несколько Mac открыты одновременно</li>
-        <li>Несколько окон в одной картинке</li>
-        <li>Виртуальные дисплеи на телефоне</li>
-        <li>Макросы, сниппеты и быстрые команды</li>
-        <li>Каждый дисплей, приложение и окно</li>
-        <li>Один shell за раз</li>
-        <li>SSH-серверы с сохранёнными ключами</li>
-        <li>Проброс портов по SSH</li>
-        <li>Файловый браузер с редактированием и запуском</li>
-        <li>Буфер обмена в обе стороны</li>
-        <li>Клавиатура, указатель, трекпад и колесо прокрутки</li>
-        <li>Режим наблюдения</li>
-        <li>Режим конфиденциальности</li>
-        <li>Снимки экрана, виджеты, Live Activity и Siri</li>
-        <li>Wake on LAN, Spaces и история сеансов</li>
-        <li>Уведомления, когда Mac ждёт вас</li>
-      </ul>
-
       <p class="fine">
-        Показаны цены для США. App Store задаёт их для каждой страны и показывает в приложении до покупки. Pro продлевается автоматически, пока вы не отмените подписку, и отменить её можно в любой момент в настройках App Store. «Навсегда» оплачивается один раз и не продлевается.
+        Показаны цены для США. App Store задаёт их для каждой страны и показывает в приложении до покупки. После пробного периода 14 дней Pro продлевается автоматически, пока вы не отмените подписку. Отмените её в настройках App Store хотя бы за день до конца пробного периода, и деньги не спишутся. «Навсегда» оплачивается один раз и не продлевается.
       </p>
     </div>
   </section>
@@ -888,7 +910,49 @@
         <details>
           <summary>Могут ли несколько iPhone подключаться к одному Mac?</summary>
           <p>
-            Да, на любом тарифе. Mac не ограничивает число iPhone, которым он доверяет.
+            Да. Mac не ограничивает число iPhone, которым он доверяет.
+          </p>
+        </details>
+        <details>
+          <summary>Нужна ли подписка или покупка для работы в моей сети?</summary>
+          <p>
+            Да. Приложение подключается с Pro, включая бесплатный пробный период, или с «Навсегда», и в вашей собственной сети, и из любого другого места.
+          </p>
+        </details>
+        <details>
+          <summary>Как работает бесплатный пробный период?</summary>
+          <p>
+            Pro начинается с 14 бесплатных дней, один раз на учётную запись Apple. Затем это 2,99 $ в месяц (цена для США), пока вы не отмените подписку. Приложение показывает цену для вашей страны до начала.
+          </p>
+        </details>
+        <details>
+          <summary>Как отменить подписку?</summary>
+          <p>
+            На iPhone или iPad откройте «Настройки», нажмите на своё имя, затем «Подписки» и отмените там Peering. Сделайте это хотя бы за день до конца пробного периода, и деньги не спишутся. Удаление приложения не отменяет подписку.
+          </p>
+        </details>
+        <details>
+          <summary>Чем отличаются Pro и «Навсегда»?</summary>
+          <p>
+            Только способом оплаты. Оба дают все функции и неограниченное время через релей. Pro оплачивается помесячно, а «Навсегда» покупается один раз и не продлевается.
+          </p>
+        </details>
+        <details>
+          <summary>Работает ли это на iPad?</summary>
+          <p>
+            Да, на любом iPad с iOS 18 или новее. Покупка привязана к вашей учётной записи Apple: на втором устройстве с той же учётной записью используйте «Восстановить покупки».
+          </p>
+        </details>
+        <details>
+          <summary>Можно ли разблокировать заблокированный Mac?</summary>
+          <p>
+            Да. Телефон вводит пароль вашего Mac на экране блокировки. Пароль можно сохранить в Связке ключей iPhone и открывать его по Face ID.
+          </p>
+        </details>
+        <details>
+          <summary>Какие агенты для кода можно использовать?</summary>
+          <p>
+            Claude Code, Codex и OpenCode, установленные на вашем Mac. С телефона вы общаетесь с ними, читаете их изменения, делаете коммит и push и отвечаете на запросы разрешений.
           </p>
         </details>
         <details>
@@ -913,29 +977,49 @@
       <img src="/assets/pears-128.webp" alt="Peering" width="24" height="24">
       <span aria-hidden="true">Peering</span>
     </div>
-    <nav class="foot-links" aria-label="Руководства, правовая информация и поддержка">
-      <a href="/ru/blog">Blog</a>
-      <a href="/ru/how-to-pair-iphone-mac">Руководство по связыванию</a>
-      <a href="/ru/remote-desktop-for-mac">Удалённый рабочий стол</a>
-      <a href="/ru/access-your-mac-from-anywhere">Откуда угодно</a>
-      <a href="/ru/keep-mac-awake-for-remote-access">Mac дома</a>
-      <a href="/ru/coding-agent-notifications">Агенты для кода</a>
-      <a href="/ru/remote-desktop-apps-compared">Сравнение приложений</a>
-      <a href="/ru/screens-alternative">Альтернатива Screens</a>
-      <a href="/ru/best-remote-desktop-app-for-ipad">Лучшее для iPad</a>
-      <a href="/ru/apple-remote-desktop-alternative">Альтернативы ARD</a>
-      <a href="/ru/apple-remote-desktop-vs-screen-sharing">ARD или «Общий экран»</a>
-      <a href="/ru/screens-vs-jump-desktop">Screens или Jump</a>
-      <a href="/ru/rustdesk-alternative-for-mac">Альтернатива RustDesk</a>
-      <a href="/ru/control-mac-from-android">Mac с Android</a>
-      <a href="/ru/claude-code-on-android">Claude Code на Android</a>
-      <a href="/ru/chrome-remote-desktop-alternative">Альтернатива Chrome Remote Desktop</a>
-      <a href="/ru/teamviewer-alternative-for-mac">Альтернатива TeamViewer</a>
-      <a href="/ru/control-windows-pc-from-phone">Windows с телефона</a>
-      <a href="/ru/download">Скачать</a>
-      <a href="/ru/privacy">Конфиденциальность</a>
-      <a href="/ru/terms">Условия</a>
-      <a href="mailto:support@getpeering.app">Поддержка</a>
+    <nav class="foot-cols" aria-label="Руководства, правовая информация и поддержка">
+      <div>
+        <p class="foot-head">Продукт</p>
+        <ul>
+          <li><a href="/ru/download">Скачать</a></li>
+          <li><a href="/ru/how-to-pair-iphone-mac">Руководство по связыванию</a></li>
+          <li><a href="/ru/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Руководства</p>
+        <ul>
+          <li><a href="/ru/remote-desktop-for-mac">Удалённый рабочий стол</a></li>
+          <li><a href="/ru/access-your-mac-from-anywhere">Откуда угодно</a></li>
+          <li><a href="/ru/keep-mac-awake-for-remote-access">Mac дома</a></li>
+          <li><a href="/ru/coding-agent-notifications">Агенты для кода</a></li>
+          <li><a href="/ru/claude-code-on-android">Claude Code на Android</a></li>
+          <li><a href="/ru/control-mac-from-android">Mac с Android</a></li>
+          <li><a href="/ru/control-windows-pc-from-phone">Windows с телефона</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Сравнения</p>
+        <ul>
+          <li><a href="/ru/remote-desktop-apps-compared">Сравнение приложений</a></li>
+          <li><a href="/ru/screens-alternative">Альтернатива Screens</a></li>
+          <li><a href="/ru/screens-vs-jump-desktop">Screens или Jump</a></li>
+          <li><a href="/ru/best-remote-desktop-app-for-ipad">Лучшее для iPad</a></li>
+          <li><a href="/ru/apple-remote-desktop-alternative">Альтернативы ARD</a></li>
+          <li><a href="/ru/apple-remote-desktop-vs-screen-sharing">ARD или «Общий экран»</a></li>
+          <li><a href="/ru/rustdesk-alternative-for-mac">Альтернатива RustDesk</a></li>
+          <li><a href="/ru/chrome-remote-desktop-alternative">Альтернатива Chrome Remote Desktop</a></li>
+          <li><a href="/ru/teamviewer-alternative-for-mac">Альтернатива TeamViewer</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">Поддержка и документы</p>
+        <ul>
+          <li><a href="mailto:support@getpeering.app">Поддержка</a></li>
+          <li><a href="/ru/privacy">Конфиденциальность</a></li>
+          <li><a href="/ru/terms">Условия</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/" hreflang="en" lang="en">English</a>

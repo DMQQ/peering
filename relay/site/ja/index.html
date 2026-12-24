@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering: iPhoneからMacを操作するリモートデスクトップ</title>
-<meta name="description" content="iPhoneからMacを、どこからでも操作。一度ペアリングするだけ。アカウント不要、エンドツーエンド暗号化、ローカルネットワークなら無料で使えます。Androidは近日公開、Windowsはベータ版です。">
+<meta name="description" content="iPhoneからMacを、どこからでも操作。一度ペアリングするだけ。アカウント不要、エンドツーエンド暗号化、Proは14日間の無料トライアル付き、または買い切りで。Androidは近日公開、Windowsはベータ版です。">
 <link rel="canonical" href="https://getpeering.app/ja/">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de/">
@@ -81,12 +81,10 @@
   "downloadUrl": "https://getpeering.app/ja/download",
   "installUrl": "https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408",
   "screenshot": "https://getpeering.app/assets/og/home-ja.png",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "description": "自分のネットワークでは無料で、リレーは1日30分まで使えます。Proは月額で、買い切りを一度購入すればリレーは無制限になります。"
-  }
+  "offers": [
+    { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
+  ]
 }
 </script>
 <script type="application/ld+json">
@@ -179,7 +177,63 @@
       "name": "1台のMacに複数のiPhoneからつなげますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "はい、どのプランでも。Macが信頼するiPhoneの台数に上限はありません。"
+        "text": "はい。Macが信頼するiPhoneの台数に上限はありません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "自分のネットワークで使うだけでもプランは必要ですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。このアプリは、Pro（無料トライアルを含む）か買い切りがあれば接続できます。自分のネットワークでも、別の場所からでも同じです。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "無料トライアルはどういう仕組みですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Proは最初の14日間が無料で、Apple Accountごとに1回利用できます。その後は解約するまで月額$2.99（米国の価格）です。開始する前に、お住まいの国の価格がアプリに表示されます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "解約するにはどうすればよいですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "iPhoneまたはiPadで「設定」を開き、自分の名前をタップしてから「サブスクリプション」を選び、そこでPeeringを解約します。トライアル終了の1日前までに手続きすれば、請求はありません。アプリを削除しても、サブスクリプションは解約されません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Proと買い切りの違いは何ですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支払い方法だけです。どちらもすべての機能と、無制限のリレー時間が使えます。Proは月払い、買い切りは一度支払えば更新はありません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "iPadでも使えますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい、iOS 18以降のiPadなら使えます。購入はApple Accountにひもづきます。同じアカウントでサインインした2台目のデバイスでは、「購入を復元」を使ってください。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ロックされたMacを解除できますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。iPhoneがロック画面にMacのパスワードを入力します。パスワードはiPhoneのキーチェーンに保存し、Face IDで呼び出せます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "どのコーディングエージェントが使えますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Macにインストールした Claude Code、Codex、OpenCodeです。iPhoneから会話し、変更内容を確認し、コミットとプッシュを行い、許可の確認に答えられます。"
       }
     },
     {
@@ -366,7 +420,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
           <h3>Androidスマートフォンとタブレット</h3>
           <p>Android 10以降。Google Playで近日公開。</p>
-          <p>ペアリングもプランもiPhoneと同じです。自分のネットワークでは無料でリレーは1日30分まで、Proの月額か買い切りなら無制限です。</p>
+          <p>ペアリングはiPhoneと同じで、Proの月額か買い切りで使えます。</p>
         </div>
 
         <div class="card feature">
@@ -418,7 +472,7 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="12.4" height="9.2" rx="1.8"/><path d="M6.4 17.4h6"/><path d="M9.4 14.6v2.8"/><path d="M19.2 7.6v5"/><path d="M16.7 10.1h5"/></svg>
           <h3>お持ちのすべてのMacを</h3>
-          <p>どのプランでも、お持ちのすべてのMacとペアリングでき、すべて同じ一覧に並びます。</p>
+          <p>お持ちのすべてのMacとペアリングでき、すべて同じ一覧に並びます。</p>
         </div>
 
         <div class="card feature">
@@ -494,8 +548,8 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="11.4" rx="2.2"/><path d="M8.6 12.4l3.4-4 3.4 4"/><path d="M12 17v3"/><path d="M8.6 20.4h6.8"/></svg>
           <h3>リレー経由で最も鮮明な映像</h3>
-          <p>自分のネットワークでは、映像の上限はどのプランでもなく、どのプランもネットワークに合わせて調整します。</p>
-          <p>Proで変わるのは、リレー経由のセッションの上限です。データが運ばれている間に、レートをどこまで上げられるかが変わります。</p>
+          <p>自分のネットワークでは映像に上限がなく、ネットワークが運べる範囲に合わせて調整します。</p>
+          <p>リレー経由のセッションでも上限は高く設定されています。データが運ばれている間、レートはそこまで上げられます。</p>
         </div>
 
         <div class="card feature">
@@ -520,14 +574,14 @@
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><rect x="12.4" y="12.4" width="6" height="4.6" rx="1.2"/></svg>
           <h3>離れても続く</h3>
-          <p>ほかのアプリの上にピクチャインピクチャで表示されるので、アプリの外でもMacの画面がそばに残ります。ロック画面のライブアクティビティとホーム画面のウィジェットは、どのプランでも使えます。</p>
+          <p>ほかのアプリの上にピクチャインピクチャで表示されるので、アプリの外でもMacの画面がそばに残ります。ロック画面のライブアクティビティとホーム画面のウィジェットもあります。</p>
         </div>
 
         <div class="card feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="6" rx="1.8"/><rect x="3.4" y="13.6" width="17.2" height="6" rx="1.8"/><path d="M7 7.4h.01M7 16.6h.01"/></svg>
           <h3>サーバにも対応</h3>
           <p>SSHでホストを追加すると、Macと並んで一覧に表示されます。鍵は最初に確認され、専用のロックをかけることもできます。</p>
-          <p>どのプランでも無料です。</p>
+          
         </div>
 
         <div class="card feature">
@@ -547,7 +601,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 6.8a2 2 0 012-2h3.2l2 2.4h7.6a2 2 0 012 2v8a2 2 0 01-2 2H5.6a2 2 0 01-2-2z"/><path d="M8.4 13.2h7.2"/></svg>
           <h3>どちらのマシンのファイルも</h3>
           <p>Macや、追加したサーバのフォルダをたどり、設定ファイルやスクリプトを開き、変更して保存し、新規作成や、一覧にあるものの名前変更と削除ができます。</p>
-          <p>iPhoneとマシンの間でファイルを移動することも、どのプランでもできます。</p>
+          <p>iPhoneとマシンの間でファイルを移動することもできます。</p>
         </div>
 
         <div class="card feature">
@@ -631,7 +685,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8.6" width="5.4" height="6.8" rx="1.6"/><rect x="15.2" y="8.6" width="5.4" height="6.8" rx="1.6"/><path d="M8.8 12h6.4"/><path d="M12.4 9.8l2.8 2.2-2.8 2.2"/></svg>
           <h3>ポートをiPhoneにトンネル</h3>
           <p>Macや、追加したサーバのポートを転送できます。:3000の開発サーバ、ローカルのダッシュボード、プライベートなAPIを、同じネットワークにいるかのように、iPhoneのSafariで開けます。</p>
-          <p>どのプランでも使えます。トンネルを運ぶSSH接続も同様です。</p>
+          <p>トンネルを運ぶSSH接続と並んで動作します。</p>
         </div>
 
         <div class="card feature">
@@ -650,7 +704,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 13.4a7.4 7.4 0 01-9.8-9.8 7.6 7.6 0 106.6 12.6 7 7 0 013.2-2.8z"/></svg>
           <h3>外出中も届くように</h3>
           <p>スイッチは4つで、最初はすべてオフです。このMacを自動で起きたままにする、決めた時間帯だけ起こしておく、1日1回起こす、蓋を閉じたまま動かし続ける、の4つです。</p>
-          <p>どのプランでも無料で、<a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>で手順を追って説明しています。</p>
+          <p><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>で手順を追って説明しています。</p>
         </div>
       </div>
     </div>
@@ -712,25 +766,18 @@
     <div class="wrap">
       <h2>料金</h2>
       <p class="section-lede">
-        自分のネットワークでは、無料で無制限、ずっと変わりません。リレーは別の場所からMacに届くためのものです。無料では1日30分、Proと買い切りでは無制限です。
+        Proを14日間無料で試すか、買い切りを一度だけ購入してください。どちらでも、自分のネットワークでも別の場所からでも、すべての機能をリレー時間の制限なしで使えます。
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
-          <h3 class="plan-name">無料</h3>
-          <p class="plan-price">$0</p>
-          <p class="plan-note">自分のネットワークで、好きなだけ</p>
-          <ul class="plan-list">
-            <li class="yes"><span>毎日のリレー時間</span> <b>30分</b></li>
-            <li class="no"><s>リレー経由で最も鮮明な映像</s></li>
-          </ul>
-        </article>
-        <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/月</span></p>
-          <p class="plan-note">外出先で無制限、リレーで最もシャープな映像</p>
+          <p class="plan-note">最初の14日間は無料、その後は月額$2.99</p>
           <ul class="plan-list">
-            <li class="yes"><span>毎日のリレー時間</span> <b>無制限</b></li>
+            <li class="yes">無料トライアルはApple Accountごとに1回</li>
+            <li class="yes">すべての機能</li>
+            <li class="yes">外出先でのリレー時間は無制限</li>
             <li class="yes">リレー経由で最も鮮明な映像</li>
           </ul>
         </article>
@@ -740,41 +787,16 @@
           <p class="plan-price">$24.99<span>一度だけ</span></p>
           <p class="plan-note">Proのすべてを買い切りで</p>
           <ul class="plan-list">
-            <li class="yes"><span>毎日のリレー時間</span> <b>無制限</b></li>
+            <li class="yes">サブスクリプションなし、更新も不要</li>
+            <li class="yes">すべての機能</li>
+            <li class="yes">外出先でのリレー時間は無制限</li>
             <li class="yes">リレー経由で最も鮮明な映像</li>
           </ul>
         </article>
       </div>
 
-      <h3 class="plan-shared-title">すべてのプランに含まれるもの</h3>
-      <ul class="plan-shared">
-        <li>ペアリングできるMac</li>
-        <li>Macの音声</li>
-        <li>ピクチャインピクチャ</li>
-        <li>双方向のファイル転送</li>
-        <li>クリップボード履歴</li>
-        <li>ターミナルが必要なときに通知</li>
-        <li>複数のシェルをタブで同時に</li>
-        <li>複数のMacを同時に</li>
-        <li>複数のウインドウを1つの映像に</li>
-        <li>iPhone上の仮想ディスプレイ</li>
-        <li>マクロ、スニペット、クイックコマンド</li>
-        <li>すべてのディスプレイ、アプリ、ウインドウ</li>
-        <li>一度に1つのシェル</li>
-        <li>SSHサーバ、鍵の保存付き</li>
-        <li>SSHポートフォワード</li>
-        <li>ファイルブラウザ、編集と実行付き</li>
-        <li>クリップボード、双方向</li>
-        <li>キーボード、ポインタ、トラックパッド、スクロールホイール</li>
-        <li>閲覧のみモード</li>
-        <li>プライバシーモード</li>
-        <li>スクリーンショット、ウィジェット、ライブアクティビティ、Siri</li>
-        <li>Wake on LAN、Spaces、セッション履歴</li>
-        <li>Macがあなたを待っているときの通知</li>
-      </ul>
-
       <p class="fine">
-        表示している料金は米国での料金です。料金は国ごとにApp Storeで設定され、購入前にアプリ内に表示されます。Proは、解約しない限り自動的に更新されます。解約はいつでも、App Storeの設定から行えます。買い切りは一度だけのお支払いで、更新はありません。
+        表示している料金は米国での料金です。料金は国ごとにApp Storeで設定され、購入前にアプリ内に表示されます。14日間のトライアル終了後、Proは解約しない限り自動的に更新されます。トライアル終了の1日前までにApp Storeの設定で解約すれば、請求はありません。買い切りは一度だけのお支払いで、更新はありません。
       </p>
     </div>
   </section>
@@ -880,7 +902,49 @@
         <details>
           <summary>1台のMacに複数のiPhoneからつなげますか？</summary>
           <p>
-            はい、どのプランでも。Macが信頼するiPhoneの台数に上限はありません。
+            はい。Macが信頼するiPhoneの台数に上限はありません。
+          </p>
+        </details>
+        <details>
+          <summary>自分のネットワークで使うだけでもプランは必要ですか？</summary>
+          <p>
+            はい。このアプリは、Pro（無料トライアルを含む）か買い切りがあれば接続できます。自分のネットワークでも、別の場所からでも同じです。
+          </p>
+        </details>
+        <details>
+          <summary>無料トライアルはどういう仕組みですか？</summary>
+          <p>
+            Proは最初の14日間が無料で、Apple Accountごとに1回利用できます。その後は解約するまで月額$2.99（米国の価格）です。開始する前に、お住まいの国の価格がアプリに表示されます。
+          </p>
+        </details>
+        <details>
+          <summary>解約するにはどうすればよいですか？</summary>
+          <p>
+            iPhoneまたはiPadで「設定」を開き、自分の名前をタップしてから「サブスクリプション」を選び、そこでPeeringを解約します。トライアル終了の1日前までに手続きすれば、請求はありません。アプリを削除しても、サブスクリプションは解約されません。
+          </p>
+        </details>
+        <details>
+          <summary>Proと買い切りの違いは何ですか？</summary>
+          <p>
+            支払い方法だけです。どちらもすべての機能と、無制限のリレー時間が使えます。Proは月払い、買い切りは一度支払えば更新はありません。
+          </p>
+        </details>
+        <details>
+          <summary>iPadでも使えますか？</summary>
+          <p>
+            はい、iOS 18以降のiPadなら使えます。購入はApple Accountにひもづきます。同じアカウントでサインインした2台目のデバイスでは、「購入を復元」を使ってください。
+          </p>
+        </details>
+        <details>
+          <summary>ロックされたMacを解除できますか？</summary>
+          <p>
+            はい。iPhoneがロック画面にMacのパスワードを入力します。パスワードはiPhoneのキーチェーンに保存し、Face IDで呼び出せます。
+          </p>
+        </details>
+        <details>
+          <summary>どのコーディングエージェントが使えますか？</summary>
+          <p>
+            Macにインストールした Claude Code、Codex、OpenCodeです。iPhoneから会話し、変更内容を確認し、コミットとプッシュを行い、許可の確認に答えられます。
           </p>
         </details>
         <details>
@@ -904,29 +968,49 @@
       <img src="/assets/pears-128.webp" alt="Peering" width="24" height="24">
       <span aria-hidden="true">Peering</span>
     </div>
-    <nav class="foot-links" aria-label="ガイド、法的情報、サポート">
-      <a href="/ja/blog">Blog</a>
-      <a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a>
-      <a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a>
-      <a href="/ja/access-your-mac-from-anywhere">どこからでも</a>
-      <a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a>
-      <a href="/ja/coding-agent-notifications">コーディングエージェント</a>
-      <a href="/ja/remote-desktop-apps-compared">アプリ比較</a>
-      <a href="/ja/screens-alternative">Screensの代替</a>
-      <a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a>
-      <a href="/ja/apple-remote-desktop-alternative">ARDの代替</a>
-      <a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a>
-      <a href="/ja/screens-vs-jump-desktop">ScreensとJump</a>
-      <a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a>
-      <a href="/ja/control-mac-from-android">AndroidからMac</a>
-      <a href="/ja/claude-code-on-android">AndroidでClaude Code</a>
-      <a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a>
-      <a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a>
-      <a href="/ja/control-windows-pc-from-phone">スマホからWindows</a>
-      <a href="/ja/download">ダウンロード</a>
-      <a href="/ja/privacy">プライバシー</a>
-      <a href="/ja/terms">利用規約</a>
-      <a href="/ja/support">サポート</a>
+    <nav class="foot-cols" aria-label="ガイド、法的情報、サポート">
+      <div>
+        <p class="foot-head">製品</p>
+        <ul>
+          <li><a href="/ja/download">ダウンロード</a></li>
+          <li><a href="/ja/how-to-pair-iphone-mac">ペアリングガイド</a></li>
+          <li><a href="/ja/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">ガイド</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-for-mac">リモートデスクトップ</a></li>
+          <li><a href="/ja/access-your-mac-from-anywhere">どこからでも</a></li>
+          <li><a href="/ja/keep-mac-awake-for-remote-access">自宅のMac</a></li>
+          <li><a href="/ja/coding-agent-notifications">コーディングエージェント</a></li>
+          <li><a href="/ja/claude-code-on-android">AndroidでClaude Code</a></li>
+          <li><a href="/ja/control-mac-from-android">AndroidからMac</a></li>
+          <li><a href="/ja/control-windows-pc-from-phone">スマホからWindows</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">比較</p>
+        <ul>
+          <li><a href="/ja/remote-desktop-apps-compared">アプリ比較</a></li>
+          <li><a href="/ja/screens-alternative">Screensの代替</a></li>
+          <li><a href="/ja/screens-vs-jump-desktop">ScreensとJump</a></li>
+          <li><a href="/ja/best-remote-desktop-app-for-ipad">iPadに最適</a></li>
+          <li><a href="/ja/apple-remote-desktop-alternative">ARDの代替</a></li>
+          <li><a href="/ja/apple-remote-desktop-vs-screen-sharing">ARDと画面共有</a></li>
+          <li><a href="/ja/rustdesk-alternative-for-mac">RustDeskの代替</a></li>
+          <li><a href="/ja/chrome-remote-desktop-alternative">Chromeリモートデスクトップの代替</a></li>
+          <li><a href="/ja/teamviewer-alternative-for-mac">TeamViewerの代替</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-head">サポートと規約</p>
+        <ul>
+          <li><a href="/ja/support">サポート</a></li>
+          <li><a href="/ja/privacy">プライバシー</a></li>
+          <li><a href="/ja/terms">利用規約</a></li>
+        </ul>
+      </div>
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/" hreflang="en" lang="en">English</a>
