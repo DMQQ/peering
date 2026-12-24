@@ -20,6 +20,8 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
     var immersive by mutableStateOf(false)
         private set
     var darkened by mutableStateOf(false)
+    var searchShown by mutableStateOf(false)
+        private set
 
     /** The person put the trackpad away with its button, so it does not come back by itself. */
     var trackpadDismissed by mutableStateOf(false)
@@ -33,6 +35,17 @@ class SessionScreenState(openPanel: SessionPanel? = null, keyboardShown: Boolean
     var quitAsked by mutableStateOf(false)
     var sleepAsked by mutableStateOf(false)
     var macrosOpen by mutableStateOf(false)
+
+    /** One floating thing at a time, as with the panels. */
+    fun openSearch() {
+        openPanel = null
+        keyboardShown = false
+        searchShown = true
+    }
+
+    fun closeSearch() {
+        searchShown = false
+    }
 
     fun togglePanel(panel: SessionPanel) {
         // Said before the panel changes: closing it is what would otherwise bring the trackpad straight back.

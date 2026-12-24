@@ -41,6 +41,7 @@ import pl.dmq.peering.feature.remote.notice.SessionNotices
 import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
 import pl.dmq.peering.feature.remote.dock.DockApps
 import pl.dmq.peering.feature.remote.dock.LocalDockApps
+import pl.dmq.peering.feature.remote.search.SearchOverlay
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.testing.RemoteBridge
 import pl.dmq.peering.feature.sessionmode.commands
@@ -121,16 +122,19 @@ fun RemoteRoute(model: RemoteModel) {
             MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
             PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
             if (!landscape) StatusBarBacking()
+            WindowControlsLayer(model, state, canvasState, canvas, typingArea, cutout)
             SessionNotices(state, screen, model::onRetryPicture) { model.onHubEntry(HubEntry.DISCONNECT) }
             Box(modifier = Modifier.fillMaxSize().imePadding()) {
                 RemoteChrome(chrome, handlers, panel = { RemotePanel(it, panelContext) })
             }
             PointerControlsLayer(canvas, canvasState, canvas.picture.canvas, stickShown, landscape, cutout)
+            ZoomPillLayer(canvasState, canvas, screen, typingArea, pill.expanded, state.showsMosaic, landscape, cutout)
             SurroundingsEffect(canvas, typingArea, screen, landscape, inset = landscape && screen.immersive)
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
             val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)
             CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)
             SessionTour(tour, anchors, tourReady, landscape)
+            SearchOverlay(model, state, screen, actions, presenters.sources)
             RemoteDialogs(model, screen, actions, customMacros, lastHostName)
         }
     }
@@ -217,7 +221,7 @@ private fun SessionEffects(state: RemoteUiState, prefs: DevicePrefs, screen: Ses
             editable = focus.isEditable,
             enabled = prefs.opensKeyboardForTextFields,
             mosaic = state.showsMosaic,
-            panelOpen = screen.openPanel != null && screen.openPanel != SessionPanel.TRACKPAD,
+            panelOpen = screen.searchShown || (screen.openPanel != null && screen.openPanel != SessionPanel.TRACKPAD),
             keyboardShown = screen.keyboardShown,
         )
         when (move) {

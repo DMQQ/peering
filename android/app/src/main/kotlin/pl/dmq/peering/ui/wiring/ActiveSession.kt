@@ -20,6 +20,9 @@ internal class ActiveSession(
     /** Set once the connecting stage has played for this session, so reopening its screen does not cover a running picture again. */
     var coverFinished by mutableStateOf(false)
 
+    /** What the hub is asked to come up on, until it has. */
+    var hubRequest by mutableStateOf<HubRequest?>(null)
+
     fun close() {
         controller.disconnect()
         networkWatch?.cancel()

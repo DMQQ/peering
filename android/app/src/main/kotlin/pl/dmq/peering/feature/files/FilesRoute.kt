@@ -42,7 +42,7 @@ fun FilesRoute(
     val online by port.online.collectAsState()
 
     LaunchedEffect(port) {
-        if (port.state.value.listing == null) port.open(null)
+        if (port.state.value.listing == null && !port.state.value.listingLoading) port.open(null)
     }
     LaunchedEffect(online) {
         val open = previewUi

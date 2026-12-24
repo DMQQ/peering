@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Поиск на компьютере</string>
+    <string name="search_recent">Недавние</string>
+    <string name="search_apps">Приложения</string>
+    <string name="search_windows">Окна и рабочие столы</string>
+    <string name="search_actions">Действия</string>
+    <string name="search_files">Файлы</string>
+    <string name="search_update_host">Обновите Peering на компьютере, чтобы искать файлы.</string>
+    <string name="search_no_results">Нет результатов</string>
+    <string name="search_running">Выполняется</string>
+    <string name="search_desktop">Рабочий стол %1$d</string>
+    <string name="search_mac_spotlight">Spotlight на Mac</string>
+    <string name="search_start">Пуск</string>
+    <string name="search_lock">Заблокировать компьютер</string>
+    <string name="search_opening">Открывается %1$s</string>
+    <string name="search_close">Закрыть</string>
+    <string name="search_clear_query">Очистить</string>
+    <string name="search_action_copy">Скопировать</string>
+    <string name="search_action_paste">Вставить</string>
+    <string name="search_action_cut">Вырезать</string>
+    <string name="search_action_undo">Отменить</string>
+    <string name="search_action_redo">Повторить</string>
+    <string name="search_action_select_all">Выбрать все</string>
+    <string name="search_action_save">Сохранить</string>
+    <string name="search_action_find">Найти</string>
+    <string name="search_action_new_tab">Новая вкладка</string>
+    <string name="search_action_reopen_tab">Открыть вкладку снова</string>
+    <string name="search_action_close">Закрыть</string>
+    <string name="search_action_new_window">Новое окно</string>
+    <string name="search_action_reload">Перезагрузить</string>
+    <string name="search_action_quit">Завершить</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">Снимок экрана</string>
+    <string name="picture_reset_zoom">Сбросить масштаб</string>
+    <string name="window_bar_back">Назад к рабочему столу</string>
+    <string name="window_bar_close">Закрыть окно</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">コンピュータを検索</string>
+    <string name="search_recent">最近</string>
+    <string name="search_apps">App</string>
+    <string name="search_windows">ウインドウとデスクトップ</string>
+    <string name="search_actions">操作</string>
+    <string name="search_files">ファイル</string>
+    <string name="search_update_host">ファイルを検索するには、コンピュータのPeeringをアップデートしてください。</string>
+    <string name="search_no_results">結果がありません</string>
+    <string name="search_running">実行中</string>
+    <string name="search_desktop">デスクトップ%1$d</string>
+    <string name="search_mac_spotlight">MacのSpotlight</string>
+    <string name="search_start">開始</string>
+    <string name="search_lock">コンピュータをロック</string>
+    <string name="search_opening">%1$sを開いています</string>
+    <string name="search_close">閉じる</string>
+    <string name="search_clear_query">消去</string>
+    <string name="search_action_copy">コピー</string>
+    <string name="search_action_paste">ペースト</string>
+    <string name="search_action_cut">カット</string>
+    <string name="search_action_undo">取り消す</string>
+    <string name="search_action_redo">やり直す</string>
+    <string name="search_action_select_all">すべて選択</string>
+    <string name="search_action_save">保存</string>
+    <string name="search_action_find">検索</string>
+    <string name="search_action_new_tab">新規タブ</string>
+    <string name="search_action_reopen_tab">タブを再度開く</string>
+    <string name="search_action_close">閉じる</string>
+    <string name="search_action_new_window">新規ウインドウ</string>
+    <string name="search_action_reload">再読み込み</string>
+    <string name="search_action_quit">終了</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">スクリーンショット</string>
+    <string name="picture_reset_zoom">ズームをリセット</string>
+    <string name="window_bar_back">デスクトップに戻る</string>
+    <string name="window_bar_close">ウインドウを閉じる</string>
+</resources>

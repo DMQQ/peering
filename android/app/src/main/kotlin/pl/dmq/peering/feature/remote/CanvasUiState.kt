@@ -13,6 +13,8 @@ data class TapRing(val serial: Int, val at: ViewPoint)
 data class CanvasUiState(
     /** The scale the picture is drawn at about the canvas centre, and how far that centre is moved. */
     val zoom: Double = 1.0,
+    /** The zoom a person made, without the inset a fitted picture may be drawn at. */
+    val magnification: Double = 1.0,
     val panX: Double = 0.0,
     val panY: Double = 0.0,
     /** The fitted picture at zoom 1, or null while its shape is unknown. */
@@ -28,6 +30,8 @@ data class CanvasUiState(
     val holding: Boolean = false,
     /** The drag is one the person should be told about: locked, or a finger held on the picture. */
     val dragging: Boolean = false,
+    /** A finger held on the picture is dragging. */
+    val holdDragging: Boolean = false,
     /** Grows with each click made away from the picture, which the ring at the pointer flashes for. */
     val clicks: Int = 0,
     val buttonsHeld: Boolean = false,

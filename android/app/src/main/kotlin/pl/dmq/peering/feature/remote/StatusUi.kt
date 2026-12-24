@@ -43,4 +43,5 @@ class StatusActions(
     val onToggleSound: () -> Unit,
     val onScreenScale: (Int) -> Unit,
     val onHoldingScreenScale: (Boolean) -> Unit,
+    val onSearch: () -> Unit,
 )

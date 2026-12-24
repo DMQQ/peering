@@ -44,6 +44,8 @@ fun AgentsRoute(
     clock: Clock,
     attachments: AttachmentSender?,
     modifier: Modifier = Modifier,
+    openSelected: Boolean = false,
+    onOpenedSelected: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val folders = remember(port) { FolderPicker(port::browse, scope) }
@@ -78,6 +80,14 @@ fun AgentsRoute(
     }
 
     LaunchedEffect(port) { if (port.routinesOffered) port.listRoutines() }
+    LaunchedEffect(openSelected) {
+        if (!openSelected) return@LaunchedEffect
+        showingChat = true
+        reviewing = false
+        routining = false
+        reviewedFile = null
+        onOpenedSelected?.invoke()
+    }
 
     LaunchedEffect(folders) {
         port.browseEvents.collect {

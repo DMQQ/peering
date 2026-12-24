@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_field">Buscar no seu computador</string>
+    <string name="search_recent">Recentes</string>
+    <string name="search_apps">Apps</string>
+    <string name="search_windows">Janelas e mesas</string>
+    <string name="search_actions">Ações</string>
+    <string name="search_files">Arquivos</string>
+    <string name="search_update_host">Atualize o Peering no computador para buscar arquivos.</string>
+    <string name="search_no_results">Nenhum resultado</string>
+    <string name="search_running">Em execução</string>
+    <string name="search_desktop">Mesa %1$d</string>
+    <string name="search_mac_spotlight">Spotlight do Mac</string>
+    <string name="search_start">Iniciar</string>
+    <string name="search_lock">Bloquear computador</string>
+    <string name="search_opening">Abrindo %1$s</string>
+    <string name="search_close">Fechar</string>
+    <string name="search_clear_query">Limpar</string>
+    <string name="search_action_copy">Copiar</string>
+    <string name="search_action_paste">Colar</string>
+    <string name="search_action_cut">Recortar</string>
+    <string name="search_action_undo">Desfazer</string>
+    <string name="search_action_redo">Refazer</string>
+    <string name="search_action_select_all">Selecionar tudo</string>
+    <string name="search_action_save">Salvar</string>
+    <string name="search_action_find">Buscar</string>
+    <string name="search_action_new_tab">Nova aba</string>
+    <string name="search_action_reopen_tab">Reabrir aba</string>
+    <string name="search_action_close">Fechar</string>
+    <string name="search_action_new_window">Nova janela</string>
+    <string name="search_action_reload">Recarregar</string>
+    <string name="search_action_quit">Sair</string>
+    <string name="search_action_spotlight">Spotlight</string>
+    <string name="search_action_mission_control">Mission Control</string>
+    <string name="search_action_screenshot">Captura de tela</string>
+    <string name="picture_reset_zoom">Redefinir zoom</string>
+    <string name="window_bar_back">Voltar à mesa</string>
+    <string name="window_bar_close">Fechar janela</string>
+</resources>
