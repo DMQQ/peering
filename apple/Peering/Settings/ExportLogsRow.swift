@@ -8,6 +8,7 @@ struct ExportLogsRow: View {
     @State private var exported: URL?
     @State private var failed = false
     @State private var cleared = false
+    @State private var exporting = false
 
     var body: some View {
         Group {
@@ -25,7 +26,9 @@ struct ExportLogsRow: View {
     private var exportRow: some View {
         Button {
             let header = header()
+            exporting = true
             Task {
+                defer { exporting = false }
                 do {
                     exported = try await DiagnosticLogArchiver.shared.exportFile(header: header)
                     failed = false
@@ -36,14 +39,18 @@ struct ExportLogsRow: View {
             }
         } label: {
             Controls.row(String(localized: "Export logs"), systemImage: "square.and.arrow.up") {
-                Text(failed ? String(localized: "Could not write the file") : "")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(Color.secondary)
+                if exporting {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text(failed ? String(localized: "Could not write the file") : "")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.secondary)
+                }
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(RailButtonStyle(scale: 0.99))
+        .buttonStyle(SettingsRowStyle())
         .foregroundStyle(ColorPalette.ink)
+        .disabled(exporting)
     }
 
     private var clearRow: some View {
@@ -61,9 +68,8 @@ struct ExportLogsRow: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Color.secondary)
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(RailButtonStyle(scale: 0.99))
+        .buttonStyle(SettingsRowStyle())
         .foregroundStyle(ColorPalette.ink)
     }
 }

@@ -36,7 +36,7 @@ extension SettingsTab {
                             .foregroundStyle(model.storeManager.planOverride == nil ? .secondary : .primary)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .tint(.white.opacity(0.72))
@@ -135,11 +135,10 @@ extension SettingsTab {
             Controls.row(title, systemImage: systemImage) {
                 Image(systemName: "arrow.up.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(RailButtonStyle(scale: 0.99))
+        .buttonStyle(SettingsRowStyle())
         .foregroundStyle(ColorPalette.ink)
     }
 
@@ -148,11 +147,10 @@ extension SettingsTab {
             Controls.row(title, systemImage: systemImage) {
                 Image(systemName: trailing)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(RailButtonStyle(scale: 0.99))
+        .buttonStyle(SettingsRowStyle())
         .foregroundStyle(ColorPalette.ink)
     }
 

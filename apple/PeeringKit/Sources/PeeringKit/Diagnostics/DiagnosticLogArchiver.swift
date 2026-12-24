@@ -79,9 +79,10 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
     /// Drains, then returns `header` followed by the archive as a file ready to share. Off the caller's thread, for the reason on `queue`.
     public func exportFile(header: String) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
-            queue.async { [self] in
-                drainOnQueue()
-                continuation.resume(with: Result { try writeExport(header: header) })
+            // Someone is waiting: the queue's utility priority made this take far longer than the work.
+            queue.async(qos: .userInitiated, flags: .enforceQoS) { [self] in
+                let read = ContinuousClock().measure { drainOnQueue() }
+                continuation.resume(with: Result { try writeExport(header: "\(header)\nLog read took \(read)") })
             }
         }
     }
