@@ -11,7 +11,7 @@ nonisolated enum WidgetWallpaper {
         let safe = hostID.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(String.init).joined()
         guard !safe.isEmpty else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.suiteName)?
-            .appending(path: "Wallpapers", directoryHint: .isDirectory)
+            .appending(path: "Library/Caches/Wallpapers", directoryHint: .isDirectory)
             .appending(path: "\(safe).jpg")
     }
 

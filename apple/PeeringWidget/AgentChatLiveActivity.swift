@@ -31,7 +31,6 @@ struct AgentChatLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     ActivityIslandContent(
                         symbol: glyph(chat),
-                        hue: markColor(chat),
                         badge: AgentBrand(chatSymbol: chat.symbol).color,
                         tone: tone(chat),
                         name: chat.title,
@@ -52,10 +51,10 @@ struct AgentChatLiveActivity: Widget {
             } compactTrailing: {
                 if chat.state == .needsYou {
                     Text("\(context.state.waiting)")
-                        .font(.caption.monospacedDigit())
+                        .font(.caption.weight(.light).monospacedDigit())
                 } else if let number = chat.planStepNumber, chat.planTotal > 0 {
                     Text("\(number)/\(chat.planTotal)")
-                        .font(.caption.monospacedDigit())
+                        .font(.caption.weight(.light).monospacedDigit())
                 } else {
                     Image(systemName: mark(chat))
                         .foregroundStyle(markColor(chat))

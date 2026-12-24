@@ -12,14 +12,14 @@ struct SessionLiveActivity: Widget {
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
             ActivityCard(
                 symbol: "macbook",
-                marksSubject: false,
                 tone: tone(for: context.state.phase),
                 name: context.state.shownHostName,
                 status: statusText(for: context.state),
                 startedAt: context.state.startedAt,
                 action: action(for: context.state.phase),
+                // A lost card's one button is already the way back in.
+                opening: [.dropped, .paused].contains(context.state.phase) ? nil : ActivityCardAction(title: String(localized: "Open"), url: Self.restoreURL, isProminent: true),
                 work: context.state.work ?? [],
-                facts: facts(for: context.state),
                 hostID: context.state.shownHostID
             )
             .activityBackgroundTint(ActivityPaint.paper)
@@ -31,7 +31,6 @@ struct SessionLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     ActivityIslandContent(
                         symbol: "macbook",
-                        hue: tone(for: context.state.phase).tint,
                         tone: tone(for: context.state.phase),
                         name: context.state.shownHostName,
                         status: statusText(for: context.state),
@@ -65,7 +64,7 @@ struct SessionLiveActivity: Widget {
 private func elapsed(_ context: ActivityViewContext<SessionActivityAttributes>) -> some View {
     if let started = context.state.startedAt {
         Text(started, style: .timer)
-            .font(.system(.body, design: .rounded).weight(.bold).monospacedDigit())
+            .font(.system(.body).monospacedDigit())
             .foregroundStyle(tone(for: context.state.phase).tint)
             // A `.timer` draws at the leading edge whatever its frame, see ``ActivityCard``.
             .multilineTextAlignment(.trailing)
@@ -104,22 +103,6 @@ private func tone(for phase: SessionActivityAttributes.Phase) -> ActivityTone {
     case .active: return .live
     case .dropped: return .lost
     }
-}
-
-/// What the card has room for when the Mac has no work to list: how it is connected and when it started.
-private func facts(for state: SessionActivityAttributes.ContentState) -> [ActivityFact] {
-    var facts: [ActivityFact] = []
-    let path = switch state.path {
-    case .lan: "LAN"
-    case .relay: String(localized: "Relay")
-    case .direct: String(localized: "Direct")
-    case nil: String(localized: "Waiting")
-    }
-    facts.append(ActivityFact(id: "path", symbol: "point.3.connected.trianglepath.dotted", label: String(localized: "Connection"), value: .text(path)))
-    if let started = state.startedAt {
-        facts.append(ActivityFact(id: "since", symbol: "clock", label: String(localized: "Started"), value: .since(started)))
-    }
-    return facts
 }
 
 /// The way back in when the session was lost, otherwise the way out; a dropped card has no End.

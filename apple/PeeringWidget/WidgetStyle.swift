@@ -14,7 +14,7 @@ enum WidgetStyle {
     static let quiet = Color.white.opacity(0.3)
     static let hairline = Color.white.opacity(0.1)
 
-    static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
+    static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold, design: .serif) }
     /// Set a little tight, so a name reads as a title and not as body text.
     static func tracking(for size: CGFloat) -> CGFloat { -size * 0.025 }
     static let rowTitle: Font = .system(size: 14, weight: .semibold)

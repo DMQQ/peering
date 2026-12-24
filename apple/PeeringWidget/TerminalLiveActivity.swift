@@ -16,8 +16,7 @@ struct TerminalLiveActivity: Widget {
                 name: context.state.serverName,
                 status: statusText(for: context.state),
                 startedAt: context.state.startedAt,
-                action: ActivityCardAction(title: actionTitle(for: context.state), url: Self.endURL, isEnding: true),
-                facts: facts(for: context.state)
+                action: ActivityCardAction(title: actionTitle(for: context.state), url: Self.endURL, isEnding: true)
             )
             .activityBackgroundTint(ActivityPaint.paper)
             .activitySystemActionForegroundColor(ActivityPaint.ink)
@@ -26,7 +25,6 @@ struct TerminalLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     ActivityIslandContent(
                         symbol: "terminal",
-                        hue: tone(for: context.state.phase).tint,
                         tone: tone(for: context.state.phase),
                         name: context.state.serverName,
                         status: statusText(for: context.state),
@@ -53,7 +51,7 @@ struct TerminalLiveActivity: Widget {
 private func terminalElapsed(_ context: ActivityViewContext<TerminalActivityAttributes>) -> some View {
     if let started = context.state.startedAt {
         Text(started, style: .timer)
-            .font(.system(.body, design: .rounded).weight(.bold).monospacedDigit())
+            .font(.system(.body).monospacedDigit())
             .foregroundStyle(tone(for: context.state.phase).tint)
             // A `.timer` draws at the leading edge whatever its frame, see ``ActivityCard``.
             .multilineTextAlignment(.trailing)
@@ -75,15 +73,4 @@ private func statusText(for state: TerminalActivityAttributes.ContentState) -> S
 /// button says which one it is about to do.
 private func actionTitle(for state: TerminalActivityAttributes.ContentState) -> String {
     state.shellCount > 1 ? String(localized: "End all") : String(localized: "End")
-}
-
-/// What the card has room for: how many shells are open, and since when.
-private func facts(for state: TerminalActivityAttributes.ContentState) -> [ActivityFact] {
-    var facts = [
-        ActivityFact(id: "shells", symbol: "terminal", label: String(localized: "Shells"), value: .text("\(state.shellCount)")),
-    ]
-    if let started = state.startedAt {
-        facts.append(ActivityFact(id: "since", symbol: "clock", label: String(localized: "Started"), value: .since(started)))
-    }
-    return facts
 }
