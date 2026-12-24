@@ -12,6 +12,9 @@ data class SearchPlaces(val chats: List<SearchChat> = emptyList(), val terminals
 interface SessionSearchPort {
     val places: Flow<SearchPlaces>
 
+    /** Asks for the chats and terminals, which are otherwise asked for only by their own pages. */
+    fun refreshPlaces()
+
     /** The computer's last answer about files, or null when it takes no file search. */
     val fileSearch: Flow<FileSearch?>
 

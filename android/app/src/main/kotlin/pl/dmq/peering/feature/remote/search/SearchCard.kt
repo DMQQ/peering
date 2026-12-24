@@ -56,6 +56,7 @@ internal fun SearchCard(state: RemoteUiState, onPick: (SearchEntry) -> Unit, onC
     var query by remember { mutableStateOf("") }
     val places by remember(port) { port?.places ?: flowOf(SearchPlaces()) }.collectAsState(SearchPlaces())
     val search by remember(port) { port?.fileSearch ?: flowOf(null) }.collectAsState(null)
+    LaunchedEffect(port) { port?.refreshPlaces() }
     // Typing is faster than the computer's index, so the ask waits for a pause.
     LaunchedEffect(query) {
         delay(FILE_SEARCH_PAUSE_MS)

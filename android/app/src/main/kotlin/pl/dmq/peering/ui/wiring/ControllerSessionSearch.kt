@@ -22,6 +22,11 @@ internal class ControllerSessionSearch(private val active: ActiveSession) : Sess
         ::SearchPlaces,
     )
 
+    override fun refreshPlaces() {
+        controller.agentChat?.list()
+        controller.terminals?.attach()
+    }
+
     override val fileSearch: Flow<FileSearch?> = controller.files?.state?.map { it.search } ?: flowOf(null)
 
     override val canSearchFiles: Boolean
