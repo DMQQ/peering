@@ -48,3 +48,6 @@ val StageCardShape = RoundedCornerShape(22.dp)
 
 /** The "Stream paused" card. */
 val PausedCardShape = RoundedCornerShape(32.dp)
+
+/** A step's box on the Add a Mac page. */
+val StepBoxShape = RoundedCornerShape(24.dp)

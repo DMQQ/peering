@@ -1,31 +1,21 @@
 package pl.dmq.peering.feature.connect
 
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TextButton
-import androidx.compose.animation.AnimatedVisibility
-import pl.dmq.peering.ui.kit.Motion
+import android.animation.ValueAnimator
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,31 +26,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import pl.dmq.peering.R
-import pl.dmq.peering.feature.pairing.Failure
 import pl.dmq.peering.feature.pairing.PairingActions
 import pl.dmq.peering.feature.pairing.PairingCodeScreen
-import pl.dmq.peering.ui.kit.GuideStepRow
-import pl.dmq.peering.ui.kit.GuideStepState
-import pl.dmq.peering.ui.kit.PeeringSpinner
+import pl.dmq.peering.feature.pairing.PairingLayout
 import pl.dmq.peering.ui.kit.StepDetail
-import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.tappable
-import pl.dmq.peering.ui.kit.rowSurface
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.peeringBackdrop
 
+/** A pairing running inside the column: what it shows and what it can be asked. [waitsForPicture] is the beat after the computer approves. */
+data class InlinePairing(
+    val screen: PairingCodeScreen,
+    val actions: PairingActions,
+    val hostName: String?,
+    val waitsForPicture: Boolean = false,
+)
+
 /**
  * Everything between the tour and a first picture as one column that ticks down its own list: install, open, choose a
- * computer, enter the code, approve. Once a computer is chosen the code and the approval happen in the same column.
+ * computer, enter the code, approve. With [adding] it is the same column for one more computer, opened from "+".
  */
 @Composable
 fun FirstConnectionScreen(
@@ -68,199 +59,96 @@ fun FirstConnectionScreen(
     actions: ConnectActions,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
-    pairing: PairingCodeScreen? = null,
-    pairingActions: PairingActions? = null,
-    hostName: String? = null,
+    pairing: InlinePairing? = null,
+    adding: Boolean = false,
 ) {
-    val found = state.listing.nearby
-    val inPairing = pairing != null && pairingActions != null
-    val ticked = rememberFirstConnectionTicks(found)
+    val ticked = rememberTicks(found = state.listing.nearby.isNotEmpty())
     var entryOpen by rememberSaveable { mutableStateOf(false) }
     var addressOpen by rememberSaveable { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().peeringBackdrop().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 48.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
-        ) {
-            FirstConnectionHeader(pairing)
-            if (pairing is PairingCodeScreen.Failed && pairingActions != null) {
-                Failure(pairing, pairingActions)
-            } else {
-                FirstConnectionSteps(
-                    found, ticked, inPairing, pairing, pairingActions, hostName, actions,
-                    onEnterId = { entryOpen = true },
-                    onEnterAddress = { addressOpen = true },
-                )
-            }
-        }
-        FirstConnectionFooter(pairing, pairingActions, onSkip)
+    var arrived by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(ARRIVAL_DELAY_MS)
+        arrived = true
+    }
+    PairingLayout(
+        header = { Header(pairing, adding, Modifier.appearing(arrived, 0)) },
+        footer = { if (!adding) Footer(pairing, onSkip) },
+        modifier = modifier.fillMaxSize().peeringBackdrop().windowInsetsPadding(WindowInsets.statusBars).imePadding(),
+        spacing = if (adding) 22.dp else 28.dp,
+        topPadding = if (adding) 4.dp else 48.dp,
+    ) {
+        FirstConnectionColumn(
+            state, actions, pairing, ticked, adding, arrived,
+            onEnterId = { entryOpen = true },
+            onEnterAddress = { addressOpen = true },
+        )
     }
     ConnectEntrySheets(state, actions, entryOpen, addressOpen, { entryOpen = it }, { addressOpen = it })
 }
 
+/** A found computer proves the first two steps, ticked one after the other: all at once they read as steps never asked. */
 @Composable
-private fun rememberFirstConnectionTicks(found: List<HostRow>): Int {
+private fun rememberTicks(found: Boolean): Int {
     var ticked by remember { mutableIntStateOf(0) }
-    LaunchedEffect(found.isEmpty()) {
-        if (found.isEmpty()) {
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(found) {
+        if (!found) {
             ticked = 0
-        } else {
-            delay(700)
-            ticked = 1
-            delay(450)
-            ticked = 2
+            return@LaunchedEffect
+        }
+        val moves = ValueAnimator.areAnimatorsEnabled()
+        for ((count, wait) in listOf(1 to 700L, 2 to 450L)) {
+            delay(if (moves) wait else 0L)
+            ticked = count
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
     return ticked
 }
 
 @Composable
-private fun FirstConnectionHeader(pairing: PairingCodeScreen?) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(if (pairing == PairingCodeScreen.Done) R.string.pairing_code_done_title else R.string.first_title), style = PeeringText.display(size = 32f, tracking = -1f, lineHeight = 36f), color = PeeringColors.ink)
-        StepDetail(stringResource(R.string.first_subtitle))
+private fun Header(pairing: InlinePairing?, adding: Boolean, modifier: Modifier) {
+    val done = pairing?.screen == PairingCodeScreen.Done
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val title = when {
+            adding -> stringResource(R.string.add_mac_title)
+            done -> stringResource(R.string.first_paired_with, pairing?.hostName ?: stringResource(R.string.first_your_mac))
+            else -> stringResource(R.string.first_mac_title)
+        }
+        Text(title, style = PeeringText.display(size = 32f, tracking = -1f, lineHeight = 36f), color = PeeringColors.ink)
+        StepDetail(
+            stringResource(
+                when {
+                    !done -> R.string.first_mac_subtitle
+                    pairing?.waitsForPicture == true -> R.string.first_waiting_picture
+                    else -> R.string.first_opening
+                },
+            ),
+        )
     }
 }
 
 @Composable
-private fun FirstConnectionSteps(
-    found: List<HostRow>,
-    ticked: Int,
-    inPairing: Boolean,
-    pairing: PairingCodeScreen?,
-    pairingActions: PairingActions?,
-    hostName: String?,
-    actions: ConnectActions,
-    onEnterId: () -> Unit,
-    onEnterAddress: () -> Unit,
-) {
-    Column {
-        val installed = if (inPairing) 2 else ticked
-        GuideStepRow(1, if (installed >= 1) GuideStepState.Done else GuideStepState.Current, stringResource(R.string.first_step_install), Modifier) {
-            if (installed < 1) InstallLink()
-        }
-        GuideStepRow(2, if (installed >= 2) GuideStepState.Done else GuideStepState.Current, stringResource(R.string.first_step_open), Modifier) {
-            if (installed < 2) StepDetail(stringResource(R.string.first_step_open_detail))
-        }
-        if (pairing != null && pairingActions != null) {
-            PairingSteps(pairing, pairingActions, hostName)
-        } else {
-            val steps = firstConnectionSteps(null, listReady = ticked >= 2)
-            GuideStepRow(3, steps.choose, stringResource(R.string.first_step_choose), Modifier) {
-                ChooseContent(found, ticked >= 2, actions, onEnterId = onEnterId, onEnterAddress = onEnterAddress)
-            }
-            GuideStepRow(4, steps.code, stringResource(R.string.pairing_step_code), Modifier)
-            GuideStepRow(5, steps.approve, stringResource(R.string.pairing_step_approve), Modifier, isLast = true)
-        }
+private fun ColumnScope.Footer(pairing: InlinePairing?, onSkip: () -> Unit) {
+    if (pairing?.screen == PairingCodeScreen.Done) return
+    val running = pairing != null && pairing.screen !is PairingCodeScreen.Failed
+    TextButton(
+        onClick = if (running) pairing.actions.onCancel else onSkip,
+        modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 44.dp).padding(bottom = 8.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = PeeringColors.muted),
+    ) { Text(stringResource(if (running) R.string.pairing_code_cancel else R.string.first_later)) }
+}
+
+/** Each piece rises into place a beat after the one above it. */
+@Composable
+internal fun Modifier.appearing(arrived: Boolean, index: Int): Modifier {
+    val moves = ValueAnimator.areAnimatorsEnabled()
+    val shown by animateFloatAsState(if (arrived) 1f else 0f, tween(if (moves) ARRIVAL_MS else 0, delayMillis = if (moves) index * 60 else 0), label = "appearing")
+    return graphicsLayer {
+        alpha = shown
+        translationY = (1f - shown) * 16.dp.toPx()
     }
 }
 
-@Composable
-private fun ColumnScope.FirstConnectionFooter(pairing: PairingCodeScreen?, pairingActions: PairingActions?, onSkip: () -> Unit) {
-    val footer = when {
-        pairing == null -> R.string.first_later to onSkip
-        pairingActions != null && pairing !is PairingCodeScreen.Failed && pairing != PairingCodeScreen.Done ->
-            R.string.pairing_code_cancel to pairingActions.onCancel
-        else -> null
-    }
-    if (footer != null) {
-        TextButton(
-            onClick = footer.second,
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = PeeringColors.muted),
-        ) { Text(stringResource(footer.first)) }
-    }
-}
-
-@Composable
-private fun ChooseContent(found: List<HostRow>, ready: Boolean, actions: ConnectActions, onEnterId: () -> Unit, onEnterAddress: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (found.isEmpty() || !ready) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PeeringSpinner(color = PeeringColors.ink)
-                Spacer(Modifier.width(10.dp))
-                StepDetail(stringResource(R.string.first_looking))
-            }
-        }
-        AnimatedVisibility(found.isNotEmpty() && ready, enter = Motion.enter, exit = Motion.leave) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                found.forEach { host -> NearbyChoice(host) { actions.onPair(host.id) } }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val scan = actions.onScan
-            if (scan != null) {
-                Alternative(stringResource(R.string.first_scan_qr), AppIcons.qrScanner, scan, Modifier.weight(1f))
-            } else {
-                Alternative(stringResource(R.string.first_enter_id), AppIcons.number, onEnterId, Modifier.weight(1f))
-            }
-            Alternative(stringResource(R.string.first_enter_address), AppIcons.keyboard, onEnterAddress, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun NearbyChoice(host: HostRow, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).rowSurface().tappable(onClick).padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(AppIcons.computer, null, tint = PeeringColors.ink, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(host.name ?: stringResource(R.string.connect_unnamed_host), style = PeeringText.subheadlineSemibold.copy(fontWeight = FontWeight.SemiBold), color = PeeringColors.ink)
-            Text(stringResource(R.string.first_tap_to_connect), style = PeeringText.caption, color = PeeringColors.muted)
-        }
-        Icon(AppIcons.chevronRight, null, tint = PeeringColors.muted, modifier = Modifier.size(14.dp))
-    }
-}
-
-@Composable
-private fun Alternative(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier) {
-    Row(
-        modifier.heightIn(min = 44.dp).rowSurface().tappable(onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = PeeringColors.ink, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(title, style = PeeringText.footnote.copy(fontWeight = FontWeight.Medium), color = PeeringColors.ink)
-    }
-}
-
-@Composable
-private fun InstallLink() {
-    val uri = LocalUriHandler.current
-    val clipboard = LocalClipboardManager.current
-    val address = stringResource(R.string.tour_download_address)
-    var copied by remember { mutableStateOf(false) }
-    LaunchedEffect(copied) {
-        if (copied) {
-            delay(2_000)
-            copied = false
-        }
-    }
-    Row(Modifier.fillMaxWidth().rowSurface(), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier.weight(1f).heightIn(min = 48.dp).tappable({ uri.openUri("https://getpeering.app/download") }).padding(start = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(address, style = PeeringText.subheadlineSemibold, color = PeeringColors.ink, modifier = Modifier.weight(1f), maxLines = 1)
-            Icon(AppIcons.openExternal, null, tint = PeeringColors.muted, modifier = Modifier.padding(horizontal = 8.dp).size(16.dp))
-        }
-        Box(
-            Modifier.size(48.dp).tappable({
-                clipboard.setText(AnnotatedString(address))
-                copied = true
-            }),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                if (copied) AppIcons.check else AppIcons.copy,
-                stringResource(if (copied) R.string.tour_download_copied else R.string.tour_download_copy),
-                tint = if (copied) PeeringColors.ink else PeeringColors.muted,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
+private const val ARRIVAL_DELAY_MS = 60L
+private const val ARRIVAL_MS = 400

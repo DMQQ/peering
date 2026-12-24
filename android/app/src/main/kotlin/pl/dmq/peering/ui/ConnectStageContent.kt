@@ -3,9 +3,13 @@ package pl.dmq.peering.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
-import pl.dmq.peering.feature.remote.LocalDockNudge
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
+import pl.dmq.peering.R
+import pl.dmq.peering.feature.connect.AddingMac
 import pl.dmq.peering.feature.connect.ConnectPresenter
 import pl.dmq.peering.feature.connect.ConnectRoute
 import pl.dmq.peering.feature.connect.ConnectUiState
@@ -14,14 +18,15 @@ import pl.dmq.peering.feature.connect.rememberConnectActions
 import pl.dmq.peering.feature.onboarding.OnboardingRoute
 import pl.dmq.peering.feature.pairing.PairingCodePresenter
 import pl.dmq.peering.feature.pairing.PairingCodeRoute
+import pl.dmq.peering.feature.remote.LocalDockNudge
 import pl.dmq.peering.feature.scan.CameraQrSource
 import pl.dmq.peering.feature.scan.QrScannerRoute
 import pl.dmq.peering.feature.scan.ScanOutcome
 import pl.dmq.peering.feature.scan.hostIdScanOutcome
 import pl.dmq.peering.session.connection.FailureReason
+import pl.dmq.peering.session.controller.PictureState
 import pl.dmq.peering.session.controller.SessionFailure
 import pl.dmq.peering.session.controller.SessionPhase
-import androidx.compose.ui.unit.dp
 import pl.dmq.peering.ui.kit.ReadableWidth
 import pl.dmq.peering.ui.nav.SessionScreens
 import pl.dmq.peering.ui.wiring.ActiveSession
@@ -45,6 +50,8 @@ internal fun ConnectStageContent(
         ConnectStage.Scanner -> QrScannerRoute(
             onCode = { text -> scanned(flow.scanning, text, wiring.qrSource, presenting) },
             onClose = { flow.scanning = null },
+            title = stringResource(R.string.scan_mac_title),
+            notACode = stringResource(if (flow.scanning == ScanPurpose.ConfirmCode) R.string.scan_not_pairing_mac else R.string.scan_not_mac),
         )
         ConnectStage.Onboarding -> ReadableWidth {
             OnboardingRoute(
@@ -77,6 +84,10 @@ internal fun ConnectStageContent(
                 onPairingFinished = { finishPairing(wiring, flow, presenting, session) },
                 onScanCodeRequested = { flow.scanning = ScanPurpose.ConfirmCode },
                 hostName = flow.pairingHostName,
+                awaitPicture = {
+                    session?.controller?.state?.first { it.picture == PictureState.Live || it.picture == PictureState.Fallback }
+                },
+                adding = if (flow.addingMac) AddingMac { flow.addingMac = false } else null,
             )
         }
         ConnectStage.Hosts -> ReadableWidth(max = 640.dp) {
@@ -125,6 +136,7 @@ private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: Acti
 private fun finishPairing(wiring: FeatureWiring, flow: ConnectFlow, finished: PairingCodePresenter?, active: ActiveSession?) {
     if (finished?.state?.value?.keepsConnection == true) {
         flow.showingSession = true
+        flow.addingMac = false
     } else if (active === flow.pairingSession) {
         wiring.holder.end()
     }

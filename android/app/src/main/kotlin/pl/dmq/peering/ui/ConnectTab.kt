@@ -27,6 +27,7 @@ import pl.dmq.peering.feature.connect.ConnectPresenter
 import pl.dmq.peering.feature.connect.MacCard
 import pl.dmq.peering.feature.connect.MacPresence
 import pl.dmq.peering.feature.connect.SHORTCUTS_HEIGHT
+import pl.dmq.peering.feature.pairing.LocalRemoteAccess
 import pl.dmq.peering.feature.stage.CardLift
 import pl.dmq.peering.feature.stage.LocalCardLift
 import pl.dmq.peering.feature.stage.MacGrowFromCard
@@ -72,7 +73,8 @@ internal fun ConnectTab(wiring: FeatureWiring) {
         setPlan = { wiring.planOverride.hasPlan = it },
     )
     val distances = rememberMotionDistances()
-    CompositionLocalProvider(LocalCardLift provides flow.lift) {
+    val devicePrefs by wiring.devicePrefs.prefs.collectAsState()
+    CompositionLocalProvider(LocalCardLift provides flow.lift, LocalRemoteAccess provides devicePrefs.allowsRelay) {
         AnimatedContent(
             targetState = stage,
             modifier = Modifier.fillMaxSize(),

@@ -28,10 +28,10 @@ import pl.dmq.peering.ui.theme.PeeringColors
 /** A top app bar with a close button over the picture, and the line under the frame that says what to do, or what went wrong. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ScanOverlay(notice: ScanOutcome?, onClose: () -> Unit, showHint: Boolean, modifier: Modifier = Modifier) {
+internal fun ScanOverlay(title: String, notACode: String, notice: ScanOutcome?, onClose: () -> Unit, showHint: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
-            title = { Text(stringResource(R.string.scan_title), style = MaterialTheme.typography.titleLarge) },
+            title = { Text(title, style = MaterialTheme.typography.titleLarge) },
             navigationIcon = {
                 IconButton(onClick = onClose) { Icon(AppIcons.close, contentDescription = stringResource(R.string.connect_cancel)) }
             },
@@ -43,12 +43,12 @@ internal fun ScanOverlay(notice: ScanOutcome?, onClose: () -> Unit, showHint: Bo
         )
         if (showHint) {
             val (text, color) = when (notice) {
-                ScanOutcome.NotAPairingCode -> R.string.scan_not_pairing_code to PeeringColors.danger
-                ScanOutcome.WrongCode -> R.string.scan_code_mismatch to PeeringColors.danger
-                ScanOutcome.Used, null -> R.string.scan_hint to PeeringColors.ink
+                ScanOutcome.NotAPairingCode -> notACode to PeeringColors.danger
+                ScanOutcome.WrongCode -> stringResource(R.string.scan_code_mismatch) to PeeringColors.danger
+                ScanOutcome.Used, null -> stringResource(R.string.scan_hint) to PeeringColors.ink
             }
             Text(
-                text = stringResource(text),
+                text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = color,
                 modifier = Modifier

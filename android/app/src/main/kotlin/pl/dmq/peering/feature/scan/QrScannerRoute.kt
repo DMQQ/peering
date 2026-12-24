@@ -38,6 +38,8 @@ fun QrScannerRoute(
     onCode: (String) -> ScanOutcome,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.scan_title),
+    notACode: String = stringResource(R.string.scan_not_pairing_code),
 ) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(context.hasCameraPermission()) }
@@ -91,7 +93,7 @@ fun QrScannerRoute(
                 action = ScanAction(stringResource(R.string.scan_open_settings)) { context.openAppSettings() },
             )
         }
-        ScanOverlay(notice = notice, onClose = onClose, showHint = permission == CameraPermissionState.Granted)
+        ScanOverlay(title, notACode, notice = notice, onClose = onClose, showHint = permission == CameraPermissionState.Granted)
     }
 }
 
