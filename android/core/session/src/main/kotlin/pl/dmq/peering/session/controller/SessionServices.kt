@@ -39,7 +39,7 @@ internal class SessionServices(private val ports: SessionPorts, private val curr
             )
         }
         if (agentChat == null) {
-            agentChat = AgentChat { request ->
+            agentChat = AgentChat(ports.agentDecisionsOnly) { request ->
                 currentLink()?.enqueue(Frame(MessageKind.AgentRequest, request.toJson().toByteArray(Charsets.UTF_8)))
             }
         }

@@ -20,6 +20,7 @@ import pl.dmq.peering.wire.AgentResumableSession
  * folder picker reads while it is open.
  */
 class AgentChat(
+    private val decisionsOnly: () -> Boolean = { false },
     private val send: (AgentRequest) -> Unit,
 ) {
     private val mutableState = MutableStateFlow(AgentChatState())
@@ -80,6 +81,12 @@ class AgentChat(
             return
         }
         commit(AgentChatReducer.onEvent(mutableState.value, event))
+        // The computer keeps no alert preference for a phone it has not met, so each listing is followed by it.
+        if (event is AgentEvent.Snapshot) sendAlertPreference()
+    }
+
+    fun sendAlertPreference() {
+        send(AgentRequest.SetAlertPreference(decisionsOnly()))
     }
 
     fun list() {

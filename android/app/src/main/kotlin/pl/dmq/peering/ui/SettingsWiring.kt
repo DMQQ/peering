@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import pl.dmq.peering.feature.settings.PrivacyMode
+import pl.dmq.peering.wire.SetPrivacyMode
 import pl.dmq.peering.feature.settings.MacHost
 import pl.dmq.peering.feature.settings.PlanOverrideChoice
 import pl.dmq.peering.session.controller.SessionPhase
@@ -41,5 +43,15 @@ internal fun rememberPlanOverride(wiring: FeatureWiring): PlanOverrideChoice {
     return PlanOverrideChoice(hasPlan) {
         wiring.planOverride.hasPlan = it
         hasPlan = it
+    }
+}
+
+@Composable
+internal fun rememberPrivacyMode(wiring: FeatureWiring): PrivacyMode? {
+    val active = wiring.holder.active.collectAsState().value ?: return null
+    if (active.controller.state.collectAsState().value.phase !is SessionPhase.Ready) return null
+    return PrivacyMode(active.privacyMode) {
+        active.privacyMode = it
+        active.controller.send(SetPrivacyMode(it))
     }
 }

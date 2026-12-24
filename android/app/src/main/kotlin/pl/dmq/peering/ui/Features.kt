@@ -161,6 +161,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
             streamChoices = streamChoices,
             soundWanted = soundWanted,
+            agentDecisionsOnly = { devicePrefs.prefs.value.notifiesDecisionsOnly },
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
         hostNames,

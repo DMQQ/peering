@@ -30,6 +30,8 @@ class SettingsActions(
     val onCopyDiagnostics: (SettingsUiState) -> Unit,
     /** The user turned notifications on: ask for the permission if it is missing. */
     val onNotificationsTurnedOn: () -> Unit,
+    /** The connected computer has to be told again. */
+    val onDecisionsOnlyChanged: () -> Unit,
     val protection: AppProtection,
 )
 
@@ -38,6 +40,7 @@ class SettingsActions(
 fun SettingsRoute(
     presenter: SettingsPresenter,
     macHost: MacHost,
+    privacy: PrivacyMode?,
     planOverride: PlanOverrideChoice?,
     actions: SettingsActions,
     modifier: Modifier = Modifier,
@@ -59,7 +62,7 @@ fun SettingsRoute(
                 when (section) {
                     SettingsSection.MacHost -> MacHostCard(macHost)
                     SettingsSection.Developer -> planOverride?.let { DeveloperCard(it) }
-                    else -> SectionCard(section, state, presenter, actions)
+                    else -> SectionCard(section, state, privacy, presenter, actions)
                 }
             }
         }
@@ -70,13 +73,22 @@ fun SettingsRoute(
 }
 
 @Composable
-private fun SectionCard(section: SettingsSection, state: SettingsUiState, presenter: SettingsPresenter, actions: SettingsActions) {
+private fun SectionCard(
+    section: SettingsSection,
+    state: SettingsUiState,
+    privacy: PrivacyMode?,
+    presenter: SettingsPresenter,
+    actions: SettingsActions,
+) {
     when (section) {
         SettingsSection.Device -> DeviceCard(state.prefs.deviceName, presenter::setDeviceName)
         SettingsSection.Controls -> SessionControlsCard(state.prefs, presenter)
-        SettingsSection.RemoteAccess -> RemoteAccessCard(state, presenter::setAllowsRelay, actions.onSeePlans)
+        SettingsSection.RemoteAccess -> RemoteAccessCard(state, privacy, presenter::setAllowsRelay, actions.onSeePlans)
         SettingsSection.Security -> SecurityCard(actions.protection)
-        SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn)
+        SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn) {
+            presenter.setNotifiesDecisionsOnly(it)
+            actions.onDecisionsOnlyChanged()
+        }
         SettingsSection.Trusted -> TrustedHostsCard(state.trustedHosts, presenter::requestForget)
         SettingsSection.Identity -> IdentityCard(state.deviceId, state.trustedHosts.size)
         SettingsSection.More -> MoreCard(actions, state)

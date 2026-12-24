@@ -50,4 +50,5 @@ class SessionPorts(
     val wallpaperReceived: (hostId: String, jpeg: ByteArray) -> Unit = { _, _ -> },
     val streamChoices: PhoneStreamChoices = PhoneStreamChoices.unstored(),
     val soundWanted: () -> Boolean = { true },
+    val agentDecisionsOnly: () -> Boolean = { false },
 )

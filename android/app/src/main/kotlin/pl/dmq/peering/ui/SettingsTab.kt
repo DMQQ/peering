@@ -88,6 +88,7 @@ private fun rememberSettingsActions(
             val text = diagnosticsText(version, Build.VERSION.RELEASE, Build.MODEL, state.deviceId, state.trustedHosts.size, state.prefs.allowsRelay, state.relayUnlimited)
             clipboard.setText(AnnotatedString(text))
         },
+        onDecisionsOnlyChanged = { wiring.holder.active.value?.controller?.agentChat?.sendAlertPreference() },
         protection = rememberAppProtection(),
     )
 }
@@ -105,6 +106,7 @@ private fun SettingsPageContent(
         SettingsPage.Root -> SettingsRoute(
             presenter = presenter,
             macHost = rememberMacHost(wiring),
+            privacy = rememberPrivacyMode(wiring),
             planOverride = if (context.isDebuggable) rememberPlanOverride(wiring) else null,
             actions = actions,
         )

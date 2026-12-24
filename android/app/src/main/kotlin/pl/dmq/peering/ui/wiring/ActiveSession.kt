@@ -24,6 +24,9 @@ internal class ActiveSession(
     /** Set once the connecting stage has played for this session, so reopening its screen does not cover a running picture again. */
     var coverFinished by mutableStateOf(false)
 
+    /** Whether the computer's displays are dimmed; the computer undoes it on disconnect, as this object does. */
+    var privacyMode by mutableStateOf(false)
+
     fun close() {
         controller.disconnect()
         networkWatch?.cancel()

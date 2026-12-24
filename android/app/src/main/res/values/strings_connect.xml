@@ -179,4 +179,11 @@
     <string name="pair_sheet_busy">Disconnect from your current Mac first, then pair this one.</string>
     <string name="add_mac_cancel">Cancel</string>
     <string name="failure_pairings_title">Your paired Macs could not be read</string>
+    <string name="settings_pointer_speed">Pointer speed</string>
+    <string name="settings_suggested_actions">Suggested actions</string>
+    <string name="settings_show_ping">Show ping</string>
+    <string name="settings_video_stats">Show video stats</string>
+    <string name="settings_privacy_mode">Privacy mode</string>
+    <string name="settings_decisions_only">Notify me only for decisions</string>
+    <string name="settings_remote_footer_connected">Relay connects across networks. Privacy mode dims the Mac\'s displays without stopping the stream.</string>
 </resources>

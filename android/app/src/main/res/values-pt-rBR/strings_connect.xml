@@ -179,4 +179,11 @@
     <string name="pair_sheet_busy">Desconecte-se primeiro do seu Mac atual e depois emparelhe este.</string>
     <string name="add_mac_cancel">Cancelar</string>
     <string name="failure_pairings_title">Não foi possível ler seus Macs pareados</string>
+    <string name="settings_pointer_speed">Velocidade do ponteiro</string>
+    <string name="settings_suggested_actions">Ações sugeridas</string>
+    <string name="settings_show_ping">Mostrar ping</string>
+    <string name="settings_video_stats">Mostrar estatísticas de vídeo</string>
+    <string name="settings_privacy_mode">Modo Privacidade</string>
+    <string name="settings_decisions_only">Notificar só para decisões</string>
+    <string name="settings_remote_footer_connected">O relay conecta entre redes. O Modo Privacidade escurece as telas do Mac sem interromper a transmissão.</string>
 </resources>

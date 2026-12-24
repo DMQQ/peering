@@ -179,4 +179,11 @@
     <string name="pair_sheet_busy">먼저 현재 Mac과의 연결을 끊은 다음 이 Mac을 페어링하세요.</string>
     <string name="add_mac_cancel">취소</string>
     <string name="failure_pairings_title">페어링한 Mac을 읽을 수 없습니다</string>
+    <string name="settings_pointer_speed">포인터 속도</string>
+    <string name="settings_suggested_actions">추천 동작</string>
+    <string name="settings_show_ping">핑 표시</string>
+    <string name="settings_video_stats">비디오 통계 표시</string>
+    <string name="settings_privacy_mode">개인정보 보호 모드</string>
+    <string name="settings_decisions_only">결정이 필요할 때만 알림</string>
+    <string name="settings_remote_footer_connected">릴레이는 네트워크를 넘어 연결합니다. 개인정보 보호 모드는 스트림을 멈추지 않고 Mac의 디스플레이를 어둡게 합니다.</string>
 </resources>

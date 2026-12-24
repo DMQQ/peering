@@ -17,6 +17,19 @@ class AgentChatTest {
     private val sent = mutableListOf<AgentRequest>()
     private val chat = AgentChat { sent += it }
 
+    @Test
+    fun eachListingIsFollowedByWhatThisPhoneWantsToBeToldAbout() {
+        var onlyDecisions = true
+        val heard = mutableListOf<AgentRequest>()
+        val chat = AgentChat({ onlyDecisions }) { heard += it }
+
+        chat.onEvent(AgentEvent.Snapshot(emptyList()))
+        onlyDecisions = false
+        chat.sendAlertPreference()
+
+        assertEquals(listOf(AgentRequest.SetAlertPreference(true), AgentRequest.SetAlertPreference(false)), heard)
+    }
+
     private fun info(id: String, state: AgentSessionState = AgentSessionState.IDLE) = AgentSessionInfo(
         id = id,
         agentID = "claude",
@@ -39,7 +52,7 @@ class AgentChatTest {
         chat.list()
         chat.onEvent(AgentEvent.Snapshot(listOf(info("A"), info("B"))))
         assertEquals("A", chat.state.value.selectedSessionID)
-        assertEquals(listOf(AgentRequest.ListSessions, AgentRequest.History("A", since = 0)), sent)
+        assertEquals(listOf(AgentRequest.ListSessions, AgentRequest.History("A", since = 0), AgentRequest.SetAlertPreference(false)), sent)
     }
 
     @Test
@@ -148,6 +161,7 @@ class AgentChatTest {
             listOf(
                 AgentRequest.ListSessions,
                 AgentRequest.History("A", since = 0),
+                AgentRequest.SetAlertPreference(false),
                 AgentRequest.Start("claude", "/work"),
                 AgentRequest.History("B", since = 0),
                 AgentRequest.Prompt("B", "fix the build"),

@@ -76,6 +76,16 @@ class SettingsPresenter(
 
     fun setNotifies(notifies: Boolean) = change { it.copy(notifies = notifies) }
 
+    fun setPointerSpeed(speed: Double) = change { it.copy(pointerSpeed = speed) }
+
+    fun setSuggestsActions(suggests: Boolean) = change { it.copy(suggestsActions = suggests) }
+
+    fun setShowsPing(shows: Boolean) = change { it.copy(showsPing = shows) }
+
+    fun setShowsVideoStats(shows: Boolean) = change { it.copy(showsVideoStats = shows) }
+
+    fun setNotifiesDecisionsOnly(only: Boolean) = change { it.copy(notifiesDecisionsOnly = only) }
+
     private fun change(edit: (DevicePrefs) -> DevicePrefs) {
         message.value = if (devicePrefs.update(edit)) null else SettingsMessage.PreferenceSaveFailed
     }
