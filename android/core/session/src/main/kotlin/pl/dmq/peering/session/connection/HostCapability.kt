@@ -7,11 +7,13 @@ import pl.dmq.peering.wire.LockScreen
 import pl.dmq.peering.wire.OpenNewWindow
 import pl.dmq.peering.wire.PerformWindowAction
 import pl.dmq.peering.wire.QuitApplication
+import pl.dmq.peering.wire.RaiseApplication
 import pl.dmq.peering.wire.RefreshSpacePreviews
 import pl.dmq.peering.wire.RemoteCommand
 import pl.dmq.peering.wire.RemoveVirtualDisplay
 import pl.dmq.peering.wire.RenameVirtualDisplay
 import pl.dmq.peering.wire.ServerHello
+import pl.dmq.peering.wire.SetHostSettings
 import pl.dmq.peering.wire.SetPrivacyMode
 import pl.dmq.peering.wire.SwitchSpace
 import pl.dmq.peering.wire.SwitchToSpace
@@ -58,6 +60,8 @@ enum class HostCapability {
             is LockScreen, is SetPrivacyMode -> ScreenControls
             is SwitchSpace, is SwitchToSpace, is RefreshSpacePreviews, is LaunchApplication, is PerformWindowAction, is OpenNewWindow, is JoystickMove -> MacControls
             is QuitApplication -> QuitsApplications
+            is RaiseApplication -> RaisesApplications
+            is SetHostSettings -> AcceptsHostSettings
             is AddVirtualDisplay, is RemoveVirtualDisplay, is RenameVirtualDisplay -> ManagesVirtualDisplays
             else -> null
         }

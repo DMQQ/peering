@@ -50,6 +50,10 @@ private val caseCodecs: List<CaseCodec> = listOf(
     caseCodec<PerformWindowAction>("performWindowAction"),
     caseCodec<OpenNewWindow>("openNewWindow"),
     caseCodec<QuitApplication>("quitApplication"),
+    caseCodec<RaiseApplication>("raiseApplication"),
+    caseCodec<SetHostSettings>("setHostSettings"),
+    caseCodec<SetAudioEnabled>("setAudioEnabled"),
+    caseCodec<SetParityGroup>("setParityGroup"),
 )
 
 internal fun encodeRemoteCommand(command: RemoteCommand): String {

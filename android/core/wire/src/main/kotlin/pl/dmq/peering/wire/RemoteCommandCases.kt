@@ -146,3 +146,21 @@ data class OpenNewWindow(val bundleIdentifier: String) : RemoteCommand()
 /** Force-quits every copy of the app. Sent only to a host whose hello set [ServerHello.quitsApplications]: an older one cannot decode it. */
 @Serializable
 data class QuitApplication(val bundleIdentifier: String) : RemoteCommand()
+
+/** Brings an app, or one of its windows, forward and leaves what is cast alone. Sent only to a host that set [ServerHello.raisesApplications]. */
+@Serializable
+data class RaiseApplication(val bundleIdentifier: String, val windowID: Long? = null) : RemoteCommand() {
+    override val isCritical get() = true
+}
+
+/** Sent only to a host that set [ServerHello.acceptsHostSettings]: an older one cannot decode it. */
+@Serializable
+data class SetHostSettings(@SerialName("_0") val settings: HostSettings) : RemoteCommand()
+
+/** Off while the phone would drop the sound, so the computer stops sending it. */
+@Serializable
+data class SetAudioEnabled(@SerialName("_0") val enabled: Boolean) : RemoteCommand()
+
+/** For the separate datagram lane only, which a QUIC session does not have. */
+@Serializable
+data class SetParityGroup(@SerialName("_0") val group: Int) : RemoteCommand()

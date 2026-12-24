@@ -28,7 +28,7 @@ class FramingTest {
             assertEquals(kind, MessageKind.fromByte(byte))
             assertEquals(byte, kind.byte)
         }
-        assertNull(MessageKind.fromByte(0x2F))
+        assertNull(MessageKind.fromByte(0x30))
     }
 
     @Test

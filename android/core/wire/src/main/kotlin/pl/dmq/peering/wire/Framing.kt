@@ -49,7 +49,8 @@ enum class MessageKind(val byte: Int) {
     PathPing(0x2B),
     PathPong(0x2C),
     Wallpaper(0x2D),
-    FileOffer(0x2E);
+    FileOffer(0x2E),
+    HostSettings(0x2F);
 
     companion object {
         private val byByte: Map<Int, MessageKind> = entries.associateBy { it.byte }
