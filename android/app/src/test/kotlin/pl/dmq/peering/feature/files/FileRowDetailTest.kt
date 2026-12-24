@@ -49,4 +49,16 @@ class FileRowDetailTest {
         assertEquals(FileRowDetail("", "File"), FileRowDetail.of(entry(permissions = ""), null, words))
         assertEquals(FileRowDetail("", "Symbolic link"), FileRowDetail.of(entry(permissions = "", isSymlink = true), null, words))
     }
+
+    @Test
+    fun theLineForEveryoneSaysWhatTheFinderWould() {
+        val words = FileRowDetail.PlainWords("Alias", "Folder", "Empty")
+        fun line(entry: RemoteDirectoryEntry, date: String?) = FileRowDetail.plain(entry, date, words)
+
+        assertEquals(FileRowDetail("", "Alias"), line(entry(isSymlink = true), "Apr 8"))
+        assertEquals(FileRowDetail("", "Apr 8"), line(entry(isDirectory = true), "Apr 8"))
+        assertEquals(FileRowDetail("", "Folder"), line(entry(isDirectory = true), null))
+        assertEquals(FileRowDetail("", "Empty · Apr 8"), line(entry(size = 0), "Apr 8"))
+        assertEquals(FileRowDetail("", fileSizeLabel(704)), line(entry(size = 704), null))
+    }
 }

@@ -270,11 +270,7 @@
     <string name="files_loading">Chargement du dossier</string>
     <string name="files_retry">Réessayer</string>
     <string name="files_empty_title">Rien ici</string>
-    <string name="files_folder_empty">Ce dossier est vide.</string>
     <string name="files_truncated">Seuls les premiers éléments sont affichés. L\'ordinateur en contient davantage dans ce dossier.</string>
-    <string name="files_sort_name">Nom</string>
-    <string name="files_sort_size">Taille</string>
-    <string name="files_sort_modified">Modifié</string>
     <string name="files_show_hidden">Masqués</string>
     <string name="files_up_one_level">Remonter d\'un niveau</string>
     <string name="preview_close">Fermer</string>

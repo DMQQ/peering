@@ -1,7 +1,6 @@
 package pl.dmq.peering.feature.files
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -47,7 +46,6 @@ import pl.dmq.peering.R
 import pl.dmq.peering.feature.terminal.railPress
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.PeeringMenu
-import pl.dmq.peering.ui.kit.PeeringMenuDivider
 import pl.dmq.peering.ui.kit.PeeringMenuItem
 import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.kit.sessionSurface
@@ -63,14 +61,14 @@ private val COMPACT_BAR_HEIGHT = 42.dp
 private val NARROW_BAR = 400.dp
 
 /**
- * The one bottom row of the folder browser, as on the iPhone: where you are above it, then new, a search field with the
- * hidden-files switch inside it, and send. A picker that only saves files to the phone has the search alone. A long press on the switch opens the order, which the iPhone does not offer.
+ * The one bottom row of the folder browser, as on the iPhone: where a shell's browser is above it, then new, a search
+ * field with the hidden-files switch inside it, and send. A picker that only saves files to the phone has no new.
  */
 @Composable
-fun FilesBottomBar(
+internal fun FilesBottomBar(
     ui: FileListUi,
     presenter: FileListPresenter,
-    onUpload: () -> Unit,
+    uploads: UploadPickers,
     modifier: Modifier = Modifier,
     picksToSave: Boolean = false,
 ) {
@@ -78,13 +76,13 @@ fun FilesBottomBar(
         modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ui.path?.let { LocationLine(it) }
+        ui.path?.takeUnless { ui.isPlain }?.let { LocationLine(it) }
         BoxWithConstraints {
             val height = if (maxWidth < NARROW_BAR) COMPACT_BAR_HEIGHT else BAR_HEIGHT
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!picksToSave) NewButton(ui.canChange, presenter, height)
                 SearchCapsule(ui, presenter, height, Modifier.weight(1f))
-                if (!picksToSave) CircleButton(Icons.Outlined.FileUpload, stringResource(R.string.files_upload), ui.canChange, height, onUpload)
+                SendButton(ui.canChange, uploads, height)
             }
         }
     }
@@ -125,28 +123,42 @@ private fun NewButton(enabled: Boolean, presenter: FileListPresenter, size: Dp) 
     Box {
         CircleButton(Icons.Outlined.Add, stringResource(R.string.files_new), enabled, size) { open = true }
         PeeringMenu(expanded = open, onDismiss = { open = false }) {
-            PeeringMenuItem(
-                title = stringResource(R.string.files_new_folder),
-                icon = Icons.Outlined.CreateNewFolder,
-                onClick = {
-                    open = false
-                    presenter.beginCreate(RemoteEntryKind.FOLDER)
-                },
-            )
-            PeeringMenuItem(
-                title = stringResource(R.string.files_new_file),
-                icon = Icons.Outlined.NoteAdd,
-                onClick = {
-                    open = false
-                    presenter.beginCreate(RemoteEntryKind.FILE)
-                },
-            )
+            NewItems(presenter) { open = false }
         }
     }
 }
 
 @Composable
-private fun SearchCapsule(ui: FileListUi, presenter: FileListPresenter, height: Dp, modifier: Modifier) {
+internal fun NewItems(presenter: FileListPresenter, close: () -> Unit) {
+    PeeringMenuItem(
+        title = stringResource(R.string.files_new_folder),
+        icon = Icons.Outlined.CreateNewFolder,
+        onClick = {
+            close()
+            presenter.beginCreate(RemoteEntryKind.FOLDER)
+        },
+    )
+    PeeringMenuItem(
+        title = stringResource(R.string.files_new_file),
+        icon = Icons.Outlined.NoteAdd,
+        onClick = {
+            close()
+            presenter.beginCreate(RemoteEntryKind.FILE)
+        },
+    )
+}
+
+@Composable
+private fun SendButton(enabled: Boolean, uploads: UploadPickers, size: Dp) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        CircleButton(Icons.Outlined.FileUpload, stringResource(R.string.files_upload), enabled, size) { open = true }
+        PeeringMenu(expanded = open, onDismiss = { open = false }) { UploadItems(uploads) { open = false } }
+    }
+}
+
+@Composable
+internal fun SearchCapsule(ui: FileListUi, presenter: FileListPresenter, height: Dp, modifier: Modifier) {
     Row(
         modifier.height(height).sessionSurface(PillShape).padding(start = 14.dp, end = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -179,17 +191,10 @@ private fun SearchCapsule(ui: FileListUi, presenter: FileListPresenter, height: 
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HiddenSwitch(ui: FileListUi, presenter: FileListPresenter, barHeight: Dp) {
-    var orderOpen by remember { mutableStateOf(false) }
     Box(
-        Modifier.width(36.dp).height(barHeight - 12.dp).combinedClickable(
-            role = Role.Switch,
-            onLongClick = { orderOpen = true },
-            onLongClickLabel = stringResource(R.string.files_sort),
-            onClick = presenter::toggleHidden,
-        ),
+        Modifier.width(36.dp).height(barHeight - 12.dp).toggleable(ui.showsHidden, role = Role.Switch) { presenter.toggleHidden() },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -198,37 +203,5 @@ private fun HiddenSwitch(ui: FileListUi, presenter: FileListPresenter, barHeight
             tint = if (ui.showsHidden) PeeringColors.accent else PeeringColors.muted,
             modifier = Modifier.size(18.dp),
         )
-        SortMenu(orderOpen, ui.sort, presenter) { orderOpen = false }
     }
-}
-
-@Composable
-private fun SortMenu(expanded: Boolean, current: FileSort, presenter: FileListPresenter, onDismiss: () -> Unit) {
-    PeeringMenu(expanded = expanded, onDismiss = onDismiss) {
-        FileSort.entries.forEach { order ->
-            PeeringMenuItem(
-                title = stringResource(sortLabel(order)),
-                selected = order == current,
-                onClick = {
-                    presenter.setSort(order)
-                    onDismiss()
-                },
-            )
-        }
-        PeeringMenuDivider()
-        PeeringMenuItem(
-            title = stringResource(R.string.files_refresh),
-            icon = AppIcons.refresh,
-            onClick = {
-                presenter.refresh()
-                onDismiss()
-            },
-        )
-    }
-}
-
-private fun sortLabel(order: FileSort): Int = when (order) {
-    FileSort.NAME -> R.string.files_sort_name
-    FileSort.SIZE -> R.string.files_sort_size
-    FileSort.MODIFIED -> R.string.files_sort_modified
 }

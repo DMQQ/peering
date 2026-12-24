@@ -284,11 +284,7 @@
     <string name="files_loading">Carregando a pasta</string>
     <string name="files_retry">Tentar de novo</string>
     <string name="files_empty_title">Nada aqui</string>
-    <string name="files_folder_empty">Esta pasta está vazia.</string>
     <string name="files_truncated">Apenas os primeiros itens são mostrados. O computador tem mais nesta pasta.</string>
-    <string name="files_sort_name">Nome</string>
-    <string name="files_sort_size">Tamanho</string>
-    <string name="files_sort_modified">Modificado</string>
     <string name="files_show_hidden">Ocultos</string>
     <string name="files_up_one_level">Subir um nível</string>
     <string name="preview_close">Fechar</string>

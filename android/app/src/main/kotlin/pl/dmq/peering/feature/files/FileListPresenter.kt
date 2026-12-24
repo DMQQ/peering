@@ -1,6 +1,11 @@
 package pl.dmq.peering.feature.files
 
 import kotlinx.coroutines.CoroutineScope
+import pl.dmq.peering.session.files.FolderArrangement
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import java.time.ZoneId
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +30,10 @@ import pl.dmq.peering.wire.RemoteEntryKind
 class FileListPresenter(
     private val port: FileBrowsingPort,
     private val scope: CoroutineScope,
+    /** Set for the computer's own Files screens, which show folders as the Finder does; null for a shell's browser. */
+    private val plain: PlainBrowsing? = null,
+    private val now: () -> Instant = Instant::now,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) {
     private val view = MutableStateFlow(ListView())
     private val selection = FileSelection()
@@ -37,13 +46,46 @@ class FileListPresenter(
         derive(browser, online, current, shell)
     }.stateIn(scope, SharingStarted.Eagerly, derive(port.state.value, port.online.value, view.value, false))
 
+    /** The remembered folder this browser opened in, until its listing arrives or fails. */
+    private var restored: String? = null
+
     init {
         scope.launch {
             port.online.drop(1).filter { it }.collect { port.open(ui.value.path) }
         }
+        scope.launch {
+            port.state.map { it.listing?.path }.distinctUntilChanged().collect(::arrived)
+        }
+        scope.launch {
+            port.state.map { it.browseFailure != null }.distinctUntilChanged().filter { it }.collect { forgetRestored() }
+        }
     }
 
-    fun setSort(order: FileSort) = view.update { it.copy(sort = order) }
+    /** Lists where this browser starts: the folder it was last in on this computer, or the home folder. */
+    fun start() {
+        val browser = port.state.value
+        if (browser.listing != null || browser.listingLoading) return
+        restored = plain?.lastFolder()
+        port.open(restored)
+    }
+
+    /** A search and the filters belong to the folder they were set in; the order stays. */
+    private fun arrived(path: String?) {
+        view.update { it.copy(query = "", arrangement = it.arrangement.copy(modifiedToday = false, largeOnly = false)) }
+        if (path == null) return
+        restored = null
+        plain?.remember(path)
+    }
+
+    /** A remembered folder that is gone or unreadable falls back to home instead of leaving the browser on an error. */
+    private fun forgetRestored() {
+        if (restored == null) return
+        restored = null
+        plain?.forget()
+        port.list(null)
+    }
+
+    fun setArrangement(arrangement: FolderArrangement) = view.update { it.copy(arrangement = arrangement) }
 
     fun toggleHidden() = view.update { it.copy(showsHidden = !it.showsHidden) }
 
@@ -75,7 +117,6 @@ class FileListPresenter(
 
     fun tap(row: FileRowUi) {
         if (ui.value.isSelecting) return toggleSelected(row)
-        if (row.isFolder) view.update { it.copy(query = "") }
         port.openEntry(row.entry)
     }
 
@@ -110,15 +151,18 @@ class FileListPresenter(
     }
 
     fun beginDelete(entries: List<RemoteDirectoryEntry>) {
-        if (entries.isNotEmpty()) view.update { it.copy(dialog = FileDialog.ConfirmDelete(entries)) }
+        if (entries.isNotEmpty()) view.update { it.copy(dialog = FileDialog.ConfirmDelete(entries, port.deletesToTrash)) }
     }
 
     fun beginDeleteSelected() = beginDelete(selectedEntries())
 
     /** Types the selected entry's path, quoted, on the command line of the shell in use; the person finishes the line. */
     fun putSelectedPathInShell() {
+        selectedEntries().singleOrNull()?.let(::putPathInShell)
+    }
+
+    fun putPathInShell(entry: RemoteDirectoryEntry) {
         val shell = port.shell ?: return
-        val entry = selectedEntries().singleOrNull() ?: return
         val folder = ui.value.path ?: return
         shell.putPath(FilePath.child(folder, entry.name))
         clearSelection()
@@ -126,8 +170,13 @@ class FileListPresenter(
 
     /** Asks before running the selected file, which runs with the person's permissions on the computer. */
     fun beginRunSelected() {
-        val entry = selectedEntries().singleOrNull()?.takeIf { it.isExecutable && port.shell != null } ?: return
-        view.update { it.copy(dialog = FileDialog.ConfirmRun(entry)) }
+        selectedEntries().singleOrNull()?.let(::beginRun)
+    }
+
+    fun beginRun(entry: RemoteDirectoryEntry) {
+        if (!entry.isExecutable || port.shell == null) return
+        val folder = ui.value.path ?: return
+        view.update { it.copy(dialog = FileDialog.ConfirmRun(entry, FilePath.child(folder, entry.name))) }
     }
 
     fun confirmRun() {
@@ -183,9 +232,12 @@ class FileListPresenter(
 
     fun cancelDownload() = port.cancelDownload()
 
-    fun upload(sources: List<String>) {
-        if (sources.isNotEmpty()) port.upload(sources)
+    /** [folder] is one chosen from its menu; without it the files go into the folder on screen. */
+    fun upload(sources: List<String>, folder: String? = null) {
+        if (sources.isNotEmpty()) port.upload(sources, folder)
     }
+
+    fun uploadFolder(tree: String, folder: String? = null) = port.uploadFolder(tree, folder)
 
     fun cancelUpload() = port.cancelUpload()
 
@@ -199,54 +251,9 @@ class FileListPresenter(
         else -> null
     }
 
-    private fun derive(browser: FileBrowserState, online: Boolean, current: ListView, shellReady: Boolean): FileListUi {
-        val listing = browser.listing
-        val matching = (listing?.entries ?: emptyList())
-            .filter { current.showsHidden || !it.name.startsWith('.') }
-        val needle = current.query.trim()
-        val visible = matching.filter { needle.isEmpty() || it.name.contains(needle, ignoreCase = true) }
-        val chosen = selection.namesFor(listing?.path)
-        val rows = current.sort.sorted(visible).map { FileRowUi(it, FileGlyph.of(it), it.name in chosen) }
-        val failure = browser.browseFailure
-        val status = when {
-            failure != null -> FileListStatus.ERROR
-            listing == null && !online -> FileListStatus.OFFLINE
-            listing == null -> FileListStatus.LOADING
-            rows.isEmpty() && matching.isNotEmpty() && needle.isNotEmpty() -> FileListStatus.NO_MATCH
-            rows.isEmpty() && !browser.listingLoading -> FileListStatus.EMPTY
-            else -> FileListStatus.CONTENT
-        }
-        return FileListUi(
-            status = status,
-            path = listing?.path,
-            breadcrumbs = listing?.path?.let { FilePath.breadcrumbs(it) } ?: emptyList(),
-            entries = rows,
-            failure = failure,
-            failureKind = failure?.let(FileFailureKind::of) ?: FileFailureKind.OTHER,
-            isTruncated = listing?.isTruncated == true,
-            isRefreshing = browser.listingLoading && listing != null,
-            canGoUp = listing?.parentPath != null,
-            sort = current.sort,
-            showsHidden = current.showsHidden,
-            query = current.query,
-            selectedCount = rows.count { it.isSelected },
-            dialog = current.dialog,
-            changeFailure = browser.changes.failure,
-            isChanging = browser.changes.isRunning,
-            isOffline = !online,
-            upload = browser.upload,
-            download = DownloadStatuses.of(browser.transfer, null) ?: DownloadStatus.Idle,
-            canUseShell = shellReady,
-        )
-    }
-
-    private data class ListView(
-        val sort: FileSort = FileSort.NAME,
-        val showsHidden: Boolean = false,
-        val query: String = "",
-        val dialog: FileDialog? = null,
-        val selectionVersion: Int = 0,
-    )
+    private fun derive(browser: FileBrowserState, online: Boolean, current: ListView, shellReady: Boolean): FileListUi =
+        FileListDerivation(plain != null, now(), zone(), port.deletesToTrash)
+            .derive(browser, online, current, selection.namesFor(browser.listing?.path), shellReady)
 
     private companion object {
         const val NEW_FOLDER = "New Folder"

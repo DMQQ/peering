@@ -22,6 +22,14 @@ import pl.dmq.peering.session.files.FileBrowser
 import pl.dmq.peering.session.files.FileTransfer
 import pl.dmq.peering.session.files.FileBrowserState
 import pl.dmq.peering.session.files.FileUpload
+import pl.dmq.peering.session.files.FilePath
+import pl.dmq.peering.session.files.FolderUploadEntry
+import pl.dmq.peering.session.files.FolderUploadRun
+import pl.dmq.peering.session.files.FolderWalk
+import pl.dmq.peering.session.files.makeFolder
+import pl.dmq.peering.session.files.reportFolderUpload
+import pl.dmq.peering.session.files.retryPreview
+import pl.dmq.peering.session.files.save
 import pl.dmq.peering.session.files.ShellPath
 import pl.dmq.peering.session.terminal.TerminalSessions
 import pl.dmq.peering.session.files.TransferLimits
@@ -41,6 +49,8 @@ internal class SessionFileBrowsing(
     override val online: StateFlow<Boolean>,
     private val scope: CoroutineScope,
     private val terminals: TerminalSessions? = null,
+    override val deletesToTrash: Boolean = true,
+    private val playback: SessionPlayback? = null,
 ) : FileBrowsingPort {
     private var uploadJob: Job? = null
     private val sending = MutableStateFlow(0)
@@ -79,6 +89,7 @@ internal class SessionFileBrowsing(
 
     override fun download(path: String, destination: String, isFolder: Boolean) {
         val uri = Uri.parse(destination)
+        if (!isFolder && playback?.copy(path, uri) == true) return
         val started = downloads.startIfFree({ browser.state.value.transfer is FileTransfer.Running }) { startDownload(path, uri, isFolder) }
         if (!started) refuse(uri, destinationFailed = false)
     }
@@ -120,16 +131,61 @@ internal class SessionFileBrowsing(
 
     override fun dismissFailures() = browser.dismissFailures()
 
-    override fun upload(sources: List<String>) {
+    override fun upload(sources: List<String>, folder: String?) = queue {
+        for (source in sources) {
+            if (!send(Uri.parse(source), folder)) break
+        }
+    }
+
+    override fun uploadFolder(tree: String, folder: String?) = queue {
+        val target = folder ?: browser.state.value.listing?.path ?: return@queue
+        val entries = try {
+            SafTreeNode.root(resolver, Uri.parse(tree))?.let { FolderWalk.entries(it, target) }
+        } catch (failure: Exception) {
+            // A revoked grant or a broken provider throws whatever it likes.
+            DebugLog.w(TAG, { "walking the chosen folder failed" }, failure)
+            null
+        }
+        if (entries == null) return@queue browser.reportUnreadable(Uri.parse(tree).lastPathSegment.orEmpty())
+        try {
+            FolderUploadRun.run(entries, { online.value }, ::sendEntry, browser::reportFolderUpload) {
+                // Cancel, from any screen, clears the run's progress.
+                browser.state.value.folderUpload == null
+            }
+        } finally {
+            browser.list(browser.state.value.listing?.path)
+        }
+    }
+
+    override fun save(path: String, bytes: ByteArray) {
+        scope.launch { browser.save(path, bytes) }
+    }
+
+    override fun retryPreview(path: String) = browser.retryPreview(path)
+
+    override suspend fun fetchForPlayback(path: String): String? = playback?.fetch(path)
+
+    override fun cancelPlaybackFetch(path: String) {
+        playback?.cancel(path)
+    }
+
+    private fun queue(work: suspend () -> Unit) {
         val previous = uploadJob
         sending.update { it + 1 }
         uploadJob = scope.launch(Dispatchers.IO) {
             // An upload that is not running any more is finished or stuck on a provider, and must not hold this one back.
             if (browser.state.value.upload is FileUpload.Running) previous?.join() else previous?.cancel()
-            for (source in sources) {
-                if (!send(Uri.parse(source))) break
-            }
+            work()
         }.also { job -> job.invokeOnCompletion { sending.update { it - 1 } } }
+    }
+
+    /** One entry of a folder run; its own banner is cleared, since the run says once what arrived. */
+    private suspend fun sendEntry(entry: FolderUploadEntry): Boolean {
+        val folder = FilePath.parent(entry.path) ?: return false
+        if (entry.isFolder) return browser.makeFolder(entry.path)
+        val arrived = send(Uri.parse(entry.source), folder)
+        browser.dismissFailures()
+        return arrived
     }
 
     override fun cancelUpload() {
@@ -137,7 +193,7 @@ internal class SessionFileBrowsing(
         uploadJob?.cancel()
     }
 
-    private suspend fun send(uri: Uri): Boolean {
+    private suspend fun send(uri: Uri, folder: String?): Boolean {
         var name = uri.lastPathSegment.orEmpty()
         try {
             val document = SafUploadSource.query(resolver, uri)
@@ -148,7 +204,12 @@ internal class SessionFileBrowsing(
             name = document.name
             val md5 = document.open().use { FileChecksum.of(it, document.size) }
             document.open().use { input ->
-                browser.upload(document.name, document.size, InputChunks(input, TransferLimits.UPLOAD_CHUNK_BYTES), md5)
+                val pieces = InputChunks(input, TransferLimits.UPLOAD_CHUNK_BYTES)
+                if (folder == null) {
+                    browser.upload(document.name, document.size, pieces, md5)
+                } else {
+                    browser.uploadInto(folder, document.name, document.size, pieces, md5)
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

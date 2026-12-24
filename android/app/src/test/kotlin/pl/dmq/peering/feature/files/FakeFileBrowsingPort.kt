@@ -68,8 +68,20 @@ class FakeFileBrowsingPort(initial: FileBrowserState = FileBrowserState()) : Fil
         calls += "dismissFailures"
     }
 
-    override fun upload(sources: List<String>) {
-        calls += "upload:" + sources.joinToString(",")
+    override fun upload(sources: List<String>, folder: String?) {
+        calls += "upload:" + sources.joinToString(",") + folder?.let { "->$it" }.orEmpty()
+    }
+
+    override fun uploadFolder(tree: String, folder: String?) {
+        calls += "uploadFolder:$tree" + folder?.let { "->$it" }.orEmpty()
+    }
+
+    override fun save(path: String, bytes: ByteArray) {
+        calls += "save:$path:${bytes.decodeToString()}"
+    }
+
+    override fun cancelPlaybackFetch(path: String) {
+        calls += "cancelPlayback:$path"
     }
 
     override fun cancelUpload() {

@@ -31,9 +31,11 @@ fun FilesRoute(
     modifier: Modifier = Modifier,
     hosted: Boolean = false,
     picksToSave: Boolean = false,
+    plain: PlainBrowsing? = null,
+    destinationAction: DestinationAction? = null,
 ) {
     val scope = rememberCoroutineScope()
-    val list = remember(port) { FileListPresenter(port, scope) }
+    val list = remember(port) { FileListPresenter(port, scope, plain) }
     val context = LocalContext.current
     val preview = remember(port) { FilePreviewPresenter(port, scope, MediaStoreGalleryWriter(context), context.peeringApplication.scope) }
     val peeker = remember(port) { FilePeeker(port, list) }
@@ -41,13 +43,13 @@ fun FilesRoute(
     val previewUi by preview.ui.collectAsState()
     val online by port.online.collectAsState()
 
-    LaunchedEffect(port) {
-        if (port.state.value.listing == null && !port.state.value.listingLoading) port.open(null)
-    }
+    LaunchedEffect(port) { list.start() }
     LaunchedEffect(online) {
         val open = previewUi
         if (online && open != null && (open.content is PreviewContent.Loading || open.content is PreviewContent.Failed)) port.preview(open.path)
     }
+    val loading = previewUi?.takeIf { it.content is PreviewContent.Loading }?.path
+    LaunchedEffect(loading, online) { if (loading != null && online) preview.keepAsking(loading) }
     FileLaunchers(list, preview)
     // The Get file panel shares the browser's one preview slot with the Files tab, so leaving it must not leave a file open there.
     if (picksToSave) {
@@ -62,6 +64,7 @@ fun FilesRoute(
 
     fun goBack() {
         when {
+            previewUi?.editing != null -> preview.cancelEdit()
             previewUi != null -> preview.close()
             !list.back() -> onBack()
         }
@@ -69,10 +72,11 @@ fun FilesRoute(
     // A hosted page at its root leaves back to the hub's activity, so the system's own back animation can play.
     BackHandler(enabled = !hosted || previewUi != null || listUi.isSelecting || listUi.query.isNotEmpty() || listUi.canGoUp, onBack = ::goBack)
 
-    val pickDocuments = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        list.upload(uris.map { it.toString() })
-    }
-    val page = FilesPage(list, preview, peeker, hosted, picksToSave, ::goBack) { pickDocuments.launch(arrayOf("*/*")) }
+    val uploads = rememberUploadPickers(list)
+    // A pushed page of the computer's files has Done, or the destination's action, where the Files tab has none.
+    val done = stringResource(R.string.files_done)
+    val action = destinationAction ?: DestinationAction(done, isAvailable = true, onBack).takeIf { plain != null && !hosted }
+    val page = FilesPage(list, preview, peeker, hosted, picksToSave, ::goBack, uploads, action)
 
     FilesScaffold(listUi, previewUi.takeIf { peeker.row == null }, page, modifier)
     FilePeekHost(page, listUi, previewUi)

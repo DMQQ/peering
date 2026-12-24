@@ -18,8 +18,10 @@ import pl.dmq.peering.feature.share.SharePhase
 import pl.dmq.peering.feature.share.SharedUploads
 import pl.dmq.peering.feature.share.SharedWaitingBanner
 import pl.dmq.peering.session.controller.SessionPhase
+import pl.dmq.peering.ui.kit.PeeringSheet
 import pl.dmq.peering.ui.wiring.ActiveSession
 import pl.dmq.peering.ui.wiring.rememberFileBrowsing
+import pl.dmq.peering.ui.wiring.rememberPlainBrowsing
 
 /**
  * What the app puts over its screens while documents shared from another app are held: the computer's folders once one
@@ -49,7 +51,13 @@ internal fun SharedFilesHost(
     Box(Modifier.fillMaxSize()) {
         if (stage == SendStage.CHOOSING && active != null && browser != null) {
             val port = rememberFileBrowsing(active, browser)
-            SendSharedScreen(port, held, onSent = uploads::deleteFiles, onFinished = uploads::discard)
+            val plain = rememberPlainBrowsing(active)
+            PeeringSheet(onDismiss = {
+                if (port.uploading.value) port.cancelUpload()
+                uploads.discard()
+            }) {
+                SendSharedScreen(port, plain, held, onSent = uploads::deleteFiles, onFinished = uploads::discard)
+            }
         } else {
             val banner = bannerFor(stage, held.waiting, dialled?.let(hostName), onDiscard = uploads::discard, onCancel = { reconnect.cancel(endSession) })
             SharedWaitingBanner(banner.message, held.failures, banner.actionLabel, banner.onAction, Modifier.align(Alignment.TopCenter))

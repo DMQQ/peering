@@ -5,7 +5,7 @@
     <string name="received_detail_size">“%1$s”, %2$s</string>
     <string name="received_detail_folder">“%1$s”, zipped when you save it</string>
     <string name="received_fetching">Fetching “%1$s”…</string>
-    <string name="received_saved">“%1$s” is ready to share.</string>
+    <string name="received_saved">“%1$s” is on this phone.</string>
     <string name="received_failed">The file could not be fetched.</string>
     <string name="received_unavailable">This computer cannot send files right now.</string>
     <string name="received_destination_failed">There is no room to keep the file on this phone.</string>
@@ -19,4 +19,5 @@
     <string name="received_done">Done</string>
     <string name="password_prompt_message">This computer is asking for a password in a window this picture does not show.</string>
     <string name="password_prompt_show">Show the whole screen</string>
+    <string name="received_your_mac">Your Mac</string>
 </resources>

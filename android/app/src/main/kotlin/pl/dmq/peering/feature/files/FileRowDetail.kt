@@ -10,8 +10,21 @@ data class FileRowDetail(val mode: String, val rest: String) {
     /** The words for an entry the computer sent without a mode, in the app's language. */
     data class KindWords(val symlink: String, val folder: String, val file: String)
 
+    /** The words of [plain], in the app's language. */
+    data class PlainWords(val alias: String, val folder: String, val empty: String)
+
     companion object {
         private const val SEPARATOR = " · "
+
+        /** The line for someone who is not a developer: what the Finder would say, with no permission bits or link jargon. */
+        fun plain(entry: RemoteDirectoryEntry, modifiedLabel: String?, words: PlainWords): FileRowDetail {
+            val line = when {
+                entry.isSymlink -> words.alias
+                entry.isDirectory -> modifiedLabel ?: words.folder
+                else -> listOfNotNull(if (entry.size == 0L) words.empty else fileSizeLabel(entry.size), modifiedLabel).joinToString(SEPARATOR)
+            }
+            return FileRowDetail("", line)
+        }
 
         fun of(entry: RemoteDirectoryEntry, modifiedLabel: String?, words: KindWords): FileRowDetail {
             if (entry.permissions.isEmpty()) {

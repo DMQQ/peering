@@ -16,7 +16,8 @@ internal object FileChangeReducer {
 
     fun dismissFailures(state: FileBrowserState): FileBrowserStep {
         val upload = if (state.upload is FileUpload.Failed || state.upload is FileUpload.Done) FileUpload.Idle else state.upload
-        return FileBrowserStep(state.copy(changes = state.changes.copy(failure = null), upload = upload))
+        val folder = state.folderUpload?.takeIf { it.isRunning }
+        return FileBrowserStep(state.copy(changes = state.changes.copy(failure = null), upload = upload, folderUpload = folder))
     }
 
     fun done(browserID: String, state: FileBrowserState, event: TerminalEvent.FileOperationDone): FileBrowserStep {
@@ -39,6 +40,8 @@ internal object FileChangeReducer {
     }
 
     fun uploadEvent(browserID: String, state: FileBrowserState, event: TerminalEvent): FileBrowserStep {
+        val save = state.save?.takeIf { it.isSaving && it.path == UploadPlan.outcome(event)?.path }
+        if (save != null) return saved(browserID, state, save, UploadPlan.outcome(event))
         val running = state.upload as? FileUpload.Running ?: return FileBrowserStep(state)
         val outcome = UploadPlan.outcome(event)?.takeIf { it.path == running.path } ?: return FileBrowserStep(state)
         return when (outcome) {
@@ -46,6 +49,16 @@ internal object FileChangeReducer {
             is UploadOutcome.Failed ->
                 FileBrowserStep(state.copy(upload = FileUpload.Failed(running.path, UploadFailure.Host(outcome.message))))
         }
+    }
+
+    private fun saved(browserID: String, state: FileBrowserState, save: FileSave, outcome: UploadOutcome?): FileBrowserStep {
+        if (outcome is UploadOutcome.Failed) {
+            return FileBrowserStep(state.copy(save = save.copy(isSaving = false, failure = outcome.message)))
+        }
+        val preview = state.preview?.let {
+            if (it.path == save.path) it.copy(contents = save.bytes, totalBytes = save.bytes.size.toLong()) else it
+        }
+        return refreshed(browserID, state.copy(save = null, preview = preview))
     }
 
     private fun refreshed(browserID: String, state: FileBrowserState): FileBrowserStep {

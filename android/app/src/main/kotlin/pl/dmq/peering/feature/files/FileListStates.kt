@@ -3,7 +3,6 @@ package pl.dmq.peering.feature.files
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
@@ -24,10 +23,10 @@ import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.TonalButton
 import pl.dmq.peering.ui.theme.EmptyState
 
-/** The folder shows nothing to list: say why, and offer the one thing that might change it. */
+/** There is no listing to show yet, or it failed: say why, and offer the one thing that might change it. */
 @Composable
 fun FileListMessage(ui: FileListUi, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.padding(horizontal = 32.dp), contentAlignment = Alignment.Center) {
         when (ui.status) {
             FileListStatus.LOADING -> Loading()
             FileListStatus.OFFLINE -> EmptyState(
@@ -41,17 +40,7 @@ fun FileListMessage(ui: FileListUi, onRetry: () -> Unit, modifier: Modifier = Mo
                 body = ui.failure.orEmpty(),
                 action = { TonalButton(onClick = onRetry) { Text(stringResource(R.string.files_retry)) } },
             )
-            FileListStatus.NO_MATCH -> EmptyState(
-                icon = AppIcons.folder,
-                title = stringResource(R.string.files_no_match, ui.query.trim()),
-                body = "",
-            )
-            FileListStatus.EMPTY -> EmptyState(
-                icon = AppIcons.folder,
-                title = stringResource(R.string.files_folder_empty),
-                body = "",
-            )
-            FileListStatus.CONTENT -> Unit
+            else -> Unit
         }
     }
 }

@@ -29,7 +29,7 @@ class FileListActionsTest {
         val port = port(file("report.pdf"), file("notes.txt"), folder("Reports"))
         val presenter = presenter(port)
         presenter.setQuery("REPORT")
-        assertEquals(listOf("Reports", "report.pdf"), presenter.ui.value.entries.map { it.name })
+        assertEquals(listOf("report.pdf", "Reports"), presenter.ui.value.entries.map { it.name })
         presenter.setQuery("zzz")
         assertEquals(FileListStatus.NO_MATCH, presenter.ui.value.status)
         assertTrue(port.calls.isEmpty())
@@ -122,7 +122,7 @@ class FileListActionsTest {
         assertTrue(dialog.includesFolder)
         assertTrue(port.calls.isEmpty())
         presenter.confirmDelete()
-        assertEquals(listOf("delete:d,a"), port.calls)
+        assertEquals(listOf("delete:a,d"), port.calls)
         assertEquals(0, presenter.ui.value.selectedCount)
     }
 

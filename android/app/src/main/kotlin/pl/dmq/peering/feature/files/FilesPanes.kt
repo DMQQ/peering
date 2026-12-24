@@ -35,8 +35,13 @@ internal class FilesPage(
     val hosted: Boolean,
     val picksToSave: Boolean,
     val onBack: () -> Unit,
-    val onUpload: () -> Unit,
-)
+    val uploads: UploadPickers,
+    /** What a pushed page of the computer's files offers top right; null everywhere else. */
+    val action: DestinationAction?,
+) {
+    /** The computer's Files tab itself, which draws its title in the list and has one button at its foot. */
+    fun isFilesTab(ui: FileListUi): Boolean = ui.isPlain && hosted && !picksToSave
+}
 
 @Composable
 internal fun FilesScaffold(listUi: FileListUi, previewUi: FilePreviewUi?, page: FilesPage, modifier: Modifier) {
@@ -68,16 +73,18 @@ private fun PreviewScaffold(previewUi: FilePreviewUi, preview: FilePreviewPresen
     }
 }
 
-/** The folder list on its own, kept beside an open preview on a wide window, with the search floating over its foot. */
+/** The folder list on its own, kept beside an open preview on a wide window, with its controls floating over its foot. */
 @Composable
 private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Unit, modifier: Modifier) {
     val list = page.list
+    val isTab = page.isFilesTab(listUi)
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             when {
                 listUi.isSelecting -> Box(Modifier.belowHubSwitcher()) { SelectionTopBar(listUi, list) }
+                page.action != null -> PlainFolderTopBar(listUi, list, page.action)
                 !page.hosted -> FolderTopBar(listUi, onBack = onBack)
             }
         },
@@ -92,15 +99,21 @@ private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Uni
                     list,
                     onPeek = { row -> listUi.path?.let { page.peeker.show(row, FilePath.child(it, row.name)) } },
                     modifier = Modifier.weight(1f),
-                    bottomInset = with(LocalDensity.current) { barHeightPx.toDp() },
+                    bottomInset = if (isTab) DOCK_CLEARANCE else with(LocalDensity.current) { barHeightPx.toDp() },
+                    header = if (isTab) ({ FilesTabHeader(listUi, list) }) else null,
                 )
             }
-            TransferToast(listUi, list, Modifier.align(Alignment.TopCenter))
-            if (listUi.path != null) {
+            // A server's transfers belong to no live session, so they have no app-wide toast.
+            if (!listUi.deletesToTrash) {
+                TransferToast(listUi.transfer, { if (it.isDownload) list.cancelDownload() else list.cancelUpload() }, Modifier.align(Alignment.TopCenter))
+            }
+            if (isTab) {
+                FilesAddButton(listUi, list, page.uploads, Modifier.align(Alignment.BottomEnd))
+            } else if (listUi.path != null) {
                 FilesBottomBar(
                     listUi,
                     list,
-                    onUpload = page.onUpload,
+                    page.uploads,
                     modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
                     picksToSave = page.picksToSave,
                 )
@@ -108,3 +121,5 @@ private fun FilesListPane(listUi: FileListUi, page: FilesPage, onBack: () -> Uni
         }
     }
 }
+
+private val DOCK_CLEARANCE = 96.dp

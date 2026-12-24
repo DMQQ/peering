@@ -69,3 +69,7 @@ val PausedCardShape = RoundedCornerShape(32.dp)
 
 /** A step's box on the Add a Mac page. */
 val StepBoxShape = RoundedCornerShape(24.dp)
+
+
+/** The transfer toast over every screen. */
+val ToastShape = RoundedCornerShape(24.dp)

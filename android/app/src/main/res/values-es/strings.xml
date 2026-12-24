@@ -270,11 +270,7 @@
     <string name="files_loading">Cargando la carpeta</string>
     <string name="files_retry">Reintentar</string>
     <string name="files_empty_title">No hay nada aquí</string>
-    <string name="files_folder_empty">Esta carpeta está vacía.</string>
     <string name="files_truncated">Solo se muestran los primeros elementos. El ordenador tiene más en esta carpeta.</string>
-    <string name="files_sort_name">Nombre</string>
-    <string name="files_sort_size">Tamaño</string>
-    <string name="files_sort_modified">Modificado</string>
     <string name="files_show_hidden">Ocultos</string>
     <string name="files_up_one_level">Subir un nivel</string>
     <string name="preview_close">Cerrar</string>

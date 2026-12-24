@@ -70,6 +70,7 @@ import pl.dmq.peering.ui.wiring.SessionAttachments
 import pl.dmq.peering.ui.wiring.ControllerRemoteModel
 import pl.dmq.peering.ui.wiring.HubRequest
 import pl.dmq.peering.ui.wiring.rememberFileBrowsing
+import pl.dmq.peering.ui.wiring.rememberPlainBrowsing
 import pl.dmq.peering.ui.wiring.StorePaywallBilling
 import pl.dmq.peering.ui.wiring.TerminalHost
 import pl.dmq.peering.ui.wiring.SurfacePicture
@@ -240,7 +241,7 @@ internal fun FilesScreen(active: ActiveSession, onBack: () -> Unit, hosted: Bool
         return
     }
     val port = rememberFileBrowsing(active, browser)
-    FilesRoute(port = port, onBack = onBack, hosted = hosted, picksToSave = picksToSave)
+    FilesRoute(port = port, onBack = onBack, hosted = hosted, picksToSave = picksToSave, plain = rememberPlainBrowsing(active))
 }
 
 @Composable

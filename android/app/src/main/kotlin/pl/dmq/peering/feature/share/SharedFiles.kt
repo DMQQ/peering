@@ -6,7 +6,7 @@ internal object SharedFiles {
     const val SEND_MULTIPLE = "android.intent.action.SEND_MULTIPLE"
 
     /** A share larger than this is cut, so a gallery's worth of picks cannot queue for hours behind one tap. */
-    const val LIMIT = 100
+    const val LIMIT = 50
 
     /**
      * The sendable addresses of a share. Only `content://` ones count: a `file://` address from another app could

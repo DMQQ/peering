@@ -56,7 +56,7 @@ class FileShellActionsTest {
         presenter.select("deploy.sh")
 
         presenter.beginRunSelected()
-        assertEquals(FileDialog.ConfirmRun(script), presenter.ui.value.dialog)
+        assertEquals(FileDialog.ConfirmRun(script, "/Users/me/app/deploy.sh"), presenter.ui.value.dialog)
         assertTrue(shell.ran.isEmpty())
 
         presenter.confirmRun()

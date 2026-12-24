@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="received_file_title">%1$s \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u043b \u0444\u0430\u0439\u043b</string>
-    <string name="received_folder_title">%1$s \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u043b \u043f\u0430\u043f\u043a\u0443</string>
+    <string name="received_file_title">Файл от %1$s</string>
+    <string name="received_folder_title">Папка от %1$s</string>
     <string name="received_detail_size">\u00AB%1$s\u00BB, %2$s</string>
-    <string name="received_detail_folder">\u00AB%1$s\u00BB, \u043f\u0440\u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0438 \u0431\u0443\u0434\u0435\u0442 \u0441\u0436\u0430\u0442\u0430</string>
-    <string name="received_fetching">\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u00AB%1$s\u00BB\u2026</string>
-    <string name="received_saved">\u00AB%1$s\u00BB \u0433\u043e\u0442\u043e\u0432 \u043a \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0435.</string>
+    <string name="received_detail_folder">«%1$s», будет упакован в ZIP при сохранении</string>
+    <string name="received_fetching">Загрузка «%1$s»…</string>
+    <string name="received_saved">«%1$s» теперь на этом телефоне.</string>
     <string name="received_failed">\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0444\u0430\u0439\u043b.</string>
     <string name="received_unavailable">\u042d\u0442\u043e\u0442 \u043a\u043e\u043c\u043f\u044c\u044e\u0442\u0435\u0440 \u0441\u0435\u0439\u0447\u0430\u0441 \u043d\u0435 \u043c\u043e\u0436\u0435\u0442 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0442\u044c \u0444\u0430\u0439\u043b\u044b.</string>
     <string name="received_destination_failed">\u041d\u0430 \u044d\u0442\u043e\u043c \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435 \u043d\u0435\u0442 \u043c\u0435\u0441\u0442\u0430 \u0434\u043b\u044f \u0444\u0430\u0439\u043b\u0430.</string>
@@ -19,4 +19,5 @@
     <string name="received_done">\u0413\u043e\u0442\u043e\u0432\u043e</string>
     <string name="password_prompt_message">\u042d\u0442\u043e\u0442 \u043a\u043e\u043c\u043f\u044c\u044e\u0442\u0435\u0440 \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0442 \u043f\u0430\u0440\u043e\u043b\u044c \u0432 \u043e\u043a\u043d\u0435, \u043a\u043e\u0442\u043e\u0440\u043e\u0433\u043e \u043d\u0435\u0442 \u043d\u0430 \u044d\u0442\u043e\u0439 \u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0435.</string>
     <string name="password_prompt_show">\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0432\u0435\u0441\u044c \u044d\u043a\u0440\u0430\u043d</string>
+    <string name="received_your_mac">Ваш Mac</string>
 </resources>

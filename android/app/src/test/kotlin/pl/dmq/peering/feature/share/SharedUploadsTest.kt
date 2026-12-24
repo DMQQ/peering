@@ -106,4 +106,17 @@ class SharedUploadsTest {
 
         assertEquals(listOf("a.txt"), uploads.state.value.staged.map { it.name })
     }
+
+    @Test
+    fun anUnsentCopyIsKeptForADay() {
+        val hour = 60 * 60 * 1000L
+        val uploads = uploads(FakeSharedContent())
+        val kept = File(temporary.root, "incoming/kept").also { it.mkdirs(); it.setLastModified(100 * hour) }
+
+        uploads.sweep(123 * hour)
+        assertTrue(kept.exists())
+
+        uploads.sweep(125 * hour)
+        assertFalse(kept.exists())
+    }
 }

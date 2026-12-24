@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.wire.FileChecksum
 import pl.dmq.peering.wire.RemoteDirectoryEntry
 import pl.dmq.peering.wire.RemoteFileKind
 import pl.dmq.peering.wire.TerminalEvent
@@ -372,5 +373,60 @@ class FileBrowserTest {
     fun eventsForAnotherScopeAreIgnored() {
         browser.onEvent(TerminalEvent.Directory("someone-else", "/", emptyList(), truncated = false))
         assertNull(browser.state.value.listing)
+    }
+
+    @Test
+    fun savingEditedTextSendsItWithItsChecksumAndKeepsItOnScreen() = runTest {
+        serve()
+        browser.open()
+        pump()
+        browser.preview("/Users/me/notes.txt")
+        pump()
+        val text = "changed".toByteArray()
+        val saving = launch { browser.save("/Users/me/notes.txt", text) }
+        runCurrent()
+        val begin = outbox.filterIsInstance<TerminalRequest.BeginWrite>().single()
+        assertEquals(FileChecksum.of(text), begin.md5)
+        assertEquals(FileUpload.Idle, browser.state.value.upload)
+        pump()
+        runCurrent()
+        assertTrue(saving.isCompleted)
+        assertNull(browser.state.value.save)
+        assertEquals("changed", browser.state.value.preview?.contents?.decodeToString())
+    }
+
+    @Test
+    fun aRefusedSaveKeepsItsReason() = runTest {
+        serve()
+        browser.open()
+        pump()
+        host.refusals["/Users/me/notes.txt"] = "Read only"
+        val saving = launch { browser.save("/Users/me/notes.txt", "x".toByteArray()) }
+        runCurrent()
+        pump()
+        runCurrent()
+        assertTrue(saving.isCompleted)
+        assertEquals("Read only", browser.state.value.save?.failure)
+    }
+
+    @Test
+    fun aFolderIsMadeAwayFromTheScreenAndARefusalIsNotShownTwice() = runTest {
+        serve()
+        browser.open()
+        pump()
+        host.refusals["/Users/me/Projects/no"] = "Exists"
+        val results = mutableListOf<Boolean>()
+        val making = launch {
+            results += browser.makeFolder("/Users/me/Projects/yes")
+            results += browser.makeFolder("/Users/me/Projects/no")
+        }
+        repeat(3) {
+            runCurrent()
+            pump()
+        }
+        runCurrent()
+        assertTrue(making.isCompleted)
+        assertEquals(listOf(true, false), results)
+        assertNull(browser.state.value.changes.failure)
     }
 }
