@@ -1,8 +1,12 @@
 package pl.dmq.peering.ui
 
+import pl.dmq.peering.session.history.LastActivityStore
 import pl.dmq.peering.feature.connect.ConnectUiState
 import pl.dmq.peering.feature.ssh.ServersTab
 import pl.dmq.peering.feature.ssh.SshHub
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import android.content.SharedPreferences
 import android.content.Context
 import android.os.Build
@@ -92,6 +96,10 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     /** What the Connect tab showed last, so coming back to it starts from that and not from an empty list. */
     var lastConnectState: ConnectUiState? = null
     val qrSource = CameraQrSource()
+    val macPasswords = graph.macUnlock.passwords
+    val lastActivity = LastActivityStore(PreferencesKeyValueStore(preferences, writes))
+    /** The tool a card asked for, opened once its session is ready. */
+    var pendingTool by mutableStateOf<PendingTool?>(null)
     val network = ConnectivityNetworkSource(graph.applicationContext)
     val clock: Clock = graph.sessions.clock
     val drafts = PreferencesComposerDrafts(preferences)

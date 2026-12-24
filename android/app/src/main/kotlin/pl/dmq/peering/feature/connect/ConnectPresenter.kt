@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import pl.dmq.peering.feature.pairing.HostIdEntryPresenter
 import pl.dmq.peering.feature.pairing.QrSource
+import pl.dmq.peering.session.relay.RelayAnswers
 
 class ConnectPresenter(
     private val hosts: HostSource,
@@ -47,8 +48,8 @@ class ConnectPresenter(
         pendingForgetId,
         message,
         entry.state,
-        combine(network.onLocalNetwork(), searching, presence.hasOpenSession(), ::Triple),
-    ) { current, pending, failure, entryState, (onNetwork, stillSearching, sessionOpen) ->
+        combine(network.onLocalNetwork(), searching, presence.hasOpenSession(), presence.relayAnswers(), ::Surroundings),
+    ) { current, pending, failure, entryState, (onNetwork, stillSearching, sessionOpen, relay) ->
         ConnectUiState(
             listing = current,
             nearbyPhase = NearbyPhase.of(onNetwork, current.nearby.size, stillSearching),
@@ -57,6 +58,7 @@ class ConnectPresenter(
             entry = entryState,
             loaded = true,
             sessionOpen = sessionOpen,
+            relay = relay,
         )
     }.stateIn(scope, SharingStarted.Eagerly, initial?.copy(entry = entry.state.value) ?: ConnectUiState(entry = entry.state.value))
 
@@ -127,6 +129,8 @@ class ConnectPresenter(
             searching.value = false
         }
     }
+
+    private data class Surroundings(val onNetwork: Boolean, val searching: Boolean, val sessionOpen: Boolean, val relay: RelayAnswers)
 
     private companion object {
         const val SEARCH_WINDOW_MILLIS = 6_000L

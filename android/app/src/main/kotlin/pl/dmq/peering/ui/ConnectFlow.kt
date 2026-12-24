@@ -27,6 +27,7 @@ internal class ConnectFlow(onboarding: Boolean, showingSession: Boolean = false,
     var showingSession by mutableStateOf(showingSession)
     var firstConnectionDismissed by mutableStateOf(firstConnectionDismissed)
     var scanning by mutableStateOf<ScanPurpose?>(null)
+    var addingMac by mutableStateOf(false)
     var pairing by mutableStateOf<PairingCodePresenter?>(null)
     var pairingSession by mutableStateOf<ActiveSession?>(null)
     var pairingHostName by mutableStateOf<String?>(null)
@@ -35,7 +36,7 @@ internal class ConnectFlow(onboarding: Boolean, showingSession: Boolean = false,
 
     fun beginPairing(wiring: FeatureWiring, scope: CoroutineScope, session: ActiveSession, hostName: String?) {
         pairingHostName = hostName
-        pairingInline = !firstConnectionDismissed && (wiring.lastConnectState?.listing?.paired?.isEmpty() ?: true)
+        pairingInline = addingMac || !firstConnectionDismissed && (wiring.lastConnectState?.listing?.paired?.isEmpty() ?: true)
         pairingSession = session
         pairing = PairingCodePresenter(ControllerPairingSession(session.controller, scope), scope)
         onboarding = false
@@ -48,7 +49,7 @@ internal class ConnectFlow(onboarding: Boolean, showingSession: Boolean = false,
         pairing != null && pairingInline -> ConnectStage.FirstConnection
         pairing != null -> ConnectStage.Pairing
         showingSession && session != null -> ConnectStage.Session
-        firstConnection -> ConnectStage.FirstConnection
+        firstConnection || addingMac -> ConnectStage.FirstConnection
         else -> ConnectStage.Hosts
     }
 }

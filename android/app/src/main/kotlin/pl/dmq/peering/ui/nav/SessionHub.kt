@@ -61,6 +61,7 @@ internal fun SessionHub(
     val switcherInset = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + HubTabBarHeight
     HubBridge(tabs, chrome, onClose)
     HubSessionBridge(active)
+    RecordLastActivity(active, tabs.selected)
     CompositionLocalProvider(
         LocalBorderless provides true,
         LocalHubChrome provides chrome,

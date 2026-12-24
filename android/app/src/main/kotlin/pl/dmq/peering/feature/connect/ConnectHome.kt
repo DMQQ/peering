@@ -1,0 +1,18 @@
+package pl.dmq.peering.feature.connect
+
+import pl.dmq.peering.session.history.LastActivity
+
+/** What the home screen needs from the app beyond the host list: facts about one computer, and where its buttons lead. */
+internal data class ConnectHome(
+    val facts: (hostId: String) -> MacFacts,
+    val hasSavedPassword: (hostId: String) -> Boolean,
+    val failure: HomeFailure?,
+    val failureText: String?,
+    val resume: LastActivity?,
+    val onAcknowledgeFailure: () -> Unit,
+    val onTakeOver: () -> Unit,
+    val onOpenTool: (hostId: String, tool: MacTool) -> Unit,
+    val onResume: (LastActivity) -> Unit,
+    val onForgetPassword: (hostId: String) -> Unit,
+    val onAddMac: () -> Unit,
+)

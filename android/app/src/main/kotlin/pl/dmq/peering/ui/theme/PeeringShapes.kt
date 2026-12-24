@@ -39,3 +39,6 @@ val FileTileShape = RoundedCornerShape(8.dp)
 /** The paywall's plan cards, and its photograph where it is a card on a tour page. */
 val PlanCardShape = RoundedCornerShape(18.dp)
 val PhotoCardShape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)
+
+/** A computer's card on the Connect screen. */
+val MacCardShape = RoundedCornerShape(26.dp)

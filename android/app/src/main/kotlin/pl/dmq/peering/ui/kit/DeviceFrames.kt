@@ -2,6 +2,8 @@ package pl.dmq.peering.ui.kit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
@@ -71,9 +73,10 @@ object MacMetrics {
 
 /** The Mac's frame: a black lid around [screen] and a graphite base with a scoop, sized by the display's width. */
 @Composable
-fun MacDrawing(displayWidth: Dp, modifier: Modifier = Modifier, screen: @Composable () -> Unit) {
+fun MacDrawing(displayWidth: Dp, modifier: Modifier = Modifier, shadowed: Boolean = true, screen: @Composable () -> Unit) {
     val displayHeight = displayWidth / MacMetrics.ASPECT
-    val bezel = displayWidth * MacMetrics.BEZEL
+    val bezel = (displayWidth * MacMetrics.BEZEL).coerceAtLeast(1.dp)
+    val rimWidth = (displayWidth * 0.005f).coerceAtLeast(0.5.dp)
     val lidWidth = displayWidth + bezel * 2
     val lidHeight = displayHeight + bezel * 2
     val baseHeight = lidWidth * MacMetrics.BASE_HEIGHT
@@ -84,11 +87,11 @@ fun MacDrawing(displayWidth: Dp, modifier: Modifier = Modifier, screen: @Composa
     )
     val base = RoundedCornerShape(bottomStart = baseHeight * 0.36f, bottomEnd = baseHeight * 0.36f)
     Column(
-        modifier = modifier.shadow(26.dp, lid, ambientColor = Color.Black, spotColor = Color.Black),
+        modifier = if (shadowed) modifier.shadow(26.dp, lid, ambientColor = Color.Black, spotColor = Color.Black) else modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(lidWidth, lidHeight).background(Color.Black, lid).border(1.dp, PhoneMetrics.rim, lid),
+            Modifier.size(lidWidth, lidHeight).background(Color.Black, lid).border(rimWidth, PhoneMetrics.rim, lid),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(displayWidth, displayHeight).clip(RoundedCornerShape(lidWidth * MacMetrics.LID_CORNER - bezel))) {
@@ -108,6 +111,7 @@ fun MacDrawing(displayWidth: Dp, modifier: Modifier = Modifier, screen: @Composa
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(Modifier.size(baseWidth * 0.15f, baseHeight * 0.55f).background(Color(0xFF060607), CircleShape))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.2f), Color.Transparent))))
         }
     }
 }

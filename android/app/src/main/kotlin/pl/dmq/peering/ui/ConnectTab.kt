@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CoroutineScope
 import pl.dmq.peering.feature.connect.ConnectPresenter
 import pl.dmq.peering.feature.whatsnew.WhatsNewHost
+import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.testing.ConnectBridge
 import pl.dmq.peering.ui.kit.motionTransition
@@ -37,7 +38,9 @@ internal fun ConnectTab(wiring: FeatureWiring) {
     val firstConnection = connectState.loaded && !flow.firstConnectionDismissed && connectState.listing.paired.isEmpty()
     val session = active
     val presenting = flow.pairing
-    val stage = flow.stage(firstConnection, session)
+    // Once the picture has been up, a failure is told on the home screen rather than on the session's.
+    val phase = session?.controller?.state?.collectAsState()?.value?.phase
+    val stage = flow.stage(firstConnection, session?.takeUnless { phase is SessionPhase.Failed && it.coverFinished })
     if (stage.fullScreen || presenting != null) HideNavigationBar()
     ConnectBridge(
         stage = stage.name,

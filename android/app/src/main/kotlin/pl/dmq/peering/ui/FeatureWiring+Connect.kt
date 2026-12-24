@@ -70,6 +70,7 @@ internal fun FeatureWiring.connectPairedVia(hostId: String, via: ConnectVia) {
     val target = when (via) {
         ConnectVia.Lan -> pairedTarget(hostId, discovery.addressOf(hostId), lanAddresses.addressOf(hostId), relayAllowed = false, phone = phoneNetwork.current(), rememberedHotspot = hotspotAddresses.addressOf(hostId))
         ConnectVia.Relay -> ConnectTarget.Paired(hostId, null, null, relayAllowed = true, relayChosen = true)
+        ConnectVia.Tailscale -> ConnectTarget.Paired(hostId, null, null, relayAllowed = false, tailnet = tailnetAddresses.addressOf(hostId))
     }
     dial(target)
 }
@@ -85,6 +86,12 @@ internal fun FeatureWiring.startPairing(hostId: String) =
 
 /** Dials a computer by address alone, the way for a network where it cannot be found by name. */
 internal fun FeatureWiring.startPairingByAddress(address: PeerAddress) = dial(ConnectTarget.Lan(address))
+
+/** Dials the computer that refused the last session for being in use again, asking it to drop the other phone. */
+internal fun FeatureWiring.takeOver(): ActiveSession? {
+    val target = holder.lastTarget ?: return null
+    return gate.dial { holder.connect(target, takingOver = true) }
+}
 
 /** The only way to the session holder: the plan gate stands in front of every new connection. */
 private fun FeatureWiring.dial(target: ConnectTarget): ActiveSession? = gate.dial { holder.connect(target) }

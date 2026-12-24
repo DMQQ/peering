@@ -26,7 +26,9 @@ import pl.dmq.peering.feature.pairing.HostIdEntrySheet
 import pl.dmq.peering.feature.pairing.HostIdEntryState
 import pl.dmq.peering.feature.connect.ConnectActions
 import pl.dmq.peering.feature.connect.AppProtection
+import pl.dmq.peering.feature.connect.ConnectHome
 import pl.dmq.peering.feature.connect.ConnectScreen
+import pl.dmq.peering.feature.connect.MacFacts
 import pl.dmq.peering.feature.connect.ConnectUiState
 import pl.dmq.peering.feature.connect.HostListing
 import pl.dmq.peering.feature.connect.HostRow
@@ -117,13 +119,27 @@ private fun ConnectPreview(name: String) {
 
 @Composable
 private fun connect(phase: NearbyPhase, listing: HostListing) {
-    ConnectScreen(ConnectUiState(listing = listing, nearbyPhase = phase), previewConnect(), AppProtection(enabled = false, available = true, onChange = { note("protect $it") }))
+    ConnectScreen(ConnectUiState(listing = listing, nearbyPhase = phase), previewConnect(), previewHome(), AppProtection(enabled = false, available = true, onChange = { note("protect $it") }))
 }
 
 @Composable
 private fun sampleOnboarding(step: OnboardingStep) {
     OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, onFinished = { Log.i(TAG, "first run finished") }, startAt = step)
 }
+
+private fun previewHome() = ConnectHome(
+    facts = { MacFacts() },
+    hasSavedPassword = { false },
+    failure = null,
+    failureText = null,
+    resume = null,
+    onAcknowledgeFailure = note("acknowledge"),
+    onTakeOver = note("take over"),
+    onOpenTool = { _, tool -> Log.i(TAG, "open $tool") },
+    onResume = { Log.i(TAG, "resume ${it.title}") },
+    onForgetPassword = { Log.i(TAG, "forget password $it") },
+    onAddMac = note("add a computer"),
+)
 
 private const val TAG = "PeeringPreview"
 

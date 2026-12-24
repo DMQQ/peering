@@ -44,6 +44,7 @@ class PresenceWatchTest {
         runCurrent()
 
         assertEquals(setOf("A"), watch.onlineHostIds.value)
+        assertEquals(RelayAnswers(mapOf("A" to true, "B" to false), reachable = true), watch.answers.value)
         assertEquals(
             listOf<RelayClientMessage>(RelayClientMessage.HostPresence("A"), RelayClientMessage.HostPresence("B")),
             relay.sent,
@@ -58,6 +59,7 @@ class PresenceWatchTest {
         runCurrent()
 
         assertEquals(emptySet<String>(), watch.onlineHostIds.value)
+        assertEquals(RelayAnswers(reachable = false), watch.answers.value)
     }
 
     @Test

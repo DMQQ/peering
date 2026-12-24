@@ -25,15 +25,15 @@ internal fun RenameDialog(current: String, onSave: (String) -> Unit, onDismiss: 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = PeeringColors.sheet,
-        title = { Text(stringResource(R.string.connect_rename_title)) },
+        title = { Text(stringResource(R.string.mac_rename_title)) },
         text = {
             Column {
-                Text(stringResource(R.string.connect_rename_text), color = PeeringColors.muted)
+                Text(stringResource(R.string.mac_rename_text), color = PeeringColors.muted)
                 Spacer(Modifier.height(16.dp))
-                PeeringTextField(name, { name = it }, stringResource(R.string.connect_rename_hint), Modifier.fillMaxWidth())
+                PeeringTextField(name, { name = it }, stringResource(R.string.mac_rename_field), Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name) }) { Text(stringResource(R.string.connect_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.connect_cancel)) } },
+        confirmButton = { TextButton(onClick = { onSave(name) }) { Text(stringResource(R.string.mac_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mac_cancel)) } },
     )
 }

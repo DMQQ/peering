@@ -1,0 +1,111 @@
+package pl.dmq.peering.feature.connect
+
+import android.os.Build
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import pl.dmq.peering.R
+import pl.dmq.peering.ui.kit.MacThumbnail
+import pl.dmq.peering.ui.kit.greyscale
+import pl.dmq.peering.ui.kit.rememberMacWallpaper
+import pl.dmq.peering.ui.theme.MacCardShape
+import pl.dmq.peering.ui.theme.PeeringColors
+import pl.dmq.peering.ui.theme.PeeringText
+import pl.dmq.peering.ui.theme.PillShape
+
+/** What a card's dot and backdrop say about its computer. */
+internal enum class MacPresence { Connected, Online, Offline }
+
+/** A computer to connect to: its name, and the computer itself wearing its own wallpaper (MacCard.swift). */
+@Composable
+internal fun MacCard(
+    hostId: String,
+    name: String,
+    detail: String,
+    presence: MacPresence,
+    modifier: Modifier = Modifier,
+    tag: String? = null,
+    footerHeight: Dp = 0.dp,
+) {
+    Box(modifier.fillMaxWidth().clip(MacCardShape).background(PeeringColors.surface)) {
+        CardBackdrop(hostId, presence == MacPresence.Offline, Modifier.matchParentSize())
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp).padding(bottom = footerHeight),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            MacThumbnail(hostId, presence == MacPresence.Offline, 216.dp, Modifier.padding(top = 8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(name, style = PeeringText.display(28f), color = PeeringColors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    DetailLine(detail, presence)
+                }
+                if (tag != null) {
+                    Text(
+                        tag,
+                        style = PeeringText.caption2,
+                        color = PeeringColors.ink,
+                        modifier = Modifier.clip(PillShape).background(PeeringColors.onInk.copy(alpha = 0.5f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailLine(detail: String, presence: MacPresence) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        if (presence != MacPresence.Offline) {
+            val online = stringResource(R.string.mac_online)
+            val tint = if (presence == MacPresence.Connected) PeeringColors.accent else PeeringColors.added
+            Box(Modifier.size(10.dp).clip(CircleShape).background(tint).semantics { contentDescription = online })
+        }
+        Text(
+            detail,
+            style = PeeringText.footnoteMedium,
+            color = if (presence == MacPresence.Connected) PeeringColors.accent else PeeringColors.ink.copy(alpha = 0.75f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The wallpaper again, blurred and darkened behind the words; below Android 12 there is no blur, so only darkened. */
+@Composable
+private fun CardBackdrop(hostId: String, offline: Boolean, modifier: Modifier) {
+    val wallpaper = rememberMacWallpaper(hostId) ?: return
+    Box(modifier.alpha(0.6f)) {
+        val blurred = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        Image(
+            wallpaper,
+            null,
+            Modifier.fillMaxSize().then(if (blurred) Modifier.blur(18.dp) else Modifier),
+            contentScale = ContentScale.Crop,
+            colorFilter = if (offline) greyscale() else null,
+        )
+        Box(Modifier.fillMaxSize().background(PeeringColors.onInk.copy(alpha = if (offline) 0.66f else 0.48f)))
+    }
+}

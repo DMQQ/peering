@@ -17,6 +17,9 @@ import pl.dmq.peering.feature.scan.CameraQrSource
 import pl.dmq.peering.feature.scan.QrScannerRoute
 import pl.dmq.peering.feature.scan.ScanOutcome
 import pl.dmq.peering.feature.scan.hostIdScanOutcome
+import pl.dmq.peering.session.connection.FailureReason
+import pl.dmq.peering.session.controller.SessionFailure
+import pl.dmq.peering.session.controller.SessionPhase
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.ui.kit.ReadableWidth
 import pl.dmq.peering.ui.nav.SessionScreens
@@ -65,7 +68,10 @@ internal fun ConnectStageContent(
                 state = connectState,
                 actions = rememberConnectActions(connect) { flow.scanning = ScanPurpose.FindMac },
                 pairing = presenting,
-                onSkip = { flow.firstConnectionDismissed = true },
+                onSkip = {
+                    flow.firstConnectionDismissed = true
+                    flow.addingMac = false
+                },
                 onPairingFinished = { finishPairing(wiring, flow, presenting, session) },
                 onScanCodeRequested = { flow.scanning = ScanPurpose.ConfirmCode },
                 hostName = flow.pairingHostName,
@@ -74,6 +80,7 @@ internal fun ConnectStageContent(
         ConnectStage.Hosts -> ReadableWidth(max = 640.dp) {
             ConnectRoute(
                 presenter = connect,
+                home = rememberConnectHome(wiring, flow),
                 protection = rememberAppProtection(),
                 onScanRequested = { flow.scanning = ScanPurpose.FindMac },
             )
@@ -83,6 +90,7 @@ internal fun ConnectStageContent(
 
 @Composable
 private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: ActiveSession) {
+    OpenPendingTool(wiring, current)
     CompositionLocalProvider(LocalDockNudge provides wiring.dockNudge) {
         SessionScreens(
             active = current,
@@ -98,6 +106,12 @@ private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: Acti
             onClose = { flow.showingSession = false },
             onDisconnect = {
                 flow.showingSession = false
+                wiring.pendingTool = null
+                // A computer in use keeps its card, which is where taking over is offered.
+                val failed = current.controller.state.value.phase as? SessionPhase.Failed
+                if ((failed?.reason as? SessionFailure.Handshake)?.reason != FailureReason.AnotherDevice) {
+                    wiring.holder.acknowledgeFailure()
+                }
                 wiring.holder.end()
             },
         )

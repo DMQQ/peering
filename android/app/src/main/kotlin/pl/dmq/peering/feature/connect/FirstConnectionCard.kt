@@ -24,6 +24,8 @@ import pl.dmq.peering.ui.theme.IconTile
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
+private const val DOWNLOAD_URL = "https://getpeering.app/download"
+
 /** Shown until a first computer is trusted: what to do, and where to get the half that runs on the computer. */
 @Composable
 internal fun FirstConnectionCard(modifier: Modifier = Modifier) {
@@ -32,15 +34,14 @@ internal fun FirstConnectionCard(modifier: Modifier = Modifier) {
         IconTile(AppIcons.wifi)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.connect_first_title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
-            Text(stringResource(R.string.connect_first_body), style = PeeringText.caption, color = PeeringColors.muted)
-            QuietButton(onClick = { uri.openUri(DOWNLOAD_URL) }, modifier = Modifier.padding(top = 4.dp)) {
+            Text(stringResource(R.string.first_card_title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
+            Text(stringResource(R.string.first_start), style = PeeringText.caption, color = PeeringColors.muted)
+            QuietButton(onClick = { uri.openUri(DOWNLOAD_URL) }, modifier = Modifier.padding(vertical = 4.dp)) {
                 Icon(AppIcons.download, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.connect_first_download), style = PeeringText.subheadlineMedium)
+                Text(stringResource(R.string.first_get), style = PeeringText.subheadlineMedium)
             }
+            Text(stringResource(R.string.first_then), style = PeeringText.caption, color = PeeringColors.muted)
         }
     }
 }
-
-private const val DOWNLOAD_URL = "https://getpeering.app/download"

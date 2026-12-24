@@ -1,5 +1,6 @@
 package pl.dmq.peering.ui.wiring
 
+import pl.dmq.peering.feature.connect.HomeFailure
 import pl.dmq.peering.DebugLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -31,12 +32,27 @@ internal class SessionHolder(
 
     val active: StateFlow<ActiveSession?> = current.asStateFlow()
 
-    fun connect(target: ConnectTarget): ActiveSession {
+    private val lastFailure = MutableStateFlow<HomeFailure?>(null)
+
+    /** Why the latest session failed, kept past its end until the person dismisses it or connects again. */
+    val failure: StateFlow<HomeFailure?> = lastFailure.asStateFlow()
+
+    /** What the latest session dialled. */
+    var lastTarget: ConnectTarget? = null
+        private set
+
+    fun acknowledgeFailure() {
+        lastFailure.value = null
+    }
+
+    fun connect(target: ConnectTarget, takingOver: Boolean = false): ActiveSession {
         current.value?.close()
         naming?.cancel()
         failures?.cancel()
         val session = factory.open(target, scope)
         current.value = session
+        lastTarget = target
+        lastFailure.value = null
         naming = scope.launch {
             session.controller.state
                 .map { it.phase }
@@ -51,13 +67,24 @@ internal class SessionHolder(
                 }
         }
         failures = scope.launch {
+            var path = target.path
             session.controller.state
                 .map { it.phase }
-                .filterIsInstance<SessionPhase.Failed>()
                 .distinctUntilChanged()
-                .collect { failed -> DebugLog.w(TAG, { "session failed: ${failed.reason.javaClass.simpleName}" }) }
+                .collect { phase ->
+                    when (phase) {
+                        is SessionPhase.Connecting -> path = phase.path
+                        is SessionPhase.Ready -> path = phase.path
+                        is SessionPhase.Failed -> {
+                            DebugLog.w(TAG, { "session failed: ${phase.reason.javaClass.simpleName}" })
+                            val pairingId = target.hostId.takeIf { target is ConnectTarget.Pairing }
+                            lastFailure.value = HomeFailure(phase.reason, path, target.hostId, pairingId)
+                        }
+                        else -> Unit
+                    }
+                }
         }
-        session.controller.connect()
+        session.controller.connect(takingOver)
         return session
     }
 

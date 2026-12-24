@@ -37,7 +37,7 @@ data class HostListing(val paired: List<HostRow>, val nearby: List<HostRow>) {
                 HostRow(host.id, host.name ?: nearbyById[host.id]?.name, status, routeOf(host.id), wake)
             }
             val nearbyRows = nearbyById.values
-                .map { HostRow(it.id, it.name, statusOf(it.id), HostRoute.Local) }
+                .map { HostRow(it.id, it.name, statusOf(it.id), HostRoute.Local, protocolVersion = it.protocolVersion) }
 
             return HostListing(
                 paired = HostOrdering.order(pairedRows),
