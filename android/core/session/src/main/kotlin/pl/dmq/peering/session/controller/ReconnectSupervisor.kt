@@ -64,7 +64,8 @@ internal class ReconnectSupervisor(private val clock: Clock) {
     }
 
     companion object {
-        val DELAYS: List<Duration> = listOf(250.milliseconds, 1.seconds, 3.seconds, 5.seconds, 8.seconds, 10.seconds)
-        val WINDOW: Duration = 30.seconds
+        val DELAYS: List<Duration> =
+            listOf(250.milliseconds, 750.milliseconds, 2.seconds, 4.seconds, 7.seconds, 10.seconds, 15.seconds, 20.seconds)
+        val WINDOW: Duration = 90.seconds
     }
 }

@@ -156,7 +156,7 @@ class ReconnectSessionTest {
         mac.answersPings = false
         rig.reachable = false
 
-        advanceTimeBy(40_000)
+        advanceTimeBy(130_000)
         runCurrent()
 
         assertEquals(

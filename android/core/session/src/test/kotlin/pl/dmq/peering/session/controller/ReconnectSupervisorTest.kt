@@ -23,13 +23,16 @@ class ReconnectSupervisorTest {
     }
 
     @Test
-    fun theWaitsFollowTheIphoneLadderAndStopAfterItsSixSteps() {
+    fun theWaitsFollowTheIphoneLadderAndStopAfterItsEightSteps() {
         val supervisor = ReconnectSupervisor(clock)
 
         val steps = generateSequence { supervisor.nextStep() }.toList()
 
-        assertEquals(listOf(250.milliseconds, 1.seconds, 3.seconds, 5.seconds, 8.seconds, 10.seconds), steps)
-        assertEquals(6, supervisor.attempt)
+        assertEquals(
+            listOf(250.milliseconds, 750.milliseconds, 2.seconds, 4.seconds, 7.seconds, 10.seconds, 15.seconds, 20.seconds),
+            steps,
+        )
+        assertEquals(8, supervisor.attempt)
     }
 
     @Test
@@ -105,11 +108,11 @@ class ReconnectSupervisorTest {
     }
 
     @Test
-    fun theWindowClosesTheLadderThirtySecondsAfterTheFirstDrop() {
+    fun theWindowClosesTheLadderNinetySecondsAfterTheFirstDrop() {
         val supervisor = ReconnectSupervisor(clock)
         supervisor.nextStep()
 
-        nowSeconds = 30.0
+        nowSeconds = 90.0
 
         assertNull(supervisor.nextStep())
     }
@@ -118,7 +121,7 @@ class ReconnectSupervisorTest {
     fun aPictureOpensAFreshWindow() {
         val supervisor = ReconnectSupervisor(clock)
         supervisor.nextStep()
-        nowSeconds = 40.0
+        nowSeconds = 100.0
 
         supervisor.pictureArrived()
 

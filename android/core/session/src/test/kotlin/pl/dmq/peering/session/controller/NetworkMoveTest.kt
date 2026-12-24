@@ -99,7 +99,7 @@ class NetworkMoveTest {
         runCurrent()
         rig.reachable = true
         rig.mac.answersPings = true
-        advanceTimeBy(8_000)
+        advanceTimeBy(16_000)
         runCurrent()
         assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
 
