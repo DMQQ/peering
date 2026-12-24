@@ -12,13 +12,11 @@ class PeeringDestinationTest {
     }
 
     @Test
-    fun navigationOrderIsConnectServersSessionsFaqSettings() {
+    fun navigationOrderIsConnectServersSettings() {
         assertEquals(
             listOf(
                 PeeringDestination.Connect,
                 PeeringDestination.Servers,
-                PeeringDestination.Sessions,
-                PeeringDestination.Faq,
                 PeeringDestination.Settings,
             ),
             PeeringDestination.entries,

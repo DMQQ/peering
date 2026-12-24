@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.map
 import pl.dmq.peering.ui.wiring.PersistedSessionRecords
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.feature.scan.CameraQrSource
-import pl.dmq.peering.feature.onboarding.FaqScreen
 import pl.dmq.peering.ui.nav.ScreenRegistry
 import pl.dmq.peering.platform.audio.ComputerSound
 import pl.dmq.peering.ui.wiring.ComputerSoundSink
@@ -203,8 +202,6 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     fun install() {
         ScreenRegistry.connect = { ConnectTab(this) }
         ScreenRegistry.servers = { ServersTab(ssh) }
-        ScreenRegistry.sessions = { SessionTab(this) }
-        ScreenRegistry.faq = { FaqScreen() }
         ScreenRegistry.settings = { SettingsTab(this) }
     }
 }
