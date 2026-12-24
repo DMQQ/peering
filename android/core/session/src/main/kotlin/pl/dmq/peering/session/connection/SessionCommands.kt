@@ -16,6 +16,9 @@ import pl.dmq.peering.wire.SetStreamQuality
  * Turns the commands the user makes into frames the host will accept. A command whose capability the host did not
  * declare is never framed: it is recorded in [takeRejections] instead. Commands offered through [offer] are merged the
  * way the wire's [CommandCoalescer] merges them, so high-rate input does not flood the control connection.
+ *
+ * Not locked: [offer], [send] and [drain] all run on the session's dispatcher, a single thread (see SessionController),
+ * and the writer takes frames in the order queued, so a click cannot overtake the move before it.
  */
 class SessionCommands(private val host: ServerHello) {
     private val coalescer = CommandCoalescer<RemoteCommand>(
