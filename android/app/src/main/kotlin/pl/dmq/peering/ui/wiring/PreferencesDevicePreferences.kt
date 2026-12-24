@@ -8,6 +8,7 @@ import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 import pl.dmq.peering.feature.settings.DevicePreferences
 import pl.dmq.peering.feature.settings.DevicePrefs
+import pl.dmq.peering.feature.settings.POINTER_SPEEDS
 
 /** [DevicePreferences] over one SharedPreferences file. An unreadable value falls back to its default. */
 internal class PreferencesDevicePreferences(
@@ -33,6 +34,11 @@ internal class PreferencesDevicePreferences(
             .putBoolean(OPENS_KEYBOARD, next.opensKeyboardForTextFields)
             .putBoolean(ZOOMS_TO_TEXT_FIELDS, next.zoomsToTextFields)
             .putBoolean(ASKS_HOW_TO_USE, next.asksHowToUse)
+            .putFloat(POINTER_SPEED, next.pointerSpeed.toFloat())
+            .putBoolean(SUGGESTS_ACTIONS, next.suggestsActions)
+            .putBoolean(SHOWS_PING, next.showsPing)
+            .putBoolean(SHOWS_VIDEO_STATS, next.showsVideoStats)
+            .putBoolean(SEEN_LANDSCAPE_HINT, next.hasSeenLandscapeHint)
             .commit()
         if (saved) state.value = next
         return saved
@@ -51,6 +57,11 @@ internal class PreferencesDevicePreferences(
         opensKeyboardForTextFields = preferences.getBoolean(OPENS_KEYBOARD, true),
         zoomsToTextFields = preferences.getBoolean(ZOOMS_TO_TEXT_FIELDS, true),
         asksHowToUse = preferences.getBoolean(ASKS_HOW_TO_USE, false),
+        pointerSpeed = preferences.getFloat(POINTER_SPEED, 1f).toDouble().takeIf { it in POINTER_SPEEDS } ?: 1.0,
+        suggestsActions = preferences.getBoolean(SUGGESTS_ACTIONS, true),
+        showsPing = preferences.getBoolean(SHOWS_PING, false),
+        showsVideoStats = preferences.getBoolean(SHOWS_VIDEO_STATS, false),
+        hasSeenLandscapeHint = preferences.getBoolean(SEEN_LANDSCAPE_HINT, false),
     )
 
     private inline fun <reified T : Enum<T>> enumOf(key: String, default: T): T =
@@ -69,5 +80,10 @@ internal class PreferencesDevicePreferences(
         const val NOTIFIES = "notifies"
         const val OPENS_KEYBOARD = "opens_keyboard_for_text_fields"
         const val ZOOMS_TO_TEXT_FIELDS = "zooms_to_text_fields"
+        const val POINTER_SPEED = "pointer_speed"
+        const val SUGGESTS_ACTIONS = "suggests_actions"
+        const val SHOWS_PING = "shows_ping"
+        const val SHOWS_VIDEO_STATS = "shows_video_stats"
+        const val SEEN_LANDSCAPE_HINT = "seen_landscape_hint"
     }
 }

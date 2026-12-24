@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_pointer_speed">Скорость указателя</string>
+    <string name="session_suggested_actions">Рекомендуемые действия</string>
+    <string name="session_show_ping">Показывать пинг</string>
+    <string name="session_show_video_stats">Показывать статистику видео</string>
+    <string name="session_open_keyboard_for_text">Открывать клавиатуру для текстовых полей</string>
+    <string name="session_zoom_text_fields">Приближать текстовые поля</string>
+    <string name="session_host_heading">Хост компьютера</string>
+    <string name="session_host_footer_connected">Разрешение, частота кадров и размер экрана ваши: компьютер использует их, пока вы подключены, и потом возвращается к своим. Остальное меняет сам компьютер.</string>
+    <string name="session_host_footer_disconnected">Подключитесь к компьютеру, чтобы изменить настройки энергосбережения. Ваши настройки трансляции сохраняются и отправляются при подключении.</string>
+    <string name="session_frame_rate">Частота кадров</string>
+    <string name="session_video_codec">Видеокодек</string>
+    <string name="session_screen_size">Размер экрана компьютера</string>
+    <string name="session_screen_size_normal">Обычный</string>
+    <string name="session_keep_awake">Не давать компьютеру засыпать</string>
+    <string name="session_keep_awake_battery">Не засыпать и от батареи</string>
+    <string name="session_keep_awake_schedule">Не засыпать только по расписанию</string>
+    <string name="session_schedule_from">С</string>
+    <string name="session_schedule_until">До</string>
+    <string name="session_lid_closed">Работать с закрытой крышкой</string>
+    <string name="session_lid_note">Сначала один раз включите это на самом компьютере. Там потребуется пароль, который нельзя ввести отсюда.</string>
+    <string name="session_daily_wake">Ежедневное пробуждение</string>
+    <string name="session_daily_wake_off">Выкл., настраивается на компьютере</string>
+</resources>

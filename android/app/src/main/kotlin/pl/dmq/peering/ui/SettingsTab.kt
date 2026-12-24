@@ -113,7 +113,7 @@ private fun SettingsPageContent(
             startsWithAllowanceNotice = false,
             onDismiss = onDismissPlans,
         )
-        SettingsPage.Root -> SettingsRoute(presenter = presenter, invites = wiring.invites, nowSeconds = wiring.clock::unixSeconds, actions = actions)
+        SettingsPage.Root -> SettingsRoute(presenter = presenter, invites = wiring.invites, nowSeconds = wiring.clock::unixSeconds, actions = actions, hostSettings = wiring.hostSettings)
     }
 }
 

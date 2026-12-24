@@ -33,6 +33,7 @@ import pl.dmq.peering.feature.onboarding.FaqScreen
 import pl.dmq.peering.ui.nav.ScreenRegistry
 import pl.dmq.peering.platform.audio.ComputerSound
 import pl.dmq.peering.ui.wiring.ComputerSoundSink
+import pl.dmq.peering.ui.wiring.ControllerHostSettings
 import pl.dmq.peering.ui.wiring.ConnectivityNetworkSource
 import pl.dmq.peering.ui.wiring.ConnectivityPhoneNetwork
 import pl.dmq.peering.ui.wiring.follow
@@ -121,6 +122,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
     private val soundWanted = soundWanted(scope, devicePrefs.prefs, processForeground())
+    private val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
     val holder = SessionHolder(
         SessionPortsFactory(
             graph.sessions,
@@ -134,7 +136,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
-            streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes)),
+            streamChoices = streamChoices,
             soundWanted = soundWanted,
             currentTarget = FreshTargets(discovery::addressOf, lanAddresses, tailnetAddresses, hotspotAddresses, phoneNetwork::current)::refresh,
         ) { devicePrefs.prefs.value.deviceName },
@@ -142,6 +144,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         scope,
         hostMacs,
     )
+    val hostSettings = ControllerHostSettings(holder, streamChoices, scope)
     val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, devicePrefs)
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
 

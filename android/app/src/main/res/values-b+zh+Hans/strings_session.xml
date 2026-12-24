@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_pointer_speed">指针速度</string>
+    <string name="session_suggested_actions">建议的操作</string>
+    <string name="session_show_ping">显示延迟</string>
+    <string name="session_show_video_stats">显示视频统计</string>
+    <string name="session_open_keyboard_for_text">在文本框中打开键盘</string>
+    <string name="session_zoom_text_fields">放大文本框</string>
+    <string name="session_host_heading">电脑主机</string>
+    <string name="session_host_footer_connected">分辨率、帧率和屏幕大小由你决定：连接期间电脑使用这些设置，之后恢复原状。其余选项会更改电脑本身。</string>
+    <string name="session_host_footer_disconnected">连接到电脑后才能更改其电源设置。你的串流选项会保存，并在连接时发送。</string>
+    <string name="session_frame_rate">帧率</string>
+    <string name="session_video_codec">视频编解码器</string>
+    <string name="session_screen_size">电脑屏幕大小</string>
+    <string name="session_screen_size_normal">正常</string>
+    <string name="session_keep_awake">保持电脑唤醒</string>
+    <string name="session_keep_awake_battery">使用电池时也保持唤醒</string>
+    <string name="session_keep_awake_schedule">仅按计划保持唤醒</string>
+    <string name="session_schedule_from">开始</string>
+    <string name="session_schedule_until">结束</string>
+    <string name="session_lid_closed">合盖后继续运行</string>
+    <string name="session_lid_note">请先在电脑上开启一次。那里会要求输入密码，无法从这里输入。</string>
+    <string name="session_daily_wake">每日唤醒</string>
+    <string name="session_daily_wake_off">关闭，请在电脑上设置</string>
+</resources>

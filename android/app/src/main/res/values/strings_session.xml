@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_pointer_speed">Pointer speed</string>
+    <string name="session_suggested_actions">Suggested actions</string>
+    <string name="session_show_ping">Show ping</string>
+    <string name="session_show_video_stats">Show video stats</string>
+    <string name="session_open_keyboard_for_text">Open keyboard for text fields</string>
+    <string name="session_zoom_text_fields">Zoom in on text fields</string>
+    <string name="session_host_heading">Computer host</string>
+    <string name="session_host_footer_connected">Resolution, frame rate and screen size are yours: the computer uses them while you are connected and goes back to its own afterwards. The rest change the computer itself.</string>
+    <string name="session_host_footer_disconnected">Connect to a computer to change its power settings. Your own stream choices are kept and sent when you connect.</string>
+    <string name="session_frame_rate">Frame rate</string>
+    <string name="session_video_codec">Video codec</string>
+    <string name="session_screen_size">Computer screen size</string>
+    <string name="session_screen_size_normal">Normal</string>
+    <string name="session_keep_awake">Keep computer awake</string>
+    <string name="session_keep_awake_battery">Also keep awake on battery</string>
+    <string name="session_keep_awake_schedule">Keep awake only on a schedule</string>
+    <string name="session_schedule_from">From</string>
+    <string name="session_schedule_until">Until</string>
+    <string name="session_lid_closed">Keep running with the lid closed</string>
+    <string name="session_lid_note">Turn this on once at the computer first. It asks for a password there that cannot be typed from here.</string>
+    <string name="session_daily_wake">Daily wake</string>
+    <string name="session_daily_wake_off">Off, set at the computer</string>
+</resources>

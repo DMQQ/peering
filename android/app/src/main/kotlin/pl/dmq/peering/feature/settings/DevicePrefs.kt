@@ -24,7 +24,16 @@ data class DevicePrefs(
     val zoomsToTextFields: Boolean = true,
     /** Asks how to use a Mac every time a session is ready, instead of opening the way it was last used. */
     val asksHowToUse: Boolean = false,
+    /** How far the pointer goes for a finger's travel. */
+    val pointerSpeed: Double = 1.0,
+    /** Puts actions that suit the application on screen first. */
+    val suggestsActions: Boolean = true,
+    val showsPing: Boolean = false,
+    val showsVideoStats: Boolean = false,
+    val hasSeenLandscapeHint: Boolean = false,
 )
+
+val POINTER_SPEEDS = listOf(1.0, 1.5, 2.0, 2.5, 3.0)
 
 interface DevicePreferences {
     val prefs: StateFlow<DevicePrefs>

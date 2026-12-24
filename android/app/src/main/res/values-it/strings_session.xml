@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_pointer_speed">Velocità del puntatore</string>
+    <string name="session_suggested_actions">Azioni suggerite</string>
+    <string name="session_show_ping">Mostra ping</string>
+    <string name="session_show_video_stats">Mostra statistiche video</string>
+    <string name="session_open_keyboard_for_text">Apri la tastiera nei campi di testo</string>
+    <string name="session_zoom_text_fields">Ingrandisci i campi di testo</string>
+    <string name="session_host_heading">Host del computer</string>
+    <string name="session_host_footer_connected">Risoluzione, frequenza fotogrammi e dimensione schermo sono tue: il computer le usa mentre sei connesso e poi torna alle sue. Il resto modifica il computer stesso.</string>
+    <string name="session_host_footer_disconnected">Connettiti a un computer per modificarne le impostazioni di alimentazione. Le tue scelte di streaming vengono conservate e inviate alla connessione.</string>
+    <string name="session_frame_rate">Frequenza fotogrammi</string>
+    <string name="session_video_codec">Codec video</string>
+    <string name="session_screen_size">Dimensione schermo del computer</string>
+    <string name="session_screen_size_normal">Normale</string>
+    <string name="session_keep_awake">Tieni il computer attivo</string>
+    <string name="session_keep_awake_battery">Tieni attivo anche a batteria</string>
+    <string name="session_keep_awake_schedule">Tieni attivo solo a orari prestabiliti</string>
+    <string name="session_schedule_from">Dalle</string>
+    <string name="session_schedule_until">Alle</string>
+    <string name="session_lid_closed">Continua a funzionare a schermo chiuso</string>
+    <string name="session_lid_note">Attivalo prima una volta sul computer. Lì chiede una password che non si può digitare da qui.</string>
+    <string name="session_daily_wake">Riattivazione giornaliera</string>
+    <string name="session_daily_wake_off">Disattivato, si imposta sul computer</string>
+</resources>

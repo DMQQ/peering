@@ -98,6 +98,8 @@ internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresente
             presenter::setAsksHowToUse,
         )
         ControlsDivider()
+        SessionChoiceRows(prefs, presenter)
+        ControlsDivider()
         ControlToggle(
             stringResource(R.string.settings_computer_sound),
             SessionIcons.sound,
