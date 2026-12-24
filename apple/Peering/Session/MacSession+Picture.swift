@@ -118,5 +118,6 @@ extension MacSession {
         ) else { return }
         if ViewResetRule.sourceChangeResets(from: activeSourceID, to: config.sourceID) { model.viewResetRequests += 1 }
         activeSourceID = config.sourceID
+        PendingLaunchBoard.shared.launches.adopt(sourceID: config.sourceID, at: .now)
     }
 }

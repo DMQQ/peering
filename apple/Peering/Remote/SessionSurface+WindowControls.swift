@@ -3,13 +3,24 @@ import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
-    /// The window being cast, when the Mac is showing one window and nothing else.
-    private var castWindowID: UInt32? {
+    /// What the bar stands for when the Mac is showing one app or window and nothing else.
+    private var castSource: (name: String?, windowID: UInt32?)? {
         // The picture's own source, not the one asked for: while an arrangement is up the ask can still name a window.
         guard model.phase == .ready, model.pictureMosaicLayout == nil,
-              let source = model.picture?.sourceID, source.hasPrefix("window:"), source == model.activeSourceID
+              let source = model.picture?.sourceID, source == model.activeSourceID
         else { return nil }
-        return UInt32(source.dropFirst("window:".count))
+        if source.hasPrefix("window:"), let id = UInt32(source.dropFirst("window:".count)) {
+            return (model.catalog?.descriptor(for: .window(id))?.subtitle, id)
+        }
+        guard source.hasPrefix("application:") else { return nil }
+        let bundle = model.bundleIdentifier(ofSource: source)
+        let windows = model.catalog?.windows.filter { bundle != nil && $0.bundleIdentifier == bundle } ?? []
+        let name = model.catalog?.all.first { $0.id == source }?.title
+            ?? model.catalog?.installedApplications.first { $0.bundleIdentifier == bundle }?.title
+        // Close only where it is plain which window is meant.
+        var onlyWindow: UInt32?
+        if windows.count == 1, case .window(let id) = windows[0].source { onlyWindow = id }
+        return (name, onlyWindow)
     }
 
     static let windowControlsHeight: CGFloat = 44
@@ -19,11 +30,11 @@ extension SessionSurface {
         return SceneInsets.shared.top
     }
 
-    /// Back to the Mac's main display (the window stays open) and close, on the line just above the window's top left corner, held below the status bar. Minimise and zoom mean nothing for a window shown on its own.
+    /// Back to the Mac's main display (the app stays open) and close, on the line just above the window's top left corner, held below the status bar. Minimise and zoom mean nothing for a window shown on its own.
     /// Hidden while zoomed in: the window's top is then off screen and the bar slid under the floating header.
     @ViewBuilder
     var windowControls: some View {
-        if effectiveZoom <= 1.01, let windowID = castWindowID,
+        if effectiveZoom <= 1.01, let cast = castSource,
            let rect = CanvasGeometry.rect(
                normalized: NormalizedRect(x: 0, y: 0, width: 1, height: 1),
                bounds: canvasSize, pixelSize: model.capturePixelSize, zoom: effectiveZoom, pan: pan
@@ -33,10 +44,10 @@ extension SessionSurface {
             let leading = min(max(rect.minX, 8), max(canvasSize.width - 120, 8))
             let mainDisplay = model.catalog?.displays.first?.source
             WindowControlBar(
-                appName: model.catalog?.descriptor(for: .window(windowID))?.subtitle,
+                appName: cast.name,
                 maximumNameWidth: canvasSize.width - leading - 16 - 72,
                 back: mainDisplay.map { display in { model.selectSource(display) } },
-                close: { model.closeWindow(windowID) }
+                close: cast.windowID.map { id in { model.closeWindow(id) } }
             )
             .fixedSize()
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -53,7 +64,7 @@ private struct WindowControlBar: View {
     let appName: String?
     let maximumNameWidth: CGFloat
     let back: (() -> Void)?
-    let close: () -> Void
+    let close: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 2) {
@@ -68,7 +79,9 @@ private struct WindowControlBar: View {
                     .frame(maxWidth: max(maximumNameWidth, 40), alignment: .leading)
                     .padding(.horizontal, back == nil ? 8 : 2)
             }
-            control("xmark", label: String(localized: "Close window"), action: close)
+            if let close {
+                control("xmark", label: String(localized: "Close window"), action: close)
+            }
         }
         .padding(.horizontal, 2)
         .glassSurface(in: Capsule())

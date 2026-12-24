@@ -5,8 +5,7 @@ import RemoteCore
 extension SessionModel {
     /// The app the phone has asked to see, whether or not its picture has arrived. ``shownApplicationBundleID`` waits for the picture.
     var requestedApplicationBundleID: String? {
-        guard let activeSourceID else { return nil }
-        return catalog?.all.first { $0.id == activeSourceID }?.bundleIdentifier
+        activeSourceID.flatMap { bundleIdentifier(ofSource: $0) }
     }
 
     /// Says whether there was a screen to show.

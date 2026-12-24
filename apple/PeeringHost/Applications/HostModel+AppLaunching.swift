@@ -85,7 +85,7 @@ extension HostModel {
 
     /// A single window needs this too: clicking the prompt of a captured terminal otherwise typed into whatever window was over it.
     /// The window list, not the catalogue: its answer cannot go stale when a window is dragged.
-    static func owningProcess(of source: CaptureSource) -> pid_t? {
+    nonisolated static func owningProcess(of source: CaptureSource) -> pid_t? {
         switch source {
         case .application(let pid):
             return pid
@@ -251,6 +251,8 @@ extension HostModel {
             for attempt in 0..<20 {
                 do {
                     try await coordinator.switchSource(source)
+                    // Or the phone is shown an app its list does not have, above all one that was already running.
+                    coordinator.refreshCatalog(immediate: true)
                     return
                 } catch {
                     lastError = error

@@ -5,8 +5,13 @@ import RemoteCore
 extension SessionModel {
     /// The app whose picture has arrived, if it is one: the source the phone chose is not enough, since the Mac may not have built that stream yet.
     var shownApplicationBundleID: String? {
-        guard let id = picture?.sourceID else { return nil }
-        return catalog?.all.first { $0.id == id }?.bundleIdentifier
+        (picture?.sourceID).flatMap { bundleIdentifier(ofSource: $0) }
+    }
+
+    /// The Mac's list first, and what was asked for where the list does not name the source yet.
+    func bundleIdentifier(ofSource sourceID: String) -> String? {
+        catalog?.all.first { $0.id == sourceID }?.bundleIdentifier
+            ?? PendingLaunchBoard.shared.launches.bundleIdentifier(ofSource: sourceID)
     }
 
     func isLaunching(_ bundleIdentifier: String) -> Bool {

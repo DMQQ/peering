@@ -6,6 +6,7 @@ public struct PendingLaunches: Sendable, Equatable {
 
     private var started: [String: Date] = [:]
     private var shownAtStart: [String: String] = [:]
+    private var adopted: [String: String] = [:]
 
     public init() {}
 
@@ -20,6 +21,14 @@ public struct PendingLaunches: Sendable, Equatable {
         if let shownSourceID, let before = shownAtStart[bundleIdentifier], shownSourceID != before { return false }
         return now.timeIntervalSince(began) < Self.timeout
     }
+
+    /// Records that the Mac answered the latest ask with this source. Kept past the wait: the Mac's list may not name the app for as long as it is on screen.
+    public mutating func adopt(sourceID: String, at now: Date) {
+        let waiting = started.filter { now.timeIntervalSince($0.value) < Self.timeout }
+        adopted[sourceID] = waiting.max { $0.value < $1.value }?.key
+    }
+
+    public func bundleIdentifier(ofSource sourceID: String) -> String? { adopted[sourceID] }
 
     /// Whether any app is still being waited for.
     public func hasPending(at now: Date) -> Bool {
