@@ -42,4 +42,8 @@
     <string name="session_sleep_title">Put the computer to sleep?</string>
     <string name="session_sleep_message">This ends the session, and the computer cannot be reached until something wakes it.</string>
     <string name="session_terminals_running">Terminals, %1$d running</string>
+    <string name="session_left_click">Left click</string>
+    <string name="session_right_click">Right click</string>
+    <string name="session_dragging">Dragging</string>
+    <string name="session_scroll_computer">Scroll the computer</string>
 </resources>

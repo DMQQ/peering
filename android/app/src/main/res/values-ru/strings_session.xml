@@ -42,4 +42,8 @@
     <string name="session_sleep_title">Перевести компьютер в режим сна?</string>
     <string name="session_sleep_message">Сеанс завершится, и компьютер будет недоступен, пока что-нибудь его не разбудит.</string>
     <string name="session_terminals_running">Терминалы, запущено: %1$d</string>
+    <string name="session_left_click">Левый клик</string>
+    <string name="session_right_click">Правый клик</string>
+    <string name="session_dragging">Перетаскивание</string>
+    <string name="session_scroll_computer">Прокрутить компьютер</string>
 </resources>

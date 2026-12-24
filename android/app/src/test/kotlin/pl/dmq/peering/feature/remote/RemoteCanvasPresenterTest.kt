@@ -1,263 +1,188 @@
 package pl.dmq.peering.feature.remote
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.feature.sessionmode.TrackpadSwipe
+import pl.dmq.peering.session.screen.pointer.PointerDriver
+import pl.dmq.peering.session.screen.pointer.ScreenSize
+import pl.dmq.peering.session.screen.viewport.ViewPoint
+import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.MouseButton
 import pl.dmq.peering.wire.MouseDown
 import pl.dmq.peering.wire.MouseMove
 import pl.dmq.peering.wire.MouseUp
+import pl.dmq.peering.wire.NormalizedPoint
 import pl.dmq.peering.wire.PixelSize
-import pl.dmq.peering.wire.RemoteCommand
 import pl.dmq.peering.wire.Scroll
 
+/** A 1000 by 500 picture on a 500 by 500 dp canvas: it is drawn from 125 to 375 down the canvas. */
 class RemoteCanvasPresenterTest {
     private val sink = RecordingCommandSink()
-    private val presenter = RemoteCanvasPresenter(sink, InputMode.TRACKPAD).apply {
-        onCanvasSized(1000.0, 1000.0)
+    private val driver = PointerDriver(sink::send, { ScreenSize(1000.0, 500.0) }, { 1.0 })
+    private val presenter = RemoteCanvasPresenter(driver).apply {
+        onCanvasSized(500.0, 500.0)
+        onPictureChanged(PixelSize(1000.0, 500.0))
+    }
+
+    private fun tap(x: Double, y: Double) {
+        presenter.onPointerDown(1, x, y, 0)
+        presenter.onPointerUp(1, x, y, 80)
+    }
+
+    private fun moveTo(x: Double, y: Double) = presenter.onPointersMoved(mapOf(1 to ViewPoint(x, y)))
+
+    private fun click(button: MouseButton) = listOf(MouseDown(button), MouseUp(button))
+
+    @Test
+    fun `a tap clicks where it landed on the picture and leaves a ring`() {
+        tap(250.0, 250.0)
+
+        assertEquals(listOf(MouseMove(NormalizedPoint(0.5, 0.5))) + click(MouseButton.LEFT), sink.sent)
+        assertEquals(ViewPoint(250.0, 250.0), presenter.state.value.tap?.at)
     }
 
     @Test
-    fun `a single quick finger tap clicks the left button`() {
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerUp(1, 500.0, 500.0, timeMs = 100)
+    fun `a tap the screen uses to close something does not reach the computer`() {
+        presenter.onPictureTap = { true }
 
-        assertEquals(listOf(MouseDown(MouseButton.LEFT), MouseUp(MouseButton.LEFT)), sink.sent)
+        tap(250.0, 250.0)
+
+        assertTrue(sink.sent.isEmpty())
     }
 
     @Test
-    fun `a trackpad drag moves the cursor by the finger delta over the canvas width`() {
-        presenter.onPointerDown(1, 100.0, 100.0, timeMs = 0)
-        presenter.onPointerMove(1, 210.0, 100.0, timeMs = 10)
+    fun `a finger moving over the picture moves the pointer from where it was and presses nothing`() {
+        presenter.onPointerDown(1, 100.0, 200.0, 0)
+        moveTo(150.0, 200.0)
+        presenter.onPointerUp(1, 150.0, 200.0, 400)
 
-        assertMove(sink.sent.single(), x = 0.61, y = 0.5)
+        assertEquals(listOf(MouseMove(NormalizedPoint(0.6, 0.5))), sink.sent)
     }
 
     @Test
-    fun `a direct touch lands at its place on the fitted picture`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
+    fun `a tap on the lingering stick clicks at the pointer it moved`() {
+        presenter.onPointerDown(1, 100.0, 200.0, 0)
+        moveTo(150.0, 200.0)
+        presenter.onPointerUp(1, 150.0, 200.0, 400)
+        sink.sent.clear()
 
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerUp(1, 500.0, 500.0, timeMs = 50)
+        tap(110.0, 210.0)
 
-        assertMove(sink.sent[0], x = 0.5, y = 0.5)
+        assertEquals(MouseMove(NormalizedPoint(0.6, 0.5)), sink.sent.first())
+    }
+
+    @Test
+    fun `upright a held finger presses under itself and drags there`() {
+        presenter.onPointerDown(1, 250.0, 250.0, 0)
+        presenter.onHoldElapsed(400)
+        moveTo(375.0, 250.0)
+        presenter.onPointerUp(1, 375.0, 250.0, 900)
+
         assertEquals(MouseDown(MouseButton.LEFT), sink.sent[1])
+        assertEquals(MouseMove(NormalizedPoint(0.75, 0.5)), sink.sent[2])
+        assertEquals(MouseUp(MouseButton.LEFT), sink.sent.last())
     }
 
     @Test
-    fun `a direct touch in the letterbox clamps to the picture edge`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
+    fun `sideways a held finger presses at the pointer and drags it along`() {
+        presenter.sideways = { true }
 
-        presenter.onPointerDown(1, 500.0, 0.0, timeMs = 0)
-        presenter.onPointerUp(1, 500.0, 0.0, timeMs = 50)
+        presenter.onPointerDown(1, 100.0, 200.0, 0)
+        presenter.onHoldElapsed(400)
+        moveTo(150.0, 200.0)
 
-        assertMove(sink.sent[0], x = 0.5, y = 0.0)
+        assertEquals(MouseMove(NormalizedPoint(0.5, 0.5)), sink.sent.first())
+        assertEquals(MouseMove(NormalizedPoint(0.6, 0.5)), sink.sent.last())
+        assertTrue(presenter.state.value.dragging)
     }
 
     @Test
-    fun `a direct touch sends nothing while no picture is known`() {
-        presenter.setMode(InputMode.DIRECT)
+    fun `a cancelled touch releases what was held`() {
+        presenter.onPointerDown(1, 250.0, 250.0, 0)
+        presenter.onHoldElapsed(400)
 
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerUp(1, 500.0, 500.0, timeMs = 50)
-
-        assertTrue(sink.sent.isEmpty())
-    }
-
-    @Test
-    fun `a second finger releases a held direct press so it is not a drag`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(1, 540.0, 500.0, timeMs = 5)
-
-        presenter.onPointerDown(2, 300.0, 500.0, timeMs = 10)
+        presenter.cancelPointers()
 
         assertEquals(MouseUp(MouseButton.LEFT), sink.sent.last())
     }
 
     @Test
-    fun `leaving direct mode releases a held press`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(1, 540.0, 500.0, timeMs = 5)
+    fun `two fingers tapped right click where the first one is`() {
+        presenter.onPointerDown(1, 250.0, 250.0, 0)
+        presenter.onPointerDown(2, 300.0, 250.0, 10)
+        presenter.onPointerUp(1, 250.0, 250.0, 90)
+        presenter.onPointerUp(2, 300.0, 250.0, 95)
 
-        presenter.setMode(InputMode.TRACKPAD)
+        assertEquals(listOf(MouseMove(NormalizedPoint(0.5, 0.5))) + click(MouseButton.RIGHT), sink.sent)
+    }
 
-        assertEquals(MouseUp(MouseButton.LEFT), sink.sent.last())
+    private fun pairUp(dy: Double) {
+        presenter.onPointerDown(1, 200.0, 250.0, 0)
+        presenter.onPointerDown(2, 300.0, 250.0, 10)
+        presenter.onPointersMoved(mapOf(1 to ViewPoint(200.0, 250.0 + dy), 2 to ViewPoint(300.0, 250.0 + dy)))
     }
 
     @Test
-    fun `spreading two fingers zooms the view about their midpoint without scrolling the Mac`() {
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
+    fun `two fingers scroll a fitted picture's computer`() {
+        pairUp(-30.0)
 
-        presenter.onPointerMove(2, 700.0, 500.0, timeMs = 10)
+        assertEquals(listOf(Scroll(0.0, -60.0)), sink.sent)
+    }
 
-        val viewport = presenter.state.value.viewport
-        assertEquals(1.5, viewport.zoom, EPSILON)
-        assertEquals(-225.0, viewport.panX, EPSILON)
-        assertEquals(-250.0, viewport.panY, EPSILON)
+    @Test
+    fun `two fingers move a zoomed picture instead of scrolling`() {
+        presenter.zoomPicture(3.0, ViewPoint(250.0, 250.0))
+        presenter.endZoom()
+
+        pairUp(-30.0)
+
+        assertTrue(sink.sent.isEmpty())
+        assertEquals(-30.0, presenter.state.value.panY, 0.5)
+    }
+
+    @Test
+    fun `three fingers swipe and nothing else happens`() {
+        var swiped: TrackpadSwipe? = null
+        presenter.onSwiped = { swiped = it }
+        for (id in 1..3) presenter.onPointerDown(id, 100.0 + 50 * id, 200.0, 0)
+
+        presenter.onPointersMoved((1..3).associateWith { ViewPoint(200.0 + 50 * it, 200.0) })
+        for (id in 1..3) presenter.onPointerUp(id, 200.0 + 50 * id, 200.0, 200)
+
+        assertEquals(TrackpadSwipe.RIGHT, swiped)
+        assertTrue(sink.sent.isEmpty())
+    }
+
+    private val left = CaptureSource.Window(1)
+    private val right = CaptureSource.Window(2)
+
+    @Test
+    fun `in an arrangement a tap opens the tile and nothing is clicked`() {
+        val opened = mutableListOf<CaptureSource>()
+        presenter.onTileTapped = { opened += it }
+        presenter.setMosaic(mosaicOf(left, right))
+
+        tap(400.0, 250.0)
+
+        assertEquals(listOf<CaptureSource>(right), opened)
         assertTrue(sink.sent.isEmpty())
     }
 
     @Test
-    fun `two fingers moving together scroll the Mac in trackpad mode`() {
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
+    fun `a held tile is carried to another place and dropped there`() {
+        val moves = mutableListOf<Pair<Int, Int>>()
+        presenter.onTileMoved = { from, to -> moves += from to to }
+        presenter.setMosaic(mosaicOf(left, right))
 
-        presenter.onPointerMove(1, 400.0, 520.0, timeMs = 10)
+        presenter.onPointerDown(1, 100.0, 250.0, 0)
+        presenter.onHoldElapsed(400)
+        moveTo(400.0, 250.0)
+        presenter.onPointerUp(1, 400.0, 250.0, 900)
 
-        assertEquals(listOf<RemoteCommand>(Scroll(0.0, 20.0)), sink.sent)
-        assertEquals(1.0, presenter.state.value.viewport.zoom, EPSILON)
-    }
-
-    @Test
-    fun `a two finger tap right clicks in trackpad mode`() {
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 10)
-        presenter.onPointerUp(2, 600.0, 500.0, timeMs = 90)
-        presenter.onPointerUp(1, 400.0, 500.0, timeMs = 100)
-
-        assertEquals(listOf(MouseDown(MouseButton.RIGHT), MouseUp(MouseButton.RIGHT)), sink.sent)
-    }
-
-    @Test
-    fun `a long press then a move drags with the left button held in trackpad mode`() {
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(1, 520.0, 500.0, timeMs = 500)
-        presenter.onPointerUp(1, 520.0, 500.0, timeMs = 600)
-
-        assertEquals(MouseDown(MouseButton.LEFT), sink.sent.first())
-        assertEquals(MouseUp(MouseButton.LEFT), sink.sent.last())
-        assertTrue(sink.sent.any { it is MouseMove })
-    }
-
-    @Test
-    fun `a tap clicks nothing in direct mode beyond its own press and release`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPictureChanged(PixelSize(1000.0, 1000.0))
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerUp(1, 500.0, 500.0, timeMs = 80)
-
-        assertEquals(1, sink.sent.count { it == MouseDown(MouseButton.LEFT) })
-        assertEquals(1, sink.sent.count { it == MouseUp(MouseButton.LEFT) })
-    }
-
-    @Test
-    fun `switching to touch mid pinch keeps the zoom`() {
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(2, 700.0, 500.0, timeMs = 10)
-        val zoom = presenter.state.value.viewport.zoom
-        presenter.setMode(InputMode.DIRECT)
-
-        assertEquals(zoom, presenter.state.value.viewport.zoom, EPSILON)
-        assertTrue(zoom > 1.0)
-    }
-
-    @Test
-    fun `two fingers moving together scroll the Mac in direct mode by their midpoint`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
-
-        presenter.onPointerMove(1, 400.0, 520.0, timeMs = 10)
-
-        assertEquals(listOf<RemoteCommand>(Scroll(0.0, 10.0)), sink.sent)
-    }
-
-    @Test
-    fun `spreading fingers in direct mode zooms and sends no scroll`() {
-        presenter.setMode(InputMode.DIRECT)
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
-
-        presenter.onPointerMove(2, 700.0, 500.0, timeMs = 10)
-
-        assertEquals(1.5, presenter.state.value.viewport.zoom, EPSILON)
+        assertEquals(listOf(0 to 1), moves)
+        assertNull(presenter.state.value.drag)
         assertTrue(sink.sent.isEmpty())
-    }
-
-    @Test
-    fun `fit returns a zoomed view to unzoomed`() {
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(2, 700.0, 500.0, timeMs = 10)
-
-        presenter.fitToCanvas()
-
-        assertEquals(CanvasViewport(), presenter.state.value.viewport)
-    }
-
-    @Test
-    fun `the published picture rectangle follows the fitted picture`() {
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
-
-        val picture = presenter.state.value.picture!!
-        assertEquals(562.5, picture.height, EPSILON)
-        assertEquals(218.75, picture.top, EPSILON)
-    }
-
-    @Test
-    fun `a pinch zooms the viewport and leaves the published picture rectangle where it was`() {
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
-        val fitted = presenter.state.value.picture
-
-        presenter.onPointerDown(1, 400.0, 500.0, timeMs = 0)
-        presenter.onPointerDown(2, 600.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(2, 700.0, 500.0, timeMs = 10)
-
-        assertTrue(presenter.state.value.viewport.zoom > 1.0)
-        assertEquals(fitted, presenter.state.value.picture)
-    }
-
-    @Test
-    fun `observing sends nothing and one finger pans a zoomed picture`() {
-        presenter.setMode(InputMode.OBSERVE)
-        presenter.zoomByNotch(20)
-        val zoomed = presenter.state.value.viewport
-
-        presenter.onPointerDown(1, 500.0, 500.0, timeMs = 0)
-        presenter.onPointerMove(1, 450.0, 500.0, timeMs = 10)
-        presenter.onPointerUp(1, 450.0, 500.0, timeMs = 20)
-
-        assertTrue(sink.sent.isEmpty())
-        assertEquals(zoomed.panX - 50.0, presenter.state.value.viewport.panX, EPSILON)
-    }
-
-    @Test
-    fun `fill zooms until the picture covers the canvas`() {
-        presenter.onPictureChanged(PixelSize(1920.0, 1080.0))
-
-        presenter.fillCanvas()
-
-        val viewport = presenter.state.value.viewport
-        assertEquals(1000.0 / 562.5, viewport.zoom, EPSILON)
-        assertEquals(1000.0 * (1 - viewport.zoom) / 2, viewport.panX, EPSILON)
-    }
-
-    @Test
-    fun `a wheel notch zooms in and the opposite notch zooms out`() {
-        presenter.zoomByNotch(10)
-        val zoomedIn = presenter.state.value.viewport.zoom
-
-        presenter.zoomByNotch(-10)
-
-        assertTrue(zoomedIn > 1.0)
-        assertEquals(1.0, presenter.state.value.viewport.zoom, EPSILON)
-    }
-
-    private fun assertMove(command: RemoteCommand, x: Double, y: Double) {
-        val move = command as MouseMove
-        assertEquals(x, move.to.x, EPSILON)
-        assertEquals(y, move.to.y, EPSILON)
-    }
-
-    private companion object {
-        const val EPSILON = 1e-6
     }
 }

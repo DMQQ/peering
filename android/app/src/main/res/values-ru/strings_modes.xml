@@ -16,8 +16,6 @@
     <string name="dock_space_previous">Предыдущий рабочий стол</string>
     <string name="dock_space_next">Следующий рабочий стол</string>
     <string name="dock_lock">Блокировка</string>
-    <string name="dock_full_screen">Полный экран</string>
-    <string name="dock_exit_full_screen">Выйти из полноэкранного режима</string>
     <string name="dock_desktops">Рабочие столы</string>
     <string name="dock_desktop_number">Рабочий стол %1$d</string>
     <string name="dock_type_hint">Печатать на Mac</string>

@@ -15,9 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import pl.dmq.peering.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.feature.remote.caret.FollowCursorButton
+import pl.dmq.peering.feature.remote.caret.reportsChromeDock
+import pl.dmq.peering.feature.remote.caret.reportsTypingPanel
 import pl.dmq.peering.feature.remote.caret.reportsTypingKeyboardBar
 
 /**
@@ -38,18 +42,16 @@ internal fun PortraitChrome(
         val standing = dockHeight + ChromeMetrics.panelGap + ChromeMetrics.edgeInset * 2 + STATUS_BAR_HEIGHT
         val panelHeight = (maxHeight - standing).coerceAtLeast(MIN_PANEL_HEIGHT)
         val pointerLift = dockHeight + ChromeMetrics.edgeInset + ChromeMetrics.panelGap
-        if (state.pointerControlsShown) {
+        if (state.wheelShown) {
             ScrollWheel(
                 onNotch = handlers.onNotch,
-                label = wheelLabel(state),
-                position = state.wheelPosition,
+                label = stringResource(R.string.session_scroll_computer),
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = ChromeMetrics.edgeInset, bottom = pointerLift),
             )
-            PointerRow(handlers.pointer, state.speedText, Modifier.align(Alignment.BottomCenter).padding(bottom = pointerLift))
         }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.weight(1f))
-            FloatingPanel(state.openPanel, panelHeight, Modifier.padding(bottom = if (state.openPanel != null) ChromeMetrics.panelGap else 0.dp), panel)
+            FloatingPanel(state.openPanel, panelHeight, Modifier.padding(bottom = if (state.openPanel != null) ChromeMetrics.panelGap else 0.dp).reportsTypingPanel(), panel)
             if (state.keyboardShown) {
                 FollowCursorButton(Modifier.align(Alignment.End))
                 KeyboardBar(handlers.keyboardKeys, Modifier.padding(horizontal = ChromeMetrics.edgeInset).reportsTypingKeyboardBar())
@@ -60,6 +62,7 @@ internal fun PortraitChrome(
                     onChord = handlers.onChord,
                     modifier = Modifier
                         .dockWidth()
+                        .reportsChromeDock()
                         .onSizeChanged { dockHeight = with(density) { it.height.toDp() } }
                         .padding(bottom = ChromeMetrics.edgeInset),
                 )

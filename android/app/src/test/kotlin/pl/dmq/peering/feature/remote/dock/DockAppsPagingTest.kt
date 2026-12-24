@@ -26,7 +26,6 @@ class DockAppsPagingTest {
         val controls = groups.single { it.id == "controls" }.controls
 
         assertFalse(DockControl.SOURCES in controls || DockControl.KEYS in controls)
-        assertEquals(DockControl.MODE, controls.last())
     }
 
     @Test

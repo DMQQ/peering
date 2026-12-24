@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">Rolar uma marca para cima</string>
     <string name="remote_wheel_down">Rolar uma marca para baixo</string>
-    <string name="remote_wheel_scroll">Rolar o computador</string>
-    <string name="remote_wheel_zoom">Dar zoom na imagem</string>
-    <string name="remote_joystick">Ponteiro relativo. Arraste para mover o cursor, toque para clicar, segure para clicar com o botão direito e toque duas vezes para mudar a velocidade.</string>
 
     <string name="remote_reconnecting_short">Reconectando…</string>
     <string name="remote_pill_open">Mostrar os controles da sessão</string>
@@ -44,7 +41,6 @@
     <string name="remote_dock_right">Direita</string>
 
     <string name="remote_key_enter">Enter</string>
-    <string name="remote_key_back">Voltar</string>
     <string name="remote_key_escape">Esc</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>

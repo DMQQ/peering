@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">1ノッチ上へ回す</string>
     <string name="remote_wheel_down">1ノッチ下へ回す</string>
-    <string name="remote_wheel_scroll">コンピュータをスクロール</string>
-    <string name="remote_wheel_zoom">映像をズーム</string>
-    <string name="remote_joystick">相対ポインタ。ドラッグでカーソルを少し動かし、タップでクリック、長押しで右クリック、2回タップで速度を変更します。</string>
     <string name="remote_reconnecting_short">再接続中…</string>
     <string name="remote_pill_open">セッションのコントロールを表示</string>
     <string name="remote_dot_connected">接続済み</string>
@@ -40,7 +37,6 @@
     <string name="remote_dock_down">下</string>
     <string name="remote_dock_right">右</string>
     <string name="remote_key_enter">Enter</string>
-    <string name="remote_key_back">戻る</string>
     <string name="remote_key_escape">Esc</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>

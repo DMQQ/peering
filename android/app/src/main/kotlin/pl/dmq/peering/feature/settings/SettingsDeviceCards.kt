@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import pl.dmq.peering.R
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 import pl.dmq.peering.ui.kit.ControlPicker
 import pl.dmq.peering.ui.kit.ControlRow
@@ -57,24 +56,6 @@ private fun DeviceNameField(name: String, onRename: (String) -> Unit) {
 @Composable
 internal fun SessionControlsCard(prefs: DevicePrefs, presenter: SettingsPresenter) {
     ControlsCard(stringResource(R.string.settings_controls_heading), footer = stringResource(prefs.keyboardMode.explanationRes())) {
-        ControlPicker(
-            title = stringResource(R.string.settings_interaction),
-            icon = SessionIcons.hand,
-            selected = prefs.interaction,
-            options = listOf(InputMode.DIRECT, InputMode.OBSERVE),
-            optionTitle = { stringResource(it.labelRes()) },
-            onSelect = presenter::chooseInteraction,
-        )
-        ControlsDivider()
-        ControlPicker(
-            title = stringResource(R.string.settings_picture),
-            icon = AppIcons.fit,
-            selected = prefs.fillsScreen,
-            options = listOf(false, true),
-            optionTitle = { stringResource(if (it) R.string.settings_picture_fill else R.string.settings_picture_fit) },
-            onSelect = presenter::chooseFill,
-        )
-        ControlsDivider()
         ControlPicker(
             title = stringResource(R.string.settings_keyboard),
             icon = SessionIcons.keyboard,

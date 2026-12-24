@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">向上滚动一格</string>
     <string name="remote_wheel_down">向下滚动一格</string>
-    <string name="remote_wheel_scroll">滚动电脑</string>
-    <string name="remote_wheel_zoom">缩放画面</string>
-    <string name="remote_joystick">相对指针。拖移以微调光标，轻点以点按，按住以右键点按，连点两次以更改速度。</string>
 
     <string name="remote_reconnecting_short">正在重新连接…</string>
     <string name="remote_pill_open">显示会话控件</string>
@@ -44,7 +41,6 @@
     <string name="remote_dock_right">右</string>
 
     <string name="remote_key_enter">回车</string>
-    <string name="remote_key_back">返回</string>
     <string name="remote_key_escape">退出键</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>

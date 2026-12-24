@@ -18,12 +18,6 @@
     <string name="settings_device_footer">Le nom montré aux ordinateurs quand vous vous connectez. Touchez le nom pour le modifier.</string>
     <string name="settings_device_name">Nom de l\'appareil</string>
     <string name="settings_controls_heading">Commandes de session</string>
-    <string name="settings_interaction">Interaction</string>
-    <string name="settings_interaction_control">Contrôler</string>
-    <string name="settings_interaction_observe">Lecture seule</string>
-    <string name="settings_picture">Image</string>
-    <string name="settings_picture_fit">Ajuster à l\'écran</string>
-    <string name="settings_picture_fill">Remplir l\'écran</string>
     <string name="settings_keyboard">Clavier</string>
     <string name="settings_keyboard_unicode">Unicode</string>
     <string name="settings_keyboard_keycode">Code de touche</string>

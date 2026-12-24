@@ -16,8 +16,6 @@
     <string name="dock_space_previous">Bureau précédent</string>
     <string name="dock_space_next">Bureau suivant</string>
     <string name="dock_lock">Verrouiller</string>
-    <string name="dock_full_screen">Plein écran</string>
-    <string name="dock_exit_full_screen">Quitter le plein écran</string>
     <string name="dock_desktops">Bureaux</string>
     <string name="dock_desktop_number">Bureau %1$d</string>
     <string name="dock_type_hint">Taper sur le Mac</string>

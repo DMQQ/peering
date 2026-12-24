@@ -74,8 +74,6 @@ class SessionScreenStateTest {
 
         assertNull(restored.openPanel)
         assertFalse(restored.keyboardShown)
-        assertEquals(InputMode.DIRECT, restored.lastControl)
-        assertEquals(JoystickMath.SPEEDS.first(), restored.speed, 0.0)
     }
 
     @Test

@@ -16,12 +16,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.PictureViewHolder
 import pl.dmq.peering.feature.remote.RecordingCommandSink
 import pl.dmq.peering.feature.remote.RemoteCanvas
 import pl.dmq.peering.feature.remote.RemoteCanvasPresenter
 import pl.dmq.peering.feature.remote.SurfaceListener
+import pl.dmq.peering.session.screen.pointer.PointerDriver
+import pl.dmq.peering.session.screen.pointer.ScreenSize
 import pl.dmq.peering.wire.MouseMove
 import pl.dmq.peering.wire.PixelSize
 
@@ -32,7 +33,7 @@ class RemoteCanvasTouchTest {
     @get:Rule val rule = createComposeRule()
 
     private val sink = RecordingCommandSink()
-    private val presenter = RemoteCanvasPresenter(sink, InputMode.DIRECT)
+    private val presenter = RemoteCanvasPresenter(PointerDriver(sink::send, { ScreenSize.ZERO }, { 1.0 }))
     private val picture = PixelSize(3024.0, 1964.0)
 
     private object NoSurface : SurfaceListener {
@@ -54,7 +55,8 @@ class RemoteCanvasTouchTest {
     @Test
     fun `a tap lands on the picture point under the finger anywhere on a letterboxed tablet canvas`() {
         show()
-        val canvas = rule.runOnIdle { presenter.view.canvas!! }
+        val canvas = rule.runOnIdle { presenter.picture.canvas }
+        val density = rule.density.density.toDouble()
         val scale = minOf(canvas.width / picture.width, canvas.height / picture.height)
         val width = picture.width * scale
         val height = picture.height * scale
@@ -64,7 +66,7 @@ class RemoteCanvasTouchTest {
         val aimed = listOf(0.02 to 0.02, 0.98 to 0.02, 0.02 to 0.98, 0.98 to 0.98, 0.5 to 0.5, 0.9 to 0.5, 0.1 to 0.5)
         aimed.forEach { (nx, ny) ->
             sink.sent.clear()
-            rule.onRoot().performTouchInput { click(Offset((left + nx * width).toFloat(), (top + ny * height).toFloat())) }
+            rule.onRoot().performTouchInput { click(Offset(((left + nx * width) * density).toFloat(), ((top + ny * height) * density).toFloat())) }
             rule.waitForIdle()
             val move = sink.sent.filterIsInstance<MouseMove>().first()
             assertEquals("x for $nx", nx, move.to.x, 0.01)

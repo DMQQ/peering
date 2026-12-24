@@ -42,4 +42,8 @@
     <string name="session_sleep_title">Mettere il computer in stop?</string>
     <string name="session_sleep_message">La sessione termina e il computer non è raggiungibile finché qualcosa non lo riattiva.</string>
     <string name="session_terminals_running">Terminali, %1$d in esecuzione</string>
+    <string name="session_left_click">Clic sinistro</string>
+    <string name="session_right_click">Clic destro</string>
+    <string name="session_dragging">Trascinamento</string>
+    <string name="session_scroll_computer">Scorri il computer</string>
 </resources>

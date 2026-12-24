@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">Eine Raste nach oben rollen</string>
     <string name="remote_wheel_down">Eine Raste nach unten rollen</string>
-    <string name="remote_wheel_scroll">Den Computer scrollen</string>
-    <string name="remote_wheel_zoom">Bild zoomen</string>
-    <string name="remote_joystick">Relativer Zeiger. Ziehen, um den Cursor zu bewegen, tippen zum Klicken, halten für einen Rechtsklick, doppelt tippen, um die Geschwindigkeit zu ändern.</string>
     <string name="remote_reconnecting_short">Verbindung wird wiederhergestellt…</string>
     <string name="remote_pill_open">Sitzungssteuerung anzeigen</string>
     <string name="remote_dot_connected">Verbunden</string>
@@ -40,7 +37,6 @@
     <string name="remote_dock_down">Runter</string>
     <string name="remote_dock_right">Rechts</string>
     <string name="remote_key_enter">Eingabe</string>
-    <string name="remote_key_back">Zurück</string>
     <string name="remote_key_escape">Esc</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>

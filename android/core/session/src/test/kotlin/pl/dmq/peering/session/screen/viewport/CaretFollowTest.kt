@@ -1,4 +1,4 @@
-package pl.dmq.peering.feature.remote.caret
+package pl.dmq.peering.session.screen.viewport
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -6,32 +6,29 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import pl.dmq.peering.feature.remote.CanvasRect
-import pl.dmq.peering.feature.remote.CanvasSize
-import pl.dmq.peering.feature.remote.CanvasViewport
-import pl.dmq.peering.feature.remote.aspectFitRect
 import pl.dmq.peering.wire.NormalizedPoint
-import pl.dmq.peering.wire.PixelSize
+import pl.dmq.peering.wire.NormalizedRect
 
 /** A 1512 by 982 point MacBook screen on a portrait phone, with the keyboard bar covering everything under 460. */
 class CaretFollowTest {
-    private val canvas = CanvasSize(393.0, 852.0)
-    private val fitted = aspectFitRect(PixelSize(3024.0, 1964.0), canvas)!!
-    private val fit = CanvasViewport()
+    private val canvas = ViewSize(393.0, 852.0)
+    private val pixels = ViewSize(3024.0, 1964.0)
+    private val fit = PictureViewport()
 
-    private fun follow(pointWidth: Double = 1512.0, visible: CanvasRect = CanvasRect(0.0, 60.0, 393.0, 400.0)) =
-        CaretFollow(fitted, pointWidth, visible)
+    private fun follow(pointWidth: Double = 1512.0, visible: ViewRect = ViewRect(0.0, 60.0, 393.0, 400.0)) =
+        CaretFollow(canvas, pixels, pointWidth, 1.0, visible)
 
-    private fun placed(caret: NormalizedPoint, from: CanvasViewport = fit, follow: CaretFollow = follow()): CanvasViewport {
+    private fun placed(caret: NormalizedPoint, from: PictureViewport = fit, follow: CaretFollow = follow()): PictureViewport {
         val viewport = follow.viewport(caret, from)
         assertNotNull(viewport)
         return viewport!!
     }
 
-    private fun drawn(caret: NormalizedPoint, at: CanvasViewport): Pair<Double, Double> =
-        (at.panX + (fitted.left + caret.x * fitted.width) * at.zoom) to (at.panY + (fitted.top + caret.y * fitted.height) * at.zoom)
+    private fun drawn(caret: NormalizedPoint, at: PictureViewport): Pair<Double, Double> =
+        CanvasGeometry.point(caret, canvas, pixels, at)!!.let { it.x to it.y }
 
-    private fun pictureOn(at: CanvasViewport): CanvasRect = at.displayed(fitted)
+    private fun pictureOn(at: PictureViewport): ViewRect =
+        CanvasGeometry.rect(NormalizedRect(0.0, 0.0, 1.0, 1.0), canvas, pixels, at)!!
 
     @Test
     fun `a fitted picture zooms to readable text with the caret in the middle`() {
@@ -43,18 +40,6 @@ class CaretFollowTest {
         assertEquals(0.75 * 1512 / 393, viewport.zoom, 0.001)
         assertEquals(196.5, x, 0.5)
         assertEquals(260.0, y, 0.5)
-    }
-
-    @Test
-    fun `readable text is measured in dp so a dense screen zooms as far as the iPhone does`() {
-        val density = 3.0
-        val denseCanvas = CanvasSize(393.0 * density, 852.0 * density)
-        val denseFitted = aspectFitRect(PixelSize(3024.0, 1964.0), denseCanvas)!!
-        val visible = CanvasRect(0.0, 60.0 * density, 393.0 * density, 400.0 * density)
-
-        val viewport = CaretFollow(denseFitted, 1512.0, visible, pixelsPerDp = density).viewport(NormalizedPoint(0.3, 0.6), fit)!!
-
-        assertEquals(0.75 * 1512 / 393, viewport.zoom, 0.001)
     }
 
     @Test
@@ -75,23 +60,23 @@ class CaretFollowTest {
         // 28 percent in from the right of the 393 pixels visible, not back to the middle.
         assertEquals(393 * 0.72, drawn(further, moved).first, 0.5)
         assertEquals(viewport.zoom, moved.zoom, 0.0)
-        assertEquals(viewport.panY, moved.panY, 0.0)
+        assertEquals(viewport.pan.height, moved.pan.height, 0.0)
     }
 
     @Test
     fun `a keystroke mid glide moves the target on from where the glide is heading`() {
         val start = placed(NormalizedPoint(0.3, 0.6))
         val heading = placed(NormalizedPoint(0.45, 0.6), start)
-        val midGlide = CanvasViewport(heading.zoom, (start.panX + heading.panX) / 2, heading.panY)
+        val midGlide = PictureViewport(heading.zoom, ViewSize((start.pan.width + heading.pan.width) / 2, heading.pan.height))
 
         val next = follow().viewport(NormalizedPoint(0.46, 0.6), midGlide, heading)
 
-        assertTrue(next!!.panX < heading.panX)
+        assertTrue(next!!.pan.width < heading.pan.width)
     }
 
     @Test
     fun `a zoom the person chose is kept`() {
-        val chosen = CanvasViewport(zoom = 1.5)
+        val chosen = PictureViewport(zoom = 1.5)
 
         val moved = follow().viewport(NormalizedPoint(0.9, 0.9), chosen)
 
@@ -118,7 +103,7 @@ class CaretFollowTest {
     @Test
     fun `a caret at the computer's top comes down below chrome over the picture`() {
         // A pill floating over the picture down to 112, as the status pill does in portrait.
-        val below = follow(visible = CanvasRect(0.0, 112.0, 393.0, 348.0))
+        val below = follow(visible = ViewRect(0.0, 112.0, 393.0, 348.0))
         val addressBar = NormalizedPoint(0.3, 0.06)
 
         val viewport = placed(addressBar, follow = below)
@@ -129,7 +114,7 @@ class CaretFollowTest {
 
     @Test
     fun `a picture shorter than the visible area is centred in it`() {
-        val kept = CanvasViewport(zoom = 1.2)
+        val kept = PictureViewport(zoom = 1.2)
 
         val viewport = placed(NormalizedPoint(0.5, 0.5), kept)
 

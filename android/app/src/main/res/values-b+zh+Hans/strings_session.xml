@@ -42,4 +42,8 @@
     <string name="session_sleep_title">让电脑进入睡眠？</string>
     <string name="session_sleep_message">会话将结束，在被唤醒之前无法连接到电脑。</string>
     <string name="session_terminals_running">终端，%1$d 个正在运行</string>
+    <string name="session_left_click">左键点按</string>
+    <string name="session_right_click">右键点按</string>
+    <string name="session_dragging">拖移中</string>
+    <string name="session_scroll_computer">滚动电脑</string>
 </resources>

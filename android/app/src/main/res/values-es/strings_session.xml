@@ -42,4 +42,8 @@
     <string name="session_sleep_title">¿Suspender el ordenador?</string>
     <string name="session_sleep_message">Esto termina la sesión y no se podrá acceder al ordenador hasta que algo lo reactive.</string>
     <string name="session_terminals_running">Terminales, %1$d en ejecución</string>
+    <string name="session_left_click">Clic izquierdo</string>
+    <string name="session_right_click">Clic derecho</string>
+    <string name="session_dragging">Arrastrando</string>
+    <string name="session_scroll_computer">Desplazar el ordenador</string>
 </resources>

@@ -2,7 +2,6 @@ package pl.dmq.peering.feature.remote
 
 import android.os.SystemClock
 import androidx.compose.runtime.Composable
-import kotlin.math.ln
 import kotlin.math.roundToInt
 import pl.dmq.peering.feature.remote.dictation.VoiceDictation
 import pl.dmq.peering.feature.settings.DevicePrefs
@@ -10,7 +9,6 @@ import pl.dmq.peering.session.screen.HostSettingsForm
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.SetCaptureSource
-import pl.dmq.peering.wire.MouseButton
 
 internal fun chromeState(
     state: RemoteUiState,
@@ -18,7 +16,7 @@ internal fun chromeState(
     screen: SessionScreenState,
     overlay: SessionOverlayState,
     pill: StatusPillPresenter,
-    zoom: Double,
+    canvas: CanvasUiState,
     filesAvailable: Boolean,
     readings: SessionReadings,
 ): ChromeState = ChromeState(
@@ -31,7 +29,7 @@ internal fun chromeState(
         mosaicWindows = state.mosaic?.tiles?.size,
         darkened = screen.darkened,
         screenControls = state.screenControls,
-        zoomPercent = (zoom * 100).roundToInt().takeIf { it > ZOOMED_PERCENT },
+        zoomPercent = (canvas.zoom * 100).roundToInt().takeIf { it > ZOOMED_PERCENT },
         terminalOffered = HubPresenter().offeredTabs(state.capabilities).isNotEmpty(),
         runningTerminals = state.runningTerminals,
         terminalAttention = state.terminalAttention,
@@ -46,10 +44,8 @@ internal fun chromeState(
     statusExpanded = pill.expanded,
     openPanel = screen.openPanel,
     keyboardShown = screen.keyboardShown,
-    interaction = prefs.interaction,
     profile = ApplicationProfiles.forBundle(state.sourceBundleId),
-    wheelPosition = if (prefs.interaction == InputMode.OBSERVE) zoomPosition(zoom) else null,
-    speedText = screen.speedBadge,
+    stickShown = canvas.stick != null,
     mosaic = state.showsMosaic,
     macChords = state.sourcesFeatures.desktops,
     filesAvailable = filesAvailable,
@@ -99,9 +95,7 @@ internal fun chromeHandlers(
     onKey = actions::sendKey,
     onDelete = keyboard::onSoftKeyboardDelete,
     onChord = { action -> if (action.confirms) screen.quitAsked = true else actions.sendKey(action.keyCode, action.modifiers) },
-    onMode = actions::toggleMode,
-    onNotch = actions::wheelNotch,
-    pointer = pointerActions(actions, keyboard),
+    onNotch = canvas::wheel,
     keyboardKeys = KeyboardKeys(
         latches = latches,
         onHide = {
@@ -117,36 +111,4 @@ internal fun chromeHandlers(
     ),
 )
 
-private fun pointerActions(actions: RemoteActions, keyboard: KeyboardPresenter): PointerActions =
-    PointerActions(
-        onBack = { actions.sendKey(LEFT, pl.dmq.peering.wire.Modifiers.COMMAND) },
-        onEnter = keyboard::pressEnter,
-        joystick = JoystickActions(
-            onMove = actions::joystickMove,
-            onTap = { actions.click(MouseButton.LEFT) },
-            onRightClick = { actions.click(MouseButton.RIGHT) },
-            onDoubleTap = actions::stepSpeed,
-        ),
-        pointWidth = actions.pointerSize().first,
-        pointHeight = actions.pointerSize().second,
-    )
-
-/**
- * The picture's size in the computer's points, which the joystick's travel and the drawn cursor are both measured in.
- * The catalogue reports a MacBook's display in points already (1512 wide) and a larger one in pixels, so only a size past
- * [MAX_POINT_WIDTH] is halved.
- */
-internal fun pointerSize(state: RemoteUiState): Pair<Double, Double> =
-    state.picturePixels?.let {
-        val perPoint = if (it.width > MAX_POINT_WIDTH) 2.0 else 1.0
-        (it.width / perPoint) to (it.height / perPoint)
-    } ?: (DEFAULT_WIDTH to DEFAULT_HEIGHT)
-
-/** Where [zoom] sits on the wheel's gauge, 0 at the least and 1 at the most, on a log scale. */
-private fun zoomPosition(zoom: Double): Float =
-    (ln(zoom) / ln(CanvasViewport.MAX_ZOOM)).coerceIn(0.0, 1.0).toFloat()
-
 private const val ZOOMED_PERCENT = 101
-private const val MAX_POINT_WIDTH = 2560.0
-private const val DEFAULT_WIDTH = 1440.0
-private const val DEFAULT_HEIGHT = 900.0

@@ -87,7 +87,3 @@ private fun StatusScrim(onClose: () -> Unit) {
 }
 
 private val LANDSCAPE_BAR_WIDTH = 460.dp
-
-@Composable
-internal fun wheelLabel(state: ChromeState): String =
-    stringResource(if (state.interaction == InputMode.OBSERVE) R.string.remote_wheel_zoom else R.string.remote_wheel_scroll)

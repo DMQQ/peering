@@ -16,8 +16,6 @@
     <string name="dock_space_previous">Desktop precedente</string>
     <string name="dock_space_next">Desktop successivo</string>
     <string name="dock_lock">Blocca</string>
-    <string name="dock_full_screen">Schermo intero</string>
-    <string name="dock_exit_full_screen">Esci da schermo intero</string>
     <string name="dock_desktops">Scrivanie</string>
     <string name="dock_desktop_number">Scrivania %1$d</string>
     <string name="dock_type_hint">Scrivi sul Mac</string>

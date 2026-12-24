@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">Rouler d\'un cran vers le haut</string>
     <string name="remote_wheel_down">Rouler d\'un cran vers le bas</string>
-    <string name="remote_wheel_scroll">Faire défiler l\'ordinateur</string>
-    <string name="remote_wheel_zoom">Zoomer l\'image</string>
-    <string name="remote_joystick">Pointeur relatif. Faites glisser pour pousser le curseur, touchez pour cliquer, maintenez pour un clic droit, touchez deux fois pour changer de vitesse.</string>
     <string name="remote_reconnecting_short">Reconnexion…</string>
     <string name="remote_pill_open">Afficher les commandes de la session</string>
     <string name="remote_dot_connected">Connecté</string>
@@ -40,7 +37,6 @@
     <string name="remote_dock_down">Bas</string>
     <string name="remote_dock_right">Droite</string>
     <string name="remote_key_enter">Entrée</string>
-    <string name="remote_key_back">Retour</string>
     <string name="remote_key_escape">Échap</string>
     <string name="remote_key_escape_short">Échap</string>
     <string name="remote_key_tab">Tab</string>

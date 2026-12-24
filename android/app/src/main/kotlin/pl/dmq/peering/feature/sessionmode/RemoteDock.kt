@@ -1,6 +1,5 @@
 package pl.dmq.peering.feature.sessionmode
 
-import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,18 +26,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardPresenter
-import pl.dmq.peering.feature.remote.PointerTracker
-import pl.dmq.peering.feature.remote.RemoteCanvasPresenter
 import pl.dmq.peering.feature.remote.RemoteModel
+import pl.dmq.peering.feature.remote.pointerScreen
+import pl.dmq.peering.session.screen.pointer.PointerDriver
+import pl.dmq.peering.session.screen.pointer.TrackpadPad
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.sessionSurface
 import pl.dmq.peering.ui.kit.tappable
@@ -58,49 +57,50 @@ import pl.dmq.peering.wire.spaces
 @Composable
 fun RemoteDock(model: RemoteModel, favourites: ApplicationFavourites?, onShowScreen: () -> Unit, onChangeMode: () -> Unit, modifier: Modifier = Modifier) {
     val state by model.state.collectAsState()
-    val tracker = remember(model) { PointerTracker(model.commands) { 1.0 to 1.0 } }
-    val pad = remember(tracker) { RemoteCanvasPresenter(tracker, InputMode.TRACKPAD) { tracker.position.value } }
-    val keyboard = remember(tracker) { KeyboardPresenter(tracker) }
+    val keyboard = remember(model) { KeyboardPresenter(model.commands) }
     val display = state.catalog?.spaces?.displays?.firstOrNull()
     val currentDisplay by rememberUpdatedState(display)
     val buttons = RemoteDockButtons(desktops = state.sourcesFeatures.desktops, apps = state.sourcesFeatures.windowControls, lock = state.screenControls)
     val currentButtons by rememberUpdatedState(buttons)
-    val density = LocalDensity.current
-    val gestures = remember(pad) {
-        TrackpadGestures(pad, with(density) { 40.dp.toPx().toDouble() }, with(density) { 10.dp.toPx().toDouble() }) { swipe ->
-            swipe.commands(currentDisplay, currentButtons.desktops).forEach(model.commands::send)
-        }
+    val currentState by rememberUpdatedState(state)
+    val currentSpeed by rememberUpdatedState(model.prefs.prefs.collectAsState().value.pointerSpeed)
+    val driver = remember(model) {
+        PointerDriver(model.commands::send, { pointerScreen(currentState) }) { currentSpeed }
+    }
+    val gestures = remember(driver) {
+        TrackpadGestures(
+            TrackpadPad(driver) { travel ->
+                TrackpadSwipe.of(travel.width, travel.height, 0.0)
+                    ?.commands(currentDisplay, currentButtons.desktops)
+                    ?.forEach(model.commands::send)
+            },
+        )
     }
     var typing by rememberSaveable { mutableStateOf(false) }
-    var fillsScreen by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(DockSheet.NONE) }
-    LaunchedEffect(state.hostPointer) {
-        val reported = state.hostPointer ?: return@LaunchedEffect
-        if (gestures.adoptsHostPointer(SystemClock.uptimeMillis())) tracker.report(reported.point)
-    }
+    LaunchedEffect(state.hostPointer) { state.hostPointer?.let { driver.adopt(it.point) } }
+    DisposableEffect(driver) { onDispose { driver.releaseAll() } }
 
     Column(
         modifier.fillMaxSize().peeringBackdrop().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (!fillsScreen) DockHeader(state.hostName, onShowScreen, onChangeMode)
-        RemoteDockPad(pad, gestures, fillsScreen, { fillsScreen = !fillsScreen }, Modifier.weight(1f).fillMaxWidth())
-        if (!fillsScreen) {
-            if (typing) RemoteDockTypingField(keyboard, onDone = { typing = false })
-            RemoteDockBar(
-                typing,
-                display,
-                buttons,
-                RemoteDockBarActions(
-                    onKeyboard = { typing = true },
-                    onDesktops = { sheet = DockSheet.DESKTOPS },
-                    onApps = { sheet = DockSheet.APPS },
-                    onShortcuts = { sheet = DockSheet.SHORTCUTS },
-                    onLock = { model.commands.send(LockScreen) },
-                    onKey = { code -> keyboard.sendKey(code) },
-                ),
-            )
-        }
+        DockHeader(state.hostName, onShowScreen, onChangeMode)
+        RemoteDockPad(gestures, Modifier.weight(1f).fillMaxWidth())
+        if (typing) RemoteDockTypingField(keyboard, onDone = { typing = false })
+        RemoteDockBar(
+            typing,
+            display,
+            buttons,
+            RemoteDockBarActions(
+                onKeyboard = { typing = true },
+                onDesktops = { sheet = DockSheet.DESKTOPS },
+                onApps = { sheet = DockSheet.APPS },
+                onShortcuts = { sheet = DockSheet.SHORTCUTS },
+                onLock = { model.commands.send(LockScreen) },
+                onKey = { code -> keyboard.sendKey(code) },
+            ),
+        )
     }
     when (sheet) {
         DockSheet.APPS -> RemoteDockAppsSheet(state.catalog, favourites, { model.commands.send(LaunchApplication(it)) }, { sheet = DockSheet.NONE })

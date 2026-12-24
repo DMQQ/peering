@@ -18,12 +18,6 @@
     <string name="settings_device_footer">Der Name, der Computern bei der Verbindung angezeigt wird. Tippe auf den Namen, um ihn zu ändern.</string>
     <string name="settings_device_name">Gerätename</string>
     <string name="settings_controls_heading">Sitzungssteuerung</string>
-    <string name="settings_interaction">Interaktion</string>
-    <string name="settings_interaction_control">Steuern</string>
-    <string name="settings_interaction_observe">Nur ansehen</string>
-    <string name="settings_picture">Bild</string>
-    <string name="settings_picture_fit">An Bildschirm anpassen</string>
-    <string name="settings_picture_fill">Bildschirm füllen</string>
     <string name="settings_keyboard">Tastatur</string>
     <string name="settings_keyboard_unicode">Unicode</string>
     <string name="settings_keyboard_keycode">Tastencode</string>

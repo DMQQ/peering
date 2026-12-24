@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 
 class SettingsPresenter(
@@ -69,9 +68,6 @@ class SettingsPresenter(
         change { it.copy(deviceName = trimmed) }
     }
 
-    fun chooseInteraction(mode: InputMode) = change { it.copy(interaction = mode) }
-
-    fun chooseFill(fills: Boolean) = change { it.copy(fillsScreen = fills) }
 
     fun chooseKeyboardMode(mode: KeyboardMode) = change { it.copy(keyboardMode = mode) }
 

@@ -16,8 +16,6 @@
     <string name="dock_space_previous">前のデスクトップ</string>
     <string name="dock_space_next">次のデスクトップ</string>
     <string name="dock_lock">ロック</string>
-    <string name="dock_full_screen">フルスクリーン</string>
-    <string name="dock_exit_full_screen">フルスクリーンを終了</string>
     <string name="dock_desktops">デスクトップ</string>
     <string name="dock_desktop_number">デスクトップ %1$d</string>
     <string name="dock_type_hint">Mac に入力</string>

@@ -39,3 +39,6 @@ val FileTileShape = RoundedCornerShape(8.dp)
 /** The status card and the controls in it. */
 val StatusCardShape = RoundedCornerShape(26.dp)
 val ControlTileShape = RoundedCornerShape(14.dp)
+
+/** The stick mouse: a domed top and a flatter foot, as the phone draws it. */
+val StickMouseShape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp, bottomStart = 18.dp, bottomEnd = 18.dp)

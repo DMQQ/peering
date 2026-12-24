@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 
 class SettingsPresenterTest {
@@ -128,15 +127,11 @@ class SettingsPresenterTest {
     fun theSessionChoicesAreSavedAsChosen() = runTest(UnconfinedTestDispatcher()) {
         val presenter = presenter(scope = backgroundScope)
 
-        presenter.chooseInteraction(InputMode.OBSERVE)
-        presenter.chooseFill(true)
         presenter.chooseKeyboardMode(KeyboardMode.KEYCODE)
         presenter.setHidesPanelAfterSelect(false)
         presenter.setAllowsRelay(false)
 
         val prefs = presenter.state.value.prefs
-        assertEquals(InputMode.OBSERVE, prefs.interaction)
-        assertEquals(true, prefs.fillsScreen)
         assertEquals(KeyboardMode.KEYCODE, prefs.keyboardMode)
         assertEquals(false, prefs.hidesPanelAfterSelect)
         assertEquals(false, prefs.allowsRelay)

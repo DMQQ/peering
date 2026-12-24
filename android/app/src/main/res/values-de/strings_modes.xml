@@ -16,8 +16,6 @@
     <string name="dock_space_previous">Vorheriger Desktop</string>
     <string name="dock_space_next">Nächster Desktop</string>
     <string name="dock_lock">Sperren</string>
-    <string name="dock_full_screen">Vollbild</string>
-    <string name="dock_exit_full_screen">Vollbild beenden</string>
     <string name="dock_desktops">Schreibtische</string>
     <string name="dock_desktop_number">Schreibtisch %1$d</string>
     <string name="dock_type_hint">An den Mac tippen</string>

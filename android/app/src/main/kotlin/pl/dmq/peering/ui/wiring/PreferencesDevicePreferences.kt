@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import pl.dmq.peering.feature.remote.InputMode
 import pl.dmq.peering.feature.remote.KeyboardMode
 import pl.dmq.peering.feature.settings.DevicePreferences
 import pl.dmq.peering.feature.settings.DevicePrefs
@@ -23,8 +22,6 @@ internal class PreferencesDevicePreferences(
         val next = change(state.value)
         val saved = preferences.edit()
             .putString(NAME, next.deviceName)
-            .putString(INTERACTION, next.interaction.name)
-            .putBoolean(FILLS, next.fillsScreen)
             .putString(KEYBOARD, next.keyboardMode.name)
             .putBoolean(HIDES_PANEL, next.hidesPanelAfterSelect)
             .putBoolean(ALLOWS_RELAY, next.allowsRelay)
@@ -46,8 +43,6 @@ internal class PreferencesDevicePreferences(
 
     private fun load(defaultName: String) = DevicePrefs(
         deviceName = preferences.getString(NAME, null)?.takeIf { it.isNotBlank() } ?: defaultName,
-        interaction = enumOf(INTERACTION, InputMode.DIRECT).let { if (it == InputMode.TRACKPAD) InputMode.DIRECT else it },
-        fillsScreen = preferences.getBoolean(FILLS, false),
         keyboardMode = enumOf(KEYBOARD, KeyboardMode.UNICODE),
         hidesPanelAfterSelect = preferences.getBoolean(HIDES_PANEL, true),
         allowsRelay = preferences.getBoolean(ALLOWS_RELAY, true),
@@ -70,8 +65,6 @@ internal class PreferencesDevicePreferences(
     private companion object {
         const val ASKS_HOW_TO_USE = "asks_how_to_use"
         const val NAME = "device_name"
-        const val INTERACTION = "interaction"
-        const val FILLS = "fills_screen"
         const val KEYBOARD = "keyboard_mode"
         const val HIDES_PANEL = "hides_panel_after_select"
         const val ALLOWS_RELAY = "allows_relay"

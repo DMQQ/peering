@@ -42,4 +42,8 @@
     <string name="session_sleep_title">Mettre l\'ordinateur en veille ?</string>
     <string name="session_sleep_message">La session se termine et l\'ordinateur reste injoignable tant que rien ne le réveille.</string>
     <string name="session_terminals_running">Terminaux, %1$d en cours</string>
+    <string name="session_left_click">Clic gauche</string>
+    <string name="session_right_click">Clic droit</string>
+    <string name="session_dragging">Glissement</string>
+    <string name="session_scroll_computer">Faire défiler l’ordinateur</string>
 </resources>

@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">한 칸 위로 굴리기</string>
     <string name="remote_wheel_down">한 칸 아래로 굴리기</string>
-    <string name="remote_wheel_scroll">컴퓨터 스크롤</string>
-    <string name="remote_wheel_zoom">화면 확대</string>
-    <string name="remote_joystick">상대 포인터. 드래그하면 커서가 움직이고, 탭하면 클릭하고, 길게 누르면 오른쪽 클릭, 두 번 탭하면 속도가 바뀝니다.</string>
     <string name="remote_reconnecting_short">다시 연결하는 중…</string>
     <string name="remote_pill_open">세션 컨트롤 보기</string>
     <string name="remote_dot_connected">연결됨</string>
@@ -40,7 +37,6 @@
     <string name="remote_dock_down">아래</string>
     <string name="remote_dock_right">오른쪽</string>
     <string name="remote_key_enter">Enter</string>
-    <string name="remote_key_back">뒤로</string>
     <string name="remote_key_escape">Esc</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>

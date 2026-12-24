@@ -42,4 +42,8 @@
     <string name="session_sleep_title">Colocar o computador em repouso?</string>
     <string name="session_sleep_message">Isso encerra a sessão, e o computador não poderá ser acessado até que algo o desperte.</string>
     <string name="session_terminals_running">Terminais, %1$d em execução</string>
+    <string name="session_left_click">Clique esquerdo</string>
+    <string name="session_right_click">Clique direito</string>
+    <string name="session_dragging">Arrastando</string>
+    <string name="session_scroll_computer">Rolar o computador</string>
 </resources>

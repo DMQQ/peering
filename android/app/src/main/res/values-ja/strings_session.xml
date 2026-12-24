@@ -42,4 +42,8 @@
     <string name="session_sleep_title">コンピュータをスリープしますか？</string>
     <string name="session_sleep_message">セッションは終了し、何かがスリープを解除するまでコンピュータに接続できません。</string>
     <string name="session_terminals_running">ターミナル（%1$d 件実行中）</string>
+    <string name="session_left_click">左クリック</string>
+    <string name="session_right_click">右クリック</string>
+    <string name="session_dragging">ドラッグ中</string>
+    <string name="session_scroll_computer">コンピュータをスクロール</string>
 </resources>

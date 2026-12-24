@@ -47,25 +47,9 @@ internal fun DockControlButton(control: DockControl, state: ChromeState, handler
             AppIcons.download, stringResource(R.string.files_get_file), { handlers.onPanel(SessionPanel.FILES) },
             modifier, enabled = state.filesAvailable, selected = state.openPanel == SessionPanel.FILES,
         )
-        DockControl.MODE -> RailButton(
-            state.interaction.icon(), stringResource(state.interaction.labelRes()), handlers.onMode, modifier,
-            selected = state.interaction == InputMode.OBSERVE,
-        )
         DockControl.SETTINGS -> RailButton(
             SessionIcons.settings, stringResource(R.string.remote_dock_settings), { handlers.onPanel(SessionPanel.SETTINGS) },
             modifier, selected = state.openPanel == SessionPanel.SETTINGS,
         )
     }
-}
-
-private fun InputMode.icon() = when (this) {
-    InputMode.TRACKPAD -> AppIcons.trackpad
-    InputMode.DIRECT -> AppIcons.tap
-    InputMode.OBSERVE -> AppIcons.observe
-}
-
-private fun InputMode.labelRes() = when (this) {
-    InputMode.TRACKPAD -> R.string.settings_interaction_control
-    InputMode.DIRECT -> R.string.settings_interaction_control
-    InputMode.OBSERVE -> R.string.settings_interaction_observe
 }

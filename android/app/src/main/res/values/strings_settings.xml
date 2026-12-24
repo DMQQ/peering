@@ -21,12 +21,6 @@
     <string name="settings_device_name">Device name</string>
 
     <string name="settings_controls_heading">Session controls</string>
-    <string name="settings_interaction">Interaction</string>
-    <string name="settings_interaction_control">Control</string>
-    <string name="settings_interaction_observe">View only</string>
-    <string name="settings_picture">Picture</string>
-    <string name="settings_picture_fit">Fit screen</string>
-    <string name="settings_picture_fill">Fill screen</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="settings_keyboard_unicode">Unicode</string>
     <string name="settings_keyboard_keycode">Keycode</string>

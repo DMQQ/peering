@@ -2,9 +2,6 @@
 <resources>
     <string name="remote_wheel_up">Roll up one notch</string>
     <string name="remote_wheel_down">Roll down one notch</string>
-    <string name="remote_wheel_scroll">Scroll the computer</string>
-    <string name="remote_wheel_zoom">Zoom the picture</string>
-    <string name="remote_joystick">Relative pointer. Drag to nudge the cursor, tap to click, hold for a right click, tap twice to change speed.</string>
 
     <string name="remote_reconnecting_short">Reconnecting…</string>
     <string name="remote_pill_open">Show the session controls</string>
@@ -44,7 +41,6 @@
     <string name="remote_dock_right">Right</string>
 
     <string name="remote_key_enter">Enter</string>
-    <string name="remote_key_back">Back</string>
     <string name="remote_key_escape">Escape</string>
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>

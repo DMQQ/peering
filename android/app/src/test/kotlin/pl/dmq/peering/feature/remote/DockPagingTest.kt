@@ -18,7 +18,6 @@ class DockPagingTest {
         val pages = DockPaging.layout(groups(edits = 3), 5).pages
         assertEquals(listOf(5, 5, 3), pages.map { it.size })
         assertEquals(DockControl.SOURCES, pages[0][0].control)
-        assertEquals(DockControl.MODE, pages[1][4].control)
     }
 
     @Test

@@ -67,10 +67,9 @@ class DockGroupsTest {
     }
 
     @Test
-    fun theFirstControlsAreTheOrderPeopleLearnedAndModeStaysLast() {
+    fun theFirstControlsAreTheOrderPeopleLearned() {
         val controls = DockControl.portrait(COLUMNS)
         assertEquals(DockControl.portraitCore.take(4), controls.take(4))
-        assertEquals(DockControl.MODE, controls.last())
     }
 
     @Test

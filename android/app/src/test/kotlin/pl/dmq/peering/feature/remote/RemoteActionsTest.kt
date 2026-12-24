@@ -1,7 +1,6 @@
 package pl.dmq.peering.feature.remote
 
 import android.view.Surface
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import pl.dmq.peering.session.clipboard.ClipboardEntry
 import pl.dmq.peering.session.clipboard.ClipboardPush
@@ -14,7 +13,6 @@ import org.junit.Test
 import pl.dmq.peering.feature.settings.InMemoryDevicePreferences
 import pl.dmq.peering.feature.settings.StreamQuality
 import pl.dmq.peering.session.controller.QualityChoice
-import pl.dmq.peering.wire.JoystickMove
 import pl.dmq.peering.wire.KeyDown
 import pl.dmq.peering.wire.KeyUp
 import pl.dmq.peering.wire.LockScreen
@@ -23,7 +21,6 @@ import pl.dmq.peering.wire.PushClipboard
 import pl.dmq.peering.wire.QualityTier
 import pl.dmq.peering.wire.RemoteCommand
 import pl.dmq.peering.wire.HostSettings
-import pl.dmq.peering.wire.Scroll
 import pl.dmq.peering.wire.SetPrivacyMode
 
 class RemoteActionsTest {
@@ -67,42 +64,11 @@ class RemoteActionsTest {
         override fun closeMosaic() = Unit
     }
 
-    private fun actions(scope: CoroutineScope): RemoteActions {
-        val canvas = RemoteCanvasPresenter(sink, InputMode.TRACKPAD)
-        return RemoteActions(model, sink, SessionScreenState(), canvas, KeyboardPresenter(sink), { prefs.prefs.value }, { 1000.0 to 600.0 }, scope)
-    }
-
-    @Test
-    fun theWheelScrollsTheComputerByTheNotchSize() = runTest(UnconfinedTestDispatcher()) {
-        actions(backgroundScope).wheelNotch(2)
-
-        assertEquals(listOf<RemoteCommand>(Scroll(0.0, 2 * ScrollNotch.PIXELS)), sink.sent)
-    }
-
-    @Test
-    fun theModeButtonSwapsBetweenObservingAndTheControlModeLastUsed() = runTest(UnconfinedTestDispatcher()) {
-        val actions = actions(backgroundScope)
-
-        actions.toggleMode()
-        assertEquals(InputMode.OBSERVE, prefs.prefs.value.interaction)
-
-        actions.toggleMode()
-        assertEquals(InputMode.DIRECT, prefs.prefs.value.interaction)
-    }
-
-    @Test
-    fun theJoystickMovesByItsTravelTimesTheChosenSpeed() = runTest(UnconfinedTestDispatcher()) {
-        val actions = actions(backgroundScope)
-
-        actions.stepSpeed()
-        actions.joystickMove(10.0, -4.0)
-
-        assertEquals(listOf<RemoteCommand>(JoystickMove(15.0, -6.0)), sink.sent)
-    }
+    private fun actions() = RemoteActions(model, sink, SessionScreenState(), KeyboardPresenter(sink))
 
     @Test
     fun lockAndDarkenSendTheirCommands() = runTest(UnconfinedTestDispatcher()) {
-        val actions = actions(backgroundScope)
+        val actions = actions()
 
         actions.lock()
         actions.toggleDark()
@@ -113,18 +79,9 @@ class RemoteActionsTest {
 
     @Test
     fun pasteOnTheComputerPushesTheTextThenPressesCommandV() = runTest(UnconfinedTestDispatcher()) {
-        actions(backgroundScope).paste("hello")
+        actions().paste("hello")
 
         val command = Modifiers(Modifiers.COMMAND)
         assertEquals(listOf<RemoteCommand>(PushClipboard("hello"), KeyDown(9, command), KeyUp(9, command)), sink.sent)
-    }
-
-    @Test
-    fun theFillChoiceIsStoredInTheSettings() = runTest(UnconfinedTestDispatcher()) {
-        val actions = actions(backgroundScope)
-
-        actions.toggleFill()
-
-        assertEquals(true, prefs.prefs.value.fillsScreen)
     }
 }

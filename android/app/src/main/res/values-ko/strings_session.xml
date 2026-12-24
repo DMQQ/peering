@@ -42,4 +42,8 @@
     <string name="session_sleep_title">컴퓨터를 잠자기 상태로 전환할까요?</string>
     <string name="session_sleep_message">세션이 종료되며, 무언가가 깨우기 전까지 컴퓨터에 연결할 수 없습니다.</string>
     <string name="session_terminals_running">터미널, %1$d개 실행 중</string>
+    <string name="session_left_click">왼쪽 클릭</string>
+    <string name="session_right_click">오른쪽 클릭</string>
+    <string name="session_dragging">드래그 중</string>
+    <string name="session_scroll_computer">컴퓨터 스크롤</string>
 </resources>

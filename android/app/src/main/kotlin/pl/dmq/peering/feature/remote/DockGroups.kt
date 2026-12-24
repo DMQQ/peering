@@ -6,12 +6,12 @@ import pl.dmq.peering.feature.remote.dock.DockApp
 enum class DockControl {
     SOURCES, KEYS, CLIPBOARD, SHORTCUTS, TAB,
     LEFT, UP, DOWN, RIGHT, DELETE,
-    ESCAPE, SPOTLIGHT, MISSION_CONTROL, MODE, SETTINGS, FILES,
+    ESCAPE, SPOTLIGHT, MISSION_CONTROL, SETTINGS, FILES,
     ;
 
     companion object {
         /** The first page is the order people learned and does not move. The second holds what a phone reaches for most that is not one tap away: Get file, Esc, Spotlight and Mission Control. */
-        val portraitCore = listOf(SOURCES, KEYS, CLIPBOARD, SHORTCUTS, SETTINGS, FILES, ESCAPE, SPOTLIGHT, MISSION_CONTROL, MODE)
+        val portraitCore = listOf(SOURCES, KEYS, CLIPBOARD, SHORTCUTS, SETTINGS, FILES, ESCAPE, SPOTLIGHT, MISSION_CONTROL)
 
         /** Spent only on the holes a wider dock would show on its last page of controls, in pairs that make sense alone. */
         val portraitFillers = listOf(TAB, DELETE, UP, DOWN, LEFT, RIGHT)

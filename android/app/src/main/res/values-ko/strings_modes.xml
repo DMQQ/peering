@@ -16,8 +16,6 @@
     <string name="dock_space_previous">이전 데스크톱</string>
     <string name="dock_space_next">다음 데스크톱</string>
     <string name="dock_lock">잠금</string>
-    <string name="dock_full_screen">전체 화면</string>
-    <string name="dock_exit_full_screen">전체 화면 종료</string>
     <string name="dock_desktops">데스크탑</string>
     <string name="dock_desktop_number">데스크탑 %1$d</string>
     <string name="dock_type_hint">Mac에 입력</string>

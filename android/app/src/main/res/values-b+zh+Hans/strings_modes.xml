@@ -16,8 +16,6 @@
     <string name="dock_space_previous">上一个桌面</string>
     <string name="dock_space_next">下一个桌面</string>
     <string name="dock_lock">锁定</string>
-    <string name="dock_full_screen">全屏</string>
-    <string name="dock_exit_full_screen">退出全屏</string>
     <string name="dock_desktops">桌面</string>
     <string name="dock_desktop_number">桌面 %1$d</string>
     <string name="dock_type_hint">在 Mac 上输入</string>

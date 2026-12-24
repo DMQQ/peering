@@ -42,4 +42,8 @@
     <string name="session_sleep_title">Computer in den Ruhezustand versetzen?</string>
     <string name="session_sleep_message">Damit endet die Sitzung, und der Computer ist erst wieder erreichbar, wenn ihn etwas aufweckt.</string>
     <string name="session_terminals_running">Terminals, %1$d aktiv</string>
+    <string name="session_left_click">Linksklick</string>
+    <string name="session_right_click">Rechtsklick</string>
+    <string name="session_dragging">Ziehen</string>
+    <string name="session_scroll_computer">Computer scrollen</string>
 </resources>
