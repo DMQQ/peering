@@ -11,20 +11,20 @@ struct HomeTab: View {
     @Environment(SessionModel.self) var model
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    @State var showsManualConnection = false
     @State var cardFrames: [String: CGRect] = [:]
     @State var isSearchingAgain = false
-    @State var showsRemotePairing = false
-    @State var markZoom: CGFloat = 0
-    @State var titleReveal: CGFloat = 0
-    @State var heroTravel: CGFloat = 0
-    @State var heroRise: CGFloat = 0
+    @State var markZoom: CGFloat = HomeTab.restingReveal
+    @State var titleReveal: CGFloat = HomeTab.restingReveal
+    @State var heroTravel: CGFloat = HomeTab.restingReveal
+    @State var heroRise: CGFloat = HomeTab.restingReveal
     @State var nameWidth: CGFloat = 0
     @State var taglineWidth: CGFloat = 0
-    @State var sectionsVisible = false
+    @State var sectionsVisible = HomeTab.entranceHasPlayed
     @State var entranceStarted = false
     /// Whether the entrance has played this launch: the tab is rebuilt on return from a session, and the animation is for opening the app.
     static var entranceHasPlayed = false
+    /// Where a rebuilt tab starts: at rest, since setting it on appear animated the header under the closing screen.
+    private static var restingReveal: CGFloat { entranceHasPlayed ? 1 : 0 }
     @State var forgetTarget: String?
     @State var renameTarget: String?
     @State var renameDraft = ""
@@ -58,12 +58,6 @@ struct HomeTab: View {
                             .connectEntrance(visible: sectionsVisible, reduceMotion: reduceMotion)
 
                             noticeCards
-                                .connectEntrance(
-                                    visible: sectionsVisible,
-                                    reduceMotion: reduceMotion
-                                )
-
-                            resumeCard
                                 .connectEntrance(
                                     visible: sectionsVisible,
                                     reduceMotion: reduceMotion
@@ -103,8 +97,11 @@ struct HomeTab: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Pair with a Mac elsewhere", systemImage: "plus") { showsRemotePairing = true }
-                        .accessibilityHint(Text("Type or scan the device ID shown on it."))
+                    Button { model.isAddingMac = true } label: {
+                        Image(systemName: "plus")
+                            .foregroundStyle(ColorPalette.ink)
+                    }
+                    .accessibilityLabel("Add a Mac")
                 }
             }
             // Polled from the tab, not the model: `.task` is cancelled when the view goes away, so the relay is asked only while the answer is on screen.
@@ -113,14 +110,6 @@ struct HomeTab: View {
                     await model.refreshRelayPresence()
                     try? await Task.sleep(for: Self.presenceInterval)
                 }
-            }
-            .sheet(isPresented: $showsManualConnection) {
-                ManualConnectionSheet()
-                    .formSheetBackground()
-            }
-            .sheet(isPresented: $showsRemotePairing) {
-                RemotePairingSheet()
-                    .formSheetBackground()
             }
             .alert("Forget this Mac?", isPresented: Binding(
                 get: { forgetTarget != nil },

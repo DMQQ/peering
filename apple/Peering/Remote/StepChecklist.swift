@@ -17,15 +17,15 @@ struct StepChecklist: View {
     @State private var appeared = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     mark(row.state)
-                        .frame(width: 18, height: 18)
+                        .frame(width: 22, height: 22)
                         .id(row.state)
                         .transition(.scale(scale: 0.5).combined(with: .opacity))
                     Text(row.title)
-                        .font(.subheadline.weight(row.state == .current ? .semibold : .regular))
+                        .font(.body.weight(row.state == .current ? .semibold : .regular))
                         .foregroundStyle(.white.opacity(row.state == .pending ? 0.4 : 0.95))
                         .contentTransition(.opacity)
                 }
@@ -36,7 +36,7 @@ struct StepChecklist: View {
                 .animation(Self.stateChange, value: row.state)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: CGFloat(capacity) * 24 - 6, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: CGFloat(capacity) * 32 - 10, alignment: .topLeading)
         .animation(Self.stateChange, value: rows)
         .onAppear { appeared = true }
     }
@@ -44,7 +44,7 @@ struct StepChecklist: View {
     @ViewBuilder private func mark(_ state: ReconnectChecklist.State) -> some View {
         switch state {
         case .done:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.white.opacity(0.85))
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 20)).foregroundStyle(.white.opacity(0.85))
         case .current:
             ProgressView().controlSize(.small).tint(.white)
         case .pending:

@@ -4,9 +4,12 @@ import UIKit
 
 extension FirstConnectionScreen {
     var alternatives: some View {
-        HStack(spacing: 8) {
-            alternative(String(localized: "Scan QR code"), systemImage: "qrcode.viewfinder") { showsScanner = true }
-            alternative(String(localized: "Enter address"), systemImage: "keyboard") { showsManualConnection = true }
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                alternative(String(localized: "Scan QR code"), systemImage: "qrcode.viewfinder") { showsScanner = true }
+                alternative(String(localized: "Enter address"), systemImage: "keyboard") { showsManualConnection = true }
+            }
+            alternative(String(localized: "On another network? Use its device ID"), systemImage: "globe") { showsDeviceID = true }
         }
     }
 
@@ -20,6 +23,39 @@ extension FirstConnectionScreen {
         }
         .buttonStyle(RailButtonStyle(scale: 0.97))
         .rowSurface()
+    }
+
+    /// The camera is the sheet's whole content, so it is running the moment the sheet is up. A Mac's own QR carries its ID, which is all this step needs: the Mac then asks for the code like any other.
+    var scanner: some View {
+        NavigationStack {
+            PairingCodeScanner { payload in
+                guard let hostID = try? PairingPayload.hostID(from: payload) else {
+                    scanNote = String(localized: "That is not a Mac's code. Scan the QR code in the sidebar of the Peering app on your Mac.")
+                    return false
+                }
+                scanNote = nil
+                showsScanner = false
+                model.openHostLink(hostID: hostID)
+                return true
+            }
+            .overlay(alignment: .bottom) {
+                if let scanNote {
+                    Text(scanNote)
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 28)
+                }
+            }
+            .ignoresSafeArea()
+            .navigationTitle("Scan your Mac")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetToolbar(onCancel: { showsScanner = false })
+        }
+        .presentationDetents([.medium, .large])
     }
 
     var installLink: some View {

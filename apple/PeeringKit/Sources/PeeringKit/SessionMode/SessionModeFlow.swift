@@ -36,9 +36,11 @@ public enum SessionModeFlow {
     public static func entry(
         modeResolved: Bool,
         current: SessionMode,
-        remembered: SessionModeMemory.Decision
+        remembered: SessionModeMemory.Decision,
+        wantsHub: Bool = false
     ) -> Entry {
         if modeResolved { return .reapply(current) }
+        if wantsHub { return .open(.workspace) }
         switch remembered {
         case .open(let mode): return .open(mode)
         case .ask: return .ask

@@ -52,9 +52,11 @@ extension ContentView {
 
     func beginConnecting() {
         guard !holdsLaunch else { return connectingLog.notice("connecting screen skipped: the launch cover is up") }
-        guard !coversPairing else { return connectingLog.notice("connecting screen skipped: pairing guide covers it") }
+        guard !coversPairing, !model.isAddingMac else { return connectingLog.notice("connecting screen skipped: pairing guide covers it") }
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return connectingLog.notice("connecting screen skipped: session is being put back") }
+        if !showsConnecting { connectingOrigin = model.connectingCover.origin }
+        model.connectingCover.origin = nil
         connectingLog.notice("connecting screen shown, phase \(String(describing: model.phase), privacy: .public)")
         // Already up means a dial passing between two states: keep the picture rather than blink to black.
         connectingPicture = model.currentHostID.flatMap(WallpaperStore.cached(hostID:)) ?? (showsConnecting ? connectingPicture : nil)
@@ -157,8 +159,6 @@ extension ContentView {
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) { showsConnecting = false }
-            // A later connect from a menu or a shortcut has no card to open out of.
-            model.connectingCover.origin = nil
             connectingSince = nil
             connectingIsSlow = false
             connectingDidSucceed = false

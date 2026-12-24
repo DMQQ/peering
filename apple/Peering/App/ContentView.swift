@@ -40,6 +40,8 @@ struct ContentView: View {
     @State var acknowledgedFailure: String?
     /// Read once per connection rather than on every render: it is a file on disk.
     @State var connectingPicture: WallpaperStore.Prepared?
+    /// The card this connecting screen grows out of, taken once so no later connect can reuse it.
+    @State var connectingOrigin: CGRect?
     @State var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     /// Past this the cover gives way to the tabs even if the Mac has not answered, so a dead Mac cannot hold the app on a loading screen.
@@ -85,7 +87,9 @@ struct ContentView: View {
             // A session outranks the introduction (load-bearing order): the widget URL and automatic resume connect without a tap, so a first launch that is also a resume would otherwise land on welcome with a live session behind it.
             // One branch for the guide and its last beat, so the same view carries on rather than being replaced by another: its steps stay where they are and tick to done.
             if coversPairing || celebratesPairing {
-                FirstConnectionScreen(isConnected: celebratesPairing, waitsForPicture: waitsForFirstPicture) { withAnimation(Motion.settle) { hasDismissedFirstConnection = true } }
+                FirstConnectionScreen(isConnected: celebratesPairing, waitsForPicture: waitsForFirstPicture) {
+                    withAnimation(Motion.settle) { hasDismissedFirstConnection = true }
+                }
                     .transition(.opacity)
             } else if !hasSeenWelcome, isRemoteScreen {
                 Color.clear
@@ -105,10 +109,15 @@ struct ContentView: View {
                 HostPickerView(acknowledgedFailure: $acknowledgedFailure)
                     .allowsHitTesting(!isRemoteScreen)
                     .accessibilityHidden(isRemoteScreen)
+                    // Only the screen on top fades: what changed on the tabs under it (order of Macs, layout) is already there when it goes.
+                    .transaction(value: isRemoteScreen) {
+                        $0.animation = nil
+                        $0.disablesAnimations = true
+                    }
                     .transition(.opacity)
             }
 
-            if isRemoteScreen, !(coversPairing || celebratesPairing) {
+            if isRemoteScreen, !(coversPairing || celebratesPairing || model.isAddingMac) {
                 RemoteScreen()
                     .transition(.opacity)
             }
@@ -129,9 +138,12 @@ struct ContentView: View {
                     stage: connectingStep,
                     lastPicture: connectingPicture
                 )
-                .modifier(GrowFromCard(origin: model.connectingCover.origin) {
+                .modifier(GrowFromCard(origin: connectingOrigin) {
                     if let hostID = model.currentHostID {
-                        MacCard(hostID: hostID, name: model.macName(hostID: hostID), detail: String(localized: "Connecting…"), status: .online)
+                        MacCard(
+                            hostID: hostID, name: model.macName(hostID: hostID),
+                            detail: String(localized: "Connecting…"), status: .online,
+                            footerHeight: MacCard.shortcutsHeight)
                     }
                 })
                 .opacity(connectingIsFading ? 0 : 1)
@@ -163,6 +175,8 @@ struct ContentView: View {
                 pairingIsFirst = false
                 celebratePairing()
             }
+            // A Mac already paired connects without a code, which would leave the guide up over its session.
+            if new == .ready, model.isAddingMac { model.isAddingMac = false }
         }
         .onChange(of: model.phase) { _, phase in
             guard isLaunchRestore else { return }
@@ -180,6 +194,8 @@ struct ContentView: View {
         }
         // A failure that lands while the card is up belongs on the card; the picker's alert is for a screen the user can no longer see.
         .onChange(of: model.phase) { _, phase in
+            // The sheet says it itself, so the picker behind it must not raise it again.
+            if case .failed(let message) = phase, model.isAddingMac { acknowledgedFailure = message }
             guard case .failed(let message) = phase, showsConnecting else { return }
             connectingDismissTask?.cancel()
             connectingDismissTask = nil
@@ -209,6 +225,9 @@ struct ContentView: View {
             if !remote, !isPad {
                 scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
             }
+        }
+        .sheet(isPresented: Binding(get: { model.isAddingMac }, set: { model.isAddingMac = $0 })) {
+            AddMacSheet()
         }
         // A lock inside a sheet needs its own presenter (see ``SwiftUI/View/presentsPaywall(_:)``).
         .presentsPaywall(model)

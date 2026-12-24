@@ -7,54 +7,57 @@ struct MacCard: View {
     let detail: String
     let status: MacThumbnail.Status
     var tag: String?
+    /// Room kept at the foot of the card for buttons laid over it.
+    var footerHeight: CGFloat = 0
+
+    static let shortcutsHeight: CGFloat = 56
 
     @State private var wallpaper: CGImage?
 
-    static let height: CGFloat = 148
-    private static let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+    private static let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
 
     var body: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    if status != .offline {
-                        StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 14)
-                            .accessibilityLabel(String(localized: "Online"))
-                    }
-                    if let tag {
-                        Text(tag)
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(.black.opacity(0.5), in: Capsule())
+        VStack(spacing: 14) {
+            MacThumbnail(hostID: hostID, status: status, displayWidth: 216, showsDot: false)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 8)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(name)
+                        .font(DisplayFont.display(.title))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                    HStack(spacing: 7) {
+                        if status != .offline {
+                            StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 10)
+                                .accessibilityLabel(String(localized: "Online"))
+                        }
+                        Text(detail)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(status == .connected ? ColorPalette.accent : .white.opacity(0.75))
+                            .lineLimit(1)
                     }
                 }
-                .frame(height: 24)
-                Spacer(minLength: 8)
-                Text(name)
-                    .font(.title2.weight(.bold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                Text(detail)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(status == .connected ? ColorPalette.accent : .white.opacity(0.75))
-                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let tag {
+                    Text(tag)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(.black.opacity(0.5), in: Capsule())
+                }
             }
-            Spacer(minLength: 0)
-            MacThumbnail(hostID: hostID, status: status, displayWidth: 112, showsDot: false)
-                // Low in the card, so the menu button above it has its corner.
-                .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .foregroundStyle(.white)
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: Self.height)
+        .padding(.bottom, footerHeight)
+        .frame(maxWidth: .infinity)
         // Thinned, so the glass under it still shows through.
         .background { backdrop.opacity(0.6).clipShape(Self.shape) }
         .glassSurface(in: Self.shape)
         .contentShape(Self.shape)
         .task(id: hostID) {
-            let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: 600)
+            let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: 900)
             withAnimation(.easeOut(duration: 0.2)) { wallpaper = image }
         }
     }

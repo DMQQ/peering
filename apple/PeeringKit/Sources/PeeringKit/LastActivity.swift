@@ -12,7 +12,6 @@ public struct LastActivity: Codable, Equatable, Sendable {
     public let hostID: String
     public let title: String
     public let openedAt: Date
-
     public init(kind: Kind, id: UUID, hostID: String, title: String, openedAt: Date) {
         self.kind = kind
         self.id = id

@@ -59,4 +59,18 @@ struct SessionModeFlowTests {
         #expect(SessionModeFlow.basePageCount(of: [.screen, .hub, .step, .step]) == 1)
         #expect(SessionModeFlow.basePageCount(of: [.screen]) == 1)
     }
+
+    @Test("a shortcut into the hub opens Agents, whatever mode was remembered")
+    func shortcutBeatsRememberedMode() {
+        let entry = SessionModeFlow.entry(
+            modeResolved: false, current: .screen, remembered: .open(.remote), wantsHub: true)
+        #expect(entry == .open(.workspace))
+    }
+
+    @Test("a shortcut leaves a session that already has its mode alone")
+    func shortcutKeepsResolvedMode() {
+        let entry = SessionModeFlow.entry(
+            modeResolved: true, current: .remote, remembered: .ask, wantsHub: true)
+        #expect(entry == .reapply(.remote))
+    }
 }

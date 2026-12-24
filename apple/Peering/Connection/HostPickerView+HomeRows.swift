@@ -4,28 +4,32 @@ import SSHCore
 import SwiftUI
 import UIKit
 
-
 extension HomeTab {
     // MARK: Rows
 
     func pairedRow(_ hostID: String) -> some View {
         let reach = model.reachability(ofHost: hostID)
         let isActive = model.currentHostID == hostID && model.phase == .ready
-        return ZStack(alignment: .topTrailing) {
+        return ZStack(alignment: .bottom) {
+            ZStack(alignment: .topTrailing) {
             Button {
-                model.connectingCover.origin = cardFrames[hostID]
+                // The open Mac is gone back to without a connecting screen, so there is nothing to grow.
+                model.connectingCover.origin = isActive ? nil : cardFrames[hostID]
                 model.openMac(hostID: hostID)
             } label: {
                 MacCard(
                     hostID: hostID,
                     name: model.macName(hostID: hostID),
                     detail: pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive),
-                    status: isActive ? .connected : (reach.isReachable ? .online : .offline)
+                    status: isActive ? .connected : (reach.isReachable ? .online : .offline),
+                    footerHeight: MacCard.shortcutsHeight
                 )
                 // No chevron: tapping connects, an action rather than a place.
                 .overlay(alignment: .bottomTrailing) {
                     if model.isWaitingForHost {
-                        ProgressView().controlSize(.small).padding(16)
+                        ProgressView().controlSize(.small)
+                            .padding(16)
+                            .padding(.bottom, MacCard.shortcutsHeight)
                     }
                 }
             }
@@ -83,22 +87,19 @@ extension HomeTab {
                     .menuDanger()
                 }
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 36, height: 36)
-                    .background(.black.opacity(0.28), in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                CardMenuLabel()
             }
             .buttonStyle(RailButtonStyle())
             .menuInk()
             .accessibilityLabel("More connection options")
             .accessibilityIdentifier("connection-options-\(hostID)")
-            .padding(8)
+            .padding(16)
+            }
+            macShortcuts(hostID)
         }
     }
 
+    /// Straight to one tab of that Mac's hub, without passing through its screen first.
     /// Two of these four sentences are admissions, hence ``SessionModel/Reachability`` rather than a Bool: "Last used" says it has not found out whether the Mac is up, and even "Not reachable" is not "offline", since a Mac can be awake on its own network while registered nowhere.
     func pairedRowDetail(
         hostID: String,

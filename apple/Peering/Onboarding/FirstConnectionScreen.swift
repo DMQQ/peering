@@ -16,13 +16,16 @@ struct FirstConnectionScreen: View {
     @State private var deadline: Date?
     @State var showsManualConnection = false
     @State var showsScanner = false
-    @State private var scanNote: String?
+    @State var showsDeviceID = false
+    @State var scanNote: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var arrived = false
     /// How many of the first two steps have been ticked. The Mac being visible on the network is what proves both, so they are ticked one after the other when it appears: all at once, they read as steps that were never asked.
     @State private var ticked = 0
 
-    var found: [DiscoveredHost] { model.hosts }
+    var found: [DiscoveredHost] {
+        model.isAddingMac ? model.hosts.filter { !model.pairedHostIDs.contains($0.id) } : model.hosts
+    }
     private var hostName: String { model.shownHostName ?? String(localized: "your Mac") }
 
     private enum Stage { case choosing, connecting, code(String), approving, connected }
@@ -68,15 +71,19 @@ struct FirstConnectionScreen: View {
         }
         .sheet(isPresented: $showsManualConnection) { ManualConnectionSheet().formSheetBackground() }
         .sheet(isPresented: $showsScanner) { scanner }
+        .sheet(isPresented: $showsDeviceID) { RemotePairingSheet().formSheetBackground() }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isConnected ? "Paired with “\(hostName)”" : "Connect your first Mac")
-                .font(DisplayFont.display(32))
-                .tracking(-1)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
+            // A sheet names itself in its bar.
+            if !model.isAddingMac {
+                Text(isConnected ? "Paired with “\(hostName)”" : "Connect your first Mac")
+                    .font(DisplayFont.display(32))
+                    .tracking(-1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+            }
             Text(isConnected
                  ? (waitsForPicture ? "Waiting for the picture to arrive…" : "Opening your Mac…")
                  : "Peering needs a small app running on your Mac. It takes a minute, and you only do it once.")
@@ -211,45 +218,13 @@ struct FirstConnectionScreen: View {
 
     // MARK: - Pieces
 
-    /// The camera is the sheet's whole content, so it is running the moment the sheet is up. A Mac's own QR carries its ID, which is all this step needs: the Mac then asks for the code like any other.
-    private var scanner: some View {
-        NavigationStack {
-            PairingCodeScanner { payload in
-                guard let hostID = try? PairingPayload.hostID(from: payload) else {
-                    scanNote = String(localized: "That is not a Mac's code. Scan the QR code in the sidebar of the Peering app on your Mac.")
-                    return false
-                }
-                scanNote = nil
-                showsScanner = false
-                model.openHostLink(hostID: hostID)
-                return true
-            }
-            .overlay(alignment: .bottom) {
-                if let scanNote {
-                    Text(scanNote)
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(.regularMaterial, in: Capsule())
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 28)
-                }
-            }
-            .ignoresSafeArea()
-            .navigationTitle("Scan your Mac")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetToolbar(onCancel: { showsScanner = false })
-        }
-        .presentationDetents([.medium, .large])
-    }
-
     @ViewBuilder
     private var footer: some View {
         if !isConnected {
             VStack(spacing: 0) {
                 if isIdle { AISetupLink() }
-                footerButton
+                // The sheet's own Cancel does this job.
+                if !model.isAddingMac { footerButton }
             }
         }
     }

@@ -113,6 +113,7 @@ extension SessionModel {
     /// Opens the Mac a tapped notification came from and, when it names one, the window it is about.
     func openFromNotification(hostID: String, sourceID: String?) {
         guard pairedHostIDs.contains(hostID) else { return }
+        connectingCover.origin = nil
         if let open = sessions.first(where: { $0.hostID == hostID && $0.isLive }) {
             activateSession(open.id)
             isSessionOnScreen = true

@@ -15,24 +15,28 @@ struct MacThumbnail: View {
 
     var body: some View { AnyView(content) }
 
-    /// Fills only, in proportions from ``MacStageMetrics``: ``MacDrawing``'s stroked lid, copied inside a list row's
+    /// The proportions of ``MacStageMetrics`` and fills only: ``MacDrawing``'s stroked lid, copied inside a list row's
     /// button, was in every crash of a broken incremental build, and fills cost nothing to keep.
     private var content: some View {
-        let scale = displayWidth / 46
-        let bezel = 2 * scale
-        let displayHeight = displayWidth / MacStageMetrics.aspect
-        let lidWidth = displayWidth + bezel * 2
+        let width = displayWidth
+        let height = width / MacStageMetrics.aspect
+        let bezel = max(1, width * MacStageMetrics.bezel)
+        let lidWidth = width + bezel * 2
+        let corner = lidWidth * MacStageMetrics.lidCorner
+        let rim = max(0.5, width * 0.005)
         return VStack(spacing: 0) {
             screen
                 .saturation(status == .offline ? 0 : 1)
                 .opacity(status == .offline ? 0.45 : 1)
-                .frame(width: displayWidth, height: displayHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 1.5 * scale, style: .continuous))
+                .frame(width: width, height: height)
+                .clipShape(RoundedRectangle(cornerRadius: corner - bezel, style: .continuous))
+                .overlay(alignment: .top) { notch(width: width, height: height) }
                 .padding(bezel)
-                .background(.black, in: UnevenRoundedRectangle(topLeadingRadius: 4 * scale, bottomLeadingRadius: 1.5 * scale, bottomTrailingRadius: 1.5 * scale, topTrailingRadius: 4 * scale, style: .continuous))
-            UnevenRoundedRectangle(bottomLeadingRadius: 2 * scale, bottomTrailingRadius: 2 * scale, style: .continuous)
-                .fill(LinearGradient(colors: [MacStageMetrics.baseTop.mix(with: .white, by: 0.25), MacStageMetrics.baseBottom], startPoint: .top, endPoint: .bottom))
-                .frame(width: lidWidth * MacStageMetrics.baseOverhang, height: 2.5 * scale)
+                .background(MacStageMetrics.lid, in: lid(corner: corner))
+                // The rim is a second, lighter lid showing around the first.
+                .padding(rim)
+                .background(.white.opacity(0.22), in: lid(corner: corner + rim))
+            base(width: (lidWidth + rim * 2) * MacStageMetrics.baseOverhang, height: max(2, lidWidth * MacStageMetrics.baseHeight))
         }
         .padding(4)
         .overlay(alignment: .bottomTrailing) {
@@ -50,6 +54,30 @@ struct MacThumbnail: View {
             await WallpaperStore.prepareAhead(hostID: hostID)
         }
         .accessibilityHidden(true)
+    }
+
+    private func lid(corner: CGFloat) -> UnevenRoundedRectangle {
+        let lower = corner * MacStageMetrics.lidLowerCorner / MacStageMetrics.lidCorner
+        return UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: lower, bottomTrailingRadius: lower, topTrailingRadius: corner, style: .continuous)
+    }
+
+    private func notch(width: CGFloat, height: CGFloat) -> some View {
+        let radius = height * MacStageMetrics.notchCorner
+        return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)
+            .fill(.black)
+            .frame(width: width * MacStageMetrics.notchWidth, height: height * MacStageMetrics.notchHeight)
+    }
+
+    private func base(width: CGFloat, height: CGFloat) -> some View {
+        let radius = height * MacStageMetrics.baseCorner
+        return UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous)
+            .fill(LinearGradient(colors: [MacStageMetrics.baseTop.mix(with: .white, by: 0.35), MacStageMetrics.baseBottom], startPoint: .top, endPoint: .bottom))
+            .frame(width: width, height: height)
+            .overlay(alignment: .top) {
+                UnevenRoundedRectangle(bottomLeadingRadius: height, bottomTrailingRadius: height, style: .continuous)
+                    .fill(.black.opacity(0.55))
+                    .frame(width: width * MacStageMetrics.scoopWidth, height: height * MacStageMetrics.scoopHeight)
+            }
     }
 
     @ViewBuilder private var screen: some View {

@@ -39,7 +39,8 @@ extension RemoteScreen {
         let entry = SessionModeFlow.entry(
             modeResolved: session.modeResolved,
             current: session.mode,
-            remembered: SessionModeMemory().decision(for: session.hostID, available: SessionMode.allCases)
+            remembered: SessionModeMemory().decision(for: session.hostID, available: SessionMode.allCases),
+            wantsHub: InAppBanner.shared.freshOpenRequest?.opensScreen == true
         )
         switch entry {
         case .reapply(let mode):
@@ -50,6 +51,8 @@ extension RemoteScreen {
         case .ask:
             showsModePicker = true
         }
+        // After the mode has placed the stack, or its resting page would replace what was asked for.
+        openFromBanner()
     }
 
     /// The stack's root appeared. Only the first time: popping back to the root appears it again, and choosing a mode then would push the one just left.
@@ -60,7 +63,6 @@ extension RemoteScreen {
             try? await Task.sleep(for: .milliseconds(150))
             stackIsReady = true
             resolveSessionMode()
-            openFromBanner()
         }
     }
 

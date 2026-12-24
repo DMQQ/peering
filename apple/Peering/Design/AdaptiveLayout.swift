@@ -41,6 +41,11 @@ enum DeviceScene {
         return SceneInsets.shared.trailing
     }
 
+    static var topInset: CGFloat {
+        SceneInsets.shared.refreshSoon()
+        return SceneInsets.shared.top
+    }
+
     static var bottomInset: CGFloat {
         SceneInsets.shared.refreshSoon()
         return SceneInsets.shared.bottom

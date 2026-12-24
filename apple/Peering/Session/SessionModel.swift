@@ -102,6 +102,7 @@ final class SessionModel {
 
     /// The relay answers for whatever holds the ID, so "not registered" and a mistyped digit look the same; only the ID asked for tells them apart. Cleared by every other connect.
     var remotePairingHostID: String?
+    var isAddingMac = false
     var lastConnectedAt: [String: Date] = {
         guard let data = UserDefaults.standard.data(forKey: "hostLastConnectedAt"),
               let decoded = try? JSONDecoder().decode([String: Date].self, from: data) else {

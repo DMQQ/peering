@@ -19,20 +19,6 @@ extension HomeTab {
                 sectionLabel(String(localized: "Your Macs"), systemImage: "laptopcomputer")
                 Spacer()
 
-                Button { showsManualConnection = true } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "network")
-                            .font(.system(size: 10, weight: .semibold))
-                        Text("Connect by address")
-                            .font(.system(size: 11, weight: .semibold))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(ColorPalette.surface, in: Capsule())
-                    .foregroundStyle(.secondary)
-                }
-                .buttonStyle(RailButtonStyle())
-
                 Button(action: searchAgain) {
                     Group {
                         if isSearching {

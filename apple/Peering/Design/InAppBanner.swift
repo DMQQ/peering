@@ -8,6 +8,8 @@ enum InAppBannerTarget: Equatable {
     case terminal(UUID)
     /// An SSH shell lives in this phone, not on a Mac: it can quiet its own cards but has no page to open.
     case sshTerminal(UUID)
+    /// A Mac's agents, terminals and files.
+    case hub
 
     var opensScreen: Bool {
         if case .sshTerminal = self { false } else { true }
