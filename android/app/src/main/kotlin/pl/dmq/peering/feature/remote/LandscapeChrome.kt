@@ -19,6 +19,8 @@ import pl.dmq.peering.R
 import pl.dmq.peering.feature.remote.caret.FollowCursorButton
 import pl.dmq.peering.feature.remote.caret.reportsTypingKeyboardBar
 import pl.dmq.peering.session.screen.dock.DockButton
+import pl.dmq.peering.session.screen.tour.TourTarget
+import pl.dmq.peering.ui.kit.tourAnchor
 
 /**
  * The landscape arrangement: the wheel under one rail of controls at the right edge, which slides away while the stick is
@@ -40,10 +42,10 @@ internal fun LandscapeChrome(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             CompositionLocalProvider(LocalRailMetrics provides RailMetrics.roomy) {
-                ControlRail(railHeight) { RailButtons(state, handlers) }
+                ControlRail(railHeight, Modifier.tourAnchor(TourTarget.RAIL)) { RailButtons(state, handlers) }
             }
             if (!state.keyboardShown && !state.mosaic) {
-                ScrollWheel(handlers.onNotch, stringResource(R.string.session_scroll_computer), height = WHEEL_HEIGHT)
+                ScrollWheel(handlers.onNotch, stringResource(R.string.session_scroll_computer), Modifier.tourAnchor(TourTarget.SCROLL), height = WHEEL_HEIGHT)
             }
         }
         val panelHeight = (maxHeight - PANEL_HEADROOM).coerceAtLeast(MIN_RAIL)

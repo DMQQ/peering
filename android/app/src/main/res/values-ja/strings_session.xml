@@ -64,4 +64,20 @@
     <string name="session_stop">停止</string>
     <string name="session_back">戻る</string>
     <string name="session_no_windows_open">開いているウインドウはありません</string>
+    <string name="session_turn_phone">iPhoneを回してください</string>
+    <string name="session_fits_sideways">デスクトップは横向きのほうが見やすくなります。</string>
+    <string name="session_rotate">回転</string>
+    <string name="tour_pointer_title">ポインタとクリック</string>
+    <string name="tour_pointer_detail">タップするとその場所をクリックします。ドラッグでポインタを移動し、長押ししてからドラッグすると項目を動かせます。2本指タップで右クリック。</string>
+    <string name="tour_stick_title">ジョイスティックとマウス</string>
+    <string name="tour_stick_detail">ドラッグするとジョイスティックが残り、タップするとクリックします。横向きでは反対側にマウスが現れます。ボタンは長押しでき、ホイールも回せます。</string>
+    <string name="tour_zoom_title">拡大とスクロール</string>
+    <string name="tour_zoom_detail">ピンチで拡大、2本指でスクロール、拡大中は表示位置を移動します。パーセント表示をタップするとリセットします。</string>
+    <string name="tour_dock_title">Dockとアプリ</string>
+    <string name="tour_dock_detail">アプリを長押しすると、ウインドウを表示したり、コンピュータで前面に出したりできます。</string>
+    <string name="tour_rail_detail">アプリを長押しするとウインドウの一覧が表示されます。</string>
+    <string name="tour_keys_title">キーボードとトラックパッド</string>
+    <string name="tour_keys_detail">キーボードとトラックパッドはここから開きます。トラックパッドでは「ドラッグ」でボタンを押したままにでき、3本指でデスクトップを切り替えます。</string>
+    <string name="tour_done">完了</string>
+    <string name="tour_count">%1$d / %2$d</string>
 </resources>

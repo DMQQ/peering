@@ -64,4 +64,20 @@
     <string name="session_stop">Detener</string>
     <string name="session_back">Atrás</string>
     <string name="session_no_windows_open">No hay ventanas abiertas</string>
+    <string name="session_turn_phone">Gira tu teléfono</string>
+    <string name="session_fits_sideways">El escritorio se ve mejor de lado.</string>
+    <string name="session_rotate">Girar</string>
+    <string name="tour_pointer_title">Puntero y clics</string>
+    <string name="tour_pointer_detail">Toca para hacer clic justo ahí. Arrastra para mover el puntero y mantén pulsado antes para arrastrar objetos. Toca con dos dedos para el clic derecho.</string>
+    <string name="tour_stick_title">Joystick y ratón</string>
+    <string name="tour_stick_detail">Al arrastrar queda un joystick y tocarlo hace clic. En horizontal aparece un ratón al otro lado: mantén sus botones y gira su rueda.</string>
+    <string name="tour_zoom_title">Zoom y desplazamiento</string>
+    <string name="tour_zoom_detail">Pellizca para ampliar y usa dos dedos para desplazarte o moverte por la imagen ampliada. Toca el porcentaje para restablecer.</string>
+    <string name="tour_dock_title">Dock y apps</string>
+    <string name="tour_dock_detail">Mantén pulsada una app para ver sus ventanas y traerla al frente en el ordenador.</string>
+    <string name="tour_rail_detail">Mantén pulsada una app para ver la lista de sus ventanas.</string>
+    <string name="tour_keys_title">Teclado y trackpad</string>
+    <string name="tour_keys_detail">Desde aquí se abren el teclado y el trackpad. En el trackpad, «Arrastrar» mantiene el botón pulsado y tres dedos cambian de escritorio.</string>
+    <string name="tour_done">Listo</string>
+    <string name="tour_count">%1$d de %2$d</string>
 </resources>

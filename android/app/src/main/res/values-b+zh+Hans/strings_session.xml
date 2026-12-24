@@ -64,4 +64,20 @@
     <string name="session_stop">停止</string>
     <string name="session_back">返回</string>
     <string name="session_no_windows_open">没有打开的窗口</string>
+    <string name="session_turn_phone">请旋转手机</string>
+    <string name="session_fits_sideways">桌面横屏显示效果更好。</string>
+    <string name="session_rotate">旋转</string>
+    <string name="tour_pointer_title">指针与点击</string>
+    <string name="tour_pointer_detail">轻点即可在该处点击。拖动移动指针，先按住再拖可拖移项目。双指轻点为右键。</string>
+    <string name="tour_stick_title">摇杆与鼠标</string>
+    <string name="tour_stick_detail">拖动后会留下一个摇杆，轻点即可点击。横屏时另一侧会出现鼠标：可按住按键，滚动滚轮。</string>
+    <string name="tour_zoom_title">缩放与滚动</string>
+    <string name="tour_zoom_detail">双指开合缩放，双指滑动可滚动，放大时可移动画面。轻点百分比即可复位。</string>
+    <string name="tour_dock_title">程序坞与 App</string>
+    <string name="tour_dock_detail">按住应用可查看其窗口，并在电脑上将其调到最前。</string>
+    <string name="tour_rail_detail">长按 App 可列出其窗口。</string>
+    <string name="tour_keys_title">键盘与触控板</string>
+    <string name="tour_keys_detail">键盘和触控板从这里打开。在触控板上，“拖移”会按住按键，三指切换桌面。</string>
+    <string name="tour_done">完成</string>
+    <string name="tour_count">%1$d / %2$d</string>
 </resources>

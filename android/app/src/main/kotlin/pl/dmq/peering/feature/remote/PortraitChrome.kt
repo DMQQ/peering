@@ -29,6 +29,8 @@ import pl.dmq.peering.feature.remote.dock.LocalDockApps
 import pl.dmq.peering.session.screen.dock.DockLayout
 import pl.dmq.peering.session.screen.dock.DockStrip
 import pl.dmq.peering.ui.kit.blockTouches
+import pl.dmq.peering.ui.kit.tourAnchor
+import pl.dmq.peering.session.screen.tour.TourTarget
 import pl.dmq.peering.ui.theme.DockCollapsedShape
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.TrayShape
@@ -53,11 +55,12 @@ internal fun PortraitChrome(
         val columns = DockStrip.columns(maxWidth.value.toDouble())
         val pins = state.hostId?.let(layout::pins).orEmpty()
         val sheets = DockSheet.of(apps?.pages(columns, pins).orEmpty(), layout, state.profile, columns, state.oneWindow, state.macHost)
-        if (state.wheelShown) {
+        // The zoom step points at the wheel, which upright is otherwise out only with the stick.
+        if (state.wheelShown || LocalTourTarget.current == TourTarget.SCROLL) {
             ScrollWheel(
                 onNotch = handlers.onNotch,
                 label = stringResource(R.string.session_scroll_computer),
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = ChromeMetrics.edgeInset, bottom = DOCK_CLEARANCE),
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = ChromeMetrics.edgeInset, bottom = DOCK_CLEARANCE).tourAnchor(TourTarget.SCROLL),
             )
         }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -76,7 +79,7 @@ internal fun PortraitChrome(
                         card = card,
                         control = { button, modifier -> DockControlButton(button, state, handlers, modifier) },
                         onChord = handlers.onChord,
-                        modifier = Modifier.reportsChromeDock(),
+                        modifier = Modifier.reportsChromeDock().tourAnchor(TourTarget.DOCK),
                     )
                 }
             }

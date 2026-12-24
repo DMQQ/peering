@@ -64,4 +64,20 @@
     <string name="session_stop">Arrêter</string>
     <string name="session_back">Retour</string>
     <string name="session_no_windows_open">Aucune fenêtre ouverte</string>
+    <string name="session_turn_phone">Tournez votre téléphone</string>
+    <string name="session_fits_sideways">Le bureau s\'affiche mieux sur le côté.</string>
+    <string name="session_rotate">Pivoter</string>
+    <string name="tour_pointer_title">Pointeur et clics</string>
+    <string name="tour_pointer_detail">Touchez pour cliquer à cet endroit. Faites glisser pour déplacer le pointeur, maintenez d’abord pour déplacer un élément. Touchez à deux doigts pour un clic droit.</string>
+    <string name="tour_stick_title">Joystick et souris</string>
+    <string name="tour_stick_detail">Après un glissement, un joystick reste affiché : touchez-le pour cliquer. En paysage, une souris apparaît de l’autre côté : maintenez ses boutons, tournez sa molette.</string>
+    <string name="tour_zoom_title">Zoom et défilement</string>
+    <string name="tour_zoom_detail">Pincez pour zoomer, deux doigts pour faire défiler ou vous déplacer dans l’image agrandie. Touchez le pourcentage pour réinitialiser.</string>
+    <string name="tour_dock_title">Dock et apps</string>
+    <string name="tour_dock_detail">Touchez une app et maintenez pour voir ses fenêtres et l\'afficher au premier plan sur l\'ordinateur.</string>
+    <string name="tour_rail_detail">Maintenez une app pour la liste de ses fenêtres.</string>
+    <string name="tour_keys_title">Clavier et trackpad</string>
+    <string name="tour_keys_detail">Le clavier et le trackpad s’ouvrent ici. Sur le trackpad, « Glisser » maintient le bouton enfoncé et trois doigts changent de bureau.</string>
+    <string name="tour_done">OK</string>
+    <string name="tour_count">%1$d sur %2$d</string>
 </resources>

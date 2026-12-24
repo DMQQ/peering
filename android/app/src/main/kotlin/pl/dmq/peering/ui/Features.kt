@@ -8,6 +8,7 @@ import android.content.Context
 import android.os.Build
 import pl.dmq.peering.feature.sessionmode.SessionModeMemory
 import pl.dmq.peering.session.screen.dock.DockLayoutStore
+import pl.dmq.peering.session.screen.tour.ScreenHints
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
@@ -99,6 +100,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val devicePrefs = PreferencesDevicePreferences(preferences, Build.MODEL.orEmpty())
     val macros = PreferencesMacroStore(preferences)
     val dockLayouts = DockLayoutStore(PreferencesKeyValueStore(preferences, writes))
+    val screenHints = ScreenHints(PreferencesKeyValueStore(preferences, writes))
     val sessionModes = SessionModeMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_session_mode", Context.MODE_PRIVATE), writes))
     val applicationFavourites: KeyValueStore =
         PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_application_favourites", Context.MODE_PRIVATE), writes)

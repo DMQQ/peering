@@ -45,6 +45,8 @@ import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.testing.RemoteBridge
 import pl.dmq.peering.feature.sessionmode.commands
 import pl.dmq.peering.ui.kit.LocalBorderless
+import pl.dmq.peering.ui.kit.LocalTourAnchors
+import pl.dmq.peering.ui.kit.TourAnchors
 import pl.dmq.peering.wire.ReportDeviceOrientation
 import pl.dmq.peering.feature.remote.caret.LocalCaretResume
 import pl.dmq.peering.session.screen.pointer.PointerDriver
@@ -98,8 +100,15 @@ fun RemoteRoute(model: RemoteModel) {
     val chrome = chromeState(state, prefs, screen, overlay, pill, canvasState, filesAvailable = LocalFilesPanel.current != null, rememberSessionReadings(model), model.hostId)
     val panelContext = PanelContext(model, state, prefs, screen, actions, keyboard, presenters.sources, presenters.driver, canvas, customMacros, overlay)
 
+    val hints = LocalScreenHints.current
+    val tour = remember(hints) { SessionTourState(hints) }
+    val anchors = remember { TourAnchors() }
+    val tourReady = state.pictureState == PictureState.LIVE && state.hostName != null && !state.showsMosaic && !screen.immersive
+
     CompositionLocalProvider(
         LocalBorderless provides true,
+        LocalTourAnchors provides anchors.takeIf { tour.tourDue },
+        LocalTourTarget provides tour.target,
         LocalTypingArea provides typingArea,
         LocalCaretResume provides if (canvasState.caretReleased) canvas::resumeCaretFollow else null,
         LocalDockApps provides presenters.dockApps,
@@ -108,6 +117,7 @@ fun RemoteRoute(model: RemoteModel) {
             // The picture keeps the whole screen when the keyboard rises: the viewport lifts it above the bar instead.
             val cutout = Modifier.fillMaxSize().pictureFrame(landscape && !screen.immersive, state.picturePixels)
             RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = cutout.reportsTypingCanvas())
+            if (tour.tourDue) PictureTourAnchors(canvasState, cutout)
             MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
             PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
             if (!landscape) StatusBarBacking()
@@ -120,6 +130,7 @@ fun RemoteRoute(model: RemoteModel) {
             KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
             val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)
             CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)
+            SessionTour(tour, anchors, tourReady, landscape)
             RemoteDialogs(model, screen, actions, customMacros, lastHostName)
         }
     }

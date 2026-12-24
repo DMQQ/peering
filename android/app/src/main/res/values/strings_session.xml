@@ -64,4 +64,20 @@
     <string name="session_stop">Stop</string>
     <string name="session_back">Back</string>
     <string name="session_no_windows_open">No windows open</string>
+    <string name="session_turn_phone">Turn your phone</string>
+    <string name="session_fits_sideways">The desktop fits better on its side.</string>
+    <string name="session_rotate">Rotate</string>
+    <string name="tour_pointer_title">Pointer and clicks</string>
+    <string name="tour_pointer_detail">Tap to click right there. Drag to move the pointer, and hold first to drag things. Two fingers tap for a right click.</string>
+    <string name="tour_stick_title">Joystick and mouse</string>
+    <string name="tour_stick_detail">A drag leaves a joystick, and tapping it clicks. Sideways, a mouse joins it across the screen: hold its buttons, roll its wheel.</string>
+    <string name="tour_zoom_title">Zoom and scroll</string>
+    <string name="tour_zoom_detail">Pinch to zoom, two fingers to scroll, or to look around while zoomed in. Tap the percentage to reset.</string>
+    <string name="tour_dock_title">Dock and apps</string>
+    <string name="tour_dock_detail">Touch and hold an app for its windows, and to bring it up on the computer.</string>
+    <string name="tour_rail_detail">Touch and hold an app for the list of its windows.</string>
+    <string name="tour_keys_title">Keyboard and trackpad</string>
+    <string name="tour_keys_detail">The keyboard and trackpad open from here. On the trackpad, Dragging holds the button down and three fingers switch desktops.</string>
+    <string name="tour_done">Done</string>
+    <string name="tour_count">%1$d of %2$d</string>
 </resources>

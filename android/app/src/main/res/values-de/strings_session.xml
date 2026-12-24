@@ -64,4 +64,20 @@
     <string name="session_stop">Stoppen</string>
     <string name="session_back">Zurück</string>
     <string name="session_no_windows_open">Keine Fenster geöffnet</string>
+    <string name="session_turn_phone">Dreh dein Telefon</string>
+    <string name="session_fits_sideways">Der Schreibtisch passt quer besser.</string>
+    <string name="session_rotate">Drehen</string>
+    <string name="tour_pointer_title">Zeiger und Klicks</string>
+    <string name="tour_pointer_detail">Tippe, um genau dort zu klicken. Ziehe, um den Zeiger zu bewegen, und halte zuerst, um etwas zu ziehen. Mit zwei Fingern tippen für einen Rechtsklick.</string>
+    <string name="tour_stick_title">Joystick und Maus</string>
+    <string name="tour_stick_detail">Nach dem Ziehen bleibt ein Joystick, ein Tippen darauf klickt. Im Querformat erscheint gegenüber eine Maus: Halte ihre Tasten, drehe ihr Rad.</string>
+    <string name="tour_zoom_title">Zoomen und scrollen</string>
+    <string name="tour_zoom_detail">Zum Zoomen die Finger spreizen, mit zwei Fingern scrollen oder im Zoom umsehen. Tippe auf die Prozentzahl zum Zurücksetzen.</string>
+    <string name="tour_dock_title">Dock und Apps</string>
+    <string name="tour_dock_detail">Halte eine App gedrückt, um ihre Fenster zu sehen und sie auf dem Computer nach vorne zu holen.</string>
+    <string name="tour_rail_detail">Halte eine App gedrückt für die Liste ihrer Fenster.</string>
+    <string name="tour_keys_title">Tastatur und Trackpad</string>
+    <string name="tour_keys_detail">Hier öffnest du Tastatur und Trackpad. Auf dem Trackpad hält „Ziehen“ die Taste gedrückt, und drei Finger wechseln den Schreibtisch.</string>
+    <string name="tour_done">Fertig</string>
+    <string name="tour_count">%1$d von %2$d</string>
 </resources>

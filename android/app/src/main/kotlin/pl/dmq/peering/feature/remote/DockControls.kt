@@ -7,6 +7,8 @@ import pl.dmq.peering.R
 import pl.dmq.peering.session.screen.dock.DockButton
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.SessionIcons
+import pl.dmq.peering.ui.kit.tourAnchor
+import pl.dmq.peering.session.screen.tour.TourTarget
 import pl.dmq.peering.wire.Modifiers
 
 /** One button of the dock or a rail, drawn as the phone draws it and wired to the chrome's handlers. */
@@ -34,7 +36,7 @@ internal fun DockControlButton(button: DockButton, state: ChromeState, handlers:
         DockButton.SHORTCUTS -> toggle(AppIcons.command, R.string.remote_dock_shortcuts)
         DockButton.KEYS -> RailButton(
             if (state.keyboardShown) SessionIcons.keyboardOn else SessionIcons.keyboard,
-            stringResource(R.string.remote_keyboard), handlers.onKeyboard, modifier, selected = state.keyboardShown,
+            stringResource(R.string.remote_keyboard), handlers.onKeyboard, modifier.tourAnchor(TourTarget.KEYS), selected = state.keyboardShown,
         )
         DockButton.TAB -> key(SessionIcons.tab, R.string.remote_key_tab, TAB)
         DockButton.ENTER -> key(SessionIcons.enter, R.string.dock_return, ENTER_KEY)

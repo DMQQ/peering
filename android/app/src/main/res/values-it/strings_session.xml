@@ -64,4 +64,20 @@
     <string name="session_stop">Ferma</string>
     <string name="session_back">Indietro</string>
     <string name="session_no_windows_open">Nessuna finestra aperta</string>
+    <string name="session_turn_phone">Ruota il telefono</string>
+    <string name="session_fits_sideways">La scrivania si vede meglio in orizzontale.</string>
+    <string name="session_rotate">Ruota</string>
+    <string name="tour_pointer_title">Puntatore e clic</string>
+    <string name="tour_pointer_detail">Tocca per fare clic in quel punto. Trascina per muovere il puntatore e tieni premuto prima per trascinare un elemento. Tocca con due dita per il clic destro.</string>
+    <string name="tour_stick_title">Joystick e mouse</string>
+    <string name="tour_stick_detail">Dopo un trascinamento resta un joystick: toccalo per fare clic. In orizzontale compare un mouse dall’altro lato: tieni premuti i tasti, ruota la rotellina.</string>
+    <string name="tour_zoom_title">Zoom e scorrimento</string>
+    <string name="tour_zoom_detail">Pizzica per ingrandire, due dita per scorrere o per esplorare l’immagine ingrandita. Tocca la percentuale per ripristinare.</string>
+    <string name="tour_dock_title">Dock e app</string>
+    <string name="tour_dock_detail">Tieni premuta un\'app per vedere le sue finestre e portarla in primo piano sul computer.</string>
+    <string name="tour_rail_detail">Tieni premuta un’app per l’elenco delle sue finestre.</string>
+    <string name="tour_keys_title">Tastiera e trackpad</string>
+    <string name="tour_keys_detail">Da qui si aprono tastiera e trackpad. Sul trackpad, «Trascina» tiene premuto il tasto e tre dita cambiano scrivania.</string>
+    <string name="tour_done">Fine</string>
+    <string name="tour_count">%1$d di %2$d</string>
 </resources>
