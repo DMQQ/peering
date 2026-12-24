@@ -83,6 +83,7 @@ extension SSHTerminalScreen {
     }
 
     func toggleBrowsing() {
+        isTyping = false
         withAnimation(Motion.tap) { isBrowsing.toggle() }
         if isBrowsing {
             // Asked on every entry since the folder may have changed; not from an ended shell, where the refusal would land on a browser nobody can reload.
@@ -115,11 +116,12 @@ extension SSHTerminalScreen {
         model.send(Data("cd -- \(ShellPath.quoted(path))\r".utf8), to: terminal)
     }
 
-    /// Back to the terminal too, since the field is not on screen while browsing. Quoted so the field holds the form that runs on Return.
+    /// Back to the terminal too, with the path on its command line, quoted as it would run.
     private func reveal(_ path: String) {
         withAnimation(Motion.tap) { isBrowsing = false }
         model.closePreview()
-        command = ShellPath.quoted(path)
-        inputFocused = true
+        // Typed into the shell without Return, so it can still be edited before it runs.
+        model.send(Data(ShellPath.quoted(path).utf8), to: terminal)
+        isTyping = true
     }
 }

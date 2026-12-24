@@ -35,55 +35,45 @@ struct PasscodePad: View {
     let onDigit: (Int) -> Void
     let onDelete: () -> Void
 
-    private let keyHeight: CGFloat = 46
+    private static let keySize: CGFloat = 68
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 14) {
             ForEach(0..<3, id: \.self) { row in
-                HStack(spacing: 10) {
+                HStack(spacing: 22) {
                     ForEach(1...3, id: \.self) { column in
-                        let digit = row * 3 + column
-                        padKey(action: { onDigit(digit) }) {
-                            Text(String(digit))
-                        }
+                        digitKey(row * 3 + column)
                     }
                 }
             }
 
-            HStack(spacing: 10) {
-                Color.clear.frame(maxWidth: .infinity, minHeight: keyHeight)
-
-                padKey(action: { onDigit(0) }) {
-                    Text("0")
-                }
-
-                padKey(action: onDelete) {
+            HStack(spacing: 22) {
+                Color.clear.frame(width: Self.keySize, height: Self.keySize)
+                digitKey(0)
+                Button(action: onDelete) {
                     Image(systemName: "delete.left")
-                        .font(.system(size: 18, weight: .medium))
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(ColorPalette.ink)
+                        .frame(width: Self.keySize, height: Self.keySize)
+                        .contentShape(Circle())
                 }
+                .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
                 .accessibilityLabel("Delete the last digit")
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
-    private func padKey<Content: View>(
-        action: @escaping () -> Void,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        Button {
-            action()
-        } label: {
-            content()
-                .font(.system(size: 22, weight: .medium))
+    private func digitKey(_ digit: Int) -> some View {
+        Button { onDigit(digit) } label: {
+            Text(String(digit))
+                .font(.system(size: 28, weight: .regular))
                 .foregroundStyle(ColorPalette.ink)
-                .frame(maxWidth: .infinity, minHeight: keyHeight)
-                .contentShape(Rectangle())
-                .background {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(ColorPalette.surface)
-                }
+                .frame(width: Self.keySize, height: Self.keySize)
+                .glassSurface(in: Circle(), interactive: true)
+                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
     }
 }
 

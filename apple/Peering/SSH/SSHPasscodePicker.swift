@@ -51,7 +51,7 @@ struct SSHPasscodePicker: View {
             .sheetToolbar(onCancel: { dismiss() })
         }
         .preferredColorScheme(.dark)
-        .presentationDetents([.height(460)])
+        .presentationDetents([.height(600)])
     }
 
     private var message: String {

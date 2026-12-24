@@ -1,7 +1,7 @@
 import PeeringKit
 import SwiftUI
 
-/// A horizontal strip of names shared by the session strip and both terminal screens, so the tab looks and scrolls the same on all three.
+/// A tab bar as Terminal and Safari draw one, shared by the session strip and both terminal screens: tabs share the width of one rounded track, and scroll once they would get too narrow.
 /// The accessory is outside the scroller on purpose: pinned, it stays in the same place however long the row gets.
 struct TabStrip<Item: Identifiable, Tab: View, Accessory: View>: View {
     let items: [Item]
@@ -16,19 +16,32 @@ struct TabStrip<Item: Identifiable, Tab: View, Accessory: View>: View {
 
     @ViewBuilder let accessory: () -> Accessory
 
+    @State private var trackWidth: CGFloat = 0
+
+    private static var minimumTabWidth: CGFloat { 116 }
+
+    private var tabWidth: CGFloat {
+        max(Self.minimumTabWidth, trackWidth / CGFloat(max(items.count, 1)))
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        HStack(spacing: 0) {
             ScrollViewReader { reader in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 2) {
-                        ForEach(items) { item in
-                            tab(item, item.id == selection).id(item.id)
+                    HStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            tab(item, item.id == selection)
+                                .frame(width: tabWidth)
+                                .overlay(alignment: .leading) { separator(before: index) }
+                                .id(item.id)
                         }
                     }
-                    .padding(.leading, 8)
-                    .padding(.trailing, 4)
-                    .padding(.top, 8)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trackWidth = $0 }
+                .background(Color.white.opacity(0.07), in: Self.track)
+                .clipShape(Self.track)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
                 .onChange(of: selection) { _, id in
                     guard let id else { return }
                     withAnimation(Motion.settle) { reader.scrollTo(id, anchor: .center) }
@@ -56,6 +69,18 @@ struct TabStrip<Item: Identifiable, Tab: View, Accessory: View>: View {
         }
     }
 
+    private static var track: RoundedRectangle { RoundedRectangle(cornerRadius: 11, style: .continuous) }
+
+    /// Between two plain tabs only: the selected one is already set apart by its fill.
+    @ViewBuilder
+    private func separator(before index: Int) -> some View {
+        if index > 0, items[index].id != selection, items[index - 1].id != selection {
+            Rectangle()
+                .fill(Color.white.opacity(0.14))
+                .frame(width: 1, height: 16)
+        }
+    }
+
     private var hairline: some View {
         Rectangle()
             .fill(Color.white.opacity(0.08))
@@ -78,39 +103,32 @@ struct TabChip<Mark: View, Name: View>: View {
     /// Fixed so names do not shuffle as a `ProgressView`, `xmark` and letter change width.
     private static var markWidth: CGFloat { 14 }
 
+    private static var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 11, style: .continuous) }
+
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 7) {
-                mark()
-                    .frame(width: Self.markWidth)
-
-                name()
-
-                if let onClose {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 22, height: 32)
-                            .fingerTarget()
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(closeLabel)
-                }
-            }
-            .padding(.horizontal, 10)
-            // One height for every tab: a taller selected tab read as a lump.
-            .frame(height: 32)
-            // Capped because a name can be a long command.
-            .frame(minWidth: 88, maxWidth: 190, alignment: .leading)
-
-            // Ink, not the accent: blue means something here wants you (a lock, a question, a failure).
-            Capsule()
-                .fill(isSelected ? ColorPalette.ink : Color.clear)
-                .frame(height: 2)
-                .padding(.horizontal, 9)
-                .padding(.bottom, 5)
+        HStack(spacing: 6) {
+            mark()
+                .frame(width: Self.markWidth)
+            name()
         }
+        // Equal room on both sides, so the name stays centred whether or not the cross is showing.
+        .padding(.horizontal, 26)
+        .frame(maxWidth: .infinity)
+        .frame(height: 32)
+        .overlay(alignment: .leading) {
+            if isSelected, let onClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26, height: 32)
+                        .fingerTarget()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(closeLabel)
+            }
+        }
+        .background(isSelected ? Color.white.opacity(0.17) : Color.clear, in: Self.shape)
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
         .accessibilityElement(children: .contain)

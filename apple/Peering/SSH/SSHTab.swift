@@ -126,37 +126,16 @@ struct SSHTab: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
 
-                    // A shell keeps running while the list is up, so the list must offer a way back to it.
-                    if !model.openShells.isEmpty {
-                        card(String(localized: "Open"), systemImage: "terminal") {
-                            // `openShells`, not every terminal: a failed connection has no session to return to.
-                            ForEach(model.openShells) { open in
-                                openRow(open)
-                            }
-                        }
-                        // An absent control reports no frame, and the tour drops a step with no frame.
-                        .tourAnchor(.serversOpen)
-                    }
-
-                    card(String(localized: "Servers"), systemImage: "server.rack") {
-                        if model.hosts.isEmpty {
-                            emptyRow
+                    section(String(localized: "Your servers"), systemImage: "server.rack") {
+                        if listedHosts.isEmpty {
+                            emptyCard
                         } else {
-                            ForEach(model.hosts) { host in
+                            ForEach(listedHosts) { host in
                                 row(host)
                             }
                         }
                     }
                     .tourAnchor(.serversList)
-
-                    Button {
-                        isAdding = true
-                    } label: {
-                        Label("Add a server", systemImage: "plus")
-                            .primaryCapsule()
-                    }
-                    .buttonStyle(.plain)
-                    .tourAnchor(.serversAdd)
                 }
                 .adaptiveContentColumn()
                 .padding(18)
@@ -164,39 +143,68 @@ struct SSHTab: View {
         }
         .navigationTitle(String(localized: "Servers"))
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            if !model.hosts.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { isAdding = true } label: {
+                        Image(systemName: "plus")
+                            .foregroundStyle(ColorPalette.ink)
+                    }
+                    .accessibilityLabel("Add a server")
+                }
+            }
+        }
         .firstRunTours(dueServerTours) { $0.markSeen() }
+    }
+
+    /// The saved servers, and any deleted while its shell still runs, so that shell is never out of reach.
+    private var listedHosts: [SSHHost] {
+        var listed = model.hosts
+        for open in model.openShells where !listed.contains(where: { $0.id == open.host.id }) {
+            listed.append(open.host)
+        }
+        return listed
     }
 
     private var dueServerTours: [Tour] {
         hasSeenTourServers ? [] : [.servers]
     }
 
-    private var emptyRow: some View {
-        HStack(spacing: 12) {
-            IconTile(symbol: "server.rack")
-            Text("Any machine you reach over SSH: a Linux box, a Raspberry Pi, a cloud server. Add one and a tap opens a shell on it.")
+    /// The only add button while there is nothing saved; with servers listed it is the one in the bar.
+    private var emptyCard: some View {
+        VStack(spacing: 14) {
+            SSHTerminalPicture(lines: ["$ ssh you@your-server"])
+            Text("Your servers, one tap away")
+                .font(DisplayFont.display(.title2))
+                .foregroundStyle(ColorPalette.ink)
+                .multilineTextAlignment(.center)
+                .padding(.top, 8)
+            Text("A Linux box, a Raspberry Pi, a cloud server. Add it once and a tap opens a shell on it.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+            Button { isAdding = true } label: {
+                Label("Add a server", systemImage: "plus")
+                    .glassButton(tint: ColorPalette.accent)
+            }
+            .buttonStyle(RailButtonStyle(scale: 0.98))
+            .tourAnchor(.serversAdd)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .rowSurface()
+        .frame(maxWidth: .infinity)
+        .padding(14)
+        .cardBackground()
     }
 
-    private func card<Content: View>(
+    private func section<Content: View>(
         _ title: String,
         systemImage: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Controls.sectionLabel(title, systemImage: systemImage)
-            VStack(spacing: 8) {
-                content()
-            }
+            content()
         }
-        .cardSurface()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

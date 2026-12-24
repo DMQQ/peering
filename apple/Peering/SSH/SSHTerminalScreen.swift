@@ -11,120 +11,40 @@ struct SSHTerminalScreen: View {
     let editHost: (SSHHost) -> Void
 
     /// The saved commands. Owned by the app because the Mac's terminals show the same list.
-    @Environment(QuickCommands.self) private var quickCommands
-
     @AppStorage(PreferenceKeys.hasSeenTourShell) var hasSeenTourShell = false
     @AppStorage(PreferenceKeys.hasSeenTourTerminal) var hasSeenTourTerminal = false
 
-    @State var command = ""
-    /// Not @FocusState: the field is a UITextField owning its responder status, and SwiftUI clears a @FocusState no .focused() claimed.
-    @State var inputFocused = false
+    @State var isTyping = false
+    @State var openPanel: RemoteDockPanel?
     @State private var stickToBottom = true
-    @State private var isEditingQuickCommands = false
 
     @State var isBrowsing = false
 
-    @State private var isShowingForwards = false
-
-    private var portsSymbol: String {
-        if model.hasBrokenForward(on: terminal.host) { return "exclamationmark.triangle" }
-        return model.hasRunningForward(on: terminal.host) ? "point.3.connected.trianglepath.dotted" : "point.3.filled.connected.trianglepath.dotted"
-    }
-
-    private var portsTint: Color {
-        if model.hasBrokenForward(on: terminal.host) { return ColorPalette.caution }
-        return model.hasRunningForward(on: terminal.host) ? ColorPalette.accent : .secondary
-    }
     @State var showsHiddenFiles = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            tabStrip
-                .tourAnchor(.shellTabs)
-                .terminalEndPrompt(
-                    name: model.pendingClose?.title ?? "",
-                    detail: String(localized: "The shell on the server stops, along with anything running in it. Your other shells are left alone."),
-                    isPresented: Binding(
-                        get: { model.pendingClose != nil },
-                        set: { if !$0 { model.pendingClose = nil } }
-                    ),
-                    onEnd: {
-                        guard let terminal = model.pendingClose else { return }
-                        model.close(terminal)
-                        model.pendingClose = nil
-                    }
-                )
-            if isBrowsing {
-                browsing
-            } else if !canType {
-                ended
+        Group {
+            if showsStage {
+                SSHConnectingStage(host: terminal.host, stage: terminal.connectStage) { model.close(terminal) }
+                    .modifier(SSHGrowFromCard(model: model, host: terminal.host))
             } else {
-                output
-                    .tourAnchor(.shellOutput)
-                TerminalDeck(
-                    commands: quickCommands.all,
-                    run: { model.run($0, on: terminal) },
-                    remove: { quickCommands.delete($0) },
-                    edit: { isEditingQuickCommands = true },
-                    send: { model.send(Data($0.utf8), to: terminal) },
-                    isEnabled: canType
-                )
-                .tourAnchor(.terminalDeck)
-                input
-                    .tourAnchor(.terminalInput)
+                session
             }
-        }
-        // On the screen's own stack: a preference does not travel out through a navigation container.
-        .firstRunTours(dueTours) { $0.markSeen() }
-        .sheet(isPresented: $isEditingQuickCommands) {
-            SSHQuickCommandsEditor(commands: quickCommands)
-                .formSheetBackground()
         }
         .background(ColorPalette.backdrop)
-        // No tab bar: this is the Servers tab's root, and the bar would sit a few points under the line the cursor is on.
+        .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        // Inline, not a two-line principal item: a taller principal view grows the navigation bar and pushes the tab strip down.
         .navigationTitle(terminal.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                // Leaving, not hanging up: the shell keeps running and SSHTab offers it back.
-                Button("Servers", systemImage: "chevron.left") { model.leaveTerminal() }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                // Same button on every plan; on a one-shell plan it is dimmed and the tap opens the plans.
-                Button("New shell", systemImage: "plus") {
-                    model.openAnotherShell(on: terminal)
-                }
-                .accessibilityHint("Opens another shell on \(terminal.host.displayName)")
-            }
-            if !terminal.host.forwards.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Ports", systemImage: portsSymbol) {
-                        isShowingForwards = true
-                    }
-                    .tint(portsTint)
-                    .accessibilityHint("Shows the port forwards this shell is carrying")
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("End", systemImage: "xmark.circle") { model.requestClose(terminal) }
-                    .tint(ColorPalette.danger)
-                    .accessibilityHint("Ends the shell on the server")
-            }
-        }
-        .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .endShellPrompt(model: model)
         .onAppear {
-            inputFocused = true
+            isTyping = canType
             InAppBanner.shared.onScreen = .sshTerminal(terminal.id)
         }
-        .onDisappear { InAppBanner.shared.leave(.sshTerminal(terminal.id)) }
-        .sheet(isPresented: $isShowingForwards) {
-            SSHForwardsSheet(host: terminal.host, model: model)
-                .formSheetBackground()
+        .onDisappear {
+            model.savePreview(of: terminal)
+            InAppBanner.shared.leave(.sshTerminal(terminal.id))
         }
+        .onChange(of: terminal.phase, initial: true) { _, _ in showPendingPanel() }
         // Read the new selection's own path, not browsingPath, which still describes the previous shell until the body rebuilds.
         .onChange(of: model.selectedTerminalID) { _, id in
             guard isBrowsing, let id, model.openShells.contains(where: { $0.id == id }) else { return }
@@ -132,7 +52,25 @@ struct SSHTerminalScreen: View {
         }
     }
 
-    // MARK: - Output
+    private var session: some View {
+        VStack(spacing: 0) {
+            TerminalHeader(back: { model.leaveTerminal() }, end: canType ? { model.requestClose(terminal) } : nil) {
+                tabStrip
+                    .tourAnchor(.shellTabs)
+            }
+            TerminalControls(isTyping: $isTyping, openPanel: $openPanel, shell: shell) {
+                if isBrowsing {
+                    browsing
+                } else if !canType {
+                    ended
+                } else {
+                    output
+                        .tourAnchor(.shellOutput)
+                }
+            }
+        }
+        .firstRunTours(dueTours) { $0.markSeen() }
+    }
 
     @ViewBuilder
     private var output: some View {
@@ -154,11 +92,16 @@ struct SSHTerminalScreen: View {
                         .fixedSize(horizontal: true, vertical: false)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .padding(12)
+                        .overlay(alignment: .bottomLeading) {
+                            if canType, let cursor = terminal.cursor {
+                                TerminalCursor(cursor: cursor, fontSize: fontSize, inset: 12)
+                            }
+                        }
                 }
                 Color.clear.frame(height: 1).id(Self.endMarker)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onTapGesture { inputFocused = true }
+            .onTapGesture { isTyping = true }
             // Deliberately not .defaultScrollAnchor(.bottom): it re-pins on every redraw, so a full-screen program like htop dragged the view back to the bottom. Follow output only until the user scrolls up.
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 let fromBottom = geometry.contentSize.height
@@ -168,7 +111,7 @@ struct SSHTerminalScreen: View {
                 stickToBottom = atBottom
             }
             .onChange(of: terminal.output.count) { _, _ in
-                guard stickToBottom else { return }
+                guard stickToBottom || isTyping else { return }
                 reader.scrollTo(Self.endMarker, anchor: .bottom)
             }
             .task {
@@ -180,6 +123,8 @@ struct SSHTerminalScreen: View {
                 GeometryReader { geometry in
                     Color.clear.onChange(of: geometry.size, initial: true) { _, size in
                         apply(size)
+                        // The keyboard takes height from the bottom, which is where the typing lands.
+                        if isTyping { reader.scrollTo(Self.endMarker, anchor: .bottom) }
                     }
                 }
             }
@@ -216,13 +161,17 @@ struct SSHTerminalScreen: View {
     /// The reason is in the panel, not appended to the log: a failed dial has no log, and the early return above once swallowed it whole.
     @ViewBuilder
     private var ended: some View {
-        let panel = SSHShellEndedPanel(terminal: terminal, signsInWithKey: model.signsInWithKey(terminal)) { recovery in
-            if recovery == .edit {
-                editHost(model.savedHost(for: terminal) ?? terminal.host)
-            } else {
-                model.recover(terminal, with: recovery)
+        let panel = SSHShellEndedPanel(
+            terminal: terminal,
+            signsInWithKey: model.signsInWithKey(terminal),
+            act: { recovery in
+                if recovery == .edit {
+                    editHost(model.savedHost(for: terminal) ?? terminal.host)
+                } else {
+                    model.recover(terminal, with: recovery)
+                }
             }
-        }
+        )
         if terminal.output.isEmpty {
             panel.frame(maxHeight: .infinity)
         } else {
@@ -232,47 +181,4 @@ struct SSHTerminalScreen: View {
     }
 
     // MARK: - Input
-
-    private var input: some View {
-        HStack(spacing: 8) {
-            InputCapsule {
-                TerminalCommandField(
-                    text: $command,
-                    isFocused: $inputFocused,
-                    placeholder: String(localized: "Send a command"),
-                    isEnabled: canType,
-                    onSubmit: submit
-                )
-                // A `UITextField` has no intrinsic height, so the frame is set here.
-                .frame(height: TerminalCommandField.height)
-
-                if inputFocused {
-                    TerminalHideKeyboardKey()
-                }
-            }
-            .animation(Motion.tap, value: inputFocused)
-
-            // An empty line sends Return on its own, which is what the deck's Enter key was.
-            InputSendButton(
-                symbol: command.isEmpty ? "return" : "arrow.up",
-                isEnabled: canType,
-                label: command.isEmpty ? "Enter" : "Send"
-            ) {
-                if command.isEmpty { model.send(Data("\r".utf8), to: terminal) } else { submit() }
-            }
-        }
-        .inputBarMargins()
-    }
-
-    private func submit() {
-        guard canType, !command.isEmpty else { return }
-        if TerminalProgram.prefersSmallText(command) {
-            textSize = TerminalMetrics.TextSize.tiny.rawValue
-        }
-        model.send(Data(command.utf8), to: terminal)
-        model.send(Data("\r".utf8), to: terminal)
-        command = ""
-        // Kept up: closing the keyboard after every command makes a terminal on a phone unusable.
-        inputFocused = true
-    }
 }

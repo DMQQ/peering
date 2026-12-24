@@ -25,7 +25,8 @@ extension SSHModel {
     }
 
     /// The one door: the row, the log and a Shortcut all arrive here, since a gate on the row's tap is walked past by every other entrance. A second shell on a machine with one is exempt: the lock was already answered.
-    func requestOpen(_ host: SSHHost) {
+    func requestOpen(_ host: SSHHost, showing panel: SSHShellPanel? = nil) {
+        pendingPanel = panel
         // Reachable from the Sessions tab, while a shell, lock sheet or password prompt is drawn by the Servers screen; asking for the tab (as `openShellFromIntent(_:)` does) stops a log row seeming to do nothing.
         wantsFocus = true
 

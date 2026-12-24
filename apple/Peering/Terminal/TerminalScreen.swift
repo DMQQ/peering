@@ -14,18 +14,13 @@ struct TerminalScreen: View {
     @Environment(SessionModel.self) var model
     @Environment(\.dismiss) var dismiss
 
-    @State var command = ""
-    /// A plain state flag, not `@FocusState`: nothing claims SwiftUI focus for the `UITextField`, so SwiftUI reset it to nil on each keystroke and `updateUIView` resigned the keyboard.
-    @State var inputFocused = false
+    @State var isTyping = false
+    @State var openPanel: RemoteDockPanel?
 
     /// Whether new output pulls the view down. Not `.defaultScrollAnchor(.bottom)`, which dragged the view back on every redraw.
     @State var stickToBottom = true
 
     @Environment(QuickCommands.self) var quickCommands
-    @State var isEditingQuickCommands = false
-
-    @State var showsHistory = false
-
     @State var isBrowsing = false
     /// Whether dotfiles are listed. The browser filters them itself, so the Mac sends everything.
     @State var showsHiddenFiles = false
@@ -58,7 +53,7 @@ struct TerminalScreen: View {
         Group {
             if let terminal {
                 VStack(spacing: 0) {
-                    tabStrip
+                    TerminalHeader(back: { dismiss() }, end: { requestClose(terminal) }) { tabStrip }
                     content(terminal)
                 }
             } else {
@@ -70,45 +65,7 @@ struct TerminalScreen: View {
         .firstRunTours(dueTerminalTours) { $0.markSeen() }
         .navigationTitle(terminal?.name ?? String(localized: "Terminal"))
         .navigationBarTitleDisplayMode(.inline)
-        // The header takes the terminal's colour; the system bar material looked like another app's chrome.
-        .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(terminal?.name ?? String(localized: "Terminal"))
-                    .font(.headline)
-                    .lineLimit(1)
-                    .contentShape(Rectangle())
-                    .onLongPressGesture {
-                        guard let terminal else { return }
-                        beginRename(terminal)
-                    }
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityAction(named: Text("Rename")) {
-                        if let terminal { beginRename(terminal) }
-                    }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                if let terminal, terminal.isRunning || isBrowsing {
-                    TerminalModeButton(isBrowsing: isBrowsing, carriesOwnSurface: false) { toggleBrowsing(terminal) }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                if let terminal {
-                    Button { requestClose(terminal) } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityLabel(Text("End \(terminal.name)"))
-                }
-            }
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    inputFocused = false
-                }
-            }
-        }
+        .toolbar(terminal == nil ? .visible : .hidden, for: .navigationBar)
         .terminalEndPrompt(
             name: pendingClose?.name ?? "",
             detail: String(localized: "The shell running in it stops. Your Mac and the rest of the terminals are left alone."),
@@ -128,7 +85,9 @@ struct TerminalScreen: View {
             InAppBanner.shared.onScreen = .terminal(currentID)
             model.noteOpenedTerminal(currentID)
         }
-        .onDisappear { InAppBanner.shared.leave(.terminal(currentID)) }
+        .onDisappear {
+            InAppBanner.shared.leave(.terminal(currentID))
+        }
         .chatZoomDestination(id: currentID)
         .onChange(of: InAppBanner.shared.openRequest) { _, target in
             guard case .terminal(let id) = target, id != currentID, model.terminals.contains(where: { $0.id == id }) else { return }
@@ -163,44 +122,38 @@ struct TerminalScreen: View {
                 renamingID = nil
             }
         }
-        .sheet(isPresented: $isEditingQuickCommands) {
-            SSHQuickCommandsEditor(commands: quickCommands)
-                .formSheetBackground()
-        }
     }
 
-    @ViewBuilder
     private func content(_ terminal: RemoteTerminal) -> some View {
-        VStack(spacing: 0) {
+        TerminalControls(isTyping: $isTyping, openPanel: $openPanel, shell: shell(for: terminal)) {
             if isBrowsing {
                 browsing(terminal)
             } else {
                 output(terminal)
-                if showsHistory, !model.terminalHistory.isEmpty { historyStrip(terminal.id) }
-                // `self.` is load-bearing: unqualified, `send` resolves to Darwin's POSIX `send(2)`.
-                TerminalDeck(
-                    commands: quickCommands.all,
-                    run: { model.sendTerminalInput($0.command, to: terminal.id) },
-                    remove: { quickCommands.delete($0) },
-                    // Making a command is Pro; running a saved one and the keys are not.
-                    edit: { isEditingQuickCommands = true },
-                    send: { self.send($0, to: terminal.id) },
-                    isEnabled: terminal.isRunning
-                )
-                .tourAnchor(.terminalDeck)
                 if let explanation = TerminalAssistant.shared.explanations[terminal.id] {
                     TerminalFailureCard(explanation: explanation) { fix in
-                        command = fix
-                        inputFocused = true
+                        // Typed without Return, so it is read before it runs.
+                        send(fix, to: terminal.id)
+                        isTyping = true
                         TerminalAssistant.shared.dismissExplanation(for: terminal.id)
                     } dismiss: {
                         TerminalAssistant.shared.dismissExplanation(for: terminal.id)
                     }
                 }
-                input(terminal)
-                    .tourAnchor(.terminalInput)
             }
         }
+    }
+
+    private func shell(for terminal: RemoteTerminal) -> TerminalShell {
+        TerminalShell(
+            isEnabled: terminal.isRunning,
+            isBrowsing: isBrowsing,
+            send: { self.send($0, to: terminal.id) },
+            submitted: { model.noteTypedCommand($0, to: terminal.id) },
+            run: { model.sendTerminalInput($0.command, to: terminal.id) },
+            toggleFiles: { toggleBrowsing(terminal) },
+            end: { requestClose(terminal) }
+        )
     }
 
     private var ended: some View {

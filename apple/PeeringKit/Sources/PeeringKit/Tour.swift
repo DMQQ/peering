@@ -5,7 +5,6 @@ import Foundation
 public enum TourTarget: String, CaseIterable, Sendable {
     case connectFirstPairing
     case connectMacs
-    case serversOpen
     case serversList
     case serversAdd
     case shellTabs
@@ -85,11 +84,6 @@ public enum Tour: String, CaseIterable, Identifiable, Sendable {
         case .servers:
             [
                 TourStep(
-                    target: .serversOpen,
-                    title: String(localized: "Still open"),
-                    detail: String(localized: "A shell keeps running when you leave it. Come back to it from here.")
-                ),
-                TourStep(
                     target: .serversList,
                     title: String(localized: "Your servers"),
                     detail: String(localized: "Machines you added by hand. Tap one to open a shell on it.")
@@ -106,7 +100,7 @@ public enum Tour: String, CaseIterable, Identifiable, Sendable {
                 TourStep(
                     target: .shellTabs,
                     title: String(localized: "Your shells"),
-                    detail: String(localized: "Each shell you open gets a tab, and the switch at the end of this row shows the server's own folders. The dot is the shell's state, and the cross on the tab ends it.")
+                    detail: String(localized: "Each shell you open gets a tab, and the cross on the tab ends it. The dock below has the server's files, its ports and a new shell.")
                 ),
                 TourStep(
                     target: .shellOutput,
@@ -119,12 +113,12 @@ public enum Tour: String, CaseIterable, Identifiable, Sendable {
                 TourStep(
                     target: .terminalDeck,
                     title: String(localized: "Keys and commands"),
-                    detail: String(localized: "Control keys and the commands you save, so a shell can be driven without typing.")
+                    detail: String(localized: "The dock has the control keys, the commands you save and the files, so a shell can be driven without typing.")
                 ),
                 TourStep(
                     target: .terminalInput,
                     title: String(localized: "Typing"),
-                    detail: String(localized: "Type here and press Return. The keyboard stays up between commands.")
+                    detail: String(localized: "What you type goes straight into the shell. Done puts the keyboard away.")
                 ),
             ]
         case .screen:

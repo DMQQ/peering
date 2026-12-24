@@ -19,7 +19,8 @@ extension SSHTab {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(host.displayName)
-                        .font(.headline)
+                        .font(DisplayFont.display(.title2))
+                        .foregroundStyle(ColorPalette.ink)
                     Text(host.detail)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -29,11 +30,8 @@ extension SSHTab {
                     .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .padding(12)
-                    .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(ColorPalette.surface)
-                    }
+                    .padding(14)
+                    .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .onSubmit { commitPassword(for: host) }
 
                 Toggle("Remember it", isOn: $rememberPassword)
@@ -43,7 +41,7 @@ extension SSHTab {
                 Spacer(minLength: 0)
             }
             .padding(24)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             // Cleared here: three paths raise the question, and a password typed at the last must not wait at the next.
             .onAppear {
                 password = ""
@@ -75,9 +73,10 @@ extension SSHTab {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Is this the right machine?")
-                        .font(.headline)
+                        .font(DisplayFont.display(.title2))
+                        .foregroundStyle(ColorPalette.ink)
                     Text("This is the first time you have connected to \(prompt.prompt.endpoint.display). Check its fingerprint against the server itself. Most providers show it in their console, and `ssh-keygen -lf` prints it on the box.")
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -87,22 +86,19 @@ extension SSHTab {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text(prompt.prompt.fingerprint)
-                        .font(.system(size: 13, design: .monospaced))
+                        .font(.system(size: 14, design: .monospaced))
                         .foregroundStyle(ColorPalette.ink)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(ColorPalette.surface)
-                }
+                .background(Color.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
                 Spacer(minLength: 0)
             }
             .padding(24)
-            .background(ColorPalette.backdrop)
+            .pageBackdrop()
             .navigationTitle("New server")
             .navigationBarTitleDisplayMode(.inline)
             .sheetToolbar(onCancel: { model.answerKeyPrompt(false) }, confirm: "Trust") {
@@ -110,7 +106,7 @@ extension SSHTab {
             }
         }
         .interactiveDismissDisabled()
-        .presentationDetents([.height(420)])
+        .presentationDetents([.height(420), .large])
         .preferredColorScheme(.dark)
     }
 }

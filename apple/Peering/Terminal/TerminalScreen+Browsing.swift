@@ -103,6 +103,7 @@ extension TerminalScreen {
     }
 
     func toggleBrowsing(_ terminal: RemoteTerminal) {
+        isTyping = false
         withAnimation(Motion.tap) { isBrowsing.toggle() }
         if isBrowsing {
             // Asked for on every entry, since a folder can change between looks; not from an ended shell, whose refusal would land on the terminal's tab.
@@ -141,27 +142,17 @@ extension TerminalScreen {
         model.sendTerminalBytes(Array(ShellPath.changeDirectoryLine(to: path, dialect: model.shellDialect).utf8), to: terminal.id)
     }
 
-    /// Back to the terminal as well as into the field, since the field is not on screen while browsing. Quoted, so the field holds the form that runs on Return.
+    /// Back to the terminal, with the path on its command line, quoted as it would run.
     func reveal(_ path: String, in terminal: RemoteTerminal) {
         withAnimation(Motion.tap) { isBrowsing = false }
         model.closePreview()
-        command = ShellPath.quoted(path, dialect: model.shellDialect)
-        inputFocused = true
+        // Typed into the shell without Return, so it can still be edited before it runs.
+        send(ShellPath.quoted(path, dialect: model.shellDialect), to: terminal.id)
+        isTyping = true
     }
 
     /// Raw rather than through `sendTerminalInput`, which appends a carriage return and retitles the tab.
     func send(_ text: String, to id: UUID) {
         model.sendTerminalBytes(Array(text.utf8), to: id)
-    }
-
-    func submit(to id: UUID) {
-        guard !command.isEmpty else { return }
-        // Before it is sent: a full-screen program lays out for eighty columns, which a portrait phone only holds at the smallest size. See ``TerminalProgram``.
-        if TerminalProgram.prefersSmallText(command) {
-            textSize = TerminalMetrics.TextSize.tiny.rawValue
-        }
-        model.sendTerminalInput(command, to: id)
-        command = ""
-        inputFocused = true
     }
 }

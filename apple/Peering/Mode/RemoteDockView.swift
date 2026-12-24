@@ -66,8 +66,7 @@ struct RemoteDockView: View {
             }
             if !padFillsScreen, !model.showKeyboard {
                 RemoteDockControls(
-                    desktops: desktops,
-                    actions: controlActions,
+                    items: RemoteDockItem.all(desktops: desktops, actions: controlActions),
                     openPanel: openPanel,
                     panel: panelContent,
                     onClosePanel: closePanel
@@ -130,7 +129,7 @@ struct RemoteDockView: View {
             AnyView(RemoteDockShortcutsPanel())
         case .desktops:
             AnyView(RemoteDockDesktopsPanel(onClose: closePanel))
-        case nil:
+        case .keys, .ports, nil:
             nil
         }
     }

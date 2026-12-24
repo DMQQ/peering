@@ -26,6 +26,9 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
     var onKey: ((UIKeyboardHIDUsage, Bool, UIKeyModifierFlags) -> Void)?
     var onReturn: (() -> Void)?
     var onDraftChange: ((String) -> Void)?
+    /// Takes hardware presses whole, for a shell, which wants the characters and not the Mac's key codes.
+    var onHardwareKey: ((UIKey) -> Void)?
+    var onEndEditing: (() -> Void)?
 
     private let hint = UILabel()
 
@@ -127,12 +130,16 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
         onDraftChange?("")
     }
 
+    func textViewDidEndEditing(_ textView: UITextView) {
+        onEndEditing?()
+    }
+
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         var handled = false
         for press in presses {
             guard let key = press.key else { continue }
             handled = true
-            onKey?(key.keyCode, true, key.modifierFlags)
+            if let onHardwareKey { onHardwareKey(key) } else { onKey?(key.keyCode, true, key.modifierFlags) }
         }
         // Swallowed, as the view above does: a press left to `super` would be turned into text by the text system and arrive twice.
         if !handled { super.pressesBegan(presses, with: event) }

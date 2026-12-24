@@ -11,15 +11,14 @@ struct RemoteDockControlActions {
     var onKey: (RemoteDockKey) -> Void
 }
 
-/// The trackpad's dock, built as the screen view's is: a glass card of one row of rail buttons that pages sideways.
+/// The dock of the trackpad and of both terminals, built as the screen view's is: a glass card of one row of rail buttons that pages sideways.
 struct RemoteDockControls: View {
-    /// The Mac's desktop count and the current one (1-based), when it sent them.
-    let desktops: (count: Int, current: Int?)?
-    let actions: RemoteDockControlActions
+    let items: [RemoteDockItem]
     let openPanel: RemoteDockPanel?
     /// The open panel's contents, drawn as the upper half of the dock's own glass.
     let panel: AnyView?
     let onClosePanel: () -> Void
+    var widthFraction = ChromeMetrics.dockWidthFraction
 
     @State private var page: Int? = 0
 
@@ -50,7 +49,7 @@ struct RemoteDockControls: View {
             .clipShape(shape)
             .background { Color.clear.glassSurface(in: shape) }
         }
-        .containerRelativeFrame(.horizontal) { width, _ in width * ChromeMetrics.dockWidthFraction }
+        .containerRelativeFrame(.horizontal) { width, _ in width * widthFraction }
     }
 
     private var panelHandle: some View {
@@ -95,7 +94,9 @@ struct RemoteDockControls: View {
         HStack(spacing: 0) {
             ForEach(0..<ChromeMetrics.dockColumns, id: \.self) { column in
                 if let item = sheet[safe: column] {
-                    RailButton(icon: item.icon, label: item.label, spokenLabel: item.spokenLabel, selected: item.panel != nil && item.panel == openPanel, action: item.action)
+                    RailButton(
+                        icon: item.icon, label: item.label, spokenLabel: item.spokenLabel,
+                        selected: item.isOn || (item.panel != nil && item.panel == openPanel), action: item.action)
                 } else {
                     Color.clear
                         .frame(maxWidth: .infinity)
@@ -112,8 +113,6 @@ struct RemoteDockControls: View {
             Array(items[$0 ..< min($0 + capacity, items.count)])
         }
     }
-
-    private var items: [RemoteDockItem] { RemoteDockItem.all(desktops: desktops, actions: actions) }
 }
 
 private extension Array {
@@ -127,8 +126,7 @@ private let previewDockActions = RemoteDockControlActions(
 
 #Preview("Shut, first page") {
     RemoteDockControls(
-        desktops: (count: 4, current: 2),
-        actions: previewDockActions,
+        items: RemoteDockItem.all(desktops: (count: 4, current: 2), actions: previewDockActions),
         openPanel: nil,
         panel: nil,
         onClosePanel: {}
@@ -140,8 +138,7 @@ private let previewDockActions = RemoteDockControlActions(
 
 #Preview("Shortcuts panel open") {
     RemoteDockControls(
-        desktops: nil,
-        actions: previewDockActions,
+        items: RemoteDockItem.all(desktops: nil, actions: previewDockActions),
         openPanel: .shortcuts,
         panel: AnyView(RemoteDockShortcutsPanel()),
         onClosePanel: {}

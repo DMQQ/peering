@@ -76,21 +76,7 @@ extension SessionSurface {
         StripKey(label: .symbol("return"), name: String(localized: "Return")) { sendKey(keyCode: MacKeyCode.returnKey, modifiers: []) }
     }
 
-    /// A word on a blue pill, unlike every key beside it: the keyboard glyph alone did not read as the way to close.
     var hideKeyboardKey: some View {
-        Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            model.showKeyboard = false
-        } label: {
-            Label("Done", systemImage: "chevron.down")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 14)
-                .frame(height: StripKey.height)
-                .background(ColorPalette.accent, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.92))
-        .accessibilityLabel(String(localized: "Hide keyboard"))
+        KeyboardDoneKey { model.showKeyboard = false }
     }
 }

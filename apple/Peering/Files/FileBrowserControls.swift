@@ -1,41 +1,6 @@
 import SwiftUI
 
-/// The switch between a shell and the machine's folders, pinned at the end of the tab strip. A bare glyph in the input row read as one more terminal key, and in the navigation bar beside the back button it read as a breadcrumb. The strip is drawn in both modes, and a chip matches the deck's buttons.
-/// The glyph names where the button goes (a folder from the shell, a terminal from the folders).
-struct TerminalModeButton: View {
-    let isBrowsing: Bool
-    /// False in a navigation bar, which already draws a surface behind it: two stacked glasses make a double edge.
-    var carriesOwnSurface = true
-    let action: () -> Void
-
-    var body: some View {
-        // Sized to the tab strip (26 points, against the deck's 40): a taller chip would push the tabs off their seam.
-        Button(action: action) {
-            Image(systemName: isBrowsing ? "terminal" : "folder")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isBrowsing ? ColorPalette.accent : ColorPalette.ink)
-                .frame(width: carriesOwnSurface ? 30 : nil, height: 26)
-            .modifier(ModeButtonSurface(carriesOwnSurface: carriesOwnSurface))
-        }
-        .buttonStyle(RailButtonStyle(scale: 0.88))
-        .accessibilityLabel(isBrowsing ? "Shell" : "Files")
-        .accessibilityHint(isBrowsing ? "Shows the shell" : "Browses the files on this machine")
-    }
-}
-
-private struct ModeButtonSurface: ViewModifier {
-    let carriesOwnSurface: Bool
-
-    func body(content: Content) -> some View {
-        if carriesOwnSurface {
-            content.glassSurface(in: RoundedRectangle(cornerRadius: 8, style: .continuous), interactive: true)
-        } else {
-            content
-        }
-    }
-}
-
-/// The row under a file browser, shared by both browsers: everything they differ by is a closure. The switch back to the shell lives in the navigation bar, since two labelled buttons left the command field nowhere to type.
+/// The row under a file browser, shared by both browsers: everything they differ by is a closure. The switch back to the shell is the dock's Files button.
 struct FileBrowseBar: View {
     let isEnabled: Bool
     var showsKeys = true
@@ -68,14 +33,6 @@ struct FileBrowseBar: View {
 }
 
 #if DEBUG
-#Preview("Mode buttons") {
-    HStack(spacing: 12) {
-        TerminalModeButton(isBrowsing: true) {}
-        TerminalModeButton(isBrowsing: false) {}
-    }
-    .darkPreviewCanvas()
-}
-
 #Preview("Key bar") {
     FileBrowseBar(isEnabled: true, onInterrupt: {}, onEscape: {}, onTab: {})
         .darkPreviewCanvas()

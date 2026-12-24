@@ -37,6 +37,8 @@ public enum SSHSessionError: Error, Sendable {
 }
 
 public enum SSHSessionEvent: Sendable {
+    /// The server was reached and its key is trusted; signing in comes next.
+    case hostKeyAccepted
     case connected
     /// Bytes from the server. stdout and stderr arrive as one stream: on a PTY they are the same descriptor.
     case output(Data)
@@ -137,7 +139,8 @@ public final class SSHSession: Sendable {
                     algorithm: prompt.algorithm,
                     publicKey: blob
                 )
-            }
+            },
+            onAccepted: { [emit] in emit.yield(.hostKeyAccepted) }
         )
 
         let client: SSHClient

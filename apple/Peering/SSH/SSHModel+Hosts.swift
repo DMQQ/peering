@@ -35,6 +35,7 @@ extension SSHModel {
         // The credential, pinned key and passcode go with it: otherwise a re-added host silently reuses a deleted password, and a passcode lock opens for a number nobody set on this server.
         credentials.remove(for: host.id)
         passcodes.remove(for: host.id)
+        forgetPreview(of: host)
     }
 
     /// Asks about a credential, not a password: a host that logs in with a key must not be sent to a password sheet.

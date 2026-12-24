@@ -13,6 +13,7 @@ struct SSHHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, Sendable {
     let store: SSHKnownHosts
     let ask: @Sendable (SSHHostKeyPrompt) async -> Bool
     let record: @Sendable (SSHHostKeyPrompt, Data) -> Void
+    var onAccepted: @Sendable () -> Void = {}
 
     func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
         // The blob is what OpenSSH hashes and `write(to:)` is the only byte-exact way to get it; deriving it from `String(openSSHPublicKey:)` is one refactor from a fingerprint that no longer matches `ssh-keygen -lf`.
@@ -32,6 +33,7 @@ struct SSHHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, Sendable {
 
         switch store.decision(for: endpoint, publicKey: blob) {
         case .match:
+            onAccepted()
             validationCompletePromise.succeed(())
 
         case .changed(let known):
@@ -43,10 +45,12 @@ struct SSHHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, Sendable {
         case .unknown:
             let ask = self.ask
             let record = self.record
+            let onAccepted = self.onAccepted
             Task {
                 let accepted = await ask(presented)
                 if accepted {
                     record(presented, blob)
+                    onAccepted()
                     validationCompletePromise.succeed(())
                 } else {
                     validationCompletePromise.fail(SSHSessionError.hostKeyRejected(presented))

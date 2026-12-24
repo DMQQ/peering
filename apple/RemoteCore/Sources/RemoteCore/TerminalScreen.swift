@@ -33,7 +33,19 @@ public struct TerminalScreen: Sendable {
     /// A terminal wraps when asked to write past the last column, not on writing it; otherwise a program padding rows to full width would scroll on every bottom-right write.
     var pendingWrap = false
 
+    /// Set by `CSI ?25l`, which programs that draw their own cursor send.
+    var cursorHidden = false
+
+    /// The cursor's cell, counted up from the last line of ``styled`` (-1 is the line under it), or nil while hidden.
+    public var cursor: (linesFromEnd: Int, column: Int)? {
+        guard !cursorHidden else { return nil }
+        let below = styled.count - 1 - (styledHistory.count + row)
+        return (max(below, -1), column)
+    }
+
     var alternate = false
+    /// True while a program such as vim or htop has the screen to itself.
+    public var isFullScreen: Bool { alternate }
 
     var parser = Parser.ground
     /// Raw until the final byte says what they mean: the `?` of `CSI ?1049h` must stay recognisable.

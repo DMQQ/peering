@@ -14,6 +14,12 @@ final class SSHModel {
 
     var terminals: [SSHTerminal] = []
     var selectedTerminalID: UUID?
+    /// Each server's last lines, for its card.
+    var previews = SSHModel.loadPreviews()
+    /// What a shell should show once it is up, when it was opened from Files or Ports.
+    var pendingPanel: SSHShellPanel?
+    /// The tapped server card, in global coordinates, for the connecting screen to open out of.
+    @ObservationIgnored var cardOrigin: CGRect?
 
     /// The prompt on screen, always the head of ``keyQueue``.
     var keyPrompt: SSHKeyPrompt?
@@ -35,6 +41,7 @@ final class SSHModel {
 
     /// The selection always clears: it used to be guarded on the selected shell being among those dropped, which for a live shell is never, so the button did nothing.
     func leaveTerminal() {
+        openShells.forEach(savePreview)
         for terminal in terminals where !isLive(terminal) {
             forgetBrowsing(for: terminal.id)
         }

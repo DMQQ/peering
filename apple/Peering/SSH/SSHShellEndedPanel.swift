@@ -1,7 +1,7 @@
 import SSHCore
 import SwiftUI
 
-/// In place of the keys and the field once a shell has ended: what went wrong in words, and the way on. A shell that never opened leads with the fix for its failure; one that ran offers to reconnect.
+/// In place of the keys and the field once a shell has ended: what went wrong in words, and one way on, with any other as a quiet link. Leaving is the bar's back button.
 struct SSHShellEndedPanel: View {
     let terminal: SSHTerminal
     let signsInWithKey: Bool
@@ -14,36 +14,43 @@ struct SSHShellEndedPanel: View {
         return failure.recoveries(signsInWithKey: signsInWithKey)
     }
 
+    /// Under a log the panel gives up its icon and size, so what the shell last said stays readable.
+    private var isCompact: Bool { !terminal.output.isEmpty }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                IconTile(symbol: symbol, size: 36)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
+        VStack(spacing: isCompact ? 10 : 24) {
+            VStack(spacing: 10) {
+                if !isCompact {
+                    Image(systemName: symbol)
+                        .font(.system(size: 40, weight: .medium))
                         .foregroundStyle(ColorPalette.ink)
-                    if let reason = terminal.endReason {
-                        Text(reason)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                        .frame(width: 96, height: 96)
+                        .glassSurface(in: Circle())
+                        .padding(.bottom, 10)
                 }
-                Spacer(minLength: 0)
+                Text(title)
+                    .font(DisplayFont.display(isCompact ? .title3 : .largeTitle))
+                    .foregroundStyle(ColorPalette.ink)
+                if let reason = terminal.endReason {
+                    Text(reason)
+                        .font(isCompact ? .footnote : .body)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .multilineTextAlignment(.center)
             .accessibilityElement(children: .combine)
 
-            HStack(spacing: 10) {
-                ForEach(Array(recoveries.enumerated()), id: \.offset) { index, recovery in
-                    button(recovery, isPrimary: index == 0)
-                }
+            VStack(spacing: 4) {
+                if let primary = recoveries.first { primaryButton(primary) }
+                ForEach(recoveries.dropFirst(), id: \.self) { quietButton($0) }
             }
         }
-        .padding(16)
-        .cardBackground()
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .frame(maxWidth: 420)
+        .padding(.horizontal, 28)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity)
         .alert(String(localized: "Forget the old key?"), isPresented: $isConfirmingForget) {
             Button(String(localized: "Cancel"), role: .cancel) {}
             Button(String(localized: "Forget and connect"), role: .destructive) { act(.forgetKey) }
@@ -52,17 +59,27 @@ struct SSHShellEndedPanel: View {
         }
     }
 
-    private func button(_ recovery: SSHRecovery, isPrimary: Bool) -> some View {
-        Button {
-            if recovery == .forgetKey { isConfirmingForget = true } else { act(recovery) }
-        } label: {
+    private func primaryButton(_ recovery: SSHRecovery) -> some View {
+        Button { perform(recovery) } label: {
             Label(label(recovery), systemImage: symbol(recovery))
-                .labelStyle(.titleAndIcon)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .modifier(RecoveryCapsule(isPrimary: isPrimary))
+                .glassButton(tint: ColorPalette.accent)
         }
         .buttonStyle(RailButtonStyle(scale: 0.97))
+    }
+
+    private func quietButton(_ recovery: SSHRecovery) -> some View {
+        Button { perform(recovery) } label: {
+            Text(label(recovery))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ColorPalette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.97))
+    }
+
+    private func perform(_ recovery: SSHRecovery) {
+        if recovery == .forgetKey { isConfirmingForget = true } else { act(recovery) }
     }
 
     private var title: String {
@@ -109,21 +126,3 @@ struct SSHShellEndedPanel: View {
     }
 }
 
-/// Primary is the filled blue of the screen's main action; the other is an outline at the same height, so the pair reads as one row.
-private struct RecoveryCapsule: ViewModifier {
-    let isPrimary: Bool
-
-    func body(content: Content) -> some View {
-        if isPrimary {
-            content.primaryCapsule()
-        } else {
-            content
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(ColorPalette.ink)
-                .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
-                .contentShape(Capsule())
-        }
-    }
-}

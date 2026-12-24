@@ -49,7 +49,10 @@ extension SSHModel {
         // Stamped only once a shell opened: the list says what worked, not what was tried.
         Task { @MainActor [weak self] in
             for await event in session.events {
+                terminal.advance(by: event)
                 switch event {
+                case .hostKeyAccepted:
+                    break
                 case .connected:
                     terminal.setPhase(.live)
                     self?.markConnected(host)
@@ -112,6 +115,7 @@ extension SSHModel {
     }
 
     func close(_ terminal: SSHTerminal) {
+        savePreview(of: terminal)
         terminal.session.close()
         refuseKeyPrompts(ownedBy: terminal.id)
         forgetBrowsing(for: terminal.id)

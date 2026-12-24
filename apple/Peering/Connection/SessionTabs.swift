@@ -67,7 +67,6 @@ struct SessionTabs: View {
         .accessibilityLabel(isSelected ? String(localized: "\(name), showing") : name)
     }
 
-    /// The 11 points of top padding centre it on the tab names, as in the terminal panels' strips.
     @ViewBuilder
     private var addButton: some View {
         Menu {
@@ -81,7 +80,6 @@ struct SessionTabs: View {
                 .background(ColorPalette.surface, in: Circle())
         }
         .accessibilityLabel("Another Mac")
-        .padding(.top, 11)
         .padding(.trailing, 8)
     }
 

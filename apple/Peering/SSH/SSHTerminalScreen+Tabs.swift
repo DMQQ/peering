@@ -11,9 +11,7 @@ extension SSHTerminalScreen {
         TabStrip(items: model.openShells, selection: terminal.id) { open, isSelected in
             chip(open, isSelected: isSelected)
         } accessory: {
-            TerminalModeButton(isBrowsing: isBrowsing) { toggleBrowsing() }
-                .padding(.top, 11)
-                .padding(.trailing, 8)
+            EmptyView()
         }
     }
 
@@ -24,35 +22,42 @@ extension SSHTerminalScreen {
         return due
     }
 
+    /// Marked and animated as the Mac's terminal tabs are.
     private func chip(_ open: SSHTerminal, isSelected: Bool) -> some View {
         TabChip(
             isSelected: isSelected,
-            onSelect: { model.selectedTerminalID = open.id },
+            onSelect: { withAnimation(Motion.tap) { model.selectedTerminalID = open.id } },
             onClose: { model.requestClose(open) },
-            // With several shells to the same host, ending one from the toolbar just showed another identical one.
             closeLabel: String(localized: "End \(open.title)")
         ) {
-            Circle()
-                .fill(statusTint(open))
-                .frame(width: 6, height: 6)
+            mark(for: open)
         } name: {
-            TabName(
-                text: open.title,
-                isSelected: isSelected,
-                colour: isSelected ? ColorPalette.ink : Color.secondary
-            )
+            TabName(text: open.title, isSelected: isSelected, colour: isSelected ? ColorPalette.ink : Color.secondary)
+        }
+        .contextMenu {
+            Button("End", systemImage: "xmark", role: .destructive) { model.requestClose(open) }
+                .menuDanger()
         }
     }
 
-    private func statusTint(_ open: SSHTerminal) -> Color {
+    @ViewBuilder
+    private func mark(for open: SSHTerminal) -> some View {
         switch open.phase {
-        case .connecting: return ColorPalette.caution
-        case .live: return .green
-        case .ended: return ColorPalette.danger
+        case .connecting:
+            ProgressView()
+                .controlSize(.mini)
+                .tint(.secondary)
+        case .live:
+            Image(systemName: "terminal")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+        case .ended:
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(ColorPalette.danger)
         }
     }
 
-    /// A session that has ended takes no input; live controls would write into a dead socket.
     var canType: Bool {
         if case .ended = terminal.phase { return false }
         return true

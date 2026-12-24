@@ -67,6 +67,18 @@ extension MacSession {
         let suffix = appendReturn ? "\r" : ""
         guard let data = (text + suffix).data(using: .utf8) else { return }
         guard sendInChunks(data, to: id) else { return }
+        noteCommand(text, to: id)
+    }
+
+    /// A line typed straight into the shell, followed for the tab's name and the history. Never at a password prompt or inside a full-screen program, whose lines are not commands.
+    func noteTypedCommand(_ text: String, to id: UUID) {
+        guard let terminal = terminals.first(where: { $0.id == id }),
+            terminal.attention != .password, !terminal.screen.isFullScreen
+        else { return }
+        noteCommand(text, to: id)
+    }
+
+    private func noteCommand(_ text: String, to id: UUID) {
         wire?.sendTerminal(.retitle(sessionID: id, command: String(text.prefix(200))))
         if let index = terminals.firstIndex(where: { $0.id == id }) {
             terminals[index].attention = nil

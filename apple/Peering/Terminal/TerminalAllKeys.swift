@@ -9,8 +9,7 @@ struct TerminalAllKeys: View {
     let remove: (SSHQuickCommand) -> Void
     let edit: () -> Void
     let send: (String) -> Void
-
-    @Environment(\.dismiss) private var dismiss
+    let close: () -> Void
     @AppStorage(PreferenceKeys.terminalTextSize) private var textSize = TerminalMetrics.TextSize.regular.rawValue
 
     private struct Group: Identifiable {
@@ -106,7 +105,7 @@ struct TerminalAllKeys: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
                 ForEach(commands) { command in
                     Button {
-                        dismiss()
+                        close()
                         run(command)
                     } label: {
                         Text(command.displayTitle)
@@ -128,7 +127,7 @@ struct TerminalAllKeys: View {
                 }
                 // Drawn even when nothing is saved, so the feature is discoverable.
                 Button {
-                    dismiss()
+                    close()
                     edit()
                 } label: {
                     Label(commands.isEmpty ? "Add" : "Edit", systemImage: commands.isEmpty ? "plus" : "slider.horizontal.3")
@@ -169,13 +168,14 @@ struct TerminalAllKeys: View {
         run: { _ in },
         remove: { _ in },
         edit: {},
-        send: { _ in }
+        send: { _ in },
+        close: {}
     )
     .background(ColorPalette.backdrop)
 }
 
 #Preview("All keys, nothing saved yet") {
-    TerminalAllKeys(commands: [], run: { _ in }, remove: { _ in }, edit: {}, send: { _ in })
+    TerminalAllKeys(commands: [], run: { _ in }, remove: { _ in }, edit: {}, send: { _ in }, close: {})
         .background(ColorPalette.backdrop)
 }
 #endif

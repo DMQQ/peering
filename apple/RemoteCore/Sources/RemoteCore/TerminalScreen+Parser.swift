@@ -141,6 +141,8 @@ extension TerminalScreen {
             let code = number(index, or: -1)
             guard code >= 0 else { return }
             switch code {
+            case 25:
+                cursorHidden = !enabled
             case 47, 1047, 1049:
                 alternateScreen(enabled)
             default:

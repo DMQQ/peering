@@ -85,6 +85,10 @@ extension SessionModel {
         activeSession?.sendTerminalInput(text, to: id, appendReturn: appendReturn)
     }
 
+    func noteTypedCommand(_ text: String, to id: UUID) {
+        activeSession?.noteTypedCommand(text, to: id)
+    }
+
     func sendTerminalBytes(_ bytes: [UInt8], to id: UUID) {
         activeSession?.sendTerminalBytes(bytes, to: id)
     }

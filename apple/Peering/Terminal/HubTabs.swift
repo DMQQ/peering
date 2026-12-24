@@ -7,6 +7,14 @@ enum HubTab: String, CaseIterable {
 
     var index: Int { HubTab.allCases.firstIndex(of: self) ?? 0 }
 
+    var symbol: String {
+        switch self {
+        case .agents: "sparkles"
+        case .terminals: "terminal"
+        case .files: "folder"
+        }
+    }
+
     var title: String {
         switch self {
         case .agents: String(localized: "Agents")

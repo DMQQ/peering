@@ -7,6 +7,8 @@ struct RemoteDockItem: Identifiable {
     let label: String
     var spokenLabel: String?
     var panel: RemoteDockPanel?
+    /// Shown as selected without opening a panel, such as a file browser standing in for a shell.
+    var isOn = false
     let action: () -> Void
 
     private static let keys: [RemoteDockKey] = [.escape, .tab, .left, .up, .down, .right, .delete]

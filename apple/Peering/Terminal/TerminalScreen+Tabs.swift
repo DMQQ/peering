@@ -77,3 +77,14 @@ extension TerminalScreen {
         return isSelected ? ColorPalette.ink : Color.secondary
     }
 }
+
+extension TerminalState {
+    /// A tab is 12 points of monospaced text among near-identical ones, so states that ask for something need hue to be findable; the rest stay grey.
+    var tint: Color? {
+        switch self {
+        case .attention: return ColorPalette.accent
+        case .failed: return ColorPalette.danger
+        case .starting, .running, .stopped: return nil
+        }
+    }
+}

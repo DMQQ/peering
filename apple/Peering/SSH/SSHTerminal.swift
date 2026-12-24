@@ -35,6 +35,7 @@ final class SSHTerminal: Identifiable {
     @ObservationIgnored private var attentionDetector = TerminalAttentionDetector()
 
     private(set) var phase: Phase = .connecting
+    private(set) var connectStage: SSHConnectStage = .reaching
     /// Why the dial or sign-in failed, kept apart from the sentence so the screen can offer the fix that matches it.
     private(set) var failure: SSHFailureKind?
     /// A shell that ran and then ended offers a reconnect; one that never opened leads with the fix for its failure.
@@ -78,6 +79,10 @@ final class SSHTerminal: Identifiable {
         screenFeed.screen(for: output, columns: columns, rows: rows).styled
     }
 
+    var cursor: (linesFromEnd: Int, column: Int)? {
+        screenFeed.screen(for: output, columns: columns, rows: rows).cursor
+    }
+
     func append(_ chunk: Data) -> TerminalAttentionKind? {
         output.append(chunk)
         // Rebound rather than cut with `removeFirst`, which moves `Data`'s start index and keeps the whole session alive.
@@ -100,6 +105,10 @@ final class SSHTerminal: Identifiable {
 
     func userDidRespond() {
         attentionDetector.userDidRespond()
+    }
+
+    func advance(by event: SSHSessionEvent) {
+        connectStage = connectStage.advanced(by: event)
     }
 
     func setPhase(_ phase: Phase) {
