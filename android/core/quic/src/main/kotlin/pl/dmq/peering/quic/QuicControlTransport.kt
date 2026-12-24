@@ -46,6 +46,8 @@ class QuicControlTransport private constructor(
 
     override val isQuic: Boolean = true
 
+    override fun keepAlive() = link.keepAlive()
+
     /** Tells the host the phone is leaving, then ends the connection: the link sends what is queued before it closes. */
     override fun close() {
         if (closed.compareAndSet(false, true)) {

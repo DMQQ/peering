@@ -251,6 +251,9 @@ internal class ConnectedLink(
             }
         }
         launchLinkTask(ended, note) { every(PING_INTERVAL) { sendPings() } }
+        LanKeepAlive.interval(route.quic, route.path)?.let { interval ->
+            launchLinkTask(ended, note) { every(interval) { route.transport.keepAlive() } }
+        }
         launchLinkTask(ended, note) {
             every(LANE_INTERVAL) {
                 // QUIC has no second lane to watch or fall back from.

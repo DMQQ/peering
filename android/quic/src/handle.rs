@@ -65,6 +65,12 @@ impl Link {
     }
 
     /// Each frame as `kind`, a four byte big endian length, then the payload.
+    /// A one byte datagram, which is no frame: both ends drop it unread, and QUIC still has the peer acknowledge it. The
+    /// shared connection has no way to ask for a bare ping.
+    pub fn keep_alive(&mut self) {
+        self.session.connection.send_datagram(&[0]);
+    }
+
     pub fn take_frames(&mut self) -> Result<Vec<u8>, String> {
         let frames = self.session.take_frames().map_err(|error| error.to_string())?;
         let mut packed = Vec::new();

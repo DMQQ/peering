@@ -31,6 +31,9 @@ interface ControlTransport {
     /** Calls [listener] from the transport's thread each time the path a [followNetwork] moved onto is validated: the new route carries traffic both ways. */
     fun onPathValidated(listener: () -> Unit) {}
 
+    /** Puts a packet the peer must acknowledge on the wire, which its code never sees. Only a QUIC connection can. */
+    fun keepAlive() {}
+
     /** The 65-byte P-256 point from the certificate the peer presented, or null before the TLS handshake finished. */
     fun peerPublicKey(): ByteArray?
 }

@@ -70,6 +70,13 @@ class ScriptedMac(
 
         override val isQuic: Boolean = quic
 
+        var keepAlives = 0
+            private set
+
+        override fun keepAlive() {
+            keepAlives += 1
+        }
+
         /** How many times the phone asked this connection to follow it onto a new network. */
         var networkFollows = 0
             private set

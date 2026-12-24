@@ -44,6 +44,8 @@ class QuicLink internal constructor(
         class Close(val reason: String) : Command
 
         class MoveTo(val channel: DatagramChannel) : Command
+
+        data object KeepAlive : Command
     }
 
     private val commands = ConcurrentLinkedQueue<Command>()
@@ -77,6 +79,13 @@ class QuicLink internal constructor(
         commands += Command.Send(frame)
         selector.wakeup()
         return true
+    }
+
+    /** Puts a packet the peer must acknowledge on the wire; nothing reaches its code. */
+    fun keepAlive() {
+        if (finished) return
+        commands += Command.KeepAlive
+        selector.wakeup()
     }
 
     /** Sends what is already queued, then ends the connection with [reason]. */
@@ -160,6 +169,7 @@ class QuicLink internal constructor(
                     QuicNative.close(handle, command.reason)
                 }
                 is Command.MoveTo -> move(command.channel)
+                Command.KeepAlive -> QuicNative.keepAlive(handle)
             }
         }
     }

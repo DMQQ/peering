@@ -24,6 +24,7 @@ internal object QuicNative {
     external fun timeoutNanos(handle: Long): Long
     external fun onTimeout(handle: Long)
     external fun sendFrame(handle: Long, kind: Int, payload: ByteArray): Boolean
+    external fun keepAlive(handle: Long)
     external fun takeFrames(handle: Long): ByteArray?
     external fun isEstablished(handle: Long): Boolean
     external fun isEnded(handle: Long): Boolean

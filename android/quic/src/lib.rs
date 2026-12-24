@@ -129,6 +129,13 @@ pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_sendFrame(env: JNIEnv
 /// Every whole frame that arrived, each as `kind, length (4 bytes, big endian), payload`, or null when there are none. Throws
 /// `IllegalStateException` when a stream carried bytes that are not frames.
 #[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_keepAlive(_env: JNIEnv, _class: JClass, handle: jlong) {
+    if let Some(link) = link(handle) {
+        link.keep_alive();
+    }
+}
+
+#[no_mangle]
 pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_takeFrames<'a>(mut env: JNIEnv<'a>, _class: JClass, handle: jlong) -> JByteArray<'a> {
     let null = || JByteArray::from(JObject::null());
     let Some(link) = link(handle) else { return null() };
