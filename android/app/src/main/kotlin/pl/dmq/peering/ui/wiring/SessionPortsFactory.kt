@@ -1,5 +1,6 @@
 package pl.dmq.peering.ui.wiring
 
+import androidx.compose.runtime.mutableIntStateOf
 import android.util.Log
 import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.DebugLog
@@ -84,14 +85,18 @@ internal class SessionPortsFactory(
         val controller = SessionController(scope, target, ports, history)
         val networkWatch = sessions.networkChanges.followMoves(scope, controller::networkChanged)
         val retry = ForegroundRetry()
+        val returns = mutableIntStateOf(0)
         val foregroundWatch = scope.launch {
             launch { controller.state.map { it.phase }.distinctUntilChanged().collect(retry::onPhase) }
             foreground.collect { inForeground ->
                 controller.clientBackgrounded(!inForeground)
-                if (retry.onForeground(inForeground, controller.state.value.phase)) controller.connect()
+                if (retry.onForeground(inForeground, controller.state.value.phase)) {
+                    returns.intValue++
+                    controller.connect()
+                }
             }
         }
-        return ActiveSession(target, controller, lane, downloads, networkWatch, foregroundWatch)
+        return ActiveSession(target, controller, lane, downloads, networkWatch, foregroundWatch, returns)
     }
 }
 

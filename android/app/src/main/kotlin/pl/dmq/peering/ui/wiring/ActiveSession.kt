@@ -1,5 +1,7 @@
 package pl.dmq.peering.ui.wiring
 
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,6 +18,8 @@ internal class ActiveSession(
     val downloads: SessionDownloads,
     private val networkWatch: Job? = null,
     private val foregroundWatch: Job? = null,
+    /** How many times a session lost while the app was away has been started again. */
+    val returns: MutableIntState = mutableIntStateOf(0),
 ) {
     /** Set once the connecting stage has played for this session, so reopening its screen does not cover a running picture again. */
     var coverFinished by mutableStateOf(false)

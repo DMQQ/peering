@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.connect.ConnectPresenter
 import pl.dmq.peering.feature.connect.MacCard
@@ -47,6 +48,7 @@ internal fun ConnectTab(wiring: FeatureWiring) {
     val flow = rememberConnectFlow(wiring)
     val connect = rememberConnectPresenter(wiring, scope, flow)
     ConnectEffects(wiring, flow, active)
+    LaunchResumeEffect(wiring, flow)
     WhatsNewHost(wiring.whatsNew, finishedFirstRun = wiring.firstRun.isComplete())
     val connectState by connect.state.collectAsState()
     SideEffect { wiring.lastConnectState = connectState }
@@ -90,6 +92,29 @@ internal fun ConnectTab(wiring: FeatureWiring) {
     }
     CardLiftOverlay(flow.lift, wiring)
 }
+
+/** Puts back the computer that was open when the app went away, under its connecting screen. */
+@Composable
+private fun LaunchResumeEffect(wiring: FeatureWiring, flow: ConnectFlow) {
+    LaunchedEffect(wiring) {
+        if (wiring.launchResumed || flow.onboarding) return@LaunchedEffect
+        wiring.launchResumed = true
+        if (wiring.holder.active.value != null) return@LaunchedEffect
+        val hostId = wiring.launchResume.hostToResume(wiring.pins.hostIds()) ?: return@LaunchedEffect
+        // Discovery has had no time yet, and without it a Mac on this network would be dialled over the relay.
+        if (wiring.discovery.addressOf(hostId) == null) delay(LOCAL_GRACE_MS)
+        wiring.connectOrResume(hostId)
+        val session = wiring.holder.active.value ?: return@LaunchedEffect
+        flow.showingSession = true
+        delay(LAUNCH_HOLD_MS)
+        // A dead computer must not hold the app on a loading screen.
+        val phase = session.controller.state.value.phase
+        if (phase !is SessionPhase.Ready && phase !is SessionPhase.Failed) flow.showingSession = false
+    }
+}
+
+private const val LOCAL_GRACE_MS = 900L
+private const val LAUNCH_HOLD_MS = 12_000L
 
 /** With animations off there is no travel: the connecting screen only fades in. */
 private fun ConnectFlow.openCard(wiring: FeatureWiring, hostId: String) {

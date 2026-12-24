@@ -7,6 +7,9 @@ internal object ConnectingCover {
 
     const val SLOW_AFTER_MS = 12_000L
 
+    /** A return to the app that is connected again within this needs no cover: the last picture is still up. */
+    const val RETURN_GRACE_MS = 450L
+
     /** From the moment the session is up until the live picture takes over. */
     const val FINISH_MS = 850L
 

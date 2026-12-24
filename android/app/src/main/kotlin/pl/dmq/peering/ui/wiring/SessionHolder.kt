@@ -1,5 +1,6 @@
 package pl.dmq.peering.ui.wiring
 
+import pl.dmq.peering.session.history.LaunchResume
 import pl.dmq.peering.feature.connect.HomeFailure
 import pl.dmq.peering.DebugLog
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +26,7 @@ internal class SessionHolder(
     private val directory: HostDirectory,
     private val scope: CoroutineScope,
     private val macAddresses: HostMacAddresses? = null,
+    private val resume: LaunchResume? = null,
 ) {
     private val current = MutableStateFlow<ActiveSession?>(null)
     private var naming: Job? = null
@@ -61,6 +63,7 @@ internal class SessionHolder(
                 .collect { ready ->
                     DebugLog.d(TAG) { "session ready on ${ready.path}" }
                     target.hostId?.let {
+                        resume?.opened(it)
                         directory.remember(it, ready.hostName, ready.path)
                         macAddresses?.remember(it, ready.macAddresses)
                     }
@@ -79,6 +82,7 @@ internal class SessionHolder(
                             DebugLog.w(TAG, { "session failed: ${phase.reason.javaClass.simpleName}" })
                             val pairingId = target.hostId.takeIf { target is ConnectTarget.Pairing }
                             lastFailure.value = HomeFailure(phase.reason, path, target.hostId, pairingId)
+                            resume?.failed(phase.reason)
                         }
                         else -> Unit
                     }
@@ -90,6 +94,7 @@ internal class SessionHolder(
 
     fun end() {
         DebugLog.d(TAG) { "session ended by the user" }
+        resume?.ended()
         current.value?.close()
         naming?.cancel()
         naming = null

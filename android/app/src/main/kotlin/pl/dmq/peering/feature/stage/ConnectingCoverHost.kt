@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
@@ -39,19 +40,29 @@ internal fun ConnectingCoverHost(
     onDismiss: () -> Unit,
     onGiveUp: () -> Unit,
 ) {
-    var covering by remember(active) { mutableStateOf(!active.coverFinished) }
-    var finishing by remember(active) { mutableStateOf(false) }
-    var slow by remember(active) { mutableStateOf(false) }
-    val startedAt = remember(active) { SystemClock.elapsedRealtime() }
+    val returns = active.returns.intValue
+    var covering by remember(active, returns) { mutableStateOf(!active.coverFinished) }
+    var finishing by remember(active, returns) { mutableStateOf(false) }
+    var slow by remember(active, returns) { mutableStateOf(false) }
+    val startedAt = remember(active, returns) { SystemClock.elapsedRealtime() }
     val flash = remember(active) { Animatable(0f) }
     val reached = ConnectingCover.reached(sessionReady = phase is SessionPhase.Ready, pictureArrived = pictureArrived)
     val failed = phase is SessionPhase.Failed
 
-    LaunchedEffect(active) {
+    val latestPhase by rememberUpdatedState(phase)
+    LaunchedEffect(active, returns) {
+        if (returns == 0) return@LaunchedEffect
+        delay(ConnectingCover.RETURN_GRACE_MS)
+        if (latestPhase !is SessionPhase.Ready) {
+            active.coverFinished = false
+            covering = true
+        }
+    }
+    LaunchedEffect(active, returns) {
         delay(ConnectingCover.SLOW_AFTER_MS)
         slow = ConnectingCover.isSlow(SystemClock.elapsedRealtime() - startedAt)
     }
-    LaunchedEffect(reached, failed, phase == SessionPhase.Ended) {
+    LaunchedEffect(covering, reached, failed, phase == SessionPhase.Ended) {
         if (phase == SessionPhase.Ended) {
             covering = false
             active.coverFinished = true

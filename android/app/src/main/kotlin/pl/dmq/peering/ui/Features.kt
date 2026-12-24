@@ -11,6 +11,7 @@ import android.content.SharedPreferences
 import android.content.Context
 import android.os.Build
 import pl.dmq.peering.feature.sessionmode.SessionModeMemory
+import pl.dmq.peering.session.history.LaunchResume
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
@@ -95,6 +96,10 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
     val macPasswords = graph.macUnlock.passwords
     val lastActivity = LastActivityStore(PreferencesKeyValueStore(preferences, writes))
+    val launchResume = LaunchResume(PreferencesKeyValueStore(preferences, writes))
+
+    /** A launch puts a session back once, not on every return to the tab. */
+    var launchResumed = false
     /** The tool a card asked for, opened once its session is ready. */
     var pendingTool by mutableStateOf<PendingTool?>(null)
     val network = ConnectivityNetworkSource(graph.applicationContext)
@@ -155,6 +160,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         hostNames,
         scope,
         hostMacs,
+        resume = launchResume,
     )
     val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, devicePrefs)
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
