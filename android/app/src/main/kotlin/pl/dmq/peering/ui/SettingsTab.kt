@@ -59,7 +59,7 @@ internal fun SettingsTab(wiring: FeatureWiring) {
     BackHandler(enabled = legal == null && dock) { dock = false }
     val page = legal?.let { SettingsPage.Legal(it) } ?: if (dock) SettingsPage.Dock else SettingsPage.Root
     DepthTransition(state = page, depth = { if (it == SettingsPage.Root) 0 else 1 }, label = "settingsPage") { shown ->
-        SettingsPageContent(shown, wiring, presenter, actions)
+        SettingsPageContent(shown, wiring, presenter, actions, onBack = { if (legal != null) legal = null else dock = false })
     }
 }
 
@@ -112,11 +112,12 @@ private fun SettingsPageContent(
     wiring: FeatureWiring,
     presenter: SettingsPresenter,
     actions: SettingsActions,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     when (shown) {
-        is SettingsPage.Legal -> LegalPageScreen(document = shown.document)
-        SettingsPage.Dock -> DockEditorPage(wiring, presenter)
+        is SettingsPage.Legal -> LegalPageScreen(document = shown.document, onBack = onBack)
+        SettingsPage.Dock -> DockEditorPage(wiring, presenter, onBack)
         SettingsPage.Root -> SettingsRoute(
             presenter = presenter,
             hostSettings = wiring.hostSettings,
@@ -129,14 +130,14 @@ private fun SettingsPageContent(
 
 /** The dock belongs to the computer in the session, else the first one paired. */
 @Composable
-private fun DockEditorPage(wiring: FeatureWiring, presenter: SettingsPresenter) {
+private fun DockEditorPage(wiring: FeatureWiring, presenter: SettingsPresenter, onBack: () -> Unit) {
     val active by wiring.holder.active.collectAsState()
     val session by remember(active) { active?.controller?.state ?: MutableStateFlow(SessionUiState()) }.collectAsState()
     val settings by presenter.state.collectAsState()
     val currentHost = active?.target?.hostId
     val hostId = currentHost ?: settings.trustedHosts.firstOrNull()?.id
     val apps = session.catalogue?.takeIf { hostId != null && hostId == currentHost }?.let(::dockApps).orEmpty()
-    DockEditorRoute(wiring.dockLayouts, hostId, apps)
+    DockEditorRoute(wiring.dockLayouts, hostId, apps, onBack)
 }
 
 private fun dockApps(catalog: CaptureCatalog): List<DockLayout.PinnedApp> =

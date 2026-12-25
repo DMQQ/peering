@@ -30,6 +30,7 @@ import pl.dmq.peering.session.screen.dock.DockAppChoices
 import pl.dmq.peering.session.screen.dock.DockLayout
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.SearchField
+import pl.dmq.peering.ui.kit.TitleBarScreen
 import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -41,18 +42,13 @@ internal fun DockAppPickerScreen(
     apps: List<DockLayout.PinnedApp>,
     picked: List<DockLayout.PinnedApp>,
     onToggle: (DockLayout.PinnedApp) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = DockAppChoices.of(apps, query)
     val ticked = picked.map { it.bundleIdentifier }.toSet()
-    Column(modifier.fillMaxSize().peeringBackdrop().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            stringResource(R.string.dock_editor_choose_apps),
-            style = PeeringText.display(size = 28f, tracking = -0.8f),
-            color = PeeringColors.ink,
-            modifier = Modifier.padding(top = 16.dp),
-        )
+    TitleBarScreen(stringResource(R.string.dock_editor_choose_apps), modifier.peeringBackdrop(), scrollable = false, onBack = onBack) {
         SearchField(query, { query = it }, stringResource(R.string.dock_editor_search))
         if (shown.isEmpty() && query.isEmpty()) {
             Text(

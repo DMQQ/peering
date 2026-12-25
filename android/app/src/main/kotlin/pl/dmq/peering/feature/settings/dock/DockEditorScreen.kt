@@ -34,10 +34,11 @@ internal fun DockEditorScreen(
     hostId: String?,
     onChange: ((DockLayout) -> DockLayout) -> Unit,
     onChooseApps: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var addsShortcut by rememberSaveable { mutableStateOf(false) }
-    TitleBarScreen(stringResource(R.string.dock_editor_title), modifier.peeringBackdrop()) {
+    TitleBarScreen(stringResource(R.string.dock_editor_title), modifier.peeringBackdrop(), onBack = onBack) {
         DockButtonsCard(layout, onChange) { addsShortcut = true }
         DockAppsCard(layout, hostId, onChange, onChooseApps)
         Text(
