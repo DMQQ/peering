@@ -11,17 +11,13 @@ extension AgentChatScreen {
         session.model.map(AgentModelName.short) ?? String(localized: "Default")
     }
 
-    /// The one row over the composer: what to do next, this chat's model and permissions as chips that say their current value, and the context meter at the end. It scrolls sideways before it wraps, so the composer keeps the screen; the rest is behind the header's menu.
+    /// The one row over the composer, there only when the agent's last turn suggests what to do next: a new or busy chat keeps the screen. Model and permissions are behind the header's menu.
+    @ViewBuilder
     func chipRow(_ session: RemoteAgentSession, followUps: [AgentFollowUps.Suggestion], watch: (() -> Void)?) -> some View {
-        VStack(spacing: 0) {
+        if !followUps.isEmpty || watch != nil {
             HStack(spacing: 8) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        if !followUps.isEmpty || watch != nil {
-                            AgentFollowUpBar(suggestions: followUps, choose: { follow(up: $0, in: session) }, watchOnMac: watch, embedded: true)
-                        }
-                        optionChips(session)
-                    }
+                    AgentFollowUpBar(suggestions: followUps, choose: { follow(up: $0, in: session) }, watchOnMac: watch, embedded: true)
                 }
                 if let usage = session.usage, AgentContextBar.hasContent(usage) {
                     AgentContextBar(usage: usage) { showsUsage = true }
@@ -29,54 +25,60 @@ extension AgentChatScreen {
             }
             // Clear of the tray's corner curves, which the chips' own rounder ends would otherwise crowd.
             .padding(.horizontal, Self.trayInset)
+            .padding(.bottom, 6)
         }
-        .padding(.bottom, 6)
+    }
+
+    /// The folder under the agent's name, led by how freely the agent may act: the one setting worth seeing without opening anything.
+    func headerDetail(_ session: RemoteAgentSession) -> String {
+        guard session.permissionModes.count > 1 else { return session.directory }
+        return "\(AgentPermissionModeMenu.title(permissionMode(of: session))) · \(session.directory)"
+    }
+
+    private func permissionMode(of session: RemoteAgentSession) -> AgentPermissionMode {
+        session.permissionMode ?? session.permissionModes.first ?? .manual
     }
 
     @ViewBuilder
-    private func optionChips(_ session: RemoteAgentSession) -> some View {
-        Group {
-            if offersModelPicker(session) {
-                Menu {
-                    Button("Default") { model.setAgentModel(nil, in: session.id) }
-                    ForEach(AgentModelName.suggestions(agentID: session.agentID, hostChoices: session.modelChoices), id: \.self) { name in
-                        Button {
-                            model.setAgentModel(name, in: session.id)
-                        } label: {
-                            if AgentModelName.isCurrent(name, current: session.model) {
-                                Label(AgentModelName.short(name), systemImage: "checkmark")
-                            } else {
-                                Text(AgentModelName.short(name))
-                            }
+    private func optionMenus(_ session: RemoteAgentSession) -> some View {
+        if offersModelPicker(session) {
+            Menu {
+                Button("Default") { model.setAgentModel(nil, in: session.id) }
+                ForEach(AgentModelName.suggestions(agentID: session.agentID, hostChoices: session.modelChoices), id: \.self) { name in
+                    Button {
+                        model.setAgentModel(name, in: session.id)
+                    } label: {
+                        if AgentModelName.isCurrent(name, current: session.model) {
+                            Label(AgentModelName.short(name), systemImage: "checkmark")
+                        } else {
+                            Text(AgentModelName.short(name))
                         }
                     }
-                    Divider()
-                    Button("Custom…") {
-                        modelText = session.model ?? ""
-                        typingModelFor = session.id
-                    }
-                } label: {
-                    optionChip(shortModel(session), symbol: "cpu")
                 }
-                .accessibilityLabel(Text("Model, \(shortModel(session))"))
-                .accessibilityIdentifier("chat.modelMenu")
+                Divider()
+                Button("Custom…") {
+                    modelText = session.model ?? ""
+                    typingModelFor = session.id
+                }
+            } label: {
+                Label(shortModel(session), systemImage: "cpu")
             }
-            if session.permissionModes.count > 1 {
-                let current = session.permissionMode ?? session.permissionModes.first ?? .manual
-                Menu {
-                    ForEach(session.permissionModes, id: \.self) { mode in
-                        Button {
-                            model.setAgentPermissionMode(mode, in: session.id)
-                        } label: {
-                            Text(AgentPermissionModeMenu.title(mode))
-                            Text(AgentPermissionModeMenu.detail(mode, agentID: session.agentID))
-                            Image(systemName: mode == current ? "checkmark" : AgentPermissionModeMenu.symbol(mode))
-                        }
+            .accessibilityIdentifier("chat.modelMenu")
+        }
+        if session.permissionModes.count > 1 {
+            let current = permissionMode(of: session)
+            Menu {
+                ForEach(session.permissionModes, id: \.self) { mode in
+                    Button {
+                        model.setAgentPermissionMode(mode, in: session.id)
+                    } label: {
+                        Text(AgentPermissionModeMenu.title(mode))
+                        Text(AgentPermissionModeMenu.detail(mode, agentID: session.agentID))
+                        Image(systemName: mode == current ? "checkmark" : AgentPermissionModeMenu.symbol(mode))
                     }
-                } label: {
-                    optionChip(AgentPermissionModeMenu.title(current), symbol: AgentPermissionModeMenu.symbol(current))
                 }
-                .accessibilityLabel(Text("Permissions, \(AgentPermissionModeMenu.title(current))"))
+            } label: {
+                Label(AgentPermissionModeMenu.title(current), systemImage: AgentPermissionModeMenu.symbol(current))
             }
         }
     }
@@ -84,6 +86,8 @@ extension AgentChatScreen {
     /// In the navigation bar's trailing corner, where a screen's own actions live.
     func moreMenu(_ session: RemoteAgentSession) -> some View {
         Menu {
+            optionMenus(session)
+            Divider()
             Button { showsUsage = true } label: {
                 Label("Usage and limits", systemImage: "gauge.with.dots.needle.33percent")
             }
@@ -107,23 +111,6 @@ extension AgentChatScreen {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text("Chat options"))
-    }
-
-    func optionChip(_ title: String, symbol: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
-            Text(verbatim: title)
-                .font(.system(size: 12.5, weight: .medium))
-                .lineLimit(1)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(.white.opacity(0.4))
-        }
-        .foregroundStyle(.white.opacity(0.85))
-        .padding(.horizontal, 11)
-        .frame(height: ChatChips.height)
-        .overlay(Capsule().strokeBorder(.white.opacity(0.16)))
-        .contentShape(Capsule())
     }
 }
 

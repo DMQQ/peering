@@ -83,7 +83,7 @@ struct AgentChatScreen: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(ColorPalette.ink)
                             .lineLimit(1)
-                        Text(session.directory)
+                        Text(headerDetail(session))
                             .font(.system(size: 11, design: .monospaced))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
