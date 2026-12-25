@@ -22,7 +22,7 @@ extension FirstConnectionScreen {
                 .contentShape(Rectangle())
         }
         .buttonStyle(RailButtonStyle(scale: 0.97))
-        .rowSurface()
+        .modifier(ChoiceSurface(isInCard: model.isAddingMac))
     }
 
     /// The camera is the sheet's whole content, so it is running the moment the sheet is up. A Mac's own QR carries its ID, which is all this step needs: the Mac then asks for the code like any other.
@@ -92,7 +92,7 @@ extension FirstConnectionScreen {
             .buttonStyle(.plain)
             .accessibilityLabel(addressCopied ? "Address copied" : "Copy the download address")
         }
-        .rowSurface()
+        .modifier(ChoiceSurface(isInCard: model.isAddingMac))
     }
 
     var macList: some View {
@@ -115,8 +115,36 @@ extension FirstConnectionScreen {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RailButtonStyle(scale: 0.98))
-                .rowSurface()
+                .modifier(ChoiceSurface(isInCard: model.isAddingMac))
             }
         }
     }
 }
+
+extension FirstConnectionScreen {
+    /// A step's controls, in the server form's card when this is the sheet.
+    func stepBox<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) { content() }
+            .padding(model.isAddingMac ? 14 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(model.isAddingMac ? AnyShapeStyle(.white.opacity(0.07)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// A raised tile on the open page. Inside a card it is a flat row, or cards would nest.
+struct ChoiceSurface: ViewModifier {
+    let isInCard: Bool
+
+    func body(content: Content) -> some View {
+        if isInCard { content } else { content.rowSurface() }
+    }
+}
+
+struct SheetPage: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if isOn { content.pageBackdrop() } else { content }
+    }
+}
+

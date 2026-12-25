@@ -8,7 +8,6 @@ struct AddMacSheet: View {
     var body: some View {
         NavigationStack {
             FirstConnectionScreen { model.isAddingMac = false }
-                .navigationTitle("Add a Mac")
                 .navigationBarTitleDisplayMode(.inline)
                 .sheetToolbar(onCancel: cancel)
         }

@@ -5,6 +5,8 @@ struct PairingLayout<Header: View, Steps: View, Footer: View>: View {
     /// The step to keep in view, as tagged with `.id` by the caller.
     let currentStep: Int
     var spacing: CGFloat = 28
+    /// Less under a navigation bar, which has already made room.
+    var topPadding: CGFloat = 48
     @ViewBuilder var header: () -> Header
     @ViewBuilder var steps: () -> Steps
     @ViewBuilder var footer: () -> Footer
@@ -42,7 +44,7 @@ struct PairingLayout<Header: View, Steps: View, Footer: View>: View {
                     steps()
                 }
                 .padding(.horizontal, 22)
-                .padding(.top, 48)
+                .padding(.top, topPadding)
                 .padding(.bottom, 24)
                 .frame(maxWidth: 460, alignment: .leading)
                 .frame(maxWidth: .infinity)

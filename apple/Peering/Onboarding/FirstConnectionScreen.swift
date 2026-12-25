@@ -41,10 +41,13 @@ struct FirstConnectionScreen: View {
 
     var body: some View {
         ZStack {
-            ColorPalette.backdrop.ignoresSafeArea()
-            TopGlow()
+            // In the sheet it is a form like the server's, on the same page; on first launch it is a welcome.
+            if !model.isAddingMac {
+                ColorPalette.backdrop.ignoresSafeArea()
+                TopGlow()
+            }
 
-            PairingLayout(currentStep: currentStep) {
+            PairingLayout(currentStep: currentStep, spacing: model.isAddingMac ? 22 : 28, topPadding: model.isAddingMac ? 4 : 48) {
                 header.appearing(arrived, index: 0, reduceMotion: reduceMotion)
             } steps: {
                 steps
@@ -52,6 +55,7 @@ struct FirstConnectionScreen: View {
                 footer
             }
         }
+        .modifier(SheetPage(isOn: model.isAddingMac))
         .preferredColorScheme(.dark)
         .animation(Motion.settle, value: model.phase)
         .animation(Motion.settle, value: submitted == nil)
@@ -76,8 +80,11 @@ struct FirstConnectionScreen: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // A sheet names itself in its bar.
-            if !model.isAddingMac {
+            if model.isAddingMac {
+                Text("Add a Mac")
+                    .font(DisplayFont.display(.largeTitle))
+                    .foregroundStyle(ColorPalette.ink)
+            } else {
                 Text(isConnected ? "Paired with “\(hostName)”" : "Connect your first Mac")
                     .font(DisplayFont.display(32))
                     .tracking(-1)
@@ -109,18 +116,20 @@ struct FirstConnectionScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             GuideStepRow(number: 1, state: shownTicked >= 1 ? .done : .current, title: String(localized: "Install Peering on your Mac")) {
                 if shownTicked < 1 {
-                    Text("This is the app that shares the screen. The iPhone only shows it and sends your input back.").stepDetail()
-                    installLink
+                    stepBox {
+                        Text("This is the app that shares the screen. The iPhone only shows it and sends your input back.").stepDetail()
+                        installLink
+                    }
                 }
             }
             .appearing(arrived, index: 1, reduceMotion: reduceMotion)
             .id(1)
             GuideStepRow(number: 2, state: shownTicked >= 2 ? .done : .current, title: String(localized: "Open it, on the same Wi-Fi")) {
-                if shownTicked < 2 { Text("Keep the Mac awake and on the network this iPhone is on.").stepDetail() }
+                if shownTicked < 2 { stepBox { Text("Keep the Mac awake and on the network this iPhone is on.").stepDetail() } }
             }
             .appearing(arrived, index: 2, reduceMotion: reduceMotion)
             .id(2)
-            GuideStepRow(number: 3, state: chooseState, title: String(localized: "Choose your Mac")) { chooseContent }
+            GuideStepRow(number: 3, state: chooseState, title: String(localized: "Choose your Mac")) { stepBox { chooseContent } }
                 .appearing(arrived, index: 3, reduceMotion: reduceMotion)
             .id(3)
             GuideStepRow(number: 4, state: codeState, title: String(localized: "Enter the code")) { codeContent }
