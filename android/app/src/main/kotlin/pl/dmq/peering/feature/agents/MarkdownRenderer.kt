@@ -27,6 +27,9 @@ object MarkdownRenderer {
         }
     }
 
+    /** Emphasis, code and links only, for text that is still arriving: a half-typed block would jump about. */
+    fun renderInline(source: String): AnnotatedString = buildAnnotatedString { appendInline(source) }
+
     private sealed interface Block {
         data class Paragraph(val text: String) : Block
 
