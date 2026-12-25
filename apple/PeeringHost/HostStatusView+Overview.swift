@@ -49,7 +49,7 @@ extension HostStatusView {
             Button(model.status.isListening ? "Stop" : "Start") {
                 model.status.isListening ? model.stop() : model.start()
             }
-            .buttonStyle(HostButtonStyle(isPrimary: !model.status.isListening))
+            .buttonStyle(HostButtonStyle(isPrimary: !model.status.isListening, isLarge: true))
         }
         .padding(.horizontal, 4)
         .animation(HostMotion.state, value: model.status.isListening)

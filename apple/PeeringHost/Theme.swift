@@ -88,14 +88,17 @@ extension View {
 /// Every button in the window: filled, so it reads as one; blue for the thing to do next.
 struct HostButtonStyle: ButtonStyle {
     var isPrimary = false
+    /// For the one switch a screen is about.
+    var isLarge = false
 
     func makeBody(configuration: Configuration) -> some View {
-        HostButtonBody(isPrimary: isPrimary, configuration: configuration)
+        HostButtonBody(isPrimary: isPrimary, isLarge: isLarge, configuration: configuration)
     }
 
     /// A view, because hover needs somewhere to live and a `ButtonStyle` has nowhere.
     private struct HostButtonBody: View {
         let isPrimary: Bool
+        let isLarge: Bool
         let configuration: Configuration
 
         @State private var isHovering = false
@@ -103,10 +106,10 @@ struct HostButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: isLarge ? 15 : 13, weight: .semibold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 30)
+                .padding(.horizontal, isLarge ? 26 : 14)
+                .frame(minHeight: isLarge ? 40 : 30)
                 .background(isPrimary ? HostPalette.accent : HostPalette.raised, in: Capsule())
                 .brightness(isHovering && isEnabled ? 0.08 : 0)
                 .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)

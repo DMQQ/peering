@@ -42,7 +42,7 @@ extension HostMenuBarContent {
         return Button(isOn ? "Stop" : "Start") {
             isOn ? model.stop() : model.start()
         }
-        .buttonStyle(HostButtonStyle(isPrimary: !isOn))
+        .buttonStyle(HostButtonStyle(isPrimary: !isOn, isLarge: true))
         .help(isOn ? "Stop hosting" : "Start hosting")
         .accessibilityLabel(isOn ? "Stop hosting" : "Start hosting")
     }
