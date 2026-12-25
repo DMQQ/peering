@@ -21,6 +21,8 @@ struct SessionNoticeCard: View {
     let disconnect: () -> Void
     /// The paths a reconnect is moving between; nil when it stays on the one it had.
     var route: (from: String, to: String)?
+    /// The foot of the screen under an open sheet, which the card stays clear of.
+    var coveredHeight: CGFloat = 0
 
     private var height: CGFloat { route == nil ? 172 : 210 }
 
@@ -77,6 +79,8 @@ struct SessionNoticeCard: View {
             .frame(height: height)
             .glassSurface(in: RoundedRectangle(cornerRadius: 32, style: .continuous))
             .padding(.horizontal, 12)
+            .padding(.bottom, coveredHeight)
+            .animation(Motion.settle, value: coveredHeight)
         }
         .contentShape(Rectangle())
     }

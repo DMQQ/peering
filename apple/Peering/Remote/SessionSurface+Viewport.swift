@@ -16,6 +16,9 @@ extension SessionSurface {
         return top.flatMap { $0 > 0 ? $0 : nil }
     }
 
+    /// How much of the screen's foot is taken, for a message over the picture to centre in what is left.
+    var coveredHeight: CGFloat { coverTop.map { max(0, canvasSize.height - $0) } ?? 0 }
+
     /// Where an open sheet starts. A sheet closing into the trackpad or the keyboard still covers the picture until what replaces it reports itself: a gap of a frame or two would send the picture down and back up.
     /// Never sideways: there a sheet floats over the picture, which stays where it is.
     var coveringPanelTop: CGFloat? {

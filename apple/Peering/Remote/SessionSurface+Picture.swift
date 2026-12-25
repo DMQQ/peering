@@ -64,7 +64,8 @@ extension SessionSurface {
                 title: String(localized: "Stream paused"),
                 detail: model.videoStatus,
                 retry: { model.activeSession?.retryNow() },
-                disconnect: endShownSession
+                disconnect: endShownSession,
+                coveredHeight: coveredHeight
             )
         }
     }
@@ -114,6 +115,9 @@ extension SessionSurface {
                     }
                 }
                 .padding(32)
+                // Or an open sheet lies over the Unlock button.
+                .padding(.bottom, coveredHeight)
+                .animation(Motion.settle, value: coveredHeight)
             }
         }
     }

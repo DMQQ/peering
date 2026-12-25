@@ -125,6 +125,7 @@ struct SessionSurface: View {
                 } else if model.phase == .ready, model.frameArrived == 0 {
                     // Ready is the handshake, not the picture: the first keyframe follows, and a bare black screen in between reads as broken.
                     PicturePlaceholder(hostName: model.shownHostName)
+                        .padding(.bottom, coveredHeight)
                         .allowsHitTesting(false)
                         .transition(.opacity)
                 }
