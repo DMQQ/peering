@@ -33,6 +33,8 @@ internal class TrayActions(
     val usage: () -> Unit,
     val continueChat: () -> Unit,
     val newChat: () -> Unit,
+    /** Null unless the last turn can be watched on the computer. */
+    val watchOnMac: (() -> Unit)? = null,
 )
 
 /**
@@ -75,7 +77,7 @@ internal fun ChatTray(
                 if (hint != ComposerHint.None) {
                     ComposerHintPanel(hint, onSlash = composer::pickSlash, onMention = composer::pickMention)
                 } else {
-                    ChipRow(if (input.text.isEmpty()) followUps else emptyList(), ui.chip, actions.followUp, actions.usage)
+                    ChipRow(if (input.text.isEmpty()) followUps else emptyList(), ui.chip, actions.followUp, actions.usage, actions.watchOnMac)
                 }
                 ComposerRow(composer, input, dictation, focus)
             }

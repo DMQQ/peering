@@ -89,4 +89,13 @@ class SessionModesTest {
         modes.ready(asksEveryTime = false, firstTime = true)
         assertEquals(SessionRoute.DOCK, route)
     }
+
+    @Test
+    fun aVisitChangesTheScreenButNotTheRememberedMode() {
+        modes.choose(SessionMode.REMOTE)
+        modes.visit(SessionMode.SCREEN)
+        assertEquals(SessionRoute.REMOTE, route)
+        assertTrue(picture.pictureOn)
+        assertEquals("remote", store.values["session_mode.mac"])
+    }
 }

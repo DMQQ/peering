@@ -61,6 +61,8 @@ class HubActivity : FragmentActivity(), PermissionHost {
             return
         }
         app.hubOpen = true
+        // Opening the hub ends the visit, so the pill never offers a chat the person has left.
+        session.watching = null
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),

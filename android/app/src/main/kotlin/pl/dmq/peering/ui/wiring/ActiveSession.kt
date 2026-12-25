@@ -1,5 +1,6 @@
 package pl.dmq.peering.ui.wiring
 
+import pl.dmq.peering.feature.sessionmode.SessionMode
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
@@ -12,6 +13,9 @@ import pl.dmq.peering.session.controller.SessionController
 import pl.dmq.peering.session.tabs.GatedVideoSink
 
 /** A session the phone has started, with the datagram socket it owns when it routes through the relay. */
+/** A visit to the screen from a chat, and the mode to put back after it. */
+internal data class ChatVisit(val chatId: String, val previousMode: SessionMode)
+
 internal class ActiveSession(
     val target: ConnectTarget,
     val controller: SessionController,
@@ -28,6 +32,12 @@ internal class ActiveSession(
 
     /** What the hub is asked to come up on, until it has. */
     var hubRequest by mutableStateOf<HubRequest?>(null)
+
+    /** The chat that asked to watch the screen, until the session screen has left for it. */
+    var watchRequest by mutableStateOf<String?>(null)
+
+    /** The chat being watched from, while the way back to it is offered. */
+    var watching by mutableStateOf<ChatVisit?>(null)
 
     /** Only the session on screen streams picture and sound; the others stay connected. */
     fun setShown(shown: Boolean) {

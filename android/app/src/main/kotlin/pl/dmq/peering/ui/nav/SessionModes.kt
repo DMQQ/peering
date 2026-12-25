@@ -49,6 +49,9 @@ internal class SessionModes(
         enter(next)
     }
 
+    /** A look at another mode that is not remembered as this computer's. */
+    fun visit(next: SessionMode) = enter(next)
+
     fun ask() = navigation.show(SessionRoute.PICKER)
 
     fun back() {

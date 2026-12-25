@@ -122,6 +122,7 @@ internal fun SessionScreens(
         route = SessionRoute.PAYWALL
     }
     BackHandler(enabled = route != SessionRoute.REMOTE, onBack = modes::back)
+    WatchFromChat(active, modes)
     SessionBridge(active, route, openHub = { remote.onHubEntry(HubEntry.HUB) }, setRoute = { route = it })
     val distances = rememberMotionDistances()
     AnimatedContent(
@@ -132,7 +133,10 @@ internal fun SessionScreens(
         label = "sessionRoute",
     ) { shown ->
         when (shown) {
-            SessionRoute.REMOTE -> RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
+            SessionRoute.REMOTE -> Box(Modifier.fillMaxSize()) {
+                RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
+                BackToChat(active, modes, openHub)
+            }
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
             SessionRoute.PICKER -> ModePicker(modes.available, modes.mode, (session.phase as? SessionPhase.Ready)?.hostName, modes::choose)
             SessionRoute.DOCK -> RemoteDock(remote, favourites, onShowScreen = { modes.choose(SessionMode.SCREEN) }, onChangeMode = modes::ask)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followup_watch">Смотреть на Mac</string>
+    <string name="followup_back_to_chat">Назад в чат</string>
+</resources>

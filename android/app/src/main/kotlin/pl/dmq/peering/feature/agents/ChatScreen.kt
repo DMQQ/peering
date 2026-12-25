@@ -1,5 +1,7 @@
 package pl.dmq.peering.feature.agents
 
+import pl.dmq.peering.wire.AgentSessionState
+import pl.dmq.peering.session.agent.ChatWatch
 import android.app.Activity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -83,6 +85,9 @@ fun ChatScreen(
     }
     val showSwitcher = { if (ui.openChats > 1) overlay = ChatOverlay.SWITCHER }
     val followUps = remember(transcriptUi.rows, transcriptUi.working) { AgentFollowUps.suggestions(transcriptUi.rows, transcriptUi.working) }
+    val watchOnMac = LocalWatchOnMac.current
+    val watchable = ChatWatch.isOffered(idle = chats.selected?.state == AgentSessionState.IDLE, rows = transcriptUi.rows)
+    val watch = ui.sessionID?.takeIf { watchable }?.let { id -> watchOnMac?.let { { it(id) } } }
     val menu = ChatMenuActions(
         setModel = composer::setModel,
         typeModel = { overlay = ChatOverlay.MODEL },
@@ -95,6 +100,7 @@ fun ChatScreen(
         end = { overlay = ChatOverlay.END },
     )
     val tray = TrayActions(
+        watchOnMac = watch,
         followUp = { choice ->
             when (choice) {
                 FollowUp.REVIEW_CHANGES -> overlay = ChatOverlay.CHANGES
