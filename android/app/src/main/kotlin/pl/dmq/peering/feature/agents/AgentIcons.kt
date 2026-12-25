@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.SubdirectoryArrowRight
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.FormatQuote
@@ -55,6 +56,7 @@ internal object AgentIcons {
     val usage: ImageVector get() = Icons.Outlined.Speed
     val plus: ImageVector get() = Icons.Outlined.Add
     val mention: ImageVector get() = Icons.Outlined.AlternateEmail
+    val pullRequest: ImageVector get() = Icons.AutoMirrored.Outlined.CallMerge
     val quote: ImageVector get() = Icons.Outlined.FormatQuote
     val reasoning: ImageVector get() = Icons.Outlined.Psychology
     val resume: ImageVector get() = Icons.Outlined.PlayArrow

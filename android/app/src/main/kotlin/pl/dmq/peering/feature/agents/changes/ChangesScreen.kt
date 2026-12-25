@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.AgentIcons
 import pl.dmq.peering.feature.agents.AgentsPort
+import pl.dmq.peering.feature.agents.github.GitHubSheet
 import pl.dmq.peering.session.agent.changes.ReviewPromptWords
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.InkButton
@@ -62,6 +63,7 @@ fun ChangesScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     initialPath: String? = null,
+    onShowGitHub: (() -> Unit)? = null,
 ) {
     val ui by changes.ui.collectAsState()
     var openPath by remember { mutableStateOf(initialPath) }
@@ -82,6 +84,7 @@ fun ChangesScreen(
                 BottomBar(
                     commentCount = ui.comments.size,
                     onRefresh = changes::refresh,
+                    onShowGitHub = onShowGitHub?.takeIf { ui.canCommit },
                     onSend = {
                         if (changes.sendReview(words)) onClose()
                     },
@@ -215,7 +218,7 @@ internal fun kindMarker(kind: AgentChangeKind): String = when (kind) {
 }
 
 @Composable
-private fun BottomBar(commentCount: Int, onRefresh: () -> Unit, onSend: () -> Unit) {
+private fun BottomBar(commentCount: Int, onRefresh: () -> Unit, onSend: () -> Unit, onShowGitHub: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
         if (commentCount > 0) {
             InkButton(onClick = onSend, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -227,8 +230,15 @@ private fun BottomBar(commentCount: Int, onRefresh: () -> Unit, onSend: () -> Un
                 )
             }
         }
-        IconButton(onClick = onRefresh, modifier = Modifier.align(Alignment.End)) {
-            Icon(AppIcons.refresh, contentDescription = stringResource(R.string.changes_refresh), tint = PeeringColors.ink)
+        Row(Modifier.align(Alignment.End)) {
+            IconButton(onClick = onRefresh) {
+                Icon(AppIcons.refresh, contentDescription = stringResource(R.string.changes_refresh), tint = PeeringColors.ink)
+            }
+            if (onShowGitHub != null) {
+                IconButton(onClick = onShowGitHub) {
+                    Icon(AgentIcons.pullRequest, contentDescription = "GitHub", tint = PeeringColors.ink)
+                }
+            }
         }
     }
 }
@@ -239,5 +249,7 @@ fun ChangesOverlay(port: AgentsPort, sessionID: String, onClose: () -> Unit, ini
     val scope = rememberCoroutineScope()
     val changes = remember(sessionID) { ChangesPresenter(port, sessionID, scope) }
     val commit = remember(sessionID) { CommitPresenter(port, sessionID, scope) }
-    ChangesScreen(changes, commit, onClose = onClose, initialPath = initialPath)
+    var showingGitHub by remember(sessionID) { mutableStateOf(false) }
+    ChangesScreen(changes, commit, onClose = onClose, initialPath = initialPath, onShowGitHub = { showingGitHub = true })
+    if (showingGitHub) GitHubSheet(port, sessionID, onDismiss = { showingGitHub = false })
 }
