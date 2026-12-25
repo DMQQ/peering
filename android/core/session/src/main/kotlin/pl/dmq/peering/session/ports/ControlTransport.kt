@@ -34,6 +34,9 @@ interface ControlTransport {
     /** Puts a packet the peer must acknowledge on the wire, which its code never sees. Only a QUIC connection can. */
     fun keepAlive() {}
 
+    /** Moving between the relay and a straight path; null for a connection that cannot. */
+    val directPaths: DirectPaths? get() = null
+
     /** The 65-byte P-256 point from the certificate the peer presented, or null before the TLS handshake finished. */
     fun peerPublicKey(): ByteArray?
 }
