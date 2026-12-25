@@ -115,9 +115,10 @@ internal fun LockRailButton(ui: StatusUi, actions: StatusActions) {
     LockMenu(ui, actions) { open ->
         RailButton(
             if (ui.darkened) SessionIcons.lockedShield else AppIcons.encrypted,
-            stringResource(R.string.remote_lock_description),
+            stringResource(R.string.remote_chip_lock),
             open,
             selected = ui.darkened,
+            description = stringResource(R.string.remote_lock_description),
         )
     }
 }

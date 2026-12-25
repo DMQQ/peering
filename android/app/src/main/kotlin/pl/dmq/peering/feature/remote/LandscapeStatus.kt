@@ -89,8 +89,25 @@ private fun Capsule(ui: StatusUi, actions: StatusActions, onOpen: () -> Unit, mo
     ) {
         Box(Modifier.tappable(onOpen)) { ComputerAvatar(ui.wallpaper, ui.overlay, AVATAR, shape = peeringShapes.medium) }
         LockRailButton(ui, actions)
-        if (ui.canReturnToMosaic) RailButton(AppIcons.grid, stringResource(R.string.session_back_to_mosaic), actions.onBackToMosaic)
-        if (ui.mosaicWindows != null) RailButton(AppIcons.close, stringResource(R.string.session_close_mosaic), actions.onCloseMosaic)
-        if (ui.terminalOffered) RailButton(SessionIcons.terminal, stringResource(R.string.remote_terminal_description), actions.onOpenTerminal)
+        if (ui.canReturnToMosaic) RailButton(
+            AppIcons.grid,
+            stringResource(R.string.session_mosaic),
+            actions.onBackToMosaic,
+            description = stringResource(R.string.session_back_to_mosaic),
+        )
+        if (ui.mosaicWindows != null) RailButton(
+            AppIcons.close,
+            stringResource(R.string.session_close),
+            actions.onCloseMosaic,
+            description = stringResource(R.string.session_close_mosaic),
+        )
+        if (ui.terminalOffered) {
+            RailButton(
+                SessionIcons.terminal,
+                stringResource(R.string.remote_chip_terminal),
+                actions.onOpenTerminal,
+                description = stringResource(R.string.remote_terminal_description),
+            )
+        }
     }
 }

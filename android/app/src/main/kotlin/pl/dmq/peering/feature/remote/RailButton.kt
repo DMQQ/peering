@@ -63,6 +63,7 @@ fun RailButton(
     selected: Boolean = false,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
+    description: String = label,
 ) {
     Column(
         modifier = modifier
@@ -72,7 +73,7 @@ fun RailButton(
             .background(if (selected) PeeringColors.accent else Color.Transparent)
             .alpha(if (enabled) 1f else 0.45f)
             .then(if (onLongClick == null) Modifier.heardTap(enabled, onClick) else Modifier.combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick))
-            .semantics { this.selected = selected; contentDescription = label },
+            .semantics { this.selected = selected; contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
