@@ -78,7 +78,7 @@ private fun DetailLine(ui: StatusUi) {
         }
         ui.overlay.path?.let {
             Text(
-                stringResource(it.labelRes()).uppercase(),
+                pathTitle(it, ui.overlay.movedPath).uppercase(),
                 style = PeeringText.caption2.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),
                 color = PeeringColors.muted,
                 modifier = Modifier.clip(PillShape).background(PeeringColors.surface).padding(horizontal = 7.dp, vertical = 3.dp),

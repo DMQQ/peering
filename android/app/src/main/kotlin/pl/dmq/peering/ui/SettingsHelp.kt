@@ -72,7 +72,7 @@ internal fun diagnostics(wiring: FeatureWiring, state: SettingsUiState, build: S
             allowsRelay = state.prefs.allowsRelay,
             deviceId = state.deviceId,
             state = session?.phase?.javaClass?.simpleName ?: "Idle",
-            picturePath = session?.directPath?.toString(),
+            picturePath = session?.movedPath?.name ?: session?.directPath?.javaClass?.simpleName,
             lastFailure = wiring.holder.failure.value?.failure?.javaClass?.simpleName,
             pairedCount = state.trustedHosts.size,
             terminals = controller?.terminals?.state?.value?.tabs?.size ?: 0,

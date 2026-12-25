@@ -5,6 +5,7 @@ import pl.dmq.peering.session.controller.HostField
 import pl.dmq.peering.session.controller.HostPointer
 import pl.dmq.peering.session.controller.HostTextFocus
 import pl.dmq.peering.session.history.SessionRecord
+import pl.dmq.peering.session.path.PathKind
 import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.session.video.PictureIdentity
 import pl.dmq.peering.wire.CaptureCatalog
@@ -52,6 +53,7 @@ data class RemoteUiState(
     val hostPointer: HostPointer? = null,
     /** How the attempt at a direct path stands, or null when this session makes none. */
     val directPath: DirectPathState? = null,
+    val movedPath: PathKind? = null,
     /** The stream the computer last configured, or null before it did. */
     val videoStream: VideoStreamConfig? = null,
     /** What the picture on screen is, so a resize of the same source keeps the zoom and another source resets it. */

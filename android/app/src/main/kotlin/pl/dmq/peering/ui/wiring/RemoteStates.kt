@@ -52,6 +52,7 @@ internal fun remoteUiState(
         hostTextFocus = session.hostTextFocus,
         hostField = session.hostField,
         directPath = session.directPath,
+        movedPath = session.movedPath,
         videoStream = session.videoStream,
         hostSettings = session.hostSettings.takeIf { session.takesHostSettings() },
         changesHostSettings = session.takesHostSettings(),

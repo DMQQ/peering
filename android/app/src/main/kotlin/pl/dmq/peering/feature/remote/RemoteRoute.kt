@@ -202,6 +202,7 @@ private fun sessionOverlay(state: RemoteUiState, hostName: String?): SessionOver
         picture = state.pictureState,
         reconnecting = state.reconnecting,
         relayMinutesLeft = state.relayMinutesLeft,
+        movedPath = state.movedPath,
     )
 
 @Composable

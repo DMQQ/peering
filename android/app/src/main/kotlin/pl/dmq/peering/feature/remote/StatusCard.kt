@@ -82,7 +82,7 @@ private fun Readings(ui: StatusUi) {
     val kilobits = ui.rate.kilobitsPerSecond.coerceAtLeast(0.0)
     val unit = if (kilobits >= KILOBITS_PER_MEGABIT) "Mbps" else "kbps"
     val bitrate = if (kilobits >= KILOBITS_PER_MEGABIT) String.format(Locale.getDefault(), "%.1f", kilobits / KILOBITS_PER_MEGABIT) else "${kilobits.roundToInt()}"
-    val path = ui.overlay.path?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.session_none)
+    val path = ui.overlay.path?.let { pathTitle(it, ui.overlay.movedPath) } ?: stringResource(R.string.session_none)
     val frames = ui.rate.framesPerSecond.coerceAtLeast(0.0).roundToInt()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Reading(path, AppIcons.network, stringResource(R.string.session_connection), Modifier.weight(1f))
