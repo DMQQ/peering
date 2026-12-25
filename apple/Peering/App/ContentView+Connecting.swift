@@ -41,6 +41,31 @@ extension ContentView {
         withAnimation(Self.connectingFade) { holdsLaunch = false }
     }
 
+    var connectingOverlay: some View {
+        ConnectingView(
+            hostName: model.shownHostName,
+            failure: HostWireText.localized(connectingFailure),
+            isSlow: connectingIsSlow,
+            isConnected: connectingDidSucceed,
+            onDismiss: dismissConnecting,
+            onCancel: cancelConnecting,
+            stage: connectingStep,
+            lastPicture: connectingPicture
+        )
+        .modifier(MacGrowFromCard(origin: connectingOrigin, macOrigin: connectingMacOrigin, isReturning: connectingIsReturning) {
+            if let hostID = connectingHostID {
+                MacCard(
+                    hostID: hostID, name: model.macName(hostID: hostID),
+                    detail: String(localized: "Connecting…"), status: .online,
+                    footerHeight: MacCard.shortcutsHeight, showsMac: false)
+            }
+        })
+        .opacity(connectingIsFading ? 0 : 1)
+        // Stops taking taps as soon as it starts leaving: opacity is a paint, not a permission. While up it keeps hit testing so a tap during a handshake cannot start a second connection.
+        .allowsHitTesting(!connectingIsFading && !connectingIsReturning)
+        .transition(connectingOrigin == nil ? .opacity : .identity)
+    }
+
     /// The step a connecting screen is on. Ready is still waiting for the first picture.
     var connectingStep: Int {
         switch model.phase {
@@ -55,8 +80,14 @@ extension ContentView {
         guard !coversPairing, !model.isAddingMac else { return connectingLog.notice("connecting screen skipped: pairing guide covers it") }
         // A resume gets no card: a picture is already on screen.
         guard !model.isBeingPutBack else { return connectingLog.notice("connecting screen skipped: session is being put back") }
-        if !showsConnecting { connectingOrigin = model.connectingCover.origin }
+        if !showsConnecting {
+            connectingOrigin = model.connectingCover.origin
+            connectingMacOrigin = model.connectingCover.macOrigin
+        }
+        connectingHostID = model.currentHostID
+        connectingIsReturning = false
         model.connectingCover.origin = nil
+        model.connectingCover.macOrigin = nil
         connectingLog.notice("connecting screen shown, phase \(String(describing: model.phase), privacy: .public)")
         // Already up means a dial passing between two states: keep the picture rather than blink to black.
         connectingPicture = model.currentHostID.flatMap(WallpaperStore.cached(hostID:)) ?? (showsConnecting ? connectingPicture : nil)
@@ -78,7 +109,8 @@ extension ContentView {
             withAnimation(Motion.settle) { connectingIsSlow = true }
         }
 
-        withAnimation(.easeOut(duration: 0.12)) { showsConnecting = true }
+        // Opening out of a card starts as the card, so there is nothing to fade in.
+        withAnimation(connectingOrigin == nil || reduceMotion ? .easeOut(duration: 0.12) : nil) { showsConnecting = true }
     }
 
     func dismissConnecting() {
@@ -147,9 +179,11 @@ extension ContentView {
                 guard connectingFailure == nil else { return }
             }
 
-            withAnimation(Self.connectingFade) { connectingIsFading = true }
+            // Given up on: back into the card it came out of, where a success fades into the session.
+            let goesBack = allowFailure && connectingOrigin != nil && !reduceMotion
+            if goesBack { connectingIsReturning = true } else { withAnimation(Self.connectingFade) { connectingIsFading = true } }
             do {
-                try await Task.sleep(for: .seconds(Self.connectingFadeDuration))
+                try await Task.sleep(for: .seconds(goesBack ? 0.45 : Self.connectingFadeDuration))
             } catch {
                 return
             }
@@ -163,6 +197,7 @@ extension ContentView {
             connectingIsSlow = false
             connectingDidSucceed = false
             connectingIsFading = false
+            connectingIsReturning = false
             connectingDismissTask = nil
         }
     }

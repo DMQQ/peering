@@ -11,6 +11,8 @@ struct MacThumbnail: View {
     var displayWidth: CGFloat = 46
     /// Off where the surface around it already says whether the Mac is up.
     var showsDot = true
+    /// Told where the little screen is, for the Mac to travel from there.
+    var onScreenFrame: ((CGRect) -> Void)?
     @State private var wallpaper: CGImage?
 
     var body: some View { AnyView(content) }
@@ -29,6 +31,7 @@ struct MacThumbnail: View {
                 .saturation(status == .offline ? 0 : 1)
                 .opacity(status == .offline ? 0.45 : 1)
                 .frame(width: width, height: height)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onScreenFrame?($0) }
                 .clipShape(RoundedRectangle(cornerRadius: corner - bezel, style: .continuous))
                 .overlay(alignment: .top) { notch(width: width, height: height) }
                 .padding(bezel)

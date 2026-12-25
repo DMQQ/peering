@@ -15,6 +15,7 @@ extension HomeTab {
             Button {
                 // The open Mac is gone back to without a connecting screen, so there is nothing to grow.
                 model.connectingCover.origin = isActive ? nil : cardFrames[hostID]
+                model.connectingCover.macOrigin = isActive ? nil : macFrames[hostID]
                 model.openMac(hostID: hostID)
             } label: {
                 MacCard(
@@ -22,7 +23,8 @@ extension HomeTab {
                     name: model.macName(hostID: hostID),
                     detail: pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive),
                     status: isActive ? .connected : (reach.isReachable ? .online : .offline),
-                    footerHeight: MacCard.shortcutsHeight
+                    footerHeight: MacCard.shortcutsHeight,
+                    onMacFrame: { macFrames[hostID] = $0 }
                 )
                 // No chevron: tapping connects, an action rather than a place.
                 .overlay(alignment: .bottomTrailing) {

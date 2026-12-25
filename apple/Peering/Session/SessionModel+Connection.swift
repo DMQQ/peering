@@ -114,6 +114,7 @@ extension SessionModel {
     func openFromNotification(hostID: String, sourceID: String?) {
         guard pairedHostIDs.contains(hostID) else { return }
         connectingCover.origin = nil
+        connectingCover.macOrigin = nil
         if let open = sessions.first(where: { $0.hostID == hostID && $0.isLive }) {
             activateSession(open.id)
             isSessionOnScreen = true

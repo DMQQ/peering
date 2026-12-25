@@ -16,9 +16,11 @@ struct ConnectingView: View {
     var stage = 0
     var lastPicture: WallpaperStore.Prepared?
 
+    @Environment(\.stageArrival) private var arrival
+
     var body: some View {
         ZStack {
-            ColorPalette.backdrop.ignoresSafeArea()
+            ColorPalette.backdrop.ignoresSafeArea().opacity(arrival.isInCard ? 0 : 1)
             ConnectingSequence(reached: isConnected ? 3 : stage, hostName: hostName, wallpaper: lastPicture, notice: notice, disconnect: onCancel, finished: {}, logName: "connect")
         }
     }

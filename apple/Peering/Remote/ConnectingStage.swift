@@ -11,6 +11,7 @@ struct ConnectingStage<Mark: View>: View {
     @ViewBuilder var mark: () -> Mark
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.stageArrival) private var arrival
 
     /// The room the loaders keep above and below the Mac for their text. Both loaders use these, so the frame stays put when one replaces the other.
     static var textTop: CGFloat { 200 }
@@ -31,6 +32,7 @@ struct ConnectingStage<Mark: View>: View {
                     .overlay(Color.black.opacity(0.45))
                     .clipped()
                     .ignoresSafeArea()
+                    .opacity(arrival.isInCard ? 0 : 1)
                 GeometryReader { proxy in
                     // The display inside the site's MacBook frame, sized to the screen's width with room for the bezel and base.
                     // Always centred: the room the text needs above and below only limits how big the Mac may be, so it never moves between loaders.
@@ -40,15 +42,19 @@ struct ConnectingStage<Mark: View>: View {
                     let height = isShort
                         ? min(proxy.size.width * 0.44 / MacStageMetrics.aspect, proxy.size.height * 0.72 / 1.12)
                         : min(proxy.size.width * 0.84 / MacStageMetrics.aspect, halfRoom * 2 / 1.12)
+                    let center = CGPoint(x: proxy.size.width * (isShort ? 0.25 : 0.5), y: proxy.size.height / 2)
+                    let travel = Self.travel(from: arrival, displayHeight: height, center: center, in: proxy.frame(in: .global))
                     MacDrawing(displayHeight: height) {
                         Image(decorative: wallpaper.sharp, scale: 1)
                             .resizable()
                             .scaledToFill()
-                            .overlay(Color.black.opacity(screenDim))
+                            .overlay(Color.black.opacity(arrival.isInCard ? 0 : screenDim))
                             .overlay(Color.white.opacity(flash))
-                            .overlay { mark() }
+                            .overlay { mark().opacity(arrival.isInCard ? 0 : 1) }
                     }
-                    .position(x: proxy.size.width * (isShort ? 0.25 : 0.5), y: proxy.size.height / 2)
+                    .scaleEffect(travel.scale, anchor: travel.anchor)
+                    .offset(travel.offset)
+                    .position(center)
                 }
             }
             .transition(.opacity)
@@ -57,6 +63,21 @@ struct ConnectingStage<Mark: View>: View {
                 mark().position(x: proxy.size.width * (verticalSizeClass == .compact ? 0.25 : 0.5), y: proxy.size.height / 2)
             }
         }
+    }
+}
+
+extension ConnectingStage {
+    /// What puts the large Mac's screen exactly on the card's, so that one Mac travels and two never cross-fade.
+    fileprivate static func travel(from arrival: StageArrival, displayHeight: CGFloat, center: CGPoint, in frame: CGRect) -> (scale: CGFloat, anchor: UnitPoint, offset: CGSize) {
+        let width = displayHeight * MacStageMetrics.aspect
+        let bezel = width * MacStageMetrics.bezel
+        let base = (width + bezel * 2) * MacStageMetrics.baseHeight
+        let total = displayHeight + bezel * 2 + base
+        let anchor = UnitPoint(x: 0.5, y: total > 0 ? (bezel + displayHeight / 2) / total : 0.5)
+        guard let source = arrival.source, !arrival.isLanded, width > 0 else { return (1, anchor, .zero) }
+        // The screen sits above the view's middle by half the base under it.
+        let screen = CGPoint(x: frame.minX + center.x, y: frame.minY + center.y - base / 2)
+        return (source.width / width, anchor, CGSize(width: source.midX - screen.x, height: source.midY - screen.y))
     }
 }
 

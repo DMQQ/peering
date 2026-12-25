@@ -17,6 +17,7 @@ struct ConnectingSequence: View {
     /// Names this screen in the log.
     var logName = "session"
 
+    @Environment(\.stageArrival) private var arrival
     @State private var isFinishing = false
     /// A brief light across the Mac's screen the moment the session is up.
     @State private var flash = 0.0
@@ -39,7 +40,7 @@ struct ConnectingSequence: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.black.ignoresSafeArea().opacity(arrival.isInCard ? 0 : 1)
             ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash,
                             bottomReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textBottom,
                             topReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textTop) {
@@ -58,6 +59,7 @@ struct ConnectingSequence: View {
                         .opacity(isFinishing ? 0 : 1)
                 }
             }
+            .opacity(arrival.isInCard ? 0 : 1)
         }
         .animation(.easeInOut(duration: 0.3), value: reached)
         .animation(.easeOut(duration: 0.3), value: isFinishing)

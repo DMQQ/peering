@@ -6,6 +6,8 @@ struct ConnectingCover: Equatable {
     var isShown = false
     /// The tapped Mac card, in global coordinates, for the screen to open out of.
     var origin: CGRect?
+    /// The little screen inside that card, which travels to the middle.
+    var macOrigin: CGRect?
     /// A session iOS closed while the app was away is being put back, told with the connecting screen, not the drop card.
     var isReturningFromBackground = false
 }

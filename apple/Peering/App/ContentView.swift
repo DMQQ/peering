@@ -42,6 +42,10 @@ struct ContentView: View {
     @State var connectingPicture: WallpaperStore.Prepared?
     /// The card this connecting screen grows out of, taken once so no later connect can reuse it.
     @State var connectingOrigin: CGRect?
+    @State var connectingMacOrigin: CGRect?
+    /// The card's own Mac, kept: cancelling forgets the current one before the screen is back in it.
+    @State var connectingHostID: String?
+    @State var connectingIsReturning = false
     @State var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     /// Past this the cover gives way to the tabs even if the Mac has not answered, so a dead Mac cannot hold the app on a loading screen.
@@ -127,30 +131,7 @@ struct ContentView: View {
                 launchCover
             }
 
-            if showsConnecting {
-                ConnectingView(
-                    hostName: model.shownHostName,
-                    failure: HostWireText.localized(connectingFailure),
-                    isSlow: connectingIsSlow,
-                    isConnected: connectingDidSucceed,
-                    onDismiss: dismissConnecting,
-                    onCancel: cancelConnecting,
-                    stage: connectingStep,
-                    lastPicture: connectingPicture
-                )
-                .modifier(GrowFromCard(origin: connectingOrigin) {
-                    if let hostID = model.currentHostID {
-                        MacCard(
-                            hostID: hostID, name: model.macName(hostID: hostID),
-                            detail: String(localized: "Connecting…"), status: .online,
-                            footerHeight: MacCard.shortcutsHeight)
-                    }
-                })
-                .opacity(connectingIsFading ? 0 : 1)
-                // Stops taking taps as soon as it starts leaving: opacity is a paint, not a permission. While up it keeps hit testing so a tap during a handshake cannot start a second connection.
-                .allowsHitTesting(!connectingIsFading)
-                .transition(.opacity)
-            }
+            if showsConnecting { connectingOverlay }
         }
         // Keyed to the connecting phases, not `model.isBusy`: isBusy is also true for `.ready`, which left the card up over a session that had succeeded.
         // The Mac being dialled can be named a moment after the phase changes; the picture follows it.

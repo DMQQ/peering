@@ -12,6 +12,7 @@ struct HomeTab: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @State var cardFrames: [String: CGRect] = [:]
+    @State var macFrames: [String: CGRect] = [:]
     @State var isSearchingAgain = false
     @State var markZoom: CGFloat = HomeTab.restingReveal
     @State var titleReveal: CGFloat = HomeTab.restingReveal

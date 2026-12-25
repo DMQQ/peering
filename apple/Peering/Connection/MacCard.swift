@@ -9,6 +9,9 @@ struct MacCard: View {
     var tag: String?
     /// Room kept at the foot of the card for buttons laid over it.
     var footerHeight: CGFloat = 0
+    /// False for the copy that stays behind while the connecting screen takes the Mac.
+    var showsMac = true
+    var onMacFrame: ((CGRect) -> Void)?
 
     static let shortcutsHeight: CGFloat = 56
 
@@ -18,7 +21,8 @@ struct MacCard: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            MacThumbnail(hostID: hostID, status: status, displayWidth: 216, showsDot: false)
+            MacThumbnail(hostID: hostID, status: status, displayWidth: 216, showsDot: false, onScreenFrame: onMacFrame)
+                .opacity(showsMac ? 1 : 0)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
