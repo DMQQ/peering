@@ -2,10 +2,6 @@ package pl.dmq.peering.feature.agents
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import pl.dmq.peering.session.agent.AgentChatSession
-import pl.dmq.peering.session.agent.AgentChatState
-import pl.dmq.peering.wire.AgentSessionInfo
-import pl.dmq.peering.wire.AgentSessionState
 
 class ChatTabOrderTest {
     @Test
@@ -47,17 +43,6 @@ class ChatTabOrderTest {
         order.remember(listOf("A", "B"))
 
         assertEquals(1, store.saves)
-    }
-
-    @Test
-    fun theTabStripFollowsTheRememberedOrder() {
-        fun session(id: String) = AgentChatSession(
-            AgentSessionInfo(id = id, agentID = "claude", title = id, directory = "/d", state = AgentSessionState.IDLE, lastIndex = 0, createdAt = 0.0),
-        )
-        val chats = AgentChatState(sessions = listOf(session("A"), session("B"), session("C")), selectedSessionID = "A")
-
-        assertEquals(listOf("C", "A", "B"), ChatTab.of(chats, listOf("C")).map { it.id })
-        assertEquals(listOf("A", "B", "C"), ChatTab.of(chats).map { it.id })
     }
 
     @Test

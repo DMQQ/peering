@@ -55,7 +55,13 @@ private sealed interface CommentTarget {
 
 /** One changed file's diff, with a comment on a line or on the whole file. */
 @Composable
-fun ChangeFileScreen(changes: ChangesPresenter, entry: ChangeEntryUi, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ChangeFileScreen(
+    changes: ChangesPresenter,
+    entry: ChangeEntryUi,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
     val ui by changes.ui.collectAsState()
     val lines = remember(entry.diff) { entry.diff?.let(ReviewDiff::lines).orEmpty() }
     val fileComments = ui.comments.filter { it.path == entry.path }
@@ -63,7 +69,7 @@ fun ChangeFileScreen(changes: ChangesPresenter, entry: ChangeEntryUi, onBack: ()
     BackHandler { if (target != null) target = null else onBack() }
 
     Column(modifier.fillMaxSize()) {
-        ChangeFileBar(entry.name, onBack, onComment = { target = CommentTarget.WholeFile })
+        ChangeFileBar(entry.name, onBack, onComment = { target = CommentTarget.WholeFile }, action = action)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp)) {
             item(key = "header") { Header(entry) }
             if (lines.isEmpty()) {
@@ -89,7 +95,7 @@ fun ChangeFileScreen(changes: ChangesPresenter, entry: ChangeEntryUi, onBack: ()
 }
 
 @Composable
-private fun ChangeFileBar(name: String, onBack: () -> Unit, onComment: () -> Unit) {
+private fun ChangeFileBar(name: String, onBack: () -> Unit, onComment: () -> Unit, action: (@Composable () -> Unit)?) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(AppIcons.back, contentDescription = stringResource(R.string.changes_back), tint = PeeringColors.ink)
@@ -102,6 +108,7 @@ private fun ChangeFileBar(name: String, onBack: () -> Unit, onComment: () -> Uni
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+        action?.invoke()
         IconButton(onClick = onComment) {
             Icon(AppIcons.edit, contentDescription = stringResource(R.string.changes_comment_file), tint = PeeringColors.ink)
         }
@@ -118,7 +125,7 @@ private fun Header(entry: ChangeEntryUi) {
     Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(entry.path, style = PeeringText.caption.copy(fontFamily = FontFamily.Monospace), color = PeeringColors.ink.copy(alpha = 0.8f))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(kindTitle(entry.kind), style = PeeringText.caption, color = PeeringColors.muted)
+            entry.kind?.let { Text(kindTitle(it), style = PeeringText.caption, color = PeeringColors.muted) }
             DiffCounts(entry.added, entry.removed, size = 12)
         }
     }

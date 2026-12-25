@@ -12,12 +12,14 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import pl.dmq.peering.feature.agents.AgentsPort
+import pl.dmq.peering.feature.agents.review.ReviewShelf
 import pl.dmq.peering.session.agent.changes.AgentChangesByChat
 import pl.dmq.peering.session.agent.changes.CommitDraft
 import pl.dmq.peering.session.agent.changes.CommitSelection
 import pl.dmq.peering.session.agent.changes.PushBlock
 import pl.dmq.peering.session.agent.changes.PushOffer
 import pl.dmq.peering.wire.AgentChangeKind
+import pl.dmq.peering.wire.AgentChangedFile
 import pl.dmq.peering.wire.AgentGitOperation
 import pl.dmq.peering.wire.AgentGitResult
 
@@ -27,6 +29,7 @@ data class CommitFileUi(
     val added: Int,
     val removed: Int,
     val chosen: Boolean,
+    val hidden: Boolean = false,
 )
 
 data class CommitUi(
@@ -38,6 +41,9 @@ data class CommitUi(
     val result: AgentGitResult? = null,
     val push: PushOffer = PushOffer.Blocked(PushBlock.UNREADABLE),
 ) {
+    val visibleFiles: List<CommitFileUi> get() = files.filter { !it.hidden }
+    val hiddenFiles: List<CommitFileUi> get() = files.filter { it.hidden }
+
     val canCommit: Boolean get() = busy == null && chosenCount > 0 && message.isNotBlank()
 }
 
@@ -46,12 +52,14 @@ class CommitPresenter(
     private val port: AgentsPort,
     private val sessionID: String,
     scope: CoroutineScope,
+    private val shelf: ReviewShelf = ReviewShelf(),
 ) {
     private val selection = MutableStateFlow(CommitSelection())
     private val typed = MutableStateFlow<String?>(null)
 
-    val ui: StateFlow<CommitUi> = combine(port.changes, selection, typed) { changes, chosen, text -> derive(changes, chosen, text) }
-        .stateIn(scope, SharingStarted.Eagerly, derive(port.changes.value, selection.value, typed.value))
+    val ui: StateFlow<CommitUi> =
+        combine(port.changes, selection, typed, shelf.filter, port.chats) { changes, chosen, text, _, _ -> derive(changes, chosen, text) }
+            .stateIn(scope, SharingStarted.Eagerly, derive(port.changes.value, selection.value, typed.value))
 
     init {
         port.changes
@@ -68,7 +76,7 @@ class CommitPresenter(
 
     fun toggle(path: String) {
         val file = port.changes.value[sessionID]?.report?.files?.firstOrNull { it.path == path } ?: return
-        selection.update { it.toggle(file) }
+        selection.update { it.toggle(file, isHidden(file)) }
     }
 
     fun editMessage(text: String) {
@@ -88,13 +96,21 @@ class CommitPresenter(
         port.pushChanges(sessionID)
     }
 
+    private fun isHidden(file: AgentChangedFile): Boolean {
+        val edited = agentEdits(port.chats.value, sessionID).any { it.path == file.path }
+        return !shelf.filter.value.shows(file.path, file.kind, edited)
+    }
+
     private fun derive(changes: AgentChangesByChat, chosen: CommitSelection, text: String?): CommitUi {
         val state = changes[sessionID]
         val report = state?.report
         val files = report?.files.orEmpty()
-        val picked = chosen.chosen(files)
+        val picked = chosen.chosen(files, ::isHidden)
         return CommitUi(
-            files = files.map { CommitFileUi(it.path, it.kind, it.added, it.removed, chosen.isChosen(it)) },
+            files = files.map {
+                val hidden = isHidden(it)
+                CommitFileUi(it.path, it.kind, it.added, it.removed, chosen.isChosen(it, hidden), hidden)
+            },
             chosenCount = picked.size,
             message = text ?: CommitDraft.message(picked),
             branch = report?.branch?.head,

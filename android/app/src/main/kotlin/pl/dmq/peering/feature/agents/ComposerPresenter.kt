@@ -14,6 +14,7 @@ import pl.dmq.peering.feature.agents.attach.AttachmentOutcome
 import pl.dmq.peering.feature.agents.attach.AttachmentSender
 import pl.dmq.peering.feature.agents.attach.AttachmentSource
 import pl.dmq.peering.session.agent.AgentChatState
+import pl.dmq.peering.session.agent.AgentCitation
 import pl.dmq.peering.session.agent.ComposerDraft
 import pl.dmq.peering.session.agent.AgentSlash
 import pl.dmq.peering.session.agent.ComposerDrafts
@@ -37,13 +38,44 @@ class ComposerPresenter(
     private val drafts = MutableStateFlow(store.load())
     private val attaching = MutableStateFlow(AttachState())
 
-    val ui: StateFlow<ComposerUi> = combine(chats, drafts, attaching) { chatState, saved, files -> derive(chatState, saved, files) }
-        .stateIn(scope, SharingStarted.Eagerly, derive(chats.value, drafts.value, attaching.value))
+    /** Passages waiting above the box, by chat. Not saved: a quote lasts as long as the screen. */
+    private val quotes = MutableStateFlow<Map<String, String>>(emptyMap())
+    private var seed: ChatSeed? = null
+
+    val ui: StateFlow<ComposerUi> = combine(chats, drafts, attaching, quotes, ::derive)
+        .stateIn(scope, SharingStarted.Eagerly, derive(chats.value, drafts.value, attaching.value, quotes.value))
 
     private val appCommandEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
     /** A slash command this app answers itself (usage, model, rename), named without the slash. The chat screen opens what it names. */
     val appCommands: SharedFlow<String> get() = appCommandEvents
+
+    init {
+        scope.launch { chats.collect(::seedNewChat) }
+    }
+
+    fun quote(passage: String) {
+        val sessionID = chats.value.selectedSessionID ?: return
+        quotes.update { it + (sessionID to AgentCitation.clipped(passage)) }
+    }
+
+    fun removeQuote() {
+        val sessionID = chats.value.selectedSessionID ?: return
+        quotes.update { it - sessionID }
+    }
+
+    /** [text] waits in the box of the next new chat with [agentID], to be read and sent. */
+    fun seedNextChat(agentID: String, text: String) {
+        seed = ChatSeed(agentID, text, existing = chats.value.sessions.map { it.id }.toSet())
+    }
+
+    private fun seedNewChat(state: AgentChatState) {
+        val waiting = seed ?: return
+        val session = state.selected ?: return
+        if (session.id in waiting.existing || session.info.agentID != waiting.agentID) return
+        seed = null
+        if (drafts.value.draftFor(session.id).isEmpty) editSession(session.id) { it.copy(text = waiting.text) }
+    }
 
     fun onTextChanged(text: String) = editSelected { it.copy(text = text) }
 
@@ -100,14 +132,23 @@ class ComposerPresenter(
         if (index in draft.attachedPaths.indices) draft.copy(attachedPaths = draft.attachedPaths.filterIndexed { i, _ -> i != index }) else draft
     }
 
+    /** Spoken words land after what was typed. [send] is true when the person tapped Done. */
+    fun dictated(spoken: String, send: Boolean) {
+        editSelected { it.copy(text = DictatedText.joined(it.text, spoken)) }
+        if (send) send()
+    }
+
     fun send() {
-        val current = ui.value
+        // Derived afresh: the flow may not have caught up with an edit made just before.
+        val current = derive(chats.value, drafts.value, attaching.value, quotes.value)
         val sessionID = current.sessionID ?: return
         if (!current.actionEnabled || current.action == ComposerAction.STOP) return
         if (runTypedAppCommand(current)) return
         val draft = ComposerDraft(text = current.text, attachedPaths = current.attachedPaths)
         if (!draft.canSend(isUploading = current.uploadingName != null)) return
-        port.prompt(sessionID, draft.toPrompt())
+        val message = current.quote?.let { draft.copy(text = AgentCitation.message(it, draft.text)) } ?: draft
+        port.prompt(sessionID, message.toPrompt())
+        quotes.update { it - sessionID }
         saveDraft(sessionID, ComposerDraft())
     }
 
@@ -131,11 +172,10 @@ class ComposerPresenter(
         if (mode in current.permissionModes) port.setPermissionMode(sessionID, mode)
     }
 
-    /** A null [model] chooses the CLI's default. */
+    /** A null [model] chooses the CLI's default. Any other name goes as typed: the computer's agent decides. */
     fun setModel(model: String?) {
-        val current = ui.value
-        val sessionID = current.sessionID ?: return
-        if (model == null || model in current.modelChoices) port.setModel(sessionID, model)
+        val sessionID = ui.value.sessionID ?: return
+        port.setModel(sessionID, model?.trim()?.takeIf { it.isNotEmpty() })
     }
 
     private fun editSelected(change: (ComposerDraft) -> ComposerDraft) {
@@ -153,7 +193,7 @@ class ComposerPresenter(
         store.save(next)
     }
 
-    private fun derive(chatState: AgentChatState, saved: ComposerDrafts, files: AttachState): ComposerUi {
+    private fun derive(chatState: AgentChatState, saved: ComposerDrafts, files: AttachState, quoted: Map<String, String>): ComposerUi {
         val session = chatState.selected
         val draft = session?.let { saved.draftFor(it.id) } ?: ComposerDraft()
         val state = session?.state
@@ -184,7 +224,9 @@ class ComposerPresenter(
             permissionMode = session?.info?.permissionMode ?: modes.firstOrNull(),
             permissionModes = modes,
             model = session?.info?.model,
-            modelChoices = session?.info?.modelChoices.orEmpty(),
+            quote = session?.let { quoted[it.id] },
         )
     }
 }
+
+private class ChatSeed(val agentID: String, val text: String, val existing: Set<String>)

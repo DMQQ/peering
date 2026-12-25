@@ -114,4 +114,15 @@ class ApprovalPresenterTest {
         presenter(port, PendingApproval("A1", bash, reason = null)).choose("Tests")
         assertTrue(port.calls.isEmpty())
     }
+
+    @Test
+    fun aPlanIsAnsweredOnceWithOrWithoutLettingEditsThrough() = runTest {
+        val port = FakeAgentsPort()
+        val call = AgentToolCall(id = "c3", name = "ExitPlanMode", title = "Plan", detail = "1. Fix")
+        val presenter = presenter(port, PendingApproval("A3", call, reason = null))
+        assertEquals(ApprovalSubtitle.HAS_PLAN, presenter.ui.value.subtitle)
+        presenter.approvePlan(true)
+        presenter.approvePlan(false)
+        assertEquals(listOf("approvePlan:S1:A3:true"), port.calls)
+    }
 }

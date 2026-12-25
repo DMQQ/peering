@@ -179,7 +179,6 @@
     <string name="add_mac_cancel">Cancelar</string>
     <string name="failure_pairings_title">No se pudieron leer tus Mac emparejados</string>
     <string name="settings_privacy_mode">Modo privado</string>
-    <string name="settings_decisions_only">Avisarme solo para decisiones</string>
     <string name="settings_remote_footer_connected">El relay conecta entre redes. El modo privado atenúa las pantallas del Mac sin detener la transmisión.</string>
     <string name="settings_help_heading">Ayuda</string>
     <string name="settings_ai_setup">Configurar con tu IA</string>

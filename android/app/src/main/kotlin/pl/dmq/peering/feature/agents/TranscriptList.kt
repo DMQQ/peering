@@ -43,14 +43,21 @@ import pl.dmq.peering.ui.theme.PeeringText
 fun TranscriptList(
     presenter: TranscriptPresenter,
     onAskAgain: (String) -> Unit,
+    onCite: (String) -> Unit,
+    onUnqueue: (Int) -> Unit,
     onReview: (String) -> Unit,
     onOpenSubagent: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ui by presenter.ui.collectAsState()
     val listState = rememberLazyListState()
-    val rows = remember(ui.rows) { ui.rows.filter { it !is TranscriptRow.Approval && it !is TranscriptRow.Thinking } }
-    val lastIndex = (if (ui.truncatedAtFront) 1 else 0) + rows.size + ui.queuedPrompts.size + (if (ui.working) 1 else 0) - 1
+    val rows = remember(ui.rows) { ui.rows.filter { it !is TranscriptRow.Approval } }
+    // Tapped away until the turn ends.
+    var hidesWorking by remember(ui.sessionID, ui.working) { mutableStateOf(false) }
+    val showsWorking = ui.working && !hidesWorking
+    val failure = if (ui.promptTooLong) stringResource(R.string.agents_prompt_too_long) else ui.failure
+    val lastIndex = (if (ui.truncatedAtFront) 1 else 0) + rows.size + ui.queuedPrompts.size +
+        (if (showsWorking) 1 else 0) + (if (failure != null) 1 else 0) - 1
 
     LaunchedEffect(lastIndex, ui.following) {
         if (ui.following && lastIndex >= 0) listState.animateScrollToItem(lastIndex)
@@ -83,15 +90,18 @@ fun TranscriptList(
                 row = row,
                 expanded = row.id in ui.expandedToolIDs,
                 onToggleTool = { presenter.toggleTool(row.id) },
-                onAskAgain = onAskAgain.takeUnless { ui.working },
+                onAskAgain = onAskAgain,
+                onCite = onCite,
                 onReview = onReview,
                 onOpenSubagent = onOpenSubagent,
+                modifier = Modifier.animateItem(),
             )
         }
         itemsIndexed(ui.queuedPrompts, key = { index, _ -> "queued-$index" }) { index, text ->
-            QueuedPromptRow(text, position = index + 1, total = ui.queuedPrompts.size)
+            QueuedRow(text, position = index + 1, total = ui.queuedPrompts.size, onRemove = { onUnqueue(index) }, modifier = Modifier.animateItem())
         }
-        if (ui.working) item(key = "thinking") { ThinkingRow() }
+        if (showsWorking) item(key = "thinking") { ThinkingRow(onHide = { hidesWorking = true }) }
+        if (failure != null) item(key = "failure") { FailureLine(failure) }
     }
 }
 
@@ -104,25 +114,27 @@ internal fun TranscriptRowView(
     onAskAgain: ((String) -> Unit)?,
     onReview: ((String) -> Unit)?,
     onOpenSubagent: ((String) -> Unit)? = null,
-) {
+    onCite: ((String) -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) = Box(modifier) {
     when (row) {
-        is TranscriptRow.User -> UserBubble(row.text, onAskAgain != null) { onAskAgain?.invoke(row.text) }
-        is TranscriptRow.AssistantText -> Reply(row.text)
+        is TranscriptRow.User -> UserMessage(row.text, onAskAgain?.let { ask -> { ask(row.text) } }, onCite)
+        is TranscriptRow.AssistantText -> Reply(row.text, onCite)
+        is TranscriptRow.Thinking -> ReasoningRow(row.text, expanded = expanded, onToggle = onToggleTool)
         is TranscriptRow.ToolCall -> ToolCallCard(row, expanded = expanded, onToggle = onToggleTool, onReview = onReview)
         is TranscriptRow.Plan -> PlanCard(row.steps)
         is TranscriptRow.Subagent -> SubagentStrip(row) { onOpenSubagent?.invoke(row.parentCallID) }
         is TranscriptRow.TurnSummary -> TurnSummaryPill(TurnSummaryUi.of(row.summary))
         is TranscriptRow.Notice -> NoticeLine(row.text)
         is TranscriptRow.Failure -> FailureLine(row.message)
-        // The reasoning row is not drawn yet.
-        is TranscriptRow.Thinking, is TranscriptRow.Approval -> Unit
+        is TranscriptRow.Approval -> Unit
     }
 }
 
 /** The agent's words as markdown; a long press copies them. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Reply(text: String) {
+private fun Reply(text: String, onCite: ((String) -> Unit)?) {
     val clipboard = LocalClipboardManager.current
     var menuOpen by remember { mutableStateOf(false) }
     Box {
@@ -132,6 +144,12 @@ private fun Reply(text: String) {
                 menuOpen = false
                 clipboard.setText(AnnotatedString(text))
             })
+            if (onCite != null) {
+                PeeringMenuItem(stringResource(R.string.agents_cite), icon = AgentIcons.quote, onClick = {
+                    menuOpen = false
+                    onCite(text)
+                })
+            }
         }
     }
 }

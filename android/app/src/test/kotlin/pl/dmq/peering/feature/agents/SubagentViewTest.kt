@@ -3,42 +3,14 @@ package pl.dmq.peering.feature.agents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import pl.dmq.peering.session.agent.AgentChatSession
-import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.session.agent.ApprovalStatus
 import pl.dmq.peering.session.agent.ToolStatus
 import pl.dmq.peering.session.agent.TranscriptRow
 import pl.dmq.peering.session.agent.TranscriptState
-import pl.dmq.peering.wire.AgentSessionInfo
 import pl.dmq.peering.wire.AgentSessionState
 import pl.dmq.peering.wire.AgentToolCall
 
-class ChatTabsAndSubagentsTest {
-    private fun session(id: String, title: String = id, state: AgentSessionState = AgentSessionState.IDLE, renamed: String? = null) =
-        AgentChatSession(
-            info = AgentSessionInfo(id = id, agentID = "claude", title = title, directory = "/d", state = state, lastIndex = 0, createdAt = 0.0),
-            renamedTo = renamed,
-        )
-
-    @Test
-    fun `a lone chat has no tab strip`() {
-        assertTrue(ChatTab.of(AgentChatState(sessions = listOf(session("A")), selectedSessionID = "A")).isEmpty())
-    }
-
-    @Test
-    fun `each open chat is a tab with the selected one marked and a phone side name winning`() {
-        val tabs = ChatTab.of(
-            AgentChatState(
-                sessions = listOf(session("A", "first"), session("B", "second", AgentSessionState.WORKING, renamed = "mine")),
-                selectedSessionID = "B",
-            ),
-        )
-
-        assertEquals(listOf("first", "mine"), tabs.map { it.title })
-        assertEquals(listOf(false, true), tabs.map { it.selected })
-        assertEquals(AgentSessionState.WORKING, tabs[1].state)
-    }
-
+class SubagentViewTest {
     @Test
     fun `a sub-agent takes its title from the task call that started it and shows what it did`() {
         val call = AgentToolCall(id = "task-1", name = "Task", title = "Task", detail = "Find the bug")

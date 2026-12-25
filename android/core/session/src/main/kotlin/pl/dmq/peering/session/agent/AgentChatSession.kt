@@ -11,11 +11,14 @@ import pl.dmq.peering.wire.AgentSessionState
 data class AgentChatSession(
     val info: AgentSessionInfo,
     val transcript: TranscriptState = TranscriptState(),
-    val prompts: PromptQueue = PromptQueue(),
+    /** Messages the computer holds behind the running turn, in the order they will go. */
+    val queue: List<String> = emptyList(),
     val historyLoaded: Boolean = false,
     val historyRequested: Boolean = false,
     val failure: String? = null,
     val renamedTo: String? = null,
+    /** The last message was too long to send; the screen says so, since the computer never saw it. */
+    val promptTooLong: Boolean = false,
 ) {
     val id: String get() = info.id
 

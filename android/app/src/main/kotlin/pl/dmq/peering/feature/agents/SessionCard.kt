@@ -18,6 +18,8 @@ data class SessionCard(
     val agentName: String,
     val canPause: Boolean = false,
     val preview: String? = null,
+    /** The end of the conversation, for the card's picture. */
+    val recent: List<MiniatureLine> = emptyList(),
 )
 
 enum class SessionCardState {

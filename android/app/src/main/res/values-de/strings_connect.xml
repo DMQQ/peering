@@ -179,7 +179,6 @@
     <string name="add_mac_cancel">Abbrechen</string>
     <string name="failure_pairings_title">Deine gekoppelten Macs konnten nicht gelesen werden</string>
     <string name="settings_privacy_mode">Privatmodus</string>
-    <string name="settings_decisions_only">Nur bei Entscheidungen benachrichtigen</string>
     <string name="settings_remote_footer_connected">Das Relay verbindet über Netzwerke hinweg. Der Privatmodus dunkelt die Displays des Macs ab, ohne den Stream zu stoppen.</string>
     <string name="settings_help_heading">Hilfe</string>
     <string name="settings_ai_setup">Mit deiner KI einrichten</string>

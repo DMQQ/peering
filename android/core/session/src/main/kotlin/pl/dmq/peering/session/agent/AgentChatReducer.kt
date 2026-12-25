@@ -16,6 +16,7 @@ internal object AgentChatReducer {
         is AgentEvent.ModelChanged -> updateInfo(state, event.sessionID) { it.copy(model = event.model) }
         is AgentEvent.UsageChanged -> updateInfo(state, event.sessionID) { it.copy(usage = event.usage) }
         is AgentEvent.PermissionModeChanged -> updateInfo(state, event.sessionID) { it.copy(permissionMode = event.mode) }
+        is AgentEvent.QueueChanged -> queueChanged(state, event)
         is AgentEvent.Directory,
         is AgentEvent.BrowseFailure,
         is AgentEvent.BrowseWaiting,
@@ -23,11 +24,15 @@ internal object AgentChatReducer {
         is AgentEvent.GitResult,
         is AgentEvent.Resumable,
         is AgentEvent.Routines,
-        is AgentEvent.QueueChanged,
         is AgentEvent.ResumablePeek,
         is AgentEvent.GitHub,
         is AgentEvent.GitHubResult,
         -> AgentChatStep(state)
+    }
+
+    private fun queueChanged(state: AgentChatState, event: AgentEvent.QueueChanged): AgentChatStep {
+        val session = state.session(event.sessionID) ?: return AgentChatStep(state)
+        return AgentChatStep(state.replacingSession(session.copy(queue = event.prompts)))
     }
 
     /**

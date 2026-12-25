@@ -45,7 +45,7 @@ internal class SessionPortsFactory(
     private val wallpaperReceived: (hostId: String, jpeg: ByteArray) -> Unit,
     private val streamChoices: PhoneStreamChoices,
     private val soundWanted: StateFlow<Boolean>,
-    private val agentDecisionsOnly: () -> Boolean,
+    private val agents: AgentPreferences,
     private val deviceName: () -> String,
 ) : SessionOpener {
     private val hostAddresses = HostAddressBook(tailnetAddresses, hotspotAddresses)
@@ -82,9 +82,10 @@ internal class SessionPortsFactory(
             clipboardHistory = clipboardHistory,
             streamChoices = streamChoices,
             soundWanted = { soundWanted.value && gate.isShown },
-            agentDecisionsOnly = agentDecisionsOnly,
             readerContext = Dispatchers.Default,
             acceptsFileOffers = true,
+            agentStore = agents.store,
+            agentDecisionsOnly = agents.decisionsOnly,
         )
         val controller = SessionController(scope, target, ports, history)
         val networkWatch = sessions.networkChanges.followMoves(scope, controller::networkChanged)

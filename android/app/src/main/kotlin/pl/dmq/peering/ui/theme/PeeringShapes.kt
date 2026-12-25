@@ -47,6 +47,9 @@ val DockPanelShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottom
 /** The status card and the controls in it. */
 val StatusCardShape = RoundedCornerShape(26.dp)
 val ControlTileShape = RoundedCornerShape(14.dp)
+
+/** A session card of the hub. */
+val HubTileShape = RoundedCornerShape(22.dp)
 val SearchCardShape = RoundedCornerShape(24.dp)
 
 /** The stick mouse: a domed top and a flatter foot, as the phone draws it. */

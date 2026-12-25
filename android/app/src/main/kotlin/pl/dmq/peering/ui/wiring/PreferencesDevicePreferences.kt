@@ -28,6 +28,7 @@ internal class PreferencesDevicePreferences(
             .putBoolean(PLAYS_SOUND, next.playsComputerSound)
             .putBoolean(KEEPS_SESSION, next.keepsSessionInBackground)
             .putBoolean(NOTIFIES, next.notifies)
+            .putBoolean(DECISIONS_ONLY, next.decisionsOnlyAlerts)
             .putBoolean(OPENS_KEYBOARD, next.opensKeyboardForTextFields)
             .putBoolean(ZOOMS_TO_TEXT_FIELDS, next.zoomsToTextFields)
             .putBoolean(ASKS_HOW_TO_USE, next.asksHowToUse)
@@ -36,7 +37,6 @@ internal class PreferencesDevicePreferences(
             .putBoolean(SHOWS_PING, next.showsPing)
             .putBoolean(SHOWS_VIDEO_STATS, next.showsVideoStats)
             .putBoolean(SEEN_LANDSCAPE_HINT, next.hasSeenLandscapeHint)
-            .putBoolean(DECISIONS_ONLY, next.notifiesDecisionsOnly)
             .commit()
         if (saved) state.value = next
         return saved
@@ -50,6 +50,7 @@ internal class PreferencesDevicePreferences(
         playsComputerSound = preferences.getBoolean(PLAYS_SOUND, true),
         keepsSessionInBackground = preferences.getBoolean(KEEPS_SESSION, true),
         notifies = preferences.getBoolean(NOTIFIES, true),
+        decisionsOnlyAlerts = preferences.getBoolean(DECISIONS_ONLY, false),
         opensKeyboardForTextFields = preferences.getBoolean(OPENS_KEYBOARD, true),
         zoomsToTextFields = preferences.getBoolean(ZOOMS_TO_TEXT_FIELDS, true),
         asksHowToUse = preferences.getBoolean(ASKS_HOW_TO_USE, false),
@@ -58,7 +59,6 @@ internal class PreferencesDevicePreferences(
         showsPing = preferences.getBoolean(SHOWS_PING, false),
         showsVideoStats = preferences.getBoolean(SHOWS_VIDEO_STATS, false),
         hasSeenLandscapeHint = preferences.getBoolean(SEEN_LANDSCAPE_HINT, false),
-        notifiesDecisionsOnly = preferences.getBoolean(DECISIONS_ONLY, false),
     )
 
     private inline fun <reified T : Enum<T>> enumOf(key: String, default: T): T =
@@ -66,7 +66,6 @@ internal class PreferencesDevicePreferences(
 
     private companion object {
         const val ASKS_HOW_TO_USE = "asks_how_to_use"
-        const val DECISIONS_ONLY = "agent_decisions_only"
         const val NAME = "device_name"
         const val KEYBOARD = "keyboard_mode"
         const val HIDES_PANEL = "hides_panel_after_select"
@@ -74,6 +73,7 @@ internal class PreferencesDevicePreferences(
         const val PLAYS_SOUND = "plays_computer_sound"
         const val KEEPS_SESSION = "keeps_session_in_background"
         const val NOTIFIES = "notifies"
+        const val DECISIONS_ONLY = "decisions_only_alerts"
         const val OPENS_KEYBOARD = "opens_keyboard_for_text_fields"
         const val ZOOMS_TO_TEXT_FIELDS = "zooms_to_text_fields"
         const val POINTER_SPEED = "pointer_speed"

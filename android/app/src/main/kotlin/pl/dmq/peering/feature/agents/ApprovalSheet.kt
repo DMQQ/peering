@@ -61,7 +61,9 @@ fun ApprovalSheet(port: AgentsPort, sessionID: String, approval: PendingApproval
                 }
             }
             ui.reason?.let { Text(it, style = PeeringText.caption, color = PeeringColors.ink.copy(alpha = 0.55f)) }
-            if (ui.showsAllowAndDeny) {
+            if (ui.isPlan) {
+                PlanButtons(ui.enabled, presenter::deny, presenter::approvePlan)
+            } else if (ui.showsAllowAndDeny) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SideButton(stringResource(R.string.approval_deny), filled = false, enabled = ui.enabled, onClick = presenter::deny, modifier = Modifier.weight(1f))
                     SideButton(stringResource(R.string.approval_allow), filled = true, enabled = ui.enabled, onClick = presenter::allow, modifier = Modifier.weight(1f))
@@ -73,6 +75,28 @@ fun ApprovalSheet(port: AgentsPort, sessionID: String, approval: PendingApproval
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PlanButtons(enabled: Boolean, onKeepPlanning: () -> Unit, onApprove: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SideButton(stringResource(R.string.agents_plan_keep), filled = false, enabled = enabled, onClick = onKeepPlanning, modifier = Modifier.weight(1f))
+            SideButton(stringResource(R.string.agents_plan_approve), filled = true, enabled = enabled, onClick = { onApprove(false) }, modifier = Modifier.weight(1f))
+        }
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(enabled = enabled, role = Role.Button) { onApprove(true) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(stringResource(R.string.agents_plan_approve_edits), style = PeeringText.subheadlineMedium.copy(fontSize = 14.sp), color = PeeringColors.ink.copy(alpha = 0.85f))
+        }
+        Text(
+            stringResource(R.string.agents_plan_edits_note),
+            style = PeeringText.caption.copy(textAlign = TextAlign.Center),
+            color = PeeringColors.ink.copy(alpha = 0.55f),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -146,4 +170,5 @@ private fun subtitleText(ui: ApprovalUi): String = when (ui.subtitle) {
     ApprovalSubtitle.WANTS_TO_RUN -> stringResource(R.string.approval_wants_to_run)
     ApprovalSubtitle.ASKS_QUESTION -> stringResource(R.string.approval_asks_question)
     ApprovalSubtitle.QUESTION_STEP -> stringResource(R.string.approval_question_step, ui.stepNumber, ui.stepCount)
+    ApprovalSubtitle.HAS_PLAN -> stringResource(R.string.agents_plan_subtitle)
 }

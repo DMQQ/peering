@@ -179,7 +179,6 @@
     <string name="add_mac_cancel">Cancelar</string>
     <string name="failure_pairings_title">Não foi possível ler seus Macs pareados</string>
     <string name="settings_privacy_mode">Modo Privacidade</string>
-    <string name="settings_decisions_only">Notificar só para decisões</string>
     <string name="settings_remote_footer_connected">O relay conecta entre redes. O Modo Privacidade escurece as telas do Mac sem interromper a transmissão.</string>
     <string name="settings_help_heading">Ajuda</string>
     <string name="settings_ai_setup">Configurar com a sua IA</string>

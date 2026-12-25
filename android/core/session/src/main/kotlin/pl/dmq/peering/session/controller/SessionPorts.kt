@@ -6,6 +6,7 @@ import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.session.ports.DeviceIdentity
 import pl.dmq.peering.session.ports.Discovery
+import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.session.ports.PinStore
 import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.session.ports.Random
@@ -23,6 +24,7 @@ import pl.dmq.peering.session.screen.PhoneStreamChoices
  * [soundWanted] is false while the computer's sound would be dropped.
  * [streamChoices] is how this phone asks every computer to stream to it.
  * [acceptsFileOffers] is true only where a screen shows the files the computer offers.
+ * [agentStore] keeps the spending caps and limit warnings of agent chats; [agentDecisionsOnly] is the alert preference.
  */
 class SessionPorts(
     val identity: DeviceIdentity,
@@ -50,5 +52,6 @@ class SessionPorts(
     val wallpaperReceived: (hostId: String, jpeg: ByteArray) -> Unit = { _, _ -> },
     val streamChoices: PhoneStreamChoices = PhoneStreamChoices.unstored(),
     val soundWanted: () -> Boolean = { true },
+    val agentStore: KeyValueStore? = null,
     val agentDecisionsOnly: () -> Boolean = { false },
 )

@@ -82,7 +82,7 @@ class SettingsPresenter(
 
     fun setNotifies(notifies: Boolean) = change { it.copy(notifies = notifies) }
 
-    fun setNotifiesDecisionsOnly(only: Boolean) = change { it.copy(notifiesDecisionsOnly = only) }
+    fun setDecisionsOnlyAlerts(on: Boolean) = change { it.copy(decisionsOnlyAlerts = on) }
 
     private fun change(edit: (DevicePrefs) -> DevicePrefs) {
         message.value = if (devicePrefs.update(edit)) null else SettingsMessage.PreferenceSaveFailed

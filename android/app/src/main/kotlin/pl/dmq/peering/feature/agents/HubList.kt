@@ -25,6 +25,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.Spacer
 import pl.dmq.peering.feature.agents.review.ReviewInbox
 import pl.dmq.peering.session.agent.AgentTabOrder
 import pl.dmq.peering.feature.agents.review.ToReviewCard
@@ -37,16 +45,18 @@ import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.SectionLabel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HubList(
     ui: HubUi,
     presenter: AgentsHubPresenter,
     guide: HubGuidePresenter,
     review: ReviewInbox,
+    port: AgentsPort,
     onOpenReview: () -> Unit,
     routinesCount: Int?,
     onOpenRoutines: (() -> Unit)?,
-    onClose: (SessionCard) -> Unit,
+    onEnd: (SessionCard) -> Unit,
     onRename: (SessionCard) -> Unit,
     onSessionOpened: () -> Unit,
     onChatStarted: () -> Unit,
@@ -58,39 +68,94 @@ internal fun HubList(
     val history = remember(ui.history, ui.resumable) { HubHistory.entries(ui) }
     val elsewhere = remember(ui.resumable) { HubHistory.activeOnComputer(ui) }
     val run = remember(presenter, onSessionOpened, onChatStarted) { historyRunner(presenter, onSessionOpened, onChatStarted) }
+    var showingHistory by remember { mutableStateOf(false) }
+    var peeked by remember { mutableStateOf<HistoryEntry?>(null) }
+    var refreshing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val actions = chatTileActions(presenter, onRename, onEnd, onSessionOpened, onChatStarted)
     val bottom = (if (ui.agents.isEmpty()) 28.dp else HubDockMetrics.clearance) +
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val hasChats = ui.sessions.isNotEmpty() || history.isNotEmpty() || elsewhere.isNotEmpty()
-    LazyColumn(
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            refreshing = true
+            presenter.refresh()
+            review.refresh()
+            scope.launch {
+                delay(REFRESH_MILLIS)
+                refreshing = false
+            }
+        },
         modifier = Modifier.fillMaxSize().belowHubSwitcher(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottom),
     ) {
-        item(key = "heading") { HubHeading(detail, showsHelp = guide.offersHelp, onHelp = guide::reopen) }
-        if (guide.visible) item(key = "guide") { HubGuideCard(onDismiss = guide::dismiss) }
-        item(key = "to-review") {
-            val queue by review.queue.collectAsState()
-            ToReviewCard(queue, onOpenReview)
-        }
-        if (onOpenRoutines != null) item(key = "routines") { RoutinesEntry(routinesCount, onOpenRoutines) }
-        if (sessions.isNotEmpty()) {
-            section(key = "chats", label = R.string.agents_chats_title, icon = AgentIcons.chats) {
-                sessionCards(sessions, presenter, onRename, onClose, onSessionOpened, onChatStarted)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottom),
+        ) {
+            item(key = "heading") { HubHeading(detail, showsHelp = guide.offersHelp, onHelp = guide::reopen) }
+            if (guide.visible) item(key = "guide") { HubGuideCard(onDismiss = guide::dismiss) }
+            item(key = "to-review") {
+                val queue by review.queue.collectAsState()
+                ToReviewCard(queue, onOpenReview, listItemMotion())
             }
-        }
-        if (elsewhere.isNotEmpty()) {
-            section(key = "elsewhere", label = R.string.agents_active_on_computer, icon = AppIcons.computer) {
-                item(key = "elsewhere-card") { HistoryCard(elsewhere, onRun = run) }
+            if (sessions.isNotEmpty()) {
+                section(key = "chats", label = R.string.agents_chats_title, icon = AgentIcons.chats) {
+                    item(key = "chat-grid") { HubChatGrid(sessions, actions, onReordered = tabOrder::remember) }
+                }
             }
-        }
-        notice(ui, hasChats)
-        if (history.isNotEmpty()) {
-            section(key = "history", label = R.string.agents_history_title, icon = AgentIcons.history) {
-                item(key = "history-card") { HistoryCard(history, onRun = run) }
+            if (elsewhere.isNotEmpty()) {
+                section(key = "elsewhere", label = R.string.agents_active_on_computer, icon = AppIcons.computer) {
+                    items(elsewhere.chunked(2), key = { it.first().id }) { pair ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            pair.forEach { HistoryTile(it, run, { entry -> peeked = entry }, Modifier.weight(1f)) }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
+            notice(ui, hasChats = ui.sessions.isNotEmpty() || history.isNotEmpty() || elsewhere.isNotEmpty())
+            if (history.isNotEmpty()) {
+                section(key = "history", label = R.string.agents_history_title, icon = AgentIcons.history) {
+                    item(key = "history-card") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            HistoryFolderTile(history, onOpen = { showingHistory = true }, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            } else if (!ui.loading && ui.agents.isNotEmpty() && elsewhere.isEmpty() && ui.resumable.isEmpty()) {
+                item(key = "no-history") {
+                    Text(stringResource(R.string.hub_history_empty), style = PeeringText.footnote, color = PeeringColors.muted, modifier = Modifier.padding(top = 20.dp))
+                }
+            }
+            if (onOpenRoutines != null) item(key = "routines") { RoutinesEntry(routinesCount, onOpenRoutines, Modifier.padding(top = 20.dp)) }
         }
     }
+    if (showingHistory) HistorySheet(history, run, onPeek = { peeked = it }, onDismiss = { showingHistory = false })
+    peeked?.let { HistoryPeek(it, port, onDismiss = { peeked = null }) }
 }
+
+private const val REFRESH_MILLIS = 700L
+
+private fun chatTileActions(
+    presenter: AgentsHubPresenter,
+    onRename: (SessionCard) -> Unit,
+    onEnd: (SessionCard) -> Unit,
+    onSessionOpened: () -> Unit,
+    onChatStarted: () -> Unit,
+) = ChatTileActions(
+    onOpen = {
+        presenter.openSession(it.id)
+        onSessionOpened()
+    },
+    onNewChatHere = {
+        presenter.newChatHere(it.id)
+        onChatStarted()
+    },
+    onRename = onRename,
+    onEnd = onEnd,
+)
 
 /** The open chats in the order the switcher grid and the tab strip keep them in, so a drag there shows here too. */
 internal fun orderedLike(sessions: List<SessionCard>, order: List<String>): List<SessionCard> {
@@ -119,33 +184,6 @@ private fun historyRunner(
             onSessionOpened()
         }
         is HistoryAction.Resume -> if (presenter.resume(action.resumableID, anyway = action.openElsewhere)) onChatStarted()
-    }
-}
-
-private fun LazyListScope.sessionCards(
-    sessions: List<SessionCard>,
-    presenter: AgentsHubPresenter,
-    onRename: (SessionCard) -> Unit,
-    onClose: (SessionCard) -> Unit,
-    onSessionOpened: () -> Unit,
-    onChatStarted: () -> Unit,
-) {
-    items(sessions, key = { it.id }) { card ->
-        SessionCardRow(
-            card = card,
-            onOpen = {
-                presenter.openSession(card.id)
-                onSessionOpened()
-            },
-            onNewChatHere = {
-                presenter.newChatHere(card.id)
-                onChatStarted()
-            },
-            onRename = { onRename(card) },
-            onPause = { presenter.endSession(card.id) },
-            onClose = { onClose(card) },
-            modifier = listItemMotion(),
-        )
     }
 }
 

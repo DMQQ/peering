@@ -30,6 +30,12 @@ class ApprovalPresenter(
 
     fun deny() = answer(ApprovalAnswer.Deny)
 
+    fun approvePlan(acceptEditsForTurn: Boolean) {
+        if (progress.value.answered) return
+        progress.update { it.copy(answered = true) }
+        port.approvePlan(sessionID, approval.approvalID, acceptEditsForTurn)
+    }
+
     fun choose(label: String) {
         val current = progress.value
         if (current.answered) return
@@ -60,7 +66,9 @@ class ApprovalPresenter(
         val step = questions.getOrNull(state.picked.size)
         val summary = ToolInputSummary.of(call)
         val options = step?.options.orEmpty()
+        val isPlan = call.name == "ExitPlanMode"
         val subtitle = when {
+            isPlan -> ApprovalSubtitle.HAS_PLAN
             questions.isEmpty() -> ApprovalSubtitle.WANTS_TO_RUN
             questions.size > 1 -> ApprovalSubtitle.QUESTION_STEP
             else -> ApprovalSubtitle.ASKS_QUESTION
@@ -75,6 +83,7 @@ class ApprovalPresenter(
             risk = if (questions.isEmpty()) summary.risk else null,
             options = options,
             showsAllowAndDeny = options.isEmpty(),
+            isPlan = isPlan,
             canGoBack = state.picked.isNotEmpty(),
             enabled = !state.answered,
         )

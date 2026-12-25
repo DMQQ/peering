@@ -4,9 +4,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import pl.dmq.peering.session.agent.AgentChat
+import pl.dmq.peering.session.agent.guard.AgentGuard
 import pl.dmq.peering.session.files.FileBrowser
 import pl.dmq.peering.session.preview.PreviewProxyClient
 import pl.dmq.peering.session.terminal.TerminalSessions
+import pl.dmq.peering.wire.AgentRequest
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.ServerHello
@@ -38,11 +40,8 @@ internal class SessionServices(private val ports: SessionPorts, private val curr
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             )
         }
-        if (agentChat == null) {
-            agentChat = AgentChat(ports.agentDecisionsOnly) { request ->
-                currentLink()?.enqueue(Frame(MessageKind.AgentRequest, request.toJson().toByteArray(Charsets.UTF_8)))
-            }
-        }
+        if (agentChat == null) agentChat = newAgentChat()
+        agentChat?.guard?.attach(hello.serverID)
         if (preview == null) {
             preview = PreviewProxyClient(transmit = { command ->
                 currentLink()?.enqueue(Frame(MessageKind.PreviewRequest, command.toJson().toByteArray(Charsets.UTF_8))) != null
@@ -57,5 +56,13 @@ internal class SessionServices(private val ports: SessionPorts, private val curr
                 downloadBacklog = { ports.downloads.backlog },
             )
         }
+    }
+
+    private fun newAgentChat(): AgentChat {
+        val send = { request: AgentRequest ->
+            currentLink()?.enqueue(Frame(MessageKind.AgentRequest, request.toJson().toByteArray(Charsets.UTF_8)))
+            Unit
+        }
+        return AgentChat(ports.agentDecisionsOnly, ports.agentStore?.let { AgentGuard(it, send) }, send)
     }
 }

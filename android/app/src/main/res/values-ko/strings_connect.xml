@@ -179,7 +179,6 @@
     <string name="add_mac_cancel">취소</string>
     <string name="failure_pairings_title">페어링한 Mac을 읽을 수 없습니다</string>
     <string name="settings_privacy_mode">개인정보 보호 모드</string>
-    <string name="settings_decisions_only">결정이 필요할 때만 알림</string>
     <string name="settings_remote_footer_connected">릴레이는 네트워크를 넘어 연결합니다. 개인정보 보호 모드는 스트림을 멈추지 않고 Mac의 디스플레이를 어둡게 합니다.</string>
     <string name="settings_help_heading">도움말</string>
     <string name="settings_ai_setup">AI 어시스턴트로 설정하기</string>

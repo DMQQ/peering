@@ -35,6 +35,10 @@ class VoiceDictation(
     var levels by mutableStateOf(DictationLevels())
         private set
 
+    /** True when the last listening ended by [finish], not by the recogniser giving up. */
+    var endedByPerson = false
+        private set
+
     private val handler = Handler(Looper.getMainLooper())
     private var recogniser: SpeechRecognizer? = null
     private var onDevice = false
@@ -46,6 +50,7 @@ class VoiceDictation(
     fun start(onFinish: (String) -> Unit) {
         if (state != State.Idle && state != State.Denied && state != State.Unavailable) return
         this.onFinish = onFinish
+        endedByPerson = false
         heard = DictationTranscript()
         transcript = ""
         levels = DictationLevels()
@@ -55,6 +60,7 @@ class VoiceDictation(
     /** Delivers what was heard so far, after giving the recogniser a moment to settle its last word. */
     fun finish() {
         if (state != State.Listening) return
+        endedByPerson = true
         state = State.Finishing
         recogniser?.stopListening()
         handler.postDelayed(settle, SETTLE_MILLIS)

@@ -22,8 +22,8 @@ enum class AgentEndAction {
 
     companion object {
         fun choose(session: AgentChatSession): AgentEndAction {
-            val working = session.state == AgentSessionState.WORKING || session.state == AgentSessionState.AWAITING_APPROVAL
             val hasConversation = session.transcript.rows.isNotEmpty()
+            val working = session.state == AgentSessionState.WORKING
             return if (hasConversation && !working && !session.isPaused) PAUSE else CLOSE
         }
     }

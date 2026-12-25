@@ -75,7 +75,6 @@ internal fun BackgroundCard(
     prefs: DevicePrefs,
     presenter: SettingsPresenter,
     onNotificationsTurnedOn: () -> Unit,
-    onDecisionsOnly: (Boolean) -> Unit,
 ) {
     ControlsCard(stringResource(R.string.settings_background_heading), footer = stringResource(R.string.settings_background_footer)) {
         ControlToggle(
@@ -85,8 +84,6 @@ internal fun BackgroundCard(
             presenter::setKeepsSessionInBackground,
         )
         ControlsDivider()
-        ControlToggle(stringResource(R.string.settings_decisions_only), Icons.Outlined.PanTool, prefs.notifiesDecisionsOnly, onDecisionsOnly)
-        ControlsDivider()
         ControlToggle(
             stringResource(R.string.settings_notifications),
             AppIcons.notification,
@@ -95,6 +92,13 @@ internal fun BackgroundCard(
                 presenter.setNotifies(on)
                 if (on) onNotificationsTurnedOn()
             },
+        )
+        ControlsDivider()
+        ControlToggle(
+            stringResource(R.string.agents_decisions_only),
+            Icons.Outlined.PanTool,
+            prefs.decisionsOnlyAlerts,
+            presenter::setDecisionsOnlyAlerts,
         )
     }
 }

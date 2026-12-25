@@ -8,6 +8,9 @@ data class TranscriptUi(
     val sessionID: String?,
     val rows: List<TranscriptRow>,
     val queuedPrompts: List<String>,
+    /** Why the computer refused the last request for this chat, shown under the conversation. */
+    val failure: String?,
+    val promptTooLong: Boolean,
     val expandedToolIDs: Set<Long>,
     val following: Boolean,
     val unseenRows: Int,

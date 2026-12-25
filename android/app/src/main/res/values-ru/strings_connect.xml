@@ -179,7 +179,6 @@
     <string name="add_mac_cancel">Отмена</string>
     <string name="failure_pairings_title">Не удалось прочитать список связанных Mac</string>
     <string name="settings_privacy_mode">Режим конфиденциальности</string>
-    <string name="settings_decisions_only">Уведомлять только о решениях</string>
     <string name="settings_remote_footer_connected">Релей соединяет между сетями. Режим конфиденциальности затемняет дисплеи Mac, не останавливая поток.</string>
     <string name="settings_help_heading">Помощь</string>
     <string name="settings_ai_setup">Настроить с помощью ИИ</string>

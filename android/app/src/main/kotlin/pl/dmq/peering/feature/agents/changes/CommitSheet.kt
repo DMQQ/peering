@@ -90,7 +90,8 @@ private fun FilesCard(ui: CommitUi, presenter: CommitPresenter, onCommit: () -> 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.commit_files), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
             if (ui.files.isEmpty()) Text(stringResource(R.string.commit_none), style = PeeringText.subheadline, color = PeeringColors.muted)
-            ui.files.forEach { file -> FileChoice(file, onToggle = { presenter.toggle(file.path) }) }
+            ui.visibleFiles.forEach { file -> FileChoice(file, onToggle = { presenter.toggle(file.path) }) }
+            if (ui.hiddenFiles.isNotEmpty()) HiddenChoices(ui.hiddenFiles, presenter::toggle)
             PeeringTextField(
                 value = ui.message,
                 onValueChange = presenter::editMessage,
@@ -107,6 +108,22 @@ private fun FilesCard(ui: CommitUi, presenter: CommitPresenter, onCommit: () -> 
             )
         }
     }
+}
+
+@Composable
+private fun HiddenChoices(files: List<CommitFileUi>, onToggle: (String) -> Unit) {
+    var shown by remember { mutableStateOf(false) }
+    val included = files.count { it.chosen }
+    val summary = if (included == 0) {
+        stringResource(R.string.rv_hidden_excluded, files.size)
+    } else {
+        stringResource(R.string.rv_hidden_included, files.size, included)
+    }
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { shown = !shown }.padding(vertical = 4.dp)) {
+        Text(summary, style = PeeringText.footnoteMedium, color = PeeringColors.muted, modifier = Modifier.weight(1f))
+        Text(stringResource(if (shown) R.string.rv_hide else R.string.rv_show), style = PeeringText.footnoteMedium, color = PeeringColors.accent)
+    }
+    if (shown) files.forEach { file -> FileChoice(file, onToggle = { onToggle(file.path) }) }
 }
 
 @Composable

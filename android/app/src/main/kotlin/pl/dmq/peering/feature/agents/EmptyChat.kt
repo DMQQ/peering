@@ -1,5 +1,16 @@
 package pl.dmq.peering.feature.agents
 
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import pl.dmq.peering.ui.kit.pressFeedback
+import pl.dmq.peering.ui.theme.PillShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -23,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +49,6 @@ import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.session.agent.PromptTemplate
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.PeeringMenu
 import pl.dmq.peering.ui.kit.PeeringMenuItem
 import pl.dmq.peering.ui.kit.cardBackground
@@ -58,37 +67,40 @@ private val suggestions = listOf(
 
 /**
  * A new chat before its first message: who is on the other end, "What are we working on?", the guide until it is read,
- * and three ways to begin. An ended chat only says so.
+ * and three ways to begin. With the keyboard up the guide and the suggestions step aside. An ended chat only says so.
  */
 @Composable
 fun EmptyChat(
     ui: ChatUi,
+    guide: HubGuidePresenter,
+    compact: Boolean,
     templates: List<PromptTemplate>,
     onSuggest: (String) -> Unit,
     onSaveTemplate: (String) -> Unit,
     onRemoveTemplate: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var guideSeen by rememberSaveable { mutableStateOf(false) }
     var addingTemplate by remember { mutableStateOf(false) }
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        AgentTile(ui.agentID)
-        ChatTitle(ui.ended)
-        if (ui.ended) {
-            EndedNote()
-        } else {
-            ChatStarters(
-                guideSeen = guideSeen,
-                onGuideSeen = { guideSeen = true },
-                templates = templates,
-                onSuggest = onSuggest,
-                onRemoveTemplate = onRemoveTemplate,
-                onAddTemplate = { addingTemplate = true },
-            )
+    Box(modifier.fillMaxSize()) {
+        var shown by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { shown = true }
+        val fade by animateFloatAsState(if (shown) 1f else 0f, tween(1400, easing = LinearOutSlowInEasing), label = "backdrop")
+        AgentBackdrop(ui.agentID, Modifier.fillMaxWidth().height(520.dp).graphicsLayer { alpha = fade })
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val height = maxHeight
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height).padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box(Modifier.arrives(0)) { AgentTile(ui.agentID) }
+                ChatTitle(ui.ended, Modifier.arrives(1))
+                if (ui.ended) {
+                    EndedNote(Modifier.arrives(3))
+                } else if (!compact) {
+                    ChatStarters(guide, templates, onSuggest, onRemoveTemplate, onAddTemplate = { addingTemplate = true })
+                }
+            }
         }
     }
     if (addingTemplate) {
@@ -103,95 +115,95 @@ fun EmptyChat(
 }
 
 @Composable
-private fun ChatTitle(ended: Boolean) {
+private fun ChatTitle(ended: Boolean, modifier: Modifier) {
     Text(
         stringResource(if (ended) R.string.agents_chat_ended_title else R.string.agents_empty_chat_title),
         style = PeeringText.display(size = 30f, tracking = -0.9f),
         color = PeeringColors.ink,
         textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = modifier.padding(top = 8.dp),
     )
 }
 
 @Composable
-private fun EndedNote() {
+private fun EndedNote(modifier: Modifier) {
     Text(
         stringResource(R.string.agents_empty_chat_ended),
         style = PeeringText.footnote,
         color = PeeringColors.muted,
         textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = 14.dp, start = 12.dp, end = 12.dp),
+        modifier = modifier.padding(top = 14.dp, start = 12.dp, end = 12.dp),
     )
 }
 
 @Composable
 private fun ChatStarters(
-    guideSeen: Boolean,
-    onGuideSeen: () -> Unit,
+    guide: HubGuidePresenter,
     templates: List<PromptTemplate>,
     onSuggest: (String) -> Unit,
     onRemoveTemplate: (String) -> Unit,
     onAddTemplate: () -> Unit,
 ) {
     Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!guideSeen) ChatGuide(onGuideSeen)
-        suggestions.forEach { suggestion ->
+        if (guide.visible) ChatGuide(guide::dismiss, Modifier.arrives(4))
+        suggestions.forEachIndexed { index, suggestion ->
             val title = stringResource(suggestion.title)
-            SuggestionRow(suggestion.icon, title, stringResource(suggestion.detail), onClick = { onSuggest(title) })
+            Box(Modifier.arrives(4 + index)) {
+                SuggestionRow(suggestion.icon, title, stringResource(suggestion.detail), onClick = { onSuggest(title) })
+            }
         }
-        templates.forEach { template ->
-            SuggestionRow(
-                AgentIcons.savedPrompt,
-                template.text,
-                stringResource(R.string.agents_template_yours),
-                onClick = { onSuggest(template.text) },
-                removeLabel = stringResource(R.string.agents_template_remove),
-                onRemove = { onRemoveTemplate(template.id) },
-            )
+        Column(Modifier.arrives(7), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            templates.forEach { template ->
+                SuggestionRow(
+                    AgentIcons.savedPrompt,
+                    template.text,
+                    stringResource(R.string.agents_template_yours),
+                    onClick = { onSuggest(template.text) },
+                    removeLabel = stringResource(R.string.agents_template_remove),
+                    onRemove = { onRemoveTemplate(template.id) },
+                )
+            }
+            AddTemplateButton(onAddTemplate)
         }
-        AddTemplateButton(onAddTemplate)
     }
 }
 
 @Composable
 private fun AddTemplateButton(onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Icon(AgentIcons.plus, contentDescription = null, tint = PeeringColors.ink.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
-        Text(stringResource(R.string.agents_template_add), style = PeeringText.subheadlineMedium, color = PeeringColors.ink.copy(alpha = 0.7f))
+        Text(stringResource(R.string.agents_template_add), style = PeeringText.subheadlineMedium.copy(fontSize = 13.5.sp), color = PeeringColors.ink.copy(alpha = 0.7f))
     }
 }
 
 @Composable
-private fun AgentTile(agentID: String) {
-    val shape = peeringShapes.large
-    Box(
-        modifier = Modifier
-            .size(88.dp)
-            .clip(shape)
-            .background(PeeringColors.ink.copy(alpha = 0.14f))
-            .border(1.dp, PeeringColors.ink.copy(alpha = 0.3f), shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(AgentBrand.of(agentID).icon(), contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(38.dp))
-    }
-}
-
-@Composable
-private fun ChatGuide(onDismiss: () -> Unit) {
-    Column(Modifier.fillMaxWidth().cardBackground().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+private fun ChatGuide(onDismiss: () -> Unit, modifier: Modifier) {
+    Column(modifier.fillMaxWidth().padding(bottom = 2.dp).cardBackground().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.agents_chat_guide_title), style = PeeringText.display(size = 22f, tracking = -0.5f), color = PeeringColors.ink)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-            IconTile(AgentIcons.hand, size = 34.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.agents_chat_guide_asks), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
-                Text(stringResource(R.string.agents_chat_guide_asks_detail), style = PeeringText.footnote, color = PeeringColors.muted)
-            }
+        GuideItem(AgentIcons.hand, R.string.agents_chat_guide_asks, R.string.agents_chat_guide_asks_detail)
+        GuideItem(AgentIcons.mention, R.string.agents_guide_slash, R.string.agents_guide_slash_detail)
+        GuideItem(AgentIcons.changes, R.string.agents_guide_changes, R.string.agents_guide_changes_detail)
+        Box(
+            Modifier.fillMaxWidth().height(44.dp).clip(PillShape).background(PeeringColors.accent).clickable(role = Role.Button, onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(stringResource(R.string.agents_guide_got_it), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
         }
-        InkButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.agents_guide_got_it)) }
+    }
+}
+
+@Composable
+private fun GuideItem(icon: ImageVector, title: Int, detail: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        IconTile(icon, size = 34.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
+            Text(stringResource(detail), style = PeeringText.footnote, color = PeeringColors.muted)
+        }
     }
 }
 
@@ -206,15 +218,18 @@ private fun SuggestionRow(
     onRemove: (() -> Unit)? = null,
 ) {
     val shape = peeringShapes.small
+    val border = Brush.verticalGradient(listOf(PeeringColors.ink.copy(alpha = 0.16f), PeeringColors.ink.copy(alpha = 0.05f)))
     var menuOpen by remember { mutableStateOf(false) }
+    val source = remember { MutableInteractionSource() }
     Box {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
                 .clip(shape)
-                .background(PeeringColors.containerHigh)
-                .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = if (onRemove != null) ({ menuOpen = true }) else null)
+                .border(1.dp, border, shape)
+                .pressFeedback(source, scale = 0.97f, alpha = 0.8f)
+                .combinedClickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick, onLongClick = if (onRemove != null) ({ menuOpen = true }) else null)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -25,6 +25,7 @@ fun HubScreen(
     folders: FolderPicker,
     guide: HubGuidePresenter,
     review: ReviewInbox,
+    port: AgentsPort,
     onOpenReview: () -> Unit,
     routinesCount: Int?,
     onOpenRoutines: (() -> Unit)?,
@@ -48,7 +49,7 @@ fun HubScreen(
                 onBack = presenter::cancelNewChat,
             )
         } else {
-            HubBody(ui, presenter, guide, review, onOpenReview, routinesCount, onOpenRoutines, onSessionOpened, onChatStarted, tabOrder)
+            HubBody(ui, presenter, guide, review, port, onOpenReview, routinesCount, onOpenRoutines, onSessionOpened, onChatStarted, tabOrder)
         }
     }
 }
@@ -59,6 +60,7 @@ private fun HubBody(
     presenter: AgentsHubPresenter,
     guide: HubGuidePresenter,
     review: ReviewInbox,
+    port: AgentsPort,
     onOpenReview: () -> Unit,
     routinesCount: Int?,
     onOpenRoutines: (() -> Unit)?,
@@ -74,10 +76,11 @@ private fun HubBody(
             presenter = presenter,
             guide = guide,
             review = review,
+            port = port,
             onOpenReview = onOpenReview,
             routinesCount = routinesCount,
             onOpenRoutines = onOpenRoutines,
-            onClose = { closing = it },
+            onEnd = { closing = it },
             onRename = { renaming = it },
             onSessionOpened = onSessionOpened,
             onChatStarted = onChatStarted,
@@ -120,7 +123,7 @@ private fun ClosePrompt(card: SessionCard, presenter: AgentsHubPresenter, onDone
         message = stringResource(R.string.agents_close_message),
         confirm = stringResource(R.string.agents_end_chat),
         onConfirm = {
-            presenter.closeSession(card.id)
+            presenter.endSession(card.id)
             onDone()
         },
         cancel = stringResource(R.string.agents_cancel),

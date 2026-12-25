@@ -8,7 +8,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import pl.dmq.peering.session.agent.changes.AgentChangesByChat
 import pl.dmq.peering.session.agent.changes.AgentChangesReducer
+import pl.dmq.peering.session.agent.github.AgentGitHubByChat
+import pl.dmq.peering.session.agent.github.AgentGitHubReducer
+import pl.dmq.peering.session.agent.guard.AgentGuard
 import pl.dmq.peering.wire.AgentEvent
+import pl.dmq.peering.wire.AgentGitHubAction
 import pl.dmq.peering.wire.AgentPermissionMode
 import pl.dmq.peering.wire.AgentRequest
 import pl.dmq.peering.wire.AgentRoutine
@@ -21,6 +25,8 @@ import pl.dmq.peering.wire.AgentResumableSession
  */
 class AgentChat(
     private val decisionsOnly: () -> Boolean = { false },
+    /** Null where nothing is stored, as in a test that does not look at caps. */
+    val guard: AgentGuard? = null,
     private val send: (AgentRequest) -> Unit,
 ) {
     private val mutableState = MutableStateFlow(AgentChatState())
@@ -33,6 +39,10 @@ class AgentChat(
     private val mutableRoutines = MutableStateFlow<List<AgentRoutine>?>(null)
 
     private val mutableRoutineFailure = MutableStateFlow<String?>(null)
+
+    private val mutableGitHub = MutableStateFlow<AgentGitHubByChat>(emptyMap())
+
+    private val mutablePeeks = MutableStateFlow<Map<String, TranscriptState>>(emptyMap())
 
     /** True from a routine request until the Mac answers it, so a failure with no chat is read as the answer to it. */
     private var awaitingRoutines = false
@@ -47,6 +57,11 @@ class AgentChat(
 
     /** What git says about each chat's folder, and the commit or push in flight. */
     val changes: StateFlow<AgentChangesByChat> = mutableChanges.asStateFlow()
+
+    val github: StateFlow<AgentGitHubByChat> = mutableGitHub.asStateFlow()
+
+    /** The read-only conversations looked at without continuing them, by CLI session id. */
+    val peeks: StateFlow<Map<String, TranscriptState>> = mutablePeeks.asStateFlow()
 
     /** Conversations started on the computer that a chat can continue; null until the host has listed them. */
     val resumable: StateFlow<List<AgentResumableSession>?> = mutableResumable.asStateFlow()
@@ -70,19 +85,28 @@ class AgentChat(
             awaitingRoutines = false
             return
         }
+        if (event is AgentEvent.ResumablePeek) return onPeek(event)
+        AgentGitHubReducer.onEvent(mutableGitHub.value, event)?.let {
+            mutableGitHub.value = it
+            return
+        }
         AgentChangesReducer.onEvent(mutableChanges.value, event)?.let {
             mutableChanges.value = it
             return
         }
-        if (event is AgentEvent.Failed && refuseChangesWork(event)) return
+        if (event is AgentEvent.Failed && refuseWaitingWork(event)) return
+        if (event is AgentEvent.UsageChanged) guard?.onUsage(event.usage)
         if (event is AgentEvent.Closed) mutableChanges.value = AgentChangesReducer.forget(mutableChanges.value, event.sessionID)
         if (event.isBrowseEvent()) {
             mutableBrowse.tryEmit(event)
             return
         }
         commit(AgentChatReducer.onEvent(mutableState.value, event))
-        // The computer keeps no alert preference for a phone it has not met, so each listing is followed by it.
-        if (event is AgentEvent.Snapshot) sendAlertPreference()
+        // The computer keeps no alert preference for a phone it has not met, nor any cap, so each listing is followed by them.
+        if (event is AgentEvent.Snapshot) {
+            sendAlertPreference()
+            guard?.onListing(event.sessions.mapTo(mutableSetOf()) { it.id })
+        }
     }
 
     fun sendAlertPreference() {
@@ -125,6 +149,53 @@ class AgentChat(
         val request = answerRequest(sessionID, pendingApprovals(session.transcript.rows), approvalID, answer) ?: return false
         send(request)
         return true
+    }
+
+    fun unqueue(sessionID: String, index: Int) {
+        commit(AgentChatIntents.unqueue(mutableState.value, sessionID, index))
+    }
+
+    /** Sends on the first message a cap held back. */
+    fun releaseHeld(sessionID: String) {
+        send(AgentRequest.ReleaseHeld(sessionID))
+    }
+
+    /** Allows a plan still waiting, optionally letting edits through for the rest of the turn. */
+    fun approvePlan(sessionID: String, approvalID: String, acceptEditsForTurn: Boolean) {
+        val session = mutableState.value.session(sessionID) ?: return
+        if (pendingApprovals(session.transcript.rows).none { it.approvalID == approvalID }) return
+        send(AgentRequest.ApprovePlan(sessionID, approvalID, acceptEditsForTurn))
+    }
+
+    /** Keeps a quiet conversation in history and closes anything else, so ending a chat loses nothing said in it. */
+    fun end(sessionID: String) {
+        val session = mutableState.value.session(sessionID) ?: return
+        when (AgentEndAction.choose(session)) {
+            AgentEndAction.PAUSE -> pause(sessionID)
+            AgentEndAction.CLOSE -> send(AgentRequest.Close(sessionID))
+        }
+    }
+
+    /** A chat left before anything was said is closed rather than listed. */
+    fun closeIfUnused(sessionID: String) {
+        val session = mutableState.value.session(sessionID) ?: return
+        if (session.historyLoaded && session.transcript.rows.isEmpty() && session.queue.isEmpty()) {
+            send(AgentRequest.Close(sessionID))
+        }
+    }
+
+    fun peek(cliSessionID: String) {
+        send(AgentRequest.PeekResumable(cliSessionID))
+    }
+
+    fun loadGitHub(sessionID: String) {
+        send(AgentRequest.GitHub(sessionID))
+    }
+
+    fun performGitHub(sessionID: String, action: AgentGitHubAction) {
+        val next = AgentGitHubReducer.asked(mutableGitHub.value, sessionID, action) ?: return
+        mutableGitHub.value = next
+        send(AgentRequest.GitHubAction(sessionID, action))
     }
 
     fun interrupt() {
@@ -203,11 +274,18 @@ class AgentChat(
         send(AgentRequest.Push(sessionID))
     }
 
-    private fun refuseChangesWork(event: AgentEvent.Failed): Boolean {
+    private fun refuseWaitingWork(event: AgentEvent.Failed): Boolean {
         val sessionID = event.sessionID ?: return false
-        val next = AgentChangesReducer.refused(mutableChanges.value, sessionID, event.message) ?: return false
-        mutableChanges.value = next
-        return true
+        val git = AgentChangesReducer.refused(mutableChanges.value, sessionID, event.message)
+        val hub = AgentGitHubReducer.refused(mutableGitHub.value, sessionID, event.message)
+        git?.let { mutableChanges.value = it }
+        hub?.let { mutableGitHub.value = it }
+        return git != null || hub != null
+    }
+
+    private fun onPeek(event: AgentEvent.ResumablePeek) {
+        val read = TranscriptReducer.replay(TranscriptState(), event.events, isLast = true, truncatedAtFront = false)
+        mutablePeeks.value = mutablePeeks.value + (event.cliSessionID to read)
     }
 
     private fun commit(step: AgentChatStep) {

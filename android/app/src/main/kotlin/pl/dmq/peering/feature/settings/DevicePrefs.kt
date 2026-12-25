@@ -15,6 +15,8 @@ data class DevicePrefs(
     val keepsSessionInBackground: Boolean = true,
     /** Local notifications while connected in the background. */
     val notifies: Boolean = true,
+    /** Agent chats alert for approvals and questions only, not for finished turns. */
+    val decisionsOnlyAlerts: Boolean = false,
     /** Raises the phone keyboard when the computer focuses a text field. */
     val opensKeyboardForTextFields: Boolean = true,
     /** Zooms the picture to readable text and follows the caret while typing. */
@@ -28,8 +30,6 @@ data class DevicePrefs(
     val showsPing: Boolean = false,
     val showsVideoStats: Boolean = false,
     val hasSeenLandscapeHint: Boolean = false,
-    /** Agent chats alert for an approval or a question, not for a finished turn. */
-    val notifiesDecisionsOnly: Boolean = false,
 )
 
 val POINTER_SPEEDS = listOf(1.0, 1.5, 2.0, 2.5, 3.0)

@@ -29,24 +29,11 @@ internal fun replay(state: AgentChatState, event: AgentEvent.Replay): AgentChatS
     return settle(state, loaded)
 }
 
-/**
- * What follows any change to a chat: a queued prompt goes out once the chat is idle, and a chat with a gap or no
- * history yet asks for it. A prompt that goes out marks the chat working, so a second prompt does not overtake it.
- */
+/** What follows any change to a chat: one with a gap or no history yet asks for it. */
 private fun settle(state: AgentChatState, session: AgentChatSession): AgentChatStep {
-    val (queue, release) = session.prompts.release(session.state)
-    var next = session.copy(prompts = queue)
-    val requests = mutableListOf<AgentRequest>()
-    if (release is PromptRelease.Send) {
-        next = next.markWorking()
-        requests += AgentRequest.Prompt(session.id, release.text)
-    }
-    if (next.needsHistory) {
-        val (asked, request) = next.askHistory()
-        next = asked
-        requests += request
-    }
-    return AgentChatStep(state.replacingSession(next), requests)
+    if (!session.needsHistory) return AgentChatStep(state.replacingSession(session))
+    val (asked, request) = session.askHistory()
+    return AgentChatStep(state.replacingSession(asked), listOf(request))
 }
 
 /** Marks the session as asked for history from its last index, and returns the request that asks. */

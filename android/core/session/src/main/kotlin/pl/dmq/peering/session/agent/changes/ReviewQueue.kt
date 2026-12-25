@@ -70,7 +70,15 @@ data class ReviewFile(val file: AgentChangedFile, val reviewed: Boolean) {
     val path: String get() = file.path
 }
 
-data class ReviewGroup(val chatId: String, val title: String, val directory: String, val status: Status, val files: List<ReviewFile>) {
+data class ReviewGroup(
+    val chatId: String,
+    val title: String,
+    val directory: String,
+    val status: Status,
+    val files: List<ReviewFile>,
+    /** Changed files the filter leaves out. */
+    val hidden: Int = 0,
+) {
     enum class Status {
         /** A current answer: [files] can be counted. */
         CURRENT,
@@ -116,6 +124,8 @@ data class ReviewQueue(val groups: List<ReviewGroup>) {
                 files.takeIf { it.isNotEmpty() }?.let { ReviewFolder(directory, it.sortedWith(compareBy(NaturalOrder) { file -> file.path })) }
             }
         }
+    val hiddenFileCount: Int get() = groups.sumOf { it.hidden }
+
     val added: Int get() = groups.sumOf { group -> group.pending.sumOf { it.file.added } }
     val removed: Int get() = groups.sumOf { group -> group.pending.sumOf { it.file.removed } }
 
@@ -123,7 +133,7 @@ data class ReviewQueue(val groups: List<ReviewGroup>) {
     val checking: Boolean get() = pendingFileCount == 0 && groups.any { it.status == ReviewGroup.Status.CHECKING || it.status == ReviewGroup.Status.UNKNOWN }
 
     companion object {
-        fun of(sources: List<ReviewSource>, marks: ReviewMarks): ReviewQueue = ReviewQueue(
+        fun of(sources: List<ReviewSource>, marks: ReviewMarks, filter: ReviewFilter = ReviewFilter()): ReviewQueue = ReviewQueue(
             sources.map { source ->
                 val report = source.report
                 val status = when {
@@ -131,8 +141,9 @@ data class ReviewQueue(val groups: List<ReviewGroup>) {
                     report.isRepository -> ReviewGroup.Status.CURRENT
                     else -> ReviewGroup.Status.NOT_REPOSITORY
                 }
-                val files = report?.files.orEmpty().sortedBy { it.path.lowercase() }.map { ReviewFile(it, marks.isReviewed(it, source.chatId)) }
-                ReviewGroup(source.chatId, source.title, source.directory, status, files)
+                val all = report?.files.orEmpty()
+                val files = all.filter(filter::shows).sortedBy { it.path.lowercase() }.map { ReviewFile(it, marks.isReviewed(it, source.chatId)) }
+                ReviewGroup(source.chatId, source.title, source.directory, status, files, hidden = all.size - files.size)
             },
         )
     }
@@ -165,7 +176,7 @@ class ReviewRefreshPolicy {
 }
 
 /** File names as a person sorts them: case ignored and a run of digits read as a number, so file2 comes before file10. */
-private object NaturalOrder : Comparator<String> {
+internal object NaturalOrder : Comparator<String> {
     private val runs = Regex("\\d+|\\D+")
 
     override fun compare(first: String, second: String): Int {

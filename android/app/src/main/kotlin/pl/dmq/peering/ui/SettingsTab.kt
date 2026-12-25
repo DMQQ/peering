@@ -102,7 +102,6 @@ private fun rememberSettingsActions(
         onNotificationsTurnedOn = wiring.background.permission::onNotificationsTurnedOn,
         diagnostics = { diagnostics(wiring, it, build) },
         logs = logs,
-        onDecisionsOnlyChanged = { wiring.holder.active.value?.controller?.agentChat?.sendAlertPreference() },
         protection = rememberAppProtection(),
     )
 }

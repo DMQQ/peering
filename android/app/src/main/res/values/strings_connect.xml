@@ -179,7 +179,6 @@
     <string name="add_mac_cancel">Cancel</string>
     <string name="failure_pairings_title">Your paired Macs could not be read</string>
     <string name="settings_privacy_mode">Privacy mode</string>
-    <string name="settings_decisions_only">Notify me only for decisions</string>
     <string name="settings_remote_footer_connected">Relay connects across networks. Privacy mode dims the Mac\'s displays without stopping the stream.</string>
     <string name="settings_help_heading">Help</string>
     <string name="settings_ai_setup">Set up with your AI</string>

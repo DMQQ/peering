@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.agents
 
+import pl.dmq.peering.session.agent.recentRows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -136,6 +137,7 @@ class AgentsHubPresenter(
                 agentName = AgentCatalog.name(session.info.agentID),
                 canPause = AgentEndAction.choose(session) == AgentEndAction.PAUSE,
                 preview = session.lastReplyPreview(),
+                recent = session.transcript.recentRows(SwitcherCard.RECENT_CHARACTERS, SwitcherCard.RECENT_ROWS).miniatureLines(),
             )
         }
         activity.forget(chats.sessions.map { it.id }.toSet())

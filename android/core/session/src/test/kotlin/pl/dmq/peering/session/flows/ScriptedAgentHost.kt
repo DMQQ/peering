@@ -11,6 +11,7 @@ import pl.dmq.peering.wire.AgentTurnSummary
 /**
  * A Mac's agent side, scripted. It numbers each chat's stream and replays it for History requests. Each prompt runs the
  * next queued turn; the turn stops at its first ask and goes on only once the phone answers that ask, as the CLI does.
+ * A message queued behind a waiting turn is held and runs when that turn ends.
  */
 class ScriptedAgentHost {
     private val chats = linkedMapOf<String, HostChat>()
@@ -25,7 +26,7 @@ class ScriptedAgentHost {
         is AgentRequest.ListSessions -> listOf(AgentEvent.Snapshot(chats.values.map { it.info }))
         is AgentRequest.Start -> start(request)
         is AgentRequest.History -> replay(request)
-        is AgentRequest.Prompt -> runTurn(request.sessionID, request.text)
+        is AgentRequest.Queue -> queue(request.sessionID, request.text)
         is AgentRequest.Approval -> resolveAsk(request)
         is AgentRequest.Interrupt -> interrupt(request.sessionID)
         else -> emptyList()
@@ -69,7 +70,19 @@ class ScriptedAgentHost {
         val resolved = chat.emit(AgentStreamPayload.ApprovalResolved(request.approvalID, request.decision))
         val tail = chat.held.map(chat::emit)
         chat.held = emptyList()
-        return listOf(resolved) + tail
+        return listOf(resolved) + tail + drain(chat)
+    }
+
+    private fun queue(sessionID: String, text: String): List<AgentEvent> {
+        val chat = checkNotNull(chats[sessionID]) { "no chat $sessionID" }
+        if (chat.held.isEmpty()) return runTurn(sessionID, text)
+        chat.queued += text
+        return listOf(AgentEvent.QueueChanged(sessionID, chat.queued.toList()))
+    }
+
+    private fun drain(chat: HostChat): List<AgentEvent> {
+        val next = chat.queued.removeFirstOrNull() ?: return emptyList()
+        return listOf(AgentEvent.QueueChanged(chat.id, chat.queued.toList())) + runTurn(chat.id, next)
     }
 
     private fun interrupt(sessionID: String): List<AgentEvent> {
@@ -81,6 +94,7 @@ class ScriptedAgentHost {
     private class HostChat(val id: String, val info: AgentSessionInfo) {
         val events = mutableListOf<AgentStreamEvent>()
         var held: List<AgentStreamPayload> = emptyList()
+        val queued = ArrayDeque<String>()
 
         fun emit(payload: AgentStreamPayload): AgentEvent {
             val event = AgentStreamEvent(events.size + 1L, payload)

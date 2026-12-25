@@ -47,6 +47,8 @@ class TranscriptPresenter(
             sessionID = selected?.id,
             rows = rows,
             queuedPrompts = chatState.queuedPrompts,
+            failure = selected?.failure,
+            promptTooLong = selected?.promptTooLong == true,
             expandedToolIDs = expanded,
             following = stick.following,
             unseenRows = stick.unseenRows(rows.size),

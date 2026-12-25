@@ -40,8 +40,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.agents.review.reviewPromptWords
+import pl.dmq.peering.feature.agents.review.ReviewSearchBar
+import pl.dmq.peering.feature.agents.review.LocalReviewShelf
+import pl.dmq.peering.feature.agents.review.FilterSheet
 import pl.dmq.peering.feature.agents.AgentIcons
 import pl.dmq.peering.feature.agents.AgentsPort
+import pl.dmq.peering.feature.agents.github.GitHubSheet
 import pl.dmq.peering.session.agent.changes.ReviewPromptWords
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.InkButton
@@ -62,10 +67,13 @@ fun ChangesScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     initialPath: String? = null,
+    onShowGitHub: (() -> Unit)? = null,
+    fileAction: (@Composable (path: String) -> Unit)? = null,
 ) {
     val ui by changes.ui.collectAsState()
     var openPath by remember { mutableStateOf(initialPath) }
     var committing by remember { mutableStateOf(false) }
+    var filtering by remember { mutableStateOf(false) }
     val words = reviewPromptWords()
     LaunchedEffect(changes) { changes.refresh() }
     BackHandler(enabled = openPath == null, onBack = onClose)
@@ -74,14 +82,19 @@ fun ChangesScreen(
         val path = openPath
         val entry = path?.let(changes::entry)
         if (path != null && entry != null) {
-            ChangeFileScreen(changes, entry, onBack = { openPath = null })
+            ChangeFileScreen(changes, entry, onBack = { openPath = null }, action = fileAction?.let { action -> { action(path) } })
         } else {
             Column(Modifier.fillMaxSize()) {
                 TopBar(canCommit = ui.canCommit, onClose = onClose, onCommit = { committing = true })
-                ChangeList(ui, onOpen = { openPath = it }, modifier = Modifier.weight(1f))
+                ChangeList(ui, changes, onOpen = { openPath = it }, onFilters = { filtering = true }, modifier = Modifier.weight(1f))
                 BottomBar(
                     commentCount = ui.comments.size,
+                    search = ui.search,
+                    onSearch = changes::search,
+                    filtered = !ui.filter.isDefault,
+                    onFilters = { filtering = true },
                     onRefresh = changes::refresh,
+                    onShowGitHub = onShowGitHub?.takeIf { ui.canCommit },
                     onSend = {
                         if (changes.sendReview(words)) onClose()
                     },
@@ -90,18 +103,7 @@ fun ChangesScreen(
         }
     }
     if (committing) CommitSheet(commit, onDismiss = { committing = false })
-}
-
-@Composable
-private fun reviewPromptWords(): ReviewPromptWords {
-    val resources = LocalContext.current.resources
-    return remember(resources) {
-        ReviewPromptWords(
-            intro = resources.getString(R.string.review_prompt_intro),
-            removedLine = resources.getString(R.string.review_prompt_removed),
-            moreLeftOut = { resources.getQuantityString(R.plurals.review_prompt_left_out, it, it) },
-        )
-    }
+    if (filtering) FilterSheet(ui.filter, changes::setFilter, onDismiss = { filtering = false }, offersAgentRule = true)
 }
 
 @Composable
@@ -128,94 +130,16 @@ private fun TopBar(canCommit: Boolean, onClose: () -> Unit, onCommit: () -> Unit
 }
 
 @Composable
-private fun ChangeList(ui: ChangesUi, onOpen: (String) -> Unit, modifier: Modifier) {
-    LazyColumn(modifier, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp)) {
-        item(key = "summary") { Summary(ui) }
-        when {
-            ui.waiting -> item(key = "waiting") { Waiting() }
-            ui.entries.isEmpty() -> item(key = "empty") {
-                Text(
-                    stringResource(R.string.changes_empty),
-                    style = PeeringText.subheadline,
-                    color = PeeringColors.muted,
-                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                )
-            }
-            else -> items(ui.entries, key = { it.path }) { entry ->
-                if (entry != ui.entries.first()) HorizontalDivider(color = PeeringColors.hairline)
-                EntryRow(entry, onClick = { onOpen(entry.path) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun Summary(ui: ChangesUi) {
-    OutlinedPanel(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val title = if (ui.entries.isEmpty()) {
-                stringResource(R.string.changes_none)
-            } else {
-                pluralStringResource(R.plurals.changes_count, ui.entries.size, ui.entries.size)
-            }
-            Text(title, style = PeeringText.headline, color = PeeringColors.ink, modifier = Modifier.weight(1f))
-            DiffCounts(ui.added, ui.removed)
-        }
-        ui.message?.let { Text(it, style = PeeringText.caption, color = PeeringColors.muted, modifier = Modifier.padding(top = 6.dp)) }
-        if (ui.truncated) {
-            Text(stringResource(R.string.changes_truncated), style = PeeringText.caption, color = PeeringColors.muted, modifier = Modifier.padding(top = 6.dp))
-        }
-    }
-}
-
-@Composable
-private fun Waiting() {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 30.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircularProgressIndicator(color = PeeringColors.ink.copy(alpha = 0.7f), strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-        Text(stringResource(R.string.changes_waiting), style = PeeringText.subheadline, color = PeeringColors.muted)
-    }
-}
-
-@Composable
-private fun EntryRow(entry: ChangeEntryUi, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(AppIcons.file, contentDescription = null, tint = PeeringColors.muted, modifier = Modifier.size(20.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(entry.name, style = PeeringText.subheadlineMedium, color = PeeringColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (entry.folder.isNotEmpty()) {
-                Text(entry.folder, style = PeeringText.caption2Monospaced, color = PeeringColors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (entry.commentCount > 0) {
-            Text("${entry.commentCount}", style = PeeringText.caption.copy(fontWeight = FontWeight.Bold), color = PeeringColors.accent)
-        }
-        DiffCounts(entry.added, entry.removed)
-        Text(
-            kindMarker(entry.kind),
-            style = PeeringText.caption.copy(fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace),
-            color = PeeringColors.muted,
-            modifier = Modifier.size(12.dp),
-        )
-    }
-}
-
-internal fun kindMarker(kind: AgentChangeKind): String = when (kind) {
-    AgentChangeKind.MODIFIED -> "M"
-    AgentChangeKind.ADDED -> "A"
-    AgentChangeKind.DELETED -> "D"
-    AgentChangeKind.UNTRACKED -> "U"
-}
-
-@Composable
-private fun BottomBar(commentCount: Int, onRefresh: () -> Unit, onSend: () -> Unit) {
+private fun BottomBar(
+    commentCount: Int,
+    search: String,
+    onSearch: (String) -> Unit,
+    filtered: Boolean,
+    onFilters: () -> Unit,
+    onRefresh: () -> Unit,
+    onSend: () -> Unit,
+    onShowGitHub: (() -> Unit)?,
+) {
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
         if (commentCount > 0) {
             InkButton(onClick = onSend, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -227,17 +151,41 @@ private fun BottomBar(commentCount: Int, onRefresh: () -> Unit, onSend: () -> Un
                 )
             }
         }
-        IconButton(onClick = onRefresh, modifier = Modifier.align(Alignment.End)) {
-            Icon(AppIcons.refresh, contentDescription = stringResource(R.string.changes_refresh), tint = PeeringColors.ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ReviewSearchBar(search, onSearch, filtered, onFilters, Modifier.weight(1f))
+            IconButton(onClick = onRefresh) {
+                Icon(AppIcons.refresh, contentDescription = stringResource(R.string.changes_refresh), tint = PeeringColors.ink)
+            }
+            if (onShowGitHub != null) {
+                IconButton(onClick = onShowGitHub) {
+                    Icon(AgentIcons.pullRequest, contentDescription = "GitHub", tint = PeeringColors.ink)
+                }
+            }
         }
     }
 }
 
 /** The Changes screen over a chat, with its presenters tied to that chat. */
 @Composable
-fun ChangesOverlay(port: AgentsPort, sessionID: String, onClose: () -> Unit, initialPath: String? = null) {
+fun ChangesOverlay(
+    port: AgentsPort,
+    sessionID: String,
+    onClose: () -> Unit,
+    initialPath: String? = null,
+    fileAction: (@Composable (path: String) -> Unit)? = null,
+) {
     val scope = rememberCoroutineScope()
-    val changes = remember(sessionID) { ChangesPresenter(port, sessionID, scope) }
-    val commit = remember(sessionID) { CommitPresenter(port, sessionID, scope) }
-    ChangesScreen(changes, commit, onClose = onClose, initialPath = initialPath)
+    val shelf = LocalReviewShelf.current
+    val changes = remember(sessionID, shelf) { ChangesPresenter(port, sessionID, scope, shelf) }
+    val commit = remember(sessionID, shelf) { CommitPresenter(port, sessionID, scope, shelf) }
+    var showingGitHub by remember(sessionID) { mutableStateOf(false) }
+    ChangesScreen(
+        changes,
+        commit,
+        onClose = onClose,
+        initialPath = initialPath,
+        onShowGitHub = { showingGitHub = true },
+        fileAction = fileAction,
+    )
+    if (showingGitHub) GitHubSheet(port, sessionID, onDismiss = { showingGitHub = false })
 }

@@ -36,7 +36,6 @@ class SettingsActions(
     /** The user turned notifications on: ask for the permission if it is missing. */
     val onNotificationsTurnedOn: () -> Unit,
     /** The connected computer has to be told again. */
-    val onDecisionsOnlyChanged: () -> Unit,
     val protection: AppProtection,
 )
 
@@ -94,10 +93,7 @@ private fun SectionCard(
         SettingsSection.Controls -> SessionControlsCard(state.prefs, presenter, actions.onOpenDock)
         SettingsSection.RemoteAccess -> RemoteAccessCard(state, privacy, presenter::setAllowsRelay, actions.onSeePlans)
         SettingsSection.Security -> SecurityCard(actions.protection)
-        SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn) {
-            presenter.setNotifiesDecisionsOnly(it)
-            actions.onDecisionsOnlyChanged()
-        }
+        SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn)
         SettingsSection.Trusted -> TrustedHostsCard(state.trustedHosts, presenter::requestForget)
         SettingsSection.Identity -> IdentityCard(state.deviceId, state.trustedHosts.size)
         SettingsSection.Help -> HelpCard(actions, state)
