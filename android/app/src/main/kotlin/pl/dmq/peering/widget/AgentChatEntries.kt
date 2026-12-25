@@ -1,39 +1,36 @@
 package pl.dmq.peering.widget
 
+import pl.dmq.peering.session.agent.AgentActivity
 import pl.dmq.peering.session.agent.AgentChatSession
-import pl.dmq.peering.wire.AgentSessionState
+import pl.dmq.peering.session.agent.AgentStanding
 
-/** Maps the chats the phone holds to the plain values the widget needs. */
+/** Maps the chats the phone holds to the plain values a widget and the chat notification need. */
 object AgentChatEntries {
-    fun from(hostId: String?, sessions: List<AgentChatSession>, nowSeconds: Long): List<AgentChatEntry> = sessions.map { session ->
-        val tone = tone(session)
-        val (planDone, planTotal) = AgentActivityText.plan(session)
-        AgentChatEntry(
-            id = session.id,
-            hostId = hostId,
-            title = WidgetLimits.text(session.info.title),
-            folder = WidgetLimits.text(session.info.directory.trimEnd('/').substringAfterLast('/')),
-            tone = tone,
-            updatedAtSeconds = nowSeconds,
-            activity = activity(session, tone)?.let(WidgetLimits::text),
-            planDone = planDone,
-            planTotal = planTotal,
-        )
-    }
-
-    private fun activity(session: AgentChatSession, tone: AgentChatTone): String? = when (tone) {
-        AgentChatTone.NEEDS_YOU -> AgentActivityText.ask(session)
-        AgentChatTone.WORKING -> AgentActivityText.running(session)
-        else -> null
-    }
-
-    private fun tone(session: AgentChatSession): AgentChatTone = when {
-        session.failure != null -> AgentChatTone.FAILED
-        else -> when (session.state) {
-            AgentSessionState.AWAITING_APPROVAL -> AgentChatTone.NEEDS_YOU
-            AgentSessionState.WORKING -> AgentChatTone.WORKING
-            AgentSessionState.FAILED -> AgentChatTone.FAILED
-            AgentSessionState.IDLE, AgentSessionState.EXITED -> AgentChatTone.FINISHED
+    /** Lists the chats [AgentStanding] lists. */
+    fun from(hostId: String?, sessions: List<AgentChatSession>, nowSeconds: Long, seenBusy: MutableSet<String>): List<AgentChatEntry> =
+        sessions.mapNotNull { session ->
+            val tone = AgentStanding.of(session, seenBusy)?.let(::tone) ?: return@mapNotNull null
+            val plan = AgentActivity.plan(session)
+            AgentChatEntry(
+                id = session.id,
+                hostId = hostId,
+                agentId = session.info.agentID,
+                title = WidgetLimits.text(session.title),
+                folder = WidgetLimits.text(session.info.directory.trimEnd('/').substringAfterLast('/')),
+                tone = tone,
+                updatedAtSeconds = nowSeconds,
+                activity = AgentActivity.line(session)?.let(WidgetLimits::text),
+                planDone = plan?.done ?: 0,
+                planTotal = plan?.total ?: 0,
+                planStepNumber = plan?.stepNumber,
+                planStep = plan?.step?.let(WidgetLimits::text),
+            )
         }
+
+    private fun tone(standing: AgentStanding): AgentChatTone = when (standing) {
+        AgentStanding.NeedsYou -> AgentChatTone.NEEDS_YOU
+        AgentStanding.Working -> AgentChatTone.WORKING
+        AgentStanding.Failed -> AgentChatTone.FAILED
+        AgentStanding.Finished -> AgentChatTone.FINISHED
     }
 }

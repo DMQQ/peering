@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="widget_answer">Ответить</string>
-    <string name="widget_waiting_summary">Ждут вас: %d</string>
-    <string name="widget_mac_online">В сети</string>
-    <string name="widget_mac_offline">Не в сети</string>
-    <string name="widget_action_open">Открыть</string>
-    <string name="widget_action_connect">Подключиться</string>
-</resources>

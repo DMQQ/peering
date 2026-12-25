@@ -394,12 +394,6 @@
     <string name="bg_channel_terminals_description">ターミナルがパスワードまたは確認を待っています。</string>
     <string name="bg_channel_agents">エージェントの完了</string>
     <string name="bg_channel_agents_description">エージェントがターンを終えました。</string>
-    <string name="bg_session_connected">%1$sに接続しました</string>
-    <string name="bg_session_connecting">%1$sに接続中</string>
-    <string name="bg_session_reconnecting">%1$sに再接続中</string>
-    <string name="bg_session_this_computer">あなたのコンピュータ</string>
-    <string name="bg_session_detail">タップしてセッションに戻ります。</string>
-    <string name="bg_disconnect">切断</string>
     <string name="bg_approval_needed_fallback">承認が必要です。</string>
     <string name="bg_question_asked_fallback">質問があります。</string>
     <string name="bg_allow">許可</string>

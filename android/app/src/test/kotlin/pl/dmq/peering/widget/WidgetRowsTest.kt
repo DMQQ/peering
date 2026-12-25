@@ -6,24 +6,21 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.agent.AgentChatSession
-import pl.dmq.peering.session.agent.ApprovalStatus
-import pl.dmq.peering.session.agent.ToolStatus
+import pl.dmq.peering.session.agent.AgentPause
 import pl.dmq.peering.session.agent.TranscriptRow
 import pl.dmq.peering.session.agent.TranscriptState
 import pl.dmq.peering.wire.AgentPlanStep
 import pl.dmq.peering.wire.AgentPlanStepStatus
 import pl.dmq.peering.wire.AgentSessionInfo
 import pl.dmq.peering.wire.AgentSessionState
-import pl.dmq.peering.wire.AgentToolCall
 
 class WidgetRowsTest {
     @Test
-    fun theHeightPicksHowManyRowsAndWhetherTheyCarryTheAsk() {
+    fun aMediumWidgetHoldsTwoRowsAndALargeOneFourWithWhatEachAsks() {
         assertEquals(2, WidgetRows.count(110))
-        assertFalse(WidgetRows.showsActivity(219))
-        assertEquals(3, WidgetRows.count(220))
-        assertTrue(WidgetRows.showsActivity(220))
-        assertEquals(4, WidgetRows.count(280))
+        assertFalse(WidgetRows.showsActivity(249))
+        assertEquals(4, WidgetRows.count(250))
+        assertTrue(WidgetRows.showsActivity(250))
     }
 
     @Test
@@ -54,114 +51,41 @@ class WidgetRowsTest {
         assertEquals("app", WidgetRows.location(null, "app"))
         assertEquals("", WidgetRows.location(null, ""))
     }
-
-    @Test
-    fun planSegmentsFillInProportionAndAreCapped() {
-        assertEquals(emptyList<Boolean>(), WidgetRows.segments(0, 0))
-        assertEquals(listOf(true, true, false, false, false), WidgetRows.segments(2, 5))
-        assertEquals(8, WidgetRows.segments(10, 20).size)
-        assertEquals(4, WidgetRows.segments(10, 20).count { it })
-        assertEquals(List(3) { true }, WidgetRows.segments(9, 3))
-    }
-
-    @Test
-    fun theStatusNamesTheHeadlineComputerAndCountsOnlyItsChats() {
-        val quick = QuickConnectSnapshot(listOf(KnownComputer("a", "Desk"), KnownComputer("b", "Laptop")), connectedId = "b")
-        val agents = AgentsSnapshot(
-            listOf(
-                AgentChatEntry("1", "b", "x", "f", AgentChatTone.NEEDS_YOU, 0),
-                AgentChatEntry("2", "b", "y", "f", AgentChatTone.WORKING, 0),
-                AgentChatEntry("3", "b", "z", "f", AgentChatTone.WORKING, 0),
-                AgentChatEntry("4", "a", "w", "f", AgentChatTone.NEEDS_YOU, 0),
-            ),
-        )
-
-        val model = MacStatusModel.of(quick, agents)
-
-        assertEquals("Laptop", model.name)
-        assertEquals(ComputerPresence.CONNECTED, model.presence)
-        assertEquals(1, model.waitingChats)
-        assertEquals(2, model.workingChats)
-        assertTrue(model.opensSession)
-    }
-
-    @Test
-    fun noComputerPairedLeavesAnEmptyStatus() {
-        val model = MacStatusModel.of(QuickConnectSnapshot(), AgentsSnapshot())
-
-        assertNull(model.name)
-        assertNull(model.presence)
-        assertFalse(model.opensSession)
-    }
 }
 
-class AgentActivityTextTest {
-    private fun call(name: String = "Bash", title: String = "Run", detail: String? = null, filePath: String? = null) =
-        AgentToolCall(id = "t", name = name, title = title, detail = detail, filePath = filePath)
-
-    private fun session(vararg rows: TranscriptRow, state: AgentSessionState = AgentSessionState.WORKING) = AgentChatSession(
-        info = AgentSessionInfo(id = "S", agentID = "claude", title = "T", directory = "/a/app", state = state, lastIndex = 0, createdAt = 0.0),
+class AgentChatEntriesTest {
+    private fun session(state: AgentSessionState, vararg rows: TranscriptRow) = AgentChatSession(
+        info = AgentSessionInfo(id = "S", agentID = "codex", title = "T", directory = "/a/app", state = state, lastIndex = 0, createdAt = 0.0),
         transcript = TranscriptState(rows = rows.toList()),
     )
 
-    private fun approval(call: AgentToolCall, id: Long = 1) = TranscriptRow.Approval(id, "ap$id", call, null, ApprovalStatus.Pending)
-
     @Test
-    fun theAskIsTheCommandOfTheFirstOpenApproval() {
-        val chat = session(approval(call(detail = "npm test\nthen more")), state = AgentSessionState.AWAITING_APPROVAL)
+    fun theEntryCarriesTheAgentTheActivityAndThePlan() {
+        val plan = TranscriptRow.Plan(1, listOf(AgentPlanStep("a", AgentPlanStepStatus.COMPLETED), AgentPlanStep("b", AgentPlanStepStatus.PENDING)))
 
-        assertEquals("npm test", AgentActivityText.ask(chat))
-    }
+        val entry = AgentChatEntries.from("h", listOf(session(AgentSessionState.WORKING, plan)), 5, mutableSetOf()).single()
 
-    @Test
-    fun aFileChangeNamesTheFileAndALongCommandIsCut() {
-        assertEquals("Main.kt", AgentActivityText.describe(call(name = "Edit", filePath = "/src/app/Main.kt")))
-        val long = AgentActivityText.describe(call(detail = "x".repeat(200)))!!
-        assertEquals(56, long.length)
-        assertTrue(long.endsWith("…"))
-        assertEquals("Run", AgentActivityText.describe(call()))
-    }
-
-    @Test
-    fun nothingAskedMeansNoAsk() {
-        assertNull(AgentActivityText.ask(session()))
-    }
-
-    @Test
-    fun theRunningToolIsWhatAWorkingChatIsDoing() {
-        val running = TranscriptRow.ToolCall(2, call(detail = "gradle build"), ToolStatus.Running, null, false)
-        val earlier = TranscriptRow.ToolCall(1, call(detail = "ls"), ToolStatus.Running, null, false)
-
-        assertEquals("gradle build", AgentActivityText.running(session(earlier, running)))
-        assertNull(AgentActivityText.running(session()))
-    }
-
-    @Test
-    fun theNewestPlanCountsItsCompletedSteps() {
-        val old = TranscriptRow.Plan(1, listOf(AgentPlanStep("a", AgentPlanStepStatus.COMPLETED)))
-        val current = TranscriptRow.Plan(
-            2,
-            listOf(
-                AgentPlanStep("a", AgentPlanStepStatus.COMPLETED),
-                AgentPlanStep("b", AgentPlanStepStatus.IN_PROGRESS),
-                AgentPlanStep("c", AgentPlanStepStatus.PENDING),
-            ),
-        )
-
-        assertEquals(1 to 3, AgentActivityText.plan(session(old, current)))
-        assertEquals(0 to 0, AgentActivityText.plan(session()))
-    }
-
-    @Test
-    fun theEntryCarriesTheAskAndThePlan() {
-        val plan = TranscriptRow.Plan(2, listOf(AgentPlanStep("a", AgentPlanStepStatus.COMPLETED), AgentPlanStep("b", AgentPlanStepStatus.PENDING)))
-        val chat = session(plan, approval(call(detail = "rm -rf build")), state = AgentSessionState.AWAITING_APPROVAL)
-
-        val entry = AgentChatEntries.from("h", listOf(chat), 5).single()
-
-        assertEquals("rm -rf build", entry.activity)
-        assertEquals(1, entry.planDone)
-        assertEquals(2, entry.planTotal)
+        assertEquals("codex", entry.agentId)
+        assertEquals("Thinking", entry.activity)
+        assertEquals(2, entry.planStepNumber)
+        assertEquals("b", entry.planStep)
         assertTrue(entry.hasUnfinishedPlan)
+    }
+
+    @Test
+    fun anIdleChatShowsAsFinishedOnlyOnceItWasSeenWorking() {
+        val seenBusy = mutableSetOf<String>()
+        assertEquals(emptyList<AgentChatEntry>(), AgentChatEntries.from("h", listOf(session(AgentSessionState.IDLE)), 5, seenBusy))
+
+        AgentChatEntries.from("h", listOf(session(AgentSessionState.WORKING)), 6, seenBusy)
+
+        assertEquals(AgentChatTone.FINISHED, AgentChatEntries.from("h", listOf(session(AgentSessionState.IDLE)), 7, seenBusy).single().tone)
+    }
+
+    @Test
+    fun aStoppedOrExitedChatIsNotListed() {
+        val stopped = session(AgentSessionState.WORKING, TranscriptRow.Notice(1, AgentPause.NOTICE))
+
+        assertEquals(emptyList<AgentChatEntry>(), AgentChatEntries.from("h", listOf(stopped, session(AgentSessionState.EXITED)), 5, mutableSetOf()))
     }
 }

@@ -16,14 +16,11 @@ import pl.dmq.peering.session.notices.Notice
 import pl.dmq.peering.session.notices.NoticeKind
 import pl.dmq.peering.session.notices.QuestionChain
 
-/** Takes the buttons of the notifications: Disconnect on the session's, Allow, Deny and the answers on an approval's. */
+/** Takes the buttons of an approval's notification: Allow, Deny and the answers. */
 class NoticeActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val wiring = (context.applicationContext as? PeeringApplication)?.wiring ?: return
-        when (intent.action) {
-            ACTION_DISCONNECT -> wiring.holder.end()
-            ACTION_ANSWER -> answer(context, intent, wiring.holder.active.value?.controller?.agentChat)
-        }
+        if (intent.action == ACTION_ANSWER) answer(context, intent, wiring.holder.active.value?.controller?.agentChat)
     }
 
     private fun answer(context: Context, intent: Intent, chat: AgentChat?) {
@@ -68,7 +65,6 @@ class NoticeActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        private const val ACTION_DISCONNECT = "pl.dmq.peering.background.DISCONNECT"
         private const val ACTION_ANSWER = "pl.dmq.peering.background.ANSWER"
         private const val EXTRA_BUTTON = "button"
         private const val EXTRA_CHAT_ID = "chat_id"
@@ -79,11 +75,6 @@ class NoticeActionReceiver : BroadcastReceiver() {
         private const val EXTRA_SUBJECT = "subject"
         private const val EXTRA_HOST_NAME = "host_name"
         private const val EXTRA_HOST_ID = "host_id"
-
-        fun disconnectIntent(context: Context): PendingIntent {
-            val intent = Intent(ACTION_DISCONNECT).setClass(context, NoticeActionReceiver::class.java)
-            return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
 
         /** One intent per button: the data keeps the buttons of different asks from sharing a PendingIntent. */
         fun answerIntent(context: Context, notice: Notice, approval: ApprovalNotice, button: String): PendingIntent {

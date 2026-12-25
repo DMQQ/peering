@@ -14,7 +14,18 @@ class DisconnectLinkTest {
 
     @Test
     fun `an unknown command is still rejected`() {
-        assertNull(WidgetLink.parse("peering://end-shells"))
+        assertNull(WidgetLink.parse("peering://send"))
         assertNull(WidgetLink.parse("peering://wipe"))
+    }
+
+    @Test
+    fun endingShellsFromOutsideAsksOnlyWhenShellsAreOpen() {
+        val gate = ExternalLinkGate().apply { setLocked(false) }
+        val link = WidgetLink.parse(WidgetLink.endShells())
+
+        assertEquals(WidgetLink.EndShells, link)
+        assertEquals(WidgetLink.EndShells, gate.submit(WidgetLink.EndShells, hasLiveSession = true, hasLiveShells = false))
+        assertEquals(null, gate.submit(WidgetLink.EndShells, hasLiveSession = false, hasLiveShells = true))
+        assertEquals(WidgetLink.EndShells, gate.confirm())
     }
 }

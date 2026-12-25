@@ -18,19 +18,31 @@ internal data class LiveSession(
     val hostId: String?,
     val chats: AgentChatState?,
     val terminals: TerminalsState?,
+    /** What the person or the computer calls it; null when neither is known yet. */
+    val name: String? = null,
+    val openCount: Int = 1,
 )
 
 /** The chats and shells are looked up again whenever the phase changes, because they appear when the session becomes ready. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun liveSessions(active: Flow<ActiveSession?>): Flow<LiveSession?> = active.flatMapLatest { session ->
-    if (session == null) {
-        flowOf(null)
-    } else {
-        val controller = session.controller
-        controller.state.map { it.phase }.distinctUntilChanged().flatMapLatest { phase ->
-            val chats: Flow<AgentChatState?> = controller.agentChat?.state ?: flowOf(null)
-            val terminals: Flow<TerminalsState?> = controller.terminals?.state ?: flowOf(null)
-            combine(chats, terminals) { chat, shells -> LiveSession(phase, session.target.hostId, chat, shells) }
+internal fun liveSessions(
+    active: Flow<ActiveSession?>,
+    open: Flow<List<ActiveSession>>,
+    nameOf: (String) -> String?,
+): Flow<LiveSession?> {
+    val live = active.flatMapLatest { session -> session?.let { follow(it, nameOf) } ?: flowOf(null) }
+    return combine(live, open) { session, sessions -> session?.copy(openCount = sessions.size.coerceAtLeast(1)) }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun follow(session: ActiveSession, nameOf: (String) -> String?): Flow<LiveSession> {
+    val controller = session.controller
+    return controller.state.map { it.phase }.distinctUntilChanged().flatMapLatest { phase ->
+        val chats: Flow<AgentChatState?> = controller.agentChat?.state ?: flowOf(null)
+        val terminals: Flow<TerminalsState?> = controller.terminals?.state ?: flowOf(null)
+        combine(chats, terminals) { chat, shells ->
+            val hostId = session.target.hostId
+            LiveSession(phase, hostId, chat, shells, name = hostId?.let(nameOf))
         }
     }
 }

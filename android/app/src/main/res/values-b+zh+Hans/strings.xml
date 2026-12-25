@@ -403,12 +403,6 @@
     <string name="bg_channel_agents">智能体已完成</string>
     <string name="bg_channel_agents_description">智能体已完成一轮。</string>
 
-    <string name="bg_session_connected">已连接到 %1$s</string>
-    <string name="bg_session_connecting">正在连接到 %1$s</string>
-    <string name="bg_session_reconnecting">正在重新连接 %1$s</string>
-    <string name="bg_session_this_computer">你的电脑</string>
-    <string name="bg_session_detail">轻点以返回会话。</string>
-    <string name="bg_disconnect">断开连接</string>
 
     <string name="bg_approval_needed_fallback">需要你的批准。</string>
     <string name="bg_question_asked_fallback">提出了一个问题。</string>

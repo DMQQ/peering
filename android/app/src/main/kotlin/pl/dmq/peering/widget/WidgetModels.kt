@@ -1,23 +1,20 @@
 package pl.dmq.peering.widget
 
-data class KnownComputer(val id: String, val name: String)
+data class KnownComputer(
+    val id: String,
+    val name: String,
+    val lastConnectedAtMillis: Long? = null,
+    val reported: MacReported? = null,
+    val reportedAtMillis: Long? = null,
+)
 
-enum class ComputerPresence { CONNECTED, ONLINE, OFFLINE }
-
-/** What the Quick Connect widget draws: the trusted computers, the one the session is on, and the ones the relay reports up. */
+/** The paired computers as the widgets draw them: the one the session is on, and the ones open. */
 data class QuickConnectSnapshot(
     val computers: List<KnownComputer> = emptyList(),
     val connectedId: String? = null,
-    val onlineIds: Set<String> = emptySet(),
+    val openIds: Set<String> = emptySet(),
 ) {
-    fun presence(id: String): ComputerPresence = when {
-        id == connectedId -> ComputerPresence.CONNECTED
-        id in onlineIds -> ComputerPresence.ONLINE
-        else -> ComputerPresence.OFFLINE
-    }
-
-    /** The name the small tile shows: the connected computer, else the first one. */
-    val headline: KnownComputer? get() = computers.firstOrNull { it.id == connectedId } ?: computers.firstOrNull()
+    fun status(computer: KnownComputer): MacWidgetStatus = MacWidgetStatus.of(computer, openIds, connectedId)
 }
 
 /** In the order a list shows first: the chat waiting on the person, then the busy ones. */
@@ -40,6 +37,9 @@ data class AgentChatEntry(
     /** How far through its own plan the chat is; [planTotal] is 0 when it has none. */
     val planDone: Int = 0,
     val planTotal: Int = 0,
+    val planStepNumber: Int? = null,
+    val planStep: String? = null,
+    val agentId: String = "",
 ) {
     val hasUnfinishedPlan: Boolean get() = planTotal > 0 && planDone < planTotal
 }

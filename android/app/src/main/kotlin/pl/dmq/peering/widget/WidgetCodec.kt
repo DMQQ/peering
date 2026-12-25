@@ -19,23 +19,40 @@ import kotlinx.serialization.json.put
 object WidgetCodec {
     fun encode(snapshot: QuickConnectSnapshot): String = buildJsonObject {
         put("computers", buildJsonArray {
-            snapshot.computers.forEach { add(buildJsonObject { put("id", it.id); put("name", it.name) }) }
+            snapshot.computers.forEach { add(encodeComputer(it)) }
         })
         put("connectedId", snapshot.connectedId)
-        put("onlineIds", buildJsonArray { snapshot.onlineIds.sorted().forEach { add(JsonPrimitive(it)) } })
+        put("openIds", strings(snapshot.openIds))
     }.toString()
 
     fun decodeQuickConnect(text: String?): QuickConnectSnapshot = parse(text) { root ->
         QuickConnectSnapshot(
-            computers = root.array("computers").mapNotNull { element ->
-                val item = element.jsonObject
-                val id = item.string("id") ?: return@mapNotNull null
-                KnownComputer(id, item.string("name").orEmpty())
-            },
+            computers = root.array("computers").mapNotNull { decodeComputer(it.jsonObject) },
             connectedId = root.string("connectedId"),
-            onlineIds = root.array("onlineIds").mapNotNull { it.jsonPrimitive.contentOrNull }.toSet(),
+            openIds = root.strings("openIds"),
         )
     } ?: QuickConnectSnapshot()
+
+    private fun encodeComputer(computer: KnownComputer) = buildJsonObject {
+        put("id", computer.id)
+        put("name", computer.name)
+        put("lastConnectedAt", computer.lastConnectedAtMillis)
+        put("reported", computer.reported?.name)
+        put("reportedAt", computer.reportedAtMillis)
+    }
+
+    private fun decodeComputer(item: JsonObject): KnownComputer? {
+        val id = item.string("id") ?: return null
+        return KnownComputer(
+            id = id,
+            name = item.string("name").orEmpty(),
+            lastConnectedAtMillis = item.optionalLong("lastConnectedAt"),
+            reported = MacReported.entries.firstOrNull { it.name == item.string("reported") },
+            reportedAtMillis = item.optionalLong("reportedAt"),
+        )
+    }
+
+    private fun strings(values: Set<String>) = buildJsonArray { values.sorted().forEach { add(JsonPrimitive(it)) } }
 
     fun encode(snapshot: AgentsSnapshot): String = buildJsonObject {
         put("publishedAt", snapshot.publishedAtSeconds)
@@ -44,6 +61,7 @@ object WidgetCodec {
                 add(buildJsonObject {
                     put("id", chat.id)
                     put("hostId", chat.hostId)
+                    put("agentId", chat.agentId)
                     put("title", chat.title)
                     put("folder", chat.folder)
                     put("tone", chat.tone.name)
@@ -51,6 +69,8 @@ object WidgetCodec {
                     put("activity", chat.activity)
                     put("planDone", chat.planDone.toLong())
                     put("planTotal", chat.planTotal.toLong())
+                    put("planStepNumber", chat.planStepNumber)
+                    put("planStep", chat.planStep)
                 })
             }
         })
@@ -65,6 +85,7 @@ object WidgetCodec {
                 AgentChatEntry(
                     id = id,
                     hostId = item.string("hostId"),
+                    agentId = item.string("agentId").orEmpty(),
                     title = item.string("title").orEmpty(),
                     folder = item.string("folder").orEmpty(),
                     tone = tone,
@@ -72,6 +93,8 @@ object WidgetCodec {
                     activity = item.string("activity"),
                     planDone = item.long("planDone").toInt(),
                     planTotal = item.long("planTotal").toInt(),
+                    planStepNumber = item.optionalLong("planStepNumber")?.toInt(),
+                    planStep = item.string("planStep"),
                 )
             },
             publishedAtSeconds = root.long("publishedAt"),
@@ -122,7 +145,11 @@ object WidgetCodec {
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeUnless { it is JsonNull }?.contentOrNull
 
-    private fun JsonObject.long(key: String): Long = (this[key] as? JsonPrimitive)?.longOrNull ?: 0
+    private fun JsonObject.optionalLong(key: String): Long? = (this[key] as? JsonPrimitive)?.longOrNull
+
+    private fun JsonObject.long(key: String): Long = optionalLong(key) ?: 0
+
+    private fun JsonObject.strings(key: String): Set<String> = array(key).mapNotNull { it.jsonPrimitive.contentOrNull }.toSet()
 
     private fun JsonObject.array(key: String): JsonArray = this[key] as? JsonArray ?: JsonArray(emptyList())
 }

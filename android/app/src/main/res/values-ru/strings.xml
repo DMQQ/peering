@@ -430,12 +430,6 @@
     <string name="bg_channel_agents">Агент закончил</string>
     <string name="bg_channel_agents_description">Агент закончил свой ход.</string>
 
-    <string name="bg_session_connected">Подключено к %1$s</string>
-    <string name="bg_session_connecting">Подключение к %1$s</string>
-    <string name="bg_session_reconnecting">Повторное подключение к %1$s</string>
-    <string name="bg_session_this_computer">вашему компьютеру</string>
-    <string name="bg_session_detail">Коснитесь, чтобы вернуться к сеансу.</string>
-    <string name="bg_disconnect">Отключиться</string>
 
     <string name="bg_approval_needed_fallback">Требуется ваше одобрение.</string>
     <string name="bg_question_asked_fallback">Задаёт вопрос.</string>

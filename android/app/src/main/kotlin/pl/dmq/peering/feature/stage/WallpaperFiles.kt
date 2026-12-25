@@ -39,6 +39,8 @@ internal class WallpaperFiles(
     }
 
     companion object {
+        fun inCache(cacheDir: File) = WallpaperFiles(File(cacheDir, "wallpapers"))
+
         const val MAX_FILES = 32
         const val MAX_BYTES = 1_048_576
         private const val HASH_BYTES = 16

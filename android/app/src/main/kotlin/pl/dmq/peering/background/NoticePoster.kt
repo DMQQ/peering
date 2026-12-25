@@ -7,10 +7,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import pl.dmq.peering.DebugLog
 import pl.dmq.peering.R
+import pl.dmq.peering.session.notices.AgentCard
 import pl.dmq.peering.session.notices.ApprovalNotice
 import pl.dmq.peering.session.notices.Notice
 import pl.dmq.peering.session.notices.NoticeKind
-import pl.dmq.peering.session.notices.ProgressNotice
+import pl.dmq.peering.session.notices.SessionCard
 
 /** Where the planner's decisions land. */
 internal interface NoticeSink {
@@ -18,12 +19,15 @@ internal interface NoticeSink {
 
     fun retract(keys: Set<String>)
 
-    fun showProgress(notice: ProgressNotice)
+    /** The session card when no service holds it. */
+    fun showSession(card: SessionCard, staleAfterMillis: Long?)
 
-    fun endProgress(chatID: String)
+    fun removeSession()
 
-    /** Clears every progress notification, including ones a process that died left behind. */
-    fun endAllProgress()
+    /** The one card for the agent chats. */
+    fun showAgentCard(card: AgentCard)
+
+    fun removeAgentCard()
 }
 
 /** Shows [Notice]s as notifications. A phone that has not allowed notifications shows none, and nothing else changes. */
@@ -50,20 +54,19 @@ internal class NoticePoster(private val context: Context) : NoticeSink {
         keys.forEach { manager.cancel(it, NOTICE_ID) }
     }
 
-    override fun showProgress(notice: ProgressNotice) {
+    override fun showSession(card: SessionCard, staleAfterMillis: Long?) {
         if (!manager.areNotificationsEnabled()) return
-        notify(progressKey(notice.chatID), AgentProgressNotification.build(context, notice))
+        notify(SESSION_KEY, SessionNotification.build(context, card, staleAfterMillis))
     }
 
-    override fun endProgress(chatID: String) = manager.cancel(progressKey(chatID), NOTICE_ID)
+    override fun removeSession() = manager.cancel(SESSION_KEY, NOTICE_ID)
 
-    override fun endAllProgress() {
-        manager.activeNotifications
-            .filter { it.id == NOTICE_ID && it.tag?.startsWith(PROGRESS_PREFIX) == true }
-            .forEach { manager.cancel(it.tag, NOTICE_ID) }
+    override fun showAgentCard(card: AgentCard) {
+        if (!manager.areNotificationsEnabled()) return
+        notify(AGENT_KEY, AgentCardNotification.build(context, card))
     }
 
-    private fun progressKey(chatID: String) = "$PROGRESS_PREFIX$chatID"
+    override fun removeAgentCard() = manager.cancel(AGENT_KEY, NOTICE_ID)
 
     private fun notify(key: String, notification: Notification) {
         try {
@@ -109,6 +112,7 @@ internal class NoticePoster(private val context: Context) : NoticeSink {
 
     companion object {
         const val NOTICE_ID = 2
-        private const val PROGRESS_PREFIX = "progress:"
+        private const val SESSION_KEY = "session-card"
+        private const val AGENT_KEY = "agent-card"
     }
 }

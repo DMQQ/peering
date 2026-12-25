@@ -3,9 +3,10 @@
     <dimen name="widget_corner_container">24dp</dimen>
     <dimen name="widget_corner_row">14dp</dimen>
     <dimen name="widget_corner_tile">8dp</dimen>
-    <dimen name="widget_corner_action">12dp</dimen>
+    <dimen name="widget_corner_action">16dp</dimen>
     <dimen name="widget_corner_segment">2dp</dimen>
     <dimen name="widget_dot_size">7dp</dimen>
     <dimen name="widget_min_size">110dp</dimen>
     <dimen name="widget_min_resize">110dp</dimen>
+    <dimen name="widget_wide_size">250dp</dimen>
 </resources>

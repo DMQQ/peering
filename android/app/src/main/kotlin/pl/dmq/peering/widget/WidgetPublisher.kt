@@ -6,6 +6,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -19,7 +21,18 @@ import androidx.glance.appwidget.updateAll
 import pl.dmq.peering.feature.settings.TrustedHost
 import pl.dmq.peering.session.agent.AgentChatSession
 import pl.dmq.peering.session.ports.Clock
+import pl.dmq.peering.session.relay.RelayAnswers
 import pl.dmq.peering.ui.wiring.ActiveSession
+
+/** What the app knows that the widgets draw. */
+internal class WidgetSources(
+    val trusted: Flow<List<TrustedHost>>,
+    val connectedHostId: Flow<String?>,
+    val relay: Flow<RelayAnswers>,
+    val active: Flow<ActiveSession?>,
+    val open: Flow<List<ActiveSession>>,
+    val lastConnected: Flow<Map<String, Long>>,
+)
 
 /**
  * Writes what the widgets show and tells them to redraw. Throttled to one write a second: a streaming reply changes the
@@ -33,29 +46,13 @@ class WidgetPublisher internal constructor(
     private val appContext = context.applicationContext
     private val store = WidgetStore(appContext)
     private val book = AgentSnapshotBook()
+    private val seenBusy = mutableSetOf<String>()
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal fun start(
-        trusted: Flow<List<TrustedHost>>,
-        connectedHostId: Flow<String?>,
-        onlineHostIds: Flow<Set<String>>,
-        active: Flow<ActiveSession?>,
-    ) {
+    internal fun start(sources: WidgetSources) {
         clearConnected()
-        scope.launch {
-            combine(trusted, connectedHostId, onlineHostIds) { hosts, connected, online ->
-                WidgetLimits.bounded(QuickConnectSnapshot(hosts.map { KnownComputer(it.id, it.name.orEmpty()) }, connected, online))
-            }
-                .distinctUntilChanged()
-                .throttled()
-                .collectSurvivingFailures(onFailure = ::logFailure) { snapshot ->
-                    store.write(snapshot)
-                    refresh {
-                        QuickConnectWidget().updateAll(appContext)
-                        MacStatusWidget().updateAll(appContext)
-                    }
-                }
-        }
+        publishMacs(sources)
+        val active = sources.active
         scope.publishRoutines(active)
         scope.launch {
             active
@@ -65,12 +62,57 @@ class WidgetPublisher internal constructor(
                 .throttled()
                 .collectSurvivingFailures(onFailure = ::logFailure) { chats ->
                     store.write(AgentsSnapshot(chats, publishedAtSeconds = clock.unixSeconds()))
+                    redrawMacs()
                     refresh {
                         AgentsWidget().updateAll(appContext)
                         WaitingWidget().updateAll(appContext)
                     }
                 }
         }
+    }
+
+    /** Reports are kept by host and start from the stored ones, so a launch does not forget that a Mac was locked. */
+    private fun publishMacs(sources: WidgetSources) {
+        val known = MutableStateFlow(store.quickConnect().computers.associateBy { it.id })
+        scope.launch {
+            macReports(sources.open, sources.relay).collect { reports -> known.update { apply(it, reports) } }
+        }
+        val presence = combine(sources.connectedHostId, sources.open) { connected, open ->
+            QuickConnectSnapshot(
+                connectedId = connected,
+                openIds = open.mapNotNull { it.target.hostId }.toSet(),
+            )
+        }
+        scope.launch {
+            combine(sources.trusted, sources.lastConnected, known, presence) { hosts, lastConnected, reported, now ->
+                val computers = hosts.map { host ->
+                    val report = reported[host.id]
+                    KnownComputer(host.id, host.name.orEmpty(), lastConnected[host.id], report?.reported, report?.reportedAtMillis)
+                }
+                WidgetLimits.bounded(now.copy(computers = MacReport.ordered(computers)))
+            }
+                .distinctUntilChanged()
+                .throttled()
+                .collectSurvivingFailures(onFailure = ::logFailure) { snapshot ->
+                    store.write(snapshot)
+                    redrawMacs()
+                }
+        }
+    }
+
+    private fun apply(known: Map<String, KnownComputer>, reports: MacReports): Map<String, KnownComputer> {
+        val next = known.toMutableMap()
+        for ((hostId, incoming) in reports.states) {
+            val mac = next[hostId] ?: KnownComputer(hostId, "")
+            val state = MacReport.merge(mac.reported, incoming, reports.source) ?: continue
+            next[hostId] = mac.copy(reported = state, reportedAtMillis = clock.unixSeconds() * MILLIS_PER_SECOND)
+        }
+        return next
+    }
+
+    suspend fun redrawMacs() = refresh {
+        QuickConnectWidget().updateAll(appContext)
+        MacStatusWidget().updateAll(appContext)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -91,7 +133,7 @@ class WidgetPublisher internal constructor(
     private fun clearConnected() {
         try {
             val last = store.quickConnect()
-            if (last.connectedId != null) store.write(last.copy(connectedId = null))
+            if (last.connectedId != null || last.openIds.isNotEmpty()) store.write(last.copy(connectedId = null, openIds = emptySet()))
         } catch (failure: RuntimeException) {
             logFailure(failure)
         }
@@ -105,7 +147,7 @@ class WidgetPublisher internal constructor(
         if (open == null) {
             book.prune(emptySet())
         } else {
-            book.update(open.first, AgentChatEntries.from(open.first.takeUnless { it == NO_HOST }, open.second, clock.unixSeconds()))
+            book.update(open.first, AgentChatEntries.from(open.first.takeUnless { it == NO_HOST }, open.second, clock.unixSeconds(), seenBusy))
         }
         return book.merged()
     }
@@ -145,5 +187,6 @@ class WidgetPublisher internal constructor(
         const val TAG = "WidgetPublisher"
         const val NO_HOST = ""
         const val MINIMUM_GAP_MILLIS = 1_000L
+        const val MILLIS_PER_SECOND = 1_000L
     }
 }

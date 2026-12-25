@@ -9,4 +9,6 @@
     <color name="widget_state_blue">#0A84FF</color>
     <color name="widget_state_blue_dim">#590A84FF</color>
     <color name="widget_failed">#FA7366</color>
+    <color name="widget_state_on_dark">#66A6FF</color>
+    <color name="widget_hairline">#1AFFFFFF</color>
 </resources>

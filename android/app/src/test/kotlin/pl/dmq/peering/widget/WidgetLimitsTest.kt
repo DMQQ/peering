@@ -22,10 +22,10 @@ class WidgetLimitsTest {
     fun aConnectedIdOutsideTheKeptComputersIsDropped() {
         val computers = (1..200).map { KnownComputer("id$it", "n") }
 
-        val bounded = WidgetLimits.bounded(QuickConnectSnapshot(computers, connectedId = "id200", onlineIds = setOf("id1", "id200")))
+        val bounded = WidgetLimits.bounded(QuickConnectSnapshot(computers, connectedId = "id200", openIds = setOf("id1", "id200")))
 
         assertNull(bounded.connectedId)
-        assertEquals(setOf("id1"), bounded.onlineIds)
+        assertEquals(setOf("id1"), bounded.openIds)
     }
 
     @Test
@@ -49,6 +49,7 @@ class WidgetLimitsTest {
                 ),
             ),
             nowSeconds = 0,
+            seenBusy = mutableSetOf("S"),
         )
 
         assertEquals(WidgetLimits.MAX_TEXT, entries.single().title.length)
