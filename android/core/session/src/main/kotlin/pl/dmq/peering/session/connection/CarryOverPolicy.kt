@@ -2,6 +2,9 @@ package pl.dmq.peering.session.connection
 
 /** How long a move of the session onto another path may go unanswered before the session is replaced. Times are monotonic seconds. */
 object CarryOverPolicy {
+    /** How long a move may take before the silence it causes is judged as the computer's again. */
+    const val MOVE_WINDOW_SECONDS = 6.0
+
     /**
      * From the moment the moved path validates, when a ping goes at once: several relay round trips with no reply is a move the
      * host did not follow, and a fresh dial beats waiting out the silence limit.
