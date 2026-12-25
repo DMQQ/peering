@@ -10,10 +10,12 @@ struct ActivityStatusLine: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Circle()
-                .fill(tone.tint)
-                .frame(width: 7, height: 7)
-                .accessibilityHidden(true)
+            if tone == .pending {
+                Circle()
+                    .fill(tone.tint)
+                    .frame(width: 7, height: 7)
+                    .accessibilityHidden(true)
+            }
             Text(status)
                 .lineLimit(1)
             if let startedAt {

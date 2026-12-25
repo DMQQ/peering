@@ -13,7 +13,6 @@ struct ActivityCardAction {
 struct ActivityActionLink: View {
     let action: ActivityCardAction
     let tone: ActivityTone
-    var isWide = false
 
     var body: some View {
         Link(destination: action.url) {
@@ -22,12 +21,11 @@ struct ActivityActionLink: View {
                 .foregroundStyle(foreground)
                 .lineLimit(1)
                 .padding(.horizontal, 18)
-                .padding(.vertical, isWide ? 12 : 8)
-                .frame(maxWidth: isWide ? .infinity : nil)
+                .padding(.vertical, 9)
                 // A fill and a rim, not the system's glass: over the wallpaper it drew nothing at all, label included.
                 .background(fill, in: Capsule())
                 .overlay(Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 0.5))
-                .fixedSize(horizontal: !isWide, vertical: true)
+                .fixedSize()
         }
     }
 

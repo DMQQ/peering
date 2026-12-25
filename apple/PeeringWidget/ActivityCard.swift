@@ -10,8 +10,6 @@ struct ActivityCard: View {
     /// Nil until there is something to time; the system advances the clock from it.
     var startedAt: Date?
     var action: ActivityCardAction?
-    /// Offered beside ``action`` where the card has nothing else to show.
-    var opening: ActivityCardAction?
 
     var work: [SessionActivityAttributes.ContentState.Work] = []
     var plan: ActivityCardPlan?
@@ -22,52 +20,51 @@ struct ActivityCard: View {
 
     /// The Lock Screen cuts a card off at 160 points, which leaves room for two rows.
     static let workRows = 2
-    /// Under the 160 the system cuts at, so a card with one row is not a thin strip.
-    static let minHeight: CGFloat = 132
     /// A card pushed by the Mac names nothing it is doing.
     static let fallbackName = String(localized: "Coding agent")
 
-    /// The agent's colour stays on its own mark; everything else is quiet.
-    private var markFill: Color { brand?.color ?? ActivityPaint.quietFill }
+    private var hasDetail: Bool { ask != nil || !work.isEmpty || plan != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            if hasDetail { detail } else { buttons }
+            if hasDetail { detail }
         }
         .padding(16)
-        .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(ActivityPaint.ink)
         .background(ActivityBackdrop(hostID: hostID))
     }
 
     private var header: some View {
-        HStack(spacing: 11) {
-            ActivityBadge(symbol: brand?.symbol ?? symbol, hue: markFill, size: 46)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name)
-                    .font(.system(.title2, design: .serif).weight(.bold))
-                    .lineLimit(1)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 7) {
+                    mark.accessibilityHidden(true)
+                    Text(name)
+                        .font(.system(.title3, design: .serif).weight(.bold))
+                        .lineLimit(1)
+                }
                 ActivityStatusLine(tone: tone, status: status, startedAt: startedAt)
             }
-            // With nothing under the header the button moves down there, large.
-            if let action, hasDetail {
+            if let action {
                 ActivityActionLink(action: action, tone: tone)
             }
         }
     }
 
-    private var hasDetail: Bool { ask != nil || !work.isEmpty || plan != nil }
-
-    private var buttons: some View {
-        HStack(spacing: 10) {
-            if let opening {
-                ActivityActionLink(action: opening, tone: tone, isWide: true)
-            }
-            if let action {
-                ActivityActionLink(action: action, tone: tone, isWide: true)
-            }
+    /// A small mark beside the name and no tile under it. Claude's artwork is a whole icon, so it keeps its own corners.
+    @ViewBuilder private var mark: some View {
+        let symbol = brand?.symbol ?? symbol
+        if let artwork = AgentArtwork.asset(for: symbol) {
+            Image(artwork)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 18, height: 18)
+                .clipShape(RoundedRectangle(cornerRadius: ActivityBadge.corner(18), style: .continuous))
+        } else {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
         }
     }
 

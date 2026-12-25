@@ -17,15 +17,13 @@ struct SessionLiveActivity: Widget {
                 status: statusText(for: context.state),
                 startedAt: context.state.startedAt,
                 action: action(for: context.state.phase),
-                // A lost card's one button is already the way back in.
-                opening: [.dropped, .paused].contains(context.state.phase) ? nil : ActivityCardAction(title: String(localized: "Open"), url: Self.restoreURL, isProminent: true),
                 work: context.state.work ?? [],
                 hostID: context.state.shownHostID
             )
             .activityBackgroundTint(ActivityPaint.paper)
             .activitySystemActionForegroundColor(ActivityPaint.ink)
-            // A dropped card is the way back in anywhere on it, not only on its Restore button.
-            .widgetURL([.dropped, .paused].contains(context.state.phase) ? Self.restoreURL : nil)
+            // The whole card is the way back into the session.
+            .widgetURL(Self.restoreURL)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
