@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -43,6 +44,8 @@ import pl.dmq.peering.ui.kit.PeeringMenu
 import pl.dmq.peering.ui.kit.PeeringMenuItem
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
+import pl.dmq.peering.ui.theme.PillShape
+import pl.dmq.peering.wire.AgentSessionState
 
 internal data class ChatTileActions(
     val onOpen: (SessionCard) -> Unit,
@@ -102,7 +105,7 @@ private fun ChatTile(card: SessionCard, lifted: Boolean, drag: TileDrag, onBound
     HubTile(
         title = card.title,
         waitsOnYou = card.state == SessionCardState.NEEDS_YOU,
-        mark = { ChatTileMark(card.state) },
+        mark = { ChatStateMark(card.state.sessionState(), size = 18.dp) },
         modifier = Modifier
             .graphicsLayer {
                 val scale = if (lifted) 1.04f else 1f
@@ -141,24 +144,22 @@ private fun ChatTile(card: SessionCard, lifted: Boolean, drag: TileDrag, onBound
     }
 }
 
-@Composable
-private fun ChatTileMark(state: SessionCardState) {
-    val color = when (state) {
-        SessionCardState.NEEDS_YOU, SessionCardState.WORKING -> PeeringColors.accent
-        SessionCardState.FAILED -> PeeringColors.danger
-        else -> PeeringColors.ink.copy(alpha = 0.4f)
-    }
-    Box(Modifier.size(8.dp).clip(pl.dmq.peering.ui.theme.PillShape).background(color))
+private fun SessionCardState.sessionState(): AgentSessionState = when (this) {
+    SessionCardState.WORKING -> AgentSessionState.WORKING
+    SessionCardState.NEEDS_YOU -> AgentSessionState.AWAITING_APPROVAL
+    SessionCardState.FAILED -> AgentSessionState.FAILED
+    SessionCardState.ENDED, SessionCardState.PAUSED -> AgentSessionState.EXITED
+    SessionCardState.IDLE -> AgentSessionState.IDLE
 }
 
 @Composable
 private fun WindowBar() {
     Row(
         Modifier.fillMaxWidth().height(28.dp).background(PeeringColors.ink.copy(alpha = 0.04f)).padding(horizontal = 14.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        repeat(3) { Box(Modifier.size(7.dp).clip(pl.dmq.peering.ui.theme.PillShape).background(PeeringColors.ink.copy(alpha = 0.2f))) }
+        repeat(3) { Box(Modifier.size(7.dp).clip(PillShape).background(PeeringColors.ink.copy(alpha = 0.2f))) }
     }
 }
 
