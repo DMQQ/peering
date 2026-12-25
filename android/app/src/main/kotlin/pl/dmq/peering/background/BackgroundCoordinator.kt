@@ -6,12 +6,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.session.controller.SessionPhase
-import pl.dmq.peering.session.notices.AgentProgress
+import pl.dmq.peering.session.notices.AgentCard
+import pl.dmq.peering.session.notices.AgentCardTracker
 import pl.dmq.peering.session.notices.BackgroundNotices
 import pl.dmq.peering.session.notices.NoticeAction
 import pl.dmq.peering.session.notices.NoticeInputs
 import pl.dmq.peering.session.notices.NoticeSources
-import pl.dmq.peering.session.notices.ProgressAction
 import pl.dmq.peering.session.notices.SessionCard
 import pl.dmq.peering.session.notices.SessionCardInput
 import pl.dmq.peering.session.notices.SessionWork
@@ -26,7 +26,7 @@ internal interface KeepAliveHost {
 
 /**
  * Joins the session, the settings and whether the app is on screen into the two things the background story does: keep
- * the process alive behind the ongoing notification, and post or retract the notices and agent progress the planners decide on.
+ * the process alive behind the ongoing notification, and post or retract the notices, and keep the session and agent cards current.
  */
 internal class BackgroundCoordinator(
     private val live: Flow<LiveSession?>,
@@ -38,13 +38,14 @@ internal class BackgroundCoordinator(
     private val onSessionStarted: (notificationsEnabled: Boolean) -> Unit,
 ) {
     private val notices = BackgroundNotices()
-    private val progress = AgentProgress()
+    private val agentCards = AgentCardTracker()
+    private var agentCard: AgentCard? = null
     private val card = SessionCardPublisher(keepAlive, sink, nowMillis)
     private var hostName: String? = null
     private var hadSession = false
 
     fun start(scope: CoroutineScope) {
-        sink.endAllProgress()
+        sink.removeAgentCard()
         sink.removeSession()
         scope.launch {
             combine(live, prefs, away) { session, prefs, away -> Triple(session, prefs, away) }
@@ -62,12 +63,14 @@ internal class BackgroundCoordinator(
                 is NoticeAction.Retract -> sink.retract(action.keys)
             }
         }
-        for (action in progress.plan(inputs)) {
-            when (action) {
-                is ProgressAction.Show -> sink.showProgress(action.notice)
-                is ProgressAction.End -> sink.endProgress(action.chatID)
-            }
-        }
+        syncAgentCard(session?.takeIf { prefs.notifies })
+    }
+
+    private fun syncAgentCard(session: LiveSession?) {
+        val next = session?.let { agentCards.next(it.chats?.sessions.orEmpty(), it.hostId) }
+        if (next == agentCard) return
+        agentCard = next
+        if (next == null) sink.removeAgentCard() else sink.showAgentCard(next)
     }
 
     private fun noteSession(session: LiveSession?, prefs: DevicePrefs) {

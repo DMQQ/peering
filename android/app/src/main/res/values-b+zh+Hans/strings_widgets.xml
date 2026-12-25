@@ -71,4 +71,6 @@
     <string name="terminal_card_end_all">全部结束</string>
     <string name="link_end_shells_title">关闭所有 shell？</string>
     <string name="link_end_shells_message">此设备上所有已打开的 shell 都将被关闭。</string>
+    <string name="agent_card_review">查看</string>
+    <string name="agent_card_more">%1$s · 另有 %2$d 个</string>
 </resources>

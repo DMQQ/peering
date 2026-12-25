@@ -71,4 +71,6 @@
     <string name="terminal_card_end_all">すべて終了</string>
     <string name="link_end_shells_title">すべてのシェルを閉じますか？</string>
     <string name="link_end_shells_message">このデバイスで開いているすべてのシェルが閉じられます。</string>
+    <string name="agent_card_review">確認</string>
+    <string name="agent_card_more">%1$s · 他%2$d件</string>
 </resources>

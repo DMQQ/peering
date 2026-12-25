@@ -71,4 +71,6 @@
     <string name="terminal_card_end_all">End all</string>
     <string name="link_end_shells_title">Close all shells?</string>
     <string name="link_end_shells_message">Every open shell on this phone will be closed.</string>
+    <string name="agent_card_review">Review</string>
+    <string name="agent_card_more">%1$s · +%2$d more</string>
 </resources>

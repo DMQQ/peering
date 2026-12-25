@@ -71,4 +71,6 @@
     <string name="terminal_card_end_all">Tout fermer</string>
     <string name="link_end_shells_title">Fermer tous les shells ?</string>
     <string name="link_end_shells_message">Tous les shells ouverts sur cet appareil seront fermés.</string>
+    <string name="agent_card_review">Vérifier</string>
+    <string name="agent_card_more">%1$s · +%2$d de plus</string>
 </resources>

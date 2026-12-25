@@ -11,7 +11,7 @@ import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.session.notices.SessionCard
 import pl.dmq.peering.session.notices.Notice
-import pl.dmq.peering.session.notices.ProgressNotice
+import pl.dmq.peering.session.notices.AgentCard
 import pl.dmq.peering.session.terminal.TerminalTab
 import pl.dmq.peering.session.terminal.TerminalsState
 import pl.dmq.peering.wire.TerminalAttentionKind
@@ -33,7 +33,7 @@ class BackgroundCoordinatorTest {
     private class FakeSink : NoticeSink {
         val posted = mutableListOf<Notice>()
         val retracted = mutableListOf<Set<String>>()
-        val progress = mutableListOf<String>()
+        val agentCards = mutableListOf<String>()
 
         override fun post(notice: Notice) {
             posted += notice
@@ -53,16 +53,12 @@ class BackgroundCoordinatorTest {
             cards += "removed"
         }
 
-        override fun showProgress(notice: ProgressNotice) {
-            progress += "show ${notice.chatID} ${notice.stage}"
+        override fun showAgentCard(card: AgentCard) {
+            agentCards += "show ${card.chatId}"
         }
 
-        override fun endProgress(chatID: String) {
-            progress += "end $chatID"
-        }
-
-        override fun endAllProgress() {
-            progress += "end all"
+        override fun removeAgentCard() {
+            agentCards += "removed"
         }
     }
 
@@ -78,10 +74,11 @@ class BackgroundCoordinatorTest {
     private fun session(phase: SessionPhase = ready, terminals: TerminalsState? = null) = LiveSession(phase, "host1", null, terminals)
 
     @Test
-    fun startingClearsProgressAnEarlierProcessLeftBehind() {
+    fun startingClearsTheCardsAnEarlierProcessLeftBehind() {
         coordinator.start(CoroutineScope(UnconfinedTestDispatcher()))
 
-        assertEquals(listOf("end all"), sink.progress)
+        assertEquals(listOf("removed"), sink.agentCards)
+        assertEquals(listOf("removed"), sink.cards)
     }
 
     @Test
