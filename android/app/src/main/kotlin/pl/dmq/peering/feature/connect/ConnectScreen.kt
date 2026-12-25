@@ -80,15 +80,8 @@ private fun Notices(state: ConnectUiState, actions: ConnectActions, home: Connec
         home.failure?.let { failure ->
             add { FailureCard(failure, home.failureText.orEmpty(), home, onSearchNearby = actions.onSearchAgain) }
         }
-        if (home.pairingsUnreadable) {
-            add {
-                NoticeCard(
-                    stringResource(R.string.connect_pairings_unreadable),
-                    home.onDismissUnreadable,
-                    title = stringResource(R.string.failure_pairings_title),
-                )
-            }
-        }
+        if (home.identityMissing) add { IdentityMissingCard() }
+        if (home.pairingsUnreadable) add { PairingsUnreadableCard(home) }
         state.message?.let { message ->
             add { NoticeCard(message.text(), actions.onDismissMessage, isFailure = message.isFailure) }
         }

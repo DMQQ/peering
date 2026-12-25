@@ -86,12 +86,16 @@ class PinStoreImplTest {
     }
 
     @Test
-    fun recordingOverACorruptBlobReplacesIt() {
+    fun damagedPinsRefuseNewPairingsUntilReset() {
         val blobs = MemoryBlobStore().apply { blobs["pl.dmq.peering.pins"] = byteArrayOf(0x00, 0x01) }
         val store = PinStoreImpl(blobs)
 
-        assertTrue(store.record("HOST-A", key(1)))
+        assertTrue(store.isDamaged)
+        assertFalse(store.record("HOST-A", key(1)))
 
+        assertTrue(store.resetDamaged())
+        assertFalse(store.isDamaged)
+        assertTrue(store.record("HOST-A", key(1)))
         assertArrayEquals(key(1), PinStoreImpl(blobs).pin("HOST-A"))
     }
 
@@ -140,14 +144,29 @@ class PinStoreImplTest {
     }
 
     @Test
-    fun permanentLossAllowsPairingAgain() {
+    fun permanentLossIsDamagedAndResettable() {
         val blobs = MemoryBlobStore().apply { unreadable = StoredRead.Unreadable(permanent = true) }
         val store = PinStoreImpl(blobs)
-
-        assertTrue(store.record("HOST-A", key(1)))
+        assertTrue(store.isDamaged)
 
         blobs.unreadable = null
-        assertArrayEquals(key(1), PinStoreImpl(blobs).pin("HOST-A"))
+
+        assertTrue(store.resetDamaged())
+        assertTrue(store.record("HOST-A", key(1)))
+    }
+
+    @Test
+    fun aPassingFailureCannotBeReset() {
+        val blobs = MemoryBlobStore()
+        PinStoreImpl(blobs).record("HOST-A", key(1))
+        blobs.unreadable = StoredRead.Unreadable(permanent = false)
+        val store = PinStoreImpl(blobs)
+
+        assertFalse(store.isDamaged)
+        assertFalse(store.resetDamaged())
+
+        blobs.unreadable = null
+        assertArrayEquals(key(1), store.pin("HOST-A"))
     }
 
     @Test

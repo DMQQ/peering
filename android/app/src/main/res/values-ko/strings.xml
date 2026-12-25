@@ -19,7 +19,6 @@
     <string name="connect_none_found">이 네트워크에서 컴퓨터를 찾지 못했습니다.</string>
     <string name="connect_protect_reason">페어링된 컴퓨터에 대한 접근을 보호합니다.</string>
     <string name="connect_unlock">잠금 해제</string>
-    <string name="connect_pairings_unreadable">이 휴대전화의 보안 저장소에서 페어링 정보를 읽을 수 없습니다. Mac을 다시 페어링하세요.</string>
     <string name="connect_lock_lapsed">이 휴대전화의 화면 잠금이 해제되어 Peering이 더 이상 잠금 해제를 요청하지 않습니다. 휴대전화에 잠금을 다시 설정한 뒤 설정에서 잠금을 다시 켜세요.</string>
     <string name="connect_unlock_title">Peering이 잠겨 있습니다</string>
     <string name="connect_unnamed_host">컴퓨터</string>

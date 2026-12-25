@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">Los emparejamientos guardados en este teléfono están dañados y no se pueden leer. Restablécelos para volver a emparejar tus Macs. Hasta entonces no se guarda ningún emparejamiento nuevo.</string>
+    <string name="pairings_unavailable">El almacenamiento seguro del teléfono no estaba disponible. Desbloquea el teléfono y vuelve a abrir Peering. No se ha eliminado nada y no se guardará ningún emparejamiento nuevo hasta que se arregle.</string>
+    <string name="pairings_reset_confirm">Los emparejamientos guardados en este teléfono están dañados y no se pueden recuperar. Al restablecerlos se eliminan y tendrás que emparejar cada Mac de nuevo. No se cambia nada en tus Macs.</string>
+    <string name="pairings_reset">Restablecer Macs emparejados</string>
+    <string name="pairings_reset_title">¿Restablecer los Macs emparejados?</string>
+    <string name="pairings_reset_action">Restablecer</string>
+    <string name="pairings_reset_cancel">Cancelar</string>
+    <string name="identity_missing_title">Este dispositivo no tiene identidad</string>
+    <string name="identity_missing_text">No se pudo crear ni leer la clave de este dispositivo.</string>
+    <string name="identity_missing_retry">No se puede emparejar nada hasta que esto se arregle. Peering lo intentará de nuevo la próxima vez que se inicie.</string>
+    <string name="pairings_damaged_row">Emparejamientos dañados</string>
+    <string name="pairings_section">Macs vinculados</string>
+</resources>

@@ -74,6 +74,7 @@ import pl.dmq.peering.platform.net.WifiLatencyLock
 import android.net.wifi.WifiManager
 import pl.dmq.peering.ui.wiring.FreshTargets
 import pl.dmq.peering.ui.wiring.SessionPortsFactory
+import pl.dmq.peering.ui.wiring.StorageHealth
 import pl.dmq.peering.ui.wiring.TipsStore
 import pl.dmq.peering.ui.wiring.soundWanted
 import pl.dmq.peering.session.screen.PhoneStreamChoices
@@ -109,11 +110,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     /** A launch puts a session back once, not on every return to the tab. */
     var launchResumed = false
 
-    val pairingsUnreadable = mutableStateOf(false)
-
-    init {
-        scope.launch(Dispatchers.Default) { if (graph.takePairingsUnreadable()) pairingsUnreadable.value = true }
-    }
+    val storage = StorageHealth(graph, scope)
     /** The tool a card asked for, opened once its session is ready. */
     var pendingTool by mutableStateOf<PendingTool?>(null)
     val network = ConnectivityNetworkSource(graph.applicationContext)

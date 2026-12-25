@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">Gli abbinamenti salvati su questo telefono sono danneggiati e non possono essere letti. Ripristinali per abbinare di nuovo i tuoi Mac. Fino ad allora non viene salvato nessun nuovo abbinamento.</string>
+    <string name="pairings_unavailable">L\'archivio protetto del telefono non era disponibile. Sblocca il telefono e riapri Peering. Non è stato rimosso nulla e nessun nuovo abbinamento viene salvato finché non è risolto.</string>
+    <string name="pairings_reset_confirm">Gli abbinamenti salvati su questo telefono sono danneggiati e non possono essere recuperati. Il ripristino li elimina e dovrai abbinare di nuovo ogni Mac. Non viene modificato nulla sui tuoi Mac.</string>
+    <string name="pairings_reset">Ripristina i Mac abbinati</string>
+    <string name="pairings_reset_title">Ripristinare i Mac abbinati?</string>
+    <string name="pairings_reset_action">Ripristina</string>
+    <string name="pairings_reset_cancel">Annulla</string>
+    <string name="identity_missing_title">Questo dispositivo non ha un\'identità</string>
+    <string name="identity_missing_text">Non è stato possibile creare o leggere la chiave di questo dispositivo.</string>
+    <string name="identity_missing_retry">Non si può associare nulla finché non viene risolto. Peering riproverà al prossimo avvio.</string>
+    <string name="pairings_damaged_row">Abbinamenti danneggiati</string>
+    <string name="pairings_section">Mac associati</string>
+</resources>

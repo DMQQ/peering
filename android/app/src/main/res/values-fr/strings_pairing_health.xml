@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">Les associations enregistrées sur ce téléphone sont endommagées et illisibles. Réinitialisez-les pour associer à nouveau vos Mac. Aucune nouvelle association n\'est enregistrée d\'ici là.</string>
+    <string name="pairings_unavailable">Le stockage sécurisé du téléphone n\'était pas disponible. Déverrouillez le téléphone et rouvrez Peering. Rien n\'a été supprimé, et aucune nouvelle association n\'est enregistrée tant que ce n\'est pas corrigé.</string>
+    <string name="pairings_reset_confirm">Les associations enregistrées sur ce téléphone sont endommagées et ne peuvent pas être récupérées. La réinitialisation les supprime, et vous associerez chaque Mac à nouveau. Rien n\'est modifié sur vos Mac.</string>
+    <string name="pairings_reset">Réinitialiser les Mac associés</string>
+    <string name="pairings_reset_title">Réinitialiser les Mac associés ?</string>
+    <string name="pairings_reset_action">Réinitialiser</string>
+    <string name="pairings_reset_cancel">Annuler</string>
+    <string name="identity_missing_title">Cet appareil n\'a pas d\'identité</string>
+    <string name="identity_missing_text">La clé de cet appareil n\'a pas pu être créée ni lue.</string>
+    <string name="identity_missing_retry">Rien ne peut être associé tant que ce n\'est pas corrigé. Peering réessaiera au prochain démarrage.</string>
+    <string name="pairings_damaged_row">Associations endommagées</string>
+    <string name="pairings_section">Mac associés</string>
+</resources>

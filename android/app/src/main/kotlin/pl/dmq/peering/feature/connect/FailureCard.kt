@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.QuietButton
+import pl.dmq.peering.ui.kit.ResetPairingsButton
 import pl.dmq.peering.ui.kit.cardBackground
 import pl.dmq.peering.ui.theme.IconTile
 import pl.dmq.peering.ui.theme.PeeringColors
@@ -26,7 +27,7 @@ import pl.dmq.peering.ui.theme.PeeringText
 @Composable
 internal fun NoticeCard(
     message: String,
-    onDismiss: () -> Unit,
+    onDismiss: (() -> Unit)?,
     modifier: Modifier = Modifier,
     title: String? = null,
     isFailure: Boolean = true,
@@ -39,8 +40,10 @@ internal fun NoticeCard(
             Text(message, style = PeeringText.caption, color = PeeringColors.muted)
             buttons?.invoke()
         }
-        IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-            Icon(AppIcons.close, stringResource(R.string.failure_dismiss), tint = PeeringColors.muted, modifier = Modifier.size(16.dp))
+        if (onDismiss != null) {
+            IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+                Icon(AppIcons.close, stringResource(R.string.failure_dismiss), tint = PeeringColors.muted, modifier = Modifier.size(16.dp))
+            }
         }
     }
 }
@@ -57,6 +60,24 @@ internal fun FailureCard(failure: HomeFailure, detail: String, home: ConnectHome
             QuietButton(onClick = onSearchNearby) { Text(stringResource(R.string.failure_search_nearby), style = PeeringText.captionSemibold) }
         }
     }
+}
+
+/** Stays until a launch gets a key, so it cannot be closed. */
+@Composable
+internal fun IdentityMissingCard() {
+    val message = stringResource(R.string.identity_missing_text) + "\n" + stringResource(R.string.identity_missing_retry)
+    NoticeCard(message, onDismiss = null, title = stringResource(R.string.identity_missing_title))
+}
+
+@Composable
+internal fun PairingsUnreadableCard(home: ConnectHome) {
+    val reset = home.onResetPairings
+    NoticeCard(
+        message = stringResource(if (reset != null) R.string.pairings_damaged else R.string.pairings_unavailable),
+        onDismiss = home.onDismissUnreadable,
+        title = stringResource(R.string.failure_pairings_title),
+        buttons = reset?.let { { ResetPairingsButton(it) } },
+    )
 }
 
 @Composable

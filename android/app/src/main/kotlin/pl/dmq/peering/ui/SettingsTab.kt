@@ -94,6 +94,7 @@ private fun rememberSettingsActions(
             wiring.tips.reset()
             chrome.open(PeeringDestination.Connect)
         },
+        onResetPairings = wiring.storage::resetPairings.takeIf { wiring.storage.pairingsDamaged },
         onReportIssue = { state ->
             val attachment = context.writeShared("diagnostics.txt", diagnostics(wiring, state, build))
             context.composeEmail(SUPPORT_ADDRESS, reportSubject, reportBody, attachment)

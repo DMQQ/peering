@@ -20,7 +20,6 @@
     <string name="connect_none_found">No se encontró ningún ordenador en esta red.</string>
     <string name="connect_protect_reason">Protege el acceso a tus ordenadores emparejados.</string>
     <string name="connect_unlock">Desbloquear</string>
-    <string name="connect_pairings_unreadable">No se pudieron leer tus emparejamientos del almacenamiento seguro de este teléfono. Vuelve a emparejar tus Mac.</string>
     <string name="connect_lock_lapsed">Se quitó el bloqueo de pantalla de este teléfono, así que Peering ya no pide desbloquear. Vuelve a activar el bloqueo en Ajustes cuando el teléfono tenga uno.</string>
     <string name="connect_unlock_title">Peering está bloqueado</string>
     <string name="connect_unnamed_host">Un ordenador</string>

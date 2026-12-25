@@ -20,7 +20,6 @@
     <string name="connect_none_found">Aucun ordinateur trouvé sur ce réseau.</string>
     <string name="connect_protect_reason">Protéger l\'accès à vos ordinateurs associés.</string>
     <string name="connect_unlock">Déverrouiller</string>
-    <string name="connect_pairings_unreadable">Vos associations n\'ont pas pu être lues dans le stockage sécurisé de ce téléphone. Associez à nouveau vos Mac.</string>
     <string name="connect_lock_lapsed">Le verrouillage d\'écran a été retiré de ce téléphone, donc Peering ne demande plus de déverrouillage. Réactivez le verrouillage dans les Réglages dès que le téléphone en a un.</string>
     <string name="connect_unlock_title">Peering est verrouillé</string>
     <string name="connect_unnamed_host">Un ordinateur</string>

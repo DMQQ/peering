@@ -105,8 +105,10 @@ internal fun FeatureWiring.startPairingByAddress(address: PeerAddress) = dial(Co
 /** Dials the computer that refused the last session for being in use again, asking it to drop the other phone. */
 internal fun FeatureWiring.takeOver(): ActiveSession? {
     val target = holder.lastTarget ?: return null
+    if (storage.identityMissing) return null
     return gate.dial { holder.connect(target, takingOver = true) }
 }
 
 /** The only way to the session holder: the plan gate stands in front of every new connection. */
-private fun FeatureWiring.dial(target: ConnectTarget): ActiveSession? = gate.dial { holder.connect(target) }
+private fun FeatureWiring.dial(target: ConnectTarget): ActiveSession? =
+    if (storage.identityMissing) null else gate.dial { holder.connect(target) }

@@ -23,7 +23,6 @@
     <string name="connect_none_found">В этой сети компьютеры не найдены.</string>
     <string name="connect_protect_reason">Защитите доступ к связанным компьютерам.</string>
     <string name="connect_unlock">Разблокировать</string>
-    <string name="connect_pairings_unreadable">Не удалось прочитать ваши связи из защищённого хранилища на этом телефоне. Свяжите компьютеры заново.</string>
     <string name="connect_lock_lapsed">Блокировка экрана на этом телефоне снята, поэтому Peering больше не запрашивает разблокировку. Включите её снова в настройках, когда на телефоне появится блокировка.</string>
     <string name="connect_unlock_title">Peering заблокирован</string>
     <string name="connect_unnamed_host">Компьютер</string>

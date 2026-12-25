@@ -54,8 +54,10 @@ internal fun rememberConnectHome(wiring: FeatureWiring, flow: ConnectFlow): Conn
         onResume = { open(it.hostId, if (it.kind == LastActivity.Kind.Chat) MacTool.Agents else MacTool.Terminals, it) },
         onForgetPassword = { wiring.macPasswords.forget(it) },
         onAddMac = { flow.addingMac = true },
-        pairingsUnreadable = wiring.pairingsUnreadable.value,
-        onDismissUnreadable = { wiring.pairingsUnreadable.value = false },
+        pairingsUnreadable = wiring.storage.pairingsNotice,
+        onDismissUnreadable = wiring.storage::dismissPairingsNotice,
+        onResetPairings = wiring.storage::resetPairings.takeIf { wiring.storage.pairingsDamaged },
+        identityMissing = wiring.storage.identityMissing,
         tourDue = wiring.tips.connectDue,
         onTourSeen = wiring.tips::connectSeen,
     )
