@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">이 휴대전화에 저장된 페어링 정보가 손상되어 읽을 수 없습니다. 초기화한 다음 Mac을 다시 페어링하세요. 그때까지는 새 페어링이 저장되지 않습니다.</string>
+    <string name="pairings_unavailable">휴대전화의 보안 저장소를 사용할 수 없었습니다. 휴대전화 잠금을 해제하고 Peering을 다시 여세요. 삭제된 것은 없으며, 해결될 때까지 새 페어링은 저장되지 않습니다.</string>
+    <string name="pairings_reset_confirm">이 휴대전화에 저장된 페어링 정보가 손상되어 복구할 수 없습니다. 초기화하면 삭제되며, 각 Mac을 다시 페어링해야 합니다. Mac에는 아무 변경도 가해지지 않습니다.</string>
+    <string name="pairings_reset">페어링된 Mac 초기화</string>
+    <string name="pairings_reset_title">페어링된 Mac을 초기화할까요?</string>
+    <string name="pairings_reset_action">재설정</string>
+    <string name="pairings_reset_cancel">취소</string>
+    <string name="identity_missing_title">이 기기에는 ID가 없습니다</string>
+    <string name="identity_missing_text">이 기기의 키를 만들거나 읽지 못했습니다.</string>
+    <string name="identity_missing_retry">이 문제가 해결될 때까지 아무것도 페어링할 수 없습니다. Peering은 다음에 시작할 때 다시 시도합니다.</string>
+    <string name="pairings_damaged_row">손상된 페어링</string>
+    <string name="pairings_section">페어링된 Mac</string>
+</resources>

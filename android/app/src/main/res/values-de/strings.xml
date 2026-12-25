@@ -20,7 +20,6 @@
     <string name="connect_none_found">Keine Computer in diesem Netzwerk gefunden.</string>
     <string name="connect_protect_reason">Schütze den Zugriff auf deine gekoppelten Computer.</string>
     <string name="connect_unlock">Entsperren</string>
-    <string name="connect_pairings_unreadable">Deine Kopplungen konnten nicht aus dem sicheren Speicher dieses Smartphones gelesen werden. Koppele deine Macs erneut.</string>
     <string name="connect_lock_lapsed">Die Displaysperre wurde von diesem Smartphone entfernt, daher fragt Peering nicht mehr nach dem Entsperren. Schalte die Sperre in den Einstellungen wieder ein, sobald das Smartphone eine hat.</string>
     <string name="connect_unlock_title">Peering ist gesperrt</string>
     <string name="connect_unnamed_host">Ein Computer</string>

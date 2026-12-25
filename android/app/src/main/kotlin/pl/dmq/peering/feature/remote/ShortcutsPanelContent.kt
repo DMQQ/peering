@@ -14,7 +14,7 @@ internal fun ShortcutsPanelContent(context: PanelContext, macros: List<Macro>, l
     ShortcutsPanel(
         ShortcutsContent(
             profile = ApplicationProfiles.forBundle(context.state.sourceBundleId),
-            suggestions = suggestedKeys(suggestionContext(context.state, context.screen.keyboardShown)),
+            suggestions = suggestedKeys(suggestionContext(context.state, context.screen.keyboardShown).takeIf { context.prefs.suggestsActions }),
             macros = macros,
             latches = latches,
             typed = if (context.screen.keyboardShown) typed else "",

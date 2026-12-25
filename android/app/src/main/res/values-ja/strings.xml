@@ -19,7 +19,6 @@
     <string name="connect_none_found">このネットワークにコンピュータが見つかりません。</string>
     <string name="connect_protect_reason">ペアリング済みのコンピュータへのアクセスを保護します。</string>
     <string name="connect_unlock">ロック解除</string>
-    <string name="connect_pairings_unreadable">このスマートフォンのセキュアストレージからペアリング情報を読み込めませんでした。Macをもう一度ペアリングしてください。</string>
     <string name="connect_lock_lapsed">このスマートフォンの画面ロックが解除されたため、Peeringはロック解除を求めなくなりました。スマートフォンにロックを設定したら、設定でもう一度オンにしてください。</string>
     <string name="connect_unlock_title">Peeringはロックされています</string>
     <string name="connect_unnamed_host">コンピュータ</string>

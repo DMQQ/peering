@@ -55,6 +55,7 @@ class TranscriptPresenter(
             truncatedAtFront = selected?.transcript?.truncatedAtFront == true,
             loadingHistory = selected != null && !selected.historyLoaded,
             working = state == AgentSessionState.WORKING || state == AgentSessionState.AWAITING_APPROVAL,
+            writing = state == AgentSessionState.WORKING,
         )
     }
 }

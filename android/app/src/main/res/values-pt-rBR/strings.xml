@@ -22,7 +22,6 @@
     <string name="connect_none_found">Nenhum computador encontrado nesta rede.</string>
     <string name="connect_protect_reason">Proteja o acesso aos seus computadores pareados.</string>
     <string name="connect_unlock">Desbloquear</string>
-    <string name="connect_pairings_unreadable">Não foi possível ler seus pareamentos no armazenamento seguro deste telefone. Pareie seus Macs de novo.</string>
     <string name="connect_lock_lapsed">O bloqueio de tela foi removido deste telefone, então o Peering não pede mais para desbloquear. Ative o bloqueio de novo em Configurações quando o telefone tiver um.</string>
     <string name="connect_unlock_title">O Peering está bloqueado</string>
     <string name="connect_unnamed_host">Um computador</string>

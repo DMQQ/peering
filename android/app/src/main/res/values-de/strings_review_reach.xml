@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_reject">Ablehnen</string>
+    <string name="rv_unreachable_list">Dein Mac ist nicht erreichbar. Das ist die letzte Liste, die er geliefert hat.</string>
+    <string name="rv_unreachable_card">Dein Mac ist nicht erreichbar, daher ist dies möglicherweise veraltet</string>
+    <string name="rv_unchecked_count">%d noch nicht geprüft</string>
+</resources>

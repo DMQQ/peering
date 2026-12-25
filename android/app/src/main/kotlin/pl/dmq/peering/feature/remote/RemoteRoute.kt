@@ -53,7 +53,6 @@ import pl.dmq.peering.feature.remote.caret.LocalCaretResume
 import pl.dmq.peering.session.screen.pointer.PointerDriver
 import pl.dmq.peering.session.screen.pointer.StickPolicy
 import pl.dmq.peering.session.screen.panel.TrackpadDue
-import pl.dmq.peering.wire.SetCaptureSource
 import pl.dmq.peering.wire.spaces
 
 /** The remote screen for a connected computer: the picture, the chrome over it, the panels, and the keyboard. */
@@ -68,7 +67,7 @@ fun RemoteRoute(model: RemoteModel) {
     val canvas = presenters.canvas
     val keyboard = presenters.keyboard
     val actions = presenters.actions
-    canvas.onTileTapped = { source -> model.commands.send(SetCaptureSource(source)) }
+    canvas.onTileTapped = rememberTileTap(model, state)
     val spaceDisplay = state.catalog?.spaces?.displays?.firstOrNull()
     canvas.onSwiped = { swipe -> swipe.commands(spaceDisplay, state.sourcesFeatures.desktops).forEach(model.commands::send) }
     val canvasState by canvas.state.collectAsState()

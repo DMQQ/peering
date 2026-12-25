@@ -37,16 +37,23 @@ class ReviewInbox(
 ) {
     private val marks = MutableStateFlow(store.load())
     private val policy = ReviewRefreshPolicy()
+    private val reachable = MutableStateFlow(true)
     private var lastStates: Map<String, AgentSessionState> = emptyMap()
 
     init {
         scope.launch { port.chats.collect(::onChatsChanged) }
         scope.launch { port.changes.collect(::absorb) }
+        scope.launch {
+            port.reachable.collect {
+                reachable.value = it
+                if (it) onHubAppeared()
+            }
+        }
     }
 
     val queue: StateFlow<ReviewQueue> =
-        combine(port.chats, port.changes, marks, shelf.filter) { chats, changes, held, filter -> build(chats, changes, held, filter) }
-            .stateIn(scope, SharingStarted.Eagerly, build(port.chats.value, port.changes.value, marks.value, shelf.filter.value))
+        combine(port.chats, port.changes, marks, shelf.filter, reachable, ::build)
+            .stateIn(scope, SharingStarted.Eagerly, build(port.chats.value, port.changes.value, marks.value, shelf.filter.value, reachable.value))
 
     fun setReviewed(chatId: String, file: AgentChangedFile, reviewed: Boolean) = save(marks.value.withReviewed(reviewed, file, chatId))
 
@@ -102,6 +109,7 @@ class ReviewInbox(
     }
 
     private fun ask(reason: ReviewRefreshPolicy.Reason, chats: List<String>) {
+        if (!reachable.value) return
         policy.chatsToAsk(chats, reason, nowMillis()).forEach(port::loadChanges)
     }
 
@@ -110,11 +118,11 @@ class ReviewInbox(
         store.save(next)
     }
 
-    private fun build(chats: AgentChatState, changes: AgentChangesByChat, held: ReviewMarks, filter: ReviewFilter): ReviewQueue =
+    private fun build(chats: AgentChatState, changes: AgentChangesByChat, held: ReviewMarks, filter: ReviewFilter, answering: Boolean): ReviewQueue =
         ReviewQueue.of(
             chats.sessions.map { session ->
                 val state = changes[session.id]
-                ReviewSource(session.id, session.title, session.info.directory, state?.report, state?.loading == true)
+                ReviewSource(session.id, session.title, session.info.directory, state?.report, state?.loading == true, answering)
             },
             held,
             filter,

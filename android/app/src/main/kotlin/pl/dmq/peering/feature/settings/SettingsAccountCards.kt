@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.settings
 
+import pl.dmq.peering.ui.kit.ResetPairingsButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,6 +45,13 @@ internal fun TrustedHostsCard(hosts: List<TrustedHost>, onForget: (String) -> Un
             }
             if (index < hosts.lastIndex) ControlsDivider()
         }
+    }
+}
+
+@Composable
+internal fun DamagedPairingsCard(onReset: () -> Unit) {
+    ControlsCard(stringResource(R.string.pairings_section), footer = stringResource(R.string.pairings_damaged)) {
+        ControlRow(stringResource(R.string.pairings_damaged_row), AppIcons.warning) { ResetPairingsButton(onReset) }
     }
 }
 

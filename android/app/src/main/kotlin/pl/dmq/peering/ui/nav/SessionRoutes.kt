@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import pl.dmq.peering.R
@@ -122,6 +123,7 @@ internal fun SessionScreens(
         route = SessionRoute.PAYWALL
     }
     BackHandler(enabled = route != SessionRoute.REMOTE, onBack = modes::back)
+    WatchFromChat(active, modes)
     SessionBridge(active, route, openHub = { remote.onHubEntry(HubEntry.HUB) }, setRoute = { route = it })
     val distances = rememberMotionDistances()
     AnimatedContent(
@@ -132,7 +134,10 @@ internal fun SessionScreens(
         label = "sessionRoute",
     ) { shown ->
         when (shown) {
-            SessionRoute.REMOTE -> RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
+            SessionRoute.REMOTE -> Box(Modifier.fillMaxSize()) {
+                RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
+                BackToChat(active, modes, openHub)
+            }
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
             SessionRoute.PICKER -> {
                 val prefs by devicePrefs.prefs.collectAsState()
@@ -227,7 +232,10 @@ internal fun AgentsScreen(
         active.controller.files?.let { SessionAttachments(it, resolver, clock) }
     }
     AgentsRoute(
-        port = remember(chat, active.controller.preview, active.controller.routinesOffered) { ChatAgentsPort(chat, active.controller.preview, active.controller.routinesOffered) },
+        port = remember(chat, active.controller.preview, active.controller.routinesOffered) {
+            val reachable = active.controller.state.map { it.phase is SessionPhase.Ready }.distinctUntilChanged()
+            ChatAgentsPort(chat, active.controller.preview, active.controller.routinesOffered, reachable)
+        },
         recents = remember(folderRecents, active.target.hostId) {
             FolderRecents(folderRecents, active.target.hostId.orEmpty())
         },

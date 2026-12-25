@@ -20,7 +20,6 @@
     <string name="connect_none_found">此网络中未找到电脑。</string>
     <string name="connect_protect_reason">保护对已配对电脑的访问。</string>
     <string name="connect_unlock">解锁</string>
-    <string name="connect_pairings_unreadable">无法从这台手机的安全存储中读取你的配对信息。请重新与 Mac 配对。</string>
     <string name="connect_lock_lapsed">这台手机的屏幕锁已被移除，Peering 不再要求解锁。手机设置屏幕锁后，请在“设置”中重新开启。</string>
     <string name="connect_unlock_title">Peering 已锁定</string>
     <string name="connect_unnamed_host">一台电脑</string>

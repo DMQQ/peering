@@ -89,6 +89,7 @@ fun ReviewScreen(inbox: ReviewInbox, onOpenFile: (chatId: String, path: String) 
                             entry,
                             comments = written.count { it.path == entry.path },
                             selected = target in selection,
+                            dim = if (group.status == ReviewGroup.Status.UNREACHABLE) 0.55f else 1f,
                             onSelect = { selection = if (target in selection) selection - target else selection + target },
                             onOpen = { onOpenFile(group.chatId, entry.path) },
                         )

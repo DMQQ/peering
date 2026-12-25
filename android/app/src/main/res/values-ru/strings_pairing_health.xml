@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">Связывания, сохранённые на этом телефоне, повреждены и не читаются. Сбросьте их, чтобы связать Mac заново. До этого новые связывания не сохраняются.</string>
+    <string name="pairings_unavailable">Защищённое хранилище телефона было недоступно. Разблокируйте телефон и снова откройте Peering. Ничего не удалено, а новое связывание не сохраняется, пока это не исправлено.</string>
+    <string name="pairings_reset_confirm">Связывания, сохранённые на этом телефоне, повреждены и не могут быть восстановлены. Сброс удалит их, и каждый Mac придётся связать заново. На ваших Mac ничего не изменится.</string>
+    <string name="pairings_reset">Сбросить связанные Mac</string>
+    <string name="pairings_reset_title">Сбросить связанные Mac?</string>
+    <string name="pairings_reset_action">Сбросить</string>
+    <string name="pairings_reset_cancel">Отмена</string>
+    <string name="identity_missing_title">У этого устройства нет идентификатора</string>
+    <string name="identity_missing_text">Не удалось создать или прочитать ключ этого устройства.</string>
+    <string name="identity_missing_retry">Пока это не исправлено, ничего связать нельзя. Peering повторит попытку при следующем запуске.</string>
+    <string name="pairings_damaged_row">Повреждённые связывания</string>
+    <string name="pairings_section">Связанные Mac</string>
+</resources>

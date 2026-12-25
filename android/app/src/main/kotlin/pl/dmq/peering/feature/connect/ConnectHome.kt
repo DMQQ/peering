@@ -18,6 +18,9 @@ internal data class ConnectHome(
     /** The stored pairings could not be read, not yet dismissed. */
     val pairingsUnreadable: Boolean = false,
     val onDismissUnreadable: () -> Unit,
+    /** Null unless the stored pairings are damaged. */
+    val onResetPairings: (() -> Unit)? = null,
+    val identityMissing: Boolean = false,
     val tourDue: Boolean = false,
     val onTourSeen: () -> Unit,
 )

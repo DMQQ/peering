@@ -17,6 +17,8 @@ data class TranscriptUi(
     val truncatedAtFront: Boolean,
     val loadingHistory: Boolean,
     val working: Boolean,
+    /** Working and not waiting on an approval. */
+    val writing: Boolean = false,
 )
 
 enum class TurnStatus {

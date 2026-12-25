@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.agents
 
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.session.agent.AgentChatState
@@ -21,6 +22,9 @@ import pl.dmq.peering.wire.AgentSpendingCap
  */
 interface AgentsPort {
     val chats: StateFlow<AgentChatState>
+
+    /** Whether the computer is answering right now. */
+    val reachable: Flow<Boolean> get() = flowOf(true)
 
     /** Conversations started on the computer that a chat can continue; null until listed. */
     val resumable: StateFlow<List<AgentResumableSession>?>

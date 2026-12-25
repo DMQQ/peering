@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material3.Icon
@@ -40,15 +41,16 @@ import pl.dmq.peering.ui.theme.PillShape
  * the screen. The context meter rides at its end. The row closes once a chip is chosen.
  */
 @Composable
-internal fun ChipRow(suggestions: List<FollowUp>, meter: ContextChip?, onChoose: (FollowUp) -> Unit, onShowUsage: () -> Unit) {
+internal fun ChipRow(suggestions: List<FollowUp>, meter: ContextChip?, onChoose: (FollowUp) -> Unit, onShowUsage: () -> Unit, onWatch: (() -> Unit)? = null) {
     var chosenFrom by remember { mutableStateOf<List<FollowUp>?>(null) }
-    if (suggestions.isEmpty() || chosenFrom == suggestions) return
+    if ((suggestions.isEmpty() && onWatch == null) || chosenFrom == suggestions && suggestions.isNotEmpty()) return
     Row(
         Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (onWatch != null) Chip(Icons.Outlined.DesktopWindows, stringResource(R.string.followup_watch), onWatch)
             suggestions.forEach { suggestion ->
                 Chip(suggestion.icon, stringResource(suggestion.title)) {
                     chosenFrom = suggestions

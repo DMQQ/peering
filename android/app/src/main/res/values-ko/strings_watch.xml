@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followup_watch">Mac에서 보기</string>
+    <string name="followup_back_to_chat">채팅으로 돌아가기</string>
+</resources>

@@ -27,6 +27,8 @@ class SettingsActions(
     val onShowIntroduction: (() -> Unit)?,
     val onOpenDock: () -> Unit,
     val onShowTips: () -> Unit,
+    /** Null unless the stored pairings are damaged. */
+    val onResetPairings: (() -> Unit)?,
     val onReportIssue: (SettingsUiState) -> Unit,
     val onOpenWebPage: (String) -> Unit,
     val onOpenLicences: () -> Unit,
@@ -52,6 +54,7 @@ fun SettingsRoute(
     val state by presenter.state.collectAsState()
     val shown = SettingsSection.entries
         .filter { it != SettingsSection.Trusted || state.trustedHosts.isNotEmpty() }
+        .filter { it != SettingsSection.DamagedPairings || actions.onResetPairings != null }
         .filter { it != SettingsSection.Developer || planOverride != null }
     TabScreen(
         title = stringResource(R.string.settings_title),
@@ -95,6 +98,7 @@ private fun SectionCard(
         SettingsSection.Security -> SecurityCard(actions.protection)
         SettingsSection.Background -> BackgroundCard(state.prefs, presenter, actions.onNotificationsTurnedOn)
         SettingsSection.Trusted -> TrustedHostsCard(state.trustedHosts, presenter::requestForget)
+        SettingsSection.DamagedPairings -> actions.onResetPairings?.let { DamagedPairingsCard(it) }
         SettingsSection.Identity -> IdentityCard(state.deviceId, state.trustedHosts.size)
         SettingsSection.Help -> HelpCard(actions, state)
         SettingsSection.About -> AboutCard(actions, state.appVersion)

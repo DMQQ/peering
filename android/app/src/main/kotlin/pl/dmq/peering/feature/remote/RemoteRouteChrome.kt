@@ -115,7 +115,7 @@ internal fun chromeHandlers(
         dictation = dictation,
         onDictated = keyboard::onDictated,
         mode = screen.keyStripMode,
-        suggestions = suggestionContext(model.state.value, screen.keyboardShown),
+        suggestions = suggestionContext(model.state.value, screen.keyboardShown).takeIf { model.prefs.prefs.value.suggestsActions },
     ),
 )
 

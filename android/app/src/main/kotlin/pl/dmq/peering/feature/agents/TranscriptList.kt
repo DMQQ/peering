@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pl.dmq.peering.R
 import pl.dmq.peering.session.agent.TranscriptRow
+import pl.dmq.peering.session.agent.TypedReply
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.PeeringMenu
 import pl.dmq.peering.ui.kit.PeeringMenuItem
@@ -55,6 +56,7 @@ fun TranscriptList(
     // Tapped away until the turn ends.
     var hidesWorking by remember(ui.sessionID, ui.working) { mutableStateOf(false) }
     val showsWorking = ui.working && !hidesWorking
+    val typing = rememberTypedReply(ui)
     val failure = if (ui.promptTooLong) stringResource(R.string.agents_prompt_too_long) else ui.failure
     val lastIndex = (if (ui.truncatedAtFront) 1 else 0) + rows.size + ui.queuedPrompts.size +
         (if (showsWorking) 1 else 0) + (if (failure != null) 1 else 0) - 1
@@ -94,6 +96,7 @@ fun TranscriptList(
                 onCite = onCite,
                 onReview = onReview,
                 onOpenSubagent = onOpenSubagent,
+                typed = typing?.takeIf { it.first == row.id }?.second,
                 modifier = Modifier.animateItem(),
             )
         }
@@ -103,6 +106,17 @@ fun TranscriptList(
         if (showsWorking) item(key = "thinking") { ThinkingRow(onHide = { hidesWorking = true }) }
         if (failure != null) item(key = "failure") { FailureLine(failure) }
     }
+}
+
+/** Only the newest reply, and only one that arrived while this conversation was on screen and working. */
+@Composable
+private fun rememberTypedReply(ui: TranscriptUi): Pair<Long, TypedReply>? {
+    val present = remember(ui.sessionID, ui.loadingHistory) {
+        if (ui.loadingHistory) null else ui.rows.mapTo(HashSet()) { it.id }
+    }
+    val newest = ui.rows.lastOrNull { it is TranscriptRow.AssistantText }?.id
+    if (!ui.writing || present == null || newest == null || newest in present) return null
+    return newest to remember(ui.sessionID, newest) { TypedReply() }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -115,11 +129,12 @@ internal fun TranscriptRowView(
     onReview: ((String) -> Unit)?,
     onOpenSubagent: ((String) -> Unit)? = null,
     onCite: ((String) -> Unit)? = null,
+    typed: TypedReply? = null,
     modifier: Modifier = Modifier,
 ) = Box(modifier) {
     when (row) {
         is TranscriptRow.User -> UserMessage(row.text, onAskAgain?.let { ask -> { ask(row.text) } }, onCite)
-        is TranscriptRow.AssistantText -> Reply(row.text, onCite)
+        is TranscriptRow.AssistantText -> Reply(row.text, onCite, typed)
         is TranscriptRow.Thinking -> ReasoningRow(row.text, expanded = expanded, onToggle = onToggleTool)
         is TranscriptRow.ToolCall -> ToolCallCard(row, expanded = expanded, onToggle = onToggleTool, onReview = onReview)
         is TranscriptRow.Plan -> PlanCard(row.steps)
@@ -134,11 +149,12 @@ internal fun TranscriptRowView(
 /** The agent's words as markdown; a long press copies them. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Reply(text: String, onCite: ((String) -> Unit)?) {
+private fun Reply(text: String, onCite: ((String) -> Unit)?, typed: TypedReply?) {
     val clipboard = LocalClipboardManager.current
     var menuOpen by remember { mutableStateOf(false) }
     Box {
-        MarkdownText(text, Modifier.combinedClickable(onClick = { menuOpen = true }, onLongClick = { menuOpen = true }))
+        val press = Modifier.combinedClickable(onClick = { menuOpen = true }, onLongClick = { menuOpen = true })
+        if (typed != null) TypedReplyText(text, typed, press) else MarkdownText(text, press)
         PeeringMenu(menuOpen, { menuOpen = false }) {
             PeeringMenuItem(stringResource(R.string.agents_copy), icon = AppIcons.copy, onClick = {
                 menuOpen = false

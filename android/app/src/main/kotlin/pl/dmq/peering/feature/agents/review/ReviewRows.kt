@@ -39,7 +39,8 @@ import pl.dmq.peering.ui.theme.PillShape
 
 @Composable
 internal fun GroupHeader(group: ReviewGroup, comments: Int, onSend: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp)) {
+    val dim = if (group.status == ReviewGroup.Status.UNREACHABLE) 0.55f else 1f
+    Column(Modifier.fillMaxWidth().alpha(dim).padding(top = 18.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(group.title, style = PeeringText.subheadlineSemibold, color = PeeringColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -53,6 +54,7 @@ internal fun GroupHeader(group: ReviewGroup, comments: Int, onSend: () -> Unit) 
         val note = when (group.status) {
             ReviewGroup.Status.UNKNOWN -> R.string.rv_not_checked
             ReviewGroup.Status.CHECKING -> R.string.changes_waiting
+            ReviewGroup.Status.UNREACHABLE -> R.string.rv_unreachable_list
             ReviewGroup.Status.CURRENT, ReviewGroup.Status.NOT_REPOSITORY -> null
         }
         if (note != null) Text(stringResource(note), style = PeeringText.caption, color = PeeringColors.muted)
@@ -60,8 +62,8 @@ internal fun GroupHeader(group: ReviewGroup, comments: Int, onSend: () -> Unit) 
 }
 
 @Composable
-internal fun ReviewFileRow(entry: ReviewFile, comments: Int, selected: Boolean, onSelect: () -> Unit, onOpen: () -> Unit) {
-    Row(Modifier.fillMaxWidth().alpha(if (entry.reviewed) 0.5f else 1f), verticalAlignment = Alignment.CenterVertically) {
+internal fun ReviewFileRow(entry: ReviewFile, comments: Int, selected: Boolean, dim: Float, onSelect: () -> Unit, onOpen: () -> Unit) {
+    Row(Modifier.fillMaxWidth().alpha(if (entry.reviewed) 0.5f * dim else dim), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = selected, onCheckedChange = { onSelect() })
         Row(Modifier.weight(1f).tappable(onOpen).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(kindMarker(entry.file.kind), style = PeeringText.caption.copy(fontWeight = FontWeight.Bold), color = PeeringColors.muted)

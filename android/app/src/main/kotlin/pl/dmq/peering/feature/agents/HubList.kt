@@ -93,8 +93,7 @@ internal fun HubList(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottom),
         ) {
-            item(key = "heading") { HubHeading(detail, showsHelp = guide.offersHelp, onHelp = guide::reopen) }
-            if (guide.visible) item(key = "guide") { HubGuideCard(onDismiss = guide::dismiss) }
+            item(key = "heading") { HubHeading(detail, showsHelp = true, onHelp = guide::toggle) }
             item(key = "to-review") {
                 val queue by review.queue.collectAsState()
                 ToReviewCard(queue, onOpenReview, listItemMotion())

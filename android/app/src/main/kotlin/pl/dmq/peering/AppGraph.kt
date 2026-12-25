@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.nsd.NsdManager
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.util.Log
 import java.io.File
 import pl.dmq.peering.feature.remote.unlock.MacUnlockServices
 import pl.dmq.peering.platform.discovery.MulticastLease
@@ -49,6 +50,15 @@ class AppGraph(context: Context) {
 
     /** True once if the stored pairings could not be read; reads the keystore, so call it off the main thread. */
     fun takePairingsUnreadable(): Boolean = pinStore.takeReadFailure()
+
+    fun pairingsDamaged(): Boolean = pinStore.isDamaged
+
+    fun resetDamagedPairings(): Boolean = pinStore.resetDamaged()
+
+    /** False when the Keystore will not give or make the device's key; reads it, so call it off the main thread. */
+    fun hasIdentity(): Boolean = runCatching { keystoreIdentity.publicKey }
+        .onFailure { Log.e("AppGraph", "could not load the client identity", it) }
+        .isSuccess
 
     private val tls: TlsFactory by lazy { TlsFactory(keystoreIdentity) }
 

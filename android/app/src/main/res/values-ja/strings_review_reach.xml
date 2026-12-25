@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_reject">拒否</string>
+    <string name="rv_unreachable_list">Macに接続できません。これは最後に受け取った一覧です。</string>
+    <string name="rv_unreachable_card">Macに接続できないため、内容が古い可能性があります</string>
+    <string name="rv_unchecked_count">未確認が%d件</string>
+</resources>

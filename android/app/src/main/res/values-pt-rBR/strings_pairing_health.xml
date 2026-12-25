@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">Os pareamentos salvos neste celular estão danificados e não podem ser lidos. Redefina-os para parear seus Macs de novo. Até lá, nenhum pareamento novo é salvo.</string>
+    <string name="pairings_unavailable">O armazenamento seguro do celular não estava disponível. Desbloqueie o celular e abra o Peering de novo. Nada foi removido, e nenhum novo pareamento é salvo até que isso seja corrigido.</string>
+    <string name="pairings_reset_confirm">Os pareamentos salvos neste celular estão danificados e não podem ser recuperados. Redefinir os exclui, e você vai parear cada Mac de novo. Nada é alterado nos seus Macs.</string>
+    <string name="pairings_reset">Redefinir Macs pareados</string>
+    <string name="pairings_reset_title">Redefinir os Macs pareados?</string>
+    <string name="pairings_reset_action">Redefinir</string>
+    <string name="pairings_reset_cancel">Cancelar</string>
+    <string name="identity_missing_title">Este dispositivo não tem identidade</string>
+    <string name="identity_missing_text">Não foi possível criar ou ler a chave deste dispositivo.</string>
+    <string name="identity_missing_retry">Nada pode ser pareado até que isso seja corrigido. O Peering tentará de novo na próxima vez que iniciar.</string>
+    <string name="pairings_damaged_row">Pareamentos danificados</string>
+    <string name="pairings_section">Macs pareados</string>
+</resources>

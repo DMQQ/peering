@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_reject">Refuser</string>
+    <string name="rv_unreachable_list">Votre Mac est injoignable. Voici la dernière liste qu\'il a fournie.</string>
+    <string name="rv_unreachable_card">Votre Mac est injoignable, ces informations sont peut-être obsolètes</string>
+    <string name="rv_unchecked_count">%d pas encore vérifiés</string>
+</resources>

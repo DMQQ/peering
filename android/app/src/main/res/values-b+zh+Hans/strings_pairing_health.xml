@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">此手机 上保存的配对信息已损坏，无法读取。请重置后重新配对你的 Mac。在此之前不会保存新的配对。</string>
+    <string name="pairings_unavailable">无法使用手机的安全存储。请解锁手机 并重新打开 Peering。没有任何内容被移除，在此问题解决之前不会保存新的配对。</string>
+    <string name="pairings_reset_confirm">此手机 上保存的配对信息已损坏，无法恢复。重置会将其删除，之后需要重新配对每台 Mac。你的 Mac 上不会有任何更改。</string>
+    <string name="pairings_reset">重置已配对的 Mac</string>
+    <string name="pairings_reset_title">要重置已配对的 Mac 吗？</string>
+    <string name="pairings_reset_action">重置</string>
+    <string name="pairings_reset_cancel">取消</string>
+    <string name="identity_missing_title">此设备没有身份</string>
+    <string name="identity_missing_text">无法创建或读取此设备的密钥。</string>
+    <string name="identity_missing_retry">在此问题解决之前无法配对任何设备。Peering 会在下次启动时重试。</string>
+    <string name="pairings_damaged_row">已损坏的配对</string>
+    <string name="pairings_section">已配对的 Mac</string>
+</resources>

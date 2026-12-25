@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">このスマートフォンに保存されているペアリング情報は破損していて読み取れません。リセットしてMacをもう一度ペアリングしてください。それまでは新しいペアリングは保存されません。</string>
+    <string name="pairings_unavailable">スマートフォンの安全な保存領域を利用できませんでした。スマートフォンのロックを解除してPeeringを開き直してください。何も削除されておらず、解決するまで新しいペアリングは保存されません。</string>
+    <string name="pairings_reset_confirm">このスマートフォンに保存されているペアリング情報は破損しており、復元できません。リセットすると削除されるため、各Macをもう一度ペアリングする必要があります。Mac側は変更されません。</string>
+    <string name="pairings_reset">ペアリング済みのMacをリセット</string>
+    <string name="pairings_reset_title">ペアリング済みのMacをリセットしますか?</string>
+    <string name="pairings_reset_action">リセット</string>
+    <string name="pairings_reset_cancel">キャンセル</string>
+    <string name="identity_missing_title">このデバイスにはIDがありません</string>
+    <string name="identity_missing_text">このデバイスのキーを作成または読み取れませんでした。</string>
+    <string name="identity_missing_retry">これが解決するまで、何もペアリングできません。Peeringは次回起動時にもう一度試します。</string>
+    <string name="pairings_damaged_row">破損したペアリング</string>
+    <string name="pairings_section">ペアリング済みのMac</string>
+</resources>

@@ -1,5 +1,8 @@
 package pl.dmq.peering.feature.agents.review
 
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -54,6 +57,12 @@ internal fun ReviewSearchBar(search: String, onSearch: (String) -> Unit, filtere
 /** What replaces the search field while files are selected: the count, and the two things to do with them. */
 @Composable
 internal fun ReviewActionBar(count: Int, onClear: () -> Unit, onReject: () -> Unit, onReviewed: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val measurer = rememberTextMeasurer()
+    val long = stringResource(R.string.rv_send_back)
+    val words = listOf(stringResource(R.string.rv_selected, count), long, stringResource(R.string.rv_reviewed))
+    val needed = with(LocalDensity.current) { words.sumOf { measurer.measure(it, PeeringText.footnoteMedium).size.width }.toDp() } + ACTION_BAR_CHROME
+    val rejectTitle = if (needed <= maxWidth) long else stringResource(R.string.rv_reject)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -63,7 +72,7 @@ internal fun ReviewActionBar(count: Int, onClear: () -> Unit, onReject: () -> Un
             Icon(AppIcons.close, contentDescription = stringResource(R.string.rv_clear_selection), tint = PeeringColors.ink)
         }
         Text(stringResource(R.string.rv_selected, count), style = PeeringText.footnoteMedium, color = PeeringColors.ink.copy(alpha = 0.75f), modifier = Modifier.weight(1f))
-        TextButton(onClick = onReject) { Text(stringResource(R.string.rv_send_back), color = PeeringColors.danger, maxLines = 1) }
+        TextButton(onClick = onReject) { Text(rejectTitle, color = PeeringColors.danger, maxLines = 1) }
         Row(
             Modifier.height(48.dp).clip(PillShape).background(PeeringColors.accent).tappable(onReviewed).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -73,7 +82,11 @@ internal fun ReviewActionBar(count: Int, onClear: () -> Unit, onReject: () -> Un
             Text(stringResource(R.string.rv_reviewed), style = PeeringText.footnoteMedium, color = PeeringColors.ink, maxLines = 1)
         }
     }
+    }
 }
+
+/** Everything in the action bar that is not words: margins, gaps, the clear button and the buttons' padding. */
+private val ACTION_BAR_CHROME = 180.dp
 
 /** How many changed files the filter leaves out; opens the filters. */
 @Composable

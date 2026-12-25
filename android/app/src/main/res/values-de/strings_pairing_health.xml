@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">Die auf diesem Telefon gespeicherten Kopplungen sind beschädigt und lassen sich nicht lesen. Setze sie zurück, um deine Macs erneut zu koppeln. Bis dahin wird keine neue Kopplung gespeichert.</string>
+    <string name="pairings_unavailable">Der sichere Speicher des Telefons war nicht verfügbar. Entsperre das Telefon und öffne Peering erneut. Nichts wurde entfernt, und bis das behoben ist, wird keine neue Kopplung gespeichert.</string>
+    <string name="pairings_reset_confirm">Die auf diesem Telefon gespeicherten Kopplungen sind beschädigt und lassen sich nicht wiederherstellen. Beim Zurücksetzen werden sie gelöscht, und du koppelst jeden Mac erneut. An deinen Macs wird nichts geändert.</string>
+    <string name="pairings_reset">Gekoppelte Macs zurücksetzen</string>
+    <string name="pairings_reset_title">Gekoppelte Macs zurücksetzen?</string>
+    <string name="pairings_reset_action">Zurücksetzen</string>
+    <string name="pairings_reset_cancel">Abbrechen</string>
+    <string name="identity_missing_title">Dieses Gerät hat keine Identität</string>
+    <string name="identity_missing_text">Der Schlüssel dieses Geräts konnte nicht erstellt oder gelesen werden.</string>
+    <string name="identity_missing_retry">Solange das nicht behoben ist, kann nichts gekoppelt werden. Peering versucht es beim nächsten Start erneut.</string>
+    <string name="pairings_damaged_row">Beschädigte Kopplungen</string>
+    <string name="pairings_section">Gekoppelte Macs</string>
+</resources>

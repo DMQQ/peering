@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_reject">Отклонить</string>
+    <string name="rv_unreachable_list">Ваш Mac недоступен. Это последний список, который он передал.</string>
+    <string name="rv_unreachable_card">Ваш Mac недоступен, поэтому данные могут быть устаревшими</string>
+    <string name="rv_unchecked_count">Ещё не проверено: %d</string>
+</resources>

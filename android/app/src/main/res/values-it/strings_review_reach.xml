@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_reject">Rifiuta</string>
+    <string name="rv_unreachable_list">Il tuo Mac non è raggiungibile. Questo è l\'ultimo elenco che ha fornito.</string>
+    <string name="rv_unreachable_card">Il tuo Mac non è raggiungibile, quindi questo potrebbe non essere aggiornato</string>
+    <string name="rv_unchecked_count">%d non ancora controllati</string>
+</resources>

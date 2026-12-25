@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import pl.dmq.peering.feature.agents.ComposerDraftStore
 import pl.dmq.peering.feature.agents.FolderRecentsStore
+import pl.dmq.peering.feature.agents.LocalWatchOnMac
 import pl.dmq.peering.feature.remote.HubCapabilities
 import pl.dmq.peering.feature.remote.HubChrome
 import pl.dmq.peering.feature.remote.HubPresenter
@@ -74,6 +75,10 @@ internal fun SessionHub(
         LocalBorderless provides true,
         LocalHubChrome provides chrome,
         LocalHubSwitcherInset provides switcherInset,
+        LocalWatchOnMac provides { chatId ->
+            active.watchRequest = chatId
+            onClose()
+        },
     ) {
         Box(Modifier.fillMaxSize().background(PeeringColors.backdrop)) {
             when (val selected = tabs.selected) {

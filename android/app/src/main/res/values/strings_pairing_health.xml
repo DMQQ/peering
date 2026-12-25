@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairings_damaged">The pairings saved on this phone are damaged and cannot be read. Reset them to pair your Macs again. No new pairing is saved until then.</string>
+    <string name="pairings_unavailable">The phone\'s secure storage was not available. Unlock the phone and reopen Peering. Nothing has been removed, and no new pairing is saved until this is fixed.</string>
+    <string name="pairings_reset_confirm">The pairings saved on this phone are damaged and cannot be recovered. Resetting deletes them, and you will pair each Mac again. Nothing on your Macs is changed.</string>
+    <string name="pairings_reset">Reset paired Macs</string>
+    <string name="pairings_reset_title">Reset paired Macs?</string>
+    <string name="pairings_reset_action">Reset</string>
+    <string name="pairings_reset_cancel">Cancel</string>
+    <string name="identity_missing_title">This device has no identity</string>
+    <string name="identity_missing_text">This device\'s key could not be created or read.</string>
+    <string name="identity_missing_retry">Nothing can be paired until this is fixed. Peering will try again the next time it starts.</string>
+    <string name="pairings_damaged_row">Damaged pairings</string>
+    <string name="pairings_section">Paired Macs</string>
+</resources>
