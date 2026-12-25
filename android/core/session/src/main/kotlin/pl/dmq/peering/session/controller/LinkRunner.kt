@@ -236,6 +236,7 @@ internal class LinkRunner(
                     capabilities = HostCapability.entries.filterTo(mutableSetOf()) { capability -> capability.declaredBy(hello) },
                     path = route.path,
                     macAddresses = hello.macAddresses.orEmpty(),
+                    hostId = hello.serverID,
                 ),
             )
         }

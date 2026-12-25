@@ -25,6 +25,8 @@ class LanSessionTest {
 
         val ready = rig.controller.state.value.phase as SessionPhase.Ready
         assertEquals(ControllerRig.HOST_NAME, ready.hostName)
+        // A connection made by typed address knows its computer only from this.
+        assertEquals(ScriptedPairingHost.HOST_ID, ready.hostId)
         assertEquals(SessionRecord.Path.LAN, ready.path)
         assertEquals(listOf(ControlRoute.Direct(ControllerRig.LAN_ADDRESS)), rig.controlRoutes)
         assertEquals(

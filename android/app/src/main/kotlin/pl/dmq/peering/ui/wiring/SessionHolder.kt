@@ -115,8 +115,8 @@ internal class SessionHolder(
             .distinctUntilChanged()
             .collect { ready ->
                 DebugLog.d(TAG) { "session ready on ${ready.path}" }
-                session.target.hostId?.let {
-                    if (current.value === session) resume?.opened(it)
+                session.target.hostId?.let { if (current.value === session) resume?.opened(it) }
+                (session.target.hostId ?: ready.hostId)?.let {
                     directory.remember(it, ready.hostName, ready.path)
                     macAddresses?.remember(it, ready.macAddresses)
                 }

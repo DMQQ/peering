@@ -18,6 +18,8 @@ sealed interface SessionPhase {
         val path: SessionRecord.Path,
         /** The computer's hardware addresses from its hello, for waking it later. */
         val macAddresses: List<String> = emptyList(),
+        /** The computer's own id from its hello, the only one known after connecting by typed address. */
+        val hostId: String? = null,
     ) : SessionPhase
 
     data class Reconnecting(val attempt: Int) : SessionPhase
