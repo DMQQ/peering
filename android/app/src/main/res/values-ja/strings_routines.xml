@@ -59,23 +59,6 @@
     <string name="routines_problem_days">少なくとも1日を選んでください。</string>
     <string name="routines_problem_stop">時間制限は最大12時間です。</string>
     <string name="preview_corrupt">ファイルが破損した状態で届いたため(チェックサムが一致しませんでした)、保存しませんでした。もう一度ダウンロードしてください。</string>
-    <string name="widget_routines_label">ルーティン</string>
-    <string name="widget_routines_description">実行中のルーティンと、スケジュール実行の最新の結果です。</string>
-    <string name="widget_routines_none">まだありません</string>
-    <string name="widget_routines_empty">エージェントを開いてルーティンを追加すると、外出中もエージェントを実行できます。</string>
-    <string name="widget_routine_off">オフ</string>
-    <string name="widget_routine_running">実行中</string>
-    <string name="widget_routine_failed">失敗</string>
-    <string name="widget_routine_stopped">停止</string>
-    <string name="widget_routine_skipped">スキップ</string>
-    <string name="widget_routine_next">次回 %1$s</string>
-    <string name="widget_routine_done">完了</string>
-    <string name="widget_routine_not_run">未実行</string>
-    <string name="widget_status_label">コンピュータの状態</string>
-    <string name="widget_status_description">コンピュータが接続されているかどうかを表示します。</string>
-    <string name="widget_status_connected">接続済み</string>
-    <string name="widget_status_not_connected">未接続</string>
-    <string name="widget_status_none_paired">ペアリング済みのコンピュータなし</string>
     <plurals name="routines_on_computer">
         <item quantity="other">お使いのコンピュータに%d件</item>
     </plurals>

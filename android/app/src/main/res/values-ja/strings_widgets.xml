@@ -33,4 +33,22 @@
     <string name="widget_waiting_summary">%d件 あなたの応答待ち</string>
     <string name="widget_answer">回答</string>
     <string name="widget_action_open">開く</string>
+    <string name="widget_action_connect">接続</string>
+    <string name="widget_routines_label">ルーティン</string>
+    <string name="widget_routines_description">スケジュールしたエージェントの実行状況と最新の結果。</string>
+    <string name="widget_routines_none">まだありません</string>
+    <string name="widget_routines_empty">エージェントを開いてルーティンを追加すると、離れている間にエージェントを実行できます。</string>
+    <string name="widget_routine_off">オフ</string>
+    <string name="widget_routine_running">実行中</string>
+    <string name="widget_routine_failed">失敗</string>
+    <string name="widget_routine_stopped">停止</string>
+    <string name="widget_routine_skipped">スキップ</string>
+    <string name="widget_routine_done">完了</string>
+    <string name="widget_routine_not_run">未実行</string>
+    <string name="widget_routine_next">次回 %s</string>
+    <string name="widget_status_label">Macの状態</string>
+    <string name="widget_status_description">Macが接続されているかを表示します。</string>
+    <string name="widget_status_not_connected">未接続</string>
+    <string name="widget_status_more">%1$s ほか%2$d件</string>
+    <string name="widget_status_none_paired">ペアリング済みのMacはありません</string>
 </resources>

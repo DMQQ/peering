@@ -8,25 +8,13 @@ data class KnownComputer(
     val reportedAtMillis: Long? = null,
 )
 
-enum class ComputerPresence { CONNECTED, ONLINE, OFFLINE }
-
-/** The paired computers as the widgets draw them: the one the session is on, the ones open, and the ones the relay reports up. */
+/** The paired computers as the widgets draw them: the one the session is on, and the ones open. */
 data class QuickConnectSnapshot(
     val computers: List<KnownComputer> = emptyList(),
     val connectedId: String? = null,
-    val onlineIds: Set<String> = emptySet(),
     val openIds: Set<String> = emptySet(),
 ) {
     fun status(computer: KnownComputer): MacWidgetStatus = MacWidgetStatus.of(computer, openIds, connectedId)
-
-    fun presence(id: String): ComputerPresence = when {
-        id == connectedId -> ComputerPresence.CONNECTED
-        id in onlineIds -> ComputerPresence.ONLINE
-        else -> ComputerPresence.OFFLINE
-    }
-
-    /** The name the small tile shows: the connected computer, else the first one. */
-    val headline: KnownComputer? get() = computers.firstOrNull { it.id == connectedId } ?: computers.firstOrNull()
 }
 
 /** In the order a list shows first: the chat waiting on the person, then the busy ones. */

@@ -51,36 +51,6 @@ class WidgetRowsTest {
         assertEquals("app", WidgetRows.location(null, "app"))
         assertEquals("", WidgetRows.location(null, ""))
     }
-
-    @Test
-    fun theStatusNamesTheHeadlineComputerAndCountsOnlyItsChats() {
-        val quick = QuickConnectSnapshot(listOf(KnownComputer("a", "Desk"), KnownComputer("b", "Laptop")), connectedId = "b")
-        val agents = AgentsSnapshot(
-            listOf(
-                AgentChatEntry("1", "b", "x", "f", AgentChatTone.NEEDS_YOU, 0),
-                AgentChatEntry("2", "b", "y", "f", AgentChatTone.WORKING, 0),
-                AgentChatEntry("3", "b", "z", "f", AgentChatTone.WORKING, 0),
-                AgentChatEntry("4", "a", "w", "f", AgentChatTone.NEEDS_YOU, 0),
-            ),
-        )
-
-        val model = MacStatusModel.of(quick, agents)
-
-        assertEquals("Laptop", model.name)
-        assertEquals(ComputerPresence.CONNECTED, model.presence)
-        assertEquals(1, model.waitingChats)
-        assertEquals(2, model.workingChats)
-        assertTrue(model.opensSession)
-    }
-
-    @Test
-    fun noComputerPairedLeavesAnEmptyStatus() {
-        val model = MacStatusModel.of(QuickConnectSnapshot(), AgentsSnapshot())
-
-        assertNull(model.name)
-        assertNull(model.presence)
-        assertFalse(model.opensSession)
-    }
 }
 
 class AgentChatEntriesTest {

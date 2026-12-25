@@ -8,4 +8,5 @@
     <dimen name="widget_dot_size">7dp</dimen>
     <dimen name="widget_min_size">110dp</dimen>
     <dimen name="widget_min_resize">110dp</dimen>
+    <dimen name="widget_wide_size">250dp</dimen>
 </resources>

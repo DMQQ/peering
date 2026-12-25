@@ -33,4 +33,22 @@
     <string name="widget_waiting_summary">%d 个等你处理</string>
     <string name="widget_answer">回答</string>
     <string name="widget_action_open">打开</string>
+    <string name="widget_action_connect">连接</string>
+    <string name="widget_routines_label">例程</string>
+    <string name="widget_routines_description">已安排的代理运行的进行状态和最近结果。</string>
+    <string name="widget_routines_none">暂无</string>
+    <string name="widget_routines_empty">打开“代理”并添加例程，即可在你离开时运行代理。</string>
+    <string name="widget_routine_off">关闭</string>
+    <string name="widget_routine_running">正在运行</string>
+    <string name="widget_routine_failed">失败</string>
+    <string name="widget_routine_stopped">已停止</string>
+    <string name="widget_routine_skipped">已跳过</string>
+    <string name="widget_routine_done">已完成</string>
+    <string name="widget_routine_not_run">尚未运行</string>
+    <string name="widget_routine_next">下次 %s</string>
+    <string name="widget_status_label">Mac 状态</string>
+    <string name="widget_status_description">显示你的 Mac 是否已连接。</string>
+    <string name="widget_status_not_connected">未连接</string>
+    <string name="widget_status_more">%1$s 及另外 %2$d 个</string>
+    <string name="widget_status_none_paired">未配对 Mac</string>
 </resources>

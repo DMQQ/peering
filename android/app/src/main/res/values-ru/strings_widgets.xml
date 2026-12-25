@@ -33,4 +33,22 @@
     <string name="widget_waiting_summary">%d ждут вас</string>
     <string name="widget_answer">Ответить</string>
     <string name="widget_action_open">Открыть</string>
+    <string name="widget_action_connect">Подключиться</string>
+    <string name="widget_routines_label">Расписания</string>
+    <string name="widget_routines_description">Текущие и последние результаты запланированных запусков агентов.</string>
+    <string name="widget_routines_none">Пока нет</string>
+    <string name="widget_routines_empty">Откройте «Агенты» и добавьте расписание, чтобы агент работал, пока вас нет.</string>
+    <string name="widget_routine_off">Выкл.</string>
+    <string name="widget_routine_running">Выполняется</string>
+    <string name="widget_routine_failed">Ошибка</string>
+    <string name="widget_routine_stopped">Остановлено</string>
+    <string name="widget_routine_skipped">Пропущено</string>
+    <string name="widget_routine_done">Готово</string>
+    <string name="widget_routine_not_run">Ещё не запускалась</string>
+    <string name="widget_routine_next">Следующий %s</string>
+    <string name="widget_status_label">Состояние Mac</string>
+    <string name="widget_status_description">Показывает, подключены ли ваши Mac.</string>
+    <string name="widget_status_not_connected">Не подключено</string>
+    <string name="widget_status_more">%1$s и ещё %2$d</string>
+    <string name="widget_status_none_paired">Нет сопряжённых Mac</string>
 </resources>

@@ -33,4 +33,22 @@
     <string name="widget_waiting_summary">%d waiting on you</string>
     <string name="widget_answer">Answer</string>
     <string name="widget_action_open">Open</string>
+    <string name="widget_action_connect">Connect</string>
+    <string name="widget_routines_label">Routines</string>
+    <string name="widget_routines_description">Running and last results of your scheduled agent runs.</string>
+    <string name="widget_routines_none">None yet</string>
+    <string name="widget_routines_empty">Open Agents and add a routine to run an agent while you are away.</string>
+    <string name="widget_routine_off">Off</string>
+    <string name="widget_routine_running">Running</string>
+    <string name="widget_routine_failed">Failed</string>
+    <string name="widget_routine_stopped">Stopped</string>
+    <string name="widget_routine_skipped">Skipped</string>
+    <string name="widget_routine_done">Done</string>
+    <string name="widget_routine_not_run">Not run yet</string>
+    <string name="widget_routine_next">Next %s</string>
+    <string name="widget_status_label">Mac status</string>
+    <string name="widget_status_description">Shows whether your Macs are connected.</string>
+    <string name="widget_status_not_connected">Not connected</string>
+    <string name="widget_status_more">%1$s and %2$d more</string>
+    <string name="widget_status_none_paired">No Mac paired</string>
 </resources>

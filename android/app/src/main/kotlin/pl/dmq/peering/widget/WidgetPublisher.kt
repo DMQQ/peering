@@ -77,10 +77,9 @@ class WidgetPublisher internal constructor(
         scope.launch {
             macReports(sources.open, sources.relay).collect { reports -> known.update { apply(it, reports) } }
         }
-        val presence = combine(sources.connectedHostId, sources.open, sources.relay) { connected, open, relay ->
+        val presence = combine(sources.connectedHostId, sources.open) { connected, open ->
             QuickConnectSnapshot(
                 connectedId = connected,
-                onlineIds = relay.hosts.filterValues { it }.keys,
                 openIds = open.mapNotNull { it.target.hostId }.toSet(),
             )
         }

@@ -59,23 +59,6 @@
     <string name="routines_problem_days">请至少选择一天。</string>
     <string name="routines_problem_stop">时间限制最长 12 小时。</string>
     <string name="preview_corrupt">文件到达时已损坏(校验和不匹配),因此未保留。请重新下载。</string>
-    <string name="widget_routines_label">例行任务</string>
-    <string name="widget_routines_description">正在运行的例行任务和计划运行的最近结果。</string>
-    <string name="widget_routines_none">暂无</string>
-    <string name="widget_routines_empty">打开智能体并添加例行任务,即可在你不在时运行智能体。</string>
-    <string name="widget_routine_off">已关闭</string>
-    <string name="widget_routine_running">运行中</string>
-    <string name="widget_routine_failed">失败</string>
-    <string name="widget_routine_stopped">已停止</string>
-    <string name="widget_routine_skipped">已跳过</string>
-    <string name="widget_routine_next">下次 %1$s</string>
-    <string name="widget_routine_done">已完成</string>
-    <string name="widget_routine_not_run">尚未运行</string>
-    <string name="widget_status_label">电脑状态</string>
-    <string name="widget_status_description">显示你的电脑是否已连接。</string>
-    <string name="widget_status_connected">已连接</string>
-    <string name="widget_status_not_connected">未连接</string>
-    <string name="widget_status_none_paired">没有已配对的电脑</string>
     <plurals name="routines_on_computer">
         <item quantity="other">你的电脑上有 %d 个</item>
     </plurals>

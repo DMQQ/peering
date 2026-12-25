@@ -9,7 +9,7 @@ class WidgetCodecTest {
         val snapshot = QuickConnectSnapshot(
             computers = listOf(KnownComputer("a", "Desk \"main\""), KnownComputer("b", "Lapótop")),
             connectedId = "b",
-            onlineIds = setOf("a", "b"),
+            openIds = setOf("a", "b"),
         )
         assertEquals(snapshot, WidgetCodec.decodeQuickConnect(WidgetCodec.encode(snapshot)))
     }

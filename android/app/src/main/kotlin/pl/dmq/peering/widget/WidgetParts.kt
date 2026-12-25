@@ -12,11 +12,7 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.action.Action
 import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.background
-import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
@@ -65,13 +61,4 @@ internal fun Dot(drawable: Int) {
 @Composable
 internal fun Gap(width: Int) {
     Spacer(GlanceModifier.width(width.dp))
-}
-
-/** The blue label that says what a tap does, such as answering a question: a small filled chip in the one state blue. */
-@Composable
-internal fun ActionLabel(title: String) {
-    Box(
-        modifier = GlanceModifier.background(ImageProvider(R.drawable.widget_action)).padding(horizontal = 10.dp, vertical = 5.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(title, style = text(ink, 11, FontWeight.Bold), maxLines = 1) }
 }

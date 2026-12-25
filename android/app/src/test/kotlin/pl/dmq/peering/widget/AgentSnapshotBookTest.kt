@@ -81,17 +81,4 @@ class AgentSnapshotBookTest {
         assertTrue(AgentsSnapshot(chats, publishedAtSeconds = 100).isStale(101 + AgentsSnapshot.STALE_AFTER_SECONDS))
         assertFalse(AgentsSnapshot(emptyList(), publishedAtSeconds = 0).isStale(1_000_000))
     }
-
-    @Test
-    fun presenceIsConnectedThenOnlineThenOffline() {
-        val snapshot = QuickConnectSnapshot(
-            computers = listOf(KnownComputer("a", "A"), KnownComputer("b", "B"), KnownComputer("c", "C")),
-            connectedId = "a",
-            onlineIds = setOf("b"),
-        )
-        assertEquals(ComputerPresence.CONNECTED, snapshot.presence("a"))
-        assertEquals(ComputerPresence.ONLINE, snapshot.presence("b"))
-        assertEquals(ComputerPresence.OFFLINE, snapshot.presence("c"))
-        assertEquals("A", snapshot.headline?.name)
-    }
 }

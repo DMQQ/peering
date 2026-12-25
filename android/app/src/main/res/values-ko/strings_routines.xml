@@ -59,23 +59,6 @@
     <string name="routines_problem_days">하루 이상 선택하세요.</string>
     <string name="routines_problem_stop">시간 제한은 최대 12시간입니다.</string>
     <string name="preview_corrupt">파일이 손상된 채 도착해(체크섬이 일치하지 않음) 보관하지 않았습니다. 다시 다운로드하세요.</string>
-    <string name="widget_routines_label">루틴</string>
-    <string name="widget_routines_description">실행 중인 루틴과 예약 실행의 최근 결과입니다.</string>
-    <string name="widget_routines_none">아직 없음</string>
-    <string name="widget_routines_empty">에이전트를 열고 루틴을 추가하면 자리를 비운 동안에도 에이전트를 실행할 수 있습니다.</string>
-    <string name="widget_routine_off">꺼짐</string>
-    <string name="widget_routine_running">실행 중</string>
-    <string name="widget_routine_failed">실패</string>
-    <string name="widget_routine_stopped">중지됨</string>
-    <string name="widget_routine_skipped">건너뜀</string>
-    <string name="widget_routine_next">다음 %1$s</string>
-    <string name="widget_routine_done">완료</string>
-    <string name="widget_routine_not_run">아직 실행 안 됨</string>
-    <string name="widget_status_label">컴퓨터 상태</string>
-    <string name="widget_status_description">컴퓨터가 연결되어 있는지 보여 줍니다.</string>
-    <string name="widget_status_connected">연결됨</string>
-    <string name="widget_status_not_connected">연결 안 됨</string>
-    <string name="widget_status_none_paired">페어링된 컴퓨터 없음</string>
     <plurals name="routines_on_computer">
         <item quantity="other">내 컴퓨터에 %d개</item>
     </plurals>

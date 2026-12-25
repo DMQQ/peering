@@ -30,26 +30,21 @@ internal object WidgetRows {
     private const val LARGE_DP = 250
 }
 
-/** What the Computer status widget says: the computer, how it stands, what its chats are doing, and the action. */
-internal data class MacStatusModel(
-    val name: String?,
-    val presence: ComputerPresence?,
-    val waitingChats: Int,
-    val workingChats: Int,
-) {
-    /** Open the session when one is up, else start one. */
-    val opensSession: Boolean get() = presence == ComputerPresence.CONNECTED
-
+/** What the Mac status widget says: whether a session is up, and to which Mac, or else the one used last. */
+internal data class MacStatusText(val isConnected: Boolean, val name: String?, val others: Int) {
     companion object {
-        fun of(quick: QuickConnectSnapshot, agents: AgentsSnapshot): MacStatusModel {
-            val headline = quick.headline
-            val own = agents.chats.filter { headline != null && it.hostId == headline.id }
-            return MacStatusModel(
-                name = headline?.name?.takeIf { it.isNotEmpty() },
-                presence = headline?.let { quick.presence(it.id) },
-                waitingChats = own.count { it.tone == AgentChatTone.NEEDS_YOU },
-                workingChats = own.count { it.tone == AgentChatTone.WORKING },
-            )
+        fun of(quick: QuickConnectSnapshot): MacStatusText {
+            val open = quick.computers.filter { it.id in quick.openIds }
+            val shown = open.firstOrNull() ?: quick.computers.firstOrNull()
+            return MacStatusText(open.isNotEmpty(), shown?.name, (open.size - 1).coerceAtLeast(0))
         }
     }
+}
+
+/** The routine the widget leads with: the one running now, else the enabled one due soonest, else the first. */
+internal object RoutineLead {
+    fun of(routines: List<RoutineEntry>): RoutineEntry? =
+        routines.firstOrNull { it.tone == RoutineTone.RUNNING }
+            ?: routines.filter { it.isEnabled && it.nextRunAtMillis != null }.minByOrNull { it.nextRunAtMillis ?: Long.MAX_VALUE }
+            ?: routines.firstOrNull()
 }

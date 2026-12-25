@@ -33,4 +33,22 @@
     <string name="widget_waiting_summary">%d attendent votre réponse</string>
     <string name="widget_answer">Répondre</string>
     <string name="widget_action_open">Ouvrir</string>
+    <string name="widget_action_connect">Se connecter</string>
+    <string name="widget_routines_label">Routines</string>
+    <string name="widget_routines_description">Exécutions en cours et derniers résultats de vos agents planifiés.</string>
+    <string name="widget_routines_none">Aucune pour l’instant</string>
+    <string name="widget_routines_empty">Ouvrez Agents et ajoutez une routine pour lancer un agent pendant votre absence.</string>
+    <string name="widget_routine_off">Désactivé</string>
+    <string name="widget_routine_running">En cours</string>
+    <string name="widget_routine_failed">Échec</string>
+    <string name="widget_routine_stopped">Arrêtée</string>
+    <string name="widget_routine_skipped">Ignorée</string>
+    <string name="widget_routine_done">Terminé</string>
+    <string name="widget_routine_not_run">Pas encore exécutée</string>
+    <string name="widget_routine_next">Prochaine %s</string>
+    <string name="widget_status_label">État du Mac</string>
+    <string name="widget_status_description">Indique si vos Mac sont connectés.</string>
+    <string name="widget_status_not_connected">Non connecté</string>
+    <string name="widget_status_more">%1$s et %2$d autres</string>
+    <string name="widget_status_none_paired">Aucun Mac jumelé</string>
 </resources>

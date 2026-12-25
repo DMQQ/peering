@@ -22,7 +22,6 @@ object WidgetCodec {
             snapshot.computers.forEach { add(encodeComputer(it)) }
         })
         put("connectedId", snapshot.connectedId)
-        put("onlineIds", strings(snapshot.onlineIds))
         put("openIds", strings(snapshot.openIds))
     }.toString()
 
@@ -30,7 +29,6 @@ object WidgetCodec {
         QuickConnectSnapshot(
             computers = root.array("computers").mapNotNull { decodeComputer(it.jsonObject) },
             connectedId = root.string("connectedId"),
-            onlineIds = root.strings("onlineIds"),
             openIds = root.strings("openIds"),
         )
     } ?: QuickConnectSnapshot()
