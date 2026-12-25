@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.North
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -75,6 +76,7 @@ internal object AgentIcons {
     val acceptEdits: ImageVector get() = Icons.Outlined.VerifiedUser
     val auto: ImageVector get() = Icons.Outlined.Bolt
     val sendPlane: ImageVector get() = Icons.AutoMirrored.Outlined.Send
+    val filter: ImageVector get() = Icons.Outlined.FilterList
     val search: ImageVector get() = Icons.Outlined.Search
     val up: ImageVector get() = Icons.Outlined.North
 }

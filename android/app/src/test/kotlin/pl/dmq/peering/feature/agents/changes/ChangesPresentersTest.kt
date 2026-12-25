@@ -48,9 +48,9 @@ class ChangesPresentersTest {
         val presenter = ChangesPresenter(port, id, scope)
         hold(AgentChangesState(report()))
         val ui = presenter.ui.value
-        assertEquals(listOf("a.kt", "b.md"), ui.entries.map { it.name })
-        assertEquals("src", ui.entries[0].folder)
-        assertEquals("", ui.entries[1].folder)
+        assertEquals(listOf("b.md", "a.kt"), ui.entries.map { it.name })
+        assertEquals("src", ui.entries[1].folder)
+        assertEquals("", ui.entries[0].folder)
         assertEquals(8 to 1, ui.added to ui.removed)
         assertTrue(ui.canCommit)
     }
@@ -79,7 +79,7 @@ class ChangesPresentersTest {
         presenter.addComment("src/a.kt", "Rename", lines[3])
         presenter.addComment("b.md", "Whole file")
         presenter.addComment("b.md", "   ")
-        assertEquals(2, presenter.ui.value.entries[0].commentCount)
+        assertEquals(2, presenter.ui.value.entries.first { it.path == "src/a.kt" }.commentCount)
         assertEquals(3, presenter.ui.value.comments.size)
 
         assertTrue(presenter.sendReview(words))

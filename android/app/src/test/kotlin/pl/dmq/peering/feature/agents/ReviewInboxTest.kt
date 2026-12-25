@@ -11,6 +11,7 @@ import pl.dmq.peering.session.agent.AgentChatSession
 import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.session.agent.changes.AgentChangesState
 import pl.dmq.peering.session.agent.changes.ReviewMarkStore
+import pl.dmq.peering.session.agent.changes.ReviewTarget
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.wire.AgentChangeKind
 import pl.dmq.peering.wire.AgentChangedFile
@@ -105,14 +106,12 @@ class ReviewInboxTest {
     }
 
     @Test
-    fun `mark all reviews the pending files and a second time takes the marks off`() = runTest {
+    fun `marking the selection reviews only the selected files`() = runTest {
         val rig = TestScopeRig(CoroutineScope(UnconfinedTestDispatcher(testScheduler)), chat("A"))
         rig.port.changesState.value = mapOf("A" to AgentChangesState(report = AgentChangesReport(true, files = listOf(file("a.kt"), file("b.kt")))))
 
-        rig.inbox.toggleAll(rig.inbox.queue.value.groups.single())
-        assertEquals(0, rig.inbox.queue.value.pendingFileCount)
+        rig.inbox.setReviewed(setOf(ReviewTarget("A", "a.kt")))
 
-        rig.inbox.toggleAll(rig.inbox.queue.value.groups.single())
-        assertEquals(2, rig.inbox.queue.value.pendingFileCount)
+        assertEquals(listOf("b.kt"), rig.inbox.queue.value.groups.single().pending.map { it.path })
     }
 }

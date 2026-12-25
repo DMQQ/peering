@@ -11,7 +11,11 @@ import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.agents.AgentsPort
 import pl.dmq.peering.session.agent.AgentChatState
 import pl.dmq.peering.session.agent.changes.AgentChangesByChat
-import pl.dmq.peering.session.agent.changes.ReviewGroup
+import pl.dmq.peering.session.agent.changes.ReviewChat
+import pl.dmq.peering.session.agent.changes.ReviewFilter
+import pl.dmq.peering.session.agent.changes.ReviewRejection
+import pl.dmq.peering.session.agent.changes.ReviewSendPlan
+import pl.dmq.peering.session.agent.changes.ReviewTarget
 import pl.dmq.peering.session.agent.changes.ReviewMarkStore
 import pl.dmq.peering.session.agent.changes.ReviewMarks
 import pl.dmq.peering.session.agent.changes.ReviewQueue
@@ -28,6 +32,7 @@ class ReviewInbox(
     private val port: AgentsPort,
     private val store: ReviewMarkStore,
     scope: CoroutineScope,
+    val shelf: ReviewShelf = ReviewShelf(),
     private val nowMillis: () -> Long,
 ) {
     private val marks = MutableStateFlow(store.load())
@@ -39,16 +44,37 @@ class ReviewInbox(
         scope.launch { port.changes.collect(::absorb) }
     }
 
-    val queue: StateFlow<ReviewQueue> = combine(port.chats, port.changes, marks) { chats, changes, held -> build(chats, changes, held) }
-        .stateIn(scope, SharingStarted.Eagerly, build(port.chats.value, port.changes.value, marks.value))
+    val queue: StateFlow<ReviewQueue> =
+        combine(port.chats, port.changes, marks, shelf.filter) { chats, changes, held, filter -> build(chats, changes, held, filter) }
+            .stateIn(scope, SharingStarted.Eagerly, build(port.chats.value, port.changes.value, marks.value, shelf.filter.value))
 
     fun setReviewed(chatId: String, file: AgentChangedFile, reviewed: Boolean) = save(marks.value.withReviewed(reviewed, file, chatId))
 
-    /** Marks every file of the chat that is shown, or takes the marks off when they all are already. */
-    fun toggleAll(group: ReviewGroup) {
-        val reviewAll = group.pending.isNotEmpty()
-        save(group.files.fold(marks.value) { held, entry -> held.withReviewed(reviewAll, entry.file, group.chatId) })
+    /** Marks the selected files reviewed. Only files on screen can be selected, so none is marked unseen. */
+    fun setReviewed(selection: Set<ReviewTarget>) = save(
+        queue.value.groups.fold(marks.value) { held, group ->
+            group.files.filter { ReviewTarget(group.chatId, it.path) in selection }
+                .fold(held) { next, entry -> next.withReviewed(true, entry.file, group.chatId) }
+        },
+    )
+
+    /** The chats still running, each with the comments not yet sent to it. */
+    fun chatsWithComments(): List<ReviewChat> = port.chats.value.sessions
+        .filter { it.state != AgentSessionState.EXITED }
+        .map { ReviewChat(it.id, it.title, shelf.comments(it.id)) }
+
+    fun send(plan: ReviewSendPlan) = plan.items.forEach {
+        port.prompt(it.chatId, it.prompt)
+        shelf.setComments(it.chatId, emptyList())
     }
+
+    /** Sends each owning chat its prompt and drops the comments it carried. The files stay unreviewed. */
+    fun send(rejection: ReviewRejection) = rejection.items.forEach { item ->
+        port.prompt(item.chatId, item.prompt)
+        shelf.setComments(item.chatId, shelf.comments(item.chatId).filterNot { it.id in item.commentIds })
+    }
+
+    fun refresh() = port.chats.value.sessions.filter { it.state != AgentSessionState.EXITED }.forEach { port.loadChanges(it.id) }
 
     /** The hub came on screen: chats not asked about lately are asked now. */
     fun onHubAppeared() = ask(ReviewRefreshPolicy.Reason.HUB_APPEARED, port.chats.value.sessions.map { it.id })
@@ -84,12 +110,13 @@ class ReviewInbox(
         store.save(next)
     }
 
-    private fun build(chats: AgentChatState, changes: AgentChangesByChat, held: ReviewMarks): ReviewQueue =
+    private fun build(chats: AgentChatState, changes: AgentChangesByChat, held: ReviewMarks, filter: ReviewFilter): ReviewQueue =
         ReviewQueue.of(
             chats.sessions.map { session ->
                 val state = changes[session.id]
                 ReviewSource(session.id, session.title, session.info.directory, state?.report, state?.loading == true)
             },
             held,
+            filter,
         )
 }

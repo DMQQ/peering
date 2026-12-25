@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,7 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import pl.dmq.peering.feature.agents.attach.AttachmentSender
 import pl.dmq.peering.feature.agents.changes.ChangesOverlay
+import pl.dmq.peering.feature.agents.review.LocalReviewShelf
 import pl.dmq.peering.feature.agents.review.ReviewInbox
+import pl.dmq.peering.feature.agents.review.ReviewedToggle
+import pl.dmq.peering.feature.agents.review.ReviewShelf
 import pl.dmq.peering.feature.agents.review.ReviewScreen
 import pl.dmq.peering.feature.agents.routines.RoutinesPresenter
 import pl.dmq.peering.feature.agents.routines.RoutinesScreen
@@ -64,7 +68,8 @@ fun AgentsRoute(
     }
     val lister = remember(port) { DirectoryLister(port::browse, scope, System::currentTimeMillis) }
     val hints = remember(composer, lister) { ComposerHints(composer.ui, lister, scope) }
-    val review = remember(port, guideStore) { ReviewInbox(port, ReviewMarkStore(guideStore), scope, System::currentTimeMillis) }
+    val shelf = remember(guideStore) { ReviewShelf(guideStore) }
+    val review = remember(port, guideStore) { ReviewInbox(port, ReviewMarkStore(guideStore), scope, shelf, System::currentTimeMillis) }
     val routines = remember(port, declaredAgentIDs) { RoutinesPresenter(port, declaredAgentIDs, folders, recents, scope) }
     val routineList by port.routines.collectAsState()
     var reviewing by remember { mutableStateOf(false) }
@@ -100,48 +105,56 @@ fun AgentsRoute(
     }
 
     val twoPane = rememberWidthClass().twoPane
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
-        val chatOpen = showingChat && chatState.selected != null
-        ReportHubPage(HubTab.AGENTS, atRoot = !chatOpen && !reviewing && !routining && hubUi.newChat !is NewChatStep.ChoosingFolder)
-        BackHandler(enabled = chatOpen && !twoPane) { showingChat = false }
-        Box(Modifier.fillMaxSize()) {
-            AgentsPanes(
-                twoPane = twoPane,
-                chatOpen = chatOpen,
-                hub = {
-                    HubScreen(
-                        presenter = hub,
-                        guide = guide,
-                        review = review,
-                        onOpenReview = { reviewing = true },
-                        routinesCount = routineList?.size,
-                        onOpenRoutines = if (port.routinesOffered) ({ routining = true }) else null,
-                        folders = folders,
-                        onSessionOpened = { showingChat = true },
-                        tabOrder = tabOrder,
-                        onChatStarted = { sessionsBeforeStart = chatState.sessions.map { it.id }.toSet() },
+    CompositionLocalProvider(LocalReviewShelf provides shelf) {
+        Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
+            val chatOpen = showingChat && chatState.selected != null
+            ReportHubPage(HubTab.AGENTS, atRoot = !chatOpen && !reviewing && !routining && hubUi.newChat !is NewChatStep.ChoosingFolder)
+            BackHandler(enabled = chatOpen && !twoPane) { showingChat = false }
+            Box(Modifier.fillMaxSize()) {
+                AgentsPanes(
+                    twoPane = twoPane,
+                    chatOpen = chatOpen,
+                    hub = {
+                        HubScreen(
+                            presenter = hub,
+                            guide = guide,
+                            review = review,
+                            onOpenReview = { reviewing = true },
+                            routinesCount = routineList?.size,
+                            onOpenRoutines = if (port.routinesOffered) ({ routining = true }) else null,
+                            folders = folders,
+                            onSessionOpened = { showingChat = true },
+                            tabOrder = tabOrder,
+                            onChatStarted = { sessionsBeforeStart = chatState.sessions.map { it.id }.toSet() },
+                        )
+                    },
+                    chat = {
+                        ChatScreen(
+                            chat = chat,
+                            transcript = transcript,
+                            composer = composer,
+                            hints = hints,
+                            templates = templates,
+                            chatGuide = chatGuide,
+                            port = port,
+                            tabOrder = tabOrder,
+                            onBackToList = { showingChat = false },
+                        )
+                    },
+                )
+                if (reviewing) {
+                    ReviewScreen(review, onOpenFile = { chat, path -> reviewedFile = chat to path }, onClose = { reviewing = false })
+                }
+                if (routining) RoutinesScreen(routines, folders, onClose = { routining = false })
+                reviewedFile?.let { (chatId, path) ->
+                    ChangesOverlay(
+                        port,
+                        chatId,
+                        onClose = { reviewedFile = null },
+                        initialPath = path,
+                        fileAction = { open -> ReviewedToggle(review, chatId, open) },
                     )
-                },
-                chat = {
-                    ChatScreen(
-                        chat = chat,
-                        transcript = transcript,
-                        composer = composer,
-                        hints = hints,
-                        templates = templates,
-                        chatGuide = chatGuide,
-                        port = port,
-                        tabOrder = tabOrder,
-                        onBackToList = { showingChat = false },
-                    )
-                },
-            )
-            if (reviewing) {
-                ReviewScreen(review, onOpenFile = { chat, path -> reviewedFile = chat to path }, onClose = { reviewing = false })
-            }
-            if (routining) RoutinesScreen(routines, folders, onClose = { routining = false })
-            reviewedFile?.let { (chatId, path) ->
-                ChangesOverlay(port, chatId, onClose = { reviewedFile = null }, initialPath = path)
+                }
             }
         }
     }
