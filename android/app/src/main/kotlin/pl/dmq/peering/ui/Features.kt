@@ -100,6 +100,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val qrSource = CameraQrSource()
     val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
     val macPasswords = graph.macUnlock.passwords
+    val macUnlock = graph.macUnlock.coordinator
     val lastActivity = LastActivityStore(PreferencesKeyValueStore(preferences, writes))
     val launchResume = LaunchResume(PreferencesKeyValueStore(preferences, writes))
 

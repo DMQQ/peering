@@ -36,6 +36,9 @@ internal val faint = ColorProvider(R.color.widget_ink_faint)
 internal val stateBlue = ColorProvider(R.color.widget_state_blue)
 internal val failed = ColorProvider(R.color.widget_failed)
 
+/** State blue for text or a glyph on the near-black, where the app's own blue is too dark to read at widget sizes. */
+internal val onDark = ColorProvider(R.color.widget_state_on_dark)
+
 internal fun text(color: ColorProvider, size: Int, weight: FontWeight = FontWeight.Normal) =
     TextStyle(color = color, fontSize = size.sp, fontWeight = weight)
 

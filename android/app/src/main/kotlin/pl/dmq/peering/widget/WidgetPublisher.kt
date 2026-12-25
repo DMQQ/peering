@@ -61,6 +61,7 @@ class WidgetPublisher internal constructor(
                 .throttled()
                 .collectSurvivingFailures(onFailure = ::logFailure) { chats ->
                     store.write(AgentsSnapshot(chats, publishedAtSeconds = clock.unixSeconds()))
+                    redrawMacs()
                     refresh {
                         AgentsWidget().updateAll(appContext)
                         WaitingWidget().updateAll(appContext)

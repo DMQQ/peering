@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_quick_connect_label">クイック接続</string>
-    <string name="widget_quick_connect_description">Peeringを開き、コンピュータのひとつに接続します。</string>
-    <string name="widget_quick_connect_tap">タップして接続</string>
-    <string name="widget_quick_connect_empty">コンピュータをペアリングすると、ここに表示されます。</string>
     <string name="widget_agents_label">エージェント</string>
     <string name="widget_agents_description">作業中のチャット、あなたの操作待ちのチャット、完了したチャットを確認できます。</string>
     <string name="widget_agents_waiting">待機中%d件</string>
@@ -15,4 +11,16 @@
     <string name="widget_agent_finished">完了</string>
     <string name="widget_agent_failed">エラーで停止しました</string>
     <string name="widget_agent_stale">Peeringを開いて更新</string>
+    <string name="widget_quick_connect_label">あなたのMac</string>
+    <string name="widget_quick_connect_description">Macを一覧し、タップで接続できます。</string>
+    <string name="widget_mac_in_use">使用中</string>
+    <string name="widget_mac_locked">ロック中</string>
+    <string name="widget_mac_offline">オフライン</string>
+    <string name="widget_mac_last_connected">最終接続</string>
+    <string name="widget_mac_never">未接続</string>
+    <string name="widget_macs_empty_title">Macはまだありません</string>
+    <string name="widget_macs_empty_detail">PeeringでMacをペアリングするとここに表示されます。</string>
+    <string name="widget_action_unlock">ロック解除</string>
+    <string name="widget_action_wake">スリープ解除</string>
+    <string name="widget_mac_connected">接続済み</string>
 </resources>

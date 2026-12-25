@@ -18,11 +18,19 @@ sealed interface WidgetLink {
     /** Ends the session on screen. It comes from outside the app only, and asks first when a session is live. */
     data object Disconnect : WidgetLink
 
+    /** Opens a paired Mac and offers the unlock sheet once it reports its lock screen. */
+    data class Unlock(val hostId: String) : WidgetLink
+
+    /** Sends a paired Mac a wake packet, then connects to it. */
+    data class Wake(val hostId: String) : WidgetLink
+
     /** The computer the link asks to open, if it names one. */
     val targetHostId: String? get() = when (this) {
         is Connect -> hostId
         is Chat -> hostId
         is Device -> hostId
+        is Unlock -> hostId
+        is Wake -> hostId
         Disconnect -> null
     }
 
@@ -32,6 +40,10 @@ sealed interface WidgetLink {
         fun connect(hostId: String?): String = build("connect", listOf("id" to hostId))
 
         fun disconnect(): String = build("disconnect", emptyList())
+
+        fun unlock(hostId: String): String = build("unlock", listOf("host" to hostId))
+
+        fun wake(hostId: String): String = build("wake", listOf("host" to hostId))
 
         fun chat(chatId: String, hostId: String?): String = build("chat", listOf("id" to chatId, "host" to hostId))
 
@@ -48,6 +60,8 @@ sealed interface WidgetLink {
             return when (rest.substringBefore('?')) {
                 "connect" -> Connect(query["id"]?.takeIf { it.isNotEmpty() })
                 "disconnect" -> Disconnect
+                "unlock" -> query["host"]?.takeIf { it.isNotEmpty() }?.let(::Unlock)
+                "wake" -> query["host"]?.takeIf { it.isNotEmpty() }?.let(::Wake)
                 "chat" -> query["id"]?.takeIf { it.isNotEmpty() }?.let { Chat(it, query["host"]?.takeIf { host -> host.isNotEmpty() }) }
                 else -> null
             }

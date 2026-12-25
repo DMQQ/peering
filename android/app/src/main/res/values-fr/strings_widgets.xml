@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_quick_connect_label">Connexion rapide</string>
-    <string name="widget_quick_connect_description">Ouvrez Peering et connectez-vous à l\'un de vos ordinateurs.</string>
-    <string name="widget_quick_connect_tap">Touchez pour vous connecter</string>
-    <string name="widget_quick_connect_empty">Associez un ordinateur et il apparaît ici.</string>
     <string name="widget_agents_label">Agents</string>
     <string name="widget_agents_description">Voyez quelle discussion travaille, laquelle vous attend et lesquelles ont terminé.</string>
     <string name="widget_agents_waiting">%d en attente</string>
@@ -15,4 +11,16 @@
     <string name="widget_agent_finished">Terminé</string>
     <string name="widget_agent_failed">Arrêté par une erreur</string>
     <string name="widget_agent_stale">Ouvrez Peering pour actualiser</string>
+    <string name="widget_quick_connect_label">Vos Mac</string>
+    <string name="widget_quick_connect_description">Voyez vos Mac et connectez‑vous d’un toucher.</string>
+    <string name="widget_mac_in_use">En cours d’utilisation</string>
+    <string name="widget_mac_locked">Verrouillé</string>
+    <string name="widget_mac_offline">Hors ligne</string>
+    <string name="widget_mac_last_connected">Dernière connexion</string>
+    <string name="widget_mac_never">Pas encore connecté</string>
+    <string name="widget_macs_empty_title">Pas encore de Mac</string>
+    <string name="widget_macs_empty_detail">Associez un Mac dans Peering et il apparaîtra ici.</string>
+    <string name="widget_action_unlock">Déverrouiller</string>
+    <string name="widget_action_wake">Réveiller</string>
+    <string name="widget_mac_connected">Connecté</string>
 </resources>

@@ -3,7 +3,6 @@
     <string name="widget_answer">回答</string>
     <string name="widget_waiting_summary">%d 个在等你回答</string>
     <string name="widget_mac_online">在线</string>
-    <string name="widget_mac_offline">离线</string>
     <string name="widget_action_open">打开</string>
     <string name="widget_action_connect">连接</string>
 </resources>

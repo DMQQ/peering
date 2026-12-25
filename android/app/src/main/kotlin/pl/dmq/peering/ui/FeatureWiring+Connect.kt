@@ -5,6 +5,7 @@ import pl.dmq.peering.feature.share.LastComputer
 import pl.dmq.peering.session.controller.ConnectTarget
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.PeerAddress
+import pl.dmq.peering.session.unlock.MacUnlockGate
 import pl.dmq.peering.ui.wiring.ActiveSession
 import pl.dmq.peering.ui.wiring.WakeBroadcast
 import pl.dmq.peering.ui.wiring.pairedTarget
@@ -40,10 +41,15 @@ internal fun FeatureWiring.hasLiveSession(): Boolean {
 
 /** Opens the session already running with [hostId] when there is one, else starts a new one. */
 internal fun FeatureWiring.connectOrResume(hostId: String) {
-    val live = holder.active.value
-    val phase = live?.controller?.state?.value?.phase
-    val running = phase != null && phase !is SessionPhase.Failed && phase != SessionPhase.Ended
-    if (live?.target?.hostId != hostId || !running) connectPaired(hostId)
+    if (!isLiveWith(hostId)) connectPaired(hostId)
+}
+
+private fun FeatureWiring.isLiveWith(hostId: String) = holder.active.value?.target?.hostId == hostId && hasLiveSession()
+
+/** The sheet at once when the session on screen already says it is locked, else as soon as one does. */
+private fun FeatureWiring.offerUnlock(hostId: String) {
+    val notice = holder.active.value?.takeIf { it.target.hostId == hostId }?.controller?.state?.value?.hostNotice
+    if (MacUnlockGate.isLocked(notice)) macUnlock.show(hostId) else macUnlock.request(hostId)
 }
 
 /** Opens the computer a widget tap named, or the one last used. Only a paired computer is dialled, except that a computer's own link may start pairing with it. */
@@ -60,6 +66,8 @@ internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
         }
         return
     }
+    if (link is WidgetLink.Wake && !isLiveWith(hostId)) wakeHost(hostId)
+    if (link is WidgetLink.Unlock) offerUnlock(hostId)
     connectOrResume(hostId)
     if (link is WidgetLink.Chat) holder.active.value?.controller?.agentChat?.select(link.chatId)
     pendingSessionView.value = true

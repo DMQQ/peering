@@ -3,7 +3,6 @@
     <string name="widget_answer">Rispondi</string>
     <string name="widget_waiting_summary">%d in attesa di te</string>
     <string name="widget_mac_online">Online</string>
-    <string name="widget_mac_offline">Offline</string>
     <string name="widget_action_open">Apri</string>
     <string name="widget_action_connect">Connetti</string>
 </resources>
