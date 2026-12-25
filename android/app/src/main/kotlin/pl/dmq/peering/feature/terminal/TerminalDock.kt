@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,7 +38,10 @@ import pl.dmq.peering.ui.theme.PillShape
 @Composable
 fun TerminalDock(onNew: () -> Unit, newEnabled: Boolean, onFiles: (() -> Unit)?, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+        // Stands in for the iPhone's glass: without it the cards scrolling underneath read through the bar.
+        modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to PeeringColors.backdrop))
+            .navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
