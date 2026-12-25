@@ -1,9 +1,11 @@
 package pl.dmq.peering.feature.settings
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
@@ -31,11 +34,14 @@ import pl.dmq.peering.ui.theme.PeeringText
 internal fun HelpCard(actions: SettingsActions, state: SettingsUiState) {
     ControlsCard(stringResource(R.string.settings_help_heading)) {
         val (copied, copy) = rememberAiSetupCopy()
-        ControlLink(
+        ControlRow(
             stringResource(if (copied) R.string.settings_more_copied else R.string.settings_ai_setup),
             AppIcons.sparkles,
-            copy,
-        )
+            Modifier.rowPress(copy),
+        ) {
+            val trailing = if (copied) AppIcons.check else AppIcons.copy
+            Icon(trailing, contentDescription = null, tint = PeeringColors.muted, modifier = Modifier.size(16.dp))
+        }
         ControlsDivider()
         actions.onShowIntroduction?.let {
             ControlLink(stringResource(R.string.settings_more_introduction), SessionIcons.introduction, it)
