@@ -11,12 +11,18 @@ import pl.dmq.peering.session.notices.ApprovalNotice
 import pl.dmq.peering.session.notices.Notice
 import pl.dmq.peering.session.notices.NoticeKind
 import pl.dmq.peering.session.notices.ProgressNotice
+import pl.dmq.peering.session.notices.SessionCard
 
 /** Where the planner's decisions land. */
 internal interface NoticeSink {
     fun post(notice: Notice)
 
     fun retract(keys: Set<String>)
+
+    /** The session card when no service holds it. */
+    fun showSession(card: SessionCard, staleAfterMillis: Long?)
+
+    fun removeSession()
 
     fun showProgress(notice: ProgressNotice)
 
@@ -49,6 +55,13 @@ internal class NoticePoster(private val context: Context) : NoticeSink {
     override fun retract(keys: Set<String>) {
         keys.forEach { manager.cancel(it, NOTICE_ID) }
     }
+
+    override fun showSession(card: SessionCard, staleAfterMillis: Long?) {
+        if (!manager.areNotificationsEnabled()) return
+        notify(SESSION_KEY, SessionNotification.build(context, card, staleAfterMillis))
+    }
+
+    override fun removeSession() = manager.cancel(SESSION_KEY, NOTICE_ID)
 
     override fun showProgress(notice: ProgressNotice) {
         if (!manager.areNotificationsEnabled()) return
@@ -109,6 +122,7 @@ internal class NoticePoster(private val context: Context) : NoticeSink {
 
     companion object {
         const val NOTICE_ID = 2
+        private const val SESSION_KEY = "session-card"
         private const val PROGRESS_PREFIX = "progress:"
     }
 }

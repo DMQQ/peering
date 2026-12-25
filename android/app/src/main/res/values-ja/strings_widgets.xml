@@ -51,4 +51,19 @@
     <string name="widget_status_not_connected">未接続</string>
     <string name="widget_status_more">%1$s ほか%2$d件</string>
     <string name="widget_status_none_paired">ペアリング済みのMacはありません</string>
+    <string name="session_card_waiting">Macを待っています</string>
+    <string name="session_card_lan">LAN経由で接続済み</string>
+    <string name="session_card_relay">Relay経由で接続済み</string>
+    <string name="session_card_direct">直接接続済み</string>
+    <string name="session_card_reconnecting_lan">LAN経由で再接続中…</string>
+    <string name="session_card_reconnecting_relay">Relay経由で再接続中…</string>
+    <string name="session_card_reconnecting_direct">直接再接続中…</string>
+    <string name="session_card_reconnecting">再接続中…</string>
+    <string name="session_card_dropped">接続が切断されました</string>
+    <string name="session_card_paused">一時停止中 · Macは動作中です</string>
+    <string name="session_card_macs">%1$s · Mac %2$d台</string>
+    <string name="session_card_end">終了</string>
+    <string name="session_card_restore">元に戻す</string>
+    <string name="session_card_work_waiting">待機中</string>
+    <string name="session_card_more">他 %d 件</string>
 </resources>

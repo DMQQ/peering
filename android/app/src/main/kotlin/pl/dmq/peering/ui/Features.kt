@@ -183,7 +183,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         resume = launchResume,
     )
     val hostSettings = ControllerHostSettings(holder, streamChoices, scope)
-    val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, devicePrefs)
+    val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, holder.open, ::displayName, devicePrefs)
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
 
     init {

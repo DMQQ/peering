@@ -51,4 +51,19 @@
     <string name="widget_status_not_connected">未连接</string>
     <string name="widget_status_more">%1$s 及另外 %2$d 个</string>
     <string name="widget_status_none_paired">未配对 Mac</string>
+    <string name="session_card_waiting">正在等待 Mac</string>
+    <string name="session_card_lan">已通过 LAN 连接</string>
+    <string name="session_card_relay">已通过 Relay 连接</string>
+    <string name="session_card_direct">已直接连接</string>
+    <string name="session_card_reconnecting_lan">正在通过 LAN 重新连接…</string>
+    <string name="session_card_reconnecting_relay">正在通过 Relay 重新连接…</string>
+    <string name="session_card_reconnecting_direct">正在直接重新连接…</string>
+    <string name="session_card_reconnecting">正在重新连接…</string>
+    <string name="session_card_dropped">连接已断开</string>
+    <string name="session_card_paused">已暂停 · 你的 Mac 仍在运行</string>
+    <string name="session_card_macs">%1$s · %2$d 台 Mac</string>
+    <string name="session_card_end">结束</string>
+    <string name="session_card_restore">恢复</string>
+    <string name="session_card_work_waiting">等待中</string>
+    <string name="session_card_more">还有 %d 个</string>
 </resources>

@@ -51,4 +51,19 @@
     <string name="widget_status_not_connected">Не подключено</string>
     <string name="widget_status_more">%1$s и ещё %2$d</string>
     <string name="widget_status_none_paired">Нет сопряжённых Mac</string>
+    <string name="session_card_waiting">Ожидание Mac</string>
+    <string name="session_card_lan">Подключено по LAN</string>
+    <string name="session_card_relay">Подключено через Relay</string>
+    <string name="session_card_direct">Подключено напрямую</string>
+    <string name="session_card_reconnecting_lan">Переподключение по LAN…</string>
+    <string name="session_card_reconnecting_relay">Переподключение через Relay…</string>
+    <string name="session_card_reconnecting_direct">Прямое переподключение…</string>
+    <string name="session_card_reconnecting">Переподключение…</string>
+    <string name="session_card_dropped">Соединение потеряно</string>
+    <string name="session_card_paused">Пауза · ваш Mac продолжает работать</string>
+    <string name="session_card_macs">%1$s · Mac: %2$d</string>
+    <string name="session_card_end">Завершить</string>
+    <string name="session_card_restore">Восстановить</string>
+    <string name="session_card_work_waiting">Ожидание</string>
+    <string name="session_card_more">Ещё %d</string>
 </resources>

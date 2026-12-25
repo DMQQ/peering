@@ -15,6 +15,12 @@ internal object OpenIntents {
     fun chat(context: Context, chatId: String, hostId: String?): PendingIntent =
         open(context, WidgetLink.chat(chatId, hostId), chatId.hashCode())
 
+    /** A link with no nonce, so it is treated as one from outside: a live session is only ended after a question. */
+    fun asking(context: Context, link: String): PendingIntent {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(context, MainActivity::class.java)
+        return PendingIntent.getActivity(context, link.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
     private fun open(context: Context, link: String, requestCode: Int): PendingIntent {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
             .setClass(context, MainActivity::class.java)

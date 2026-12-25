@@ -51,4 +51,19 @@
     <string name="widget_status_not_connected">연결 안 됨</string>
     <string name="widget_status_more">%1$s 외 %2$d개</string>
     <string name="widget_status_none_paired">페어링된 Mac 없음</string>
+    <string name="session_card_waiting">Mac을 기다리는 중</string>
+    <string name="session_card_lan">LAN으로 연결됨</string>
+    <string name="session_card_relay">Relay로 연결됨</string>
+    <string name="session_card_direct">직접 연결됨</string>
+    <string name="session_card_reconnecting_lan">LAN으로 다시 연결하는 중…</string>
+    <string name="session_card_reconnecting_relay">Relay로 다시 연결하는 중…</string>
+    <string name="session_card_reconnecting_direct">직접 다시 연결하는 중…</string>
+    <string name="session_card_reconnecting">다시 연결하는 중…</string>
+    <string name="session_card_dropped">연결이 끊어졌습니다</string>
+    <string name="session_card_paused">일시 중지됨 · Mac은 계속 실행 중입니다</string>
+    <string name="session_card_macs">%1$s · Mac %2$d대</string>
+    <string name="session_card_end">종료</string>
+    <string name="session_card_restore">복원</string>
+    <string name="session_card_work_waiting">대기 중</string>
+    <string name="session_card_more">+%d개 더</string>
 </resources>

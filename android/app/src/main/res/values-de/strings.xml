@@ -407,12 +407,6 @@
     <string name="bg_channel_terminals_description">Ein Terminal wartet auf ein Passwort oder eine Bestätigung.</string>
     <string name="bg_channel_agents">Agent fertig</string>
     <string name="bg_channel_agents_description">Ein Agent hat seinen Durchlauf beendet.</string>
-    <string name="bg_session_connected">Verbunden mit %1$s</string>
-    <string name="bg_session_connecting">Verbinde mit %1$s</string>
-    <string name="bg_session_reconnecting">Verbinde erneut mit %1$s</string>
-    <string name="bg_session_this_computer">deinem Computer</string>
-    <string name="bg_session_detail">Tippen, um zur Sitzung zurückzukehren.</string>
-    <string name="bg_disconnect">Trennen</string>
     <string name="bg_approval_needed_fallback">Braucht deine Freigabe.</string>
     <string name="bg_question_asked_fallback">Stellt eine Frage.</string>
     <string name="bg_allow">Erlauben</string>

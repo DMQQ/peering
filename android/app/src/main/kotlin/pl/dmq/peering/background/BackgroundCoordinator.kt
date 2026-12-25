@@ -8,17 +8,18 @@ import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.notices.AgentProgress
 import pl.dmq.peering.session.notices.BackgroundNotices
-import pl.dmq.peering.session.notices.KeepAlivePolicy
-import pl.dmq.peering.session.notices.KeepAliveStatus
 import pl.dmq.peering.session.notices.NoticeAction
 import pl.dmq.peering.session.notices.NoticeInputs
 import pl.dmq.peering.session.notices.NoticeSources
 import pl.dmq.peering.session.notices.ProgressAction
+import pl.dmq.peering.session.notices.SessionCard
+import pl.dmq.peering.session.notices.SessionCardInput
+import pl.dmq.peering.session.notices.SessionWork
 
-/** The foreground service, as far as the coordinator needs it. */
+/** The foreground service, as far as the card publisher needs it. */
 internal interface KeepAliveHost {
     /** Starts the service or refreshes its notification. False when Android refused. */
-    fun run(status: KeepAliveStatus, hostName: String?, hostId: String?): Boolean
+    fun run(card: SessionCard): Boolean
 
     fun stop()
 }
@@ -31,19 +32,20 @@ internal class BackgroundCoordinator(
     private val live: Flow<LiveSession?>,
     private val prefs: Flow<DevicePrefs>,
     private val away: Flow<Boolean>,
-    private val keepAlive: KeepAliveHost,
+    keepAlive: KeepAliveHost,
     private val sink: NoticeSink,
+    nowMillis: () -> Long,
     private val onSessionStarted: (notificationsEnabled: Boolean) -> Unit,
 ) {
     private val notices = BackgroundNotices()
     private val progress = AgentProgress()
-    private var running: Triple<KeepAliveStatus, String?, String?>? = null
+    private val card = SessionCardPublisher(keepAlive, sink, nowMillis)
     private var hostName: String? = null
     private var hadSession = false
-    private var refused = false
 
     fun start(scope: CoroutineScope) {
         sink.endAllProgress()
+        sink.removeSession()
         scope.launch {
             combine(live, prefs, away) { session, prefs, away -> Triple(session, prefs, away) }
                 .collect { (session, prefs, away) -> apply(session, prefs, away) }
@@ -52,7 +54,7 @@ internal class BackgroundCoordinator(
 
     internal fun apply(session: LiveSession?, prefs: DevicePrefs, away: Boolean) {
         noteSession(session, prefs)
-        syncKeepAlive(session, prefs, away)
+        card.update(session?.let(::cardInput), prefs.keepsSessionInBackground, away)
         val inputs = session?.takeIf { away && prefs.notifies }?.let { inputs(it, away = true) }
         for (action in notices.plan(inputs)) {
             when (action) {
@@ -76,22 +78,13 @@ internal class BackgroundCoordinator(
         hadSession = session != null
     }
 
-    /** A refusal is retried once the app is on screen, where Android allows a start. */
-    private fun syncKeepAlive(session: LiveSession?, prefs: DevicePrefs, away: Boolean) {
-        if (refused && !away) {
-            refused = false
-            running = null
-        }
-        val status = KeepAlivePolicy.statusFor(prefs.keepsSessionInBackground, session?.phase)
-        val wanted = status?.let { Triple(it, hostName, session?.hostId) }
-        if (wanted == running) return
-        running = wanted
-        if (wanted == null) {
-            keepAlive.stop()
-        } else {
-            refused = !keepAlive.run(wanted.first, wanted.second, wanted.third)
-        }
-    }
+    private fun cardInput(session: LiveSession) = SessionCardInput(
+        phase = session.phase,
+        hostId = session.hostId,
+        hostName = session.name ?: hostName,
+        sessionCount = session.openCount,
+        work = SessionWork.of(session.chats?.sessions.orEmpty(), session.terminals?.tabs.orEmpty()),
+    )
 
     private fun inputs(session: LiveSession, away: Boolean) = NoticeInputs(
         away = away,

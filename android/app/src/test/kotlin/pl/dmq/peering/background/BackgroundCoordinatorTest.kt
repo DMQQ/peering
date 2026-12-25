@@ -9,7 +9,7 @@ import org.junit.Test
 import pl.dmq.peering.feature.settings.DevicePrefs
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.history.SessionRecord
-import pl.dmq.peering.session.notices.KeepAliveStatus
+import pl.dmq.peering.session.notices.SessionCard
 import pl.dmq.peering.session.notices.Notice
 import pl.dmq.peering.session.notices.ProgressNotice
 import pl.dmq.peering.session.terminal.TerminalTab
@@ -20,8 +20,8 @@ class BackgroundCoordinatorTest {
     private class FakeService(var accepts: Boolean = true) : KeepAliveHost {
         val calls = mutableListOf<String>()
 
-        override fun run(status: KeepAliveStatus, hostName: String?, hostId: String?): Boolean {
-            calls += "run $status $hostName"
+        override fun run(card: SessionCard): Boolean {
+            calls += "run ${card.phase} ${card.hostName}"
             return accepts
         }
 
@@ -43,6 +43,16 @@ class BackgroundCoordinatorTest {
             retracted += keys
         }
 
+        val cards = mutableListOf<String>()
+
+        override fun showSession(card: SessionCard, staleAfterMillis: Long?) {
+            cards += "${card.phase} $staleAfterMillis"
+        }
+
+        override fun removeSession() {
+            cards += "removed"
+        }
+
         override fun showProgress(notice: ProgressNotice) {
             progress += "show ${notice.chatID} ${notice.stage}"
         }
@@ -59,7 +69,7 @@ class BackgroundCoordinatorTest {
     private val service = FakeService()
     private val sink = FakeSink()
     private val started = mutableListOf<Boolean>()
-    private val coordinator = BackgroundCoordinator(emptyFlow(), emptyFlow(), emptyFlow(), service, sink) { started += it }
+    private val coordinator = BackgroundCoordinator(emptyFlow(), emptyFlow(), emptyFlow(), service, sink, { 0L }) { started += it }
 
     private val prefs = DevicePrefs(deviceName = "Phone")
     private val ready = SessionPhase.Ready("Studio Mac", emptySet(), SessionRecord.Path.LAN)
@@ -81,13 +91,24 @@ class BackgroundCoordinatorTest {
         coordinator.apply(session(), prefs, away = true)
         coordinator.apply(null, prefs, away = true)
 
-        assertEquals(listOf("run Connecting null", "run Connected Studio Mac", "stop"), service.calls)
+        assertEquals(listOf("run Pending null", "run Active Studio Mac", "stop"), service.calls)
     }
 
     @Test
-    fun theSettingKeepsTheServiceOff() {
+    fun withTheSettingOffTheCardShowsWithoutTheService() {
         coordinator.apply(session(), prefs.copy(keepsSessionInBackground = false), away = false)
+
         assertTrue(service.calls.isEmpty())
+        assertEquals(listOf("Active null"), sink.cards)
+    }
+
+    @Test
+    fun aSessionThatDropsLeavesItsCardAfterTheServiceStops() {
+        coordinator.apply(session(), prefs, away = false)
+        coordinator.apply(session(SessionPhase.Ended), prefs, away = true)
+
+        assertEquals(listOf("run Active Studio Mac", "stop"), service.calls)
+        assertEquals("Paused null", sink.cards.last())
     }
 
     @Test

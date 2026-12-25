@@ -51,4 +51,19 @@
     <string name="widget_status_not_connected">No conectado</string>
     <string name="widget_status_more">%1$s y %2$d más</string>
     <string name="widget_status_none_paired">Ningún Mac vinculado</string>
+    <string name="session_card_waiting">Esperando al Mac</string>
+    <string name="session_card_lan">Conectado por LAN</string>
+    <string name="session_card_relay">Conectado por Relay</string>
+    <string name="session_card_direct">Conectado directamente</string>
+    <string name="session_card_reconnecting_lan">Reconectando por LAN…</string>
+    <string name="session_card_reconnecting_relay">Reconectando por Relay…</string>
+    <string name="session_card_reconnecting_direct">Reconectando directamente…</string>
+    <string name="session_card_reconnecting">Reconectando…</string>
+    <string name="session_card_dropped">Conexión perdida</string>
+    <string name="session_card_paused">En pausa · tu Mac sigue en marcha</string>
+    <string name="session_card_macs">%1$s · %2$d Mac</string>
+    <string name="session_card_end">Cerrar</string>
+    <string name="session_card_restore">Restaurar</string>
+    <string name="session_card_work_waiting">En espera</string>
+    <string name="session_card_more">+%d más</string>
 </resources>

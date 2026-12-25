@@ -6,7 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pl.dmq.peering.feature.settings.DevicePreferences
-import pl.dmq.peering.session.notices.KeepAliveStatus
+import pl.dmq.peering.session.notices.SessionCard
 import pl.dmq.peering.ui.wiring.ActiveSession
 import pl.dmq.peering.ui.wiring.processForeground
 
@@ -16,6 +16,8 @@ internal class BackgroundWiring(
     scope: CoroutineScope,
     preferences: SharedPreferences,
     active: Flow<ActiveSession?>,
+    open: Flow<List<ActiveSession>>,
+    nameOf: (String) -> String?,
     devicePrefs: DevicePreferences,
 ) {
     val permission = NotificationPermission(context, preferences)
@@ -23,18 +25,18 @@ internal class BackgroundWiring(
     init {
         NoticeChannels.ensure(context)
         BackgroundCoordinator(
-            live = liveSessions(active),
+            live = liveSessions(active, open, nameOf),
             prefs = devicePrefs.prefs,
             away = processForeground().map { !it },
             keepAlive = ServiceHost(context),
             sink = NoticePoster(context),
+            nowMillis = System::currentTimeMillis,
             onSessionStarted = permission::onSessionStarted,
         ).start(scope)
     }
 
     private class ServiceHost(private val context: Context) : KeepAliveHost {
-        override fun run(status: KeepAliveStatus, hostName: String?, hostId: String?) =
-            SessionKeepAliveService.run(context, status, hostName, hostId)
+        override fun run(card: SessionCard) = SessionKeepAliveService.run(context, card)
 
         override fun stop() = SessionKeepAliveService.stop(context)
     }

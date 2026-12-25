@@ -416,12 +416,6 @@
     <string name="bg_channel_agents">Agent finished</string>
     <string name="bg_channel_agents_description">An agent finished its turn.</string>
 
-    <string name="bg_session_connected">Connected to %1$s</string>
-    <string name="bg_session_connecting">Connecting to %1$s</string>
-    <string name="bg_session_reconnecting">Reconnecting to %1$s</string>
-    <string name="bg_session_this_computer">your computer</string>
-    <string name="bg_session_detail">Tap to return to the session.</string>
-    <string name="bg_disconnect">Disconnect</string>
 
     <string name="bg_approval_needed_fallback">Needs your approval.</string>
     <string name="bg_question_asked_fallback">Asks a question.</string>
