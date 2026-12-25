@@ -92,7 +92,7 @@ class SessionController(
         update { it.copy(phase = SessionPhase.Connecting(target.path)) }
         job = scope.launch { lifecycle() }
         handoverJob?.cancel()
-        handoverJob = scope.launch { handover.watch(state.map { (it.phase as? SessionPhase.Ready)?.path }, ::moveToLan) }
+        handoverJob = scope.launch { handover.watch(state.map { handoverPath(it) }, ::moveToLan) }
     }
 
     /** The six digits the user typed. Ignored, and read as a mismatch, when no code is awaited. */
@@ -210,10 +210,15 @@ class SessionController(
         val live = link ?: return
         // A QUIC connection moves with the phone and keeps the session; any other is left to the reconnect ladder.
         live.followNetwork()
+        // A QUIC connection finds the local network by itself and moves there without a new session.
+        if (live.route.quic) return
         scope.launch {
             if (handover.worthMovingFrom(live.path) && link === live) moveToLan()
         }
     }
+
+    private fun handoverPath(state: SessionUiState): SessionRecord.Path? =
+        (state.phase as? SessionPhase.Ready)?.path.takeUnless { link?.route?.quic == true }
 
     private fun moveToLan() {
         recorder.note("the host is on this network now, moving to it")

@@ -17,6 +17,7 @@ import pl.dmq.peering.session.preview.PreviewProxyClient
 import pl.dmq.peering.session.terminal.TerminalSessions
 import pl.dmq.peering.session.history.ByteTally
 import pl.dmq.peering.session.history.SessionRecord
+import pl.dmq.peering.session.path.PathKind
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.session.ports.VideoSink
 import pl.dmq.peering.session.relay.DirectPathState
@@ -70,6 +71,7 @@ internal class ConnectedLink(
     private val onHostAddresses: (List<String>) -> Unit = {},
     readsWallpaper: Boolean = false,
     private val onWallpaper: (ByteArray) -> Unit = {},
+    quicPath: RelayedQuicPath? = null,
 ) {
     private val liveness = LivenessMonitor(clock)
     private val pictureCount = AtomicLong()
@@ -113,15 +115,22 @@ internal class ConnectedLink(
     private val steering = QualitySteering(route.path, commands)
     @Volatile
     private var backgrounded = false
-    private val direct: DirectPathRunner? = route.datagrams?.let { datagrams ->
-        relay?.let { DirectPathRunner(lanes, datagrams, it, route.videoToken) }
-    }
+    private val direct = LinkDirectPaths(
+        lane = route.datagrams?.let { datagrams -> relay?.let { DirectPathRunner(lanes, datagrams, it, route.videoToken) } },
+        quic = quicPath,
+        liveness = liveness,
+        silence = silence,
+        send = writer::enqueue,
+    )
 
     /** The route the picture is on: [SessionRecord.Path.DIRECT] once the Mac's own address has authenticated. */
     val path: SessionRecord.Path
-        get() = if (direct?.prober?.state is DirectPathState.Open) SessionRecord.Path.DIRECT else route.path
+        get() = if (direct.laneOpen) SessionRecord.Path.DIRECT else route.path
 
-    val directPathState: DirectPathState? get() = direct?.prober?.state
+    val directPathState: DirectPathState? get() = direct.state
+
+    /** Where a QUIC session through the relay went since; null until it moved. Metering and the quality ceiling stay with [path]. */
+    val movedPath: PathKind? get() = direct.movedPath
 
     val videoStream: VideoStreamConfig? get() = streamRecord.config
 
@@ -135,6 +144,7 @@ internal class ConnectedLink(
 
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
     fun followNetwork(): Boolean {
+        direct.followNetwork()?.let { return it }
         // Noted first: the link thread may report the new path validated before followNetwork returns.
         silence.noteMove(ontoRelay = route.path == SessionRecord.Path.RELAY, awaitsValidation = route.transport.reportsPathValidation)
         val followed = route.transport.followNetwork()
@@ -172,7 +182,7 @@ internal class ConnectedLink(
     private fun judgeSilence(ended: CompletableDeferred<LinkEnd>) {
         when (silence.check(backgrounded)) {
             SilenceWatch.Outcome.Healthy -> Unit
-            SilenceWatch.Outcome.Quiet -> ended.complete(LinkEnd.Lost)
+            SilenceWatch.Outcome.Quiet -> if (!direct.isMovingToRelay) ended.complete(LinkEnd.Lost)
             SilenceWatch.Outcome.MoveUnanswered -> {
                 mark("the computer never answered after the connection moved, replacing it")
                 ended.complete(LinkEnd.Lost)
@@ -239,14 +249,12 @@ internal class ConnectedLink(
                         val outcome = lanes.onDatagram(datagram.bytes)
                         for (event in outcome.outputs.asEvents()) applyEvent(event, ended)
                     } else {
-                        direct?.onForeignDatagram(datagram.source, datagram.bytes)
+                        direct.onForeignDatagram(datagram.source, datagram.bytes)
                     }
                 }
             }
         }
-        direct?.let { runner ->
-            launchLinkTask(ended, note) { every(PROBE_INTERVAL) { runner.tick(clock.monotonicSeconds()) } }
-        }
+        with(direct) { serve(ended, note, clock) }
         launchLinkTask(ended, note) {
             every(COMMAND_INTERVAL) {
                 if (keyframeWanted.getAndSet(false)) commands.offer(RequestKeyframe)
@@ -286,7 +294,10 @@ internal class ConnectedLink(
                 tally.addSent(event.bytes.size)
             }
             is SessionEvent.Finish -> ended.complete(event.end)
-            is SessionEvent.HostAddresses -> onHostAddresses(event.addresses)
+            is SessionEvent.HostAddresses -> {
+                onHostAddresses(event.addresses)
+                direct.announced(event.addresses)
+            }
             is SessionEvent.HostWallpaper -> onWallpaper(event.jpeg)
             else -> reports.apply(event)
         }
@@ -308,7 +319,6 @@ internal class ConnectedLink(
 
     private companion object {
         val COMMAND_INTERVAL = 16.milliseconds
-        val PROBE_INTERVAL = 250.milliseconds
         val LANE_INTERVAL = 250.milliseconds
         val PING_INTERVAL = LivenessMonitor.PING_INTERVAL_SECONDS.seconds
     }

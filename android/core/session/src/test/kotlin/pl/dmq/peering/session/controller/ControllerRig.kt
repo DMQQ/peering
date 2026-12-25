@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import pl.dmq.peering.session.flows.ScriptedPairingHost
 import pl.dmq.peering.session.flows.TestSchedulerClock
 import pl.dmq.peering.session.history.SessionHistory
+import pl.dmq.peering.session.path.PhoneAddresses
 import pl.dmq.peering.session.ports.DiscoveredHost
 import pl.dmq.peering.session.ports.Discovery
 import pl.dmq.peering.session.ports.PeerAddress
@@ -36,6 +37,9 @@ class ControllerRig(
     readsWallpaper: Boolean = false,
 ) {
     val routes = mutableListOf<ControlRoute>()
+
+    /** The phone's interfaces; a test sets them. */
+    var phoneAddresses = PhoneAddresses()
 
     /** Whether discovery lists the host; a test sets it to move the host onto the phone's network. */
     var hostVisible = !nobodyDiscovered
@@ -145,6 +149,7 @@ class ControllerRig(
         soundWanted = { soundWanted },
         wallpaperReceived = { hostId, jpeg -> wallpapers[hostId] = jpeg },
         hostAnnounced = { hostId, addresses -> announced[hostId] = addresses },
+        phoneAddresses = { phoneAddresses },
     )
 
     val controller = SessionController(scope, target, ports, history)

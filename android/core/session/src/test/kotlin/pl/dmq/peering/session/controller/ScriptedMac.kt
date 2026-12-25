@@ -32,6 +32,8 @@ class ScriptedMac(
     private val reportsValidation: Boolean = false,
     /** Whether a connection validates its new path before it returns from following the network, as the link thread may. */
     private val validatesWhileFollowing: Boolean = false,
+    /** Whether its QUIC connections can move between paths, as the real ones can. */
+    private val movable: Boolean = false,
 ) {
     val connections = mutableListOf<MacConnection>()
 
@@ -69,6 +71,8 @@ class ScriptedMac(
             private set
 
         override val isQuic: Boolean = quic
+
+        override val directPaths: ScriptedPaths? = if (movable) ScriptedPaths() else null
 
         var keepAlives = 0
             private set

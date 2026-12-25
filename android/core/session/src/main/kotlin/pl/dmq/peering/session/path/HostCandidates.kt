@@ -3,6 +3,9 @@ package pl.dmq.peering.session.path
 /** An address one of the phone's own interfaces holds. */
 data class InterfaceAddress(val interfaceName: String, val host: String)
 
+/** The phone's interfaces and the address its packets to the internet leave from. */
+data class PhoneAddresses(val interfaces: List<InterfaceAddress> = emptyList(), val sendingFrom: String? = null)
+
 /** What the phone offers the computer to knock toward: its global IPv6 addresses only. */
 object HostCandidates {
     /** iOS's list, with Android's name for a VPN tunnel. */

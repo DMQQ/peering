@@ -83,6 +83,7 @@ internal class SessionPortsFactory(
             streamChoices = streamChoices,
             soundWanted = { soundWanted.value && gate.isShown },
             readerContext = Dispatchers.Default,
+            phoneAddresses = PhoneAddressReader::read,
             acceptsFileOffers = true,
             agentStore = agents.store,
             agentDecisionsOnly = agents.decisionsOnly,

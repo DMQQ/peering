@@ -29,6 +29,7 @@ internal object HandshakeFrames {
             readsWallpaper = true.takeIf { config.readsWallpaper },
             acceptsFileOffers = true.takeIf { config.acceptsFileOffers },
             readsHostSettings = true.takeIf { config.readsHostSettings },
+            supportsDirectCandidates = true.takeIf { config.supportsDirectCandidates },
             supportsFrontmostApp = true,
             readsAgentThinking = true,
         ),

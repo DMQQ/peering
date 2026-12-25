@@ -188,6 +188,7 @@ internal class LinkRunner(
             readsWallpaper = ports.readsWallpaper,
             readsHostSettings = true,
             takesOver = takesOver,
+            supportsDirectCandidates = route.quic,
         )
         val shaking = SessionHandshake(
             config = config,
@@ -274,6 +275,7 @@ internal class LinkRunner(
         acceptsFileOffers = ports.acceptsFileOffers,
         onHostAddresses = { ports.hostAnnounced(hello.serverID, it) },
         readsWallpaper = ports.readsWallpaper,
+        quicPath = RelayedQuicPath.over(hello, route, ports, writer::enqueue, recorder::note),
         onWallpaper = { ports.wallpaperReceived(hello.serverID, it) },
     )
 

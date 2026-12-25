@@ -22,4 +22,5 @@ class ClientConfig(
     val acceptsFileOffers: Boolean = false,
     val readsHostSettings: Boolean = false,
     val takesOver: Boolean = false,
+    val supportsDirectCandidates: Boolean = false,
 )

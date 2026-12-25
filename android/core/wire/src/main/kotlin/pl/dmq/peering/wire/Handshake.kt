@@ -24,6 +24,8 @@ data class ClientHello(
     val acceptsFileOffers: Boolean? = null,
     /** Whether this phone reads [MessageKind.HostSettings]. Absent means no. */
     val readsHostSettings: Boolean? = null,
+    /** Whether this phone probes the addresses a host announces, so a Mac adds its router's forwarded port. Absent means no. */
+    val supportsDirectCandidates: Boolean? = null,
     /** Whether this phone reads [MessageKind.FrontmostApp]. Absent means no. */
     val supportsFrontmostApp: Boolean? = null,
     /** Whether this phone decodes [AgentStreamPayload.Thinking]. Absent means no: an unknown case fails the whole message. */

@@ -8,6 +8,7 @@ import pl.dmq.peering.wire.FrontmostApp
 import pl.dmq.peering.wire.HostSettings
 import pl.dmq.peering.wire.MosaicLayout
 import pl.dmq.peering.wire.NoticePayload
+import pl.dmq.peering.session.path.PathKind
 import pl.dmq.peering.session.recovery.LinkRecoveryIndicator
 import pl.dmq.peering.session.relay.DirectPathState
 import pl.dmq.peering.wire.QualityTier
@@ -40,6 +41,8 @@ data class SessionUiState(
     val qualityCeiling: QualityTier = QualityTier.HIGH,
     /** How the attempt at a direct path stands, or null when this link makes none (a session on the local network). */
     val directPath: DirectPathState? = null,
+    /** Where a QUIC session through the relay went since; null until it moved. */
+    val movedPath: PathKind? = null,
     /** What the reconnect card says, or null while the link is healthy. Held up from the first stall until the host answers and a picture is back. */
     val recovery: LinkRecoveryIndicator.Stage? = null,
     /** While reconnecting between attempts, when the next one starts, in the session clock's monotonic seconds; null otherwise. */
