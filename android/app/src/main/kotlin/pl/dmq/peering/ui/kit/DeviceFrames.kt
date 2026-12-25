@@ -69,6 +69,9 @@ object MacMetrics {
     const val BASE_OVERHANG = 1.055f
     const val NOTCH_WIDTH = 0.092f
     const val NOTCH_HEIGHT = 0.026f
+
+    /** Never negative: a thumbnail's bezel is wider than its lid's curve, and Compose crashes on a negative corner. */
+    fun screenCorner(lidWidth: Dp, bezel: Dp) = (lidWidth * LID_CORNER - bezel).coerceAtLeast(0.dp)
 }
 
 /** The Mac's frame: a black lid around [screen] and a graphite base with a scoop, sized by the display's width. */
@@ -94,7 +97,7 @@ fun MacDrawing(displayWidth: Dp, modifier: Modifier = Modifier, shadowed: Boolea
             Modifier.size(lidWidth, lidHeight).background(Color.Black, lid).border(rimWidth, PhoneMetrics.rim, lid),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(displayWidth, displayHeight).clip(RoundedCornerShape(lidWidth * MacMetrics.LID_CORNER - bezel))) {
+            Box(Modifier.size(displayWidth, displayHeight).clip(RoundedCornerShape(MacMetrics.screenCorner(lidWidth, bezel)))) {
                 screen()
                 Box(
                     Modifier
