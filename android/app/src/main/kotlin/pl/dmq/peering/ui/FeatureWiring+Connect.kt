@@ -39,6 +39,9 @@ internal fun FeatureWiring.hasLiveSession(): Boolean {
     return phase !is SessionPhase.Failed && phase != SessionPhase.Ended
 }
 
+/** Whether any SSH shell is open that a link to close them would cut off. */
+internal fun FeatureWiring.hasLiveShells(): Boolean = ssh.servers.live.value.any { !it.isOver }
+
 /** Opens the session already running with [hostId] when there is one, else starts a new one. */
 internal fun FeatureWiring.connectOrResume(hostId: String) {
     if (!isLiveWith(hostId)) connectPaired(hostId)
@@ -56,6 +59,10 @@ private fun FeatureWiring.offerUnlock(hostId: String) {
 internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
     if (link is WidgetLink.Disconnect) {
         holder.end()
+        return
+    }
+    if (link is WidgetLink.EndShells) {
+        ssh.servers.closeAll()
         return
     }
     val hostId = link.targetHostId ?: holder.active.value?.target?.hostId ?: return

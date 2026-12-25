@@ -66,4 +66,9 @@
     <string name="session_card_restore">Restaurar</string>
     <string name="session_card_work_waiting">Aguardando</string>
     <string name="session_card_more">+%d mais</string>
+    <string name="terminal_card_connecting">Conectando…</string>
+    <string name="terminal_card_shells">%1$s · %2$d shells</string>
+    <string name="terminal_card_end_all">Encerrar tudo</string>
+    <string name="link_end_shells_title">Fechar todos os shells?</string>
+    <string name="link_end_shells_message">Todos os shells abertos neste dispositivo serão fechados.</string>
 </resources>

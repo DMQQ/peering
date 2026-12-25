@@ -66,4 +66,9 @@
     <string name="session_card_restore">元に戻す</string>
     <string name="session_card_work_waiting">待機中</string>
     <string name="session_card_more">他 %d 件</string>
+    <string name="terminal_card_connecting">接続中…</string>
+    <string name="terminal_card_shells">%1$s · シェル%2$d個</string>
+    <string name="terminal_card_end_all">すべて終了</string>
+    <string name="link_end_shells_title">すべてのシェルを閉じますか？</string>
+    <string name="link_end_shells_message">このデバイスで開いているすべてのシェルが閉じられます。</string>
 </resources>

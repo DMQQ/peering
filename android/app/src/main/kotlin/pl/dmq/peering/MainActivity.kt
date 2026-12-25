@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import pl.dmq.peering.background.NotificationExplanation
 import pl.dmq.peering.feature.share.sharedFiles
+import pl.dmq.peering.ui.hasLiveShells
 import pl.dmq.peering.ui.connectPaired
 import pl.dmq.peering.ui.displayName
 import pl.dmq.peering.ui.lastComputer
@@ -194,7 +195,7 @@ class MainActivity : FragmentActivity(), PermissionHost {
 
     private fun submitOutsideLink(link: WidgetLink) {
         val wiring = (application as PeeringApplication).wiring ?: return
-        externalGate.submit(link, wiring.hasLiveSession())?.let(::act)
+        externalGate.submit(link, wiring.hasLiveSession(), wiring.hasLiveShells())?.let(::act)
         confirmingLink = externalGate.confirming
     }
 

@@ -18,6 +18,9 @@ sealed interface WidgetLink {
     /** Ends the session on screen. It comes from outside the app only, and asks first when a session is live. */
     data object Disconnect : WidgetLink
 
+    /** Closes every SSH shell, asking first when the link comes from outside the app and shells are open. */
+    data object EndShells : WidgetLink
+
     /** Opens a paired Mac and offers the unlock sheet once it reports its lock screen. */
     data class Unlock(val hostId: String) : WidgetLink
 
@@ -31,7 +34,7 @@ sealed interface WidgetLink {
         is Device -> hostId
         is Unlock -> hostId
         is Wake -> hostId
-        Disconnect -> null
+        Disconnect, EndShells -> null
     }
 
     companion object {
@@ -40,6 +43,8 @@ sealed interface WidgetLink {
         fun connect(hostId: String?): String = build("connect", listOf("id" to hostId))
 
         fun disconnect(): String = build("disconnect", emptyList())
+
+        fun endShells(): String = build("end-shells", emptyList())
 
         fun unlock(hostId: String): String = build("unlock", listOf("host" to hostId))
 
@@ -60,6 +65,7 @@ sealed interface WidgetLink {
             return when (rest.substringBefore('?')) {
                 "connect" -> Connect(query["id"]?.takeIf { it.isNotEmpty() })
                 "disconnect" -> Disconnect
+                "end-shells" -> EndShells
                 "unlock" -> query["host"]?.takeIf { it.isNotEmpty() }?.let(::Unlock)
                 "wake" -> query["host"]?.takeIf { it.isNotEmpty() }?.let(::Wake)
                 "chat" -> query["id"]?.takeIf { it.isNotEmpty() }?.let { Chat(it, query["host"]?.takeIf { host -> host.isNotEmpty() }) }

@@ -21,9 +21,11 @@ internal class BackgroundWiring(
     devicePrefs: DevicePreferences,
 ) {
     val permission = NotificationPermission(context, preferences)
+    val shellCards = ShellCards(context.applicationContext, scope)
 
     init {
         NoticeChannels.ensure(context)
+        shellCards.clear()
         BackgroundCoordinator(
             live = liveSessions(active, open, nameOf),
             prefs = devicePrefs.prefs,

@@ -66,4 +66,9 @@
     <string name="session_card_restore">恢复</string>
     <string name="session_card_work_waiting">等待中</string>
     <string name="session_card_more">还有 %d 个</string>
+    <string name="terminal_card_connecting">正在连接…</string>
+    <string name="terminal_card_shells">%1$s · %2$d 个 Shell</string>
+    <string name="terminal_card_end_all">全部结束</string>
+    <string name="link_end_shells_title">关闭所有 shell？</string>
+    <string name="link_end_shells_message">此设备上所有已打开的 shell 都将被关闭。</string>
 </resources>

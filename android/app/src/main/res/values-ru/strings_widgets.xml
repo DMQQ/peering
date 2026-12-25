@@ -66,4 +66,9 @@
     <string name="session_card_restore">Восстановить</string>
     <string name="session_card_work_waiting">Ожидание</string>
     <string name="session_card_more">Ещё %d</string>
+    <string name="terminal_card_connecting">Подключение…</string>
+    <string name="terminal_card_shells">%1$s · shell: %2$d</string>
+    <string name="terminal_card_end_all">Завершить все</string>
+    <string name="link_end_shells_title">Закрыть все оболочки?</string>
+    <string name="link_end_shells_message">Все открытые оболочки на этом устройстве будут закрыты.</string>
 </resources>

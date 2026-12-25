@@ -17,12 +17,13 @@ class ExternalLinkGate {
     private var held: WidgetLink? = null
 
     /** The link to run now, or null when it is held for the lock or waits for an answer. */
-    fun submit(link: WidgetLink, hasLiveSession: Boolean): WidgetLink? {
+    fun submit(link: WidgetLink, hasLiveSession: Boolean, hasLiveShells: Boolean = false): WidgetLink? {
         if (isLocked) {
             held = link
             return null
         }
         if (link is WidgetLink.Disconnect && !hasLiveSession) return link
+        if (link is WidgetLink.EndShells && !hasLiveShells) return link
         confirming = link
         return null
     }

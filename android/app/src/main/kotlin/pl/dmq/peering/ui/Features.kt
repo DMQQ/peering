@@ -93,7 +93,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     private val widgets = WidgetPublisher(graph.applicationContext, scope, graph.sessions.clock)
 
     /** Built when the Servers tab first opens: it reads sealed storage, which the first screen has no use for. */
-    val ssh by lazy { SshHub(graph, scope, preferences) }
+    val ssh by lazy { SshHub(graph, scope, preferences).also { background.shellCards.follow(it.servers.live) } }
 
     /** What the Connect tab showed last, so coming back to it starts from that and not from an empty list. */
     var lastConnectState: ConnectUiState? = null
