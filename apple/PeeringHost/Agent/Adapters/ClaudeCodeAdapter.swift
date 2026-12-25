@@ -10,7 +10,9 @@ final class ClaudeCodeAdapter: AgentAdapter, @unchecked Sendable {
     var onUsage: (@Sendable (AgentUsage) -> Void)?
 
     let permissionModes: [AgentPermissionMode] = [.manual, .acceptEdits, .plan, .auto]
-    let defaultPermissionMode: AgentPermissionMode = .manual
+    /// Auto by the owner's choice: a reviewer model checks each action. A chat keeps whatever it was last put in.
+    static let startingMode: AgentPermissionMode = .auto
+    let defaultPermissionMode = ClaudeCodeAdapter.startingMode
 
     private let directory: URL
     private let resume: AgentResume?
@@ -21,7 +23,7 @@ final class ClaudeCodeAdapter: AgentAdapter, @unchecked Sendable {
     private var stderrTail: [String] = []
     private var seenReady = false
     private var currentMode: AgentPermissionMode
-    private var modeBeforePlan: AgentPermissionMode = .manual
+    private var modeBeforePlan = ClaudeCodeAdapter.startingMode
     private var planApprovals: Set<String> = []
     private var pendingText = ""
     private var flushScheduled = false
@@ -35,7 +37,7 @@ final class ClaudeCodeAdapter: AgentAdapter, @unchecked Sendable {
     init(directory: URL, resume: AgentResume?) {
         self.directory = directory
         self.resume = resume
-        currentMode = resume?.permissionMode ?? .manual
+        currentMode = resume?.permissionMode ?? Self.startingMode
     }
 
     func start() throws {
@@ -79,7 +81,8 @@ final class ClaudeCodeAdapter: AgentAdapter, @unchecked Sendable {
         ]
         if let id = resume?.cliSessionID { arguments += ["--resume", id] }
         if let model = resume?.model { arguments += ["--model", model] }
-        if let mode = resume?.permissionMode, mode != .manual { arguments += ["--permission-mode", mode.claudeCLIName] }
+        let mode = resume?.permissionMode ?? Self.startingMode
+        if mode != .manual { arguments += ["--permission-mode", mode.claudeCLIName] }
         return arguments
     }
 
