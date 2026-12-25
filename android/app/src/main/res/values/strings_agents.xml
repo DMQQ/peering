@@ -203,4 +203,13 @@
         <item quantity="other">%1$d files</item>
     </plurals>
     <string name="rv_unreachable">Your computer is not reachable. This is the last list it gave.</string>
+    <string name="hub_history_done">Done</string>
+    <string name="hub_history_search">Search history</string>
+    <string name="hub_history_nothing">Nothing said yet</string>
+    <string name="hub_history_loading">Loading the conversation</string>
+    <string name="hub_history_a11y">History, %1$d chats</string>
+    <string name="hub_waiting_on_you">Waiting on you</string>
+    <string name="hub_end">End</string>
+    <string name="hub_history_no_match">No matches</string>
+    <string name="hub_history_empty">No Claude conversations found on your computer. Chats from your Desktop, Documents or Downloads only show up once Peering is allowed there: on a Mac, open System Settings, Privacy &amp; Security, Files and Folders.</string>
 </resources>

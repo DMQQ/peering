@@ -203,4 +203,13 @@
         <item quantity="other">%1$d file</item>
     </plurals>
     <string name="rv_unreachable">Il tuo computer non è raggiungibile. Questo è l’ultimo elenco che ha inviato.</string>
+    <string name="hub_history_done">Fine</string>
+    <string name="hub_history_search">Cerca nella cronologia</string>
+    <string name="hub_history_nothing">Ancora nessun messaggio</string>
+    <string name="hub_history_loading">Caricamento della conversazione</string>
+    <string name="hub_history_a11y">Cronologia, %1$d chat</string>
+    <string name="hub_waiting_on_you">In attesa di te</string>
+    <string name="hub_end">Termina</string>
+    <string name="hub_history_no_match">Nessun risultato</string>
+    <string name="hub_history_empty">Nessuna conversazione di Claude trovata sul tuo computer. Le chat da Scrivania, Documenti o Download compaiono solo dopo aver autorizzato Peering: su un Mac, apri Impostazioni di Sistema, Privacy e sicurezza, File e cartelle.</string>
 </resources>

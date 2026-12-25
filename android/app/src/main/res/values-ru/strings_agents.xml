@@ -213,4 +213,13 @@
         <item quantity="many">%1$d файлов</item>
     </plurals>
     <string name="rv_unreachable">Компьютер недоступен. Это последний полученный список.</string>
+    <string name="hub_history_done">Готово</string>
+    <string name="hub_history_search">Поиск по истории</string>
+    <string name="hub_history_nothing">Пока ничего не сказано</string>
+    <string name="hub_history_loading">Загрузка беседы</string>
+    <string name="hub_history_a11y">История, чатов: %1$d</string>
+    <string name="hub_waiting_on_you">Ждёт вас</string>
+    <string name="hub_end">Завершить</string>
+    <string name="hub_history_no_match">Совпадений нет</string>
+    <string name="hub_history_empty">На компьютере не найдено бесед Claude. Чаты из «Рабочего стола», «Документов» и «Загрузок» появятся, только когда Peering получит доступ: на Mac откройте «Системные настройки», «Конфиденциальность и безопасность», «Файлы и папки».</string>
 </resources>

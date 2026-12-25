@@ -117,6 +117,7 @@ fun AgentsRoute(
                     hub = {
                         HubScreen(
                             presenter = hub,
+                            port = port,
                             guide = guide,
                             review = review,
                             onOpenReview = { reviewing = true },

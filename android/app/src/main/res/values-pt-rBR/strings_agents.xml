@@ -205,4 +205,13 @@
         <item quantity="other">%1$d arquivos</item>
     </plurals>
     <string name="rv_unreachable">Não é possível acessar seu computador. Esta é a última lista que ele enviou.</string>
+    <string name="hub_history_done">Concluído</string>
+    <string name="hub_history_search">Pesquisar no histórico</string>
+    <string name="hub_history_nothing">Nada dito ainda</string>
+    <string name="hub_history_loading">Carregando a conversa</string>
+    <string name="hub_history_a11y">Histórico, %1$d chats</string>
+    <string name="hub_waiting_on_you">Aguardando você</string>
+    <string name="hub_end">Encerrar</string>
+    <string name="hub_history_no_match">Nenhum resultado</string>
+    <string name="hub_history_empty">Nenhuma conversa do Claude encontrada no seu computador. Os chats da Mesa, Documentos ou Downloads só aparecem depois que o Peering for autorizado: em um Mac, abra Ajustes do Sistema, Privacidade e Segurança, Arquivos e Pastas.</string>
 </resources>

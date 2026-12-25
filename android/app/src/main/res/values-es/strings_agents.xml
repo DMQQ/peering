@@ -203,4 +203,13 @@
         <item quantity="other">%1$d archivos</item>
     </plurals>
     <string name="rv_unreachable">No se puede conectar con tu ordenador. Esta es la última lista que envió.</string>
+    <string name="hub_history_done">Listo</string>
+    <string name="hub_history_search">Buscar en el historial</string>
+    <string name="hub_history_nothing">Aún no se ha dicho nada</string>
+    <string name="hub_history_loading">Cargando la conversación</string>
+    <string name="hub_history_a11y">Historial, %1$d chats</string>
+    <string name="hub_waiting_on_you">Esperándote</string>
+    <string name="hub_end">Cerrar</string>
+    <string name="hub_history_no_match">Sin resultados</string>
+    <string name="hub_history_empty">No se han encontrado conversaciones de Claude en tu ordenador. Los chats de Escritorio, Documentos o Descargas solo aparecen cuando Peering tiene permiso: en un Mac, abre Ajustes del Sistema, Privacidad y seguridad, Archivos y carpetas.</string>
 </resources>

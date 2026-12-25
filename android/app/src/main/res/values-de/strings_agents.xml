@@ -203,4 +203,13 @@
         <item quantity="other">%1$d Dateien</item>
     </plurals>
     <string name="rv_unreachable">Dein Computer ist nicht erreichbar. Dies ist die letzte Liste, die er geliefert hat.</string>
+    <string name="hub_history_done">Fertig</string>
+    <string name="hub_history_search">Verlauf durchsuchen</string>
+    <string name="hub_history_nothing">Noch nichts gesagt</string>
+    <string name="hub_history_loading">Unterhaltung wird geladen</string>
+    <string name="hub_history_a11y">Verlauf, %1$d Chats</string>
+    <string name="hub_waiting_on_you">Wartet auf dich</string>
+    <string name="hub_end">Beenden</string>
+    <string name="hub_history_no_match">Keine Treffer</string>
+    <string name="hub_history_empty">Keine Claude-Unterhaltungen auf deinem Computer gefunden. Chats aus Schreibtisch, Dokumente oder Downloads erscheinen erst, wenn Peering dort zugelassen ist: Öffne auf einem Mac Systemeinstellungen, Datenschutz &amp; Sicherheit, Dateien &amp; Ordner.</string>
 </resources>

@@ -198,4 +198,13 @@
         <item quantity="other">%1$d 件のファイル</item>
     </plurals>
     <string name="rv_unreachable">コンピュータに接続できません。これは最後に受け取ったリストです。</string>
+    <string name="hub_history_done">完了</string>
+    <string name="hub_history_search">履歴を検索</string>
+    <string name="hub_history_nothing">まだ発言はありません</string>
+    <string name="hub_history_loading">会話を読み込み中</string>
+    <string name="hub_history_a11y">履歴、チャット %1$d 件</string>
+    <string name="hub_waiting_on_you">あなたの対応待ち</string>
+    <string name="hub_end">終了</string>
+    <string name="hub_history_no_match">一致する項目はありません</string>
+    <string name="hub_history_empty">コンピュータに Claude の会話が見つかりません。デスクトップ、書類、ダウンロードのチャットは、Peering のアクセスを許可すると表示されます。Mac では「システム設定」&gt;「プライバシーとセキュリティ」&gt;「ファイルとフォルダ」を開いてください。</string>
 </resources>

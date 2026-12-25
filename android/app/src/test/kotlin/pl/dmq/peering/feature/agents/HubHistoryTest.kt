@@ -1,7 +1,5 @@
 package pl.dmq.peering.feature.agents
 
-import java.time.LocalDate
-import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -26,20 +24,6 @@ class HubHistoryTest {
     )
 
     @Test
-    fun rowsAreFiledUnderTodayYesterdayAndTheirDate() {
-        val groups = HubHistory.group(
-            listOf(entry("a", 60), entry("b", day), entry("c", 5 * day), entry("d", 5 * day + 60)),
-            now,
-            ZoneOffset.UTC,
-        )
-        assertEquals(
-            listOf(HistoryDay.Today, HistoryDay.Yesterday, HistoryDay.On(LocalDate.of(2001, 9, 4))),
-            groups.map { it.day },
-        )
-        assertEquals(listOf("c", "d"), groups.last().entries.map { it.id })
-    }
-
-    @Test
     fun conversationsOpenOnTheComputerLeaveHistoryAndFormTheirOwnList() {
         val ui = hub(emptyList(), listOf(resumable("old", now - day, elsewhere = false), resumable("live", now - 10, elsewhere = true)))
         assertEquals(listOf("old"), HubHistory.entries(ui).map { it.id })
@@ -56,5 +40,17 @@ class HubHistoryTest {
         val entries = HubHistory.entries(ui)
         assertEquals(listOf("r", "p"), entries.map { it.id })
         assertEquals(listOf("app", "api"), entries.map { it.detail })
+    }
+
+    @Test
+    fun historyKeepsTheNewestTwentyFive() {
+        val ui = hub(emptyList(), (1..30).map { resumable("r$it", now - it, elsewhere = false) })
+        assertEquals((1..25).map { "r$it" }, HubHistory.entries(ui).map { it.id })
+    }
+
+    @Test
+    fun theSearchReadsTheTitleAndTheFolderWhateverTheCase() {
+        val found = entry("Fix Totals", 0)
+        assertEquals(listOf(true, true, true, false), listOf("totals", " APP ", "", "nothing").map { HubHistory.matches(found, it) })
     }
 }
