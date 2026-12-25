@@ -23,8 +23,9 @@ class QuickConnectWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = WidgetStore(context)
-        val macs = MacsModel.load(context, store.quickConnect(), store.agents(), System.currentTimeMillis())
-        provideContent { MacsContent(macs) }
+        provideContent {
+            MacsContent(store.observe { MacsModel.load(context, quickConnect(), agents(), System.currentTimeMillis()) })
+        }
     }
 
     private companion object {

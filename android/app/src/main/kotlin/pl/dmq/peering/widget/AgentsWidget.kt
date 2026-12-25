@@ -29,10 +29,18 @@ class AgentsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, LARGE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = WidgetStore(context).agents()
-        val stale = snapshot.isStale(System.currentTimeMillis() / MILLIS_PER_SECOND)
-        val wallpaper = MacBitmaps.wallpaper(context, snapshot.chats.firstOrNull()?.hostId, WALLPAPER_PIXELS)
-        provideContent { AgentsContent(snapshot, stale, wallpaper) }
+        val store = WidgetStore(context)
+        provideContent {
+            val (snapshot, stale, wallpaper) = store.observe {
+                val snapshot = agents()
+                Triple(
+                    snapshot,
+                    snapshot.isStale(System.currentTimeMillis() / MILLIS_PER_SECOND),
+                    MacBitmaps.wallpaper(context, snapshot.chats.firstOrNull()?.hostId, WALLPAPER_PIXELS),
+                )
+            }
+            AgentsContent(snapshot, stale, wallpaper)
+        }
     }
 
     private companion object {

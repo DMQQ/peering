@@ -27,9 +27,11 @@ import pl.dmq.peering.R
 /** Scheduled agent runs: which is running now, how the last one ended, and when the next starts. */
 class RoutinesWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = WidgetStore(context).routines()
-        val nowMillis = System.currentTimeMillis()
-        provideContent { RoutinesContent(snapshot, nowMillis) }
+        val store = WidgetStore(context)
+        provideContent {
+            val (snapshot, nowMillis) = store.observe { routines() to System.currentTimeMillis() }
+            RoutinesContent(snapshot, nowMillis)
+        }
     }
 }
 

@@ -34,10 +34,12 @@ class WaitingWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = WidgetStore(context)
-        val waiting = store.agents().needingYou
-        val computers = store.quickConnect().computers
-        val nowMillis = System.currentTimeMillis()
-        provideContent { WaitingContent(waiting, computers, nowMillis) }
+        provideContent {
+            val (waiting, computers, nowMillis) = store.observe {
+                Triple(agents().needingYou, quickConnect().computers, System.currentTimeMillis())
+            }
+            WaitingContent(waiting, computers, nowMillis)
+        }
     }
 
     private companion object {

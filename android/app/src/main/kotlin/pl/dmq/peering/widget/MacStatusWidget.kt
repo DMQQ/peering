@@ -17,8 +17,8 @@ import pl.dmq.peering.R
 /** Which of your Macs this phone has open right now, so a glance says whether a session is up. */
 class MacStatusWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val status = MacStatusText.of(WidgetStore(context).quickConnect())
-        provideContent { MacStatusContent(status) }
+        val store = WidgetStore(context)
+        provideContent { MacStatusContent(store.observe { MacStatusText.of(quickConnect()) }) }
     }
 }
 
