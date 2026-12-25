@@ -36,7 +36,13 @@ struct AgentEmptyChat: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(alignment: .top) { aurora }
+        .background(alignment: .top) {
+            AgentBackdrop(agentID: agent?.id)
+                .frame(height: 520)
+                .ignoresSafeArea(.container)
+                .opacity(arrived ? 1 : 0)
+                .animation(.easeOut(duration: 1.4), value: arrived)
+        }
         .onAppear { arrived = true }
         .alert("Save a prompt", isPresented: $addingTemplate) {
             TextField("What should the agent do?", text: $templateDraft)
@@ -90,30 +96,6 @@ struct AgentEmptyChat: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .animation(.spring(response: 0.4, dampingFraction: 0.8), value: compact)
-    }
-
-    /// Two blurred lights drifting behind the tile: the screen is never a still frame, and never louder than a glow.
-    private var aurora: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { context in
-            let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            ZStack {
-                Circle()
-                    .fill(Color.white.opacity(0.13))
-                    .frame(width: 240, height: 240)
-                    .offset(x: sin(t * 0.35) * 60, y: cos(t * 0.27) * 26)
-                Circle()
-                    .fill(Color.white.opacity(0.10))
-                    .frame(width: 180, height: 180)
-                    .offset(x: cos(t * 0.31) * 80, y: sin(t * 0.4) * 30 + 30)
-            }
-            .blur(radius: 70)
-            .frame(height: 320)
-            .offset(y: 30)
-            .opacity(arrived ? 1 : 0)
-            .animation(.easeOut(duration: 1.4), value: arrived)
-        }
-        .allowsHitTesting(false)
-        .ignoresSafeArea(.container)
     }
 
     private var tile: some View {
