@@ -16,6 +16,7 @@ internal object WidgetLimits {
             computers = computers,
             connectedId = snapshot.connectedId?.takeIf { it in ids },
             onlineIds = snapshot.onlineIds.filterTo(mutableSetOf()) { it in ids },
+            openIds = snapshot.openIds.filterTo(mutableSetOf()) { it in ids },
         )
     }
 }

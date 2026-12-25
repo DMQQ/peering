@@ -18,7 +18,6 @@ import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
 import kotlinx.coroutines.CoroutineScope
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.stage.CachedMacWallpapers
@@ -30,6 +29,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pl.dmq.peering.widget.WidgetPublisher
+import pl.dmq.peering.widget.WidgetSources
+import pl.dmq.peering.widget.lastConnectedMillis
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -87,8 +88,9 @@ import pl.dmq.peering.session.relay.PresenceWatch
 internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences: SharedPreferences) {
     private val writes = graph.preferenceWrites
     val picture = SurfacePicture()
-    val wallpapers = CachedMacWallpapers(WallpaperFiles(File(graph.applicationContext.cacheDir, "wallpapers")))
+    val wallpapers = CachedMacWallpapers(WallpaperFiles.inCache(graph.applicationContext.cacheDir))
     private val power = DevicePower(graph.applicationContext)
+    private val widgets = WidgetPublisher(graph.applicationContext, scope, graph.sessions.clock)
 
     /** Built when the Servers tab first opens: it reads sealed storage, which the first screen has no use for. */
     val ssh by lazy { SshHub(graph, scope, preferences) }
@@ -163,7 +165,12 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             hotspotAddresses,
             ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
             relayAllowance::relayReportedRemaining,
-            wallpaperReceived = { hostId, jpeg -> scope.launch(Dispatchers.IO) { wallpapers.store(hostId, jpeg) } },
+            wallpaperReceived = { hostId, jpeg ->
+                scope.launch(Dispatchers.IO) {
+                    wallpapers.store(hostId, jpeg)
+                    widgets.redrawMacs()
+                }
+            },
             streamChoices = streamChoices,
             soundWanted = soundWanted,
             agentDecisionsOnly = { devicePrefs.prefs.value.notifiesDecisionsOnly },
@@ -202,8 +209,16 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val pendingSessionView = MutableStateFlow(false)
 
     init {
-        WidgetPublisher(graph.applicationContext, scope, clock)
-            .start(trusted.trustedHosts(), presence.connectedHostId(), presence.onlineHostIds(), holder.active)
+        widgets.start(
+            WidgetSources(
+                trusted = trusted.trustedHosts(),
+                connectedHostId = presence.connectedHostId(),
+                relay = presence.relayAnswers(),
+                active = holder.active,
+                open = holder.open,
+                lastConnected = sessionRecords.records.map(::lastConnectedMillis),
+            ),
+        )
         scope.launch {
             holder.active
                 .flatMapLatest { session -> session?.controller?.state?.map { it.phase } ?: flowOf(null) }

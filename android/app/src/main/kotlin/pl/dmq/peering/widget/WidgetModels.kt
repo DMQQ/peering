@@ -1,15 +1,24 @@
 package pl.dmq.peering.widget
 
-data class KnownComputer(val id: String, val name: String)
+data class KnownComputer(
+    val id: String,
+    val name: String,
+    val lastConnectedAtMillis: Long? = null,
+    val reported: MacReported? = null,
+    val reportedAtMillis: Long? = null,
+)
 
 enum class ComputerPresence { CONNECTED, ONLINE, OFFLINE }
 
-/** What the Quick Connect widget draws: the trusted computers, the one the session is on, and the ones the relay reports up. */
+/** The paired computers as the widgets draw them: the one the session is on, the ones open, and the ones the relay reports up. */
 data class QuickConnectSnapshot(
     val computers: List<KnownComputer> = emptyList(),
     val connectedId: String? = null,
     val onlineIds: Set<String> = emptySet(),
+    val openIds: Set<String> = emptySet(),
 ) {
+    fun status(computer: KnownComputer): MacWidgetStatus = MacWidgetStatus.of(computer, openIds, connectedId)
+
     fun presence(id: String): ComputerPresence = when {
         id == connectedId -> ComputerPresence.CONNECTED
         id in onlineIds -> ComputerPresence.ONLINE
