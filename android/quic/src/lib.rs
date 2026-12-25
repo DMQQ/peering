@@ -210,6 +210,24 @@ pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_isPathValidated(mut e
 }
 
 #[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_probePath(mut env: JNIEnv, _class: JClass, handle: jlong, local: JString, peer: JString) -> jboolean {
+    let (Some(link), Some(local), Some(peer)) = (link(handle), text(&mut env, &local), text(&mut env, &peer)) else { return JNI_FALSE };
+    flag(link.probe_path(&local, &peer))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_migrate(mut env: JNIEnv, _class: JClass, handle: jlong, local: JString, peer: JString) -> jboolean {
+    let (Some(link), Some(local), Some(peer)) = (link(handle), text(&mut env, &local), text(&mut env, &peer)) else { return JNI_FALSE };
+    flag(link.migrate(&local, &peer))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_pathEvents<'a>(env: JNIEnv<'a>, _class: JClass, handle: jlong) -> JString<'a> {
+    let events = link(handle).map(|link| link.path_events()).unwrap_or_default();
+    env.new_string(events).unwrap_or_default()
+}
+
+#[no_mangle]
 pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_spareIds(_env: JNIEnv, _class: JClass, handle: jlong) -> jint {
     link(handle).map_or(0, |link| jint::try_from(link.spare_ids()).unwrap_or(jint::MAX))
 }

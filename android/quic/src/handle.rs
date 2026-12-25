@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use peering_quic::config::Identity;
-use peering_quic::connection::{random_connection_id, Connection};
+use peering_quic::connection::{random_connection_id, Connection, PathEvent, Receipt};
 use peering_quic::session::Session;
 use peering_wire::framing::{Frame, MessageKind};
 
@@ -38,7 +38,8 @@ impl Link {
 
     pub fn receive(&mut self, packet: &mut [u8], from: &str, to: &str) -> bool {
         let (Ok(from), Ok(to)) = (from.parse(), to.parse()) else { return false };
-        self.session.connection.receive(packet, from, to).is_ok()
+        // Only a packet quiche counted is hearing the peer: junk and forgeries must not keep a dead path looking alive.
+        self.session.connection.receive_counted(packet, from, to) == Receipt::Taken
     }
 
     pub fn poll_send(&mut self) -> Option<Vec<u8>> {
@@ -135,6 +136,34 @@ impl Link {
             (Ok(local), Ok(peer)) => self.session.connection.is_path_validated(local, peer),
             _ => false,
         }
+    }
+
+    /// Starts validating the path from `local` to `peer` without moving to it. False when quiche refuses.
+    pub fn probe_path(&mut self, local: &str, peer: &str) -> bool {
+        match (local.parse(), peer.parse()) {
+            (Ok(local), Ok(peer)) => self.session.connection.probe_path(local, peer).is_ok(),
+            _ => false,
+        }
+    }
+
+    /// Moves sending to the path from `local` to `peer`.
+    pub fn migrate(&mut self, local: &str, peer: &str) -> bool {
+        match (local.parse(), peer.parse()) {
+            (Ok(local), Ok(peer)) => self.session.connection.migrate(local, peer).is_ok(),
+            _ => false,
+        }
+    }
+
+    /// What became of the paths since the last call, one `change peer` line each; `change` is the first letter of
+    /// validated, failed or closed. The rest are a server's and mean nothing to a phone.
+    pub fn path_events(&mut self) -> String {
+        let line = |event: PathEvent| match event {
+            PathEvent::Validated { peer, .. } => Some(format!("v {peer}\n")),
+            PathEvent::FailedValidation { peer, .. } => Some(format!("f {peer}\n")),
+            PathEvent::Closed { peer, .. } => Some(format!("c {peer}\n")),
+            PathEvent::New { .. } | PathEvent::PeerMigrated { .. } => None,
+        };
+        self.session.take_path_events().into_iter().filter_map(line).collect()
     }
 
     pub fn spare_ids(&self) -> usize {

@@ -34,6 +34,11 @@ internal object QuicNative {
     external fun pathSample(handle: Long): LongArray?
     external fun migrateSource(handle: Long, local: String): Boolean
     external fun isPathValidated(handle: Long, local: String, peer: String): Boolean
+    external fun probePath(handle: Long, local: String, peer: String): Boolean
+    external fun migrate(handle: Long, local: String, peer: String): Boolean
+
+    /** One `change peer` line for each path change since the last call. */
+    external fun pathEvents(handle: Long): String
     external fun spareIds(handle: Long): Int
     external fun unsentBytes(handle: Long): Long
 

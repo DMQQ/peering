@@ -1,13 +1,12 @@
 package pl.dmq.peering.quic
 
-import java.io.IOException
 import java.net.InetSocketAddress
-import java.nio.ByteBuffer
 import java.nio.channels.DatagramChannel
-import java.nio.channels.SelectionKey
 import java.nio.channels.Selector
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
+import pl.dmq.peering.session.ports.PathDriver
+import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.wire.Frame
 
 internal fun interface HandleFactory {
@@ -21,7 +20,7 @@ internal fun interface HandleFactory {
 class QuicLink internal constructor(
     firstChannel: DatagramChannel,
     private val peer: InetSocketAddress,
-    private val relay: RelayRoute?,
+    relay: RelayRoute?,
     private val factory: HandleFactory,
     label: String,
 ) {
@@ -46,12 +45,19 @@ class QuicLink internal constructor(
         class MoveTo(val channel: DatagramChannel) : Command
 
         data object KeepAlive : Command
+
+        class Drive(val driver: PathDriver) : Command
+
+        class Run(val work: () -> Unit) : Command
+
+        class SendFrom(val channel: DatagramChannel) : Command
+
+        class UseRelay(val address: PeerAddress, val token: ByteArray, val stream: PeerAddress?) : Command
     }
 
     private val commands = ConcurrentLinkedQueue<Command>()
     private val selector: Selector = Selector.open()
-    private val channels = mutableListOf(firstChannel)
-    private var sending: DatagramChannel = firstChannel
+    private val sockets = LinkSockets(firstChannel, relay, selector)
     private var handle = 0L
     private var listener: Listener? = null
     private val thread = Thread(::run, label).apply { isDaemon = true }
@@ -61,9 +67,12 @@ class QuicLink internal constructor(
     /** The path a move is waiting to see validated, as local and peer text; only the link thread touches it. */
     private var unvalidated: Pair<String, String>? = null
 
-    private val carry: RelayCarry? = relay?.let { route ->
-        RelayCarry(route, sendUdp = { send(ByteBuffer.wrap(it), route.address) }, wake = { runCatching { selector.wakeup() } })
-    }
+    private val paths = LinkPaths(sockets) { handle }
+
+    /** The port of the socket packets leave from now. */
+    @Volatile
+    var localPort: Int = (firstChannel.localAddress as InetSocketAddress).port
+        private set
 
     @Volatile private var finished = false
 
@@ -108,6 +117,26 @@ class QuicLink internal constructor(
         selector.wakeup()
     }
 
+    /** Runs [driver] on the link's thread from now on. */
+    fun drive(driver: PathDriver) = post(Command.Drive(driver))
+
+    /** Runs [work] on the link's thread, before the driver's next turn. */
+    fun run(work: () -> Unit) = post(Command.Run(work))
+
+    /** Sends from [channel], a socket on the phone's new network, without moving the connection: its driver does that. */
+    fun sendFrom(channel: DatagramChannel) {
+        if (finished) return channel.close()
+        post(Command.SendFrom(channel))
+    }
+
+    fun useRelay(address: PeerAddress, token: ByteArray, stream: PeerAddress?) = post(Command.UseRelay(address, token.copyOf(), stream))
+
+    private fun post(command: Command) {
+        if (finished) return
+        commands += command
+        selector.wakeup()
+    }
+
     /** The last measurement, taken a few times a second; null before the path has been measured. */
     fun pathSample(): PathSample? = sample
 
@@ -116,21 +145,23 @@ class QuicLink internal constructor(
     private fun run() {
         var announced = false
         try {
-            channels.forEach(::register)
-            handle = factory.open(channels.first().localText(), peer.text())
+            sockets.registerFirst()
+            handle = factory.open(sockets.sending.localText(), peer.text())
             check(handle != 0L) { "the connection could not be created" }
-            bindRelay()
-            carry?.probe(seconds())
+            sockets.bindRelay()
+            sockets.carry?.probe(seconds())
             val packet = ByteArray(PACKET)
             var nextSample = 0L
             while (!QuicNative.isEnded(handle)) {
                 drainCommands()
-                carry?.tick(seconds())
+                sockets.carry?.tick(seconds())
                 receiveCarried()
+                val pathWait = paths.turn()
                 flush()
                 if (QuicNative.isEnded(handle)) break
                 val timer = TimeUnit.NANOSECONDS.toMillis(QuicNative.timeoutNanos(handle).takeIf { it >= 0 } ?: MAX_WAIT_NANOS).coerceIn(1, MAX_WAIT_MILLIS)
-                val waitMillis = if (carry?.needsTimer(seconds()) == true) minOf(timer, PROBE_TICK_MILLIS) else timer
+                val carried = if (sockets.carry?.needsTimer(seconds()) == true) minOf(timer, PROBE_TICK_MILLIS) else timer
+                val waitMillis = pathWait?.let { minOf(carried, (it * MILLIS_PER_SECOND).toLong().coerceAtLeast(1)) } ?: carried
                 val ready = selector.select(waitMillis)
                 if (ready == 0) QuicNative.onTimeout(handle) else readAll(packet)
                 if (!announced && QuicNative.isEstablished(handle)) {
@@ -154,11 +185,6 @@ class QuicLink internal constructor(
         }
     }
 
-    private fun register(channel: DatagramChannel) {
-        channel.configureBlocking(false)
-        channel.register(selector, SelectionKey.OP_READ, channel)
-    }
-
     private fun drainCommands() {
         while (true) {
             when (val command = commands.poll() ?: return) {
@@ -170,20 +196,27 @@ class QuicLink internal constructor(
                 }
                 is Command.MoveTo -> move(command.channel)
                 Command.KeepAlive -> QuicNative.keepAlive(handle)
+                is Command.Drive -> paths.driver = command.driver
+                is Command.Run -> command.work()
+                is Command.SendFrom -> {
+                    sockets.add(command.channel)
+                    sockets.sendFrom(command.channel)
+                    localPort = (command.channel.localAddress as InetSocketAddress).port
+                }
+                is Command.UseRelay -> sockets.useRelay(command.address, command.token, command.stream, seconds())
             }
         }
     }
 
     private fun move(channel: DatagramChannel) {
-        register(channel)
-        channels += channel
+        sockets.add(channel)
         if (QuicNative.migrateSource(handle, channel.localText())) {
-            sending = channel
-            carry?.probe(seconds())
-            unvalidated = channel.localText() to (relay?.address ?: peer).text()
+            sockets.sendFrom(channel)
+            localPort = (channel.localAddress as InetSocketAddress).port
+            sockets.carry?.probe(seconds())
+            unvalidated = channel.localText() to (sockets.relay?.address ?: peer).text()
         } else {
-            channels -= channel
-            channel.close()
+            sockets.drop(channel)
         }
     }
 
@@ -194,59 +227,27 @@ class QuicLink internal constructor(
         listener?.onPathValidated()
     }
 
-    private fun bindRelay() {
-        val route = relay ?: return
-        send(ByteBuffer.wrap(route.token), route.address)
-    }
-
     private fun flush() {
         val out = ByteArray(PACKET)
         while (true) {
             val length = QuicNative.pollSend(handle, out)
             if (length < 0) return
-            val destination = QuicNative.sendDestination(handle)
-            val toRelay = relay != null && destination == relay.address.text()
-            when {
-                toRelay && carry?.carrying == true -> carry.send(out.copyOf(length))
-                toRelay -> send(ByteBuffer.wrap(relay!!.token + out.copyOf(length)), relay.address)
-                else -> send(ByteBuffer.wrap(out.copyOf(length)), parse(destination) ?: peer)
-            }
-        }
-    }
-
-    /** A datagram the socket will not take now is dropped, as the network might: QUIC resends what matters. */
-    private fun send(bytes: ByteBuffer, to: InetSocketAddress) {
-        try {
-            sending.send(bytes, to)
-        } catch (_: IOException) {
+            sockets.sendPacket(out.copyOf(length), QuicNative.sendDestination(handle), peer)
         }
     }
 
     private fun readAll(buffer: ByteArray) {
-        val keys = selector.selectedKeys()
-        for (key in keys) {
-            val channel = key.attachment() as? DatagramChannel ?: continue
-            val local = channel.localText()
-            while (true) {
-                val wrapped = ByteBuffer.wrap(buffer)
-                val received = try {
-                    channel.receive(wrapped)
-                } catch (_: IOException) {
-                    null
-                }
-                val from = received as? InetSocketAddress ?: break
-                if (from == relay?.address && carry?.consumes(buffer, wrapped.position()) == true) continue
-                QuicNative.receive(handle, buffer, wrapped.position(), from.text(), local)
-            }
+        sockets.readAll(buffer) { from, local, length ->
+            if (paths.takes(buffer, length, from)) return@readAll
+            if (QuicNative.receive(handle, buffer, length, from.text(), local)) paths.heard()
         }
-        keys.clear()
     }
 
     /** Packets the relay's TCP port delivered, handed to the connection as if they had come from the relay's UDP address. */
     private fun receiveCarried() {
-        val route = relay ?: return
-        carry?.takeArrived { packet ->
-            QuicNative.receive(handle, packet, packet.size, route.address.text(), sending.localText())
+        val route = sockets.relay ?: return
+        sockets.carry?.takeArrived { packet ->
+            if (QuicNative.receive(handle, packet, packet.size, route.address.text(), sockets.sending.localText())) paths.heard()
         }
     }
 
@@ -272,15 +273,14 @@ class QuicLink internal constructor(
         val reason = if (handle != 0L) QuicNative.closeReason(handle) else null
         if (handle != 0L) QuicNative.free(handle)
         handle = 0
-        carry?.close()
-        channels.forEach { runCatching { it.close() } }
-        runCatching { selector.close() }
+        sockets.close()
         commands.clear()
         listener?.onClosed(reason)
     }
 
     companion object {
         private const val PACKET = 2048
+        private const val MILLIS_PER_SECOND = 1000
         private const val MAX_WAIT_MILLIS = 1000L
         private const val MAX_WAIT_NANOS = 1_000_000_000L
         private const val PROBE_TICK_MILLIS = 100L

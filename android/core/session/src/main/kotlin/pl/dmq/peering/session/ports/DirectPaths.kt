@@ -14,6 +14,9 @@ interface DirectPaths {
     /** Sends from a socket on the phone's new network from now on. False when none can be opened. */
     fun openNewSocket(): Boolean
 
-    /** Packets for the relay go to [relay] with [token] from now on, and the relay is told at once where the phone is. */
-    fun useRelay(relay: PeerAddress, token: ByteArray)
+    /**
+     * Packets for the relay go to [relay] with [token] from now on, and the relay is told at once where the phone is.
+     * [stream] is where they go over TCP if UDP to the relay is blocked.
+     */
+    fun useRelay(relay: PeerAddress, token: ByteArray, stream: PeerAddress?)
 }

@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
 import pl.dmq.peering.session.ports.ControlTransport
+import pl.dmq.peering.session.ports.DirectPaths
+import pl.dmq.peering.session.ports.PathDriver
+import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.FrameDecoder
 import pl.dmq.peering.wire.FrameEncoder
@@ -76,14 +79,29 @@ class QuicControlTransport private constructor(
      * with no usable socket is not a failure of the session: the connection carries on where it was.
      */
     override fun followNetwork(): Boolean {
-        val open = newSocket ?: return false
-        val channel = try {
-            open()
-        } catch (failure: IOException) {
-            return false
-        }
-        link.moveTo(channel)
+        link.moveTo(openSocket() ?: return false)
         return true
+    }
+
+    override val directPaths: DirectPaths = object : DirectPaths {
+        override val localPort: Int get() = link.localPort
+
+        override fun drive(driver: PathDriver) = link.drive(driver)
+
+        override fun post(work: () -> Unit) = link.run(work)
+
+        override fun openNewSocket(): Boolean {
+            link.sendFrom(openSocket() ?: return false)
+            return true
+        }
+
+        override fun useRelay(relay: PeerAddress, token: ByteArray, stream: PeerAddress?) = link.useRelay(relay, token, stream)
+    }
+
+    private fun openSocket(): DatagramChannel? = try {
+        newSocket?.invoke()
+    } catch (failure: IOException) {
+        null
     }
 
     companion object {
