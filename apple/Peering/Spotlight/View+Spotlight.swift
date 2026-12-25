@@ -2,16 +2,14 @@ import RemoteCore
 import SwiftUI
 
 extension View {
-    func spotlight(isPresented: Binding<Bool>, tiles: AnyView, commands: [SpotlightEntry]) -> some View {
-        modifier(SpotlightPresentation(isPresented: isPresented, tiles: tiles, commands: commands))
+    func spotlight(isPresented: Binding<Bool>) -> some View {
+        modifier(SpotlightPresentation(isPresented: isPresented))
     }
 }
 
 /// The panel over the session, and the sheet a found file or folder opens in.
 private struct SpotlightPresentation: ViewModifier {
     @Binding var isPresented: Bool
-    let tiles: AnyView
-    let commands: [SpotlightEntry]
     @State private var opened: RemoteFileMatch?
     @State private var opening: OpeningNote?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,7 +32,7 @@ private struct SpotlightPresentation: ViewModifier {
                             .accessibilityLabel(Text("Close"))
                             .accessibilityAddTraits(.isButton)
                             .transition(.opacity)
-                        SpotlightPanel(tiles: tiles, commands: commands, openFile: { opened = $0 }, opening: { opening = $0 }, close: { isPresented = false })
+                        SpotlightPanel(openFile: { opened = $0 }, opening: { opening = $0 }, close: { isPresented = false })
                             .transition(cardTransition)
                     }
                 }

@@ -100,7 +100,6 @@ extension SessionModel {
         case .lock: lockMac()
         case .quit: destructiveRequest = .quitFrontmost
         case .file: break
-        case .surface(let run): run()
         }
     }
 }

@@ -16,8 +16,6 @@ struct SpotlightEntry: Identifiable {
         case macro(Macro)
         case lock
         case file(RemoteFileMatch)
-        /// Something only the session screen can do.
-        case surface(@MainActor () -> Void)
     }
 
     let item: SpotlightItem
