@@ -130,7 +130,7 @@ fun RemoteRoute(model: RemoteModel) {
             PointerControlsLayer(canvas, canvasState, canvas.picture.canvas, stickShown, landscape, cutout)
             ZoomPillLayer(canvasState, canvas, screen, typingArea, pill.expanded, state.showsMosaic, landscape, cutout)
             SurroundingsEffect(canvas, typingArea, screen, landscape, inset = landscape && screen.immersive)
-            KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown)
+            KeyboardBridge(presenter = keyboard, shown = screen.keyboardShown, onDismissed = screen::hideKeyboard)
             val conditions = CaretConditions(prefs.zoomsToTextFields, screen.keyboardShown, pill.expanded, state.showsMosaic, pointerScreen(state).width)
             CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)
             SessionTour(tour, anchors, tourReady, landscape)

@@ -1,5 +1,8 @@
 package pl.dmq.peering.feature.remote
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -25,10 +28,12 @@ import androidx.compose.ui.unit.dp
  * A hidden field that takes the soft keyboard's text and key events. Each change is sent as it happens, a word being
  * composed included, so the Mac and the typing line keep up with every key. Shown while [shown] is true.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KeyboardBridge(
     presenter: KeyboardPresenter,
     shown: Boolean,
+    onDismissed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -42,6 +47,14 @@ fun KeyboardBridge(
         } else {
             keyboard?.hide()
         }
+    }
+
+    // The system's back closes the keyboard without telling the app, which would leave the keyboard bar behind.
+    val visible = WindowInsets.isImeVisible
+    var wasVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(visible) {
+        if (wasVisible && !visible && shown) onDismissed()
+        wasVisible = visible
     }
 
     BasicTextField(
