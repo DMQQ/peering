@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_answer">Responder</string>
-    <string name="widget_waiting_summary">%d esperan tu respuesta</string>
     <string name="widget_mac_online">En línea</string>
-    <string name="widget_action_open">Abrir</string>
     <string name="widget_action_connect">Conectar</string>
 </resources>

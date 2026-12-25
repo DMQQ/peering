@@ -59,10 +59,6 @@
     <string name="routines_problem_days">Elige al menos un día.</string>
     <string name="routines_problem_stop">El límite de tiempo puede ser de hasta 12 horas.</string>
     <string name="preview_corrupt">El archivo llegó dañado (su suma de comprobación no coincidía), así que no se conservó. Vuelve a descargarlo.</string>
-    <string name="widget_waiting_label">Esperando tu respuesta</string>
-    <string name="widget_waiting_description">Los chats de agentes que esperan una respuesta.</string>
-    <string name="widget_waiting_none">Nada en espera</string>
-    <string name="widget_waiting_empty">Aquí aparecen las preguntas de tus agentes.</string>
     <string name="widget_routines_label">Rutinas</string>
     <string name="widget_routines_description">Rutinas en ejecución y últimos resultados de tus ejecuciones programadas.</string>
     <string name="widget_routines_none">Ninguna aún</string>

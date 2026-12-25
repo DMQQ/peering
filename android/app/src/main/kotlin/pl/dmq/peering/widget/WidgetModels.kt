@@ -49,6 +49,9 @@ data class AgentChatEntry(
     /** How far through its own plan the chat is; [planTotal] is 0 when it has none. */
     val planDone: Int = 0,
     val planTotal: Int = 0,
+    val planStepNumber: Int? = null,
+    val planStep: String? = null,
+    val agentId: String = "",
 ) {
     val hasUnfinishedPlan: Boolean get() = planTotal > 0 && planDone < planTotal
 }

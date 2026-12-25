@@ -59,10 +59,6 @@
     <string name="routines_problem_days">请至少选择一天。</string>
     <string name="routines_problem_stop">时间限制最长 12 小时。</string>
     <string name="preview_corrupt">文件到达时已损坏(校验和不匹配),因此未保留。请重新下载。</string>
-    <string name="widget_waiting_label">等你处理</string>
-    <string name="widget_waiting_description">正在等待回答的智能体聊天。</string>
-    <string name="widget_waiting_none">没有待处理的</string>
-    <string name="widget_waiting_empty">智能体的提问会显示在这里。</string>
     <string name="widget_routines_label">例行任务</string>
     <string name="widget_routines_description">正在运行的例行任务和计划运行的最近结果。</string>
     <string name="widget_routines_none">暂无</string>

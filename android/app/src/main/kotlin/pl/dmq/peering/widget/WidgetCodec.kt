@@ -63,6 +63,7 @@ object WidgetCodec {
                 add(buildJsonObject {
                     put("id", chat.id)
                     put("hostId", chat.hostId)
+                    put("agentId", chat.agentId)
                     put("title", chat.title)
                     put("folder", chat.folder)
                     put("tone", chat.tone.name)
@@ -70,6 +71,8 @@ object WidgetCodec {
                     put("activity", chat.activity)
                     put("planDone", chat.planDone.toLong())
                     put("planTotal", chat.planTotal.toLong())
+                    put("planStepNumber", chat.planStepNumber)
+                    put("planStep", chat.planStep)
                 })
             }
         })
@@ -84,6 +87,7 @@ object WidgetCodec {
                 AgentChatEntry(
                     id = id,
                     hostId = item.string("hostId"),
+                    agentId = item.string("agentId").orEmpty(),
                     title = item.string("title").orEmpty(),
                     folder = item.string("folder").orEmpty(),
                     tone = tone,
@@ -91,6 +95,8 @@ object WidgetCodec {
                     activity = item.string("activity"),
                     planDone = item.long("planDone").toInt(),
                     planTotal = item.long("planTotal").toInt(),
+                    planStepNumber = item.optionalLong("planStepNumber")?.toInt(),
+                    planStep = item.string("planStep"),
                 )
             },
             publishedAtSeconds = root.long("publishedAt"),

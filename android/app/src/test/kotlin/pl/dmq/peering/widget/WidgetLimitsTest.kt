@@ -49,6 +49,7 @@ class WidgetLimitsTest {
                 ),
             ),
             nowSeconds = 0,
+            seenBusy = mutableSetOf("S"),
         )
 
         assertEquals(WidgetLimits.MAX_TEXT, entries.single().title.length)

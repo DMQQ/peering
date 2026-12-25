@@ -58,18 +58,17 @@ class AgentSnapshotBookTest {
     @Test
     fun sessionStatesMapToTheTonesTheIPhoneUses() {
         fun tone(state: AgentSessionState, failure: String? = null) =
-            AgentChatEntries.from("h", listOf(session(state, failure)), 7).single().tone
+            AgentChatEntries.from("h", listOf(session(state, failure)), 7, mutableSetOf("S")).single().tone
         assertEquals(AgentChatTone.NEEDS_YOU, tone(AgentSessionState.AWAITING_APPROVAL))
         assertEquals(AgentChatTone.WORKING, tone(AgentSessionState.WORKING))
         assertEquals(AgentChatTone.FINISHED, tone(AgentSessionState.IDLE))
-        assertEquals(AgentChatTone.FINISHED, tone(AgentSessionState.EXITED))
         assertEquals(AgentChatTone.FAILED, tone(AgentSessionState.FAILED))
         assertEquals(AgentChatTone.FAILED, tone(AgentSessionState.IDLE, failure = "boom"))
     }
 
     @Test
     fun theFolderIsTheLastPathComponent() {
-        val entry = AgentChatEntries.from("h", listOf(session(AgentSessionState.IDLE)), 7).single()
+        val entry = AgentChatEntries.from("h", listOf(session(AgentSessionState.IDLE)), 7, mutableSetOf("S")).single()
         assertEquals("app", entry.folder)
         assertEquals("h", entry.hostId)
         assertEquals(7L, entry.updatedAtSeconds)

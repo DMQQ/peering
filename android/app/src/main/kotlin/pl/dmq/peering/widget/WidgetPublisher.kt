@@ -46,6 +46,7 @@ class WidgetPublisher internal constructor(
     private val appContext = context.applicationContext
     private val store = WidgetStore(appContext)
     private val book = AgentSnapshotBook()
+    private val seenBusy = mutableSetOf<String>()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     internal fun start(sources: WidgetSources) {
@@ -147,7 +148,7 @@ class WidgetPublisher internal constructor(
         if (open == null) {
             book.prune(emptySet())
         } else {
-            book.update(open.first, AgentChatEntries.from(open.first.takeUnless { it == NO_HOST }, open.second, clock.unixSeconds()))
+            book.update(open.first, AgentChatEntries.from(open.first.takeUnless { it == NO_HOST }, open.second, clock.unixSeconds(), seenBusy))
         }
         return book.merged()
     }

@@ -59,10 +59,6 @@
     <string name="routines_problem_days">Scegli almeno un giorno.</string>
     <string name="routines_problem_stop">Il limite di tempo può arrivare a 12 ore.</string>
     <string name="preview_corrupt">Il file è arrivato danneggiato (il checksum non corrispondeva), quindi non è stato conservato. Scaricalo di nuovo.</string>
-    <string name="widget_waiting_label">In attesa di te</string>
-    <string name="widget_waiting_description">Le chat degli agenti che aspettano una risposta.</string>
-    <string name="widget_waiting_none">Niente in attesa</string>
-    <string name="widget_waiting_empty">Qui compaiono le domande dei tuoi agenti.</string>
     <string name="widget_routines_label">Routine</string>
     <string name="widget_routines_description">Esecuzioni in corso e ultimi risultati delle tue esecuzioni pianificate.</string>
     <string name="widget_routines_none">Nessuna per ora</string>

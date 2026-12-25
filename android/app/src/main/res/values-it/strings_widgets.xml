@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_agents_label">Agenti</string>
-    <string name="widget_agents_description">Vedi quale chat sta lavorando, quale ti aspetta e quali sono finite.</string>
-    <string name="widget_agents_waiting">%d in attesa</string>
-    <string name="widget_agents_working">%d al lavoro</string>
-    <string name="widget_agents_empty_title">Nessuna chat</string>
-    <string name="widget_agents_empty_detail">Avviane una dal terminale del tuo computer.</string>
     <string name="widget_agent_waiting">In attesa di te</string>
     <string name="widget_agent_working">In corso</string>
     <string name="widget_agent_finished">Terminato</string>
     <string name="widget_agent_failed">Interrotto con un errore</string>
-    <string name="widget_agent_stale">Apri Peering per aggiornare</string>
     <string name="widget_quick_connect_label">I tuoi Mac</string>
     <string name="widget_quick_connect_description">Vedi i tuoi Mac e collegati con un tocco.</string>
     <string name="widget_mac_in_use">In uso</string>
@@ -23,4 +16,21 @@
     <string name="widget_action_unlock">Sblocca</string>
     <string name="widget_action_wake">Riattiva</string>
     <string name="widget_mac_connected">Connesso</string>
+    <string name="widget_agents_waiting">%d in attesa</string>
+    <string name="widget_agents_working">%d al lavoro</string>
+    <string name="widget_agents_empty_title">Nessuna chat</string>
+    <string name="widget_agents_empty_detail">Avviane una dai terminali del Mac.</string>
+    <string name="widget_agents_description">Vedi quale chat sta lavorando, quale aspetta te e a che passo è.</string>
+    <string name="widget_agents_label">Agenti</string>
+    <string name="widget_agent_stale">Apri Peering per aggiornare</string>
+    <string name="widget_agent_fallback_name">Agente di programmazione</string>
+    <string name="widget_plan_step">Passo %1$d di %2$d</string>
+    <string name="widget_plan_done">%1$d di %2$d completati</string>
+    <string name="widget_waiting_label">Aspetta te</string>
+    <string name="widget_waiting_description">Le chat degli agenti che aspettano una risposta.</string>
+    <string name="widget_waiting_none">Niente in attesa</string>
+    <string name="widget_waiting_empty">Le domande dei tuoi agenti compaiono qui.</string>
+    <string name="widget_waiting_summary">%d aspettano te</string>
+    <string name="widget_answer">Rispondi</string>
+    <string name="widget_action_open">Apri</string>
 </resources>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_answer">回答</string>
-    <string name="widget_waiting_summary">回答待ち%d件</string>
     <string name="widget_mac_online">オンライン</string>
-    <string name="widget_action_open">開く</string>
     <string name="widget_action_connect">接続</string>
 </resources>

@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_agents_label">Agents</string>
-    <string name="widget_agents_description">See which chat is working, which is waiting on you, and which have finished.</string>
-    <string name="widget_agents_waiting">%d waiting</string>
-    <string name="widget_agents_working">%d working</string>
-    <string name="widget_agents_empty_title">No chats</string>
-    <string name="widget_agents_empty_detail">Start one from your computer\'s terminal.</string>
     <string name="widget_agent_waiting">Waiting on you</string>
     <string name="widget_agent_working">Working</string>
     <string name="widget_agent_finished">Finished</string>
     <string name="widget_agent_failed">Stopped with an error</string>
-    <string name="widget_agent_stale">Open Peering to refresh</string>
     <string name="widget_quick_connect_label">Your Macs</string>
     <string name="widget_quick_connect_description">See your Macs and connect to one in a tap.</string>
     <string name="widget_mac_in_use">In use</string>
@@ -23,4 +16,21 @@
     <string name="widget_action_unlock">Unlock</string>
     <string name="widget_action_wake">Wake</string>
     <string name="widget_mac_connected">Connected</string>
+    <string name="widget_agents_waiting">%d waiting</string>
+    <string name="widget_agents_working">%d working</string>
+    <string name="widget_agents_empty_title">No chats</string>
+    <string name="widget_agents_empty_detail">Start one from Mac terminals.</string>
+    <string name="widget_agents_description">See which chat is working, which is waiting on you, and the step it is on.</string>
+    <string name="widget_agents_label">Agents</string>
+    <string name="widget_agent_stale">Open Peering to refresh</string>
+    <string name="widget_agent_fallback_name">Coding agent</string>
+    <string name="widget_plan_step">Step %1$d of %2$d</string>
+    <string name="widget_plan_done">%1$d of %2$d done</string>
+    <string name="widget_waiting_label">Waiting on you</string>
+    <string name="widget_waiting_description">The agent chats that are asking for an answer.</string>
+    <string name="widget_waiting_none">Nothing waiting</string>
+    <string name="widget_waiting_empty">Questions from your agents show up here.</string>
+    <string name="widget_waiting_summary">%d waiting on you</string>
+    <string name="widget_answer">Answer</string>
+    <string name="widget_action_open">Open</string>
 </resources>

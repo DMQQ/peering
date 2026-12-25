@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_agents_label">Агенты</string>
-    <string name="widget_agents_description">Смотрите, какой чат работает, какой ждёт вас и какие закончили.</string>
-    <string name="widget_agents_waiting">Ждут: %d</string>
-    <string name="widget_agents_working">Работают: %d</string>
-    <string name="widget_agents_empty_title">Нет чатов</string>
-    <string name="widget_agents_empty_detail">Начните его в терминале вашего компьютера.</string>
     <string name="widget_agent_waiting">Ждёт вас</string>
     <string name="widget_agent_working">Работает</string>
     <string name="widget_agent_finished">Завершено</string>
     <string name="widget_agent_failed">Остановлен из-за ошибки</string>
-    <string name="widget_agent_stale">Откройте Peering, чтобы обновить</string>
     <string name="widget_quick_connect_label">Ваши Mac</string>
     <string name="widget_quick_connect_description">Видите свои Mac и подключайтесь одним касанием.</string>
     <string name="widget_mac_in_use">Используется</string>
@@ -23,4 +16,21 @@
     <string name="widget_action_unlock">Разблокировать</string>
     <string name="widget_action_wake">Разбудить</string>
     <string name="widget_mac_connected">Подключено</string>
+    <string name="widget_agents_waiting">Ожидают: %d</string>
+    <string name="widget_agents_working">%d в работе</string>
+    <string name="widget_agents_empty_title">Нет чатов</string>
+    <string name="widget_agents_empty_detail">Запустите его из терминалов Mac.</string>
+    <string name="widget_agents_description">Смотрите, какой чат работает, какой ждёт вас и на каком он шаге.</string>
+    <string name="widget_agents_label">Агенты</string>
+    <string name="widget_agent_stale">Откройте Peering, чтобы обновить</string>
+    <string name="widget_agent_fallback_name">Агент для кода</string>
+    <string name="widget_plan_step">Шаг %1$d из %2$d</string>
+    <string name="widget_plan_done">Готово: %1$d из %2$d</string>
+    <string name="widget_waiting_label">Ждёт вас</string>
+    <string name="widget_waiting_description">Чаты агентов, ожидающие ответа.</string>
+    <string name="widget_waiting_none">Ничего не ждёт</string>
+    <string name="widget_waiting_empty">Здесь появляются вопросы ваших агентов.</string>
+    <string name="widget_waiting_summary">%d ждут вас</string>
+    <string name="widget_answer">Ответить</string>
+    <string name="widget_action_open">Открыть</string>
 </resources>

@@ -59,10 +59,6 @@
     <string name="routines_problem_days">少なくとも1日を選んでください。</string>
     <string name="routines_problem_stop">時間制限は最大12時間です。</string>
     <string name="preview_corrupt">ファイルが破損した状態で届いたため(チェックサムが一致しませんでした)、保存しませんでした。もう一度ダウンロードしてください。</string>
-    <string name="widget_waiting_label">あなたの応答待ち</string>
-    <string name="widget_waiting_description">回答を求めているエージェントのチャットです。</string>
-    <string name="widget_waiting_none">待機中のものはありません</string>
-    <string name="widget_waiting_empty">エージェントからの質問がここに表示されます。</string>
     <string name="widget_routines_label">ルーティン</string>
     <string name="widget_routines_description">実行中のルーティンと、スケジュール実行の最新の結果です。</string>
     <string name="widget_routines_none">まだありません</string>

@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_agents_label">에이전트</string>
-    <string name="widget_agents_description">어떤 채팅이 작업 중이고, 어떤 채팅이 답변을 기다리고, 어떤 채팅이 끝났는지 확인합니다.</string>
-    <string name="widget_agents_waiting">%d개 대기 중</string>
-    <string name="widget_agents_working">%d개 작업 중</string>
-    <string name="widget_agents_empty_title">채팅 없음</string>
-    <string name="widget_agents_empty_detail">컴퓨터의 터미널에서 시작하세요.</string>
     <string name="widget_agent_waiting">내 응답 대기 중</string>
     <string name="widget_agent_working">작업 중</string>
     <string name="widget_agent_finished">완료됨</string>
     <string name="widget_agent_failed">오류로 중단됨</string>
-    <string name="widget_agent_stale">새로 고치려면 Peering을 여세요</string>
     <string name="widget_quick_connect_label">나의 Mac</string>
     <string name="widget_quick_connect_description">Mac을 보고 탭 한 번으로 연결하세요.</string>
     <string name="widget_mac_in_use">사용 중</string>
@@ -23,4 +16,21 @@
     <string name="widget_action_unlock">잠금 해제</string>
     <string name="widget_action_wake">깨우기</string>
     <string name="widget_mac_connected">연결됨</string>
+    <string name="widget_agents_waiting">%d개 대기 중</string>
+    <string name="widget_agents_working">%d개 작업 중</string>
+    <string name="widget_agents_empty_title">채팅 없음</string>
+    <string name="widget_agents_empty_detail">Mac 터미널에서 시작하세요.</string>
+    <string name="widget_agents_description">어떤 채팅이 작업 중인지, 응답을 기다리는지, 어느 단계인지 확인하세요.</string>
+    <string name="widget_agents_label">에이전트</string>
+    <string name="widget_agent_stale">Peering을 열어 새로 고침</string>
+    <string name="widget_agent_fallback_name">코딩 에이전트</string>
+    <string name="widget_plan_step">%1$d/%2$d단계</string>
+    <string name="widget_plan_done">%1$d/%2$d 완료</string>
+    <string name="widget_waiting_label">내 응답 대기 중</string>
+    <string name="widget_waiting_description">답변을 기다리는 에이전트 채팅.</string>
+    <string name="widget_waiting_none">대기 중인 항목 없음</string>
+    <string name="widget_waiting_empty">에이전트의 질문이 여기에 표시됩니다.</string>
+    <string name="widget_waiting_summary">%d개 내 응답 대기 중</string>
+    <string name="widget_answer">답하기</string>
+    <string name="widget_action_open">열기</string>
 </resources>
