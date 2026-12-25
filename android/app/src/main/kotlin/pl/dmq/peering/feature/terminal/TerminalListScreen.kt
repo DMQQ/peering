@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.listItemMotion
 import pl.dmq.peering.feature.agents.HubDockMetrics
+import pl.dmq.peering.feature.agents.HubGuideOverlay
 import pl.dmq.peering.feature.agents.HubGuidePresenter
 import pl.dmq.peering.feature.agents.HubHeading
 import pl.dmq.peering.session.terminal.TerminalSessions
@@ -69,6 +70,7 @@ fun TerminalListScreen(
             onFiles = onFiles,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+        HubGuideOverlay(guide) { close -> TerminalGuideCard(onDismiss = close) }
     }
     TerminalListDialogs(presenter, renaming, ending, { renaming = null }, { ending = null })
 }
@@ -99,12 +101,11 @@ private fun LazyListScope.terminalHeadingItems(guide: HubGuidePresenter) {
     item(key = "heading") {
         HubHeading(
             detail = stringResource(R.string.terminal_list_detail),
-            showsHelp = guide.offersHelp,
-            onHelp = guide::reopen,
+            showsHelp = true,
+            onHelp = guide::toggle,
             title = stringResource(R.string.terminal_list_title),
         )
     }
-    if (guide.visible) item(key = "guide") { TerminalGuideCard(onDismiss = guide::dismiss) }
 }
 
 private fun LazyListScope.terminalCardItems(

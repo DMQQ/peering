@@ -26,7 +26,7 @@ import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.peeringShapes
 
-/** The page name ([title], Agents unless given another) in the display face with one line under it; the question mark appears once the guide has been read. */
+/** The page name ([title], Agents unless given another) in the display face with one line under it; the question mark opens the page's guide. */
 @Composable
 fun HubHeading(
     detail: String,

@@ -1,5 +1,8 @@
 package pl.dmq.peering.feature.agents
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,5 +43,28 @@ class HubGuidePresenterTest {
         guide.reopen()
         assertTrue(guide.visible)
         assertFalse(HubGuidePresenter(store).visible)
+    }
+
+    @Test
+    fun anUnseenGuideOpensItselfAfterAMomentAndClosingMarksItSeen() = runTest {
+        val store = MapStore()
+        val guide = HubGuidePresenter(store)
+        val opening = launch { guide.openIfUnseen() }
+        advanceTimeBy(699)
+        assertFalse(guide.isOpen)
+        opening.join()
+        assertTrue(guide.isOpen)
+        guide.close()
+        assertFalse(guide.isOpen)
+        assertFalse(HubGuidePresenter(store).visible)
+    }
+
+    @Test
+    fun aSeenGuideStaysShut() = runTest {
+        val store = MapStore()
+        HubGuidePresenter(store).dismiss()
+        val guide = HubGuidePresenter(store)
+        guide.openIfUnseen()
+        assertFalse(guide.isOpen)
     }
 }

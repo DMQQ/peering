@@ -96,6 +96,7 @@ private fun HubBody(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        HubGuideOverlay(guide) { close -> HubGuideCard(onDismiss = close) }
         val choosingAgent = ui.newChat == NewChatStep.ChoosingAgent
         if (choosingAgent) BackHandler(onBack = presenter::cancelNewChat)
         AgentPicker(choosingAgent, ui.agents, ui.agentUsage, ui.selectedAgentID, presenter::chooseAgent, presenter::cancelNewChat)
