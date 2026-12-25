@@ -37,4 +37,6 @@
     <string name="terminal_pane_empty_body">Escolha um da lista ou inicie um novo.</string>
     <string name="files_pane_empty_title">Escolha um arquivo</string>
     <string name="files_pane_empty_body">Abra um arquivo da lista para visualizá-lo aqui.</string>
+    <string name="mode_picker_ask">Perguntar a cada conexão</string>
+    <string name="mode_picker_ask_footer">Você pode mudar isso a qualquer momento no menu da sessão.</string>
 </resources>

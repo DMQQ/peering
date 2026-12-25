@@ -37,4 +37,6 @@
     <string name="terminal_pane_empty_body">Выберите терминал из списка или запустите новый.</string>
     <string name="files_pane_empty_title">Выберите файл</string>
     <string name="files_pane_empty_body">Откройте файл из списка, чтобы просмотреть его здесь.</string>
+    <string name="mode_picker_ask">Спрашивать при каждом подключении</string>
+    <string name="mode_picker_ask_footer">Это можно изменить в любой момент в меню сеанса.</string>
 </resources>

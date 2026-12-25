@@ -37,4 +37,6 @@
     <string name="terminal_pane_empty_body">Choose one from the list, or start a new one.</string>
     <string name="files_pane_empty_title">Pick a file</string>
     <string name="files_pane_empty_body">Open a file from the list to preview it here.</string>
+    <string name="mode_picker_ask">Ask every time I connect</string>
+    <string name="mode_picker_ask_footer">You can change this at any time from the session menu.</string>
 </resources>

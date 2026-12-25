@@ -134,7 +134,16 @@ internal fun SessionScreens(
         when (shown) {
             SessionRoute.REMOTE -> RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
-            SessionRoute.PICKER -> ModePicker(modes.available, modes.mode, (session.phase as? SessionPhase.Ready)?.hostName, modes::choose)
+            SessionRoute.PICKER -> {
+                val prefs by devicePrefs.prefs.collectAsState()
+                ModePicker(
+                    modes.available,
+                    (session.phase as? SessionPhase.Ready)?.hostName,
+                    asksEveryTime = prefs.asksHowToUse,
+                    onAsksChange = { asks -> devicePrefs.update { it.copy(asksHowToUse = asks) } },
+                    onPick = modes::choose,
+                )
+            }
             SessionRoute.DOCK -> RemoteDock(remote, favourites, onShowScreen = { modes.choose(SessionMode.SCREEN) }, onChangeMode = modes::ask)
         }
     }

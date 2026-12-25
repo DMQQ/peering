@@ -37,4 +37,6 @@
     <string name="terminal_pane_empty_body">从列表中选择，或新建一个。</string>
     <string name="files_pane_empty_title">选择文件</string>
     <string name="files_pane_empty_body">从列表中打开文件，即可在此预览。</string>
+    <string name="mode_picker_ask">每次连接时询问</string>
+    <string name="mode_picker_ask_footer">你可以随时在会话菜单中更改。</string>
 </resources>

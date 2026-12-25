@@ -37,4 +37,6 @@
     <string name="terminal_pane_empty_body">リストから選ぶか、新しく開始してください。</string>
     <string name="files_pane_empty_title">ファイルを選択</string>
     <string name="files_pane_empty_body">リストからファイルを開くと、ここにプレビューが表示されます。</string>
+    <string name="mode_picker_ask">接続するたびに確認する</string>
+    <string name="mode_picker_ask_footer">セッションメニューからいつでも変更できます。</string>
 </resources>
