@@ -18,7 +18,7 @@ internal enum class ScanPurpose { FindMac, ConfirmCode }
 
 /** [depth] orders the flow (hosts, then each step toward a session); [live] marks the screen that shows video. */
 internal enum class ConnectStage(val fullScreen: Boolean, val depth: Int, val live: Boolean = false) {
-    Scanner(true, 2), Onboarding(true, 1), Pairing(true, 1), Session(true, 3, live = true), FirstConnection(false, 0), Hosts(false, 0)
+    Scanner(true, 2), Onboarding(true, 1), Pairing(true, 1), Session(true, 3, live = true), FirstConnection(true, 0), Hosts(false, 0)
 }
 
 /** What the Connect tab is showing and the pairing it is in the middle of. */
