@@ -58,9 +58,11 @@ internal class ConnectFlow(onboarding: Boolean, showingSession: Boolean = false,
 
 @Composable
 internal fun rememberConnectFlow(wiring: FeatureWiring): ConnectFlow {
-    val saver = Saver<ConnectFlow, List<Boolean>>(
-        save = { listOf(it.showingSession, it.firstConnectionDismissed) },
-        restore = { ConnectFlow(onboarding = !wiring.firstRun.isComplete(), showingSession = it[0], firstConnectionDismissed = it[1]) },
+    fun flow(showingSession: Boolean) = ConnectFlow(
+        onboarding = !wiring.firstRun.isComplete(),
+        showingSession = showingSession,
+        firstConnectionDismissed = wiring.firstRun.isGuideDismissed(),
     )
-    return rememberSaveable(saver = saver) { ConnectFlow(onboarding = !wiring.firstRun.isComplete()) }
+    val saver = Saver<ConnectFlow, Boolean>(save = { it.showingSession }, restore = { flow(it) })
+    return rememberSaveable(saver = saver) { flow(showingSession = false) }
 }

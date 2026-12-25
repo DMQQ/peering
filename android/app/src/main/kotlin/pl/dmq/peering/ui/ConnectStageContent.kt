@@ -61,7 +61,10 @@ internal fun ConnectStageContent(
                 store = wiring.firstRun,
                 billing = remember(wiring) { StorePaywallBilling(wiring.billing) { context.findActivity() } },
                 requiresPurchase = (wiring.planOverride.hasPlan ?: wiring.billing.hasPlan.collectAsState().value) != true,
-                onFinished = { flow.onboarding = false },
+                onFinished = {
+                    flow.onboarding = false
+                    flow.firstConnectionDismissed = wiring.firstRun.isGuideDismissed()
+                },
             )
         }
         ConnectStage.Pairing -> presenting?.let { current ->
@@ -81,6 +84,7 @@ internal fun ConnectStageContent(
                 actions = rememberConnectActions(connect) { flow.scanning = ScanPurpose.FindMac },
                 pairing = presenting,
                 onSkip = {
+                    wiring.firstRun.dismissGuide()
                     flow.firstConnectionDismissed = true
                     flow.addingMac = false
                 },
