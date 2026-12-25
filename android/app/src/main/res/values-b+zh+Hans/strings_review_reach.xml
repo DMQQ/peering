@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_reject">拒绝</string>
+    <string name="rv_unreachable_list">无法连接到你的 Mac。这是它提供的最近一份列表。</string>
+    <string name="rv_unreachable_card">无法连接到你的 Mac，因此这些内容可能已过期</string>
+    <string name="rv_unchecked_count">尚未检查：%d</string>
+</resources>

@@ -64,6 +64,8 @@ data class ReviewSource(
     val directory: String,
     val report: AgentChangesReport?,
     val loading: Boolean,
+    /** Whether the computer is answering now. Without it a held report is a last known one. */
+    val reachable: Boolean = true,
 )
 
 data class ReviewFile(val file: AgentChangedFile, val reviewed: Boolean) {
@@ -86,6 +88,9 @@ data class ReviewGroup(
         /** The computer has not answered for this chat yet. */
         UNKNOWN,
         CHECKING,
+
+        /** The computer cannot be reached, so any report held is old and is not counted. */
+        UNREACHABLE,
 
         /** The answer is that there is nothing git can compare. */
         NOT_REPOSITORY,
@@ -126,6 +131,9 @@ data class ReviewQueue(val groups: List<ReviewGroup>) {
         }
     val hiddenFileCount: Int get() = groups.sumOf { it.hidden }
 
+    /** Chats whose count is missing, so the total may be short. */
+    val unansweredChatCount: Int get() = groups.count { it.status == ReviewGroup.Status.UNREACHABLE || it.status == ReviewGroup.Status.UNKNOWN }
+
     val added: Int get() = groups.sumOf { group -> group.pending.sumOf { it.file.added } }
     val removed: Int get() = groups.sumOf { group -> group.pending.sumOf { it.file.removed } }
 
@@ -137,6 +145,7 @@ data class ReviewQueue(val groups: List<ReviewGroup>) {
             sources.map { source ->
                 val report = source.report
                 val status = when {
+                    !source.reachable -> ReviewGroup.Status.UNREACHABLE
                     report == null -> if (source.loading) ReviewGroup.Status.CHECKING else ReviewGroup.Status.UNKNOWN
                     report.isRepository -> ReviewGroup.Status.CURRENT
                     else -> ReviewGroup.Status.NOT_REPOSITORY

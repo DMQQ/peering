@@ -25,6 +25,7 @@ import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.changes.DiffCounts
 import pl.dmq.peering.session.agent.changes.ReviewFile
 import pl.dmq.peering.session.agent.changes.ReviewFolder
+import pl.dmq.peering.session.agent.changes.ReviewGroup
 import pl.dmq.peering.session.agent.changes.ReviewQueue
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.hubCardSurface
@@ -39,11 +40,13 @@ private const val FILES_PER_FOLDER = 4
 @Composable
 fun ToReviewCard(queue: ReviewQueue, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val folders = queue.pendingFolders
+    val stale = queue.groups.any { it.status == ReviewGroup.Status.UNREACHABLE }
     when {
-        folders.isNotEmpty() -> Column(modifier.fillMaxWidth().hubCardSurface(peeringShapes.large).tappable(onOpen)) {
-            TitleBar(folders)
+        folders.isNotEmpty() || queue.groups.any { it.status == ReviewGroup.Status.UNREACHABLE && it.files.isNotEmpty() } -> Column(modifier.fillMaxWidth().hubCardSurface(peeringShapes.large).tappable(onOpen)) {
+            TitleBar(folders, showsCounts = !stale)
             HorizontalDivider(color = PeeringColors.hairline)
             folders.forEach { FolderSection(it, showsCounts = folders.size > 1) }
+            Note(stale, queue.unansweredChatCount)
         }
         queue.checking -> Box(Modifier.fillMaxWidth().height(CHECKING_HEIGHT))
     }
@@ -52,7 +55,7 @@ fun ToReviewCard(queue: ReviewQueue, onOpen: () -> Unit, modifier: Modifier = Mo
 private val CHECKING_HEIGHT = 46.dp
 
 @Composable
-private fun TitleBar(folders: List<ReviewFolder>) {
+private fun TitleBar(folders: List<ReviewFolder>, showsCounts: Boolean) {
     val files = folders.sumOf { it.files.size }
     Row(
         Modifier.fillMaxWidth().height(CHECKING_HEIGHT).padding(horizontal = 14.dp),
@@ -73,9 +76,19 @@ private fun TitleBar(folders: List<ReviewFolder>) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        DiffCounts(folders.sumOf { it.added }, folders.sumOf { it.removed })
+        if (showsCounts) DiffCounts(folders.sumOf { it.added }, folders.sumOf { it.removed })
         Icon(AppIcons.chevronRight, contentDescription = null, tint = PeeringColors.tertiary, modifier = Modifier.size(14.dp))
     }
+}
+
+@Composable
+private fun Note(stale: Boolean, unanswered: Int) {
+    val text = when {
+        stale -> stringResource(R.string.rv_unreachable_card)
+        unanswered > 0 -> stringResource(R.string.rv_unchecked_count, unanswered)
+        else -> return
+    }
+    Text(text, style = PeeringText.caption, color = PeeringColors.muted, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
 }
 
 /** A folder's name, its first few files and how many more wait; its own counts show only when there is more than one folder. */

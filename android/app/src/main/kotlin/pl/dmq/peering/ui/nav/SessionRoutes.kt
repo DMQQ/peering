@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import pl.dmq.peering.R
@@ -222,7 +223,10 @@ internal fun AgentsScreen(
         active.controller.files?.let { SessionAttachments(it, resolver, clock) }
     }
     AgentsRoute(
-        port = remember(chat, active.controller.preview, active.controller.routinesOffered) { ChatAgentsPort(chat, active.controller.preview, active.controller.routinesOffered) },
+        port = remember(chat, active.controller.preview, active.controller.routinesOffered) {
+            val reachable = active.controller.state.map { it.phase is SessionPhase.Ready }.distinctUntilChanged()
+            ChatAgentsPort(chat, active.controller.preview, active.controller.routinesOffered, reachable)
+        },
         recents = remember(folderRecents, active.target.hostId) {
             FolderRecents(folderRecents, active.target.hostId.orEmpty())
         },

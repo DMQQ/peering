@@ -26,6 +26,7 @@ internal class ChatAgentsPort(
     private val chat: AgentChat,
     override val preview: PreviewProxyClient?,
     override val routinesOffered: Boolean,
+    override val reachable: Flow<Boolean>,
 ) : AgentsPort {
     override val chats: StateFlow<AgentChatState> get() = chat.state
 
