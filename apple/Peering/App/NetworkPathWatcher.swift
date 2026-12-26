@@ -9,6 +9,8 @@ final class NetworkPathWatcher {
 
     private var policy = NetworkChangePolicy()
 
+    let firstReport = FirstReportGate()
+
     /// **A switch is several updates, not one.** Taken one at a time, a handover would dial as
     /// Wi-Fi leaves and again as cellular arrives, which is two connections asked for where one was
     /// wanted and the second tearing down the first on its way past. Waiting for the updates to
@@ -70,6 +72,7 @@ final class NetworkPathWatcher {
             isConstrained: flags.isConstrained,
             pathChanges: context.pathChanges + (changed ? 1 : 0)
         )
+        firstReport.reported()
         settle?.cancel()
         settle = Task { [weak self] in
             try? await Task.sleep(for: Self.settleFor)

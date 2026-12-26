@@ -127,10 +127,13 @@ extension SessionModel {
             }
             return
         }
-        let before = activeSessionID
-        openMac(hostID: hostID)
-        if let sourceID, activeSessionID != before {
-            activeSession?.sourceRequestedOnOpen = sourceID
+        onceNetworkIsKnown { [weak self] in
+            guard let self else { return }
+            let before = activeSessionID
+            openMac(hostID: hostID)
+            if let sourceID, activeSessionID != before {
+                activeSession?.sourceRequestedOnOpen = sourceID
+            }
         }
     }
 

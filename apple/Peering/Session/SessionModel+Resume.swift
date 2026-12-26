@@ -36,7 +36,7 @@ extension SessionModel {
 
     func resumeIfNeeded() {
         for session in sessions { session.resumeIfNeeded() }
-        resumeTheLastMacIfNothingIsOpen()
+        onceNetworkIsKnown { [weak self] in self?.resumeTheLastMacIfNothingIsOpen() }
     }
 
     /// A separate path: a session that does not exist yet cannot know which Mac it is for, and this is the only case where Bonjour is consulted by name.

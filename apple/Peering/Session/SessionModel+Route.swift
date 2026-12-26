@@ -12,10 +12,19 @@ extension SessionModel {
 
     /// Opens a paired Mac by `intent`. A Mac nothing can reach yet is waited for and dialled when Bonjour next lists it.
     func openMac(hostID: String, by intent: RouteIntent = .automatic, name: String? = nil) {
-        let decision = routeDecision(intent, hostID: hostID, name: name)
-        pendingHostID = decision.waitsForTheMac ? hostID : nil
-        guard let dial = decision.dial else { return }
-        connect(dial)
+        onceNetworkIsKnown { [weak self] in
+            guard let self else { return }
+            let decision = routeDecision(intent, hostID: hostID, name: name)
+            pendingHostID = decision.waitsForTheMac ? hostID : nil
+            guard let dial = decision.dial else { return }
+            connect(dial)
+        }
+    }
+
+    /// Runs `action` at once, or after the first network report in the moment after launch.
+    func onceNetworkIsKnown(_ action: @escaping @MainActor () -> Void) {
+        guard let networkWatcher else { return action() }
+        networkWatcher.firstReport.whenReported(action)
     }
 
     /// A planned dial, its target, timeout and rival passed as one value so none can be swapped.
