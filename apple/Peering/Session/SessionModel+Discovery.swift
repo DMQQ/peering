@@ -92,10 +92,8 @@ extension SessionModel {
     /// A new network voids the path a session proved on the old one; each relayed session knocks again at once.
     func restartDirectPaths(lanLeftAlone: Bool = false) {
         for session in sessions where session.phase == .ready {
-            // Restarting a LAN session without a mover carries it onto the relay, which a change that never touched its network must not do.
-            // On the LAN now, not dialled there: restarting a relayed session that moved onto the LAN would carry it off a working path.
-            if lanLeftAlone, session.sessionPath?.isOnLAN == true {
-                session.logEvent("Network changed without touching the Wi-Fi or cable, leaving the LAN session as it is")
+            if session.sessionPath?.staysThroughNetworkChange(lanLeftAlone: lanLeftAlone) == true {
+                session.logEvent("Network changed without touching the Wi-Fi or cable, leaving the session as it is")
                 continue
             }
             session.logEvent("Network changed, restarting the direct path from \(String(describing: session.connectionPath))")

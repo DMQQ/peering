@@ -17,6 +17,11 @@ public struct SessionPath: Sendable, Equatable {
 
     public var isOnLAN: Bool { current == .lan }
 
+    /// Whether a network change leaves this session where it is. With Wi-Fi and cable unchanged nothing under a direct or LAN session moved, and restarting one carries it through the metered relay; one on the relay knocks again.
+    public func staysThroughNetworkChange(lanLeftAlone: Bool) -> Bool {
+        lanLeftAlone && (isOnLAN || (dialled == .direct && current != .relay))
+    }
+
     /// Whether the picture went around the relay at any point it was reported, for the session's history.
     public var usedDirectPath: Bool { moved.map { $0 != .relay } ?? false }
 

@@ -27,6 +27,16 @@ struct SessionPathTests {
         #expect(SessionPath(dialled: .direct).chipTitle == "DIRECT")
     }
 
+    @Test("a change that left Wi-Fi alone keeps a direct or LAN session where it is, and knocks again for a relayed one", arguments: [
+        (ConnectionPath.direct, PathKind?.none, true), (.direct, .tailnet, true), (.lan, nil, true), (.relay, .lan, true),
+        (.relay, nil, false), (.relay, .ipv6, false), (.lan, .relay, false), (.direct, .relay, false),
+    ])
+    func unchangedWiFi(dialled: ConnectionPath, moved: PathKind?, stays: Bool) {
+        let path = SessionPath(dialled: dialled, moved: moved)
+        #expect(path.staysThroughNetworkChange(lanLeftAlone: true) == stays)
+        #expect(!path.staysThroughNetworkChange(lanLeftAlone: false))
+    }
+
     @Test("a session on the LAN says LAN however it was dialled", arguments: [ConnectionPath.lan, .relay, .direct])
     func onTheLANHoweverDialled(dialled: ConnectionPath) {
         #expect(SessionPath(dialled: dialled, moved: .lan).chipTitle == "LAN")
