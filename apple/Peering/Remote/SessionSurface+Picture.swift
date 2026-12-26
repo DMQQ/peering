@@ -59,10 +59,8 @@ extension SessionSurface {
     /// One notice slot: a reconnect explains the missing picture itself, and two cards stacked over each other.
     @ViewBuilder var streamPausedLayer: some View {
         if streamLooksPaused, !showsReconnectingCard {
-            SessionNoticeCard(
-                mark: .paused,
-                title: String(localized: "Stream paused"),
-                detail: model.videoStatus,
+            StreamPausedNotice(
+                hasLastPicture: model.activeSession?.hasHadPicture == true,
                 retry: { model.activeSession?.retryNow() },
                 disconnect: endShownSession,
                 coveredHeight: coveredHeight
