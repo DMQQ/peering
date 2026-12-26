@@ -363,12 +363,8 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         // Keep the bottom glued while following: the keyboard, a rotation, or the last row growing (streamed text).
         if following, resized || grew, new.toBottom > 0.5, !tracker.userScrolling,
            now.timeIntervalSince(tracker.lastMoveUp) > 0.3, !items.isEmpty {
-            if !jumping {
-                scheduleJump(proxy, animated: false)
-            } else {
-                // Trap: keyboard frames landing inside a jump's window were dropped, leaving the last rows under the composer.
-                tracker.missedGlue = true
-            }
+            // Inside a jump's window the check at its end picks this up.
+            if !jumping { scheduleJump(proxy, animated: false) }
         }
 
         // Shows past three quarters of a screen and hides back under 60%, so a reader resting near the line doesn't
@@ -507,24 +503,32 @@ public struct FollowScroll<Item: Identifiable, Row: View, Empty: View>: View {
         if smooth {
             // A scroll, not a spring with give: bounce 0, since an overshoot past the bottom would be clamped and
             // corrected. `jumpDuration` outlasts it, so the jump's own motion never reads as the reader scrolling up.
-            withAnimation(.smooth(duration: 0.4)) { scroll() } completion: { settleAfterJump(proxy) }
+            withAnimation(.smooth(duration: 0.4)) { scroll() }
         } else {
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) { scroll() }
-            let window = tracker.jumpDuration
-            tracker.jumpTask = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(window))
-                guard !Task.isCancelled, tracker.missedGlue else { return }
-                tracker.missedGlue = false
-                settleAfterJump(proxy)
-            }
+        }
+        // Trap: checked only on the animation's completion or a dropped glue, a history arriving in batches left the list stranded mid-conversation or parked past its end (blank until dragged).
+        let window = tracker.jumpDuration
+        tracker.jumpTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(window))
+            guard !Task.isCancelled else { return }
+            settleAfterJump(proxy)
         }
     }
 
-    /// Lazy rows can change their estimated heights while an animated jump runs; land exactly on the bottom.
+    /// Lazy rows change their estimated heights as they are built, so a jump can land short of the bottom or past it.
     private func settleAfterJump(_ proxy: ScrollViewProxy) {
-        guard following, let metrics = tracker.metrics, metrics.toBottom > 0.5, !tracker.userScrolling else { return }
+        guard following, let metrics = tracker.metrics, abs(metrics.toBottom) > 0.5, !tracker.userScrolling,
+              tracker.settleAttempts < FollowScrollTracker<Item.ID>.maxSettleAttempts, let last = items.last?.id
+        else {
+            tracker.settleAttempts = 0
+            return
+        }
+        tracker.settleAttempts += 1
+        anchorID = last
+        proxy.scrollTo(last, anchor: .bottom)
         jump(proxy, animated: false)
     }
 
@@ -587,7 +591,9 @@ private struct FollowScrollMetrics: Equatable, Sendable {
     var jumpStarted = Date.distantPast
     var jumpDuration: TimeInterval = 0
     var jumpTask: Task<Void, Never>?
-    var missedGlue = false
+    /// Bounded, so a list that can never rest at its bottom is not scrolled for ever.
+    var settleAttempts = 0
+    static var maxSettleAttempts: Int { 8 }
     var announceTask: Task<Void, Never>?
     // iOS 17 probe inputs.
     var legacyContent: CGRect?
