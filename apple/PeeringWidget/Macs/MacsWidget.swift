@@ -25,6 +25,7 @@ struct MacsEntry: TimelineEntry {
         var wallpaper: CGImage?
         /// When the open session became ready; nil while none is open or it is reconnecting.
         var liveSince: Date?
+        var livePath: String?
         /// Agent chats on this Mac waiting on the person and busy, so the widget can say so beside the Mac.
         var waitingChats = 0
         var workingChats = 0
@@ -38,6 +39,7 @@ struct MacsEntry: TimelineEntry {
         let connected = Set(SharedStore.connectedMacIDs)
         let active = SharedStore.activeMacID
         let since = SharedStore.connectedSince
+        let paths = SharedStore.connectedPaths
         // Past the rows a large widget shows, a wallpaper is never drawn; past the first, only small.
         let chats = SharedStore.agentChats
         let rows = SharedStore.knownMacs.enumerated().map { index, mac in
@@ -46,6 +48,7 @@ struct MacsEntry: TimelineEntry {
                 status: MacWidgetStatus(mac: mac, connectedIDs: connected, activeID: active),
                 wallpaper: index < 6 ? WidgetWallpaper.image(hostID: mac.id, maxPixels: index == 0 ? WidgetWallpaper.maxPixels : 200) : nil,
                 liveSince: since[mac.id],
+                livePath: paths[mac.id],
                 waitingChats: chats.filter { $0.hostID == mac.id && $0.state == .needsYou }.count,
                 workingChats: chats.filter { $0.hostID == mac.id && $0.state == .working }.count
             )

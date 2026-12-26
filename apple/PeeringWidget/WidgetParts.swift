@@ -49,7 +49,6 @@ struct WidgetActionLabel: View {
     var systemImage: String?
     var compact = false
     var tint = WidgetStyle.state
-    var fillsWidth = false
 
     var body: some View {
         Group {
@@ -70,7 +69,7 @@ struct WidgetActionLabel: View {
                 .font(.system(size: 14, weight: .semibold))
                 .lineLimit(1)
                 .padding(.horizontal, 14)
-                .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 32)
+                .frame(minHeight: 32)
                 .background(tint, in: Capsule())
             }
         }

@@ -62,6 +62,7 @@ func chat(_ title: String, _ folder: String, _ state: AgentChatSnapshot.State, s
 MainActor.assumeIsolated {
     var liveRow = macRow("Studio", .inUse, 0)
     liveRow.liveSince = now.addingTimeInterval(-754)
+    liveRow.livePath = "LAN"
     let oneMac = MacsEntry(date: now, rows: [liveRow])
     let threeMacs = MacsEntry(date: now, rows: [
         macRow("MacBook Pro", .lastConnected(now.addingTimeInterval(-600)), 0),

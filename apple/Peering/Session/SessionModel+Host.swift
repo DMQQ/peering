@@ -88,6 +88,9 @@ extension SessionModel {
         SharedStore.connectedSince = Dictionary(openSessions.compactMap { session in
             session.hostID.flatMap { id in session.sessionStartedAt.map { (id, $0) } }
         }) { first, _ in first }
+        SharedStore.connectedPaths = Dictionary(openSessions.compactMap { session in
+            session.hostID.flatMap { id in session.sessionPath.map { (id, $0.current.badge) } }
+        }) { first, _ in first }
         if let session = activeSession, let actual = session.hostName {
             let name = shownName(hostID: session.hostID, fallback: actual)
             SharedStore.lastHostName = name

@@ -63,19 +63,14 @@ struct MacsWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if !row.status.isLive { MacStatusLine(status: row.status, showsGlyph: false, isStacked: true) }
+                if row.status.isLive, let since = row.liveSince { liveLine(row, since: since) }
                 MacAgentStat(row: row)
                 Spacer(minLength: 0)
-                if row.status.isLive, let since = row.liveSince {
-                    Text(since, style: .timer)
-                        .font(.system(size: 26, weight: .bold).monospacedDigit())
-                        .foregroundStyle(.white)
-                        .padding(.bottom, 4)
-                }
                 Link(destination: row.status.isLive ? MacsWidgetLink.make("disconnect", nil) : open.url) {
                     if row.status.isLive {
-                        WidgetActionLabel(title: String(localized: "Disconnect"), tint: WidgetStyle.danger, fillsWidth: true)
+                        WidgetActionLabel(title: String(localized: "Disconnect"), tint: WidgetStyle.danger)
                     } else {
-                        WidgetActionLabel(title: open.title, systemImage: open.symbol, fillsWidth: true)
+                        WidgetActionLabel(title: open.title, systemImage: open.symbol)
                     }
                 }
             }
@@ -84,6 +79,14 @@ struct MacsWidgetView: View {
                 .frame(maxHeight: .infinity, alignment: .bottomTrailing)
         }
         .widgetURL(open.url)
+    }
+
+    /// The path and the running clock in one line, as `LAN · 12:34`.
+    private func liveLine(_ row: MacsEntry.Row, since: Date) -> some View {
+        Text("\(row.livePath ?? String(localized: "Connected")) · \(Text(since, style: .timer))")
+            .font(WidgetStyle.detail.monospacedDigit())
+            .foregroundStyle(.white.opacity(0.6))
+            .lineLimit(1)
     }
 
     private func large(_ row: MacsEntry.Row) -> some View {

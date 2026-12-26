@@ -33,6 +33,12 @@ nonisolated enum SharedStore {
         set { defaults?.set(newValue, forKey: "connectedSince") }
     }
 
+    /// Where each open Mac's picture flows, as the session's chip names it.
+    static var connectedPaths: [String: String] {
+        get { defaults?.dictionary(forKey: "connectedPaths") as? [String: String] ?? [:] }
+        set { defaults?.set(newValue, forKey: "connectedPaths") }
+    }
+
     /// One Mac the phone knows about, as the widget needs it. A copy of the app's list, since no other store is shared between the processes.
     struct KnownMac: Codable, Identifiable, Hashable {
         let id: String
