@@ -84,6 +84,9 @@ extension SessionModel {
     func publishOpenMacs() {
         SharedStore.connectedMacIDs = openSessions.compactMap(\.hostID)
         SharedStore.activeMacID = activeSession?.hostID
+        SharedStore.connectedSince = Dictionary(openSessions.compactMap { session in
+            session.hostID.flatMap { id in session.sessionStartedAt.map { (id, $0) } }
+        }) { first, _ in first }
         if let session = activeSession, let actual = session.hostName {
             let name = shownName(hostID: session.hostID, fallback: actual)
             SharedStore.lastHostName = name

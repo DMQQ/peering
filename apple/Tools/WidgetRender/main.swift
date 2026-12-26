@@ -60,7 +60,9 @@ func chat(_ title: String, _ folder: String, _ state: AgentChatSnapshot.State, s
 }
 
 MainActor.assumeIsolated {
-    let oneMac = MacsEntry(date: now, rows: [macRow("Studio", .inUse, 0)])
+    var liveRow = macRow("Studio", .inUse, 0)
+    liveRow.liveSince = now.addingTimeInterval(-754)
+    let oneMac = MacsEntry(date: now, rows: [liveRow])
     let threeMacs = MacsEntry(date: now, rows: [
         macRow("MacBook Pro", .lastConnected(now.addingTimeInterval(-600)), 0),
         macRow("Studio", .connected, 1, small: true),
@@ -71,6 +73,7 @@ MainActor.assumeIsolated {
         ("macs-small", threeMacs, WidgetFamily.systemSmall, Size.small),
         ("macs-small-live", oneMac, .systemSmall, Size.small),
         ("macs-medium", threeMacs, .systemMedium, Size.medium),
+        ("macs-medium-live", oneMac, .systemMedium, Size.medium),
         ("macs-large", threeMacs, .systemLarge, Size.large),
         ("macs-large-one", oneMac, .systemLarge, Size.large),
         ("macs-small-empty", noMacs, .systemSmall, Size.small),

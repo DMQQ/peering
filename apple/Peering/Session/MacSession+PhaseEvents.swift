@@ -134,6 +134,8 @@ extension MacSession {
         // The episode is over, so its clock goes with it: kept, the next drop would be judged against an expired window.
         reconnectingSince = nil
         sessionStartedAt = Date()
+        // Again: the publish in ``announceReady()`` ran before there was a start time, and the widget drew no clock.
+        model.publishOpenMacs()
         // The figure the last connection ended on (seconds, when it was measured as the link died or the app was frozen) stood as this one's ping until the first answer, a second in.
         latencyMilliseconds = nil
         pathLatencyMilliseconds = nil

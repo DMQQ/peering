@@ -42,31 +42,36 @@ struct WidgetDot: View {
     }
 }
 
-/// A widget's primary action, blue as the app's primary buttons are. Round with only its symbol where words do not fit.
+/// A widget's primary action, blue as the app's primary buttons are unless it ends something. Round with only its symbol where words do not fit.
 struct WidgetActionLabel: View {
     let title: String
-    let systemImage: String
+    /// Nil for words alone; the round button is nothing but its symbol, so it always has one.
+    var systemImage: String?
     var compact = false
+    var tint = WidgetStyle.state
+    var fillsWidth = false
 
     var body: some View {
         Group {
             if compact {
-                Image(systemName: systemImage)
+                Image(systemName: systemImage ?? "arrow.right")
                     .font(.system(size: 13, weight: .bold))
                     .frame(width: 30, height: 30)
-                    .widgetGlass(WidgetStyle.state, in: Circle())
+                    .background(tint, in: Circle())
                     .accessibilityLabel(Text(verbatim: title))
             } else {
                 HStack(spacing: 5) {
                     Text(title)
-                    Image(systemName: systemImage)
-                        .font(.system(size: 11, weight: .bold))
+                    if let systemImage {
+                        Image(systemName: systemImage)
+                            .font(.system(size: 11, weight: .bold))
+                    }
                 }
                 .font(.system(size: 14, weight: .semibold))
                 .lineLimit(1)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 32)
-                .widgetGlass(WidgetStyle.state, in: Capsule())
+                .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 32)
+                .background(tint, in: Capsule())
             }
         }
         .foregroundStyle(.white)

@@ -54,24 +54,36 @@ struct MacsWidgetView: View {
     }
 
     private func medium(_ row: MacsEntry.Row) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
+        let open = MacWidgetAction(status: row.status, id: row.mac.id)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(row.mac.name)
-                    .font(WidgetStyle.display(20)).tracking(WidgetStyle.tracking(for: 20))
+                    .font(WidgetStyle.display(24)).tracking(WidgetStyle.tracking(for: 24))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                MacStatusLine(status: row.status, showsGlyph: false)
+                if !row.status.isLive { MacStatusLine(status: row.status, showsGlyph: false, isStacked: true) }
                 MacAgentStat(row: row)
-                Spacer(minLength: 4)
-                actionLink(row, compact: false)
+                Spacer(minLength: 0)
+                if row.status.isLive, let since = row.liveSince {
+                    Text(since, style: .timer)
+                        .font(.system(size: 26, weight: .bold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .padding(.bottom, 4)
+                }
+                Link(destination: row.status.isLive ? MacsWidgetLink.make("disconnect", nil) : open.url) {
+                    if row.status.isLive {
+                        WidgetActionLabel(title: String(localized: "Disconnect"), tint: WidgetStyle.danger, fillsWidth: true)
+                    } else {
+                        WidgetActionLabel(title: open.title, systemImage: open.symbol, fillsWidth: true)
+                    }
+                }
             }
-            .frame(width: 122, alignment: .leading)
-            .frame(maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             MacFigure(wallpaper: row.wallpaper, width: 150, isAsleep: row.status.isAsleep)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .frame(maxHeight: .infinity, alignment: .bottomTrailing)
         }
-        .widgetURL(MacWidgetAction(status: row.status, id: row.mac.id).url)
+        .widgetURL(open.url)
     }
 
     private func large(_ row: MacsEntry.Row) -> some View {

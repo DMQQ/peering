@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// One look for every Home Screen widget, copied from the app's palette in `Peering/Design/Theme.swift`, which this
-/// target cannot link: the near-black backdrop, white at opacities, state blue as the only hue, red kept for a failure,
+/// target cannot link: the near-black backdrop, white at opacities, state blue as the only hue, red kept for a failure and for Disconnect,
 /// and the app's serif display face for whatever a widget leads with.
 enum WidgetStyle {
     static let state = Color(red: 10 / 255, green: 132 / 255, blue: 1)
@@ -20,18 +20,6 @@ enum WidgetStyle {
     static let rowTitle: Font = .system(size: 14, weight: .semibold)
     static let detail: Font = .system(size: 12, weight: .medium)
     static let heading: Font = .system(size: 12, weight: .semibold)
-}
-
-extension View {
-    /// A button or chip as glass where the system has it, and as a flat fill before that.
-    @ViewBuilder
-    func widgetGlass<S: Shape>(_ fill: Color, in shape: S) -> some View {
-        if #available(iOS 26.0, *) {
-            glassEffect(.regular.tint(fill), in: shape)
-        } else {
-            background(fill, in: shape)
-        }
-    }
 }
 
 /// Reads the family once, so a layout takes it as a value and draws the same outside a widget (`Tools/WidgetRender`).

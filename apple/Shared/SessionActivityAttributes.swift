@@ -27,6 +27,12 @@ nonisolated enum SharedStore {
         set { defaults?.set(newValue, forKey: "activeMacID") }
     }
 
+    /// When each open Mac's session became ready, for the widget's running clock.
+    static var connectedSince: [String: Date] {
+        get { defaults?.dictionary(forKey: "connectedSince") as? [String: Date] ?? [:] }
+        set { defaults?.set(newValue, forKey: "connectedSince") }
+    }
+
     /// One Mac the phone knows about, as the widget needs it. A copy of the app's list, since no other store is shared between the processes.
     struct KnownMac: Codable, Identifiable, Hashable {
         let id: String

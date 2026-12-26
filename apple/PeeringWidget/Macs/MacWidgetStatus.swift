@@ -41,9 +41,14 @@ struct MacStatusGlyph: View {
 struct MacStatusLine: View {
     let status: MacWidgetStatus
     var showsGlyph = true
+    /// The time under the label, for a column too narrow for both.
+    var isStacked = false
 
     var body: some View {
-        HStack(spacing: 5) {
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 5))
+        layout {
             if showsGlyph { MacStatusGlyph(status: status) }
             Text(status.label)
             if let date = status.date {
