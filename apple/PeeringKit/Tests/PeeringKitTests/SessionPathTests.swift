@@ -27,6 +27,11 @@ struct SessionPathTests {
         #expect(SessionPath(dialled: .direct).chipTitle == "DIRECT")
     }
 
+    @Test("a session on the LAN says LAN however it was dialled", arguments: [ConnectionPath.lan, .relay, .direct])
+    func onTheLANHoweverDialled(dialled: ConnectionPath) {
+        #expect(SessionPath(dialled: dialled, moved: .lan).chipTitle == "LAN")
+    }
+
     @Test("a session that never moved is where it was dialled, and has not used a direct path")
     func unmoved() {
         #expect(SessionPath(dialled: .lan).current == .lan)
