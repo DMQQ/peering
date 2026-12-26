@@ -2,7 +2,7 @@ import Foundation
 import PeeringKit
 import RemoteCore
 
-/// Asks for an App Store rating on the teardown of a session, after several real sessions over several days. The rule is ``PeeringKit/ReviewPromptPolicy``; the system decides whether the prompt actually appears.
+/// Asks for an App Store rating on the teardown of a session, after a couple of real sessions. The rule is ``PeeringKit/ReviewPromptPolicy``; the system decides whether the prompt actually appears.
 extension SessionModel {
     private var reviewTally: ReviewPromptPolicy.Tally {
         get {
@@ -18,7 +18,7 @@ extension SessionModel {
 
     func askForReviewIfDue(after record: ClientSessionRecord) {
         var tally = reviewTally
-        tally.record(sessionDuration: record.duration, at: record.endedAt)
+        tally.record(sessionDuration: record.duration)
         reviewTally = tally
         guard isReviewDue(tally) else { return }
 
