@@ -209,6 +209,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: Binding(get: { model.isAddingMac }, set: { model.isAddingMac = $0 })) {
             AddMacSheet()
+                .formSheetBackground()
         }
         // A lock inside a sheet needs its own presenter (see ``SwiftUI/View/presentsPaywall(_:)``).
         .presentsPaywall(model)
