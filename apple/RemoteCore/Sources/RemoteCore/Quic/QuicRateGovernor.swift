@@ -46,10 +46,18 @@ public struct QuicRateGovernor: Sendable, Equatable {
     private var kneeKbps: Int?
     private var decisionsSinceCut = 0
     private var swollenHolds = 0
-    private let floorKbps: Int
+    /// Follows the session when it changes path.
+    public var floorKbps: Int
 
     public private(set) var targetKbps: Int
     public private(set) var decisionCount = 0
+
+    /// `peerHost` is where the connection arrived from and `movedTo` the path it has moved to since. A session that began on the LAN never moves, so asking only for the latter let it starve to ``floorKbps``.
+    public static func floor(peerHost: String?, movedTo: PathKind?) -> Int {
+        let arrivedOnSharedNetwork = peerHost.map { AddressScope(host: $0) == .privateNetwork && !AddressScope.isInTailnetRange($0) } ?? false
+        let shared = movedTo.map { $0 == .lan } ?? arrivedOnSharedNetwork
+        return shared ? sharedNetworkFloorKbps : floorKbps
+    }
 
     public init(startingKbps: Int, floorKbps: Int = QuicRateGovernor.floorKbps) {
         self.floorKbps = floorKbps

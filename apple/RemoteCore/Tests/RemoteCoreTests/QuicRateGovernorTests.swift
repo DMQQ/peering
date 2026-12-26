@@ -193,6 +193,18 @@ struct QuicRateGovernorTests {
         #expect(governor.targetKbps == QuicRateGovernor.sharedNetworkFloorKbps)
     }
 
+    @Test("a session that arrived on the LAN and never moved keeps the shared network's floor")
+    func theFloorFollowsTheNetworkTheSessionIsOn() {
+        let shared = QuicRateGovernor.sharedNetworkFloorKbps
+        let narrow = QuicRateGovernor.floorKbps
+        #expect(QuicRateGovernor.floor(peerHost: "::ffff:192.168.1.32", movedTo: nil) == shared)
+        // Tailscale may be running over a phone network, and a relayed phone's address is the relay's.
+        #expect(QuicRateGovernor.floor(peerHost: "100.89.206.86", movedTo: nil) == narrow)
+        #expect(QuicRateGovernor.floor(peerHost: "65.21.127.107", movedTo: nil) == narrow)
+        #expect(QuicRateGovernor.floor(peerHost: "65.21.127.107", movedTo: .lan) == shared)
+        #expect(QuicRateGovernor.floor(peerHost: "192.168.1.32", movedTo: .relay) == narrow)
+    }
+
     @Test("a round trip that stays swollen cannot pin the picture at the floor for good")
     func swollenRoundTripIsProbed() {
         var governor = warmedUp(400)

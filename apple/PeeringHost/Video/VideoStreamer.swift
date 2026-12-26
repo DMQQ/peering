@@ -57,6 +57,11 @@ final class VideoStreamer: @unchecked Sendable {
         return lock.withLock { datagrams }?.directKind
     }
 
+    var pictureFloorKbps: Int {
+        let peer = lock.withLock { self.peer }
+        return QuicRateGovernor.floor(peerHost: peer?.quic?.peerAddress?.hostText, movedTo: peer?.directPath?.movedTo)
+    }
+
     /// Held so it can be re-sent.
     var currentConfig: VideoStreamConfig?
     /// ScreenCaptureKit emits nothing for a still desktop, so an asked-for keyframe can wait forever;

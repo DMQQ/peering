@@ -53,6 +53,9 @@ public final class QuicDirectPath: @unchecked Sendable {
     public var isMovingToRelay: Bool { lock.withLock { policy.isMovingToRelay(now: .now) } }
     /// The kind of path in use, nil while on the relay.
     public var directKind: PathKind? { lock.withLock { policy.directKind } }
+    /// The last path moved to, nil while the session is still on the one it arrived on.
+    public var movedTo: PathKind? { lock.withLock { lastMovedTo } }
+    private var lastMovedTo: PathKind?
     public var lastKnownPeer: QuicAddress? { lock.withLock { policy.lastKnownPeer } }
     public func remember(peer: QuicAddress) { lock.withLock { policy.remember(peer: peer) } }
 
@@ -167,7 +170,9 @@ public final class QuicDirectPath: @unchecked Sendable {
                 lock.withLock { lastOutcome = outcome }
                 onChange(.report(outcome))
             case .verdictDue: onChange(.verdictDue)
-            case .onPath(let path): onChange(.onPath(path))
+            case .onPath(let path):
+                lock.withLock { lastMovedTo = path }
+                onChange(.onPath(path))
             case .renewRelay: onChange(.renewRelay)
             case .recheckCandidates: onChange(.recheckCandidates)
             }

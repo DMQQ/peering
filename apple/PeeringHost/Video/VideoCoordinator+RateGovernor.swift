@@ -35,12 +35,13 @@ extension VideoCoordinator {
             roundTrip: sample.roundTrip,
             minimumRoundTrip: sample.minimumRoundTrip
         )
+        let floor = streamer.pictureFloorKbps
         let changed = lock.withLock { () -> Int? in
             // Per link: a governor left from the previous session skipped the new one's warm-up, and the relay's first keyframe sent it to the floor.
             let linkID = ObjectIdentifier(link)
             let first = rateGovernor == nil || governedLink != linkID
-            let floor = streamer.directPathKind == .lan ? QuicRateGovernor.sharedNetworkFloorKbps : QuicRateGovernor.floorKbps
             var governor = (first ? nil : rateGovernor) ?? QuicRateGovernor(startingKbps: Self.startingKbps, floorKbps: floor)
+            governor.floorKbps = floor
             defer { rateGovernor = governor; governedLink = linkID }
             let decided = governor.decide(reading)
             guard decided != nil || first else { return nil }
