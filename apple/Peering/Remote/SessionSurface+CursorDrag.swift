@@ -12,6 +12,7 @@ extension SessionSurface {
             x: min(max(remoteCursor.x + Double(travel.width) * speed, 0), 1),
             y: min(max(remoteCursor.y + Double(travel.height) * speed, 0), 1)
         ))
+        followPointer()
         // An absolute position, not a joystick delta: the host posts a delta as a plain move, which would not drag what is held.
         model.send(.mouseMove(to: remoteCursor))
     }

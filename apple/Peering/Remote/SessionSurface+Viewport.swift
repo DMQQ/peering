@@ -74,6 +74,19 @@ extension SessionSurface {
         logPictureState("pinch ended")
     }
 
+    /// Keeps a pointer steered from the phone on screen. Not for a tap, which puts the pointer under the finger, nor for the Mac's own mouse, which would pull the view from under whoever is reading it.
+    func followPointer() {
+        guard transition == nil, !picture.isPinching, !model.isShowingMosaic else { return }
+        let travel = PointerFollow(
+            canvas: canvasSize,
+            pixelSize: model.capturePixelSize,
+            baseScale: pictureBaseScale,
+            visible: CGRect(x: 0, y: typingVisibleTop, width: canvasSize.width, height: canvasSize.height - coveredHeight - typingVisibleTop)
+        ).travel(showing: remoteCursor, at: picture.drawn)
+        guard travel != .zero else { return }
+        movePicture { $0.pan(by: travel) }
+    }
+
     /// The pad sits over the picture rather than on it, so a pinch there zooms about the Mac's pointer.
     var pointerZoomAnchor: CGPoint {
         CanvasGeometry.zoomAnchor(pointer: remoteCursor, bounds: canvasSize, pixelSize: model.capturePixelSize, zoom: effectiveZoom, pan: pan)

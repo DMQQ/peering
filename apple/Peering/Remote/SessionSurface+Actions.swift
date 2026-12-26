@@ -50,6 +50,7 @@ extension SessionSurface {
         let nx = min(max(Double(CGFloat(remoteCursor.x) + travel.width / points.width), 0), 1)
         let ny = min(max(Double(CGFloat(remoteCursor.y) + travel.height / points.height), 0), 1)
         place(NormalizedPoint(x: nx, y: ny))
+        followPointer()
     }
 
     func sendJoystickClick() {

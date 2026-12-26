@@ -83,7 +83,7 @@ extension SessionSurface {
     }
 
     /// Where the picture stops being covered at the top: under the status pill and the session tabs, which float over it. Measured from the safe area alone, a caret in a browser's address bar was placed under the pill.
-    private var typingVisibleTop: CGFloat {
+    var typingVisibleTop: CGFloat {
         let chromeBottoms = [chromeFrames[.statusBar], chromeFrames[.sessionTabs]].compactMap { $0?.maxY }
         return max(SceneInsets.shared.top, chromeBottoms.max() ?? 0)
     }
