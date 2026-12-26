@@ -17,7 +17,9 @@ extension SessionSurface {
     /// Amber is the palette's caution: a reconnection is not a failure.
     var connectionDotTint: Color {
         if isReconnectingToMac || slowConnectionLabel != nil { return ColorPalette.caution }
-        return model.isVideoStreaming ? .green : .red
+        if model.isVideoStreaming { return .green }
+        // Red is for a picture that stopped; before the first one the session is still opening.
+        return model.activeSession?.hasHadPicture == true ? .red : ColorPalette.caution
     }
 
     var connectionDotLabel: String {
