@@ -83,7 +83,8 @@ extension SessionModel {
     /// The name is written too, which makes "the Mac you used last" mean the one you were looking at.
     func publishOpenMacs() {
         SharedStore.connectedMacIDs = openSessions.compactMap(\.hostID)
-        SharedStore.activeMacID = activeSession?.hostID
+        // A disconnected Mac stays the active session, and the widget reads this as In use.
+        SharedStore.activeMacID = activeSession.flatMap { $0.isLive ? $0.hostID : nil }
         SharedStore.connectedSince = Dictionary(openSessions.compactMap { session in
             session.hostID.flatMap { id in session.sessionStartedAt.map { (id, $0) } }
         }) { first, _ in first }
