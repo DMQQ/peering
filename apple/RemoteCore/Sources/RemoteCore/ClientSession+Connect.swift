@@ -104,6 +104,7 @@ extension ClientSession {
         lock.withLock {
             pairingHostID = target.isFirstPairing ? target.hostID : nil
             connectStage = target.startingStage
+            dialledPath = target.pathKind
         }
 
         let connection = ClientConnection(label: "pl.dmq.peering.client.control")

@@ -36,6 +36,28 @@ extension ClientPairingTests.Reconnect {
         }
     }
 
+    @Test func aSessionDialledOverTailscaleStartsItsMoveFromTailscale() async throws {
+        try await withPairedMac { mac, session, log, _ in
+            let relay = try FakeRelay(forwardingTo: mac.port)
+            _ = giveRelay(to: session) { relay.session }
+            let target = ClientSession.Target.tailnet(hostID: "paired-mac", name: "Scripted Mac", host: "127.0.0.1", port: mac.port)
+            let attempt = Task { await session.connect(to: target, timeout: 10) }
+            let control = try #require(await mac.nextConnection(), "the client never connected")
+            try await greet(control, serverID: "paired-mac", alreadyPaired: true)
+            await attempt.value
+            try #require(await log.wait { $0.phases.contains(.ready) }, "the session did not reach ready: \(log.phases)")
+            let macSide = AnsweringMac(control, answersPings: true)
+
+            session.carryOverToRelay(trigger: .networkRestart)
+
+            #expect(session.lock.withLock { session.reportedPath } == .tailnet, "the move was taken to start on the LAN")
+            let followed = await log.wait(within: 10) { !$0.handovers.isEmpty }
+            #expect(followed, "the move onto the relay never settled")
+            #expect(log.handovers.first?.outcome == .followed)
+            #expect(!macSide.frames(.ping).isEmpty)
+        }
+    }
+
     @Test func aNetworkChangeWithTheMacSilentUsesTheRouteAskedForInAdvance() async throws {
         try await withPairedMac { mac, session, log, _ in
             let relay = try FakeRelay(forwardingTo: mac.port)

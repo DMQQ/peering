@@ -45,9 +45,9 @@ public enum CarryOverPolicy {
         return now - max(movedAt, restartedAt ?? movedAt) >= window
     }
 
-    /// A session dialled on the LAN has no mover and still reads `.relay`, the default; left so, its move looked like no change and the unanswered-move check never armed.
-    static func pathWhenMoveStarts(reported: PathKind, hasMover: Bool) -> PathKind {
-        hasMover ? reported : .lan
+    /// With no mover nothing has been reported and `.relay`, the default, stands: left so, a move looked like no change and the unanswered-move check never armed.
+    static func pathWhenMoveStarts(reported: PathKind, dialled: PathKind, hasMover: Bool) -> PathKind {
+        hasMover ? reported : dialled
     }
 
     /// The screen says so as the move starts: the silence check restarts with the move, so it would report a stall only well after the network went. A route renewal inside a move is not a new move.

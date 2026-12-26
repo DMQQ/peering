@@ -166,6 +166,16 @@ extension ClientSession {
             }
         }
 
+        /// The path a session dialled this way is on before anything moves it.
+        var pathKind: PathKind {
+            switch self {
+            case .discovered: return .lan
+            case .relay, .relayPairing: return .relay
+            case .tailnet: return .tailnet
+            case .address(let host, _): return AddressScope.isInTailnetRange(host) ? .tailnet : .punched
+            }
+        }
+
         /// A relayed dial asks the relay for a tunnel before it opens a socket; the others open the socket directly.
         var startingStage: ConnectStage {
             switch self {

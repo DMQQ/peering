@@ -64,15 +64,15 @@ struct CarryOverPolicyTests {
         #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, now: 113.3))
     }
 
-    @Test("a session dialled on the LAN counts as on the LAN when its move starts, so reaching the relay is a change")
-    func aLANDialledSessionMovesFromTheLAN() {
-        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, hasMover: false) == .lan)
+    @Test("with no mover, a move starts from the path the session was dialled on", arguments: [PathKind.lan, .tailnet, .punched, .relay])
+    func aSessionWithoutAMoverMovesFromItsDialledPath(dialled: PathKind) {
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, dialled: dialled, hasMover: false) == dialled)
     }
 
     @Test("a route renewal inside a move keeps the path the mover reported")
     func aRenewalKeepsThePath() {
-        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, hasMover: true) == .relay)
-        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .ipv6, hasMover: true) == .ipv6)
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .relay, dialled: .lan, hasMover: true) == .relay)
+        #expect(CarryOverPolicy.pathWhenMoveStarts(reported: .ipv6, dialled: .lan, hasMover: true) == .ipv6)
     }
 
     @Test("a prepared route is used within twenty seconds and dropped after")

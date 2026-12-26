@@ -48,10 +48,10 @@ extension ClientSession {
         let (access, prepared, raisesStall) = lock.withLock { () -> (RelayAccess?, RelaySession?, Bool) in
             guard !carryingOver, let access = _relayAccess else { return (nil, nil, false) }
             carryingOver = true
-            reportedPath = CarryOverPolicy.pathWhenMoveStarts(reported: reportedPath, hasMover: quicDirectPath != nil)
+            reportedPath = CarryOverPolicy.pathWhenMoveStarts(reported: reportedPath, dialled: dialledPath, hasMover: quicDirectPath != nil)
             moveStartedAt = now
             let prepared = preparedRelay.flatMap { CarryOverPolicy.isFresh(preparedAt: $0.at, now: now) ? $0.session : nil }
-            if let trigger, pendingHandover == nil, reportedPath == .lan {
+            if let trigger, pendingHandover == nil, reportedPath != .relay {
                 pendingHandover = HandoverReport.Pending(trigger: trigger, startedAt: now, usedPreparedRoute: prepared != nil)
             }
             // The move is a new path to judge: the silence that caused it must not end the session before the move has had its turn.

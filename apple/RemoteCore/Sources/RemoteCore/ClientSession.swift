@@ -138,6 +138,8 @@ public final class ClientSession: @unchecked Sendable {
     var directPathRestarts = 0
     /// The last path reported to the owner. Seeded with `.relay` since every session starts there.
     var reportedPath: PathKind = .relay
+    /// What ``reportedPath`` stands for until a mover reports one: only a relay dial starts on the relay.
+    var dialledPath: PathKind = .relay
 
     var reportedDirectPath: DirectPath = .notTried
     /// The key, replay window and reassembler, set when the Mac answers ``MessageKind/videoKeyRequest``. Datagrams before that cannot be opened.
