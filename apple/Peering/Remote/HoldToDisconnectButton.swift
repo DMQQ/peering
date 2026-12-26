@@ -3,6 +3,8 @@ import UIKit
 
 /// The expanded pill's Quit: held, not tapped, because a stray thumb lands on the pill. A button that fills, not a track with a thumb, which read as something to drag.
 struct HoldToDisconnectButton: View {
+    /// Told while a finger is down, so a panel that closes itself does not close under it.
+    var onHoldingChanged: (Bool) -> Void = { _ in }
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: CGFloat = 0
@@ -39,6 +41,7 @@ struct HoldToDisconnectButton: View {
         } onPressingChanged: { pressing in
             guard !isDone else { return }
             isHolding = pressing
+            onHoldingChanged(pressing)
             if pressing { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             withAnimation(pressing ? .linear(duration: Self.holdDuration) : .easeOut(duration: 0.25)) {
                 progress = pressing ? 1 : 0

@@ -13,7 +13,7 @@ extension SessionSurface {
             statusCardGrid
             Controls.divider
             // A hold, not a tap or a slide: a stray thumb lands on the card.
-            HoldToDisconnectButton { model.disconnect() }
+            HoldToDisconnectButton(onHoldingChanged: holdStatusBarOpen) { model.disconnect() }
         }
     }
 

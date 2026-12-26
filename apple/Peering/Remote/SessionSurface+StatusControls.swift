@@ -178,6 +178,16 @@ extension SessionSurface {
         }
     }
 
+    /// The timer waits while the disconnect button is held, and starts over on release. A card opened without one stays without.
+    func holdStatusBarOpen(_ isHeld: Bool) {
+        guard statusBarCollapseTask != nil else { return }
+        if isHeld {
+            statusBarCollapseTask?.cancel()
+        } else {
+            expandStatusBar()
+        }
+    }
+
     func collapseStatusBar() {
         statusBarCollapseTask?.cancel()
         statusBarCollapseTask = nil
