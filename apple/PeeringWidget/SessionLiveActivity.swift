@@ -10,16 +10,19 @@ struct SessionLiveActivity: Widget {
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
-            ActivityCard(
-                symbol: "macbook",
-                tone: tone(for: context.state.phase),
+            let phase = context.state.phase
+            let wallpaper = ActivityBackdrop.wallpaper(hostID: context.state.shownHostID)
+            SessionActivityCard(
                 name: context.state.shownHostName,
                 status: statusText(for: context.state),
+                tone: tone(for: phase),
                 startedAt: context.state.startedAt,
-                action: action(for: context.state.phase),
-                work: context.state.work ?? [],
-                hostID: context.state.shownHostID
+                action: action(for: phase),
+                work: phase == .active ? context.state.work ?? [] : [],
+                wallpaper: wallpaper
             )
+            .padding(14)
+            .background(SessionActivityCard.Background(wallpaper: wallpaper))
             .activityBackgroundTint(ActivityPaint.paper)
             .activitySystemActionForegroundColor(ActivityPaint.ink)
             // The whole card is the way back into the session.
@@ -106,7 +109,7 @@ private func tone(for phase: SessionActivityAttributes.Phase) -> ActivityTone {
 /// The way back in when the session was lost, otherwise the way out; a dropped card has no End.
 private func action(for phase: SessionActivityAttributes.Phase) -> ActivityCardAction {
     phase == .dropped || phase == .paused
-        ? ActivityCardAction(title: String(localized: "Restore"), url: SessionLiveActivity.restoreURL, isProminent: true)
+        ? ActivityCardAction(title: String(localized: "Restore"), url: SessionLiveActivity.restoreURL, systemImage: "arrow.clockwise", isProminent: true)
         : ActivityCardAction(title: String(localized: "End"), url: SessionLiveActivity.endURL, isEnding: true)
 }
 

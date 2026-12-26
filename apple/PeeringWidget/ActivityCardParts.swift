@@ -5,6 +5,8 @@ import SwiftUI
 struct ActivityCardAction {
     let title: String
     let url: URL
+    /// Drawn beside the title on the Mac session's button.
+    var systemImage: String?
     /// The thing the card exists to get done, drawn in the state's colour instead of the quiet fill.
     var isProminent = false
     var isEnding = false
@@ -40,6 +42,46 @@ struct ActivityActionLink: View {
     }
 }
 
+/// The Mac session's one control, small, with how long the session has run inside it.
+struct ActivityTimerButton: View {
+    let action: ActivityCardAction
+    let tone: ActivityTone
+    var startedAt: Date?
+
+    var body: some View {
+        Link(destination: action.url) {
+            HStack(spacing: 6) {
+                if let systemImage = action.systemImage {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 11, weight: .bold))
+                        .accessibilityHidden(true)
+                }
+                Text(action.title)
+                if let startedAt { clock(since: startedAt) }
+            }
+            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+            .lineLimit(1)
+            .foregroundStyle(ActivityPaint.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(action.isEnding ? ActivityPaint.endInk : tone.fill, in: Capsule())
+            .fixedSize()
+        }
+    }
+
+    /// A `.timer` fills whatever width it is offered, so it is laid over the widest figure of its length: the capsule then ends where the digits do.
+    private func clock(since start: Date) -> some View {
+        Text(verbatim: Date().timeIntervalSince(start) < 3600 ? "00:00" : "0:00:00")
+            .hidden()
+            .overlay {
+                Text(start, style: .timer)
+                    .multilineTextAlignment(.center)
+                    // The hour turns over without a redraw, and the longer figure must still fit.
+                    .minimumScaleFactor(0.7)
+            }
+    }
+}
+
 /// The command or edit an agent is waiting to run, in the monospaced face of the chat.
 struct ActivityAsk: View {
     let text: String
@@ -59,6 +101,8 @@ struct ActivityAsk: View {
 struct ActivityWorkList: View {
     let work: [SessionActivityAttributes.ContentState.Work]
     let limit: Int
+    /// Off where the column is too narrow for it: it drew as a lone ellipsis.
+    var showsDetail = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -75,7 +119,7 @@ struct ActivityWorkList: View {
                     if item.state != .live {
                         Text(item.state == .waiting ? "Waiting" : "Failed")
                             .font(.caption2.weight(.bold))
-                    } else if let detail = item.detail {
+                    } else if showsDetail, let detail = item.detail {
                         Text(detail)
                             .font(.caption2)
                             .opacity(0.65)

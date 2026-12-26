@@ -7,10 +7,12 @@ struct ActivityBackdrop: View {
     /// A Live Activity with an image larger than itself is not drawn at all, so this stays under the 160 points the card can be.
     private static let maxPixels = 240
 
-    private var wallpaper: CGImage? {
+    private var wallpaper: CGImage? { Self.wallpaper(hostID: hostID) }
+
+    static func wallpaper(hostID: String?) -> CGImage? {
         ([hostID].compactMap(\.self) + SharedStore.knownMacs.map(\.id))
             .lazy
-            .compactMap { WidgetWallpaper.image(hostID: $0, maxPixels: Self.maxPixels) }
+            .compactMap { WidgetWallpaper.image(hostID: $0, maxPixels: maxPixels) }
             .first
     }
 

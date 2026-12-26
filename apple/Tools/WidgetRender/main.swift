@@ -81,6 +81,21 @@ MainActor.assumeIsolated {
         render(name, size, background: MacsWidgetView.Background(entry: entry, family: family), content: MacsWidgetView(entry: entry, family: family))
     }
 
+    let lockScreen = CGSize(width: 364, height: 160)
+    let running = [
+        SessionActivityState.Work(name: "Site redesign", symbol: "sparkles", state: .live, detail: "Editing Hero.swift"),
+        SessionActivityState.Work(name: "Relay deploy", symbol: "terminal", state: .live, detail: nil),
+    ]
+    let end = ActivityCardAction(title: "End", url: URL(string: "peering://disconnect")!, isEnding: true)
+    let restore = ActivityCardAction(title: "Restore", url: URL(string: "peering://connect")!, systemImage: "arrow.clockwise", isProminent: true)
+    for (name, card) in [
+        ("activity-session", SessionActivityCard(name: "Studio", status: "Connected via LAN", tone: .live, startedAt: now.addingTimeInterval(-754), action: end, wallpaper: wallpaper(0, maxPixels: 240))),
+        ("activity-session-work", SessionActivityCard(name: "Damian's MacBook Pro", status: "Connected via Relay", tone: .live, startedAt: now.addingTimeInterval(-7540), action: end, work: running, wallpaper: wallpaper(1, maxPixels: 240))),
+        ("activity-session-dropped", SessionActivityCard(name: "Mac mini", status: "Connection dropped", tone: .lost, action: restore, wallpaper: wallpaper(2, maxPixels: 240))),
+    ] {
+        render(name, lockScreen, background: SessionActivityCard.Background(wallpaper: card.wallpaper), content: card)
+    }
+
     let macs = [SharedStore.KnownMac(id: "studio", name: "Studio")]
     for (name, connected) in [("status-connected", Set(["studio"])), ("status-idle", Set<String>())] {
         let entry = MacStatusEntry(date: now, macs: macs, connected: connected, wallpaper: wallpaper(1, maxPixels: 400))
