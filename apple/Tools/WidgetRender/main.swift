@@ -91,6 +91,9 @@ MainActor.assumeIsolated {
     ]
     let agents = AgentsEntry(date: now, chats: chats, updatedAt: now, wallpaper: wallpaper(0, maxPixels: 400))
     let one = AgentsEntry(date: now, chats: [chat("Horizontal view video frame sizing", "peering/apple", .finished, symbol: "sparkles")], updatedAt: now, wallpaper: wallpaper(0, maxPixels: 400))
+    let two = AgentsEntry(date: now, chats: Array(chats.prefix(2).reversed()), updatedAt: now, wallpaper: wallpaper(0, maxPixels: 400))
+    render("agents-medium-two", Size.medium, background: WidgetBackdrop(), content: AgentsEntryView(entry: two, family: .systemMedium))
+    render("agents-large-one", Size.large, background: WidgetBackdrop(), content: AgentsEntryView(entry: one, family: .systemLarge))
     let working = AgentsEntry(date: now, chats: [chats[1]], updatedAt: now)
     render("agents-small", Size.small, background: WidgetBackdrop(), content: AgentsEntryView(entry: agents, family: .systemSmall))
     render("agents-small-plan", Size.small, background: WidgetBackdrop(), content: AgentsEntryView(entry: working, family: .systemSmall))

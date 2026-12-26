@@ -76,9 +76,9 @@ struct AgentStateTile: View {
 
     private var stateFill: Color {
         switch chat.state {
-        case .needsYou: WidgetStyle.state
+        case .needsYou, .finished: WidgetStyle.state
         case .failed: WidgetStyle.danger
-        case .working, .finished: Color(white: 0.24)
+        case .working: Color(white: 0.24)
         }
     }
 
@@ -91,7 +91,6 @@ struct AgentStateTile: View {
                     .foregroundStyle(.white)
                     .frame(width: size * 0.42, height: size * 0.42)
                     .background(stateFill, in: Circle())
-                    .overlay(Circle().strokeBorder(WidgetStyle.backdrop, lineWidth: 1.5))
                     .offset(x: size * 0.12, y: size * 0.12)
             }
             .widgetAccentable(chat.state == .needsYou)
