@@ -42,14 +42,15 @@ extension HostMenuBarContent {
         return Button(isOn ? "Stop" : "Start") {
             isOn ? model.stop() : model.start()
         }
-        .buttonStyle(HostButtonStyle(isPrimary: !isOn, isLarge: true))
+        .buttonStyle(HostButtonStyle(isPrimary: !isOn))
         .help(isOn ? "Stop hosting" : "Start hosting")
         .accessibilityLabel(isOn ? "Stop hosting" : "Start hosting")
     }
 
     private var statusColor: Color {
-        if !model.permissions.allRequiredGranted { return Color.orange }
-        if !model.connectedClients.isEmpty { return Color.green }
+        if !model.permissions.allRequiredGranted { return HostPalette.caution }
+        // One blue for on, connected or waiting: the text says which.
+        if !model.connectedClients.isEmpty { return Color.accentColor }
         switch model.status {
         case .listening: return Color.accentColor
         case .starting, .idle: return Color.secondary.opacity(0.75)
