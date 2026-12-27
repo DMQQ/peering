@@ -38,6 +38,10 @@ struct PictureViewportMachineTests {
         return (scene.canvas.height + height) / 2 + viewport.pan.height
     }
 
+    static func topEdge(_ viewport: PictureViewport, scene: Machine.Scene) -> CGFloat {
+        bottomEdge(viewport, scene: scene) - scene.drawnHeight(zoom: viewport.zoom)
+    }
+
     @Test("a fitted picture under a sheet rests on it with the gap, and in the middle with none")
     func fittedRestsOnSheet() {
         var machine = Self.machine()
@@ -109,6 +113,8 @@ struct PictureViewportMachineTests {
         machine.pan(by: CGSize(width: -20, height: -35))
         #expect(machine.drawn.pan.width == before.width - 20)
         #expect(machine.drawn.pan.height == before.height - 35)
+        Self.settle(&machine)
+        #expect(machine.drawn.pan == CGSize(width: before.width - 20, height: before.height - 35))
     }
 
     @Test("the picture's bottom edge can be brought up to a sheet and no further than the sheet's top")

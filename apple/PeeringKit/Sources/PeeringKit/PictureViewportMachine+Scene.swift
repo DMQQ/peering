@@ -8,6 +8,8 @@ extension PictureViewportMachine {
         /// The fit (or fill) scale; the picture's drawn zoom is this times the user's.
         public var baseScale: CGFloat
         public var topInset: CGFloat
+        /// Where the chrome along the top (the status pill, the session tabs, the notch) stops covering the picture.
+        public var roomTop: CGFloat
         /// Where a sheet or the keyboard bar starts at the bottom of the screen, nil when nothing covers it.
         public var coverTop: CGFloat?
         /// A sheet rests the picture this far above itself; nil, as for the keyboard bar, centres it in the room left.
@@ -17,11 +19,12 @@ extension PictureViewportMachine {
 
         public static let empty = Scene(canvas: .zero, pixelSize: nil, baseScale: 1, topInset: 0, coverTop: nil, restingGap: nil, margin: .zero)
 
-        public init(canvas: CGSize, pixelSize: CGSize?, baseScale: CGFloat, topInset: CGFloat, coverTop: CGFloat?, restingGap: CGFloat?, margin: CGSize) {
+        public init(canvas: CGSize, pixelSize: CGSize?, baseScale: CGFloat, topInset: CGFloat, roomTop: CGFloat? = nil, coverTop: CGFloat?, restingGap: CGFloat?, margin: CGSize) {
             self.canvas = canvas
             self.pixelSize = pixelSize
             self.baseScale = baseScale
             self.topInset = topInset
+            self.roomTop = roomTop ?? topInset
             self.coverTop = coverTop
             self.restingGap = restingGap
             self.margin = margin
@@ -31,6 +34,10 @@ extension PictureViewportMachine {
         static let fittedLimit: CGFloat = 1.01
 
         var hasCanvas: Bool { canvas.width > 0 && canvas.height > 0 }
+
+        func drawnHeight(zoom: CGFloat) -> CGFloat {
+            CanvasGeometry.videoRect(bounds: canvas, pixelSize: pixelSize).height * baseScale * zoom
+        }
 
         func panLimit(zoom: CGFloat) -> CGSize {
             guard hasCanvas else { return .zero }
@@ -77,7 +84,7 @@ extension PictureViewportMachine {
             lift(for: PictureViewport(zoom: zoom, pan: .zero))
         }
 
-        /// Whether the range a pan is allowed in is the same: a turn of the phone, a picture of another shape or a rail that moved changes it, a cover does not.
+        /// Whether the picture can stay where it is: a turn of the phone, a picture of another shape or a rail that moved may put it out of range. A cover or the chrome along the top moves the range too, and that is left to the lift and to the next drag.
         func sharesPanRange(with other: Scene) -> Bool {
             canvas == other.canvas && pixelSize == other.pixelSize && baseScale == other.baseScale && margin == other.margin
         }

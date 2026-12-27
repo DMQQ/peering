@@ -71,9 +71,11 @@ public struct PictureViewportMachine: Equatable, Sendable {
     }
 
     /// How far the cover asks the picture to rise from where the fingers left it.
-    var liftTarget: CGFloat {
-        guard caret == nil else { return 0 }
-        return scene.lift(for: user)
+    var liftTarget: CGFloat { liftAsked(of: user) }
+
+    /// None while the caret is followed: that places the picture itself.
+    func liftAsked(of viewport: PictureViewport) -> CGFloat {
+        caret == nil ? scene.lift(for: viewport) : 0
     }
 
     /// Advances by `seconds`. Returns whether anything is still moving, so the caller can stop its clock.

@@ -25,13 +25,31 @@ extension SessionSurface {
         guard !deviceIsLandscape else { return nil }
         let handedOver = openPanel == nil && (trackpadIsDue || (model.showKeyboard && !showsKeyboardBar))
         guard openPanel != nil || handedOver else { return nil }
-        return chromeFrames[.panel]?.minY
+        return restingPanelTop
+    }
+
+    /// The line the portrait tray draws between an open sheet and the dock it stands on.
+    private static let trayRuleHeight: CGFloat = 1
+
+    /// Where the sheet's top comes to rest, worked out from the dock it stands on.
+    /// Trap: a sheet replacing another reports its own height at once and its top still on the way from the old one's. Followed from the Apps tray's top, the picture was thrown up and came back down.
+    private var restingPanelTop: CGFloat? {
+        guard let panel = chromeFrames[.panel] else { return nil }
+        // The foldable's outer display floats the sheet beside the controls, with no dock under it.
+        guard !DeviceScene.isBookShaped, let dock = chromeFrames[.dock] else { return panel.minY }
+        return dock.minY - Self.trayRuleHeight - panel.height
     }
 
     /// Where the keyboard bar's top will come to rest. The keyboard's end frame is known as it starts to rise, so the picture moves with it rather than after it; the bar's own top passes through every point on the way.
     var restingKeyboardBarTop: CGFloat {
         guard keyboardOverlap > 0, keyboardBarHeight > 0 else { return keyboardBarTop }
         return canvasSize.height - keyboardOverlap - keyboardBarHeight
+    }
+
+    /// Where the picture stops being covered along the top. Sideways the pill stands in a rail beside the picture, and an open pill is a short visit that reaches far down it.
+    private var pictureRoomTop: CGFloat {
+        if deviceIsLandscape { return SceneInsets.shared.top }
+        return statusBarExpanded ? picture.scene.roomTop : typingVisibleTop
     }
 
     var pictureScene: PictureViewportMachine.Scene {
@@ -44,6 +62,7 @@ extension SessionSurface {
             pixelSize: model.capturePixelSize,
             baseScale: pictureBaseScale,
             topInset: SceneInsets.shared.top,
+            roomTop: pictureRoomTop,
             coverTop: holds ? picture.scene.coverTop : coverTop,
             restingGap: holds ? picture.scene.restingGap : (coveringPanelTop == nil ? nil : Self.pictureRestGap),
             // Held with the rest: the wheel beside the tray widens it, and losing that on close moved a panned picture.

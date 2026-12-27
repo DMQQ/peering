@@ -40,33 +40,41 @@ extension PictureViewportMachine {
 
     public mutating func endPinch() {
         isPinching = false
-        adoptLift()
+        rest(drawnAt: drawn.pan.height)
         settleIntoRange()
     }
 
-    /// Takes on what the cover now asks for without moving the picture: the difference goes into what the fingers chose.
-    private mutating func adoptLift() {
-        guard caret == nil else { return }
-        let drawnHeight = drawn.pan.height
-        var viewport = user
-        var next = lift
-        // A zoomed picture's lift depends on its pan, which depends on the lift: a few rounds settle it.
-        for _ in 0 ..< 4 {
-            viewport.pan.height = drawnHeight + next
-            next = scene.lift(for: viewport)
-        }
+    /// Draws the picture `down` from the middle under the lift the cover asks for there: the difference goes into what the fingers chose.
+    /// Left for the lift to chase, a picture let go with its bottom edge under a sheet sprang back until that edge was on it.
+    private mutating func rest(drawnAt down: CGFloat) {
+        let next = liftAsked(drawing: down, zoom: user.zoom, near: lift)
         liftSpring.jump(to: Double(next))
-        downSpring.jump(to: Double(drawnHeight + next))
+        downSpring.jump(to: Double(down + next))
     }
 
-    /// A drag. Clamped as it goes unless a pinch is on: near 1x the range shrinks to nothing, and clamping mid-pinch snapped the picture to the middle under the fingers.
+    /// As `liftAsked(of:)`, for a picture known by where it is drawn.
+    private func liftAsked(drawing down: CGFloat, zoom: CGFloat, near current: CGFloat) -> CGFloat {
+        caret == nil ? scene.lift(drawing: down, zoom: zoom, near: current) : 0
+    }
+
+    /// A drag, or a move asked for in its place. Clamped as it goes unless a pinch is on: near 1x the range shrinks to nothing, and clamping mid-pinch snapped the picture to the middle under the fingers.
     public mutating func pan(by translation: CGSize) {
         takeOver()
         if scene.coverTop != nil { chosenUnderCover = true }
-        let moved = CGSize(width: user.pan.width + translation.width, height: user.pan.height + translation.height)
-        let end = isPinching ? scene.centredIfNarrow(moved, zoom: user.zoom) : scene.clamped(moved, zoom: user.zoom)
+        let zoom = user.zoom
+        // A zoomed picture at rest moves as drawn. In a pinch the lift is held, and a fitted picture's does not depend on its pan.
+        let movesAsDrawn = !isPinching && scene.isZoomed(zoom)
+        let from = movesAsDrawn ? drawn.pan : user.pan
+        let moved = CGSize(width: from.width + translation.width, height: from.height + translation.height)
+        guard movesAsDrawn else {
+            let end = isPinching ? scene.centredIfNarrow(moved, zoom: zoom) : scene.clamped(moved, zoom: zoom)
+            acrossSpring.jump(to: Double(end.width))
+            downSpring.jump(to: Double(end.height))
+            return
+        }
+        let end = scene.confined(moved, zoom: zoom, from: from.height)
         acrossSpring.jump(to: Double(end.width))
-        downSpring.jump(to: Double(end.height))
+        rest(drawnAt: end.height)
     }
 
     /// Back to the fit, above the cover if there is one.
@@ -113,10 +121,27 @@ extension PictureViewportMachine {
     mutating func settleIntoRange() {
         guard !isPinching else { return }
         let current = goal ?? user
+        let pan = scene.isZoomed(current.zoom) ? zoomedPanInRange(current) : fittedPanInRange(current)
+        guard pan != current.pan else { return }
+        goal = PictureViewport(zoom: current.zoom, pan: pan)
+    }
+
+    private func fittedPanInRange(_ current: PictureViewport) -> CGSize {
         var pan = scene.clamped(current.pan, zoom: current.zoom)
         // Fitted again under a cover, the picture is placed by the cover alone: what is left of the pinch's vertical drift would leave it off its rest.
         if scene.isFittedUnderCover(zoom: current.zoom) { pan.height = 0 }
-        guard pan != current.pan else { return }
-        goal = PictureViewport(zoom: current.zoom, pan: pan)
+        return pan
+    }
+
+    /// The range is on what is drawn, so the pan goes there and back through the lift.
+    private func zoomedPanInRange(_ current: PictureViewport) -> CGSize {
+        let lifted = liftAsked(of: current)
+        let drawnPan = CGSize(width: current.pan.width, height: current.pan.height - lifted)
+        let allowed = scene.confined(drawnPan, zoom: current.zoom)
+        var pan = CGSize(width: allowed.width, height: current.pan.height)
+        if allowed.height != drawnPan.height {
+            pan.height = allowed.height + liftAsked(drawing: allowed.height, zoom: current.zoom, near: lifted)
+        }
+        return pan
     }
 }
