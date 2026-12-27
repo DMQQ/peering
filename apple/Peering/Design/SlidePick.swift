@@ -32,6 +32,11 @@ final class SlidePick {
         released = Release(id: hovered, number: (released?.number ?? 0) + 1)
     }
 
+    /// The touch was taken away, so nothing is picked.
+    func cancel() {
+        if hovered != nil { hovered = nil }
+    }
+
     private func target(at point: CGPoint) -> String? {
         frames.first { $0.value.contains(point) }?.key
     }

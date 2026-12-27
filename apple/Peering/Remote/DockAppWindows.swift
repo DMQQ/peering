@@ -17,18 +17,14 @@ struct DockAppWindows: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // Beside the button's tap, not above it: at high priority this took every tap and the icons did nothing.
+            // Not a SwiftUI long press then drag: a `DragGesture` on an icon, even beside the button's tap or second in a sequence, takes the scroll view's pan, and neither dock could be scrolled from an icon.
             // The button ignores the lift while this card is up. The same finger can slide on into the card and lift on what it wants.
-            .simultaneousGesture(
-                LongPressGesture(minimumDuration: 0.35)
-                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
-                    .onChanged { value in
-                        guard case .second(true, let drag) = value else { return }
-                        if shownApp != app.bundleIdentifier { show() }
-                        if let drag { SlidePick.dockCard.slide(to: drag.location) }
-                    }
-                    .onEnded { _ in SlidePick.dockCard.release() }
-            )
+            .gesture(DockAppHold(
+                began: { if shownApp != app.bundleIdentifier { show() } },
+                moved: { SlidePick.dockCard.slide(to: $0) },
+                lifted: { SlidePick.dockCard.release() },
+                cancelled: { SlidePick.dockCard.cancel() }
+            ))
             .onChange(of: tappedApp) {
                 guard tappedApp == app.bundleIdentifier else { return }
                 tappedApp = nil
