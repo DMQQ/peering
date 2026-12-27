@@ -12,9 +12,9 @@ extension HostModel {
             self.raiseSource(for: source)
         }
         let deliver: @Sendable (InputCommand) -> Void = { delivered in
-            input.perform(delivered.command)
-            switch delivered.kind {
-            case .buttonUp where delivered.command == .mouseUp(button: .left): textFocusWatcher.clicked(at: input.clickLocation)
+            input.perform(delivered)
+            switch delivered.event {
+            case .buttonUp(.left): textFocusWatcher.clicked(at: input.clickLocation)
             case .text, .keyUp: textFocusWatcher.typed()
             case .pointerMove, .joystickMove, .buttonDown, .buttonUp, .scroll, .keyDown: break
             }

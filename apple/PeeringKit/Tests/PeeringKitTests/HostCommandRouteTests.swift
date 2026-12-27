@@ -84,7 +84,27 @@ struct HostCommandRouteTests {
         (.textInput("né"), .text),
     ])
     func inputCarriesItsCommandUnchangedAndSaysWhatKindItIs(command: RemoteCommand, kind: InputCommand.Kind) {
-        #expect(HostCommandRoute(command) == .input(InputCommand(command, kind)))
+        guard case .input(let input) = HostCommandRoute(command) else {
+            Issue.record("\(command) was not routed as input")
+            return
+        }
+        #expect(input.command == command)
+        #expect(input.kind == kind)
+    }
+
+    /// The injector switches over these and nothing else, so each has to hold all that its event is posted from.
+    @Test(arguments: [
+        (RemoteCommand.mouseMove(to: NormalizedPoint(x: 0.1, y: 0.9)), InputCommand.Event.pointerMove(to: NormalizedPoint(x: 0.1, y: 0.9))),
+        (.joystickMove(dx: 3, dy: -4), .joystickMove(dx: 3, dy: -4)),
+        (.mouseDown(button: .right), .buttonDown(.right)),
+        (.mouseUp(button: .left), .buttonUp(.left)),
+        (.scroll(dx: 2, dy: 8), .scroll(dx: 2, dy: 8)),
+        (.keyDown(keyCode: 36, modifiers: [.shift, .topRowAction]), .keyDown(keyCode: 36, modifiers: [.shift, .topRowAction])),
+        (.keyUp(keyCode: 36, modifiers: .shift), .keyUp(keyCode: 36, modifiers: .shift)),
+        (.textInput("né"), .text("né")),
+    ])
+    func inputIsHandedToTheInjectorWithWhatItPosts(command: RemoteCommand, event: InputCommand.Event) {
+        #expect(HostCommandRoute(command) == .input(InputCommand(event)))
     }
 
     // MARK: - Queues and stopped servers

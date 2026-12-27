@@ -88,14 +88,14 @@ final class InputInjector: @unchecked Sendable {
         }
     }
 
-    func perform(_ command: RemoteCommand) {
+    func perform(_ input: InputCommand) {
         guard isTrusted() else {
             warnUntrustedOnce()
             return
         }
 
-        switch command {
-        case .mouseMove(let point):
+        switch input.event {
+        case .pointerMove(let point):
             guard let location = location(for: point) else { return }
             // Recorded even when the move is swallowed: the next click, drag or scroll posts here, and leaving it at the grab would land the first click where the window used to be.
             let (dragID, held) = lock.withLock { () -> (UInt64?, MouseButton?) in
@@ -110,7 +110,7 @@ final class InputInjector: @unchecked Sendable {
                 self?.applyWindowMove(to: location, id: dragID)
             }
 
-        case .mouseDown(let button):
+        case .buttonDown(let button):
             // The last posted position, not the live cursor: a click must land where the user is looking, which is the drawn position.
             let location = lock.withLock { cursor }
 
@@ -122,7 +122,7 @@ final class InputInjector: @unchecked Sendable {
                 postMouse(mouseType(for: button, pressed: true), at: location, button: cgButton(button))
             }
 
-        case .mouseUp(let button):
+        case .buttonUp(let button):
             let (location, wasHeld) = lock.withLock { (cursor, posted.release(button)) }
             if button == .left, let travel = endWindowMove() {
                 // A window move posts nothing: no mouse-down went out, so a release would be one with no press. A press that stayed put was a command-click, sent whole now.
@@ -160,18 +160,8 @@ final class InputInjector: @unchecked Sendable {
             if modifiers.contains(.topRowAction), MediaKey(functionKeyCode: keyCode) != nil { break }
             postKey(code: keyCode, down: false, modifiers: modifiers.subtracting(.topRowAction))
 
-        case .textInput(let text):
+        case .text(let text):
             postText(text)
-
-        case .lockScreen:
-            // Control-Command-Q is the documented Lock Screen shortcut; going through the same gated path keeps it inside the granted permission.
-            postKey(code: 12, down: true, modifiers: [.control, .command])
-            postKey(code: 12, down: false, modifiers: [.control, .command])
-            inputLog.notice("lock screen shortcut posted")
-
-        case .switchSpace:
-            // Never reached: HostModel routes this to switchSpaceRelative first, because injected Ctrl+arrows are consumed by the window server. Still on the wire, so an explicit no-op.
-            break
 
         case .joystickMove(let dx, let dy):
             guard dx.isFinite, dy.isFinite else { return }
@@ -213,14 +203,6 @@ final class InputInjector: @unchecked Sendable {
                 postMouse(.mouseMoved, at: target, button: .left)
             }
             scheduleSettleReport()
-
-        case .setCaptureSource, .launchApplication, .switchToSpace, .setStreamQuality,
-             .setVideoEnabled, .refreshSpacePreviews, .requestKeyframe, .setParityGroup, .setAudioEnabled, .refreshSourceThumbnails, .watchSourceThumbnails,
-             .setPrivacyMode, .requestClipboard, .pushClipboard, .pushClipboardImage, .reportDeviceOrientation,
-             .addVirtualDisplay, .removeVirtualDisplay, .renameVirtualDisplay,
-             .performWindowAction, .openNewWindow, .quitApplication, .raiseApplication, .setHostSettings:
-            // Handled upstream, in the host's own routing, before this method is called.
-            break
         }
     }
 

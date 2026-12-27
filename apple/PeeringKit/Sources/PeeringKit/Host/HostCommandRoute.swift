@@ -51,14 +51,14 @@ public enum HostCommandRoute: Sendable, Equatable {
 
     public init(_ command: RemoteCommand) {
         switch command {
-        case .mouseMove: self = .input(InputCommand(command, .pointerMove))
-        case .joystickMove: self = .input(InputCommand(command, .joystickMove))
-        case .mouseDown: self = .input(InputCommand(command, .buttonDown))
-        case .mouseUp: self = .input(InputCommand(command, .buttonUp))
-        case .scroll: self = .input(InputCommand(command, .scroll))
-        case .keyDown: self = .input(InputCommand(command, .keyDown))
-        case .keyUp: self = .input(InputCommand(command, .keyUp))
-        case .textInput: self = .input(InputCommand(command, .text))
+        case .mouseMove(let point): self = .input(InputCommand(.pointerMove(to: point)))
+        case .joystickMove(let dx, let dy): self = .input(InputCommand(.joystickMove(dx: dx, dy: dy)))
+        case .mouseDown(let button): self = .input(InputCommand(.buttonDown(button)))
+        case .mouseUp(let button): self = .input(InputCommand(.buttonUp(button)))
+        case .scroll(let dx, let dy): self = .input(InputCommand(.scroll(dx: dx, dy: dy)))
+        case .keyDown(let keyCode, let modifiers): self = .input(InputCommand(.keyDown(keyCode: keyCode, modifiers: modifiers)))
+        case .keyUp(let keyCode, let modifiers): self = .input(InputCommand(.keyUp(keyCode: keyCode, modifiers: modifiers)))
+        case .textInput(let text): self = .input(InputCommand(.text(text)))
         case .requestClipboard: self = .session(.requestClipboard)
         case .pushClipboard(let text): self = .session(.receiveClipboard(.text(text)))
         case .pushClipboardImage(let png): self = .session(.receiveClipboard(.image(png)))
