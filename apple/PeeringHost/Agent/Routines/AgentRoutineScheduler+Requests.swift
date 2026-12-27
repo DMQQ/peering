@@ -4,20 +4,18 @@ import RemoteCore
 
 /// The phone's routine requests. Each is answered with the owner's whole list.
 extension AgentRoutineScheduler {
-    func handle(clientID: String, request: AgentRequest, sink: @escaping AgentSessionManager.Sink) {
+    func handle(clientID: String, request: AgentRequestRoute.RoutineRequest, sink: @escaping AgentSessionManager.Sink) {
         queue.async { [self] in
             switch request {
-            case .listRoutines:
+            case .list:
                 break
-            case .saveRoutine(let routine):
+            case .save(let routine):
                 if let failure = save(routine, clientID: clientID) { sink(.failed(sessionID: nil, message: failure)) }
-            case .deleteRoutine(let id):
+            case .delete(let id):
                 entries.removeAll { $0.routine.id == id && $0.ownerClientID == clientID }
                 save()
-            case .runRoutineNow(let id):
+            case .runNow(let id):
                 if let failure = runNow(id, clientID: clientID) { sink(.failed(sessionID: nil, message: failure)) }
-            default:
-                return
             }
             sink(.routines(routines(of: clientID, now: Date())))
         }

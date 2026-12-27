@@ -31,7 +31,7 @@ final class AgentSessionManager: @unchecked Sendable {
     /// Where a phone is, for deciding whether a finished turn is pushed. Set once before any phone connects.
     var presence: (@Sendable (String) -> PhonePresence)?
     /// Takes the routine requests. Set once before any phone connects.
-    var routineRequests: (@Sendable (String, AgentRequest, @escaping Sink) -> Void)?
+    var routineRequests: (@Sendable (String, AgentRequestRoute.RoutineRequest, @escaping Sink) -> Void)?
 
     init(store: AgentSessionDiskStore = AgentSessionManager.defaultStore()) {
         self.store = store
@@ -102,6 +102,14 @@ final class AgentSessionManager: @unchecked Sendable {
         }
         lock.withLock { sinks[clientID] = sink }
 
+        switch AgentRequestRoute(request) {
+        case .chats(let own): answer(own, clientID: clientID, sink: sink)
+        case .away(let own): handleAway(own, clientID: clientID, sink: sink)
+        case .routines(let own): routineRequests?(clientID, own, sink)
+        }
+    }
+
+    private func answer(_ request: AgentRequestRoute.ChatRequest, clientID: String, sink: @escaping Sink) {
         switch request {
         case .list:
             let snapshot = lock.withLock {
@@ -208,12 +216,6 @@ final class AgentSessionManager: @unchecked Sendable {
 
         case .peekResumable(let cliSessionID):
             peekResumable(cliSessionID: cliSessionID, sink: sink)
-
-        case .setAlertPreference, .setSpendingCap, .releaseHeld, .approvePlan:
-            handleAway(request, clientID: clientID, sink: sink)
-
-        case .listRoutines, .saveRoutine, .deleteRoutine, .runRoutineNow:
-            routineRequests?(clientID, request, sink)
         }
     }
 

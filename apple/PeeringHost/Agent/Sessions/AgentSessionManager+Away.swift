@@ -4,7 +4,7 @@ import RemoteCore
 
 /// The requests for working while the person is away: their alert preference, a chat's spending cap, sending on what the cap held, and approving a plan with edits allowed for the rest of the turn.
 extension AgentSessionManager {
-    func handleAway(_ request: AgentRequest, clientID: String, sink: @escaping Sink) {
+    func handleAway(_ request: AgentRequestRoute.AwayRequest, clientID: String, sink: @escaping Sink) {
         switch request {
         case .setAlertPreference(let decisionsOnly):
             AgentAlertPreferences.shared.set(decisionsOnly: decisionsOnly, for: clientID)
@@ -18,8 +18,6 @@ extension AgentSessionManager {
         case .approvePlan(let id, let approvalID, let acceptEditsForTurn):
             guard let session = owned(id, by: clientID, reporting: sink) else { return }
             approvePlan(session, approvalID: approvalID, acceptEditsForTurn: acceptEditsForTurn)
-        default:
-            break
         }
     }
 
