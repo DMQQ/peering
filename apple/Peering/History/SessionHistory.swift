@@ -3,21 +3,14 @@ import PeeringKit
 
 /// App-wide: the relay charges every splice a client ID makes to one counter, so what is left is a sum over every session on every Mac.
 extension SessionModel {
-    /// The authority is `Relay/src/config.rs`; ``RelayPlan`` mirrors it so the bar needs no server. Reading the wrong plan makes the bar lie.
-    /// `nil` is an unlimited plan: callers ask `RelayPlan/isUnlimited` rather than comparing numbers.
+    /// The authority is `Relay/src/config.rs`; ``RelayPlan`` mirrors it so the bar needs no server.
+    /// `nil` is no allowance to count: unlimited, or not known yet. Which of the two is ``Entitlement/relayLimit``.
     var relayAllowanceSeconds: TimeInterval? {
-        storeManager.relayPlan.allowanceSeconds
+        guard case .daily(let seconds) = entitlement.relayLimit else { return nil }
+        return seconds
     }
 
-    /// A sum over `sessions`, not one running session: the relay splices every open connection to one allowance, so a single-session meter under-counts.
-    var relaySecondsUsedThisPeriod: TimeInterval {
-        RelayAllowance.secondsUsed(
-            records: sessionHistory,
-            windowStart: relayPeriodStart,
-            liveRelaySegments: relayLiveSegments
-        )
-    }
-
+    /// Every open session, not one running session: the relay splices every open connection to one allowance, so a single-session meter under-counts.
     /// Only relayed sessions: a LAN session spends no allowance, and an idle relayed one still does.
     /// A stretch rather than seconds: a session open at day turnover is charged against two allowances, which needs the times.
     var relayLiveSegments: [DateInterval] {
@@ -28,11 +21,9 @@ extension SessionModel {
 
     /// The local sum misses what this device never recorded (a session cut mid-way, a killed app, another device on the same client ID), so the relay's own figure outranks it; see ``RelayAllowance/secondsRemaining(allowance:report:records:windowStart:liveRelaySegments:now:)``.
     var relaySecondsRemainingEstimate: TimeInterval? {
-        RelayAllowance.secondsRemaining(
-            allowance: relayAllowanceSeconds,
+        entitlement.relaySecondsRemaining(
             report: relayRemainingSecondsFromRelay,
             records: sessionHistory,
-            windowStart: relayPeriodStart,
             liveRelaySegments: relayLiveSegments,
             now: Date()
         )
@@ -45,9 +36,4 @@ extension SessionModel {
 
     /// The relay's own arithmetic (`Relay/src/quota.rs`), so meter, bar and the server's counter turn over together.
     var relayWindowNumber: Double { RelayAllowance.windowNumber(at: Date()) }
-
-    /// Deliberately not `startOfDay`: the relay has no time zone, so local midnight would show a fresh allowance while the relay still refuses connections.
-    private var relayPeriodStart: Date {
-        RelayAllowance.windowStart(windowNumber: relayWindowNumber)
-    }
 }

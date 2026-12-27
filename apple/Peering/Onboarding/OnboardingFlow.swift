@@ -28,12 +28,12 @@ struct OnboardingFlow: View {
     private var index: Int { page ?? Self.landingPage }
     private var isOnLanding: Bool { index == Self.landingPage }
 
-    /// Anyone who has to buy gets the paywall as one more page. Not yet known counts as owing: it lets a subscriber through as soon as the store answers.
+    /// Anyone known to owe gets the paywall as one more page. Not while the store has not answered: counted as owing, a store that never answered left a subscriber on a page with no way past it. The dial asks again.
     private var endsOnPaywall: Bool {
 #if DEBUG
         true
 #else
-        store.requiresPurchase || store.access == .unknown
+        store.entitlement.paywall(at: .tourEnd) != nil
 #endif
     }
 

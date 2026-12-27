@@ -87,7 +87,7 @@ extension MacSession {
         telemetry.decodeFailuresAtStart = renderer.decodeFailures
         Analytics.sessionStarted(
             path: (connectionPath ?? .lan).rawValue,
-            plan: model.storeManager.access.plan,
+            plan: model.entitlement.plan,
             millisecondsToReady: wire?.millisecondsToReady,
             telemetry: ConnectionTelemetry.properties(for: connectionContext(), diagnosis: nil).merging(refProperty) { $1 }
         )
@@ -157,12 +157,10 @@ extension MacSession {
         )
     }
 
-    /// Only a relayed session spends the allowance.
+    /// Only a relayed session spends the allowance. No bucket while the plan is not known: unlimited would be a guess.
     private func quotaBucket() -> String? {
-        guard connectionPath == .relay else { return nil }
-        let plan = model.storeManager.access.plan ?? .free
-        let remaining = plan.allowanceSeconds.map { max(0, $0 - model.relaySecondsUsedThisPeriod) }
-        return ConnectionBuckets.quotaRemaining(remaining)
+        guard connectionPath == .relay, model.entitlement.relayLimit != .unknown else { return nil }
+        return ConnectionBuckets.quotaRemaining(model.relaySecondsRemainingEstimate)
     }
 }
 

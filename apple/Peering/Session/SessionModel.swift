@@ -184,7 +184,7 @@ final class SessionModel {
     var paywallReason: PaywallView.Reason?
 
     /// The one case where a session ends and nothing says why: the relay stops splicing silently, so this end sees an ordinary close and reconnects, and the reason first exists when the reconnect is refused with `quotaExceeded`.
-    var spentAllowance: RelayPlan?
+    var isShowingSpentAllowance = false
 
     /// `quotaExceeded` looks identical whether the user tapped Connect into a spent allowance or the relay cut a running session, and only the first is a wall they walked into.
     var relaySessionDropped = false

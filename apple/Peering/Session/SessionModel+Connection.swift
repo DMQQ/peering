@@ -4,10 +4,13 @@ import RemoteCore
 import SwiftUI
 
 extension SessionModel {
+    /// Who paid, for every gate, limit and offer in the app. See ``StoreManager/entitlement``.
+    var entitlement: Entitlement { storeManager.entitlement }
+
     /// Built in one place because a call site that forgets part of it counts a paying subscriber at the free allowance. The relay verifies the receipt; the plan is read only when there is none.
     var relayEntitlement: RelayEntitlement {
         RelayEntitlement(
-            plan: storeManager.relayPlan.rawValue,
+            plan: entitlement.planStatedToRelay.rawValue,
             jwsRepresentation: storeManager.activeJWS,
             apiKey: storeManager.apiKey
         )

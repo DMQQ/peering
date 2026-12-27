@@ -3,8 +3,8 @@ import StoreKit
 import SwiftUI
 
 /// **The one ending with nothing on screen to explain it.** The relay closes the socket the moment the allowance is spent and has no channel to say why, so without this the Mac just vanishes.
+/// Only ever shown to someone whose relay time is metered: a refusal the entitlement does not explain is a note instead (``MacSession/applyRelayQuotaExceeded()``).
 struct AllowanceSpentView: View {
-    let plan: RelayPlan
     let onDismiss: () -> Void
 
     @Environment(StoreManager.self) private var store
@@ -24,7 +24,7 @@ struct AllowanceSpentView: View {
                     .frame(height: 56)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(title)
+                    Text("Your free relay time is used up")
                         .font(DisplayFont.display(28))
                         .tracking(-1)
 
@@ -55,23 +55,9 @@ struct AllowanceSpentView: View {
         }
     }
 
-    private var title: String {
-        switch plan {
-        case .free: return String(localized: "Your free relay time is used up")
-        case .relay, .pro:
-            // Unreachable as wired (paid plans are never cut for quota), but true rather than blank.
-            return String(localized: "The relay stopped the session")
-        }
-    }
-
     private var detail: String {
         let stillFree = String(localized: "Your own network is unlimited on every plan, and still works.")
-        switch plan {
-        case .free:
-            return String(localized: "That session went over the relay, and free's \(plan.allowanceSpelling) a day are spent. Another relayed session is refused until the allowance comes back. \(stillFree)")
-        case .relay, .pro:
-            return String(localized: "Your plan has no daily limit, so the relay counting this one means it read the device as free. Try again, and tell us if it keeps happening. \(stillFree)")
-        }
+        return String(localized: "That session went over the relay, and free's \(RelayPlan.free.allowanceSpelling) a day are spent. Another relayed session is refused until the allowance comes back. \(stillFree)")
     }
 }
 
@@ -79,12 +65,7 @@ struct AllowanceSpentView: View {
 
 #if DEBUG
 #Preview("Free allowance spent") {
-    AllowanceSpentView(plan: .free, onDismiss: {})
-        .previewEnvironment()
-}
-
-#Preview("Relay allowance spent") {
-    AllowanceSpentView(plan: .relay, onDismiss: {})
+    AllowanceSpentView(onDismiss: {})
         .previewEnvironment()
 }
 #endif

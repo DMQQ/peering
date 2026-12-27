@@ -16,7 +16,7 @@ struct PaywallView: View {
 
     @State var chosen: PlanOffer? = .subscription
 
-    /// Not `store.activeTier`, which is also set for an existing subscriber who opened the upgrade door: only a plan that became active while this sheet was open sets this.
+    /// Not `store.boughtTier`, which is also set for an existing subscriber who opened the upgrade door: only a plan that became active while this sheet was open sets this.
     @State var justBought: StoreManager.Tier?
 
     @State var awaitingApproval = false
@@ -57,7 +57,7 @@ struct PaywallView: View {
         .presentationDragIndicator(.visible)
         .task { await store.start() }
         // An approved Ask to Buy, a renewal and a restore all land here via `Transaction.updates`: nothing left to sell.
-        .onChange(of: store.activeTier) { _, tier in
+        .onChange(of: store.boughtTier) { _, tier in
             guard let tier else { return }
             awaitingApproval = false
             justBought = tier

@@ -18,7 +18,8 @@ enum Diagnostics {
         lines.append("App version: \(ProtocolInfo.version) (the mobile and Mac apps must match)")
         lines.append("")
 
-        let plan = model.storeManager.relayPlan
+        // What the relay is told, which is what a "paying but metered" report needs.
+        let plan = model.entitlement.planStatedToRelay
         lines.append("Plan: \(plan.rawValue)")
         lines.append("Relay allowed: \(model.allowsRelay ? "yes" : "no")")
         lines.append("Device ID: \(model.device.id)")

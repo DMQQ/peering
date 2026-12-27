@@ -24,7 +24,7 @@ extension MacSession {
         switch autoQualityPath {
         case .lan: return .ultra
         case .direct: return .high
-        case .relay: return model.storeManager.relayPlan.isUnlimited ? .high : .medium
+        case .relay: return model.entitlement.capsRelayedPicture ? .medium : .high
         }
     }
 

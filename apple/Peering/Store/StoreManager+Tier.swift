@@ -4,6 +4,9 @@ import RemoteCore
 import StoreKit
 
 extension StoreManager {
+    /// The tier the store proved, for the confirmation a purchase ends on. Not a gate: ask ``entitlement``.
+    var boughtTier: Tier? { entitlement.provenPlan.map(Tier.init) }
+
     /// What there is to buy, in the order shown.
     /// `nonisolated`: constant strings should not inherit the store actor's isolation. Prices always come from the store, never written into the app.
     nonisolated enum Tier: String, CaseIterable, Identifiable {
@@ -40,10 +43,17 @@ extension StoreManager {
             }
         }
 
-        var plan: RelayPlan {
+        var paidPlan: Entitlement.PaidPlan {
             switch self {
             case .relay: return .relay
             case .pro: return .pro
+            }
+        }
+
+        init(_ plan: Entitlement.PaidPlan) {
+            switch plan {
+            case .relay: self = .relay
+            case .pro: self = .pro
             }
         }
 

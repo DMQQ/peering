@@ -20,7 +20,9 @@ extension SessionModel {
     }
 
     func offerSubscriptionIfDue(after record: ClientSessionRecord) {
-        guard let decision = SessionOfferPolicy.decision(after: record, state: offerState) else {
+        // Asked first: while the store has not said what was bought, nobody is sold to.
+        guard entitlement.paywall(at: .afterSession) != nil,
+              let decision = SessionOfferPolicy.decision(after: record, state: offerState) else {
             return
         }
         armOffer(decision.reason, consuming: decision.consumption)
@@ -29,7 +31,7 @@ extension SessionModel {
     private var offerState: SessionOfferPolicy.State {
         SessionOfferPolicy.State(
             hasOfferedAfterFirstSession: hasOfferedAfterFirstSession,
-            planIsUnlimited: storeManager.relayPlan.isUnlimited,
+            planIsUnlimited: entitlement.relayLimit == .unlimited,
             hasPaywallOpen: paywallReason != nil,
             hasPendingOffer: pendingOffer != nil,
             relayAllowanceRemainingFraction: relayAllowanceRemainingFraction,

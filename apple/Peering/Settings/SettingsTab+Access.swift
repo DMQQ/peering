@@ -23,10 +23,11 @@ extension SettingsTab {
                 ))
             }
 
-            // The subscription's door for everybody else: the paywall was otherwise reachable only by the relay refusing for quota. Hidden only once the plan is unlimited, not for anyone who has bought something, so a metered subscriber can still climb the ladder.
-            if !model.storeManager.relayPlan.isUnlimited {
+            // The subscription's door for everybody else: the paywall was otherwise reachable only by the relay refusing for quota. Hidden for anyone who paid and while the store has not answered, so it never flashes at a subscriber.
+            if let paywall = model.entitlement.paywall(at: .settings) {
                 Controls.divider
-                Button { model.paywallReason = .upgrade } label: {
+                // Someone who must buy has no free relay time to be told about, so the door opens on the same words as a refused dial.
+                Button { model.paywallReason = paywall == .unlock ? .trial : .upgrade } label: {
                     Controls.row(String(localized: "Upgrade to Pro"), systemImage: "sparkles") {
                         Image(systemName: "chevron.right")
                             .font(.caption)

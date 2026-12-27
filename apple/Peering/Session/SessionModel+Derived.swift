@@ -47,7 +47,7 @@ extension SessionModel {
 
     /// Closing alone is not enough: a failed attempt during a resume is swallowed, so the phase can be left on a connecting state with nothing behind it.
     func dismissSpentAllowance() {
-        spentAllowance = nil
+        isShowingSpentAllowance = false
         if phase.holdsSession, phase != .ready {
             disconnect()
         }

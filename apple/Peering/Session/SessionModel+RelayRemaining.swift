@@ -24,7 +24,7 @@ extension SessionModel {
         let hostID = RelayRemainingAskPolicy.macToAsk(paired: pairedHostIDs, lastConnected: lastConnectedAt)
         let now = Date()
         guard RelayRemainingAskPolicy.shouldAsk(
-            isMetered: relayAllowanceSeconds != nil,
+            isMetered: entitlement.relayLimit != .unlimited,
             hasIdentity: identity != nil,
             macID: hostID,
             relayedSessionLive: !relayLiveSegments.isEmpty,

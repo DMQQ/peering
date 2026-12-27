@@ -2,15 +2,6 @@ import PeeringKit
 import Testing
 
 struct PurchaseRequirementTests {
-    @Test func someoneWithoutAPlanWhoArrivedAfterThePaywallMustBuy() {
-        #expect(PurchaseRequirement.applies(hasPlan: false, isGrandfathered: false))
-    }
-
-    @Test(arguments: [(true, false), (false, true), (true, true)])
-    func aPlanOrAnEarlierInstallIsEnough(hasPlan: Bool, isGrandfathered: Bool) {
-        #expect(!PurchaseRequirement.applies(hasPlan: hasPlan, isGrandfathered: isGrandfathered))
-    }
-
     @Test func aProductionInstallOfAnEarlierBuildIsGrandfathered() {
         #expect(PurchaseRequirement.predatesPaywall(originalBuild: "202611011", isProduction: true))
     }

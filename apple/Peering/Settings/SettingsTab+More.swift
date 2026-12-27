@@ -7,7 +7,7 @@ import UIKit
 
 extension SettingsTab {
 #if DEBUG
-    /// Behind `#if DEBUG`: not in any build a user receives (`Tools/install-iphone.sh` builds Debug). It changes the app and not the wire: gates read ``StoreManager/access``, which this overrides, while a session still states ``StoreManager/relayPlan`` from the real entitlement, so it cannot be used to spend relay allowance.
+    /// Behind `#if DEBUG`: not in any build a user receives (`Tools/install-iphone.sh` builds Debug). It changes the app and not the wire: gates read ``StoreManager/entitlement``, which this overrides, while a session still states ``Entitlement/planStatedToRelay`` from the real purchase, so it cannot be used to spend relay allowance.
     var developerSection: some View {
         Controls.card(
             String(localized: "Developer"),

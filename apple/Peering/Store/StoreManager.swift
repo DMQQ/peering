@@ -25,27 +25,18 @@ final class StoreManager {
     private(set) var products: [Product] = []
     /// Kept out of ``products``, which is the subscription ladder the period picker and cards walk.
     private(set) var lifetimeProduct: Product?
-    /// True once a lifetime purchase is live, so a screen can say so instead of offering it again.
-    private(set) var hasLifetime = false
-    /// The best live tier, not the first: someone who moved up holds two, and the relay meters, so guessing low meters a subscriber.
-    private(set) var activeTier: Tier?
-    /// Not what a gate asks: false also before `Transaction.currentEntitlements` has answered. Use ``access``.
-    var isPro: Bool { activeTier != nil }
-    /// The plan this app states to the relay, free for anyone who has bought nothing.
-    var relayPlan: RelayPlan { activeTier?.plan ?? .free }
-
-    /// Separate from `activeTier != nil`: nil means both "bought nothing" and "not asked yet", and the no-flash rule is that difference.
-    private(set) var hasReadEntitlement = false
-    private(set) var isGrandfathered = StoreManager.recordedGrandfathering()
+    /// `loading` until ``refreshEntitlement()`` has run. Read from `Transaction.currentEntitlements` and not ``products``, a network fetch that can be late or never answer.
+    private var storeReading: Entitlement.StoreReading = .loading
+    private var installReading: Entitlement.InstallReading = StoreManager.recordedInstallReading()
     private(set) var freeTrialDays: Int?
 
-    /// `unknown` until ``refreshEntitlement()`` has run, read from the entitlement and not ``products``, a network fetch that can be late or never answer.
-    var access: PlanAccess {
+    /// The one answer to who paid. Nothing else here is to be combined into a gate.
+    var entitlement: Entitlement {
 #if DEBUG
-        // Ahead of the entitlement: otherwise the override would look untaken for the first moment of every launch.
-        if let planOverride { return .known(planOverride) }
+        Entitlement(store: storeReading, install: installReading, planOverride: planOverride)
+#else
+        Entitlement(store: storeReading, install: installReading)
 #endif
-        return hasReadEntitlement ? .known(relayPlan) : .unknown
     }
     /// The signed transaction the relay verifies against Apple's root and meters by. Nil with nothing bought, and briefly at launch.
     private(set) var activeJWS: String?
@@ -57,7 +48,7 @@ final class StoreManager {
 #if DEBUG
     nonisolated static let planOverrideKey = "Peering.developerPlanOverride"
 
-    /// A hand-picked plan for inspecting gates. It changes what the app shows and never what is sent to the relay (``relayPlan`` still reads the real entitlement).
+    /// A hand-picked plan for inspecting gates. It changes what the app shows and never what is sent to the relay (``Entitlement/planStatedToRelay`` still reads the real purchase).
     /// `#if DEBUG`: in install-iphone.sh builds, never in App Store builds.
     private(set) var planOverride: RelayPlan? {
         didSet {
@@ -99,13 +90,14 @@ final class StoreManager {
 
     /// A UUID kept in the Keychain. Not a credential: it grants nothing unless it is on the relay's server-side paid list (PEERINGD_PAID_KEYS), which nothing here can add it to.
     var apiKey: String? {
-        guard isPro else { return nil }
+        guard entitlement.provenPlan != nil else { return nil }
         return persistedKey()
     }
 
     func start() async {
         await refreshEntitlement()
-        if !isGrandfathered, await Self.downloadedBeforePaywall() { isGrandfathered = true }
+        // Asked again on every start until it says yes. The last answer stands while it is asked, so a retry never reopens a gate.
+        if installReading != .predatesPaywall { installReading = await Self.downloadedInstallReading() }
         // Not awaited: with no network the retries take half a minute, and the caller has more to set up.
         Task { await fetchProducts() }
     }
@@ -178,7 +170,7 @@ final class StoreManager {
         do {
             try await AppStore.sync()
             await refreshEntitlement()
-            return activeTier != nil
+            return entitlement.provenPlan != nil
         } catch {
             Analytics.failed(error, in: .purchase)
             purchaseError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
@@ -226,31 +218,28 @@ final class StoreManager {
         }
     }
 
-    /// Collects the entitlement and its receipt together: the JWS belongs to one transaction, so it must be the winning tier's. `verification` is checked here for what the device unlocks; the relay checks again.
+    /// The plan and its receipt are read together by ``Entitlement/StoreHolding``, so the receipt is the stated plan's. Verification is checked here for what the device unlocks; the relay checks again.
     private func refreshEntitlement() async {
-        /// The signed transaction each live entitlement came with, by the tier it buys.
-        var live: [Tier: String] = [:]
-        var lifetimeLive = false
+        var held: [Entitlement.HeldPurchase] = []
         for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result else { continue }
-            guard let tier = Tier.named(by: transaction.productID) else { continue }
-            guard transaction.revocationDate == nil else { continue }
-            // Off the VerificationResult, not the wrapped transaction: the JWS is Apple's signature over this checked result.
-            // A lifetime receipt wins over a subscription's for the same tier: it is the one that never lapses under a running session.
-            let isLifetime = transaction.productID == Self.lifetimeProductID
-            if isLifetime { lifetimeLive = true }
-            if isLifetime || live[tier] == nil {
-                live[tier] = result.jwsRepresentation
-            }
-            await transaction.finish()
+            let transaction = result.unsafePayloadValue
+            var isVerified = false
+            if case .verified = result { isVerified = true }
+            let purchase = Entitlement.HeldPurchase(
+                plan: Tier.named(by: transaction.productID)?.paidPlan,
+                isLifetime: transaction.productID == Self.lifetimeProductID,
+                isVerified: isVerified,
+                isRevoked: transaction.revocationDate != nil,
+                // Off the VerificationResult, not the wrapped transaction: the JWS is Apple's signature over this checked result.
+                receipt: result.jwsRepresentation
+            )
+            held.append(purchase)
+            if purchase.isLive { await transaction.finish() }
         }
-        hasLifetime = lifetimeLive
-
-        // The best tier, not the first: more than one can be live and the relay must hear the dearest.
-        activeTier = Tier.allCases.last { live[$0] != nil }
-        activeJWS = activeTier.flatMap { live[$0] }
-        // Set only here. The loop runs to its end even when nothing is live, since "bought nothing" is an answer that must stop the app waiting. See ``PlanAccess``.
-        hasReadEntitlement = true
+        // Set only here. The loop runs to its end even when nothing is held, since "bought nothing" is an answer that must stop the app waiting.
+        let holding = Entitlement.StoreHolding(held)
+        storeReading = holding.reading
+        activeJWS = holding.receipt
     }
 
     /// Writes no UI state: called from `Transaction.updates` too, and a background renewal error would sit on `purchaseError` until the paywall opened.

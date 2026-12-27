@@ -84,26 +84,24 @@ extension MacSession {
 
     func applyRelayQuotaExceeded() {
         noteRelayAllowanceSpent()
-        // Through ``StoreManager/access``, the answer every other screen states: `relayPlan` is what the device tells the relay and is free with no receipt (a developer override, or before StoreKit answers), so read for copy it contradicted every badge.
-        let plan = model.storeManager.access.plan
-        if plan?.isUnlimited != false {
-            // A plan the relay does not meter was refused, so the relay read this device as free (an older relay or an unknown plan). Nothing to do here and a retry against an updated relay may succeed, so it stays a note rather than a paywall in front of someone who has paid.
+        if model.entitlement.paywall(at: .relayRefusal) == nil {
+            // Refused with a purchase the relay did not believe (an older relay, a receipt it cannot check), or before the store has said what was bought. Nothing to do here and a retry may succeed, so it stays a note rather than a paywall in front of someone who has paid.
             append(note: String(localized: "Relay quota reached. Your subscription is active; please try again later."))
         } else if model.relaySessionDropped {
             // The mid-session cut: the relay ends a session the moment its allowance is spent by dropping the connection, with no way to say why (everything past the token is TLS). This sheet says it, opening on the plans. Not the paywall itself, whose question is which plan is worth it; being sold to while being told is how a wall turns into a con.
-            model.spentAllowance = plan ?? .free
+            model.isShowingSpentAllowance = true
             Analytics.relayAllowanceExhausted(path: connectionPath?.rawValue)
             model.relaySessionDropped = false
             // The cut is simultaneous: the relay reads one counter per client, so every spliced session is dropped at once. Ending only the Mac that noticed leaves dead tabs behind the sheet.
             // The flag is cleared above so the ends this causes cannot re-enter this branch.
             // Nothing is recorded here about who ended it. The ladder arming after a cut is long-standing: the next attempt is refused for the same reason and answered by the branch below.
             model.disconnect(deliberate: false, endReason: .quota)
-        } else if model.spentAllowance != nil {
+        } else if model.isShowingSpentAllowance {
             // A later refusal from the same ladder has nothing to add: the explanation is on screen and the purchase screen must not cover it. The ladder re-arms on a failed attempt by design, so this is the second and third refusal of the same cut.
             handle(.allowanceSpent)
         } else if hasBeenReady {
             // An automatic retry of a session that was working: explained by the sheet and never sold at, since the user did not walk into this.
-            model.spentAllowance = plan ?? .free
+            model.isShowingSpentAllowance = true
             Analytics.relayAllowanceExhausted(path: connectionPath?.rawValue)
             reportEnd(.quota)
             handle(.allowanceSpent)

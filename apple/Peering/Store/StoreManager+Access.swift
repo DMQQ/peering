@@ -6,31 +6,24 @@ import os
 extension StoreManager {
     private nonisolated static let grandfatheredKey = "Peering.grandfathered"
 
-    /// False until the store has answered, so a subscriber is never stopped by a slow launch.
-    var requiresPurchase: Bool {
-#if DEBUG
-        // Free means "show me the paywall", even on a phone that had the app before it.
-        if let planOverride { return planOverride == .free }
-#endif
-        return hasReadEntitlement && PurchaseRequirement.applies(hasPlan: activeTier != nil, isGrandfathered: isGrandfathered)
-    }
-
     /// Decided once, on the first launch that asks: by then only an install from before the paywall has finished the tour.
-    static func recordedGrandfathering(_ defaults: UserDefaults = .standard) -> Bool {
+    /// `loading` otherwise, until ``start()`` has asked the App Store, so someone who reinstalled is not stopped while it answers.
+    static func recordedInstallReading(_ defaults: UserDefaults = .standard) -> Entitlement.InstallReading {
         if defaults.object(forKey: grandfatheredKey) == nil {
             defaults.set(defaults.bool(forKey: PreferenceKeys.hasSeenWelcome), forKey: grandfatheredKey)
         }
-        return defaults.bool(forKey: grandfatheredKey)
+        return defaults.bool(forKey: grandfatheredKey) ? .predatesPaywall : .loading
     }
 
     /// Survives a reinstall, which the recorded flag does not.
-    static func downloadedBeforePaywall() async -> Bool {
+    static func downloadedInstallReading() async -> Entitlement.InstallReading {
         do {
-            guard case .verified(let app) = try await AppTransaction.shared else { return false }
-            return PurchaseRequirement.predatesPaywall(originalBuild: app.originalAppVersion, isProduction: app.environment == .production)
+            guard case .verified(let app) = try await AppTransaction.shared else { return .lookupFailed }
+            let isEarlier = PurchaseRequirement.predatesPaywall(originalBuild: app.originalAppVersion, isProduction: app.environment == .production)
+            return isEarlier ? .predatesPaywall : .arrivedAfterPaywall
         } catch {
             storeLog.error("app transaction unavailable: \(error, privacy: .public)")
-            return false
+            return .lookupFailed
         }
     }
 

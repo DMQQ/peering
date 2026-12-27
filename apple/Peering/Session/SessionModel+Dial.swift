@@ -22,7 +22,7 @@ extension SessionModel {
         CrashLog.note("dial \(target.hostID ?? "unknown") as \(intent)\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
         guard let identity, identityFailure == nil else { return false }
         // Every dial passes here: tapped, resumed, from a widget or a pairing.
-        guard !storeManager.requiresPurchase else {
+        guard entitlement.paywall(at: .connecting) == nil else {
             paywallReason = .trial
             return false
         }

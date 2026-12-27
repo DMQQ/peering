@@ -1,3 +1,4 @@
+import PeeringKit
 import StoreKit
 
 /// What the paywall and the tour's last page sell. Both are Pro: one billed monthly, one paid once.
@@ -11,7 +12,7 @@ extension StoreManager {
     func product(for offer: PlanOffer) -> Product? {
         switch offer {
         case .subscription: return product(for: .pro, period: .monthly)
-        case .lifetime: return hasLifetime ? nil : lifetimeProduct
+        case .lifetime: return entitlement.ownsLifetime ? nil : lifetimeProduct
         }
     }
 

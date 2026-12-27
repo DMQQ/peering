@@ -159,7 +159,7 @@ struct PeeringApp: App {
                         SessionPiP.shared.stop()
                         SessionNotifier.shared.retractAll()
                         model.enteringForeground()
-                        Analytics.appOpened(plan: model.storeManager.access.plan)
+                        Analytics.appOpened(plan: model.entitlement.plan)
                     case .inactive:
                         model.becameInactive()
                     case .background:

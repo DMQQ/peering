@@ -222,13 +222,10 @@ struct ContentView: View {
         }
 
         .sheet(isPresented: Binding(
-            get: { model.spentAllowance != nil },
+            get: { model.isShowingSpentAllowance },
             set: { if !$0 { model.dismissSpentAllowance() } }
         )) {
-            AllowanceSpentView(
-                plan: model.spentAllowance ?? .free,
-                onDismiss: { model.dismissSpentAllowance() }
-            )
+            AllowanceSpentView(onDismiss: { model.dismissSpentAllowance() })
             .environment(model.storeManager)
             .preferredColorScheme(.dark)
             .formSheetBackground()

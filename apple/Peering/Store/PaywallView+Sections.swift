@@ -15,8 +15,8 @@ extension PaywallView {
                     .tracking(-1.2)
                     .fixedSize(horizontal: false, vertical: true)
 
-                // The plan the app states, not `relayPlan`: that is free with no receipt (a developer override, or before StoreKit answers), which put free-plan copy under Pro cards.
-                Text(reason.detail(for: store.access.plan ?? .free, freeTrialDays: store.freeTrialDays))
+                // Free while the plan is not known: every door here but the tour's waits for the store, and the tour's words do not name a plan.
+                Text(reason.detail(for: store.entitlement.plan ?? .free, freeTrialDays: store.freeTrialDays))
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.onGlassSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -33,7 +33,7 @@ extension PaywallView {
     @ViewBuilder
     private var remainingMeter: some View {
         if case .runningLow(let remaining) = reason,
-           let allowance = (store.access.plan ?? .free).allowanceSeconds,
+           case .daily(let allowance) = store.entitlement.relayLimit,
            allowance > 0 {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -159,7 +159,7 @@ extension PaywallView {
                 Task {
                     if await store.restore() {
                         restoreNote = nil
-                        justBought = store.activeTier
+                        justBought = store.boughtTier
                     } else if store.purchaseError == nil {
                         restoreNote = String(localized: "No purchases to restore on this Apple Account.")
                     }
