@@ -70,6 +70,7 @@ extension CapturePipeline {
                 return
             }
 
+            let begun = ContinuousClock.now
             await resolver.bringOnScreen(source)
             var catalog = try await resolver.catalog()
             // A phone that connects to a Mac whose display is still waking sees no display for a second or two. Failing here left it on a paused stream with nothing retrying.
@@ -102,6 +103,7 @@ extension CapturePipeline {
 // forcing ScreenCaptureKit to manufacture cursor-only frames.
             configuration.showsCursor = false
             let encoder = try VideoEncoder(codec: codec, pixelSize: pixelSize, frameRate: frameRate)
+            let prepared = ContinuousClock.now
 
             try await begin(
                 engine: engine,
@@ -109,11 +111,14 @@ extension CapturePipeline {
                 encoder: encoder,
                 source: source
             )
+            // Both halves, because a start that took 94 seconds could not say which of them it spent them in.
             pipelineLog.notice("""
                 capturing \(descriptor.title, privacy: .public) at \
                 \(Int(pixelSize.width), privacy: .public)×\
                 \(Int(pixelSize.height), privacy: .public) \
-                @ \(frameRate, privacy: .public) fps
+                @ \(frameRate, privacy: .public) fps · \
+                \((prepared - begun).wholeMilliseconds, privacy: .public) ms to list and prepare, \
+                \((ContinuousClock.now - prepared).wholeMilliseconds, privacy: .public) ms for the stream to start
                 """)
 
         case .synthetic(let engine):

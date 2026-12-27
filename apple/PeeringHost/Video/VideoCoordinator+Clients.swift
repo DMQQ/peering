@@ -93,6 +93,7 @@ extension VideoCoordinator {
     func videoPeerClosed(_ peer: PeerConnection) {
         let (seat, successor) = lock.withLock { () -> (VideoAudience<PeerConnection>.Seat, PeerConnection?) in
             let departure = audience.closed(peer)
+            if departure == .paused { forgetChoiceOfDepartedClientLocked(peer) }
 
             // Neither a paused nor an unrelated connection may advance the generation: that would discard
             // the served connection's queued start and leave a capture that never starts.
@@ -110,6 +111,15 @@ extension VideoCoordinator {
 
         reportDeparture(of: peer, from: seat)
         if let successor { handOver(to: successor) }
+    }
+
+    /// A session that ended in the background left its choice here, and the next attach started that source ahead of the one the reconnecting phone asked for. Call with `lock` held.
+    private func forgetChoiceOfDepartedClientLocked(_ peer: PeerConnection) {
+        let others = (audience.pausedConnections + audience.standbyConnections).map(\.peerPublicKey)
+        let survives = ChosenSourceOwnership.survivesPausedDeparture(
+            of: peer.peerPublicKey, someoneIsServed: !audience.isIdle, stillConnected: others
+        )
+        if !survives { capture.forgetChoice() }
     }
 
     /// A source a client chose belongs to that client: it stays chosen while another of the same client's connections is served.

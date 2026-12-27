@@ -2,6 +2,7 @@ import AppKit
 import CoreMedia
 import CoreVideo
 import Foundation
+import PeeringKit
 import RemoteCore
 import ScreenCaptureKit
 import os
@@ -19,6 +20,8 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
     private var deliveredCount = 0
     private var idleCount = 0
     private var unreadableCount = 0
+    /// When the stream last handed over a sample of any status, or started. Guarded by `lock`.
+    private var lastSampleAt: ContinuousClock.Instant?
     private var _onFrame: (@Sendable (CapturedFrame) -> Void)?
     private var _onStop: (@Sendable (CaptureError) -> Void)?
     private var _onAudio: (@Sendable (CMSampleBuffer) -> Void)?
@@ -96,11 +99,39 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
         return configuration
     }
 
-    static func configureAudio(_ configuration: SCStreamConfiguration) {
-        configuration.capturesAudio = true
-        configuration.excludesCurrentProcessAudio = true
-        configuration.sampleRate = 48000
-        configuration.channelCount = 2
+    /// Sound joins once the picture runs. Asked for in the start, the system first lists the processes whose sound to leave out, and on a loaded Mac that list took 14 to 94 seconds with the picture waiting behind it.
+    private func beginPacing(_ stream: SCStream, configuration: SCStreamConfiguration, withSound: Bool) {
+        let started = ContinuousClock.now
+        lock.withLock { lastSampleAt = started }
+        pacer.attach(
+            stream: stream,
+            configuration: withSound ? Self.withSound(configuration) : configuration,
+            sound: DeferredSound(wanted: withSound, pictureStartedAt: started)
+        )
+    }
+
+    /// A copy, since the stream keeps the one it was started with.
+    private static func withSound(_ configuration: SCStreamConfiguration) -> SCStreamConfiguration {
+        let sounding = (configuration.copy() as? SCStreamConfiguration) ?? configuration
+        sounding.capturesAudio = true
+        // Trap: excluding this app's own sound makes the system list every process related to it first, which took 14 to 94 s on a busy Mac. The host plays no sound of its own.
+        sounding.excludesCurrentProcessAudio = false
+        sounding.sampleRate = 48000
+        sounding.channelCount = 2
+        return sounding
+    }
+
+    /// Says so while it is happening: a start that waits on the system leaves no other line until it returns.
+    private static func noteIfSlow() -> Task<Void, Never> {
+        Task {
+            guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+            engineLog.notice("the system has not started the capture stream after 3 s; still waiting for it")
+        }
+    }
+
+    /// How long since the stream handed over a sample, or since it started when it has handed over none. Nil while stopped.
+    var quietFor: Duration? {
+        lock.withLock { stream == nil ? nil : lastSampleAt.map { ContinuousClock.now - $0 } }
     }
 
     // MARK: - Lifecycle
@@ -109,8 +140,6 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
         guard lock.withLock({ self.stream == nil }) else { return }
 
         let audioEnabled = lock.withLock { capturesAudio }
-        if audioEnabled { Self.configureAudio(configuration) }
-
         let stream = SCStream(filter: filter, configuration: configuration, delegate: self)
         do {
             try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
@@ -121,8 +150,13 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
             throw CaptureError.from(error)
         }
 
-        lock.withLock { self.stream = stream }
+        lock.withLock {
+            self.stream = stream
+            lastSampleAt = nil
+        }
 
+        let slowStartNote = Self.noteIfSlow()
+        defer { slowStartNote.cancel() }
         do {
             try await stream.startCapture()
         } catch {
@@ -141,8 +175,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
             return
         }
 
-        pacer.attach(stream: stream, configuration: configuration)
-
+        beginPacing(stream, configuration: configuration, withSound: audioEnabled)
         engineLog.notice("""
             capture started · \(configuration.width, privacy: .public)×\
             \(configuration.height, privacy: .public) \
@@ -209,6 +242,8 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
             return
         }
         guard type == .screen, sampleBuffer.isValid else { return }
+        let now = ContinuousClock.now
+        lock.withLock { lastSampleAt = now }
 
 // `.complete` and `.started` carry a picture (dropping `.started` shows nothing on a static screen until something moves); `.idle` is not frame loss.
 // `.blank`, `.suspended` and `.stopped` carry no image.

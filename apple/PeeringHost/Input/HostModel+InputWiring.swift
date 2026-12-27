@@ -22,6 +22,8 @@ extension HostModel {
         let offDesktopGate = OffDesktopInputGate(raise: raise, deliver: deliver, releaseLeftHeld: { input.releaseAll() })
         self.offDesktopGate = offDesktopGate
         let handle: @Sendable (RemoteCommand) -> Void = { [weak self] command in
+            // On the queue the command arrived on, before the switch hops to the main actor. See ``VideoCoordinator/sourceAsked(_:)``.
+            if case .setCaptureSource(let source) = command { coordinator.sourceAsked(source) }
             Self.dispatch(command, to: self, of: generation, coordinator: coordinator, inputGate: offDesktopGate)
         }
         // A click or key reaches the Mac on both paths; the gate lets the first copy through.

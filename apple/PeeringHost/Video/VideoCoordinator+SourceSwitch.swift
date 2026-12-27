@@ -4,6 +4,11 @@ import RemoteCore
 import os
 
 extension VideoCoordinator {
+    /// Records a source the moment a client asks for it, ahead of the switch that follows through the main actor. The ask in a hello used to land after the attach had read its target, so a source an earlier session left chosen was started first and the one asked for straight after: two capture starts for one attach.
+    func sourceAsked(_ source: CaptureSource) {
+        lock.withLock { capture.choose(source) }
+    }
+
     /// Asked before a start, because a start that finds its source missing has already taken the running capture down and the display is then built again from nothing. A target that cannot be captured stops being the choice here.
     func switchDecision(for target: CaptureSource) async -> SourceSwitchDecision {
         let capturability = await pipeline.capturability(of: target)

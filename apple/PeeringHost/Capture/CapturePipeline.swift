@@ -124,6 +124,11 @@ final class CapturePipeline: @unchecked Sendable {
     /// False between a stop (or a start that failed after tearing down the old stream) and the next successful start.
     var holdsSource: Bool { heldSource != nil }
 
+    /// How long the running stream has handed over nothing, for ``SilentCapture``. Nil while stopped, and for an arrangement or a generated stream, which keep no such clock.
+    var quietFor: Duration? {
+        (lock.withLock { runningEngine } as? CaptureEngine)?.quietFor
+    }
+
     struct Statistics: Sendable, Equatable {
         /// Frames the stream delivered with a picture. Not what the client received: the still-picture refresh encodes more, so read it alongside `framesEncoded`.
         let framesDelivered: Int

@@ -14,6 +14,7 @@ final class StreamPacer: @unchecked Sendable {
         var configuration: SCStreamConfiguration
         let baseRate: Int
         var appliedRate: Int
+        var sound: DeferredSound
     }
 
     // `attached`, `requested` and `serial` are guarded by `lock`.
@@ -24,10 +25,11 @@ final class StreamPacer: @unchecked Sendable {
     private var serial: SerialAsyncQueue<Void>?
 
     /// A stream with no interval of its own has no rate to lower. A request made before the stream existed is applied now.
-    func attach(stream: SCStream, configuration: SCStreamConfiguration) {
+    /// - Parameter configuration: what the stream is to run on. With `sound` owed it started on the picture alone, and the first update carries the rest.
+    func attach(stream: SCStream, configuration: SCStreamConfiguration, sound: DeferredSound) {
         let interval = configuration.minimumFrameInterval
         guard let rate = StreamPacing.rate(intervalValue: interval.value, intervalTimescale: interval.timescale) else { return }
-        lock.withLock { attached = Attached(stream: stream, configuration: configuration, baseRate: rate, appliedRate: rate) }
+        lock.withLock { attached = Attached(stream: stream, configuration: configuration, baseRate: rate, appliedRate: rate, sound: sound) }
         reconcile()
     }
 
@@ -62,27 +64,39 @@ final class StreamPacer: @unchecked Sendable {
     }
 
     private func applyPending() async {
-        let work = lock.withLock { () -> (stream: SCStream, update: SCStreamConfiguration, rate: Int)? in
+        let work = lock.withLock { () -> (stream: SCStream, update: SCStreamConfiguration, rate: Int, carriesSound: Bool)? in
             guard let current = attached else { return nil }
             let rate = StreamPacing.streamRate(requested: requested, base: current.baseRate)
             let refreshing = refreshPending
-            guard StreamPacing.needsUpdate(applied: current.appliedRate, wanted: rate, redrawRequested: refreshing),
+            guard current.sound.isOwed || StreamPacing.needsUpdate(applied: current.appliedRate, wanted: rate, redrawRequested: refreshing),
                   let copy = current.configuration.copy() as? SCStreamConfiguration else { return nil }
             refreshPending = false
             copy.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(rate))
-            return (current.stream, copy, rate)
+            return (current.stream, copy, rate, current.sound.isOwed)
         }
         guard let work else { return }
         do {
             try await work.stream.updateConfiguration(work.update)
-            lock.withLock {
-                guard attached?.stream === work.stream else { return }
+            let joinedAfter = lock.withLock { () -> Duration? in
+                guard attached?.stream === work.stream else { return nil }
                 attached?.configuration = work.update
                 attached?.appliedRate = work.rate
+                return work.carriesSound ? attached?.sound.joined(at: .now) : nil
             }
-            pacerLog.notice("capture stream paced to \(work.rate, privacy: .public) fps")
+            if let joinedAfter {
+                pacerLog.notice("""
+                    sound joined the capture stream \(joinedAfter.wholeMilliseconds, privacy: .public) ms after the picture started · \
+                    \(work.rate, privacy: .public) fps
+                    """)
+            } else {
+                pacerLog.notice("capture stream paced to \(work.rate, privacy: .public) fps")
+            }
         } catch {
-            pacerLog.error("capture stream could not be paced: \(error.localizedDescription, privacy: .public)")
+            // Sound stays owed, so the next update carries it again.
+            pacerLog.error("""
+                capture stream could not be \(work.carriesSound ? "given its sound" : "paced", privacy: .public): \
+                \(error.localizedDescription, privacy: .public)
+                """)
         }
     }
 }

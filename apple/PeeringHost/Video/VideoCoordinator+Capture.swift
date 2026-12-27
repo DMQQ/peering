@@ -22,17 +22,34 @@ extension VideoCoordinator {
 
     func ensureCapturing() async throws {
         let formatMatches = pipeline.codec == desiredCodec()
-        var target = lock.withLock { capture.attachTarget(default: Self.defaultSource) }
-        guard startDecision(for: target, formatMatches: formatMatches, site: .attach).startsCapture else { return }
+        var (target, asked) = lock.withLock { (capture.attachTarget(default: Self.defaultSource), capture.hasChoice) }
+        guard startDecision(for: target, formatMatches: formatMatches, site: .attach).startsCapture || forgetIfSilent(target) else {
+            coordinatorLog.notice("attach · \(target.description, privacy: .public) is already being captured, so nothing is started")
+            return
+        }
         switch await switchDecision(for: target) {
         case .switchNow:
             break
         case .refuse(let standIn), .fallBack(let standIn):
             // A resume source that has gone. What is running stays, unless this client needs another format.
             target = standIn
+            asked = false
             guard startDecision(for: target, formatMatches: formatMatches, site: .attach).startsCapture else { return }
         }
+        coordinatorLog.notice("attach · starting \(target.description, privacy: .public), \(asked ? "the source the client asked for" : "this Mac's choice", privacy: .public)")
         try await startCapture(target, trigger: .attach)
+    }
+
+    /// A stream can die without saying so and stay recorded as live, and an attach that believed it asked for a keyframe that never came. Forgetting it here makes this attach start it again, once.
+    private func forgetIfSilent(_ source: CaptureSource) -> Bool {
+        guard let quietFor = pipeline.quietFor, SilentCapture.isSilent(quietFor: quietFor) else { return false }
+        coordinatorLog.error("""
+            capture of \(source.description, privacy: .public) is recorded as running but has handed over nothing for \
+            \(quietFor.wholeMilliseconds, privacy: .public) ms; starting it again
+            """)
+        reportNoFrames(source, verdict: .failed, stats: statistics)
+        lock.withLock { capture.lost() }
+        return true
     }
 
     func switchSource(_ source: CaptureSource) async throws {
