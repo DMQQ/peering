@@ -7,12 +7,12 @@ import os
 
 /// Holds input until what it is for is ready: a window on a desktop the Mac is not showing, until the Mac has gone there; keys for the Touch ID dialog, until it has a password field. One per server, and shut for good when that server stops.
 final class OffDesktopInputGate: @unchecked Sendable {
-    private typealias Hold = ServerInputGate<RemoteCommand>.Hold
+    private typealias Hold = ServerInputGate<InputCommand>.Hold
 
     private let lock = NSLock()
     /// Guarded by `lock`.
-    private var gate = ServerInputGate<RemoteCommand>()
-    private let deliver: @Sendable (RemoteCommand) -> Void
+    private var gate = ServerInputGate<InputCommand>()
+    private let deliver: @Sendable (InputCommand) -> Void
     private let releaseLeftHeld: @Sendable () -> Void
 
     private static let arrivalTimeout: Duration = .milliseconds(1500)
@@ -24,7 +24,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
     /// `releaseLeftHeld` lets go of everything the phones hold down. It is run here only for a delivery the stop overtook, see ``send(_:)``.
     init(
         raise: @escaping @MainActor @Sendable (CaptureSource) -> Void,
-        deliver: @escaping @Sendable (RemoteCommand) -> Void,
+        deliver: @escaping @Sendable (InputCommand) -> Void,
         releaseLeftHeld: @escaping @Sendable () -> Void
     ) {
         self.raise = raise
@@ -42,15 +42,15 @@ final class OffDesktopInputGate: @unchecked Sendable {
         lock.withLock { gate.serverStopped() }
     }
 
-    func pass(_ command: RemoteCommand, source: CaptureSource?) {
+    func pass(_ command: InputCommand, source: CaptureSource?) {
         guard lock.withLock({ gate.arrive(command) }) == .free else { return }
 
-        guard command.startsInteraction else {
+        guard command.kind.startsInteraction else {
             send(command)
             return
         }
         guard case .window(let windowID)? = source, !Self.isOnScreen(windowID) else {
-            if let source, command.needsFocus, Self.isBehindAnotherApp(source) {
+            if let source, command.kind.needsFocus, Self.isBehindAnotherApp(source) {
                 holdWhileRaising(command, source: source)
                 return
             }
@@ -71,12 +71,12 @@ final class OffDesktopInputGate: @unchecked Sendable {
     }
 
     /// Nil when the other input path began a hold since this command was looked at, which it has then joined, and when the server has stopped.
-    private func beginHold(with command: RemoteCommand) -> Hold? {
+    private func beginHold(with command: InputCommand) -> Hold? {
         lock.withLock { gate.beginHold(with: command) }
     }
 
     /// The stop can land between the gate's yes and the injector, on another thread, and what is pressed then is pressed after the stop's release. The gate says when that happened, and the release runs again.
-    private func send(_ command: RemoteCommand) {
+    private func send(_ command: InputCommand) {
         guard lock.withLock({ gate.beginDelivery() }) else { return }
         deliver(command)
         finishDelivery()
@@ -86,7 +86,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
         if lock.withLock({ gate.endDelivery() }) { releaseLeftHeld() }
     }
 
-    private func holdWhileRaising(_ command: RemoteCommand, source: CaptureSource) {
+    private func holdWhileRaising(_ command: InputCommand, source: CaptureSource) {
         guard let hold = beginHold(with: command) else { return }
         Task.detached { [self] in
             await raise(source)
@@ -105,8 +105,8 @@ final class OffDesktopInputGate: @unchecked Sendable {
     }
 
     /// A typed key with the Touch ID dialog up: press its password button first, and hold the keys until the dialog has made its field and taken the keyboard.
-    private func holdForTouchIDDialog(_ command: RemoteCommand) {
-        guard command.isTyping, let dialog = TouchIDPromptAdvance.pressUsePassword() else {
+    private func holdForTouchIDDialog(_ command: InputCommand) {
+        guard command.kind.isTyping, let dialog = TouchIDPromptAdvance.pressUsePassword() else {
             send(command)
             return
         }
@@ -121,7 +121,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
             if !TouchIDPromptAdvance.hasKeyboard(dialog) {
                 // What was typed is likely a password: sent on, it would land in whichever app has the keyboard.
                 inputLog.warning("Touch ID dialog never took the keyboard; dropped the keys typed for it")
-                lock.withLock { gate.removeAll(of: hold, where: \.isKeystroke) }
+                lock.withLock { gate.removeAll(of: hold, where: \.command.isKeystroke) }
             }
             flush(hold)
         }
@@ -138,31 +138,5 @@ final class OffDesktopInputGate: @unchecked Sendable {
         guard let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], windowID) as? [[String: Any]]
         else { return false }
         return info.first?[kCGWindowIsOnscreen as String] as? Bool ?? false
-    }
-}
-
-private extension RemoteCommand {
-    /// Input that means to act on the window. A pointer moving over it does not, so looking around
-    /// a window on another desktop leaves the Mac where it is.
-    var isTyping: Bool {
-        switch self {
-        case .keyDown, .textInput: return true
-        default: return false
-        }
-    }
-
-    /// Not scrolling, which goes to whatever is under the pointer wherever the keyboard is.
-    var needsFocus: Bool {
-        switch self {
-        case .mouseDown, .keyDown, .textInput: return true
-        default: return false
-        }
-    }
-
-    var startsInteraction: Bool {
-        switch self {
-        case .mouseDown, .scroll, .keyDown, .textInput: return true
-        default: return false
-        }
     }
 }

@@ -11,21 +11,18 @@ extension HostModel {
             guard let self, self.isCurrentServer(generation) else { return }
             self.raiseSource(for: source)
         }
-        let deliver: @Sendable (RemoteCommand) -> Void = { command in
-            input.perform(command)
-            switch command {
-            case .mouseUp(.left): textFocusWatcher.clicked(at: input.clickLocation)
-            case .textInput, .keyUp: textFocusWatcher.typed()
-            default: break
+        let deliver: @Sendable (InputCommand) -> Void = { delivered in
+            input.perform(delivered.command)
+            switch delivered.kind {
+            case .buttonUp where delivered.command == .mouseUp(button: .left): textFocusWatcher.clicked(at: input.clickLocation)
+            case .text, .keyUp: textFocusWatcher.typed()
+            case .pointerMove, .joystickMove, .buttonDown, .buttonUp, .scroll, .keyDown: break
             }
         }
         let offDesktopGate = OffDesktopInputGate(raise: raise, deliver: deliver, releaseLeftHeld: { input.releaseAll() })
         self.offDesktopGate = offDesktopGate
         let handle: @Sendable (RemoteCommand) -> Void = { [weak self] command in
-            if Self.dispatch(command, to: self, of: generation, coordinator: coordinator) { return }
-            // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
-            if command.isUserInput, coordinator.isShowingMosaic { return }
-            offDesktopGate.pass(command, source: coordinator.liveSource)
+            Self.dispatch(command, to: self, of: generation, coordinator: coordinator, inputGate: offDesktopGate)
         }
         // A click or key reaches the Mac on both paths; the gate lets the first copy through.
         let gate = DuplicateInputGate()

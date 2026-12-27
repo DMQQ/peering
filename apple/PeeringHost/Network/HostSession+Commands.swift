@@ -19,16 +19,10 @@ extension HostSession {
                 return
             }
             let command = try decode(RemoteCommand.self, from: frame, as: .command)
-            switch command {
-            case .requestClipboard:
-                requestClipboard()
-            case .pushClipboard(let text):
-                receiveClipboard(.text(text))
-            case .pushClipboardImage(let png):
-                receiveClipboard(.image(png))
-            case .setVideoEnabled(let enabled):
-                perform(pictureState.pictureRequested(enabled))
-            default:
+            switch HostCommandRoute(command) {
+            case .session(let own):
+                answer(own)
+            case .hostSettings, .capture, .model, .input:
                 heldInput.observe(command)
                 onCommand?(command)
             }
@@ -102,6 +96,17 @@ extension HostSession {
 
         default:
             throw SessionError.unexpectedMessage(frame.kind)
+        }
+    }
+
+    private func answer(_ command: HostCommandRoute.SessionCommand) {
+        switch command {
+        case .requestClipboard:
+            requestClipboard()
+        case .receiveClipboard(let payload):
+            receiveClipboard(payload)
+        case .setVideoEnabled(let enabled):
+            perform(pictureState.pictureRequested(enabled))
         }
     }
 

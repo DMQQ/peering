@@ -59,11 +59,12 @@ extension HostServer {
     /// Routes what a phone asks for to the part of the host that answers it.
     private func installRequestHandlers(on session: HostSession) {
         session.onCommand = { [weak self, weak session] command in
-            if case .setHostSettings(let patch) = command {
+            switch HostCommandRoute(command) {
+            case .hostSettings(let patch):
                 self?.answerHostSettings(of: session, patch: patch)
-                return
+            case .session, .capture, .model, .input:
+                self?.callbacks.onCommand?(command)
             }
-            self?.callbacks.onCommand?(command)
         }
         session.onRequestClipboard = { [weak self] reply in
             guard let handler = self?.callbacks.onRequestClipboard else { return reply(nil) }
