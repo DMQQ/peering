@@ -40,4 +40,18 @@ public enum DockApplicationOrder {
         }
         return Array(indexed.prefix(max(0, limit)).map(\.element))
     }
+
+    /// What a dock shows: the person's own pins in their order when they set any, otherwise ``picks``. `limit` caps only the automatic choice, and `nil` shows every row: pins are a list the person made, which a dock pages or scrolls to hold.
+    public static func shown<App: Sendable>(
+        from rows: [DockApplicationRow<App>],
+        pinned: [String],
+        usage: [String: Int],
+        limit: Int?,
+        bundleIdentifier: (App) -> String?
+    ) -> [DockApplicationRow<App>] {
+        guard pinned.isEmpty else {
+            return pinned.compactMap { pin in rows.first { bundleIdentifier($0.app) == pin } }
+        }
+        return picks(from: rows, usage: usage, limit: limit ?? rows.count, bundleIdentifier: bundleIdentifier)
+    }
 }

@@ -16,6 +16,26 @@ extension SessionSurface {
     }
 
     private func builtDockAppSheets(columns: Int, usage: [String: Int]) -> [DockSheet] {
+        let size = max(1, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells)
+        let apps = dockApps(usage: usage, limit: size)
+        guard !dockPins.isEmpty else { return apps.isEmpty ? [] : [DockSheet(id: "apps", apps: apps)] }
+        // The person's own choice, in their order, over as many pages as it needs.
+        return DockPaging.pages(of: apps, size: size).enumerated().map { DockSheet(id: "apps-\($0)", apps: $1) }
+    }
+
+    /// Every app the docks offer, for the landscape rail, which scrolls where the row pages. In the cache's one slot under a column count no row has: the two docks are never on screen together.
+    var dockRailApps: [DockApp] {
+        let usage = model.currentHostID.map { ApplicationUsage(hostID: $0).counts } ?? [:]
+        let key = DockAppSheetCache.Key(catalog: model.catalog, layout: storedDockLayout, usage: usage, columns: 0)
+        return DockAppSheetCache.sheets(for: key) { [DockSheet(id: "rail", apps: dockApps(usage: usage, limit: nil))] }.flatMap(\.apps)
+    }
+
+    private var dockPins: [String] {
+        model.currentHostID.map { dockLayout.pins(host: $0).map(\.bundleIdentifier) } ?? []
+    }
+
+    /// The Mac's apps as both docks list them: the person's pins if they set any, otherwise what is open and then what they open most. `limit` is the row's room; the rail takes them all.
+    private func dockApps(usage: [String: Int], limit: Int?) -> [DockApp] {
         guard let catalog = model.catalog else { return [] }
         let rows = DockApplicationOrder.rows(
             dock: catalog.dockBundleIdentifiers ?? [],
@@ -24,16 +44,7 @@ extension SessionSurface {
             runningBundles: Set(catalog.runningBundleIdentifiers ?? []),
             bundleIdentifier: \.bundleIdentifier
         )
-        let pins = model.currentHostID.map { dockLayout.pins(host: $0) } ?? []
-        if !pins.isEmpty {
-            // The person's own choice, in their order, over as many pages as it needs.
-            let chosen = pins.compactMap { pin in rows.first { $0.app.bundleIdentifier == pin.bundleIdentifier } }
-            let size = max(1, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells)
-            return DockPaging.pages(of: chosen.compactMap(dockApp), size: size).enumerated().map { DockSheet(id: "apps-\($0)", apps: $1) }
-        }
-        let picked = DockApplicationOrder.picks(from: rows, usage: usage, limit: max(0, max(columns, Self.dockAppsColumns) - Self.dockAppsFixedCells), bundleIdentifier: \.bundleIdentifier)
-        let apps = picked.compactMap(dockApp)
-        return apps.isEmpty ? [] : [DockSheet(id: "apps", apps: apps)]
+        return DockApplicationOrder.shown(from: rows, pinned: dockPins, usage: usage, limit: limit, bundleIdentifier: \.bundleIdentifier).compactMap(dockApp)
     }
 
     private func dockApp(_ row: DockApplicationRow<DockAppSource>) -> DockApp? {
@@ -64,9 +75,11 @@ extension SessionSurface {
         return min(max(dockWindowsAnchorX - canvasSize.width / 2, -room), room)
     }
 
-    func dockAppButton(_ app: DockApp) -> some View {
+    /// One button for both docks. `axis` is the way the dock runs: it lays the label out and says which way the held icon's card stands off it.
+    func dockAppButton(_ app: DockApp, axis: Axis = .horizontal) -> some View {
         let isOnScreen = model.requestedApplicationBundleID == app.bundleIdentifier
         let isLaunching = model.isLaunching(app.bundleIdentifier)
+        let windowCount = axis == .vertical ? model.catalog?.windows(ofApplication: app.bundleIdentifier).count ?? 0 : 0
         return Button {
             // The finger lifting after a hold is not a tap.
             guard dockWindowsApp != app.bundleIdentifier else { return }
@@ -76,24 +89,12 @@ extension SessionSurface {
             }
             withAnimation(Motion.settle) { model.toggleApplication(app.bundleIdentifier) }
         } label: {
-            VStack(spacing: 3) {
-                ApplicationIcon(data: app.icon, fallback: "app", size: 40, showsTile: false)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 40 * (11.0 / 42.0), style: .continuous)
-                            .strokeBorder(isOnScreen ? ColorPalette.accent : .clear, lineWidth: 3)
-                    }
-                    .modifier(LaunchSpinner(isLaunching: isLaunching, cornerRadius: 40 * (11.0 / 42.0)))
-                Circle()
-                    .fill(.white.opacity(0.75))
-                    .frame(width: 4, height: 4)
-                    .opacity(app.isRunning ? 1 : 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: ChromeMetrics.buttonHeight)
-            .contentShape(Rectangle())
+            DockAppLabel(app: app, isOnScreen: isOnScreen, isLaunching: isLaunching, axis: axis, windowCount: windowCount)
         }
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
         .disabled(isLaunching && !isOnScreen)
-        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchorX: $dockWindowsAnchorX, tappedApp: $dockTappedApp))
+        // One anchor for both docks: only one is on screen, and it is the icon's middle along that dock.
+        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchor: $dockWindowsAnchorX, tappedApp: $dockTappedApp, axis: axis))
         .accessibilityLabel(app.title)
         .accessibilityValue(app.isRunning ? Text("Open") : Text(verbatim: ""))
     }

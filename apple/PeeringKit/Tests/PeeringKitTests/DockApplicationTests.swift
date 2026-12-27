@@ -4,6 +4,8 @@ import Testing
 @testable import PeeringKit
 
 @Suite struct DockApplicationTests {
+    private let temporary = TemporaryDefaults()
+
     @Test func theDocksAppsComeInItsOrderSkippingSpacersAndLinks() {
         let tiles: [[String: Any]] = [
             ["tile-data": ["bundle-identifier": "com.apple.Safari"]],
@@ -67,7 +69,7 @@ import Testing
     }
 
     @Test func usageIsCountedPerApp() {
-        let defaults = UserDefaults(suiteName: "ApplicationUsageTests.\(UUID().uuidString)")!
+        let defaults = temporary.make()
         let usage = ApplicationUsage(hostID: "mac", defaults: defaults)
         usage.record("a")
         usage.record("a")

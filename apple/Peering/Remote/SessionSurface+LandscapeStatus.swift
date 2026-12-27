@@ -61,12 +61,24 @@ extension SessionSurface {
             .accessibilityHint("Shows the connection")
 
             lockButton(framed: false)
+            searchButton
             mosaicButton(framed: false)
             closeMosaicButton(framed: false)
             terminalButton(framed: false)
         }
         .padding(.vertical, ChromeMetrics.railPadding)
         .frame(width: RailMetrics.roomy.width)
+    }
+
+    /// In the portrait bar's order, after the lock: the capsule is that bar stood on end, and what it holds is reached without opening anything.
+    private var searchButton: some View {
+        sessionDot(
+            symbol: "magnifyingglass",
+            label: String(localized: "Search"),
+            caption: String(localized: "Search"),
+            framed: false,
+            action: openSpotlight
+        )
     }
 
     /// Scrolls inside the glass: the card is taller than a phone held sideways, and a glass that scrolled with its rows would leave them on nothing.

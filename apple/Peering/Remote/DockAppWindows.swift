@@ -8,10 +8,12 @@ struct DockAppWindows: ViewModifier {
     let app: DockApp
     /// The app whose card is up. The surface owns it, so holding another icon moves the card straight there.
     @Binding var shownApp: String?
-    /// The held icon's middle across the screen, which the card stands over.
-    @Binding var anchorX: CGFloat
+    /// The held icon's middle along its dock, which the card stands over or beside.
+    @Binding var anchor: CGFloat
     @Binding var tappedApp: String?
-    @State private var midX: CGFloat = 0
+    /// The way the dock runs: across the screen for the row, down it for the landscape rail.
+    var axis = Axis.horizontal
+    @State private var middle: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
@@ -32,26 +34,32 @@ struct DockAppWindows: ViewModifier {
                 tappedApp = nil
                 show()
             }
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { midX = $0 }
+            .onGeometryChange(for: CGFloat.self) { [axis] in
+                axis == .horizontal ? $0.frame(in: .global).midX : $0.frame(in: .global).midY
+            } action: { middle = $0 }
             .sensoryFeedback(.impact(weight: .medium), trigger: shownApp == app.bundleIdentifier) { _, shown in shown }
             .accessibilityAction(named: Text("Windows")) { show() }
     }
 
     private func show() {
-        anchorX = midX
+        anchor = middle
         shownApp = app.bundleIdentifier
     }
 }
 
 struct DockAppWindowsPanel: View {
     let app: DockApp
-    /// The held icon, across from the card's middle. `nil` for a card that points at nothing.
+    /// The held icon, across from the card's middle. `nil` for a card that points at nothing, or at the rail.
     let tipOffset: CGFloat?
+    /// Set beside the landscape rail: the tip is on the leading edge, and the card is no taller than the screen has room for.
+    var rail: RailCallout?
     var close: () -> Void
 
     @Environment(SessionModel.self) private var model
+    @State private var overflow = RailOverflow()
 
     static let width: CGFloat = 300
+    private static let padding: CGFloat = 16
     private static let tile = CGSize(width: 128, height: 80)
 
     private var windows: [CaptureSourceDescriptor] {
@@ -59,20 +67,58 @@ struct DockAppWindowsPanel: View {
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            content
-                .id(app.id)
-                .transition(.opacity.combined(with: .blurReplace))
-        }
-        .padding(16)
-        .frame(width: Self.width, alignment: .leading)
-        .padding(.bottom, tipOffset == nil ? 0 : CalloutShape.tipHeight)
-        .glassSurface(in: CalloutShape(tipOffset: tipOffset ?? 0, hasTip: tipOffset != nil))
+        glass(
+            ZStack(alignment: .top) {
+                fitted
+                    .id(app.id)
+                    .transition(.opacity.combined(with: .blurReplace))
+            }
+            .padding(Self.padding)
+            .frame(width: Self.width, alignment: .leading)
+            .padding(.bottom, tipOffset == nil ? 0 : CalloutShape.tipHeight)
+            .padding(.leading, rail == nil ? 0 : CalloutShape.tipHeight)
+        )
         .accessibilityAction(.escape, close)
         .task(id: app.id) { model.send(.refreshSourceThumbnails) }
     }
 
-    private var content: some View {
+    @ViewBuilder
+    private func glass(_ card: some View) -> some View {
+        if let rail {
+            // Where the tip stands depends on how tall the card came out, which only the laid-out card knows.
+            card.background {
+                GeometryReader { proxy in
+                    Color.clear.glassSurface(in: CalloutShape(tipOffset: rail.tipOffset(cardHeight: proxy.size.height), edge: .leading))
+                }
+            }
+        } else {
+            card.glassSurface(in: CalloutShape(tipOffset: tipOffset ?? 0, hasTip: tipOffset != nil))
+        }
+    }
+
+    /// Beside the rail the rows scroll inside the glass: a running app's card is taller than a phone held sideways.
+    @ViewBuilder private var fitted: some View {
+        if let rail {
+            ViewThatFits(in: .vertical) {
+                content(slides: true)
+                ScrollView { content(slides: false) }
+                    .scrollIndicators(.hidden)
+                    .scrollBounceBehavior(.basedOnSize)
+                    .onScrollGeometryChange(for: RailOverflow.self) { geometry in
+                        RailOverflow(
+                            above: geometry.visibleRect.minY > 2,
+                            below: geometry.visibleRect.maxY < geometry.contentSize.height - 2
+                        )
+                    } action: { _, new in overflow = new }
+                    .railScrollHints(overflow)
+            }
+            .frame(maxHeight: max(0, rail.room - Self.padding * 2))
+        } else {
+            content(slides: true)
+        }
+    }
+
+    private func content(slides: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 ApplicationIcon(data: app.icon, fallback: "app", size: 28, showsTile: false)
@@ -95,7 +141,7 @@ struct DockAppWindowsPanel: View {
             }
 
             if model.requestedApplicationBundleID == app.bundleIdentifier { desktopRow }
-            actions
+            actions(slides: slides)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -136,7 +182,8 @@ struct DockAppWindowsPanel: View {
         })
     }
 
-    @ViewBuilder private var actions: some View {
+    @ViewBuilder
+    private func actions(slides: Bool) -> some View {
         let entries = model.appActions(bundleIdentifier: app.bundleIdentifier, name: app.title, isRunning: app.isRunning)
         VStack(spacing: 6) {
             ForEach(entries.filter { !$0.isDestructive }) { row($0) }
@@ -145,7 +192,8 @@ struct DockAppWindowsPanel: View {
                 ForEach(entries.filter(\.isDestructive)) { row($0) }
             }
         }
-        .simultaneousGesture(SlidePick.dockCard.drag)
+        // Not while the rows scroll: the drag moves them under the finger, and lifting would pick whichever arrived.
+        .simultaneousGesture(SlidePick.dockCard.drag, including: slides ? .all : .subviews)
     }
 
     private func row(_ entry: AppAction) -> some View {

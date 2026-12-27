@@ -6,15 +6,21 @@ extension SessionSurface {
     /// Held at the top left, with the right side given to the controls: a thumb on each edge reaches its own side, and the picture keeps the middle.
     @ViewBuilder
     func landscapeChrome(available: CGSize) -> some View {
+        let trayApps = applicationDockItems
         // The chrome runs into the home indicator's band, which holds nothing of ours. Its height is measured here: the screen's `available` plus the bottom inset came out taller than the screen and pushed the rails off it.
         GeometryReader { chrome in
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
                     HStack(alignment: .top, spacing: ChromeMetrics.panelGap) {
                         VStack(alignment: .leading, spacing: ChromeMetrics.panelGap) {
-                            dimmingBehind(landscapeStatusBar(availableSize: available))
-                            if applicationTrayIsOffered {
-                                applicationTray(maxHeight: trayMaxHeight(in: chrome.size.height))
+                            // Erased, as the portrait bar is: each control added to the capsule deepens the chrome's type, which the runtime demangler runs out of stack on.
+                            dimmingBehind(AnyView(landscapeStatusBar(availableSize: available)
+                                // Dimmed with the rest, and its taps fall through to the dim, which closes the card.
+                                .opacity(dockWindowsApp == nil ? 1 : 0.4)
+                                .allowsHitTesting(dockWindowsApp == nil)
+                                .animation(Motion.tap, value: dockWindowsApp == nil)))
+                            if !trayApps.isEmpty {
+                                applicationTray(trayApps, maxHeight: trayMaxHeight(in: chrome.size.height))
                                     .reportChromeFrame(.dock, into: $chromeFrames)
                                     .tourAnchor(.screenDock)
                             }
@@ -65,6 +71,10 @@ extension SessionSurface {
                 // Over the sheet below, so the open card's dim reaches it.
                 .zIndex(1)
 
+                // After the rails at their level: over the dim that hangs behind the tray, with the tip on the tray's edge.
+                railWindowsCard(trayApps, in: chrome)
+                    .zIndex(1)
+
                 if hasSeveralMacs, statusBarExpanded {
                     SessionTabs(chromeFrames: $chromeFrames)
                         .zIndex(2)
@@ -87,7 +97,7 @@ extension SessionSurface {
             SceneInsets.shared.refreshSoon()
         }
         .chromeFramePresence(.sessionTabs, into: $chromeFrames, when: hasSeveralMacs && statusBarExpanded)
-        .chromeFramePresence(.dock, into: $chromeFrames, when: applicationTrayIsOffered)
+        .chromeFramePresence(.dock, into: $chromeFrames, when: !trayApps.isEmpty)
         .environment(\.railMetrics, .roomy)
         .chromeFramePresence(.wheel, into: $chromeFrames, when: true)
     }
@@ -105,7 +115,7 @@ extension SessionSurface {
     /// What the left column has left under the avatar capsule, to the same bottom margin the right rail keeps.
     private func trayMaxHeight(in availableHeight: CGFloat) -> CGFloat {
         let used = landscapeStatusHeight + ChromeMetrics.panelGap + ChromeMetrics.edgeInset * 2
-        let twoIcons = Self.trayIconSize * 2 + ChromeMetrics.buttonGap + ChromeMetrics.railPadding * 2
+        let twoIcons = DockAppLabel.railIconSize * 2 + ChromeMetrics.buttonGap + ChromeMetrics.railPadding * 2
         return max(twoIcons, availableHeight - used)
     }
 }
