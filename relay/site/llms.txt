@@ -11,12 +11,11 @@
 - The picture and the input are end to end encrypted between the two devices. The relay that
   introduces them off-network copies bytes it cannot decrypt; it never sees the key.
 - Requires macOS 15 (Sequoia) or later on the Mac, and iOS 18 or later on the iPhone or iPad.
-- Android: an app for phones and tablets (Android 10 or later, package pl.dmq.peering) is coming
-  soon to Google Play and is not live yet: https://play.google.com/store/apps/details?id=pl.dmq.peering
-  Its plans match iOS: Pro monthly and Lifetime.
+- Android: an app for phones and tablets (Android 10 or later, package pl.dmq.peering) is a test
+  build installed by hand from the download page. It is not on Google Play yet:
+  https://play.google.com/store/apps/details?id=pl.dmq.peering
 - Windows: an early Peering Host for Windows PCs is in beta. It has not yet been run on a real
-  Windows PC, does less than the Mac host, and has no public download; early access is by email
-  to support@getpeering.app.
+  Windows PC and does less than the Mac host. The download page links its installer.
 - The iPhone app is on the App Store: https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408
 - The Mac app is signed and notarised, under 20 MB, and updates itself.
 
@@ -24,36 +23,20 @@
 
 - [Home](https://getpeering.app/): what Peering does, how pairing works, features, pricing, FAQ.
 - [Download](https://getpeering.app/download): get the Mac app; Android and Windows status.
-- [Remote desktop for Mac](https://getpeering.app/remote-desktop-for-mac): controlling a Mac from an iPhone.
-- [Access your Mac from anywhere](https://getpeering.app/access-your-mac-from-anywhere): how the connection works off your own network.
+- [How to pair your iPhone with your Mac](https://getpeering.app/how-to-pair-iphone-mac): permissions, the away-from-home switches and the first pairing.
 - [Set up with an AI assistant](https://getpeering.app/ai-setup): one line to give an assistant, which reads https://getpeering.app/ai-setup.txt and walks you through installing, permissions and pairing.
 - [Keep your Mac awake for remote access](https://getpeering.app/keep-mac-awake-for-remote-access): the switches that keep a Mac reachable, lid closed included.
-- [Notifications for coding agents](https://getpeering.app/coding-agent-notifications): being told when a shell or an agent is waiting for an answer.
-- [Claude Code on iPhone](https://getpeering.app/claude-code-on-iphone): running Claude Code on your Mac from an iPhone and approving it there.
-- [Codex on your phone](https://getpeering.app/codex-on-your-phone): running Codex CLI or OpenCode on your Mac from a phone.
-- [Claude Code mobile apps compared](https://getpeering.app/claude-code-mobile-apps-compared): Remote Control, Happy, Omnara, SSH apps and Peering side by side.
-- [Mac mini remote access](https://getpeering.app/mac-mini-remote-access): running a headless Mac mini and reaching it from an iPhone.
-- [Remote desktop apps compared](https://getpeering.app/remote-desktop-apps-compared): Peering beside Screens, Jump, Chrome Remote Desktop, TeamViewer, AnyDesk and RustDesk.
-- [Screens alternative](https://getpeering.app/screens-alternative): Peering and Screens, side by side.
-- [Best remote desktop app for iPad and iPhone](https://getpeering.app/best-remote-desktop-app-for-ipad): which app suits a Mac, a Windows PC or both.
-- [Apple Remote Desktop alternatives](https://getpeering.app/apple-remote-desktop-alternative): reaching your own Mac from an iPhone or iPad.
-- [Apple Remote Desktop vs Screen Sharing](https://getpeering.app/apple-remote-desktop-vs-screen-sharing): what each does and what neither does.
-- [Screens 5 vs Jump Desktop](https://getpeering.app/screens-vs-jump-desktop): the two compared, and a Mac-only third option.
-- [RustDesk alternative for Mac](https://getpeering.app/rustdesk-alternative-for-mac): the same job with no server to run.
-- [Control your Mac from Android](https://getpeering.app/control-mac-from-android): setting up and using the Android app with a Mac.
-- [Remote desktop for Android tablets](https://getpeering.app/android-tablet-remote-desktop): an Android tablet as a remote for a Mac.
-- [Android phone as a Mac trackpad](https://getpeering.app/android-phone-as-mac-trackpad): trackpad mode, gestures and the Mac keyboard bar.
-- [Claude Code on Android](https://getpeering.app/claude-code-on-android): Claude Code, Codex and OpenCode on the Mac, driven and approved from Android.
-- [Android vs iPhone](https://getpeering.app/mac-remote-android-vs-iphone): what is the same and what differs between the two phone apps.
-- [Chrome Remote Desktop alternative](https://getpeering.app/chrome-remote-desktop-alternative): Peering and Chrome Remote Desktop compared.
-- [TeamViewer alternative for Mac](https://getpeering.app/teamviewer-alternative-for-mac): reaching your own Mac without a support tool.
-- [Control a Windows PC from your phone](https://getpeering.app/control-windows-pc-from-phone): the Windows host beta, what is built and what is not.
+- [A Mac mini with no monitor](https://getpeering.app/mac-mini-remote-access): running a headless Mac mini and reaching it from an iPhone.
+- [Coding agents on your Mac, from your phone](https://getpeering.app/coding-agent-notifications): Claude Code, Codex and OpenCode as chats on the phone, approvals and shell prompts.
+- [Peering for Android](https://getpeering.app/control-mac-from-android): the Android test build, what it does and how it differs from the iPhone app.
+- [Peering and other remote desktop apps, compared](https://getpeering.app/remote-desktop-apps-compared): what Peering does not do, and which tool fits instead.
 - [Blog: how Peering works](https://getpeering.app/blog): engineering notes on the connection, the picture, the input and the trust model.
 - [How your iPhone reaches your Mac from anywhere](https://getpeering.app/blog/connect-iphone-to-mac-anywhere): Bonjour, the relay, hole punching and the UDP fallback.
 - [How your Mac's screen is streamed to your iPhone](https://getpeering.app/blog/mac-screen-streaming): capture, encoding, datagrams and loss recovery.
 - [Pairing without an account](https://getpeering.app/blog/pairing-without-an-account): device keys, the six digit code and pinning.
 - [How a tap becomes a click on your Mac](https://getpeering.app/blog/remote-input-latency): coalesced input, key codes and text.
 - [What the relay can and cannot see](https://getpeering.app/blog/what-the-relay-can-see): the keys that keep the relay out of your session.
+- [Support](https://getpeering.app/support): contact, first steps and connection problems.
 - [Privacy Policy](https://getpeering.app/privacy): what the app and the relay can and cannot see.
 - [Terms of Use](https://getpeering.app/terms): terms of use.
 

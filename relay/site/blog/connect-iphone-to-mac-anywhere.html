@@ -6,17 +6,6 @@
 <title>How Your iPhone Reaches Your Mac From Anywhere · Peering</title>
 <meta name="description" content="How Peering finds your Mac on the same Wi-Fi, how a relay introduces it to your iPhone across the internet, and how the picture ends up going straight between them.">
 <link rel="canonical" href="https://getpeering.app/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="en" href="https://getpeering.app/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="de" href="https://getpeering.app/de/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="es" href="https://getpeering.app/es/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="fr" href="https://getpeering.app/fr/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="it" href="https://getpeering.app/it/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="ja" href="https://getpeering.app/ja/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="ko" href="https://getpeering.app/ko/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="pt-BR" href="https://getpeering.app/pt/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="ru" href="https://getpeering.app/ru/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="zh-Hans" href="https://getpeering.app/zh/blog/connect-iphone-to-mac-anywhere">
-<link rel="alternate" hreflang="x-default" href="https://getpeering.app/blog/connect-iphone-to-mac-anywhere">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Peering">
@@ -41,7 +30,7 @@
   "description": "How Peering finds your Mac on the same Wi-Fi, how a relay introduces it to your iPhone across the internet, and how the picture ends up going straight between them.",
   "image": "https://getpeering.app/assets/og/blog-connect-iphone-to-mac-anywhere.png",
   "datePublished": "2026-11-11",
-  "dateModified": "2026-11-11",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "mainEntityOfPage": "https://getpeering.app/blog/connect-iphone-to-mac-anywhere",
   "author": {
@@ -57,57 +46,6 @@
       "url": "https://getpeering.app/assets/favicon-192.png"
     }
   }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Peering",
-      "item": "https://getpeering.app/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Blog",
-      "item": "https://getpeering.app/blog"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "How your iPhone reaches your Mac from anywhere",
-      "item": "https://getpeering.app/blog/connect-iphone-to-mac-anywhere"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "inLanguage": "en",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Do I need to open ports on my router to use Peering away from home?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Every connection is outbound. The Mac keeps one connection open to the relay, and both devices connect out to it, so nothing needs forwarding."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does Peering use the relay for the whole session?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The relay joins the connection at the start. The picture then tries to go straight between your Mac and iPhone, and falls back to the relay when your network does not allow a direct path."
-      }
-    }
-  ]
 }
 </script>
 <meta name="theme-color" content="#0a0a0c">
@@ -126,8 +64,6 @@
     </a>
     <nav class="nav" aria-label="Pages">
       <a href="/">Home</a>
-      <a href="/remote-desktop-for-mac">Remote desktop</a>
-      <a href="/access-your-mac-from-anywhere">From anywhere</a>
       <a href="/blog">Blog</a>
       <a href="/download">Download</a>
     </nav>
@@ -139,7 +75,7 @@
 
     <p class="crumbs"><a href="/">Peering</a> / <a href="/blog">Blog</a></p>
     <h1>How Your iPhone Reaches Your Mac From Anywhere</h1>
-    <p class="post-meta">Published <time datetime="2026-11-11">11 November 2026</time> · 6 minute read</p>
+    <p class="post-meta">Published <time datetime="2026-11-11">11 November 2026</time> · Updated <time datetime="2026-12-27">27 December 2026</time> · 6 minute read</p>
     <p class="lede">Your Mac is behind a router and your iPhone is on a mobile network. Neither can dial the other. Here is the sequence that gets them talking, in the order it happens.</p>
 
 <h2>On the same network: Bonjour and one port</h2>
@@ -206,6 +142,11 @@
   some strict mobile and corporate ones, in which case the picture simply keeps flowing through the
   relay. Either way, you do not have to configure anything or open a port.
 </p>
+<p>
+  The session screen says which path you got: LAN, RELAY or DIRECT&middot;P2P. The relay runs from a
+  single location in Finland today, so a relayed session adds more of a delay the further you are
+  from it, most noticeably from other continents.
+</p>
 
 <h2>When UDP is blocked</h2>
 <p>
@@ -223,8 +164,7 @@
   <li><strong>The cheap path first.</strong> Same network is unmetered. The relay carries only what a direct path cannot.</li>
 </ul>
 <p>
-  For the user-facing version of this, with the settings that keep a Mac reachable while you are
-  out, see <a href="/access-your-mac-from-anywhere">accessing your Mac from anywhere</a> and
+  For the settings that keep a Mac reachable while you are out, see
   <a href="/keep-mac-awake-for-remote-access">keeping your Mac awake for remote access</a>.
 </p>
 
@@ -263,37 +203,18 @@
         <ul>
           <li><a href="/download">Download</a></li>
           <li><a href="/how-to-pair-iphone-mac">Pairing guide</a></li>
+          <li><a href="/ai-setup">Set up with an AI assistant</a></li>
           <li><a href="/blog">Blog</a></li>
         </ul>
       </div>
       <div>
         <p class="foot-head">Guides</p>
         <ul>
-          <li><a href="/remote-desktop-for-mac">Remote desktop</a></li>
-          <li><a href="/access-your-mac-from-anywhere">From anywhere</a></li>
           <li><a href="/keep-mac-awake-for-remote-access">Mac at home</a></li>
-          <li><a href="/mac-mini-remote-access">Mac mini remote access</a></li>
+          <li><a href="/mac-mini-remote-access">Mac mini</a></li>
           <li><a href="/coding-agent-notifications">Coding agents</a></li>
-          <li><a href="/claude-code-on-iphone">Claude Code on iPhone</a></li>
-          <li><a href="/claude-code-on-android">Claude Code on Android</a></li>
-          <li><a href="/codex-on-your-phone">Codex on your phone</a></li>
-          <li><a href="/control-mac-from-android">Mac from Android</a></li>
-          <li><a href="/control-windows-pc-from-phone">Windows from a phone</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="foot-head">Compare</p>
-        <ul>
+          <li><a href="/control-mac-from-android">Android</a></li>
           <li><a href="/remote-desktop-apps-compared">Compare apps</a></li>
-          <li><a href="/screens-alternative">Screens alternative</a></li>
-          <li><a href="/screens-vs-jump-desktop">Screens vs Jump</a></li>
-          <li><a href="/best-remote-desktop-app-for-ipad">Best for iPad</a></li>
-          <li><a href="/apple-remote-desktop-alternative">ARD alternatives</a></li>
-          <li><a href="/apple-remote-desktop-vs-screen-sharing">ARD vs Screen Sharing</a></li>
-          <li><a href="/rustdesk-alternative-for-mac">RustDesk alternative</a></li>
-          <li><a href="/chrome-remote-desktop-alternative">Chrome Remote Desktop alternative</a></li>
-          <li><a href="/teamviewer-alternative-for-mac">TeamViewer alternative</a></li>
-          <li><a href="/claude-code-mobile-apps-compared">Claude Code apps compared</a></li>
         </ul>
       </div>
       <div>
@@ -304,18 +225,6 @@
           <li><a href="/terms">Terms</a></li>
         </ul>
       </div>
-    </nav>
-    <nav class="foot-links" aria-label="Languages">
-      <a href="/blog/connect-iphone-to-mac-anywhere" hreflang="en" lang="en">English</a>
-      <a href="/de/blog/connect-iphone-to-mac-anywhere" hreflang="de" lang="de">Deutsch</a>
-      <a href="/es/blog/connect-iphone-to-mac-anywhere" hreflang="es" lang="es">Español</a>
-      <a href="/fr/blog/connect-iphone-to-mac-anywhere" hreflang="fr" lang="fr">Français</a>
-      <a href="/it/blog/connect-iphone-to-mac-anywhere" hreflang="it" lang="it">Italiano</a>
-      <a href="/ja/blog/connect-iphone-to-mac-anywhere" hreflang="ja" lang="ja">日本語</a>
-      <a href="/ko/blog/connect-iphone-to-mac-anywhere" hreflang="ko" lang="ko">한국어</a>
-      <a href="/pt/blog/connect-iphone-to-mac-anywhere" hreflang="pt-BR" lang="pt-BR">Português</a>
-      <a href="/ru/blog/connect-iphone-to-mac-anywhere" hreflang="ru" lang="ru">Русский</a>
-      <a href="/zh/blog/connect-iphone-to-mac-anywhere" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
     </nav>
     <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>

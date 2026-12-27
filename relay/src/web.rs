@@ -44,7 +44,9 @@ use crate::supervise::Health;
 
 mod admission;
 mod media;
+mod retired;
 use admission::Admission;
+use retired::Retired;
 
 /// The largest request head that will be read: request line and headers together.
 ///
@@ -354,12 +356,21 @@ impl Response {
 
 /// The site's own 404 page when it has one, still with a 404 status so it is never indexed as content.
 async fn not_found(root: &Path) -> Response {
+    error_page(root, 404).await
+}
+
+/// The same page for a path that was removed on purpose: 410 tells a crawler to stop asking.
+async fn gone(root: &Path) -> Response {
+    error_page(root, 410).await
+}
+
+async fn error_page(root: &Path, status: u16) -> Response {
     let Ok(page) = tokio::fs::read(root.join("404.html")).await else {
-        return Response::text(404, "Not found.");
+        return Response::text(status, "Not found.");
     };
     Response {
-        status: 404,
-        reason: reason_for(404),
+        status,
+        reason: reason_for(status),
         content_type: "text/html; charset=utf-8",
         cache_control: "no-cache",
         extra: Vec::new(),
@@ -367,10 +378,13 @@ async fn not_found(root: &Path) -> Response {
     }
 }
 
-/// Where an `.html` or `index.html` path lives under the extensionless URL the canonicals use, or None when it already does.
+/// Where an `.html`, `index.html` or trailing-slash path lives under the one URL the canonicals use, or None when it already does.
 fn clean_location(path: &str) -> Option<String> {
     if path.contains("..") || path.starts_with("//") {
         return None;
+    }
+    if path.len() > 1 && path.ends_with('/') {
+        return Some(path.trim_end_matches('/').to_string());
     }
     if let Some(folder) = path.strip_suffix("/index.html") {
         return Some(if folder.is_empty() { "/".to_string() } else { folder.to_string() });
@@ -388,6 +402,7 @@ fn reason_for(status: u16) -> &'static str {
         503 => "Service Unavailable",
         400 => "Bad Request",
         404 => "Not Found",
+        410 => "Gone",
         405 => "Method Not Allowed",
         416 => "Range Not Satisfiable",
         429 => "Too Many Requests",
@@ -443,8 +458,22 @@ async fn respond(head: &str, root: &Path, health: &Health) -> Response {
         );
     }
 
-    if let Some(clean) = clean_location(path) {
-        return Response::redirect(&clean);
+    let clean = clean_location(path);
+    match retired::lookup(clean.as_deref().unwrap_or(path)) {
+        Some(Retired::Moved(successor)) => return Response::redirect(&successor),
+        Some(Retired::Gone) => return gone(root).await,
+        None => {}
+    }
+    if let Some(clean) = clean {
+        // The query is kept: a pairing link is `/mac?id=...`, and it must survive being cleaned.
+        return Response::redirect(&match target.split_once('?') {
+            Some((_, query)) => format!("{clean}?{query}"),
+            None => clean,
+        });
+    }
+    // Asked for by name, the error page is still an error: a 200 here is a soft 404.
+    if path == "/404" || path == "/404.html" {
+        return not_found(root).await;
     }
 
     let Some(file) = resolve(root, path) else {
@@ -911,6 +940,46 @@ mod tests {
         assert_eq!(clean_location("/index.html").as_deref(), Some("/"));
         assert_eq!(clean_location("/de/index.html").as_deref(), Some("/de"));
         assert_eq!(clean_location("/de/download.html").as_deref(), Some("/de/download"));
+    }
+
+    #[test]
+    fn sends_trailing_slash_paths_to_the_one_url_without_it() {
+        assert_eq!(clean_location("/de/").as_deref(), Some("/de"));
+        assert_eq!(clean_location("/download/").as_deref(), Some("/download"));
+        assert_eq!(clean_location("/blog//").as_deref(), Some("/blog"));
+    }
+
+    fn location(response: &Response) -> Option<&str> {
+        response.extra.iter().find_map(|header| header.strip_prefix("Location: "))
+    }
+
+    async fn get(path: &str) -> Response {
+        respond(&format!("GET {path} HTTP/1.1\r\n"), Path::new("/nope"), &Health::default()).await
+    }
+
+    #[tokio::test]
+    async fn a_cleaned_url_keeps_its_query() {
+        let response = get("/mac/?id=ABC").await;
+        assert_eq!((response.status, location(&response)), (301, Some("/mac?id=ABC")));
+        let response = get("/download.html?id=ABC").await;
+        assert_eq!((response.status, location(&response)), (301, Some("/download?id=ABC")));
+    }
+
+    #[tokio::test]
+    async fn a_retired_page_is_answered_in_one_hop_however_it_is_spelled() {
+        for path in ["/screens-alternative", "/screens-alternative.html", "/screens-alternative/"] {
+            let response = get(path).await;
+            assert_eq!((response.status, location(&response)), (301, Some("/remote-desktop-apps-compared")), "{path}");
+        }
+        for path in ["/de/blog", "/de/blog/", "/de/blog/index.html", "/de/screens-alternative.html"] {
+            assert_eq!(get(path).await.status, 410, "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_error_page_is_an_error_when_asked_for_by_name() {
+        assert_eq!(get("/404").await.status, 404);
+        assert_eq!(get("/404.html").await.status, 404);
     }
 
     #[test]

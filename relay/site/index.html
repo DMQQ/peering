@@ -7,15 +7,15 @@
 <meta name="description" content="Control your Mac from iPhone or iPad, anywhere. Real keyboard, shortcuts and sound. No account, end-to-end encrypted. Pro with a 14-day free trial, or Lifetime.">
 <link rel="canonical" href="https://getpeering.app/">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
-<link rel="alternate" hreflang="de" href="https://getpeering.app/de/">
-<link rel="alternate" hreflang="es" href="https://getpeering.app/es/">
-<link rel="alternate" hreflang="fr" href="https://getpeering.app/fr/">
-<link rel="alternate" hreflang="it" href="https://getpeering.app/it/">
-<link rel="alternate" hreflang="ja" href="https://getpeering.app/ja/">
-<link rel="alternate" hreflang="ko" href="https://getpeering.app/ko/">
-<link rel="alternate" hreflang="pt-BR" href="https://getpeering.app/pt/">
-<link rel="alternate" hreflang="ru" href="https://getpeering.app/ru/">
-<link rel="alternate" hreflang="zh-Hans" href="https://getpeering.app/zh/">
+<link rel="alternate" hreflang="de" href="https://getpeering.app/de">
+<link rel="alternate" hreflang="es" href="https://getpeering.app/es">
+<link rel="alternate" hreflang="fr" href="https://getpeering.app/fr">
+<link rel="alternate" hreflang="it" href="https://getpeering.app/it">
+<link rel="alternate" hreflang="ja" href="https://getpeering.app/ja">
+<link rel="alternate" hreflang="ko" href="https://getpeering.app/ko">
+<link rel="alternate" hreflang="pt-BR" href="https://getpeering.app/pt">
+<link rel="alternate" hreflang="ru" href="https://getpeering.app/ru">
+<link rel="alternate" hreflang="zh-Hans" href="https://getpeering.app/zh">
 <link rel="alternate" hreflang="x-default" href="https://getpeering.app/">
 <meta name="apple-itunes-app" content="app-id=6812658408">
 <meta name="theme-color" content="#0a0a0c">
@@ -77,7 +77,7 @@
   "name": "Peering",
   "url": "https://getpeering.app/",
   "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "iOS, iPadOS, macOS, Android, Windows",
+  "operatingSystem": "iOS, iPadOS, macOS",
   "description": "The screen of your Mac, on your iPhone. Pair them once on your own network, then reach your Mac from anywhere, end to end encrypted and straight between them.",
   "downloadUrl": "https://getpeering.app/download",
   "installUrl": "https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408",
@@ -91,166 +91,6 @@
   "offers": [
     { "@type": "Offer", "name": "Pro", "price": "2.99", "priceCurrency": "USD" },
     { "@type": "Offer", "name": "Lifetime", "price": "24.99", "priceCurrency": "USD" }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Can the relay see my screen or my controls?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. It forwards the encrypted connection between your paired devices and cannot read the video, audio, clipboard text, keystrokes or pointer input inside it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What does the relay know about me?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Device identifiers, your Mac's name, technical compatibility information, the plan in use and relay usage needed to provide the connection. A paid connection also sends proof of the App Store purchase. No account is involved. It also sees, as any server does, the address each device connects from, and it hands each of them the other's, so they can try to reach one another directly. And when a Mac cannot reach your phone directly, it asks the relay to wake it with a push notification, using the Apple push token your phone gave it for that one request."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need an account?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Peering creates an identity on each device and stores it in that device's Keychain. There is nothing to sign up for and no password."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Why do the two screens show a code?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Each device creates its own key. The six digits are how you confirm that the device you are pairing with is the one in front of you. Once you confirm it, both devices remember the other's public key."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I transfer files?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, on your Mac and on any server you add over SSH. Walk the folders, open a file, change it and save it, upload one from your phone, and save a copy down to Files. You can also make a file or a folder, rename one, and delete one: on your own Mac that moves it to the Bin, while on a server it is gone and the confirmation says so."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What happens if my phone changes network?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The session cannot survive it: the address the Mac was sending to stops existing. The connection does not fail or close, it goes quiet, and an app that waits for an error sits on the last frame forever. Peering counts the quiet and ends the session after ten seconds of it, so you are told. Join the new network, tap the Mac, and you are back."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does my screen go through your servers?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Only when it has to. Your two devices try a path straight between themselves first. The relay introduces them, and carries the session when that path cannot be opened. Both are encrypted the same, and the relay reads neither."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does it work on a network I do not control?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. Once paired, your two devices find each other over the internet, so it works from a hotel, a train, or someone else's Wi-Fi. They try a path straight between themselves first, and fall back to the relay when the network will not allow one. The local network only has to be shared for the first pairing."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Which Macs and iPhones does it work on?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Any Mac running macOS 15 (Sequoia) or later, on Apple silicon or Intel. Any iPhone or iPad running iOS 18 or later, including older devices that cannot upgrade to iOS 26. Android phones and tablets running Android 10 or later are coming soon to Google Play, and an early Windows host is in beta."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I reach a Mac that has gone to sleep?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Wake it over the network right before you connect. For a Mac you would rather never went to sleep in the first place, the host app has switches for that too: awake on its own, on a schedule, or awake even with the lid closed."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can more than one iPhone connect to the same Mac?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. A Mac does not limit how many iPhones it trusts."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need a plan to use it on my own network?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. The app connects with Pro, including its free trial, or with Lifetime, both on your own network and from anywhere else."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How does the free trial work?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Pro starts with 14 days free, once per Apple Account. After that it is $2.99 a month (US price) until you cancel. The app shows the price for your country before you start."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I cancel?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "On your iPhone or iPad, open Settings, tap your name, then Subscriptions, and cancel Peering there. Do it at least a day before the trial ends and you are not charged. Deleting the app does not cancel a subscription."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is the difference between Pro and Lifetime?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Only how you pay. Both give you every feature and unlimited time through the relay. Pro is monthly, and Lifetime is paid once and never renews."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does it work on iPad?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, on any iPad running iOS 18 or later. A purchase belongs to your Apple Account: on a second device signed in to the same account, use Restore purchases."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I unlock a locked Mac?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. The phone types your Mac password into the lock screen. You can save the password in the iPhone's Keychain and release it with Face ID."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Which coding agents can I use?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Claude Code, Codex and OpenCode, installed on your Mac. From the phone you talk to them, read their changes, commit and push, and answer permission prompts."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I stop a Mac being reachable, or remove a device?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Press Stop on the Mac and it stops listening, on its own network and over the relay both. To remove one iPhone without stopping the Mac for everyone else, forget it from the Devices list in the host app; forgetting one there and unpairing it from the iPhone are two separate steps, since either device can end a pairing."
-      }
-    }
   ]
 }
 </script>
@@ -778,37 +618,18 @@
         <ul>
           <li><a href="/download">Download</a></li>
           <li><a href="/how-to-pair-iphone-mac">Pairing guide</a></li>
+          <li><a href="/ai-setup">Set up with an AI assistant</a></li>
           <li><a href="/blog">Blog</a></li>
         </ul>
       </div>
       <div>
         <p class="foot-head">Guides</p>
         <ul>
-          <li><a href="/remote-desktop-for-mac">Remote desktop</a></li>
-          <li><a href="/access-your-mac-from-anywhere">From anywhere</a></li>
           <li><a href="/keep-mac-awake-for-remote-access">Mac at home</a></li>
-          <li><a href="/mac-mini-remote-access">Mac mini remote access</a></li>
+          <li><a href="/mac-mini-remote-access">Mac mini</a></li>
           <li><a href="/coding-agent-notifications">Coding agents</a></li>
-          <li><a href="/claude-code-on-iphone">Claude Code on iPhone</a></li>
-          <li><a href="/claude-code-on-android">Claude Code on Android</a></li>
-          <li><a href="/codex-on-your-phone">Codex on your phone</a></li>
-          <li><a href="/control-mac-from-android">Mac from Android</a></li>
-          <li><a href="/control-windows-pc-from-phone">Windows from a phone</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="foot-head">Compare</p>
-        <ul>
+          <li><a href="/control-mac-from-android">Android</a></li>
           <li><a href="/remote-desktop-apps-compared">Compare apps</a></li>
-          <li><a href="/screens-alternative">Screens alternative</a></li>
-          <li><a href="/screens-vs-jump-desktop">Screens vs Jump</a></li>
-          <li><a href="/best-remote-desktop-app-for-ipad">Best for iPad</a></li>
-          <li><a href="/apple-remote-desktop-alternative">ARD alternatives</a></li>
-          <li><a href="/apple-remote-desktop-vs-screen-sharing">ARD vs Screen Sharing</a></li>
-          <li><a href="/rustdesk-alternative-for-mac">RustDesk alternative</a></li>
-          <li><a href="/chrome-remote-desktop-alternative">Chrome Remote Desktop alternative</a></li>
-          <li><a href="/teamviewer-alternative-for-mac">TeamViewer alternative</a></li>
-          <li><a href="/claude-code-mobile-apps-compared">Claude Code apps compared</a></li>
         </ul>
       </div>
       <div>
@@ -822,15 +643,15 @@
     </nav>
     <nav class="foot-links" aria-label="Languages">
       <a href="/" hreflang="en" lang="en">English</a>
-      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
-      <a href="/es/" hreflang="es" lang="es">Español</a>
-      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
-      <a href="/it/" hreflang="it" lang="it">Italiano</a>
-      <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
-      <a href="/ko/" hreflang="ko" lang="ko">한국어</a>
-      <a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
-      <a href="/ru/" hreflang="ru" lang="ru">Русский</a>
-      <a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+      <a href="/de" hreflang="de" lang="de">Deutsch</a>
+      <a href="/es" hreflang="es" lang="es">Español</a>
+      <a href="/fr" hreflang="fr" lang="fr">Français</a>
+      <a href="/it" hreflang="it" lang="it">Italiano</a>
+      <a href="/ja" hreflang="ja" lang="ja">日本語</a>
+      <a href="/ko" hreflang="ko" lang="ko">한국어</a>
+      <a href="/pt" hreflang="pt-BR" lang="pt-BR">Português</a>
+      <a href="/ru" hreflang="ru" lang="ru">Русский</a>
+      <a href="/zh" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
     </nav>
     <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>
