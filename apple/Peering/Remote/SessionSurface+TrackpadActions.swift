@@ -57,10 +57,7 @@ extension SessionSurface {
         toggleDragLock()
     }
 
-    /// A portrait screen has the trackpad under the picture until its button puts it away: other sheets and the keyboard only replace it for a while.
-    var keepsTrackpadUp: Bool { !deviceIsLandscape }
-
-    /// A portrait screen with nothing else up is about to show the trackpad.
+    /// A portrait screen has the trackpad under the picture until its button or handle puts it away: other sheets and the keyboard only replace it for a while.
     var trackpadIsDue: Bool {
         !deviceIsLandscape && !isTrackpadDismissed && openPanel == nil && !model.showKeyboard && !model.isShowingMosaic && !isImmersive
             && model.phase == .ready
