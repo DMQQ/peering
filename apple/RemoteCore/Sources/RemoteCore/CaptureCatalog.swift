@@ -39,6 +39,15 @@ public struct CaptureCatalog: Codable, Sendable, Equatable {
         all.first { $0.source == source }
     }
 
+    public func windows(ofApplication bundleIdentifier: String) -> [CaptureSourceDescriptor] {
+        windows.filter { $0.bundleIdentifier == bundleIdentifier }
+    }
+
+    /// Raising such an app leaves it to the Mac which window the picture lands on, so the person is asked.
+    public func offersWindowChoice(application bundleIdentifier: String) -> Bool {
+        windows(ofApplication: bundleIdentifier).count > 1
+    }
+
     /// A defensive view for clients receiving a catalogue from an older or custom host which may put
     /// a running bundle in both sections.
     public var installedApplicationsNotRunning: [InstalledApplicationDescriptor] {

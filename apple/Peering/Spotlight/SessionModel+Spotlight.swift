@@ -75,6 +75,13 @@ extension SessionModel {
 
     /// Ask before performing: what is waited for depends on what is on screen now. `nil` for a pick that shows at once.
     func openingNote(for entry: SpotlightEntry) -> OpeningNote? {
+        // A pick that will ask which window has nothing to wait for yet.
+        let bundle: String? = switch entry.action {
+        case .raise(let app): app.bundleIdentifier
+        case .launch(let app): app.bundleIdentifier
+        default: nil
+        }
+        if let bundle, catalog?.offersWindowChoice(application: bundle) == true { return nil }
         let waitsFor: SearchOpening
         switch entry.action {
         case .raise(let app): waitsFor = app.bundleIdentifier.map { .application($0) } ?? .source(app.id)
@@ -90,8 +97,11 @@ extension SessionModel {
         switch action {
         // The dock's own route, running or not: only an open that is waited for tells this end which window it is then shown.
         case .raise(let app):
-            if let bundle = app.bundleIdentifier { openApplication(bundle) } else { selectSource(app) }
-        case .launch(let app): openApplication(app.bundleIdentifier)
+            if let bundle = app.bundleIdentifier {
+                if !asksWhichWindow(of: bundle) { openApplication(bundle) }
+            } else { selectSource(app) }
+        case .launch(let app):
+            if !asksWhichWindow(of: app.bundleIdentifier) { openApplication(app.bundleIdentifier) }
         case .show(let source): selectSource(source)
         case .desktop(let display, let index): showDesktop(display: display, index: index)
         case .open(let target): InAppBanner.shared.openRequest = target

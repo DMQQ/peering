@@ -70,6 +70,10 @@ extension SessionSurface {
         return Button {
             // The finger lifting after a hold is not a tap.
             guard dockWindowsApp != app.bundleIdentifier else { return }
+            guard model.catalog?.offersWindowChoice(application: app.bundleIdentifier) != true else {
+                dockTappedApp = app.bundleIdentifier
+                return
+            }
             withAnimation(Motion.settle) { model.toggleApplication(app.bundleIdentifier) }
         } label: {
             VStack(spacing: 3) {
@@ -89,7 +93,7 @@ extension SessionSurface {
         }
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
         .disabled(isLaunching && !isOnScreen)
-        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchorX: $dockWindowsAnchorX))
+        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchorX: $dockWindowsAnchorX, tappedApp: $dockTappedApp))
         .accessibilityLabel(app.title)
         .accessibilityValue(app.isRunning ? Text("Open") : Text(verbatim: ""))
     }

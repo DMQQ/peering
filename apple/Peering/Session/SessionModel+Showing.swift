@@ -35,6 +35,13 @@ extension SessionModel {
         selectSource(display)
     }
 
+    /// Puts the question up and says so, when the tapped app has more than one window.
+    func asksWhichWindow(of bundleIdentifier: String) -> Bool {
+        guard catalog?.offersWindowChoice(application: bundleIdentifier) == true else { return false }
+        WindowPickerRequests.shared.bundleIdentifier = bundleIdentifier
+        return true
+    }
+
     /// A second tap on the app already asked for gives the whole screen back: a single app's window is hard to get out of otherwise.
     func toggleApplication(_ bundleIdentifier: String) {
         if requestedApplicationBundleID == bundleIdentifier, showMainDisplay() { return }

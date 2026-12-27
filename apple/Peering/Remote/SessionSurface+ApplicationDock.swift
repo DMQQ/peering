@@ -30,7 +30,7 @@ extension SessionSurface {
         return Button {
             withAnimation(Motion.settle) {
                 if let bundle = descriptor.bundleIdentifier {
-                    model.toggleApplication(bundle)
+                    if !model.asksWhichWindow(of: bundle) { model.toggleApplication(bundle) }
                 } else {
                     model.selectSource(descriptor)
                 }
@@ -100,6 +100,6 @@ extension SessionSurface {
         guard let bundle = descriptor.bundleIdentifier else {
             return windows.filter { $0.subtitle == descriptor.title }
         }
-        return windows.filter { $0.bundleIdentifier == bundle }
+        return model.catalog?.windows(ofApplication: bundle) ?? []
     }
 }

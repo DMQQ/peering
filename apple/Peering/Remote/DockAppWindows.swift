@@ -10,6 +10,7 @@ struct DockAppWindows: ViewModifier {
     @Binding var shownApp: String?
     /// The held icon's middle across the screen, which the card stands over.
     @Binding var anchorX: CGFloat
+    @Binding var tappedApp: String?
     @State private var midX: CGFloat = 0
 
     func body(content: Content) -> some View {
@@ -26,6 +27,11 @@ struct DockAppWindows: ViewModifier {
                     }
                     .onEnded { _ in SlidePick.dockCard.release() }
             )
+            .onChange(of: tappedApp) {
+                guard tappedApp == app.bundleIdentifier else { return }
+                tappedApp = nil
+                show()
+            }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { midX = $0 }
             .sensoryFeedback(.impact(weight: .medium), trigger: shownApp == app.bundleIdentifier) { _, shown in shown }
             .accessibilityAction(named: Text("Windows")) { show() }
@@ -39,8 +45,8 @@ struct DockAppWindows: ViewModifier {
 
 struct DockAppWindowsPanel: View {
     let app: DockApp
-    /// The held icon, across from the card's middle.
-    let tipOffset: CGFloat
+    /// The held icon, across from the card's middle. `nil` for a card that points at nothing.
+    let tipOffset: CGFloat?
     var close: () -> Void
 
     @Environment(SessionModel.self) private var model
@@ -49,7 +55,7 @@ struct DockAppWindowsPanel: View {
     private static let tile = CGSize(width: 128, height: 80)
 
     private var windows: [CaptureSourceDescriptor] {
-        (model.catalog?.windows ?? []).filter { $0.bundleIdentifier == app.bundleIdentifier }
+        model.catalog?.windows(ofApplication: app.bundleIdentifier) ?? []
     }
 
     var body: some View {
@@ -60,8 +66,8 @@ struct DockAppWindowsPanel: View {
         }
         .padding(16)
         .frame(width: Self.width, alignment: .leading)
-        .padding(.bottom, CalloutShape.tipHeight)
-        .glassSurface(in: CalloutShape(tipOffset: tipOffset))
+        .padding(.bottom, tipOffset == nil ? 0 : CalloutShape.tipHeight)
+        .glassSurface(in: CalloutShape(tipOffset: tipOffset ?? 0, hasTip: tipOffset != nil))
         .accessibilityAction(.escape, close)
         .task(id: app.id) { model.send(.refreshSourceThumbnails) }
     }
@@ -88,6 +94,7 @@ struct DockAppWindowsPanel: View {
                 .scrollIndicators(.hidden)
             }
 
+            if model.requestedApplicationBundleID == app.bundleIdentifier { desktopRow }
             actions
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -121,6 +128,12 @@ struct DockAppWindowsPanel: View {
         } else {
             ApplicationIcon(data: app.icon, fallback: "app", size: 36, showsTile: false)
         }
+    }
+
+    private var desktopRow: some View {
+        row(AppAction(title: String(localized: "Back to desktop"), symbol: "desktopcomputer", isDestructive: false) {
+            model.showMainDisplay()
+        })
     }
 
     @ViewBuilder private var actions: some View {

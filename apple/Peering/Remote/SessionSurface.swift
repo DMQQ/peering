@@ -28,6 +28,8 @@ struct SessionSurface: View {
     @State var dragStick: DragStick?
     @State var stickClicks = 0
     @State var dockWindowsApp: String?
+    /// A tapped dock icon asking for its card, which the icon's own modifier knows where to put.
+    @State var dockTappedApp: String?
     /// What the walkthrough is ringing, so a control that is usually hidden shows for its tip.
     @State var tourSpot: TourTarget?
     @State var dockWindowsAnchorX: CGFloat = 0
@@ -154,6 +156,7 @@ struct SessionSurface: View {
         .macUnlockSheet()
         .macFilePicker(isPresented: $showsMacFilePicker)
         .spotlight(isPresented: $showsSpotlight)
+        .modifier(CentredWindowPicker())
         #if DEBUG
         .onChange(of: model.frameArrived > 0, initial: true) { _, arrived in if arrived { applySeededViewport() } }
         #endif
