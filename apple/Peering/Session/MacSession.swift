@@ -248,8 +248,8 @@ final class MacSession: Identifiable {
     var terminals: [RemoteTerminal] = []
     var selectedTerminalID: UUID?
 
-    /// Sent as the shell's first line when the Mac says it exists. See ``createTerminal(inDirectory:)``.
-    var pendingTerminalDirectory: String?
+    /// A terminal has no id until the Mac says it made one, so what each was asked for waits here. See ``createTerminal(inDirectory:running:)``.
+    var pendingTerminalCreates = TerminalCreateQueue()
 
     /// So an unchanged list is not re-sent on every keystroke a shell prints.
     var publishedWork: [SessionActivityAttributes.ContentState.Work]?
@@ -307,9 +307,6 @@ final class MacSession: Identifiable {
     var pendingDirectories: Set<RemoteDirectoryKey> = []
     var browseFailures: [RemoteDirectoryKey: String] = [:]
     var filePreview: RemoteFilePreview?
-
-    /// A terminal has no id until the Mac says it made one, so the command is remembered until ``apply(terminal:)`` sees the shell. One at a time: a second tap in that window means the second file, not both.
-    var pendingRun: String?
 
     /// By terminal, not one flag: two can be in the air at once and a single flag hands the first answer to whichever transfer asked second.
     var writes: [UUID: FileWrite] = [:]

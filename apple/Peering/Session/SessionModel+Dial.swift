@@ -16,6 +16,11 @@ extension SessionModel {
         racingRelay relay: ClientSession.Target? = nil
     ) {
         CrashLog.note("dial \(target.hostID ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
+        // Both are for this call alone, whether or not it dials: left set by a refusal, or until the dial's first phase, they told the next Mac the person tapped as a reconnect or a take-over.
+        defer {
+            isResuming = false
+            takesOverNextDial = false
+        }
         guard let identity, identityFailure == nil else { return }
         // Every dial passes here: tapped, resumed, from a widget or a pairing.
         guard !storeManager.requiresPurchase else {
@@ -134,7 +139,6 @@ extension SessionModel {
         wire.resumeSource = resumeSource
         wire.takesOver = takesOverNextDial
         let takesOver = takesOverNextDial
-        takesOverNextDial = false
         if let hostID = target.hostID, allowsRelay, pins.hostIDs.contains(hostID) {
             wire.relayAccess = RelayAccess(hostID: hostID, entitlement: relayEntitlement)
         }

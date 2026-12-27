@@ -5,26 +5,25 @@ import SwiftUI
 extension MacSession {
     func apply(phase: ClientSession.Phase) {
         CrashLog.note("phase \(phase) · \(hostID ?? "unknown")\(isReconnecting ? " (reconnecting)" : "")")
+        // The wire of a session the person closed can still fail while it says goodbye, and that failure put an error over the picker. Its `.disconnected` follows and is applied.
+        if SessionResume.isFailureAfterPersonEnded(phase, userEndedDeliberately: userEndedDeliberately, shown: self.phase) { return }
         // The stall belongs to the session that was ready; a new phase starts it over.
         linkIsStalled = false
-        var shouldScheduleReconnect = true
-        if case .failed = phase, model.isResuming {
-            switch settleFailedResume() {
-            case .retried:
-                logPhase(phase)
-                return
-            case .showFailure:
-                shouldScheduleReconnect = false
-            }
+        if !phase.holdsSession {
+            forgetUnansweredAgentRequests()
+            forgetUnansweredTerminalRequests()
         }
+        // Asked of this Mac's own wire. A flag on the model said whose resume a failure belonged to, and one Mac's redial claimed another Mac's drop, which then kept `.ready` with no wire.
+        let failedForGood = isTerminalFailure(phase)
+        var shouldScheduleReconnect = !failedForGood
         if phase == .ready, connectionPath == .lan, let hostID { model.lanUpgradeLedger.reachedLAN(hostID: hostID) }
         if phase == .ready { reportLockToWidget() }
         if phase.holdsSession {
-            model.isResuming = false
             // A session that is up again is a resume that arrived; without this the next drop would be the tail of the last one, with the shorter ladder already spent.
             hasGivenUpResuming = false
-            gaveUpAt = nil
         }
+        // Only once it is up: a comeback dial carries the stamp so that its failure cannot open a fresh window.
+        if phase == .ready { gaveUpAt = nil }
 
         // Read before the assignment: what is said about a transition is about where the session came from as well as where it landed.
         let previous = self.phase
@@ -41,6 +40,7 @@ extension MacSession {
             if SessionResume.reportsDialFailure(endAlreadyReported: telemetry.endReported) {
                 reportConnectFailure(appState: Analytics.name(of: UIApplication.shared.applicationState))
             }
+            if failedForGood { endAfterTerminalFailure() }
             videoStatus = hostPlatform.adapt(String(localized: "Stopped: \(HostWireText.localized(message))"))
         }
         if phase == .disconnected {
@@ -65,29 +65,21 @@ extension MacSession {
         if !phase.holdsSession { releaseLatchedModifiers() }
     }
 
-    private enum FailedResume {
-        case retried
-        case showFailure
+    /// A failure another dial cannot fix (``SessionResume/isTerminal(_:)``): no rung is armed and the failure is shown. Every other failure is the ladder's.
+    private func isTerminalFailure(_ phase: ClientSession.Phase) -> Bool {
+        guard case .failed = phase, let reason = wire?.failureReason else { return false }
+        return SessionResume.isTerminal(reason)
     }
 
-    /// A failure during a resume is retried, not shown: when this Mac had reached Ready it is one step of the reconnect ladder (see ``SessionModel/isResuming``). A cold-launch restoration's first failure is terminal, shown once, and clears the persisted request.
-    private func settleFailedResume() -> FailedResume {
-        model.isResuming = false
-        let failedReason = wire?.failureReason
-        // The attempt is over: `resumeIfNeeded` refuses to start while a wire is held, which is true from `connect(to:)` until the attempt fails.
-        connectTask?.cancel()
-        connectTask = nil
-        wire = nil
-        switch SessionResume.failureAction(hasBeenReady: hasBeenReady, reason: failedReason) {
-        case .retrySilently:
-            scheduleReconnect()
-            return .retried
-        case .stopAndShowFailure:
+    /// After the dial's own failure is reported, since an end already reported silences it. The wire is kept, which is what stops ``resumeIfNeeded()`` dialling this Mac again.
+    private func endAfterTerminalFailure() {
+        reportEnd(telemetry.pendingEnd ?? .error)
+        let anotherMacIsOpen = model.sessions.contains { $0 !== self && $0.isLive }
+        if SessionResume.forgetsRestoreAfterTerminalFailure(hasBeenReady: hasBeenReady, isComingBack: isComingBack, anotherMacIsOpen: anotherMacIsOpen) {
             UserDefaults.standard.set(false, forKey: SessionModel.resumeKey)
-            // Nothing will dial this Mac again, so it stops being one the app is putting back; left set, the failure would be shown under a header still saying reconnecting.
-            isComingBack = false
-            return .showFailure
         }
+        // Nothing will dial this Mac again, so it stops being one the app is putting back; left set, the failure would be shown under a header still saying reconnecting.
+        isComingBack = false
     }
 
     private func noteLeavingReady() {
@@ -130,7 +122,6 @@ extension MacSession {
         model.relaySessionDropped = false
         // Restarted on every arrival: a reconnect emits `.ready` again, and elapsed time kept counting through it would describe a session that no longer exists.
         guard previous != .ready else { return }
-        model.reconnectAttempt = 0
         // The episode is over, so its clock goes with it: kept, the next drop would be judged against an expired window.
         reconnectingSince = nil
         sessionStartedAt = Date()
@@ -142,6 +133,8 @@ extension MacSession {
         pathLatencyIsDirect = false
         latencyIsPoor = false
         noteReady(hadBeenReady: hadBeenReady)
+        // This Mac's own counter, and after the line above, which reports how many rungs the arrival took.
+        reconnectAttempt = 0
         beginSessionHistory(resuming: hadBeenReady)
         UserDefaults.standard.set(true, forKey: SessionModel.resumeKey)
         if let id = hostID {

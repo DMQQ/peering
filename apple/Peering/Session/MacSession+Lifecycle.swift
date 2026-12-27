@@ -15,7 +15,8 @@ extension MacSession {
 
     /// The record is filed first because everything it describes is cleared below, and the player is released because its `deinit` stops the engine.
     func endSession(deliberate: Bool) {
-        userEndedDeliberately = deliberate
+        // Never cleared by an end the app made: with two Macs open, iOS running out of background time wiped the flag of a Mac the person had closed, and it was dialled again.
+        if deliberate { userEndedDeliberately = true }
         // Its paths can be fetched only through this session; a session ended to be resumed keeps them.
         if deliberate, isActive { model.receivedFiles.clear() }
         logEvent(deliberate ? "Disconnect pressed, closing the connection" : "Session ended by the app, to be resumed")
@@ -35,6 +36,8 @@ extension MacSession {
             leaving?.disconnect()
         }
         wire = nil
+        forgetUnansweredAgentRequests()
+        forgetUnansweredTerminalRequests()
         videoPoll?.cancel()
         videoPoll = nil
         audioPlayer = nil

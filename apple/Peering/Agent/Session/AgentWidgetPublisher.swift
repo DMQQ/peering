@@ -1,5 +1,4 @@
 import Foundation
-import WidgetKit
 import RemoteCore
 
 /// Writes the chats to the shared store for the widget and drives the Live Activity from the same list.
@@ -9,7 +8,6 @@ import RemoteCore
 final class AgentWidgetPublisher {
     static let shared = AgentWidgetPublisher()
 
-    static let widgetKind = "PeeringAgents"
     private static let minimumGap: TimeInterval = 1
 
     private var byHost: [String: [AgentChatSnapshot]] = [:]
@@ -32,6 +30,19 @@ final class AgentWidgetPublisher {
         if byHost.count != before { schedule() }
     }
 
+    /// A crash or a jetsam kill runs no shutdown, so the store can still list the chats of a process that is gone, and nothing rewrites them until a chat changes.
+    /// Only before this run has published anything: after that the list is its own.
+    func discardChatsOfAnEarlierRun() {
+        guard byHost.isEmpty, lastWrite == nil, !SharedStore.agentChats.isEmpty else { return }
+        SharedStore.agentChats = []
+        reloadWidgetsShowingChats()
+    }
+
+    /// The Macs widget too: it counts each Mac's chats from the same list.
+    private func reloadWidgetsShowingChats() {
+        PeeringWidgetKind.reload(.agents, .approvals, .macs)
+    }
+
     private func schedule() {
         guard pending == nil else { return }
         let wait = max(0, Self.minimumGap - (lastWrite?.elapsedSeconds() ?? Self.minimumGap))
@@ -50,7 +61,7 @@ final class AgentWidgetPublisher {
         guard all.map(\.withoutClock) != written.map(\.withoutClock) else { return }
         written = all
         SharedStore.agentChats = all
-        WidgetCenter.shared.reloadTimelines(ofKind: Self.widgetKind)
+        reloadWidgetsShowingChats()
         AgentChatActivity.shared.update(chats: all)
     }
 }

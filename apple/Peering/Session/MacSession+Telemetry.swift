@@ -77,7 +77,7 @@ extension MacSession {
                 Analytics.sessionRecovered(
                     millisecondsToReady: Int(Date().timeIntervalSince(droppedAt) * 1000),
                     path: (connectionPath ?? .lan).rawValue,
-                    reconnectAttempt: model.reconnectAttempt,
+                    reconnectAttempt: reconnectAttempt,
                     sessionRef: telemetry.sessionRef
                 )
             }
@@ -129,7 +129,7 @@ extension MacSession {
             afterReady: hasBeenReady,
             reason: reason?.rawValue ?? "unknown",
             path: (connectionPath ?? .lan).rawValue,
-            reconnectAttempt: model.reconnectAttempt,
+            reconnectAttempt: reconnectAttempt,
             secondsIntoSession: sessionStartedAt.map { Int(Date().timeIntervalSince($0)) },
             appState: appState,
             pictureInPictureActive: SessionPiP.shared.isActive,

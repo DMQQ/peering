@@ -32,18 +32,24 @@ extension MacSession {
     /// browser sends `cd` when a folder is opened. Sent as bytes rather than through
     /// ``sendTerminalInput(_:to:)`` so it does not name the shell "cd" or land in the command
     /// history, the same reasoning ``navigate(to:in:)`` records.
-    func createTerminal(inDirectory path: String?) {
-        pendingTerminalDirectory = path
-        wire?.sendTerminal(.create)
+    func createTerminal(inDirectory path: String?, running command: String? = nil) {
+        // Queued only for a request that leaves: nothing answers one that did not, and its entry would hand the next shell this one's folder.
+        guard let wire, wire.isReady else { return }
+        wire.sendTerminal(.create)
+        pendingTerminalCreates.sent(TerminalCreateQueue.Intent(directory: path, command: command))
     }
 
     /// **A shell of its own rather than the one the browser is sitting on.** That shell is the one
     /// the user has been typing into, and a file that prints for a minute or waits on a prompt
     /// should not take it over, nor should running one quietly change the directory it was in.
-    /// The cost is one round trip between the tap and the output, which is what ``pendingRun`` is.
+    /// The cost is one round trip between the tap and the output, which is what ``pendingTerminalCreates`` holds.
     func runInNewTerminal(_ command: String) {
-        pendingRun = command
-        createTerminal()
+        createTerminal(inDirectory: nil, running: command)
+    }
+
+    /// The answers were coming on the connection that has ended, and the next one's shells answer nothing asked on this one.
+    func forgetUnansweredTerminalRequests() {
+        pendingTerminalCreates.forgetAll()
     }
 
     func renameTerminal(_ id: UUID, to name: String) {

@@ -22,7 +22,7 @@ extension MacSession {
 
     func setBrowsingPath(_ path: String?, for id: UUID) {
         browsingPaths[id] = path
-        folderUploads.removeValue(forKey: id)
+        if folderUploads[id]?.isDroppedByNavigation == true { folderUploads.removeValue(forKey: id) }
     }
 
     func listDirectory(_ path: String?, sessionID id: UUID) {
@@ -82,6 +82,10 @@ extension MacSession {
               preview.terminalID == id,
               !preview.isTruncated
         else { return }
+        guard !isWriteSlotTaken(sessionID: id) else {
+            saveFailures[id] = busyWithFilesText
+            return
+        }
 
         let path = preview.path
         writes[id] = FileWrite(door: .save, path: path)
@@ -96,7 +100,6 @@ extension MacSession {
     }
 
     func uploadFile(_ url: URL, toFolder folder: String, sessionID id: UUID) {
-
         if Self.isDirectory(url) {
             uploadFolder(url, toFolder: folder, sessionID: id)
             return
@@ -104,6 +107,10 @@ extension MacSession {
 
         let name = url.lastPathComponent
         let destination = folder.hasSuffix("/") ? folder + name : folder + "/" + name
+        guard !isWriteSlotTaken(sessionID: id) else {
+            refuseUpload(to: destination, sessionID: id)
+            return
+        }
         writes[id] = FileWrite(door: .upload, path: destination)
         uploadFailures.removeValue(forKey: id)
         beginUpload(destination, sessionID: id)
@@ -172,6 +179,26 @@ extension MacSession {
 
     func isWritingFile(sessionID id: UUID) -> Bool { writes[id] != nil }
 
+    /// One write per shell: a second would replace the record of the one in the air, a single file's or a folder run's, whose answer then matches nothing and stalls the run.
+    private func isWriteSlotTaken(sessionID id: UUID) -> Bool { writes[id] != nil || isSendingFolder(sessionID: id) }
+
+    private var busyWithFilesText: String {
+        hostPlatform.adapt(String(localized: "This Mac is busy with other file requests. Try again in a moment."))
+    }
+
+    /// Said only when no upload is in the air through this shell: that one has its line on screen, and a save or a change holding the slot has none.
+    func tellUploadRefused(sessionID id: UUID) {
+        if !isUploading(sessionID: id) { uploadFailures[id] = busyWithFilesText }
+    }
+
+    /// Ended by its path, so a screen waiting on this file (a chat attachment) is told. Not when the upload in the air is to that same path, whose own ending is the answer.
+    private func refuseUpload(to destination: String, sessionID id: UUID) {
+        tellUploadRefused(sessionID: id)
+        guard uploadOutcomes[id]?.isRunning(destination) != true else { return }
+        beginUpload(destination, sessionID: id)
+        endUpload(destination, .failed(busyWithFilesText), sessionID: id)
+    }
+
     func saveFailure(sessionID id: UUID) -> String? { saveFailures[id] }
 
     func uploadFailure(sessionID id: UUID) -> String? { uploadFailures[id] }
@@ -203,6 +230,10 @@ extension MacSession {
         // waiting for one. The text the editor holds is the panel's own and goes with it.
         cancelUpload(sessionID: id)
         writes.removeValue(forKey: id)
+        // Cancelled as well as dropped: `cancelUpload` stops an upload only, and a save in the air would send every remaining piece to a shell that is gone.
+        uploadWindows.removeValue(forKey: id)?.cancel()
+        folderUploads.removeValue(forKey: id)
+        uploadOutcomes.removeValue(forKey: id)
         saveFailures.removeValue(forKey: id)
         uploadFailures.removeValue(forKey: id)
         // And a change, for the reason above and one more: the Mac refuses every request naming a
@@ -212,6 +243,7 @@ extension MacSession {
         changeFailures.removeValue(forKey: id)
         cancelDownload(sessionID: id)
         finishedDownloads.removeValue(forKey: id)
+        finishedVideos.removeValue(forKey: id)
         downloadFailures.removeValue(forKey: id)
     }
 }

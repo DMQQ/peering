@@ -2,7 +2,6 @@ import Foundation
 import PeeringKit
 import RemoteCore
 import SwiftUI
-import WidgetKit
 
 extension SessionModel {
 
@@ -53,7 +52,8 @@ extension SessionModel {
                 reportedAt: previous[$0]?.reportedAt
             )
         }
-        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
+        // The approvals widget names the Mac each chat runs on from this list.
+        PeeringWidgetKind.reload(.macs, .macStatus, .approvals)
         WallpaperStore.shareSavedWithWidgets(hostIDs: pairedHostIDs)
     }
 
@@ -77,7 +77,7 @@ extension SessionModel {
         }
         guard changed else { return }
         SharedStore.knownMacs = macs
-        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
+        PeeringWidgetKind.reload(.macs)
     }
 
     /// The name is written too, which makes "the Mac you used last" mean the one you were looking at.
@@ -96,7 +96,14 @@ extension SessionModel {
             SharedStore.lastHostName = name
             LastMacStore().recordName(name)
         }
-        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
+        PeeringWidgetKind.reload(.macs, .macStatus)
         AgentWidgetPublisher.shared.prune(keeping: Set(openSessions.compactMap { $0.hostID ?? $0.hostName ?? $0.id.uuidString }))
+    }
+
+    /// A crash or a jetsam kill never reaches ``LiveActivityShutdown``, so the store can still say a Mac is open with its clock running.
+    /// Written from the sessions this run holds and not as blanks, so a dial that began before this is kept.
+    func publishStateAtLaunch() {
+        AgentWidgetPublisher.shared.discardChatsOfAnEarlierRun()
+        publishOpenMacs()
     }
 }

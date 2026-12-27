@@ -4,7 +4,6 @@ import Foundation
 import ImageIO
 import os
 import PeeringKit
-import WidgetKit
 
 /// Each Mac's wallpaper as it last sent it, so the next connection can open on it before the Mac answers.
 enum WallpaperStore {
@@ -18,7 +17,7 @@ enum WallpaperStore {
             do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
             // Replaced, never dropped first: a reconnect on screen lost its background and mark while the new one was decoded.
             Task { _ = await loadPrepared(hostID: hostID) }
-            if shareWithWidgets(jpeg, hostID: hostID) { reloadMacWidgets() }
+            if shareWithWidgets(jpeg, hostID: hostID) { reloadWallpaperWidgets() }
         }
     }
 
@@ -35,7 +34,7 @@ enum WallpaperStore {
                 guard let jpeg = try? Data(contentsOf: item.source) else { continue }
                 sharedAny = shareWithWidgets(jpeg, hostID: item.hostID) || sharedAny
             }
-            if sharedAny { reloadMacWidgets() }
+            if sharedAny { reloadWallpaperWidgets() }
         }
     }
 
@@ -56,9 +55,9 @@ enum WallpaperStore {
         }
     }
 
-    private nonisolated static func reloadMacWidgets() {
-        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringQuickConnect")
-        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringMacStatus")
+    /// Every widget that draws a Mac's wallpaper, the agents widget behind its chats included.
+    private nonisolated static func reloadWallpaperWidgets() {
+        PeeringWidgetKind.reload(.macs, .macStatus, .agents)
     }
 
     /// Prepared ahead, at launch for the Mac used last and when a Mac's row appears, so the connecting screen opens

@@ -28,7 +28,13 @@ extension MacSession {
     /// length of one for tidiness: the Mac echoes back the path it was given, so two operations in
     /// flight through one terminal are two answers that could both match one remembered request.
     private func send(operation: RemoteFileOperation, sessionID id: UUID) {
-        guard changes[id] == nil else { return }
+        // Nor under a folder run, which waits on this slot and is not woken by an answer to somebody else's change.
+        guard changes[id] == nil, !isSendingFolder(sessionID: id) else { return }
+        // Recorded only for a request that leaves: nothing answers one that did not, and its entry kept New and Upload disabled for as long as this session lasted.
+        guard let wire, wire.isReady else {
+            changeFailures[id] = notConnectedText
+            return
+        }
 
         let path: String
         switch operation {
@@ -38,7 +44,7 @@ extension MacSession {
 
         changes[id] = FileChange(operation: operation, path: path)
         changeFailures.removeValue(forKey: id)
-        wire?.sendTerminal(.changeFile(sessionID: id, operation: operation))
+        wire.sendTerminal(.changeFile(sessionID: id, operation: operation))
     }
 
     /// **A rename moves a file, and the browser may be *in* the thing that moved.** Renaming is
@@ -72,7 +78,8 @@ extension MacSession {
         }
     }
 
-    func isChangingFile(sessionID id: UUID) -> Bool { changes[id] != nil }
+    /// A folder being sent counts for its whole run: it makes its folders through this same slot, and a second upload started under it is refused. So does one file in the air, whose write a second would replace.
+    func isChangingFile(sessionID id: UUID) -> Bool { changes[id] != nil || writes[id] != nil || isSendingFolder(sessionID: id) }
 
     func changeFailure(sessionID id: UUID) -> String? { changeFailures[id] }
 }

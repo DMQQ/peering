@@ -7,7 +7,7 @@ extension SessionModel {
     /// Giving up takes ten seconds and restarting the Mac app takes longer, so the phone was left on the picker with the Mac sitting in it.
     private func redialMacsThatCameBack(_ reappeared: [DiscoveredHost]) {
         for host in reappeared {
-            guard let session = sessions.first(where: { $0.hostID == host.id && $0.hasGivenUpResuming }),
+            guard let session = sessions.first(where: { $0.hostID == host.id && $0.hasGivenUpResuming && !$0.userEndedDeliberately }),
                   let gaveUpAt = session.gaveUpAt,
                   gaveUpAt.isWithin(seconds: Self.comebackWindow)
             else { continue }

@@ -12,7 +12,7 @@ extension SessionModel {
 
     /// Opens a paired Mac by `intent`. A Mac nothing can reach yet is waited for and dialled when Bonjour next lists it.
     func openMac(hostID: String, by intent: RouteIntent = .automatic, name: String? = nil) {
-        onceNetworkIsKnown { [weak self] in
+        onceReadyToDial { [weak self] in
             guard let self else { return }
             let decision = routeDecision(intent, hostID: hostID, name: name)
             pendingHostID = decision.waitsForTheMac ? hostID : nil

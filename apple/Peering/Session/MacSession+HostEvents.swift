@@ -96,26 +96,26 @@ extension MacSession {
             model.relaySessionDropped = false
             // The cut is simultaneous: the relay reads one counter per client, so every spliced session is dropped at once. Ending only the Mac that noticed leaves dead tabs behind the sheet.
             // The flag is cleared above so the ends this causes cannot re-enter this branch.
-            // Nothing is recorded here about who ended it: `disconnect(deliberate: false)` assigns that flag from its own argument, so an earlier write was overwritten before it could be read. The ladder arming after a cut is long-standing: the next attempt is refused for the same reason and answered by the branch below.
+            // Nothing is recorded here about who ended it. The ladder arming after a cut is long-standing: the next attempt is refused for the same reason and answered by the branch below.
             model.disconnect(deliberate: false, endReason: .quota)
         } else if model.spentAllowance != nil {
             // A later refusal from the same ladder has nothing to add: the explanation is on screen and the purchase screen must not cover it. The ladder re-arms on a failed attempt by design, so this is the second and third refusal of the same cut.
             userEndedDeliberately = true
-            model.stopReconnecting()
+            stopReconnecting()
         } else if hasBeenReady {
             // An automatic retry of a session that was working: explained by the sheet and never sold at, since the user did not walk into this.
             model.spentAllowance = plan ?? .free
             Analytics.relayAllowanceExhausted(path: connectionPath?.rawValue)
             reportEnd(.quota)
             userEndedDeliberately = true
-            model.stopReconnecting()
+            stopReconnecting()
         } else {
             // Free with the day's allowance spent and the user tapped Connect into it: a wall they walked into, not a session taken away, which is why this branch is the paywall.
             model.paywallReason = .quotaExhausted
             Analytics.relayAllowanceExhausted(path: nil)
             // Suppress the reconnect ladder: there is nothing to reconnect to.
             userEndedDeliberately = true
-            model.stopReconnecting()
+            stopReconnecting()
         }
     }
 }

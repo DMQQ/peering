@@ -6,7 +6,7 @@ import WidgetKit
 /// A tap opens the chat. The app writes the list (see `AgentWidgetPublisher`), so the widget asks nothing.
 struct AgentsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PeeringAgents", provider: AgentsProvider()) { entry in
+        StaticConfiguration(kind: PeeringWidgetKind.agents.rawValue, provider: AgentsProvider()) { entry in
             FamilyReader { family in
                 AgentsEntryView(entry: entry, family: family)
                     .peeringWidgetContainer { WallpaperBackdrop(wallpaper: entry.wallpaper, style: .ambient) }

@@ -4,7 +4,7 @@ import WidgetKit
 /// Which of your Macs this phone has open right now, so a glance says whether a session is up.
 struct MacStatusWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PeeringMacStatus", provider: MacStatusProvider()) { entry in
+        StaticConfiguration(kind: PeeringWidgetKind.macStatus.rawValue, provider: MacStatusProvider()) { entry in
             FamilyReader { family in
                 MacStatusView(entry: entry, family: family)
                     .peeringWidgetContainer { WidgetBackdrop() }

@@ -11,6 +11,7 @@ extension SessionModel {
     // MARK: - Discovery
 
     func start() {
+        publishStateAtLaunch()
         guard identityFailure == nil else { return }
         // Anything on the Lock Screen from a previous run describes a session this process did not survive.
         SessionActivity.shared.adoptOrphan()

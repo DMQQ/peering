@@ -170,4 +170,34 @@ struct FolderUploadTests {
         #expect(upload.line() == "Sent 1 of 5. Could not send b.txt, c.txt, d.txt and 1 more.")
         #expect(upload.sent == 1)
     }
+
+    @Test("going to another folder does not drop a run that is still sending")
+    func aRunningUploadOutlivesNavigation() {
+        // Dropped on navigation, the file in the air finished and every entry after it was never sent.
+        var upload = FolderUpload(root: "/parent/photos", listingFolder: "/parent", entries: [
+            entry("a.txt", outcome: .done),
+            entry("b.txt"),
+        ])
+        upload.next = 1
+
+        #expect(upload.isDroppedByNavigation == false)
+    }
+
+    @Test("going to another folder drops a run that has stopped")
+    func aStoppedUploadGoesOnNavigation() {
+        var upload = FolderUpload(root: "/parent/photos", listingFolder: "/parent", entries: [entry("a.txt", outcome: .done)])
+        upload.next = 1
+        upload.isRunning = false
+
+        #expect(upload.isDroppedByNavigation)
+    }
+
+    @Test("a run that stops leaves its record only in front of the folder it was sent to")
+    func aStoppedUploadDoesNotFollowTheBrowser() {
+        let upload = FolderUpload(root: "/parent/photos", listingFolder: "/parent", entries: [entry("a.txt", outcome: .done)])
+
+        #expect(upload.leavesRecord(whenStoppedWhileBrowsing: "/parent"))
+        #expect(upload.leavesRecord(whenStoppedWhileBrowsing: "/elsewhere") == false)
+        #expect(upload.leavesRecord(whenStoppedWhileBrowsing: nil) == false)
+    }
 }

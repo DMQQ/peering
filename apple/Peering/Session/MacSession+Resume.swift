@@ -37,8 +37,8 @@ extension MacSession {
             if phase.holdsSession { stopReconnecting() }
             return
         }
-        // Only a Mac that was actually connected: an attempt that failed at the handshake has ended, and the failure card is for that.
-        guard hasBeenReady || isReconnecting else { return }
+        // Only a Mac that was actually connected: an attempt that failed at the handshake has ended, and the failure card is for that. And never one the person closed, which stays in the list until the next dial.
+        guard SessionResume.mayRedial(hasBeenReady: hasBeenReady, isReconnecting: isReconnecting, userEndedDeliberately: userEndedDeliberately) else { return }
         guard UserDefaults.standard.bool(forKey: SessionModel.resumeKey) else {
             // Nothing will put this Mac back, so clear the claim: otherwise `isReconnecting` stays set with no task behind it and the Mac holds a session slot and tab for the rest of the launch.
             stopReconnecting()
@@ -109,7 +109,7 @@ extension MacSession {
         }
     }
 
-    /// See ``SessionModel/stopReconnecting()`` for why the counter is not cleared here.
+    /// Without resetting the backoff: resetting it turns a failing reconnect into a permanent loop with delays never past the first second. Only `.ready` clears it.
     func stopReconnecting() {
         reconnectTask?.cancel()
         reconnectTask = nil
@@ -148,6 +148,7 @@ extension MacSession {
         logEvent("Gave up reconnecting")
         reportEnd(telemetry.pendingEnd ?? .error)
         stopReconnecting()
+        let secondsThisRunTook = reconnectingSince.map { MonotonicStamp($0).elapsedSeconds() } ?? 0
         reconnectingSince = nil
         // A restoration that never got its answer ends like one that failed: the persisted request goes, so the next launch does not open this again.
         if !hasBeenReady, isComingBack {
@@ -157,16 +158,18 @@ extension MacSession {
         isComingBack = false
         // Running out is when the app stops behaving like a session coming back: this flag turns the remote screen over to the picker. The banner is not re-posted because `SessionAwareness` refuses a repeat of the phase it is in.
         hasGivenUpResuming = true
-        // Kept while the window it opened is still running: each failed comeback dial gives up again, and a fresh stamp each time made the polling endless.
-        if gaveUpAt?.isWithin(seconds: SessionModel.comebackWindow) != true { gaveUpAt = MonotonicStamp() }
+        // Kept for a give-up that belongs to the watch already running: each failed comeback dial gives up again, and a fresh stamp each time made the polling endless.
+        if !SessionResume.keepsComebackStamp(
+            secondsSinceGaveUp: gaveUpAt?.elapsedSeconds(), secondsThisRunTook: secondsThisRunTook, window: SessionModel.comebackWindow
+        ) {
+            gaveUpAt = MonotonicStamp()
+        }
         // A dial still in flight is ended here; it reports `.disconnected`, which the guard at the top of ``scheduleReconnect()`` stops from arming another rung.
         connectTask?.cancel()
         connectTask = nil
         dialRace?.cancel()
         wire?.disconnect()
         wire = nil
-        // The app started the attempt just cut, so the flag goes with it: left set, the user's next dial of any Mac would read as ours.
-        model.clearResumingIfNothingIsUnderWay()
         startComebackPolling()
         // The screen is about to leave and no replacement stream will reuse its display, so this releases the attachment that non-deliberate teardown kept for the retry. A background Mac shares the active Mac's renderer and must not detach it.
         if isActive { renderer.detach() }

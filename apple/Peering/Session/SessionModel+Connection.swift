@@ -93,6 +93,8 @@ extension SessionModel {
         // The only evidence that the user, not the network, ended it: `wire` announces its own end after the phases have moved.
         session.reportEnd(.user)
         session.endSession(deliberate: true)
+        // The last open Mac was closed by the person, so the next launch does not open on it, as after Disconnect.
+        if !hasOpenSession { UserDefaults.standard.set(false, forKey: Self.resumeKey) }
 
         guard wasActive else {
             publishOpenMacs()
@@ -127,7 +129,7 @@ extension SessionModel {
             }
             return
         }
-        onceNetworkIsKnown { [weak self] in
+        onceReadyToDial { [weak self] in
             guard let self else { return }
             let before = activeSessionID
             openMac(hostID: hostID)
@@ -187,7 +189,4 @@ extension SessionModel {
     ) {
         connect(to: target, replacing: session, timeout: timeout, racingRelay: relay)
     }
-
-    /// Without resetting the backoff: resetting it turns a failing reconnect into a permanent loop with delays never past the first second. Only `.ready` clears it.
-    func stopReconnecting() { activeSession?.stopReconnecting() }
 }

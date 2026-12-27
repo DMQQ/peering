@@ -7,6 +7,8 @@ final class ShareViewController: UIViewController {
     /// The folder the app reads, ``SharedInbox`` in the app target. Keep the two names the same.
     private static let groupID = "group.pl.dmq.peering"
     private static let inboxName = "ShareInbox"
+    /// The most one share stages, the same count the activation rule in Info.plist allows.
+    private static let itemLimit = 50
 
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let message = UILabel()
@@ -56,7 +58,7 @@ final class ShareViewController: UIViewController {
         guard let inbox = Self.newBatchFolder() else { return fail(String(localized: "Nothing here could be shared with Peering.")) }
 
         var staged = 0
-        for provider in providers.prefix(50) where await Self.copy(provider, into: inbox) {
+        for provider in providers.prefix(Self.itemLimit) where await Self.copy(provider, into: inbox) {
             staged += 1
         }
         guard staged > 0 else {
@@ -109,7 +111,7 @@ final class ShareViewController: UIViewController {
         return await withCheckedContinuation { continuation in
             provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
                 guard let url else { return continuation.resume(returning: false) }
-                let target = folder.appendingPathComponent(url.lastPathComponent)
+                let target = freeTarget(for: url.lastPathComponent, in: folder)
                 do {
                     try FileManager.default.copyItem(at: url, to: target)
                     continuation.resume(returning: true)
@@ -118,6 +120,20 @@ final class ShareViewController: UIViewController {
                 }
             }
         }
+    }
+
+    /// Two shared items can carry one name (two exports both called IMG_0001.jpg), and a copy onto the first failed and dropped the second without a word.
+    /// The later one is numbered as Finder would, because the staged name is the name it is sent under and one folder on the Mac holds both.
+    private static func freeTarget(for name: String, in folder: URL) -> URL {
+        let plain = folder.appendingPathComponent(name)
+        guard FileManager.default.fileExists(atPath: plain.path) else { return plain }
+        let stem = (name as NSString).deletingPathExtension
+        let suffix = (name as NSString).pathExtension
+        let numbered = (2...itemLimit).lazy.map { number in
+            folder.appendingPathComponent(suffix.isEmpty ? "\(stem) \(number)" : "\(stem) \(number).\(suffix)")
+        }
+        // One share stages at most `itemLimit` files, so a number in this range is always free; the copy fails as before if none were.
+        return numbered.first { !FileManager.default.fileExists(atPath: $0.path) } ?? plain
     }
 
     /// An extension cannot call `UIApplication.open` directly, so the request goes up the responder chain to the host app's. Only the application object itself is asked: a `UIScene` on the way answers the same selector by raising, which crashed this extension. The extension context is the second try. Reports whether the system took the request.

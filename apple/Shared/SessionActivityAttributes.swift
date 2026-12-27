@@ -1,5 +1,6 @@
 import ActivityKit
 import Foundation
+import WidgetKit
 
 /// An App Group: a widget runs in its own container, so `UserDefaults.standard` there is never the app's store.
 /// `nonisolated`: Siri and Shortcuts read it off the main actor and the widget has no main actor of this app's, but the target defaults to `MainActor`.
@@ -113,6 +114,20 @@ nonisolated enum SharedStore {
             guard let data = try? JSONEncoder().encode(newValue) else { return }
             defaults?.set(data, forKey: "knownServers")
         }
+    }
+}
+
+/// The kind a widget is registered under, which is also what the app reloads it by: a widget whose kind the app never reloads keeps its first timeline.
+/// A raw value must not change, since every widget already on a Home Screen is tied to it.
+nonisolated enum PeeringWidgetKind: String {
+    case macs = "PeeringQuickConnect"
+    case agents = "PeeringAgents"
+    case approvals = "PeeringApprovals"
+    case macStatus = "PeeringMacStatus"
+    case routines = "PeeringRoutines"
+
+    static func reload(_ kinds: PeeringWidgetKind...) {
+        for kind in kinds { WidgetCenter.shared.reloadTimelines(ofKind: kind.rawValue) }
     }
 }
 

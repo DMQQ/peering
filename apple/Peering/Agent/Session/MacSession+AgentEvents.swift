@@ -16,10 +16,11 @@ extension MacSession {
             // Transcripts already read are kept: the listing says which sessions exist and the conversation arrives in the replay after each top-up.
             hasAgentListing = true
             hostAgentQueues = [:]
+            agentChatNames.keep(only: Set(infos.map(\.id)))
             let previous = agentSessions
             agentHistoryRequests.removeAll()
             agentSessions = infos.map { info in
-                var session = RemoteAgentSession(info)
+                var session = agentSession(from: info)
                 if let known = previous.first(where: { $0.id == info.id }) {
                     session.transcript = known.transcript
                     session.isLoaded = known.isLoaded
@@ -40,7 +41,7 @@ extension MacSession {
             if let index = agentSessions.firstIndex(where: { $0.id == info.id }) {
                 agentSessions[index].infoState = info.state
             } else {
-                agentSessions.append(RemoteAgentSession(info))
+                agentSessions.append(agentSession(from: info))
             }
             selectedAgentSessionID = info.id
             newAgentSessionID = info.id
@@ -147,6 +148,7 @@ extension MacSession {
             if selectedAgentSessionID == id {
                 selectedAgentSessionID = agentSessions.first?.id
             }
+            forgetAgentChat(id)
 
         case .failed(let id, let message):
             Analytics.agentFailed(stage: id == nil ? .start : .stream)
@@ -157,6 +159,8 @@ extension MacSession {
             if let id, let index = agentSessions.firstIndex(where: { $0.id == id }) {
                 agentSessions[index].failure = message
             } else if agentRoutinesAwaiting {
+                // Answered: left set, every later failure with no chat to name was filed as the routines' too.
+                agentRoutinesAwaiting = false
                 agentRoutineFailure = message
             } else {
                 append(note: message)

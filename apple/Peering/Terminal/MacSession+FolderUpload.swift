@@ -13,10 +13,13 @@ extension MacSession {
     /// updated. Nothing on the Mac needs to know a folder is what it is being given.
     func uploadFolder(_ url: URL, toFolder target: String? = nil, sessionID id: UUID) {
         guard let folder = target ?? browsingPaths[id] else { return }
+        // Also a change in the air: the run's first entry would wait on its slot, and an answer to somebody else's change does not wake a run.
+        guard !isChangingFile(sessionID: id) else { return tellUploadRefused(sessionID: id) }
 
         let name = url.lastPathComponent
         let root = folder.hasSuffix("/") ? folder + name : folder + "/" + name
         uploadFailures.removeValue(forKey: id)
+        let walk = beginFolderWalk(of: [url], root: root, into: folder, sessionID: id)
 
         Task { @MainActor in
             let scoped = url.startAccessingSecurityScopedResource()
@@ -28,22 +31,47 @@ extension MacSession {
             } catch {
                 Analytics.failed(error, in: .fileTransfer)
                 Analytics.fileTransferFailed(error, direction: .up, stage: .measure, bytes: nil)
-                uploadFailures[id] = error.localizedDescription
+                failFolderWalk(walk, because: error.localizedDescription, sessionID: id)
                 return
             }
 
             guard entries.count > 1 else {
-                uploadFailures[id] = String(localized: "That folder is empty.")
+                failFolderWalk(walk, because: String(localized: "That folder is empty."), sessionID: id)
                 return
             }
 
-            folderUploads[id] = FolderUpload(
-                root: root,
-                listingFolder: folder,
-                entries: entries
-            )
-            advanceFolderUpload(sessionID: id)
+            startFolderRun(FolderUpload(root: root, listingFolder: folder, entries: entries), after: walk, sessionID: id)
         }
+    }
+
+    func isSendingFolder(sessionID id: UUID) -> Bool { folderUploads[id]?.isRunning == true }
+
+    /// The run's record from the door, naming what was chosen until the walk has read it. The walk is awaited, and with no record yet a second start passed the same door, and a sheet waiting on the upload offered Done over files still being read.
+    private func beginFolderWalk(of urls: [URL], root: String, into folder: String, sessionID id: UUID) -> FolderUpload {
+        let chosen = urls.map { FolderUploadEntry(path: folder, name: $0.lastPathComponent, isFolder: false, source: $0, bytes: 0) }
+        let walk = FolderUpload(root: root, listingFolder: folder, entries: chosen)
+        folderUploads[id] = walk
+        return walk
+    }
+
+    /// Takes the walk's record down, and answers whether the walk may go on. Not when it was cancelled meanwhile, though its stopped record still goes, having sent nothing to show; and a record that is not this walk's is left alone.
+    private func endFolderWalk(_ walk: FolderUpload, sessionID id: UUID) -> Bool {
+        var cancelled = walk
+        cancelled.isRunning = false
+        guard let record = folderUploads[id], record == walk || record == cancelled else { return false }
+        folderUploads.removeValue(forKey: id)
+        return record.isRunning
+    }
+
+    private func startFolderRun(_ upload: FolderUpload, after walk: FolderUpload, sessionID id: UUID) {
+        guard endFolderWalk(walk, sessionID: id) else { return }
+        folderUploads[id] = upload
+        advanceFolderUpload(sessionID: id)
+    }
+
+    private func failFolderWalk(_ walk: FolderUpload, because message: String, sessionID id: UUID) {
+        guard endFolderWalk(walk, sessionID: id) else { return }
+        uploadFailures[id] = message
     }
 
     /// **One run rather than one upload each, and that is what makes a drop work at all.** The
@@ -61,8 +89,10 @@ extension MacSession {
             uploadFile(urls[0], toFolder: folder, sessionID: id)
             return
         }
+        guard !isChangingFile(sessionID: id) else { return tellUploadRefused(sessionID: id) }
 
         uploadFailures.removeValue(forKey: id)
+        let walk = beginFolderWalk(of: urls, root: folder, into: folder, sessionID: id)
 
         Task { @MainActor in
             let scoped = urls.map { $0.startAccessingSecurityScopedResource() }
@@ -87,12 +117,11 @@ extension MacSession {
             }
 
             if entries.isEmpty {
-                uploadFailures[id] = failure ?? String(localized: "Nothing could be read from what you chose.")
+                failFolderWalk(walk, because: failure ?? String(localized: "Nothing could be read from what you chose."), sessionID: id)
                 return
             }
 
-            folderUploads[id] = FolderUpload(root: folder, listingFolder: folder, entries: entries)
-            advanceFolderUpload(sessionID: id)
+            startFolderRun(FolderUpload(root: folder, listingFolder: folder, entries: entries), after: walk, sessionID: id)
         }
     }
 
@@ -190,11 +219,11 @@ extension MacSession {
     /// **The record stays, marked stopped.** What the run came to is the answer to the only question
     /// the user has, and removing it the moment it finishes would leave a folder that looks exactly
     /// as it did before with two files quietly missing from it. It goes when they go somewhere
-    /// else. See ``FolderUpload/isRunning``.
+    /// else, and at once when they already have. See ``FolderUpload/leavesRecord(whenStoppedWhileBrowsing:)``.
     private func finishFolderUpload(_ upload: FolderUpload, sessionID id: UUID) {
         var stopped = upload
         stopped.isRunning = false
-        folderUploads[id] = stopped
+        folderUploads[id] = stopped.leavesRecord(whenStoppedWhileBrowsing: browsingPaths[id]) ? stopped : nil
         listDirectory(upload.listingFolder, sessionID: id)
 
         let name = upload.root.split(separator: "/").last.map(String.init) ?? upload.root

@@ -6,7 +6,7 @@ import WidgetKit
 struct MacsWidget: Widget {
     var body: some WidgetConfiguration {
         // The kind predates this design; keeping it keeps widgets people already placed.
-        StaticConfiguration(kind: "PeeringQuickConnect", provider: MacsProvider()) { entry in
+        StaticConfiguration(kind: PeeringWidgetKind.macs.rawValue, provider: MacsProvider()) { entry in
             FamilyReader { family in
                 MacsWidgetView(entry: entry, family: family)
                     .peeringWidgetContainer { MacsWidgetView.Background(entry: entry, family: family) }

@@ -87,6 +87,16 @@ public struct FolderUpload: Equatable {
         let rest = problems.count > limit ? String(localized: " and \(problems.count - limit) more") : ""
         return String(localized: "Sent \(sent) of \(total). Could not send \(names)\(rest).")
     }
+
+    /// Whether the browser going somewhere else takes the record with it. Not while it runs: the entries not yet sent are
+    /// sent from it, so without it the file in the air is the last one.
+    public var isDroppedByNavigation: Bool { !isRunning }
+
+    /// Whether a run that stops while the browser shows `path` leaves its record up: only in front of the folder it filled,
+    /// where its line is the answer. Anywhere else nothing would take it down, and it would speak for the wrong folder.
+    public func leavesRecord(whenStoppedWhileBrowsing path: String?) -> Bool {
+        path == listingFolder
+    }
 }
 
 public enum FolderWalk {

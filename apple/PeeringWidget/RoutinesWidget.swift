@@ -4,7 +4,7 @@ import WidgetKit
 /// Scheduled agent runs: which is running now, how the last one ended, and when the next starts.
 struct RoutinesWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PeeringRoutines", provider: RoutinesProvider()) { entry in
+        StaticConfiguration(kind: PeeringWidgetKind.routines.rawValue, provider: RoutinesProvider()) { entry in
             FamilyReader { family in
                 RoutinesView(entry: entry, family: family)
                     .peeringWidgetContainer { WidgetBackdrop() }

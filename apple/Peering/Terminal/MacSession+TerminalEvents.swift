@@ -47,19 +47,15 @@ extension MacSession {
             selectedTerminalID = info.id
             newTerminalID = info.id
             append(note: String(localized: "\(info.name) opened"))
-            // The shell a Run button was waiting for. Taken here rather than left set, because the
-            // id it needs did not exist until this line, see ``pendingRun``. Through
-            // ``sendTerminalInput(_:to:)`` rather than the raw send, so the tab is named after the
-            // file it is running and the command lands in the history like any other.
-            // The folder a new shell was asked to open in, sent as its first line. Raw bytes, so
-            // it does not re-title the shell or fill the command history with a `cd`.
-            if let directory = pendingTerminalDirectory {
-                pendingTerminalDirectory = nil
+            // What this shell's own request asked for. The folder goes as raw bytes, so it does not re-title the
+            // shell or fill the command history with a `cd`; the command through ``sendTerminalInput(_:to:)``, so
+            // the tab is named after the file it runs and the command lands in the history like any other.
+            let asked = pendingTerminalCreates.answered()
+            if let directory = asked?.directory {
                 TerminalFolders.record(directory, for: info.id)
                 sendTerminalBytes(Array(ShellPath.changeDirectoryLine(to: directory, dialect: hostPlatform == .windows ? .powershell : .posix).utf8), to: info.id)
             }
-            if let command = pendingRun {
-                pendingRun = nil
+            if let command = asked?.command {
                 sendTerminalInput(command, to: info.id)
                 if let agent = TerminalAgent.all.first(where: { $0.command == command }) {
                     AgentHistory.attach(terminalID: info.id, toNewest: agent.id)
@@ -250,12 +246,11 @@ extension MacSession {
                 terminals[index].failure = message
             }
             if let id { failPendingBrowsing(for: id, message: message) }
-            // And a run whose shell never arrived is dropped here rather than kept. It is the one
-            // thing in this file that outlives the request that set it, and a command left waiting
-            // would be fired into whatever shell was opened next, a file the user asked to run
-            // once, running at some later moment they did not choose, in a tab they opened for
-            // something else.
-            pendingRun = nil
+            // What a shell that never arrived was asked for goes with it. Left queued, its folder and command
+            // would be given to whatever shell was opened next, at a moment and in a tab nobody chose.
+            if TerminalCreateQueue.failureAnswersCreate(naming: id, known: Set(terminals.map(\.id)).union([browserID])) {
+                _ = pendingTerminalCreates.answered()
+            }
             append(note: String(localized: "Terminal: \(message)"))
         }
     

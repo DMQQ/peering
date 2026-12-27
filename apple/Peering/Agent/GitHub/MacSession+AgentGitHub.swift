@@ -8,9 +8,13 @@ extension MacSession {
 
     func performAgentGitHub(_ action: AgentGitHubAction, for id: UUID) {
         guard agentGitHubBusy[id] == nil else { return }
+        // Busy only once the request has left, for the reason in `sendGit`.
+        guard wire?.sendAgent(.githubAction(sessionID: id, action: action)) == true else {
+            agentGitHubResults[id] = AgentGitHubResult(action: action, succeeded: false, message: notConnectedText)
+            return
+        }
         agentGitHubBusy[id] = action
         agentGitHubResults[id] = nil
-        wire?.sendAgent(.githubAction(sessionID: id, action: action))
     }
 }
 

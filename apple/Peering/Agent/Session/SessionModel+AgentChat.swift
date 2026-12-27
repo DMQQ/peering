@@ -19,11 +19,7 @@ extension SessionModel {
     }
 
     /// A name typed onto a chat, this phone's own: the Mac's title still says what it runs.
-    func renameAgentSession(_ id: UUID, to name: String) {
-        guard !name.isEmpty,
-              let index = activeSession?.agentSessions.firstIndex(where: { $0.id == id }) else { return }
-        activeSession?.agentSessions[index].title = name
-    }
+    func renameAgentSession(_ id: UUID, to name: String) { activeSession?.renameAgentChat(id, to: name) }
 
     func refreshAgentSessions() { activeSession?.refreshAgentSessions() }
 

@@ -3,10 +3,10 @@ import PeeringKit
 import RemoteCore
 
 extension MacSession {
+    /// Awaited only once the request has left: nothing answers one that did not, and the mark would file the next unrelated refusal as a routine's.
     func sendRoutineRequest(_ request: AgentRequest) {
-        agentRoutinesAwaiting = true
         agentRoutineFailure = nil
-        wire?.sendAgent(request)
+        if wire?.sendAgent(request) == true { agentRoutinesAwaiting = true }
     }
 }
 

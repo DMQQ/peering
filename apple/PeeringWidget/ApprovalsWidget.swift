@@ -4,7 +4,7 @@ import WidgetKit
 /// Only the chats waiting on an answer, on the Home and Lock Screens, each a link into the question.
 struct ApprovalsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PeeringApprovals", provider: ApprovalsProvider()) { entry in
+        StaticConfiguration(kind: PeeringWidgetKind.approvals.rawValue, provider: ApprovalsProvider()) { entry in
             FamilyReader { family in
                 ApprovalsView(entry: entry, family: family)
                     .peeringWidgetContainer { WidgetBackdrop() }

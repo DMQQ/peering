@@ -28,11 +28,26 @@ final class AgentApprovalNotifier {
                 else { continue }
                 optionCategories[reference.categoryIdentifier] = Self.category(reference.categoryIdentifier, layout: reference.layoutForCategory)
             }
-            publishCategories()
+            // The one publish that replaces: what is not rebuilt from a notification still delivered has no banner left to serve, which is how a category nobody retired ever leaves.
+            UNUserNotificationCenter.current().setNotificationCategories(Set(ownedCategories))
         }
     }
 
-    private func publishCategories() {
+    /// Merged into what is registered, not set over it: the notification extension registers a pushed question's category from its own process while this one runs, and replacing the set took that question's buttons away.
+    private func publishCategories(retiring retired: Set<String> = []) async {
+        let center = UNUserNotificationCenter.current()
+        let registered = await center.notificationCategories()
+        // Read after the wait, during which another question may have been posted.
+        let owned = ownedCategories
+        let kept = AgentApprovalNotification.categoriesLeftInPlace(
+            registered: Set(registered.map(\.identifier)),
+            owned: Set(owned.map(\.identifier)),
+            retired: retired
+        )
+        center.setNotificationCategories(Set(owned).union(registered.filter { kept.contains($0.identifier) }))
+    }
+
+    private var ownedCategories: [UNNotificationCategory] {
         let fixed = [
             Self.category(AgentApprovalNotification.toolCategory, layout: .allowDeny),
             UNNotificationCategory(
@@ -43,7 +58,7 @@ final class AgentApprovalNotifier {
             ),
             Self.category(AgentApprovalNotification.openCategory, layout: .openOnly),
         ]
-        UNUserNotificationCenter.current().setNotificationCategories(Set(fixed + [Self.finishedCategory] + optionCategories.values))
+        return fixed + [Self.finishedCategory] + optionCategories.values
     }
 
     /// Buttons need the phone unlocked: they start work on the Mac.
@@ -100,7 +115,7 @@ final class AgentApprovalNotifier {
         guard await SessionNotifier.shared.refreshAuthorization() else { return }
         if case .options = approval.layout {
             optionCategories[approval.categoryIdentifier] = Self.category(approval.categoryIdentifier, layout: approval.layout)
-            publishCategories()
+            await publishCategories()
         }
         let content = UNMutableNotificationContent()
         content.title = sessionTitle
@@ -118,7 +133,7 @@ final class AgentApprovalNotifier {
     func postNextQuestion(_ reference: AgentApprovalNotification.Reference, replacing previous: AgentApprovalNotification.Reference) async {
         optionCategories[previous.categoryIdentifier] = nil
         optionCategories[reference.categoryIdentifier] = Self.category(reference.categoryIdentifier, layout: reference.layoutForCategory)
-        publishCategories()
+        await publishCategories(retiring: [previous.categoryIdentifier])
         let identifier = AgentApprovalNotification.identifierPrefix + reference.approvalID
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [identifier])
         let content = UNMutableNotificationContent()
@@ -176,6 +191,7 @@ final class AgentApprovalNotifier {
         Task { @MainActor in
             let delivered = await center.deliveredNotifications()
             var identifiers: [String] = []
+            var retired: Set<String> = []
             for notification in delivered {
                 let request = notification.request
                 guard AgentApprovalNotification.isApprovalIdentifier(request.identifier),
@@ -184,10 +200,11 @@ final class AgentApprovalNotifier {
                 else { continue }
                 identifiers.append(request.identifier)
                 optionCategories[reference.categoryIdentifier] = nil
+                retired.insert(reference.categoryIdentifier)
             }
             guard !identifiers.isEmpty else { return }
             center.removeDeliveredNotifications(withIdentifiers: identifiers)
-            publishCategories()
+            await publishCategories(retiring: retired)
         }
     }
 }

@@ -248,11 +248,6 @@ extension SessionModel {
         set { activeSession?.filePreview = newValue }
     }
 
-    var pendingRun: String? {
-        get { activeSession?.pendingRun }
-        set { activeSession?.pendingRun = newValue }
-    }
-
     var writes: [UUID: FileWrite] {
         get { activeSession?.writes ?? [:] }
         set { activeSession?.writes = newValue }

@@ -1,5 +1,5 @@
+import Foundation
 import RemoteCore
-import WidgetKit
 
 /// Mirrors the Mac's routines into the shared container, since the widget is a process of its own that cannot ask.
 enum RoutineWidgetPublisher {
@@ -17,7 +17,7 @@ enum RoutineWidgetPublisher {
         .sorted { ($0.outcome == .running ? 0 : 1) < ($1.outcome == .running ? 0 : 1) }
         guard summaries != SharedStore.routines else { return }
         SharedStore.routines = summaries
-        WidgetCenter.shared.reloadTimelines(ofKind: "PeeringRoutines")
+        PeeringWidgetKind.reload(.routines)
     }
 
     private static func outcome(of outcome: AgentRoutineRun.Outcome?) -> SharedStore.RoutineSummary.Outcome {

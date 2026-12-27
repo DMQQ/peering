@@ -125,7 +125,7 @@ struct PeeringApp: App {
                 }
                 .task {
                     model.start()
-                    await model.storeManager.start()
+                    await model.readStoreAtLaunch()
                     // Handed over once so Siri and Shortcuts have something to reach: intents cannot read a view hierarchy (see ``IntentHost``).
                     IntentHost.model = model
                     IntentHost.servers = servers

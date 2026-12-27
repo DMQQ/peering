@@ -3,10 +3,11 @@ import PeeringKit
 import RemoteCore
 
 extension MacSession {
+    /// Waiting is recorded only for a request that left: nothing answers one that did not, so its mark would never clear.
     func loadAgentChanges(_ id: UUID) {
+        guard wire?.sendAgent(.changes(sessionID: id)) == true else { return }
         agentChangesLoading.insert(id)
         agentChangesAskedAt[id] = MonotonicStamp()
-        wire?.sendAgent(.changes(sessionID: id))
     }
 
     /// Asked ahead of the screen that shows it, so the answer is usually there when the screen opens. Skipped while one is on its way or a recent one is held.
@@ -26,17 +27,25 @@ extension MacSession {
             )
             return
         }
-        agentGitBusy[id] = .commit
-        agentGitResults[id] = nil
-        wire?.sendAgent(.commit(sessionID: id, paths: paths, message: message))
+        sendGit(.commit, as: .commit(sessionID: id, paths: paths, message: message), for: id)
     }
 
     func pushAgentChanges(_ id: UUID) {
         guard agentGitBusy[id] == nil else { return }
-        agentGitBusy[id] = .push
-        agentGitResults[id] = nil
-        wire?.sendAgent(.push(sessionID: id))
+        sendGit(.push, as: .push(sessionID: id), for: id)
     }
+
+    /// Busy only once the request is on a ready connection: nothing answers one that never left, so its flag would keep commit and push disabled.
+    private func sendGit(_ operation: AgentGitOperation, as request: AgentRequest, for id: UUID) {
+        guard wire?.sendAgent(request) == true else {
+            agentGitResults[id] = AgentGitResult(operation: operation, succeeded: false, message: notConnectedText)
+            return
+        }
+        agentGitBusy[id] = operation
+        agentGitResults[id] = nil
+    }
+
+    var notConnectedText: String { hostPlatform.adapt(String(localized: "Not connected to the Mac")) }
 
     /// The Mac refused a request about this chat: stop the waiting, and say why where the person is looking.
     func clearPendingChangesWork(of id: UUID, because message: String) {

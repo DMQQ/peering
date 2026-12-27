@@ -162,12 +162,15 @@ extension MacSession {
     }
 
     func browseAgentFolder(_ path: String?) {
-        agentPicker.isLoading = true
         agentPicker.waitingNote = nil
         agentPicker.failure = nil
         #if DEBUG
-        if AgentSeed.wantsFakeMac { return answerSeededBrowse(path) }
+        if AgentSeed.wantsFakeMac {
+            agentPicker.isLoading = true
+            return answerSeededBrowse(path)
+        }
         #endif
-        wire?.sendAgent(.browse(path: path))
+        // Loading only once the request has left: nothing answers one that did not.
+        agentPicker.isLoading = wire?.sendAgent(.browse(path: path)) == true
     }
 }
