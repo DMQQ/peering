@@ -19,13 +19,14 @@ struct LandingReel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Raised each time a page comes up, so it starts from the top.
     @State private var visits = [Int](repeating: 0, count: LandingReel.pages.count)
-    /// Where the finger has the reel, in pages. The pictures are drawn from this rather than slid.
-    @State private var position: Double = 0
 
     var body: some View {
         ZStack {
             ForEach(Self.pages.indices, id: \.self, content: footage)
-            swipeSurface
+            Color.clear
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 30).onEnded(swiped))
+                .accessibilityHidden(true)
         }
         .clipped()
         .onChange(of: page) { _, page in
@@ -35,48 +36,28 @@ struct LandingReel: View {
         }
     }
 
-    /// Nothing to see: it pages under the finger, and the pictures behind it follow by dissolving.
-    private var swipeSurface: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 0) {
-                ForEach(Self.pages.indices, id: \.self) { index in
-                    Color.clear
-                        .containerRelativeFrame([.horizontal, .vertical])
-                        .id(index)
-                }
-            }
-            .scrollTargetLayout()
-        }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $page)
-        .scrollIndicators(.hidden)
-        .onScrollGeometryChange(for: Double.self) { geometry in
-            geometry.containerSize.width > 0 ? geometry.contentOffset.x / geometry.containerSize.width : 0
-        } action: { _, moved in
-            position = moved
-        }
-        .accessibilityHidden(true)
-    }
-
     /// Fitted to the width and held to the top: filling the screen put the picture under the headline.
     private func footage(_ index: Int) -> some View {
-        let moves = !reduceMotion
-        return GeometryReader { proxy in
-            Image(Self.pages[index].poster)
-                .resizable()
-                .aspectRatio(9 / 16, contentMode: .fit)
-                .overlay {
-                    if moves, let url = Bundle.main.url(forResource: Self.pages[index].clip, withExtension: "mp4") {
-                        clip(index, url: url)
-                    }
+        let isShown = (page ?? 0) == index
+        return Image(Self.pages[index].poster)
+            .resizable()
+            .aspectRatio(9 / 16, contentMode: .fit)
+            .overlay {
+                if !reduceMotion, let url = Bundle.main.url(forResource: Self.pages[index].clip, withExtension: "mp4") {
+                    clip(index, url: url)
                 }
-                // The picture trails the finger, which is what gives the swipe depth.
-                .offset(x: moves ? (Double(index) - position) * proxy.size.width * 0.14 : 0)
-                .scaleEffect(moves ? 1 + 0.28 * min(abs(Double(index) - position), 1) : 1, anchor: .top)
-        }
-        // Each lies over the one before it and comes in on top, so the screen never dims between two.
-        .opacity(min(max(position - Double(index - 1), 0), 1))
-        .accessibilityHidden(true)
+            }
+            // The next one fades in on top while the last holds still under it, so the screen never dims between two.
+            .opacity(isShown ? 1 : 0)
+            .zIndex(isShown ? 1 : 0)
+            .animation(isShown ? .easeInOut(duration: Self.dissolve) : .linear(duration: 0.01).delay(Self.dissolve), value: page)
+            .accessibilityHidden(true)
+    }
+
+    private func swiped(_ drag: DragGesture.Value) {
+        let across = drag.translation.width
+        guard abs(across) > abs(drag.translation.height) else { return }
+        page = min(max((page ?? 0) + (across < 0 ? 1 : -1), 0), Self.pages.count - 1)
     }
 
     private func clip(_ index: Int, url: URL) -> some View {
@@ -86,14 +67,9 @@ struct LandingReel: View {
             replay: visits[index],
             leadOut: Self.dissolve,
             onProgress: { if page == index { progress.clock.report($0, length: $1, at: .now) } },
-            onEnd: { show((index + 1) % Self.pages.count, over: Self.dissolve) }
+            onEnd: { page = (index + 1) % Self.pages.count },
+            isNext: isPlaying && index == ((page ?? 0) + 1) % Self.pages.count
         )
-    }
-
-    private func show(_ next: Int, over duration: TimeInterval) {
-        withAnimation(.easeInOut(duration: duration)) { position = Double(next) }
-        // Unanimated, and unseen: the surface has nothing on it.
-        page = next
     }
 }
 

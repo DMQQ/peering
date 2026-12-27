@@ -14,6 +14,8 @@ struct ClipReel: UIViewRepresentable {
     var leadOut: TimeInterval = 0
     var onProgress: (_ fraction: Double, _ length: TimeInterval) -> Void = { _, _ in }
     var onEnd: () -> Void = {}
+    /// Next in line: read in ahead, so its turn does not begin with loading a file.
+    var isNext = false
 
     func makeUIView(context: Context) -> ClipView {
         ClipView(clip: clip)
@@ -24,7 +26,7 @@ struct ClipReel: UIViewRepresentable {
         view.leadOut = leadOut
         view.onProgress = onProgress
         view.onEnd = onEnd
-        view.update(isPlaying: isPlaying, replay: replay)
+        view.update(isPlaying: isPlaying, replay: replay, isNext: isNext)
     }
 }
 
@@ -51,6 +53,7 @@ final class ClipView: UIView {
     private var isWanted = false
     private var hasEnded = false
     private var replay = 0
+    private var isNext = false
 
     init(clip: URL) {
         self.clip = clip
@@ -78,20 +81,27 @@ final class ClipView: UIView {
         if let ticking { player.removeTimeObserver(ticking) }
     }
 
-    func update(isPlaying: Bool, replay: Int) {
+    func update(isPlaying: Bool, replay: Int, isNext: Bool) {
         let asksAgain = replay != self.replay
+        let becameNext = isNext && !self.isNext
         self.replay = replay
-        guard isPlaying != isWanted || asksAgain else { return }
+        self.isNext = isNext
+        guard isPlaying != isWanted || asksAgain || becameNext else { return }
         isWanted = isPlaying
         starting?.cancel()
         if asksAgain { rewind() }
+        if !isPlaying, isNext, player.currentItem == nil { return loadAfterSettling() }
         // A page left behind plays on while the next dissolves over it, and only then goes back to its start.
         if !isPlaying, !fadesOut { return rewindOnceGone() }
         guard isPlaying, !hasEnded else { return player.pause() }
         guard player.currentItem == nil else { return player.play() }
+        // A tap on play is answered at once; only the page's own arrival is waited out.
+        loadAfterSettling(waits: !asksAgain)
+    }
+
+    private func loadAfterSettling(waits: Bool = true) {
         starting = Task { [weak self] in
-            // A tap on play is answered at once; only the page's own arrival is waited out.
-            if !asksAgain { try? await Task.sleep(for: Self.settle) }
+            if waits { try? await Task.sleep(for: Self.settle) }
             guard !Task.isCancelled else { return }
             await self?.load()
         }
@@ -104,7 +114,8 @@ final class ClipView: UIView {
     }
 
     private func tick(_ seconds: Double) {
-        guard isWanted, !hasEnded, let item = player.currentItem else { return }
+        // Before it is really moving the player reports the start over and over, and a clock set by that runs ahead and snaps back.
+        guard isWanted, !hasEnded, seconds > 0, player.timeControlStatus == .playing, let item = player.currentItem else { return }
         let length = item.duration.seconds - leadOut
         guard length.isFinite, length > 0 else { return }
         onProgress(min(seconds / length, 1), length)
