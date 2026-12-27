@@ -2,6 +2,7 @@ import UIKit
 import PeeringKit
 import RemoteCore
 import SwiftUI
+import os
 
 extension SessionModel {
     /// Who paid, for every gate, limit and offer in the app. See ``StoreManager/entitlement``.
@@ -26,6 +27,7 @@ extension SessionModel {
 
     /// `deliberate` is "did the user mean it", not "who called": a tapped disconnect is silent, one iOS forced is not, since a banner is the only way they hear of it.
     func disconnect(deliberate: Bool = true, endReason: SessionEndReason = .backgrounded) {
+        sessionLog.notice("disconnect asked: \(deliberate ? "by the person" : "not by the person", privacy: .public), \(self.sessions.count, privacy: .public) session(s)")
         // At the tap, not when the session view unmounts: the keyboard otherwise lingered through the fade.
         showKeyboard = false
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

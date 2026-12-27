@@ -19,7 +19,12 @@ extension MacSession {
     func advance(_ event: SessionLifecycle.Event) -> [SessionLifecycle.Effect] {
         var next = lifecycle
         let effects = next.handle(event, at: .now)
-        if next != lifecycle { lifecycle = next }
+        if next != lifecycle {
+            if next.state.logText != lifecycle.state.logText {
+                logDiagnostic("lifecycle: \(lifecycle.state.logText) to \(next.state.logText) on \(event.logText)")
+            }
+            lifecycle = next
+        }
         return effects
     }
 
@@ -126,6 +131,7 @@ extension MacSession {
 
     /// For an object another has replaced, or that the model let go of. Whatever still holds it (a file preview, a pending close) holds a husk: left running, it armed its own ladder from its wire's goodbye and dialled a second session beside the one that replaced it.
     func retire() {
+        logDiagnostic("retired while \(lifecycle.state.logText)")
         cancelRedial()
         videoPoll?.cancel()
         videoPoll = nil

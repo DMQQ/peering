@@ -36,7 +36,6 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     /// Across every stream this renderer has shown, so a session reads its own count as a difference. Guarded by `lock`.
     var _decodeFailures = 0
     var decodeFailures: Int { lock.withLock { _decodeFailures } }
-    private static let startupFramesLogged = 5
     /// Milliseconds of uptime when the current wait for a keyframe began; queue-confined.
     private var waitingSince: Double?
 
@@ -221,8 +220,8 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
             framesSinceConfig = 0
         }
         framesSinceConfig += 1
-        if framesSinceConfig <= Self.startupFramesLogged {
-            videoLog.notice("startup frame \(self.framesSinceConfig, privacy: .public): \(frame.isKeyframe ? "key" : "delta", privacy: .public), \(frame.data.count, privacy: .public) B")
+        if firstOfConfig {
+            videoLog.notice("first frame of this stream shown: \(frame.isKeyframe ? "key" : "delta", privacy: .public), \(frame.data.count, privacy: .public) B")
         }
         self.lock.withLock {
             self.lastEnqueued = sample

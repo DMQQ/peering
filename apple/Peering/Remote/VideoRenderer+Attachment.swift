@@ -20,6 +20,7 @@ nonisolated extension VideoRenderer {
             guard let self else { return }
             self.mountCount += 1
             self.mountedLayers.append(MountedLayer(number: self.mountCount, renderer: renderer))
+            videoLog.notice("display layer \(self.mountCount, privacy: .public) mounted, \(self.mountedLayers.count, privacy: .public) held")
             self.apply(self.attachment.mount(self.mountCount))
         }
     }
@@ -29,7 +30,10 @@ nonisolated extension VideoRenderer {
         let gone = mountedLayers.filter { $0.renderer == nil }.map(\.number)
         guard !gone.isEmpty else { return renderer }
         mountedLayers.removeAll { gone.contains($0.number) }
-        for number in gone { apply(attachment.unmount(number)) }
+        for number in gone {
+            videoLog.notice("display layer \(number, privacy: .public) is gone, \(self.mountedLayers.count, privacy: .public) left")
+            apply(attachment.unmount(number))
+        }
         return renderer
     }
 
@@ -42,8 +46,10 @@ nonisolated extension VideoRenderer {
             if number != mountCount {
                 videoLog.notice("the display layer the picture was on is gone; drawing on the one mounted before it")
             }
+            videoLog.notice("drawing on display layer \(number, privacy: .public)")
             adopt(renderer)
         case .release:
+            videoLog.notice("no display layer left to draw on")
             if let failureObserver { NotificationCenter.default.removeObserver(failureObserver) }
             failureObserver = nil
         }
