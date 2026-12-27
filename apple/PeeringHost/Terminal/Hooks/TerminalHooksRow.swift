@@ -16,7 +16,7 @@ struct TerminalHooksRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Answer Claude Code from your phone")
                         .font(.subheadline.weight(.medium))
-                    Text("When Claude Code asks permission in any terminal or editor on this Mac, your phone gets Allow and Deny buttons. Adds two hooks to Claude Code's settings.")
+                    Text("Your phone is notified when Claude Code in any terminal or editor on this Mac asks permission, has a question or finishes, and can allow or deny most permission requests. Adds three hooks to Claude Code's settings.")
                         .hostCaption()
                 }
 
@@ -49,9 +49,11 @@ struct TerminalHooksRow: View {
         let alert = NSAlert()
         alert.messageText = String(localized: "Let Peering answer Claude Code from your phone?")
         alert.informativeText = String(localized: """
-            Peering will add a PermissionRequest hook and a Notification hook to ~/.claude/settings.json, and a small script next to the app's data.
+            Peering will add three hooks (PermissionRequest, Notification and Stop) to ~/.claude/settings.json, and a small script next to the app's data.
 
-            When Claude Code asks permission in any terminal or editor, your phone gets a notification with Allow and Deny. Nothing else in the file changes, and a copy of the original is kept as settings.json.peering-backup.
+            When Claude Code in any terminal or editor on this Mac asks permission, has a question or finishes, your phone gets a notification. Most permission requests come with Allow and Deny.
+
+            The rest of the file stays as it is. If the file already exists, a copy is kept as settings.json.peering-backup before each change.
 
             Turn this off here at any time to take the hooks out again.
             """)

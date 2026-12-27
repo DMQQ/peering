@@ -7906,6 +7906,65 @@
         }
       }
     },
+    "Peering will add three hooks (PermissionRequest, Notification and Stop) to ~/.claude/settings.json, and a small script next to the app's data.\n\nWhen Claude Code in any terminal or editor on this Mac asks permission, has a question or finishes, your phone gets a notification. Most permission requests come with Allow and Deny.\n\nThe rest of the file stays as it is. If the file already exists, a copy is kept as settings.json.peering-backup before each change.\n\nTurn this off here at any time to take the hooks out again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering fügt drei Hooks (PermissionRequest, Notification und Stop) zu ~/.claude/settings.json hinzu, dazu ein kleines Skript neben den Daten der App.\n\nWenn Claude Code in einem Terminal oder Editor auf diesem Mac um Erlaubnis bittet, eine Frage hat oder fertig ist, bekommt dein iPhone eine Mitteilung. Die meisten Anfragen um Erlaubnis kommen mit „Erlauben“ und „Ablehnen“.\n\nDer Rest der Datei bleibt, wie er ist. Gibt es die Datei schon, wird vor jeder Änderung eine Kopie als settings.json.peering-backup gespeichert.\n\nSchalte das hier jederzeit aus, um die Hooks wieder zu entfernen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering añadirá tres hooks (PermissionRequest, Notification y Stop) a ~/.claude/settings.json, y un pequeño script junto a los datos de la app.\n\nCuando Claude Code pide permiso, tiene una pregunta o termina en cualquier terminal o editor de este Mac, tu iPhone recibe una notificación. La mayoría de las solicitudes de permiso llegan con Permitir y Denegar.\n\nEl resto del archivo queda como está. Si el archivo ya existe, antes de cada cambio se guarda una copia como settings.json.peering-backup.\n\nDesactívalo aquí en cualquier momento para quitar los hooks."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering ajoutera trois hooks (PermissionRequest, Notification et Stop) à ~/.claude/settings.json, ainsi qu'un petit script à côté des données de l'app.\n\nQuand Claude Code, dans un terminal ou un éditeur de ce Mac, demande une autorisation, a une question ou a terminé, votre iPhone reçoit une notification. La plupart des demandes d'autorisation arrivent avec Autoriser et Refuser.\n\nLe reste du fichier ne change pas. Si le fichier existe déjà, une copie est conservée sous le nom settings.json.peering-backup avant chaque modification.\n\nDésactivez cette option ici à tout moment pour retirer les hooks."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering aggiungerà tre hook (PermissionRequest, Notification e Stop) a ~/.claude/settings.json, più un piccolo script accanto ai dati dell'app.\n\nQuando Claude Code, in qualsiasi terminale o editor su questo Mac, chiede un permesso, ha una domanda o finisce, il tuo iPhone riceve una notifica. La maggior parte delle richieste di permesso arriva con Consenti e Nega.\n\nIl resto del file rimane com'è. Se il file esiste già, prima di ogni modifica ne viene conservata una copia come settings.json.peering-backup.\n\nDisattiva l'opzione qui in qualsiasi momento per rimuovere di nuovo gli hook."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering は ~/.claude/settings.json に3つのフック（PermissionRequest、Notification、Stop）を追加し、アプリのデータの隣に小さなスクリプトを置きます。\n\nこのMac上のターミナルやエディタで Claude Code が許可を求めたとき、質問があるとき、作業を終えたときに、iPhone に通知が届きます。ほとんどの許可リクエストには「許可」と「拒否」が付きます。\n\nファイルのそれ以外の部分は変わりません。ファイルがすでにある場合は、変更のたびにその前の内容が settings.json.peering-backup として残ります。\n\nここでいつでもオフにして、フックを取り除けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering이 ~/.claude/settings.json에 훅 세 개(PermissionRequest, Notification, Stop)를 추가하고, 앱 데이터 옆에 작은 스크립트를 둡니다.\n\n이 Mac의 어떤 터미널이나 편집기에서든 Claude Code가 권한을 요청하거나, 질문이 있거나, 작업을 마치면 iPhone에 알림이 표시됩니다. 대부분의 권한 요청에는 허용 및 거부 버튼이 함께 옵니다.\n\n파일의 나머지 부분은 그대로 유지됩니다. 파일이 이미 있으면 변경할 때마다 그 전에 사본을 settings.json.peering-backup으로 보관합니다.\n\n언제든 여기서 끄면 훅이 다시 제거됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Peering vai adicionar três hooks (PermissionRequest, Notification e Stop) a ~/.claude/settings.json, e um pequeno script ao lado dos dados do app.\n\nQuando o Claude Code, em qualquer terminal ou editor neste Mac, pede permissão, tem uma pergunta ou termina, seu iPhone recebe uma notificação. A maioria dos pedidos de permissão chega com Permitir e Negar.\n\nO restante do arquivo fica como está. Se o arquivo já existe, uma cópia é mantida como settings.json.peering-backup antes de cada alteração.\n\nDesative aqui a qualquer momento para remover os hooks novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering добавит три хука (PermissionRequest, Notification и Stop) в ~/.claude/settings.json, а также небольшой скрипт рядом с данными приложения.\n\nКогда Claude Code в любом терминале или редакторе на этом Mac запрашивает разрешение, задаёт вопрос или заканчивает работу, на iPhone приходит уведомление. Большинство запросов разрешения приходят с кнопками «Разрешить» и «Отклонить».\n\nОстальное в файле остаётся как есть. Если файл уже существует, перед каждым изменением сохраняется копия settings.json.peering-backup.\n\nВ любой момент отключите это здесь, чтобы снова убрать хуки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering 会在 ~/.claude/settings.json 中添加三个钩子（PermissionRequest、Notification 和 Stop），并在应用数据旁放置一个小脚本。\n\n当 Claude Code 在这台 Mac 的任何终端或编辑器中请求权限、有问题要问或完成工作时，你的 iPhone 会收到通知。大多数权限请求会附带“允许”和“拒绝”。\n\n文件中的其他内容保持原样。如果该文件已存在，每次更改前都会保存一份副本 settings.json.peering-backup。\n\n你可以随时在这里关闭，以再次移除这些钩子。"
+          }
+        }
+      }
+    },
     "Peering will let this Mac sleep normally again." : {
       "localizations" : {
         "de" : {
@@ -12890,6 +12949,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 iPhone 上可以做什么"
+          }
+        }
+      }
+    },
+    "Your phone is notified when Claude Code in any terminal or editor on this Mac asks permission, has a question or finishes, and can allow or deny most permission requests. Adds three hooks to Claude Code's settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone wird benachrichtigt, wenn Claude Code in einem Terminal oder Editor auf diesem Mac um Erlaubnis bittet, eine Frage hat oder fertig ist, und kann die meisten Anfragen erlauben oder ablehnen. Fügt drei Hooks zu den Einstellungen von Claude Code hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone recibe un aviso cuando Claude Code pide permiso, tiene una pregunta o termina en cualquier terminal o editor de este Mac, y puede permitir o denegar la mayoría de las solicitudes. Añade tres hooks a los ajustes de Claude Code."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre iPhone est prévenu quand Claude Code, dans un terminal ou un éditeur de ce Mac, demande une autorisation, a une question ou a terminé, et peut autoriser ou refuser la plupart des demandes. Ajoute trois hooks aux réglages de Claude Code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo iPhone riceve un avviso quando Claude Code, in qualsiasi terminale o editor su questo Mac, chiede un permesso, ha una domanda o finisce, e può consentire o negare la maggior parte delle richieste. Aggiunge tre hook alle impostazioni di Claude Code."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMac上のどのターミナルやエディタでも、Claude Code が許可を求めたとき、質問があるとき、作業を終えたときに iPhone に通知が届き、ほとんどの許可リクエストはそこで許可または拒否できます。Claude Code の設定にフックを3つ追加します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac의 어떤 터미널이나 편집기에서든 Claude Code가 권한을 요청하거나, 질문이 있거나, 작업을 마치면 iPhone에 알림이 오며, 대부분의 권한 요청은 허용하거나 거부할 수 있습니다. Claude Code 설정에 훅 세 개를 추가합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu iPhone é avisado quando o Claude Code, em qualquer terminal ou editor neste Mac, pede permissão, tem uma pergunta ou termina, e pode permitir ou negar a maioria dos pedidos. Adiciona três hooks às configurações do Claude Code."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone получает уведомление, когда Claude Code в любом терминале или редакторе на этом Mac запрашивает разрешение, задаёт вопрос или заканчивает работу, и позволяет разрешить или отклонить большинство запросов. Добавляет три хука в настройки Claude Code."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 Claude Code 在这台 Mac 的任何终端或编辑器中请求权限、有问题要问或完成工作时，你的 iPhone 会收到通知，大多数权限请求可以直接允许或拒绝。这会在 Claude Code 的设置中添加三个钩子。"
           }
         }
       }
@@ -27421,65 +27539,6 @@
         }
       }
     },
-    "When Claude Code asks permission in any terminal or editor on this Mac, your phone gets Allow and Deny buttons. Adds two hooks to Claude Code's settings." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn Claude Code in einem Terminal oder Editor auf diesem Mac um Erlaubnis bittet, bekommt dein iPhone die Tasten „Erlauben“ und „Ablehnen“. Fügt zwei Hooks zu den Einstellungen von Claude Code hinzu."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando Claude Code pide permiso en cualquier terminal o editor de este Mac, tu iPhone recibe los botones Permitir y Denegar. Añade dos hooks a los ajustes de Claude Code."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand Claude Code demande une autorisation dans un terminal ou un éditeur de ce Mac, votre iPhone reçoit les boutons Autoriser et Refuser. Ajoute deux hooks aux réglages de Claude Code."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando Claude Code chiede un permesso in qualsiasi terminale o editor su questo Mac, il tuo iPhone riceve i pulsanti Consenti e Nega. Aggiunge due hook alle impostazioni di Claude Code."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このMac上のどのターミナルやエディタでも Claude Code が許可を求めると、iPhone に「許可」と「拒否」のボタンが届きます。Claude Code の設定にフックを2つ追加します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 Mac의 어떤 터미널이나 편집기에서든 Claude Code가 권한을 요청하면 iPhone에 허용 및 거부 버튼이 표시됩니다. Claude Code 설정에 훅 두 개를 추가합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando o Claude Code pede permissão em qualquer terminal ou editor neste Mac, seu iPhone recebe os botões Permitir e Negar. Adiciona dois hooks às configurações do Claude Code."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Когда Claude Code запрашивает разрешение в любом терминале или редакторе на этом Mac, на iPhone появляются кнопки «Разрешить» и «Отклонить». Добавляет два хука в настройки Claude Code."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当 Claude Code 在这台 Mac 的任何终端或编辑器中请求权限时，你的 iPhone 会收到“允许”和“拒绝”按钮。这会在 Claude Code 的设置中添加两个钩子。"
-          }
-        }
-      }
-    },
     "Let Peering answer Claude Code from your phone?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27535,65 +27594,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许 Peering 让你在 iPhone 上回应 Claude Code 吗？"
-          }
-        }
-      }
-    },
-    "Peering will add a PermissionRequest hook and a Notification hook to ~/.claude/settings.json, and a small script next to the app's data.\n\nWhen Claude Code asks permission in any terminal or editor, your phone gets a notification with Allow and Deny. Nothing else in the file changes, and a copy of the original is kept as settings.json.peering-backup.\n\nTurn this off here at any time to take the hooks out again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering fügt einen PermissionRequest-Hook und einen Notification-Hook zu ~/.claude/settings.json hinzu, dazu ein kleines Skript neben den Daten der App.\n\nWenn Claude Code in einem Terminal oder Editor um Erlaubnis bittet, bekommt dein iPhone eine Mitteilung mit „Erlauben“ und „Ablehnen“. Sonst ändert sich nichts in der Datei, und eine Kopie des Originals bleibt als settings.json.peering-backup erhalten.\n\nSchalte das hier jederzeit aus, um die Hooks wieder zu entfernen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering añadirá un hook PermissionRequest y un hook Notification a ~/.claude/settings.json, y un pequeño script junto a los datos de la app.\n\nCuando Claude Code pide permiso en cualquier terminal o editor, tu iPhone recibe una notificación con Permitir y Denegar. Nada más cambia en el archivo, y se guarda una copia del original como settings.json.peering-backup.\n\nDesactívalo aquí en cualquier momento para quitar los hooks."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering ajoutera un hook PermissionRequest et un hook Notification à ~/.claude/settings.json, ainsi qu'un petit script à côté des données de l'app.\n\nQuand Claude Code demande une autorisation dans un terminal ou un éditeur, votre iPhone reçoit une notification avec Autoriser et Refuser. Rien d'autre ne change dans le fichier, et une copie de l'original est conservée sous le nom settings.json.peering-backup.\n\nDésactivez cette option ici à tout moment pour retirer les hooks."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering aggiungerà un hook PermissionRequest e un hook Notification a ~/.claude/settings.json, più un piccolo script accanto ai dati dell'app.\n\nQuando Claude Code chiede un permesso in qualsiasi terminale o editor, il tuo iPhone riceve una notifica con Consenti e Nega. Nient'altro cambia nel file, e una copia dell'originale viene conservata come settings.json.peering-backup.\n\nDisattiva l'opzione qui in qualsiasi momento per rimuovere di nuovo gli hook."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering は ~/.claude/settings.json に PermissionRequest フックと Notification フックを追加し、アプリのデータの隣に小さなスクリプトを置きます。\n\nターミナルやエディタで Claude Code が許可を求めると、iPhone に「許可」と「拒否」付きの通知が届きます。ファイルのそれ以外の部分は変わらず、元のファイルは settings.json.peering-backup として残ります。\n\nここでいつでもオフにして、フックを取り除けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering이 ~/.claude/settings.json에 PermissionRequest 훅과 Notification 훅을 추가하고, 앱 데이터 옆에 작은 스크립트를 둡니다.\n\n어떤 터미널이나 편집기에서든 Claude Code가 권한을 요청하면 iPhone에 허용 및 거부 버튼이 있는 알림이 표시됩니다. 파일의 다른 부분은 바뀌지 않으며, 원본은 settings.json.peering-backup으로 보관됩니다.\n\n언제든 여기서 끄면 훅이 다시 제거됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Peering vai adicionar um hook PermissionRequest e um hook Notification a ~/.claude/settings.json, e um pequeno script ao lado dos dados do app.\n\nQuando o Claude Code pede permissão em qualquer terminal ou editor, seu iPhone recebe uma notificação com Permitir e Negar. Nada mais muda no arquivo, e uma cópia do original é mantida como settings.json.peering-backup.\n\nDesative aqui a qualquer momento para remover os hooks novamente."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering добавит хук PermissionRequest и хук Notification в ~/.claude/settings.json, а также небольшой скрипт рядом с данными приложения.\n\nКогда Claude Code запрашивает разрешение в любом терминале или редакторе, на iPhone приходит уведомление с кнопками «Разрешить» и «Отклонить». Остальное в файле не меняется, а копия оригинала сохраняется как settings.json.peering-backup.\n\nВ любой момент отключите это здесь, чтобы снова убрать хуки."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peering 会在 ~/.claude/settings.json 中添加一个 PermissionRequest 钩子和一个 Notification 钩子，并在应用数据旁放置一个小脚本。\n\n当 Claude Code 在任何终端或编辑器中请求权限时，你的 iPhone 会收到带有“允许”和“拒绝”的通知。文件中的其他内容不会改变，原文件的副本会保存为 settings.json.peering-backup。\n\n你可以随时在这里关闭，以再次移除这些钩子。"
           }
         }
       }

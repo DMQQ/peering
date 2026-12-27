@@ -32,7 +32,7 @@ struct ConnectingSequence: View {
 
     private func title(_ step: ConnectChecklist.Step) -> String {
         switch step {
-        case .reachMac: String(localized: "Reaching your Mac")
+        case .reachMac: String(localized: "Reaching the Mac")
         case .secure: String(localized: "Securing the connection")
         case .picture: String(localized: "Resuming the picture")
         }

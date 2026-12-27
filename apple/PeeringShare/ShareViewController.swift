@@ -13,6 +13,8 @@ final class ShareViewController: UIViewController {
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let message = UILabel()
     private let doneButton = UIButton(type: .system)
+    /// Set while Done still has the staged files to hand over, so what was left out is read first.
+    private var countAwaitingDone: Int?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -36,7 +38,7 @@ final class ShareViewController: UIViewController {
         done.cornerStyle = .capsule
         done.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 36, bottom: 12, trailing: 36)
         doneButton.configuration = done
-        doneButton.addTarget(self, action: #selector(finish), for: .touchUpInside)
+        doneButton.addTarget(self, action: #selector(done), for: .touchUpInside)
         doneButton.isHidden = true
 
         let stack = UIStackView(arrangedSubviews: [spinner, message, doneButton])
@@ -65,11 +67,19 @@ final class ShareViewController: UIViewController {
             try? FileManager.default.removeItem(at: inbox)
             return fail(String(localized: "Nothing here could be shared with Peering."))
         }
+        guard staged == providers.count else {
+            countAwaitingDone = staged
+            return fail(String(localized: "Items left out: \(providers.count - staged). Tap Done to send the rest."))
+        }
+        await handOver(count: staged)
+    }
+
+    private func handOver(count: Int) async {
         let opened = await openPeering()
         if opened {
             finish()
         } else {
-            await notifyFilesAreWaiting(count: staged)
+            await notifyFilesAreWaiting(count: count)
             fail(String(localized: "Your files are waiting in Peering. Open it to choose where they go."))
         }
     }
@@ -162,7 +172,16 @@ final class ShareViewController: UIViewController {
         return false
     }
 
-    @objc private func finish() {
+    @objc private func done() {
+        guard let count = countAwaitingDone else { return finish() }
+        countAwaitingDone = nil
+        doneButton.isHidden = true
+        spinner.startAnimating()
+        message.text = String(localized: "Sending to Peering…")
+        Task { await handOver(count: count) }
+    }
+
+    private func finish() {
         extensionContext?.completeRequest(returningItems: nil)
     }
 }

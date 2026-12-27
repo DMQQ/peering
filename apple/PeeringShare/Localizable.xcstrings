@@ -59,6 +59,64 @@
         }
       }
     },
+    "Items left out: %lld. Tap Done to send the rest." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgelassene Objekte: %lld. Tippe auf „Fertig“, um den Rest zu senden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementos omitidos: %lld. Toca Hecho para enviar el resto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éléments non inclus : %lld. Touchez OK pour envoyer le reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementi esclusi: %lld. Tocca Fine per inviare il resto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除外された項目：%lld件。「完了」をタップすると残りを送ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제외된 항목: %lld개. 나머지를 보내려면 완료를 탭하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itens não incluídos: %lld. Toque em OK para enviar o restante."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не добавлено объектов: %lld. Нажмите «Готово», чтобы отправить остальное."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未包含的项目：%lld 个。点按“完成”发送其余项目。"
+          }
+        }
+      }
+    },
     "Nothing here could be shared with Peering." : {
       "localizations" : {
         "de" : {

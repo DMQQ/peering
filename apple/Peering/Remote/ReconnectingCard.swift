@@ -70,9 +70,10 @@ struct ReconnectingCard: View {
     }
 
     private var title: String {
-        if reached == .recovered { return String(localized: "Reconnected") }
-        guard let hostName else { return String(localized: "Reconnecting") }
-        return String(localized: "Reconnecting to \(hostName)")
+        let isReopening = origin == .reopened
+        if reached == .recovered { return isReopening ? String(localized: "Connected") : String(localized: "Reconnected") }
+        guard let hostName else { return isReopening ? String(localized: "Opening your Mac…") : String(localized: "Reconnecting") }
+        return isReopening ? String(localized: "Opening \(hostName)") : String(localized: "Reconnecting to \(hostName)")
     }
 
     private var detail: String {
@@ -81,6 +82,8 @@ struct ReconnectingCard: View {
             String(localized: "This network stopped reaching the Mac. Moving the session to Relay.")
         case .waitingForMac:
             String(localized: "Waiting for the Mac to answer. What you see may be out of date, so input is held.")
+        case .redialling where origin == .reopened:
+            String(localized: "Picking up where you left off.")
         case .redialling(_, let overRelay):
             switch overRelay {
             case true?: String(localized: "Connecting again over Relay.")
