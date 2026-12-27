@@ -38,7 +38,7 @@ final class ShareViewController: UIViewController {
         done.cornerStyle = .capsule
         done.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 36, bottom: 12, trailing: 36)
         doneButton.configuration = done
-        doneButton.addTarget(self, action: #selector(done), for: .touchUpInside)
+        doneButton.addTarget(self, action: #selector(doneTapped), for: .touchUpInside)
         doneButton.isHidden = true
 
         let stack = UIStackView(arrangedSubviews: [spinner, message, doneButton])
@@ -172,7 +172,7 @@ final class ShareViewController: UIViewController {
         return false
     }
 
-    @objc private func done() {
+    @objc private func doneTapped() {
         guard let count = countAwaitingDone else { return finish() }
         countAwaitingDone = nil
         doneButton.isHidden = true
