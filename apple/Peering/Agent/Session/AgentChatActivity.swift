@@ -24,7 +24,7 @@ final class AgentChatActivity {
     func update(chats: [AgentChatSnapshot]) {
         hasBeenUpdated = true
         let busy = chats.filter { $0.state == .working || $0.state == .needsYou }
-        // Kept while any chat is open: one that has finished stays on the card, a tap from picking it up.
+        // A card already up stays while any chat is open, so one that has finished is a tap from picking it up.
         guard let top = AgentChatSnapshot.ordered(chats).first else {
             end()
             return
@@ -37,7 +37,8 @@ final class AgentChatActivity {
         )
         if let activity {
             Task { await activity.update(ActivityContent(state: state, staleDate: nil)) }
-        } else {
+        } else if !busy.isEmpty {
+            // Never raised for finished work alone: reconnecting to a Mac reports every chat it still holds.
             start(state)
         }
     }
