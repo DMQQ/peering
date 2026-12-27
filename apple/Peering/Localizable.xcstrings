@@ -3467,64 +3467,6 @@
         }
       }
     },
-    "%lld days free. A reminder on day %lld, if notifications are on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Tage kostenlos. Erinnerung an Tag %lld, wenn Mitteilungen aktiv sind."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld días gratis. Un recordatorio el día %lld, si las notificaciones están activadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld jours gratuits. Un rappel le jour %lld, si les notifications sont activées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld giorni gratis. Un promemoria il giorno %lld, se le notifiche sono attive."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld日間無料。通知がオンなら%lld日目にお知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld일 무료. 알림이 켜져 있으면 %lld일째에 알려드립니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld dias grátis. Um lembrete no dia %lld, se as notificações estiverem ativadas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld дней бесплатно. Напоминание на %lld-й день, если уведомления включены."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免费 %lld 天。如已开启通知，将在第 %lld 天提醒你。"
-          }
-        }
-      }
-    },
     "%lld Macs found" : {
       "localizations" : {
         "de" : {
@@ -14805,6 +14747,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回剪贴板"
+          }
+        }
+      }
+    },
+    "Back to desktop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zum Schreibtisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al escritorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir au bureau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna alla scrivania"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デスクトップに戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데스크탑으로 돌아가기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar à mesa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуться на рабочий стол"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回桌面"
           }
         }
       }
@@ -51894,60 +51894,118 @@
         }
       }
     },
-    "Send the link to my Mac" : {
+    "Send link" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link an meinen Mac senden"
+            "value" : "Link senden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviar el enlace a mi Mac"
+            "value" : "Enviar enlace"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer le lien à mon Mac"
+            "value" : "Envoyer le lien"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invia il link al mio Mac"
+            "value" : "Invia link"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Macにリンクを送る"
+            "value" : "リンクを送る"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac으로 링크 보내기"
+            "value" : "링크 보내기"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviar o link para o meu Mac"
+            "value" : "Enviar link"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить ссылку на Mac"
+            "value" : "Ссылка"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将链接发送到我的 Mac"
+            "value" : "发送链接"
+          }
+        }
+      }
+    },
+    "Set at the Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Mac festlegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ajusta en el Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se règle sur le Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si imposta sul Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macで設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 설정"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuste no Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настраивается на Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 上设置"
           }
         }
       }
@@ -116836,64 +116894,6 @@
         }
       }
     },
-    "Two days are left. Cancel in Settings if you do not want to be charged." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch zwei Tage. Kündige in den Einstellungen, wenn du nicht zahlen möchtest."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quedan dos días. Cancela en Ajustes si no quieres que se te cobre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il reste deux jours. Résiliez dans Réglages pour ne pas être débité."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mancano due giorni. Annulla in Impostazioni se non vuoi pagare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "残り2日です。課金を希望しない場合は「設定」で解約してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이틀 남았습니다. 결제를 원치 않으면 설정에서 해지하세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faltam dois dias. Cancele nos Ajustes se não quiser ser cobrado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Осталось два дня. Отмените в Настройках, если не хотите платить."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还剩两天。如不想被扣费，请在“设置”中取消。"
-          }
-        }
-      }
-    },
     "Two devices confirm a six-digit code and keep their own keys. Nothing is stored on a server." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -119451,6 +119451,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新 Mac 上的 Peering"
+          }
+        }
+      }
+    },
+    "Update Peering on your Mac to change its power settings from here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere Peering auf deinem Mac, um seine Energieeinstellungen von hier aus zu ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza Peering en tu Mac para cambiar sus ajustes de energía desde aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettez à jour Peering sur votre Mac pour modifier ses réglages d’énergie d’ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Peering sul Mac per modificarne le impostazioni di energia da qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここから電源設定を変更するには、MacのPeeringをアップデートしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에서 전원 설정을 바꾸려면 Mac의 Peering을 업데이트하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o Peering no Mac para mudar os ajustes de energia por aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновите Peering на Mac, чтобы менять его настройки питания отсюда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请更新 Mac 上的 Peering，才能在此更改其电源设置。"
           }
         }
       }
@@ -123137,6 +123195,64 @@
         }
       }
     },
+    "What you choose here is kept and sent to the next Mac you connect to." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Auswahl wird gespeichert und an den nächsten Mac gesendet, mit dem du dich verbindest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que elijas aquí se guarda y se envía al siguiente Mac al que te conectes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos choix sont conservés et envoyés au prochain Mac auquel vous vous connectez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scelte fatte qui vengono salvate e inviate al prossimo Mac a cui ti colleghi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここで選んだ内容は保存され、次に接続するMacに送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에서 선택한 내용은 저장되었다가 다음에 연결하는 Mac으로 전송됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você escolher aqui fica salvo e é enviado ao próximo Mac em que você se conectar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранное сохранится и будет отправлено на следующий Mac, к которому вы подключитесь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此所做的选择会保存下来，并发送给下次连接的 Mac。"
+          }
+        }
+      }
+    },
     "What you have used" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -125375,6 +125491,64 @@
         }
       }
     },
+    "Works only if it has been turned on once at the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert nur, wenn es einmal am Mac eingeschaltet wurde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo funciona si ya se ha activado una vez en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne fonctionne que si l’option a déjà été activée une fois sur le Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona solo se è stata attivata almeno una volta sul Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macで一度オンにしている場合にのみ機能します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 한 번 켠 적이 있어야 작동합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só funciona se já tiver sido ativado uma vez no Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает, только если эту функцию уже включали на самом Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅当此功能已在 Mac 上开启过一次时才有效。"
+          }
+        }
+      }
+    },
     "Wrap long lines" : {
       "localizations" : {
         "de" : {
@@ -126897,64 +127071,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你将与 Mac 断开连接。"
-          }
-        }
-      }
-    },
-    "Your free trial ends soon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Testzeitraum endet bald"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu prueba gratuita termina pronto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre essai gratuit se termine bientôt"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La prova gratuita sta per finire"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料トライアルがまもなく終了します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무료 체험이 곧 끝납니다"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu teste grátis está acabando"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бесплатный период скоро закончится"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免费试用即将结束"
           }
         }
       }
@@ -135538,70 +135654,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分辨率、帧率和放大文字属于你：连接期间 Mac 会使用它们，断开后恢复自己的设置。其余选项会更改 Mac 本身。"
-          }
-        }
-      }
-    },
-    "Connect to a Mac to change its power settings. Your own stream choices are kept and sent when you connect." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect to a Mac to change its power settings. Your own stream choices are kept and sent when you connect."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinde dich mit einem Mac, um seine Energieeinstellungen zu ändern. Deine eigenen Stream-Einstellungen werden gespeichert und beim Verbinden gesendet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conéctate a un Mac para cambiar sus ajustes de energía. Tus opciones de transmisión se guardan y se envían al conectar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez-vous à un Mac pour modifier ses réglages d'énergie. Vos choix de diffusion sont conservés et envoyés à la connexion."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collegati a un Mac per cambiarne le impostazioni di alimentazione. Le tue scelte di streaming vengono salvate e inviate alla connessione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macに接続すると電源設定を変更できます。ストリームの選択は保存され、接続時に送信されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac에 연결하면 전원 설정을 바꿀 수 있습니다. 스트림 선택은 저장되어 연결할 때 전송됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecte-se a um Mac para alterar as configurações de energia dele. Suas escolhas de transmissão ficam salvas e são enviadas ao conectar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подключитесь к Mac, чтобы изменить его настройки питания. Ваши параметры трансляции сохраняются и отправляются при подключении."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接到 Mac 后可更改其电源设置。你的串流选项会被保存，并在连接时发送。"
           }
         }
       }
