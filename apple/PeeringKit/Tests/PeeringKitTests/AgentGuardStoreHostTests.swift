@@ -6,8 +6,10 @@ import Testing
 
 @Suite("Agent guard store per Mac")
 struct AgentGuardStoreHostTests {
+    private let temporary = TemporaryDefaults()
+
     private func defaults() -> UserDefaults {
-        UserDefaults(suiteName: "AgentGuardStoreHostTests.\(UUID().uuidString)") ?? .standard
+        temporary.make()
     }
 
     @Test("pruning one Mac's caps keeps another Mac's")

@@ -4,6 +4,8 @@ import Testing
 @testable import PeeringKit
 
 struct HostPlatformTests {
+    private let temporary = TemporaryDefaults()
+
     @Test func missingOrUnknownPlatformIsAMac() {
         #expect(HostPlatform(wireName: nil) == .mac)
         #expect(HostPlatform(wireName: "beos") == .mac)
@@ -26,9 +28,7 @@ struct HostPlatformTests {
     }
 
     @Test func memoryReturnsWhatWasRemembered() throws {
-        let suite = "HostPlatformMemoryTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = temporary.make()
         let memory = HostPlatformMemory(defaults: defaults)
         #expect(memory.platform(forHostID: "a") == .mac)
         memory.remember(.windows, forHostID: "a")

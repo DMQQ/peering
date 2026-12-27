@@ -121,8 +121,10 @@ struct SSHPortForwardTests {
 
 @Suite("Forwards on a saved host")
 struct SSHHostForwardTests {
+    private let temporary = TemporaryDefaults()
+
     private func scratchDefaults() -> UserDefaults {
-        UserDefaults(suiteName: "peering.ssh.forwards.\(UUID().uuidString)")!
+        temporary.make()
     }
 
     @Test("a host carries its forwards through storage")

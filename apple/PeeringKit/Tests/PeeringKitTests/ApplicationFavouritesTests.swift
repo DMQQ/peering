@@ -16,9 +16,10 @@ private func sections(favourites: [String], running: [String?], installed: [Stri
 }
 
 @Suite struct ApplicationFavouritesTests {
+    private let temporary = TemporaryDefaults()
+
     private func store() -> ApplicationFavourites {
-        let defaults = UserDefaults(suiteName: "ApplicationFavouritesTests.\(UUID().uuidString)") ?? .standard
-        return ApplicationFavourites(hostID: "mac", defaults: defaults)
+        ApplicationFavourites(hostID: "mac", defaults: temporary.make())
     }
 
     @Test func togglingAddsInOrderAndRemoves() {
@@ -32,7 +33,7 @@ private func sections(favourites: [String], running: [String?], installed: [Stri
     }
 
     @Test func eachMacKeepsItsOwnFavourites() {
-        let defaults = UserDefaults(suiteName: "ApplicationFavouritesTests.\(UUID().uuidString)") ?? .standard
+        let defaults = temporary.make()
         ApplicationFavourites(hostID: "one", defaults: defaults).toggle("a")
         #expect(ApplicationFavourites(hostID: "two", defaults: defaults).bundleIdentifiers.isEmpty)
     }

@@ -5,8 +5,10 @@ import Testing
 
 @Suite("Session modes")
 struct SessionModeTests {
+    private let temporary = TemporaryDefaults()
+
     private func memory() -> SessionModeMemory {
-        SessionModeMemory(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        SessionModeMemory(defaults: temporary.make())
     }
 
     @Test("a Mac never chosen for opens the screen when asking is off")
@@ -23,7 +25,7 @@ struct SessionModeTests {
 
     @Test("forgetting a Mac drops its mode and its pinned apps, and leaves other Macs alone")
     func forgetClearsModeAndFavourites() {
-        let defaults = UserDefaults(suiteName: UUID().uuidString) ?? .standard
+        let defaults = temporary.make()
         let store = SessionModeMemory(defaults: defaults)
         store.remember(.remote, for: "mac")
         store.remember(.screen, for: "other")

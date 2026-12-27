@@ -5,11 +5,10 @@ import Testing
 @testable import PeeringKit
 
 struct PhoneStreamChoicesTests {
+    private let temporary = TemporaryDefaults()
+
     private func freshDefaults() -> UserDefaults {
-        let suite = "PhoneStreamChoicesTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
-        return defaults
+        temporary.make()
     }
 
     @Test func nothingChosenAsksOnlyForFullCapture() {

@@ -3,15 +3,13 @@ import Testing
 
 @testable import SSHCore
 
-private func scratchDefaults() -> UserDefaults {
-    UserDefaults(suiteName: "peering.ssh.tests.\(UUID().uuidString)")!
-}
-
 @Suite("Hosts")
 struct SSHHostTests {
+    private let temporary = TemporaryDefaults()
+
     @Test("round-trips through storage")
     func roundTrip() {
-        let store = SSHHostStore(defaults: scratchDefaults())
+        let store = SSHHostStore(defaults: temporary.make())
         let host = SSHHost(name: "Build box", hostname: "10.0.0.4", port: 2222, username: "deploy")
 
         store.save([host])
@@ -21,7 +19,7 @@ struct SSHHostTests {
 
     @Test("an empty store is empty, not a crash")
     func emptyStore() {
-        #expect(SSHHostStore(defaults: scratchDefaults()).load().isEmpty)
+        #expect(SSHHostStore(defaults: temporary.make()).load().isEmpty)
     }
 
     @Test("a name nobody gave falls back to the hostname")
@@ -213,6 +211,8 @@ struct SSHKnownHostsTests {
 
 @Suite("Quick commands")
 struct SSHQuickCommandTests {
+    private let temporary = TemporaryDefaults()
+
     @Test("a chip with no name is called by the first word of its command")
     func titleFallsBackToTheCommand() {
         let command = SSHQuickCommand(title: "  ", command: "docker compose up -d")
@@ -226,7 +226,7 @@ struct SSHQuickCommandTests {
 
     @Test("round-trips through storage")
     func roundTrip() {
-        let store = SSHQuickCommandStore(defaults: scratchDefaults())
+        let store = SSHQuickCommandStore(defaults: temporary.make())
         let command = SSHQuickCommand(title: "Logs", command: "journalctl -fu api")
         store.save([command])
         #expect(store.load() == [command])

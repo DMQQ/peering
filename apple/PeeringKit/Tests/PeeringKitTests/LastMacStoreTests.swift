@@ -5,11 +5,12 @@ import Testing
 
 @Suite("Last Mac store: ID and name kept as one record")
 struct LastMacStoreTests {
+    private let temporary = TemporaryDefaults()
     private let defaults: UserDefaults
     private let store: LastMacStore
 
-    init() throws {
-        defaults = try #require(UserDefaults(suiteName: "LastMacStoreTests.\(UUID().uuidString)"))
+    init() {
+        defaults = temporary.make()
         store = LastMacStore(defaults: defaults)
     }
 

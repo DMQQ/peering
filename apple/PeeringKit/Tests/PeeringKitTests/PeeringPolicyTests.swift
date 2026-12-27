@@ -612,17 +612,15 @@ final class PeeringPolicyTests: XCTestCase {
     // MARK: - The stored preference
 
     /// A defaults store of this test's own, since saving and restoring `UserDefaults.standard` fails when another test runs beside it.
-    private func scratchDefaults(_ name: String = #function) throws -> UserDefaults {
-        let suite = "PeeringKitTests.\(name)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
-        return defaults
+    private func scratchDefaults() -> UserDefaults {
+        let temporary = TemporaryDefaults()
+        addTeardownBlock { temporary.remove() }
+        return temporary.make()
     }
 
     /// A key never written (every install predating the setting) and a token from a future version both answer automatic, the pre-setting behaviour.
-    func testAnUnrecognisedQualityFallsBackToAutomatic() throws {
-        let defaults = try scratchDefaults()
+    func testAnUnrecognisedQualityFallsBackToAutomatic() {
+        let defaults = scratchDefaults()
 
         XCTAssertEqual(StreamQuality.stored(in: defaults), .auto)
 
@@ -634,8 +632,8 @@ final class PeeringPolicyTests: XCTestCase {
     }
 
     /// The Settings tab writes the preference but cannot reach the model, which is built once per process, so its copy of the preset is stale from launch; arrival decides from the store.
-    func testASessionStartsAtWhatTheSettingsTabStored() throws {
-        let defaults = try scratchDefaults()
+    func testASessionStartsAtWhatTheSettingsTabStored() {
+        let defaults = scratchDefaults()
 
         defaults.set(StreamQuality.high.rawValue, forKey: PreferenceKeys.streamQuality)
         XCTAssertEqual(StreamQuality.stored(in: defaults), .high)

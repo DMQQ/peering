@@ -203,9 +203,8 @@ final class TourTests: XCTestCase {
 
     /// A private suite, since UserDefaults.standard is the simulator's and would leak keys.
     private func scratchDefaults() -> UserDefaults {
-        let name = "pl.dmq.peering.tourTests"
-        let defaults = UserDefaults(suiteName: name) ?? .standard
-        defaults.removePersistentDomain(forName: name)
-        return defaults
+        let temporary = TemporaryDefaults()
+        addTeardownBlock { temporary.remove() }
+        return temporary.make()
     }
 }

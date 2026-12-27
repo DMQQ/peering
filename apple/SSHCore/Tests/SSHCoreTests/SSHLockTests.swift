@@ -3,10 +3,6 @@ import Testing
 
 @testable import SSHCore
 
-private func scratchDefaults() -> UserDefaults {
-    UserDefaults(suiteName: "peering.ssh.lock.tests.\(UUID().uuidString)")!
-}
-
 @Suite("A server's lock")
 struct SSHPasscodeStoreTests {
     @Test("a passcode opens the server it was set on, and nothing else")
@@ -108,6 +104,8 @@ private struct RefusingSecretBackend: SSHSecretBackend {
 
 @Suite("Servers saved before the lock existed")
 struct SSHHostLockDecodingTests {
+    private let temporary = TemporaryDefaults()
+
     private func legacyBlob(id: UUID) -> Data {
         Data("""
         [{"id":"\(id.uuidString)","name":"","hostname":"box.local","port":22,"username":"root","createdAt":0}]
@@ -117,7 +115,7 @@ struct SSHHostLockDecodingTests {
     @Test("the list loads, and nothing in it is locked")
     func missingKeyDecodesToUnlocked() throws {
         // A property default is not a decoding default: a `lock` field without a hand-written decoder made every saved server fail to decode, and the store then returned an empty list.
-        let defaults = scratchDefaults()
+        let defaults = temporary.make()
         defaults.set(legacyBlob(id: UUID()), forKey: SSHHostStore.key)
 
         let hosts = SSHHostStore(defaults: defaults).load()
@@ -131,7 +129,7 @@ struct SSHHostLockDecodingTests {
     func unknownLockDoesNotThrow() throws {
         // A value from a newer build: throwing would cost every server, degrading costs a lock this build could not enforce anyway.
         let id = UUID()
-        let defaults = scratchDefaults()
+        let defaults = temporary.make()
         let json = """
         [{"id":"\(id.uuidString)","name":"Prod","hostname":"box.local","port":22,"username":"root",\
         "createdAt":0,"lock":"hardwareKey"}]
@@ -148,6 +146,8 @@ struct SSHHostLockDecodingTests {
 
 @Suite("The connection log")
 struct SSHConnectionHistoryTests {
+    private let temporary = TemporaryDefaults()
+
     private func record(
         host: UUID = UUID(),
         outcome: SSHConnectionRecord.Outcome = .connected,
@@ -166,7 +166,7 @@ struct SSHConnectionHistoryTests {
 
     @Test("round-trips through storage")
     func roundTrip() {
-        let store = SSHConnectionHistoryStore(defaults: scratchDefaults())
+        let store = SSHConnectionHistoryStore(defaults: temporary.make())
         let written = record(outcome: .failed("The server's key has changed."))
 
         store.save([written])
@@ -176,13 +176,13 @@ struct SSHConnectionHistoryTests {
 
     @Test("an empty store is empty, not a crash")
     func emptyStore() {
-        #expect(SSHConnectionHistoryStore(defaults: scratchDefaults()).load().isEmpty)
+        #expect(SSHConnectionHistoryStore(defaults: temporary.make()).load().isEmpty)
     }
 
     @Test("the log keeps the newest and drops the oldest")
     func capped() {
         // The cap is the length on screen as well as on disk; an unbounded blob would grow with every connection.
-        let store = SSHConnectionHistoryStore(defaults: scratchDefaults())
+        let store = SSHConnectionHistoryStore(defaults: temporary.make())
         let many = (0..<(SSHConnectionHistoryStore.limit + 10)).map { record(from: Double($0)) }
 
         store.save(many)
@@ -203,7 +203,7 @@ struct SSHConnectionHistoryTests {
     func recordOutlivesTheHost() {
         // The record holds its own copy of the name, so deleting a server does not blank the log.
         let gone = UUID()
-        let store = SSHConnectionHistoryStore(defaults: scratchDefaults())
+        let store = SSHConnectionHistoryStore(defaults: temporary.make())
         store.save([record(host: gone)])
 
         let loaded = store.load()

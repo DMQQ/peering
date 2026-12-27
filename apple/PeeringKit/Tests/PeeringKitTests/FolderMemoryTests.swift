@@ -5,11 +5,10 @@ import Testing
 
 @Suite("Remembering the folder the Files browser was in")
 struct FolderMemoryTests {
+    private let temporary = TemporaryDefaults()
+
     private func memory() -> FolderMemory {
-        let suite = "FolderMemoryTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
-        return FolderMemory(defaults: defaults)
+        FolderMemory(defaults: temporary.make())
     }
 
     @Test("A Mac with nothing remembered has no folder")
