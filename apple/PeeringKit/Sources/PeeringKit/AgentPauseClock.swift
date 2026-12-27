@@ -20,4 +20,9 @@ public struct AgentPauseClock: Equatable {
     public func date(for id: UUID, fallback: Date) -> Date {
         pausedAt[id] ?? fallback
     }
+
+    public mutating func forget(_ id: UUID) {
+        pausedAt[id] = nil
+        seen.remove(id)
+    }
 }

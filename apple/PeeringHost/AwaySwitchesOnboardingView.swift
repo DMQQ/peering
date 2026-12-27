@@ -48,8 +48,8 @@ struct AwaySwitchesOnboardingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Toggle("Keep this Mac reachable", isOn: Binding(
-                get: { model.preventLidCloseSleep },
-                set: { model.setPreventLidCloseSleep($0) }
+                get: { model.sleepPrevention.preventLidCloseSleep },
+                set: { model.sleepPrevention.setPreventLidCloseSleep($0) }
             ))
             .hostSwitch()
         }

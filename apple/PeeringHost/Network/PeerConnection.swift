@@ -2,7 +2,6 @@ import Foundation
 import PeeringKit
 import Network
 import RemoteCore
-import Security
 import os
 
 private let slowFrameLog = Logger(subsystem: "pl.dmq.peering.host", category: "session")
@@ -13,10 +12,14 @@ final class PeerConnection: @unchecked Sendable {
     /// Set instead of `connection` for a session that arrived over QUIC.
     let quic: QuicFrameLink?
 
-    var onFrame: (@Sendable (Frame) -> Void)?
+    /// Given to ``start(onFrame:onClose:onBackPressure:)`` before anything can arrive or be sent, and never changed after: read without a lock from `queue` and from whichever thread sends.
+    private var onFrame: (@Sendable (Frame) -> Void)?
+    /// Set by the start too; after it, read and replaced only on `queue`.
     var onClose: (@Sendable (Error?) -> Void)?
-    /// Fires when the bytes handed to this connection and not yet sent pass 4 MB, and again when they fall below 1 MB.
-    var onBackPressure: (@Sendable (OutboundBackPressure.Change) -> Void)?
+    /// Fires when the bytes handed to this connection and not yet sent pass 4 MB, and again when they fall below 1 MB. Unchanged after the start, like `onFrame`, and called only on `queue`.
+    private var onBackPressure: (@Sendable (OutboundBackPressure.Change) -> Void)?
+    /// What `onBackPressure` was last told. Only on `queue`.
+    private var reportedBackedUp = false
 
     let queue: DispatchQueue
     /// For a relayed QUIC session: moves it onto a path straight to the phone when one opens. Runs from ``start()`` until the connection ends.
@@ -60,7 +63,14 @@ final class PeerConnection: @unchecked Sendable {
         slowFrameLog.notice("frame kind \(kind.rawValue, privacy: .public) waited \(Int(waited), privacy: .public) ms for the session queue and took \(Int(took), privacy: .public) ms to handle")
     }
 
-    func start() {
+    func start(
+        onFrame: @escaping @Sendable (Frame) -> Void,
+        onClose: @escaping @Sendable (Error?) -> Void,
+        onBackPressure: @escaping @Sendable (OutboundBackPressure.Change) -> Void
+    ) {
+        self.onFrame = onFrame
+        self.onClose = onClose
+        self.onBackPressure = onBackPressure
         if let quic {
             quic.onFrame = { [weak self] frame in
                 guard let self else { return }
@@ -135,15 +145,30 @@ final class PeerConnection: @unchecked Sendable {
 
     var isBackedUp: Bool { lock.withLock { pressure.isBackedUp } }
 
+    /// A change is found on whichever thread sends or completes a send, so two delivered from there could arrive in the other order and leave the receiver paused for good. Each one asks `queue` to report the level as it stands by then.
     private func notify(_ change: OutboundBackPressure.Change?) {
-        guard let change else { return }
-        onBackPressure?(change)
+        guard change != nil else { return }
+        queue.async { [weak self] in
+            guard let self else { return }
+            let backedUp = isBackedUp
+            guard backedUp != reportedBackedUp else { return }
+            reportedBackedUp = backedUp
+            onBackPressure?(backedUp ? .backedUp : .drained)
+        }
     }
 
     func cancel() {
         connection?.cancel()
         quic?.close(reason: "cancelled")
     }
+
+    /// The last frame of a connection, then the close. An NWConnection cancelled before it has taken the bytes drops them, so the close waits for the completion; a QUIC link's own close lets what was sent leave first. The timer is for a completion that never comes, from a peer that has stopped reading.
+    func sendThenClose(_ frame: Frame) {
+        send(FrameEncoder.encode(frame)) { [self] _ in cancel() }
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + Self.closeWithoutCompletion) { [self] in cancel() }
+    }
+
+    private static let closeWithoutCompletion: TimeInterval = 0.3
 
     /// The phone's announced addresses: remembered, and given to the mover now running if there is one.
     func phoneAnnounced(_ candidates: DirectCandidates) {
@@ -230,49 +255,5 @@ final class PeerConnection: @unchecked Sendable {
         guard !alreadyClosed else { return }
         pathTask?.cancel()
         onClose?(error)
-    }
-
-    var peerPublicKey: Data? {
-        if let quic { return quic.peerPublicKey }
-        guard let metadata = connection?.metadata(definition: NWProtocolTLS.definition)
-                as? NWProtocolTLS.Metadata
-        else { return nil }
-
-        let collector = CertificateCollector()
-        sec_protocol_metadata_access_peer_certificate_chain(metadata.securityProtocolMetadata) { certificate in
-            collector.append(sec_certificate_copy_ref(certificate).takeRetainedValue())
-        }
-        return collector.leaf.flatMap { SPKI.bytes(of: $0) }
-    }
-
-    /// For the diagnostics panel: anything but "TLS 1.3" means version pinning did not take effect.
-    var negotiatedTLSVersion: String {
-        if quic != nil { return "QUIC (TLS 1.3)" }
-        guard let metadata = connection?.metadata(definition: NWProtocolTLS.definition)
-                as? NWProtocolTLS.Metadata
-        else { return "None" }
-
-        let version = sec_protocol_metadata_get_negotiated_tls_protocol_version(
-            metadata.securityProtocolMetadata
-        )
-        switch version {
-        case .TLSv13: return "TLS 1.3"
-        case .TLSv12: return "TLS 1.2"
-        default: return "unknown"
-        }
-    }
-}
-
-/// Accumulates certificates from `sec_protocol_metadata_access_peer_certificate_chain`.
-private final class CertificateCollector: @unchecked Sendable {
-    private let lock = NSLock()
-    private var certificates: [SecCertificate] = []
-
-    func append(_ certificate: SecCertificate) {
-        lock.withLock { certificates.append(certificate) }
-    }
-
-    var leaf: SecCertificate? {
-        lock.withLock { certificates.first }
     }
 }

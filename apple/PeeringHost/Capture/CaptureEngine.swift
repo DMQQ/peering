@@ -20,13 +20,12 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
     private var idleCount = 0
     private var unreadableCount = 0
     private var _onFrame: (@Sendable (CapturedFrame) -> Void)?
-    private var _onIdle: (@Sendable (IdleSample) -> Void)?
     private var _onStop: (@Sendable (CaptureError) -> Void)?
     private var _onAudio: (@Sendable (CMSampleBuffer) -> Void)?
     private var capturesAudio = false
     private let pacer = StreamPacer()
 
-/// No frames and no idle samples is a stream never really started (usually denied Screen Recording, with no error). Idle samples mean a working stream over a still display. An idle sample can become a frame (see ``CursorOverlay/redraw(_:)``), so `idle` can be high alongside healthy frames.
+/// No frames and no idle samples is a stream never really started (usually denied Screen Recording, with no error). Idle samples mean a working stream over a still display.
     struct Statistics: Sendable, Equatable {
         let delivered: Int
         let idle: Int
@@ -43,11 +42,6 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
     var onFrame: (@Sendable (CapturedFrame) -> Void)? {
         get { lock.withLock { _onFrame } }
         set { lock.withLock { _onFrame = newValue } }
-    }
-
-    var onIdle: (@Sendable (IdleSample) -> Void)? {
-        get { lock.withLock { _onIdle } }
-        set { lock.withLock { _onIdle = newValue } }
     }
 
 /// Called when the stream stops by itself: sleep/wake, a display change, or the user revoking
@@ -72,7 +66,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
 /// Choices that differ from defaults on purpose: `420v` so frames reach VideoToolbox without conversion; `queueDepth` 3 not 8 (depth is latency, 133 ms at 60 fps); `.nominal` capture resolution; opaque black background (the clear default composites to junk behind non-display filters); no cursor (the phone draws it).
 /// Not set: `scalesToFit` (wrong aspect for windows), `colorSpaceName` and `colorMatrix` (green or washed-out cast).
 /// `pixelSize` is passed in because at half resolution the stream is not the source's size.
-/// `showsCursor` is false except for a mosaic's tiles, which have no single screen rectangle for the app's own overlay. See ``MosaicCompositor``.
+/// `showsCursor` is false except for a mosaic's tiles, which have no single screen rectangle for the phone to place its pointer in. See ``MosaicPlan``.
     static func configuration(
         for descriptor: CaptureSourceDescriptor,
         pixelSize: CGSize,
@@ -218,26 +212,16 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
 
 // `.complete` and `.started` carry a picture (dropping `.started` shows nothing on a static screen until something moves); `.idle` is not frame loss.
 // `.blank`, `.suspended` and `.stopped` carry no image.
-// An idle sample is forwarded so the pointer can be redrawn: with `showsCursor` off, a moving pointer over a still screen changes no pixel the stream watches.
-// Forwarded without looking at its image buffer, which the stream reuses once this returns. See ``IdleSample``.
         let info = Self.frameInfo(of: sampleBuffer)
         let status = info?.status
 
         guard status == .complete || status == .started else {
             // No status at all is unclassifiable and may have been a dropped picture: counted apart from `idle`, which means a quiet stream is a working one.
-            guard let status else {
+            guard status != nil else {
                 lock.withLock { unreadableCount += 1 }
                 return
             }
             lock.withLock { idleCount += 1 }
-
-            if status == .idle {
-                onIdle?(IdleSample(
-                    geometry: Self.geometry(from: info),
-                    presentationTime: sampleBuffer.presentationTimeStamp,
-                    duration: sampleBuffer.duration
-                ))
-            }
             return
         }
 

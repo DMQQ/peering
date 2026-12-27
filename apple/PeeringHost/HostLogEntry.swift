@@ -2,6 +2,12 @@ import Foundation
 import PeeringKit
 import SwiftUI
 
+/// The host's log, for a part of the host that has lines to add to it.
+@MainActor
+protocol HostLogging: AnyObject {
+    func record(_ message: LocalizedStringResource, level: HostLogEntry.Level)
+}
+
 struct HostLogEntry: Identifiable, Sendable, Equatable {
     enum Level: Sendable, Equatable {
         case info

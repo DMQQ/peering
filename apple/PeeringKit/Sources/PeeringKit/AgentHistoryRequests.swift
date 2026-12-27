@@ -17,4 +17,6 @@ public struct AgentHistoryRequests: Equatable, Sendable {
 
     /// A fresh session list forgets every ask: the Mac may have restarted or the phone reconnected.
     public mutating func removeAll() { asked = [] }
+
+    public mutating func forget(_ id: UUID) { asked.remove(id) }
 }

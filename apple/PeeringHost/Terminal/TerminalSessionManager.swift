@@ -30,6 +30,8 @@ final class TerminalSessionManager: @unchecked Sendable {
     var browsers = BrowseScopes(limit: TerminalSessionManager.maximumBrowsersPerClient)
     /// More than a phone uses, so a bug that opens a scope per request is caught.
     static let maximumBrowsersPerClient = 4
+    /// The file search each client is waiting on. Guarded by ``lock``.
+    var searches = LatestRequest<String>()
 
     var onPushNeeded: (@Sendable (String, String, String) -> Void)?
 
@@ -78,8 +80,14 @@ final class TerminalSessionManager: @unchecked Sendable {
     }
 
     deinit {
-        let active = lock.withLock { Array(sessions.values) }
-        for session in active where session.isRunning { session.process.terminate() }
+        terminateAllForQuit()
+    }
+
+    /// Quit closes each pty master and nothing more, which `script` and an interactive shell both outlive, and deinit does not run at exit.
+    func terminateAllForQuit() {
+        let running = lock.withLock { sessions.values.filter(\.isRunning).map(\.process) }
+        // A shell still being created is in the table before it is launched, and terminating a Process never launched raises.
+        for process in running where process.isRunning { process.terminate() }
     }
 
     func handle(clientID: String, request: TerminalRequest, sink: @escaping Sink) {
@@ -137,7 +145,7 @@ final class TerminalSessionManager: @unchecked Sendable {
                 sink(.failed(sessionID: id, message: "That terminal is no longer running."))
                 return
             }
-            search(id: id, query: query, sink: sink)
+            search(id: id, query: query, clientID: clientID, sink: sink)
 
         case .startBrowser(let id):
             lock.withLock { browsers.open(id, for: clientID) }
@@ -249,9 +257,12 @@ final class TerminalSessionManager: @unchecked Sendable {
             let mine = writes.values.filter { $0.ownerClientID == clientID }
             writes = writes.filter { $0.value.ownerClientID != clientID }
             browsers.close(for: clientID)
+            searches.cancel(for: clientID)
             _ = sinks.removeValue(forKey: clientID)
             return mine
         }
+        // A connection that died while backed up never reports catching up: its shells would stay blocked on their own output, with nothing read into the history either.
+        setOutputPaused(false, clientID: clientID)
         removeArchives(for: clientID)
         // Scratch files are deleted, not dropped, or failed uploads litter the folder. On the write
         // queue, so removal lands after any append still in flight.
@@ -259,7 +270,4 @@ final class TerminalSessionManager: @unchecked Sendable {
             Self.writeIO.async { pending.discard() }
         }
     }
-
-
-
 }

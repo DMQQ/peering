@@ -190,7 +190,6 @@ extension CapturePipeline {
         encoder.onFailure = { [weak self] error in self?.report(error) }
 
         engine.onFrame = { [weak self] frame in self?.ingest(frame, source: source) }
-        engine.onIdle = { [weak self] sample in self?.idle(sample, source: source) }
         engine.onStop = { [weak self] error in self?.report(error) }
         if let captureEngine = engine as? CaptureEngine {
             captureEngine.enableAudio()

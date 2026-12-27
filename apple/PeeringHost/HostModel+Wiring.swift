@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -7,7 +8,7 @@ private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "sessio
 
 /// What ``HostModel/start()`` connects: the server's callbacks to the pipeline and the model, and the relay and terminal watching that follow once it listens.
 extension HostModel {
-    func loadServerIdentity(for device: DeviceIdentity) -> SelfSignedIdentity? {
+    func loadServerIdentity(for device: DeviceIdentity, generation: Listening.Generation) -> SelfSignedIdentity? {
         let identity: SelfSignedIdentity
         do {
             // Decorative: the peer takes the real name from `ServerHello`.
@@ -15,8 +16,8 @@ extension HostModel {
         } catch {
             Analytics.failed(error, in: .network, context: ["operation": "load server identity"])
             let message = HostFailureText.resource(for: error)
-            status = .failed(message)
             record("Identity unavailable: \(message)", level: .failure)
+            send(.couldNotPrepare(message, of: generation))
             return nil
         }
         self.identity = identity
@@ -40,7 +41,8 @@ extension HostModel {
     }
 
     /// Built but not started: reading the catalogue needs permission, which happens on the first video connection.
-    func makeCoordinator() -> VideoCoordinator {
+    /// `generation` is the server it is made for. What it reports once that server is stopped or replaced is dropped, apart from its log lines.
+    func makeCoordinator(generation: Listening.Generation) -> VideoCoordinator {
         let resolver = ScreenCaptureSourceResolver { [weak self] immediate in
             // Skipped with nobody connected: a phone that connects is sent a fresh one at once.
             Task { @MainActor [weak self] in
@@ -49,19 +51,21 @@ extension HostModel {
             }
         }
         sourceResolver = resolver
-        // Wired here because a cover taken back down cannot be reported in the call that raised it.
-        privacyCurtain.onUncovered = { [weak self] refusals in self?.reportUncovered(refusals) }
         let pipeline = CapturePipeline(resolver: resolver, codec: captureCodec)
         let coordinator = VideoCoordinator(pipeline: pipeline)
         // Before any capture starts, or the first stream would be built from the coordinator defaults; the setters cannot do it as this coordinator is not yet the property.
-        coordinator.setCaptureFormat(
-            resolution: captureResolution,
-            frameRate: captureFrameRate
-        )
+        coordinator.setCaptureFormat(resolution: streamSettings.resolution, frameRate: streamSettings.frameRate)
+        wireReports(of: coordinator, generation: generation)
+        wireInputMapping(of: coordinator)
+        return coordinator
+    }
+
+    private func wireReports(of coordinator: VideoCoordinator, generation: Listening.Generation) {
         coordinator.onCatalog = { [weak self] catalog in
             Task { @MainActor [weak self] in
-                self?.catalog = catalog
-                self?.server?.broadcastCatalog(catalog)
+                guard let self, self.isCurrentServer(generation) else { return }
+                self.catalog = catalog
+                self.server?.broadcastCatalog(catalog)
             }
         }
         coordinator.onStatus = { [weak self] message in
@@ -71,13 +75,29 @@ extension HostModel {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 HostTelemetry.capture(error)
-                self.apply(.failed(verbatim: error.localizedDescription))
-                self.announceCaptureProblem(error)
+                // As an event of its server, so one raised after Stop is late and is not shown as a failed status with nothing up.
+                self.receive(.failed(verbatim: error.localizedDescription), from: generation)
+                if self.isCurrentServer(generation) { self.announceCaptureProblem(error) }
             }
         }
         coordinator.onCaptureRestored = { [weak self] in
-            Task { @MainActor [weak self] in self?.captureWasRestored() }
+            Task { @MainActor [weak self] in
+                guard let self, self.isCurrentServer(generation) else { return }
+                self.captureWasRestored()
+            }
         }
+        coordinator.onSourceChanged = { [weak self] source in
+            Task { @MainActor [weak self] in
+                // A stop clears the source itself, see HostModel+Listening.swift.
+                guard let self, self.isCurrentServer(generation) else { return }
+                self.capturingSource = source
+                // Raised here, not at the ask: a source asked for before a video connection is started by the connection that follows, which would otherwise capture a window the Mac never brought to the front.
+                if let source { self.raiseSource(for: source) }
+            }
+        }
+    }
+
+    private func wireInputMapping(of coordinator: VideoCoordinator) {
         coordinator.onInputTransform = { [weak self] transform in
             // Not hopped to the main actor: `transform` is lock-guarded. nil (paused capture) keeps the last mapping.
             guard let input = self?.input else { return }
@@ -92,19 +112,12 @@ extension HostModel {
             guard let transform = geometry.inputTransform else { return }
             self?.input.transform = transform
         }
-        coordinator.onSourceChanged = { [weak self] source in
-            Task { @MainActor [weak self] in
-                self?.capturingSource = source
-                // Raised here, not at the ask: a source asked for before a video connection is started by the connection that follows, which would otherwise capture a window the Mac never brought to the front.
-                if let source { self?.raiseSource(for: source) }
-            }
-        }
-        return coordinator
     }
 
-    func wireVideo(of server: HostServer, to coordinator: VideoCoordinator) {
+    /// `generation` is the listening machine's name for this server. Handing it to the callback here is the one place a server becomes its generation, so nothing later compares server objects.
+    func wireVideo(of server: HostServer, to coordinator: VideoCoordinator, generation: Listening.Generation) {
         server.callbacks.onEvent = { [weak self] event in
-            Task { @MainActor [weak self] in self?.apply(event) }
+            Task { @MainActor [weak self] in self?.receive(event, from: generation) }
         }
         // The server has already established that an authorized control session holds this client key; not repeated here.
         server.callbacks.onVideoConnection = { [weak coordinator] peer in
@@ -130,58 +143,29 @@ extension HostModel {
         }
     }
 
-    func wireInput(of server: HostServer, to coordinator: VideoCoordinator) {
-        // Captured directly, not through self: hopping to the main actor would put every pointer event behind SwiftUI.
-        let input = self.input
-        let textFocusWatcher = self.textFocusWatcher
-        let offDesktopGate = OffDesktopInputGate(raise: { [weak self] source in self?.raiseSource(for: source) }) { command in
-            input.perform(command)
-            switch command {
-            case .mouseUp(.left): textFocusWatcher.clicked(at: input.clickLocation)
-            case .textInput, .keyUp: textFocusWatcher.typed()
-            default: break
-            }
-        }
-        let handle: @Sendable (RemoteCommand) -> Void = { [weak self] command in
-            if Self.dispatch(command, to: self, coordinator: coordinator) { return }
-            // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
-            if command.isUserInput, coordinator.isShowingMosaic { return }
-            offDesktopGate.pass(command, source: coordinator.liveSource)
-        }
-        // A click or key reaches the Mac on both paths; the gate lets the first copy through.
-        let gate = DuplicateInputGate()
-        server.callbacks.onCommand = { command in
-            if gate.shouldApply(command, from: .control) { handle(command) }
-        }
-        coordinator.lock.withLock {
-            coordinator.directInput = { command in
-                if gate.shouldApply(command, from: .direct) { handle(command) }
-            }
-        }
-    }
-
-    func wireClipboard(of server: HostServer) {
+    func wireClipboard(of server: HostServer, generation: Listening.Generation) {
         // Asked of the pasteboard, not one type: only this end can tell a picture from text. Hops to the main thread because NSPasteboard is not safe elsewhere.
         server.callbacks.onRequestClipboard = { reply in
             DispatchQueue.main.async { reply(ClipboardPasteboard.read()) }
         }
         // The session holds later commands until `done`, so a ⌘V sent straight after the push pastes what was pushed without the network queue waiting on the main thread.
-        server.callbacks.onReceiveClipboard = { payload, done in
+        // A push from a session of a server since stopped is dropped: nobody asked for it to replace what this Mac has copied since.
+        server.callbacks.onReceiveClipboard = { [weak self] payload, done in
             DispatchQueue.main.async {
-                ClipboardPasteboard.write(payload)
+                if let self, self.isCurrentServer(generation) { ClipboardPasteboard.write(payload) }
                 done()
             }
         }
     }
 
-    /// Opens the listener; on success the relay, the terminal watcher and the hooks follow it, on failure the model says why and drops the server.
-    func startListening(_ server: HostServer, device: DeviceIdentity, identity: SelfSignedIdentity) {
+    /// Opens the listener; on success the relay, the terminal watcher and the hooks follow it, on failure the model says why and takes down what the start had put up.
+    func startListening(_ server: HostServer, device: DeviceIdentity, identity: SelfSignedIdentity, generation: Listening.Generation) {
         do {
             try server.start()
             PostHogLog.info("remote host started", attributes: [
                 "component": "host_server",
             ])
-            let registration = registerWithRelay(server, device: device, identity: identity)
+            let registration = registerWithRelay(server, device: device, identity: identity, generation: generation)
             watchTerminals(server: server, registration: registration)
             terminalHooks.attach(
                 tokens: { [weak server] in server?.allPushTokens() ?? [] },
@@ -194,19 +178,26 @@ extension HostModel {
             )
             server.externalApprovalResolver = terminalHooks.resolver
         } catch {
-            Analytics.failed(error, in: .network, context: ["operation": "start terminal hooks"])
-            let message = HostFailureText.resource(for: error)
-            status = .failed(message)
-            record(message)
+            Analytics.failed(error, in: .network, context: ["operation": "start the listener"])
             Analytics.serverStartFailed()
             PostHogLog.error("remote host failed to start", attributes: [
                 "failure_stage": "server_start",
             ])
-            self.server = nil
+            // Reported as a listener that died, for the same teardown: dropping only the server left the coordinator, the Space observer and the capture watch behind, and the next start added a second observer.
+            receive(.listenerFailed(HostFailureText.resource(for: error)), from: generation)
         }
     }
 
-    private func registerWithRelay(_ server: HostServer, device: DeviceIdentity, identity: SelfSignedIdentity) -> RelayHostRegistration {
+    /// The tools belong to their server: a late word from a stopped one would hold the Mac awake with nothing left to let it go, or let go of what the next server's tools hold.
+    private func agentActivityChanged(_ active: Bool, of generation: Listening.Generation) {
+        guard isCurrentServer(generation) else { return }
+        if active { sessionEffects.turnOn([.agentIdleSleepAssertion]) }
+        sleepPrevention.agentActivityChanged(active)
+    }
+
+    private func registerWithRelay(
+        _ server: HostServer, device: DeviceIdentity, identity: SelfSignedIdentity, generation: Listening.Generation
+    ) -> RelayHostRegistration {
         let registration = RelayHostRegistration(
             device: device,
             identity: identity,
@@ -232,7 +223,7 @@ extension HostModel {
             server?.relayEndedSession(reason: reason)
         }
         server.callbacks.onAgentActivity = { [weak self] active in
-            Task { @MainActor [weak self] in self?.setAgentActivity(active) }
+            Task { @MainActor [weak self] in self?.agentActivityChanged(active, of: generation) }
         }
         server.callbacks.onDirectPathChanged = { [weak self] in
             Task { @MainActor [weak self] in self?.noteDirectPath() }

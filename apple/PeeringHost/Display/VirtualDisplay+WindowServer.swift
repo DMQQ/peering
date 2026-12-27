@@ -34,6 +34,31 @@ extension VirtualDisplay {
         return condition()
     }
 
+/// Public API on purpose: the one step of rotation with a documented entry point.
+    static func applyMode(_ displayID: CGDirectDisplayID, size: CGSize) -> Bool {
+        guard let modes = CGDisplayCopyAllDisplayModes(displayID, nil) as? [CGDisplayMode],
+              let target = modes.first(where: {
+                  $0.pixelWidth == Int(size.width) && $0.pixelHeight == Int(size.height)
+              })
+        else { return false }
+        return CGDisplaySetDisplayMode(displayID, target, nil) == CGError.success
+    }
+
+/// others excludes displayID, so the first virtual display lands beside the built-in panel and later ones beside the previous. With nothing else active the origin is left alone.
+    static func placeBesideExistingDisplays(_ displayID: CGDirectDisplayID) {
+        let others = activeDisplayIDs().filter { $0 != displayID }
+        guard !others.isEmpty else { return }
+        let bounds = others.map(CGDisplayBounds)
+        let rightEdge = bounds.map(\.maxX).max() ?? 0
+        let top = bounds.map(\.minY).min() ?? 0
+
+        var config: CGDisplayConfigRef?
+        guard CGBeginDisplayConfiguration(&config) == .success, let config else { return }
+        CGConfigureDisplayOrigin(config, displayID, Int32(rightEdge), Int32(top))
+        // .forSession, not .permanently: a permanent entry would leave a phantom arrangement once the display is gone.
+        CGCompleteDisplayConfiguration(config, .forSession)
+    }
+
 /// 460 ppi; only the descriptor's bookkeeping uses it.
     static func millimetres(for size: CGSize) -> CGSize {
         let millimetresPerPixel = 25.4 / 460

@@ -96,7 +96,6 @@ final class SyntheticCaptureEngine: CaptureFrameSource, @unchecked Sendable {
     private var index = 0
     private var deliveredCount = 0
     private var _onFrame: (@Sendable (CapturedFrame) -> Void)?
-    private var _onIdle: (@Sendable (IdleSample) -> Void)?
     private var _onStop: (@Sendable (CaptureError) -> Void)?
 
     var statistics: CaptureEngine.Statistics {
@@ -106,11 +105,6 @@ final class SyntheticCaptureEngine: CaptureFrameSource, @unchecked Sendable {
     var onFrame: (@Sendable (CapturedFrame) -> Void)? {
         get { lock.withLock { _onFrame } }
         set { lock.withLock { _onFrame = newValue } }
-    }
-
-    var onIdle: (@Sendable (IdleSample) -> Void)? {
-        get { lock.withLock { _onIdle } }
-        set { lock.withLock { _onIdle = newValue } }
     }
 
     var onStop: (@Sendable (CaptureError) -> Void)? {

@@ -3,15 +3,16 @@ import ApplicationServices
 import PeeringKit
 import RemoteCore
 
-extension HostModel {
-    /// After the display took a smaller mode: the streamed window or app's windows are brought inside it. macOS shortens a window that is too tall and leaves a wide one as it was, so the stream became a strip.
+/// After the display took a smaller mode: the streamed window or app's windows are brought inside it. macOS shortens a window that is too tall and leaves a wide one as it was, so the stream became a strip.
+@MainActor
+enum StreamedWindowFit {
     /// Twice, because the system re-places windows for a moment after the switch and undoes the first.
-    func fitStreamedWindows(onto display: CGDirectDisplayID, source: CaptureSource) {
-        guard let pid = Self.processID(of: source), AXIsProcessTrusted() else { return }
+    static func fit(_ source: CaptureSource, onto display: CGDirectDisplayID) {
+        guard let pid = processID(of: source), AXIsProcessTrusted() else { return }
         Task { @MainActor in
             for delay in [Duration.milliseconds(300), .milliseconds(900)] {
                 try? await Task.sleep(for: delay)
-                Self.fitWindows(ofProcess: pid, onto: display)
+                fitWindows(ofProcess: pid, onto: display)
             }
         }
     }
@@ -44,7 +45,7 @@ extension HostModel {
         else { return }
         let bounds = usableBounds(of: display)
         for window in windows {
-            guard let frame = frame(of: window), CGDisplayBounds(display).intersects(frame),
+            guard let frame = HostModel.frame(of: window), CGDisplayBounds(display).intersects(frame),
                   var fitted = WindowFit.fitted(frame, into: bounds)
             else { continue }
             if let size = AXValueCreate(.cgSize, &fitted.size) { AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, size) }

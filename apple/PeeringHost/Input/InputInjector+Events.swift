@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -43,7 +44,7 @@ extension InputInjector {
         return CGRect(origin: transform.origin, size: size)
     }
 
-    func postMouse(_ type: CGEventType, at location: CGPoint, button: CGMouseButton) {
+    func postMouse(_ type: CGEventType, at location: CGPoint, button: CGMouseButton, adding extra: Modifiers = []) {
         guard let event = CGEvent(
             mouseEventSource: eventSource,
             mouseType: type,
@@ -54,7 +55,7 @@ extension InputInjector {
             return
         }
         // Whatever the client has latched applies to the mouse too. This is how a window is moved: arming command turns a drag on the picture into picking the window up from anywhere in it. Set explicitly because hidSystemState reports hardware, and a synthetic command key is not hardware; Modifiers raw values are the CGEventFlags bits. Safe to lock: every caller posts outside it.
-        event.flags = CGEventFlags(rawValue: UInt64(lock.withLock { heldModifiers }.rawValue))
+        event.flags = cgFlags(lock.withLock { posted.modifiers }.union(extra))
         event.post(tap: .cghidEventTap)
     }
 
@@ -67,28 +68,27 @@ extension InputInjector {
 
         if InputEncoding.isModifierKeyCode(code) {
             // Caps lock and fn have no bit to track, so flags go out unchanged; handled before the chord path.
-            postFlagsChange(code: code, flags: lock.withLock { heldModifiers })
+            postFlagsChange(code: code, flags: lock.withLock { posted.modifiers })
             return
         }
 
-        if down, Self.submitKeyCodes.contains(code) { separateSubmitFromTypedText() }
-
-        if down {
-            var pressed: Modifiers = []
-            for (bit, modifierCode) in Self.modifierKeys where modifiers.contains(bit) {
-                if transition(bit, down: true, code: modifierCode) { pressed.insert(bit) }
-            }
-            lock.withLock { chordEngaged[code] = pressed }
-        }
-
-        postKeyEvent(code: code, down: down)
-
-        if !down {
-            let engaged = lock.withLock { chordEngaged.removeValue(forKey: code) } ?? []
+        guard down else {
+            // Not down means releaseAll() got there first, and a key-up now would be a release with no press.
+            guard let engaged = lock.withLock({ posted.keyUp(code) }) else { return }
+            postKeyEvent(code: code, down: false)
             for (bit, modifierCode) in Self.modifierKeys.reversed() where engaged.contains(bit) {
                 transition(bit, down: false, code: modifierCode)
             }
+            return
         }
+
+        if Self.submitKeyCodes.contains(code) { separateSubmitFromTypedText() }
+        var pressed: Modifiers = []
+        for (bit, modifierCode) in Self.modifierKeys where modifiers.contains(bit) {
+            if transition(bit, down: true, code: modifierCode) { pressed.insert(bit) }
+        }
+        lock.withLock { posted.keyDown(code, engaging: pressed) }
+        postKeyEvent(code: code, down: true)
     }
 
     func postMediaKey(_ key: MediaKey) {
@@ -131,7 +131,7 @@ extension InputInjector {
         }
     }
 
-    private func postKeyEvent(code: UInt16, down: Bool) {
+    func postKeyEvent(code: UInt16, down: Bool) {
         guard let event = CGEvent(
             keyboardEventSource: nil,
             virtualKey: CGKeyCode(code),
@@ -142,7 +142,7 @@ extension InputInjector {
         }
 
         // Set explicitly: a null-source event inherits the modifiers the system believes are held, so a chord posted just before would turn the keystroke into a shortcut.
-        var flags = cgFlags(lock.withLock { heldModifiers })
+        var flags = cgFlags(lock.withLock { posted.modifiers })
         if Self.functionKeyCodes.contains(code) { flags.insert(.maskSecondaryFn) }
         // A hardware arrow key carries both flags, and the system shortcuts bound to arrows (Mission Control on Control+Up) only match an event that does.
         if Self.arrowKeyCodes.contains(code) { flags.formUnion([.maskSecondaryFn, .maskNumericPad]) }
@@ -156,21 +156,11 @@ extension InputInjector {
     /// Returns whether it changed anything: a chord releases only what it pressed.
     @discardableResult
     func transition(_ bit: Modifiers, down: Bool, code: UInt16? = nil) -> Bool {
-        let changed = lock.withLock { () -> Bool in
-            if down {
-                guard !heldModifiers.contains(bit) else { return false }
-                heldModifiers.insert(bit)
-            } else {
-                guard heldModifiers.contains(bit) else { return false }
-                heldModifiers.remove(bit)
-            }
-            return true
-        }
-        guard changed else { return false }
+        guard lock.withLock({ posted.setModifier(bit, down: down) }) else { return false }
 
         let keyCode = code ?? Self.modifierKeys.first { $0.bit == bit }?.code
         guard let keyCode else { return true }
-        postFlagsChange(code: keyCode, flags: lock.withLock { heldModifiers })
+        postFlagsChange(code: keyCode, flags: lock.withLock { posted.modifiers })
         return true
     }
 
@@ -229,7 +219,7 @@ extension InputInjector {
     }
 
     /// A movement posted as .mouseMoved while a button is down is not a drag: apps match on event type, so mouseDragged: never runs and nothing is selected or dragged.
-    /// The button comes from heldButtons so type and button agree: the window server matches a .leftMouseDragged against the press it tracks.
+    /// The button comes from the newest one held so type and button agree: the window server matches a .leftMouseDragged against the press it tracks.
     func moveType(holding button: MouseButton?) -> CGEventType {
         switch button {
         case .left: return .leftMouseDragged

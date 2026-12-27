@@ -1,6 +1,5 @@
 import CoreGraphics
 import Foundation
-import IOKit.pwr_mgt
 import PeeringKit
 import RemoteCore
 import os
@@ -10,73 +9,18 @@ private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "sessio
 // MARK: - Sessions
 
 extension HostModel {
-    /// Persisted as it goes: a session whose end never arrives (quit, crash, rebuild) is the one worth looking up.
-    struct OpenSession: Codable {
-        var deviceName: String
-        var started: Date
-        /// Cumulative and never reset, so the session cost is a later read minus this.
-        var bytesAtStart: Int
-        /// Becomes the end time if no end ever arrives.
-        var lastSeen: Date
-        var bytes: Int
-    }
-
-    static let sessionsKey = "Peering.sessions"
-    static let openSessionsKey = "Peering.openSessions"
-    static let maxSessions = 20
-
-    func saveOpenSessions() {
-        guard let data = try? JSONEncoder().encode(openSessions) else { return }
-        UserDefaults.standard.set(data, forKey: Self.openSessionsKey)
-    }
-
     func adoptAbandonedSessions() {
-        guard !hasAdoptedAbandonedSessions else { return }
-        hasAdoptedAbandonedSessions = true
-        guard !openSessions.isEmpty else { return }
-        // Oldest first, so the list still reads newest-first after each is inserted at the top.
-        for open in openSessions.values.sorted(by: { $0.started < $1.started }) {
+        for abandoned in sessionHistory.adoptAbandoned() {
             record(
-                "\(open.deviceName) was still connected when the host last stopped",
+                "\(abandoned.deviceName) was still connected when the host last stopped",
                 level: .warning
             )
-            sessions.insert(
-                HostSessionRecord(
-                    deviceName: open.deviceName,
-                    started: open.started,
-                    ended: open.lastSeen,
-                    bytes: open.bytes
-                ),
-                at: 0
-            )
-        }
-        if sessions.count > Self.maxSessions {
-            sessions.removeLast(sessions.count - Self.maxSessions)
-        }
-        openSessions = [:]
-        saveOpenSessions()
-        saveSessions()
-    }
-
-    func saveSessions() {
-        if sessions.count > Self.maxSessions {
-            sessions.removeLast(sessions.count - Self.maxSessions)
-        }
-        if let data = try? JSONEncoder().encode(sessions) {
-            UserDefaults.standard.set(data, forKey: Self.sessionsKey)
         }
     }
 
     func beginSession(id: String, name: String) {
-        openSessions[id] = OpenSession(
-            deviceName: name,
-            started: Date(),
-            bytesAtStart: coordinator?.streamStatistics.bytesSent ?? 0,
-            lastSeen: Date(),
-            bytes: 0
-        )
+        sessionHistory.begin(id: id, deviceName: name, bytesSent: coordinator?.streamStatistics.bytesSent)
         HostTelemetry.sessionStarted(clientID: id, droppedFrames: coordinator?.streamStatistics.dropped ?? 0)
-        saveOpenSessions()
         hostLog.notice("session opened for \(id, privacy: .public)")
     }
 
@@ -84,14 +28,8 @@ extension HostModel {
     static let ticksBetweenSessionTouches = 60
 
     func touchOpenSessions() {
-        guard !openSessions.isEmpty, let sent = coordinator?.streamStatistics.bytesSent else { return }
-        let now = Date()
-        for (id, var open) in openSessions {
-            open.lastSeen = now
-            open.bytes = max(0, sent - open.bytesAtStart)
-            openSessions[id] = open
-        }
-        saveOpenSessions()
+        guard let sent = coordinator?.streamStatistics.bytesSent else { return }
+        sessionHistory.touch(bytesSent: sent)
     }
 
     /// The failure is silent: a sleeping display still streams healthy black frames. Only about displays; an application or window renders regardless of panel power.
@@ -191,9 +129,10 @@ extension HostModel {
     }
 
     func endSession(id: String) {
+        let sent = coordinator?.streamStatistics.bytesSent
         HostTelemetry.sessionEnded(
             clientID: id,
-            bytesSent: Int64(max(0, (coordinator?.streamStatistics.bytesSent ?? 0) - (openSessions[id]?.bytesAtStart ?? 0))),
+            bytesSent: Int64(max(0, (sent ?? 0) - (sessionHistory.bytesAtStart(of: id) ?? 0))),
             droppedFrames: coordinator?.streamStatistics.dropped ?? 0,
             directPathKind: directPathKind,
             directPath: coordinator?.directPathFacts.map { facts in
@@ -202,79 +141,10 @@ extension HostModel {
                 return facts
             }
         )
-        guard let open = openSessions.removeValue(forKey: id) else {
+        guard sessionHistory.end(id: id, bytesSent: sent) else {
             hostLog.notice("session closed for \(id, privacy: .public) with nothing open for it")
             return
         }
-        let sent = coordinator?.streamStatistics.bytesSent ?? open.bytesAtStart
-        sessions.insert(
-            HostSessionRecord(
-                deviceName: open.deviceName,
-                started: open.started,
-                ended: Date(),
-                bytes: max(0, sent - open.bytesAtStart)
-            ),
-            at: 0
-        )
-        if sessions.count > Self.maxSessions {
-            sessions.removeLast(sessions.count - Self.maxSessions)
-        }
-        saveOpenSessions()
-        saveSessions()
-        hostLog.notice("session recorded · \(self.sessions.count, privacy: .public) kept")
-    }
-
-    /// Held while at least one client is connected, released when the last one disconnects: the
-    /// display stays lit so ScreenCaptureKit does not turn a healthy stream into black frames.
-    func acquireSleepAssertion() {
-        guard sleepAssertionID == 0 else { return }
-        let reason = "Peering session active" as CFString
-        let result = IOPMAssertionCreateWithName(
-            kIOPMAssertionTypeNoDisplaySleep as CFString,
-            IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            reason,
-            &sleepAssertionID
-        )
-        if result != kIOReturnSuccess {
-            hostLog.notice("could not acquire sleep assertion (IOReturn \(result, privacy: .public))")
-        }
-    }
-
-    /// The assertion only keeps a lit display lit; a display slept overnight stays dark when a phone connects.
-    func wakeDisplayIfAsleep() {
-        guard CGDisplayIsAsleep(CGMainDisplayID()) != 0 else { return }
-        var assertionID: IOPMAssertionID = 0
-        IOPMAssertionDeclareUserActivity(
-            "Peering connection" as CFString,
-            kIOPMUserActiveLocal,
-            &assertionID
-        )
-        hostLog.notice("display was asleep; declared user activity to wake it")
-    }
-
-    func releaseSleepAssertion() {
-        guard sleepAssertionID != 0 else { return }
-        IOPMAssertionRelease(sleepAssertionID)
-        sleepAssertionID = 0
-    }
-
-    /// Idle sleep only (caffeinate -i): the lid-close switch is the user own preference.
-    func setAgentActivity(_ active: Bool) {
-        if active {
-            guard agentSleepAssertionID == 0 else { return }
-            let result = IOPMAssertionCreateWithName(
-                kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
-                IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "Peering is running an agent" as CFString,
-                &agentSleepAssertionID
-            )
-            if result != kIOReturnSuccess {
-                hostLog.notice("could not acquire the agent sleep assertion (IOReturn \(result, privacy: .public))")
-            }
-        } else {
-            guard agentSleepAssertionID != 0 else { return }
-            IOPMAssertionRelease(agentSleepAssertionID)
-            agentSleepAssertionID = 0
-        }
+        hostLog.notice("session recorded · \(self.sessionHistory.records.count, privacy: .public) kept")
     }
 }

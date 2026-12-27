@@ -27,70 +27,37 @@ enum TerminalHookInstaller {
 
     static var scriptURL: URL { supportDirectory.appendingPathComponent(ClaudeHookSettings.commandName) }
 
-    static var settingsURL: URL {
-        URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".claude/settings.json")
+    private static var settings: ClaudeHookSettingsFile {
+        ClaudeHookSettingsFile(url: URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(".claude/settings.json"))
     }
 
     /// The command Claude Code runs, quoted because the folder has a space in it.
     static var command: String { "\"\(scriptURL.path)\"" }
 
-    static func isInstalled() -> Bool {
-        guard let settings = try? readSettings() else { return false }
-        return ClaudeHookSettings.isInstalled(in: settings)
-    }
+    static func isInstalled() -> Bool { settings.isInstalled() }
 
     static func install() throws {
-        let updated = try mapSettings { try ClaudeHookSettings.installing(command: command, into: $0) }
-        try writeScript()
-        try write(updated)
+        try explaining { try settings.install(command: command, beforeWriting: writeScript) }
     }
 
+    /// Takes out our entries and nothing else. The safety copy is never put back: the file may have changed since it was made.
     static func uninstall() throws {
-        let updated = try mapSettings { try ClaudeHookSettings.removing(from: $0) }
-        try write(updated)
+        try explaining { try settings.uninstall() }
         try? FileManager.default.removeItem(at: scriptURL)
     }
 
     // MARK: - Files
 
-    private static func mapSettings(_ change: ([String: Any]) throws -> [String: Any]) throws -> [String: Any] {
+    private static func explaining(_ change: () throws -> Void) throws {
         do {
-            return try change(readSettings())
-        } catch ClaudeHookSettings.Failure.unexpectedShape(let key) {
+            try change()
+        } catch ClaudeHookSettingsEdit.Failure.unexpectedShape(let key) {
             throw Failure.unexpectedShape(key)
-        }
-    }
-
-    private static func readSettings() throws -> [String: Any] {
-        let data: Data
-        do {
-            data = try Data(contentsOf: settingsURL)
-        } catch {
-            // Only a file that is not there is empty. One that exists and cannot be read is kept as it is: treating it as `{}` would write over it.
-            if SettingsFileRead.isAbsence(error) { return [:] }
-            throw Failure.unreadableFile(error.localizedDescription)
-        }
-        guard !data.isEmpty else { return [:] }
-        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        } catch is ClaudeHookSettingsEdit.Failure {
             throw Failure.unreadableSettings
+        } catch ClaudeHookSettingsFile.Failure.unreadable(let reason) {
+            throw Failure.unreadableFile(reason)
         }
-        return object
-    }
-
-    /// Writes through a symlink, so a settings file kept in a dotfiles repo stays a link, and keeps one copy of what was there before the first change.
-    private static func write(_ settings: [String: Any]) throws {
-        let target = settingsURL.resolvingSymlinksInPath()
-        let manager = FileManager.default
-        try manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-
-        let backup = target.appendingPathExtension("peering-backup")
-        if manager.fileExists(atPath: target.path), !manager.fileExists(atPath: backup.path) {
-            try manager.copyItem(at: target, to: backup)
-        }
-        let permissions = (try? manager.attributesOfItem(atPath: target.path))?[.posixPermissions]
-        let data = try JSONSerialization.data(withJSONObject: settings, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
-        try data.write(to: target, options: .atomic)
-        if let permissions { try manager.setAttributes([.posixPermissions: permissions], ofItemAtPath: target.path) }
     }
 
     /// Silent when Peering is not running, so Claude Code falls back to its own prompt.

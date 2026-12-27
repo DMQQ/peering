@@ -5,7 +5,7 @@ import Foundation
 import RemoteCore
 
 /// Re-sends the last picture once the screen has been still for a moment: a few times, each of which lets the encoder spend bits on the detail it skipped in motion, then once a second for as long as the screen stays still so the client can tell a still screen from a dead link. Without the repeats a still screen keeps whatever the last motion left until the keyframe interval comes round.
-/// The refresh frames are the real last buffer, not synthetic ones (see ``CapturePipeline/idleFramesEnabled``).
+/// The refresh frames are the real last buffer, not synthetic ones.
 final class IdleRefresh: @unchecked Sendable {
     private let queue = DispatchQueue(label: "pl.dmq.peering.capture.idle-refresh", qos: .userInitiated)
     /// Guards every property below, and is held across the refresh on purpose: a real frame's ``note(_:)`` waits for a refresh in flight, so a stale picture can never be encoded after a newer one. The real frame encodes inline on the capture thread too, so this adds no new wait for the encoder.

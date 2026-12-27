@@ -42,4 +42,11 @@ struct AgentHistoryRequestsTests {
         let asked = requests.claim(chat, isLoaded: false, wireIsUp: true)
         #expect(asked == false)
     }
+
+    @Test func aClosedChatLeavesNothingBehind() {
+        var requests = AgentHistoryRequests()
+        requests.markAnswered(chat)
+        requests.forget(chat)
+        #expect(requests == AgentHistoryRequests())
+    }
 }

@@ -18,6 +18,6 @@ extension HostModel {
     }
 
     func applyCaptureFormat() {
-        coordinator?.setCaptureFormat(resolution: captureResolution, frameRate: captureFrameRate)
+        coordinator?.setCaptureFormat(resolution: streamSettings.resolution, frameRate: streamSettings.frameRate)
     }
 }

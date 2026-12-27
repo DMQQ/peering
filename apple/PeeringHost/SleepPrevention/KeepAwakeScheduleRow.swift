@@ -5,6 +5,7 @@ import SwiftUI
 /// The window the keep-awake switches are held inside.
 struct KeepAwakeScheduleRow: View {
     @Environment(HostModel.self) private var model
+    private var sleep: SleepPreventionController { model.sleepPrevention }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -12,7 +13,7 @@ struct KeepAwakeScheduleRow: View {
                 Image(systemName: "clock")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(
-                        model.keepAwakeScheduleEnabled ? HostPalette.ink : HostPalette.muted
+                        sleep.keepAwakeScheduleEnabled ? HostPalette.ink : HostPalette.muted
                     )
                     .frame(width: 26, height: 26)
 
@@ -26,21 +27,21 @@ struct KeepAwakeScheduleRow: View {
                 Spacer(minLength: 12)
 
                 Toggle("", isOn: Binding(
-                    get: { model.keepAwakeScheduleEnabled },
-                    set: { model.setKeepAwakeSchedule(enabled: $0) }
+                    get: { sleep.keepAwakeScheduleEnabled },
+                    set: { sleep.setKeepAwakeSchedule(enabled: $0) }
                 ))
                 .hostSwitch()
             }
 
-            if model.keepAwakeScheduleEnabled {
+            if sleep.keepAwakeScheduleEnabled {
                 HStack(spacing: 12) {
-                    hourPicker("From", hour: model.keepAwakeStartHour) {
-                        model.setKeepAwakeHours(start: $0, end: model.keepAwakeEndHour)
+                    hourPicker("From", hour: sleep.keepAwakeStartHour) {
+                        sleep.setKeepAwakeHours(start: $0, end: sleep.keepAwakeEndHour)
                     }
-                    hourPicker("To", hour: model.keepAwakeEndHour) {
-                        model.setKeepAwakeHours(start: model.keepAwakeStartHour, end: $0)
+                    hourPicker("To", hour: sleep.keepAwakeEndHour) {
+                        sleep.setKeepAwakeHours(start: sleep.keepAwakeStartHour, end: $0)
                     }
-                    if model.keepAwakeEndHour < model.keepAwakeStartHour {
+                    if sleep.keepAwakeEndHour < sleep.keepAwakeStartHour {
                         Text("overnight")
                             .font(.caption)
                             .foregroundStyle(HostPalette.muted)
@@ -74,13 +75,13 @@ struct KeepAwakeScheduleRow: View {
 
     /// What the window does, and then what it cannot do.
     private var caption: String {
-        guard model.keepAwakeScheduleEnabled else {
+        guard sleep.keepAwakeScheduleEnabled else {
             return String(localized: "Off. The switches above keep this Mac awake all day and all night.")
         }
-        let start = String(format: "%02d:00", model.keepAwakeStartHour)
-        let end = String(format: "%02d:00", model.keepAwakeEndHour)
+        let start = String(format: "%02d:00", sleep.keepAwakeStartHour)
+        let end = String(format: "%02d:00", sleep.keepAwakeEndHour)
         let sentence = String(localized: "This Mac stays awake from \(start) to \(end), and sleeps the rest of the time unless you are connected to it.")
-        if model.keepRunningWithLidClosed, model.lidCloseRuleInstalled != true {
+        if sleep.lidClose.isOn, sleep.lidClose.ruleInstalled != true {
             return sentence + String(localized: " The lid-close switch below needs its administrator rule before this can release it.")
         }
         return sentence

@@ -9,14 +9,9 @@ import os
 extension CapturePipeline {
     func ingest(_ frame: CapturedFrame, source: CaptureSource) {
         guard lock.withLock({ self.source == source }) else { return }
-        // Before the overlay is drawn and the encoder is fed: a frame the client asked not to receive costs nothing.
+        // Before the encoder is fed: a frame the client asked not to receive costs nothing.
         guard frameRateCap.withLock({ $0.admits(at: frame.presentationTime.seconds) }) else { return }
         onGeometry?(frame.geometry)
-
-        // The last point where the frame is still ours to draw on, and the only one holding both frame and geometry. Not on a mosaic: each tile's stream already has the real pointer drawn in by ScreenCaptureKit. See ``MosaicPlan``.
-        if !isMosaic {
-            overlay?.draw(into: frame.pixelBuffer, geometry: frame.geometry)
-        }
 
         idleRefresh.note(frame)
         encode(frame, source: source)
@@ -37,19 +32,6 @@ extension CapturePipeline {
         }
     }
 
-    /// Where pointer smoothness on a still screen comes from: the overlay turns pointer movement into a frame.
-    /// ``onGeometry`` is not told about idle samples: their geometry can be emptier than a frame's and would overwrite a good one.
-    func idle(_ sample: IdleSample, source: CaptureSource) {
-        guard lock.withLock({ self.source == source }) else { return }
-        guard Self.idleFramesEnabled else { return }
-        guard let overlay, let frame = overlay.redraw(sample) else { return }
-        encode(frame, source: source)
-    }
-
-    /// Off: on the device the rate collapses once the pointer is touched, because the first synthetic frame fails to decode and the renderer latches awaiting a keyframe. The fault is in what these frames are.
-    static let idleFramesEnabled = false
-
-    /// Shared with the idle path so both go through the resize check and keyframe bookkeeping.
     func encode(_ frame: CapturedFrame, source: CaptureSource) {
         // A resized window yields frames the old session cannot encode; rebuild on a size change only.
         let size = VideoEncoder.encodedSize(

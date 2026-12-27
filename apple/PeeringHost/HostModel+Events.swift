@@ -13,15 +13,17 @@ private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "sessio
 extension HostModel {
     // MARK: - Event handling
 
+    /// What an event says about itself, once the listening machine has heard it. The status, the server and what the last client's going undoes are the machine's and are not touched here. See HostModel+Listening.swift.
     func apply(_ event: HostEvent) {
         switch event {
         case .listening(let port):
-            status = .listening(port: port)
             record("Listening on port \(port) as “\(deviceName)”")
 
         case .stopped:
-            status = .idle
             record("Stopped listening")
+
+        case .listenerFailed(let message):
+            record(message, level: .failure)
 
         case .clientConnected(let clientID, let clientName, let viaRelay, let acceptsFileOffers, let detail):
             if !isConnected(clientID) {
@@ -38,6 +40,8 @@ extension HostModel {
             // resized while nobody was connected would otherwise be captured where it used to be.
             coordinator?.forgetWindowListIfStale()
             beginSession(id: clientID, name: clientName)
+            // What a connected phone has on, or can turn on where the main actor does not see it: a held key, the thumbnails watch.
+            sessionEffects.turnOn([.screenWatch, .inputWatchers, .sourceThumbnails, .heldInput, .displaySleepAssertion])
             startScreenWatch()
             let input = self.input
             let coordinator = self.coordinator
@@ -67,40 +71,12 @@ extension HostModel {
             record("\(clientName) connected · \(detail)")
             // Now, not on the push interval: the client waits for it to ask for its last source. A Screen Recording refusal here is left for the video path to report.
             coordinator?.refreshCatalog(immediate: true)
-            acquireSleepAssertion()
-            wakeDisplayIfAsleep()
-            // Somebody is using this Mac: the schedule window is open and a release asked for on the last disconnect is spent. See keepAwakeIsInForce.
-            Task { await rearmKeepAwake() }
+            sleepPrevention.clientConnected()
 
         case .clientDisconnected(let clientID, let clientName):
             connectedClients.removeAll { $0.id == clientID }
             endSession(id: clientID)
-            // The last one out stops the watch. Anybody still attached keeps being told.
-            if connectedClients.isEmpty {
-                stopScreenWatch()
-                textFocusWatcher.stop()
-                frontmostAppWatcher.stop()
-                pointerWatcher.stop()
-                coordinator?.watchSourceThumbnails(false)
-            }
             record("\(clientName) disconnected")
-            // Only on the last client: one that dies mid-chord takes its key-up with it, but another client may be holding a modifier for real.
-            if connectedClients.isEmpty {
-                input.releaseAll()
-                releaseSleepAssertion()
-                setPrivacyMode(false, counted: false)
-                lastCountedCaptureSource = nil
-                // The last client has gone: the schedule gets its say first, then the keep-awake prompt.
-                Task { @MainActor in
-                    await applyKeepAwakeSchedule()
-                    // Only if something is still held; outside the schedule window the Mac has just been let go.
-                    if keepAwakeIsInForce, preventLidCloseSleep || keepRunningWithLidClosed {
-                        scheduleKeepAwakePrompt()
-                    }
-                }
-                // Displays a client asked for are its own and temporary; a phone that quits or crashes sends no command, so they go with the last client.
-                removeAllManagedVirtualDisplays()
-            }
 
         case .pairingCode(let sessionID, let code, let secret, let clientName, let isRemote):
             pairing = PairingPrompt(sessionID: sessionID, clientName: clientName, code: code, secret: secret, isRemote: isRemote)
@@ -126,11 +102,6 @@ extension HostModel {
 
         case .failed(let message):
             record(message)
-            // A failure while listening is worth surfacing as status; a per-connection one is not,
-            // or one bad client would blank out a healthy listener.
-            if !status.isListening {
-                status = .failed(message)
-            }
         }
     }
 
@@ -185,94 +156,6 @@ extension HostModel {
         log.append(entry)
         if log.count > Self.maxEvents {
             log.removeFirst(log.count - Self.maxEvents)
-        }
-    }
-
-    /// A brightness write where it holds, otherwise a cover window the window server keeps out of capture.
-    /// `counted` is false where the host turns it off itself, because a session ended: that is not a choice.
-    func setPrivacyMode(_ enabled: Bool, counted: Bool = true) {
-        if enabled {
-            guard !privacyModeEnabled else { return }
-            Analytics.track(.privacyModeChanged)
-            // Before the cover goes up, so a display that arrives while it is up is not missed:
-            // nothing else tells the host that the Mac's display list changed.
-            observeDisplayChanges(true)
-            privacyModeEnabled = true
-            applyPrivacyCover()
-        } else {
-            guard privacyModeEnabled else {
-                // Also repairs a persisted level after an interrupted run.
-                displayPrivacy.restore()
-                return
-            }
-            if counted { Analytics.track(.privacyModeChanged) }
-            privacyModeEnabled = false
-            observeDisplayChanges(false)
-            displayPrivacy.restore()
-            privacyCurtain.lift()
-            record("Privacy Mode off; displays restored")
-        }
-    }
-
-    /// Works from the display list, not remembered state, since a display attached mid-session must not escape.
-    func applyPrivacyCover() {
-        let dimmed = (try? displayPrivacy.enable()) ?? []
-        let covered = privacyCurtain.cover(
-            DisplayPrivacyController.activeDisplayIDs().filter {
-                !dimmed.contains($0) && VirtualDisplay.name(for: $0) == nil
-            }
-        )
-
-        let total = dimmed.count + covered.covered.count
-        guard total > 0 else {
-            let reason = covered.refused.first?.reason ?? "no display here takes a brightness change"
-            record("Could not enable Privacy Mode: \(reason)", level: .failure)
-            server?.broadcastNotice(NoticePayload(
-                message: "Privacy Mode could not darken this Mac's displays.",
-                symbol: "display.trianglebadge.exclamationmark",
-                code: NoticeCode.privacyModeFailed.rawValue
-            ))
-            return
-        }
-        // Said as what happened rather than as a success: a Mac with one third-party monitor dims
-        // nothing at all and is still private, and a Mac where the cover failed is not.
-        record("Privacy Mode on, displays: \(total) (\(dimmed.count) dimmed, \(covered.covered.count) covered)")
-        reportUncovered(covered.refused)
-    }
-
-    /// Reached twice per enable: for a display no cover could be put on, and from DisplayPrivacyCurtain for a cover taken back down.
-    func reportUncovered(_ refusals: [DisplayPrivacyCurtain.Refusal]) {
-        guard !refusals.isEmpty else { return }
-        for refusal in refusals {
-            record("Privacy Mode could not cover \(refusal.display): \(refusal.reason)", level: .failure)
-        }
-        server?.broadcastNotice(NoticePayload(
-            message: refusals.count == 1
-                ? "One of this Mac's displays is still visible: Privacy Mode could not cover it."
-                : "\(refusals.count) of this Mac's displays are still visible: Privacy Mode could not cover them.",
-            symbol: "display.trianglebadge.exclamationmark",
-            code: NoticeCode.privacyModeUncovered.rawValue
-        ))
-    }
-
-    func observeDisplayChanges(_ observing: Bool) {
-        guard observing != (displayObserver == nil) else { return }
-        if observing {
-            displayObserver = NotificationCenter.default.addObserver(
-                forName: NSApplication.didChangeScreenParametersNotification,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                // Hopped rather than assumed: keeping the covers up to date is main-actor work,
-                // and the queue this notification arrives on is not a promise this file can check.
-                Task { @MainActor [weak self] in
-                    guard let self, self.privacyModeEnabled else { return }
-                    self.applyPrivacyCover()
-                }
-            }
-        } else if let observer = displayObserver {
-            NotificationCenter.default.removeObserver(observer)
-            displayObserver = nil
         }
     }
 }

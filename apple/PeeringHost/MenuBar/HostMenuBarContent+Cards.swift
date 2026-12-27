@@ -127,36 +127,37 @@ extension HostMenuBarContent {
     }
 
     var sleepCard: some View {
-        card(title: String(localized: "Sleep")) {
+        let sleep = model.sleepPrevention
+        return card(title: String(localized: "Sleep")) {
             switchRow(
                 String(localized: "Keep Mac reachable"),
                 symbol: "wifi",
                 isOn: Binding(
-                    get: { model.preventLidCloseSleep },
-                    set: { model.setPreventLidCloseSleep($0) }
+                    get: { sleep.preventLidCloseSleep },
+                    set: { sleep.setPreventLidCloseSleep($0) }
                 ),
-                note: model.keepAwakeWithheld ? String(localized: "Not being held: this Mac sleeps on its own") : nil
+                note: sleep.keepAwakeWithheld ? String(localized: "Not being held: this Mac sleeps on its own") : nil
             )
 
             // Setting it up needs the explanation in the window, so the switch appears once that is done.
-            if model.lidCloseRuleInstalled == true {
-                let notInForce = model.keepRunningWithLidClosed && !model.keepAwakeWithheld
-                    && model.lidCloseSystemState == .off
+            if sleep.lidClose.ruleInstalled == true {
+                let notInForce = sleep.lidClose.isOn && !sleep.keepAwakeWithheld
+                    && sleep.lidClose.systemState == .off
                 switchRow(
                     String(localized: "Run with the lid closed"),
                     symbol: "laptopcomputer",
                     isOn: Binding(
-                        get: { model.keepRunningWithLidClosed },
-                        set: { wanted in Task { await model.setKeepRunningWithLidClosed(wanted) } }
+                        get: { sleep.lidClose.isOn },
+                        set: { wanted in Task { await sleep.lidClose.set(wanted) } }
                     ),
                     note: notInForce ? String(localized: "Not in force: this Mac still sleeps on a closed lid") : nil
                 )
-                .disabled(model.lidCloseBusy)
+                .disabled(sleep.lidClose.isBusy)
             }
 
-            if model.asksToReleaseKeepAwake {
+            if sleep.asksToReleaseKeepAwake {
                 Button {
-                    Task { await model.releaseKeepAwakeNow() }
+                    Task { await sleep.releaseKeepAwakeNow() }
                 } label: {
                     Text("Nobody is connected: let this Mac sleep")
                         .frame(maxWidth: .infinity)
@@ -165,6 +166,6 @@ extension HostMenuBarContent {
                 .transition(.opacity)
             }
         }
-        .animation(HostMotion.state, value: model.asksToReleaseKeepAwake)
+        .animation(HostMotion.state, value: sleep.asksToReleaseKeepAwake)
     }
 }

@@ -43,6 +43,11 @@ final class AgentProcess: @unchecked Sendable {
     /// Ceiling so a malformed stream cannot grow the buffer without bound.
     private static let maximumLineBytes = 16 * 1024 * 1024
 
+    init() {
+        // A CLI that has died between prompts would raise SIGPIPE on the next write and take the host down; with this the write throws.
+        _ = fcntl(stdinPipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
+    }
+
     // MARK: - Launching
 
     func start(_ launch: Launch) throws {
@@ -68,6 +73,10 @@ final class AgentProcess: @unchecked Sendable {
                 self.onExit?(status)
             }
             lock.withLock { process = child }
+            Self.running.withLock {
+                $0.removeAll(where: \.hasExited)
+                $0.append(child)
+            }
         } catch {
             lock.withLock { isRunning = false }
             throw error
@@ -82,10 +91,23 @@ final class AgentProcess: @unchecked Sendable {
     func stop() {
         if closesInputToStop { try? stdinPipe.fileHandleForWriting.close() }
         let grace: TimeInterval = closesInputToStop ? 3 : 0
+        // The child is held strongly: the owner drops this object right after stop(), and a CLI that ignored the EOF was then never signalled.
+        let child = launched
         DispatchQueue.global().asyncAfter(deadline: .now() + grace) { [weak self] in
-            guard let self, self.lock.withLock({ self.isRunning }) else { return }
-            self.lock.withLock { self.process }?.terminateGroup(escalatingAfter: 5)
+            // Nil above when stop() came before the launch had finished.
+            guard let child = child ?? self?.launched, !child.hasExited else { return }
+            child.terminateGroup(escalatingAfter: 5)
         }
+    }
+
+    private var launched: GroupProcess? { lock.withLock { process } }
+
+    /// Every CLI started and not yet seen to exit, whichever chat owns it.
+    private static let running = OSAllocatedUnfairLock(initialState: [GroupProcess]())
+
+    /// Quit only: SIGTERM to every CLI's group at once. stop() signals after a grace, on a timer that never fires in a process on its way out, which left the CLIs and their tool calls running.
+    static func terminateAllForQuit() {
+        for child in running.withLock({ $0 }) where !child.hasExited { child.terminateGroup() }
     }
 
     // MARK: - Writing

@@ -15,6 +15,7 @@ final class HostServer: @unchecked Sendable {
 
     let port: UInt16
 
+    /// Like `quicListener`, `candidateObserver` and `reaper`: touched only on ``queue``, which ``start()`` waits on and ``stop(afterLiveActivitiesEnd:)`` hops to.
     private var listener: NWListener?
     /// The LAN's QUIC sessions, on UDP at the same port number as `listener`.
     var quicListener: QuicListener?
@@ -107,7 +108,12 @@ final class HostServer: @unchecked Sendable {
         activityPublisher.hostStopping(completion: completion)
     }
 
+    /// Not to be called on ``queue``: it waits for it, so that a port that cannot be opened still throws here.
     func start() throws {
+        try queue.sync { try startOnQueue() }
+    }
+
+    private func startOnQueue() throws {
         guard listener == nil else { return }
         FileDescriptorLimit.raise()
         wireManagers()
@@ -119,9 +125,13 @@ final class HostServer: @unchecked Sendable {
             switch state {
             case .ready:
                 emit(.listening(port: listener.port?.rawValue ?? port))
-            case .failed(let error):
+            case .waiting(let error):
+                // Not a failure: the listener is kept and opens by itself once the network it waits for is there, which `.ready` then reports.
+                sessionLog.error("the listener is waiting: \(String(describing: error), privacy: .public)")
                 emit(.failed(verbatim: error.localizedDescription))
-                stop()
+            case .failed(let error):
+                // Not stopped from here: the model's stop() does it, and with it drops this server so Start works again.
+                emit(.listenerFailed("\(error.localizedDescription)"))
             case .cancelled:
                 emit(.stopped)
             default:
@@ -140,14 +150,12 @@ final class HostServer: @unchecked Sendable {
     /// Every session arrives over QUIC here: on the LAN at UDP on the TCP port's number, which Bonjour already advertises, and from the relay through the ports ``listenOverQuic(_:)`` attaches.
     private func startQuicListener() {
         do {
-            let configuration = try QuicConfiguration(identity: identity)
-            // Relayed sessions arrive here too, so a taken LAN port falls back to any free port.
-            let quic = try (try? QuicListener(port: port, configuration: configuration, label: "pl.dmq.peering.host.quic"))
-                ?? QuicListener(port: 0, configuration: configuration, label: "pl.dmq.peering.host.quic")
-            quic.onLink = { [weak self] link, relay in self?.awaitHandshake(of: link, relay: relay) }
-            quic.onRelayAdopted = { [weak self] link, relay in self?.adoptRelay(relay, for: link) }
-            quic.onRelayCarriedOverTCP = { HostTelemetry.error(.relayUDPBlocked, stage: .connection) }
-            quic.onRelayUnused = { HostTelemetry.error(.relayPhoneNeverArrived, stage: .connection) }
+            let quic = try openQuicListener(QuicConfiguration(identity: identity), handlers: QuicListener.Handlers(
+                onLink: { [weak self] link, relay in self?.awaitHandshake(of: link, relay: relay) },
+                onRelayAdopted: { [weak self] link, relay in self?.adoptRelay(relay, for: link) },
+                onRelayCarriedOverTCP: { HostTelemetry.error(.relayUDPBlocked, stage: .connection) },
+                onRelayUnused: { HostTelemetry.error(.relayPhoneNeverArrived, stage: .connection) }
+            ))
             quicListener = quic
             candidateObserver = NetworkChangeObserver { [weak self] in
                 NATMappingCache.shared.invalidate()
@@ -158,29 +166,25 @@ final class HostServer: @unchecked Sendable {
             quicPortMapping.start(port: quic.localPort) { [weak self] in self?.queue.async { self?.announceCandidatesAgain() } }
         } catch {
             Analytics.failed(error, in: .network, context: ["operation": "start the QUIC listener"])
-            emit(.failed("LAN sessions over QUIC are unavailable: \(error.localizedDescription)"))
+            reportQuicUnavailableOnLAN(error)
         }
     }
 
-    private func wireManagers() {
-        terminalManager.onPushNeeded = { [weak self] token, title, message in
-            self?.callbacks.onPushNeeded?(token, title, message)
+    /// Relayed sessions arrive here too, so a taken LAN port falls back to any free one. Phones on the LAN dial the advertised number, so to them the fallback is the failure it would have been, and it is reported as one.
+    private func openQuicListener(_ configuration: QuicConfiguration, handlers: QuicListener.Handlers) throws -> QuicListener {
+        let label = "pl.dmq.peering.host.quic"
+        do {
+            return try QuicListener(port: port, configuration: configuration, label: label, handlers: handlers)
+        } catch {
+            let fallback = try QuicListener(port: 0, configuration: configuration, label: label, handlers: handlers)
+            sessionLog.error("UDP port \(self.port, privacy: .public) could not be opened for QUIC (\(String(describing: error), privacy: .public)); listening on \(fallback.localPort, privacy: .public) instead, which only relayed sessions reach")
+            reportQuicUnavailableOnLAN(error)
+            return fallback
         }
-        agentManager.onPushNeeded = { [weak self] token, title, message, action in
-            self?.callbacks.onAgentPushNeeded?(token, title, message, action)
-        }
-        agentManager.onActivityChanged = { [weak self] active in
-            self?.callbacks.onAgentActivity?(active)
-        }
-        agentManager.onChatStateChanged = { [weak self] clientID in
-            self?.activityPublisher.changed(clientID: clientID)
-        }
-        let presence = presence
-        agentManager.presence = { presence.presence(of: $0) }
-        terminalManager.presence = { presence.presence(of: $0) }
-        let routines = routineScheduler
-        agentManager.routineRequests = { routines.handle(clientID: $0, request: $1, sink: $2) }
-        routines.start()
+    }
+
+    private func reportQuicUnavailableOnLAN(_ error: any Error) {
+        emit(.failed("LAN sessions over QUIC are unavailable: \(error.localizedDescription)"))
     }
 
     private func makeListener() throws -> NWListener {
@@ -205,6 +209,7 @@ final class HostServer: @unchecked Sendable {
     /// `afterLiveActivitiesEnd` runs once the end events for the phones' cards have left, or after a short timeout, on no particular thread; the relay link is closed from it so they are not cut off.
     func stop(afterLiveActivitiesEnd: @escaping @Sendable () -> Void = {}) {
         activityPublisher.hostStopping(completion: afterLiveActivitiesEnd)
+        routineScheduler.stop()
         // Strong capture: HostModel drops the server right after stop(), and a weak capture would skip
         // listener?.cancel(), leaving the port held so the next start() cannot bind.
         queue.async { [self] in

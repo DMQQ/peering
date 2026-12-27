@@ -9,7 +9,7 @@ import os
 let pipelineLog = Logger(subsystem: "pl.dmq.peering.host", category: "capture")
 
 /// Capture and encode as one unit the session drives, owning the rules that tie them together: a resize past the encoder's size rebuilds it, and a rebuilt encoder owes a keyframe.
-/// Runs on the serial capture queue, which is what makes the encoder swap safe without a lock.
+/// Entered from the capture queue, the encoder's callback thread and the coordinator's tasks at once, so `encoder`, `source`, `runningEngine` and the rest of the mutable state are read and written under ``lock``, and nothing is called out while it is held.
 final class CapturePipeline: @unchecked Sendable {
     /// Two cases rather than an optional resolver: the synthetic path must be unable to reach ScreenCaptureKit, which fails or kills the process without Screen Recording.
     enum Backend {
@@ -30,8 +30,6 @@ final class CapturePipeline: @unchecked Sendable {
     func useCodec(_ codec: VideoCodec) {
         codecLock.withLock { activeCodec = codec }
     }
-    /// Nil on synthetic pipelines (no screen) and for callers with no preferences store. See ``CursorOverlay``.
-    let overlay: CursorOverlay?
     let lock = NSLock()
     /// Its own lock: the capture queue asks per frame, and the client's request arrives on another thread.
     let frameRateCap = OSAllocatedUnfairLock(initialState: FrameRateCap())
@@ -83,24 +81,21 @@ final class CapturePipeline: @unchecked Sendable {
         set { lock.withLock { _onFailure = newValue } }
     }
 
-    /// Which of the engine and the compositor the last ``start(source:frameRate:resolution:)`` selected. Nil while stopped.
+    /// Which of the engine and the compositor the last ``start(source:frameRate:resolution:)`` selected. Nil while stopped. Guarded by ``lock``.
     var runningEngine: (any CaptureFrameSource)?
-
-    /// Read from the recorded source rather than the engine, to avoid a lock on the frame path.
-    var isMosaic: Bool { lock.withLock { source }?.isMosaic ?? false }
 
     /// The arrangement whose captures keep running behind a window on screen. Cannot be derived from ``runningEngine``. See ``releaseRunningSource(keepingMosaicFor:)``.
     var parkedMosaic: MosaicCompositor?
 
     var engine: any CaptureFrameSource {
-        if let runningEngine { return runningEngine }
+        if let running = lock.withLock({ runningEngine }) { return running }
         switch backend {
         case .capture(_, let engine, _): return engine
         case .synthetic(let engine): return engine
         }
     }
 
-    init(resolver: CaptureSourceResolver, codec: VideoCodec = .h264, overlay: CursorOverlay? = nil) {
+    init(resolver: CaptureSourceResolver, codec: VideoCodec = .h264) {
         self.backend = .capture(
             resolver: resolver,
             engine: CaptureEngine(),
@@ -108,7 +103,6 @@ final class CapturePipeline: @unchecked Sendable {
         )
         self.preferredCodec = codec
         self.activeCodec = codec
-        self.overlay = overlay
         _ = idleRefresh
     }
 
@@ -119,7 +113,6 @@ final class CapturePipeline: @unchecked Sendable {
         )
         self.preferredCodec = codec
         self.activeCodec = codec
-        self.overlay = nil
         _ = idleRefresh
     }
 
@@ -132,9 +125,9 @@ final class CapturePipeline: @unchecked Sendable {
     var holdsSource: Bool { heldSource != nil }
 
     struct Statistics: Sendable, Equatable {
-        /// Frames the stream delivered with a picture. Not what the client received: the overlay turns idle samples into frames, so read it alongside `framesEncoded`.
+        /// Frames the stream delivered with a picture. Not what the client received: the still-picture refresh encodes more, so read it alongside `framesEncoded`.
         let framesDelivered: Int
-        /// Samples with no new picture. Not frame loss: each is a chance for a pointer frame.
+        /// Samples with no new picture. Not frame loss: the screen was still.
         let idleSamples: Int
         let framesEncoded: Int
         let framesDropped: Int

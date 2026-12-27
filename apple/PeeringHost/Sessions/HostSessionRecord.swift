@@ -1,22 +1,10 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 
-struct HostSessionRecord: Identifiable, Codable, Sendable, Equatable {
-    let id: UUID
-    let deviceName: String
-    let started: Date
-    let ended: Date
+typealias HostSessionRecord = HostSessionHistory.Record
 
-    let bytes: Int
-
-    init(id: UUID = UUID(), deviceName: String, started: Date, ended: Date, bytes: Int) {
-        self.id = id
-        self.deviceName = deviceName
-        self.started = started
-        self.ended = ended
-        self.bytes = bytes
-    }
-
+extension HostSessionRecord {
     var duration: TimeInterval { max(0, ended.timeIntervalSince(started)) }
 
     var durationDescription: String {

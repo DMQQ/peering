@@ -163,8 +163,9 @@ class PerTurnAdapter: AgentAdapter, @unchecked Sendable {
     }
 
     func stop() {
-        queue.async { [weak self] in
-            self?.turnProcess?.stop()
+        // Strong: the manager drops the adapter right after stop(), and a weak capture left the turn's process running.
+        queue.async { [self] in
+            turnProcess?.stop()
         }
     }
 

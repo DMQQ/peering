@@ -33,10 +33,34 @@ final class VirtualDisplay {
 /// A default, since the switch is thrown whether or not a phone is connected. init(size:name:startLandscape:) defaults to landscape, which suits working on it.
     static let phoneShaped = CGSize(width: 1290, height: 2796)
 
-/// Asked before the switch is offered, so a macOS that removes the class shows a switch that says so; a lookup, not a probe.
-    static var isAvailable: Bool {
-        descriptorClass != nil && displayClass != nil && settingsClass != nil && modeClass != nil
-    }
+/// Asked before the switch is offered and before a phone's request is acted on, so a macOS that removes a class shows a switch that says so; a lookup, not a probe.
+/// Every selector this file sends is looked up too: nothing checks a bitcast protocol, so one renamed by a later macOS would be an uncatchable exception on the main thread, and this way it reads as no API.
+    static let isAvailable: Bool = {
+        guard let descriptorClass, let displayClass, let settingsClass, let modeClass else { return false }
+        let sent: [(owner: AnyClass, selectors: [Selector])] = [
+            (descriptorClass, [
+                #selector(DescriptorWriting.put(queue:)), #selector(DescriptorWriting.put(name:)),
+                #selector(DescriptorWriting.put(maxPixelsWide:)), #selector(DescriptorWriting.put(maxPixelsHigh:)),
+                #selector(DescriptorWriting.put(sizeInMillimeters:)), #selector(DescriptorWriting.put(serialNumber:)),
+                #selector(DescriptorWriting.put(productID:)), #selector(DescriptorWriting.put(vendorID:)),
+            ]),
+            (settingsClass, [#selector(SettingsWriting.put(modes:))]),
+            (displayClass, [
+                // #selector cannot name a protocol's initialiser, so these two are spelt as in the protocols below.
+                NSSelectorFromString("initWithDescriptor:"),
+                #selector(DisplayReading.apply(settings:)), #selector(DisplayReading.displayID),
+            ]),
+            (modeClass, [NSSelectorFromString("initWithWidth:height:refreshRate:")]),
+        ]
+        let missing = sent.flatMap { owner, selectors in
+            selectors.filter { !class_respondsToSelector(owner, $0) }.map { "\(owner) \($0)" }
+        }
+        guard missing.isEmpty else {
+            virtualDisplayLog.error("the virtual display API has changed, so it is not offered; missing \(missing.joined(separator: ", "), privacy: .public)")
+            return false
+        }
+        return true
+    }()
 
     let displayID: CGDirectDisplayID
 
@@ -82,7 +106,8 @@ final class VirtualDisplay {
         productID: UInt32 = 0x5045,
         isPhoneManaged: Bool = false
     ) throws {
-        guard let descriptorClass = Self.descriptorClass,
+        guard Self.isAvailable,
+              let descriptorClass = Self.descriptorClass,
               let displayClass = Self.displayClass,
               let settingsClass = Self.settingsClass,
               let modeClass = Self.modeClass
@@ -225,31 +250,6 @@ final class VirtualDisplay {
         return Self.wait(timeout: 1) { Self.applyMode(displayID, size: size) }
     }
 
-/// Public API on purpose: the one step of rotation with a documented entry point.
-    static func applyMode(_ displayID: CGDirectDisplayID, size: CGSize) -> Bool {
-        guard let modes = CGDisplayCopyAllDisplayModes(displayID, nil) as? [CGDisplayMode],
-              let target = modes.first(where: {
-                  $0.pixelWidth == Int(size.width) && $0.pixelHeight == Int(size.height)
-              })
-        else { return false }
-        return CGDisplaySetDisplayMode(displayID, target, nil) == CGError.success
-    }
-
-/// others excludes displayID, so the first virtual display lands beside the built-in panel and later ones beside the previous. With nothing else active the origin is left alone.
-    private static func placeBesideExistingDisplays(_ displayID: CGDirectDisplayID) {
-        let others = activeDisplayIDs().filter { $0 != displayID }
-        guard !others.isEmpty else { return }
-        let bounds = others.map(CGDisplayBounds)
-        let rightEdge = bounds.map(\.maxX).max() ?? 0
-        let top = bounds.map(\.minY).min() ?? 0
-
-        var config: CGDisplayConfigRef?
-        guard CGBeginDisplayConfiguration(&config) == .success, let config else { return }
-        CGConfigureDisplayOrigin(config, displayID, Int32(rightEdge), Int32(top))
-        // .forSession, not .permanently: a permanent entry would leave a phantom arrangement once the display is gone.
-        CGCompleteDisplayConfiguration(config, .forSession)
-    }
-
     // MARK: - The private classes
 
     private static let descriptorClass: NSObject.Type? = NSClassFromString("CGVirtualDisplayDescriptor") as? NSObject.Type
@@ -259,7 +259,7 @@ final class VirtualDisplay {
 }
 
 /// Declared to match macOS 27, with unsigned int fields to match the class.
-/// Reached by unsafeBitCast, not a cast: as? runs a conformance check a private class fails, so it would answer nil. Nothing checks signatures, so a renamed selector is a crash.
+/// Reached by unsafeBitCast, not a cast: as? runs a conformance check a private class fails, so it would answer nil. Nothing checks signatures, so a renamed selector is a crash: a selector added to these protocols goes into ``VirtualDisplay/isAvailable`` too.
 @objc private protocol DescriptorWriting: AnyObject {
     @objc(setQueue:) func put(queue: DispatchQueue)
     @objc(setName:) func put(name: NSString)

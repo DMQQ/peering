@@ -20,7 +20,7 @@ extension TerminalSessionManager {
         let process = Process()
         // Process does not make the pty the child's controlling terminal; `script` does the setsid/TIOCSCTTY
         // setup, so job control and password prompts work.
-        let shell = loginShell()
+        let shell = LoginShell.path
         process.executableURL = URL(fileURLWithPath: "/usr/bin/script")
         process.arguments = ["-q", "/dev/null", shell, "-l"]
         process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
@@ -70,12 +70,17 @@ extension TerminalSessionManager {
 
     /// Stops reading a client's shells while its connection is backed up. The kernel's pty buffer then fills and the program blocks on its own write, so nothing is lost and nothing piles up here.
     func setOutputPaused(_ paused: Bool, clientID: String) {
-        let owned = lock.withLock { sessions.values.filter { $0.ownerClientID == clientID && $0.isRunning } }
-        for session in owned {
-            if paused {
-                session.master.readabilityHandler = nil
-            } else {
-                installReader(for: session)
+        // The reader is swapped under the lock: done after it, a pause and a resume from two threads could land in the other order and leave a shell unread with no pause left to lift.
+        lock.withLock {
+            // Without a sink nothing is sent, so there is nothing to hold back, and a pause reported late by a connection already gone would never be lifted.
+            guard !paused || sinks[clientID] != nil else { return }
+            for session in sessions.values where session.ownerClientID == clientID && session.isRunning && session.isOutputPaused != paused {
+                session.isOutputPaused = paused
+                if paused {
+                    session.master.readabilityHandler = nil
+                } else {
+                    installReader(for: session)
+                }
             }
         }
     }

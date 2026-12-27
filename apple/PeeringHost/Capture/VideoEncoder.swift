@@ -214,7 +214,7 @@ final class VideoEncoder: @unchecked Sendable {
     }
 
 /// Safe from any thread. A new client cannot decode until a frame carries parameter sets, so it must not wait for the keyframe interval.
-/// The request waits for a frame: a static screen produces none, and on an idle one the only frame is a CursorOverlay/redraw(_:) from pointer movement.
+/// The request waits for the next frame, which on a still screen is the still-picture refresh. See ``IdleRefresh``.
     func requestKeyframe() {
         lock.withLock { forceKeyframePending = true }
     }

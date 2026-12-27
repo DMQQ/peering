@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -9,8 +10,10 @@ extension InputInjector {
     struct WindowMove {
         /// Tells grabs apart: a session ending mid-drag leaves queued work that must not land on the next drag.
         let id: UInt64
-        /// Pointer position at the grab, in cursor space; offsets are measured from it.
-        let grab: CGPoint
+        /// Begins at the pointer position of the grab, in cursor space.
+        var travel: PressTravel
+        /// Offsets are measured from it.
+        var grab: CGPoint { travel.origin }
         /// nil before the lookup lands, and for good when it came back empty.
         var window: AXUIElement?
         /// The window is positioned, not displaced (no delta form), so offsets are added to this.
@@ -20,12 +23,12 @@ extension InputInjector {
     }
 
     /// The Move button exists because command-drag does not work: the modifier is genuinely held and the window still does not move. So the window is moved by the AX position API, every step checked.
-    /// A grab that finds nothing is not a click: posting the mouse-down would do something the user did not ask for, so the drag does nothing at all.
+    /// A drag that finds no window does nothing at all. A press that never becomes a drag is a click, whatever was found: see ``postCommandClick(at:)``.
     func beginWindowMove(from pointer: CGPoint) {
         let id = lock.withLock { () -> UInt64 in
             nextWindowMoveID += 1
             // Armed before the lookup: moves that follow are suppressed on it, and one posted as ordinary would drag the pointer off the window.
-            windowMove = WindowMove(id: nextWindowMoveID, grab: pointer)
+            windowMove = WindowMove(id: nextWindowMoveID, travel: PressTravel(from: pointer))
             return nextWindowMoveID
         }
         windowMoveQueue.async { [weak self] in self?.resolveWindowMove(id: id) }
@@ -82,14 +85,18 @@ extension InputInjector {
         reportWindowMoveFailure(error, id: id)
     }
 
-    /// Returns whether there was one; the caller posts nothing then, since nothing was posted to begin with.
-    @discardableResult
-    func endWindowMove() -> Bool {
+    /// How far the press that ended went, nil when there was no grab.
+    func endWindowMove() -> PressTravel? {
         lock.withLock {
-            guard windowMove != nil else { return false }
-            windowMove = nil
-            return true
+            defer { windowMove = nil }
+            return windowMove?.travel
         }
+    }
+
+    /// The click a command press turned out to be. Command is added because it may have been let go while the button was down.
+    func postCommandClick(at location: CGPoint) {
+        postMouse(.leftMouseDown, at: location, button: .left, adding: .command)
+        postMouse(.leftMouseUp, at: location, button: .left, adding: .command)
     }
 
     /// Once per grab: sixty identical lines a second would bury the log.

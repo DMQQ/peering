@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -7,9 +8,21 @@ private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "sessio
 
 /// Commands the host answers itself instead of injecting as input.
 extension HostModel {
-    /// Hands a command to the part of the host that answers it. False means it is plain input for the injector.
-    nonisolated static func dispatch(_ command: RemoteCommand, to model: HostModel?, coordinator: VideoCoordinator) -> Bool {
-        dispatchToCoordinator(command, coordinator) || dispatchToModel(command, model)
+    /// Hands a command to the part of the host that answers it. False means it is plain input for the injector. `generation` is the server whose session sent it.
+    nonisolated static func dispatch(
+        _ command: RemoteCommand, to model: HostModel?, of generation: Listening.Generation, coordinator: VideoCoordinator
+    ) -> Bool {
+        dispatchToCoordinator(command, coordinator) || dispatchToModel(command, model, generation)
+    }
+
+    /// The hop to the main actor every command the model answers takes. One from a server since stopped or replaced is dropped there: privacy mode or a new display would be turned on with no ending left to undo it.
+    private nonisolated static func onMain(
+        _ model: HostModel?, _ generation: Listening.Generation, _ answer: @escaping @MainActor @Sendable (HostModel) async -> Void
+    ) {
+        Task { @MainActor [weak model] in
+            guard let model, model.isCurrentServer(generation) else { return }
+            await answer(model)
+        }
     }
 
     /// Straight through, off the main actor: these concern the capture's own queues.
@@ -35,47 +48,42 @@ extension HostModel {
         return true
     }
 
-    private nonisolated static func dispatchToModel(_ command: RemoteCommand, _ model: HostModel?) -> Bool {
+    private nonisolated static func dispatchToModel(_ command: RemoteCommand, _ model: HostModel?, _ generation: Listening.Generation) -> Bool {
         switch command {
         case .setCaptureSource(let source):
-            Task { @MainActor [weak model] in
-                model?.applyCaptureSource(source)
-            }
+            onMain(model, generation) { $0.applyCaptureSource(source) }
         case .launchApplication(let bundleIdentifier):
-            Task { @MainActor [weak model] in model?.launchApplication(bundleIdentifier: bundleIdentifier) }
+            onMain(model, generation) { $0.launchApplication(bundleIdentifier: bundleIdentifier) }
         case .reportDeviceOrientation(let isLandscape):
-            Task { @MainActor [weak model] in model?.applyDeviceOrientation(isLandscape: isLandscape) }
+            onMain(model, generation) { $0.virtualDisplays.deviceTurned(landscape: isLandscape) }
         case .setPrivacyMode(let enabled):
-            Task { @MainActor [weak model] in model?.setPrivacyMode(enabled) }
+            onMain(model, generation) { $0.privacyMode.set(enabled) }
         case .lockScreen:
-            Task { @MainActor in Self.postLockScreenShortcut() }
+            onMain(model, generation) { _ in Self.postLockScreenShortcut() }
         default:
-            return dispatchWindowManagement(command, model)
+            return dispatchWindowManagement(command, model, generation)
         }
         return true
     }
 
-    private nonisolated static func dispatchWindowManagement(_ command: RemoteCommand, _ model: HostModel?) -> Bool {
+    private nonisolated static func dispatchWindowManagement(_ command: RemoteCommand, _ model: HostModel?, _ generation: Listening.Generation) -> Bool {
         switch command {
         case .addVirtualDisplay(let name, let width, let height, let startLandscape):
-            Task { @MainActor [weak model] in
-                model?.addVirtualDisplay(name: name, width: width, height: height, startLandscape: startLandscape)
-            }
+            onMain(model, generation) { $0.virtualDisplays.add(name: name, width: width, height: height, startLandscape: startLandscape) }
         case .removeVirtualDisplay(let displayID):
-            Task { @MainActor [weak model] in await model?.removeVirtualDisplay(displayID: displayID) }
+            onMain(model, generation) { await $0.virtualDisplays.remove(displayID: displayID) }
         case .renameVirtualDisplay(let displayID, let name):
-            Task { @MainActor [weak model] in model?.renameVirtualDisplay(displayID: displayID, name: name) }
+            onMain(model, generation) { $0.virtualDisplays.rename(displayID: displayID, name: name) }
         case .performWindowAction(let windowID, let action):
-            Task { @MainActor [weak model] in model?.performWindowAction(action, windowID: windowID) }
+            onMain(model, generation) { $0.performWindowAction(action, windowID: windowID) }
         case .openNewWindow(let bundleIdentifier):
-            Task { @MainActor [weak model] in model?.openNewWindow(bundleIdentifier: bundleIdentifier) }
+            onMain(model, generation) { $0.openNewWindow(bundleIdentifier: bundleIdentifier) }
         case .quitApplication(let bundleIdentifier):
-            Task { @MainActor [weak model] in model?.forceQuitApplication(bundleIdentifier: bundleIdentifier) }
+            onMain(model, generation) { $0.forceQuitApplication(bundleIdentifier: bundleIdentifier) }
         case .raiseApplication(let bundleIdentifier, let windowID):
-            Task { @MainActor [weak model] in model?.raiseApplication(bundleIdentifier: bundleIdentifier, windowID: windowID) }
+            onMain(model, generation) { $0.raiseApplication(bundleIdentifier: bundleIdentifier, windowID: windowID) }
         case .switchToSpace(let display, let index):
-            Task { @MainActor [weak model] in
-                guard let model else { return }
+            onMain(model, generation) { model in
                 await model.coordinator?.photographDepartingSpace(on: display)
                 // switchToSpace returns whether the window server accepted the move; whether the picture followed arrives later, see report(spaceSwitchRoute:index:display:).
                 _ = switchToSpace(display: display, index: index) { route in
@@ -85,8 +93,8 @@ extension HostModel {
                 }
             }
         case .switchSpace(let direction):
-            Task { @MainActor [weak model] in
-                await model?.coordinator?.photographDepartingSpace(on: nil)
+            onMain(model, generation) { model in
+                await model.coordinator?.photographDepartingSpace(on: nil)
                 _ = switchSpaceRelative(direction: direction)
             }
         default:

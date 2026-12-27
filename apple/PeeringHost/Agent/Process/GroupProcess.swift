@@ -98,7 +98,11 @@ final class GroupProcess: @unchecked Sendable {
             resumeSettleWaiters()
             return
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + grace, execute: work)
+        // Strong until the grace is over: a caller may drop its reference right after asking, and both the kill and the watch that cancels it need this object.
+        nonisolated(unsafe) let kill = work
+        DispatchQueue.global().asyncAfter(deadline: .now() + grace) { [self] in
+            withExtendedLifetime(self) { kill.perform() }
+        }
         if watchGroup { watchUntilGroupGone() }
     }
 

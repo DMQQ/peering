@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import PeeringKit
+import RemoteCore
 import os
 
 private let largerTextLog = Logger(subsystem: "pl.dmq.peering.host", category: "larger-text")
@@ -20,7 +21,47 @@ final class LargerTextWhileStreaming {
     var heldDisplay: CGDirectDisplayID? { changed?.display }
 
     /// The connected phone's own choice, which wins over the Mac's stored one while it streams.
-    var sessionLevel: Int?
+    private(set) var sessionLevel: Int?
+
+    func phoneChose(level: Int) {
+        sessionLevel = max(level, 0)
+    }
+
+    /// The phone whose choice it was has left, so the Mac's own switch decides again.
+    func phoneChoiceEnded() {
+        sessionLevel = nil
+    }
+
+    /// The display chosen to scale for a window or app stream, kept for as long as that source streams: scaling moves the window, and asking again which display holds it can answer with a neighbour.
+    private var choice: (source: CaptureSource, display: CGDirectDisplayID)?
+
+    /// The display whose mode the phone's size choice changes: the streamed one, or for a window or an app the display that window is on, since its pixels follow that display's mode.
+    func displayToScale(for source: CaptureSource?) -> CGDirectDisplayID? {
+        // The display already enlarged keeps the job whatever is streamed: scaling moves windows and the capture can fall back to another display and back, and following each of those flipped two displays between modes every two seconds.
+        if let held = heldDisplay { return held }
+        guard let source else { return nil }
+        if let choice, choice.source == source { return choice.display }
+        let display: CGDirectDisplayID
+        switch source {
+        case .display(let id): display = id
+        case .window(let id): display = Self.display(holding: id) ?? CGMainDisplayID()
+        case .application: display = CGMainDisplayID()
+        default: return nil
+        }
+        choice = (source, display)
+        return display
+    }
+
+    private static func display(holding windowID: UInt32) -> CGDirectDisplayID? {
+        guard let info = (CGWindowListCopyWindowInfo([.optionIncludingWindow], windowID) as? [[String: Any]])?.first,
+              let boundsDictionary = info[kCGWindowBounds as String] as? NSDictionary,
+              let bounds = CGRect(dictionaryRepresentation: boundsDictionary)
+        else { return nil }
+        var ids = [CGDirectDisplayID](repeating: 0, count: 8)
+        var count: UInt32 = 0
+        guard CGGetDisplaysWithRect(bounds, UInt32(ids.count), &ids, &count) == .success, count > 0 else { return nil }
+        return ids[0]
+    }
 
     /// How many display modes larger than its own the screen is drawn at. The Mac's own switch is a plain on or off, and on means 1.
     var level: Int { sessionLevel ?? (UserDefaults.standard.bool(forKey: Self.defaultsKey) ? 1 : 0) }
@@ -35,7 +76,8 @@ final class LargerTextWhileStreaming {
             return enlarge(target, level: level, from: changed.original)
         }
         var didChange = restore()
-        if let target, enlarge(target, level: level, from: nil) { didChange = true }
+        // A display that would not go back is still held, and a second one enlarged now would overwrite the only record of its mode.
+        if changed == nil, let target, enlarge(target, level: level, from: nil) { didChange = true }
         return didChange
     }
 
@@ -73,13 +115,22 @@ final class LargerTextWhileStreaming {
     /// Quitting while a phone has the screen enlarged would otherwise leave it so.
     func restoreForTermination() { restore() }
 
+    /// A failed restore keeps the record, so the next disconnect, stop or quit tries again; cleared first, one refusal lost the display's own mode for good.
     @discardableResult
     private func restore() -> Bool {
         guard let changed else { return false }
-        self.changed = nil
         let restored = apply(changed.original, to: changed.display)
-        if restored { UserDefaults.standard.removeObject(forKey: Self.pendingRestoreKey) }
-        if !restored { largerTextLog.error("display \(changed.display) could not be put back to its own mode") }
+        switch LargerTextRestore.outcome(restored: restored, displayOnline: CGDisplayIsOnline(changed.display) != 0) {
+        case .done:
+            self.changed = nil
+            UserDefaults.standard.removeObject(forKey: Self.pendingRestoreKey)
+        case .retryLater:
+            largerTextLog.error("display \(changed.display) could not be put back to its own mode; it will be tried again")
+        case .displayGone:
+            // The written record stays for the next launch, which puts the mode back if the display returns still enlarged.
+            self.changed = nil
+            largerTextLog.error("display \(changed.display) left while enlarged, so its mode was not put back")
+        }
         return restored
     }
 
@@ -90,15 +141,21 @@ final class LargerTextWhileStreaming {
               let display = saved["display"].map({ CGDirectDisplayID($0) }),
               let originalID = saved["original"], let enlargedID = saved["enlarged"]
         else { return }
-        defaults.removeObject(forKey: Self.pendingRestoreKey)
-        guard let current = CGDisplayCopyDisplayMode(display), Int(current.ioDisplayModeID) == enlargedID else { return }
         let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
-        let modes = CGDisplayCopyAllDisplayModes(display, options) as? [CGDisplayMode] ?? []
-        guard let original = modes.first(where: { Int($0.ioDisplayModeID) == originalID }) else { return }
+        guard let current = CGDisplayCopyDisplayMode(display), Int(current.ioDisplayModeID) == enlargedID,
+              let original = (CGDisplayCopyAllDisplayModes(display, options) as? [CGDisplayMode] ?? [])
+                  .first(where: { Int($0.ioDisplayModeID) == originalID })
+        else {
+            defaults.removeObject(forKey: Self.pendingRestoreKey)
+            return
+        }
         if apply(original, to: display) {
+            defaults.removeObject(forKey: Self.pendingRestoreKey)
             largerTextLog.notice("display \(display) put back to its own mode after an interrupted stream")
         } else {
-            largerTextLog.error("display \(display) could not be put back after an interrupted stream")
+            // Held as if this run had enlarged it, so the next disconnect, stop or quit tries again and a phone's size choice starts from the display's own mode.
+            changed = (display, original, 0)
+            largerTextLog.error("display \(display) could not be put back after an interrupted stream; it will be tried again")
         }
     }
 

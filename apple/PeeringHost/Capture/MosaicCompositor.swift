@@ -12,7 +12,7 @@ let mosaicLog = Logger(subsystem: "pl.dmq.peering.host", category: "capture")
 /// The one place that runs more than one capture at a time: ScreenCaptureKit has no filter for two displays or unrelated windows, so one stream per tile is composited into the picture the phone decodes.
 /// Frames are pulled on a timer, not pushed on tile arrival: VideoEncoder needs increasing timestamps, and composing on the last tile to arrive would step back when a 60 fps window interleaved with a 15 fps one.
 /// Neither buffer is ScreenCaptureKit's: its frame buffers belong to a pool reused while VideoToolbox still reads them, so each tile frame is copied on arrival and drawn from the copy.
-/// The canvas comes from a CVPixelBufferPool, which will not hand back a buffer still referenced, so a tick the encoder has not finished with is skipped. Reusing one canvas buffer made frames of two pictures, which the client refused (the reason CapturePipeline/idleFramesEnabled is off).
+/// The canvas comes from a CVPixelBufferPool, which will not hand back a buffer still referenced, so a tick the encoder has not finished with is skipped. Reusing one canvas buffer made frames of two pictures, which the client refused.
 final class MosaicCompositor: CaptureFrameSource, @unchecked Sendable {
     let lock = NSLock()
 
@@ -53,7 +53,6 @@ final class MosaicCompositor: CaptureFrameSource, @unchecked Sendable {
 /// From the frame geometry, not the colour: a capture with nothing to photograph says so in the frame attachment, and a window is allowed to be black, so a colour test would announce nothing to show over a dark editor.
     var emptyTiles: Set<Int> = []
     var _onFrame: (@Sendable (CapturedFrame) -> Void)?
-    private var _onIdle: (@Sendable (IdleSample) -> Void)?
     var _onStop: (@Sendable (CaptureError) -> Void)?
     var _onTileLost: (@Sendable (Int) -> Void)?
     var _onTileUncapturable: (@Sendable (Int) -> Void)?
@@ -76,12 +75,6 @@ final class MosaicCompositor: CaptureFrameSource, @unchecked Sendable {
     var onFrame: (@Sendable (CapturedFrame) -> Void)? {
         get { lock.withLock { _onFrame } }
         set { lock.withLock { _onFrame = newValue } }
-    }
-
-/// Never called: a canvas is produced on a timer, which keeps a keyframe request from sitting unanswered on a still desktop.
-    var onIdle: (@Sendable (IdleSample) -> Void)? {
-        get { lock.withLock { _onIdle } }
-        set { lock.withLock { _onIdle = newValue } }
     }
 
 /// Only when every tile has stopped: one window closing must not end the mosaic, that tile goes black and stays black.

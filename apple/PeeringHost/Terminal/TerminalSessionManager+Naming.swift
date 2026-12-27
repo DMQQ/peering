@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import RemoteCore
 import os
@@ -42,13 +41,5 @@ extension TerminalSessionManager {
             }
         }.prefix(40))
         return safe.trimmingCharacters(in: .whitespaces)
-    }
-
-    func loginShell() -> String {
-        if let record = getpwuid(getuid()), let shell = record.pointee.pw_shell {
-            let path = String(cString: shell)
-            if !path.isEmpty { return path }
-        }
-        return ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
     }
 }

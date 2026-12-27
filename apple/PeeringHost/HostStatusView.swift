@@ -87,16 +87,16 @@ struct HostStatusView: View {
         .alert(
             "This Mac is being kept awake and nothing is connected",
             isPresented: Binding(
-                get: { model.asksToReleaseKeepAwake },
-                set: { if !$0 { model.asksToReleaseKeepAwake = false } }
+                get: { model.sleepPrevention.asksToReleaseKeepAwake },
+                set: { if !$0 { model.sleepPrevention.dismissReleasePrompt() } }
             )
         ) {
             Button("Let it sleep") {
-                Task { await model.releaseKeepAwakeNow() }
+                Task { await model.sleepPrevention.releaseKeepAwakeNow() }
             }
             .keyboardShortcut(.defaultAction)
 
-            Button("Keep it awake") { model.asksToReleaseKeepAwake = false }
+            Button("Keep it awake") { model.sleepPrevention.dismissReleasePrompt() }
         } message: {
             Text("Sleeping is the one you forget, so it is the default. Let it sleep and this Mac goes back to sleeping on its own; the switches in Settings stay exactly where you left them, and connecting again puts it all back. Keep it awake and nothing changes.")
         }

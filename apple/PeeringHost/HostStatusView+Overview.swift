@@ -64,7 +64,7 @@ extension HostStatusView {
     }
 
     private var sleepButton: some View {
-        let isHeld = model.preventLidCloseSleep && !model.keepAwakeWithheld
+        let isHeld = model.sleepPrevention.preventLidCloseSleep && !model.sleepPrevention.keepAwakeWithheld
         return Button {
             withAnimation(HostMotion.state) { section = .settings }
         } label: {

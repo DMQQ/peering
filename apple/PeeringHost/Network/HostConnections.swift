@@ -53,6 +53,17 @@ struct HostConnections {
         sessions.filter { $0.isAuthorized && $0.clientID == clientID }.count
     }
 
+    /// What the end of a session, already removed from here, means for the pause on its client's output.
+    func outputPause(afterEnding session: HostSession) -> ClientOutputPause.AfterConnectionEnded {
+        ClientOutputPause.afterConnectionEnded(
+            clientID: session.clientID,
+            wasAuthorized: session.wasAuthorized,
+            surviving: sessions.map {
+                ClientConnectionState(clientID: $0.clientID, isAuthorized: $0.isAuthorized, isBackedUp: $0.connection.isBackedUp)
+            }
+        )
+    }
+
     /// Addresses of connections that have not finished their handshake, for the admission decision.
     var unauthenticatedAddresses: [String] {
         sessions.filter { !$0.isAuthorized && !$0.isVideoConnection }.map(\.address)

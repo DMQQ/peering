@@ -120,6 +120,7 @@ final class HostSession: @unchecked Sendable {
     var onAgentRequest: (@Sendable (AgentRequest, @escaping @Sendable (AgentEvent) -> Void) -> Void)?
     var onPreviewRequest: (@Sendable (PreviewProxyCommand, @escaping @Sendable (PreviewProxyEvent) -> Void) -> Void)?
 
+    /// Like everything mutable here, read and written only on the connection's queue. A send entered from another thread goes through ``onConnectionQueue(_:)`` first.
     var state: State = .awaitingRole
     var lastPingAt: ContinuousClock.Instant?
     var clientID = ""
@@ -209,33 +210,31 @@ final class HostSession: @unchecked Sendable {
     }
 
     func start() {
-        connection.onFrame = { [weak self] frame in
-            self?.handle(frame)
-        }
         connection.limitFrames(to: PreAuthAdmission.maximumFrameBeforeReady)
-        connection.onClose = { [weak self] error in
-            guard let self else { return }
-            if releasePairingPrompt?() == true { emit(.pairingAbandoned(sessionID: id)) }
+        connection.start(
+            onFrame: { [weak self] frame in self?.handle(frame) },
+            onClose: { [weak self] error in self?.connectionClosed(error) },
+            onBackPressure: { [weak self] change in self?.onBackPressure?(change == .backedUp) }
+        )
+    }
 
-            // Same serial queue as `handle`, so `state` is safe here. A close after our own `fail` would
-            // show its "Operation canceled" in the UI as a second, unrelated problem.
-            if let error, state != .failed, !closedByHost {
-                emit(.failed("Connection ended: \(error.localizedDescription)"))
-            }
+    private func connectionClosed(_ error: Error?) {
+        if releasePairingPrompt?() == true { emit(.pairingAbandoned(sessionID: id)) }
 
-            // Only if announced, or a failure before the hello reads "Unknown device disconnected".
-            if error != nil, announced { HostSessionFacts.shared.connectionFailed(clientID: clientID) }
-            if announced {
-                emit(.clientDisconnected(clientID: clientID, clientName: clientName))
-            }
-
-            stopStreams()
-            onEnded.fire()
+        // Same serial queue as `handle`, so `state` is safe here. A close after our own `fail` would
+        // show its "Operation canceled" in the UI as a second, unrelated problem.
+        if let error, state != .failed, !closedByHost {
+            emit(.failed("Connection ended: \(error.localizedDescription)"))
         }
-        connection.onBackPressure = { [weak self] change in
-            self?.onBackPressure?(change == .backedUp)
+
+        // Only if announced, or a failure before the hello reads "Unknown device disconnected".
+        if error != nil, announced { HostSessionFacts.shared.connectionFailed(clientID: clientID) }
+        if announced {
+            emit(.clientDisconnected(clientID: clientID, clientName: clientName))
         }
-        connection.start()
+
+        stopStreams()
+        onEnded.fire()
     }
 
     func cancel() {
@@ -247,15 +246,7 @@ final class HostSession: @unchecked Sendable {
     /// Tells the client hosting stopped, then closes, so it does not mistake this for a drop.
     func endBecauseHostStopped() {
         closedByHost = true
-        let notice = ErrorPayload(code: ErrorPayload.hostStoppedCode, message: "Hosting stopped on this Mac.")
-        guard let payload = try? MessageCodec.encode(notice) else {
-            connection.cancel()
-            return
-        }
-        connection.send(FrameEncoder.encode(Frame(kind: .error, payload: payload))) { [connection] _ in
-            // "Sent" means queued: over QUIC an immediate close throws the queued bytes away.
-            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.3) { connection.cancel() }
-        }
+        sendThenClose(.error, ErrorPayload(code: ErrorPayload.hostStoppedCode, message: "Hosting stopped on this Mac."))
     }
 
     /// Called once, on the server queue, when this session's connection is gone, and released then: it holds this

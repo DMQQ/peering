@@ -44,10 +44,19 @@ extension HostSession {
         send(MessageKind.frontmostApp, app)
     }
 
-    /// Raw bytes, not JSON: a JPEG gains a third in base64 for nothing.
+    /// For a send entered from another thread (the main actor, a pty reader, an agent's queue): the session's state lives on the connection's queue. Always a hop, never inline, so calls from one thread go out in the order they were made.
+    func onConnectionQueue(_ work: @escaping @Sendable (HostSession) -> Void) {
+        connection.onQueue { [weak self] in
+            if let self { work(self) }
+        }
+    }
+
+    /// Raw bytes, not JSON: a JPEG gains a third in base64 for nothing. Called on the main thread.
     func sendWallpaper(_ jpeg: Data) {
-        guard isAuthorized, clientReadsWallpaper else { return }
-        connection.send(Frame(kind: .wallpaper, payload: jpeg))
+        onConnectionQueue { session in
+            guard session.isAuthorized, session.clientReadsWallpaper else { return }
+            session.connection.send(Frame(kind: .wallpaper, payload: jpeg))
+        }
     }
 
     /// A client that did not ask for it fails on the unknown kind.
@@ -56,10 +65,12 @@ extension HostSession {
         send(MessageKind.fileOffer, offer)
     }
 
-    /// A client that did not ask for it fails on the unknown kind.
+    /// A client that did not ask for it fails on the unknown kind. Called on the main actor.
     func sendHostSettings(_ settings: HostSettings) {
-        guard isAuthorized, clientReadsHostSettings else { return }
-        send(MessageKind.hostSettings, settings)
+        onConnectionQueue { session in
+            guard session.isAuthorized, session.clientReadsHostSettings else { return }
+            session.send(MessageKind.hostSettings, settings)
+        }
     }
 
     func sendFieldState(_ state: FieldState) {
@@ -72,6 +83,7 @@ extension HostSession {
         send(MessageKind.pointerReport, point)
     }
 
+    /// Connection queue only: it can end in ``fail(_:)``.
     func send<T: Encodable>(_ kind: MessageKind, _ value: T) {
         guard let payload = try? MessageCodec.encode(value) else {
             fail(SessionError.malformedPayload(kind, SessionError.randomFailure))
@@ -80,22 +92,20 @@ extension HostSession {
         connection.send(Frame(kind: kind, payload: payload))
     }
 
+    /// Connection queue only. The last thing the peer hears from this session.
+    func sendThenClose<T: Encodable>(_ kind: MessageKind, _ value: T) {
+        guard let payload = try? MessageCodec.encode(value) else { return connection.cancel() }
+        connection.sendThenClose(Frame(kind: kind, payload: payload))
+    }
+
+    /// Connection queue only.
     func fail(_ error: any Error) {
         guard state != .failed else { return }
         state = .failed
         // The Mac's window words it in the Mac's language; the peer is sent the English.
         let message = (error as? LocalizedError)?.errorDescription ?? "\(error)"
         emit(.failed(because: error))
-
-        // Cancel only once the transport took the explanation: cancelling right after `send` drops it
-        // and the peer sees a bare disconnect.
-        guard let payload = try? MessageCodec.encode(ErrorPayload(code: Self.errorCode(for: error), message: message)) else {
-            connection.cancel()
-            return
-        }
-        connection.send(FrameEncoder.encode(Frame(kind: .error, payload: payload))) { [connection] _ in
-            connection.cancel()
-        }
+        sendThenClose(.error, ErrorPayload(code: Self.errorCode(for: error), message: message))
     }
 
     private static func errorCode(for error: any Error) -> String {

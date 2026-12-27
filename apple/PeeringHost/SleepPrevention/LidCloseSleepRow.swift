@@ -6,6 +6,7 @@ import SwiftUI
 /// anything.
 struct LidCloseSleepRow: View {
     @Environment(HostModel.self) private var model
+    private var lidClose: LidCloseSleepSwitch { model.sleepPrevention.lidClose }
     @State private var explaining = false
 
     var body: some View {
@@ -13,7 +14,7 @@ struct LidCloseSleepRow: View {
             HStack(spacing: 12) {
                 Image(systemName: "laptopcomputer.and.arrow.down")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(model.keepRunningWithLidClosed ? HostPalette.ink : HostPalette.muted)
+                    .foregroundStyle(lidClose.isOn ? HostPalette.ink : HostPalette.muted)
                     .frame(width: 26, height: 26)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -28,40 +29,37 @@ struct LidCloseSleepRow: View {
                 // A spinner in place of the switch while the password dialog is up, because the
                 // switch cannot move until there is an answer and a control that ignores a click
                 // reads as broken.
-                if model.lidCloseBusy {
+                if lidClose.isBusy {
                     ProgressView()
                         .controlSize(.small)
                         .frame(width: 26)
                 } else {
-                    Toggle("", isOn: Binding(get: { model.keepRunningWithLidClosed }, set: apply))
+                    Toggle("", isOn: Binding(get: { lidClose.isOn }, set: apply))
                         .hostSwitch()
                 }
             }
 
-            if let failure = model.lidCloseFailure {
+            if let failure = lidClose.failure {
                 Text(failure)
                     .hostCaption(HostPalette.danger)
                     .padding(.leading, 38)
             }
 
-            // **The switch and the machine, when they disagree.** This is the state the entire
-            // recovery path exists for and it used to be invisible: a rule removed by hand, or a
-            // crash between the write and the marker, left a switch reading "on" over a Mac that
-            // slept the moment the lid shut. The app cannot promise a Mac stays up; it can promise
-            if model.keepRunningWithLidClosed, !model.keepAwakeWithheld,
-               model.lidCloseSystemState == .off {
+            // The switch and the machine disagree, as after the rule was removed by hand or another tool cleared the setting.
+            if lidClose.isOn, !model.sleepPrevention.keepAwakeWithheld,
+               lidClose.systemState == .off {
                 Text("Switched on, but this Mac is not doing it: pmset reports the setting as off. Switch this off and on again to put it back.")
                     .hostCaption(HostPalette.danger)
                     .padding(.leading, 38)
             }
 
-            if model.lidCloseRuleInstalled == true {
+            if lidClose.ruleInstalled == true {
                 HStack(spacing: 6) {
                     Text("The administrator rule covers only \(LidCloseSleep.command(disabled: true)) and \(LidCloseSleep.command(disabled: false)).")
                         .hostCaption()
 
                     Button {
-                        Task { await model.removeLidCloseRule() }
+                        Task { await lidClose.removeRule() }
                     } label: {
                         Text("Remove it").underline()
                     }
@@ -76,12 +74,12 @@ struct LidCloseSleepRow: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .alert("Keep running with the lid closed?", isPresented: $explaining) {
-            Button("Install the rule") { Task { await model.enableLidCloseSleep() } }
+            Button("Install the rule") { Task { await lidClose.enable() } }
             Button("Not now", role: .cancel) {}
         } message: {
             Text(explanation)
         }
-        .task { await model.checkLidCloseSleepRule() }
+        .task { await lidClose.checkRule() }
     }
 
     /// The price, before anything is asked for.
@@ -103,10 +101,10 @@ struct LidCloseSleepRow: View {
 
     /// The switch asks first or acts, depending on whether the price has been paid before.
     private func apply(_ wanted: Bool) {
-        if wanted, model.lidCloseRuleInstalled != true {
+        if wanted, lidClose.ruleInstalled != true {
             explaining = true
         } else {
-            Task { await model.setKeepRunningWithLidClosed(wanted) }
+            Task { await lidClose.set(wanted) }
         }
     }
 }

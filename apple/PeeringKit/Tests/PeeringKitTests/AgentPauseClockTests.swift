@@ -45,4 +45,14 @@ struct AgentPauseClockTests {
 
         #expect(clock.date(for: id, fallback: began) == began)
     }
+
+    @Test("a closed chat leaves nothing behind")
+    func forgettingDropsTheChat() {
+        var clock = AgentPauseClock()
+        clock.observe(id, isPaused: false, at: began)
+        clock.observe(id, isPaused: true, at: pausedMoment)
+        clock.forget(id)
+
+        #expect(clock == AgentPauseClock())
+    }
 }

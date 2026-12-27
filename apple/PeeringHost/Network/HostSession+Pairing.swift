@@ -125,17 +125,15 @@ extension HostSession {
         case .tooManyAttempts: reason = "Too many pairing attempts. Try again in a minute."
         }
         hostSessionLog.notice("refused a pairing attempt: \(String(describing: refusal), privacy: .public)")
-        send(.pairResult, PairResult(accepted: false, reason: reason))
+        sendThenClose(.pairResult, PairResult(accepted: false, reason: reason))
         state = .failed
-        connection.cancel()
     }
 
     private func rejectPairing(reason: String) {
-        send(.pairResult, PairResult(accepted: false, reason: reason))
+        sendThenClose(.pairResult, PairResult(accepted: false, reason: reason))
         _ = releasePairingPrompt?()
         emit(.pairingCompleted(sessionID: id, clientName: clientName, accepted: false))
         state = .failed
-        connection.cancel()
     }
 
     private func finishPairing(peerPublicKey: Data) {

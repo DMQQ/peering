@@ -1,4 +1,5 @@
 import AppKit
+import PeeringKit
 import RemoteCore
 
 extension HostModel {
@@ -15,14 +16,10 @@ extension HostModel {
         let bundleID = Bundle.main.bundleIdentifier ?? "pl.dmq.peering.host"
         var warnings: [String] = []
 
-        if lidCloseRuleInstalled == true || keepRunningWithLidClosed || wakeScheduleHour != nil {
-            switch await LidCloseSleepControl.undoSleepChanges(cancellingDailyWake: wakeScheduleHour != nil) {
-            case .cancelled: return .cancelled
-            case .failed(let message): return .failed(message)
-            case .done: break
-            }
-        } else {
-            LidCloseSleepControl.restoreSleepSilently()
+        switch await sleepPrevention.undoSleepChangesForRemoval() {
+        case .cancelled: return .cancelled
+        case .failed(let message): return .failed(message)
+        case .done: break
         }
 
         do {

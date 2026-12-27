@@ -35,6 +35,8 @@ step "Changed code follows the code standards" python3 Tools/check-code-rules.py
 for package in PeeringKit RemoteCore SSHCore; do
     step "$package tests" swift test --package-path "$package"
 done
+# Host rules that need the host's own types, compiled from its sources through symlinks. A scratch path outside the package, as the probes have.
+step "Host tests" swift test --package-path Tools/HostTests --scratch-path "$DERIVED_DATA_DIR/HostTests"
 
 if [ "${1:-}" != "--quick" ]; then
     step "iPhone app builds" xcodebuild -project Peering.xcodeproj -scheme Peering \

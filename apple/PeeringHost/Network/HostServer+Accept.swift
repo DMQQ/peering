@@ -165,13 +165,20 @@ extension HostServer {
         connections.remove(session)
         presence.disconnected(clientID: session.clientID, session: session.sessionID)
         releaseHeldInput(of: session)
-        if connections.authorizedCount(clientID: session.clientID) == 0 {
+        switch connections.outputPause(afterEnding: session) {
+        case .clientGone:
             if session.wasAuthorized {
                 activityPublisher.sessionEnded(clientID: session.clientID, byHost: session.closedByHost && !session.endedForSilence)
             }
             terminalManager.disconnect(clientID: session.clientID)
             agentManager.disconnect(clientID: session.clientID)
             previewProxy.disconnect(clientID: session.clientID)
+        case .lift:
+            // The pause is kept per client, and a connection that dies backed up never reports draining: its shells and chats would stay held while the phone's other connection is fine.
+            terminalManager.setOutputPaused(false, clientID: session.clientID)
+            agentManager.setOutputPaused(false, clientID: session.clientID)
+        case .keep:
+            break
         }
         // Its video streams end with it, or the screen keeps flowing to a client believed gone.
         if !session.isVideoConnection, !connections.isAuthorized(key: session.peerPublicKey) {

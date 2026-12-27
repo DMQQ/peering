@@ -149,10 +149,13 @@ extension HostSession {
         }
     }
 
+    /// Called from the pty readers and the file work's queues as well as from this session's own.
     func sendTerminalEvent(_ event: TerminalEvent) {
-        guard isAuthorized else { return }
-        if case .output = event, !outputGate.admitsTerminalOutput() { return }
-        send(.terminalEvent, event)
+        onConnectionQueue { session in
+            guard session.isAuthorized else { return }
+            if case .output = event, !session.outputGate.admitsTerminalOutput() { return }
+            session.send(.terminalEvent, event)
+        }
     }
 
     /// On return, the agent events kept meanwhile go out in order, and the shells are replayed from the Mac's history if their output was not sent.
@@ -164,15 +167,21 @@ extension HostSession {
         }
     }
 
+    /// Called from the agents' queues.
     func sendAgentEvent(_ event: AgentEvent) {
-        guard isAuthorized, let event = event.deliverable(readsThinking: clientReadsAgentThinking) else { return }
-        if outputGate.holdsAgentEvent(event, cost: (try? MessageCodec.encode(event))?.count ?? 1024) { return }
-        send(.agentEvent, event)
+        onConnectionQueue { session in
+            guard session.isAuthorized, let event = event.deliverable(readsThinking: session.clientReadsAgentThinking) else { return }
+            if session.outputGate.holdsAgentEvent(event, cost: (try? MessageCodec.encode(event))?.count ?? 1024) { return }
+            session.send(.agentEvent, event)
+        }
     }
 
+    /// Called from the preview proxy's queue.
     func sendPreviewEvent(_ event: PreviewProxyEvent) {
-        guard isAuthorized else { return }
-        send(.previewEvent, event)
+        onConnectionQueue { session in
+            guard session.isAuthorized else { return }
+            session.send(.previewEvent, event)
+        }
     }
 
     func sendClipboard(_ payload: ClipboardPayload) {

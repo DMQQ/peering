@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -13,7 +14,9 @@ final class InputInjector: @unchecked Sendable {
     let lock = NSLock()
     var _transform: InputTransform?
     /// Only ever a clamped position, so clicks, drags and scroll-at-cursor can reuse it. The initial zero is read only by a click before any move.
-    private var cursor: CGPoint = .zero
+    private var cursor: CGPoint = .zero {
+        didSet { windowMove?.travel.moved(to: cursor) }
+    }
 
     var clickLocation: CGPoint { lock.withLock { cursor } }
 
@@ -34,17 +37,11 @@ final class InputInjector: @unchecked Sendable {
     let eventSource = CGEventSource(stateID: .hidSystemState)
     var hasWarnedUntrusted = false
 
-    /// Which modifiers the system believes are held; a modifier must be released explicitly (see postKey).
-    var heldModifiers: Modifiers = []
-
-    /// Modifiers a chord pressed itself, so its key-up releases only those and not one the client toggled on.
-    var chordEngaged: [UInt16: Modifiers] = [:]
+    /// Guarded by `lock`.
+    var posted = PostedInputState()
     var lastTextPostedAt: ContinuousClock.Instant?
 
-    /// Buttons pressed and not yet released, in press order. A lost mouse-up leaves a button down so the user's next physical click completes the client's drag; an array so release is in reverse press order.
-    private var heldButtons: [MouseButton] = []
-
-    /// From the mouse-down of a command-drag until the mouse-up, including while the AX lookup runs and after it returns nothing: moves meanwhile are not posted as pointer moves, and the mouse-up is not posted as a release.
+    /// From a mouse-down with command held until the mouse-up, including while the AX lookup runs and after it returns nothing. Whether it was a window move or a click is known only at the mouse-up, from how far the pointer went.
     var windowMove: WindowMove?
 
     var nextWindowMoveID: UInt64 = 0
@@ -101,39 +98,39 @@ final class InputInjector: @unchecked Sendable {
         case .mouseMove(let point):
             guard let location = location(for: point) else { return }
             // Recorded even when the move is swallowed: the next click, drag or scroll posts here, and leaving it at the grab would land the first click where the window used to be.
-            let moveID = lock.withLock { () -> (UInt64?, MouseButton?) in
+            let (dragID, held) = lock.withLock { () -> (UInt64?, MouseButton?) in
                 cursor = location
-                return (windowMove?.id, heldButtons.last)
+                // The window follows only once the press is a drag: a click with a tremor in it must not nudge the window first.
+                return (windowMove.flatMap { $0.travel.isDrag ? $0.id : nil }, posted.newestButton)
             }
-            let held = moveID.1
-            guard let moveID = moveID.0 else {
-                postMouse(moveType(holding: held), at: location, button: cgButton(held ?? .left))
-                return
-            }
-            // Posted and the window carried too: the window position is computed from cursor, not from what was posted, so both move by the same delta. Swallowing the move left the drawn pointer parked at the grab while the window slid away, since the overlay draws from the live cursor.
+            // Posted and the window carried too: the window position is computed from cursor, not from what was posted, so both move by the same delta. Swallowing the move left the drawn pointer parked at the grab while the window slid away, since the phone draws it from the live cursor.
             postMouse(moveType(holding: held), at: location, button: cgButton(held ?? .left))
-
+            guard let dragID else { return }
             windowMoveQueue.async { [weak self] in
-                self?.applyWindowMove(to: location, id: moveID)
+                self?.applyWindowMove(to: location, id: dragID)
             }
 
         case .mouseDown(let button):
             // The last posted position, not the live cursor: a click must land where the user is looking, which is the drawn position.
             let location = lock.withLock { cursor }
 
-            // A command-drag is a window move, armed by the Move button latching the command bit. Decided at press and kept until the button comes up even if command is released. Nothing is posted and no button recorded held, so the mouse-up is not a release for a press that never went out.
-            if button == .left, lock.withLock({ heldModifiers.contains(.command) }) {
+            // A press with command held is a window move (the Move button latches the command bit) or a command-click, and only the mouse-up knows which. Armed at press and kept even if command is released. Nothing is posted and no button recorded held until then.
+            if button == .left, lock.withLock({ posted.modifiers.contains(.command) }) {
                 beginWindowMove(from: location)
             } else {
-                lock.withLock { if !heldButtons.contains(button) { heldButtons.append(button) } }
+                lock.withLock { posted.press(button) }
                 postMouse(mouseType(for: button, pressed: true), at: location, button: cgButton(button))
             }
 
         case .mouseUp(let button):
-            let location = lock.withLock { cursor }
-            lock.withLock { heldButtons.removeAll { $0 == button } }
-            // The mouse-up ending a window move posts nothing: no mouse-down went out, so it would be a release with no press that whatever is under the cursor acts on.
-            if button == .left, endWindowMove() { return }
+            let (location, wasHeld) = lock.withLock { (cursor, posted.release(button)) }
+            if button == .left, let travel = endWindowMove() {
+                // A window move posts nothing: no mouse-down went out, so a release would be one with no press. A press that stayed put was a command-click, sent whole now.
+                if !travel.isDrag { postCommandClick(at: location) }
+                return
+            }
+            // A mouse-up that arrives after releaseAll() has already let the button go is a release with no press, which a view under the pointer acts on.
+            guard wasHeld else { return }
             postMouse(mouseType(for: button, pressed: false), at: location, button: cgButton(button))
 
         case .scroll(let dx, let dy):
@@ -265,15 +262,18 @@ final class InputInjector: @unchecked Sendable {
     /// Deliberately not gated on Accessibility trust: it only undoes events, and while untrusted nothing was ever held.
     /// A window move in progress is dropped too, and the window left where the last move put it. Dropped before the guard because the guard returns when nothing is held, and command can be released first, leaving a grab that would swallow the next session's pointer moves.
     func releaseAll() {
-        lock.withLock { windowMove = nil }
-        let held = lock.withLock { () -> (buttons: [MouseButton], modifiers: Modifiers) in
-            let snapshot = (buttons: heldButtons, modifiers: heldModifiers)
-            heldButtons.removeAll()
-            chordEngaged.removeAll()
-            return snapshot
+        let held = lock.withLock { () -> (keys: [UInt16], buttons: [MouseButton], modifiers: Modifiers) in
+            windowMove = nil
+            let taken = posted.takeKeysAndButtons()
+            return (taken.keys, taken.buttons, posted.modifiers)
         }
         // Nothing to undo: a flags change with no change, or a mouse-up for a button never pressed, invents input (a real event a view under the cursor acts on).
-        guard !held.buttons.isEmpty || !held.modifiers.isEmpty else { return }
+        guard !held.keys.isEmpty || !held.buttons.isEmpty || !held.modifiers.isEmpty else { return }
+
+        // Keys before their modifiers, as a chord lets go. A plain key left down repeats on the Mac until it is pressed again.
+        for code in held.keys {
+            postKeyEvent(code: code, down: false)
+        }
 
         // Through transition so each bit is released along a real chord's path, with the resulting state, in reverse press order.
         for (bit, _) in Self.modifierKeys.reversed() {
@@ -281,18 +281,15 @@ final class InputInjector: @unchecked Sendable {
         }
 
         let location = lock.withLock { cursor }
-        for button in held.buttons.reversed() {
+        for button in held.buttons {
             postMouse(mouseType(for: button, pressed: false), at: location, button: cgButton(button))
         }
 
         inputLog.notice("""
             released input a client left held · \
             \(held.modifiers.rawValue, privacy: .public) modifier bits, \
+            \(held.keys.count, privacy: .public) key(s), \
             \(held.buttons.count, privacy: .public) button(s)
             """)
     }
-
-
-
-
 }

@@ -12,6 +12,8 @@ extension TerminalSessionManager {
         let process: Process
         let master: FileHandle
         var isRunning = true
+        /// Its pty is not being read, because its owner's connection is backed up. Guarded by the manager's lock.
+        var isOutputPaused = false
         var history = Data()
         /// The shape its screen was last told it is, starting at what ``openpty`` was given.
         var columns = 100

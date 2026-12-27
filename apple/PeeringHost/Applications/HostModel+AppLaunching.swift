@@ -187,7 +187,7 @@ extension HostModel {
     /// The display the client is looking at, since a launch otherwise opens on the built-in screen. Falls back to a phone-requested display if one exists.
     var launchTargetDisplayID: UInt32? {
         if case .display(let id) = capturingSource { return id }
-        return managedVirtualDisplays.first?.displayID
+        return virtualDisplays.firstDisplayID
     }
 
     /// Spaces pair windows with displays: moving a window onto another display joins the Space it is showing, so no Space switch is needed.

@@ -50,6 +50,22 @@ final class AgentRoutineScheduler: @unchecked Sendable {
         }
     }
 
+    /// Ends the clock; ``start()`` begins it again. A stopped server's scheduler otherwise kept firing over the routines file its successor had loaded.
+    func stop() {
+        queue.async { [self] in
+            timer?.cancel()
+            timer = nil
+            removeWakeObserver()
+        }
+    }
+
+    deinit { removeWakeObserver() }
+
+    private func removeWakeObserver() {
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        wakeObserver = nil
+    }
+
     /// Called on ``queue``.
     func check(now: Date) {
         var changed = false

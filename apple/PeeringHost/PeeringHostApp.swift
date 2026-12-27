@@ -77,8 +77,9 @@ final class HostAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        DiagnosticLogArchiver.shared.drainAndWait()
+        // The machine first: the drain reads the log store and can take seconds, and a quit cut short in it left sleep disabled and the CLIs running.
         model.prepareForTermination()
+        DiagnosticLogArchiver.shared.drainAndWait()
     }
 }
 

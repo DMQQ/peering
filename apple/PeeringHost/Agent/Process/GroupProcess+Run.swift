@@ -84,9 +84,10 @@ extension GroupProcess {
                     child.terminateGroup(escalatingAfter: 2)
                     break
                 }
-                continue
+            } else if child.hasExited && ready == 0 {
+                break
             }
-            if child.hasExited && ready == 0 { break }
+            // Checked after a read as well as when idle: a child that keeps printing would otherwise outrun both its timeout and a request to stop.
             if !timedOut, Date() >= deadline {
                 timedOut = true
                 child.terminateGroup(escalatingAfter: 2)

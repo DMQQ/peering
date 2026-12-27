@@ -26,8 +26,8 @@ enum HostDiagnostics {
         lines.append("")
 
         lines.append("Capture source: \(model.capturingSource.map(String.init(describing:)) ?? "none")")
-        lines.append("Resolution: \(model.captureResolution.rawValue) · \(model.captureFrameRate.rawValue) fps · \(model.captureCodec.rawValue)")
-        lines.append("Privacy mode: \(model.privacyModeEnabled ? "on" : "off")")
+        lines.append("Resolution: \(model.streamSettings.resolution.rawValue) · \(model.streamSettings.frameRate.rawValue) fps · \(model.captureCodec.rawValue)")
+        lines.append("Privacy mode: \(model.privacyMode.isOn ? "on" : "off")")
         lines.append("Paired devices: \(model.pairedClientIDs.count) · connected: \(model.connectedClients.count)")
         if !model.connectedClients.isEmpty {
             lines.append("Connected: \(model.connectedClients.map(\.name).joined(separator: ", "))")
