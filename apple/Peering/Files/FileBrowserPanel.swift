@@ -122,10 +122,7 @@ struct FileBrowserPanel: View {
         }
     }
 
-    /// Not a transition: a leaving list is a second scroll view alive under the new one, and quick taps stack them. This one stays, and its rows are cut and eased back.
-    @State var listOpacity: Double = 1
     @State var listPosition = ScrollPosition(edge: .top)
-    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State private var barHeight: CGFloat = 0
 
     var body: some View {
@@ -239,10 +236,6 @@ struct FileBrowserPanel: View {
             arrangement.modifiedToday = false
             arrangement.largeOnly = false
             listPosition.scrollTo(edge: .top)
-            fadeListIn()
-        }
-        .onChange(of: awaitsListing) { _, isAwaiting in
-            if !isAwaiting { fadeListIn() }
         }
 
         // The one guard between a tap and a program running on the machine, here so neither browser can forget it. Cancel is first with the cancel role; Run is not the default action.

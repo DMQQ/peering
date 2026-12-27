@@ -2,53 +2,61 @@ import PeeringKit
 import RemoteCore
 import SwiftUI
 
+/// Choosing the folder an agent or a new terminal works in. One page whose folder changes in place, as the Files browser's does: a tapped folder swaps the list, and the back button goes up one folder until the home folder, where it leaves the picker.
 struct AgentFolderPicker: View {
     let title: String
     let agentID: String
-    /// Nil is the Mac's home folder.
+    /// The folder the picker opens in. Nil is the Mac's home folder.
     let directory: String?
-    let open: (String) -> Void
     let choose: (String?) -> Void
 
     @Environment(SessionModel.self) var model
 
-    /// This page's own listing: the model keeps one, which the next page overwrites.
+    @State private var place = BrowsedFolder()
+    /// This page's own listing: the model keeps one, which answers whoever asked last.
     @State private var shown = AgentPickerState()
-    @State private var awaiting = false
+    @State var awaiting = false
     @State private var hasLoaded = false
-    @State private var query = ""
+    @State var query = ""
     @State private var chosen = false
-    @State private var showsHiddenFolders = false
+    @State var showsHiddenFolders = false
+    @State private var listPosition = ScrollPosition(edge: .top)
     @FocusState private var searchFocused: Bool
 
-    private var picker: AgentPickerState {
+    var picker: AgentPickerState {
         var state = shown
         state.isLoading = awaiting
         return state
     }
 
+    /// The folder on screen, known once the Mac has answered for the first time. It runs ahead of the listing while the Mac answers a move.
+    var folder: String? { hasLoaded ? place.folder ?? shown.path : nil }
+
+    /// On the way to a folder whose listing has not arrived: its rows are not drawn yet and it cannot be chosen.
+    var isMoving: Bool {
+        awaiting && !AgentFolderPath.listing(shown.path, answers: place.folder, home: shown.startPath)
+    }
+
     private func request() {
         awaiting = true
-        model.browseAgentFolder(directory)
+        model.browseAgentFolder(place.folder)
     }
 
-    private var folders: [RemoteDirectoryEntry] {
-        picker.entries
-            .filter(\.isDirectory)
-            .filter { showsHiddenFolders || !$0.name.hasPrefix(".") }
-            .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
-    }
-
-    private var recents: [AgentFolderHistory.Entry] {
-        Array(AgentFolderHistory.load().filter { $0.agentID == agentID && $0.path != picker.path }.prefix(3))
+    /// In place: the list changes folder and nothing is pushed.
+    func open(_ target: String) {
+        place.open(target)
+        query = ""
+        listPosition.scrollTo(edge: .top)
+        request()
     }
 
     var body: some View {
         list
+        .scrollPosition($listPosition)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             FolderBrowserBar(
                 prompt: String(localized: "Search in \(currentName)"),
-                location: picker.path.map { AgentFolderPath.display($0, home: model.agentPicker.startPath) },
+                location: folder.map { AgentFolderPath.display($0, home: model.agentPicker.startPath) },
                 query: $query,
                 showsHidden: $showsHiddenFolders,
                 isLoading: picker.isLoading,
@@ -56,18 +64,19 @@ struct AgentFolderPicker: View {
             ) { useButton }
             .reviewBottomBackdrop()
         }
-        .ancestorsMenu(of: picker.path, floor: picker.startPath) { open($0) }
-        .folderBackButton(of: shown.path, floor: picker.startPath) { open($0) }
+        .ancestorsMenu(of: folder, floor: shown.startPath) { open($0) }
+        .folderBackButton(of: folder, floor: shown.startPath) { open($0) }
         .pageBackdrop()
-        .navigationTitle(shown.path.map(AgentFolderPath.name(of:)) ?? title)
+        .navigationTitle(currentName)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             chosen = false
-            // Coming back from a deeper page, the model holds that page's listing, so this one asks again and shows what it had meanwhile.
+            place.settle(asked: directory, lastLeft: nil, remembered: nil)
+            // Another picker may have asked since, and the model holds only the last answer, so this one asks again and shows what it had meanwhile.
             if !hasLoaded || model.agentPicker.path != shown.path { request() }
         }
         .onChange(of: ListingKey(model.agentPicker)) { _, _ in adoptReplyIfItAnswers() }
-        // A reply that never arrived, or that was dropped for another page's sake, left this page blank under the app's name until the person went back and tried again.
+        // A reply that never arrived, or that was dropped for another request's sake, left this page blank under the app's name until the person went back and tried again.
         .task(id: awaiting) {
             for _ in 0..<3 where awaiting {
                 try? await Task.sleep(for: .seconds(3))
@@ -80,168 +89,22 @@ struct AgentFolderPicker: View {
     private func adoptReplyIfItAnswers() {
         let reply = model.agentPicker
         guard awaiting, !reply.isLoading else { return }
-        guard AgentFolderPath.listing(reply.path, answers: directory, home: reply.startPath) || reply.failure != nil else { return }
-        shown = reply
+        if AgentFolderPath.listing(reply.path, answers: place.folder, home: reply.startPath) {
+            shown = reply
+            place.adopt(home: reply.path)
+        } else if reply.failure != nil {
+            // A folder that would not open leaves the picker on the listing it has, with the reason above it.
+            if hasLoaded { shown.failure = reply.failure } else { shown = reply }
+            if let path = shown.path { place.open(path) }
+        } else {
+            return
+        }
         awaiting = false
         hasLoaded = true
     }
 
-    // MARK: - List
-
-    private var list: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(spacing: 0) {
-                if awaiting, let note = model.agentPicker.waitingNote {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "desktopcomputer")
-                            .foregroundStyle(.secondary)
-                        Text(note)
-                            .foregroundStyle(.white.opacity(0.7))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    Controls.divider
-                }
-                if picker.path == nil, picker.isLoading {
-                    Color.clear.frame(height: 1)
-                } else {
-                    if let failure = picker.failure {
-                        Text(failure)
-                            .font(.footnote)
-                            .foregroundStyle(ColorPalette.danger)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                        Controls.divider
-                    }
-                    if picker.path == picker.startPath, !recents.isEmpty {
-                        recentSection
-                        Controls.divider.padding(.top, 14)
-                    }
-                    if let parent = parentPath {
-                        upRow(parent)
-                        Controls.divider
-                    }
-                    if folders.isEmpty, !picker.isLoading {
-                        Text(query.isEmpty
-                            ? "This folder has no folders inside it."
-                            : "No folder here matches \u{201C}\(query)\u{201D}.")
-                            .font(.footnote)
-                            .foregroundStyle(.white.opacity(0.5))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                    }
-                    ForEach(Array(folders.enumerated()), id: \.element.name) { index, entry in
-                        if index > 0 { Controls.divider }
-                        row(entry)
-                    }
-                    Text(verbatim: picker.path ?? "")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                        .truncationMode(.head)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 14)
-                    Text("The agent can read and change files in the folder you choose.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 2)
-                        .padding(.bottom, 14)
-                }
-            }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollDismissesKeyboard(.interactively)
-    }
-
-    private func row(_ entry: RemoteDirectoryEntry) -> some View {
-        Button {
-            guard let path = picker.path else { return }
-            open((path == "/" ? "" : path) + "/" + entry.name)
-        } label: {
-            FileEntryRow(
-                symbol: entry.isSymlink ? "folder.badge.questionmark" : "folder.fill",
-                tint: ColorPalette.accent,
-                name: entry.name,
-                secondary: Text(entry.isSymlink ? "Folder, through a link" : "Folder").font(.caption),
-                chevron: .right
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func upRow(_ parent: String) -> some View {
-        Button {
-            open(parent)
-        } label: {
-            HStack(spacing: 11) {
-                Controls.icon("arrow.up.left")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("..")
-                        .font(.system(size: 15, weight: .medium, design: .monospaced))
-                        .foregroundStyle(ColorPalette.ink)
-                    Text("Up one level")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var recentSection: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Controls.sectionLabel("Recent folders", systemImage: "clock.arrow.circlepath")
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 18)
-            .padding(.bottom, 6)
-            ForEach(Array(recents.enumerated()), id: \.element.path) { index, entry in
-                if index > 0 { Controls.divider }
-                Button {
-                    pick(entry.path)
-                } label: {
-                    HStack(spacing: 11) {
-                        Controls.icon("clock.arrow.circlepath")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.path)
-                                .font(.system(size: 13, design: .monospaced))
-                                .foregroundStyle(ColorPalette.ink)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Text("Work here again")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 10)
-                        Image(systemName: "arrow.turn.down.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
     private var currentName: String {
-        shown.path.map(AgentFolderPath.name(of:)) ?? title
+        folder.map(AgentFolderPath.name(of:)) ?? title
     }
 
     private var useButton: some View {
@@ -257,13 +120,11 @@ struct AgentFolderPicker: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(RailButtonStyle(scale: 0.95))
-        .disabled(picker.path == nil && picker.isLoading)
+        .disabled(isMoving)
         .accessibilityLabel(isAtHome ? "Use the home folder" : "Use this folder")
     }
 
-    // MARK: - Paths
-
-    private func pick(_ directory: String?) {
+    func pick(_ directory: String?) {
         guard !chosen else { return }
         chosen = true
         choose(directory)
@@ -273,18 +134,9 @@ struct AgentFolderPicker: View {
             chosen = false
         }
     }
-
-    private var parentPath: String? {
-        // Nothing above the user's home is offered: the root and /Users are not places anyone picks a working folder.
-        isAtHome ? nil : AgentFolderPath.parent(of: picker.path)
-    }
-
-    private var isAtHome: Bool {
-        picker.path == picker.startPath
-    }
 }
 
-/// A reply for a deeper page can leave `isLoading` false while the path changes under it, so both are watched.
+/// A reply for another request can leave `isLoading` false while the path changes under it, so both are watched.
 private struct ListingKey: Equatable {
     let path: String?
     let isLoading: Bool

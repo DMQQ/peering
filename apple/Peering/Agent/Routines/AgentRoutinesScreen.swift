@@ -45,8 +45,7 @@ struct AgentRoutinesScreen: View {
             AgentFolderPicker(
                 title: String(localized: "Folder"),
                 agentID: draft?.agentID ?? "",
-                directory: directory,
-                open: { path.append(.folder($0)) }
+                directory: directory
             ) { chosen in
                 draft?.directory = chosen ?? model.activeSession?.agentPicker.startPath
                 path = [.editor]

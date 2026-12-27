@@ -32,17 +32,17 @@ struct SendToMacSheet: View {
 
     private var action: DestinationAction {
         if started, !isSending {
-            return DestinationAction(title: String(localized: "Done"), isAvailable: true, perform: finished)
+            return DestinationAction(title: String(localized: "Done"), isAvailable: true, perform: { _ in finished() })
         }
         return DestinationAction(
             title: isSending ? String(localized: "Sending…") : String(localized: "Send \(files.count) here"),
-            isAvailable: !isSending && model.browserPath != nil,
+            isAvailable: !isSending,
             perform: send
         )
     }
 
-    private func send() {
-        guard let browser, let folder = model.browserPath else { return }
+    private func send(to folder: String) {
+        guard let browser else { return }
         model.uploadItems(files, toFolder: folder, sessionID: browser)
         // Only a send that began: one refused at the door left this sheet offering Done over files that never left.
         started = isSending

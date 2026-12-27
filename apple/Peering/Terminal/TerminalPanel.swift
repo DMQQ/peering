@@ -6,7 +6,6 @@ enum TerminalFlowStep: Hashable {
     case terminal(UUID)
     case chat(UUID)
     case folder(TerminalAgent, String?)
-    case files(String?)
     case terminalFolder(String?)
     case filePreview(String)
 }
@@ -45,56 +44,9 @@ struct TerminalPanel: View {
         if case .chat? = path.last { path.removeLast() }
     }
 
-    /// One page per depth, so the swipe back is one level up. A folder already in the stack is returned to rather than stacked again, and the home folder counts: the first page names it as nil, and a ".." from its child names it by path.
-    private func openFolder(_ target: String, _ step: (String) -> TerminalFlowStep) {
-        let destination = step(target)
-        let home = model.agentPicker.startPath
-        if let index = path.lastIndex(where: { Self.page($0, shows: destination, home: home) }) {
-            path = Array(path[...index])
-        } else if let top = path.last, let shown = folder(of: top, home: home), Self.concreteFolder(of: destination, home: home).map({ Self.isAncestor($0, of: shown) }) == true {
-            // A parent nobody visited takes the current page's place. Inserting under it and popping it on a later tick was two stack edits racing the navigation controller, which left it on the old page with the swipe back dead.
-            var replaced = path
-            replaced[replaced.count - 1] = destination
-            path = replaced
-        } else {
-            path.append(destination)
-        }
-    }
-
-    /// A page that names no folder shows the one the picker's model is on. Without that, the first page never looks like a child of anything. Files is one page that changes folder in place, so it is never a level of this.
-    private func folder(of page: TerminalFlowStep, home: String?) -> String? {
-        switch page {
-        case .folder(_, let folder), .terminalFolder(let folder): folder ?? model.agentPicker.path ?? home
-        case .terminal, .chat, .files, .filePreview: nil
-        }
-    }
-
-    private static func concreteFolder(of page: TerminalFlowStep, home: String?) -> String? {
-        switch page {
-        case .folder(_, let folder), .terminalFolder(let folder): folder ?? home
-        case .terminal, .chat, .files, .filePreview: nil
-        }
-    }
-
-    private static func isAncestor(_ ancestor: String, of folder: String) -> Bool {
-        ancestor != folder && (ancestor == "/" || folder.hasPrefix(ancestor + "/"))
-    }
-
-    private static func page(_ page: TerminalFlowStep, shows destination: TerminalFlowStep, home: String?) -> Bool {
-        if page == destination { return true }
-        switch (page, destination) {
-        case (.folder(let agent, nil), .folder(let other, let folder?)):
-            return agent == other && folder == home
-        case (.terminalFolder(nil), .terminalFolder(let folder?)):
-            return folder == home
-        default:
-            return false
-        }
-    }
-
     var body: some View {
         if let step {
-            // Keyed by the step: ".." replaces the top page, and without a new identity the picker keeps the listing it already loaded.
+            // Keyed by the step: one can take another's place at the same depth, as a row beside the list does to the pane's page, and without a new identity the page keeps the state of the one before.
             page(for: step).id(step)
         } else {
             hub
@@ -124,22 +76,18 @@ struct TerminalPanel: View {
             AgentFolderPicker(
                 title: agent.name,
                 agentID: agent.id,
-                directory: directory,
-                open: { openFolder($0) { .folder(agent, $0) } }
+                directory: directory
             ) { directory in
                 // The picker stays up while the Mac opens the chat, so the way in is one push.
                 model.startAgentChat(agentID: agent.id, directory: directory)
             }
-        case .files(let directory):
-            MacFilesScreen(path: directory, close: { path = [] }, preview: { path.append(.filePreview($0)) })
         case .filePreview(let file):
             MacFilePreviewScreen(path: file)
         case .terminalFolder(let directory):
             AgentFolderPicker(
                 title: String(localized: "New terminal"),
                 agentID: "terminal",
-                directory: directory,
-                open: { openFolder($0) { .terminalFolder($0) } }
+                directory: directory
             ) { directory in
                 AgentFolderHistory.record(directory: directory, agentID: AgentFolderHistory.terminalAgentID, macName: model.hostName)
                 model.createTerminal(inDirectory: directory)

@@ -35,7 +35,7 @@ extension RemoteScreen {
         // The folder pages were only the way to the new session: back from it lands on the list, not on a folder.
         let kept = steps.filter {
             switch $0 {
-            case .folder, .terminalFolder, .files: false
+            case .folder, .terminalFolder: false
             default: true
             }
         }

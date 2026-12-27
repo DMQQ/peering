@@ -25,11 +25,10 @@ struct MacFilesScreen: View {
     @Environment(SessionModel.self) var model
 
     @State var showsHiddenFiles = false
-    @State private var restoredPath: String?
-    /// The folder on screen once the screen has settled on one: where it opened, then wherever the person has navigated in place. Kept here so a browser opened above it does not drag it along through the shared browser path.
-    @State private var current: String?
+    /// The folder on screen once the screen has settled on one: where it opened, then wherever the person has navigated in place. Its own, so a browser opened above it does not drag it along, and what is started here goes to the folder shown here.
+    @State private var place = BrowsedFolder()
 
-    private var shownPath: String? { current ?? path }
+    private var shownPath: String? { place.folder ?? path }
 
     /// Nothing above the user's own folder is offered.
     private var floor: String? { AgentFolderPath.userHome(containing: shownPath ?? model.browserPath) }
@@ -55,17 +54,16 @@ struct MacFilesScreen: View {
             // The scope first: the Mac keeps one only for the connection that made it, and the listing that follows travels after it on the same connection.
             model.openFileScope()
             model.clearTransferFailures(sessionID: id)
-            if current == nil { settleOnStartingFolder() }
-            model.listDirectory(current, sessionID: id)
+            if place.folder == nil { settleOnStartingFolder() }
+            model.listDirectory(place.folder, sessionID: id)
         }
         .onChange(of: model.browserPath) { _, new in
-            if path == nil, current == nil { current = new }
+            if path == nil { place.adopt(home: new) }
         }
         // A remembered folder that is gone, renamed or no longer readable falls back to the home folder instead of leaving the browser on an error.
         .onChange(of: restoredFailure) { _, failure in
             guard failure != nil, let id = model.browserID else { return }
-            restoredPath = nil
-            current = nil
+            place.fallBackToHome()
             model.forgetFilesFolder()
             model.setBrowserPath(nil)
             model.listDirectory(nil, sessionID: id)
@@ -77,22 +75,21 @@ struct MacFilesScreen: View {
     }
 
     private var restoredFailure: String? {
-        guard let id = model.browserID, let restoredPath, current == restoredPath else { return nil }
-        return model.browseFailure(restoredPath, sessionID: id)
+        guard let id = model.browserID, let restored = place.restoredFolder else { return nil }
+        return model.browseFailure(restored, sessionID: id)
     }
 
-    /// The folder asked for, else where the browser already is, else the one remembered for this Mac. With none of them the Mac answers with its home folder, which arrives through the browser path.
+    /// With no folder to start on, the Mac answers with its home folder, which arrives through the browser path.
     private func settleOnStartingFolder() {
-        if let path {
-            current = path
-            model.setBrowserPath(path)
-        } else if let browsed = model.browserPath {
-            current = browsed
-        } else if let saved = model.rememberedFilesFolder {
-            restoredPath = saved
-            current = saved
-            model.setBrowserPath(saved)
-        }
+        place.settle(asked: path, lastLeft: model.browserPath, remembered: model.rememberedFilesFolder)
+        if let folder = place.folder, folder != model.browserPath { model.setBrowserPath(folder) }
+    }
+
+    /// Into the folder this screen shows. The model's own default is the folder its browser was last left on, which a browser opened above this one may have moved.
+    private func upload(_ urls: [URL], sessionID id: UUID) {
+        guard let folder = shownPath else { return }
+        Analytics.featureUsed(.folderUpload)
+        model.uploadItems(urls, toFolder: folder, sessionID: id)
     }
 
     @ViewBuilder
@@ -119,8 +116,8 @@ struct MacFilesScreen: View {
                     model.clearTransferFailures(sessionID: id)
                     model.listDirectory(shownPath, sessionID: id)
                 },
-                onUpload: { model.uploadFile($0, sessionID: id) },
-                onUploadItems: { model.uploadItems($0, sessionID: id) },
+                onUpload: { upload([$0], sessionID: id) },
+                onUploadItems: { upload($0, sessionID: id) },
                 onDownload: { entry in
                     let target = childPath(entry.name, of: shownPath)
                     if entry.isDirectory {
@@ -174,7 +171,7 @@ struct MacFilesScreen: View {
     /// In place: the list changes folder and nothing is pushed.
     private func navigate(to target: String) {
         guard let id = model.browserID else { return }
-        current = target
+        place.open(target)
         // A failed transfer fills the list's place in every folder, so moving on is also how it is put away.
         model.clearTransferFailures(sessionID: id)
         model.setBrowserPath(target)
@@ -224,8 +221,10 @@ private struct FolderPageChrome: ViewModifier {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         if let destinationAction {
-                            Button(destinationAction.title, action: destinationAction.perform)
-                                .sheetPrimaryAction(isAvailable: destinationAction.isAvailable)
+                            Button(destinationAction.title) {
+                                if let path { destinationAction.perform(path) }
+                            }
+                            .sheetPrimaryAction(isAvailable: destinationAction.isAvailable && path != nil)
                         } else {
                             Button(String(localized: "Done"), action: close)
                         }

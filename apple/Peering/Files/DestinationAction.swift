@@ -2,5 +2,6 @@
 struct DestinationAction {
     let title: String
     let isAvailable: Bool
-    let perform: () -> Void
+    /// Handed the folder the sheet's own browser is on, so it acts where the person is looking and not where another browser was last left.
+    let perform: (String) -> Void
 }
