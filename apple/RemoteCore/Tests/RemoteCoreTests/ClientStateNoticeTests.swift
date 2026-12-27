@@ -23,14 +23,6 @@ import Testing
         #expect(notice.takePending(isReady: true) == nil)
     }
 
-    @Test func aNewSessionIsToldAgainWhatTheAppStillWants() {
-        var notice = ClientStateNotice()
-        notice.want(true)
-        _ = notice.takePending(isReady: true)
-        notice.startOver()
-        #expect(notice.takePending(isReady: true) == true)
-    }
-
     @Test func returningBeforeTheSessionIsReadySendsNothing() {
         var notice = ClientStateNotice()
         notice.want(true)

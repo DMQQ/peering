@@ -50,7 +50,7 @@ extension ClientPairingTests.Reconnect {
 
             session.carryOverToRelay(trigger: .networkRestart)
 
-            #expect(session.lock.withLock { session.reportedPath } == .tailnet, "the move was taken to start on the LAN")
+            #expect(session.lock.withLock { session.path.reported } == .tailnet, "the move was taken to start on the LAN")
             let followed = await log.wait(within: 10) { !$0.handovers.isEmpty }
             #expect(followed, "the move onto the relay never settled")
             #expect(log.handovers.first?.outcome == .followed)

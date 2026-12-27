@@ -173,9 +173,10 @@ struct HandshakeTests {
 
 @Suite("Device identity")
 struct DeviceIdentityTests {
+    private let temporary = TemporaryDefaults()
+
     private func scratchDefaults() -> UserDefaults {
-        let name = "pl.dmq.peering.tests.\(UUID().uuidString)"
-        return UserDefaults(suiteName: name)!
+        temporary.make()
     }
 
     @Test("mints an ID on first run and keeps it afterwards")

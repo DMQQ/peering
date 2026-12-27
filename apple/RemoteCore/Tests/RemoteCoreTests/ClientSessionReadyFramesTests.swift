@@ -230,7 +230,6 @@ extension ClientPairingTests {
                 #expect(session.millisecondsToReady != nil)
                 #expect(session.failureDiagnosis == nil)
                 #expect(session.failureReason == nil && session.failureCause == nil)
-                #expect(session.datagramCounts == ClientSession.DatagramCounts(received: 0, fromPeer: 0, refused: 0, pictures: 0))
                 #expect(session.isOnQuic)
 
                 session.videoFallbackEnabled = true

@@ -6,9 +6,12 @@ import os
 private let quicConfigurationLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 
 /// The settings both ends of a Peering QUIC connection use, with this device's keychain identity as its TLS identity.
+///
+/// `@unchecked Sendable`: nothing changes once it is built, and `lock` keeps quiche's use of it to one connection at a time.
 public final class QuicConfiguration: @unchecked Sendable {
-    /// Immutable once built; quiche only reads it when a connection is made.
-    let pointer: OpaquePointer
+    private let pointer: OpaquePointer
+    /// quiche takes the configuration as exclusively its own while it makes a connection, and one configuration serves every dial of an identity.
+    private let lock = NSLock()
 
     public static let applicationProtocol = "peering/\(ProtocolInfo.version)"
 
@@ -28,28 +31,37 @@ public final class QuicConfiguration: @unchecked Sendable {
     /// Trap: at 1350 a path that carried 1200 connected and then froze, and Tailscale split every full packet in two. quiche's size discovery was tried for the 150 bytes: it probes past the peer's limit and searches only a connection's first path.
     public static let udpPayload = 1200
 
-    public init(identity: SelfSignedIdentity) throws {
+    /// Exports the identity's private key to build the TLS context, so an owner that dials more than once asks ``SelfSignedIdentity/quicConfiguration()`` for the one already made.
+    public convenience init(identity: SelfSignedIdentity) throws {
+        try self.init(identity: identity, applicationProtocol: Self.applicationProtocol)
+    }
+
+    /// `applicationProtocol` differs from the shared one only in a test of two ends that disagree.
+    init(identity: SelfSignedIdentity, applicationProtocol: String) throws {
         var key: SecKey?
         guard SecIdentityCopyPrivateKey(identity.secIdentity, &key) == errSecSuccess, let key,
-              let external = SecKeyCopyExternalRepresentation(key, nil) as Data?
+              let external = SecKeyCopyExternalRepresentation(key, nil), let keyBytes = CFDataGetBytePtr(external)
         else { throw Failure.privateKeyUnavailable }
+        let keyLength = CFDataGetLength(external)
+        // The shim copies the key into the TLS context, so this copy is zeroed once it has. In place: bridged to `Data` and reset there, a copy was wiped and these bytes stayed.
+        defer { memset_s(UnsafeMutableRawPointer(mutating: keyBytes), keyLength, 0, keyLength) }
 
         let made = identity.certificateDER.withUnsafeBytes { certificate in
-            external.withUnsafeBytes { privateKey in
-                peering_quic_config_new(
-                    certificate.bindMemory(to: UInt8.self).baseAddress, certificate.count,
-                    privateKey.bindMemory(to: UInt8.self).baseAddress, privateKey.count
-                )
-            }
+            peering_quic_config_new(certificate.bindMemory(to: UInt8.self).baseAddress, certificate.count, keyBytes, keyLength)
         }
         guard let made else { throw Failure.rejected }
         pointer = made
-        configure()
+        configure(applicationProtocol: applicationProtocol)
     }
 
-    private func configure() {
-        var alpn = Data([UInt8(Self.applicationProtocol.utf8.count)])
-        alpn.append(contentsOf: Self.applicationProtocol.utf8)
+    /// Runs `make`, which hands the configuration to `quiche_connect` or `quiche_accept`, with no other connection being made from it.
+    func makeConnection(_ make: (OpaquePointer) -> OpaquePointer?) -> OpaquePointer? {
+        lock.withLock { make(pointer) }
+    }
+
+    private func configure(applicationProtocol: String) {
+        var alpn = Data([UInt8(applicationProtocol.utf8.count)])
+        alpn.append(contentsOf: applicationProtocol.utf8)
         alpn.withUnsafeBytes { _ = quiche_config_set_application_protos(pointer, $0.bindMemory(to: UInt8.self).baseAddress, $0.count) }
         // Past the session's own silence limits, which know when the phone said it went to the background: at 15 s QUIC ended every session iOS froze, long before the 180 s a backgrounded phone is allowed.
         quiche_config_set_max_idle_timeout(pointer, UInt64(SessionSilenceLimits.backgrounded * 1000) + 10_000)

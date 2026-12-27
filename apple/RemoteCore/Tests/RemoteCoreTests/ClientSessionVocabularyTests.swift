@@ -55,28 +55,11 @@ struct ClientSessionVocabularyTests {
     }
 
     @Test func everyConnectionFailureHasASentenceAndOnlyTheOnesTheAppCanWordHaveACause() {
-        #expect(ClientConnection.Failure.invalidPort(0).errorDescription == "0 is not a usable TCP port.")
         #expect(ClientConnection.Failure.cancelled.errorDescription == "Connection cancelled.")
         #expect(ClientConnection.Failure.refused("busy").errorDescription == "The Mac refused the session: busy")
         #expect(ClientConnection.Failure.transport("odd").errorDescription == "odd")
         #expect(ClientSession.FailureCause(ClientConnection.Failure.refused("busy")) == .hostRefused(message: "busy"))
         #expect(ClientSession.FailureCause(ClientConnection.Failure.cancelled) == nil)
-        #expect(ClientSession.FailureCause(ClientConnection.Failure.invalidPort(0)) == nil)
         #expect(ClientSession.FailureCause(ClientConnection.Failure.malformed("x")) == .handshakeUnreadable)
-    }
-
-    @Test func aTransportErrorKeepsItsKindAndAFramingErrorKeepsItsSentence() {
-        let refused = ClientConnection.Failure.transport(from: NWError.posix(.ECONNREFUSED))
-        #expect(refused == .network(NetworkFailureText.kind(of: NWError.posix(.ECONNREFUSED))))
-        let framing = ClientConnection.Failure.transport(from: FramingError.zeroLengthFrame)
-        if case .malformed(let sentence) = framing {
-            #expect(!sentence.isEmpty)
-        } else {
-            Issue.record("a framing error became \(framing)")
-        }
-        struct Odd: Error {}
-        if case .transport = ClientConnection.Failure.transport(from: Odd()) {} else {
-            Issue.record("an unknown error was not carried as a transport failure")
-        }
     }
 }

@@ -1,21 +1,30 @@
-import CryptoKit
-import Crypto
 import Foundation
-import Network
-import Security
 import os
 
 extension ClientSession {
+    /// What the session has learnt of the Mac it reached. Kept past the session's end: the app reads it after a drop.
+    struct ReachedMac {
+        /// The key of the certificate the connection presented.
+        private(set) var key: Data?
+        fileprivate(set) var hello: ServerHello?
+        private(set) var catalog: CaptureCatalog?
+
+        mutating func presented(key: Data?) {
+            self.key = key
+        }
+
+        mutating func listed(_ catalog: CaptureCatalog) {
+            self.catalog = catalog
+        }
+    }
+
     func handle(_ frame: Frame) {
         if frame.kind == .directCandidates {
             handleDirectCandidates(frame)
             return
         }
-        lock.lock()
-        let current = state
-        lock.unlock()
-
-        switch current {
+        // Each handler ends in a step only its own state allows. A disconnect or failure that lands while a frame is being handled therefore wins: written unchecked, the next state put a torn-down session back to ready.
+        switch lock.withLock({ lifecycle.state }) {
         case .awaitingServerHello: handleServerHello(frame)
         case .awaitingServerCommit: handleServerCommit(frame)
         case .awaitingServerReveal: handleServerReveal(frame)
@@ -25,90 +34,103 @@ extension ClientSession {
             clientSessionLog.notice("ignoring \(String(describing: frame.kind), privacy: .public) while awaiting the user's pairing decision")
         case .awaitingPairResult: handlePairResult(frame)
         case .ready: handleReady(frame)
-        case .idle, .failed:
+        case .idle, .dialling, .ended:
             break
         }
     }
 
-    func handleServerHello(_ frame: Frame) {
+    /// The Mac's hello out of `frame`, or nil with the session already failed for what arrived in its place.
+    private func readServerHello(_ frame: Frame) -> ServerHello? {
         if frame.kind == .error,
            let refusal = try? MessageCodec.decode(ErrorPayload.self, from: frame.payload),
            refusal.code == ErrorPayload.anotherDeviceCode {
             fail(Failure.anotherDeviceConnected)
-            return
+            return nil
         }
         guard frame.kind == .serverHello else {
             fail(Failure.unexpected(frame.kind, expected: "serverHello"))
-            return
+            return nil
         }
         guard let hello = try? MessageCodec.decode(ServerHello.self, from: frame.payload) else {
             fail("The Mac's hello could not be read.", reason: .handshake, cause: .handshakeUnreadable)
-            return
+            return nil
         }
         guard hello.protocolVersion == ProtocolInfo.version else {
             fail(Failure.protocolMismatch(client: ProtocolInfo.version, host: hello.protocolVersion))
-            return
+            return nil
         }
-        guard let serverKey = lock.withLock({ _serverKey }) else {
+        return hello
+    }
+
+    func handleServerHello(_ frame: Frame) {
+        guard let hello = readServerHello(frame) else { return }
+        guard let serverKey = lock.withLock({ mac.key }) else {
             fail(Failure.noServerKey)
             return
         }
 
         // Before the pin and before the pairing: is this the Mac that was dialled? Checked here
         // rather than at the relay, which routes by ID but answers for whatever holds it.
-        if let dialled = lock.withLock({ pairingHostID }), hello.serverID != dialled {
+        if let dialled = lock.withLock({ dial.pairingHostID }), hello.serverID != dialled {
             fail(Failure.hostIDMismatch(dialled: dialled, answered: hello.serverID))
             return
         }
 
-        lock.withLock { _serverHello = hello }
-        emit(.host(hello))
-
         // The pin is checked after the handshake because until `serverHello` there is no knowing which Mac this is. Nothing an impostor could use has been sent yet.
-        if let stored = pins.pin(for: hello.serverID) {
-            guard SPKI.matches(stored, serverKey) else {
-                fail(Failure.pinMismatch(hostID: hello.serverID))
-                return
-            }
-            emit(.note("The Mac's key matches the pin stored for it."))
-        } else if pins.isUnreadable {
-            fail(Failure.pinsUnreadable)
+        let pinned: Bool
+        switch pinCheck(of: hello, presenting: serverKey) {
+        case .refused(let failure):
+            fail(failure)
             return
-        } else if hello.alreadyPaired {
-            // An unpinned Mac's own claim proves nothing: an impostor can make it, and trusting it
-            // would pin the impostor's key without any code comparison. The user pairs again.
-            fail(Failure.noPinOnFile(hostID: hello.serverID))
-            return
+        case .matched: pinned = true
+        case .unpinned: pinned = false
         }
 
+        // Kept and reported only past the check: the app remembers a hello's name and addresses under the ID it claims, so one that failed overwrote the paired Mac's record.
+        let kept = lock.withLock { () -> Bool in
+            guard lifecycle.state == .awaitingServerHello else { return false }
+            mac.hello = hello
+            return true
+        }
+        guard kept else { return }
+        emit(.host(hello))
+        if pinned { emit(.note("The Mac's key matches the pin stored for it.")) }
+
         if hello.alreadyPaired {
-            becomeReady()
+            becomeReady(by: .macIsPaired)
         } else {
             beginPairing()
         }
     }
 
-    /// Opens the commitment exchange. See ``PairingSAS`` for why the commitment exists:
-    /// without it an active attacker grinds a keypair until its own contribution reproduces
-    /// the digits the Mac is about to display.
+    private enum PinCheck {
+        case matched
+        /// Nothing is pinned for this Mac and it does not claim otherwise: it is paired from the start.
+        case unpinned
+        case refused(Failure)
+    }
+
+    private func pinCheck(of hello: ServerHello, presenting serverKey: Data) -> PinCheck {
+        if let stored = pins.pin(for: hello.serverID) {
+            return SPKI.matches(stored, serverKey) ? .matched : .refused(.pinMismatch(hostID: hello.serverID))
+        }
+        if pins.isUnreadable { return .refused(.pinsUnreadable) }
+        // An unpinned Mac's own claim proves nothing: an impostor can make it, and trusting it
+        // would pin the impostor's key without any code comparison. The user pairs again.
+        return hello.alreadyPaired ? .refused(.noPinOnFile(hostID: hello.serverID)) : .unpinned
+    }
+
+    /// Opens the commitment exchange. See ``PairingExchange``.
     func beginPairing() {
-        let ephemeral = P256.KeyAgreement.PrivateKey()
         guard let nonce = try? Self.randomBytes(32) else {
             fail("This device could not obtain secure random bytes.", reason: .handshake)
             return
         }
-        lock.withLock {
-            self.ephemeral = ephemeral
-            self.nonce = nonce
-            state = .awaitingServerCommit
-            connectStage = .pairing
-        }
-
-        let commitment = PairingSAS.commitment(
-            ephemeralPublicKey: ephemeral.publicKey.x963Representation,
-            nonce: nonce
-        )
-        connection()?.send(.pairCommit, PairingCommit(commitment: commitment))
+        let exchange = PairingExchange(nonce: nonce)
+        let opened = take(.pairingOpened) { pairing = exchange }
+        guard opened.wasTaken else { return }
+        announce(opened)
+        connection()?.send(.pairCommit, exchange.commitment)
     }
 
     func handleServerCommit(_ frame: Frame) {
@@ -118,24 +140,16 @@ extension ClientSession {
             return
         }
         guard let commit = try? MessageCodec.decode(PairingCommit.self, from: frame.payload),
-              let ephemeral = lock.withLock({ self.ephemeral }),
-              let nonce = lock.withLock({ self.nonce })
+              let exchange = lock.withLock({ pairing })
         else {
             fail("The Mac's pairing commitment could not be read.", reason: .handshake, cause: .handshakeUnreadable)
             return
         }
 
-        lock.withLock {
-            remoteCommitment = commit.commitment
-            state = .awaitingServerReveal
-        }
-
-        // Reveal only now, having seen the Mac's commitment. Sending ours first would let it
-        // pick its own contribution with ours already known.
-        connection()?.send(.pairReveal, PairingReveal(
-            ephemeralPublicKey: ephemeral.publicKey.x963Representation,
-            nonce: nonce
-        ))
+        let committed = take(.macCommitted) { pairing?.macCommitted(to: commit.commitment) }
+        guard committed.wasTaken else { return }
+        announce(committed)
+        connection()?.send(.pairReveal, exchange.reveal)
     }
 
     func handleServerReveal(_ frame: Frame) {
@@ -149,51 +163,18 @@ extension ClientSession {
             return
         }
 
-        // Read as separate locals rather than one destructured tuple: a five-element tuple of
-        // optionals is the kind of expression the type checker gives up on.
-        lock.lock()
-        let ephemeral = self.ephemeral
-        let nonce = self.nonce
-        let commitment = self.remoteCommitment
-        let hello = self._serverHello
-        let serverKey = self._serverKey
-        lock.unlock()
-
-        guard let ephemeral, let nonce, let commitment, let hello, let serverKey else {
+        let (exchange, hello, serverKey) = lock.withLock { (pairing, mac.hello, mac.key) }
+        guard let exchange, let keptCommitment = exchange.macKeptItsCommitment(in: reveal), let hello, let serverKey else {
             fail("The pairing exchange lost its state.", reason: .handshake)
             return
         }
-
-        guard PairingSAS.verify(
-            commitment: commitment,
-            ephemeralPublicKey: reveal.ephemeralPublicKey,
-            nonce: reveal.nonce
-        ) else {
+        guard keptCommitment else {
             fail(Failure.commitmentMismatch)
             return
         }
 
-        // The transcript binds everything both sides exchanged, in a fixed order, with the Mac's
-        // identity key taken from the certificate we actually received rather than from an
-        // application-layer field, which a man in the middle would simply rewrite.
-        let transcript = PairingTranscript(
-            protocolVersion: ProtocolInfo.version,
-            clientID: clientID,
-            serverID: hello.serverID,
-            clientEphemeralPublicKey: ephemeral.publicKey.x963Representation,
-            serverEphemeralPublicKey: reveal.ephemeralPublicKey,
-            clientNonce: nonce,
-            serverNonce: reveal.nonce,
-            serverIdentityPublicKey: serverKey
-        )
-
-        let code = PairingSAS.code(for: transcript)
-        lock.withLock { pairingTranscript = transcript }
-        lock.withLock {
-            state = .awaitingUserConfirmation
-            _phase = .confirming(code: code)
-        }
-        emit(.phase(.confirming(code: code)))
+        let transcript = exchange.transcript(clientID: clientID, serverID: hello.serverID, macReveal: reveal, serverIdentityKey: serverKey)
+        announce(take(.macRevealed(code: PairingSAS.code(for: transcript))) { pairing?.agreed(on: transcript) })
     }
 
     /// A Mac that turns a pairing away (another device is pairing, too many attempts) answers with the refusal in place of its commitment. Showing its reason beats "update the app", which is what an unexpected frame reads as.
@@ -222,11 +203,7 @@ extension ClientSession {
 
         // Recorded only once the Mac has confirmed it stored its half: a pin the Mac never agreed
         // to would leave every later connection failing with a mismatch that looks like an attack.
-        lock.lock()
-        let hello = self._serverHello
-        let serverKey = self._serverKey
-        lock.unlock()
-
+        let (hello, serverKey) = lock.withLock { (mac.hello, mac.key) }
         if let hello, let serverKey, !pins.record(hostID: hello.serverID, publicKey: serverKey) {
             if pins.isUnreadable {
                 fail(Failure.pinsUnreadable)
@@ -237,6 +214,6 @@ extension ClientSession {
         }
 
         emit(.note("Paired and pinned."))
-        becomeReady()
+        becomeReady(by: .macAccepted)
     }
 }

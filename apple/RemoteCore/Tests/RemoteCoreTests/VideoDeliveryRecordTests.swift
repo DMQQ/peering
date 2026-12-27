@@ -20,17 +20,7 @@ struct VideoDeliveryRecordTests {
         #expect(record.firstPictureMilliseconds == nil)
     }
 
-    @Test("a fallback stays recorded after the picture returns to the datagram lane")
-    func fallbackIsSticky() {
-        var record = VideoDeliveryRecord(readyAt: 0)
-        record.note(transport: .control)
-        record.note(transport: .primary)
-
-        #expect(record.fellBack)
-        #expect(record.transport == .primary)
-    }
-
-    @Test("a session that stayed on the datagram lane did not fall back")
+    @Test("a session's picture is recorded as arriving the one way it can")
     func noFallbackByDefault() {
         let record = VideoDeliveryRecord(readyAt: 0)
 

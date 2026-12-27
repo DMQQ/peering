@@ -7,31 +7,6 @@ private let linkLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 ///
 /// `@unchecked Sendable`: callbacks are guarded by `lock`; the carrier and session are themselves safe to call from any thread.
 public final class QuicFrameLink: @unchecked Sendable {
-    /// What moves this link's packets: a socket of its own (``QuicEndpoint``) or a share of a listener's (``QuicListener``). Every closure runs on `queue`.
-    struct Carrier: Sendable {
-        let queue: DispatchQueue
-        let flush: @Sendable () -> Void
-        let cancel: @Sendable () -> Void
-        /// The socket-side half of ``PathContext``. Nil when the carrier cannot move paths.
-        var paths: (@Sendable () -> PathSockets?)?
-        var hasPacedPackets: @Sendable () -> Bool = { false }
-        var writePacedNow: @Sendable () -> Void = {}
-    }
-
-    /// What a path mover needs from the socket under a link, on the carrier's queue.
-    struct PathSockets {
-        let local: QuicAddress
-        let relay: QuicAddress?
-        let silence: Duration?
-        /// Nil where the carrier does not track them.
-        var relaySilence: Duration?
-        var elsewhereSilence: Duration?
-        let knock: (QuicAddress) -> Void
-        let refreshRelayBinding: () -> Void
-        var sendProbe: (QuicAddress) -> Void = { _ in }
-        var takeProbeReplies: () -> [QuicAddress] = { [] }
-    }
-
     let carrier: Carrier
     /// Owned when the link has a socket of its own, so the socket lives as long as the link.
     let endpoint: QuicEndpoint?
@@ -41,13 +16,15 @@ public final class QuicFrameLink: @unchecked Sendable {
     private var frameLimit = FrameDecoder.maxFrameLength
     private var _onFrame: (@Sendable (Frame) -> Void)?
     private var _onClose: (@Sendable (String?) -> Void)?
+    /// Set only at the dial. See ``Handlers``.
+    private var _onEnded: (@Sendable (QuicConnection.Ending) -> Void)?
     private var _onEstablished: (@Sendable () -> Void)?
     private var announcedEstablished = false
     private var reportedClosed = false
     /// The link closed with no close handler set: the next one set is owed the news.
     private var closeUnheard = false
-    /// Frames already split from bytes handed to ``send(bytes:completion:)``, which may cut a frame in two.
-    private var outgoingDecoder = FrameDecoder()
+    /// Splits the bytes handed to ``send(bytes:completion:)``, which may cut a frame in two. Nil once they stopped being frames.
+    var outgoingDecoder: FrameDecoder? = FrameDecoder()
     /// Frames sent before the first packet created the session; sent the moment it exists.
     private var early: [(frame: Frame, completion: QuicSession.Completion?)] = []
 
@@ -128,45 +105,24 @@ public final class QuicFrameLink: @unchecked Sendable {
         frameLimit = FrameDecoder.unprovenPeerFrameLimit
     }
 
-    private init(endpoint: QuicEndpoint) {
+    /// Starts `endpoint` last, with every handler in place: the first packet can arrive before this returns.
+    init(endpoint: QuicEndpoint, handlers: Handlers) {
         self.endpoint = endpoint
         peerAddress = nil
-        carrier = Carrier(
-            queue: endpoint.queue,
-            flush: { [weak endpoint] in endpoint?.flush() },
-            cancel: { [weak endpoint] in endpoint?.cancel() },
-            paths: { [weak endpoint] in
-                guard let endpoint else { return nil }
-                return PathSockets(
-                    local: endpoint.localAddress,
-                    relay: endpoint.relayAddress,
-                    silence: endpoint.silence,
-                    relaySilence: endpoint.relaySilence,
-                    elsewhereSilence: endpoint.elsewhereSilence,
-                    knock: { endpoint.knock($0) },
-                    refreshRelayBinding: { endpoint.refreshRelayBinding() },
-                    sendProbe: { endpoint.sendProbe(to: $0) },
-                    takeProbeReplies: { endpoint.takeProbeReplies() }
-                )
-            },
-            hasPacedPackets: { [weak endpoint] in endpoint?.hasPacedPackets ?? false },
-            writePacedNow: { [weak endpoint] in endpoint?.writePacedNow() }
-        )
-        endpoint.onActivity = { [weak self] connection in self?.activity(on: connection) }
-        endpoint.onFlushed = { [weak self] in self?.afterFlush() }
-        endpoint.onClosed = { [weak self] _ in self?.closed() }
-    }
-
-    /// The phone's end: dials `peer`, which is the relay when `relay` is given.
-    public static func dial(_ peer: QuicAddress, relay: QuicEndpoint.RelayRoute?, configuration: QuicConfiguration, label: String) throws -> QuicFrameLink {
-        let endpoint = try QuicEndpoint.connect(to: peer, configuration: configuration, queue: DispatchQueue(label: label), relay: relay)
-        return QuicFrameLink(endpoint: endpoint)
-    }
-
-    /// The Mac's end: waits for the phone behind the relay, or on `port` when `relay` is nil.
-    public static func listen(port: UInt16, relay: QuicEndpoint.RelayRoute?, configuration: QuicConfiguration, label: String) throws -> QuicFrameLink {
-        let endpoint = try QuicEndpoint.listen(port: port, configuration: configuration, queue: DispatchQueue(label: label), relay: relay)
-        return QuicFrameLink(endpoint: endpoint)
+        carrier = Carrier(endpoint: endpoint)
+        _onFrame = handlers.onFrame
+        _onEnded = handlers.onEnded
+        if let established = handlers.onEstablished {
+            _onEstablished = { [weak self] in
+                guard let self else { return }
+                established(self)
+            }
+        }
+        endpoint.start(QuicEndpoint.Events(
+            onActivity: { [weak self] connection in self?.activity(on: connection) },
+            onFlushed: { [weak self] in self?.afterFlush() },
+            onClosed: { [weak self] _ in self?.closed() }
+        ))
     }
 
     /// Caps the frame size any stream will buffer, or lifts the cap with nil. A link a listener accepted starts capped, since its peer has proved nothing yet.
@@ -195,23 +151,6 @@ public final class QuicFrameLink: @unchecked Sendable {
         guard let session = lock.withLock({ session }) else { return }
         session.connection.sendAckEliciting()
         carrier.queue.async { [carrier] in carrier.flush() }
-    }
-
-    /// Bytes already framed by ``FrameEncoder``, as the picture's sender produces them: split back into frames so each goes where its kind belongs. `completion` runs once the last whole frame in them has been taken.
-    public func send(bytes: Data, completion: QuicSession.Completion? = nil) {
-        let frames = lock.withLock { () -> [Frame] in
-            outgoingDecoder.append(bytes)
-            var frames: [Frame] = []
-            while let frame = try? outgoingDecoder.next() { frames.append(frame) }
-            return frames
-        }
-        guard !frames.isEmpty else {
-            completion?(nil)
-            return
-        }
-        for (index, frame) in frames.enumerated() {
-            send(frame, completion: index == frames.count - 1 ? completion : nil)
-        }
     }
 
     /// Bytes queued on streams that quiche has not taken yet.
@@ -257,12 +196,12 @@ public final class QuicFrameLink: @unchecked Sendable {
             }
             if overflowed {
                 linkLog.error("the peer sent more than is held before anything listens; closing")
-                session.connection.close(reason: "too much before the hello")
+                session.connection.close(reason: Self.tooMuchBeforeHello)
             }
             for frame in frames { handler?(frame) }
         } catch {
             linkLog.error("a stream carried bytes that are not frames: \(String(describing: error), privacy: .public)")
-            session.connection.close(reason: "unreadable stream")
+            session.connection.close(reason: Self.unreadableStream)
         }
         session.writeUnsent()
         reportPathEvents(on: session.connection)
@@ -276,25 +215,28 @@ public final class QuicFrameLink: @unchecked Sendable {
     }
 
     func closed() {
-        let (handler, session, held) = lock.withLock { () -> ((@Sendable (String?) -> Void)?, QuicSession?, [(frame: Frame, completion: QuicSession.Completion?)])? in
+        let (handler, ended, session, held) = lock.withLock { () -> ((@Sendable (String?) -> Void)?, (@Sendable (QuicConnection.Ending) -> Void)?, QuicSession?, [(frame: Frame, completion: QuicSession.Completion?)])? in
             guard !reportedClosed else { return nil }
             reportedClosed = true
             let handler = _onClose
+            let ended = _onEnded
             let held = early
             early = []
             closeUnheard = handler == nil
             undelivered = []
             _onClose = nil
+            _onEnded = nil
             _onFrame = nil
             _onEstablished = nil
-            return (handler, self.session, held)
-        } ?? (nil, nil, [])
+            return (handler, ended, self.session, held)
+        } ?? (nil, nil, nil, [])
         let error = QuicFrameLink.Closed()
         session?.failWaiting(error)
         for item in held { item.completion?(error) }
         carrier.cancel()
-        let reason = session?.connection.closeReason
-        if let reason { linkLog.notice("the connection closed: \(reason, privacy: .public)") }
-        handler?(reason)
+        let ending = session?.connection.ending
+        if let ending { linkLog.notice("the connection closed: \(ending.description, privacy: .public)") }
+        handler?(ending?.description)
+        ended?(ending ?? .unrecorded)
     }
 }

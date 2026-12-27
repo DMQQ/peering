@@ -56,6 +56,21 @@ final class SessionLog: @unchecked Sendable {
         }
     }
 
+    var hosts: [ServerHello] {
+        lock.withLock {
+            events.compactMap { if case .host(let hello) = $0 { return hello } else { return nil } }
+        }
+    }
+
+    var hostAddresses: [[String]] {
+        lock.withLock {
+            events.compactMap { if case .hostAddresses(let addresses) = $0 { return addresses } else { return nil } }
+        }
+    }
+
+    /// Everything recorded, in the order it arrived, for a test about what came before what.
+    var all: [ClientSession.Event] { lock.withLock { events } }
+
     var phases: [ClientSession.Phase] {
         lock.withLock {
             events.compactMap { if case .phase(let phase) = $0 { return phase } else { return nil } }

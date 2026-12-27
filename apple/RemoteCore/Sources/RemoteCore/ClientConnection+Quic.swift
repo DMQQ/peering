@@ -36,49 +36,65 @@ extension ClientConnection {
         pinnedServerKey: Data?,
         timeout: TimeInterval
     ) async throws {
-        let configuration = try QuicConfiguration(identity: identity)
-        let link = try QuicFrameLink.dial(address, relay: relay, configuration: configuration, label: "pl.dmq.peering.client.quic")
-        quic = link
-        link.onFrame = { [weak self] frame in
-            let handler = self?.lock.withLock { self?._onFrame }
-            handler?(frame)
-        }
-        link.onClose = { [weak self] _ in self?.finish(.hostClosed) }
-
+        let configuration = try identity.quicConfiguration()
         let handle = Task { [weak self] in
             try? await Task.sleep(for: .seconds(timeout))
             guard !Task.isCancelled else { return }
             self?.finishIfOpen(Failure.timedOut(timeout))
         }
         lock.withLock { timeoutTask = handle }
+        do {
+            let link = try QuicFrameLink.dial(address, relay: relay, configuration: configuration, label: label, handlers: QuicFrameLink.Handlers(
+                onFrame: { [weak self] frame in
+                    let handler = self?.lock.withLock { self?._onFrame }
+                    handler?(frame)
+                },
+                onEstablished: { [weak self] link in self?.quicEstablished(link, pinnedServerKey: pinnedServerKey) },
+                onEnded: { [weak self] ending in self?.finish(Failure(ending)) }
+            ))
+            // The link can end, or the wait run out, before it is stored: a finished connection keeps none.
+            let alreadyFinished = lock.withLock { () -> Bool in
+                guard closedReason == nil else { return true }
+                _quic = link
+                return false
+            }
+            if alreadyFinished { link.close(reason: "finished") }
+            try await quicReady()
+        } catch {
+            // The wait is over whichever way it ended; left armed, the timer slept out its ten seconds holding a finished dial.
+            cancelTimeout()
+            throw error
+        }
+    }
 
+    /// Returns once the handshake is done, or throws what ended the dial. Either may already have happened: the link was moving before this wait began.
+    private func quicReady() async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            // The link may already have closed (or timed out) before this wait began; then nothing would ever resume it.
-            let closedFirst = lock.withLock { () -> Failure? in
-                if let closedReason { return closedReason }
+            let settled = lock.withLock { () -> Result<Void, any Error>? in
+                if let closedReason { return .failure(closedReason) }
+                if quicIsEstablished { return .success(()) }
                 readyContinuation = continuation
                 return nil
             }
-            if let closedFirst {
-                continuation.resume(throwing: closedFirst)
-                return
-            }
-            link.onEstablished = { [weak self, weak link] in
-                guard let self, let link else { return }
-                self.cancelTimeout()
-                let presented = link.peerPublicKey
-                if let pinnedServerKey, !(presented.map { SPKI.matches($0, pinnedServerKey) } ?? false) {
-                    let failure = Failure.transport("The Mac presented a different key from the one this phone paired with.")
-                    self.resumeReady(.failure(failure))
-                    self.finish(failure)
-                    return
-                }
-                self.lock.withLock {
-                    self._observedServerKey = presented
-                    self._tlsVersion = "QUIC (TLS 1.3)"
-                }
-                self.resumeReady(.success(()))
-            }
+            if let settled { continuation.resume(with: settled) }
         }
+    }
+
+    private func quicEstablished(_ link: QuicFrameLink, pinnedServerKey: Data?) {
+        cancelTimeout()
+        let presented = link.peerPublicKey
+        if let pinnedServerKey, !(presented.map { SPKI.matches($0, pinnedServerKey) } ?? false) {
+            finish(Failure.transport("The Mac presented a different key from the one this phone paired with."))
+            return
+        }
+        let waiting = lock.withLock { () -> CheckedContinuation<Void, any Error>? in
+            guard closedReason == nil else { return nil }
+            _observedServerKey = presented
+            _tlsVersion = "QUIC (TLS 1.3)"
+            quicIsEstablished = true
+            defer { readyContinuation = nil }
+            return readyContinuation
+        }
+        waiting?.resume()
     }
 }

@@ -80,6 +80,27 @@ extension ClientPairingTests {
             }
         }
 
+        @Test func aDisconnectWhileAMoverIsBuiltLeavesNoMoverOnTheSession() async throws {
+            try await withPhone { mac, session, log, _, relay in
+                let link = try await dialThroughRelay(mac, relay, session, log)
+                let connection = try #require(session.connection())
+                // The lookup is taken after the connection's link is read and before the mover is installed: the person hangs up right there.
+                session.relayRoutes = RelayRoutes(
+                    requestSession: { _, _, _, _ in relay.session },
+                    peerLookup: { [weak session] in
+                        session?.disconnect()
+                        return RelayPeerLookup(open: { PeerUnknownLink() })
+                    }
+                )
+
+                session.startQuicDirectPath(on: connection, relay: relay.session)
+
+                #expect(session.phase == .disconnected)
+                #expect(session.lock.withLock { session.path.mover == nil && session.tasks.directPath == nil }, "a mover was installed on a session already torn down")
+                withExtendedLifetime(link) {}
+            }
+        }
+
         @Test func aMacThatNeverSaidItReadsCandidatesIsNotSentAny() async throws {
             try await withPhone { mac, session, log, _, relay in
                 let link = try await dialThroughRelay(mac, relay, session, log)
@@ -90,7 +111,7 @@ extension ClientPairingTests {
             }
         }
 
-        @Test func addressesTheMacAnnouncesAreReportedWhateverTheStateOfTheHandshake() async throws {
+        @Test func addressesTheMacAnnouncesMidHandshakeAreReportedOnceTheSessionIsReady() async throws {
             try await withPhone { mac, session, log, tape, relay in
                 session.relayRoutes = FakeRelayRoutes().routes { relay.session }
                 let attempt = Task {
@@ -100,12 +121,14 @@ extension ClientPairingTests {
                 _ = try await link.expect(.connectionRole)
                 _ = try await link.expect(.clientHello)
                 link.send(.directCandidates, DirectCandidates(addresses: ["10.9.8.7:1234"]))
-                #expect(await waitUntil(within: 5) { tape.hostAddresses == [["10.9.8.7:1234"]] })
-                #expect(session.phase == .handshaking, "an announcement moved the handshake along")
-
                 link.sendHello(serverID: Self.hostID, alreadyPaired: true)
                 await attempt.value
-                #expect(await log.wait { $0.isReady })
+
+                #expect(await log.wait { $0.isReady }, "an announcement ahead of the hello stopped the handshake: \(log.phases)")
+                #expect(await waitUntil(within: 5) { tape.hostAddresses == [["10.9.8.7:1234"]] }, "addresses announced mid-handshake were lost")
+                let ready = try #require(log.all.firstIndex { if case .phase(.ready) = $0 { true } else { false } })
+                let announced = try #require(log.all.firstIndex { if case .hostAddresses = $0 { true } else { false } })
+                #expect(ready < announced, "the addresses were reported before the hello was checked")
             }
         }
 

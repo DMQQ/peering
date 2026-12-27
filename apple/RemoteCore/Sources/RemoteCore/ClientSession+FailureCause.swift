@@ -25,7 +25,7 @@ extension ClientSession {
         case identityChanged(hostID: String)
         case noPinOnFile(hostID: String)
         case hostIDMismatch(dialled: String, answered: String)
-        /// The relay refused a pair whose protocol versions differ. Either number is nil when the relay's sentence could not be read.
+        /// The relay, or the Mac's own TLS on a QUIC dial, refused a pair whose protocol versions differ. Either number is nil when it is not known: the relay's sentence could not be read, or the Mac refused before saying its version.
         case relayVersionMismatch(host: Int?, client: Int?)
         case relayRefused(message: String)
         case hostRefused(message: String)
@@ -36,7 +36,7 @@ extension ClientSession {
             case let failure as Failure: cause = failure.cause
             case let failure as ClientConnection.Failure: cause = FailureCause(failure)
             case let failure as RelaySignallingError: cause = failure.cause
-            case is RelayTunnelError, is RelayProtocolError: cause = .relayUnavailable
+            case is RelayProtocolError: cause = .relayUnavailable
             case let failure as NWError: cause = .network(NetworkFailureText.kind(of: failure))
             case is FramingError: cause = .handshakeUnreadable
             default: cause = nil
@@ -52,8 +52,21 @@ extension ClientSession {
             case .network(let kind): self = .network(kind)
             case .malformed: self = .handshakeUnreadable
             case .refused(let message): self = .hostRefused(message: message)
-            case .invalidPort, .cancelled, .transport: return nil
+            case .versionMismatch: self = .relayVersionMismatch(host: nil, client: Int(ProtocolInfo.version))
+            case .cancelled, .transport: return nil
             }
+        }
+    }
+}
+
+extension ClientSession.FailureReason {
+    init(_ failure: ClientConnection.Failure) {
+        switch failure {
+        case .timedOut: self = .timedOut
+        case .hostClosed: self = .hostClosed
+        case .refused: self = .refused
+        case .versionMismatch: self = .protocolMismatch
+        case .cancelled, .transport, .network, .malformed: self = .transport
         }
     }
 }

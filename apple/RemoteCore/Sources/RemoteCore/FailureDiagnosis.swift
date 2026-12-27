@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a failed session knew about itself, taken at the moment it failed before the watches that hold these figures are reset. Numbers and closed sets only: it is read by analytics.
+/// What a failed session knew about itself, taken at the moment it failed. Numbers and closed sets only: it is read by analytics.
 public struct FailureDiagnosis: Sendable, Equatable {
     public let stage: ConnectStage
     public let detail: TransportErrorDetail?
@@ -44,21 +44,15 @@ public struct FailureDiagnosis: Sendable, Equatable {
 }
 
 extension ClientSession {
-    /// Called with `lock` held, before `stopVideoWatchLocked()` clears the stamps it reads.
-    func diagnosisLocked(reason: FailureReason, detail: TransportErrorDetail?) -> FailureDiagnosis {
+    /// Call with `lock` held.
+    func diagnosisLocked(reason: FailureReason) -> FailureDiagnosis {
         FailureDiagnosis.make(
-            trackedStage: connectStage, reason: reason, detail: detail,
+            trackedStage: lifecycle.stage, reason: reason, detail: nil,
             now: Self.monotonicNow(),
-            lastPictureAt: videoDelivery.firstPictureMilliseconds == nil ? nil : lastPictureAt,
-            lastReplyAt: lastControlReplyAt,
-            roundTripMilliseconds: latency.reported,
-            millisecondsToReady: _millisecondsToReady
+            lastPictureAt: picture.delivery.firstPictureMilliseconds == nil ? nil : picture.lastArrivedAt,
+            lastReplyAt: liveness.lastReplyAt,
+            roundTripMilliseconds: liveness.roundTripMilliseconds,
+            millisecondsToReady: dial.millisecondsToReady
         )
-    }
-
-    /// Called with `lock` held when the handshake completes.
-    func noteReadyLocked(at now: TimeInterval) {
-        connectStage = .ready
-        _millisecondsToReady = connectStartedAt.map { Int(((now - $0) * 1000).rounded()) }
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Catches a session whose control channel answers while no picture arrives, on the lanes `VideoFallbackPolicy` cannot help: a LAN socket that connected and stayed silent, and QUIC datagrams that stopped while the stream carrying control kept working.
+/// Catches a session whose control channel answers while no picture arrives: QUIC datagrams that stopped while the stream carrying control kept working.
 ///
 /// A still screen is also silent, so silence alone proves nothing. The test is a keyframe request: a live lane answers it, a dead one does not. Answers lengthen the gap between requests, since a keyframe at 5K is a burst of megabytes, and only requests that go unanswered count toward giving up.
 public struct PictureWatchdog: Sendable {

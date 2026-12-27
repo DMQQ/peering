@@ -15,6 +15,15 @@ extension ClientPairingTests {
             func add(_ reason: String?) { lock.withLock { _all.append(reason) } }
         }
 
+        /// What each send's completion was told.
+        private final class Outcomes: @unchecked Sendable {
+            /// Guards `_all`.
+            private let lock = NSLock()
+            private var _all: [(any Error)?] = []
+            var all: [(any Error)?] { lock.withLock { _all } }
+            func add(_ error: (any Error)?) { lock.withLock { _all.append(error) } }
+        }
+
         /// A listener whose accepted link is never given a frame handler, so everything the phone sends is held.
         private static func listenerHoldingFrames(_ identity: SelfSignedIdentity) throws -> (QuicListener, LinkBox) {
             let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: identity), label: "test.listener")
@@ -97,6 +106,27 @@ extension ClientPairingTests {
                 #expect(await received.wait { $0 == [frame] })
                 #expect(await loopbackEventually { completions.value == 2 })
                 #expect(phone.unsentBytes == 0)
+            }
+        }
+
+        @Test("bytes that are not frames fail the send and close the link, and nothing sent after them is reported taken")
+        func sendingBytesThatAreNotFrames() async throws {
+            try await withTestEnds { client, mac in
+                let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+                defer { listener.cancel() }
+                let (phone, reasons) = try Self.phone(client, to: listener)
+                defer { phone.close() }
+                let outcomes = Outcomes()
+                let zeroLength = Data([0, 0, 0, 0, MessageKind.command.rawValue])
+
+                phone.send(bytes: zeroLength, completion: { outcomes.add($0) })
+                #expect(outcomes.all.count == 1)
+                #expect(outcomes.all.first.flatMap { $0 } as? FramingError == .zeroLengthFrame, "a send that framed nothing was reported taken")
+                #expect(await loopbackEventually { !reasons.all.isEmpty }, "a link that can frame nothing more was left open")
+
+                phone.send(bytes: FrameEncoder.encode(Frame(kind: .command, payload: Data("after".utf8))), completion: { outcomes.add($0) })
+                #expect(outcomes.all.count == 2)
+                #expect(outcomes.all.last.flatMap { $0 } != nil, "a send after the framing broke was reported taken")
             }
         }
 

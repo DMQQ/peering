@@ -13,6 +13,16 @@ extension ClientPairingTests {
         func withPairedMac(
             _ body: (ScriptedMac, ClientSession, SessionLog, SelfSignedIdentity) async throws -> Void
         ) async throws {
+            try await withPairedMac(sessions: { mac, makeSession, macIdentity in
+                let (session, log) = makeSession()
+                try await body(mac, session, log, macIdentity)
+            })
+        }
+
+        /// For a test that dials more than once: a session is one dial, so each dial takes a session of its own.
+        func withPairedMac(
+            sessions body: (ScriptedMac, () -> (ClientSession, SessionLog), SelfSignedIdentity) async throws -> Void
+        ) async throws {
             let pins = TestPins()
             defer { pins.destroy() }
 
@@ -25,17 +35,20 @@ extension ClientPairingTests {
                 await mac.start()
                 defer { mac.stop() }
 
-                let log = SessionLog()
-                let session = ClientSession(
-                    identity: client,
-                    clientID: "phone-1",
-                    clientName: "Test iPhone",
-                    pins: pins.store,
-                    onEvent: { log.record($0) }
-                )
-                defer { session.disconnect() }
-
-                try await body(mac, session, log, macIdentity)
+                let made = MadeSessions()
+                defer { made.disconnectAll() }
+                try await body(mac, {
+                    let log = SessionLog()
+                    let session = ClientSession(
+                        identity: client,
+                        clientID: "phone-1",
+                        clientName: "Test iPhone",
+                        pins: pins.store,
+                        onEvent: { log.record($0) }
+                    )
+                    made.add(session)
+                    return (session, log)
+                }, macIdentity)
             }
         }
 
@@ -77,14 +90,6 @@ extension ClientPairingTests {
             return nil
         }
 
-        private func phases(sinceConnecting n: Int, in log: SessionLog) -> [ClientSession.Phase] {
-            var seen = 0
-            return Array(log.phases.drop { phase in
-                if phase == .connecting { seen += 1 }
-                return seen < n
-            })
-        }
-
         @Test func aMacThatHangsUpFailsTheSessionWithTheNetworksReason() async throws {
             try await withPairedMac { mac, session, log, _ in
                 let (control, _) = try await bringUp(mac, session, log)
@@ -98,16 +103,18 @@ extension ClientPairingTests {
             }
         }
 
-        @Test func aFailedSessionConnectsAgain() async throws {
-            try await withPairedMac { mac, session, log, _ in
-                let (first, _) = try await bringUp(mac, session, log)
+        @Test func aSecondSessionConnectsAfterTheFirstFailed() async throws {
+            try await withPairedMac(sessions: { mac, makeSession, _ in
+                let (dropped, droppedLog) = makeSession()
+                let (first, _) = try await bringUp(mac, dropped, droppedLog)
                 first.hangUp()
-                try #require(await log.wait { $0.failure != nil })
+                try #require(await droppedLog.wait { $0.failure != nil })
 
+                let (session, log) = makeSession()
                 try await bringUp(mac, session, log)
                 #expect(session.phase == .ready)
-                #expect(phases(sinceConnecting: 2, in: log).allSatisfy { !$0.isFailed })
-            }
+                #expect(log.phases.allSatisfy { !$0.isFailed }, "the second session was told of a failure: \(log.phases)")
+            })
         }
 
         @Test func aDeliberateDisconnectIsNotAFailure() async throws {
@@ -122,21 +129,20 @@ extension ClientPairingTests {
             }
         }
 
-        /// The old socket close is reported later from the network queue and must not reach the next dial.
-        @Test func aLateCloseFromTheOldSocketDoesNotReachTheNextDial() async throws {
-            try await withPairedMac { mac, session, log, _ in
-                try await bringUp(mac, session, log)
-                session.disconnect()
+        /// The old socket's close is reported later from the network queue: it must neither fail the session that was hung up nor disturb the one dialled next.
+        @Test func aLateCloseFromAHungUpSessionsSocketReachesNeitherItNorTheNextDial() async throws {
+            try await withPairedMac(sessions: { mac, makeSession, _ in
+                let (hungUp, hungUpLog) = makeSession()
+                try await bringUp(mac, hungUp, hungUpLog)
+                hungUp.disconnect()
+                let (session, log) = makeSession()
                 try await bringUp(mac, session, log)
 
                 try await Task.sleep(for: .milliseconds(500))
-                let since = phases(sinceConnecting: 2, in: log)
                 #expect(session.phase == .ready)
-                #expect(
-                    !since.contains(.disconnected),
-                    "the second dial was told it had disconnected: \(since)"
-                )
-            }
+                #expect(log.phases == [.connecting, .handshaking, .ready], "the second dial was told of the first one's end: \(log.phases)")
+                #expect(hungUpLog.phases.last == .disconnected, "the hung-up session reported its socket's close: \(hungUpLog.phases)")
+            })
         }
 
         @Test func aSecondDialLeavesOneHandshake() async throws {
@@ -197,32 +203,36 @@ extension ClientPairingTests {
         }
 
         @Test func aReconnectAsksForWhatWasOnScreen() async throws {
-            try await withPairedMac { mac, session, log, _ in
-                session.resumeSource = .window(42)
-                let (first, hello) = try await bringUp(mac, session, log)
+            try await withPairedMac(sessions: { mac, makeSession, _ in
+                let (dropped, droppedLog) = makeSession()
+                dropped.resumeSource = .window(42)
+                let (first, hello) = try await bringUp(mac, dropped, droppedLog)
                 #expect(hello.resumeSource == .window(42))
 
                 first.hangUp()
-                try #require(await log.wait { $0.failure != nil })
+                try #require(await droppedLog.wait { $0.failure != nil })
+                let (session, log) = makeSession()
                 session.resumeSource = .display(7)
                 let (_, again) = try await bringUp(mac, session, log)
                 #expect(again.resumeSource == .display(7))
-            }
+            })
         }
 
         @Test func commandsAfterAReconnectReachTheNewConnection() async throws {
-            try await withPairedMac { mac, session, log, _ in
-                let (first, _) = try await bringUp(mac, session, log)
+            try await withPairedMac(sessions: { mac, makeSession, _ in
+                let (dropped, droppedLog) = makeSession()
+                let (first, _) = try await bringUp(mac, dropped, droppedLog)
                 first.hangUp()
-                try #require(await log.wait { $0.failure != nil })
+                try #require(await droppedLog.wait { $0.failure != nil })
 
+                let (session, log) = makeSession()
                 let (control, _) = try await bringUp(mac, session, log)
                 let key = RemoteCommand.keyDown(keyCode: 9, modifiers: [.command])
                 session.send(key)
 
                 let frame = try #require(await nextFrame(.command, on: control), "the command never arrived")
                 #expect(try MessageCodec.decode(RemoteCommand.self, from: frame.payload) == key)
-            }
+            })
         }
     }
 }

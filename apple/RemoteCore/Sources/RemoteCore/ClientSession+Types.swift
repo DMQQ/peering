@@ -52,11 +52,9 @@ extension ClientSession {
         /// The control channel has been quiet long enough that the picture on screen may be a frozen one, or has answered again. For the app to say so and stop taking input, ahead of the watchdog that ends the session.
         case linkStalled(Bool)
 
-        /// Round-trip time on the lane the picture arrives on, in ms; absent when there is no datagram lane. `fromPeer` says which path answered.
+        /// Never sent, any of the three: they describe a datagram lane beside the connection, and there is none. Kept because the app switches on them.
         case pathLatency(milliseconds: Double, fromPeer: Bool)
-        /// What the relay's datagram lane has carried, every couple of seconds while one is open.
         case datagramCounts(DatagramCounts)
-        /// The share of the Mac's datagrams lost over the last couple of seconds, 0...1; absent while nothing is arriving.
         case datagramLoss(Double)
         case note(String)
         /// A standing condition on the Mac the user should see, or `nil`. Unlike ``note(_:)`` it stays up until the Mac says otherwise.
@@ -129,6 +127,7 @@ extension ClientSession {
         case config(VideoStreamConfig)
         case frame(EncodedVideoFrame)
         case ended(String)
+        /// Never sent: the picture has one way to arrive. Kept because the app switches on it.
         case transport(VideoTransport)
     }
 
@@ -177,18 +176,10 @@ extension ClientSession {
         }
 
         /// A relayed dial asks the relay for a tunnel before it opens a socket; the others open the socket directly.
-        var startingStage: ConnectStage {
+        var firstDialStep: ClientLifecycle.DialStep {
             switch self {
-            case .relay, .relayPairing: return .resolving
-            case .discovered, .address, .tailnet: return .connecting
-            }
-        }
-
-        /// Whether a datagram lane exists for this target, which is where the streams earn their keep.
-        var usesRelayLane: Bool {
-            switch self {
-            case .relay, .relayPairing: return true
-            case .discovered, .address, .tailnet: return false
+            case .relay, .relayPairing: return .askingRelay
+            case .discovered, .address, .tailnet: return .opening
             }
         }
 
@@ -211,15 +202,6 @@ extension ClientSession {
             case let failure as ClientConnection.Failure: self = FailureReason(failure)
             case is RelaySignallingError: self = .relay
             default: self = .other
-            }
-        }
-
-        init(_ failure: ClientConnection.Failure) {
-            switch failure {
-            case .timedOut: self = .timedOut
-            case .hostClosed: self = .hostClosed
-            case .refused: self = .refused
-            case .invalidPort, .cancelled, .transport, .network, .malformed: self = .transport
             }
         }
     }

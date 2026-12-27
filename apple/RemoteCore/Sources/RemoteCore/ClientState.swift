@@ -24,11 +24,6 @@ struct ClientStateNotice: Equatable {
         sent = wanted
         return wanted
     }
-
-    /// A new session knows nothing of what an earlier one was told.
-    mutating func startOver() {
-        sent = false
-    }
 }
 
 /// How long the host lets a session stay silent before ending it.

@@ -48,11 +48,11 @@ struct FailureCauseTests {
 
     @Test("a network error keeps its kind through the connection failure")
     func networkFailures() {
-        let reset = ClientConnection.Failure.transport(from: NWError.posix(.ECONNRESET))
-        #expect(reset == .network(.connectionReset))
+        let reset = ClientConnection.Failure.network(.connectionReset)
+        #expect(Cause(NWError.posix(.ECONNRESET)) == Cause(reset))
         #expect(Cause(reset) == .network(.connectionReset))
         #expect(ClientSession.FailureReason(reset) == .transport)
-        #expect(Cause(ClientConnection.Failure.transport(from: NWError.posix(.EBADF))) == .network(.failed))
+        #expect(Cause(NWError.posix(.EBADF)) == .network(.failed))
         #expect(Cause(ClientConnection.Failure.timedOut(10)) == .connectTimedOut)
         #expect(Cause(ClientConnection.Failure.hostClosed) == .hostClosed)
     }
@@ -66,8 +66,7 @@ struct FailureCauseTests {
 
     @Test("a framing error ends the stream as unreadable, not as a network failure")
     func framingFailure() {
-        let failure = ClientConnection.Failure.transport(from: FramingError.zeroLengthFrame)
-        #expect(Cause(failure) == .handshakeUnreadable)
+        #expect(Cause(FramingError.zeroLengthFrame) == .handshakeUnreadable)
     }
 
     @Test("the connect screen card follows from the cause alone")

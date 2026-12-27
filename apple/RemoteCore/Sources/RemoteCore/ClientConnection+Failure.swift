@@ -1,9 +1,7 @@
 import Foundation
-import Network
 
 extension ClientConnection {
     public enum Failure: LocalizedError, Sendable, Equatable {
-        case invalidPort(UInt16)
         case timedOut(TimeInterval)
         case cancelled
         case hostClosed
@@ -12,11 +10,11 @@ extension ClientConnection {
         case network(NetworkFailureText.Kind)
         /// The byte stream could not be framed.
         case malformed(String)
+        /// The Mac's TLS found no protocol in common with this app's: the two run different protocol versions, and neither learns the other's number.
+        case versionMismatch
 
         public var errorDescription: String? {
             switch self {
-            case .invalidPort(let port):
-                return "\(port) is not a usable TCP port."
             case .timedOut(let seconds):
                 return "Timed out after \(Int(seconds))s waiting for the Mac to answer."
             case .cancelled:
@@ -29,14 +27,28 @@ extension ClientConnection {
                 return message
             case .network(let kind):
                 return NetworkFailureText.sentence(for: kind)
+            case .versionMismatch:
+                return "The Mac and this app are running different versions of Peering. Update whichever is older."
             }
         }
 
-        /// A network error keeps its kind, so the app can word it; anything else keeps the sentence it already has.
-        static func transport(from error: Error) -> Failure {
-            if let network = error as? NWError { return .network(NetworkFailureText.kind(of: network)) }
-            if error is FramingError { return .malformed(NetworkFailureText.describe(error)) }
-            return .transport(NetworkFailureText.describe(error))
+        /// Why a QUIC connection ended, as the failure it is. Every ending used to be reported as the Mac closing it, an idle timeout and another protocol version included.
+        init(_ ending: QuicConnection.Ending) {
+            switch ending {
+            case .idleTimeout:
+                self = .network(.connectionLost)
+            case .peer(isApplication: true, _, _), .unrecorded:
+                self = .hostClosed
+            case .peer(isApplication: false, _, _):
+                self = ending.isProtocolRefusal ? .versionMismatch : .network(.failed)
+            case .local(isApplication: true, _, QuicFrameLink.unreadableStream), .local(isApplication: true, _, QuicFrameLink.tooMuchBeforeHello):
+                self = .malformed("The Mac sent something this app could not read.")
+            case .local(isApplication: true, _, let reason):
+                // Not `cancelled`: a close the owner asked for finishes the connection itself before the link reports it, so this one was the link's own doing.
+                self = .transport("The connection was closed from this end (\(reason)).")
+            case .local(isApplication: false, _, _):
+                self = .network(.failed)
+            }
         }
     }
 }

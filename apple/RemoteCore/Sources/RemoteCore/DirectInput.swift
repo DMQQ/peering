@@ -31,46 +31,6 @@ public struct DirectCommand: Codable, Sendable, Equatable {
     }
 }
 
-/// Decides, per command, whether input takes the direct path or the control connection.
-///
-/// A move sent direct overtakes whatever is still travelling through the relay, so after any command that must stay in order and goes only by the relay, moves stay on the control connection until the relay has had time to deliver it.
-public struct DirectInputRoute: Sendable, Equatable {
-    public static let quietPeriod: TimeInterval = 0.6
-
-    public enum Path: Sendable, Equatable {
-        case direct
-        case control
-        /// Both, for a command that must not be lost: see ``DirectCommand/isDuplicated(_:)``.
-        case both
-    }
-
-    private var lastOrderedAt: TimeInterval?
-
-    public init() {}
-
-    public mutating func route(
-        _ command: RemoteCommand,
-        now: TimeInterval,
-        directIsOpen: Bool,
-        hostAccepts: Bool
-    ) -> Path {
-        guard DirectCommand.isEligible(command) else {
-            lastOrderedAt = now
-            return .control
-        }
-        if DirectCommand.isDuplicated(command) {
-            guard hostAccepts, directIsOpen else {
-                lastOrderedAt = now
-                return .control
-            }
-            return .both
-        }
-        guard hostAccepts, directIsOpen else { return .control }
-        if let lastOrderedAt, now - lastOrderedAt < Self.quietPeriod { return .control }
-        return .direct
-    }
-}
-
 /// The Mac's side: remembers the newest sequence and refuses anything at or before it, wrap-around included.
 public struct DirectInputOrder: Sendable, Equatable {
     private var newest: UInt32?
@@ -89,7 +49,7 @@ public struct DirectInputOrder: Sendable, Equatable {
     }
 }
 
-/// The Mac's side of ``DirectInputRoute/Path/both``: each click or key arrives once on each path, and the first to arrive is applied.
+/// The Mac's side of a click or key sent on both paths: each arrives once on each, and the first to arrive is applied.
 ///
 /// A copy is dropped when the other path already delivered an equal one. A copy whose twin was lost waits for it until it expires, and a later equal command from the other path then takes its place, so the number applied stays the number sent.
 public struct DuplicateInputFilter: Sendable {

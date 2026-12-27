@@ -1,16 +1,13 @@
 import Foundation
 import Network
-import os
 
 public enum RelayTunnelError: LocalizedError, Sendable, Equatable {
     case invalidPort(UInt16)
-    case listener(String)
     case transport(String)
 
     public var errorDescription: String? {
         switch self {
         case .invalidPort(let port): return "The relay supplied an invalid control port: \(port)."
-        case .listener(let message): return "Could not open the local relay tunnel: \(message)"
         case .transport(let message): return "The relay control tunnel failed: \(message)"
         }
     }
@@ -18,105 +15,12 @@ public enum RelayTunnelError: LocalizedError, Sendable, Equatable {
 
 /// TCP parameters for every socket on the relay path, with Nagle disabled.
 /// `NWParameters.tcp` cannot express `noDelay`, and Nagle delays each buffered write of the 60 Hz command stream by a round trip. Every relay socket goes through here.
-let videoTunnelLog = Logger(subsystem: "pl.dmq.peering", category: "relay-tunnel")
-
 func relayTCPParameters() -> NWParameters {
     let tcp = NWProtocolTCP.Options()
     tcp.noDelay = true
     // Without it a relay that never answers the SYN holds the leg for the system default, over a minute.
     tcp.connectionTimeout = 10
     return NWParameters(tls: nil, tcp: tcp)
-}
-
-/// Writes the relay's 16-byte routing token first, then copies opaque TLS bytes, so TLS still owns the handshake end to end.
-public final class RelayControlProxy: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "pl.dmq.peering.relay.client-tunnel")
-    private let session: RelaySession
-    private var listener: NWListener?
-    private var splice: ControlPipeSplice?
-    private var directLane: (send: @Sendable (Data) -> Void, isLive: @Sendable () -> Bool)?
-
-    public init(session: RelaySession) {
-        self.session = session
-    }
-
-    public func start() async throws -> NWEndpoint {
-        guard session.controlToken.count == 16 else { throw RelayProtocolError.invalidToken }
-        let listener: NWListener
-        do {
-            let parameters = relayTCPParameters()
-            parameters.allowLocalEndpointReuse = true
-            listener = try NWListener(using: parameters, on: .any)
-        } catch {
-            throw RelayTunnelError.listener(error.localizedDescription)
-        }
-        self.listener = listener
-
-        return try await withCheckedThrowingContinuation { continuation in
-            let resumed = OneShotContinuation(continuation)
-            listener.stateUpdateHandler = { [weak self] state in
-                guard let self else { return }
-                switch state {
-                case .ready:
-                    guard let port = listener.port else {
-                        resumed.resume(throwing: RelayTunnelError.listener("No local port was assigned."))
-                        return
-                    }
-                    resumed.resume(returning: .hostPort(host: "127.0.0.1", port: port))
-                case .failed(let error):
-                    resumed.resume(throwing: RelayTunnelError.listener(error.localizedDescription))
-                    self.cancel()
-                case .cancelled:
-                    resumed.resume(throwing: RelayTunnelError.listener("The local listener stopped."))
-                default:
-                    break
-                }
-            }
-            listener.newConnectionHandler = { [weak self] local in
-                guard let self else { local.cancel(); return }
-                self.listener?.newConnectionHandler = nil
-                self.listener?.cancel()
-                self.listener = nil
-                do {
-                    let splice = try ControlPipeSplice(
-                        local: local,
-                        relayHost: self.session.controlHost,
-                        relayPort: self.session.controlPort,
-                        token: self.session.controlToken,
-                        queue: self.queue
-                    )
-                    self.splice = splice
-                    if let lane = self.directLane { splice.attachDirect(send: lane.send, isLive: lane.isLive) }
-                    splice.start()
-                } catch {
-                    videoTunnelLog.error("could not route the relay's control connection, so it is being dropped: \(error.localizedDescription, privacy: .public)")
-                    local.cancel()
-                }
-            }
-            listener.start(queue: queue)
-        }
-    }
-
-    /// See ``ControlPipeSplice/attachDirect(send:isLive:)``. Queued behind the listener's accept, so it reaches the splice once there is one.
-    public func attachDirect(send: @escaping @Sendable (Data) -> Void, isLive: @escaping @Sendable () -> Bool) {
-        queue.async { [self] in
-            directLane = (send, isLive)
-            splice?.attachDirect(send: send, isLive: isLive)
-        }
-    }
-
-    public func receiveDirect(_ bytes: Data) {
-        queue.async { [self] in splice?.receiveDirect(bytes) }
-    }
-
-    public func cancel() {
-        queue.async { [self] in
-            listener?.cancel()
-            listener = nil
-            splice?.cancel()
-            splice = nil
-        }
-    }
 }
 
 /// Copies a relay socket to a local TCP endpoint. The host points this at its existing TLS
@@ -156,27 +60,4 @@ public final class RelayControlBridge: @unchecked Sendable {
 
     /// The source port of the loopback connection this bridge made, once it is up; the host matches it against the connection it accepts.
     public var localSourcePort: UInt16? { splice.localSourcePort }
-}
-
-private final class OneShotContinuation<Value: Sendable>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<Value, any Error>?
-
-    init(_ continuation: CheckedContinuation<Value, any Error>) {
-        self.continuation = continuation
-    }
-
-    func resume(returning value: Value) {
-        lock.withLock {
-            continuation?.resume(returning: value)
-            continuation = nil
-        }
-    }
-
-    func resume(throwing error: any Error) {
-        lock.withLock {
-            continuation?.resume(throwing: error)
-            continuation = nil
-        }
-    }
 }

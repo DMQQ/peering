@@ -4,7 +4,7 @@ import SwiftASN1
 import X509
 
 /// A long-term TLS identity: a keychain-backed P-256 key with a self-signed certificate minted at launch, used by host and client.
-/// The private key never leaves the keychain (signing goes through `SecKeyCreateSignature`).
+/// Signing and TLS over TCP use the private key inside the keychain. QUIC cannot: each `QuicConfiguration` exports it into the QUIC library's memory, where it stays for as long as that configuration lives.
 /// The certificate is regenerated on every launch: peers pin the public key, not the certificate.
 /// `kSecAttrIsPermanent: true` is load-bearing: `SecIdentityCreate` returns nil for a key that is not
 /// keychain-backed.
@@ -78,11 +78,26 @@ public final class SelfSignedIdentity: @unchecked Sendable {
         }
     }
 
+    /// Guards `madeQuicConfiguration`.
+    private let quicConfigurationLock = NSLock()
+    private var madeQuicConfiguration: QuicConfiguration?
+
     private init(secIdentity: SecIdentity, certificateDER: Data, publicKeyBytes: Data, commonName: String) {
         self.secIdentity = secIdentity
         self.certificateDER = certificateDER
         self.publicKeyBytes = publicKeyBytes
         self.commonName = commonName
+    }
+
+    /// The one QUIC configuration of this identity, made at the first ask: each one made exports the private key again.
+    public func quicConfiguration() throws -> QuicConfiguration {
+        // Made under the lock so two first dials cannot both export the key; nothing it calls comes back here.
+        try quicConfigurationLock.withLock {
+            if let madeQuicConfiguration { return madeQuicConfiguration }
+            let made = try QuicConfiguration(identity: self)
+            madeQuicConfiguration = made
+            return made
+        }
     }
 
     /// ECDSA P-256 over SHA-256, DER (what the relay's verifier expects, not the fixed 64-byte form). `.ecdsaSignatureMessageX962SHA256` hashes the message.

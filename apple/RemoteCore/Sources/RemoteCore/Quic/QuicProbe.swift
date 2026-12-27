@@ -49,13 +49,13 @@ public enum QuicProbe {
             return report
         }
         do {
-            let configuration = try QuicConfiguration(identity: identity)
+            let configuration = try identity.quicConfiguration()
             let inbox = Inbox()
             let relay = relayToken.map { QuicEndpoint.RelayRoute(address: peer, token: $0) }
             let endpoint = try QuicEndpoint.connect(to: peer, configuration: configuration, queue: DispatchQueue(label: "pl.dmq.peering.quic.probe"), relay: relay)
-            endpoint.onActivity = { connection in
+            endpoint.start(QuicEndpoint.Events(onActivity: { connection in
                 for read in connection.readStreams() { inbox.add(read.bytes, stream: read.stream) }
-            }
+            }))
             defer { endpoint.cancel() }
 
             let started = ContinuousClock.now
@@ -141,9 +141,9 @@ public final class QuicEchoServer: @unchecked Sendable {
     public var listeningPort: UInt16 { endpoint.localPort }
 
     public init(identity: SelfSignedIdentity, port: UInt16 = QuicEchoServer.port, relay: QuicEndpoint.RelayRoute? = nil) throws {
-        let configuration = try QuicConfiguration(identity: identity)
+        let configuration = try identity.quicConfiguration()
         endpoint = try QuicEndpoint.listen(port: port, configuration: configuration, queue: DispatchQueue(label: "pl.dmq.peering.quic.echo"), relay: relay)
-        endpoint.onActivity = { [weak self] connection in self?.serve(connection) }
+        endpoint.start(QuicEndpoint.Events(onActivity: { [weak self] connection in self?.serve(connection) }))
         quicLog.notice("QUIC echo server listening on UDP \(port, privacy: .public)")
     }
 

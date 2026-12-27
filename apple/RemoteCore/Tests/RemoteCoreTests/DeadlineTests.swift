@@ -36,16 +36,6 @@ import Testing
         }
     }
 
-    @Test func theHandshakeIsStalledOnlyWhileTheMacOwesAnAnswer() {
-        #expect(ClientSession.isStalled(.awaitingServerHello))
-        #expect(ClientSession.isStalled(.awaitingServerCommit))
-        #expect(ClientSession.isStalled(.awaitingServerReveal))
-        #expect(!ClientSession.isStalled(.awaitingUserConfirmation))
-        #expect(!ClientSession.isStalled(.awaitingPairResult))
-        #expect(!ClientSession.isStalled(.ready))
-        #expect(!ClientSession.isStalled(.failed))
-    }
-
     @Test func discoveringThePeerGivesUpBeforeTheRelayRequestDoes() {
         #expect(ConnectDeadlines.peerDiscovery < ConnectDeadlines.relayRequest)
     }

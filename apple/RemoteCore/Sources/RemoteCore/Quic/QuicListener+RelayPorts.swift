@@ -119,7 +119,7 @@ extension QuicListener {
         }
         port.carrier = carrier
         bind(port)
-        onRelayCarriedOverTCP?()
+        relayCarriedOverTCPHandler.report { $0() }
     }
 
     func startHousekeeping() {
@@ -140,7 +140,7 @@ extension QuicListener {
         for port in ports.values {
             guard port.owner != nil else {
                 if now - port.opened > Self.relayArrivalWindow {
-                    if !entries.values.contains(where: { $0.opened >= port.opened }) { onRelayUnused?() }
+                    if !entries.values.contains(where: { $0.opened >= port.opened }) { relayUnusedHandler.report { $0() } }
                     close(port)
                 }
                 continue

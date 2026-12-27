@@ -6,7 +6,7 @@ private let quicLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 
 /// A UDP socket that drives one QUIC connection: it reads packets into it, writes what it produces, and runs its timer.
 ///
-/// The phone dials with ``connect(to:configuration:queue:)``; the Mac waits with ``listen(port:configuration:queue:)`` and serves the first peer that arrives. `@unchecked Sendable`: all mutable state is touched only on `queue`.
+/// The phone dials with ``connect(to:configuration:queue:relay:)``; the Mac waits with ``listen(port:configuration:queue:relay:)`` and serves the first peer that arrives. Neither moves a packet until ``start(_:)``. `@unchecked Sendable`: all mutable state is touched only on `queue`.
 public final class QuicEndpoint: @unchecked Sendable {
     public let queue: DispatchQueue
     private let fd: Int32
@@ -35,14 +35,8 @@ public final class QuicEndpoint: @unchecked Sendable {
         }
     }
 
-    /// Called on `queue` after every batch of packets or a timeout, so the owner can read streams and datagrams and queue replies.
-    public var onActivity: (@Sendable (QuicConnection) -> Void)?
-
-    /// Called on `queue` after packets have been written.
-    public var onFlushed: (@Sendable () -> Void)?
-
-    /// Called once on `queue` when the connection has closed, by either end or by its idle timeout.
-    public var onClosed: (@Sendable (QuicConnection) -> Void)?
+    /// Set by ``start(_:)``, on `queue`.
+    private var events = Events()
     private var reportedClosed = false
     private var lastHeard: ContinuousClock.Instant?
     /// Answered addresses, a set so a flood of answers between two looks holds one entry each.
@@ -60,38 +54,43 @@ public final class QuicEndpoint: @unchecked Sendable {
         case socket(Int32)
     }
 
-    private init(fd: Int32, local: QuicAddress, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute?) {
+    private init(fd: Int32, local: QuicAddress, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute?, dialled: QuicConnection?) {
         self.fd = fd
         self.local = local
         self.configuration = configuration
         self.queue = queue
         self.relay = relay
+        connection = dialled
     }
 
-    /// Dials `peer`, which is the relay's address when `relay` is given.
+    /// Dials `peer`, which is the relay's address when `relay` is given. The first packet leaves at ``start(_:)``.
     public static func connect(to peer: QuicAddress, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute? = nil) throws -> QuicEndpoint {
         let (fd, local) = try openSocket(port: 0)
-        let endpoint = QuicEndpoint(fd: fd, local: local, configuration: configuration, queue: queue, relay: relay)
         let connection = try QuicConnection.connect(local: local, peer: peer, configuration: configuration)
-        queue.async {
-            endpoint.connection = connection
-            endpoint.startReading()
-            endpoint.bindRelay()
-            endpoint.probeRelayReachability()
-            endpoint.flush()
-        }
-        return endpoint
+        return QuicEndpoint(fd: fd, local: local, configuration: configuration, queue: queue, relay: relay, dialled: connection)
     }
 
-    /// Waits for a peer on `port`, or behind the relay when `relay` is given.
+    /// Waits for a peer on `port`, or behind the relay when `relay` is given, once ``start(_:)`` is called.
     public static func listen(port: UInt16, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute? = nil) throws -> QuicEndpoint {
         let (fd, local) = try openSocket(port: port)
-        let endpoint = QuicEndpoint(fd: fd, local: local, configuration: configuration, queue: queue, relay: relay)
-        queue.async {
-            endpoint.startReading()
-            endpoint.bindRelay()
+        return QuicEndpoint(fd: fd, local: local, configuration: configuration, queue: queue, relay: relay, dialled: nil)
+    }
+
+    /// Begins reading, and for a dialled endpoint sends its first packet. Call once.
+    public func start(_ events: Events) {
+        queue.async { [self] in
+            // Cancelled before it started: the read source is what closes the socket, and there is none yet.
+            guard !closed else {
+                Darwin.close(fd)
+                return
+            }
+            self.events = events
+            startReading()
+            bindRelay()
+            guard connection != nil else { return }
+            probeRelayReachability()
+            flush()
         }
-        return endpoint
     }
 
     /// The token alone tells the relay where this end is, so the peer's first packet has somewhere to go.
@@ -171,7 +170,7 @@ public final class QuicEndpoint: @unchecked Sendable {
     public func flush() {
         guard let connection, !closed else { return }
         pacer.submit(connection.outgoing())
-        onFlushed?()
+        events.onFlushed?()
         rearmTimer()
     }
 
@@ -250,7 +249,7 @@ public final class QuicEndpoint: @unchecked Sendable {
     /// Call on `queue` after a batch of packets was taken.
     func afterReceiving() {
         guard let connection else { return }
-        onActivity?(connection)
+        events.onActivity?(connection)
         flush()
         reportIfClosed()
     }
@@ -258,7 +257,7 @@ public final class QuicEndpoint: @unchecked Sendable {
     private func reportIfClosed() {
         guard let connection, connection.isClosed, !reportedClosed else { return }
         reportedClosed = true
-        onClosed?(connection)
+        events.onClosed?(connection)
     }
 
     private func rearmTimer() {
@@ -272,7 +271,7 @@ public final class QuicEndpoint: @unchecked Sendable {
         timer.setEventHandler { [weak self] in
             guard let self, let connection = self.connection else { return }
             connection.onTimeout()
-            self.onActivity?(connection)
+            self.events.onActivity?(connection)
             self.flush()
             self.reportIfClosed()
         }

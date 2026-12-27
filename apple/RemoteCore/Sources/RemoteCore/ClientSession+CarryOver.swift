@@ -2,10 +2,27 @@ import Foundation
 import os
 
 extension ClientSession {
+    /// A LAN session's move onto the relay: the route asked for ahead of it, the move under way, and when its paths landed.
+    struct RelayMove {
+        /// Set while a move is under way, so a second network change does not start another.
+        fileprivate(set) var isCarryingOver = false
+        /// When the last carry-over began; a move in progress gets a window before silence counts against the session.
+        fileprivate(set) var startedAt: TimeInterval?
+        /// When a carry-over's path onto the relay validated. See ``CarryOverPolicy/moveWentUnanswered(movedAt:restartedAt:lastReplyAt:now:)``.
+        fileprivate(set) var carriedOntoRelayAt: TimeInterval?
+        /// When the path last moved from the relay onto a direct one. See ``CarryOverPolicy/answerAfterDirectMove``.
+        fileprivate(set) var movedOffRelayAt: TimeInterval?
+        /// A carry-over not yet reported. See ``HandoverReport``.
+        fileprivate var pendingHandover: HandoverReport.Pending?
+        /// A relay allocation asked for ahead of a carry-over and not bound yet. See ``prepareRelayRoute()``.
+        fileprivate(set) var prepared: (session: RelaySession, at: TimeInterval)?
+        fileprivate var isPreparing = false
+    }
+
     /// A QUIC session on the LAN that the relay may take: one that began on the relay already has a mover.
     func canCarryOntoRelay() -> Bool {
         guard isOnQuic else { return false }
-        return lock.withLock { quicDirectPath == nil && _relayAccess != nil && state == .ready }
+        return lock.withLock { path.mover == nil && options.relayAccess != nil && lifecycle.isReady }
     }
 
     /// Asks for the relay allocation now, at the first sign the network is moving, and holds it unbound: the relay charges only once both ends use a route, so this costs no relay time, and a carry-over then skips the signalling round trip.
@@ -13,28 +30,36 @@ extension ClientSession {
         guard canCarryOntoRelay() else { return }
         let now = Self.monotonicNow()
         let access = lock.withLock { () -> RelayAccess? in
-            guard !preparingRelay, preparedRelay.map({ !CarryOverPolicy.isFresh(preparedAt: $0.at, now: now) }) ?? true else { return nil }
-            preparingRelay = true
-            return _relayAccess
+            guard !relayMove.isPreparing, relayMove.prepared.map({ !CarryOverPolicy.isFresh(preparedAt: $0.at, now: now) }) ?? true,
+                  let access = options.relayAccess else { return nil }
+            relayMove.isPreparing = true
+            return access
         }
         guard let access else { return }
-        Task { [weak self] in
+        let preparation = Task { [weak self] in
             guard let self else { return }
-            defer { lock.withLock { preparingRelay = false } }
-            do {
-                let allocation = try await requestRelayAllocation(access)
-                lock.withLock { preparedRelay = (allocation, Self.monotonicNow()) }
-                clientSessionLog.notice("a relay route is ready in case the network goes")
-            } catch {
-                clientSessionLog.error("could not prepare a relay route: \(String(describing: error), privacy: .public)")
+            let answer: Result<RelaySession, any Error>
+            do { answer = .success(try await requestRelayAllocation(access)) } catch { answer = .failure(error) }
+            // The session can end while the relay is asked: a route that arrives afterwards is nobody's.
+            let isCurrent = lock.withLock { () -> Bool in
+                guard lifecycle.isReady else { return false }
+                relayMove.isPreparing = false
+                if case .success(let allocation) = answer { relayMove.prepared = (allocation, Self.monotonicNow()) }
+                return true
+            }
+            guard isCurrent else { return }
+            switch answer {
+            case .success: clientSessionLog.notice("a relay route is ready in case the network goes")
+            case .failure(let error): clientSessionLog.error("could not prepare a relay route: \(String(describing: error), privacy: .public)")
             }
         }
+        keep(preparation, as: \.relayPreparation)
     }
 
     /// From the silence watchdog: a LAN session that has stopped hearing the Mac moves now, without waiting for iOS to report the Wi-Fi gone or for a check to time out.
     func carryOverIfSilent(silentFor: TimeInterval?, now: TimeInterval) {
         guard canCarryOntoRelay() else { return }
-        let startedAt = lock.withLock { moveStartedAt }
+        let startedAt = lock.withLock { relayMove.startedAt }
         guard CarryOverPolicy.shouldCarry(canCarry: true, moveStartedAt: startedAt, silentFor: silentFor, now: now) else { return }
         clientSessionLog.notice("the LAN has been silent for \(String(format: "%.1f", silentFor ?? 0), privacy: .public)s; carrying the session onto the relay")
         carryOverToRelay(trigger: .silence)
@@ -46,64 +71,86 @@ extension ClientSession {
         guard let connection = connection(), connection.isQuic else { return }
         let now = Self.monotonicNow()
         let (access, prepared, raisesStall) = lock.withLock { () -> (RelayAccess?, RelaySession?, Bool) in
-            guard !carryingOver, let access = _relayAccess else { return (nil, nil, false) }
-            carryingOver = true
-            reportedPath = CarryOverPolicy.pathWhenMoveStarts(reported: reportedPath, dialled: dialledPath, hasMover: quicDirectPath != nil)
-            moveStartedAt = now
-            let prepared = preparedRelay.flatMap { CarryOverPolicy.isFresh(preparedAt: $0.at, now: now) ? $0.session : nil }
-            if let trigger, pendingHandover == nil, reportedPath != .relay {
-                pendingHandover = HandoverReport.Pending(trigger: trigger, startedAt: now, usedPreparedRoute: prepared != nil)
+            guard !relayMove.isCarryingOver, let access = options.relayAccess else { return (nil, nil, false) }
+            relayMove.isCarryingOver = true
+            path.moveStarts(dialled: dial.path)
+            relayMove.startedAt = now
+            let prepared = relayMove.prepared.flatMap { CarryOverPolicy.isFresh(preparedAt: $0.at, now: now) ? $0.session : nil }
+            if let trigger, relayMove.pendingHandover == nil, path.reported != .relay {
+                relayMove.pendingHandover = HandoverReport.Pending(trigger: trigger, startedAt: now, usedPreparedRoute: prepared != nil)
             }
-            // The move is a new path to judge: the silence that caused it must not end the session before the move has had its turn.
-            silenceRestartedAt = now
-            preparedRelay = nil
-            let raisesStall = CarryOverPolicy.raisesStallAsMoveStarts(isReportedMove: trigger != nil, alreadyStalled: reportedStall)
-            if raisesStall { reportedStall = true }
-            return (access, prepared, raisesStall)
+            liveness.pathMoved(at: now)
+            relayMove.prepared = nil
+            return (access, prepared, liveness.raisesStallAsMoveStarts(isReportedMove: trigger != nil))
         }
         if raisesStall { emit(.linkStalled(true)) }
         guard let access else { return }
-        Task { [weak self] in
+        let move = Task { [weak self] in
             guard let self else { return }
-            defer { lock.withLock { carryingOver = false } }
-            let allocation: RelaySession
-            if let prepared {
-                allocation = prepared
-            } else {
-                do {
-                    allocation = try await requestRelayAllocation(access)
-                } catch {
-                    clientSessionLog.error("could not carry the session onto the relay: \(String(describing: error), privacy: .public)")
-                    // A spent allowance stays spent for the session; asked again it was refused every half second until the session failed.
-                    if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == "quotaExceeded" {
-                        lock.withLock { _relayAccess = nil }
-                    }
-                    endMove(startedAt: now)
-                    if let report = lock.withLock({ settleHandoverLocked(.noRoute, now: Self.monotonicNow(), error: error) }) { emit(.handover(report)) }
-                    return
-                }
-            }
-            guard self.connection() === connection else {
-                endMove(startedAt: now)
+            await carryOver(connection, access: access, prepared: prepared, startedAt: now)
+        }
+        keep(move, as: \.carryOver)
+    }
+
+    /// The waiting half of ``carryOverToRelay(trigger:)``. The session can end while the relay is asked, so everything after the wait is written only if `connection` is still the session's.
+    private func carryOver(_ connection: ClientConnection, access: RelayAccess, prepared: RelaySession?, startedAt: TimeInterval) async {
+        defer { lock.withLock { if control === connection { relayMove.isCarryingOver = false } } }
+        let allocation: RelaySession
+        if let prepared {
+            allocation = prepared
+        } else {
+            do {
+                allocation = try await requestRelayAllocation(access)
+            } catch {
+                clientSessionLog.error("could not carry the session onto the relay: \(String(describing: error), privacy: .public)")
+                carryOverFoundNoRoute(error, on: connection, startedAt: startedAt)
                 return
             }
-            lock.withLock { relaySession = allocation }
-            if let remaining = allocation.remainingSeconds { emit(.relayRemaining(seconds: remaining)) }
-            clientSessionLog.notice("carrying the session onto the relay\(prepared == nil ? "" : " on the prepared route", privacy: .public)")
-            startQuicDirectPath(on: connection, relay: allocation, startsOnRelay: false)
         }
+        guard isLive(connection) else {
+            endMove(startedAt: startedAt)
+            return
+        }
+        if let remaining = allocation.remainingSeconds { emit(.relayRemaining(seconds: remaining)) }
+        clientSessionLog.notice("carrying the session onto the relay\(prepared == nil ? "" : " on the prepared route", privacy: .public)")
+        startQuicDirectPath(on: connection, relay: allocation, startsOnRelay: false)
+    }
+
+    private func carryOverFoundNoRoute(_ error: any Error, on connection: ClientConnection, startedAt: TimeInterval) {
+        let report = lock.withLock { () -> HandoverReport? in
+            guard control === connection else { return nil }
+            if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == "quotaExceeded" { options.relayAllowanceSpent() }
+            if relayMove.startedAt == startedAt { relayMove.startedAt = nil }
+            return settleHandoverLocked(.noRoute, now: Self.monotonicNow(), error: error)
+        }
+        if let report { emit(.handover(report)) }
     }
 
     /// Ends the move's report, if one is open. Call with `lock` held and emit the result after releasing it.
     func settleHandoverLocked(_ outcome: HandoverReport.Outcome, now: TimeInterval, error: Error? = nil) -> HandoverReport? {
-        guard let pending = pendingHandover else { return nil }
-        pendingHandover = nil
+        guard let pending = relayMove.pendingHandover else { return nil }
+        relayMove.pendingHandover = nil
         return HandoverReport(pending, outcome: outcome, now: now, error: error)
+    }
+
+    /// The path moved from `previous` to `path`: stamps what the silence watchdog and the move's report judge the new one by. Call with `lock` held.
+    func notePathMoveLocked(from previous: PathKind, to path: PathKind) {
+        // A move back to the relay is a new path to judge: the silence that caused it is not a reason to end the session before the move has had its turn.
+        if path == .relay {
+            let now = Self.monotonicNow()
+            liveness.pathMoved(at: now)
+            // Only a move off the LAN or off the path dialled: a direct path falling back to a relay route the Mac already uses is not one it has to follow.
+            if previous == .lan || previous == dial.path, CarryOverPolicy.isMoving(startedAt: relayMove.startedAt, now: now) { relayMove.carriedOntoRelayAt = now }
+        } else if let carriedOntoRelayAt = relayMove.carriedOntoRelayAt, (liveness.lastReplyAt ?? 0) < carriedOntoRelayAt {
+            // Moved again before the Mac answered the carry-over: the ping in flight was lost in the switch, and the Mac answered this path's validation, so it gets its own wait.
+            liveness.pathMoved(at: Self.monotonicNow())
+        }
+        if previous == .relay, path != .relay { relayMove.movedOffRelayAt = Self.monotonicNow() }
     }
 
     /// A move that never reached the relay must not keep shielding the session from its silence checks, nor block the next one.
     private func endMove(startedAt: TimeInterval) {
-        lock.withLock { if moveStartedAt == startedAt { moveStartedAt = nil } }
+        lock.withLock { if relayMove.startedAt == startedAt { relayMove.startedAt = nil } }
     }
 
     private func requestRelayAllocation(_ access: RelayAccess) async throws -> RelaySession {

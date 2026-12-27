@@ -107,14 +107,14 @@ extension ClientPairingTests {
 
                 session.carryOverToRelay(trigger: .networkChange)
                 try #require(await timeline.wait { $0.paths == [.relay] && !$0.handovers.isEmpty }, "steps: \(timeline.steps)")
-                let first = try #require(session.quicDirectPath)
-                try #require(await waitUntil(within: 5) { session.lock.withLock { !session.carryingOver } }, "the first move never finished")
+                let first = try #require(session.lock.withLock { session.path.mover })
+                try #require(await waitUntil(within: 5) { session.lock.withLock { !session.relayMove.isCarryingOver } }, "the first move never finished")
                 let stepsBefore = timeline.steps.count
 
                 // A renewal of the route, as the mover asks for one when its relay path fails: the same session, the same place.
                 session.carryOverToRelay(trigger: nil)
-                try #require(await waitUntil(within: 5) { session.quicDirectPath !== first }, "the renewal never started a new mover")
-                let second = try #require(session.quicDirectPath)
+                try #require(await waitUntil(within: 5) { session.lock.withLock { session.path.mover } !== first }, "the renewal never started a new mover")
+                let second = try #require(session.lock.withLock { session.path.mover })
                 try #require(await waitUntil(within: 5) { !second.isMovingToRelay }, "the second mover never settled")
                 try await Task.sleep(for: .seconds(2))
 

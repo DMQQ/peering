@@ -34,29 +34,28 @@ public final class QuicListener: @unchecked Sendable {
     /// Shorter than the idle timeout, which is long for a backgrounded phone's sake.
     static let handshakeDeadline: Duration = .seconds(10)
 
-    /// A new connection's link, before its handshake finishes, with the relay route it came through (nil on the LAN); called on `queue`.
-    public var onLink: (@Sendable (QuicFrameLink, QuicEndpoint.RelayRoute?) -> Void)?
-
-    /// A connection that already existed arrived through a newly attached relay port: a session carried from the LAN onto the relay. Called on `queue`.
-    public var onRelayAdopted: (@Sendable (QuicFrameLink, QuicEndpoint.RelayRoute) -> Void)?
-
-    /// The relay did not answer over UDP and a port moved to its TCP one. Called on `queue`.
-    public var onRelayCarriedOverTCP: (@Sendable () -> Void)?
-
-    /// A relay port's arrival window passed with no phone, through it or on the LAN. Called on `queue`.
-    public var onRelayUnused: (@Sendable () -> Void)?
+    /// The owner's callbacks, public as the properties in `QuicListener+Handlers.swift`. Bare properties were assigned from the owner's thread while `queue` was already reading them.
+    let linkHandler: LateHandler<@Sendable (QuicFrameLink, QuicEndpoint.RelayRoute?) -> Void>
+    let relayAdoptedHandler: LateHandler<@Sendable (QuicFrameLink, QuicEndpoint.RelayRoute) -> Void>
+    let relayCarriedOverTCPHandler: LateHandler<@Sendable () -> Void>
+    let relayUnusedHandler: LateHandler<@Sendable () -> Void>
 
     public enum Failure: Error {
         case socket(Int32)
     }
 
-    public init(port: UInt16, configuration: QuicConfiguration, label: String) throws {
+    public init(port: UInt16, configuration: QuicConfiguration, label: String, handlers: Handlers = Handlers()) throws {
         let (fd, local) = try QuicEndpoint.openSocket(port: port)
         self.fd = fd
         self.local = local
         self.configuration = configuration
         PacketInfo.enable(on: fd)
-        queue = DispatchQueue(label: label)
+        let queue = DispatchQueue(label: label)
+        self.queue = queue
+        linkHandler = LateHandler(queue: queue, handler: handlers.onLink)
+        relayAdoptedHandler = LateHandler(queue: queue, handler: handlers.onRelayAdopted)
+        relayCarriedOverTCPHandler = LateHandler(queue: queue, handler: handlers.onRelayCarriedOverTCP)
+        relayUnusedHandler = LateHandler(queue: queue, handler: handlers.onRelayUnused)
         queue.async { [self] in
             source = startReading(fd, port: nil)
             startHousekeeping()
@@ -157,7 +156,12 @@ public final class QuicListener: @unchecked Sendable {
         // Every path is fed as arriving on the listener's own address: quiche keys paths by both addresses, and which socket carried a packet is this class's business, kept in `replyVia`.
         let receipt = entry.connection.receive(packet, from: from, to: local)
         if receipt == .refused || (receipt == .unread && existing == nil) {
-            if existing == nil { remove(key) }
+            if existing == nil {
+                if receipt == .refused { sendRefusal(of: entry, to: from, from: to, port: port) }
+                remove(key)
+                // Told, or its owner keeps it for good: the Mac holds a link with no session yet by the link's own callback.
+                entry.link.closed()
+            }
             return
         }
         // An unread packet may still have closed the connection (a stateless reset), so serve looks, but nothing about the path is learned from it.
@@ -186,7 +190,8 @@ public final class QuicListener: @unchecked Sendable {
         port.owner = key
         if wasKnown {
             listenerLog.notice("a connection moved onto the relay")
-            onRelayAdopted?(entry.link, port.route)
+            let (link, route) = (entry.link, port.route)
+            relayAdoptedHandler.report { $0(link, route) }
         }
     }
 
@@ -224,7 +229,8 @@ public final class QuicListener: @unchecked Sendable {
         entries[key] = entry
         registerIDs(of: entry, key: key)
         listenerLog.notice("a phone opened a QUIC connection from \(peer.description, privacy: .public)\(port == nil ? "" : " through the relay", privacy: .public)")
-        onLink?(link, port?.route)
+        let route = port?.route
+        linkHandler.report { $0(link, route) }
         return key
     }
 
@@ -290,9 +296,4 @@ public final class QuicListener: @unchecked Sendable {
         releaseInitialID(of: entry, key: key)
         for port in ports.values where port.owner == key { close(port) }
     }
-}
-
-/// Lets a link's carrier closures reach the entry that owns the link without the link owning the entry.
-private final class EntryBox: @unchecked Sendable {
-    weak var entry: AnyObject?
 }

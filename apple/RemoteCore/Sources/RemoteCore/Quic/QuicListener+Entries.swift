@@ -44,3 +44,9 @@ extension QuicListener {
         }
     }
 }
+
+/// Lets a link's carrier closures reach the entry that owns the link without the link owning the entry.
+/// `@unchecked Sendable`: `entry` is written once, in `accept`, and read only by the carrier's closures, all of them on the listener's queue.
+final class EntryBox: @unchecked Sendable {
+    weak var entry: AnyObject?
+}
