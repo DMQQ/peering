@@ -12,6 +12,18 @@ public struct ReviewPromptPolicy: Sendable {
             guard sessionDuration >= ReviewPromptPolicy.minimumSessionDuration else { return }
             qualifyingSessions += 1
         }
+
+        private static func slot(in defaults: UserDefaults) -> DefaultsSlot<Tally> {
+            DefaultsSlot(key: PreferenceKeys.reviewPromptTally, defaults: defaults)
+        }
+
+        public static func load(from defaults: UserDefaults = .standard) -> Tally {
+            slot(in: defaults).load().value ?? Tally()
+        }
+
+        public func save(to defaults: UserDefaults = .standard) {
+            Self.slot(in: defaults).saveOrLog(self)
+        }
     }
 
     /// Long enough to exclude a mistaken connect and a quick check.

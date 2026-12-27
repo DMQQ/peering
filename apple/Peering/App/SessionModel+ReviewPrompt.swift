@@ -5,15 +5,8 @@ import RemoteCore
 /// Asks for an App Store rating on the teardown of a session, after a couple of real sessions. The rule is ``PeeringKit/ReviewPromptPolicy``; the system decides whether the prompt actually appears.
 extension SessionModel {
     private var reviewTally: ReviewPromptPolicy.Tally {
-        get {
-            UserDefaults.standard.data(forKey: PreferenceKeys.reviewPromptTally)
-                .flatMap { try? JSONDecoder().decode(ReviewPromptPolicy.Tally.self, from: $0) }
-                ?? ReviewPromptPolicy.Tally()
-        }
-        set {
-            guard let data = try? JSONEncoder().encode(newValue) else { return }
-            UserDefaults.standard.set(data, forKey: PreferenceKeys.reviewPromptTally)
-        }
+        get { .load() }
+        set { newValue.save() }
     }
 
     func askForReviewIfDue(after record: ClientSessionRecord) {

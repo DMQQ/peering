@@ -36,3 +36,17 @@ public struct AgentReviewMarks: Codable, Equatable {
         marks = marks.filter { live.contains($0.key) }
     }
 }
+
+extension AgentReviewMarks {
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<AgentReviewMarks> {
+        DefaultsSlot(key: "Peering.agentReviewMarks", defaults: defaults)
+    }
+
+    public static func load(from defaults: UserDefaults = .standard) -> AgentReviewMarks {
+        slot(in: defaults).load().value ?? AgentReviewMarks()
+    }
+
+    public func save(to defaults: UserDefaults = .standard) throws {
+        try Self.slot(in: defaults).save(self)
+    }
+}

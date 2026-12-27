@@ -28,7 +28,7 @@ struct DockAppPickerScreen: View {
             Button {
                 var next = layout
                 next.togglePin(app, host: hostID)
-                stored = next.stored
+                next.save()
             } label: {
                 HStack {
                     Text(verbatim: app.title).foregroundStyle(ColorPalette.ink)

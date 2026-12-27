@@ -1,4 +1,5 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 
 /// The addresses each paired Mac announced in earlier sessions, kept across launches so a later dial can reach it

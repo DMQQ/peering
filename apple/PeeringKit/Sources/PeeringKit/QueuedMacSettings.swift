@@ -28,7 +28,7 @@ public struct QueuedMacSettings {
             var merged = waiting.applying(macWide)
             // ``HostSettings/applying(_:)`` leaves the lid out: only the Mac may say that one changed.
             merged.keepRunningWithLidClosed = macWide.keepRunningWithLidClosed ?? merged.keepRunningWithLidClosed
-            defaults.set(try JSONEncoder().encode(merged), forKey: Self.key)
+            try slot.save(merged)
         } catch {
             Self.log.error("the choice for the Mac was not kept: \(error.localizedDescription)")
         }
@@ -37,11 +37,13 @@ public struct QueuedMacSettings {
     /// What is waiting, with `stream` laid over it. What waited is then forgotten.
     public func take(with stream: HostSettings = HostSettings()) -> HostSettings {
         let patch = waiting.applying(stream)
-        defaults.removeObject(forKey: Self.key)
+        slot.remove()
         return patch
     }
 
-    private var waiting: HostSettings { Self.decode(defaults.data(forKey: Self.key) ?? Data()) }
+    private var slot: DefaultsSlot<HostSettings> { DefaultsSlot(key: Self.key, defaults: defaults) }
+
+    private var waiting: HostSettings { slot.load().value ?? HostSettings() }
 
     /// Reads what a view holds under ``key``.
     public static func decode(_ data: Data) -> HostSettings {

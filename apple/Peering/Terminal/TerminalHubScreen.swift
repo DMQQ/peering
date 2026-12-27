@@ -164,6 +164,9 @@ struct TerminalHubScreen: View {
 
     /// The hub is pushed onto the remote screen's stack. Every request below answers by changing observed state, and a re-render in the middle of the slide is the stutter, so they wait for it to land.
     private func refreshOnceSettled() async {
+        #if DEBUG
+        AgentHistory.seedIfRequested()
+        #endif
         history = AgentHistory.load()
         do { try await Task.sleep(for: Self.pushSettle) } catch { return }
         model.refreshTerminals()

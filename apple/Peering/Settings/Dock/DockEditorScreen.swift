@@ -17,7 +17,7 @@ struct DockEditorScreen: View {
             buttonsSection
             appsSection
             Section {
-                Button("Reset dock", role: .destructive) { stored = "" }
+                Button("Reset dock", role: .destructive) { DockLayout.reset() }
             }
         }
         // Always on: dragging is the point of this screen.
@@ -107,6 +107,6 @@ struct DockEditorScreen: View {
     private func change(_ edit: (inout DockLayout) -> Void) {
         var next = layout
         edit(&next)
-        stored = next.stored
+        next.save()
     }
 }

@@ -9,8 +9,6 @@ private let reviewLog = Logger(subsystem: "pl.dmq.peering", category: "agent-rev
 /// What the cross-chat review list remembers: which files are marked reviewed, the comments written per chat, and when each chat was last asked.
 @MainActor @Observable
 final class AgentReviewInbox {
-    private static let storeKey = "Peering.agentReviewMarks"
-
     private(set) var marks: AgentReviewMarks
     var filter: AgentReviewFilter {
         get { AgentReviewFilterStore.shared.filter }
@@ -20,8 +18,7 @@ final class AgentReviewInbox {
     @ObservationIgnored private var policy = AgentReviewRefreshPolicy()
 
     init() {
-        let stored = UserDefaults.standard.data(forKey: Self.storeKey)
-        marks = stored.flatMap { try? JSONDecoder().decode(AgentReviewMarks.self, from: $0) } ?? AgentReviewMarks()
+        marks = .load()
     }
 
     /// One chat's comments and open folders, kept here so they outlive the screens that edit them.
@@ -66,7 +63,7 @@ final class AgentReviewInbox {
 
     private func save() {
         do {
-            UserDefaults.standard.set(try JSONEncoder().encode(marks), forKey: Self.storeKey)
+            try marks.save()
         } catch {
             reviewLog.error("Could not save review marks: \(error.localizedDescription, privacy: .public)")
         }

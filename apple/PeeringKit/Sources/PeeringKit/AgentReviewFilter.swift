@@ -92,3 +92,17 @@ public struct AgentReviewFilter: Codable, Equatable, Sendable {
         path.split(separator: "/").contains { $0.hasPrefix(".") && $0 != "." && $0 != ".." }
     }
 }
+
+extension AgentReviewFilter {
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<AgentReviewFilter> {
+        DefaultsSlot(key: "Peering.agentReviewFilter", defaults: defaults)
+    }
+
+    public static func load(from defaults: UserDefaults = .standard) -> AgentReviewFilter {
+        slot(in: defaults).load().value ?? AgentReviewFilter()
+    }
+
+    public func save(to defaults: UserDefaults = .standard) throws {
+        try Self.slot(in: defaults).save(self)
+    }
+}

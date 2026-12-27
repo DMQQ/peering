@@ -40,6 +40,19 @@ public struct DockLayout: Codable, Equatable, Sendable {
         return String(decoding: data, as: UTF8.self)
     }
 
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<DockLayout> {
+        DefaultsSlot(key: storageKey, defaults: defaults, storedAs: .jsonText)
+    }
+
+    /// Every write goes through here or ``reset(in:)``. Views read the key through `@AppStorage`, which redraws them when it changes.
+    public func save(to defaults: UserDefaults = .standard) {
+        Self.slot(in: defaults).saveOrLog(self)
+    }
+
+    public static func reset(in defaults: UserDefaults = .standard) {
+        slot(in: defaults).remove()
+    }
+
     /// Every button that can be placed, in the person's order.
     public func ordered(_ builtIn: [String]) -> [String] {
         let all = builtIn + shortcuts.map(\.id)

@@ -5,6 +5,8 @@ public struct UnreadableStoredValue: Equatable, Sendable {
     public enum Reason: String, Sendable {
         /// Something other than bytes sits under the key.
         case notData
+        /// Something other than text sits under a key kept as text.
+        case notText
         case dataCorrupted
         case typeMismatch
         case keyNotFound
