@@ -12,10 +12,11 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
     private static let interval: Duration = .seconds(20)
     private static let archiveBytes = 4_000_000
 
-    // `archive`, `drainedUpTo` and `timer` are guarded by `lock`.
+    // `archive`, `drainedUpTo`, `repeats` and `timer` are guarded by `lock`.
     private let lock = NSLock()
     private var archive: DiagnosticLogArchive?
     private var drainedUpTo = Date()
+    private var repeats = DiagnosticLogRepeatFilter()
     private var timer: DispatchSourceTimer?
     /// Every read of the log store runs here. Trap: `OSLogStore.getEntries` waits on logd over XPC and can take seconds; started from the app's init, the old `Task` loop inherited the main actor and froze the UI every 20 s, and the drain on entering the background got the phone killed by the watchdog (0x8BADF00D).
     private let queue = DispatchQueue(label: "pl.dmq.peering.log-archive", qos: .utility)
@@ -51,8 +52,9 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
 
     private func drainOnQueue() {
         dispatchPrecondition(condition: .onQueue(queue))
-        let (archive, since) = lock.withLock { (self.archive, drainedUpTo) }
+        let (archive, since, repeatsSoFar) = lock.withLock { (self.archive, drainedUpTo, repeats) }
         guard let archive else { return }
+        var filter = repeatsSoFar
         do {
             let store = try OSLogStore(scope: .currentProcessIdentifier)
             let predicate = NSPredicate(format: "subsystem BEGINSWITH %@", Self.subsystemPrefix)
@@ -60,16 +62,21 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
             var lines: [String] = []
             var newest = since
             for case let entry as OSLogEntryLog in entries where entry.date > since {
+                newest = max(newest, entry.date)
+                let message = entry.composedMessage
+                guard filter.keeps(date: entry.date, category: entry.category, message: message) else { continue }
                 lines.append(DiagnosticLogLine.format(
                     date: entry.date,
                     category: entry.category,
                     level: Self.name(of: entry.level),
-                    message: entry.composedMessage
+                    message: message
                 ))
-                newest = max(newest, entry.date)
             }
             try archive.append(lines)
-            lock.withLock { drainedUpTo = newest }
+            lock.withLock {
+                drainedUpTo = newest
+                repeats = filter
+            }
         } catch {
             // Reported through the log itself, so the next drain carries why this one failed.
             Logger(subsystem: Self.subsystemPrefix, category: "diagnostics").error("log archive drain failed: \(error.localizedDescription, privacy: .public)")
