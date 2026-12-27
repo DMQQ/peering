@@ -113,6 +113,108 @@ final class ListingShotTests: XCTestCase {
         capture(app, "09-chat")
     }
 
+    // MARK: Store art, second set (marketing/appstore/capture_v2.py)
+
+    @MainActor
+    func testStoreSession() throws {
+        let app = seededStoreApp()
+        sleep(5)
+        // The dock reopens the sheet it was left with.
+        if app.buttons["Dragging"].exists { press(app, "Trackpad"); sleep(2) }
+        capture(app, "v2-session")
+
+        press(app, "Trackpad"); sleep(2)
+        capture(app, "v2-trackpad")
+        press(app, "Trackpad"); sleep(2)
+
+        press(app, "Shortcuts"); sleep(2)
+        capture(app, "v2-shortcuts")
+        press(app, "Shortcuts"); sleep(1)
+
+        press(app, "Keyboard"); sleep(3)
+        capture(app, "v2-keyboard")
+        press(app, "Hide keyboard"); sleep(2)
+    }
+
+    /// The picture pinched in until the desktop's windows fill more of an upright phone.
+    @MainActor
+    func testStoreZoom() throws {
+        let app = seededStoreApp(extraArguments: ["-Peering.seedPictureZoom", "2.0", "-Peering.seedPicturePan", "130,0"])
+        sleep(5)
+        // The dock reopens the sheet it was left with, and the sheet would cover the picture.
+        if app.buttons["Dragging"].exists { press(app, "Trackpad"); sleep(2) }
+        capture(app, "v2-zoom")
+    }
+
+    /// Sideways, where the whole desktop fills the phone.
+    @MainActor
+    func testStoreLandscape() throws {
+        let app = seededStoreApp()
+        sleep(5)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        sleep(8)
+        // `app.screenshot()` transposes a sideways phone and clips it.
+        capture(XCUIScreen.main.screenshot(), "v2-landscape")
+    }
+
+    /// The approval reaches the Lock Screen as the chat's Live Activity, so the phone is locked on a waiting chat.
+    @MainActor
+    func testStoreAgents() throws {
+        let app = seededStoreApp()
+        sleep(5)
+        SeededAgentChat.openAgentsHub(app); sleep(3)
+        // The first tap after launch can be spent folding the status pill away.
+        if !app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Routines'")).firstMatch.exists { SeededAgentChat.openAgentsHub(app); sleep(3) }
+        if app.buttons["Got it"].waitForExistence(timeout: 3) { app.buttons["Got it"].tap(); sleep(2) }
+        capture(app, "v2-agents")
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'orders-service'")).firstMatch.tap(); sleep(3)
+        capture(app, "v2-chat")
+        XCUIDevice.shared.press(.home); sleep(3)
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(2)
+        XCUIDevice.shared.press(.home); sleep(5)
+        // The first card from an app asks to be allowed, inside the card itself.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'Always Allow'}")).firstMatch
+        if allow.waitForExistence(timeout: 3) { allow.tap(); sleep(3) }
+        capture(XCUIScreen.main.screenshot(), "v2-lock")
+    }
+
+    /// The large screens (iPad, iPhone Duo). Whatever a screen lacks is skipped rather than failed: the two lay their controls out differently.
+    /// Run it twice on a new simulator: the first keyboard it ever opens shows a tip over the keys.
+    @MainActor
+    func testStorePad() throws {
+        let app = seededStoreApp()
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        sleep(8)
+        let shoot = { (name: String) in self.capture(XCUIScreen.main.screenshot(), name) }
+        let tap = { (label: String) -> Bool in
+            let button = app.buttons[label].firstMatch
+            guard button.waitForExistence(timeout: 5), button.isHittable else { return false }
+            button.tap(); sleep(3)
+            return true
+        }
+        shoot("v2-pad-session")
+        for panel in ["Shortcuts", "Keyboard", "Apps"] where tap(panel) {
+            shoot("v2-pad-\(panel.lowercased())")
+            _ = tap(panel == "Keyboard" ? "Hide keyboard" : panel)
+        }
+        SeededAgentChat.openAgentsHub(app); sleep(3)
+        if !app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Routines'")).firstMatch.exists { SeededAgentChat.openAgentsHub(app); sleep(3) }
+        if app.buttons["Got it"].waitForExistence(timeout: 3) { app.buttons["Got it"].tap(); sleep(2) }
+        shoot("v2-pad-agents")
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'orders-service'")).firstMatch.tap(); sleep(4)
+        shoot("v2-pad-chat")
+    }
+
+    @MainActor
+    private func seededStoreApp(extraArguments: [String] = []) -> XCUIApplication {
+        skipLabel = "Skip"
+        let picture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../marketing/appstore/demo/desktop.png").standardized.path
+        return SeededAgentChat.launch(scenario: "bashAsk", extraArguments: ["-Peering.seedPicture", picture, "-Peering.seedMacName", "Studio", "-Peering.lastSeenWhatsNew", "2026-10-11"] + extraArguments)
+    }
+
     @MainActor
     private func press(_ app: XCUIApplication, _ label: String) {
         let skip = app.buttons[skipLabel].firstMatch
@@ -127,7 +229,11 @@ final class ListingShotTests: XCTestCase {
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
+        capture(app.screenshot(), name)
+    }
+
+    private func capture(_ screenshot: XCUIScreenshot, _ name: String) {
+        let shot = XCTAttachment(screenshot: screenshot)
         shot.name = name; shot.lifetime = .keepAlways; add(shot)
     }
 }

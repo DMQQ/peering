@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{background:url(wallpaper.png) center/cover;font:13px/1.4 -apple-system,sans-serif;color:#dfe3ea;position:relative}
+.menu{position:absolute;top:0;left:0;right:0;height:26px;background:rgba(16,20,32,.62);display:flex;align-items:center;gap:20px;padding:0 18px;color:#fff;font-size:13px}
+.menu b{font-weight:700}.menu .sp{flex:1}.menu svg{width:17px;height:17px;display:block}
+.win{position:absolute;border-radius:11px;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 22px 50px rgba(0,0,0,.45)}
+.bar{height:34px;display:flex;align-items:center;gap:8px;padding:0 13px;font-size:12.500px;font-weight:600}
+.bar u{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bar u+u{background:#febc2e}.bar u+u+u{background:#28c840}.bar span{margin-left:10px}
+.code{left:34px;top:52px;width:790px;height:738px;background:#1b1d23}
+.code .bar{background:#14161b;color:#9aa4b2;border-bottom:1px solid #262a33}
+.body{display:grid;grid-template-columns:152px 1fr;height:704px}
+.side{background:#171920;border-right:1px solid #262a33;padding-top:10px;color:#9aa4b2;line-height:26px}
+.side div{padding:0 14px;white-space:nowrap}.side .i{padding-left:28px}.side .j{padding-left:42px}.side .on{background:#252a35;color:#fff}
+.tabs{display:flex;background:#14161b;border-bottom:1px solid #262a33}.tabs div{padding:7px 16px;color:#7d8794;border-right:1px solid #262a33}.tabs .on{background:#1b1d23;color:#fff}
+pre{font:12.800px/24.500px "SF Mono",Menlo,monospace;padding-top:10px;color:#c9d1d9;white-space:normal}
+.l{display:block;white-space:pre;position:relative;padding-left:50px}.l:before{content:attr(n);position:absolute;width:32px;text-align:right;left:0;color:#4a5361}
+.k{color:#c678dd}.s{color:#98c379}.f{color:#61afef}.c{color:#6b7482}.n{color:#d19a66}.hl{background:#262c3a}
+.web{left:850px;top:52px;width:556px;height:420px;background:#f6f7f9;color:#1c2130}
+.web .bar{background:#e6e8ec;color:#4a5060;border-bottom:1px solid #d5d8de}
+.url{margin-left:12px;background:#fff;border-radius:6px;padding:3px 14px;width:300px;font-weight:400;font-size:12px}
+.page{padding:18px 22px}h1{font-size:20px;letter-spacing:-.01em}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:76px}em{display:block;width:12px;background:#3b6fe0;border-radius:3px 3px 0 0}
+table{width:100%;border-collapse:collapse;font-size:12.500px}td{padding:8px 0;border-top:1px solid #e1e4ea}.r{text-align:right;padding-right:26px}
+td b{font-size:11px;font-weight:600;padding:2px 9px;border-radius:9px}.ok{background:#dff3e4;color:#1d7a3d}.w{background:#fdeecb;color:#8a5a00}.s{}td b.s{background:#e3e9fb;color:#2e4fa8}
+.term{left:770px;top:500px;width:610px;height:308px;background:#101217}
+.term .bar{background:#1c1f27;color:#aab2bf}
+.term pre{padding:10px 16px;font-size:12.500px;line-height:21px;white-space:pre}
+.g{color:#7ddc8a}.d{color:#6b7482}.b{color:#61afef}
+.dock{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;padding:8px 10px;background:rgba(235,238,248,.28);border-radius:20px;box-shadow:0 0 0 .5px rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.3)}
+.dock i{width:52px;height:52px;border-radius:13px;display:grid;place-items:center}.dock svg{width:30px;height:30px}
+</style></head><body>
+<div class="menu"><b>Code</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Run</span><span>Window</span><span>Help</span><span class="sp"></span>
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 9a13 13 0 0118 0M6.500 12.500a8 8 0 0111 0M10 16a3.500 3.500 0 014 0"/></svg>
+<svg viewBox="0 0 26 24" style="width:24px" fill="#fff"><rect x="1" y="7" width="20" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.500"/><rect x="3" y="9" width="14" height="7" rx="1.500"/><rect x="22" y="10.500" width="2" height="4" rx="1"/></svg>
+<span>Fri 25 Dec</span><span>9:41</span></div>
+<div class="win code"><div class="bar"><u></u><u></u><u></u><span>orders-service</span></div><div class="body">
+<div class="side"><div>▾ src</div><div class="i">▾ routes</div><div class="j on">orders.ts</div><div class="j">users.ts</div><div class="j">health.ts</div><div class="i">▸ models</div><div class="i">▸ jobs</div><div class="i">server.ts</div><div class="i">config.ts</div><div>▸ tests</div><div>package.json</div></div>
+<div><div class="tabs"><div class="on">orders.ts</div><div>server.ts</div><div>config.ts</div></div><pre><span class="l" n="1"><span class="k">import</span> { Router } <span class="k">from</span> <span class="s">"express"</span>;</span><span class="l" n="2"><span class="k">import</span> { db } <span class="k">from</span> <span class="s">"../models/db"</span>;</span><span class="l" n="3"><span class="k">import</span> { notify } <span class="k">from</span> <span class="s">"../jobs/notify"</span>;</span><span class="l" n="4">&nbsp;</span><span class="l" n="5"><span class="k">export const</span> orders = <span class="f">Router</span>();</span><span class="l" n="6">&nbsp;</span><span class="l" n="7"><span class="c">// Create an order and tell the customer</span></span><span class="l hl" n="8">orders.<span class="f">post</span>(<span class="s">"/"</span>, <span class="k">async</span> (req, res) =&gt; {</span><span class="l" n="9">  <span class="k">const</span> { items, userId } = req.body;</span><span class="l" n="10">  <span class="k">const</span> total = <span class="f">sumOf</span>(items);</span><span class="l" n="11">&nbsp;</span><span class="l" n="12">  <span class="k">const</span> order = <span class="k">await</span> db.orders.<span class="f">insert</span>({ userId, total });</span><span class="l" n="13">  <span class="k">await</span> <span class="f">notify</span>(userId, <span class="s">`Order #${order.id} confirmed`</span>);</span><span class="l" n="14">  res.<span class="f">status</span>(<span class="n">201</span>).<span class="f">json</span>(order);</span><span class="l" n="15">});</span><span class="l" n="16">&nbsp;</span><span class="l" n="17">orders.<span class="f">get</span>(<span class="s">"/:id"</span>, <span class="k">async</span> (req, res) =&gt; {</span><span class="l" n="18">  <span class="k">const</span> order = <span class="k">await</span> db.orders.<span class="f">find</span>(req.params.id);</span><span class="l" n="19">  <span class="k">if</span> (!order) <span class="k">return</span> res.<span class="f">sendStatus</span>(<span class="n">404</span>);</span><span class="l" n="20">  res.<span class="f">json</span>(order);</span><span class="l" n="21">});</span><span class="l" n="22">&nbsp;</span><span class="l" n="23">orders.<span class="f">delete</span>(<span class="s">"/:id"</span>, <span class="k">async</span> (req, res) =&gt; {</span><span class="l" n="24">  <span class="k">await</span> db.orders.<span class="f">remove</span>(req.params.id);</span><span class="l" n="25">  res.<span class="f">sendStatus</span>(<span class="n">204</span>);</span><span class="l" n="26">});</span></pre></div></div></div>
+<div class="win web"><div class="bar"><u></u><u></u><u></u><div class="url">localhost:3000/orders</div></div><div class="page">
+<div class="top"><div><h1>Orders</h1><div style="color:#667085">48 today, $2,914.60</div></div><div class="chart"><em style="height:22px"></em><em style="height:31px"></em><em style="height:26px"></em><em style="height:40px"></em><em style="height:35px"></em><em style="height:48px"></em><em style="height:44px"></em><em style="height:57px"></em><em style="height:39px"></em><em style="height:52px"></em><em style="height:61px"></em><em style="height:55px"></em><em style="height:68px"></em><em style="height:74px"></em></div></div><table><tr><td>#1048</td><td>Ana Ruiz</td><td class="r">$84.00</td><td><b class="ok">Paid</b></td></tr><tr><td>#1047</td><td>Jon Bell</td><td class="r">$19.50</td><td><b class="ok">Paid</b></td></tr><tr><td>#1046</td><td>Mia Chen</td><td class="r">$212.40</td><td><b class="w">Packing</b></td></tr><tr><td>#1045</td><td>Omar Haddad</td><td class="r">$47.00</td><td><b class="ok">Paid</b></td></tr><tr><td>#1044</td><td>Lena Vogel</td><td class="r">$126.90</td><td><b class="s">Shipped</b></td></tr><tr><td>#1043</td><td>Sam Okafor</td><td class="r">$33.20</td><td><b class="s">Shipped</b></td></tr></table></div></div>
+<div class="win term"><div class="bar"><u></u><u></u><u></u><span>Terminal</span></div><pre><span class="b">orders-service %</span> npm test
+<span class="d">&gt; vitest run</span>
+
+ <span class="g">✓</span> tests/orders.test.ts <span class="d">(12 tests) 184ms</span>
+ <span class="g">✓</span> tests/users.test.ts <span class="d">(8 tests) 96ms</span>
+ <span class="g">✓</span> tests/health.test.ts <span class="d">(2 tests) 11ms</span>
+
+ Test Files  <span class="g">3 passed</span> (3)
+      Tests  <span class="g">22 passed</span> (22)
+
+<span class="b">orders-service %</span> ▌</pre></div>
+<div class="dock"><i style="background:#2f7be8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg></i><i style="background:#e9a23b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.500l-2 5-5 2 2-5z"/></svg></i><i style="background:#23262e"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l4 4-4 4M12 17h7"/></svg></i><i style="background:#3b56c9"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i><i style="background:#2e9e6b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v11H10l-5 3v-3H4z"/></svg></i><i style="background:#d9534f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg></i><i style="background:#7a58c2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></i><i style="background:#5b6272"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg></i></div>
+</body></html>

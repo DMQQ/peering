@@ -6,6 +6,9 @@ extension SessionSurface {
     var pictureLayers: some View {
         ZStack {
             video
+            #if DEBUG
+            seededPicture
+            #endif
             ZStack {
                 mosaicOverlay
                 clientCursor

@@ -163,9 +163,16 @@ extension MacSession {
     func becomeSeededMac() {
         phase = .ready
         hasBeenReady = true
-        hostName = "Demo Mac"
+        hostName = UserDefaults.standard.string(forKey: "Peering.seedMacName") ?? "Demo Mac"
         // A real Mac's picture has a size, and touches are mapped onto it; 16:10 letterboxes a portrait phone as a real display does.
         picture = PictureIdentity(sourceID: nil, pixelSize: CGSize(width: 2880, height: 1800), contentMovesOnItsOwn: false)
+        // A store still is drawn over the picture, so the chrome must read as a live stream beside it.
+        if UserDefaults.standard.string(forKey: "Peering.seedPicture") != nil {
+            connectionPath = .lan
+            isVideoStreaming = true
+            // Only agent events publish, and a seeded chat has none: without this no Live Activity starts.
+            Task { @MainActor [weak self] in self?.publishAgentWidget() }
+        }
         refreshAgentCards()
     }
 }
