@@ -25,6 +25,7 @@ struct VideoLayerView: UIViewRepresentable {
     var showsStill = false
 
     var stillPicture: CGImage?
+    var softensStill = false
 
     var backdropPicture: CGImage?
     var backdropZoom: CGFloat = 1
@@ -32,6 +33,7 @@ struct VideoLayerView: UIViewRepresentable {
     final class Coordinator {
         var showsStill = false
         var stillPicture: CGImage?
+        var softenedPicture: CGImage?
         var backdropPicture: CGImage?
     }
 
@@ -65,6 +67,12 @@ struct VideoLayerView: UIViewRepresentable {
             context.coordinator.stillPicture = stillPicture
             view.stillView.layer.contents = stillPicture
         }
+        let softened = showsStill && softensStill ? stillPicture : nil
+        if softened !== context.coordinator.softenedPicture {
+            context.coordinator.softenedPicture = softened
+            // Kept through the way out, which fades it with the still.
+            if showsStill { view.soften(softened) }
+        }
         view.contentView.transform = target
         view.stillContentView.transform = stillTarget
         if backdropPicture !== context.coordinator.backdropPicture {
@@ -84,7 +92,7 @@ struct VideoLayerView: UIViewRepresentable {
             context.coordinator.showsStill = showsStill
             if !showsStill {
                 CATransaction.begin()
-                CATransaction.setAnimationDuration(0.18)
+                CATransaction.setAnimationDuration(view.isSoftened ? 0.3 : 0.18)
                 CATransaction.setAnimationTimingFunction(
                     CAMediaTimingFunction(name: .easeInEaseOut)
                 )

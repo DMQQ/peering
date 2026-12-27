@@ -19,5 +19,11 @@ struct PictureTransition {
 
     var settled = false
 
+    /// A move to another source: the held picture blurs while the Mac is answering.
+    var softens = false {
+        didSet { dwelling = softens }
+    }
+    var dwelling = false
+
     var carry: HeroCarry?
 }

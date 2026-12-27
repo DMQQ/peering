@@ -54,7 +54,10 @@ extension SessionSurface {
         startTransition(to: sourceID, from: start, to: end, carry: carry)
     }
 
-    private func beginPlainTransition(to sourceID: String?, resetZoom: Bool) {
+    /// The least a switch stays blurred, so one the Mac answers at once, a desktop on the same screen, still reads as a change.
+    private static let softenedDwell: Duration = .milliseconds(250)
+
+    private func beginPlainTransition(to sourceID: String?, resetZoom: Bool, softens: Bool) {
         // The same rule as a hero: no frozen picture, no transition. A cross-fade from an image
         // nobody froze would put an older picture on screen for the whole of it.
         guard model.renderer.freezeCurrentFrame() else { return }
@@ -67,12 +70,20 @@ extension SessionSurface {
             end = PictureViewport(zoom: pictureBaseScale, pan: picture.drawn.pan)
         }
         startTransition(to: sourceID, from: current, to: end, carry: nil)
+        guard softens, !reducesMotion, let token = transition?.token else { return }
+        transition?.softens = true
+        Task { @MainActor in
+            try? await Task.sleep(for: Self.softenedDwell)
+            guard transition?.token == token else { return }
+            transition?.dwelling = false
+            endTransitionIfReady()
+        }
     }
 
-    /// A zoom and pan belong to one screen, window or desktop: at the tap that moves to another, the view eases back to the fit while the Mac is still answering.
+    /// At the tap that moves to another screen, window or desktop, while the Mac is still answering. A mosaic's hero has its own movement and is left to it.
     func resetViewForSwitch() {
-        guard zoom != 1 || pan != picture.fittedRest.pan, let sourceID = model.activeSourceID else { return }
-        beginPlainTransition(to: sourceID, resetZoom: true)
+        guard transition?.carry == nil, let sourceID = model.activeSourceID else { return }
+        beginPlainTransition(to: sourceID, resetZoom: true, softens: true)
     }
 
     private func startTransition(to sourceID: String?, from start: PictureViewport, to end: PictureViewport, carry: HeroCarry?) {
@@ -110,7 +121,7 @@ extension SessionSurface {
     }
 
     func endTransitionIfReady() {
-        guard let transition, transition.settled,
+        guard let transition, transition.settled, !transition.dwelling,
               model.picture?.sourceID == transition.targetSourceID,
               model.isReadyToPlace(of: model.capturePixelSize ?? .zero)
         else { return }
@@ -133,13 +144,13 @@ extension SessionSurface {
                 endTransitionIfReady()
                 return
             }
-            beginPlainTransition(to: current.sourceID, resetZoom: false)
+            beginPlainTransition(to: current.sourceID, resetZoom: false, softens: false)
         case .replaced:
             guard transition?.targetSourceID != current.sourceID else {
                 endTransitionIfReady()
                 return
             }
-            beginPlainTransition(to: current.sourceID, resetZoom: true)
+            beginPlainTransition(to: current.sourceID, resetZoom: true, softens: true)
         }
     }
 

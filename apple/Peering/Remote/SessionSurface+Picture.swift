@@ -29,6 +29,7 @@ extension SessionSurface {
             stillPan: picture.still?.viewport.pan ?? pan,
             showsStill: transition != nil,
             stillPicture: model.renderer.stillPicture,
+            softensStill: transition?.softens == true,
             backdropPicture: returningMosaic,
             backdropZoom: returningMosaic.map {
                 pictureScale.base(pixelSize: CGSize(width: $0.width, height: $0.height), in: canvasSize)

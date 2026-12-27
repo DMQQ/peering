@@ -41,6 +41,12 @@ final class VideoHostView: UIView {
         // Clear, not black: black bars would cover neighbouring tiles when shrunk into one.
         return view
     }()
+    let softenedLayer: CALayer = {
+        let layer = CALayer()
+        layer.contentsGravity = .resizeAspect
+        layer.opacity = 0
+        return layer
+    }()
     let backdropContentView = UIView()
     let backdropView: UIView = {
         let view = UIView()
@@ -62,6 +68,7 @@ final class VideoHostView: UIView {
             display.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             container.addSubview(display)
         }
+        stillView.layer.addSublayer(softenedLayer)
         stillContentView.alpha = 0
         backdropContentView.isHidden = true
     }
