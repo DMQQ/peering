@@ -19,20 +19,24 @@ public enum AgentFolderHistory {
         }
     }
 
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<[Entry]> {
+        DefaultsSlot(key: key, defaults: defaults)
+    }
+
+    private static func newestFirst(_ entries: [Entry]) -> [Entry] {
+        entries.sorted { $0.date > $1.date }
+    }
+
     public static func load(from defaults: UserDefaults = .standard) -> [Entry] {
-        guard let data = defaults.data(forKey: key),
-              let entries = try? JSONDecoder().decode([Entry].self, from: data)
-        else { return [] }
-        return entries.sorted { $0.date > $1.date }
+        newestFirst(slot(in: defaults).load().value ?? [])
     }
 
     /// The folders new terminals were started in, which the terminals tab lists as its history.
     public static let terminalAgentID = "terminal"
 
     public static func clear(agentID: String, in defaults: UserDefaults = .standard) {
-        let kept = load(from: defaults).filter { $0.agentID != agentID }
-        if let data = try? JSONEncoder().encode(kept) {
-            defaults.set(data, forKey: key)
+        slot(in: defaults).updateOrLog(from: []) { entries in
+            entries = newestFirst(entries).filter { $0.agentID != agentID }
         }
     }
 
@@ -45,10 +49,10 @@ public enum AgentFolderHistory {
         in defaults: UserDefaults = .standard
     ) {
         guard let directory else { return }
-        var entries = load(from: defaults).filter { !($0.agentID == agentID && $0.path == directory) }
-        entries.insert(Entry(agentID: agentID, path: directory, macName: macName ?? "", date: date), at: 0)
-        if let data = try? JSONEncoder().encode(Array(entries.prefix(limit))) {
-            defaults.set(data, forKey: key)
+        slot(in: defaults).updateOrLog(from: []) { entries in
+            entries = newestFirst(entries).filter { !($0.agentID == agentID && $0.path == directory) }
+            entries.insert(Entry(agentID: agentID, path: directory, macName: macName ?? "", date: date), at: 0)
+            entries = Array(entries.prefix(limit))
         }
     }
 }
@@ -89,6 +93,12 @@ public enum AgentFolderPath {
         guard let path, path.count > 1 else { return nil }
         let parent = (path as NSString).deletingLastPathComponent
         return parent.isEmpty ? "/" : parent
+    }
+
+    /// The folder a browser's way up leads to, or nil where it has none: at `floor` (the folder it may not climb out of), at the root, and before the folder is known.
+    public static func parent(of path: String?, floor: String?) -> String? {
+        guard let path, path.hasPrefix("/"), path != floor else { return nil }
+        return parent(of: path)
     }
 
     public static func name(of path: String) -> String {

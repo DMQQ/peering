@@ -120,19 +120,19 @@ public enum SessionHistoryStore {
     private static let key = "Peering.sessionHistory"
     public static let visibleLimit = 25
 
-    public static func load() -> [ClientSessionRecord] {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
-        guard let decoded = try? JSONDecoder().decode([ClientSessionRecord].self, from: data) else {
-            return []
-        }
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<[ClientSessionRecord]> {
+        DefaultsSlot(key: key, defaults: defaults)
+    }
+
+    public static func load(from defaults: UserDefaults = .standard) -> [ClientSessionRecord] {
+        guard let decoded = slot(in: defaults).load().value else { return [] }
         let kept = kept(decoded)
-        if kept.count != decoded.count { save(kept) }
+        if kept.count != decoded.count { save(kept, to: defaults) }
         return kept
     }
 
-    public static func save(_ records: [ClientSessionRecord]) {
-        guard let data = try? JSONEncoder().encode(kept(records)) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+    public static func save(_ records: [ClientSessionRecord], to defaults: UserDefaults = .standard) {
+        slot(in: defaults).saveOrLog(kept(records))
     }
 
     /// The relay reports the allowance left, so the phone's tally is only a fallback and the history can stay bounded.

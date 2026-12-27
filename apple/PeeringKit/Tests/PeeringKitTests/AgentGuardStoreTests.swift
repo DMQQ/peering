@@ -6,9 +6,10 @@ import Testing
 
 @Suite("Agent guard store")
 struct AgentGuardStoreTests {
+    private let temporary = TemporaryDefaults()
+
     private func store() -> AgentGuardStore {
-        let name = "AgentGuardStoreTests.\(UUID().uuidString)"
-        return AgentGuardStore(defaults: UserDefaults(suiteName: name) ?? .standard)
+        AgentGuardStore(defaults: temporary.make())
     }
 
     @Test("a cap is kept per chat and an empty one removes it")
@@ -33,7 +34,7 @@ struct AgentGuardStoreTests {
 
     @Test("given warnings survive a new store over the same defaults")
     func warnings() {
-        let defaults = UserDefaults(suiteName: "AgentGuardStoreTests.\(UUID().uuidString)") ?? .standard
+        let defaults = temporary.make()
         AgentGuardStore(defaults: defaults).givenWarnings = ["1-80"]
         #expect(AgentGuardStore(defaults: defaults).givenWarnings == ["1-80"])
     }

@@ -29,14 +29,16 @@ public struct LastActivity: Codable, Equatable, Sendable {
 
     private static let key = "Peering.lastActivity"
 
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<LastActivity> {
+        DefaultsSlot(key: key, defaults: defaults)
+    }
+
     public static func load(from defaults: UserDefaults = .standard) -> LastActivity? {
-        guard let data = defaults.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(LastActivity.self, from: data)
+        slot(in: defaults).load().value
     }
 
     public func save(to defaults: UserDefaults = .standard) {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        defaults.set(data, forKey: Self.key)
+        Self.slot(in: defaults).saveOrLog(self)
     }
 
     /// A chat or shell that was closed is not worth offering: only its own record is cleared.

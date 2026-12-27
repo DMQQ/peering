@@ -5,26 +5,16 @@ import RemoteCore
 public enum ChosenSourceStore {
     private static let key = "Peering.chosenSources"
 
-    private static func sources() -> [String: CaptureSource] {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let stored = try? JSONDecoder().decode([String: CaptureSource].self, from: data)
-        else { return [:] }
-        return stored
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<[String: CaptureSource]> {
+        DefaultsSlot(key: key, defaults: defaults)
     }
 
-    public static func load(hostID: String) -> CaptureSource? {
-        sources()[hostID]
+    public static func load(hostID: String, from defaults: UserDefaults = .standard) -> CaptureSource? {
+        slot(in: defaults).load().value?[hostID]
     }
 
-    public static func save(_ source: CaptureSource?, hostID: String) {
-        var stored = sources()
-        if let source {
-            stored[hostID] = source
-        } else {
-            stored.removeValue(forKey: hostID)
-        }
-        guard let data = try? JSONEncoder().encode(stored) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+    public static func save(_ source: CaptureSource?, hostID: String, to defaults: UserDefaults = .standard) {
+        slot(in: defaults).updateOrLog(from: [:]) { $0[hostID] = source }
     }
 }
 

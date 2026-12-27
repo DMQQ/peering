@@ -4,6 +4,8 @@ import Testing
 @testable import PeeringKit
 
 @Suite struct PromptTemplatesTests {
+    private let temporary = TemporaryDefaults()
+
     @Test func theNewestPromptComesFirst() {
         var templates = PromptTemplates()
         templates.add("run the tests")
@@ -45,9 +47,7 @@ import Testing
     }
 
     @Test func theyReloadAsSaved() {
-        let name = "PromptTemplatesTests-\(UUID().uuidString)"
-        let store = UserDefaults(suiteName: name)!
-        defer { store.removePersistentDomain(forName: name) }
+        let store = temporary.make()
         var templates = PromptTemplates()
         templates.add("run the tests")
         templates.save(to: store)

@@ -21,21 +21,24 @@ public struct AgentGuardStore {
     private var capsKey: String { hostKey.map { "\(Self.capsKey).\($0)" } ?? Self.capsKey }
 
     public func caps() -> [UUID: AgentSpendingCap] {
-        var caps = Self.decodedCaps(defaults.data(forKey: capsKey))
+        var caps = storedCaps(forKey: capsKey)
         if hostKey != nil {
-            for (id, cap) in Self.decodedCaps(defaults.data(forKey: Self.capsKey)) where caps[id] == nil { caps[id] = cap }
+            for (id, cap) in storedCaps(forKey: Self.capsKey) where caps[id] == nil { caps[id] = cap }
         }
         return caps
     }
 
-    private static func decodedCaps(_ data: Data?) -> [UUID: AgentSpendingCap] {
-        guard let data, let stored = try? JSONDecoder().decode([String: AgentSpendingCap].self, from: data) else { return [:] }
+    private func slot(forKey key: String) -> DefaultsSlot<[String: AgentSpendingCap]> {
+        DefaultsSlot(key: key, defaults: defaults)
+    }
+
+    private func storedCaps(forKey key: String) -> [UUID: AgentSpendingCap] {
+        let stored = slot(forKey: key).load().value ?? [:]
         return Dictionary(uniqueKeysWithValues: stored.compactMap { key, cap in UUID(uuidString: key).map { ($0, cap) } })
     }
 
     private func write(_ caps: [UUID: AgentSpendingCap], forKey key: String) throws {
-        let encoded = Dictionary(uniqueKeysWithValues: caps.map { ($0.key.uuidString, $0.value) })
-        defaults.set(try JSONEncoder().encode(encoded), forKey: key)
+        try slot(forKey: key).save(Dictionary(uniqueKeysWithValues: caps.map { ($0.key.uuidString, $0.value) }))
     }
 
     public func cap(for id: UUID) -> AgentSpendingCap? {
@@ -44,7 +47,7 @@ public struct AgentGuardStore {
 
     /// An empty cap is the same as none, and is removed.
     public func setCap(_ cap: AgentSpendingCap?, for id: UUID) throws {
-        var stored = Self.decodedCaps(defaults.data(forKey: capsKey))
+        var stored = storedCaps(forKey: capsKey)
         stored[id] = cap?.isEmpty == false ? cap : nil
         try write(stored, forKey: capsKey)
         if hostKey != nil { try moveOutOfUnkeyed([id]) }
@@ -58,7 +61,7 @@ public struct AgentGuardStore {
     }
 
     private func moveOutOfUnkeyed(_ ids: Set<UUID>) throws {
-        let unkeyed = Self.decodedCaps(defaults.data(forKey: Self.capsKey))
+        let unkeyed = storedCaps(forKey: Self.capsKey)
         guard unkeyed.keys.contains(where: ids.contains) else { return }
         try write(unkeyed.filter { !ids.contains($0.key) }, forKey: Self.capsKey)
     }

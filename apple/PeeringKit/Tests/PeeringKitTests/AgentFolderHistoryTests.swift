@@ -4,11 +4,10 @@ import Testing
 @testable import PeeringKit
 
 struct AgentFolderHistoryTests {
+    private let temporary = TemporaryDefaults()
+
     private func defaults() -> UserDefaults {
-        let name = "AgentFolderHistoryTests." + UUID().uuidString
-        let suite = UserDefaults(suiteName: name)!
-        suite.removePersistentDomain(forName: name)
-        return suite
+        temporary.make()
     }
 
     @Test func recordsNewestFirst() {
@@ -71,6 +70,23 @@ struct AgentFolderPathTests {
     @Test func rootAndUnknownHaveNoParent() {
         #expect(AgentFolderPath.parent(of: "/") == nil)
         #expect(AgentFolderPath.parent(of: nil) == nil)
+    }
+
+    @Test func aBrowserClimbsToItsFloorAndNoFurther() {
+        #expect(AgentFolderPath.parent(of: "/Users/me/app/src", floor: "/Users/me") == "/Users/me/app")
+        #expect(AgentFolderPath.parent(of: "/Users/me/app", floor: "/Users/me") == "/Users/me")
+        #expect(AgentFolderPath.parent(of: "/Users/me", floor: "/Users/me") == nil)
+    }
+
+    @Test func aBrowserWithNoFloorClimbsToTheRoot() {
+        #expect(AgentFolderPath.parent(of: "/Volumes/Backup", floor: nil) == "/Volumes")
+        #expect(AgentFolderPath.parent(of: "/Volumes", floor: nil) == "/")
+        #expect(AgentFolderPath.parent(of: "/", floor: nil) == nil)
+    }
+
+    @Test func aFolderNotYetKnownOrNotAbsoluteHasNothingAboveIt() {
+        #expect(AgentFolderPath.parent(of: nil, floor: "/Users/me") == nil)
+        #expect(AgentFolderPath.parent(of: "Documents", floor: nil) == nil)
     }
 
     @Test func nameIsTheLastComponentAndTheRootIsASlash() {

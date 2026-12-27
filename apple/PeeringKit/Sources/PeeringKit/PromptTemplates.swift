@@ -30,15 +30,15 @@ public struct PromptTemplates: Codable, Equatable, Sendable {
 
     private static let key = "Peering.promptTemplates"
 
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<PromptTemplates> {
+        DefaultsSlot(key: key, defaults: defaults)
+    }
+
     public static func load(from defaults: UserDefaults = .standard) -> PromptTemplates {
-        guard let data = defaults.data(forKey: key),
-              let loaded = try? JSONDecoder().decode(PromptTemplates.self, from: data)
-        else { return PromptTemplates() }
-        return loaded
+        slot(in: defaults).load().value ?? PromptTemplates()
     }
 
     public func save(to defaults: UserDefaults = .standard) {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        defaults.set(data, forKey: Self.key)
+        Self.slot(in: defaults).saveOrLog(self)
     }
 }

@@ -20,26 +20,16 @@ public struct MosaicChoice: Codable, Equatable, Sendable {
 public enum MosaicArrangementStore {
     private static let key = "Peering.mosaicArrangements"
 
-    private static func arrangements() -> [String: [MosaicChoice]] {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let stored = try? JSONDecoder().decode([String: [MosaicChoice]].self, from: data)
-        else { return [:] }
-        return stored
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<[String: [MosaicChoice]]> {
+        DefaultsSlot(key: key, defaults: defaults)
     }
 
-    public static func load(hostID: String) -> [MosaicChoice] {
-        arrangements()[hostID] ?? []
+    public static func load(hostID: String, from defaults: UserDefaults = .standard) -> [MosaicChoice] {
+        slot(in: defaults).load().value?[hostID] ?? []
     }
 
-    public static func save(_ choices: [MosaicChoice], hostID: String) {
-        var stored = arrangements()
-        if choices.count > 1 {
-            stored[hostID] = choices
-        } else {
-            stored.removeValue(forKey: hostID)
-        }
-        guard let data = try? JSONEncoder().encode(stored) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+    public static func save(_ choices: [MosaicChoice], hostID: String, to defaults: UserDefaults = .standard) {
+        slot(in: defaults).updateOrLog(from: [:]) { $0[hostID] = choices.count > 1 ? choices : nil }
     }
 }
 

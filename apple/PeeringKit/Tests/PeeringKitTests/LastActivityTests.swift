@@ -4,11 +4,10 @@ import Testing
 @testable import PeeringKit
 
 @Suite struct LastActivityTests {
+    private let temporary = TemporaryDefaults()
+
     private func defaults() -> UserDefaults {
-        let name = "LastActivityTests-\(UUID().uuidString)"
-        let suite = UserDefaults(suiteName: name)!
-        suite.removePersistentDomain(forName: name)
-        return suite
+        temporary.make()
     }
 
     private func activity(at date: Date, id: UUID = UUID()) -> LastActivity {
