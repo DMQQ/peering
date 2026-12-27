@@ -173,6 +173,26 @@ extension MacSession {
             Task { @MainActor [weak self] in self?.publishAgentWidget() }
         }
         refreshAgentCards()
+        // `-Peering.seedRailApps <count>`: that many running apps, enough to overflow the landscape rail and the portrait dock.
+        let appCount = UserDefaults.standard.integer(forKey: "Peering.seedRailApps")
+        if appCount > 0 { catalog = AgentSeed.runningApps(appCount) }
+    }
+}
+
+extension AgentSeed {
+    /// One display and `count` running apps, "App 1" on, each with one window and the second with two.
+    static func runningApps(_ count: Int) -> CaptureCatalog {
+        let size = CGSize(width: 1440, height: 900)
+        let apps = (1...count).map { index in
+            CaptureSourceDescriptor(kind: .application, title: "App \(index)", bundleIdentifier: "seed.app\(index)", source: .application(Int32(1000 + index)), pixelSize: size)
+        }
+        let windows = (1...count).flatMap { index in
+            (1...(index == 2 ? 2 : 1)).map { number in
+                CaptureSourceDescriptor(kind: .window, title: "App \(index) window \(number)", subtitle: "App \(index)", bundleIdentifier: "seed.app\(index)", source: .window(UInt32(index * 10 + number)), pixelSize: size)
+            }
+        }
+        let display = CaptureSourceDescriptor(kind: .display, title: "Display", source: .display(1), pixelSize: CGSize(width: 2880, height: 1800))
+        return CaptureCatalog(displays: [display], applications: apps, windows: windows)
     }
 }
 

@@ -24,6 +24,8 @@ enum SeededAgentChat {
             "-Peering.resumeWhenReachable", "0", "-Peering.lastHostID", "", "-Peering.lastHostName", "",
             // Files reopens where it was last, which a previous test may have moved; every test starts at home.
             "-Peering.lastFilesFolders", "{}",
+            // The id of `WhatsNewRelease.current`: a fresh simulator has seen no release, and its sheet covers the session and takes the first touch.
+            "-Peering.lastSeenWhatsNew", "2026-10-11",
         ] + extraArguments
         app.launch()
         return app

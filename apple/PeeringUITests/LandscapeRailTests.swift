@@ -22,8 +22,7 @@ final class LandscapeRailTests: XCTestCase {
         SentCommands.openTrackpad(app)
         XCUIDevice.shared.orientation = .landscapeLeft
 
-        let wheel = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Scroll the Mac'")).firstMatch
-        XCTAssertTrue(wheel.waitForExistence(timeout: 10), "No wheel in landscape:\n\(app.debugDescription)")
+        let wheel = try railWheel(in: app)
         _ = app.otherElements["debug.settle"].waitForExistence(timeout: 1)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = "landscape"
@@ -43,30 +42,39 @@ final class LandscapeRailTests: XCTestCase {
         let app = SeededAgentChat.launch(scenario: "empty")
         SentCommands.openTrackpad(app)
         XCUIDevice.shared.orientation = .landscapeLeft
-        let wheel = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Scroll the Mac'")).firstMatch
-        XCTAssertTrue(wheel.waitForExistence(timeout: 10), "No wheel in landscape:\n\(app.debugDescription)")
+        _ = try railWheel(in: app)
 
         let window = app.windows.firstMatch
         let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.7))
         start.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7)))
-        let afterDrag = SentCommands.lines(in: app)
-        XCTAssertFalse(afterDrag.contains("mouseDown left"), "A drag pressed the button: \(afterDrag)")
-        let right = app.buttons["Right click"]
-        XCTAssertTrue(right.waitForExistence(timeout: 2), "No click buttons beside the stick:\n\(app.debugDescription)")
-        XCTAssertTrue(app.buttons["Left click"].isHittable && right.isHittable, "The click buttons cannot be reached: \(right.frame)")
-        XCTAssertGreaterThan(right.frame.midX, window.frame.midX, "The buttons are not across from the stick: \(right.frame)")
-        // Pressed first: the stick is only up for a few seconds, and a screenshot spends them.
-        right.press(forDuration: 1)
+        // The stick leaves three seconds after it was last used, and a wait on an element or a read of the log takes one. So the buttons are found and pressed at once, and the log is read when the clicks are done.
+        var right: XCUIElement?
+        XCTAssertTrue(wait(2) { right = reachable(app.buttons.matching(identifier: "Right click")); return right != nil }, "No click buttons to reach beside the stick:\n\(app.debugDescription)")
+        let rightButton = try XCTUnwrap(right)
+        XCTAssertNotNil(reachable(app.buttons.matching(identifier: "Left click")), "The left button cannot be reached:\n\(app.debugDescription)")
+        XCTAssertGreaterThan(rightButton.frame.midX, window.frame.midX, "The buttons are not across from the stick: \(rightButton.frame)")
+        rightButton.press(forDuration: 1)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = "stick"
         shot.lifetime = .keepAlways
         add(shot)
         start.tap()
-        _ = app.otherElements["debug.settle"].waitForExistence(timeout: 1)
 
-        let lines = SentCommands.lines(in: app)
+        var lines: [String] = []
+        XCTAssertTrue(wait { lines = SentCommands.lines(in: app); return lines.contains("mouseUp left") }, "The tap on the stick did not click: \(lines)")
         XCTAssertTrue(lines.contains("mouseDown right") && lines.contains("mouseUp right"), "Right click did nothing: \(lines)")
-        XCTAssertTrue(lines.contains("mouseDown left") && lines.contains("mouseUp left"), "The tap on the stick did not click: \(lines)")
+        let firstLeft = try XCTUnwrap(lines.firstIndex(of: "mouseDown left"), "The tap on the stick did not click: \(lines)")
+        let firstRight = try XCTUnwrap(lines.firstIndex(of: "mouseDown right"))
+        XCTAssertGreaterThan(firstLeft, firstRight, "The drag pressed the button before anything was clicked: \(lines)")
+    }
+
+    /// The rail's wheel, once the screen has turned.
+    @MainActor
+    private func railWheel(in app: XCUIApplication) throws -> XCUIElement {
+        let wheels = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Scroll the Mac'"))
+        var wheel: XCUIElement?
+        XCTAssertTrue(wait(10) { wheel = reachable(wheels); return wheel != nil }, "No wheel to reach in landscape:\n\(app.debugDescription)")
+        return try XCTUnwrap(wheel)
     }
 }
 

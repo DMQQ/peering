@@ -19,16 +19,15 @@ enum SentCommands {
         return log.label.split(separator: "\n").map(String.init)
     }
 
-    /// The trackpad dock: through the mode chooser when the connection asks for a mode, or already on screen when it opens on one.
+    /// The trackpad dock: already on screen when the connection opens on a mode, or through the mode chooser when it asks for one.
     @MainActor
     static func openTrackpad(_ app: XCUIApplication) {
-        let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Remote'")).firstMatch
         let dock = app.buttons["Shortcuts"]
-        let deadline = Date().addingTimeInterval(15)
-        while Date() < deadline, !tile.exists, !dock.exists {
-            _ = dock.waitForExistence(timeout: 1)
+        // The chooser is the page a mode is pushed over, so it is on screen for a moment before every session. Its tile is tapped only if no mode has opened by itself: tapped in that moment, the tile is gone before the tap lands.
+        if !dock.waitForExistence(timeout: 5) {
+            let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Remote'")).firstMatch
+            if tile.waitForExistence(timeout: 10) { tile.tap() }
         }
-        if tile.exists { tile.tap() }
         XCTAssertTrue(dock.waitForExistence(timeout: 5), "Neither the mode chooser nor the dock showed:\n\(app.debugDescription)")
     }
 
