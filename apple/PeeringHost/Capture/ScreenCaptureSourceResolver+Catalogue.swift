@@ -6,7 +6,8 @@ import ScreenCaptureKit
 import os
 
 extension ScreenCaptureSourceResolver {
-    func catalog() async throws -> CaptureCatalog {
+    /// The rows a capture can be started for: what ``catalog()`` offers and what ``capturability(of:)`` answers from.
+    func offeredDescriptors() async throws -> [CaptureSourceDescriptor] {
         let content = try await shareableContent()
         // Sources a capture proved uncapturable are not offered. See ``uncapturable``.
         let offTheList = lock.withLock { uncapturable }
@@ -15,10 +16,14 @@ extension ScreenCaptureSourceResolver {
         let candidates = content.windows.filter { $0.windowLayer == 0 }.map(\.windowID)
         let elsewhere = await MainActor.run { windowsOrderedInOnSpaces(candidates) }
         lock.withLock { openOnSomeDesktop = elsewhere }
-        let descriptors = Self.descriptors(from: content, elsewhere: elsewhere).filter { descriptor in
+        return Self.descriptors(from: content, elsewhere: elsewhere).filter { descriptor in
             guard let marked = offTheList[descriptor.source] else { return true }
             return now.timeIntervalSince(marked) >= Self.uncapturableGrace
         }
+    }
+
+    func catalog() async throws -> CaptureCatalog {
+        let descriptors = try await offeredDescriptors()
         let runningBundleIDs = Set(descriptors.compactMap(\.bundleIdentifier))
         let installed = lock.withLock { installedApplicationsCache }
             ?? Self.installedApplications()
@@ -170,7 +175,7 @@ extension ScreenCaptureSourceResolver {
         onInvalidate?(false)
     }
 
-    private static func isOnScreen(windowID: CGWindowID) -> Bool {
+    static func isOnScreen(windowID: CGWindowID) -> Bool {
         guard let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], windowID) as? [[String: Any]]
         else { return false }
         return info.first?[kCGWindowIsOnscreen as String] as? Bool ?? false

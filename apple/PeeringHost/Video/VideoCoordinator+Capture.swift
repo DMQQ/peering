@@ -21,9 +21,17 @@ extension VideoCoordinator {
     }
 
     func ensureCapturing() async throws {
-        let target = lock.withLock { capture.attachTarget(default: Self.defaultSource) }
-        let decision = startDecision(for: target, formatMatches: pipeline.codec == desiredCodec(), site: .attach)
-        guard decision.startsCapture else { return }
+        let formatMatches = pipeline.codec == desiredCodec()
+        var target = lock.withLock { capture.attachTarget(default: Self.defaultSource) }
+        guard startDecision(for: target, formatMatches: formatMatches, site: .attach).startsCapture else { return }
+        switch await switchDecision(for: target) {
+        case .switchNow:
+            break
+        case .refuse(let standIn), .fallBack(let standIn):
+            // A resume source that has gone. What is running stays, unless this client needs another format.
+            target = standIn
+            guard startDecision(for: target, formatMatches: formatMatches, site: .attach).startsCapture else { return }
+        }
         try await startCapture(target, trigger: .attach)
     }
 
@@ -61,8 +69,17 @@ extension VideoCoordinator {
             onSourceChanged?(source)
             return
         }
-        try await startCapture(source, trigger: .sourceSwitch)
-        reportSourceRequest(source, outcome: .started)
+        switch await switchDecision(for: source) {
+        case .switchNow:
+            try await startCapture(source, trigger: .sourceSwitch)
+            reportSourceRequest(source, outcome: .started)
+        case .refuse:
+            throw CaptureError.sourceNoLongerAvailable
+        case .fallBack(let replacement):
+            try await startCapture(replacement, trigger: .fallback)
+            pipeline.requestKeyframe()
+            throw CaptureError.sourceNoLongerAvailable
+        }
     }
 
     /// Compares the live source with what the pipeline holds. Finding the record stale is reported, since it once left phones waiting for a picture that never came.

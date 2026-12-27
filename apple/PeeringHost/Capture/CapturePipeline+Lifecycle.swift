@@ -81,7 +81,7 @@ extension CapturePipeline {
                 attempts += 1
             }
             guard let descriptor = catalog.all.first(where: { $0.source == source }) else {
-                throw CaptureError.sourceUnavailable("That capture source is no longer available.")
+                throw CaptureError.sourceNoLongerAvailable
             }
 
             let plan = try await filterOnceCatalogSettles(for: source, resolver: resolver)

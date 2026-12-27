@@ -16,6 +16,8 @@ enum CaptureError: LocalizedError, Equatable {
     case encodingFailed(String)
     case recoveryFailed(attempts: Int)
 
+    static let sourceNoLongerAvailable = CaptureError.sourceUnavailable("That capture source is no longer available.")
+
     var errorDescription: String? {
         switch self {
         case .screenRecordingDenied:

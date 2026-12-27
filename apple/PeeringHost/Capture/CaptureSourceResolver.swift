@@ -1,6 +1,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
+import PeeringKit
 import RemoteCore
 import ScreenCaptureKit
 import os
@@ -20,6 +21,9 @@ protocol CaptureSourceResolver: Sendable {
     func makeFilter(for source: CaptureSource) throws -> CaptureFilterPlan
 
     func inputTransform(for source: CaptureSource) -> InputTransform
+
+    /// Whether a capture of `source` could be built now, read without stopping or moving anything. A refusal rests on a current listing.
+    func capturability(of source: CaptureSource) async -> SourceCapturability
 
     /// Moves to the desktop an application is on when it is not showing, since an application's capture is built from on-screen windows. A window needs no move.
     func bringOnScreen(_ source: CaptureSource) async

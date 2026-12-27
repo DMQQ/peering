@@ -38,6 +38,14 @@ extension CapturePipeline {
         resolver.markUncapturable(source)
     }
 
+    /// Asked before a switch stops anything. A synthetic pipeline takes any source; an arrangement is only known by building its plan.
+    func capturability(of source: CaptureSource) async -> SourceCapturability {
+        switch backend {
+        case .synthetic: .capturable
+        case .capture(let resolver, _, _): source.isMosaic ? .unknown : await resolver.capturability(of: source)
+        }
+    }
+
     /// Re-arranges a running mosaic's captures. Returns false rather than throwing when it cannot, sending the caller down ``stop()`` and the usual build. The encoder is always new, for the new canvas.
     func recompose(_ source: CaptureSource) async -> Bool {
         guard case .mosaic(let requested) = source,

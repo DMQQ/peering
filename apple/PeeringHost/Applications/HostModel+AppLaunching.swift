@@ -244,25 +244,21 @@ extension HostModel {
         }
         let source = CaptureSource.application(application.processIdentifier)
 
-        // Polled: a launch completion can precede the first capturable window.
+        // Waited for, then switched to once: a launch completion can precede the first capturable window, and a switch asked for on each look took the running capture down every time (twelve display restarts in fifteen seconds).
         Task { [weak self, weak coordinator] in
             guard let self, let coordinator else { return }
-            var lastError: Error?
-            for attempt in 0..<20 {
-                do {
-                    try await coordinator.switchSource(source)
+            var failure: Error?
+            do {
+                if try await coordinator.switchOnceCapturable(source) {
                     // Or the phone is shown an app its list does not have, above all one that was already running.
                     coordinator.refreshCatalog(immediate: true)
                     return
-                } catch {
-                    lastError = error
-                    if attempt < 19 {
-                        try? await Task.sleep(for: .milliseconds(150))
-                    }
                 }
+            } catch {
+                failure = error
             }
-            if let lastError { Analytics.failed(lastError, in: .appLaunching) }
-            let message: LocalizedStringResource = lastError.map(HostFailureText.resource(for:))
+            if let failure { Analytics.failed(failure, in: .appLaunching) }
+            let message: LocalizedStringResource = failure.map(HostFailureText.resource(for:))
                 ?? "The application did not expose a capturable window."
             await MainActor.run { self.record("Could not switch to application: \(message)", level: .failure) }
         }
