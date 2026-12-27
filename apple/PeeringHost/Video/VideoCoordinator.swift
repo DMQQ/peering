@@ -59,6 +59,9 @@ final class VideoCoordinator: @unchecked Sendable {
     /// When the last one went out, so a burst cannot become a storm. See ``refreshCatalog()``.
     var lastCatalogPushAt: Date?
 
+    /// The catalogue is pushed every few seconds while a phone has the picker open, and its line says the same thing each time. Guarded by `lock`.
+    var catalogLine = LogChangeGate<String>()
+
     var pendingCatalogPushID = 0
     var pendingCatalogPushIsWaiting = false
 

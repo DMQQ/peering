@@ -58,7 +58,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
             return
         }
 
-        guard let hold = beginHold(with: command) else { return }
+        guard let hold = beginHold(with: command, until: "the Mac is on the desktop of window:\(windowID)") else { return }
         Task.detached { [self] in
             await MainActor.run { _ = switchToSpace(holding: windowID) }
             let clock = ContinuousClock()
@@ -71,8 +71,11 @@ final class OffDesktopInputGate: @unchecked Sendable {
     }
 
     /// Nil when the other input path began a hold since this command was looked at, which it has then joined, and when the server has stopped.
-    private func beginHold(with command: InputCommand) -> Hold? {
-        lock.withLock { gate.beginHold(with: command) }
+    /// One line a hold and one for its release in ``flush(_:)``, never one an event: a tap that did nothing can then be read as held, and for what.
+    private func beginHold(with command: InputCommand, until awaited: String) -> Hold? {
+        let hold = lock.withLock { gate.beginHold(with: command) }
+        if hold != nil { inputLog.notice("input held until \(awaited, privacy: .public)") }
+        return hold
     }
 
     /// The stop can land between the gate's yes and the injector, on another thread, and what is pressed then is pressed after the stop's release. The gate says when that happened, and the release runs again.
@@ -87,7 +90,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
     }
 
     private func holdWhileRaising(_ command: InputCommand, source: CaptureSource) {
-        guard let hold = beginHold(with: command) else { return }
+        guard let hold = beginHold(with: command, until: "\(source.stableID) is in front") else { return }
         Task.detached { [self] in
             await raise(source)
             try? await Task.sleep(for: Self.raiseSettle)
@@ -110,7 +113,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
             send(command)
             return
         }
-        guard let hold = beginHold(with: command) else { return }
+        guard let hold = beginHold(with: command, until: "the Touch ID dialog has its password field") else { return }
         Task.detached { [self] in
             let clock = ContinuousClock()
             let deadline = clock.now + Self.arrivalTimeout
@@ -128,10 +131,14 @@ final class OffDesktopInputGate: @unchecked Sendable {
     }
 
     private func flush(_ hold: Hold) {
+        var delivered = 0
         while let next = lock.withLock({ gate.next(of: hold) }) {
             deliver(next)
             finishDelivery()
+            delivered += 1
         }
+        // None delivered is a hold its client or its server ended, or one whose keys were all taken back.
+        inputLog.notice("held input released: \(delivered, privacy: .public) event(s) delivered")
     }
 
     private static func isOnScreen(_ windowID: CGWindowID) -> Bool {

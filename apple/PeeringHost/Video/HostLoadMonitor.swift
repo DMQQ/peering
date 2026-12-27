@@ -50,14 +50,14 @@ final class HostLoadMonitor: @unchecked Sendable {
         return (change, slowLine(reading))
     }
 
-    /// Only when a frame took over half its time, and at most every ten seconds, so a busy Mac explains itself without filling the log.
+    /// Only when a frame took over half its time, and at most once a minute, so a busy Mac explains itself without filling the log.
     private func slowLine(_ reading: Reading) -> String? {
         guard reading.streaming, let timings = reading.timings else { return nil }
         let rate = reading.requestedFramesPerSecond ?? 60
         guard timings.averageMilliseconds >= EncodeLoadGovernor.budgetMilliseconds(framesPerSecond: rate) / 2 || timings.maximumMilliseconds >= 100 else { return nil }
         let now = ContinuousClock.now
         let due = lock.withLock { () -> Bool in
-            guard now - lastSlowLog >= .seconds(10) else { return false }
+            guard now - lastSlowLog >= .seconds(60) else { return false }
             lastSlowLog = now
             return true
         }

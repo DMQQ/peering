@@ -53,21 +53,26 @@ extension VideoCoordinator {
             // No "unchanged" check here: a host-wide one suppressed the push for every later client, leaving
             // empty pickers. Each ``HostSession`` deduplicates.
             onCatalog?(catalog)
-            // The Space and preview counts are what tell a host that never saw a desktop from one that did.
-            coordinatorLog.notice("""
-                capture catalogue · \(catalog.displays.count, privacy: .public) display(s), \
-                \(catalog.applications.count, privacy: .public) application(s), \
-                \(catalog.windows.count, privacy: .public) window(s), \
-                \(catalog.installedApplications.count, privacy: .public) installed application(s), \
-                \(catalog.spaceInfo?.displays.count ?? 0, privacy: .public) display(s) with \
-                \(catalog.spaceInfo?.totalCount ?? 0, privacy: .public) space(s) \
-                and \(catalog.spaceInfo?.previews.count ?? 0, privacy: .public) preview(s)
-                """)
+            let line = Self.logLine(for: catalog)
+            if lock.withLock({ catalogLine.passes(line) }) { coordinatorLog.notice("\(line, privacy: .public)") }
         } catch {
             Analytics.failed(error, in: .capture)
             coordinatorLog.notice("""
                 could not read the capture catalogue: \(error.localizedDescription, privacy: .public)
                 """)
         }
+    }
+
+    /// Counts only. The Space and preview counts are what tell a host that never saw a desktop from one that did.
+    private static func logLine(for catalog: CaptureCatalog) -> String {
+        """
+        capture catalogue · \(catalog.displays.count) display(s), \
+        \(catalog.applications.count) application(s), \
+        \(catalog.windows.count) window(s), \
+        \(catalog.installedApplications.count) installed application(s), \
+        \(catalog.spaceInfo?.displays.count ?? 0) display(s) with \
+        \(catalog.spaceInfo?.totalCount ?? 0) space(s) \
+        and \(catalog.spaceInfo?.previews.count ?? 0) preview(s)
+        """
     }
 }

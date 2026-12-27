@@ -134,11 +134,6 @@ extension VideoCoordinator {
         onSourceChanged?(source)
         armWatchdog(source: source)
         onStatus?("Capturing \(source.description)")
-        coordinatorLog.notice("""
-            capture started · \(source.description, privacy: .public) at \
-            \(resolution.rawValue, privacy: .public) size \
-            @ \(frameRate.rawValue, privacy: .public) fps
-            """)
     }
 
     /// Keeps the record true to the pipeline, and puts a picture back when the failed start took the previous one down.

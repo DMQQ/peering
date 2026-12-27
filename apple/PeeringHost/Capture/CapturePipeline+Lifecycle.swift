@@ -113,7 +113,7 @@ extension CapturePipeline {
             )
             // Both halves, because a start that took 94 seconds could not say which of them it spent them in.
             pipelineLog.notice("""
-                capturing \(descriptor.title, privacy: .public) at \
+                capturing \(source.stableID, privacy: .public) at \
                 \(Int(pixelSize.width), privacy: .public)×\
                 \(Int(pixelSize.height), privacy: .public) \
                 @ \(frameRate, privacy: .public) fps · \

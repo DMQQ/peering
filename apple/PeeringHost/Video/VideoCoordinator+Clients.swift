@@ -222,7 +222,6 @@ extension VideoCoordinator {
                     : "Capture stopped · no video clients"
                 HostTelemetry.video(.captureStopped(paused ? .pausedByClient : .noViewers))
                 self.onStatus?(reason)
-                coordinatorLog.notice("\(reason.englishText, privacy: .public)")
             }
         }
     }

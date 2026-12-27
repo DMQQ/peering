@@ -18,6 +18,7 @@ final class VideoEncoder: @unchecked Sendable {
     private var forceKeyframePending = false
     private var encodedCount = 0
     private var droppedCount = 0
+    private var dropTally = LogTally(every: .seconds(10))
     private var sessionFailed = false
     private var timings = EncodeTimings()
     private var _onFrame: (@Sendable (EncodedFrame) -> Void)?
@@ -223,15 +224,16 @@ final class VideoEncoder: @unchecked Sendable {
     func setBitrate(_ bitsPerSecond: Int) {
         guard let session = lock.withLock({ self.session }) else { return }
         Self.setRate(session, bitsPerSecond: bitsPerSecond)
-        encoderLog.notice("bitrate updated to \(bitsPerSecond / 1000, privacy: .public) kbps")
+        encoderLog.debug("bitrate updated to \(bitsPerSecond / 1000, privacy: .public) kbps")
     }
 
     func shutdown() {
-        let session = lock.withLock { () -> VTCompressionSession? in
+        let (session, uncountedDrops) = lock.withLock { () -> (VTCompressionSession?, String?) in
             let current = self.session
             self.session = nil
-            return current
+            return (current, dropTally.takeRest())
         }
+        if let uncountedDrops { encoderLog.notice("\(uncountedDrops, privacy: .public)") }
         guard let session else { return }
 
 // Completes in-flight frames so their handlers run; otherwise the last frames are lost.
@@ -257,11 +259,11 @@ final class VideoEncoder: @unchecked Sendable {
     ) {
 // A drop is reported here with a NULL sample buffer: the encoder was handed frames faster than it could encode, so the picture will stutter.
         if flags.contains(.frameDropped) {
-            let total = lock.withLock { () -> Int in
+            let counted = lock.withLock { () -> String? in
                 droppedCount += 1
-                return droppedCount
+                return dropTally.note("encoder dropped a frame")
             }
-            encoderLog.notice("encoder dropped a frame (\(total, privacy: .public) so far)")
+            if let counted { encoderLog.notice("\(counted, privacy: .public)") }
             return
         }
 
