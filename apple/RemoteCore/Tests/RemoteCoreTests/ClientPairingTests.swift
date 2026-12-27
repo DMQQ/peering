@@ -123,7 +123,7 @@ final class ScriptedMac: @unchecked Sendable {
 }
 
 final class MacLink: @unchecked Sendable {
-    private let quic: QuicFrameLink
+    let quic: QuicFrameLink
     private let lock = NSLock()
     private var arrived: [Frame] = []
     private var ready = false

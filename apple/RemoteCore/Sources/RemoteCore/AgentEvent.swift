@@ -34,3 +34,7 @@ public enum AgentEvent: Codable, Equatable, Sendable {
     /// Sent only in answer to a routine request.
     case routines([AgentRoutine])
 }
+
+extension AgentEvent: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}

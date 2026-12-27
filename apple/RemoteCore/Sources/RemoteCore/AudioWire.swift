@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AudioCodec: String, Codable, Sendable, Equatable {
+public enum AudioCodec: String, Codable, Sendable, Equatable, WireEnum {
     /// Raw 32-bit float PCM, interleaved channels. No compression: the payload is tiny at
     /// audio-typical frame sizes and it avoids a codec negotiation failure.
     case pcmFloat32

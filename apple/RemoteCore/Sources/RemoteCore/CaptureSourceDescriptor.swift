@@ -6,7 +6,7 @@ public struct CaptureSourceDescriptor: Codable, Sendable, Identifiable, Hashable
     /// Icons are host-rendered PNGs, a hard ceiling since the whole catalogue is one control message.
     public static let maximumIconByteCount = 48 * 1_024
 
-    public enum Kind: String, Codable, Sendable {
+    public enum Kind: String, Codable, Sendable, WireEnum {
         case display, application, window
     }
 
@@ -108,3 +108,5 @@ public struct CaptureSourceDescriptor: Codable, Sendable, Identifiable, Hashable
         iconPNGData = icon
     }
 }
+
+extension CaptureSourceDescriptor: WireListElement {}

@@ -33,10 +33,7 @@ extension ClientSession {
     }
 
     func handlePreviewEvent(_ frame: Frame) {
-        guard let event = try? MessageCodec.decode(PreviewProxyEvent.self, from: frame.payload) else {
-            clientSessionLog.error("could not decode a preview event, so it is being dropped")
-            return
-        }
+        guard let event = read(PreviewProxyEvent.self, in: frame, droppedAs: "a preview event") else { return }
         previewRequests.deliver(event)
     }
 }

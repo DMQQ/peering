@@ -71,7 +71,7 @@ extension RemoteDirectoryEntry {
 
 /// Two cases and not ``RemoteFileKind``: that type answers "what are these bytes and how should
 /// they be drawn", which is a question about a preview and has no answer for a folder.
-public enum RemoteEntryKind: String, Codable, Equatable, Sendable {
+public enum RemoteEntryKind: String, Codable, Equatable, Sendable, WireEnum {
     case file
     case folder
 }
@@ -131,7 +131,7 @@ public struct RemoteFileMatch: Codable, Equatable, Sendable, Identifiable {
     }
 }
 
-public enum TerminalAttentionKind: String, Codable, Equatable, Sendable {
+public enum TerminalAttentionKind: String, Codable, Equatable, Sendable, WireEnum {
     case confirmation
     case password
 }
@@ -183,4 +183,16 @@ public enum TerminalEvent: Codable, Equatable, Sendable {
     case fileOperationDone(sessionID: UUID, path: String, note: String)
     case fileOperationFailure(sessionID: UUID, path: String, message: String)
     case failed(sessionID: UUID?, message: String)
+}
+
+extension RemoteFileOperation: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}
+
+extension TerminalRequest: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}
+
+extension TerminalEvent: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
 }

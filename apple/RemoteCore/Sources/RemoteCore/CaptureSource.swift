@@ -55,3 +55,7 @@ public enum CaptureSource: Codable, Sendable, Hashable {
         }
     }
 }
+
+extension CaptureSource: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}

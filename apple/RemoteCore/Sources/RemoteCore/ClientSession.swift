@@ -44,6 +44,7 @@ public final class ClientSession: @unchecked Sendable {
     var clientBackgrounded: Bool { clientNotice.sent }
     /// Set with ``Phase/failed(_:)``, once.
     var failure: FailureRecord?
+    var skipLog = WireSkipLog()
 
     /// The rule that turns a silent control channel into a failure. See ``ControlSilence``. Nothing else reports it: a dead path leaves the picture frozen while every layer waits for an error.
     static let controlSilence = ControlSilence()

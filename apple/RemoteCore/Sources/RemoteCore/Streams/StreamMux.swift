@@ -17,6 +17,7 @@ public struct StreamMux {
 
     private var lanes: [StreamID: Lane] = Dictionary(uniqueKeysWithValues: StreamID.allCases.map { ($0, Lane()) })
     private var owedAcknowledgements: [(stream: StreamID, upTo: UInt64)] = []
+    private var skipped: [WireSkip] = []
     public typealias Completion = @Sendable (Error?) -> Void
     private var completions: [StreamID: [(end: UInt64, run: Completion)]] = [:]
 
@@ -53,7 +54,13 @@ public struct StreamMux {
         return StreamID.allCases.flatMap { completions[$0]?.map(\.run) ?? [] }
     }
 
-    /// The frames now complete on the stream this segment belongs to, possibly none. Throws when a stream's bytes are not frames, which no repair can fix: the caller ends the session.
+    /// What arrived that this build had no name for and stepped over, since the last call. For the driver's log.
+    mutating func takeSkipped() -> [WireSkip] {
+        defer { skipped = [] }
+        return skipped
+    }
+
+    /// The frames now complete on the stream this segment belongs to, possibly none, without the ones this build has no name for (see ``takeSkipped()``). Throws when a stream's bytes are not frames, which no repair can fix: the caller ends the session.
     public mutating func receive(_ payload: Data, now: ContinuousClock.Instant) throws -> [Frame] {
         guard let streamFrame = StreamFrame.decode(payload) else { return [] }
         let stream = streamFrame.stream
@@ -69,8 +76,10 @@ public struct StreamMux {
             guard !ready.isEmpty else { return [] }
             lane.decoder.append(ready)
             var frames: [Frame] = []
-            while let frame = try lane.decoder.next() { frames.append(frame) }
-            return frames
+            var unknownKinds: [UInt8] = []
+            while let frame = try lane.decoder.nextKnown(skipped: &unknownKinds) { frames.append(frame) }
+            skipped += unknownKinds.map(WireSkip.frameKind)
+            return WireVocabulary.understood(frames, skipped: &skipped)
         case .ack(let upTo):
             lane.sender.acknowledge(upTo: upTo, now: now)
             return []

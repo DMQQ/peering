@@ -1,6 +1,6 @@
 import Foundation
 
-public enum VideoTransport: String, Codable, Sendable, Equatable, CaseIterable {
+public enum VideoTransport: String, Codable, Sendable, Equatable, CaseIterable, WireEnum {
     case primary
     /// Video here shares the link that carries input and the catalogue, which is worth the price
     /// only when the alternative is no picture at all, which is why the rate is capped. See

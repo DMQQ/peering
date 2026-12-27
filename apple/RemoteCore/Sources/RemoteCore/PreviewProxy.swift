@@ -41,7 +41,7 @@ public enum PreviewProxyCommand: Codable, Equatable, Sendable {
 }
 
 /// Why a request got no answer. A closed set, so the phone can word each one and none carries a Mac's details.
-public enum PreviewFailure: String, Codable, Equatable, Sendable {
+public enum PreviewFailure: String, Codable, Equatable, Sendable, WireEnum {
     /// The request itself was malformed.
     case invalidRequest
     /// A port or method the proxy does not serve.
@@ -55,6 +55,9 @@ public enum PreviewFailure: String, Codable, Equatable, Sendable {
     /// The phone's own link to the Mac was gone before an answer came.
     case disconnected
     case failed
+
+    /// A reason a newer Mac gives still ends the request, as a plain failure.
+    public static var unknownFallback: PreviewFailure? { .failed }
 }
 
 /// The answer, in pieces: a head, then bodies of at most ``PreviewProxyLimits/chunkBytes``, then an end. Pieces rather than one frame so a large file never holds the control channel's mouse moves behind it.
@@ -91,4 +94,12 @@ public enum PreviewProxyLimits {
     public static let maxInFlightPerClient = 16
     /// The largest text body the phone will read through for loopback URLs to rewrite.
     public static let maxRewriteBytes = 2 * 1024 * 1024
+}
+
+extension PreviewProxyCommand: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}
+
+extension PreviewProxyEvent: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
 }

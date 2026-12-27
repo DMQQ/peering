@@ -3,7 +3,7 @@ import Foundation
 /// How freely an agent may act without asking, as the phone can set it.
 ///
 /// Not every agent has all three: a session lists the ones its CLI can do in ``AgentSessionInfo/permissionModes``.
-public enum AgentPermissionMode: String, Codable, Equatable, Sendable, CaseIterable {
+public enum AgentPermissionMode: String, Codable, Equatable, Sendable, CaseIterable, WireEnum {
     /// Asks before an edit or a command.
     case manual
     /// Edits go through; anything riskier still asks, or is refused.
@@ -117,7 +117,7 @@ public struct AgentSessionInfo: Codable, Equatable, Sendable, Identifiable {
 }
 
 /// What a session is doing: a fact about the turn, not the process.
-public enum AgentSessionState: String, Codable, Equatable, Sendable {
+public enum AgentSessionState: String, Codable, Equatable, Sendable, WireEnum {
     case idle
     case working
     /// A turn is blocked on the user's answer to an approval prompt.
@@ -162,10 +162,13 @@ public struct AgentQuestion: Codable, Equatable, Sendable {
 
 /// One line of an agent's own plan, as its to-do tool last wrote it.
 public struct AgentPlanStep: Codable, Equatable, Sendable {
-    public enum Status: String, Codable, Sendable {
+    public enum Status: String, Codable, Sendable, WireEnum {
         case pending
         case inProgress
         case completed
+
+        /// As ``AgentPlanStep/status(from:)`` reads a word it does not know.
+        public static var unknownFallback: Status? { .pending }
     }
 
     public let text: String
@@ -254,3 +257,8 @@ public struct AgentTurnSummary: Codable, Equatable, Sendable {
     }
 }
 
+extension AgentApprovalDecision: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}
+
+extension AgentSessionInfo: WireListElement {}

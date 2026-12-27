@@ -1,13 +1,13 @@
 import Foundation
 
 /// Which Live Activity a token belongs to.
-public enum LiveActivityKind: String, Codable, Sendable, Hashable, CaseIterable {
+public enum LiveActivityKind: String, Codable, Sendable, Hashable, CaseIterable, WireEnum {
     case session
     case agentChat
 }
 
 /// Which APNs host a token was minted for. A Debug build's tokens work only on the sandbox.
-public enum PushEnvironment: String, Codable, Sendable, Hashable {
+public enum PushEnvironment: String, Codable, Sendable, Hashable, WireEnum {
     case production
     case sandbox
 }

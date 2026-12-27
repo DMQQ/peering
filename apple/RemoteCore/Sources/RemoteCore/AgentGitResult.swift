@@ -23,7 +23,7 @@ public struct AgentGitBranch: Codable, Equatable, Sendable {
     }
 }
 
-public enum AgentGitOperation: String, Codable, Equatable, Sendable {
+public enum AgentGitOperation: String, Codable, Equatable, Sendable, WireEnum {
     case commit, push
 }
 

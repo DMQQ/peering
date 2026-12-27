@@ -1,7 +1,7 @@
 import Foundation
 
 /// How one file differs from the last commit.
-public enum AgentChangeKind: String, Codable, Equatable, Sendable {
+public enum AgentChangeKind: String, Codable, Equatable, Sendable, WireEnum {
     case modified, added, deleted
     /// Not tracked by git yet: the whole file is new.
     case untracked

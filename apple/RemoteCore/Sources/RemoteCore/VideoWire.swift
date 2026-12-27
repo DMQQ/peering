@@ -1,6 +1,6 @@
 import Foundation
 
-public enum VideoCodec: String, Codable, Sendable, Equatable, CaseIterable {
+public enum VideoCodec: String, Codable, Sendable, Equatable, CaseIterable, WireEnum {
     case h264
     case hevc
 }

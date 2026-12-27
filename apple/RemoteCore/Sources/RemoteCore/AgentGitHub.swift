@@ -84,7 +84,7 @@ public struct AgentGitHubRun: Codable, Equatable, Sendable, Identifiable {
     }
 }
 
-public enum AgentGitHubMergeMethod: String, Codable, Equatable, Sendable, CaseIterable {
+public enum AgentGitHubMergeMethod: String, Codable, Equatable, Sendable, CaseIterable, WireEnum {
     case squash, merge, rebase
 }
 
@@ -107,4 +107,8 @@ public struct AgentGitHubResult: Codable, Equatable, Sendable {
         self.succeeded = succeeded
         self.message = message
     }
+}
+
+extension AgentGitHubAction: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
 }

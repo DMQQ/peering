@@ -30,13 +30,13 @@ extension Modifiers: Codable {
     }
 }
 
-public enum MouseButton: UInt8, Codable, Sendable {
+public enum MouseButton: UInt8, Codable, Sendable, WireEnum {
     case left = 0
     case right = 1
     case middle = 2
 }
 
-public enum WindowAction: String, Codable, Sendable {
+public enum WindowAction: String, Codable, Sendable, WireEnum {
     case close, minimize, zoom
 }
 
@@ -58,7 +58,7 @@ public enum MediaKey: Sendable, CaseIterable {
     }
 }
 
-public enum SpaceDirection: String, Codable, Sendable {
+public enum SpaceDirection: String, Codable, Sendable, WireEnum {
     case left, right
 }
 
@@ -200,4 +200,8 @@ public enum RemoteCommand: Codable, Sendable, Equatable {
             return false
         }
     }
+}
+
+extension RemoteCommand: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
 }

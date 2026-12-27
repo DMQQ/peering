@@ -58,7 +58,7 @@ public enum AgentRoutineSchedule: Codable, Equatable, Sendable {
 
 /// One run of a routine, as the Mac last recorded it.
 public struct AgentRoutineRun: Codable, Equatable, Sendable {
-    public enum Outcome: String, Codable, Equatable, Sendable {
+    public enum Outcome: String, Codable, Equatable, Sendable, WireEnum {
         case running
         case succeeded
         case failed
@@ -80,4 +80,8 @@ public struct AgentRoutineRun: Codable, Equatable, Sendable {
         self.detail = detail
         self.sessionID = sessionID
     }
+}
+
+extension AgentRoutineSchedule: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
 }

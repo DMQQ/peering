@@ -1,7 +1,7 @@
 import Foundation
 
 /// Three kinds because rasters decode natively while an SVG (text on the wire, a picture on screen) needs a web view, so only the end that looked can say. No `binary` case: ``sniff(prefix:path:)`` returns nil for a refusal.
-public enum RemoteFileKind: String, Codable, Equatable, Sendable {
+public enum RemoteFileKind: String, Codable, Equatable, Sendable, WireEnum {
     case text
     case image
     case svg

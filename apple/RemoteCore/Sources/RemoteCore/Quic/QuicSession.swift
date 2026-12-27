@@ -24,6 +24,7 @@ public final class QuicSession: @unchecked Sendable {
     /// Bytes quiche has not taken yet (flow control, or the congestion window), in order.
     private var unsent: [UInt64: Data] = [:]
     private var reassemblers = ChunkReassemblers()
+    private var skipLog = WireSkipLog()
     private var chunkFrameID: UInt32 = 0
     private var prioritised: Set<UInt64> = []
     /// Per stream, bytes ever queued and bytes quiche has taken; a frame's completion runs once `taken` passes the end of it.
@@ -179,6 +180,7 @@ public final class QuicSession: @unchecked Sendable {
     public func takeFrames() throws -> [Frame] {
         connection.issueSpareConnectionIDs()
         var frames: [Frame] = []
+        var unknownKinds: [UInt8] = []
         for read in connection.readStreams() where QuicStreamClass(streamID: read.stream) != nil {
             try lock.withLock {
                 // Taken out, not copied: a copy shares its buffer with the one left behind, so every append duplicated all of a large frame received so far (800 ms of this queue for 8 MiB).
@@ -189,14 +191,14 @@ public final class QuicSession: @unchecked Sendable {
                 }()
                 defer { decoders[read.stream] = decoder }
                 decoder.append(read.bytes)
-                while let frame = try decoder.next() { frames.append(frame) }
+                while let frame = try decoder.nextKnown(skipped: &unknownKinds) { frames.append(frame) }
             }
         }
         for datagram in connection.readDatagrams() {
             var decoder = FrameDecoder()
             decoder.append(datagram)
             // A datagram that is not a frame is dropped: it cannot be repaired, and nothing waits on it.
-            guard let frame = try? decoder.next() else { continue }
+            guard let frame = try? decoder.nextKnown(skipped: &unknownKinds) else { continue }
             if frame.kind == .videoChunk {
                 let whole = lock.withLock { try? reassemblers.ingest(frame) }
                 if let whole { frames.append(whole) }
@@ -204,7 +206,16 @@ public final class QuicSession: @unchecked Sendable {
                 frames.append(frame)
             }
         }
-        return frames
+        return understood(frames, unknownKinds: unknownKinds)
+    }
+
+    /// `frames` without the ones this build has no name for, each kind of which is logged once for the session. Read outside the lock: it decodes what it checks.
+    private func understood(_ frames: [Frame], unknownKinds: [UInt8]) -> [Frame] {
+        var skipped = unknownKinds.map(WireSkip.frameKind)
+        let known = WireVocabulary.understood(frames, skipped: &skipped)
+        guard !skipped.isEmpty else { return known }
+        WireSkipLog.write(lock.withLock { skipLog.firstSightings(in: skipped) })
+        return known
     }
 
     // MARK: - Identity

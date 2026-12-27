@@ -41,6 +41,7 @@ public final class StreamTransport: @unchecked Sendable {
     private let queue: DispatchQueue
     private let hooks: Hooks
     private var mux = StreamMux()
+    private var skipLog = WireSkipLog()
     private var carrier: StreamMux.Carrier = .reliable
     private var laneBannedUntil: ContinuousClock.Instant?
     private var timer: DispatchSourceTimer?
@@ -99,6 +100,7 @@ public final class StreamTransport: @unchecked Sendable {
                 hooks.fail(error)
                 return
             }
+            WireSkipLog.write(skipLog.firstSightings(in: mux.takeSkipped()))
             for frame in frames { hooks.deliver(frame) }
             pump()
         }

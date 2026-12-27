@@ -62,3 +62,7 @@ public enum AgentRequest: Codable, Equatable, Sendable {
     /// Starts a run at once, unless one is already going.
     case runRoutineNow(id: UUID)
 }
+
+extension AgentRequest: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}

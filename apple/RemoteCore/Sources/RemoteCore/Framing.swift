@@ -115,8 +115,7 @@ public enum FramingError: Error, LocalizedError, Equatable, Sendable {
     /// Thrown before buffering the payload, so a hostile length cannot exhaust memory.
     case frameTooLarge(declared: UInt32)
     case zeroLengthFrame
-    /// The kind byte was not a known ``MessageKind``. Almost always means the peers are
-    /// speaking different protocol versions; failing loudly beats silently skipping bytes.
+    /// The kind byte was not a known ``MessageKind``. Thrown only by ``FrameDecoder/next()``, which reads bytes this end framed itself; what a peer sends is read with ``FrameDecoder/nextKnown(skipped:)``.
     case unknownKind(UInt8)
 
     public var errorDescription: String? {
@@ -171,6 +170,26 @@ public struct FrameDecoder {
     }
 
     public mutating func next() throws -> Frame? {
+        guard let whole = try wholeFrame() else { return nil }
+        guard let kind = MessageKind(rawValue: whole.rawKind) else {
+            throw FramingError.unknownKind(whole.rawKind)
+        }
+        return take(whole.total, as: kind)
+    }
+
+    /// As ``next()``, for what a peer sent: a frame of a kind this build has no name for is stepped over, its kind byte added to `skipped`, so a newer peer's message costs nothing but itself. The length limits hold for it too.
+    public mutating func nextKnown(skipped: inout [UInt8]) throws -> Frame? {
+        while let whole = try wholeFrame() {
+            if let kind = MessageKind(rawValue: whole.rawKind) { return take(whole.total, as: kind) }
+            skipped.append(whole.rawKind)
+            readIndex += whole.total
+            compactIfWorthwhile()
+        }
+        return nil
+    }
+
+    /// The kind byte and the length, header included, of the frame at the front, once all of it has arrived.
+    private mutating func wholeFrame() throws -> (rawKind: UInt8, total: Int)? {
         guard bufferedByteCount >= 4 else {
             compactIfWorthwhile()
             return nil
@@ -191,12 +210,10 @@ public struct FrameDecoder {
             compactIfWorthwhile()
             return nil
         }
+        return (buffer[readIndex + 4], total)
+    }
 
-        let rawKind = buffer[readIndex + 4]
-        guard let kind = MessageKind(rawValue: rawKind) else {
-            throw FramingError.unknownKind(rawKind)
-        }
-
+    private mutating func take(_ total: Int, as kind: MessageKind) -> Frame {
         let payload = Data(buffer[(readIndex + 5)..<(readIndex + total)])
         readIndex += total
         compactIfWorthwhile()

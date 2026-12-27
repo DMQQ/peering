@@ -50,3 +50,6 @@ extension AgentStreamEvent.Payload {
     }
 }
 
+extension AgentStreamEvent.Payload: WireUnion {
+    public static func hasWireCase(named name: String) -> Bool { CodingKeys(stringValue: name) != nil }
+}

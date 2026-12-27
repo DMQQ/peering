@@ -73,11 +73,21 @@ extension ClientSession {
 
     /// Hands the owner what the Mac reported in `frame`. One this build cannot read is dropped, with a line when `name` says what was lost.
     private func passOn<Payload: Decodable>(_ type: Payload.Type, in frame: Frame, droppedAs name: String? = nil, as event: (Payload) -> Event) {
-        guard let payload = try? MessageCodec.decode(type, from: frame.payload) else {
-            if let name { clientSessionLog.error("could not decode \(name, privacy: .public), so it is being dropped") }
-            return
-        }
+        guard let payload = read(type, in: frame, droppedAs: name) else { return }
         emit(event(payload))
+    }
+
+    /// What `frame` carries, or nil for a payload this build cannot use: a newer Mac's case or value is skipped with one line for the session, anything else is dropped with a line each time when `name` says what was lost.
+    func read<Payload: Decodable>(_ type: Payload.Type, in frame: Frame, droppedAs name: String?) -> Payload? {
+        var skipped: [WireSkip] = []
+        do {
+            let payload = try MessageCodec.decodeIfKnown(type, from: frame.payload) { skipped.append(.value($0, in: frame.kind)) }
+            WireSkipLog.write(lock.withLock { skipLog.firstSightings(in: skipped) })
+            return payload
+        } catch {
+            if let name { clientSessionLog.error("could not decode \(name, privacy: .public), so it is being dropped") }
+            return nil
+        }
     }
 
     private func handleCatalog(_ frame: Frame) {
