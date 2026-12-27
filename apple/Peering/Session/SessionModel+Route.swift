@@ -11,13 +11,14 @@ extension SessionModel {
     static let routeTimeouts = RouteDecision.Timeouts(current: standardConnectTimeout, possiblyStale: rememberedPathTimeout)
 
     /// Opens a paired Mac by `intent`. A Mac nothing can reach yet is waited for and dialled when Bonjour next lists it.
-    func openMac(hostID: String, by intent: RouteIntent = .automatic, name: String? = nil) {
+    /// - Parameter takingOver: the person chose to displace the phone that is using this Mac. Said for this dial only.
+    func openMac(hostID: String, by intent: RouteIntent = .automatic, name: String? = nil, takingOver: Bool = false) {
         onceReadyToDial { [weak self] in
             guard let self else { return }
             let decision = routeDecision(intent, hostID: hostID, name: name)
             pendingHostID = decision.waitsForTheMac ? hostID : nil
             guard let dial = decision.dial else { return }
-            connect(dial)
+            connect(dial, intent: takingOver ? .takeOver : .open)
         }
     }
 
@@ -28,13 +29,9 @@ extension SessionModel {
     }
 
     /// A planned dial, its target, timeout and rival passed as one value so none can be swapped.
-    func connect(_ dial: RouteDial, replacing old: MacSession? = nil) {
-        connect(to: dial.target, replacing: old, timeout: dial.timeout, racingRelay: dial.racingRelay)
-    }
-
-    /// A planned redial of `session`, its fields passed as one value like ``connect(_:replacing:)``.
-    func reconnect(_ session: MacSession, by dial: RouteDial) {
-        reconnect(session, to: dial.target, timeout: dial.timeout, racingRelay: dial.racingRelay)
+    @discardableResult
+    func connect(_ dial: RouteDial, replacing old: MacSession? = nil, intent: SessionLifecycle.DialIntent) -> Bool {
+        connect(to: dial.target, replacing: old, timeout: dial.timeout, racingRelay: dial.racingRelay, intent: intent)
     }
 
     /// Whether the connection menu offers `intent` for this Mac. Agrees with what ``openMac(hostID:by:name:)`` dials.

@@ -1,10 +1,30 @@
+import Foundation
 import PeeringKit
 import RemoteCore
 
+/// What the screens ask about where the session is in its life, each answered from ``MacSession/lifecycle``. None is stored: a stored copy is what disagreed with the others.
 extension MacSession {
-    /// Not `phase.holdsSession` alone: a dropped Mac being retried is still open. `hasBeenReady` stops a dial that failed before its handshake, which arms the same ladder, from counting as an open Mac and spending the free plan's allowance.
-    var isLive: Bool { phase.holdsSession || (hasBeenReady && isReconnecting) }
+    var isLive: Bool { lifecycle.isLive }
+    var hasBeenReady: Bool { lifecycle.hasBeenReady }
+    var userEndedDeliberately: Bool { lifecycle.userEndedDeliberately }
+    var isComingBack: Bool { lifecycle.isComingBack }
+    var isReconnecting: Bool { lifecycle.isReconnecting }
+    var isResumingAfterDrop: Bool { lifecycle.isResumingAfterDrop }
+    var isBeingPutBack: Bool { lifecycle.isBeingPutBack }
+    var reconnectAttempt: Int { lifecycle.reconnectAttempt }
+    var nextReconnectAt: Date? { lifecycle.nextReconnectAt }
 
+    #if DEBUG
+    /// For previews and seeded demos, whose session no wire made: the lifecycle is walked to `phase` as a connection the person opened would reach it, so what is read from it agrees with what is shown.
+    func showWithoutWire(_ phase: ClientSession.Phase) {
+        _ = lifecycle.handle(.opened(takingOver: false), at: .now)
+        _ = lifecycle.handle(.wire(phase, dial: lifecycle.dialNumber), at: .now)
+        self.phase = phase
+    }
+    #endif
+}
+
+extension MacSession {
     var isActive: Bool { model.activeSessionID == id }
 
     /// The second half is why this is not ``SessionModel/isSessionOnScreen``: a Picture in Picture window is somebody still watching from outside the app, so stepping back to the picker must not freeze it. See ``SessionModel/stepAwayFromSession()``.

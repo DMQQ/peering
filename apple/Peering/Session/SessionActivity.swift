@@ -19,46 +19,15 @@ final class SessionActivity {
 
     private init() {}
 
-    func sessionMoved(
-        from previous: ClientSession.Phase,
-        to phase: ClientSession.Phase,
-        hostName: String,
-        startedAt: Date?,
-        reconnecting: Bool,
-        deliberate: Bool = false,
-        path: SessionActivityAttributes.Path? = nil,
-        sessionCount: Int? = nil
-    ) {
-        guard previous != phase else { return }
-
-        // A dropped session is put back on its own; the card says so rather than disappearing for the forty seconds the retries take.
-        if reconnecting, !phase.holdsSession {
-            show(.reconnecting, hostName: hostName, startedAt: startedAt, path: path)
-            return
-        }
-
-        switch phase {
-        case .connecting, .handshaking, .confirming, .ready:
-            // Only from the foreground: `Activity.request` is dropped silently from the background.
-            apply(carryingWork(SessionActivityAttributes.ContentState(
-                phase: phase == .ready ? .active : .pending,
-                startedAt: startedAt,
-                path: path,
-                hostName: hostName,
-                sessionCount: sessionCount
-            )))
-
-        case .idle, .failed, .disconnected:
-            // Only a deliberate end takes the card down: a card offering to put back what the user just shut is arguing with them, and a dropped session is when the card is most useful.
-            if deliberate {
-                end()
-            } else {
-                show(Self.lostPhase, hostName: hostName, startedAt: startedAt, path: path)
-            }
-        }
+    /// What the session's lifecycle says the card shows. A redial in flight says reconnecting like the wait before it, so the card does not go back to connecting for each attempt.
+    /// Only a deliberate end takes the card down: a card offering to put back what the user just shut is arguing with them, and a dropped session is when the card is most useful.
+    func tell(_ card: SessionLifecycle.ActivityCard, hostName: String, startedAt: Date?, path: SessionActivityAttributes.Path?) {
+        guard let phase = Self.cardPhase(of: card) else { return end() }
+        // With no card yet this asks for one, which works only from the foreground: `Activity.request` is dropped silently from the background.
+        show(phase, hostName: hostName, startedAt: startedAt, path: path)
     }
 
-    /// A deliberate disconnect does not travel through `sessionMoved`: `SessionModel.disconnect` sets the phase itself, so the announcement carries an unchanged phase, which `sessionMoved` ignores. Without this the card stayed on the Lock Screen after a quit.
+    /// The model ends every Mac at once, or the last one, with no session left on screen to say so.
     func sessionEnded() {
         end()
     }
@@ -88,19 +57,18 @@ final class SessionActivity {
         UIApplication.shared.applicationState == .active ? .dropped : .paused
     }
 
-    /// Not a phase change, so it cannot go through `sessionMoved`: that ignores a seen phase, and a tab switch changes everything but the phase.
+    /// A tab switch moves no session, so nothing tells the card but this.
     /// The clock restarts from the new Mac's own `sessionStartedAt`, not carried over from the Mac left.
     func followActiveSession(
         hostName: String,
         startedAt: Date?,
-        phase: ClientSession.Phase,
-        reconnecting: Bool,
+        card: SessionLifecycle.ActivityCard?,
         path: SessionActivityAttributes.Path?,
         sessionCount: Int
     ) {
         guard let activity else { return }
         let state = carryingWork(SessionActivityAttributes.ContentState(
-            phase: Self.cardPhase(of: phase, reconnecting: reconnecting),
+            phase: card.flatMap(Self.cardPhase) ?? .pending,
             startedAt: startedAt,
             path: path,
             hostName: hostName,
@@ -119,16 +87,14 @@ final class SessionActivity {
         Task { await activity.update(ActivityContent(state: state, staleDate: staleDate(for: state))) }
     }
 
-    /// A session still connecting is `pending`; a Mac being put back is `reconnecting` because its phase during a retry is `.failed`.
-    static func cardPhase(
-        of phase: ClientSession.Phase,
-        reconnecting: Bool
-    ) -> SessionActivityAttributes.Phase {
-        if reconnecting, !phase.holdsSession { return .reconnecting }
-        switch phase {
-        case .ready: return .active
-        case .idle, .connecting, .handshaking, .confirming: return .pending
-        case .failed, .disconnected: return .dropped
+    /// Nil for a session that has ended, whose card comes down.
+    private static func cardPhase(of card: SessionLifecycle.ActivityCard) -> SessionActivityAttributes.Phase? {
+        switch card {
+        case .connecting: .pending
+        case .active: .active
+        case .reconnecting: .reconnecting
+        case .lost: lostPhase
+        case .ended: nil
         }
     }
 

@@ -7,6 +7,8 @@ extension SessionLifecycle {
         // A Mac already open is brought to the front by the app, not dialled again: two sessions would be two clients on the Mac.
         guard !isLive else { return [] }
         var effects = cancellingTimer()
+        // Only a quiet dial can be in flight here: any other is an open Mac, refused above.
+        if case .dialling = state { effects.append(.closeDial) }
         if state != .idle { effects.append(.clearCarriedState) }
         dropStreak.reset()
         effects.append(startDial(intent, at: now))

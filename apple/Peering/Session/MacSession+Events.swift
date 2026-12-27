@@ -4,10 +4,12 @@ import SwiftUI
 
 /// An event belongs to the connection that delivered it, so it is applied to that connection's state: an event from one Mac must not move another's picture, phase or terminals. Every mutation is `self.`; only app-wide consequences (notification, Live Activity, history store, reconnect ladder) reach through ``model``.
 extension MacSession {
-    func apply(_ event: ClientSession.Event) {
+    /// - Parameter dial: the number of the dial whose wire reports. One that has been replaced still speaks for a moment, and nothing it says is about the session now.
+    func apply(_ event: ClientSession.Event, ofDial dial: Int) {
+        guard dial == lifecycle.dialNumber else { return }
         switch event {
         case .phase(let phase):
-            apply(phase: phase)
+            apply(phase: phase, ofDial: dial)
         case .host(let hello):
             apply(hello: hello)
         case .catalog(let catalog):
@@ -113,8 +115,7 @@ extension MacSession {
             apply(agent: event)
         case .hostStopped:
             // Arrives just before the failure it explains, so that failure ends the session instead of arming the ladder against a Mac that is no longer listening.
-            userEndedDeliberately = true
-            stopReconnecting()
+            handle(.macAskedToStop)
         case .relayRemaining(let seconds):
             model.relayRemainingSecondsFromRelay = RelayRemainingReport(
                 seconds: TimeInterval(seconds),

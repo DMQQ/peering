@@ -37,8 +37,7 @@ extension SessionModel {
         SessionActivity.shared.followActiveSession(
             hostName: session.shownName ?? session.hostPlatform.adapt(String(localized: "the Mac")),
             startedAt: session.sessionStartedAt,
-            phase: session.phase,
-            reconnecting: session.isReconnecting,
+            card: session.lifecycle.activityCard,
             path: MacSession.activityPath(session.connectionPath),
             sessionCount: openSessions.count
         )

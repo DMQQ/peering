@@ -92,8 +92,7 @@ extension SessionModel {
         session.hostID = PreviewMacs.studio.id
         session.hostName = PreviewMacs.studio.name
         session.connectionPath = path
-        session.phase = phase
-        session.hasBeenReady = phase == .ready
+        session.showWithoutWire(phase)
         place(session, replacing: nil)
         activeSessionID = session.id
     }

@@ -3,12 +3,11 @@ import PeeringKit
 import RemoteCore
 import UIKit
 
-/// What a Mac's session remembers for analytics and for the retry cap, carried across the new object each automatic retry builds.
+/// What a Mac's session remembers for analytics, carried across the new object each automatic retry builds.
 struct SessionTelemetry {
     /// New for every manual connect and kept across automatic resumes, so both ends' events for one session share it.
     let sessionRef = SessionRef.make()
     var routes = RouteAttemptLog()
-    var dropStreak = DropStreak()
     var tally = SessionTally()
     var networkChangesAtStart = 0
     /// Set when a ready session drops and is being put back; the end is reported if the ladder gives up, and forgotten if it succeeds.
@@ -26,7 +25,7 @@ struct SessionTelemetry {
     /// What the Mac's hello said about its app, kept across retries so a drop's events still name the Mac that dropped.
     var hostBuild: HostBuild?
 
-    /// For an automatic retry: the session continues, so its tallies do. The streak goes too, which is what lets the cap see consecutive drops.
+    /// For an automatic retry: the session continues, so its tallies do.
     func carriedToRetry(afterGivingUp givenUp: Bool) -> SessionTelemetry {
         var next = self
         next.endReported = SessionResume.endStaysReported(afterRetryOf: givenUp, wasReported: endReported)
@@ -64,7 +63,8 @@ extension MacSession {
         telemetry.tally.addStretch(seconds: ran, videoBytes: activeSessionBytes, droppedFrames: renderer.currentSnapshot.framesDropped)
     }
 
-    func noteReady(hadBeenReady: Bool) {
+    /// - Parameter attempts: the rungs the arrival took, read before the arrival cleared the count.
+    func noteReady(hadBeenReady: Bool, afterAttempts attempts: Int) {
         telemetry.routes.finish(.init(connectionPath), outcome: RouteAttemptLog.succeeded)
         telemetry.isStretchOpen = true
         telemetry.pendingEnd = nil
@@ -77,7 +77,7 @@ extension MacSession {
                 Analytics.sessionRecovered(
                     millisecondsToReady: Int(Date().timeIntervalSince(droppedAt) * 1000),
                     path: (connectionPath ?? .lan).rawValue,
-                    reconnectAttempt: reconnectAttempt,
+                    reconnectAttempt: attempts,
                     sessionRef: telemetry.sessionRef
                 )
             }
@@ -91,23 +91,6 @@ extension MacSession {
             millisecondsToReady: wire?.millisecondsToReady,
             telemetry: ConnectionTelemetry.properties(for: connectionContext(), diagnosis: nil).merging(refProperty) { $1 }
         )
-    }
-
-    /// The failed phase a capped session shows in place of the one the wire sent, or `nil` to carry on retrying. The retries stop here and the person is told why; a manual connect builds a fresh session and so starts the count again.
-    func retryCapFailure(for phase: ClientSession.Phase) -> ClientSession.Phase? {
-        guard case .failed = phase, let wire, let reason = wire.failureReason else { return nil }
-        let pictureSeconds = DropStreak.pictureSeconds(
-            ranSeconds: telemetry.lastStretchSeconds,
-            firstPictureMilliseconds: wire.videoDeliveryRecord.firstPictureMilliseconds,
-            lastFrameAgeMilliseconds: wire.failureDiagnosis?.lastFrameAgeMilliseconds
-        )
-        let verdict = telemetry.dropStreak.sessionEnded(
-            reason: reason, ranSeconds: telemetry.lastStretchSeconds, pictureSeconds: pictureSeconds
-        )
-        guard verdict == .stop else { return nil }
-        UserDefaults.standard.set(false, forKey: SessionModel.resumeKey)
-        isComingBack = false
-        return .failed(String(localized: "Connection keeps dropping. Check that the computer is awake and on a good network, then try again."))
     }
 
     /// For a ready session that failed: ends it now when nothing will retry, otherwise leaves the verdict to the ladder.
@@ -134,7 +117,7 @@ extension MacSession {
             appState: appState,
             pictureInPictureActive: SessionPiP.shared.isActive,
             video: wire?.videoDeliveryRecord,
-            consecutiveDrops: telemetry.dropStreak.count,
+            consecutiveDrops: lifecycle.dropStreak.count,
             telemetry: ConnectionTelemetry.properties(for: connectionContext(), diagnosis: wire?.failureDiagnosis).merging(refProperty) { $1 }
         )
         if let reason, let pairing = PhoneFailure.pairingFailure(reason: reason, stage: wire?.failureDiagnosis?.stage ?? .connecting) {

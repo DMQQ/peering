@@ -15,17 +15,14 @@ extension MacSession {
 
     /// The record is filed first because everything it describes is cleared below, and the player is released because its `deinit` stops the engine.
     func endSession(deliberate: Bool) {
-        // Never cleared by an end the app made: with two Macs open, iOS running out of background time wiped the flag of a Mac the person had closed, and it was dialled again.
-        if deliberate { userEndedDeliberately = true }
+        // First, since the record filed below says who ended it. An end the app made owes a redial from here, and leaves a Mac the person had closed as it was.
+        handle(deliberate ? .personEnded : .appEndedSession)
         // Its paths can be fetched only through this session; a session ended to be resumed keeps them.
         if deliberate, isActive { model.receivedFiles.clear() }
         logEvent(deliberate ? "Disconnect pressed, closing the connection" : "Session ended by the app, to be resumed")
         finishSessionHistory()
         connectTask?.cancel()
         connectTask = nil
-        // Cleared here rather than in `stopReconnecting()`, which every rung calls before dialling: this is the end of the episode, and that is not.
-        reconnectingSince = nil
-        stopReconnecting()
         dialRace?.cancel()
         let leaving = wire
         if deliberate {
@@ -48,7 +45,25 @@ extension MacSession {
         pictureResumeWatchdog = nil
         previewViewers = 0
         filePreview = nil
+        showEndedByThisEnd()
+    }
+
+    /// The person's no to a pairing code. The Mac ends the session too, and without this its goodbye read as a lost connection.
+    func endByDecliningPairing() {
+        let before = lifecycle
+        handle(.personEnded)
+        show(.disconnected, from: phase, since: before)
+    }
+
+    /// The wire's goodbye is not shown once the lifecycle has moved on, so what it used to clear is cleared here.
+    private func showEndedByThisEnd() {
         phase = .disconnected
+        failureCause = nil
+        videoStatus = String(localized: "Disconnected")
+        linkIsStalled = false
+        privacyModeEnabled = false
+        hostSettings = nil
+        releaseSessionAudioIfUnheld()
     }
 
     /// A Mac that was not told, because the session had already dropped or the request did not get out, is owed the forget and told later by a quiet connection. See ``SessionModel/deliverOwedPushForgets()``.

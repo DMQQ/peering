@@ -34,8 +34,13 @@ extension SessionModel {
         report(states, from: .relayPresence)
     }
 
+    /// The network or the list of Macs changed, or something wants the Macs back: each session is told, and a wait worth cutting short is.
     func resumeIfNeeded() {
-        for session in sessions { session.resumeIfNeeded() }
+        for session in sessions { session.reachabilityChanged() }
+        restoreTheLastMacIfNothingIsOpen()
+    }
+
+    func restoreTheLastMacIfNothingIsOpen() {
         onceReadyToDial { [weak self] in self?.resumeTheLastMacIfNothingIsOpen() }
     }
 
@@ -51,8 +56,7 @@ extension SessionModel {
         guard let hostID else {
             // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
             guard let host = hosts.first(where: { $0.name == name }) else { return }
-            isResuming = true
-            connect(to: .discovered(host))
+            connect(to: .discovered(host), intent: .restore)
             return
         }
 
@@ -66,7 +70,6 @@ extension SessionModel {
             return
         }
         guard let dial = decision.dial else { return }
-        isResuming = true
-        connect(dial)
+        connect(dial, intent: .restore)
     }
 }

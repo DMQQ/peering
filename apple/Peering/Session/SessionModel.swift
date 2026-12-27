@@ -28,12 +28,15 @@ final class SessionModel {
     /// ``connect(to:)`` replaces the list with the session it starts, so it holds one at a time; per-Mac state lives on the objects.
     private(set) var sessions: [MacSession] = []
 
-    /// The only place the container changes: a finished Mac is let go, except one still being retried.
+    /// The only place the container changes: a finished Mac is let go, except one still being retried. Whatever leaves is retired, so an object something else still holds cannot go on dialling.
+    /// A quiet dial changes nothing but its own entry: it takes the screen only if the session it replaces had it, and lets go of no other Mac's failure.
     func place(_ session: MacSession, replacing old: MacSession?) {
-        if let old { sessions.removeAll { $0 === old } }
-        sessions.removeAll { !$0.isLive }
+        let isQuiet = session.lifecycle.isQuietDial
+        let leaving = sessions.filter { $0 === old || (!isQuiet && !$0.isLive) }
+        sessions.removeAll { gone in leaving.contains { $0 === gone } }
+        for gone in leaving { gone.retire() }
         sessions.append(session)
-        activeSessionID = session.id
+        if !isQuiet || activeSession == nil { activeSessionID = session.id }
     }
 
     var activeSessionID: UUID?
@@ -268,12 +271,6 @@ final class SessionModel {
     var lanUpgradeLedger = LANUpgradeLedger()
     /// Macs being asked on the LAN right now, so a slow answer is not asked twice.
     var lanProbesInFlight: Set<String> = []
-
-    /// Coming back to the foreground races the teardown of the session that just ended: its cancelled socket is not finished with, so the connect aborts before it starts. It clears within a second and nobody asked for this attempt, so nobody is told.
-    var isResuming = false
-
-    /// For the next dial only: the person chose to displace the phone using the Mac. Cleared as the dial is made, so a later reconnect never repeats it.
-    var takesOverNextDial = false
 
     var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     var backgroundNotice = BackgroundNoticeDebounce()

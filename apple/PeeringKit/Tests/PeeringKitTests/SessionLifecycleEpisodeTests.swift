@@ -11,10 +11,8 @@ struct SessionLifecycleEpisodeTests {
 
     /// What the session surface would hand ``SessionCover`` at this moment.
     private func coverFacts(_ session: Script, frames: Int, answeredAt: Double? = nil) -> SessionCoverScript.Facts {
-        var isDialling = false
-        if case .dialling = session.lifecycle.state { isDialling = true }
-        return .facts(
-            session.phase, dialling: isDialling, putBack: session.lifecycle.isBeingPutBack, comingBack: session.lifecycle.isComingBack,
+        .facts(
+            session.phase, dialling: session.lifecycle.isDialling, putBack: session.lifecycle.isBeingPutBack, comingBack: session.lifecycle.isComingBack,
             frames: frames, attempt: session.lifecycle.reconnectAttempt, answeredAt: answeredAt
         )
     }
@@ -132,6 +130,34 @@ struct SessionLifecycleEpisodeTests {
         #expect(surface.screensSeen == [.reconnecting])
         #expect(surface.cover.screen == nil)
         #expect(session.dialsAsked == [.restore, .resume])
+    }
+
+    @Test("a Mac that comes back while it is watched for returns with no screen over it at any point, through a failed ask and the one that arrives")
+    func aWatchedMacReturnsQuietly() {
+        var session = Script.gaveUp()
+        var surface = SessionCoverScript()
+        surface.look(coverFacts(session, frames: 5), at: 0)
+
+        session.timerFires()
+        surface.look(coverFacts(session, frames: 5), at: 6)
+        session.wire(.connecting)
+        surface.look(coverFacts(session, frames: 5), at: 6.2)
+        session.fails(.timedOut, after: 5)
+        surface.look(coverFacts(session, frames: 5), at: 11)
+        #expect(RelaunchCover.outcome(phase: session.phase, isBeingPutBack: session.lifecycle.isBeingPutBack) == .failed("The Mac stopped answering."))
+
+        session.timerFires()
+        session.wire(.connecting)
+        session.wire(.handshaking)
+        surface.look(coverFacts(session, frames: 5), at: 17.3)
+        session.wire(.ready)
+        surface.look(coverFacts(session, frames: 5), at: 17.5)
+        surface.look(coverFacts(session, frames: 6, answeredAt: 17.9), at: 17.9)
+
+        #expect(surface.screensSeen.isEmpty)
+        #expect(session.phase == .ready)
+        #expect(session.dialsAsked.suffix(2) == [.resume, .resume])
+        #expect(session.timerAgreesWithState)
     }
 
     @Test("a first connection is told by the connecting sequence, never as a reconnect")

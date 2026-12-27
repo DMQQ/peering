@@ -100,22 +100,19 @@ extension MacSession {
             model.disconnect(deliberate: false, endReason: .quota)
         } else if model.spentAllowance != nil {
             // A later refusal from the same ladder has nothing to add: the explanation is on screen and the purchase screen must not cover it. The ladder re-arms on a failed attempt by design, so this is the second and third refusal of the same cut.
-            userEndedDeliberately = true
-            stopReconnecting()
+            handle(.allowanceSpent)
         } else if hasBeenReady {
             // An automatic retry of a session that was working: explained by the sheet and never sold at, since the user did not walk into this.
             model.spentAllowance = plan ?? .free
             Analytics.relayAllowanceExhausted(path: connectionPath?.rawValue)
             reportEnd(.quota)
-            userEndedDeliberately = true
-            stopReconnecting()
+            handle(.allowanceSpent)
         } else {
             // Free with the day's allowance spent and the user tapped Connect into it: a wall they walked into, not a session taken away, which is why this branch is the paywall.
             model.paywallReason = .quotaExhausted
             Analytics.relayAllowanceExhausted(path: nil)
             // Suppress the reconnect ladder: there is nothing to reconnect to.
-            userEndedDeliberately = true
-            stopReconnecting()
+            handle(.allowanceSpent)
         }
     }
 }

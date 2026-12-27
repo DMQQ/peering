@@ -96,13 +96,26 @@ extension SessionLifecycle {
         }
     }
 
-    /// Counts as an open Mac. A first connection that failed and is being retried does not, so it spends none of the free plan's allowance.
+    /// Counts as an open Mac. A first connection that failed and is being retried does not, so it spends none of the free plan's allowance, and neither does a dial nobody is shown.
     public var isLive: Bool {
         switch state {
-        case .dialling, .ready: true
+        case .dialling: !isQuietDial
+        case .ready: true
         case .waiting(_, let run): run.hasBeenReady
         case .idle, .gaveUp, .ended: false
         }
+    }
+
+    /// A dial the comeback watch made is in flight: one question, whether the Mac is back, that nobody is told about until it is answered. A code to confirm ends the quiet, since only the person can answer that.
+    public var isQuietDial: Bool {
+        if case .dialling(let progress, let run) = state { return run.isComebackWatchDial && progress != .confirming }
+        return false
+    }
+
+    /// A dial is in flight that the person is told about.
+    public var isDialling: Bool {
+        if case .dialling = state { return !isQuietDial }
+        return false
     }
 
     public var takesOver: Bool { currentDial?.intent == .takeOver }
@@ -113,6 +126,16 @@ extension SessionLifecycle {
         switch state {
         case .dialling, .ready, .ended(.byMac, _, _), .ended(.allowanceSpent, _, _): return true
         case .idle, .waiting, .gaveUp, .ended: return false
+        }
+    }
+
+    /// Whether what the wire just reported is put in front of the person, asked once the report has moved the session on from `before`. A quiet dial shows its arrival, a code to confirm, or a failure that ends the watch. Shown, each of its attempts put the connecting card over the list of Macs, and each failure replaced the one the person had read.
+    public func showsWireReport(since before: SessionLifecycle) -> Bool {
+        guard before.isQuietDial else { return true }
+        switch state {
+        case .dialling: return !isQuietDial
+        case .ready, .ended: return true
+        case .idle, .waiting, .gaveUp: return false
         }
     }
 

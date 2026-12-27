@@ -55,7 +55,7 @@ struct SessionTabs: View {
                 .fill(dotFill(session))
                 .overlay(
                     Circle().strokeBorder(
-                        session.isReconnecting || session.phase == .ready
+                        session.isBeingPutBack || session.phase == .ready
                             ? .clear : Color.white.opacity(0.35),
                         lineWidth: 1
                     )
@@ -91,7 +91,7 @@ struct SessionTabs: View {
     }
 
     private func dotFill(_ session: MacSession) -> Color {
-        if session.isReconnecting { return ColorPalette.caution }
+        if session.isBeingPutBack { return ColorPalette.caution }
         return session.phase == .ready ? .green : .clear
     }
 }

@@ -56,13 +56,9 @@ extension SessionModel {
         networkWatcher?.judgeNow()
     }
 
-    /// Only for a Mac on its way back.
-    /// The counter is deliberately not reset, which keeps the ladder finite on a phone whose network flaps; dialling early costs a rung, not the ladder.
+    /// Dialling early costs a rung, not the ladder, which keeps it finite on a phone whose network flaps.
     private func networkChanged() {
-        for session in sessions where session.isResumingAfterDrop {
-            session.stopReconnecting()
-            session.resumeIfNeeded()
-        }
+        for session in sessions { session.reachabilityChanged() }
     }
 
     /// A LAN session cannot outlive the Wi-Fi or cable it runs on, and its socket gives no sign that it died, so it is ended here rather than after a ping times out.
@@ -126,8 +122,8 @@ extension SessionModel {
     /// Any Mac, not the one on screen: gating on the active session's phase would enable the row the moment the user looked at a Mac that had finished.
     var isBusy: Bool { hasOpenSession }
 
-    func connect(to target: ClientSession.Target) {
-        connect(to: target, replacing: nil)
+    func connect(to target: ClientSession.Target, intent: SessionLifecycle.DialIntent = .open) {
+        connect(to: target, replacing: nil, intent: intent)
     }
 
     /// Written out rather than asked of `ClientSession/Target`, whose answer is internal to `RemoteCore`.

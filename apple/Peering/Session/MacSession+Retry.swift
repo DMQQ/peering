@@ -1,4 +1,5 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 
 extension MacSession {
@@ -12,9 +13,6 @@ extension MacSession {
             return
         }
         logEvent("Retry pressed, dialling now")
-        reconnectTask?.cancel()
-        reconnectTask = nil
-        hasGivenUpResuming = false
-        resumeIfNeeded()
+        handle(.retryPressed)
     }
 }

@@ -115,6 +115,16 @@ struct SessionLifecycleDialTests {
         #expect(session.lifecycle.isComingBack)
     }
 
+    @Test("a session with no wire up or in flight is not handed over, and its wait is left to run")
+    func onlyASessionOnAWireIsHandedOver() {
+        for start in [Script.waitingAfterDrop(), Script.gaveUp(), Script.waitingAfterFailedRestore()] {
+            var session = start
+            #expect(session.lifecycle.currentDial == nil)
+            #expect(session.send(.handedOver).isEmpty)
+            #expect(session.lifecycle == start.lifecycle)
+        }
+    }
+
     @Test("a dial replaced by a handover no longer speaks for the session")
     func aReplacedDialIsNotHeard() {
         var session = Script.opening()

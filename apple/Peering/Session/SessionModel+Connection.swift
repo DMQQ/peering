@@ -93,6 +93,7 @@ extension SessionModel {
         // The only evidence that the user, not the network, ended it: `wire` announces its own end after the phases have moved.
         session.reportEnd(.user)
         session.endSession(deliberate: true)
+        if wasActive { session.noteLatchedModifiersLost() }
         // The last open Mac was closed by the person, so the next launch does not open on it, as after Disconnect.
         if !hasOpenSession { UserDefaults.standard.set(false, forKey: Self.resumeKey) }
 
@@ -154,20 +155,17 @@ extension SessionModel {
 
     /// The Mac that turned this phone away is dialled again, asking to displace the phone using it. Only a Mac this phone has paired with honours it.
     func takeOverTheLastMac() {
-        takesOverNextDial = true
-        reconnectToLastHost()
-        // A dial consumes the request; if nothing was dialled (no remembered Mac, or it is out of reach) it must not wait for some later, unrelated connect.
-        takesOverNextDial = false
+        reconnectToLastHost(takingOver: true)
     }
 
-    func reconnectToLastHost() {
+    func reconnectToLastHost(takingOver: Bool = false) {
         guard !phase.holdsSession else { return }
         guard let last = LastMacStore().lastMac else { return }
         if let hostID = last.hostID {
-            openMac(hostID: hostID, name: last.name)
+            openMac(hostID: hostID, name: last.name, takingOver: takingOver)
         } else if let host = hosts.first(where: { $0.name == last.name }) {
             // A Mac remembered from before IDs were kept: only Bonjour can find it, by name.
-            connect(to: .discovered(host))
+            connect(to: .discovered(host), intent: takingOver ? .takeOver : .open)
         }
     }
 
@@ -181,12 +179,7 @@ extension SessionModel {
     }
 
     /// The old session is removed rather than pruned: leaving it shows two entries for one Mac and reads as "it connected twice".
-    func reconnect(
-        _ session: MacSession,
-        to target: ClientSession.Target,
-        timeout: TimeInterval = SessionModel.standardConnectTimeout,
-        racingRelay relay: ClientSession.Target? = nil
-    ) {
-        connect(to: target, replacing: session, timeout: timeout, racingRelay: relay)
+    func reconnect(_ session: MacSession, to target: ClientSession.Target, intent: SessionLifecycle.DialIntent) {
+        connect(to: target, replacing: session, intent: intent)
     }
 }

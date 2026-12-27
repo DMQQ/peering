@@ -20,7 +20,7 @@ public struct SessionLifecycle: Sendable, Equatable {
         public var isByPerson: Bool { self == .open || self == .takeOver }
 
         /// Asked for by an effect, where the others are announced by the app as it makes them.
-        var isAskedForByLifecycle: Bool { self == .resume || self == .returnFromBackground }
+        public var isAskedForByLifecycle: Bool { self == .resume || self == .returnFromBackground }
     }
 
     public struct Dial: Sendable, Equatable {

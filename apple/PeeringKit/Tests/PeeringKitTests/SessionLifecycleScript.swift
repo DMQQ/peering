@@ -13,7 +13,9 @@ struct SessionLifecycleScript {
     var lifecycle = SessionLifecycle()
     /// What `MacSession.phase` holds.
     private(set) var phase: ClientSession.Phase = .idle
-    private var phaseBeforeDial: ClientSession.Phase = .idle
+    /// What it held while every report of the current wire was shown, a comeback watch dial's included: the phase the old flags were read beside.
+    private(set) var phaseUnderOldFlags: ClientSession.Phase = .idle
+    private var phasesBeforeDial: (shown: ClientSession.Phase, underOldFlags: ClientSession.Phase) = (.idle, .idle)
     private var wireIsOpen = false
     private var wireHasBeenReady = false
     private(set) var timerIsRunning = false
@@ -47,15 +49,15 @@ struct SessionLifecycleScript {
     mutating func send(_ event: Event, after wait: Double = 0) -> [Effect] {
         seconds += wait
         if case .redialTimerFired = event { timerIsRunning = false }
-        let dialBefore = lifecycle.currentDial
+        let before = lifecycle
         let effects = lifecycle.handle(event, at: now)
         switch event {
-        case .personEnded, .appEndedSession: phase = .disconnected
+        case .personEnded, .appEndedSession: show(.disconnected)
         // No wire was made, so the phase is still the one the last wire left.
-        case .dialUnavailable where lifecycle.currentDial != dialBefore: phase = phaseBeforeDial
+        case .dialUnavailable where lifecycle.currentDial != before.currentDial: (phase, phaseUnderOldFlags) = phasesBeforeDial
         default: break
         }
-        for effect in effects { perform(effect) }
+        for effect in effects { perform(effect, since: before) }
         effectsSeen += effects
         return effects
     }
@@ -71,10 +73,19 @@ struct SessionLifecycleScript {
             if reported == .ready { wireHasBeenReady = true }
             if !reported.holdsSession { wireIsOpen = false }
         }
-        let isShown = lifecycle.showsPhase(ofDial: number)
+        let isCurrentWire = lifecycle.showsPhase(ofDial: number)
+        let before = lifecycle
         let effects = send(.wire(reported, dial: number, failure: failure), after: wait)
-        if isShown { phase = reported }
+        if isCurrentWire {
+            phaseUnderOldFlags = reported
+            if lifecycle.showsWireReport(since: before) { phase = reported }
+        }
         return effects
+    }
+
+    private mutating func show(_ shown: ClientSession.Phase) {
+        phase = shown
+        phaseUnderOldFlags = shown
     }
 
     /// A wire only goes forward, and says nothing more once it has failed or closed.
@@ -109,15 +120,18 @@ struct SessionLifecycleScript {
         return send(.redialTimerFired(pictureInPictureIsActive: pictureInPicture), after: wait)
     }
 
-    private mutating func perform(_ effect: Effect) {
+    private mutating func perform(_ effect: Effect, since before: SessionLifecycle) {
         switch effect {
         case .dial:
-            phaseBeforeDial = phase
-            phase = .idle
+            phasesBeforeDial = (phase, phaseUnderOldFlags)
+            phaseUnderOldFlags = .idle
+            // A comeback watch dial is made behind the failure the person read, which stays up.
+            if !lifecycle.isQuietDial { phase = .idle }
             wireIsOpen = true
             wireHasBeenReady = false
         case .closeDial:
-            phase = .disconnected
+            phaseUnderOldFlags = .disconnected
+            if !before.isQuietDial { phase = .disconnected }
         case .scheduleRedial(let wait):
             if timerIsRunning { timerWasMisused = true }
             timerIsRunning = true

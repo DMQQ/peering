@@ -3,83 +3,80 @@ import RemoteCore
 import SwiftUI
 
 extension MacSession {
-    func apply(phase: ClientSession.Phase) {
+    func apply(phase: ClientSession.Phase, ofDial dial: Int) {
         CrashLog.note("phase \(phase) · \(hostID ?? "unknown")\(isReconnecting ? " (reconnecting)" : "")")
-        // The wire of a session the person closed can still fail while it says goodbye, and that failure put an error over the picker. Its `.disconnected` follows and is applied.
-        if SessionResume.isFailureAfterPersonEnded(phase, userEndedDeliberately: userEndedDeliberately, shown: self.phase) { return }
+        // A wire that was replaced or closed has nothing more to say about this session. Applied, the goodbye of one the person had closed put an error over the picker, and a late one armed a second ladder.
+        guard lifecycle.showsPhase(ofDial: dial) else { return }
+        // Read before the lifecycle moves: what is said about a transition is about where the session came from as well as where it landed.
+        let previous = self.phase
+        let before = lifecycle
+        // Before the report is handled, which counts the stretch this closes against ``DropStreak``.
+        if previous == .ready, phase != .ready { noteLeavingReady() }
+        let effects = advance(.wire(phase, dial: dial, failure: failure(for: phase)))
+        if lifecycle.showsWireReport(since: before) { show(phase, from: previous, since: before) }
+        // Released once another dial is owed or watched for: the object is finished with, since `ClientSession.fail` cancels the control connection, video socket, datagram lane and relay proxy before emitting this phase. One that ended the session is kept for what it knows about why.
+        if lifecycle.isReconnecting || lifecycle.hasGivenUpResuming { releaseFinishedWire() }
+        perform(effects, since: before)
+    }
+
+    /// What ended the attempt, for the lifecycle to judge: asked of this Mac's own wire, since a failure belongs to the dial that met it.
+    private func failure(for phase: ClientSession.Phase) -> SessionLifecycle.Failure? {
+        guard case .failed = phase, let wire else { return nil }
+        let ran = telemetry.lastStretchSeconds
+        let picture = DropStreak.pictureSeconds(
+            ranSeconds: ran,
+            firstPictureMilliseconds: wire.videoDeliveryRecord.firstPictureMilliseconds,
+            lastFrameAgeMilliseconds: wire.failureDiagnosis?.lastFrameAgeMilliseconds
+        )
+        return SessionLifecycle.Failure(reason: wire.failureReason, ranSeconds: ran, pictureSeconds: picture)
+    }
+
+    /// - Parameter before: the lifecycle before whatever is being shown moved it.
+    func show(_ phase: ClientSession.Phase, from previous: ClientSession.Phase, since before: SessionLifecycle) {
+        // A Mac the comeback watch dialled, behind whatever was on screen, arrives or asks for its code as the session on screen, like any Mac put back.
+        if before.isQuietDial, phase.holdsSession { model.activateSession(id) }
         // The stall belongs to the session that was ready; a new phase starts it over.
         linkIsStalled = false
         if !phase.holdsSession {
             forgetUnansweredAgentRequests()
             forgetUnansweredTerminalRequests()
         }
-        // Asked of this Mac's own wire. A flag on the model said whose resume a failure belonged to, and one Mac's redial claimed another Mac's drop, which then kept `.ready` with no wire.
-        let failedForGood = isTerminalFailure(phase)
-        var shouldScheduleReconnect = !failedForGood
-        if phase == .ready, connectionPath == .lan, let hostID { model.lanUpgradeLedger.reachedLAN(hostID: hostID) }
-        if phase == .ready { reportLockToWidget() }
-        if phase.holdsSession {
-            // A session that is up again is a resume that arrived; without this the next drop would be the tail of the last one, with the shorter ladder already spent.
-            hasGivenUpResuming = false
-        }
-        // Only once it is up: a comeback dial carries the stamp so that its failure cannot open a fresh window.
-        if phase == .ready { gaveUpAt = nil }
-
-        // Read before the assignment: what is said about a transition is about where the session came from as well as where it landed.
-        let previous = self.phase
-        if previous == .ready, phase != .ready { noteLeavingReady() }
-        let cappedFailure = previous == .ready ? retryCapFailure(for: phase) : nil
-        if previous == .ready, case .failed = phase { noteDropped(capped: cappedFailure != nil) }
-        if cappedFailure != nil { shouldScheduleReconnect = false }
-        failureCause = cappedFailure == nil ? wire?.failureCause : nil
-        self.phase = cappedFailure ?? FailureText.localized(phase, cause: failureCause, platform: hostPlatform)
+        var isCapped = false
+        if case .ended(.keepsDropping, _, _) = lifecycle.state { isCapped = true }
+        if previous == .ready, case .failed = phase { noteDropped(capped: isCapped) }
+        failureCause = isCapped ? nil : wire?.failureCause
+        // The retries stop at the cap and the person is told why, in place of the sentence the wire sent.
+        self.phase = isCapped
+            ? .failed(String(localized: "Connection keeps dropping. Check that the computer is awake and on a good network, then try again."))
+            : FailureText.localized(phase, cause: failureCause, platform: hostPlatform)
         logPhase(phase)
 
-        if phase == .ready { announceReady() }
-        if case .failed(let message) = phase {
-            if SessionResume.reportsDialFailure(endAlreadyReported: telemetry.endReported) {
-                reportConnectFailure(appState: Analytics.name(of: UIApplication.shared.applicationState))
-            }
-            if failedForGood { endAfterTerminalFailure() }
-            videoStatus = hostPlatform.adapt(String(localized: "Stopped: \(HostWireText.localized(message))"))
-        }
-        if phase == .disconnected {
+        switch phase {
+        case .ready:
+            if connectionPath == .lan, let hostID { model.lanUpgradeLedger.reachedLAN(hostID: hostID) }
+            reportLockToWidget()
+            announceReady()
+            recordReady(previous: previous, since: before)
+        case .failed(let message):
+            noteFailure(message)
+        case .disconnected:
             videoStatus = String(localized: "Disconnected")
+        case .idle, .connecting, .handshaking, .confirming:
+            break
         }
-        if phase == .ready {
-            recordReady(previous: previous)
-        } else {
-            sessionStartedAt = nil
-        }
+        if phase != .ready { sessionStartedAt = nil }
 
-        // This Mac's own answer, kept on the record rather than cleared here: everything asking whether a session is being put back reads it a moment later, and clearing it left a Quit showing reconnecting. Every attempt is a new session object, so nothing needs it cleared. See ``MacSession/userEndedDeliberately``.
-        let userEnded = userEndedDeliberately
-        // A session that ended without the user asking is put back on its own; the flag inside `scheduleReconnect` decides, since the phase cannot tell a drop from a disconnect. Before the activity is told, since scheduling sets `isReconnecting` and the card must say reconnecting, and before the banner, whose question is whether the drop is already being put back.
-        if !phase.holdsSession, !userEnded, shouldScheduleReconnect {
-            releaseFinishedWire()
-            scheduleReconnect()
-        }
-
-        announce(from: previous, to: phase, userEnded: userEnded)
-
+        announce(from: previous, to: phase)
         if !phase.holdsSession { releaseLatchedModifiers() }
     }
 
-    /// A failure another dial cannot fix (``SessionResume/isTerminal(_:)``): no rung is armed and the failure is shown. Every other failure is the ladder's.
-    private func isTerminalFailure(_ phase: ClientSession.Phase) -> Bool {
-        guard case .failed = phase, let reason = wire?.failureReason else { return false }
-        return SessionResume.isTerminal(reason)
-    }
-
-    /// After the dial's own failure is reported, since an end already reported silences it. The wire is kept, which is what stops ``resumeIfNeeded()`` dialling this Mac again.
-    private func endAfterTerminalFailure() {
-        reportEnd(telemetry.pendingEnd ?? .error)
-        let anotherMacIsOpen = model.sessions.contains { $0 !== self && $0.isLive }
-        if SessionResume.forgetsRestoreAfterTerminalFailure(hasBeenReady: hasBeenReady, isComingBack: isComingBack, anotherMacIsOpen: anotherMacIsOpen) {
-            UserDefaults.standard.set(false, forKey: SessionModel.resumeKey)
+    private func noteFailure(_ message: String) {
+        if SessionResume.reportsDialFailure(endAlreadyReported: telemetry.endReported) {
+            reportConnectFailure(appState: Analytics.name(of: UIApplication.shared.applicationState))
         }
-        // Nothing will dial this Mac again, so it stops being one the app is putting back; left set, the failure would be shown under a header still saying reconnecting.
-        isComingBack = false
+        // After the dial's own failure is reported, since an end already reported silences it. A failure the lifecycle will not redial after is the end of the session.
+        if case .ended(.failed, _, _) = lifecycle.state { reportEnd(telemetry.pendingEnd ?? .error) }
+        videoStatus = hostPlatform.adapt(String(localized: "Stopped: \(HostWireText.localized(message))"))
     }
 
     private func noteLeavingReady() {
@@ -114,16 +111,12 @@ extension MacSession {
         syncHostAudio()
     }
 
-    private func recordReady(previous: ClientSession.Phase) {
-        // Read before the line below overwrites it: `hasBeenReady` tells a reconnect from a connection, which decides whether the record a drop filed is continued or a new one started. The value is the one the ladder carried onto this object (see ``SessionModel/connect(to:replacing:)``).
-        let hadBeenReady = hasBeenReady
-        hasBeenReady = true
+    /// - Parameter before: the lifecycle as the dial arrived, which tells a reconnect from a connection and how many rungs it took.
+    private func recordReady(previous: ClientSession.Phase, since before: SessionLifecycle) {
         // Cleared so a drop followed by a working reconnect cannot label a refusal an hour later as the relay cutting something.
         model.relaySessionDropped = false
         // Restarted on every arrival: a reconnect emits `.ready` again, and elapsed time kept counting through it would describe a session that no longer exists.
         guard previous != .ready else { return }
-        // The episode is over, so its clock goes with it: kept, the next drop would be judged against an expired window.
-        reconnectingSince = nil
         sessionStartedAt = Date()
         // Again: the publish in ``announceReady()`` ran before there was a start time, and the widget drew no clock.
         model.publishOpenMacs()
@@ -132,11 +125,8 @@ extension MacSession {
         pathLatencyMilliseconds = nil
         pathLatencyIsDirect = false
         latencyIsPoor = false
-        noteReady(hadBeenReady: hadBeenReady)
-        // This Mac's own counter, and after the line above, which reports how many rungs the arrival took.
-        reconnectAttempt = 0
-        beginSessionHistory(resuming: hadBeenReady)
-        UserDefaults.standard.set(true, forKey: SessionModel.resumeKey)
+        noteReady(hadBeenReady: before.hasBeenReady, afterAttempts: before.reconnectAttempt)
+        beginSessionHistory(resuming: before.hasBeenReady)
         if let id = hostID {
             model.lastConnectedAt[id] = Date()
             if let data = try? JSONEncoder().encode(model.lastConnectedAt) {
@@ -146,52 +136,50 @@ extension MacSession {
         }
     }
 
-    /// Released here, or the ladder cannot take a single step: `resumeIfNeeded` guards on `session == nil`, and neither `disconnect()` nor `connect(to:)` runs when a session drops on its own, so the first tick saw a session, called `stopReconnecting`, and nothing re-armed. The object is finished with: `ClientSession.fail` cancels the control connection, video socket, datagram lane and relay proxy before emitting this phase.
     private func releaseFinishedWire() {
         connectTask?.cancel()
         connectTask = nil
         wire = nil
     }
 
-    private func announce(from previous: ClientSession.Phase, to phase: ClientSession.Phase, userEnded: Bool) {
+    private func announce(from previous: ClientSession.Phase, to phase: ClientSession.Phase) {
         // Every Mac, unlike the card: a banner is about a Mac the user is not looking at. Keyed by host so two Macs' banners queue rather than replace each other. See ``SessionAwareness/Notification/hostID``.
         model.notifier.sessionMoved(
             from: previous,
             to: phase,
             hostName: shownName ?? hostPlatform.adapt(String(localized: "the Mac")),
             hostID: hostID,
-            deliberate: userEnded,
+            deliberate: userEndedDeliberately,
             resuming: isResumingAfterDrop
         )
         // Held open as long as there is a session, so the socket outlives the app being on screen. Started before the card, which is worthless if its session was already suspended. See ``SessionAudio``.
         if phase.holdsSession {
             SessionAudio.shared.begin()
         } else {
-            SessionAudio.shared.end()
+            releaseSessionAudioIfUnheld()
         }
+        // Only the Mac the card follows pushes to it.
+        if isActive, phase == .ready { LiveActivityTokens.shared.sendAll(to: wire) }
+    }
 
-        // The card describes the Mac on screen only: there is one Activity for the app, so a background Mac's transition would take the card from the Mac the user is looking at. That news is a banner's job (``SessionNotifier``).
-        if isActive {
-            SessionActivity.shared.sessionMoved(
-                from: previous,
-                to: phase,
-                hostName: shownName ?? hostPlatform.adapt(String(localized: "the Mac")),
-                startedAt: sessionStartedAt,
-                reconnecting: isReconnecting,
-                deliberate: userEnded,
-                path: Self.activityPath(connectionPath)
-            )
-            if phase == .ready { LiveActivityTokens.shared.sendAll(to: wire) }
-        }
+    /// The keepalive is one for the app. Ended with any session's end, it left the Macs still open to be suspended with the app.
+    func releaseSessionAudioIfUnheld() {
+        guard !model.sessions.contains(where: { $0.phase.holdsSession }) else { return }
+        SessionAudio.shared.end()
     }
 
     private func releaseLatchedModifiers() {
+        privacyModeEnabled = false
+        hostSettings = nil
+        // The modifiers are held on the Mac on screen, so another Mac's end says nothing about them.
+        if isActive { noteLatchedModifiersLost() }
+    }
+
+    func noteLatchedModifiersLost() {
         // The buttons stop claiming a modifier once its link is gone, since the release cannot travel back. The window server keeps the flag until a real key-up, so the Mac may still hold it, which is why this says so.
         if !model.latchedModifiers.isEmpty {
             append(note: hostPlatform.adapt(String(localized: "The connection ended while \(model.latchedModifiers.label) was held on the Mac. It may still be held there.")))
         }
         model.latchedModifiers = []
-        privacyModeEnabled = false
-        hostSettings = nil
     }
 }

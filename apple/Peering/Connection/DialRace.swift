@@ -30,6 +30,8 @@ final class DialRace {
     }
 
     private weak var session: MacSession?
+    /// The dial both legs are attempts at, which their events are handed over with.
+    private let dial: Int
     private var entries: [Entry] = []
     private var referee = DialRaceReferee()
     private let startedAt = ContinuousClock.now
@@ -41,6 +43,7 @@ final class DialRace {
 
     init(session: MacSession) {
         self.session = session
+        dial = session.lifecycle.dialNumber
     }
 
     func add(_ wire: ClientSession, gate: WireGate, path: ConnectionPath) {
@@ -73,7 +76,7 @@ final class DialRace {
         guard let index = entries.firstIndex(where: { $0.wire === wire }) else { return }
         // Sent before the winner was admitted and delivered after: still the session's.
         guard !isDecided else {
-            if wire === winner { session?.apply(event) }
+            if wire === winner { session?.apply(event, ofDial: dial) }
             return
         }
         guard let session, isStillWanted(by: session) else {
@@ -132,7 +135,7 @@ final class DialRace {
         session.autoQualityPolicy = AutoQualityPolicy(path: session.autoQualityPath, ceiling: session.videoCeiling)
         winner.wire.videoFallbackEnabled = referee.winnerFallsBackToControlVideo
         session.dialRace = nil
-        for event in winner.buffer { session.apply(event) }
+        for event in winner.buffer { session.apply(event, ofDial: dial) }
         winner.gate.admit(into: session.renderer)
     }
 

@@ -51,8 +51,8 @@ extension MacSession {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(500))
                 guard let self else { return }
-                // The one tick that outlives a dial: a dial that never answers ends nothing, and this stops the screen saying Reconnecting while the network is silent. See ``SessionModel/reconnectWindow``.
-                giveUpAfterReconnectWindow()
+                // The one tick that outlives a dial: a dial that never answers ends nothing, and this stops the screen saying Reconnecting while the network is silent. See ``SessionResume/Ladder/window``.
+                checkReconnectWindow()
                 let snapshot = self.renderer.currentSnapshot
                 if snapshot.hasConfig {
                     self.captureSessionBandwidth(snapshot)

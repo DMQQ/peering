@@ -29,7 +29,7 @@ struct SessionLifecycleOldFlags: Equatable {
     init(oldLogicOver session: SessionLifecycleScript) {
         let lifecycle = session.lifecycle
         self.init(
-            phase: session.phase, hasBeenReady: lifecycle.hasBeenReady, userEndedDeliberately: lifecycle.userEndedDeliberately,
+            phase: session.phaseUnderOldFlags, hasBeenReady: lifecycle.hasBeenReady, userEndedDeliberately: lifecycle.userEndedDeliberately,
             hasGivenUpResuming: lifecycle.hasGivenUpResuming, isReconnecting: lifecycle.isReconnecting, isComingBack: lifecycle.isComingBack
         )
     }
@@ -45,7 +45,7 @@ struct SessionLifecycleOldFlags: Equatable {
 struct SessionLifecycleOldFlagsTests {
     typealias Script = SessionLifecycleScript
 
-    /// The three places the lifecycle answers differently on purpose. The first two are about `isLive` alone, the third about `isBeingPutBack` alone.
+    /// The four places the lifecycle answers differently on purpose. The third is about `isBeingPutBack` alone, the others about `isLive` alone.
     enum Difference: Hashable {
         /// A dial counts as an open Mac from the moment it is made. The old flags waited for the wire's first phase, so for one turn a Mac being dialled was no open Mac.
         case aDialIsOpenBeforeItsFirstPhase
@@ -53,17 +53,20 @@ struct SessionLifecycleOldFlagsTests {
         case aStopIsTheEndBeforeItsFailure
         /// A dial the comeback watch makes is quiet. The old flags said the session was being put back for the length of each one, which took the screen back to reconnecting every few seconds.
         case aComebackDialIsQuiet
+        /// A dial the comeback watch makes is no open Mac until it arrives or needs a code confirmed: no tab, no slot, and a tap on that Mac dials afresh. The old flags counted it from its wire's first phase.
+        case aComebackDialIsNoOpenMac
     }
 
-    /// A set, because a comeback dial that has not reported yet differs in two ways at once.
+    /// A set, because a comeback dial that has reported differs in two ways at once.
     static func differences(in session: Script) -> Set<Difference> {
         switch session.lifecycle.state {
-        case .dialling(let progress, let run):
-            var differences: Set<Difference> = []
-            if progress == .starting { differences.insert(.aDialIsOpenBeforeItsFirstPhase) }
-            if run.comebackSince != nil { differences.insert(.aComebackDialIsQuiet) }
-            return differences
-        case .ended(.byMac, _, _) where session.phase.holdsSession, .ended(.allowanceSpent, _, _) where session.phase.holdsSession:
+        case .dialling(let progress, let run) where run.comebackSince != nil:
+            // Before its first phase the old flags did not count it either, and with a code on screen both do.
+            return progress == .reaching || progress == .securing ? [.aComebackDialIsQuiet, .aComebackDialIsNoOpenMac] : [.aComebackDialIsQuiet]
+        case .dialling(.starting, _):
+            return [.aDialIsOpenBeforeItsFirstPhase]
+        case .ended(.byMac, _, _) where session.phaseUnderOldFlags.holdsSession,
+             .ended(.allowanceSpent, _, _) where session.phaseUnderOldFlags.holdsSession:
             return [.aStopIsTheEndBeforeItsFailure]
         default:
             return []
@@ -79,6 +82,7 @@ struct SessionLifecycleOldFlagsTests {
             case .aDialIsOpenBeforeItsFirstPhase: expected.isLive = true
             case .aStopIsTheEndBeforeItsFailure: expected.isLive = false
             case .aComebackDialIsQuiet: expected.isBeingPutBack = false
+            case .aComebackDialIsNoOpenMac: expected.isLive = false
             }
         }
         var problems: [String] = []
@@ -99,7 +103,7 @@ struct SessionLifecycleOldFlagsTests {
     static func check(_ session: Script, after trail: String) {
         let problems = problems(in: session)
         guard !problems.isEmpty else { return }
-        Issue.record("after \(trail): \(problems.joined(separator: "; ")). \(session.lifecycle.state), phase \(session.phase)")
+        Issue.record("after \(trail): \(problems.joined(separator: "; ")). \(session.lifecycle.state), phase \(session.phaseUnderOldFlags)")
     }
 
     /// Every event a session can meet, as steps that keep the script's phase and timer in step with it.
@@ -156,14 +160,16 @@ struct SessionLifecycleOldFlagsTests {
         }
     }
 
-    @Test("every state within three events of each scripted episode answers as the old flags would, but for the three named differences")
+    @Test("every state within three events of each scripted episode answers as the old flags would, but for the four named differences")
     func everyReachableStateAgreesWithTheOldFlags() {
         var seen = Seen()
         for start in Self.starts {
             Self.walk(from: start.session, trail: start.name, depth: 3, seen: &seen)
         }
         #expect(seen.states == ["idle", "dialling", "ready", "waiting armed", "waiting held", "gave up", "ended"])
-        #expect(seen.differences == [.aDialIsOpenBeforeItsFirstPhase, .aStopIsTheEndBeforeItsFailure, .aComebackDialIsQuiet])
+        #expect(seen.differences == [
+            .aDialIsOpenBeforeItsFirstPhase, .aStopIsTheEndBeforeItsFailure, .aComebackDialIsQuiet, .aComebackDialIsNoOpenMac,
+        ])
         #expect(seen.count > 100_000)
     }
 
@@ -192,10 +198,27 @@ struct SessionLifecycleOldFlagsTests {
         var session = Script.gaveUp()
         session.timerFires()
         session.wire(.connecting)
-        #expect(Self.differences(in: session) == [.aComebackDialIsQuiet])
+        #expect(Self.differences(in: session) == [.aComebackDialIsQuiet, .aComebackDialIsNoOpenMac])
         #expect(SessionLifecycleOldFlags(oldLogicOver: session).isBeingPutBack == true)
         #expect(!session.lifecycle.isBeingPutBack)
         session.fails(.timedOut)
+        #expect(Self.differences(in: session).isEmpty)
+        #expect(SessionLifecycleOldFlags(oldLogicOver: session) == SessionLifecycleOldFlags(derivedBy: session.lifecycle))
+    }
+}
+
+extension SessionLifecycleOldFlagsTests {
+    @Test("named difference: a dial the comeback watch makes is no open Mac until it arrives, where the old flags counted it from its first phase")
+    func aComebackDialIsNoOpenMac() {
+        var session = Script.gaveUp()
+        session.timerFires()
+        #expect(Self.differences(in: session) == [.aComebackDialIsQuiet])
+        #expect(SessionLifecycleOldFlags(oldLogicOver: session).isLive == false)
+        session.wire(.connecting)
+        #expect(Self.differences(in: session).contains(.aComebackDialIsNoOpenMac))
+        #expect(SessionLifecycleOldFlags(oldLogicOver: session).isLive == true)
+        #expect(!session.lifecycle.isLive)
+        session.wire(.ready)
         #expect(Self.differences(in: session).isEmpty)
         #expect(SessionLifecycleOldFlags(oldLogicOver: session) == SessionLifecycleOldFlags(derivedBy: session.lifecycle))
     }

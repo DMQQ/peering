@@ -68,7 +68,7 @@ extension SessionModel {
 
     func confirmPairing(accepted: Bool, secret: Data? = nil) {
         // Declining ends the session from the Mac's side too and arrives as `.disconnected`, so without this the user's own "no" reads as a lost connection.
-        if !accepted { activeSession?.userEndedDeliberately = true }
+        if !accepted { activeSession?.endByDecliningPairing() }
         Analytics.pairingDecided(accepted: accepted)
         if !accepted { Analytics.pairingFailed(stage: .confirm, reason: .cancelled) }
         PostHogLog.info("pairing decision submitted", attributes: [

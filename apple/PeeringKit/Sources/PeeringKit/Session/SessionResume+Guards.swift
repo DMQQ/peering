@@ -21,6 +21,11 @@ extension SessionResume {
         (hasBeenReady || isComingBack) && !anotherMacIsOpen
     }
 
+    /// Whether a session's word on the restore at launch is written. The request is one for the whole app, so a Mac that will not be dialled again does not take it from another that is still open.
+    public static func writesRestoreAtLaunch(_ restores: Bool, anotherMacIsOpen: Bool) -> Bool {
+        restores || !anotherMacIsOpen
+    }
+
     /// Whether a give-up belongs to the comeback watch already running and so keeps its stamp. Measured back to when the run that just failed began: judged at the failure, a watch dial that began inside the window and failed after it opened a fresh one, and the watch never ended.
     public static func keepsComebackStamp(secondsSinceGaveUp: TimeInterval?, secondsThisRunTook: TimeInterval, window: TimeInterval) -> Bool {
         guard let secondsSinceGaveUp else { return false }

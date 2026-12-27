@@ -4,20 +4,6 @@ import SwiftUI
 
 /// Discovery is a fact about the phone's network, not any one connection, so the list stays here; session events apply to the session that delivered them.
 extension SessionModel {
-    /// Giving up takes ten seconds and restarting the Mac app takes longer, so the phone was left on the picker with the Mac sitting in it.
-    private func redialMacsThatCameBack(_ reappeared: [DiscoveredHost]) {
-        for host in reappeared {
-            guard let session = sessions.first(where: { $0.hostID == host.id && $0.hasGivenUpResuming && !$0.userEndedDeliberately }),
-                  let gaveUpAt = session.gaveUpAt,
-                  gaveUpAt.isWithin(seconds: Self.comebackWindow)
-            else { continue }
-            isResuming = true
-            reconnect(session, to: .discovered(host))
-        }
-    }
-
-    static let comebackWindow: TimeInterval = 180
-
     func apply(_ event: HostBrowser.Event) {
         switch event {
         case .denied:
@@ -30,13 +16,11 @@ extension SessionModel {
         case .updated(let hosts):
             localNetworkDenied = false
             browseFailed = false
-            let reappeared = hosts.filter { host in !self.hosts.contains { $0.id == host.id } }
             self.hosts = hosts
             // Remembered from Bonjour, not only from a dial: a Mac first reached over the relay otherwise has no address to race on the next resume, and is dialled on the relay alone.
             for host in hosts where pins.hostIDs.contains(host.id) && lastLANHosts[host.id]?.endpoint != host.endpoint {
                 rememberLANHost(host)
             }
-            redialMacsThatCameBack(reappeared)
             if let pending = pendingHostID, hosts.contains(where: { $0.id == pending }) {
                 openMac(hostID: pending)
             }
@@ -46,16 +30,18 @@ extension SessionModel {
             // Replaced rather than dialled beside it: the upgraded session has no `hostID` yet, so as a new Mac it hit the plan gate and offered a second-Mac paywall mid-connect.
             if let session = activeSession,
                session.connectionPath == .relay,
+               // Up or on its way: a wait is cut short below, by a dial that takes the LAN on its own.
+               session.lifecycle.currentDial != nil,
                session.phase != .ready || !session.hasHadPicture,
                let hostID = LastMacStore().lastMac?.hostID,
                let host = hosts.first(where: { $0.id == hostID }),
                routeAddresses(hostID: hostID).lanSessionHasItsNetwork,
                claimLANUpgradeAttempt(hostID: hostID, path: session.connectionPath) {
-                // Marked as the app's own attempt: without the flag the handover is a Mac being opened and the connecting card covers a session that is only changing path. See `isComingBack`.
-                isResuming = true
-                reconnect(session, to: .discovered(host))
+                // Said to be a handover: as a Mac being opened, the connecting card covers a session that is only changing path.
+                reconnect(session, to: .discovered(host), intent: .handover)
             }
             considerLANUpgrade()
+            // Also how a Mac that was given up on and is listed again gets asked for: restarting the Mac app outlasts the ladder, and the phone was left on the picker with the Mac sitting in it.
             self.resumeIfNeeded()
             browseStatus = hosts.isEmpty
                 ? String(localized: "No Macs found yet. Make sure Peering is running on your Mac and on the same network, or pair with a Mac that is not on your network.")

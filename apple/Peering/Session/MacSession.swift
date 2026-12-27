@@ -33,6 +33,12 @@ final class MacSession: Identifiable {
 
     var phase: ClientSession.Phase = .idle
 
+    /// Where this Mac's session is in its life. Everything once kept in flags beside it (ready before, reconnecting, given up, ended on purpose, the attempt count) is read from it in `MacSession+Derived.swift`, and only `MacSession+LifecycleEffects.swift` acts on what it asks for.
+    /// Moved, not copied, onto the object the next dial builds: see ``SessionModel/connect(to:replacing:timeout:racingRelay:intent:)``.
+    var lifecycle = SessionLifecycle()
+    /// The one wait the lifecycle has running: a rung of the ladder, or the comeback watch's next ask.
+    @ObservationIgnored var redialTask: Task<Void, Never>?
+
     /// Why ``phase`` failed, when the wording could be chosen here. The picker reads it instead of searching the sentence.
     var failureCause: ClientSession.FailureCause?
 
@@ -69,9 +75,6 @@ final class MacSession: Identifiable {
 
     /// A `Date`, so the view can use `Text(_:style:.timer)`; a `Timer` would wake the main actor each second.
     var sessionStartedAt: Date?
-
-    /// The phase cannot answer it: a dropped session and one that never got past the handshake are both `.failed`, and only the first should be retried. See ``resumeIfNeeded()``.
-    var hasBeenReady = false
 
     /// The host always restores brightness when the last client disconnects.
     var privacyModeEnabled = false
@@ -113,31 +116,7 @@ final class MacSession: Identifiable {
 
     var dialRace: DialRace?
 
-    /// Set once and never cleared: the retry ladder and screens read it long after the transition, and clearing it left a Quit showing "reconnecting". Per Mac, since `disconnect()` ends every Mac and a shared flag made the rest read as dropped.
-    var userEndedDeliberately = false
-
-    // MARK: - Coming back after a drop
-
-    /// Set when the retry ladder runs out; cleared when a session is up again.
-    var hasGivenUpResuming = false
-    /// Dials a Mac that was given up on once in a while, so a restart that outlasts the ladder still ends in a connection.
-    var comebackTask: Task<Void, Never>?
-
-    var gaveUpAt: MonotonicStamp?
-
-    /// The one resume a session cannot recognise on its own: a cold launch has no object to carry `hasBeenReady` from (iOS killed the process), so the intent arrives with the dial and is put here by ``SessionModel/connect(to:replacing:)``.
-    var isComingBack = false
-
-    var isReconnecting = false
-
-    /// Per Mac: with a shared counter the second Mac's failure resets the first's backoff, so a Mac that is switched off is dialled every second forever.
-    var reconnectAttempt = 0
-    var reconnectTask: Task<Void, Never>?
-    var nextReconnectAt: Date?
-    /// Carried across a dial like ``hasBeenReady`` and ``reconnectAttempt``, since each rung builds a new object. See ``SessionModel/reconnectWindow``.
-    var reconnectingSince: ContinuousClock.Instant?
-
-    /// Carried across a retry like the facts above. See ``SessionTelemetry``.
+    /// Carried across a dial the app makes on its own. See ``SessionTelemetry``.
     var telemetry = SessionTelemetry()
 
     // MARK: - Asking this Mac for the picture, and for silence

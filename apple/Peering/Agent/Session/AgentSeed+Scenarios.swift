@@ -161,8 +161,7 @@ extension MacSession {
 
     /// A Mac that is only a name.
     func becomeSeededMac() {
-        phase = .ready
-        hasBeenReady = true
+        showWithoutWire(.ready)
         hostName = UserDefaults.standard.string(forKey: "Peering.seedMacName") ?? "Demo Mac"
         // A real Mac's picture has a size, and touches are mapped onto it; 16:10 letterboxes a portrait phone as a real display does.
         picture = PictureIdentity(sourceID: nil, pixelSize: CGSize(width: 2880, height: 1800), contentMovesOnItsOwn: false)

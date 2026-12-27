@@ -68,8 +68,7 @@ extension SessionModel {
                       claimLANUpgradeAttempt(hostID: hostID, path: session.connectionPath)
                 else { return }
                 session.logEvent("The Mac answered on this network, moving to the LAN")
-                isResuming = true
-                reconnect(session, to: .discovered(host))
+                reconnect(session, to: .discovered(host), intent: .handover)
             }
         }
     }

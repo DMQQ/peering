@@ -10,6 +10,8 @@ extension SessionModel {
     /// No background mode a remote desktop can honestly claim: this only buys the few seconds that make switching away and straight back survivable.
     func enteringBackground() {
         SessionActivity.shared.enteringBackground()
+        // A wait that runs out from here is held, and its dial made on the return.
+        for session in sessions { session.handle(.appEnteredBackground) }
 
         // The Mac's detector fires once when the prompt appears and this side says nothing while the app is in front, so without this a prompt left open never reaches a banner.
         for session in sessions where session.phase == .ready {
@@ -96,8 +98,6 @@ extension SessionModel {
 
     func enteringForeground() {
         for session in sessions where session.isLive { session.logEvent("App came to the foreground") }
-        // The give-up window measures trying, and nothing is dialled in the background: a session put away for ten minutes was given up on 0.6 s after coming back, then a stray dial reconnected it.
-        for session in sessions where session.reconnectingSince != nil { session.reconnectingSince = .now }
         connectingCover.isReturningFromBackground = activeSession.map { $0.phase != .ready && !$0.userEndedDeliberately } ?? false
         applyBackgroundNotice(backgroundNotice.becameActive())
         // If the card still shows dropped and the Mac is back in reach, jump to "reconnecting" instead of leaving "dropped" up for the round trip. `reachability(ofHost:)` keeps it in agreement with the picker's dot.
@@ -147,9 +147,9 @@ extension SessionModel {
     static let localMacGrace = 900
 
     func resumeEveryMac() {
-        // The ladder's pending wait is cut short first: a Mac mid-rung would otherwise wait for time that has already passed.
-        for session in sessions { session.resumeWithoutWaiting() }
-        resumeIfNeeded()
+        // A wait is cut short, since a Mac mid-rung would otherwise wait for time that has already passed, and a Mac given up on is asked for once more.
+        for session in sessions { session.appReturned() }
+        restoreTheLastMacIfNothingIsOpen()
         // The layer's contents do not survive the background and the host sends nothing for an unchanged Mac, so this brings the picture back.
         activeSession?.renderer.repaintAfterForegrounding()
     }

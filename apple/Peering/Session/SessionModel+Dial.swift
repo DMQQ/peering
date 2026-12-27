@@ -9,23 +9,22 @@ import os
 
 extension SessionModel {
     /// - Parameter old: the session this attempt supersedes, removed rather than pruned since two entries for one Mac read as "it connected twice".
+    /// - Parameter intent: what the dial is for, said by whoever makes it. A flag on the model said it before, and one Mac's redial was read as another Mac's.
+    /// - Returns: whether a dial was made. One the lifecycle asked for that was not is answered with its next rung.
+    @discardableResult
     func connect(
         to target: ClientSession.Target,
         replacing old: MacSession?,
         timeout: TimeInterval = SessionModel.standardConnectTimeout,
-        racingRelay relay: ClientSession.Target? = nil
-    ) {
-        CrashLog.note("dial \(target.hostID ?? "unknown")\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
-        // Both are for this call alone, whether or not it dials: left set by a refusal, or until the dial's first phase, they told the next Mac the person tapped as a reconnect or a take-over.
-        defer {
-            isResuming = false
-            takesOverNextDial = false
-        }
-        guard let identity, identityFailure == nil else { return }
+        racingRelay relay: ClientSession.Target? = nil,
+        intent: SessionLifecycle.DialIntent
+    ) -> Bool {
+        CrashLog.note("dial \(target.hostID ?? "unknown") as \(intent)\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
+        guard let identity, identityFailure == nil else { return false }
         // Every dial passes here: tapped, resumed, from a widget or a pairing.
         guard !storeManager.requiresPurchase else {
             paywallReason = .trial
-            return
+            return false
         }
 
         // A Mac already open is brought to the front, not dialled again: two sessions would be two clients on the Mac. Every route passes here.
@@ -33,99 +32,57 @@ extension SessionModel {
         if old == nil, let hostID = target.hostID,
            let open = sessions.first(where: { $0.hostID == hostID && $0.isLive }) {
             activateSession(open.id)
-            return
+            return false
         }
 
-        // The screen goes to the Mac from the first frame of the connecting card, so a stepped-away session dialled again does not leave the picker up behind it.
-        isSessionOnScreen = true
-        pausedBySteppingAway = false
+        // Only the session being replaced: tearing down the active one here closed the first Mac whenever a second was opened.
+        // Also a dead attempt at this same Mac, whose ladder or watch would otherwise race this dial.
+        let targetHostID = target.hostID
+        let superseded = old ?? sessions.first { !$0.isLive && targetHostID != nil && $0.hostID == targetHostID }
+        guard let (lifecycle, announced) = dialLifecycle(for: intent, continuing: superseded) else { return false }
+        let isQuiet = lifecycle.isQuietDial
+
+        // The screen goes to the Mac from the first frame of the connecting card, so a stepped-away session dialled again does not leave the picker up behind it. Not for a quiet dial, which nobody is to see.
+        if !isQuiet {
+            isSessionOnScreen = true
+            pausedBySteppingAway = false
+        }
 
         // Said rather than silently refused: the ceiling is a fact about this phone, and a tap that did nothing would read as broken.
         if old == nil, openSessions.count >= Self.sessionCeiling {
             append(note: String(localized: "This device holds \(Self.sessionCeiling) Macs open at once. Close one to open another."))
-            return
+            return false
         }
 
         let record = DialRecord(for: target)
-        // Remembered for the widget, which can offer to connect but cannot know to what. Written twice: the app reads its own defaults, the widget only the shared container.
-        LastMacStore().recordDial(name: target.displayName, lastMacID: record.lastMacID)
-        SharedStore.lastHostName = target.displayName
-        // A widget is not told anything, so without this it keeps showing the previous Mac until the system refreshes it.
-        WidgetCenter.shared.reloadAllTimelines()
-
-        // An attempt from the backoff timer would race this one and start a second session.
-        // Only the session being replaced: tearing down the active one here closed the first Mac whenever a second was opened.
-        // Also a dead attempt at this same Mac, whose ladder would otherwise race this dial.
-        let targetHostID = target.hostID
-        let superseded = old ?? sessions.first { !$0.isLive && targetHostID != nil && $0.hostID == targetHostID }
-        superseded?.stopReconnecting()
-        // Torn down rather than replaced: assigning over it leaves the first connection running unheld, so the peer sees it drop mid-handshake, which with a retry is a loop.
-        superseded?.connectTask?.cancel()
-        superseded?.connectTask = nil
-        superseded?.wire?.disconnect()
-        // The user has just asked to reach a Mac, the first moment "tell you when it needs you?" means anything.
-        notifier.prepareForFirstConnect()
+        if !isQuiet {
+            // Remembered for the widget, which can offer to connect but cannot know to what. Written twice: the app reads its own defaults, the widget only the shared container.
+            LastMacStore().recordDial(name: target.displayName, lastMacID: record.lastMacID)
+            SharedStore.lastHostName = target.displayName
+            // A widget is not told anything, so without this it keeps showing the previous Mac until the system refreshes it.
+            WidgetCenter.shared.reloadAllTimelines()
+            // The user has just asked to reach a Mac, the first moment "tell you when it needs you?" means anything.
+            notifier.prepareForFirstConnect()
+            // Read by the failure card on the picker, which a quiet dial leaves as it was.
+            remotePairingHostID = record.pairingHostID
+        }
 
         let session = MacSession(model: self, renderer: renderer)
 
         // Every field from the record, none left from an earlier session: a punched path belongs to the session that proved it.
         session.connectionPath = record.connectionPath
         session.movedPath = record.movedPath
-        remotePairingHostID = record.pairingHostID
         if let host = record.lanHostToRemember { rememberLANHost(host) }
-        if old == nil {
-            switch target {
-            case .discovered: Analytics.connectStarted(route: .discovered, sessionRef: session.telemetry.sessionRef)
-            case .relay: Analytics.connectStarted(route: .relay, sessionRef: session.telemetry.sessionRef)
-            case .relayPairing: Analytics.connectStarted(route: .pairing, sessionRef: session.telemetry.sessionRef)
-            case .address: Analytics.connectStarted(route: .address, sessionRef: session.telemetry.sessionRef)
-            case .tailnet: Analytics.connectStarted(route: .tailnet, sessionRef: session.telemetry.sessionRef)
-            }
-        }
+        if old == nil { Analytics.connectStarted(route: .init(target), sessionRef: session.telemetry.sessionRef) }
         // Fresh for the path this session just chose: the policy's tier is tuned per path.
         session.autoQualityPolicy = AutoQualityPolicy(path: session.autoQualityPath, ceiling: session.videoCeiling)
         session.lastAutoDroppedFrames = 0
 
-        // Two facts belong to the Mac, not this attempt, and are carried across a dial of that Mac only.
-        // `hasBeenReady` tells a resume from a first connection: the ladder builds a new object, so otherwise a blip would put the connecting card back.
-        // `reconnectAttempt` is carried because the object is replaced on every attempt, or a failing Mac would stay on the first rung.
-        // The third fact cannot be carried from `old`: a cold launch's restoration has no session behind it, so the intent arrives on the model. See `isComingBack`.
-        session.isComingBack = isResuming
-
-        if let old, let targetID = target.hostID, targetID == old.hostID {
-            session.hasBeenReady = old.hasBeenReady
-            // The way the Mac was being used survives a blip; the screen re-applies it, including the paused picture, when the new object is ready.
-            session.mode = old.mode
-            session.modeResolved = old.modeResolved
-            session.reconnectAttempt = old.reconnectAttempt
-            // Not the flag, which the new object must not inherit (it is what tells a dial being put back from one given up on), but the moment, so a failed dial that gives up again cannot start the comeback window over.
-            session.gaveUpAt = old.gaveUpAt
-            // And the clock the window is measured on: the run of attempts is one run however many objects it spans.
-            session.reconnectingSince = old.reconnectingSince
-
-            // Only a retry the app made: a manual connect starts the drop count, the tallies and the route list again.
-            if isResuming { session.telemetry = old.telemetry.carriedToRetry(afterGivingUp: old.hasGivenUpResuming) }
-
-            // And which source was on screen: the Mac keeps capturing the same display across a client reconnect, so forgetting it would make `PictureIdentity` read a different picture and `RemoteScreen` reset zoom and pan.
-            session.activeSourceID = old.activeSourceID
-
-            // A blip must not empty the Apps tray. The Mac resends the catalogue on `.ready` and `apply(catalog:)` replaces it; a deliberate connect still starts without one, since a list naming gone sources is wrong there.
-            if isResuming { session.catalog = old.catalog }
-
-            // The arrangement choices, not `isAskingForMosaic` or `askedMosaicLayout`: those are side effects of asking, and the reconnect's catalogue-triggered re-ask (`pendingSourceReassertion`) writes them from these. Uncarried, `activeSourceID` named the arrangement while nothing else agreed: no borders, no tile taps, no way back.
-            session.mosaicChoices = old.mosaicChoices
-
-            // The renderer and screen survive a reconnect, so the description of the picture they show must too, or the grid looks intact but has no overlay or hit targets until a matching config arrives. The next source-tagged config replaces it.
-            session.pictureMosaicLayout = old.pictureMosaicLayout
-        }
+        session.lifecycle = lifecycle
+        if let old, let targetID = target.hostID, targetID == old.hostID { session.carry(from: old, intent: intent) }
 
         // After the carry above, which replaces the telemetry: begun earlier, a resumed dial's route was overwritten and `route_attempts` showed the previous session's.
         session.beginRoute(.init(session.connectionPath))
-
-        // The episode begins with the dial, not only a rung: a restoration and the relay-to-LAN handover dial with no ladder, so a dial that never answers is otherwise unbounded. See `reconnectWindow`.
-        if isResuming, session.reconnectingSince == nil {
-            session.reconnectingSince = .now
-        }
 
         session.hostName = target.displayName
         // Before the hello: without the ID, `shownName` cannot find the user's rename and the reconnecting card shows the Mac's own name.
@@ -137,14 +94,17 @@ extension SessionModel {
         let (wire, gate) = makeWire(for: session, identity: identity, race: race)
         let resumeSource = (old?.hostID == target.hostID ? old?.sourceToResume : nil) ?? rememberedDisplay(hostID: target.hostID)
         wire.resumeSource = resumeSource
-        wire.takesOver = takesOverNextDial
-        let takesOver = takesOverNextDial
+        let takesOver = intent == .takeOver
+        wire.takesOver = takesOver
         if let hostID = target.hostID, allowsRelay, pins.hostIDs.contains(hostID) {
             wire.relayAccess = RelayAccess(hostID: hostID, entitlement: relayEntitlement)
         }
         session.wire = wire
+        // Retires what it replaces before the new wire dials: left to run, the first connection drops mid-handshake at the peer, which with a retry is a loop.
         place(session, replacing: old)
         publishOpenMacs()
+        // The rest of what announcing the dial asked for was the replaced session's, which is retired.
+        for case .tellActivity(let card) in announced { session.tellActivity(card) }
 
         // Whether a missing picture could be a network blocking video depends on where the Mac is: Bonjour means this network, while the relay and a typed address cross networks nobody here controls.
         // On the relay the picture shares the control channel, so asking there reduces rate rather than moving.
@@ -174,6 +134,27 @@ extension SessionModel {
                 Task { await rival.connect(to: relay, timeout: Self.standardConnectTimeout) }
             }
         }
+        return true
+    }
+
+    /// The lifecycle the dial carries and what announcing it asked for, or nil when the lifecycle refuses the dial: a handover of a session that is neither up nor dialling.
+    /// Taken from the session the dial replaces, since it is one per Mac and each dial still builds a new object. A dial the lifecycle asked for is already under way in it.
+    private func dialLifecycle(
+        for intent: SessionLifecycle.DialIntent, continuing superseded: MacSession?
+    ) -> (SessionLifecycle, [SessionLifecycle.Effect])? {
+        var lifecycle = superseded?.lifecycle
+            ?? SessionLifecycle(isAppInBackground: UIApplication.shared.applicationState == .background)
+        let event: SessionLifecycle.Event
+        switch intent {
+        case .resume, .returnFromBackground: return lifecycle.currentDial?.intent == intent ? (lifecycle, []) : nil
+        case .open: event = .opened(takingOver: false)
+        case .takeOver: event = .opened(takingOver: true)
+        case .restore: event = .restoredAtLaunch
+        case .handover: event = .handedOver
+        }
+        let effects = lifecycle.handle(event, at: .now)
+        guard lifecycle.currentDial?.intent == intent else { return nil }
+        return (lifecycle, effects)
     }
 
     /// The LAN is free so it gets the first chance, but a Mac on the same network answers well within this.
@@ -186,6 +167,8 @@ extension SessionModel {
     ) -> (ClientSession, WireGate) {
         // Bound outside the closure (network queue). Frames and configs go straight to the renderer's queue in wire order: hopping the main actor would put a 60 Hz stream behind layout.
         let renderer = self.renderer
+        // Each wire is one dial's, so what it reports is told from a replaced wire's by the number.
+        let dial = session.lifecycle.dialNumber
         let gate = WireGate(admitted: race == nil)
         let box = WeakWire()
         let wire = ClientSession(
@@ -210,7 +193,7 @@ extension SessionModel {
                     admitted = gate.isAdmitted
                 }
                 if admitted {
-                    Task { @MainActor in session?.apply(event) }
+                    Task { @MainActor in session?.apply(event, ofDial: dial) }
                 } else {
                     let wire = box.wire
                     Task { @MainActor in if let wire { race?.receive(event, from: wire) } }
@@ -220,6 +203,45 @@ extension SessionModel {
         box.wire = wire
         wire.sessionRef = session.telemetry.sessionRef
         return (wire, gate)
+    }
+}
+
+extension MacSession {
+    /// What belongs to the Mac and not to one attempt at it, brought onto the object a dial of that Mac builds. Where the session is in its life is not among it: that is the lifecycle, moved whole.
+    fileprivate func carry(from old: MacSession, intent: SessionLifecycle.DialIntent) {
+        // The way the Mac was being used survives a blip; the screen re-applies it, including the paused picture, when the new object is ready.
+        mode = old.mode
+        modeResolved = old.modeResolved
+        // And which source was on screen: the Mac keeps capturing the same display across a client reconnect, so forgetting it would make `PictureIdentity` read a different picture and `RemoteScreen` reset zoom and pan.
+        activeSourceID = old.activeSourceID
+        // The arrangement choices, not `isAskingForMosaic` or `askedMosaicLayout`: those are side effects of asking, and the reconnect's catalogue-triggered re-ask (`pendingSourceReassertion`) writes them from these. Uncarried, `activeSourceID` named the arrangement while nothing else agreed: no borders, no tile taps, no way back.
+        mosaicChoices = old.mosaicChoices
+        // The renderer and screen survive a reconnect, so the description of the picture they show must too, or the grid looks intact but has no overlay or hit targets until a matching config arrives. The next source-tagged config replaces it.
+        pictureMosaicLayout = old.pictureMosaicLayout
+
+        // Only a dial the app made: a connection the person opens starts the tallies, the route list and the Apps tray again.
+        guard !intent.isByPerson else { return }
+        // A dial the lifecycle asked for had its telemetry carried as it was asked. See ``MacSession/perform(_:since:)``.
+        telemetry = intent.isAskedForByLifecycle ? old.telemetry : old.telemetry.carriedToRetry(afterGivingUp: false)
+        // A blip must not empty the Apps tray. The Mac resends the catalogue on `.ready` and `apply(catalog:)` replaces it.
+        catalog = old.catalog
+        // A quiet dial is made behind what the person was last shown, which stays up until the dial has something for them.
+        if lifecycle.isQuietDial {
+            phase = old.phase
+            failureCause = old.failureCause
+        }
+    }
+}
+
+extension Analytics.Route {
+    fileprivate init(_ target: ClientSession.Target) {
+        switch target {
+        case .discovered: self = .discovered
+        case .relay: self = .relay
+        case .relayPairing: self = .pairing
+        case .address: self = .address
+        case .tailnet: self = .tailnet
+        }
     }
 }
 
