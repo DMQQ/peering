@@ -23,8 +23,10 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         public var framesDelivered: Int?
         /// A connection being opened has its own screen up, which already says the session is on its way.
         public var isCoveredBySequence: Bool
+        /// The session shows the Mac's screen and its connection has drawn no picture of its own, so what is on screen is the last frame of the connection before it.
+        public var awaitsFirstPicture: Bool
 
-        public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?, framesDelivered: Int? = nil, isCoveredBySequence: Bool = false) {
+        public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?, framesDelivered: Int? = nil, isCoveredBySequence: Bool = false, awaitsFirstPicture: Bool = false) {
             self.isReady = isReady
             self.isStalled = isStalled
             self.isBeingPutBack = isBeingPutBack
@@ -34,13 +36,14 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
             self.lastAnswerAt = lastAnswerAt
             self.framesDelivered = framesDelivered
             self.isCoveredBySequence = isCoveredBySequence
+            self.awaitsFirstPicture = awaitsFirstPicture
         }
     }
 
     /// Pongs come every second, so this is long enough to see the stall come back and short enough not to hold a working picture behind a card. Halved from 600 ms because the card was outlasting the recovery it announced.
     public static let healthyHold: Duration = .milliseconds(300)
 
-    /// How long a link that answers but shows no picture is waited on before the indicator comes down anyway: a still screen sends nothing until it is asked.
+    /// How long a link that answers but shows no picture is waited on before the indicator comes down anyway: a still screen sends nothing until it is asked. Only for a connection that has drawn a picture of its own, see ``Signals/awaitsFirstPicture``.
     public static let pictureWait: Duration = .seconds(4)
 
     public private(set) var stage: Stage?
@@ -80,6 +83,11 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         let since = healthySince ?? now
         healthySince = since
         guard now - since >= Self.healthyHold else { return since + Self.healthyHold }
+        // What is on screen is an earlier connection's last frame, so no wait may uncover it: only this connection's own picture does, and its arrival is what prompts the next look. Told as the redial it is the end of, whatever raised the indicator.
+        if signals.awaitsFirstPicture {
+            if case .redialling = stage {} else { stage = .redialling(attempt: signals.attempt, overRelay: signals.overRelay) }
+            return nil
+        }
         // An answer with no picture behind it is not recovery either: a move onto the relay answered pings while the picture stayed dead, the indicator came down, and went up again seconds later.
         let pictureBack = Self.pictureReturned(now: signals.framesDelivered, atRaise: framesAtRaise)
         guard pictureBack || now - since >= Self.pictureWait else { return since + Self.pictureWait }

@@ -26,6 +26,8 @@ enum FailureText {
             return String(localized: "The Mac stopped answering. It may have moved networks, or the connection was interrupted.")
         case .videoLost:
             return String(localized: "The video channel did not come back.")
+        case .pictureNeverStarted:
+            return String(localized: "The Mac is connected but is not sending its screen. Try again in a moment, or restart Peering on the Mac.")
         case .relayTimedOut:
             return String(localized: "The relay did not answer in time.")
         case .relayHostOffline:

@@ -55,11 +55,13 @@ extension SessionSurface {
     /// Holds the iPhone keyboard's focus and receives its edits, but is not drawn: the strip takes the room a text field had.
     /// Installed with the surface, not inside the bar: there the keyboard could only start rising after the bar was built.
     var hiddenTypingField: some View {
-        KeyboardTypingCapture(
+        // Read here, where the screen observes it. The focus is given up while a cover is over the session and taken back after it, so the keyboard returns only if it was open.
+        let isUnderCover = model.connectingCover.holdsKeyboard
+        return KeyboardTypingCapture(
             model: model,
             isLarge: false,
             isFocused: Binding(
-                get: { model.showKeyboard },
+                get: { model.showKeyboard && !isUnderCover },
                 set: { model.showKeyboard = $0 }
             )
         )

@@ -5,7 +5,7 @@ import UIKit
 
 /// Members are `internal` because `private` is file-scoped and state and gestures live in both files.
 extension SessionSurface {
-    /// Past the first ask for a missing description, so a slow first picture shows the connecting steps rather than "Stream paused".
+    /// Long enough that a stream which only paused for a source change or a move of path is back before the card says it stopped.
     static let pausedCardDelay: Duration = .seconds(4)
 
     // MARK: - Picture
@@ -40,11 +40,11 @@ extension SessionSurface {
             // The bar's insertion animates the safe area this view ignores, and the hosted layer
             // glided with it, so the picture moved a little each time the keyboard came or went.
             .transaction { $0.disablesAnimations = true }
-            // Not at once: every reconnect is ready a moment before its first picture, and the card would flash over each one.
+            // Only for a stream that ran on this connection and then stopped. The wait for a connection's first picture belongs to the covers, which stay up for it: this card over one offered Retry at a Mac that was only slow.
             // Keyed on the connection too: a redial can arrive ready without the phase ever leaving it, and the card raised for the old stream then stayed up over the new one ("0 frames, waiting for a keyframe") until its first picture.
-            .task(id: PausedCardKey(isWaitingForPicture: model.phase == .ready && !model.isVideoStreaming, connection: model.activeSession.map(ObjectIdentifier.init))) {
+            .task(id: PausedCardKey(streamHasStopped: streamHasStopped, connection: model.activeSession.map(ObjectIdentifier.init))) {
                 streamLooksPaused = false
-                guard model.phase == .ready, !model.isVideoStreaming else { return }
+                guard streamHasStopped else { return }
                 #if DEBUG
                 // The pretend Mac never sends a picture, and the card would take every tap a UI test makes.
                 if AgentSeed.wantsFakeMac { return }
@@ -55,13 +55,16 @@ extension SessionSurface {
             }
     }
 
+    private var streamHasStopped: Bool {
+        model.phase == .ready && !model.isVideoStreaming && model.activeSession?.hasHadPicture == true
+    }
+
     /// The last decoded frame stays on screen when the capture stream has stopped (source closed, app quit), and a touch then lands on whatever the Mac shows at that position rather than on what the phone is displaying.
     /// Above the gesture surface: drawn on the picture, the card's Retry and Disconnect were covered by it and every tap panned or clicked the Mac instead.
     /// One notice slot: a reconnect explains the missing picture itself, and two cards stacked over each other.
     @ViewBuilder var streamPausedLayer: some View {
         if streamLooksPaused, !showsReconnectingCard {
             StreamPausedNotice(
-                hasLastPicture: model.activeSession?.hasHadPicture == true,
                 retry: { model.activeSession?.retryNow() },
                 disconnect: endShownSession,
                 coveredHeight: coveredHeight
@@ -203,6 +206,6 @@ extension SessionSurface {
 }
 
 struct PausedCardKey: Equatable {
-    let isWaitingForPicture: Bool
+    let streamHasStopped: Bool
     let connection: ObjectIdentifier?
 }

@@ -165,19 +165,48 @@ extension ClientPairingTests {
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func aMacThatAnswersEveryPingButNeverDescribesThePictureIsAskedToResendThenRedialled() async throws {
+        @Test(.timeLimit(.minutes(2))) func aMacThatAnswersEveryPingButNeverDescribesThePictureIsWaitedForThenFailedOnceWithItsOwnCause() async throws {
             try await withReadySession { _, macSide, session, log in
-                let redialled = await log.wait(within: 40) { $0.failure != nil }
-                #expect(redialled, "a session with no picture for good was kept")
+                let endedEarly = await log.wait(within: VideoConfigWatch.patience - 10) { $0.failure != nil }
+                #expect(!endedEarly, "a connected Mac that was only slow to send its screen was dropped: \(log.failure ?? "")")
 
-                #expect(log.failure == "The Mac is connected but sends no picture." || log.failure == "The picture stopped arriving.")
+                let gaveUp = await log.wait(within: 25) { $0.failure != nil }
+                #expect(gaveUp, "a session with no picture for good was kept")
+                #expect(failedPhases(log) == ["The Mac is connected but is not sending its screen."])
                 #expect(session.failureReason == .videoLost)
-                #expect(session.failureCause == .videoLost)
+                #expect(session.failureCause == .pictureNeverStarted)
                 let toggles = macSide.commands.compactMap { command -> Bool? in
                     if case .setVideoEnabled(let enabled) = command { return enabled } else { return nil }
                 }
-                #expect(toggles.starts(with: [false, true]), "the Mac was not asked to send the stream description again first: \(toggles)")
-                #expect(macSide.commands.contains(.requestKeyframe) || log.failure == "The Mac is connected but sends no picture.")
+                #expect(toggles == [false, true, false, true, false, true], "the Mac was not asked three times to send the stream description again: \(toggles)")
+                #expect(!macSide.commands.contains(.requestKeyframe), "a keyframe was asked of a stream the Mac never described")
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func aMacThatDescribesItsStreamAfterTwentySecondsIsWaitedForWithoutARedial() async throws {
+            try await withReadySession { link, macSide, session, log in
+                let endedEarly = await log.wait(within: 20) { $0.failure != nil }
+                #expect(!endedEarly, "a connected Mac that was only slow to send its screen was dropped: \(log.failure ?? "")")
+
+                let config = VideoStreamConfig(sourceID: "display:1", codec: .h264, pixelWidth: 640, pixelHeight: 480, parameterSets: [Data([1, 2, 3]), Data([4, 5])])
+                let picture = EncodedVideoFrame(
+                    isKeyframe: true, pixelWidth: 640, pixelHeight: 480,
+                    presentationTime: VideoTimestamp(value: 90, timescale: 90), data: Data([9, 8, 7])
+                )
+                link.send(.videoConfig, config)
+                link.send(Frame(kind: .videoFrame, payload: picture.encoded()))
+
+                let arrived = await log.wait { log in
+                    log.all.contains { if case .video(.frame) = $0 { return true } else { return false } }
+                }
+                #expect(arrived, "the picture the Mac sent in the end never reached the app")
+                #expect(log.all.contains { if case .video(.config(let described)) = $0 { return described == config } else { return false } })
+                #expect(session.isReady)
+                #expect(log.failure == nil)
+                // Two by the rule (at 3 and 9 s); a third is due at 21 s, which a loaded machine can reach before this test sends.
+                let asks = session.videoDeliveryRecord.descriptionAsks
+                #expect(asks == 2 || asks == 3, "the asks were not spaced out: \(macSide.commands)")
+                #expect(!macSide.commands.contains(.requestKeyframe), "a keyframe was asked of a stream the Mac had not described")
             }
         }
     }

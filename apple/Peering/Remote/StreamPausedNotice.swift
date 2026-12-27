@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// Over a picture that stopped arriving: the last frame is dimmed so it cannot be taken for a live one, and the layer takes every touch so nothing lands on a Mac the user is not seeing.
+/// Over a picture that was arriving and stopped: the last frame is dimmed so it cannot be taken for a live one, and the layer takes every touch so nothing lands on a Mac the user is not seeing.
 struct StreamPausedNotice: View {
-    /// False when no picture has arrived at all, so there is no last one to speak of.
-    let hasLastPicture: Bool
     let retry: () -> Void
     let disconnect: () -> Void
     /// The foot of the screen under an open sheet, which the buttons stay clear of.
@@ -17,9 +15,9 @@ struct StreamPausedNotice: View {
                     .font(.system(size: 26, weight: .semibold))
                     .padding(.bottom, 4)
                     .accessibilityHidden(true)
-                Text(hasLastPicture ? "Stream frozen" : "No picture yet")
+                Text("Stream frozen")
                     .font(.title3.weight(.bold))
-                Text(hasLastPicture ? "This is the last one your Mac sent" : "Your Mac has not sent one yet")
+                Text("This is the last one your Mac sent")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.75))
                 Button(action: retry) {

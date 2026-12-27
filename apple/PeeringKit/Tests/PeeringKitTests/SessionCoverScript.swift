@@ -35,14 +35,16 @@ struct SessionCoverScript {
             _ phase: ClientSession.Phase = .ready, dialling: Bool = false, putBack: Bool = false, comingBack: Bool = false,
             returning: Bool = false, underConnecting: Bool = false, underRelaunch: Bool = false, inFront: Bool = true,
             frames: Int = 5, noPicture: Bool = false, stalled: Bool = false, canMove: Bool = false, attempt: Int = 0,
-            overRelay: Bool? = nil, answeredAt: Double? = nil
+            overRelay: Bool? = nil, answeredAt: Double? = nil, connection: ObjectIdentifier? = nil, described: Bool = true,
+            showsPicture: Bool = true
         ) -> Facts {
             Facts(
                 facts: SessionCover.Facts(
                     phase: phase, isDialling: dialling, isBeingPutBack: putBack, isComingBack: comingBack,
                     isReturningFromBackground: returning, isUnderConnectingScreen: underConnecting,
                     isUnderRelaunchCover: underRelaunch, isInFront: inFront, framesArrived: frames, drawsNoPicture: noPicture,
-                    isStalled: stalled, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: nil
+                    isStalled: stalled, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: nil,
+                    connection: connection, isStreamDescribed: described, showsPicture: showsPicture
                 ),
                 answeredAt: answeredAt
             )

@@ -24,7 +24,8 @@ extension SessionSurface {
     var reconnectingCard: some View {
         ReconnectingOverlay(
             reconnect: sessionCover.reconnect,
-            linkRecovered: model.phase == .ready && !model.isBeingPutBack
+            linkRecovered: model.phase == .ready && !model.isBeingPutBack,
+            shownChanged: { model.connectingCover.showsReconnectingCard = $0 }
         ) { reconnect, isRecovered in
             ReconnectingCard(
                 model: model, stage: reconnect.stage, origin: reconnect.origin,

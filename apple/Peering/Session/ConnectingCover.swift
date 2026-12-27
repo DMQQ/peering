@@ -12,4 +12,11 @@ struct ConnectingCover: Equatable {
     var macOrigin: CGRect?
     /// A session iOS closed while the app was away is being put back: a reconnect with nothing lost in front of the person. Cleared by the session's screen once the return is over.
     var isReturningFromBackground = false
+    /// Set by the session's screen while its own connecting sequence is up over the picture.
+    var showsSessionSequence = false
+    /// Set by the session's screen while its reconnecting card is drawn. A reconnect too brief to show the card never sets it, so a blip leaves the keyboard where it is.
+    var showsReconnectingCard = false
+
+    /// A cover is drawn over the session, so nothing may be typed into it and no keyboard raised: one opened by a field the Mac reported hid the Reconnecting screen's Disconnect.
+    var holdsKeyboard: Bool { isShown || showsSessionSequence || showsReconnectingCard }
 }

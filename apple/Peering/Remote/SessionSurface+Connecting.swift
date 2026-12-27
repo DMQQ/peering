@@ -26,7 +26,11 @@ extension SessionSurface {
             canMoveToRelay: session?.connectionPath == .lan && session?.wire?.relayAccess != nil,
             attempt: model.reconnectAttempt,
             overRelay: session?.connectionPath.map { $0 != .lan },
-            lastAnswerAt: session?.lastControlAnswerAt
+            lastAnswerAt: session?.lastControlAnswerAt,
+            // A redial is a new session object, so its identity is the dial's.
+            connection: session.map(ObjectIdentifier.init),
+            isStreamDescribed: session?.hasHadPicture == true,
+            showsPicture: session?.mode.showsPicture ?? true
         )
     }
 
@@ -46,6 +50,7 @@ extension SessionSurface {
         let screenBefore = sessionCover.screen
         linkRecoveryRecheckAt = sessionCover.update(facts, recovery: &linkRecovery, now: .now)
         if facts.isReturningFromBackground, facts.returnHasEnded { model.connectingCover.isReturningFromBackground = false }
+        noteSequenceForKeyboard()
         guard sessionCover.screen != screenBefore else { return }
         coverLog.notice("""
             session cover \(String(describing: screenBefore), privacy: .public) to \(String(describing: sessionCover.screen), privacy: .public), \
@@ -57,6 +62,12 @@ extension SessionSurface {
     /// Called when the sequence has played its finish over this connection's first picture.
     func endSequence() {
         withAnimation(Motion.settle) { sessionCover.connectingFinished() }
+        noteSequenceForKeyboard()
+    }
+
+    private func noteSequenceForKeyboard() {
+        let isUp = sessionCover.screen == .connecting
+        if model.connectingCover.showsSessionSequence != isUp { model.connectingCover.showsSessionSequence = isUp }
     }
 
     /// The Mac's wallpaper for whichever screen is up. The store's copy first: it is the one for the Mac on screen.

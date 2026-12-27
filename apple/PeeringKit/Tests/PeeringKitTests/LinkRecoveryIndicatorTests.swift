@@ -9,8 +9,20 @@ struct LinkRecoveryIndicatorTests {
 
     private func at(_ seconds: Double) -> ContinuousClock.Instant { start + .milliseconds(Int(seconds * 1000)) }
 
-    private func signals(ready: Bool = true, stalled: Bool = false, putBack: Bool = false, canMove: Bool = false, attempt: Int = 0, overRelay: Bool? = nil, answeredAt: Double? = nil, frames: Int? = nil, covered: Bool = false) -> LinkRecoveryIndicator.Signals {
-        LinkRecoveryIndicator.Signals(isReady: ready, isStalled: stalled, isBeingPutBack: putBack, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: answeredAt.map(at), framesDelivered: frames, isCoveredBySequence: covered)
+    private func signals(ready: Bool = true, stalled: Bool = false, putBack: Bool = false, canMove: Bool = false, attempt: Int = 0, overRelay: Bool? = nil, answeredAt: Double? = nil, frames: Int? = nil, covered: Bool = false, awaitsFirstPicture: Bool = false) -> LinkRecoveryIndicator.Signals {
+        LinkRecoveryIndicator.Signals(isReady: ready, isStalled: stalled, isBeingPutBack: putBack, canMoveToRelay: canMove, attempt: attempt, overRelay: overRelay, lastAnswerAt: answeredAt.map(at), framesDelivered: frames, isCoveredBySequence: covered, awaitsFirstPicture: awaitsFirstPicture)
+    }
+
+    @Test("a connection with no picture of its own is not let go by the picture wait, and asks for no later look")
+    func aConnectionWithoutItsPictureIsHeld() {
+        var indicator = LinkRecoveryIndicator()
+        _ = indicator.update(signals(ready: false, putBack: true, attempt: 1, frames: 4), now: at(0))
+        _ = indicator.update(signals(attempt: 1, answeredAt: 1, frames: 4, awaitsFirstPicture: true), now: at(1))
+        let recheck = indicator.update(signals(attempt: 1, answeredAt: 1, frames: 4, awaitsFirstPicture: true), now: at(40))
+        #expect(indicator.stage == .redialling(attempt: 1, overRelay: nil))
+        #expect(recheck == nil)
+        _ = indicator.update(signals(attempt: 1, answeredAt: 1, frames: 5), now: at(40.2))
+        #expect(indicator.stage == nil)
     }
 
     @Test("a redial the connecting sequence covered does not come back as a card once the sequence ends")

@@ -15,10 +15,12 @@ extension ClientPairingTests.Reconnect {
         }
     }
 
-    @Test func aMacThatAnswersButSendsNoPictureIsAskedForAKeyframeAndKeptConnected() async throws {
+    /// A stream the Mac described. One it has not begun is a different wait, with no keyframe asked: see `ClientSessionTeardown`.
+    @Test func aMacThatAnswersButWhoseDescribedStreamSendsNoPictureIsAskedForAKeyframeAndKeptConnected() async throws {
         try await withPairedMac { mac, session, log, _ in
             let (control, _) = try await bringUp(mac, session, log)
             let answering = AnsweringMac(control, answersPings: true)
+            control.send(.videoConfig, VideoStreamConfig(sourceID: "display:1", codec: .h264, pixelWidth: 640, pixelHeight: 480, parameterSets: [Data([1, 2, 3]), Data([4, 5])]))
             let asked = await waitUntil(within: PictureWatchdog.silenceBeforeAsking + 4) { answering.commands.contains(.requestKeyframe) }
             #expect(asked, "no keyframe was asked for while the picture was missing: \(answering.commands)")
             #expect(session.phase == .ready, "a Mac that answered every ping was failed: \(log.phases)")

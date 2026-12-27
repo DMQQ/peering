@@ -67,7 +67,8 @@ extension ClientSession {
                 lastPictureAt: PictureWatchdog.silenceStart(lastPictureAt: picture.lastArrivedAt, readyAt: liveness.readyAt, hasVideoConfig: picture.hasConfig),
                 lastControlReplyAt: liveness.lastReplyAt,
                 controlRoundTripMilliseconds: liveness.roundTripMilliseconds,
-                applies: watchesPictureLocked
+                // Not before the Mac has described the stream: until then nothing has stopped, the Mac is still starting, and that wait is ``askForDescriptionIfMissing()``'s.
+                applies: watchesPictureLocked && picture.hasConfig
             )
         }
 
@@ -83,11 +84,14 @@ extension ClientSession {
         }
     }
 
-    /// Pausing and resuming the picture is what makes a Mac send its description again, and every shipped Mac answers it.
+    /// Pausing and resuming the picture is what makes a Mac send its description again, and every shipped Mac answers it. How long a Mac that has sent nothing is waited for is in ``VideoConfigWatch``.
     func askForDescriptionIfMissing() {
         let now = Self.monotonicNow()
         let step = lock.withLock {
-            let step = picture.configWatch.advance(now: now, readyAt: liveness.readyAt, hasConfig: picture.hasConfig, applies: watchesPictureLocked)
+            let step = picture.configWatch.advance(
+                now: now, hasConfig: picture.hasConfig, picturesArrive: picture.delivery.firstPictureMilliseconds != nil,
+                applies: watchesPictureLocked
+            )
             if step == .ask { picture.delivery.noteDescriptionAsked() }
             return step
         }
@@ -101,6 +105,9 @@ extension ClientSession {
         case .redial:
             clientSessionLog.error("the Mac never described the stream after being asked; failing the session so it redials")
             fail("The Mac is connected but sends no picture.", reason: .videoLost, cause: .videoLost)
+        case .giveUp:
+            clientSessionLog.error("the Mac answered for \(Int(VideoConfigWatch.patience), privacy: .public)s and never began its stream; failing the session")
+            fail("The Mac is connected but is not sending its screen.", reason: .videoLost, cause: .pictureNeverStarted)
         }
     }
 

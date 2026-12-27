@@ -25,7 +25,7 @@ extension SessionModel {
         // Only the screen view has the floating keyboard; in the trackpad or the workspace it opened over a view with its own typing field.
         if let session = activeSession, session.modeResolved, session.mode != .screen { return }
         if focus.isEditable {
-            guard !showKeyboard else { return }
+            guard !showKeyboard, !connectingCover.holdsKeyboard else { return }
             showKeyboard = true
             keyboardOpenedByFocus = true
         } else if keyboardOpenedByFocus {

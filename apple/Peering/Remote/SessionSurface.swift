@@ -172,7 +172,7 @@ struct SessionSurface: View {
         .background(alignment: .bottomLeading) { hiddenTypingFieldWithCaretFollower }
         .overlay(alignment: .topLeading) { caretResumeLayer }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if showsKeyboardBar {
+            if showsKeyboardBar, !model.connectingCover.holdsKeyboard {
                 keyboardInputBar
                     .transition(.asymmetric(insertion: .identity, removal: .move(edge: .bottom).combined(with: .opacity)))
             }

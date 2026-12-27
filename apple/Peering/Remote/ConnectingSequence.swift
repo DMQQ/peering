@@ -21,6 +21,8 @@ struct ConnectingSequence: View {
     @State private var isFinishing = false
     /// A brief light across the Mac's screen the moment the session is up.
     @State private var flash = 0.0
+    @State private var room = StageRoom()
+    @State private var pictureWaitNote: String?
 
     /// From the moment the session is up until the live picture takes over.
     static let longestFinish: TimeInterval = 0.85
@@ -41,16 +43,13 @@ struct ConnectingSequence: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea().opacity(arrival.isInCard ? 0 : 1)
-            ConnectingStage(wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash,
-                            bottomReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textBottom,
-                            topReserve: wallpaper == nil ? 0 : ConnectingStage<EmptyView>.textTop) {
+            ConnectingStage(
+                wallpaper: wallpaper, screenDim: isFinishing ? 0 : 0.3, flash: flash,
+                bottomReserve: room.bottomReserve, topReserve: room.topReserve
+            ) {
                 screenMark
             }
-            LinkStageText(
-                title: hostName ?? String(localized: "Your Mac"),
-                detail: notice.flatMap { $0.isFailure ? nil : $0.text } ?? " ",
-                isBesideStage: true
-            ) {
+            LinkStageText(title: hostName ?? String(localized: "Your Mac"), detail: detail, isBesideStage: true, room: $room) {
                 if let notice, notice.isFailure { failureCard(notice) } else { steps }
             } buttons: {
                 if let disconnect, notice?.isFailure != true {
@@ -64,8 +63,17 @@ struct ConnectingSequence: View {
         .animation(.easeInOut(duration: 0.3), value: reached)
         .animation(.easeOut(duration: 0.3), value: isFinishing)
         .animation(Motion.settle, value: notice)
+        // A keyboard must never squeeze this screen, as it did the reconnecting one.
+        .ignoresSafeArea(.keyboard)
+        .notesLongPictureWait(reached == 2 && !isFinishing, note: $pictureWaitNote)
         .task(id: reached) { await finishIfArrived() }
         .logsLoader(logName, step: reached, hasWallpaper: wallpaper != nil)
+    }
+
+    /// A failure has its own card. Past that, a long wait for the picture outranks "still trying": the Mac has answered by then.
+    private var detail: String {
+        if notice?.isFailure == true { return " " }
+        return pictureWaitNote ?? notice?.text ?? " "
     }
 
     @ViewBuilder
@@ -73,7 +81,7 @@ struct ConnectingSequence: View {
         if notice?.isFailure == true, !isFinishing {
             ConnectingFailureMark()
         } else {
-            ConnectProgressMark(stage: reached, isComplete: isFinishing, diameter: 58)
+            ConnectProgressMark(stage: reached, isComplete: isFinishing, diameter: ConnectingStage<EmptyView>.markDiameter)
         }
     }
 

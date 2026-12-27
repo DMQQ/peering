@@ -1,3 +1,4 @@
+import PeeringKit
 import SwiftUI
 
 /// The Mac's blurred wallpaper over the whole screen with a drawn Mac in the middle, its screen showing the wallpaper sharp and `mark` over it. A Mac that has never sent one gets the mark alone, where the drawn Mac would be.
@@ -18,6 +19,8 @@ struct ConnectingStage<Mark: View>: View {
     static var textBottom: CGFloat { 250 }
     /// The gap from the bottom edge to the lowest control.
     static var bottomInset: CGFloat { 32 }
+    /// The mark both loaders draw on the Mac's screen, or alone where the Mac would be.
+    static var markDiameter: CGFloat { 58 }
 
     var body: some View {
         if let wallpaper {
@@ -38,29 +41,35 @@ struct ConnectingStage<Mark: View>: View {
                     // Always centred: the room the text needs above and below only limits how big the Mac may be, so it never moves between loaders.
                     // A sideways phone has no room above and below for the text, which goes beside the Mac instead: the reserves left it a few points tall.
                     let isShort = verticalSizeClass == .compact
-                    let halfRoom = max(min(proxy.size.height / 2 - topReserve, proxy.size.height / 2 - bottomReserve), 0)
-                    let height = isShort
-                        ? min(proxy.size.width * 0.44 / MacStageMetrics.aspect, proxy.size.height * 0.72 / 1.12)
-                        : min(proxy.size.width * 0.84 / MacStageMetrics.aspect, halfRoom * 2 / 1.12)
                     let center = CGPoint(x: proxy.size.width * (isShort ? 0.25 : 0.5), y: proxy.size.height / 2)
-                    let travel = Self.travel(from: arrival, displayHeight: height, center: center, in: proxy.frame(in: .global))
-                    MacDrawing(displayHeight: height) {
-                        Image(decorative: wallpaper.sharp, scale: 1)
-                            .resizable()
-                            .scaledToFill()
-                            .overlay(Color.black.opacity(arrival.isInCard ? 0 : screenDim))
-                            .overlay(Color.white.opacity(flash))
-                            .overlay { mark().opacity(arrival.isInCard ? 0 : 1) }
+                    // Left out when the words leave less room than the smallest Mac: shrunk to fit, it became a speck lying over the first step.
+                    if let height = StageMacFit.displayHeight(
+                        in: proxy.size, topReserve: topReserve, bottomReserve: bottomReserve, aspect: MacStageMetrics.aspect, isBeside: isShort
+                    ) {
+                        let travel = Self.travel(from: arrival, displayHeight: height, center: center, in: proxy.frame(in: .global))
+                        MacDrawing(displayHeight: height) {
+                            Image(decorative: wallpaper.sharp, scale: 1)
+                                .resizable()
+                                .scaledToFill()
+                                .overlay(Color.black.opacity(arrival.isInCard ? 0 : screenDim))
+                                .overlay(Color.white.opacity(flash))
+                                .overlay { mark().opacity(arrival.isInCard ? 0 : 1) }
+                        }
+                        .scaleEffect(travel.scale, anchor: travel.anchor)
+                        .offset(travel.offset)
+                        .position(center)
                     }
-                    .scaleEffect(travel.scale, anchor: travel.anchor)
-                    .offset(travel.offset)
-                    .position(center)
                 }
             }
             .transition(.opacity)
         } else {
             GeometryReader { proxy in
-                mark().position(x: proxy.size.width * (verticalSizeClass == .compact ? 0.25 : 0.5), y: proxy.size.height / 2)
+                let isShort = verticalSizeClass == .compact
+                if StageMacFit.markFits(
+                    diameter: Self.markDiameter, in: proxy.size, topReserve: topReserve, bottomReserve: bottomReserve, isBeside: isShort
+                ) {
+                    mark().position(x: proxy.size.width * (isShort ? 0.25 : 0.5), y: proxy.size.height / 2)
+                }
             }
         }
     }

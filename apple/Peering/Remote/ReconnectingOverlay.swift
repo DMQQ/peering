@@ -6,6 +6,8 @@ struct ReconnectingOverlay<Card: View>: View {
     let reconnect: SessionCover.Reconnect?
     /// False when the reconnect ended because the session did, in which case "Reconnected" would be a lie.
     let linkRecovered: Bool
+    /// Told whenever the card goes up or comes down, which is later and rarer than a reconnect beginning.
+    var shownChanged: (Bool) -> Void = { _ in }
     @ViewBuilder let card: (SessionCover.Reconnect, _ isRecovered: Bool) -> Card
 
     private static var finishHold: Duration { .milliseconds(550) }
@@ -32,6 +34,8 @@ struct ReconnectingOverlay<Card: View>: View {
                 card(shown, reconnect == nil).opacity(isVisible ? 1 : 0)
             }
         }
+        .onChange(of: isShowing, initial: true) { _, shown in shownChanged(shown) }
+        .onDisappear { shownChanged(false) }
         .onChange(of: reconnect) { old, new in
             if new != nil {
                 // Back before the card left: it stays, and its finish is called off.

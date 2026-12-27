@@ -190,15 +190,19 @@ struct SessionCoverTests {
         #expect(surface.cover.screen == .reconnecting)
     }
 
-    @Test("a stall before any picture has been drawn raises nothing")
-    func aStallBeforeAnyPictureRaisesNothing() {
+    @Test("a session put back that is ready before anything has been drawn stays on the reconnecting screen through a stall, until its picture")
+    func aSessionPutBackWaitsForItsPictureThroughAStall() {
         var surface = SessionCoverScript()
         surface.look(.facts(comingBack: true, frames: 0), at: 0)
         surface.look(.facts(comingBack: true, frames: 0, answeredAt: 1), at: 1)
         surface.look(.facts(comingBack: true, frames: 0, answeredAt: 1), at: 5.1)
-        #expect(surface.cover.screen == nil)
+        #expect(surface.cover.screen == .reconnecting)
         surface.look(.facts(comingBack: true, frames: 0, stalled: true, answeredAt: 1), at: 8)
+        #expect(surface.cover.screen == .reconnecting)
+        surface.look(.facts(comingBack: true, frames: 1, answeredAt: 9), at: 9)
+        surface.look(.facts(comingBack: true, frames: 1, answeredAt: 9), at: 9.3)
         #expect(surface.cover.screen == nil)
+        #expect(surface.screensSeen == [.reconnecting])
     }
 
     @Test("the return from the background is over once the session is ready or nothing is coming back")

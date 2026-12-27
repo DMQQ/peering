@@ -16,6 +16,8 @@ extension ClientSession {
         case hostClosed
         case hostUnresponsive
         case videoLost
+        /// The Mac answered for the whole of ``VideoConfigWatch/patience`` and never began the stream.
+        case pictureNeverStarted
         case relayTimedOut
         case relayHostOffline
         case relayUnavailable

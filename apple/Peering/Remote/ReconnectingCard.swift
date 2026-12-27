@@ -18,6 +18,9 @@ struct ReconnectingCard: View {
     /// The Mac's wallpaper as last sent, so the screen the connection is coming back to is the one shown.
     var wallpaper: WallpaperStore.Prepared?
 
+    @State private var room = StageRoom()
+    @State private var pictureWaitNote: String?
+
     /// Below this the next redial is as good as a Retry, so none is offered.
     private static let retryWorthOffering: TimeInterval = 2
 
@@ -28,14 +31,13 @@ struct ReconnectingCard: View {
             ZStack {
                 // Opaque and over the whole picture: it is stale, and the stage says so better than a frozen frame behind glass.
                 Color.black.ignoresSafeArea()
-                ConnectingStage(
-                    wallpaper: wallpaper, screenDim: 0.3,
-                    bottomReserve: ConnectingStage<EmptyView>.textBottom, topReserve: ConnectingStage<EmptyView>.textTop
-                ) { ConnectProgressMark(stage: reached.markStage, isComplete: reached == .recovered, diameter: 58) }
+                ConnectingStage(wallpaper: wallpaper, screenDim: 0.3, bottomReserve: room.bottomReserve, topReserve: room.topReserve) {
+                    ConnectProgressMark(stage: reached.markStage, isComplete: reached == .recovered, diameter: ConnectingStage<EmptyView>.markDiameter)
+                }
                 LinkStageText(
                     title: title,
-                    detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
-                    isBesideStage: true
+                    detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? pictureWaitNote ?? detail),
+                    isBesideStage: true, room: $room
                 ) {
                     ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached, origin: origin), attempt: attempt)
                 } buttons: {
@@ -45,6 +47,9 @@ struct ReconnectingCard: View {
             .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
+        // A keyboard must never squeeze this screen: under one the Mac shrank to nothing and Disconnect was covered.
+        .ignoresSafeArea(.keyboard)
+        .notesLongPictureWait(reached == .ready, note: $pictureWaitNote)
         .logsLoader("reconnect", step: reached.markStage, hasWallpaper: wallpaper != nil)
     }
 
