@@ -41,8 +41,12 @@ public final class QuicEndpoint: @unchecked Sendable {
     private var lastHeard: ContinuousClock.Instant?
     /// Answered addresses, a set so a flood of answers between two looks holds one entry each.
     private var probeReplies: Set<QuicAddress> = []
-    /// The last few questions per address: one is sent every quarter second and a relay-length round trip answers an earlier one.
-    private var probeQuestions: [QuicAddress: [Data]] = [:]
+    /// The last few questions per address and when each left: one is sent every quarter second and a relay-length round trip answers an earlier one.
+    private var probeQuestions: [QuicAddress: [(question: Data, askedAt: ContinuousClock.Instant)]] = [:]
+    /// How long the last answer from each address took.
+    private var probeRoundTrips: [QuicAddress: Duration] = [:]
+    /// When quiche last took a packet, on the session's clock. Under a lock of its own, because the session's silence watchdog reads it off `queue`.
+    private let heardAt = OSAllocatedUnfairLock<TimeInterval?>(initialState: nil)
     private var lastHeardFromRelay: ContinuousClock.Instant?
     private var lastHeardFromElsewhere: ContinuousClock.Instant?
     /// The last address other than the relay a packet came from, logged once per change: the sign a direct path's packets get through.
@@ -130,10 +134,15 @@ public final class QuicEndpoint: @unchecked Sendable {
     func sendProbe(to address: QuicAddress) {
         guard !closed else { return }
         let question = DirectProbe.request()
-        probeQuestions[address, default: []].append(question)
-        probeQuestions[address] = probeQuestions[address]?.suffix(4)
+        probeQuestions[address] = Array(((probeQuestions[address] ?? []) + [(question: question, askedAt: .now)]).suffix(4))
         write(question, to: address)
     }
+
+    /// How long the last answer from `address` took to come back. Call on `queue`.
+    func probeRoundTrip(of address: QuicAddress) -> Duration? { probeRoundTrips[address] }
+
+    /// When a packet of the connection last arrived, in ``SessionClock`` seconds. Safe from any thread.
+    public var lastHeardAt: TimeInterval? { heardAt.withLock { $0 } }
 
     /// Where answers came from since the last call. Call on `queue`.
     func takeProbeReplies() -> [QuicAddress] {
@@ -221,7 +230,10 @@ public final class QuicEndpoint: @unchecked Sendable {
     /// Hands one packet to the connection, from the socket or from the relay's TCP carrier. True when quiche took it. Call on `queue`.
     func receivePacket(_ packet: Data, from: QuicAddress) -> Bool {
         if packet.first == 0, DirectProbe.isReply(packet) {
-            if probeQuestions[from]?.contains(where: { DirectProbe.reply(packet, answers: $0) }) == true { probeReplies.insert(from) }
+            if let asked = probeQuestions[from]?.first(where: { DirectProbe.reply(packet, answers: $0.question) }) {
+                probeReplies.insert(from)
+                probeRoundTrips[from] = .now - asked.askedAt
+            }
             return false
         }
         if packet == RelayStreamFrames.pong || packet == RelayStreamFrames.ping {
@@ -242,6 +254,7 @@ public final class QuicEndpoint: @unchecked Sendable {
             quicLog.notice("a packet from \(from.description, privacy: .public), not the relay")
         }
         lastHeard = .now
+        heardAt.withLock { $0 = SessionClock.seconds() }
         if from == relay?.address { lastHeardFromRelay = .now } else { lastHeardFromElsewhere = .now }
         return true
     }

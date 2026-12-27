@@ -27,15 +27,18 @@ public final class QuicDirectPath: @unchecked Sendable {
     /// What the attempt last came to, for the session's end.
     public var outcome: ClientSession.DirectPath { lock.withLock { lastOutcome } }
     var lastSilenceNote: ContinuousClock.Instant?
+    /// Why each answering address is not moved onto, as last logged.
+    var loggedBlockers: [QuicAddress: PathStanding.Blocker] = [:]
     private let peerLookup: RelayPeerLookup
 
-    /// `restarts` is a counter the owner bumps when the network changes.
+    /// `restarts` is a counter the owner bumps when the network changes. `leftSilent` is for a session carried off a path that had stopped answering.
     public init(
         link: QuicFrameLink,
         relay: QuicAddress,
         role: QuicDirectPathPolicy.Role,
         videoToken: Data,
         startsOnRelay: Bool = true,
+        leftSilent: Bool = false,
         peerLookup: RelayPeerLookup = RelayPeerLookup(url: ProtocolInfo.relaySignallingURL),
         restarts: @escaping @Sendable () -> Int = { 0 },
         onChange: @escaping @Sendable (Change) -> Void
@@ -46,7 +49,7 @@ public final class QuicDirectPath: @unchecked Sendable {
         self.restarts = restarts
         self.onChange = onChange
         self.peerLookup = peerLookup
-        policy = QuicDirectPathPolicy(role: role, relay: relay, startsOnRelay: startsOnRelay, onTailnet: HostCandidates.thisDeviceOnTailnet())
+        policy = QuicDirectPathPolicy(role: role, relay: relay, startsOnRelay: startsOnRelay, leftSilent: leftSilent, onTailnet: HostCandidates.thisDeviceOnTailnet())
     }
 
     public var isDirect: Bool { lock.withLock { policy.direct != nil } }
@@ -58,6 +61,9 @@ public final class QuicDirectPath: @unchecked Sendable {
     private var lastMovedTo: PathKind?
     public var lastKnownPeer: QuicAddress? { lock.withLock { policy.lastKnownPeer } }
     public func remember(peer: QuicAddress) { lock.withLock { policy.remember(peer: peer) } }
+    /// What this mover learnt about the peer's addresses, and takes over from the mover it replaces: a new relay route must not wipe a path's rest.
+    var standing: PathStanding { lock.withLock { policy.standing } }
+    func inherit(_ standing: PathStanding) { lock.withLock { policy.standing = standing } }
 
     /// The Mac's announcement of where it can be reached besides the relay.
     public func announced(_ candidates: DirectCandidates) {
@@ -100,10 +106,19 @@ public final class QuicDirectPath: @unchecked Sendable {
     private func watchPath() {
         link.onPath { [weak self] context in
             guard let self, let context else { return }
-            let replies = context.takeProbeReplies()
-            let actions = lock.withLock { replies.flatMap { policy.echoAnswered($0, now: .now) } + policy.checkPath(now: .now, silence: context.silence) }
+            let actions = readPath(context) + lock.withLock { policy.checkPath(now: .now, silence: context.silence) }
             noteHealth(context)
             _ = perform(actions, context)
+        }
+    }
+
+    /// Tells the policy what quiche measures on the path in use and which addresses answered since the last look. Returns what the answers lead to.
+    private func readPath(_ context: QuicFrameLink.PathContext) -> [QuicDirectPathPolicy.Action] {
+        let sample = context.connection.pathSample
+        let answers = context.takeProbeReplies().map { (address: $0, roundTrip: context.probeRoundTrip(of: $0)) }
+        return lock.withLock {
+            policy.pathInUse(peer: sample?.peer, roundTrip: sample?.roundTrip)
+            return answers.flatMap { policy.echoAnswered($0.address, roundTrip: $0.roundTrip, now: .now) }
         }
     }
 
@@ -111,8 +126,8 @@ public final class QuicDirectPath: @unchecked Sendable {
         await withCheckedContinuation { continuation in
             link.onPath { [weak self] context in
                 guard let self, let context else { return continuation.resume(returning: false) }
-                let replies = context.takeProbeReplies()
-                let actions = lock.withLock { replies.flatMap { policy.echoAnswered($0, now: .now) } + policy.tick(now: .now, silence: context.silence) }
+                let actions = readPath(context) + lock.withLock { policy.tick(now: .now, silence: context.silence) }
+                noteHeldBack()
                 continuation.resume(returning: perform(actions, context))
             }
         }

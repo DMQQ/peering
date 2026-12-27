@@ -24,8 +24,8 @@ public struct QuicDirectPathPolicy: Sendable {
         case recheckCandidates
     }
 
-    /// A direct path this long without a single packet is gone (a NAT mapping expired, a network went): back to the relay, whose route is kept warm for this.
-    static let silenceBeforeFallback: Duration = .milliseconds(1500)
+    /// A direct path this long without a single packet is gone (a NAT mapping expired, a network went): back to the relay, whose route is kept warm for this. The session's own figure for the round trip of the path in use, so a slow path is not taken for a dead one.
+    var silenceBeforeFallback: Duration { .seconds(CarryOverPolicy.silenceBeforeCarrying(roundTrip: inUseRoundTrip?.seconds)) }
     /// The relay forgets a route it has not heard from; the bind is repeated while the session runs direct.
     static let relayRefreshInterval: Duration = .seconds(10)
     /// How often the silence on a direct path is checked.
@@ -45,11 +45,11 @@ public struct QuicDirectPathPolicy: Sendable {
     public let relay: QuicAddress
     /// Whether this device has a Tailscale address of its own, which decides what a `100.64.0.0/10` peer is.
     public let onTailnet: Bool
-    private var schedule: DirectPathSchedule
+    var schedule: DirectPathSchedule
     /// Where the relay saw the peer.
-    private var candidate: QuicAddress?
+    var candidate: QuicAddress?
     /// What the peer said it can be reached at: on the phone, the Mac's addresses on its own network (the path when both ends share one, since most routers will not loop the relay's address back) and its global IPv6 ones; on the Mac, the phone's global IPv6 ones, to knock on.
-    private(set) var announced: [Candidate] = []
+    var announced: [Candidate] = []
     public private(set) var direct: QuicAddress?
     private var lastRefresh: ContinuousClock.Instant
     private var lastCandidateCheck: ContinuousClock.Instant
@@ -60,18 +60,25 @@ public struct QuicDirectPathPolicy: Sendable {
     private var fellBackAt: ContinuousClock.Instant?
     private var lastRenewAt: ContinuousClock.Instant?
     private var failedAt: [QuicAddress: ContinuousClock.Instant] = [:]
-    private var echoed: Set<QuicAddress> = []
+    /// What each address has answered and which have failed the session: handed to the mover that replaces this one. See ``PathStanding``.
+    var standing = PathStanding()
+    /// The path the connection is on, as quiche measures it: its round trip, and its address while a carried session still waits for the relay.
+    private var inUseRoundTrip: Duration?
+    private var carriedFrom: QuicAddress?
+    /// The session was carried because its path went silent, not as a precaution: the relay is then held and that path rests.
+    private let leftSilent: Bool
     /// Addresses quiche is validating now, so one answer does not start a second probe.
     private var probing: Set<QuicAddress> = []
     private var refusedAt: [QuicAddress: ContinuousClock.Instant] = [:]
     /// Whether this attempt has had its fast rounds restarted for a newly named address; once only, since a NAT that names a new port on every ask would otherwise keep them going all session.
-    private var hurried = false
+    var hurried = false
     private let startedAt: ContinuousClock.Instant
-    /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`.
-    public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, onTailnet: Bool = false, now: ContinuousClock.Instant = .now) {
+    /// `startsOnRelay` is false for a session that began on the LAN and is being carried onto `relay`; `leftSilent` says that path had stopped answering.
+    public init(role: Role, relay: QuicAddress, startsOnRelay: Bool = true, leftSilent: Bool = false, onTailnet: Bool = false, now: ContinuousClock.Instant = .now) {
         self.role = role
         self.relay = relay
         self.onTailnet = onTailnet
+        self.leftSilent = leftSilent
         relayPending = role == .dialer && !startsOnRelay
         schedule = DirectPathSchedule(now: now)
         lastRefresh = now
@@ -91,6 +98,9 @@ public struct QuicDirectPathPolicy: Sendable {
         return false
     }
 
+    /// The path the connection is on, for the mover's health line: a carried session is still on the path it dialled until the relay validates.
+    var pathInUseName: String { direct != nil ? "direct" : relayPending ? "the dialled path" : "relay" }
+
     /// Time until the next ``tick(now:silence:)``.
     public var interval: Duration { worthProbing.isEmpty ? Self.directCheckInterval : schedule.intervalToNextProbe }
 
@@ -105,7 +115,7 @@ public struct QuicDirectPathPolicy: Sendable {
     public mutating func checkPath(now: ContinuousClock.Instant, silence: Duration?) -> [Action] {
         if relayPending { return [] }
         var actions: [Action] = []
-        if direct != nil, role == .dialer, let silence, silence > Self.silenceBeforeFallback {
+        if direct != nil, role == .dialer, let silence, silence > silenceBeforeFallback {
             actions += fallBack(now: now)
         }
         if role == .dialer, direct == nil, let fellBackAt, let silence,
@@ -146,25 +156,38 @@ public struct QuicDirectPathPolicy: Sendable {
 
     private mutating func probeActions(for targets: [QuicAddress], now: ContinuousClock.Instant) -> [Action] {
         var actions: [Action] = []
-        // Only an address that answered the echo is probed: one that stays silent would stall the live path (see ``DirectProbe``).
+        // Only an address that answered the echo is probed: one that stays silent would stall the live path (see ``DirectProbe``). And only one that has earned the move: see ``PathStanding``.
         for address in targets where !probing.contains(address) && !refusedRecently(address, now: now) {
-            if echoed.contains(address) {
+            if blocker(for: address, now: now) == nil {
                 probing.insert(address)
                 actions.append(.probe(address))
             } else {
+                standing.asked(address, now: now)
                 actions.append(.echo(address))
             }
         }
         return actions
     }
 
-    /// An answer from `address`: the first one for it starts the real validation.
-    public mutating func echoAnswered(_ address: QuicAddress, now: ContinuousClock.Instant) -> [Action] {
+    /// An answer from `address`, `roundTrip` after its question: the real validation starts once the address has earned the move, which outside a hold-down is its first answer.
+    public mutating func echoAnswered(_ address: QuicAddress, roundTrip: Duration? = nil, now: ContinuousClock.Instant) -> [Action] {
         guard role == .dialer, !relayPending else { return [] }
-        echoed.insert(address)
-        guard worthProbing.contains(address), !failedRecently(address, now: now), !refusedRecently(address, now: now), !probing.contains(address) else { return [] }
+        standing.answered(address, roundTrip: roundTrip, now: now)
+        guard worthProbing.contains(address), !failedRecently(address, now: now), !refusedRecently(address, now: now), !probing.contains(address),
+              blocker(for: address, now: now) == nil else { return [] }
         probing.insert(address)
         return [.probe(address)]
+    }
+
+    /// What quiche measures on the path the connection is on, told before each look at the candidates.
+    public mutating func pathInUse(peer: QuicAddress?, roundTrip: Duration?) {
+        // Zero is a path quiche has not measured yet, not a fast one.
+        inUseRoundTrip = roundTrip.flatMap { $0 > .zero ? $0 : nil }
+        if relayPending, let peer, peer != relay { carriedFrom = peer }
+    }
+
+    func blocker(for address: QuicAddress, now: ContinuousClock.Instant) -> PathStanding.Blocker? {
+        standing.blocker(for: address, kind: kind(of: address), inUse: inUseRoundTrip, now: now)
     }
 
     /// quiche would not start validating `address`, so no path event will ever settle it: it goes back to waiting for its turn.
@@ -181,50 +204,17 @@ public struct QuicDirectPathPolicy: Sendable {
         failedAt[address].map { now - $0 < Self.probeCooldownAfterFailure } ?? false
     }
 
-    /// The relay's answer to where the peer is: nil when it has not heard from it yet.
-    public mutating func peerAddressAnswered(_ address: QuicAddress?) -> [Action] {
-        guard direct == nil else { return [] }
-        if let address, address != candidate, !hurried {
-            hurried = true
-            schedule.hurry()
-        }
-        candidate = address
-        return [.report(address.map { .probing(peer: Self.text($0)) } ?? .noAddress)]
-    }
-
-    /// The Mac's public address as last heard from the relay, for a mover that replaces this one.
-    public var lastKnownPeer: QuicAddress? { candidate }
-
-    /// A public address learnt by an earlier mover, tried before the relay has answered.
-    public mutating func remember(peer: QuicAddress) {
-        guard direct == nil, candidate == nil else { return }
-        candidate = peer
-    }
-
-    /// The peer's announcement, which replaces the last one: it is sent again when the peer's network changes.
-    public mutating func announcedAddresses(_ addresses: [QuicAddress]) {
-        // A handful: each is probed every round, and a list from the peer must not turn this end into a scanner.
-        var forwardSeen = false
-        let next = Array(addresses.compactMap { Candidate.announced($0, onTailnet: onTailnet) }.filter { candidate in
-            guard candidate.kind == .forward else { return true }
-            // One only, the router's forward: any more would let a peer aim this end's echoes at strangers.
-            defer { forwardSeen = true }
-            return !forwardSeen
-        }.prefix(Self.announcedLimit))
-        // An address that arrives after the fast rounds are spent would otherwise wait for the slow schedule.
-        if direct == nil, !Set(next).isSubset(of: Set(announced)) { schedule.hurry() }
-        announced = next
-    }
-
     public mutating func handle(_ event: QuicConnection.PathEvent, now: ContinuousClock.Instant = .now) -> [Action] {
         switch (role, event) {
         case (.dialer, .validated(_, let peer)) where relayPending && peer == relay:
             relayPending = false
+            if leftSilent { standing.wentSilent(carriedFrom, now: now) }
             return [.migrate(to: relay), .onPath(.relay)]
         case (.dialer, .validated(_, let peer)) where peer != relay:
             probing.remove(peer)
-            guard beats(peer, direct) else { return [] }
+            guard beats(peer, direct), standing.restriction(on: peer, kind: kind(of: peer), now: now) == nil else { return [] }
             direct = peer
+            standing.movedOntoDirectPath(now: now)
             return [.migrate(to: peer), .report(.open(peer: Self.text(peer))), .onPath(kind(of: peer))]
         case (.listener, .peerMigrated(_, let peer)):
             if peer == relay { return fallBack(now: now) }
@@ -242,7 +232,7 @@ public struct QuicDirectPathPolicy: Sendable {
             if peer != direct, peer != relay {
                 failedAt[peer] = now
                 probing.remove(peer)
-                echoed.remove(peer)
+                standing.forget(peer)
             }
             return peer == direct ? fallBack(now: now) : []
         default:
@@ -254,7 +244,7 @@ public struct QuicDirectPathPolicy: Sendable {
     public mutating func networkChanged(now: ContinuousClock.Instant) -> [Action] {
         schedule.restart(now: now)
         failedAt = [:]
-        echoed = []
+        standing.networkChanged()
         probing = []
         refusedAt = [:]
         hurried = false
@@ -274,9 +264,9 @@ public struct QuicDirectPathPolicy: Sendable {
     private mutating func fallBack(now: ContinuousClock.Instant) -> [Action] {
         guard let left = direct else { return [] }
         direct = nil
-        echoed.remove(left)
         probing.remove(left)
         guard role == .dialer else { return [.onPath(.relay)] }
+        standing.wentSilent(left, now: now)
         fellBackAt = now
         lastRefresh = now
         return [.refreshRelayBinding, .migrate(to: relay), .onPath(.relay)]

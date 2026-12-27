@@ -4,6 +4,8 @@ extension QuicFrameLink {
     /// What quiche measures about the path, and the datagrams it has not sent yet: what the picture's bitrate is set from.
     public var pathSample: QuicConnection.PathSample? { lock.withLock { session }?.connection.pathSample }
     public var datagramBacklogBytes: Int { lock.withLock { session }?.connection.datagramBacklogBytes ?? 0 }
+    /// When a packet of the connection last arrived, in ``SessionClock`` seconds; nil for a link sharing a listener's socket.
+    public var lastHeardAt: TimeInterval? { endpoint?.lastHeardAt }
 
     // MARK: - Paths
 
@@ -22,6 +24,8 @@ extension QuicFrameLink {
         public func knock(_ address: QuicAddress) { sockets.knock(address) }
         public func echo(_ address: QuicAddress) { sockets.sendProbe(address) }
         public func takeProbeReplies() -> [QuicAddress] { sockets.takeProbeReplies() }
+        /// How long the last answer from `address` took.
+        public func probeRoundTrip(of address: QuicAddress) -> Duration? { sockets.probeRoundTrip(address) }
         public func refreshRelayBinding() { sockets.refreshRelayBinding() }
     }
 

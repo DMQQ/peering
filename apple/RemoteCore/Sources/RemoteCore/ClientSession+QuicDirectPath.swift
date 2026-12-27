@@ -48,8 +48,8 @@ extension ClientSession {
     }
 
     /// Over QUIC through the relay, tries a path straight to the Mac and moves the whole connection onto it when it opens, and back to the relay when it goes. The session itself never notices.
-    /// `startsOnRelay` is false for a session that began on the LAN: its link is given the relay route first, and the mover moves it there once that path validates.
-    func startQuicDirectPath(on connection: ClientConnection, relay: RelaySession, startsOnRelay: Bool = true) {
+    /// `startsOnRelay` is false for a session that began on the LAN: its link is given the relay route first, and the mover moves it there once that path validates. `leftSilent` says the path it is leaving had stopped answering.
+    func startQuicDirectPath(on connection: ClientConnection, relay: RelaySession, startsOnRelay: Bool = true, leftSilent: Bool = false) {
         guard let link = connection.quic,
               let relayAddress = QuicAddress.resolve(host: relay.videoHost, port: relay.videoPort)
         else { return }
@@ -60,13 +60,15 @@ extension ClientSession {
             role: .dialer,
             videoToken: relay.videoToken,
             startsOnRelay: startsOnRelay,
+            leftSilent: leftSilent,
             peerLookup: relayRoutes.peerLookup(),
             restarts: { [weak self] in self?.lock.withLock { self?.path.restarts } ?? 0 },
             onChange: { [weak self] change in self?.apply(change) }
         )
-        let (announced, knownPeer) = lock.withLock { (path.announced, path.mover?.lastKnownPeer) }
+        let (announced, replaced) = lock.withLock { (path.announced, path.mover) }
         if let announced { mover.announced(announced) }
-        if let knownPeer { mover.remember(peer: knownPeer) }
+        if let knownPeer = replaced?.lastKnownPeer { mover.remember(peer: knownPeer) }
+        if let replaced { mover.inherit(replaced.standing) }
         let task = Task { await mover.run() }
         let (isInstalled, previous) = lock.withLock { () -> (Bool, Task<Void, Never>?) in
             // The session can end while the mover is built: installed then, it kept knocking for a session that was gone.

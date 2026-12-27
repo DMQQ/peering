@@ -31,17 +31,16 @@ extension QuicDirectPath {
     /// A line every few seconds saying how the path in use is doing, and one each second while it is silent: the cases where a session dies with nothing in the log between the last good second and the failure.
     func noteHealth(_ context: QuicFrameLink.PathContext) {
         let now = ContinuousClock.now
-        let (onDirect, heartbeatDue, silenceDue) = lock.withLock { () -> (Bool, Bool, Bool) in
+        let (route, heartbeatDue, silenceDue) = lock.withLock { () -> (String, Bool, Bool) in
             let heartbeatDue = lastHeartbeat.map { now - $0 >= Self.heartbeatEvery } ?? true
             if heartbeatDue { lastHeartbeat = now }
             let silent = (context.silence ?? .zero) > Self.silenceWorthNoting
             let silenceDue = silent && (lastSilenceNote.map { now - $0 >= .seconds(1) } ?? true)
             if silenceDue { lastSilenceNote = now }
-            return (policy.direct != nil, heartbeatDue, silenceDue)
+            return (policy.pathInUseName, heartbeatDue, silenceDue)
         }
         guard heartbeatDue || silenceDue else { return }
         let roleName = roleName
-        let route = onDirect ? "direct" : "relay"
         let silent = context.silence.map { "\(Self.milliseconds($0))" } ?? "none"
         let fromRelay = context.relaySilence.map { "\(Self.milliseconds($0))" } ?? "none"
         let fromPeer = context.elsewhereSilence.map { "\(Self.milliseconds($0))" } ?? "none"
@@ -55,6 +54,29 @@ extension QuicDirectPath {
         let kind = silenceDue ? "silent" : "heartbeat"
         let transfer = context.connection.transferSummary
         directPathLog.notice("(\(roleName, privacy: .public)) \(kind, privacy: .public) on \(route, privacy: .public): heard \(silent, privacy: .public) ms ago (relay \(fromRelay, privacy: .public), elsewhere \(fromPeer, privacy: .public)) · rtt \(rtt, privacy: .public) ms (min \(floor, privacy: .public)) · window \(window, privacy: .public) KB · lost \(lost, privacy: .public) of \(sent, privacy: .public) KB · backlog \(backlog, privacy: .public) B · \(transfer, privacy: .public)")
+    }
+
+    /// One line each time the reason an answering address is not moved onto changes, so an export says why the session stayed where it was.
+    func noteHeldBack() {
+        let changed = lock.withLock { () -> [(QuicAddress, PathStanding.Blocker)] in
+            let now = policy.heldBack(now: .now)
+            defer { loggedBlockers = now }
+            return now.filter { loggedBlockers[$0.key] != $0.value }.map { ($0.key, $0.value) }
+        }
+        let roleName = roleName
+        for (address, blocker) in changed {
+            directPathLog.notice("(\(roleName, privacy: .public)) not moving to \(QuicDirectPathPolicy.text(address), privacy: .public): \(Self.text(blocker), privacy: .public)")
+        }
+    }
+
+    private static func text(_ blocker: PathStanding.Blocker) -> String {
+        switch blocker {
+        case .resting: "it went silent under this session and is resting"
+        case .unproven: "it has not kept answering since the session last lost a path"
+        case .settling: "the connection moved a moment ago"
+        case .unanswered: "it has not answered"
+        case .slower: "its answers take clearly longer than the path in use"
+        }
     }
 
     static let heartbeatEvery: Duration = .seconds(5)

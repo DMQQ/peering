@@ -37,8 +37,9 @@ extension ClientPairingTests {
             }
         }
 
-        func bringUpOnLAN(_ mac: ScriptedMac, _ session: ClientSession, _ timeline: PathSignalTimeline) async throws -> MacLink {
-            guard let port = NWEndpoint.Port(rawValue: mac.port) else { throw TestSetupError("\(mac.port) is not a usable port") }
+        /// `port` is where the session dials when something stands between it and the Mac.
+        func bringUpOnLAN(_ mac: ScriptedMac, _ session: ClientSession, _ timeline: PathSignalTimeline, through port: UInt16? = nil) async throws -> MacLink {
+            guard let port = NWEndpoint.Port(rawValue: port ?? mac.port) else { throw TestSetupError("\(port ?? mac.port) is not a usable port") }
             let target = ClientSession.Target.discovered(DiscoveredHost(
                 id: Self.hostID,
                 name: "Scripted Mac",

@@ -39,6 +39,45 @@ extension ClientSession {
             if raises { reportedStall = true }
             return raises
         }
+
+        /// One look by the silence watchdog, recorded as taken: the verdict on the control channel, and whether the screen's stall changes.
+        /// A picture or a path pong both prove the Mac is sending to this phone; the path pong also on a still screen, where no picture comes.
+        mutating func readSilence(lastPictureAt: TimeInterval?, moveUnderway: Bool, now: TimeInterval) -> SilenceReading {
+            let previousCheckAt = lastSilenceCheckAt
+            let routeAnsweredAt = [lastPictureAt, lastPathReplyAt].compactMap { $0 }.max()
+            let verdict = ClientSession.controlSilence.judge(
+                isReady: true, readyAt: readyAt, lastReplyAt: lastReplyAt, restartedAt: silenceRestartedAt,
+                previousCheckAt: previousCheckAt, lastPictureAt: routeAnsweredAt, moveUnderway: moveUnderway, now: now
+            )
+            lastSilenceCheckAt = now
+            if verdict == .resumedFromFreeze { silenceRestartedAt = now }
+            let quietFor = (lastReplyAt ?? readyAt).map { now - $0 }
+            // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
+            let routeAnswering = routeAnsweredAt.map { now - $0 < ControlSilence.stallAfter } ?? false
+            let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietFor ?? 0)
+                && ClientSession.controlSilence.isStalled(isReady: true, readyAt: readyAt, lastReplyAt: lastReplyAt, restartedAt: silenceRestartedAt, now: now)
+            defer { reportedStall = stalled }
+            return SilenceReading(
+                verdict: verdict, stalled: stalled, stallChanged: stalled != reportedStall, routeAnswering: routeAnswering,
+                quietFor: quietFor, restartedAt: silenceRestartedAt, settledFor: readyAt.map { now - $0 },
+                routeAnsweredAgo: lastPathReplyAt.map { now - $0 }, sincePreviousCheck: previousCheckAt.map { now - $0 }
+            )
+        }
+    }
+
+    /// What ``Liveness/readSilence(lastPictureAt:moveUnderway:now:)`` found.
+    struct SilenceReading {
+        let verdict: ControlSilence.Verdict
+        let stalled: Bool
+        let stallChanged: Bool
+        /// A picture or a path pong arrived lately.
+        let routeAnswering: Bool
+        /// Since the last pong, or since the session became ready when there has been none.
+        let quietFor: TimeInterval?
+        let restartedAt: TimeInterval?
+        let settledFor: TimeInterval?
+        let routeAnsweredAgo: TimeInterval?
+        let sincePreviousCheck: TimeInterval?
     }
 
     static let pingInterval: Duration = .seconds(1)
@@ -139,20 +178,20 @@ extension ClientSession {
         guard isReady else { return }
         // A QUIC session first moves its connection to the new network (a relay route asked for, a path validated), which takes longer than a round trip.
         let onLANWithRelay = canCarryOntoRelay()
-        let grace = onLANWithRelay ? CarryOverPolicy.answerAfterNetworkChange : isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
+        let grace = onLANWithRelay ? CarryOverPolicy.answerAfterNetworkChange(roundTripMilliseconds: roundTrip) : isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
         prepareRelayRoute()
         sendPing()
         let check = Task { [weak self] in
             try? await Task.sleep(for: .seconds(grace))
             guard let self else { return }
-            await failUnlessAnswered(since: askedAt, askingTwice: onLANWithRelay)
+            await failUnlessAnswered(since: askedAt, askingAgainAfter: onLANWithRelay ? grace : nil)
         }
         // One check at a time, the newest: each one left running kept pinging and could start a move of its own, and only a ping sent after the latest change says anything about it.
         keep(check, as: \.answerCheck)
     }
 
-    private func failUnlessAnswered(since askedAt: TimeInterval, askingTwice: Bool) async {
-        if askingTwice { await askOnceMore(since: askedAt) }
+    private func failUnlessAnswered(since askedAt: TimeInterval, askingAgainAfter secondWait: TimeInterval?) async {
+        if let secondWait { await askOnceMore(since: askedAt, waiting: secondWait) }
         var waited = false
         while isSilent(since: askedAt) {
             let now = Self.monotonicNow()
@@ -175,10 +214,10 @@ extension ClientSession {
     }
 
     /// A LAN session's second ping after a network change: one late pong is a lost packet or a keyframe ahead of it, not a network that has gone.
-    private func askOnceMore(since askedAt: TimeInterval) async {
+    private func askOnceMore(since askedAt: TimeInterval, waiting wait: TimeInterval) async {
         guard isSilent(since: askedAt) else { return }
         sendPing()
-        try? await Task.sleep(for: .seconds(CarryOverPolicy.answerAfterNetworkChange))
+        try? await Task.sleep(for: .seconds(wait))
     }
 
     /// False once the check was replaced or the session ended: a cancelled sleep returns at once, into whatever the session has become.
@@ -195,69 +234,5 @@ extension ClientSession {
         // A dial still under way is left to its own deadline.
         guard lock.withLock({ lifecycle.hasReachedTheMac }) else { return }
         fail("The network this connection used is gone.", reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
-    }
-}
-
-extension ClientSession {
-    // MARK: - The silence watchdog
-
-    /// Ends a session the network has stopped carrying without saying so: after a network change nothing fails, and the picture stays on its last frame. A session that recovers within the window is left alone.
-    /// A backgrounded app is frozen by iOS with its sockets open, and the first check after it runs again would read that time as silence. Ping instead, and judge by the answer.
-    func failIfControlHasGoneQuiet() {
-        let now = Self.monotonicNow()
-        let moveUnderway = lock.withLock { path.mover }?.isMovingToRelay ?? false
-        lock.lock()
-        // A tick already under way when the session ends decides nothing.
-        guard lifecycle.isReady else { lock.unlock(); return }
-        let previousCheckAt = liveness.lastSilenceCheckAt
-        // A picture or a path pong both prove the Mac is sending to this phone; the path pong also on a still screen, where no picture comes.
-        let routeAnsweredAt = [picture.lastArrivedAt, liveness.lastPathReplyAt].compactMap { $0 }.max()
-        let verdict = Self.controlSilence.judge(
-            isReady: true,
-            readyAt: liveness.readyAt,
-            lastReplyAt: liveness.lastReplyAt,
-            restartedAt: liveness.silenceRestartedAt,
-            previousCheckAt: previousCheckAt,
-            lastPictureAt: routeAnsweredAt,
-            moveUnderway: moveUnderway,
-            now: now
-        )
-        liveness.lastSilenceCheckAt = now
-        if verdict == .resumedFromFreeze { liveness.silenceRestartedAt = now }
-        let silentSince = liveness.lastReplyAt ?? liveness.readyAt
-        // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
-        let routeAnswering = routeAnsweredAt.map { now - $0 < ControlSilence.stallAfter } ?? false
-        let quietFor = silentSince.map { now - $0 } ?? 0
-        let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietFor) && Self.controlSilence.isStalled(isReady: true, readyAt: liveness.readyAt, lastReplyAt: liveness.lastReplyAt, restartedAt: liveness.silenceRestartedAt, now: now)
-        let moveWentUnanswered = CarryOverPolicy.moveWentUnanswered(movedAt: relayMove.carriedOntoRelayAt, restartedAt: liveness.silenceRestartedAt, lastReplyAt: liveness.lastReplyAt, now: now)
-            || CarryOverPolicy.moveWentUnanswered(movedAt: relayMove.movedOffRelayAt, restartedAt: liveness.silenceRestartedAt, lastReplyAt: liveness.lastReplyAt, now: now, after: CarryOverPolicy.answerAfterDirectMove)
-        let stallChanged = stalled != liveness.reportedStall
-        liveness.reportedStall = stalled
-        let followed = HandoverReport.macFollowed(movedAt: relayMove.carriedOntoRelayAt, lastReplyAt: liveness.lastReplyAt)
-        let handover = followed ? settleHandoverLocked(.followed, now: now) : moveWentUnanswered ? settleHandoverLocked(.unanswered, now: now) : nil
-        let routeAnsweredAgo = liveness.lastPathReplyAt.map { now - $0 }
-        lock.unlock()
-        if stallChanged { emit(.linkStalled(stalled)) }
-        if let handover { emit(.handover(handover)) }
-        if !routeAnswering { carryOverIfSilent(silentFor: silentSince.map { now - $0 }, now: now) }
-        if moveWentUnanswered {
-            clientSessionLog.error("the move onto the relay has had no answer from the Mac; redialling instead")
-            fail(Self.stoppedAnswering, reason: .unresponsive, cause: .hostUnresponsive)
-            return
-        }
-
-        switch verdict {
-        case .healthy:
-            return
-        case .resumedFromFreeze:
-            let frozenFor = previousCheckAt.map { Int(now - $0) } ?? 0
-            clientSessionLog.notice("the app was not running for \(frozenFor, privacy: .public)s; asking the Mac instead of judging by the silence")
-            sendPing()
-        case .expired:
-            guard let silentSince else { return }
-            let route = routeAnsweredAgo.map { "the route answered \(String(format: "%.1f", $0))s ago" } ?? "no path pong"
-            clientSessionLog.error("the control channel has not answered for \(Int(now - silentSince), privacy: .public)s (\(route, privacy: .public)); failing the session")
-            fail(Self.stoppedAnswering, reason: .unresponsive, cause: .hostUnresponsive)
-        }
     }
 }

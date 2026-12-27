@@ -19,6 +19,16 @@ extension QuicDirectPathPolicy {
     /// The kind of the path in use, nil while on the relay.
     public var directKind: PathKind? { direct.map(kind(of:)) }
 
+    /// Why each address that answers is not moved onto now, for the log. One that has never answered is not news.
+    func heldBack(now: ContinuousClock.Instant) -> [QuicAddress: PathStanding.Blocker] {
+        guard role == .dialer else { return [:] }
+        var held: [QuicAddress: PathStanding.Blocker] = [:]
+        for candidate in announced where candidate.address != direct && beats(candidate.address, direct) {
+            if let blocker = blocker(for: candidate.address, now: now), blocker != .unanswered { held[candidate.address] = blocker }
+        }
+        return held
+    }
+
     static func isNativeIPv6(_ address: QuicAddress) -> Bool {
         AddressScope.isNativeIPv6(address.hostText)
     }

@@ -24,6 +24,7 @@ extension QuicFrameLink {
         let refreshRelayBinding: () -> Void
         var sendProbe: (QuicAddress) -> Void = { _ in }
         var takeProbeReplies: () -> [QuicAddress] = { [] }
+        var probeRoundTrip: (QuicAddress) -> Duration? = { _ in nil }
     }
 }
 
@@ -45,7 +46,8 @@ extension QuicFrameLink.Carrier {
                     knock: { endpoint.knock($0) },
                     refreshRelayBinding: { endpoint.refreshRelayBinding() },
                     sendProbe: { endpoint.sendProbe(to: $0) },
-                    takeProbeReplies: { endpoint.takeProbeReplies() }
+                    takeProbeReplies: { endpoint.takeProbeReplies() },
+                    probeRoundTrip: { endpoint.probeRoundTrip(of: $0) }
                 )
             },
             hasPacedPackets: { [weak endpoint] in endpoint?.hasPacedPackets ?? false },

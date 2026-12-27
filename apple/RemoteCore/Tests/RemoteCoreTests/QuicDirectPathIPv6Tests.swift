@@ -37,7 +37,9 @@ struct QuicDirectPathIPv6Tests {
         _ = policy.handle(.validated(local: relay, peer: punched))
         policy.announcedAddresses([macIPv6])
         #expect(policy.tick(now: start, silence: .zero).contains(.echo(macIPv6)))
-        #expect(policy.handle(.validated(local: relay, peer: macIPv6)).first == .migrate(to: macIPv6))
+        // Not at once: two moves onto better direct paths are kept ten seconds apart.
+        let later = start + .seconds(11)
+        #expect(policy.handle(.validated(local: relay, peer: macIPv6), now: later).first == .migrate(to: macIPv6))
         #expect(policy.direct == macIPv6)
     }
 

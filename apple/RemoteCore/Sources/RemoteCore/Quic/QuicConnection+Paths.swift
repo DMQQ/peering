@@ -143,6 +143,8 @@ extension QuicConnection {
         public var bandwidthBytesPerSecond: UInt64
         public var lostBytes: UInt64
         public var sentBytes: UInt64
+        /// The address at the other end of the path.
+        public var peer: QuicAddress
     }
 
     public var pathSample: PathSample? {
@@ -163,7 +165,8 @@ extension QuicConnection {
                 deliveryRateBytesPerSecond: stats.delivery_rate,
                 bandwidthBytesPerSecond: stats.max_bandwidth,
                 lostBytes: stats.lost_bytes,
-                sentBytes: stats.sent_bytes
+                sentBytes: stats.sent_bytes,
+                peer: QuicAddress(storage: stats.peer_addr, length: stats.peer_addr_len)
             )
         }
     }

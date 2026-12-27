@@ -36,7 +36,8 @@ extension ClientPairingTests {
             #expect(policy.handle(.validated(local: relay, peer: punched)).isEmpty)
             #expect(policy.direct == lan)
             _ = policy.checkPath(now: start, silence: .seconds(3))
-            #expect(policy.tick(now: start, silence: .zero).contains(.probe(punched)))
+            // Once the hold-down that follows a path going silent is over: inside it one old answer is not enough.
+            #expect(policy.tick(now: start + .seconds(11), silence: .zero).contains(.probe(punched)))
         }
 
         @Test("a carried-over mover on a relay path quiche already validated settles without a path event")

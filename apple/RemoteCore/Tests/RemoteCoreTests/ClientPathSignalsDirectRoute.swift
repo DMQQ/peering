@@ -3,11 +3,14 @@ import Foundation
 
 @testable import RemoteCore
 
-/// The Mac as seen on its own network: a UDP forwarder bound to this machine's private IPv4 address, in front of the scripted Mac's loopback listener, that a test can switch off to make the direct path go silent. Loopback cannot stand in, since a peer announcing it is never probed.
+/// The Mac as seen on its own network: a UDP forwarder bound to this machine's private IPv4 address, in front of the scripted Mac's loopback listener, that a test can switch off to make the direct path go silent. Loopback cannot stand in for an address the Mac announces, since a peer announcing it is never probed; it can for the address a session dials.
 final class DirectRoute: @unchecked Sendable {
     private let socket: Int32
     private let macPort: UInt16
     private let source: DispatchSourceRead
+    private let queue = DispatchQueue(label: "test.direct-route")
+    /// How long each packet is held, each way, so this route answers later than another.
+    private let delayMilliseconds: Int
     /// Guards every property below.
     private let lock = NSLock()
     private var phone: sockaddr_in?
@@ -33,10 +36,11 @@ final class DirectRoute: @unchecked Sendable {
         return nil
     }
 
-    init?(forwardingTo macPort: UInt16) {
-        guard let host = Self.privateAddress else { return nil }
+    init?(forwardingTo macPort: UInt16, host: String? = nil, delayMilliseconds: Int = 0) {
+        guard let host = host ?? Self.privateAddress else { return nil }
         self.host = host
         self.macPort = macPort
+        self.delayMilliseconds = delayMilliseconds
         let fd = Darwin.socket(AF_INET, SOCK_DGRAM, 0)
         guard fd >= 0 else { return nil }
         var address = Self.address(host, port: 0)
@@ -50,7 +54,7 @@ final class DirectRoute: @unchecked Sendable {
         }
         port = UInt16(bigEndian: address.sin_port)
         socket = fd
-        source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: DispatchQueue(label: "test.direct-route"))
+        source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
         source.setEventHandler { [weak self] in self?.readAll() }
         source.setCancelHandler { close(fd) }
         source.resume()
@@ -80,11 +84,21 @@ final class DirectRoute: @unchecked Sendable {
                 forwarded += 1
                 return Self.address("127.0.0.1", port: macPort)
             }
-            guard var target = destination else { continue }
-            _ = withUnsafePointer(to: &target) {
-                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                    sendto(socket, buffer, count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
-                }
+            guard let target = destination else { continue }
+            let bytes = Array(buffer[0..<count])
+            if delayMilliseconds == 0 {
+                send(bytes, to: target)
+            } else {
+                queue.asyncAfter(deadline: .now() + .milliseconds(delayMilliseconds)) { [self] in send(bytes, to: target) }
+            }
+        }
+    }
+
+    private func send(_ bytes: [UInt8], to target: sockaddr_in) {
+        var target = target
+        _ = withUnsafePointer(to: &target) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                sendto(socket, bytes, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
     }
