@@ -26,7 +26,7 @@ extension MacSession {
         activeSessionHistoryID = UUID()
         activeSessionHistoryStartedAt = sessionStartedAt ?? Date()
         activeSessionBytes = 0
-        lastBandwidthSampleBytes = renderer.currentSnapshot.bytesEnqueued
+        lastBandwidthSampleBytes = renderer.currentSnapshot.bytesReceived
         activeSessionLogs = Array((preReadyLogs + notes.map { Self.stamp($0) }).suffix(Self.sessionLogLimit))
         preReadyLogs = []
         activeSessionContinuation = resuming
@@ -44,7 +44,7 @@ extension MacSession {
 
     func captureSessionBandwidth(_ snapshot: VideoRenderer.Snapshot? = nil) {
         guard activeSessionHistoryID != nil else { return }
-        let bytes = (snapshot ?? renderer.currentSnapshot).bytesEnqueued
+        let bytes = (snapshot ?? renderer.currentSnapshot).bytesReceived
         if bytes >= lastBandwidthSampleBytes {
             activeSessionBytes += bytes - lastBandwidthSampleBytes
         }

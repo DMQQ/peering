@@ -159,14 +159,19 @@ final class SessionPiP: NSObject {
         controller.stopPictureInPicture()
     }
 
-    /// Stops the floating window and releases the content source; a later `attach` builds a controller for the next session.
-    func detach() {
+    /// Stops the floating window and releases the content source. The view is kept: a screen that outlives its session is never handed over by `makeUIView` again, and forgetting it here left the next session with nothing to float. See ``streamStarted()``.
+    func endSession() {
         if controller?.isPictureInPictureActive == true {
             controller?.stopPictureInPicture()
         }
         controller?.delegate = nil
         controller = nil
-        host = nil
+    }
+
+    /// Arms the controller ``endSession()`` dropped, for a session that begins on the view the last one used. Not at the end itself: a controller kept between sessions lets iOS float an empty picture on the way out of the app.
+    func streamStarted() {
+        guard autoStart, controller == nil, host != nil else { return }
+        applyAutoStart()
     }
 }
 

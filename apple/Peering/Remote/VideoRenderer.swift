@@ -19,7 +19,12 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     let queue = DispatchQueue(label: "pl.dmq.peering.video", qos: .userInteractive)
     let lock = NSLock()
 
-    var renderer: AVSampleBufferVideoRenderer?
+    /// The layer pictures are enqueued on. Weak, like every reference to a layer here: it is the screen's, and a strong one kept a layer nobody could see alive and fed. Only a layer arriving or going away moves it, never a session ending. See ``VideoLayerAttachment``. Queue-confined.
+    weak var renderer: AVSampleBufferVideoRenderer?
+    /// Every display layer that still exists, in the order they were mounted. Queue-confined.
+    var mountedLayers: [MountedLayer] = []
+    var mountCount = 0
+    var attachment = VideoLayerAttachment<Int>()
     var formatDescription: CMVideoFormatDescription?
     /// A forced recovery point can beat SwiftUI to creating the display layer on a fast reconnect; kept until ``attach(_:)`` since it is the only frame a decoder can start from on a still desktop.
     var deferredKeyframe = DeferredVideoKeyframe()
@@ -27,9 +32,9 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     /// Whether the next frame to the live layer is the first of the config just applied, which ``onFirstFrame`` reports.
     private var awaitingFirstFrameOfConfig = false
     /// Frames enqueued since the stream's description last changed, so a decode failure says how far in it came.
-    private var framesSinceConfig = 0
+    var framesSinceConfig = 0
     /// Across every stream this renderer has shown, so a session reads its own count as a difference. Guarded by `lock`.
-    private var _decodeFailures = 0
+    var _decodeFailures = 0
     var decodeFailures: Int { lock.withLock { _decodeFailures } }
     private static let startupFramesLogged = 5
     /// Milliseconds of uptime when the current wait for a keyframe began; queue-confined.
@@ -52,7 +57,7 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     var _framesBelongTo: String?
 
     private var keyframeRequests = KeyframeRequestPolicy()
-    private var _onNeedsKeyframe: (@MainActor @Sendable () -> Void)?
+    var _onNeedsKeyframe: (@MainActor @Sendable () -> Void)?
 
     /// Called on the main actor when frames keep being dropped for want of a keyframe, so the session can ask the host for one.
     var onNeedsKeyframe: (@MainActor @Sendable () -> Void)? {
@@ -72,74 +77,11 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     // MARK: - The frozen layer
 
     /// Read from the main thread, unlike everything else here (confined to ``queue``): a freeze must read the frame at the instant of the tap, and a queue hop lets the animation start against the previous snapshot.
-    var liveRenderer: AVSampleBufferVideoRenderer?
+    weak var liveRenderer: AVSampleBufferVideoRenderer?
 
     /// An image, not a run of frames: a separate decoder fed keyframe-to-now samples rewound through the run, showed stale pictures and mixed formats. The layer is asked for the frame it is showing instead. See ``displayedPicture()``.
     var _stillPicture: CGImage?
     var _mosaicSnapshot: CGImage?
-
-    // MARK: - Attachment
-
-    /// `AVSampleBufferDisplayLayer` is not Sendable; it is marked as a transfer here, its only thread crossing, because `sampleBufferRenderer` is safe to enqueue into from a background thread.
-    @MainActor
-    func attach(_ layer: AVSampleBufferDisplayLayer) {
-        // The renderer, not the layer: the layer's own `enqueue`/`flush` are deprecated. Read on the main actor since the property is main-actor isolated.
-        nonisolated(unsafe) let renderer = layer.sampleBufferRenderer
-        queue.async { [weak self] in
-            guard let self else { return }
-            self.renderer = renderer
-            self.lock.withLock { self.liveRenderer = renderer }
-            self.observeFailures(of: renderer)
-            guard let replay = self.deferredKeyframe.take(), let format = self.formatDescription else {
-                self.repaintNewLayer(renderer)
-                return
-            }
-            self.enqueue(replay.frame, on: renderer, format: format)
-            guard replay.missedLaterFrames else { return }
-            // The keyframe is shown, but the deltas that followed it are gone, so the next ones must wait for a fresh keyframe.
-            self.lock.withLock { self.snapshot.awaitingKeyframe = true }
-            let ask = self.lock.withLock { self._onNeedsKeyframe }
-            Task { @MainActor in ask?() }
-        }
-    }
-
-    /// A failed layer draws the system's yellow warning triangle over black, and recovery in ``enqueue(_:on:format:)`` only runs when another frame arrives, which a still Mac never sends. So the failure itself triggers the flush and the ask for a keyframe.
-    private func observeFailures(of renderer: AVSampleBufferVideoRenderer) {
-        if let failureObserver { NotificationCenter.default.removeObserver(failureObserver) }
-        failureObserver = NotificationCenter.default.addObserver(
-            forName: AVSampleBufferVideoRenderer.didFailToDecodeNotification, object: renderer, queue: nil
-        ) { [weak self, weak renderer] _ in
-            guard let self, let renderer else { return }
-            self.queue.async {
-                guard self.renderer === renderer else { return }
-                let error = renderer.error as NSError?
-                videoLog.notice("renderer failed to decode at frame \(self.framesSinceConfig, privacy: .public) of this stream; flushing and asking for a keyframe · \(error.map { "\($0.domain) \($0.code)" } ?? "no error", privacy: .public)")
-                renderer.flush()
-                self.lock.withLock {
-                    self._decodeFailures += 1
-                    self.snapshot.awaitingKeyframe = true
-                    self.snapshot.lastError = renderer.error?.localizedDescription
-                }
-                self.askForKeyframeIfDue()
-            }
-        }
-    }
-
-    /// A layer attached while a stream is already running starts empty, and a Mac with a still screen sends nothing until something moves, so it would stay black. It is given the last keyframe at once, and a fresh keyframe is asked for because the deltas since are not in it. Queue-confined.
-    private func repaintNewLayer(_ renderer: AVSampleBufferVideoRenderer) {
-        let (keyframe, streamIsLive) = lock.withLock {
-            (lastKeyframeSample, snapshot.readyGeneration == snapshot.configGeneration)
-        }
-        guard let keyframe,
-              VideoLayerReattach.action(hasKeyframe: true, streamIsLive: streamIsLive) == .showKeyframeAndAskForFresh
-        else { return }
-        renderer.enqueue(keyframe)
-        let ask = lock.withLock {
-            snapshot.awaitingKeyframe = true
-            return _onNeedsKeyframe
-        }
-        Task { @MainActor in ask?() }
-    }
 
     // MARK: - Stream lifecycle
 
@@ -147,11 +89,13 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     func configure(_ config: VideoStreamConfig) {
         queue.async { [weak self] in
             guard let self else { return }
+            // Before the old stream's state goes: a layer taken up here is repainted from it.
+            let renderer = self.displayRenderer()
 
             guard let format = Self.makeFormatDescription(config) else {
                 videoLog.error("rejected a \(config.codec.rawValue, privacy: .public) stream config: the parameter sets did not form a format description")
                 // Cleared rather than left on the previous stream's description, which wrapped new frames in old parameter sets. `enqueue` drops everything while `formatDescription` is nil, so the client shows black and `lastError` says why.
-                self.renderer?.flush()
+                renderer?.flush()
                 self.formatDescription = nil
                 self.lock.withLock {
                     self.snapshot.hasConfig = false
@@ -163,9 +107,10 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
 
             self.formatDescription = format
             self.deferredKeyframe.reset()
+            self.attachment.streamConfigured()
             // The queue is discarded: old pictures are in the old format and would render against a replaced SPS.
             self.lock.withLock { self._framesBelongTo = config.sourceID }
-            self.renderer?.flush(removingDisplayedImage: false)
+            renderer?.flush(removingDisplayedImage: false)
             self.awaitingFirstFrameOfConfig = true
 
             self.lock.withLock {
@@ -186,17 +131,24 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     /// Submits one compressed picture.
     func enqueue(_ frame: EncodedVideoFrame) {
         queue.async { [weak self] in
-            guard let self, let format = self.formatDescription else { return }
-            guard let renderer = self.renderer else {
-                self.deferredKeyframe.record(frame)
+            guard let self else { return }
+            // Counted on arrival, not once drawn: a session whose pictures reached no layer read "Zero KB received" for two minutes, which hid that they were arriving at all.
+            self.lock.withLock { self.snapshot.bytesReceived += Int64(frame.data.count) }
+            guard let format = self.formatDescription else { return }
+            let renderer = self.displayRenderer()
+            let route = self.attachment.frameArrived(at: ProcessInfo.processInfo.systemUptime)
+            if case .show = route, let renderer {
+                self.enqueue(frame, on: renderer, format: format)
                 return
             }
-            self.enqueue(frame, on: renderer, format: format)
+            self.deferredKeyframe.record(frame)
+            guard case .holdAndReport(let held) = route else { return }
+            videoLog.notice("pictures are arriving with no display layer to draw them on: \(held, privacy: .public) held on this stream so far")
         }
     }
 
     /// Queue-confined, like ``keyframeRequests``.
-    private func askForKeyframeIfDue() {
+    func askForKeyframeIfDue() {
         scheduleKeyframeRecheck()
         guard keyframeRequests.noteDrop(at: ProcessInfo.processInfo.systemUptime) else { return }
         videoLog.notice("asking the Mac for a keyframe")
@@ -217,7 +169,7 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
     }
 
     /// Queue-confined half of ``enqueue(_:)``, also replays a keyframe that arrived before the display surface existed.
-    private func enqueue(
+    func enqueue(
         _ frame: EncodedVideoFrame,
         on renderer: AVSampleBufferVideoRenderer,
         format: CMVideoFormatDescription
@@ -276,7 +228,6 @@ nonisolated final class VideoRenderer: @unchecked Sendable {
             self.lastEnqueued = sample
             if frame.isKeyframe { self.lastKeyframeSample = sample }
             self.snapshot.framesEnqueued += 1
-            self.snapshot.bytesEnqueued += Int64(frame.data.count)
             self.snapshot.awaitingKeyframe = false
             self.snapshot.readyGeneration = self.snapshot.configGeneration
         }

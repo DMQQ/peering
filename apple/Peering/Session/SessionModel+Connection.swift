@@ -54,8 +54,8 @@ extension SessionModel {
                 session.pictureMosaicLayout = nil
             }
         }
-        // Detached only for a deliberate end: the RemoteScreen stays mounted across the reconnect ladder, and detaching severs the renderer from it since SwiftUI does not call `makeUIView` again.
-        if deliberate { renderer.detach() }
+        // Only for a deliberate end: an end the app made keeps the last picture up for the session being put back. The display layer stays attached either way. It is the screen's, and the screen can outlive the session: Disconnect pressed on the Reconnecting screen detached it here, the same screen came back for the next session with no second `makeUIView`, and that session's pictures had no layer for as long as it ran.
+        if deliberate { renderer.endStream() }
         publishOpenMacs()
         // An end this app chose is not a session the relay cut. Cleared here too because this path never passes through the drop handling.
         relaySessionDropped = false
@@ -66,7 +66,7 @@ extension SessionModel {
         // Both a deliberate and a forced end arrive here, so the announcement turns on `deliberate`: backgrounding must not make the card vanish as if the user quit.
         // This sets the phase itself, so nothing hanging off a phase change runs: the keepalive and floating window go here.
         SessionAudio.shared.end()
-        SessionPiP.shared.detach()
+        SessionPiP.shared.endSession()
 
         if deliberate {
             PostHogLog.info("session disconnect requested", attributes: [
@@ -105,9 +105,9 @@ extension SessionModel {
         if let next = openSessions.first {
             activateSession(next.id)
         } else {
-            renderer.detach()
+            renderer.endStream()
             SessionAudio.shared.end()
-            SessionPiP.shared.detach()
+            SessionPiP.shared.endSession()
             SessionActivity.shared.sessionEnded()
             publishOpenMacs()
         }

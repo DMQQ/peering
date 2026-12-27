@@ -17,6 +17,7 @@ extension MacSession {
             // Published, not acted on: the zoom and pan that answer to it live in the screen, and ``PictureIdentity`` is all it needs. A config describing the stream it already described leaves it equal.
             picture = pictureIdentity(of: config)
             adoptSourceAfterLaunch(config)
+            if isActive { SessionPiP.shared.streamStarted() }
             // The renderer gets the source identity atomically with the config on its serial queue; setting it here raced the first frame.
             // Record the arrangement the picture is of here, because a config is the Mac answering the ask and the moment picture and this end's idea of it agree again. Not animated: borders travelling over a picture that has already changed read as rectangles shuffling on their own.
             // Recorded only when the config's canvas matches the ask as it was made (``MacSession/askedMosaicLayout``), not the one this end would build now: ``mosaicLayout`` is rebuilt from the live screen and catalogue, so recording it stored arrangements the Mac never built and overlays were mapped through a canvas that was not on screen. A picture that does not match leaves the record alone.
@@ -96,12 +97,12 @@ extension MacSession {
         let bytesBefore = lastByteSample
         defer {
             lastFrameSample = (snapshot.framesEnqueued, now)
-            lastByteSample = snapshot.bytesEnqueued
+            lastByteSample = snapshot.bytesReceived
         }
 
         guard let last = lastFrameSample else { return }
         // A count that went backwards is a reset, not a negative rate: the renderer drops its totals when the stream restarts.
-        guard snapshot.framesEnqueued >= last.count, snapshot.bytesEnqueued >= (bytesBefore ?? 0) else {
+        guard snapshot.framesEnqueued >= last.count, snapshot.bytesReceived >= (bytesBefore ?? 0) else {
             videoFramesPerSecond = 0
             videoKilobitsPerSecond = 0
             return
@@ -115,7 +116,7 @@ extension MacSession {
             ? rate
             : videoFramesPerSecond * 0.6 + rate * 0.4
         if let bytesBefore {
-            let kilobits = Double(snapshot.bytesEnqueued - bytesBefore) * 8 / 1000 / elapsed
+            let kilobits = Double(snapshot.bytesReceived - bytesBefore) * 8 / 1000 / elapsed
             videoKilobitsPerSecond = videoKilobitsPerSecond == 0 ? kilobits : videoKilobitsPerSecond * 0.6 + kilobits * 0.4
         }
     }

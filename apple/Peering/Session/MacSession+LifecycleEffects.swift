@@ -120,8 +120,8 @@ extension MacSession {
         guard lifecycle.hasGivenUpResuming, !before.hasGivenUpResuming, !before.isQuietDial else { return }
         logEvent("Gave up reconnecting")
         reportEnd(telemetry.pendingEnd ?? .error)
-        // The screen is about to leave and no replacement stream will reuse its display, so this releases the attachment that non-deliberate teardown kept for the retry. A background Mac shares the active Mac's renderer and must not detach it.
-        if isActive { renderer.detach() }
+        // The screen is about to leave, so the last picture the non-deliberate teardown kept for the retry goes too. Its layer stays attached: a comeback dial can return to a screen that was never taken down. A background Mac shares the active Mac's renderer and must not clear it.
+        if isActive { renderer.endStream() }
     }
 
     /// For an object another has replaced, or that the model let go of. Whatever still holds it (a file preview, a pending close) holds a husk: left running, it armed its own ladder from its wire's goodbye and dialled a second session beside the one that replaced it.

@@ -65,7 +65,7 @@ extension MacSession {
         if datagramLoss > 0 { parts.append("\((datagramLoss * 100).formatted(.number.precision(.fractionLength(1))))% picture loss") }
         let dropped = renderer.currentSnapshot.framesDropped
         if dropped > 0 { parts.append("\(dropped) frames dropped") }
-        let bytes = activeSessionBytes + max(0, renderer.currentSnapshot.bytesEnqueued - lastBandwidthSampleBytes)
+        let bytes = activeSessionBytes + max(0, renderer.currentSnapshot.bytesReceived - lastBandwidthSampleBytes)
         parts.append("\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)) received")
         logEvent(parts.joined(separator: ", "))
     }

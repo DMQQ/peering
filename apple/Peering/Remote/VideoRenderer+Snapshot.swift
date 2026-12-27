@@ -8,7 +8,8 @@ nonisolated extension VideoRenderer {
         var pixelHeight = 0
         var codec: VideoCodec = .h264
         var framesEnqueued = 0
-        var bytesEnqueued: Int64 = 0
+        /// Every picture that arrived, drawn or not.
+        var bytesReceived: Int64 = 0
         var framesDropped = 0
         var awaitingKeyframe = true
         var lastError: String?

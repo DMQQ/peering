@@ -32,10 +32,12 @@ extension VideoRenderer {
         }
     }
 
-    func reset() {
+    /// The end of a session's stream: its decode state goes and its last picture is taken off the layer. The layer stays attached, since the screen it belongs to can outlive the session and SwiftUI hands no layer over twice.
+    func endStream() {
         queue.async { [weak self] in
             guard let self else { return }
-            self.renderer?.flush()
+            // Removing the displayed image, which a plain `flush()` keeps: left on a layer that stayed up, the ended session's last frame was what the next session opened on.
+            if self.attachment.streamEnded() != nil { self.displayRenderer()?.flush(removingDisplayedImage: true) }
             self.formatDescription = nil
             self.deferredKeyframe.reset()
             self.lock.withLock {
@@ -44,27 +46,7 @@ extension VideoRenderer {
                 // A new layer must not be handed the picture of a stream that has ended.
                 self.lastEnqueued = nil
                 self.lastKeyframeSample = nil
-            }
-        }
-    }
-
-    /// Unlike `reset()`, which keeps the renderer for source switches, this ends the attachment so a finished session does not retain decoder resources.
-    func detach() {
-        queue.async { [weak self] in
-            guard let self else { return }
-            self.renderer?.flush()
-            self.renderer = nil
-            if let failureObserver = self.failureObserver { NotificationCenter.default.removeObserver(failureObserver) }
-            self.failureObserver = nil
-            self.formatDescription = nil
-            self.deferredKeyframe.reset()
-            self.lock.withLock {
-                self.snapshot = Snapshot()
-                self._framesBelongTo = nil
-                self.lastEnqueued = nil
-                self.lastKeyframeSample = nil
                 // The frozen picture and arrangement belong to this stream; a later session must not open on either.
-                self.liveRenderer = nil
                 self._stillPicture = nil
                 self._mosaicSnapshot = nil
             }
