@@ -94,6 +94,9 @@ final class StoreManager {
         updatesTask?.cancel()
     }
 
+    /// Not observed: ``persistedKey()`` writes it while a view may be reading ``apiKey``.
+    @ObservationIgnored var relayKey = RelayKeyMemory()
+
     /// A UUID kept in the Keychain. Not a credential: it grants nothing unless it is on the relay's server-side paid list (PEERINGD_PAID_KEYS), which nothing here can add it to.
     var apiKey: String? {
         guard isPro else { return nil }
