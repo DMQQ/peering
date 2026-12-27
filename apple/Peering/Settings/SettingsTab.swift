@@ -23,6 +23,7 @@ struct SettingsTab: View {
     @AppStorage(PreferenceKeys.zoomsToTextFields) var zoomsToTextFields = true
     @AppStorage(PreferenceKeys.suggestsActions) var suggestsActions = true
     @AppStorage(PreferenceKeys.macCaptureFrameRate) var macFrameRateChoice = 60
+    @AppStorage(QueuedMacSettings.key) var queuedMacSettings = Data()
     @AppStorage(PreferenceKeys.macScreenScale) var macScreenScaleChoice = 0
     @AppStorage(PreferenceKeys.macCaptureCodec) var macCodecChoice = "hevc"
     @State var deviceNameDraft = ""

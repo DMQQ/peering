@@ -8,14 +8,18 @@ extension SettingsTab {
         Controls.card(String(localized: "Mac host"), footer: macHostFooter) {
             AnyView(VStack(alignment: .leading, spacing: 12) { macStreamRows })
             Controls.divider
-            AnyView(VStack(alignment: .leading, spacing: 12) { macPowerRows }.opacity(model.canChangeMacHost ? 1 : 0.5).disabled(!model.canChangeMacHost))
+            AnyView(VStack(alignment: .leading, spacing: 12) { macPowerRows }.opacity(isMacTooOld ? 0.5 : 1).disabled(isMacTooOld))
         }
     }
 
+    /// Connected to a Mac that cannot read a change. With none connected the rows stay live and the choice waits for one.
+    private var isMacTooOld: Bool { model.phase == .ready && !model.canChangeMacHost }
+
     private var macHostFooter: String {
-        model.canChangeMacHost
+        if isMacTooOld { return String(localized: "Update Peering on your Mac to change its power settings from here.") }
+        return model.canChangeMacHost
             ? String(localized: "Resolution, frame rate and screen size are yours: the Mac uses them while you are connected and goes back to its own afterwards. The rest change the Mac itself.")
-            : String(localized: "Connect to a Mac to change its power settings. Your own stream choices are kept and sent when you connect.")
+            : String(localized: "What you choose here is kept and sent to the next Mac you connect to.")
     }
 
     @ViewBuilder private var macStreamRows: some View {
@@ -73,7 +77,7 @@ extension SettingsTab {
         Controls.divider
 
         Controls.row(String(localized: "Daily wake"), systemImage: "alarm") {
-            Text(model.macHostSettings?.wakeScheduleHour.map { Self.hourText($0) } ?? String(localized: "Off, set at the Mac"))
+            Text(dailyWakeText)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -96,18 +100,23 @@ extension SettingsTab {
 
     /// Switching it on the first time needs an administrator password typed at the Mac, so until the Mac says that is done the switch can only be turned off.
     @ViewBuilder private var macLidCloseRow: some View {
-        let ready = model.macHostSettings?.lidCloseRuleInstalled == true
-        let isOn = Binding(
-            get: { model.macHostSettings?.keepRunningWithLidClosed ?? false },
-            set: { model.changeMacHost(HostSettings(keepRunningWithLidClosed: $0)) }
-        )
+        // Unknown with no Mac connected: the Mac itself refuses the change until it has been set up there.
+        let ready = model.macHostSettings.map { $0.lidCloseRuleInstalled == true }
+        let isOn = macBinding(\.keepRunningWithLidClosed, fallback: false) { HostSettings(keepRunningWithLidClosed: $0) }
         Controls.toggle(String(localized: "Keep running with the lid closed"), systemImage: "laptopcomputer", isOn: isOn)
-            .disabled(!ready && !isOn.wrappedValue)
-        if !ready, !isOn.wrappedValue {
-            Text("Turn this on once at the Mac first. It asks for a password there that cannot be typed from here.")
+            .disabled(ready == false && !isOn.wrappedValue)
+        if ready != true, !isOn.wrappedValue || ready == nil {
+            Text(ready == nil
+                ? String(localized: "Works only if it has been turned on once at the Mac.")
+                : String(localized: "Turn this on once at the Mac first. It asks for a password there that cannot be typed from here."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var dailyWakeText: String {
+        guard let settings = model.macHostSettings else { return String(localized: "Set at the Mac") }
+        return settings.wakeScheduleHour.map { Self.hourText($0) } ?? String(localized: "Off, set at the Mac")
     }
 
     private static func hourText(_ hour: Int) -> String {
@@ -132,7 +141,7 @@ extension SettingsTab {
 
     private func macBinding<Value>(_ keyPath: KeyPath<HostSettings, Value?>, fallback: Value, patch: @escaping (Value) -> HostSettings) -> Binding<Value> {
         Binding(
-            get: { model.macHostSettings?[keyPath: keyPath] ?? fallback },
+            get: { model.macHostSettings?[keyPath: keyPath] ?? QueuedMacSettings.decode(queuedMacSettings)[keyPath: keyPath] ?? fallback },
             set: { model.changeMacHost(patch($0)) }
         )
     }

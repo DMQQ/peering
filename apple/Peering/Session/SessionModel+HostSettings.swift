@@ -15,10 +15,10 @@ extension SessionModel {
         send(.setHostSettings(HostSettings()))
     }
 
-    /// The stream choices are this phone's own and are remembered for every Mac. The rest are the Mac's and go only while connected.
+    /// The stream choices are this phone's own and are remembered for every Mac. The rest are the Mac's: sent now, or kept for the next one connected.
     func changeMacHost(_ patch: HostSettings) {
         PhoneStreamChoices().remember(patch)
-        guard canChangeMacHost, let session = activeSession else { return }
+        guard canChangeMacHost, let session = activeSession else { return QueuedMacSettings().add(patch) }
         session.hostSettings = session.hostSettings?.applying(patch)
         send(.setHostSettings(patch))
     }
@@ -28,6 +28,6 @@ extension MacSession {
     /// Every arrival at ready, a reconnect included: the Mac puts its own values back when a phone leaves.
     func sendStreamChoices() {
         guard wire?.serverHello?.acceptsHostSettings == true else { return }
-        wire?.send(.setHostSettings(PhoneStreamChoices().patch))
+        wire?.send(.setHostSettings(QueuedMacSettings().take(with: PhoneStreamChoices().patch)))
     }
 }
