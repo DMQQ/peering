@@ -60,6 +60,7 @@ extension SessionSurface {
         place(remoteCursor)
         // The Mac's mouse may have moved since: the click goes where the phone draws the pointer.
         model.send(.mouseMove(to: remoteCursor))
+        ClickHaptic.play()
         model.send(.mouseDown(button: .left))
         model.send(.mouseUp(button: .left))
     }
@@ -68,6 +69,7 @@ extension SessionSurface {
         pointerClicks += 1
         place(remoteCursor)
         model.send(.mouseMove(to: remoteCursor))
+        ClickHaptic.play()
         model.send(.mouseDown(button: .right))
         model.send(.mouseUp(button: .right))
     }

@@ -50,6 +50,7 @@ extension SessionSurface {
             onDragBegin: {
                 guard !isDragLocked else { return }
                 isPointerPadDragging = true
+                ClickHaptic.play()
                 model.send(.mouseMove(to: remoteCursor))
                 model.send(.mouseDown(button: .left))
             },

@@ -22,12 +22,14 @@ extension SessionSurface {
                 guard let normalized = clickTarget(point) else { return }
                 place(normalized)
                 model.send(.mouseMove(to: normalized))
+                ClickHaptic.play()
                 model.send(.mouseUp(button: .left))
             },
             onSecondaryClick: { point in
                 guard let normalized = clickTarget(point) else { return }
                 place(normalized)
                 model.send(.mouseMove(to: normalized))
+                ClickHaptic.play()
                 model.send(.mouseDown(button: .right))
                 model.send(.mouseUp(button: .right))
             },

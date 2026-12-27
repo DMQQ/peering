@@ -185,7 +185,9 @@ struct RemoteDockView: View {
             case .move(let x, let y):
                 touch.hasPlacedPointer = true
                 model.send(.mouseMove(to: NormalizedPoint(x: x, y: y)))
-            case .press(let right): model.send(.mouseDown(button: right ? .right : .left))
+            case .press(let right):
+                ClickHaptic.play()
+                model.send(.mouseDown(button: right ? .right : .left))
             case .release(let right): model.send(.mouseUp(button: right ? .right : .left))
             case .scroll(let dx, let dy): model.send(.scroll(dx: dx, dy: dy))
             }
