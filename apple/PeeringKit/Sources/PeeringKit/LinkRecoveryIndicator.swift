@@ -21,7 +21,7 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         public var lastAnswerAt: ContinuousClock.Instant?
         /// Pictures delivered so far, for judging whether one has arrived since the indicator went up; nil when that is not known.
         public var framesDelivered: Int?
-        /// The connecting sequence is up and already says the session is on its way back.
+        /// A connection being opened has its own screen up, which already says the session is on its way.
         public var isCoveredBySequence: Bool
 
         public init(isReady: Bool, isStalled: Bool, isBeingPutBack: Bool, canMoveToRelay: Bool, attempt: Int, overRelay: Bool?, lastAnswerAt: ContinuousClock.Instant?, framesDelivered: Int? = nil, isCoveredBySequence: Bool = false) {
@@ -52,7 +52,7 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
 
     /// - Returns: when to call again to let the indicator come down, or nil when nothing is pending.
     public mutating func update(_ signals: Signals, now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
-        // The sequence is the reconnect's card. Left up behind it, the indicator outlived the sequence by its healthy hold and showed the card a second time over a link that had already recovered.
+        // Left up behind the connecting sequence, the indicator outlived it by its healthy hold and showed the card over a link that was already up.
         if signals.isCoveredBySequence {
             clear()
             return nil
@@ -85,6 +85,11 @@ public struct LinkRecoveryIndicator: Equatable, Sendable {
         guard pictureBack || now - since >= Self.pictureWait else { return since + Self.pictureWait }
         clear()
         return nil
+    }
+
+    /// A session the app put back on its own that is ready before anything has been drawn: nothing stalled and nothing is being dialled, yet the person is still waiting for the picture, so the indicator tells the rest of it.
+    public mutating func raiseAwaitingPicture(_ signals: Signals, now: ContinuousClock.Instant) {
+        raise(.redialling(attempt: signals.attempt, overRelay: signals.overRelay), signals: signals, now: now)
     }
 
     /// Unknown counts on either side read as a picture having returned, so a caller that cannot count pictures is not held.

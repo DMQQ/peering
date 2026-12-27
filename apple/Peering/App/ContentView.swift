@@ -140,6 +140,7 @@ struct ContentView: View {
             loadConnectingPicture(hostID: hostID)
         }
         .onChange(of: showsConnecting || holdsLaunch, initial: true) { _, shown in model.connectingCover.isShown = shown }
+        .onChange(of: holdsLaunch, initial: true) { _, held in model.connectingCover.isRelaunchCover = held }
         .onChange(of: isConnectingPhase, initial: true) { _, connecting in
             connecting ? beginConnecting() : endConnecting()
         }
@@ -147,7 +148,7 @@ struct ContentView: View {
             guard holdsLaunch else { return }
             // A cap, not the normal end: the cover leaves when the session is ready, or when a failure on it is dismissed.
             try? await Task.sleep(for: Self.launchHoldCap)
-            guard launchFailure == nil else { return }
+            guard RelaunchCover.leavesAtCap(failureIsShown: launchFailure != nil, attempt: model.reconnectAttempt) else { return }
             withAnimation(Motion.settle) { holdsLaunch = false }
         }
         .onChange(of: model.phase) { old, new in
@@ -159,9 +160,9 @@ struct ContentView: View {
             // A Mac already paired connects without a code, which would leave the guide up over its session.
             if new == .ready, model.isAddingMac { model.isAddingMac = false }
         }
-        .onChange(of: model.phase) { _, phase in
+        .onChange(of: relaunchOutcome) { _, outcome in
             guard isLaunchRestore else { return }
-            switch phase {
+            switch outcome {
             case .ready:
                 isLaunchRestore = false
                 Task { await finishLaunchCover() }
@@ -169,7 +170,7 @@ struct ContentView: View {
                 // Told on the cover the person is already looking at, not on the tabs behind it.
                 launchFailure = message
                 isLaunchRestore = false
-            default:
+            case .underWay:
                 break
             }
         }

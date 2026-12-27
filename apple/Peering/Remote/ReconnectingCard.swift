@@ -1,7 +1,7 @@
 import PeeringKit
 import SwiftUI
 
-/// Over a picture that may be frozen on its last frame, from the first stall until the Mac answers again, through a move onto the relay or a redial. Takes every touch so nothing is typed or clicked into a picture the Mac no longer shows.
+/// Over a picture that may be frozen on its last frame or not there yet, from the first stall, drop or reopening of the app until the Mac answers again, through a move onto the relay or a redial. Takes every touch so nothing is typed or clicked into a picture the Mac no longer shows.
 struct ReconnectingCard: View {
     let stage: LinkRecoveryIndicator.Stage
     let hostName: String?
@@ -11,6 +11,7 @@ struct ReconnectingCard: View {
     let attempt: Int
     let nextAttemptAt: Date?
     var reached: ReconnectChecklist.Reached = .nothingYet
+    var origin: ReconnectChecklist.Origin = .dropped
     let retry: () -> Void
     let disconnect: () -> Void
 
@@ -36,7 +37,7 @@ struct ReconnectingCard: View {
                     detail: offersRetry ? String(localized: "Trying again in \(Int(wait.rounded(.up))) s.") : (failure ?? detail),
                     isBesideStage: true
                 ) {
-                    ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached), attempt: attempt)
+                    ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached, origin: origin), attempt: attempt)
                 } buttons: {
                     buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
                 }

@@ -32,6 +32,18 @@ struct LinkRecoveryIndicatorTests {
         #expect(indicator.stage == .waitingForMac)
     }
 
+    @Test("a session put back with no picture yet can be raised with nothing stalled, and comes down on its picture")
+    func raisedWhileAwaitingThePicture() {
+        var indicator = LinkRecoveryIndicator()
+        indicator.raiseAwaitingPicture(signals(attempt: 0, overRelay: true, frames: 0), now: at(0))
+        #expect(indicator.stage == .redialling(attempt: 0, overRelay: true))
+        _ = indicator.update(signals(overRelay: true, answeredAt: 0.6, frames: 0), now: at(0.6))
+        _ = indicator.update(signals(overRelay: true, answeredAt: 0.6, frames: 0), now: at(1))
+        #expect(indicator.stage == .redialling(attempt: 0, overRelay: true))
+        _ = indicator.update(signals(overRelay: true, answeredAt: 0.6, frames: 1), now: at(1.2))
+        #expect(indicator.stage == nil)
+    }
+
     @Test("a healthy session shows nothing")
     func quietWhenHealthy() {
         var indicator = LinkRecoveryIndicator()

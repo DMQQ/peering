@@ -6,26 +6,49 @@ import os
 private let connectingLog = Logger(subsystem: "pl.dmq.peering", category: "connecting-screen")
 
 extension ContentView {
-    /// The cold-launch resume: the wallpaper of the Mac that was open when the app was killed, shown at once instead of the tabs.
+    /// The cold-launch resume: the Mac that was open when the app was killed, told on the reconnecting screen at once instead of the tabs. A failure nothing is retrying takes the connecting screen's failure card, which says it and stays until read.
     var launchCover: some View {
-        ConnectingView(
-            hostName: model.shownHostName ?? LastMacStore().lastMac?.name,
-            failure: HostWireText.localized(launchFailure),
-            isSlow: false,
-            isConnected: launchConnected,
-            onDismiss: {
-                acknowledgedFailure = launchFailure
-                withAnimation(Motion.settle) { holdsLaunch = false }
-                launchFailure = nil
-            },
-            onCancel: {
-                model.disconnect()
-                withAnimation(Motion.settle) { holdsLaunch = false }
-            },
-            stage: connectingStep,
-            lastPicture: launchPicture
-        )
+        ZStack {
+            if let launchFailure {
+                ConnectingView(
+                    hostName: launchHostName,
+                    failure: HostWireText.localized(launchFailure),
+                    isSlow: false,
+                    isConnected: false,
+                    onDismiss: {
+                        acknowledgedFailure = launchFailure
+                        withAnimation(Motion.settle) { holdsLaunch = false }
+                        self.launchFailure = nil
+                    },
+                    onCancel: leaveLaunchCover,
+                    stage: connectingStep,
+                    lastPicture: launchPicture
+                )
+            } else {
+                ReconnectingCard(
+                    model: model,
+                    stage: .redialling(attempt: model.reconnectAttempt, overRelay: model.activeSession?.connectionPath.map { $0 != .lan }),
+                    origin: .reopened,
+                    reached: launchConnected ? .recovered : ReconnectChecklist.Reached(redialPhase: model.phase),
+                    hostName: launchHostName, disconnect: leaveLaunchCover, wallpaper: launchPicture
+                )
+            }
+        }
+        .animation(Motion.settle, value: launchFailure)
         .transition(.opacity)
+    }
+
+    private var launchHostName: String? { model.shownHostName ?? LastMacStore().lastMac?.name }
+
+    var relaunchOutcome: RelaunchCover.Outcome {
+        RelaunchCover.outcome(phase: model.phase, isBeingPutBack: model.isBeingPutBack)
+    }
+
+    /// Disconnect on the cover. A failure between attempts was read there, so the picker must not raise it again.
+    private func leaveLaunchCover() {
+        if let message = model.failureMessage { acknowledgedFailure = message }
+        model.disconnect()
+        withAnimation(Motion.settle) { holdsLaunch = false }
     }
 
     /// The same floor as a tap, from the launch, then the first picture, then the check and the fade, so the screen under the cover has loaded before it goes.
@@ -36,8 +59,11 @@ extension ContentView {
               model.activeSession?.mode != .workspace, ContinuousClock.now < giveUp {
             try? await Task.sleep(for: .milliseconds(50))
         }
-        withAnimation(.easeOut(duration: 0.12)) { launchConnected = true }
-        try? await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
+        let pictureHasArrived = PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: 0)
+        if RelaunchCover.playsFinish(pictureHasArrived: pictureHasArrived, drawsNoPicture: model.activeSession?.mode == .workspace) {
+            withAnimation(.easeOut(duration: 0.12)) { launchConnected = true }
+            try? await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
+        }
         withAnimation(Self.connectingFade) { holdsLaunch = false }
     }
 

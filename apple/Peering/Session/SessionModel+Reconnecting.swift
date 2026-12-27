@@ -40,14 +40,6 @@ extension SessionModel {
         set { activeSession?.reconnectTask = newValue }
     }
 
-    var reconnectAttempt: Int {
-        get { activeSession?.reconnectAttempt ?? 0 }
-        set { activeSession?.reconnectAttempt = newValue }
-    }
-
-    /// One flag for every Mac, so the last to finish clears it, asked of the sessions.
-    func clearResumingIfNothingIsUnderWay() {
-        guard !sessions.contains(where: { $0.isResumingAfterDrop }) else { return }
-        isResuming = false
-    }
+    /// Read only: a write through here lands on whichever Mac is in front, and one Mac arriving cleared another's count.
+    var reconnectAttempt: Int { activeSession?.reconnectAttempt ?? 0 }
 }

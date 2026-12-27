@@ -35,8 +35,7 @@ struct SessionSurface: View {
     @State var dockWindowsAnchorX: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) var reducesMotion
     @State var stickButtonsHeld: Set<MouseButton> = []
-    @State var showsConnectingSequence = false
-    @State var framesAtSequenceStart: Int?
+    @State var sessionCover = SessionCover()
     @State var restoreWallpaper: WallpaperStore.Prepared?
     @AppStorage(PreferenceKeys.hidesPanelAfterSelect) var hidesPanelAfterSelect = true
     @AppStorage(PreferenceKeys.showsPingInPill) var showsPingInPill = false

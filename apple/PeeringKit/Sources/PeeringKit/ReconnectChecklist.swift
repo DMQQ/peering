@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 
 /// The steps a reconnect actually goes through, with the one under way marked, for the card that shows them.
 public struct ReconnectChecklist: Equatable, Sendable {
@@ -23,25 +24,35 @@ public struct ReconnectChecklist: Equatable, Sendable {
     /// How far the connection has got, beyond what the stage says: a redial passes through a handshake and a first picture, and a recovered link has done everything.
     public enum Reached: Equatable, Sendable {
         case nothingYet, handshake, ready, recovered
+
+        /// How far a redial has got, read off its phase.
+        public init(redialPhase: ClientSession.Phase) {
+            switch redialPhase {
+            case .handshaking: self = .handshake
+            case .ready: self = .ready
+            default: self = .nothingYet
+            }
+        }
+    }
+
+    /// What began the reconnect, which decides whether the list may say a link was lost.
+    public enum Origin: Equatable, Sendable {
+        /// The link went while the session was in use.
+        case dropped
+        /// The app is putting back a session that ended while it was away or closed, so nothing was lost in front of the person.
+        case reopened
     }
 
     public let rows: [Row]
 
-    public init(stage: LinkRecoveryIndicator.Stage, reached: Reached = .nothingYet) {
-        let lead: [Step]
+    public init(stage: LinkRecoveryIndicator.Stage, reached: Reached = .nothingYet, origin: Origin = .dropped) {
         let current: Step
         switch stage {
-        case .movingToRelay:
-            lead = [.linkLost]
-            current = .moveToRelay
-        case .waitingForMac:
-            lead = [.linkLost]
-            current = .waitForMac
-        case .redialling(_, let overRelay):
-            lead = [.linkLost]
-            current = .reachMac(overRelay: overRelay)
+        case .movingToRelay: current = .moveToRelay
+        case .waitingForMac: current = .waitForMac
+        case .redialling(_, let overRelay): current = .reachMac(overRelay: overRelay)
         }
-        var rows = lead.map { Row(step: $0, state: .done) }
+        var rows = origin == .dropped ? [Row(step: .linkLost, state: .done)] : []
         rows.append(Row(step: current, state: .current))
         var after: [Step] = [.secure, .resumePicture]
         if case .moveToRelay = current { after.insert(.reachMac(overRelay: true), at: 0) }
