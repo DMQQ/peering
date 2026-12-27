@@ -1,25 +1,24 @@
 import Foundation
 import PeeringKit
+import os
 
-/// The APNs tokens phones have registered with this Mac, kept across a restart of it. The rules live in ``PushTokenBook``; this holds one and saves it.
+/// The APNs tokens phones have registered with this Mac, kept across a restart of it. The rules live in ``PushTokenBook`` and what is read and written in ``PushTokenBookStorage``; this holds the book and saves it.
 final class PushTokenStore: @unchecked Sendable {
     static let shared = PushTokenStore()
 
-    private static let tokensKey = "Peering.pushTokens"
-    private static let lastSeenKey = "Peering.pushTokenLastSeen"
-
+    private let storage = PushTokenBookStorage()
     private let lock = NSLock()
+    /// Guarded by `lock`.
     private var book: PushTokenBook
 
     init() {
-        let defaults = UserDefaults.standard
-        book = PushTokenBook(
-            tokensData: defaults.data(forKey: Self.tokensKey),
-            lastSeenData: defaults.data(forKey: Self.lastSeenKey),
-            now: Date()
-        )
-        // Saved at once so the day an unstamped token is given at first load does not restart at every launch.
-        Self.save(book)
+        let loaded = storage.load(now: Date())
+        book = loaded.book
+        for unreadable in loaded.unreadable {
+            terminalLog.error(
+                "\(unreadable.key, privacy: .public) could not be read (\(unreadable.byteCount) bytes, \(unreadable.reason.rawValue, privacy: .public)); it is left as it is, and kept aside when the tokens are next saved"
+            )
+        }
     }
 
     /// One phone's token whatever its age, or `nil` for a phone that has never registered or has asked to be forgotten. For unpairing, which must find a token that may no longer be pushable.
@@ -63,17 +62,13 @@ final class PushTokenStore: @unchecked Sendable {
         update { $0.forgetAll() }
     }
 
+    /// Saved only when something changed: a phone with no token ending its session would otherwise write an empty book over tokens this build could not read.
     private func update(_ change: (inout PushTokenBook) -> Void) {
-        let updated = lock.withLock { () -> PushTokenBook in
+        let changed = lock.withLock { () -> PushTokenBook? in
+            let before = book
             change(&book)
-            return book
+            return book == before ? nil : book
         }
-        Self.save(updated)
-    }
-
-    private static func save(_ book: PushTokenBook) {
-        let defaults = UserDefaults.standard
-        if let tokens = book.encodedTokens() { defaults.set(tokens, forKey: tokensKey) }
-        if let lastSeen = book.encodedLastSeen() { defaults.set(lastSeen, forKey: lastSeenKey) }
+        if let changed { storage.save(changed) }
     }
 }

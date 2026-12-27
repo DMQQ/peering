@@ -11,16 +11,26 @@ public struct PushTokenBook: Sendable, Equatable {
     private var lastSeen: [String: Date]
 
     /// A token with no stamp counts as seen `now`, so tokens saved by a build without stamps start their 24 hours at the first load.
-    public init(tokensData: Data?, lastSeenData: Data?, now: Date) {
-        let decodedTokens = tokensData.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-        let seconds = lastSeenData.flatMap { try? JSONDecoder().decode([String: TimeInterval].self, from: $0) } ?? [:]
-        tokens = decodedTokens
-        lastSeen = Dictionary(uniqueKeysWithValues: decodedTokens.keys.map { id in
-            (id, seconds[id].map { Date(timeIntervalSince1970: $0) } ?? now)
+    public init(tokens: [String: String], lastSeenSeconds: [String: TimeInterval], now: Date) {
+        self.tokens = tokens
+        lastSeen = Dictionary(uniqueKeysWithValues: tokens.keys.map { id in
+            (id, lastSeenSeconds[id].map { Date(timeIntervalSince1970: $0) } ?? now)
         })
     }
 
+    /// Takes bytes it cannot decode for nothing stored. The Mac's own store reads through ``PushTokenBookStorage``, which reports them.
+    public init(tokensData: Data?, lastSeenData: Data?, now: Date) {
+        self.init(
+            tokens: tokensData.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:],
+            lastSeenSeconds: lastSeenData.flatMap { try? JSONDecoder().decode([String: TimeInterval].self, from: $0) } ?? [:],
+            now: now
+        )
+    }
+
     public var allTokens: [String: String] { tokens }
+
+    /// The stamps as they are stored: seconds since 1970 by phone.
+    public var lastSeenSeconds: [String: TimeInterval] { lastSeen.mapValues(\.timeIntervalSince1970) }
 
     public func token(for clientID: String) -> String? { tokens[clientID] }
 
@@ -56,7 +66,5 @@ public struct PushTokenBook: Sendable, Equatable {
 
     public func encodedTokens() -> Data? { try? JSONEncoder().encode(tokens) }
 
-    public func encodedLastSeen() -> Data? {
-        try? JSONEncoder().encode(lastSeen.mapValues(\.timeIntervalSince1970))
-    }
+    public func encodedLastSeen() -> Data? { try? JSONEncoder().encode(lastSeenSeconds) }
 }

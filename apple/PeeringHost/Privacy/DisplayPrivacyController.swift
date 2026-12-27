@@ -1,6 +1,10 @@
 import CoreGraphics
 import Darwin
 import Foundation
+import PeeringKit
+import os
+
+private let brightnessLog = Logger(subsystem: "pl.dmq.peering.host", category: "privacy")
 
 /// Display brightness is deliberately changed once, not enforced continuously. The Mac's
 /// physical brightness-up key remains an escape hatch and Privacy Mode never fights it.
@@ -19,17 +23,13 @@ final class DisplayPrivacyController {
         }
     }
 
-    private struct SavedBrightness: Codable {
-        let displayID: CGDirectDisplayID
-        let value: Float
-    }
+    private typealias SavedBrightness = SavedBrightnessStorage.Entry
 
     private typealias GetBrightness = @convention(c) (
         CGDirectDisplayID, UnsafeMutablePointer<Float>
     ) -> Int32
     private typealias SetBrightness = @convention(c) (CGDirectDisplayID, Float) -> Int32
 
-    private static let recoveryKey = "Peering.privacyMode.savedBrightness"
     private static let frameworkPath =
         "/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices"
 
@@ -38,6 +38,7 @@ final class DisplayPrivacyController {
     private let framework: UnsafeMutableRawPointer?
     private let getBrightness: GetBrightness?
     private let setBrightness: SetBrightness?
+    private let storage = SavedBrightnessStorage()
     private var saved: [SavedBrightness] = []
 
     init() {
@@ -81,7 +82,7 @@ final class DisplayPrivacyController {
 
         // Persist before the first panel goes dark. If the process dies after the hardware write,
         // the next launch still knows every value it owes back.
-        persist(saved + candidates)
+        storage.save(saved + candidates)
 
         var dimmed = alreadyDimmed
         for candidate in candidates where setBrightness(candidate.displayID, 0) == 0 {
@@ -90,14 +91,14 @@ final class DisplayPrivacyController {
         // A writer that refused is a display that never changed, and one left in the record would
         // be written back on the way out: a brightness change on a panel nobody dimmed.
         saved = (saved + candidates).filter { dimmed.contains($0.displayID) }
-        persist(saved)
+        storage.save(saved)
         guard !saved.isEmpty else { throw Failure.noSupportedDisplay }
         return dimmed
     }
 
     func restore() {
         guard let setBrightness else { return }
-        let values = saved.isEmpty ? Self.persistedValues() : saved
+        let values = saved.isEmpty ? storage.load().value ?? [] : saved
         guard !values.isEmpty else { return }
 
         var failed: [SavedBrightness] = []
@@ -105,26 +106,20 @@ final class DisplayPrivacyController {
             failed.append(item)
         }
         saved = failed
-        persist(failed)
+        storage.save(failed)
     }
 
     private func restoreAbandonedSession() {
-        guard Self.persistedValues().isEmpty == false else { return }
-        restore()
-    }
-
-    private func persist(_ values: [SavedBrightness]) {
-        guard !values.isEmpty else {
-            UserDefaults.standard.removeObject(forKey: Self.recoveryKey)
-            return
+        switch storage.load() {
+        case .nothing:
+            break
+        case .value(let owed):
+            if !owed.isEmpty { restore() }
+        case .unreadable(let unreadable):
+            brightnessLog.error(
+                "the brightness an earlier run saved could not be read (\(unreadable.byteCount) bytes, \(unreadable.reason.rawValue, privacy: .public)); it is left as it is and no display is given its brightness back from it"
+            )
         }
-        guard let data = try? JSONEncoder().encode(values) else { return }
-        UserDefaults.standard.set(data, forKey: Self.recoveryKey)
-    }
-
-    private static func persistedValues() -> [SavedBrightness] {
-        guard let data = UserDefaults.standard.data(forKey: recoveryKey) else { return [] }
-        return (try? JSONDecoder().decode([SavedBrightness].self, from: data)) ?? []
     }
 
     /// Only built-in and Apple displays: on a third-party monitor Get refuses but Set returns success, so the write blinks the panel black.
