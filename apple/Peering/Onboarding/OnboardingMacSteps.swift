@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Getting the Mac app: three things to do, with the address and the ways to get it to the Mac written as links.
+/// Getting the Mac app: three things to do, with the address as a link and the two actions side by side.
 struct OnboardingMacSteps: View {
     let whyDownload: String
 
@@ -17,28 +17,28 @@ struct OnboardingMacSteps: View {
                 line(3, Text("Choose your Mac here"))
             }
 
-            ShareLink(item: PeeringSite.download) {
-                Text("Send the link to my Mac").underline()
-            }
-            .font(.body.weight(.semibold))
-            .foregroundStyle(ColorPalette.accent)
-            .frame(minHeight: 44)
-
             VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    withAnimation(Motion.settle) { showsWhy.toggle() }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("Why a download?").underline()
-                        Image(systemName: "chevron.down")
-                            .rotationEffect(.degrees(showsWhy ? 180 : 0))
+                HStack(spacing: 10) {
+                    ShareLink(item: PeeringSite.download) {
+                        capsule {
+                            Image(systemName: "square.and.arrow.up")
+                            Text("Send link")
+                        }
                     }
-                    .frame(minHeight: 32)
+                    .buttonStyle(RailButtonStyle(scale: 0.97, haptic: true))
+
+                    Button {
+                        withAnimation(Motion.settle) { showsWhy.toggle() }
+                    } label: {
+                        capsule {
+                            Text("Why a download?")
+                            Image(systemName: "chevron.down")
+                                .rotationEffect(.degrees(showsWhy ? 180 : 0))
+                        }
+                    }
+                    .buttonStyle(RailButtonStyle(scale: 0.97))
+                    .accessibilityValue(showsWhy ? Text("Expanded") : Text("Collapsed"))
                 }
-                .buttonStyle(.plain)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(ColorPalette.onGlassSecondary)
-                .accessibilityValue(showsWhy ? Text("Expanded") : Text("Collapsed"))
 
                 if showsWhy {
                     Text(whyDownload)
@@ -49,6 +49,19 @@ struct OnboardingMacSteps: View {
                 }
             }
         }
+    }
+
+    private func capsule(@ViewBuilder content: () -> some View) -> some View {
+        HStack(spacing: 6, content: content)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(ColorPalette.ink)
+            // Two to a row, and some languages' words are long.
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(ColorPalette.ink.opacity(0.07), in: Capsule())
+            .contentShape(Capsule())
     }
 
     private func line(_ number: Int, _ words: Text, link: Bool = false) -> some View {
@@ -62,7 +75,12 @@ struct OnboardingMacSteps: View {
                 words.foregroundStyle(ColorPalette.ink)
                 if link {
                     Link(destination: PeeringSite.download) {
-                        Text(Self.address).underline()
+                        HStack(spacing: 5) {
+                            Text(Self.address)
+                            Image(systemName: "arrow.up.right")
+                                .font(.footnote.weight(.bold))
+                                .accessibilityHidden(true)
+                        }
                     }
                     .foregroundStyle(ColorPalette.accent)
                 }
