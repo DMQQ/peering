@@ -82,11 +82,6 @@ extension PaywallView {
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }
-
-    var isTrial: Bool {
-        if case .trial = reason { return true }
-        return false
-    }
 }
 
 // MARK: - The session the relay ended
