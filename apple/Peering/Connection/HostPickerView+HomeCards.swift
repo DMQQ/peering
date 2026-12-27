@@ -38,14 +38,14 @@ extension HomeTab {
             }
 
             ForEach(macs) { mac in
-                Group {
-                    if mac.isPaired {
-                        pairedRow(mac.hostID)
-                    } else if let host = model.hosts.first(where: { $0.id == mac.hostID }) {
-                        nearbyRow(host)
-                    }
+                // A paired Mac's card takes no transition: nothing but `hostArrival` can make a whole row transparent, and a paired Mac was once an empty gap above the count.
+                if mac.isPaired {
+                    pairedRow(mac.hostID)
+                        .transition(.identity)
+                } else if let host = model.hosts.first(where: { $0.id == mac.hostID }) {
+                    nearbyRow(host)
+                        .transition(Self.hostArrival)
                 }
-                .transition(Self.hostArrival)
             }
 
             if model.localNetworkDenied { LocalNetworkNotice() }
@@ -54,7 +54,7 @@ extension HomeTab {
             if macs.isEmpty {
                 nearbyEmptyState
             } else {
-                Text(model.browseStatus)
+                Text(foundLine(for: macs))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -73,6 +73,13 @@ extension HomeTab {
     }
 
     private var isSearching: Bool { isSearchingAgain || model.hosts.isEmpty }
+
+    /// The count is taken off the cards drawn above it; the browser's own sentence stands in only where it says something else.
+    private func foundLine(for macs: [MacList.Entry]) -> String {
+        let found = MacList.foundNearby(model.hosts.map(\.id), among: macs)
+        guard found > 0, !model.browseFailed, !model.localNetworkDenied else { return model.browseStatus }
+        return found == 1 ? String(localized: "1 Mac found") : String(localized: "\(found) Macs found")
+    }
 
     private var nearbyEmptyState: some View {
         HStack(spacing: 12) {

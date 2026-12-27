@@ -17,4 +17,9 @@ public enum MacList {
             + new.map { Entry(hostID: $0, isPaired: false) }
             + away.map { Entry(hostID: $0, isPaired: true) }
     }
+
+    /// How many of the Macs found on the network have a card. Counted off the cards, so the line under the list cannot name a Mac the list does not draw.
+    public static func foundNearby(_ nearby: [String], among entries: [Entry]) -> Int {
+        Set(nearby).intersection(entries.map(\.hostID)).count
+    }
 }
