@@ -82,9 +82,9 @@ follows what the controller allows instead of the fixed pacer.
   streams; only slower.
 
 A session starts on whichever path answers first (LAN if reachable, relay otherwise), then probes
-the others in the background and migrates to the best one validated. A network change on the phone
-is a migration, not a new session: no handshake, no new video key, no keyframe wait beyond one
-asked for on the new path.
+the others in the background and migrates to the best one that has earned it. A network change on
+the phone is a migration, not a new session: no handshake, no new video key, no keyframe wait
+beyond one asked for on the new path.
 
 ## Direct path
 
@@ -97,9 +97,29 @@ runner for one session is `QuicDirectPath`, the "mover".
   IPv6 is `ipv6`, a public IPv4 is `forward` when the Mac announced it and `punched` when the relay
   or the peer's own packets showed it, a Tailscale address is `tailnet`.
 - **Ranking** (`PathKind.rank`, ICE's pair priority): LAN > IPv6 > router forward = punched IPv4 >
-  Tailscale > relay. A validated path of higher rank replaces the one in use.
+  Tailscale > relay. A path of higher rank replaces the one in use once it has earned the move
+  (below); rank alone moved a session four times in two seconds.
 - **Echo, then probe.** Only an address that answered a `DirectProbe` echo is handed to quiche to
   validate; probing a silent address stalled the live path for seconds at a time.
+- **A path earns the move** (`PathStanding`, kept by the mover and handed to the mover that
+  replaces it). Outside the cases here an address's first echo answer is enough. For 10 s after a
+  silence moved the session to the relay (the hold-down) only a proven address is moved onto,
+  because the network that dropped one path is usually still changing. Proven is every echo
+  answered for 3 s, twelve in a row at four a second; an echo with no answer after 1 s breaks the
+  run. The path that went silent (a direct one, or the dialled one a carry-over left) rests for
+  10 s, doubled each time it does so again up to 240 s, so a path that flaps is tried less and
+  less; for 120 s after a rest it must still prove itself, and then its record is clean. Two
+  moves onto better direct paths are kept 10 s apart, so a session does not climb the ranks one
+  path at a time; the LAN is exempt, since arriving home is the one move worth making at once.
+  An address whose echoes take more than half as long again plus 50 ms than the path in use is
+  not probed, so rank does not trade a fast path for a slow one. The rest, the proof and the
+  spacing are checked again when quiche reports the path validated. A network change forgets
+  the answers and the spacing but keeps the rests and the hold-down: iOS reports several changes
+  in one walk out of Wi-Fi range, which is when a path that just went silent answers once more.
+- **Back to the relay on silence.** A direct path that delivers no packet for one second plus four
+  of its round trips, never under 1.5 s and never over 4 s
+  (`CarryOverPolicy.silenceBeforeCarrying(roundTrip:)`), is left for the relay, whose route is kept
+  warm for this. The figure follows the round trip so a slow path is not taken for a dead one.
 - **What the Mac announces** (`HostServer+Quic.swift`, `HostCandidates.select`): its private
   addresses, then global IPv6 ones with the address it actually sends from first (on macOS the
   newest temporary address), then Tailscale tunnel addresses, at most four of each, all on the
@@ -232,7 +252,8 @@ walk with both logs answers it.
   expect. The phone checks the Mac's addresses (echo, then probe) and the Mac knocks on the
   phone's IPv6 ones from the listener's own socket, so both firewalls hold the pair open; IPv6
   needs no NAT punched, which is what carrier-grade NAT on both ends prevents over IPv4. A better
-  ranked path replaces the one in use. The relay stays IPv4 only: its name is a CNAME to the shared
+  ranked path replaces the one in use once it has earned the move
+  ([Direct path](#direct-path)). The relay stays IPv4 only: its name is a CNAME to the shared
   host, whose address moves, so it cannot also carry an AAAA.
 - **A kick after every move.** Whichever end changes path (`migrate`) or sees the peer change it
   (peer-migrated event) sends an ack-eliciting packet at once, so what the switch lost is found

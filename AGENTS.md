@@ -602,11 +602,27 @@ obvious from the code:
   liveness and relay-time metering used to come only from the TCP control splice, which QUIC
   sessions never open; see the relay change in `relay/` for how UDP traffic now counts.
 - **Moving a LAN session onto the relay** (`ClientSession+CarryOver.swift`, rules in
-  `CarryOverPolicy`). Two seconds with neither pongs nor pictures starts it, without waiting for
-  iOS to report the Wi-Fi gone; a liveness check that comes back silent during a move waits one
-  more window instead of failing. A relay allocation is asked for on any network change and held
-  unbound: the relay meters a route only once both ends are bound to it, so a route kept warm for
-  the whole LAN session would spend the free plan's minutes.
+  `CarryOverPolicy`). Silence starts it, without waiting for iOS to report the Wi-Fi gone: no
+  picture or path pong for 1.5 s, and pings unanswered for one second plus four round trips of the
+  path, never under 1.5 s and never over 4 s. The LAN's fixed 1.5 s, applied to a tailnet path on
+  cellular, carried a session away 1.5 s after it connected. A path that delivers no packet at all
+  in that time is gone and is left at once. One whose packets still arrive is slow: it is kept for
+  the first 5 s after the session is ready (the Mac is starting its capture and the path has
+  measured nothing, so late answers say little) and after that until pings have gone unanswered
+  for the full 4 s. A liveness check that comes back silent during a move waits one more window
+  (6 s, `moveWindow`) instead of failing. A relay allocation is asked for on any network change and
+  held unbound: the relay meters a route only once both ends are bound to it, so a route kept warm
+  for the whole LAN session would spend the free plan's minutes.
+- **The Mac has to answer a move** (`CarryOverPolicy.MoveWatch`) when it is a carry-over onto the
+  relay or a move off the relay onto a direct path, or the session redials: a control channel a
+  move left stuck has only ever been cured that way. The wait for the first reply is one second
+  plus two round trips of the new path, never under 1.2 s on the relay or 2 s on a direct path
+  (the first ping can be lost in the switch) and never over 4 s; packets still arriving at the
+  end of it are a path that answers late, so the wait runs on to the 4 s. The wait follows the
+  connection: a second move before the reply restarts it on the new path, by that path's figure.
+  Judged by the relay's 1.2 s after the connection had already moved on to a direct path, it ended
+  a working session. What the mover may move onto next is under Direct path in
+  `docs/quic-transport.md`.
 - **quiche alternates packets between datagrams and stream data** (`emit_dgram` in `send_single`),
   so pictures cannot starve the control stream inside quiche. Pongs still arrive late behind a
   keyframe burst; the silence watchdog therefore counts arriving pictures as a live link.
