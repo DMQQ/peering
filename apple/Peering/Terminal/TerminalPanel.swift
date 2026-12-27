@@ -61,19 +61,18 @@ struct TerminalPanel: View {
         }
     }
 
-    /// A page that names no folder shows the one its model is on: the browser's for Files, the picker's for the others. Without that, the first page (and a page restored from the remembered folder) never looks like a child of anything.
+    /// A page that names no folder shows the one the picker's model is on. Without that, the first page never looks like a child of anything. Files is one page that changes folder in place, so it is never a level of this.
     private func folder(of page: TerminalFlowStep, home: String?) -> String? {
         switch page {
-        case .files(let folder): folder ?? model.browserPath
         case .folder(_, let folder), .terminalFolder(let folder): folder ?? model.agentPicker.path ?? home
-        case .terminal, .chat, .filePreview: nil
+        case .terminal, .chat, .files, .filePreview: nil
         }
     }
 
     private static func concreteFolder(of page: TerminalFlowStep, home: String?) -> String? {
         switch page {
-        case .folder(_, let folder), .files(let folder), .terminalFolder(let folder): folder ?? home
-        case .terminal, .chat, .filePreview: nil
+        case .folder(_, let folder), .terminalFolder(let folder): folder ?? home
+        case .terminal, .chat, .files, .filePreview: nil
         }
     }
 
@@ -132,7 +131,7 @@ struct TerminalPanel: View {
                 model.startAgentChat(agentID: agent.id, directory: directory)
             }
         case .files(let directory):
-            MacFilesScreen(path: directory, push: { openFolder($0) { .files($0) } }, close: { path = [] }, preview: { path.append(.filePreview($0)) })
+            MacFilesScreen(path: directory, close: { path = [] }, preview: { path.append(.filePreview($0)) })
         case .filePreview(let file):
             MacFilePreviewScreen(path: file)
         case .terminalFolder(let directory):

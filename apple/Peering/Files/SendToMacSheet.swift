@@ -11,15 +11,22 @@ struct SendToMacSheet: View {
 
     private var browser: UUID? { model.browserID }
 
+    /// Not ``SessionModel/folderProgress(sessionID:)``: a run that has stopped keeps its line up in front of the folder it filled, and read as sending it left this sheet on a disabled button for good.
     private var isSending: Bool {
         guard let browser else { return false }
-        return model.isUploading(sessionID: browser) || model.folderProgress(sessionID: browser) != nil
+        return model.isUploading(sessionID: browser)
+    }
+
+    private var hasFailed: Bool {
+        guard let browser else { return false }
+        return model.uploadFailure(sessionID: browser) != nil
     }
 
     var body: some View {
         MacFilePicker(destinationAction: action)
             .onChange(of: isSending) { was, now in
-                if started, was, !now { finished() }
+                // A send that failed stays up, so its reason in the list is read before the sheet and the staged files go.
+                if started, was, !now, !hasFailed { finished() }
             }
     }
 
@@ -36,8 +43,9 @@ struct SendToMacSheet: View {
 
     private func send() {
         guard let browser, let folder = model.browserPath else { return }
-        started = true
         model.uploadItems(files, toFolder: folder, sessionID: browser)
+        // Only a send that began: one refused at the door left this sheet offering Done over files that never left.
+        started = isSending
     }
 }
 

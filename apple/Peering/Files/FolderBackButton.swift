@@ -1,19 +1,21 @@
+import PeeringKit
 import SwiftUI
 import UIKit
 
 /// The back button of a folder page: the chevron alone, as the title's trail already names what is above. Hiding the system button drops the edge swipe, which ``EdgeSwipeBack`` puts back.
 struct FolderBackButton: ViewModifier {
     let path: String?
-    /// The page at this folder has no parent button: the system one leaves the browser.
+    /// At this folder there is no parent button: the system one leaves the browser.
     var floor: String?
     let openParent: (String) -> Void
 
     func body(content: Content) -> some View {
-        if let parent {
-            content
-                .navigationBarBackButtonHidden()
-                .background(EdgeSwipeBack())
-                .toolbar {
+        // One shape with or without a parent: a page that changes folder in place would be rebuilt, and its list's state lost, each time it reached or left the floor.
+        content
+            .navigationBarBackButtonHidden(parent != nil)
+            .background { if parent != nil { EdgeSwipeBack() } }
+            .toolbar {
+                if let parent {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { openParent(parent) } label: {
                             Image(systemName: "chevron.left").fontWeight(.semibold)
@@ -21,16 +23,10 @@ struct FolderBackButton: ViewModifier {
                         .accessibilityLabel("Back to \(FolderTopBar.title(of: parent, floor: floor))")
                     }
                 }
-        } else {
-            content
-        }
+            }
     }
 
-    private var parent: String? {
-        guard let path, path.hasPrefix("/"), path != "/", path != floor else { return nil }
-        let up = (path as NSString).deletingLastPathComponent
-        return up.isEmpty ? "/" : up
-    }
+    private var parent: String? { AgentFolderPath.parent(of: path, floor: floor) }
 }
 
 /// A hidden system back button also disables the navigation controller's edge-swipe pop; this re-enables it on the controller that hosts the page.
@@ -41,9 +37,10 @@ private struct EdgeSwipeBack: UIViewControllerRepresentable {
     final class Resolver: UIViewController {
         override func didMove(toParent parent: UIViewController?) {
             super.didMove(toParent: parent)
-            guard let navigation = navigationController else { return }
+            // Not on a stack's first page: it has nothing to pop, and the swipe is left as the system set it for the pages pushed over it.
+            guard let navigation = navigationController, navigation.viewControllers.count > 1 else { return }
             navigation.interactivePopGestureRecognizer?.delegate = nil
-            navigation.interactivePopGestureRecognizer?.isEnabled = navigation.viewControllers.count > 1
+            navigation.interactivePopGestureRecognizer?.isEnabled = true
         }
     }
 }

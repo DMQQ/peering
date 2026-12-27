@@ -17,11 +17,13 @@ extension FileBrowserPanel {
                 showsImporter = true
             }
             .menuInk()
+            .disabled(isChanging)
             Button("Upload photos here", systemImage: "photo.on.rectangle") {
                 uploadTarget = childPath(entry.name, of: path)
                 showsPhotos = true
             }
             .menuInk()
+            .disabled(isChanging)
         }
 
         if onRename != nil {
@@ -30,11 +32,14 @@ extension FileBrowserPanel {
                 pendingRename = entry
             }
             .menuInk()
+            // Like the uploads above: a change made under a folder run takes the slot the run is waiting on, and nothing wakes the run when it clears.
+            .disabled(isChanging)
             Button("Delete", systemImage: "trash", role: .destructive) {
                 pendingDelete = entry
             }
             // `role:` colours the label and not the glyph, so a destructive item needs both (see `Theme.menuDanger`).
             .menuDanger()
+            .disabled(isChanging)
         }
 
         if let onRevealPath {

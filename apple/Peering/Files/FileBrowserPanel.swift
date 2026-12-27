@@ -122,23 +122,11 @@ struct FileBrowserPanel: View {
         }
     }
 
-    /// Not a transition: a leaving view keeps the direction it was drawn with, which made every second move slide the wrong way. This view stays, and is moved aside and eased back, so the direction is the one known at that moment.
-    @State private var slide: CGFloat = 0
-    @State private var panelWidth: CGFloat = 0
+    /// Not a transition: a leaving list is a second scroll view alive under the new one, and quick taps stack them. This one stays, and its rows are cut and eased back.
+    @State var listOpacity: Double = 1
+    @State var listPosition = ScrollPosition(edge: .top)
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State private var barHeight: CGFloat = 0
-
-    private static func depth(of path: String?) -> Int {
-        path?.split(separator: "/").count ?? 0
-    }
-
-    private func slideIn(from old: String?, to new: String?) {
-        guard panelWidth > 0 else { return }
-        slide = Self.depth(of: new) >= Self.depth(of: old) ? panelWidth : -panelWidth
-        // The next turn of the run loop, so the jump above is drawn before the ease back.
-        DispatchQueue.main.async {
-            withAnimation(.easeOut(duration: 0.28)) { slide = 0 }
-        }
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -174,7 +162,6 @@ struct FileBrowserPanel: View {
                 } message: {
                     Text(pendingRename?.name ?? "")
                 }
-            // The list alone slides, inside its own clip: the search field below stays where it is.
             content
                 .refreshable {
                     onReload()
@@ -182,10 +169,6 @@ struct FileBrowserPanel: View {
                     try? await Task.sleep(for: .milliseconds(700))
                 }
                 .background(ColorPalette.backdrop)
-                .offset(x: slide)
-                .opacity(slide == 0 ? 1 : 0.5)
-                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { panelWidth = $0 }
-                .clipped()
                 // The scroll view's own end is moved up by the bar's height, so the last row can be lifted clear of it while the rows underneath still show through.
                 .contentMargins(.bottom, barHeight + bottomClearance, for: .scrollContent)
                 .contentMargins(.top, topClearance, for: .scrollContent)
@@ -233,12 +216,13 @@ struct FileBrowserPanel: View {
         .photoUploadPicker(isPresented: $showsPhotos) { deliverUpload($0) }
         // The drop (an iPad addition) is handled like the picker's result by the caller. Only where the caller can take several, else extra items would vanish.
         .dropDestination(for: URL.self) { urls, _ in
-            guard let onUploadItems, !urls.isEmpty else { return false }
+            guard let onUploadItems, !urls.isEmpty, !isChanging else { return false }
             onUploadItems(urls)
             return true
         }
         // Keyed to the wait itself, including one that ends in failure, which has its own message and should not be talked over.
-        .task(id: isLoading || directory == nil) {
+        // And to the folder: one opened from a folder still waiting would otherwise start with that wait's message already up.
+        .task(id: ReadingWait(path: path, isWaiting: isLoading || directory == nil)) {
             waitingLongEnough = false
             showsReading = false
             guard isLoading || directory == nil else { return }
@@ -250,11 +234,15 @@ struct FileBrowserPanel: View {
             withAnimation(.easeOut(duration: 0.25)) { waitingLongEnough = true }
         }
         // Cleared per folder: a stale filter would hide rows for no visible reason.
-        .onChange(of: path) { old, new in
+        .onChange(of: path) {
             query = ""
             arrangement.modifiedToday = false
             arrangement.largeOnly = false
-            slideIn(from: old, to: new)
+            listPosition.scrollTo(edge: .top)
+            fadeListIn()
+        }
+        .onChange(of: awaitsListing) { _, isAwaiting in
+            if !isAwaiting { fadeListIn() }
         }
 
         // The one guard between a tap and a program running on the machine, here so neither browser can forget it. Cancel is first with the cancel role; Run is not the default action.
@@ -281,4 +269,9 @@ struct FileBrowserPanel: View {
             )
         }
     }
+}
+
+private struct ReadingWait: Equatable {
+    let path: String?
+    let isWaiting: Bool
 }

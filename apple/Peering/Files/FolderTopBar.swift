@@ -1,3 +1,4 @@
+import PeeringKit
 import SwiftUI
 
 /// Where the browser is, at the top: the folder's name, and on the left a way back to the one above it. For a browser drawn inside a page that has no navigation bar of its own.
@@ -45,11 +46,7 @@ struct FolderTopBar: View {
         .frame(height: 52)
     }
 
-    private var parent: String? {
-        guard let path, path.hasPrefix("/"), path != "/", path != floor else { return nil }
-        let up = (path as NSString).deletingLastPathComponent
-        return up.isEmpty ? "/" : up
-    }
+    private var parent: String? { AgentFolderPath.parent(of: path, floor: floor) }
 
     /// The home folder by what it is rather than by the account's short name.
     static func title(of path: String?, floor: String?) -> String {

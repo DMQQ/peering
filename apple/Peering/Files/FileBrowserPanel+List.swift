@@ -14,8 +14,9 @@ extension FileBrowserPanel {
             // One scroll view for every state, so the search field in its header keeps its place, and its focus, when a filter matches nothing.
             ScrollView(.vertical, showsIndicators: false) {
                 scrollHeader
-                contentBody
+                contentBody.opacity(listOpacity)
             }
+            .scrollPosition($listPosition)
             .scrollDismissesKeyboard(.immediately)
             .hidingTopScrollEdgeEffect()
             .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
@@ -200,11 +201,7 @@ extension FileBrowserPanel {
         .buttonStyle(.plain)
     }
 
-    var parent: String? {
-        guard let path, path.hasPrefix("/"), path != floor else { return nil }
-        let up = (path as NSString).deletingLastPathComponent
-        return up == path ? nil : up
-    }
+    var parent: String? { AgentFolderPath.parent(of: path, floor: floor) }
 
     /// Hidden means a leading dot, as the shell obeys; the Finder's hidden flag does not cross the wire. The filter goes second so it narrows what is on screen. One predicate serves the check and the list, so they cannot disagree about whether a folder looks empty.
     func shows(_ entry: RemoteDirectoryEntry) -> Bool {

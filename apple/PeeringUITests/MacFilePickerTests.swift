@@ -46,11 +46,22 @@ final class MacFilePickerTests: XCTestCase {
     }
 
     @MainActor
-    func testAFolderOpensAsItsOwnPage() throws {
+    func testAFolderOpensInPlaceAndTheBackButtonGoesUpInPlace() throws {
         let app = openPicker()
         XCTAssertTrue(app.navigationBars["Home"].exists, "The home folder should be titled Home:\n\(app.debugDescription)")
+        XCTAssertFalse(app.buttons["Back to Home"].exists, "Home is as far up as the picker goes")
+
         app.staticTexts["Projects"].tap()
-        XCTAssertTrue(app.navigationBars["Projects"].waitForExistence(timeout: 5), "A folder should open as a page titled with its name:\n\(app.debugDescription)")
-        XCTAssertTrue(app.staticTexts["orders-service"].waitForExistence(timeout: 5), "The folder's listing should show:\n\(app.debugDescription)")
+        XCTAssertTrue(app.navigationBars["Projects"].waitForExistence(timeout: 5), "The bar should name the folder the list moved to:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["orders-service"].waitForExistence(timeout: 5), "The folder's listing should replace the list:\n\(app.debugDescription)")
+        XCTAssertFalse(app.staticTexts["notes.txt"].exists, "The home folder's rows should be gone, not on a page underneath")
+        XCTAssertTrue(app.buttons["Done"].exists, "The way out stays where it was")
+
+        let back = app.buttons["Back to Home"]
+        XCTAssertTrue(back.waitForExistence(timeout: 3), "A folder below home should offer the way up:\n\(app.debugDescription)")
+        back.tap()
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 5), "Going up should retitle the same page:\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["notes.txt"].waitForExistence(timeout: 5), "Going up should list the home folder again:\n\(app.debugDescription)")
+        XCTAssertFalse(app.buttons["Back to Home"].exists, "Home is as far up as the picker goes")
     }
 }
