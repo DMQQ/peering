@@ -29,9 +29,13 @@ final class SessionPiP: NSObject {
         } else if controller?.isPictureInPictureActive != true {
             controller = nil
         }
-        videoLog.notice("Picture in Picture automatic start is \(self.autoStart ? "on" : "off", privacy: .public), controller \(self.controller == nil ? "absent" : "present", privacy: .public)")
+        // Applied again at every change of session and said only when it differs: it was two lines a connection, always the same.
+        let state = "automatic start is \(autoStart ? "on" : "off"), controller \(controller == nil ? "absent" : "present")"
+        if saidAutoStart.passes(state) { videoLog.notice("Picture in Picture \(state, privacy: .public)") }
         controller?.canStartPictureInPictureAutomaticallyFromInline = autoStart
     }
+
+    private var saidAutoStart = LogChangeGate<String>()
 
     /// Recorded on success too: `enteringBackground` may never reach `start`, and silence looks the same either way.
     private(set) var lastAttempt: String?

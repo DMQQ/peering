@@ -12,11 +12,10 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
     private static let interval: Duration = .seconds(20)
     private static let archiveBytes = 4_000_000
 
-    // `archive`, `drainedUpTo`, `repeats` and `timer` are guarded by `lock`.
+    // `archive`, `repeats` and `timer` are guarded by `lock`.
     private let lock = NSLock()
     private var archive: DiagnosticLogArchive?
-    private var drainedUpTo = Date()
-    private var repeats = DiagnosticLogRepeatFilter()
+    private var repeats = DiagnosticLogRepeatFilter(after: Date())
     private var timer: DispatchSourceTimer?
     /// Every read of the log store runs here. Trap: `OSLogStore.getEntries` waits on logd over XPC and can take seconds; started from the app's init, the old `Task` loop inherited the main actor and froze the UI every 20 s, and the drain on entering the background got the phone killed by the watchdog (0x8BADF00D).
     private let queue = DispatchQueue(label: "pl.dmq.peering.log-archive", qos: .utility)
@@ -52,31 +51,25 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
 
     private func drainOnQueue() {
         dispatchPrecondition(condition: .onQueue(queue))
-        let (archive, since, repeatsSoFar) = lock.withLock { (self.archive, drainedUpTo, repeats) }
+        let (archive, repeatsSoFar) = lock.withLock { (self.archive, repeats) }
         guard let archive else { return }
         var filter = repeatsSoFar
         do {
             let store = try OSLogStore(scope: .currentProcessIdentifier)
             let predicate = NSPredicate(format: "subsystem BEGINSWITH %@", Self.subsystemPrefix)
-            let entries = try store.getEntries(at: store.position(date: since), matching: predicate)
+            // Trap: for this scope the position is not honoured on macOS or in the simulator, every read starts at the process's first entry, so what is new is decided by the filter and the date check below only spares composing old messages.
+            let entries = try store.getEntries(at: store.position(date: filter.horizon), matching: predicate)
             var lines: [String] = []
-            var newest = since
-            for case let entry as OSLogEntryLog in entries where entry.date > since {
-                newest = max(newest, entry.date)
+            for case let entry as OSLogEntryLog in entries where entry.date > filter.horizon {
+                let level = Self.name(of: entry.level)
                 let message = entry.composedMessage
-                guard filter.keeps(date: entry.date, category: entry.category, message: message) else { continue }
-                lines.append(DiagnosticLogLine.format(
-                    date: entry.date,
-                    category: entry.category,
-                    level: Self.name(of: entry.level),
-                    message: message
-                ))
+                let identity = DiagnosticLogRepeatFilter.Entry(date: entry.date, thread: entry.threadIdentifier, category: entry.category, level: level, message: message)
+                guard filter.keeps(identity) else { continue }
+                lines.append(DiagnosticLogLine.format(date: entry.date, category: entry.category, level: level, message: message))
             }
+            filter.endRead()
             try archive.append(lines)
-            lock.withLock {
-                drainedUpTo = newest
-                repeats = filter
-            }
+            lock.withLock { repeats = filter }
         } catch {
             // Reported through the log itself, so the next drain carries why this one failed.
             Logger(subsystem: Self.subsystemPrefix, category: "diagnostics").error("log archive drain failed: \(error.localizedDescription, privacy: .public)")
@@ -95,7 +88,7 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
     }
 
     private func writeExport(header: String) throws -> URL {
-        let body = lock.withLock { archive }?.contents() ?? ""
+        let body = DiagnosticLogLine.inTimeOrder(lock.withLock { archive }?.contents() ?? "")
         let stamp = Date().formatted(.iso8601.year().month().day().dateTimeSeparator(.standard).time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Peering-logs-\(stamp).txt")
         try Data((header + "\n\n--- log ---\n" + body).utf8).write(to: url, options: .atomic)
@@ -106,7 +99,7 @@ public final class DiagnosticLogArchiver: @unchecked Sendable {
     public func clear() throws {
         let cutoff = Date()
         let archive = lock.withLock { () -> DiagnosticLogArchive? in
-            drainedUpTo = cutoff
+            repeats = DiagnosticLogRepeatFilter(after: cutoff)
             return self.archive
         }
         try archive?.clear()

@@ -49,7 +49,7 @@ extension SessionSurface {
         guard sessionCover.screen != screenBefore else { return }
         coverLog.notice("""
             session cover \(String(describing: screenBefore), privacy: .public) to \(String(describing: sessionCover.screen), privacy: .public), \
-            phase \(String(describing: facts.phase), privacy: .public), frames \(facts.framesArrived)
+            phase \(facts.phase.logName, privacy: .public), frames \(facts.framesArrived)
             """)
         if sessionCover.screen != nil { loadCoverWallpaper() }
     }

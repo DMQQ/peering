@@ -32,21 +32,7 @@ extension SessionModel {
             self?.sessions.contains { $0.isResumingAfterDrop } ?? false
         }
         watcher.onUsableChange = { [weak self] in self?.networkChanged() }
-        watcher.onPathChange = { [weak self] in
-            if let self {
-                let context = self.networkContext
-                let leftLANAlone = self.networkWatcher?.lastChangeLeftLANAlone ?? false
-                sessionLog.notice("""
-                    network path changed, now \(context.interface, privacy: .public) \
-                    · expensive \(context.isExpensive, privacy: .public) · constrained \(context.isConstrained, privacy: .public) \
-                    · change \(context.pathChanges, privacy: .public) · wifi or cable left alone \(leftLANAlone, privacy: .public)
-                    """)
-            }
-            self?.dropLANSessionsWhoseNetworkLeft()
-            self?.verifyLiveSessions()
-            self?.restartDirectPaths(lanLeftAlone: self?.networkWatcher?.lastChangeLeftLANAlone ?? false)
-            self?.networkPathChangedForLANUpgrade()
-        }
+        watcher.onPathChange = { [weak self] in self?.networkPathChanged() }
         networkWatcher = watcher
         watcher.start()
     }
@@ -76,26 +62,37 @@ extension SessionModel {
     }
 
     /// Asks every connected Mac to answer now, so a connection that died with the old network or suspension is redialled at once rather than after the silence watchdog.
-    func verifyLiveSessions() {
-        for session in sessions where session.phase == .ready {
-            session.logEvent("Network changed, checking the Mac still answers")
+    /// - Parameter inSystemLog: false from a network change, whose one line counts what this returns (``networkPathChanged()``).
+    /// - Returns: how many sessions were asked.
+    @discardableResult
+    func verifyLiveSessions(inSystemLog: Bool = true) -> Int {
+        let ready = sessions.filter { $0.phase == .ready }
+        for session in ready {
+            session.logEvent("Network changed, checking the Mac still answers", toSystemLog: inSystemLog)
             session.wire?.verifyStillAnswering()
             if !session.isVideoStreaming {
                 session.wire?.retryVideoAfterNetworkChange()
             }
         }
+        return ready.count
     }
 
     /// A new network voids the path a session proved on the old one; each relayed session knocks again at once.
-    func restartDirectPaths(lanLeftAlone: Bool = false) {
+    /// - Returns: how many sessions kept their path and how many began the direct path again.
+    @discardableResult
+    func restartDirectPaths(lanLeftAlone: Bool = false, inSystemLog: Bool = true) -> (kept: Int, restarted: Int) {
+        var counts = (kept: 0, restarted: 0)
         for session in sessions where session.phase == .ready {
             if session.sessionPath?.staysThroughNetworkChange(lanLeftAlone: lanLeftAlone) == true {
-                session.logEvent("Network changed without touching the Wi-Fi or cable, leaving the session as it is")
+                session.logEvent("Network changed without touching the Wi-Fi or cable, leaving the session as it is", toSystemLog: inSystemLog)
+                counts.kept += 1
                 continue
             }
-            session.logEvent("Network changed, restarting the direct path from \(String(describing: session.connectionPath))")
+            session.logEvent("Network changed, restarting the direct path from \(String(describing: session.connectionPath))", toSystemLog: inSystemLog)
             session.wire?.restartDirectPath()
+            counts.restarted += 1
         }
+        return counts
     }
 
     func startBrowsing() {

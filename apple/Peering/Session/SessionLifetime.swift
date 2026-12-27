@@ -7,12 +7,15 @@ nonisolated final class SessionLifetime: Sendable {
 
     private nonisolated static let log = Logger(subsystem: "pl.dmq.peering", category: "session")
 
+    /// Four characters that stand for this object in every line it logs. A redial builds a new object for the same Mac, and for a moment two are alive: without it their lines cannot be told apart.
+    let tag = String(format: "%04X", UInt16.random(in: .min ... .max))
+
     init() {
         let count = Self.alive.withLock { count -> Int in
             count += 1
             return count
         }
-        Self.log.notice("session created, \(count, privacy: .public) alive")
+        Self.log.notice("session \(self.tag, privacy: .public) created, \(count, privacy: .public) alive")
     }
 
     deinit {
@@ -20,6 +23,6 @@ nonisolated final class SessionLifetime: Sendable {
             count -= 1
             return count
         }
-        Self.log.notice("session released, \(count, privacy: .public) alive")
+        Self.log.notice("session \(self.tag, privacy: .public) released, \(count, privacy: .public) alive")
     }
 }

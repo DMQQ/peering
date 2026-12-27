@@ -1,4 +1,5 @@
 import AppKit
+import PeeringKit
 import RemoteCore
 import SwiftUI
 
@@ -14,6 +15,7 @@ enum HostDiagnostics {
         lines.append("Peering for Mac \(version) (\(build))")
         lines.append("macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
         lines.append("Protocol version \(ProtocolInfo.version)")
+        lines.append(DiagnosticHeader.timeZoneLine())
         lines.append("")
 
         lines.append("Status: \(model.status.isListening ? "listening" : "not listening")")

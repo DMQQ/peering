@@ -26,6 +26,7 @@ extension SessionModel {
         case .switchSpace, .switchToSpace: viewResetRequests += 1
         default: break
         }
+        activeSession?.logIfItChangesWhatIsShown(command)
         session?.send(command)
     }
 
@@ -57,9 +58,9 @@ extension SessionModel {
         send(.lockScreen)
     }
 
-    func selectSource(_ descriptor: CaptureSourceDescriptor) {
+    func selectSource(_ descriptor: CaptureSourceDescriptor, askedIn fileID: String = #fileID, _ function: String = #function) {
         // Through the source: a descriptor's id is its source's stable id, and the command must not be sent without recording the choice.
-        selectSource(descriptor.source)
+        selectSource(descriptor.source, askedIn: fileID, function)
     }
 
     /// Shows the display with the Mac's lock screen and opens the keyboard for the password.
@@ -80,8 +81,10 @@ extension SessionModel {
     }
 
     /// Recording the choice is the point: `activeSourceID` is what callers compare before switching, so a caller that sends `setCaptureSource` itself leaves a stale record and the next switch back reads as "already there".
-    func selectSource(_ source: CaptureSource) {
+    /// - Parameter fileID: and `function`: left to their defaults, they name the caller in the log line. See ``logSourceAsk(_:replacing:fileID:function:)``.
+    func selectSource(_ source: CaptureSource, askedIn fileID: String = #fileID, _ function: String = #function) {
         Analytics.featureUsed(.sourceSelected)
+        logSourceAsk(source, replacing: activeSourceID, fileID: fileID, function: function)
         // Read before the write below: it answers "was this end showing an arrangement a moment ago".
         let wasArrangement = activeSourceID?.hasPrefix("mosaic:") == true
         if ViewResetRule.sourceChangeResets(from: activeSourceID, to: source.stableID) { viewResetRequests += 1 }

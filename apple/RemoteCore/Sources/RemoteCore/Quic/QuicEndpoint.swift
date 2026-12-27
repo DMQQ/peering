@@ -49,8 +49,8 @@ public final class QuicEndpoint: @unchecked Sendable {
     private let heardAt = OSAllocatedUnfairLock<TimeInterval?>(initialState: nil)
     private var lastHeardFromRelay: ContinuousClock.Instant?
     private var lastHeardFromElsewhere: ContinuousClock.Instant?
-    /// The last address other than the relay a packet came from, logged once per change: the sign a direct path's packets get through.
-    private var lastStranger: QuicAddress?
+    /// Every address but the relay's that a counted packet came from, each logged once: the sign a direct path's packets get through. Trap: logged on every change of the last one, two addresses that alternate wrote a line a packet.
+    private var strangers: Set<QuicAddress> = []
     // Weak: a packet the pacer holds can come due after the endpoint is released, and `unowned` crashed a test run there.
     private lazy var pacer = QuicPacer(queue: queue) { [weak self] packet in self?.send(packet) }
 
@@ -249,8 +249,7 @@ public final class QuicEndpoint: @unchecked Sendable {
         guard let receipt = connection?.receive(packet, from: from, to: local), receipt != .refused else { return false }
         // Only a packet quiche counted is hearing the peer; junk, knocks and forgeries must not keep a dead path looking alive. An unread one still returns true: a stateless reset closes the connection without counting a packet.
         guard receipt == .taken else { return true }
-        if from != relay?.address, from != lastStranger, connection?.isEstablished == true {
-            lastStranger = from
+        if from != relay?.address, connection?.isEstablished == true, strangers.insert(from).inserted {
             quicLog.notice("a packet from \(from.description, privacy: .public), not the relay")
         }
         lastHeard = .now

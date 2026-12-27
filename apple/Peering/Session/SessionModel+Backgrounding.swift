@@ -115,7 +115,7 @@ extension SessionModel {
             SessionActivity.shared.returningToForeground()
         }
         endBackgroundAssertion()
-        verifyLiveSessions()
+        verifyLiveSessions(inSystemLog: false)
         notifier.registerIfAuthorised()
         reportUnreadablePins()
         askRelayRemainingIfDue()

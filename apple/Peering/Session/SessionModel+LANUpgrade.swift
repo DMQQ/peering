@@ -29,7 +29,6 @@ extension SessionModel {
     /// A different network is a new chance: the attempts counted against the last one say nothing about this one.
     func networkPathChangedForLANUpgrade() {
         lanUpgradeLedger.networkChanged()
-        sessionLog.notice("LAN upgrade: network changed, interface \(self.networkContext.interface, privacy: .public), \(self.sessions.filter { $0.phase == .ready && $0.sessionPath?.isOnLAN != true }.count, privacy: .public) session(s) off the LAN")
         if hasSessionOffTheLAN, LANUpgradePolicy.canReachLAN(interface: networkContext.interface) {
             // A browser started on the old network can miss the Mac on the new one.
             restartBrowsing()

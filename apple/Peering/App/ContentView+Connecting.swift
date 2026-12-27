@@ -114,7 +114,7 @@ extension ContentView {
         connectingIsReturning = false
         model.connectingCover.origin = nil
         model.connectingCover.macOrigin = nil
-        connectingLog.notice("connecting screen shown, phase \(String(describing: model.phase), privacy: .public)")
+        connectingLog.notice("connecting screen shown, phase \(model.phase.logName, privacy: .public)")
         // Already up means a dial passing between two states: keep the picture rather than blink to black.
         connectingPicture = model.currentHostID.flatMap(WallpaperStore.cached(hostID:)) ?? (showsConnecting ? connectingPicture : nil)
         if connectingPicture == nil { loadConnectingPicture(hostID: model.currentHostID) }

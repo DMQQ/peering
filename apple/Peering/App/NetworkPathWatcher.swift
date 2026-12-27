@@ -56,6 +56,9 @@ final class NetworkPathWatcher {
     /// True when every update since the last `onPathChange` kept the Wi-Fi or cable as it was.
     private(set) var lastChangeLeftLANAlone = false
     private var lanAloneSinceLastChange = true
+    /// For the log: what the last `onPathChange` moved from and to, once the updates had stopped.
+    private(set) var lastChangeText = ""
+    private var settledOn: NetworkPathSnapshot?
 
     /// What analytics reports about the network. Its change count moves on the same comparison that drives a redial.
     private(set) var context = NetworkContext()
@@ -66,6 +69,7 @@ final class NetworkPathWatcher {
             lanAloneSinceLastChange = false
         }
         latest = snapshot
+        if settledOn == nil { settledOn = snapshot }
         context = NetworkContext(
             interface: NetworkContext.primaryInterface(of: snapshot.interfaces, isSatisfied: snapshot.isSatisfied),
             isExpensive: flags.isExpensive,
@@ -80,6 +84,8 @@ final class NetworkPathWatcher {
             if changed, let self {
                 lastChangeLeftLANAlone = lanAloneSinceLastChange
                 lanAloneSinceLastChange = true
+                lastChangeText = snapshot.changeText(from: settledOn)
+                settledOn = snapshot
                 onPathChange?()
             }
             self?.judgeNow()

@@ -83,6 +83,7 @@ extension MacSession {
 
     /// Everything goes through the session's coalescer, so the rules about what may be merged and what must never be dropped live in one place.
     func send(_ command: RemoteCommand) {
+        logIfItChangesWhatIsShown(command)
         wire?.send(command)
     }
 

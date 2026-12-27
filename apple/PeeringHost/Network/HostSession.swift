@@ -175,6 +175,8 @@ final class HostSession: @unchecked Sendable {
     var closedByHost = false
     /// Ended because the client went quiet. That is a phone iOS froze, not a session the Mac chose to close.
     var endedForSilence = false
+    /// Only for the line that says why the connection ended.
+    var saidGoodbye = false
 
     /// Tells this connection apart from another of the same phone in the presence book.
     let sessionID = UUID()
@@ -219,6 +221,7 @@ final class HostSession: @unchecked Sendable {
     }
 
     private func connectionClosed(_ error: Error?) {
+        logEnding(error)
         if releasePairingPrompt?() == true { emit(.pairingAbandoned(sessionID: id)) }
 
         // Same serial queue as `handle`, so `state` is safe here. A close after our own `fail` would

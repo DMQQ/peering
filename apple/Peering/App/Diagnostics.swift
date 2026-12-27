@@ -16,6 +16,10 @@ enum Diagnostics {
         lines.append("Peering \(version) (\(build))")
         lines.append("\(deviceModel()), iOS \(UIDevice.current.systemVersion)")
         lines.append("App version: \(ProtocolInfo.version) (the mobile and Mac apps must match)")
+        lines.append(DiagnosticHeader.timeZoneLine())
+        // The Mac last connected in this launch: Settings cannot open while a session runs, so there is rarely one open to ask.
+        let macBuild = model.sessions.last { $0.telemetry.hostBuild != nil }?.telemetry.hostBuild
+        lines.append("Mac last connected: \(DiagnosticHeader.macBuild(macBuild))")
         lines.append("")
 
         // What the relay is told, which is what a "paying but metered" report needs.
@@ -25,7 +29,8 @@ enum Diagnostics {
         lines.append("Device ID: \(model.device.id)")
         lines.append("")
 
-        lines.append("State: \(model.phase)")
+        // By name: described, a phase prints the pairing code it carries.
+        lines.append("State: \(model.phase.logName)")
         lines.append("Path: \(model.connectionPath.map { "\($0)" } ?? "none")")
         // Recorded beside the path: a session that found a direct path still has a relayed control connection, so this says which carried the picture.
         lines.append("Picture path: \(model.sessionPath?.diagnosticsName ?? "none")")

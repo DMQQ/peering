@@ -20,6 +20,7 @@ extension SessionModel {
         activeSession?.setPicturePaused(true)
         let left = activeSession
         activeSessionID = id
+        session.logDiagnostic("on screen now, for mac \(session.macTag), in place of \(left?.logTag ?? "nothing"); \(session.lifecycle.state.logText)")
         session.setPicturePaused(false)
         // Arriving at a Mac is being on its screen, and a pause taken for stepping away went with the old screen.
         isSessionOnScreen = true

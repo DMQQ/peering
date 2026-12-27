@@ -11,7 +11,10 @@ extension SessionModel {
     /// Says whether there was a screen to show.
     @discardableResult
     func showMainDisplay() -> Bool {
-        guard let display = catalog?.displays.first else { return false }
+        guard let display = catalog?.displays.first else {
+            logSourceNotAsked("the main display", because: catalog == nil ? "no catalogue has arrived" : "the catalogue lists no display")
+            return false
+        }
         selectSource(display.source)
         return true
     }
@@ -19,7 +22,8 @@ extension SessionModel {
     /// Through ``selectSource(_:)`` so the choice is recorded: a send alone leaves the next tap back looking like no move.
     func followDisplay(_ displayID: UInt32) {
         let source = CaptureSource.display(displayID)
-        if activeSourceID != source.stableID { selectSource(source) }
+        guard activeSourceID != source.stableID else { return logSourceNotAsked(source.stableID, because: "it is already the source asked for") }
+        selectSource(source)
     }
 
     /// The Space goes out first, so the Mac rearranges the desktop while the picture is where it was; the other order shows the screen being left and then a second jump.

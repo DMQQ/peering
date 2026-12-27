@@ -4,7 +4,8 @@ import SwiftUI
 
 extension MacSession {
     func apply(phase: ClientSession.Phase, ofDial dial: Int) {
-        CrashLog.note("phase \(phase) · \(hostID ?? "unknown")\(isReconnecting ? " (reconnecting)" : "")")
+        // By name: described, a phase prints the pairing code it carries into a breadcrumb that is exported.
+        CrashLog.note("phase \(phase.logName) · \(hostID ?? "unknown")\(isReconnecting ? " (reconnecting)" : "")")
         // A wire that was replaced or closed has nothing more to say about this session. Applied, the goodbye of one the person had closed put an error over the picker, and a late one armed a second ladder.
         guard lifecycle.showsPhase(ofDial: dial) else { return }
         // Read before the lifecycle moves: what is said about a transition is about where the session came from as well as where it landed.
@@ -49,7 +50,8 @@ extension MacSession {
         self.phase = isCapped
             ? .failed(String(localized: "Connection keeps dropping. Check that the computer is awake and on a good network, then try again."))
             : FailureText.localized(phase, cause: failureCause, platform: hostPlatform)
-        logPhase(phase)
+        // Trap: a goodbye is shown twice, by the wire's report and then by the dial being closed, which wrote "Disconnected" to the system log twice at every ending. The session's own notes are left as they were.
+        logPhase(phase, toSystemLog: !(phase == .disconnected && previous == .disconnected))
 
         switch phase {
         case .ready:

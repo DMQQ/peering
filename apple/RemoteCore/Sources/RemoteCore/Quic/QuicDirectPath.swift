@@ -27,6 +27,9 @@ public final class QuicDirectPath: @unchecked Sendable {
     /// What the attempt last came to, for the session's end.
     public var outcome: ClientSession.DirectPath { lock.withLock { lastOutcome } }
     var lastSilenceNote: ContinuousClock.Instant?
+    /// For the log only: what repeats is counted, and the heartbeat is said when the path's state moves.
+    var repeats = LogTally(every: .seconds(60))
+    var health = LogChangeGate<PathHealth>(repeatingAfter: .seconds(60))
     /// Why each answering address is not moved onto, as last logged.
     var loggedBlockers: [QuicAddress: PathStanding.Blocker] = [:]
     private let peerLookup: RelayPeerLookup

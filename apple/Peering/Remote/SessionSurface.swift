@@ -201,6 +201,7 @@ struct SessionSurface: View {
         }
         .onChange(of: openPanel) { _, panel in if panel == .sources { appsTrayTop = chromeFrames[.panel]?.minY } }
         .onChange(of: openPanel) { previous, panel in
+            model.activeSession?.logDiagnostic("panel \(previous.map { "\($0)" } ?? "none") to \(panel.map { "\($0)" } ?? "none")")
             if panel == nil {
                 returnToTrackpad()
                 // Not while the trackpad is coming straight back: the sheet's frame going missing for a moment would read as no cover.
@@ -227,6 +228,7 @@ struct SessionSurface: View {
             }
         }
         .onChange(of: showsTerminals) { _, shown in
+            model.activeSession?.logDiagnostic("terminals hub \(shown ? "opened" : "closed")")
             model.isPanelOpen = shown || coversTyping(openPanel)
             if shown { Analytics.panelOpened(.terminals) }
             if shown { model.showKeyboard = false }
@@ -240,6 +242,7 @@ struct SessionSurface: View {
             if openPanel == .sources { stopWatchingSourcePictures() }
         }
         .onChange(of: model.showKeyboard, initial: true) { was, shown in
+            if shown != was { model.activeSession?.logDiagnostic("keyboard \(shown ? "opened" : "closed")") }
             if !shown, was { returnToTrackpad() }
             if shown {
                 // No animation of its own: the bar sits on the keyboard's safe area, so the keyboard's movement carries it. A spring beside it lagged the keyboard.

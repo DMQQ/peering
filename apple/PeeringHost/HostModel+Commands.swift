@@ -13,14 +13,15 @@ extension HostModel {
         _ command: RemoteCommand, to model: HostModel?, of generation: Listening.Generation,
         coordinator: VideoCoordinator, inputGate: OffDesktopInputGate
     ) {
+        noteReceived(command)
         switch HostCommandRoute(command) {
         case .capture(let own):
             answer(own, with: coordinator)
         case .model(let own):
-            answer(own, on: model, of: generation)
+            answer(own, on: model, of: generation, said: DiagnosticCommandText.shownChange(command) ?? DiagnosticCommandText.kind(of: command))
         case .input(let input):
             // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
-            if coordinator.isShowingMosaic { return }
+            if coordinator.isShowingMosaic { return noteDroppedForMosaic(input) }
             inputGate.pass(input, source: coordinator.liveSource)
         case .session, .hostSettings:
             hostLog.debug("dropped a command that its session or its server answers and that reached the model's routing")
@@ -48,13 +49,34 @@ extension HostModel {
     }
 
     /// The hop to the main actor every command the model answers takes. One from a server since stopped or replaced is dropped there: privacy mode or a new display would be turned on with no ending left to undo it.
+    /// - Parameter said: the command in words, for the line that says it was dropped.
     private nonisolated static func answer(
-        _ command: HostCommandRoute.ModelCommand, on model: HostModel?, of generation: Listening.Generation
+        _ command: HostCommandRoute.ModelCommand, on model: HostModel?, of generation: Listening.Generation, said: String
     ) {
         Task { @MainActor [weak model] in
-            guard let model, model.isCurrentServer(generation) else { return }
+            guard let model, model.isCurrentServer(generation) else {
+                hostLog.notice("dropped a command from a server no longer listening: \(said, privacy: .public)")
+                return
+            }
             await model.answer(command)
         }
+    }
+
+    /// A command that changes what is shown, in the words the phone logs when it sends it, so the two logs can be matched; any other by its kind alone, never by what it carries. Pointer moves and keys are not logged at all.
+    private nonisolated static func noteReceived(_ command: RemoteCommand) {
+        if let change = DiagnosticCommandText.shownChange(command) {
+            hostLog.info("command received: \(change, privacy: .public)")
+        } else if !command.isUserInput {
+            hostLog.debug("command received: \(DiagnosticCommandText.kind(of: command), privacy: .public)")
+        }
+    }
+
+    /// Input arriving while a mosaic is shown is dropped on purpose and comes sixty times a second, so it is counted and said once at the start and then once every ten seconds.
+    private nonisolated static let mosaicDrops = OSAllocatedUnfairLock(initialState: LogTally(every: .seconds(10)))
+
+    private nonisolated static func noteDroppedForMosaic(_ input: InputCommand) {
+        guard let counted = mosaicDrops.withLock({ $0.note("\(input.kind)") }) else { return }
+        hostLog.notice("input dropped, a mosaic is on screen: \(counted, privacy: .public)")
     }
 
     private func answer(_ command: HostCommandRoute.ModelCommand) async {

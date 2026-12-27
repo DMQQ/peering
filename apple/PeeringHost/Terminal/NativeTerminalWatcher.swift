@@ -244,7 +244,8 @@ final class TerminalAppWatch: @unchecked Sendable {
             ?? (kind == .password
                 ? String(localized: "\(who) is waiting for a password.")
                 : String(localized: "\(who) is waiting for confirmation."))
-        nativeTermLog.notice("\(message as String, privacy: .public)")
+        // Not the message: it quotes the terminal's own text and the window's title, and the log is exported and shared.
+        nativeTermLog.notice("\(self.appName, privacy: .public) is waiting for \(kind == .password ? "a password" : "an answer", privacy: .public), a question of \(message.count) characters")
         onAttention(message, windowID)
     }
 }

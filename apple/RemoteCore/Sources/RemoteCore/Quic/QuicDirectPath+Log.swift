@@ -4,12 +4,13 @@ import os
 let directPathLog = Logger(subsystem: "pl.dmq.peering", category: "direct-path")
 
 extension QuicDirectPath {
-    /// Every decision the mover takes goes here, so an export says which path a session was on and why it moved. Probes and knocks repeat every second or so while an attempt runs, so they are left at `info`.
+    /// Every decision the mover takes goes here, so an export says which path a session was on and why it moved.
     func log(event: QuicConnection.PathEvent, produced actions: [QuicDirectPathPolicy.Action]) {
         let roleName = roleName
         directPathLog.notice("(\(roleName, privacy: .public)) path event: \(Self.text(event), privacy: .public)\(Self.suffix(actions), privacy: .public)")
     }
 
+    /// Probes, knocks and relay questions repeat every second or so while an attempt runs (they were half of an export's lines), so they are counted and said once a minute, and before any decision they led to.
     func log(actions: [QuicDirectPathPolicy.Action], silence: Duration?) {
         let roleName = roleName
         for action in actions {
@@ -17,40 +18,44 @@ extension QuicDirectPath {
             case .echo:
                 // Several a second at first: the answer that starts a probe is what shows in the log.
                 break
-            case .askRelay, .probe, .knock, .recheckCandidates:
-                directPathLog.info("(\(roleName, privacy: .public)) \(Self.text(action), privacy: .public)")
-            case .refreshRelayBinding:
-                directPathLog.info("(\(roleName, privacy: .public)) refreshing the relay route")
+            case .askRelay, .probe, .knock, .recheckCandidates, .refreshRelayBinding:
+                let counted = lock.withLock { repeats.note(Self.text(action)) }
+                if let counted { directPathLog.info("(\(roleName, privacy: .public)) \(counted, privacy: .public)") }
             case .migrate, .onPath, .renewRelay, .report, .verdictDue:
+                let uncounted = lock.withLock { repeats.takeRest() }
+                if let uncounted { directPathLog.info("(\(roleName, privacy: .public)) \(uncounted, privacy: .public)") }
                 let quiet = silence.map { " · silent \(Self.milliseconds($0)) ms" } ?? ""
                 directPathLog.notice("(\(roleName, privacy: .public)) \(Self.text(action), privacy: .public)\(quiet, privacy: .public)")
             }
         }
     }
 
-    /// A line every few seconds saying how the path in use is doing, and one each second while it is silent: the cases where a session dies with nothing in the log between the last good second and the failure.
+    /// How the path in use is doing: a line when its state moves and one a minute while it does not, and one each second while it is silent, the case where a session dies with nothing in the log between the last good second and the failure.
     func noteHealth(_ context: QuicFrameLink.PathContext) {
         let now = ContinuousClock.now
-        let (route, heartbeatDue, silenceDue) = lock.withLock { () -> (String, Bool, Bool) in
-            let heartbeatDue = lastHeartbeat.map { now - $0 >= Self.heartbeatEvery } ?? true
-            if heartbeatDue { lastHeartbeat = now }
+        let (route, checkDue, silenceDue) = lock.withLock { () -> (String, Bool, Bool) in
+            let checkDue = lastHeartbeat.map { now - $0 >= Self.heartbeatEvery } ?? true
+            if checkDue { lastHeartbeat = now }
             let silent = (context.silence ?? .zero) > Self.silenceWorthNoting
             let silenceDue = silent && (lastSilenceNote.map { now - $0 >= .seconds(1) } ?? true)
             if silenceDue { lastSilenceNote = now }
-            return (policy.pathInUseName, heartbeatDue, silenceDue)
+            return (policy.pathInUseName, checkDue, silenceDue)
         }
+        guard checkDue || silenceDue else { return }
+        let sample = context.connection.pathSample
+        let backlog = context.connection.datagramBacklogBytes
+        let state = PathHealth(route: route, sample: sample, backlogBytes: backlog, hearsRelay: context.relaySilence != nil, hearsElsewhere: context.elsewhereSilence != nil)
+        let heartbeatDue = checkDue && lock.withLock { health.passes(state, at: now) }
         guard heartbeatDue || silenceDue else { return }
         let roleName = roleName
         let silent = context.silence.map { "\(Self.milliseconds($0))" } ?? "none"
         let fromRelay = context.relaySilence.map { "\(Self.milliseconds($0))" } ?? "none"
         let fromPeer = context.elsewhereSilence.map { "\(Self.milliseconds($0))" } ?? "none"
-        let sample = context.connection.pathSample
         let rtt = sample.map { "\(Self.milliseconds($0.roundTrip))" } ?? "none"
         let floor = sample.map { "\(Self.milliseconds($0.minimumRoundTrip))" } ?? "none"
         let window = sample.map { "\($0.congestionWindowBytes / 1024)" } ?? "none"
         let lost = sample.map { "\($0.lostBytes / 1024)" } ?? "none"
         let sent = sample.map { "\($0.sentBytes / 1024)" } ?? "none"
-        let backlog = context.connection.datagramBacklogBytes
         let kind = silenceDue ? "silent" : "heartbeat"
         let transfer = context.connection.transferSummary
         directPathLog.notice("(\(roleName, privacy: .public)) \(kind, privacy: .public) on \(route, privacy: .public): heard \(silent, privacy: .public) ms ago (relay \(fromRelay, privacy: .public), elsewhere \(fromPeer, privacy: .public)) · rtt \(rtt, privacy: .public) ms (min \(floor, privacy: .public)) · window \(window, privacy: .public) KB · lost \(lost, privacy: .public) of \(sent, privacy: .public) KB · backlog \(backlog, privacy: .public) B · \(transfer, privacy: .public)")

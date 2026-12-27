@@ -83,6 +83,9 @@ extension RemoteScreen {
     /// Not animated when the app puts a mode back on its own (a connect, a retry): sliding in then would show the picker for a moment.
     func applyMode(_ new: SessionMode, animated: Bool = true) {
         guard let session = model.activeSession else { return }
+        if !session.modeResolved || session.mode != new {
+            session.logDiagnostic("mode \(session.modeResolved ? session.mode.rawValue : "not chosen") to \(new.rawValue)")
+        }
         session.mode = new
         session.modeResolved = true
         showsModePicker = false

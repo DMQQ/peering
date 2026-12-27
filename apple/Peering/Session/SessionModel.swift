@@ -37,6 +37,7 @@ final class SessionModel {
         for gone in leaving { gone.retire() }
         sessions.append(session)
         if !isQuiet || activeSession == nil { activeSessionID = session.id }
+        logPlaced(session, replacing: old, retired: leaving)
     }
 
     var activeSessionID: UUID?
