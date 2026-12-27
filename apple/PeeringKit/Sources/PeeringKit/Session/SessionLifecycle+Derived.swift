@@ -1,0 +1,131 @@
+import Foundation
+import RemoteCore
+
+/// What the screens, the widgets and the Live Activity ask of a session, each answered from the one state.
+extension SessionLifecycle {
+    /// The dial whose wire the session is on: in flight or arrived.
+    public var currentDial: Dial? {
+        switch state {
+        case .dialling(_, let run): run.dial
+        case .ready(let dial): dial
+        case .idle, .waiting, .gaveUp, .ended: nil
+        }
+    }
+
+    public var hasBeenReady: Bool {
+        switch state {
+        case .idle: false
+        case .ready: true
+        case .dialling(_, let run), .waiting(_, let run): run.hasBeenReady
+        case .gaveUp(let gaveUp): gaveUp.hasBeenReady
+        case .ended(_, let hasBeenReady, _): hasBeenReady
+        }
+    }
+
+    /// A redial is owed: its wait is running, or it ran out while the app was away.
+    public var isReconnecting: Bool {
+        if case .waiting = state { return true }
+        return false
+    }
+
+    public var hasGivenUpResuming: Bool {
+        if case .gaveUp = state { return true }
+        return false
+    }
+
+    /// The dial in flight, or the last one made, was the app's own and not one the person asked for. Not a dial the comeback watch makes, which is quiet.
+    public var isComingBack: Bool {
+        switch state {
+        case .dialling(_, let run), .waiting(_, let run): !run.dial.intent.isByPerson && !run.isComebackWatchDial
+        case .ready(let dial): !dial.intent.isByPerson
+        case .idle, .gaveUp, .ended: false
+        }
+    }
+
+    /// Also true when the Mac ended it: the app treats both as an end that is not put back.
+    public var userEndedDeliberately: Bool {
+        switch state {
+        case .ended(.byPerson, _, _), .ended(.byMac, _, _), .ended(.allowanceSpent, _, _): true
+        default: false
+        }
+    }
+
+    public var reconnectAttempt: Int {
+        switch state {
+        case .idle, .ready: 0
+        case .dialling(_, let run), .waiting(_, let run): run.attempt
+        case .gaveUp(let gaveUp): gaveUp.attempt
+        case .ended(_, _, let attempt): attempt
+        }
+    }
+
+    public var nextReconnectAt: Date? {
+        if case .waiting(.armed(let until), _) = state { return until }
+        return nil
+    }
+
+    public var reconnectingSince: ContinuousClock.Instant? {
+        switch state {
+        case .dialling(_, let run), .waiting(_, let run): run.since
+        case .idle, .ready, .gaveUp, .ended: nil
+        }
+    }
+
+    public var gaveUpAt: ContinuousClock.Instant? {
+        switch state {
+        case .gaveUp(let gaveUp): gaveUp.at
+        case .dialling(_, let run), .waiting(_, let run): run.comebackSince
+        case .idle, .ready, .ended: nil
+        }
+    }
+
+    /// A session that had been ready is up, or on its way back up.
+    public var isResumingAfterDrop: Bool {
+        switch state {
+        case .ready: true
+        case .dialling(_, let run), .waiting(_, let run): run.hasBeenReady
+        case .idle, .gaveUp, .ended: false
+        }
+    }
+
+    /// The app is bringing this session back on its own: after a drop, at launch, or on a return to the front. Not while the comeback watch asks whether a Mac it gave up on is back.
+    public var isBeingPutBack: Bool {
+        switch state {
+        case .dialling(_, let run), .waiting(_, let run): run.isAppsOwnDoing && !run.isComebackWatchDial
+        case .idle, .ready, .gaveUp, .ended: false
+        }
+    }
+
+    /// Counts as an open Mac. A first connection that failed and is being retried does not, so it spends none of the free plan's allowance.
+    public var isLive: Bool {
+        switch state {
+        case .dialling, .ready: true
+        case .waiting(_, let run): run.hasBeenReady
+        case .idle, .gaveUp, .ended: false
+        }
+    }
+
+    public var takesOver: Bool { currentDial?.intent == .takeOver }
+
+    /// Whether a phase reported by dial `number`'s wire is this session's to show: the wire in use, or the failure that follows a Mac saying it is stopping. Anything else comes from a wire already replaced or closed.
+    public func showsPhase(ofDial number: Int) -> Bool {
+        guard number == dialNumber else { return false }
+        switch state {
+        case .dialling, .ready, .ended(.byMac, _, _), .ended(.allowanceSpent, _, _): return true
+        case .idle, .waiting, .gaveUp, .ended: return false
+        }
+    }
+
+    public var activityCard: ActivityCard? {
+        switch state {
+        case .idle: nil
+        // A comeback watch dial leaves the card where giving up put it.
+        case .dialling(_, let run) where run.isComebackWatchDial: .lost
+        case .dialling: isBeingPutBack ? .reconnecting : .connecting
+        case .ready: .active
+        case .waiting: isBeingPutBack ? .reconnecting : .lost
+        case .gaveUp: .lost
+        case .ended: userEndedDeliberately ? .ended : .lost
+        }
+    }
+}
