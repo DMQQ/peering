@@ -27,27 +27,31 @@ struct OnboardingChips: View {
 
     private func tile(_ chip: Chip, index: Int) -> some View {
         let delay = 0.35 + Double(index) * 0.18
-        return Label {
-            Text(chip.text)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(ColorPalette.ink)
-        } icon: {
-            Image(systemName: chip.symbol)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(ColorPalette.accent)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .glassSurface(in: Capsule())
-        // Phased rather than repeatForever, which stops for good when the page is laid out again.
-        .phaseAnimator(moves ? [false, true] : [false]) { content, isUp in
-            content.offset(y: isUp ? -4 : 3)
-        } animation: { _ in
-            .easeInOut(duration: 2.4 + Double(index) * 0.5)
+        // Off the clock, and only while its page is up: a looping phase animator here stacked animations until the main thread was full.
+        return TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !moves || !isShown)) { timeline in
+            Label {
+                Text(chip.text)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ColorPalette.ink)
+            } icon: {
+                Image(systemName: chip.symbol)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ColorPalette.accent)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .glassSurface(in: Capsule())
+            .offset(y: moves ? Self.float(at: timeline.date, index: index) : 0)
         }
         .opacity(isShown ? 1 : 0)
         .scaleEffect(isShown || !moves ? 1 : 0.9)
         .offset(y: isShown || !moves ? 0 : 14)
         .animation(Motion.settle.delay(isShown ? delay : 0), value: isShown)
+    }
+
+    /// Between 4 points up and 3 down, each tile at its own pace.
+    private static func float(at date: Date, index: Int) -> CGFloat {
+        let leg = 2.4 + Double(index) * 0.5
+        return -0.5 - 3.5 * cos(date.timeIntervalSinceReferenceDate * .pi / leg)
     }
 }
