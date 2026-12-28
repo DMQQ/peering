@@ -18,26 +18,25 @@ struct SessionModePicker: View {
     private var isSideBySide: Bool { isShort && !dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
-        NavigationStack {
-            // Filling the screen where everything fits, scrolling where it does not.
-            ViewThatFits(in: .vertical) {
-                choices
-                ScrollView {
-                    choices.fixedSize(horizontal: false, vertical: true)
-                }
+        // Filling the screen where everything fits, scrolling where it does not.
+        ViewThatFits(in: .vertical) {
+            choices
+            ScrollView {
+                choices.fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ColorPalette.backdrop.ignoresSafeArea())
-            .navigationTitle(hostName)
-            .navigationBarTitleDisplayMode(isShort ? .inline : .large)
-            .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                if let onCancel {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(action: onCancel) { Image(systemName: "xmark") }
-                            .accessibilityLabel(String(localized: "Close"))
-                    }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ColorPalette.backdrop.ignoresSafeArea())
+        .navigationTitle(hostName)
+        // Not large: where the choices scroll it left its room empty and drew no name.
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(ColorPalette.backdrop, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar {
+            if let onCancel {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onCancel) { Image(systemName: "xmark") }
+                        .accessibilityLabel(String(localized: "Close"))
                 }
             }
         }
@@ -99,19 +98,19 @@ struct SessionModePicker: View {
 
 #if DEBUG
 #Preview("Three modes, the Mac's screen first") {
-    SessionModePicker(modes: SessionMode.allCases, hostName: "Studio Mac", onChoose: { _ in })
+    NavigationStack { SessionModePicker(modes: SessionMode.allCases, hostName: "Studio Mac", onChoose: { _ in }) }
 }
 
 #Preview("Landscape, side by side") {
-    SessionModePicker(modes: SessionMode.allCases, hostName: "Studio Mac", onChoose: { _ in })
+    NavigationStack { SessionModePicker(modes: SessionMode.allCases, hostName: "Studio Mac", onChoose: { _ in }) }
         .previewInterfaceOrientation(.landscapeLeft)
 }
 
 #Preview("Two modes, closable") {
-    SessionModePicker(modes: [.screen, .remote], hostName: "Studio Mac", onChoose: { _ in }, onCancel: {})
+    NavigationStack { SessionModePicker(modes: [.screen, .remote], hostName: "Studio Mac", onChoose: { _ in }, onCancel: {}) }
 }
 
 #Preview("Long Mac name") {
-    SessionModePicker(modes: SessionMode.allCases, hostName: "Design Team Studio Mac Pro Upstairs", onChoose: { _ in })
+    NavigationStack { SessionModePicker(modes: SessionMode.allCases, hostName: "Design Team Studio Mac Pro Upstairs", onChoose: { _ in }) }
 }
 #endif

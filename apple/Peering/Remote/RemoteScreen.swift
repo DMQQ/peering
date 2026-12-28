@@ -21,7 +21,7 @@ struct RemoteScreen: View {
             // A stable container: `modeRoot` swaps between the picker and the session at ready, and a destination attached to the swapped view is registered again each time, so a route pushed in that frame found none.
             ZStack { modeRoot }
                 .onAppear(perform: markStackReady)
-                .toolbar(.hidden, for: .navigationBar)
+                .toolbar(rootIsPicker ? .visible : .hidden, for: .navigationBar)
                 .navigationDestination(for: RemoteRoute.self) { route in
                     switch route {
                     case .screen:
@@ -86,9 +86,13 @@ struct RemoteScreen: View {
         SessionSurface(route: $route, openModePicker: { openModePicker() })
     }
 
+    private var rootIsPicker: Bool {
+        SessionModeFlow.rootIsPicker(modeResolved: model.activeSession?.modeResolved == true, stackIsReady: stackIsReady, asking: showsModePicker)
+    }
+
     @ViewBuilder
     private var modeRoot: some View {
-        if SessionModeFlow.rootIsPicker(modeResolved: model.activeSession?.modeResolved == true, stackIsReady: stackIsReady, asking: showsModePicker) {
+        if rootIsPicker {
             SessionModePicker(
                 modes: SessionMode.allCases,
                 hostName: model.shownHostName ?? String(localized: "this Mac"),
