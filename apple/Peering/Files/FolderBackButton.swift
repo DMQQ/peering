@@ -20,7 +20,7 @@ struct FolderBackButton: ViewModifier {
                         Button { openParent(parent) } label: {
                             Image(systemName: "chevron.left").fontWeight(.semibold)
                         }
-                        .accessibilityLabel("Back to \(FolderTopBar.title(of: parent, floor: floor))")
+                        .accessibilityLabel("Back to \(FolderTitle.title(of: parent, floor: floor))")
                     }
                 }
             }

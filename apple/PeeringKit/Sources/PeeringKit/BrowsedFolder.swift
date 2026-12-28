@@ -1,3 +1,5 @@
+import RemoteCore
+
 /// The folder one browser screen is on. Each presented browser holds its own, so a browser opened above another moves only itself, and what a screen starts (an upload, a new folder, the choice of a working folder) goes to ``folder``, never to wherever the Mac's browser was last left.
 public struct BrowsedFolder: Equatable, Sendable {
     /// The folder on screen, which is also where this screen's actions go. Nil while it waits for the Mac to name its home folder.
@@ -35,5 +37,23 @@ public struct BrowsedFolder: Equatable, Sendable {
     public mutating func fallBackToHome() {
         folder = nil
         remembered = nil
+    }
+
+    /// A rename or a delete made from any browser on this Mac can take the folder this screen is on with it. The screen then moves to the folder's new name, or to the nearest folder left standing. True when it moved, which is when it has a folder to list again.
+    @discardableResult
+    public mutating func follow(_ change: RemoteFileOperation) -> Bool {
+        guard let folder else { return false }
+        switch change {
+        case .create:
+            return false
+        case .rename(let path, let name):
+            guard pathContains(folder, path), let parent = AgentFolderPath.parent(of: path) else { return false }
+            let below = folder.split(separator: "/").dropFirst(path.split(separator: "/").count)
+            self.folder = below.reduce(childPath(name, of: parent)) { childPath(String($1), of: $0) }
+        case .delete(let path):
+            guard pathContains(folder, path), let parent = AgentFolderPath.parent(of: path) else { return false }
+            self.folder = parent
+        }
+        return true
     }
 }

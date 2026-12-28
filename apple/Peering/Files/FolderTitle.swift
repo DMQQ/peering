@@ -1,7 +1,7 @@
 import Foundation
 
 /// The words a folder page is titled with: the folder's name, and the trail of folders above it.
-enum FolderTopBar {
+enum FolderTitle {
     /// The home folder by what it is rather than by the account's short name.
     static func title(of path: String?, floor: String?) -> String {
         guard let path else { return String(localized: "Files") }

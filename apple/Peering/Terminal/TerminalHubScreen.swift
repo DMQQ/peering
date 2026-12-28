@@ -26,6 +26,8 @@ struct TerminalHubScreen: View {
     @State var asksToDisconnect = false
     @State var guideIsOpen = false
     @State var filesCommand: FilesCommand?
+    /// The folder the Files tab is on, kept here because the bar that names it is the hub's.
+    @State var filesPlace = BrowsedFolder()
     @State var pickerOpen = false
     /// A page is built on first visit and kept after: Files lists a folder on the Mac as soon as it appears, and tearing a page down on each switch was the lag.
     @State var visitedTabs: Set<HubTab> = []

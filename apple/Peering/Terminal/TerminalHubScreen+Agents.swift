@@ -161,10 +161,10 @@ extension TerminalHubScreen {
         }
     }
 
-    /// The folder's own name over the Files tab, which is where the browser is, and the tab's name elsewhere.
+    /// The name of the folder the Files tab is on, and the tab's name elsewhere. The tab's own folder: the Mac's last-left one also moves with every browser opened above the hub.
     var navigationTitleText: String {
         guard tab == .files else { return tab.title }
-        return FolderTopBar.title(of: model.browserPath, floor: AgentFolderPath.userHome(containing: model.browserPath))
+        return FolderTitle.title(of: filesPlace.folder, floor: AgentFolderPath.userHome(containing: filesPlace.folder))
     }
 
     func page<Content: View>(_ which: HubTab, @ViewBuilder content: () -> Content) -> some View {
@@ -212,6 +212,8 @@ extension TerminalHubScreen {
         MacFilesScreen(
             path: nil,
             embedded: true,
+            hubPlace: $filesPlace,
+            isFrontTab: tab == .files,
             close: {},
             preview: { path.append(.filePreview($0)) },
             command: $filesCommand,

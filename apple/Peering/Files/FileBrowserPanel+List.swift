@@ -30,7 +30,7 @@ extension FileBrowserPanel {
     @ViewBuilder
     var scrollHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let largeTitle { HubLargeTitle(text: largeTitle, up: goUp).padding(.horizontal, 16) }
+            if let largeTitle { HubLargeTitle(text: largeTitle).padding(.horizontal, 16) }
             if searchOnTop { bottomBar }
             if directory?.entries.isEmpty == false { arrangeBar }
         }
@@ -84,7 +84,7 @@ extension FileBrowserPanel {
     func leavable<State: View>(@ViewBuilder _ state: () -> State) -> some View {
         VStack(spacing: 0) {
             if let parent = upRowParent {
-                upRow(parent)
+                FolderUpRow { goUp(to: parent) }
                 Controls.divider
             }
             state()
@@ -117,22 +117,13 @@ extension FileBrowserPanel {
         }
     }
 
+    /// Only called for a folder with something to show, so a rule always has a row above it.
     func list(_ directory: RemoteDirectory) -> some View {
-        // Filtered once for the whole list, not at each of its three uses.
-        let entries = visible(directory)
         // Lazy: a listing can be two thousand rows.
-        return LazyVStack(spacing: 0) {
-            // `..` rather than the parent's name, as a terminal calls up one level.
-            if let parent = upRowParent {
-                upRow(parent)
-                if !entries.isEmpty { Controls.divider }
-            }
-            ForEach(Array(entries.enumerated()), id: \.element.name) { index, entry in
-                if index > 0 { Controls.divider }
-                row(entry)
-            }
+        LazyVStack(spacing: 0) {
+            FolderRows(entries: visible(directory), parent: upRowParent, openParent: goUp(to:)) { row($0) }
             if directory.isTruncated {
-                if !entries.isEmpty { Controls.divider }
+                Controls.divider
                 Text("This folder has more in it than is shown here.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
@@ -178,28 +169,9 @@ extension FileBrowserPanel {
         }
     }
 
-    func upRow(_ parent: String) -> some View {
-        Button {
-            searchFocused = false
-            onNavigate(parent)
-        } label: {
-            HStack(spacing: 11) {
-                Controls.icon("arrow.up.left")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("..")
-                        .font(.system(size: 15, weight: .medium, design: .monospaced))
-                        .foregroundStyle(ColorPalette.ink)
-                    Text("Up one level")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 10)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+    func goUp(to parent: String) {
+        searchFocused = false
+        onNavigate(parent)
     }
 
     var parent: String? { AgentFolderPath.parent(of: path, floor: floor) }

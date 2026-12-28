@@ -103,8 +103,9 @@ struct AgentFolderPicker: View {
         hasLoaded = true
     }
 
+    /// The home folder by what it is, as Files titles it, and not by the account's short name.
     private var currentName: String {
-        folder.map(AgentFolderPath.name(of:)) ?? title
+        folder.map { FolderTitle.title(of: $0, floor: shown.startPath) } ?? title
     }
 
     private var useButton: some View {

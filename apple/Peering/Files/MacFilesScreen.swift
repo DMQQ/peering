@@ -3,15 +3,19 @@ import RemoteCore
 import SwiftUI
 
 /// The Mac's folders with no shell: the same browser as the terminal's, on a browsing scope. No shell keys or Run button, since there is no shell.
-/// A folder opens in place and only a file opens a page of its own, the preview. In the hub's Files tab (`embedded`) the hub draws the title and owns the way out; as a page of a stack or a sheet the screen draws its own bar. A screen with no path of its own opens where the Mac last left it.
+/// A folder opens in place and only a file opens a page of its own, the preview. In the hub's Files tab (`embedded`) the hub draws the title and owns the way out, and this screen adds only the way up one folder; as a page of a stack or a sheet the screen draws its own bar. A screen with no path of its own opens where the Mac last left it.
 struct MacFilesScreen: View {
     /// The folder the screen starts in.
     let path: String?
-    /// Living inside the hub's Files tab, which owns the title, the back button and the way out.
+    /// Living inside the hub's Files tab, which owns the title and the way out.
     var embedded = false
+    /// Where the hub keeps this tab's folder, so its bar is titled with the folder the tab is on.
+    var hubPlace: Binding<BrowsedFolder>?
+    /// False while another of the hub's tabs is in front: the bar is shared, and the way up belongs in it only for the tab on screen.
+    var isFrontTab = true
     let close: () -> Void
     let preview: (String) -> Void
-    /// Choosing something to bring to this phone: a file opens its preview, which offers the download, and nothing on the Mac can be made, renamed, deleted or uploaded to.
+    /// Choosing something to bring to this phone, or the folder to send something to: a file opens its preview, which offers the download and, for text, editing. Nothing on the Mac can be made, renamed or deleted from here.
     var picksToSave = false
     /// What the hub's + asks of this page while it is the Files tab.
     var command: Binding<FilesCommand?>?
@@ -26,7 +30,14 @@ struct MacFilesScreen: View {
 
     @State var showsHiddenFiles = false
     /// The folder on screen once the screen has settled on one: where it opened, then wherever the person has navigated in place. Its own, so a browser opened above it does not drag it along, and what is started here goes to the folder shown here.
-    @State private var place = BrowsedFolder()
+    @State private var ownPlace = BrowsedFolder()
+
+    private var place: BrowsedFolder {
+        get { hubPlace?.wrappedValue ?? ownPlace }
+        nonmutating set {
+            if let hubPlace { hubPlace.wrappedValue = newValue } else { ownPlace = newValue }
+        }
+    }
 
     private var shownPath: String? { place.folder ?? path }
 
@@ -46,7 +57,7 @@ struct MacFilesScreen: View {
             }
         }
         .pageBackdrop()
-        .modifier(FolderPageChrome(enabled: !embedded, path: shownPath, floor: floor, open: { navigate(to: $0) }, close: close, destinationAction: destinationAction))
+        .modifier(FolderPageChrome(enabled: !embedded, showsWayUp: isFrontTab, path: shownPath, floor: floor, open: { navigate(to: $0) }, close: close, destinationAction: destinationAction))
         // Keyed to the connection as well: a page built before the Mac was ready asked for nothing, and nothing else would ever ask, which left the tab blank.
         // And to the session being ready: the id exists from the first frame of a dial, and a listing sent before the handshake ends goes nowhere while the page waits on it for good.
         .task(id: listingKey) {
@@ -68,6 +79,15 @@ struct MacFilesScreen: View {
             model.setBrowserPath(nil)
             model.listDirectory(nil, sessionID: id)
         }
+        // The session mends only the place its browsers share, and the folder this one is on may be the one another browser renamed or deleted.
+        .onChange(of: changeInFlight) { finished, inFlight in
+            guard let finished, inFlight == nil, let id = model.browserID, model.changeFailure(sessionID: id) == nil else { return }
+            if place.follow(finished.operation) { model.listDirectory(place.folder, sessionID: id) }
+        }
+    }
+
+    private var changeInFlight: SessionModel.FileChange? {
+        model.browserID.flatMap { model.changes[$0] }
     }
 
     private var listingKey: String {
@@ -148,8 +168,7 @@ struct MacFilesScreen: View {
                 command: command,
                 bottomClearance: embedded ? 96 : 0,
                 topClearance: topClearance,
-                largeTitle: embedded ? FolderTopBar.title(of: shownPath, floor: floor) : nil,
-                goUp: embedded ? upAction : nil,
+                largeTitle: embedded ? FolderTitle.title(of: shownPath, floor: floor) : nil,
                 scrollOffset: scrollOffset
             )
         }
@@ -177,17 +196,12 @@ struct MacFilesScreen: View {
         model.setBrowserPath(target)
         model.listDirectory(target, sessionID: id)
     }
-
-    /// The folder above the one on screen, or nil at the home folder, which has nothing above it to offer.
-    private var upAction: HubLargeTitle.Up? {
-        guard let parent = AgentFolderPath.parent(of: shownPath, floor: floor) else { return nil }
-        return HubLargeTitle.Up(title: FolderTopBar.title(of: parent, floor: floor)) { navigate(to: parent) }
-    }
 }
 
-/// The bar of the Files screen where it is a page of its own: the folder's name over its trail, the parent-folder menu, the way up, and Done or the destination's action. All of it follows the folder on screen.
+/// The bar of the Files screen where it is a page of its own: the folder's name over its trail, the parent-folder menu, the way up, and Done or the destination's action. All of it follows the folder on screen. In the hub's tab only the way up is added, to the hub's bar.
 private struct FolderPageChrome: ViewModifier {
     let enabled: Bool
+    let showsWayUp: Bool
     let path: String?
     let floor: String?
     let open: (String) -> Void
@@ -197,15 +211,15 @@ private struct FolderPageChrome: ViewModifier {
     func body(content: Content) -> some View {
         if enabled {
             content
-                .navigationTitle(FolderTopBar.title(of: path, floor: floor))
+                .navigationTitle(FolderTitle.title(of: path, floor: floor))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
                         VStack(spacing: 1) {
-                            Text(FolderTopBar.title(of: path, floor: floor))
+                            Text(FolderTitle.title(of: path, floor: floor))
                                 .font(.headline)
                                 .lineLimit(1)
-                            if let trail = FolderTopBar.trail(of: path, floor: floor) {
+                            if let trail = FolderTitle.trail(of: path, floor: floor) {
                                 Text(trail)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
@@ -231,7 +245,8 @@ private struct FolderPageChrome: ViewModifier {
                     }
                 }
         } else {
-            content
+            // One way back in the hub's bar: up one folder below home, and at home the hub's own button, which the folder's takes the place of.
+            content.folderBackButton(of: showsWayUp ? path : nil, floor: floor, openParent: open)
         }
     }
 }

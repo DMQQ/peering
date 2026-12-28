@@ -1,3 +1,4 @@
+import RemoteCore
 import Testing
 
 @testable import PeeringKit
@@ -80,5 +81,54 @@ struct BrowsedFolderTests {
         #expect(place.restoredFolder == nil)
         place.adopt(home: "/Users/alex")
         #expect(place.folder == "/Users/alex")
+    }
+
+    @Test("Renaming the folder a browser is on, from another browser, moves it to the new name")
+    func followsARenameOfItsOwnFolder() {
+        var place = settled(asked: "/Users/alex/Projects")
+        let moved = place.follow(.rename(path: "/Users/alex/Projects", to: "Work"))
+        #expect(moved)
+        #expect(place.folder == "/Users/alex/Work")
+    }
+
+    @Test("A browser deeper inside a renamed folder keeps its place under the new name")
+    func followsARenameAboveIt() {
+        var place = settled(asked: "/Users/alex/Projects/app/Sources")
+        place.follow(.rename(path: "/Users/alex/Projects", to: "Work"))
+        #expect(place.folder == "/Users/alex/Work/app/Sources")
+    }
+
+    @Test("Deleting the folder a browser is in, or one above it, moves it to the nearest folder left standing")
+    func fallsBackToTheSurvivingParent() {
+        var onIt = settled(asked: "/Users/alex/Projects")
+        var below = settled(asked: "/Users/alex/Projects/app/Sources")
+        let movedOnIt = onIt.follow(.delete(path: "/Users/alex/Projects"))
+        let movedBelow = below.follow(.delete(path: "/Users/alex/Projects"))
+        #expect(movedOnIt)
+        #expect(movedBelow)
+        #expect(onIt.folder == "/Users/alex")
+        #expect(below.folder == "/Users/alex")
+    }
+
+    @Test("A change beside or below the folder on screen leaves the browser where it is", arguments: [
+        RemoteFileOperation.rename(path: "/Users/alex/Projects", to: "Work"),
+        .delete(path: "/Users/alex/Projects"),
+        .rename(path: "/Users/alex/Projects2/app", to: "site"),
+        .delete(path: "/Users/alex/Projects2/app"),
+        .create(path: "/Users/alex/Projects2/notes", kind: .folder),
+    ])
+    func staysPutForAChangeElsewhere(change: RemoteFileOperation) {
+        var place = settled(asked: "/Users/alex/Projects2")
+        let moved = place.follow(change)
+        #expect(!moved)
+        #expect(place.folder == "/Users/alex/Projects2")
+    }
+
+    @Test("A browser still waiting for the home folder has nowhere to be moved from")
+    func nothingToFollowBeforeItSettles() {
+        var place = settled()
+        let moved = place.follow(.delete(path: "/Users/alex/Projects"))
+        #expect(!moved)
+        #expect(place.folder == nil)
     }
 }

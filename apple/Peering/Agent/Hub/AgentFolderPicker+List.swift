@@ -6,75 +6,88 @@ extension AgentFolderPicker {
     var list: some View {
         ScrollView(.vertical, showsIndicators: false) {
             LazyVStack(spacing: 0) {
-                if awaiting, let note = model.agentPicker.waitingNote {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "desktopcomputer")
-                            .foregroundStyle(.secondary)
-                        Text(note)
-                            .foregroundStyle(.white.opacity(0.7))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    Controls.divider
-                }
+                waitingNote
                 if isMoving {
                     Color.clear.frame(height: 1)
                 } else {
-                    if let failure = picker.failure {
-                        Text(failure)
-                            .font(.footnote)
-                            .foregroundStyle(ColorPalette.danger)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                        Controls.divider
-                    }
-                    if picker.path == picker.startPath, !recents.isEmpty {
+                    failureNote
+                    if isAtHome, !recents.isEmpty {
                         recentSection
                         Controls.divider.padding(.top, 14)
                     }
-                    if let parent = parentPath {
-                        upRow(parent)
-                        Controls.divider
-                    }
-                    if folders.isEmpty, !picker.isLoading {
-                        Text(query.isEmpty
-                            ? "This folder has no folders inside it."
-                            : "No folder here matches \u{201C}\(query)\u{201D}.")
-                            .font(.footnote)
-                            .foregroundStyle(.white.opacity(0.5))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                    }
-                    ForEach(Array(folders.enumerated()), id: \.element.name) { index, entry in
-                        if index > 0 { Controls.divider }
-                        row(entry)
-                    }
-                    Text(verbatim: picker.path ?? "")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                        .truncationMode(.head)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 14)
-                    Text("The agent can read and change files in the folder you choose.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 2)
-                        .padding(.bottom, 14)
+                    FolderRows(entries: folders, parent: parentPath, openParent: { open($0) }) { row($0) }
+                    emptyNote
+                    footer
                 }
             }
             .folderFade(of: folder, awaitsListing: isMoving)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    @ViewBuilder
+    private var waitingNote: some View {
+        if awaiting, let note = model.agentPicker.waitingNote {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "desktopcomputer")
+                    .foregroundStyle(.secondary)
+                Text(note)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.footnote)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            Controls.divider
+        }
+    }
+
+    @ViewBuilder
+    private var failureNote: some View {
+        if let failure = picker.failure {
+            Text(failure)
+                .font(.footnote)
+                .foregroundStyle(ColorPalette.danger)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            Controls.divider
+        }
+    }
+
+    @ViewBuilder
+    private var emptyNote: some View {
+        if folders.isEmpty, !picker.isLoading {
+            Text(query.isEmpty
+                ? "This folder has no folders inside it."
+                : "No folder here matches \u{201C}\(query)\u{201D}.")
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.5))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+        }
+    }
+
+    @ViewBuilder
+    private var footer: some View {
+        Text(verbatim: picker.path ?? "")
+            .font(.system(size: 11, design: .monospaced))
+            .foregroundStyle(.tertiary)
+            .lineLimit(1)
+            .truncationMode(.head)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+        Text("The agent can read and change files in the folder you choose.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 2)
+            .padding(.bottom, 14)
     }
 
     private func row(_ entry: RemoteDirectoryEntry) -> some View {
@@ -89,29 +102,6 @@ extension AgentFolderPicker {
                 secondary: Text(entry.isSymlink ? "Folder, through a link" : "Folder").font(.caption),
                 chevron: .right
             )
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func upRow(_ parent: String) -> some View {
-        Button {
-            open(parent)
-        } label: {
-            HStack(spacing: 11) {
-                Controls.icon("arrow.up.left")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("..")
-                        .font(.system(size: 15, weight: .medium, design: .monospaced))
-                        .foregroundStyle(ColorPalette.ink)
-                    Text("Up one level")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
