@@ -64,8 +64,8 @@ extension ClientSession {
         let decision = lock.withLock {
             picture.watchdog.advance(
                 now: now,
-                lastPictureAt: PictureWatchdog.silenceStart(lastPictureAt: picture.lastArrivedAt, readyAt: liveness.readyAt, hasVideoConfig: picture.hasConfig),
-                lastControlReplyAt: liveness.lastReplyAt,
+                lastPictureAt: PictureWatchdog.silenceStart(lastPictureAt: picture.lastArrivedAt, readyAt: liveness.readyAt.map(SessionClock.seconds(at:)), hasVideoConfig: picture.hasConfig),
+                lastControlReplyAt: lastReplySecondsLocked,
                 controlRoundTripMilliseconds: liveness.roundTripMilliseconds,
                 // Not before the Mac has described the stream: until then nothing has stopped, the Mac is still starting, and that wait is ``askForDescriptionIfMissing()``'s.
                 applies: watchesPictureLocked && picture.hasConfig

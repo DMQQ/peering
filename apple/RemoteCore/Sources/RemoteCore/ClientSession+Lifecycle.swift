@@ -13,6 +13,8 @@ extension ClientSession {
 
     /// Reports the phase a step produced, the only place a phase is emitted. Never with `lock` held.
     func announce(_ outcome: ClientLifecycle.Outcome) {
-        if let phase = outcome.announces { emit(.phase(phase)) }
+        guard let phase = outcome.announces else { return }
+        emit(.phase(phase))
+        lock.withLock { phaseWatch }?.yield()
     }
 }

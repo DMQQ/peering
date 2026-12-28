@@ -96,6 +96,12 @@ final class SessionLog: @unchecked Sendable {
         }
     }
 
+    var latencies: [Double] {
+        lock.withLock {
+            events.compactMap { if case .latency(let milliseconds) = $0 { return milliseconds } else { return nil } }
+        }
+    }
+
     var isReady: Bool { phases.contains(.ready) }
 
     var confirmingCode: String? {

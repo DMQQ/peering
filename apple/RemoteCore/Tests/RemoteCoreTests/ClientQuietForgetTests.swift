@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 
@@ -105,6 +106,73 @@ extension ClientPairingTests {
                 #expect(strayTokens == 0, "the connection registered a token while removing one")
                 #expect(strayKinds.isEmpty, "the connection sent \(strayKinds) as well")
                 #expect(await delivery.value == .told)
+            }
+        }
+
+        /// A quiet dial to `mac` with no pin stored, left thirty seconds so only the session's own outcome can end the wait early.
+        private func quietDial(
+            _ body: (ScriptedMac, ClientSession, Task<PushTokenForgetOutcome, Never>) async throws -> Void
+        ) async throws {
+            let pins = TestPins()
+            defer { pins.destroy() }
+            try await withTestEnds { client, macIdentity in
+                let mac = try ScriptedMac(identity: macIdentity)
+                await mac.start()
+                defer { mac.stop() }
+                let session = ClientSession(identity: client, clientID: "phone-1", clientName: "Test iPhone", pins: pins.store, onEvent: { _ in })
+                let port = mac.port
+                try await body(mac, session, Task { await session.forgetPushTokenQuietly(on: .address(host: "127.0.0.1", port: port), timeout: 30) })
+            }
+        }
+
+        @Test func aMacThatHangsUpBeforeGreetingIsReportedNotToldWithoutWaitingOutTheTimeout() async throws {
+            try await quietDial { mac, session, delivery in
+                let began = ContinuousClock.now
+                let link = try #require(await mac.nextConnection(), "the client never connected")
+                link.hangUp()
+
+                #expect(await delivery.value == .notTold(.couldNotConnect))
+                #expect(ContinuousClock.now - began < .seconds(15), "the failure was not noticed until the timeout")
+                #expect(session.phase == .disconnected)
+            }
+        }
+
+        @Test func aMacThatWantsACodeComparedIsReportedNotToldWithoutWaitingOutTheTimeout() async throws {
+            try await quietDial { mac, session, delivery in
+                let began = ContinuousClock.now
+                let link = try #require(await mac.nextConnection(), "the client never connected")
+                try await greet(link, serverID: "unpaired-mac", alreadyPaired: false)
+                _ = try await link.expect(.pairCommit)
+                let ephemeral = P256.KeyAgreement.PrivateKey()
+                let nonce = Data(repeating: 7, count: 32)
+                link.send(.pairCommit, PairingCommit(commitment: PairingSAS.commitment(ephemeralPublicKey: ephemeral.publicKey.x963Representation, nonce: nonce)))
+                _ = try await link.expect(.pairReveal)
+                link.send(.pairReveal, PairingReveal(ephemeralPublicKey: ephemeral.publicKey.x963Representation, nonce: nonce))
+
+                #expect(await delivery.value == .notTold(.couldNotConnect), "nobody is there to compare a code for a connection that shows nothing")
+                #expect(ContinuousClock.now - began < .seconds(15), "the code was waited on until the timeout")
+                #expect(session.phase == .disconnected)
+            }
+        }
+
+        @Test func aMacThatConnectsAndNeverGreetsIsGivenUpOnAtTheTimeout() async throws {
+            let pins = TestPins()
+            defer { pins.destroy() }
+
+            try await withTestEnds { client, macIdentity in
+                let mac = try ScriptedMac(identity: macIdentity)
+                await mac.start()
+                defer { mac.stop() }
+                let session = ClientSession(identity: client, clientID: "phone-1", clientName: "Test iPhone", pins: pins.store, onEvent: { _ in })
+                let began = ContinuousClock.now
+
+                let outcome = await session.forgetPushTokenQuietly(on: .address(host: "127.0.0.1", port: mac.port), timeout: 1)
+
+                #expect(outcome == .notTold(.couldNotConnect))
+                let took = ContinuousClock.now - began
+                // The handshake's own deadline is fifteen seconds: ending well inside it is the quiet dial's timeout at work.
+                #expect(took >= .seconds(1) && took < .seconds(10), "gave up after \(took)")
+                #expect(session.phase == .disconnected)
             }
         }
 

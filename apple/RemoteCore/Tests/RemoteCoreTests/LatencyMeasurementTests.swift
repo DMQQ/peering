@@ -7,18 +7,18 @@ import Testing
 struct PingLedgerTests {
     @Test func aLatePongIsMeasuredAgainstThePingItAnswers() {
         var ledger = PingLedger()
-        let first = ledger.record(now: 0)
-        _ = ledger.record(now: 1_000_000_000)
+        let first = ledger.record(now: .at(0))
+        _ = ledger.record(now: .at(1))
 
         let answered = ledger.answered(sequence: first.sequence)
 
         #expect(answered?.sequence == first.sequence)
-        #expect(answered?.sentAtNanoseconds == 0)
+        #expect(answered?.sentAt == .at(0))
     }
 
     @Test func aPongForAPingThatIsNoLongerInFlightAnswersNothing() {
         var ledger = PingLedger()
-        let first = ledger.record(now: 0)
+        let first = ledger.record(now: .at(0))
         _ = ledger.answered(sequence: first.sequence)
 
         #expect(ledger.answered(sequence: first.sequence) == nil)
@@ -26,9 +26,9 @@ struct PingLedgerTests {
 
     @Test func pingsOlderThanTheOneAnsweredAreDiscarded() {
         var ledger = PingLedger()
-        let first = ledger.record(now: 0)
-        let second = ledger.record(now: 1_000_000_000)
-        let third = ledger.record(now: 2_000_000_000)
+        let first = ledger.record(now: .at(0))
+        let second = ledger.record(now: .at(1))
+        let third = ledger.record(now: .at(2))
 
         #expect(ledger.answered(sequence: third.sequence)?.sequence == third.sequence)
         #expect(ledger.inFlight.isEmpty)
@@ -38,8 +38,8 @@ struct PingLedgerTests {
 
     @Test func anEmptyPongAnswersTheOldestQuestionStillOpen() {
         var ledger = PingLedger()
-        let first = ledger.record(now: 0)
-        _ = ledger.record(now: 1_000_000_000)
+        let first = ledger.record(now: .at(0))
+        _ = ledger.record(now: .at(1))
 
         #expect(ledger.answered(sequence: nil)?.sequence == first.sequence)
     }
@@ -54,7 +54,7 @@ struct PingLedgerTests {
     @Test func theListOfPingsInFlightIsBounded() {
         var ledger = PingLedger()
         for tick in 0..<20 {
-            _ = ledger.record(now: UInt64(tick) * 1_000_000_000)
+            _ = ledger.record(now: .at(Double(tick)))
         }
 
         #expect(ledger.inFlight.count == PingLedger.inFlightLimit)
@@ -62,7 +62,7 @@ struct PingLedgerTests {
 
     @Test func everyPingGetsItsOwnNumber() {
         var ledger = PingLedger()
-        let numbers = (0..<6).map { ledger.record(now: UInt64($0)).sequence }
+        let numbers = (0..<6).map { ledger.record(now: .at(Double($0))).sequence }
 
         #expect(Set(numbers).count == numbers.count)
         #expect(numbers == numbers.sorted())
@@ -72,46 +72,46 @@ struct PingLedgerTests {
 @Suite("The latency window")
 struct LatencyWindowTests {
     @Test func theFigureIsTheMiddleOfWhatIsInTheWindow() {
-        var window = LatencyWindow(length: 10)
+        var window = LatencyWindow(length: .seconds(10))
         for (tick, milliseconds) in [40.0, 300, 42, 44, 46].enumerated() {
-            window.add(milliseconds, at: Double(tick))
+            window.add(milliseconds, at: .at(Double(tick)))
         }
 
         #expect(window.reported == 44)
     }
 
     @Test func aSampleLeavesTheWindowOnceItIsOldEnough() {
-        var window = LatencyWindow(length: 10)
-        window.add(30, at: 0)
-        window.add(200, at: 11)
+        var window = LatencyWindow(length: .seconds(10))
+        window.add(30, at: .at(0))
+        window.add(200, at: .at(11))
 
         #expect(window.samples.count == 1)
         #expect(window.reported == 200)
     }
 
     @Test func aWindowWithNothingInItReportsNothing() {
-        let window = LatencyWindow(length: 10)
+        let window = LatencyWindow(length: .seconds(10))
 
         #expect(window.reported == nil)
     }
 
     @Test func oneStallDoesNotOwnTheFigure() {
-        var window = LatencyWindow(length: 10)
+        var window = LatencyWindow(length: .seconds(10))
         for (tick, milliseconds) in [40.0, 41, 900, 42, 43].enumerated() {
-            window.add(milliseconds, at: Double(tick))
+            window.add(milliseconds, at: .at(Double(tick)))
         }
 
         #expect(window.reported == 42)
     }
 
     @Test func oneNewSampleDoesNotReCentreTheFigure() {
-        var window = LatencyWindow(length: 10)
+        var window = LatencyWindow(length: .seconds(10))
         for (tick, milliseconds) in [40.0, 41, 42, 43, 44].enumerated() {
-            window.add(milliseconds, at: Double(tick))
+            window.add(milliseconds, at: .at(Double(tick)))
         }
         let before = window.reported
 
-        window.add(400, at: 5)
+        window.add(400, at: .at(5))
 
         #expect(before == 42)
         #expect(window.reported == 42.5)

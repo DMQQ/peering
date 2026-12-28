@@ -2,91 +2,10 @@ import Foundation
 import os
 
 extension ClientSession {
-    /// What the session knows about whether the Mac still answers: the pings in flight, when it last answered, and what the silence watchdog last saw.
-    struct Liveness {
-        /// The pings in flight and their window; the rules live in ``PingLedger`` and ``LatencyWindow`` so tests can drive timing.
-        fileprivate var pingLedger = PingLedger()
-        fileprivate var latency = LatencyWindow(length: ClientSession.latencyWindow)
-        /// The silence watchdog's baseline until the first pong arrives. Without it, a session whose first pong is late would be judged against a silence that began before it existed.
-        fileprivate(set) var readyAt: TimeInterval?
-        /// A pong is the only proof the control channel works.
-        fileprivate(set) var lastReplyAt: TimeInterval?
-        /// The last answer to a ping on the datagram path: proof the route carries both ways, whatever the control channel is waiting on.
-        fileprivate var lastPathReplyAt: TimeInterval?
-        /// When the silence watchdog last ran, and when it last found the app had been frozen or the path moved. Both are `ControlSilence`'s inputs.
-        fileprivate var lastSilenceCheckAt: TimeInterval?
-        fileprivate var silenceRestartedAt: TimeInterval?
-        fileprivate var reportedStall = false
-
-        var roundTripMilliseconds: Double? { latency.reported }
-
-        mutating func becameReady(at now: TimeInterval) {
-            readyAt = now
-        }
-
-        mutating func pathAnswered(at now: TimeInterval) {
-            lastPathReplyAt = now
-        }
-
-        /// A move is a new path to judge: the silence that caused it must not end the session before the move has had its turn.
-        mutating func pathMoved(at now: TimeInterval) {
-            silenceRestartedAt = now
-        }
-
-        /// Whether the screen should say the link is stalled as a move starts, recorded as said. See ``CarryOverPolicy/raisesStallAsMoveStarts(isReportedMove:alreadyStalled:)``.
-        mutating func raisesStallAsMoveStarts(isReportedMove: Bool) -> Bool {
-            let raises = CarryOverPolicy.raisesStallAsMoveStarts(isReportedMove: isReportedMove, alreadyStalled: reportedStall)
-            if raises { reportedStall = true }
-            return raises
-        }
-
-        /// One look by the silence watchdog, recorded as taken: the verdict on the control channel, and whether the screen's stall changes.
-        /// A picture or a path pong both prove the Mac is sending to this phone; the path pong also on a still screen, where no picture comes.
-        mutating func readSilence(lastPictureAt: TimeInterval?, moveUnderway: Bool, now: TimeInterval) -> SilenceReading {
-            let previousCheckAt = lastSilenceCheckAt
-            let routeAnsweredAt = [lastPictureAt, lastPathReplyAt].compactMap { $0 }.max()
-            let verdict = ClientSession.controlSilence.judge(
-                isReady: true, readyAt: readyAt, lastReplyAt: lastReplyAt, restartedAt: silenceRestartedAt,
-                previousCheckAt: previousCheckAt, lastPictureAt: routeAnsweredAt, moveUnderway: moveUnderway, now: now
-            )
-            lastSilenceCheckAt = now
-            if verdict == .resumedFromFreeze { silenceRestartedAt = now }
-            let quietFor = (lastReplyAt ?? readyAt).map { now - $0 }
-            // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
-            let routeAnswering = routeAnsweredAt.map { now - $0 < ControlSilence.stallAfter } ?? false
-            let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietFor ?? 0)
-                && ClientSession.controlSilence.isStalled(isReady: true, readyAt: readyAt, lastReplyAt: lastReplyAt, restartedAt: silenceRestartedAt, now: now)
-            defer { reportedStall = stalled }
-            return SilenceReading(
-                verdict: verdict, stalled: stalled, stallChanged: stalled != reportedStall, routeAnswering: routeAnswering,
-                quietFor: quietFor, restartedAt: silenceRestartedAt, settledFor: readyAt.map { now - $0 },
-                routeAnsweredAgo: lastPathReplyAt.map { now - $0 }, sincePreviousCheck: previousCheckAt.map { now - $0 }
-            )
-        }
-    }
-
-    /// What ``Liveness/readSilence(lastPictureAt:moveUnderway:now:)`` found.
-    struct SilenceReading {
-        let verdict: ControlSilence.Verdict
-        let stalled: Bool
-        let stallChanged: Bool
-        /// A picture or a path pong arrived lately.
-        let routeAnswering: Bool
-        /// Since the last pong, or since the session became ready when there has been none.
-        let quietFor: TimeInterval?
-        let restartedAt: TimeInterval?
-        let settledFor: TimeInterval?
-        let routeAnsweredAgo: TimeInterval?
-        let sincePreviousCheck: TimeInterval?
-    }
-
     static let pingInterval: Duration = .seconds(1)
 
     /// A phone's Wi-Fi radio dozes between packets, and a ping a second is just often enough to pay the wake-up each time: the log showed 30 to 230 ms on an idle LAN session where a streaming one answered in 10. A packet every 150 ms keeps it awake. Only on the LAN, where it costs nothing but battery.
     static let lanKeepAliveInterval: Duration = .milliseconds(150)
-
-    /// How long a round trip stays in the reported figure: a duration, not a count, so one bad round trip does not own it.
-    static let latencyWindow: TimeInterval = 10
 
     func startPinging() {
         lock.lock()
@@ -115,9 +34,7 @@ extension ClientSession {
     }
 
     func sendPing() {
-        let ping = lock.withLock {
-            liveness.pingLedger.record(now: SessionClock.nanoseconds())
-        }
+        let ping = lock.withLock { liveness.pingSent(at: SessionClock.now) }
         // The payload is what makes the reply measurable. A Mac that does not echo it
         // answers empty, which the ledger reads as the oldest question still open.
         let payload = (try? MessageCodec.encode(PingPayload(sequence: ping.sequence))) ?? Data()
@@ -130,9 +47,6 @@ extension ClientSession {
 
     static let quicMoveGrace: TimeInterval = 3
 
-    /// Pings go every second, so a longer gap between replies is worth a line.
-    static let replyGapWorthLogging: TimeInterval = 1.5
-
     static func answerGrace(roundTripMilliseconds: Double?) -> TimeInterval {
         guard let roundTripMilliseconds else { return 1.0 }
         return min(1.5, max(0.4, roundTripMilliseconds * 4 / 1000 + 0.2))
@@ -140,29 +54,20 @@ extension ClientSession {
 
     /// The median of the last few round trips: a single ping flickers, and a mean would let one stalled ping drag the figure up.
     func reportLatency(for frame: Frame) {
-        let now = SessionClock.nanoseconds()
-        let monotonic = Self.monotonicNow()
-
-        let previousReplyAt = lock.withLock { liveness.lastReplyAt }
+        let now = SessionClock.now
+        let sequence = (try? MessageCodec.decode(PingPayload.self, from: frame.payload))?.sequence
+        let answer = lock.withLock { liveness.pongArrived(sequence: sequence, at: now) }
         // Paired with the Mac's line for a ping after a gap: one side logging a gap and the other not says which half of the round trip went missing.
-        if let previousReplyAt, monotonic - previousReplyAt > Self.replyGapWorthLogging {
-            clientSessionLog.notice("a reply from the Mac after \(String(format: "%.1f", monotonic - previousReplyAt), privacy: .public)s without one")
+        if let gap = answer.afterGap {
+            clientSessionLog.notice("a reply from the Mac after \(String(format: "%.1f", gap.seconds), privacy: .public)s without one")
         }
-        let reported = lock.withLock { () -> Double? in
-            liveness.lastReplyAt = monotonic
-
-            let sequence = (try? MessageCodec.decode(PingPayload.self, from: frame.payload))?.sequence
-            guard let ping = liveness.pingLedger.answered(sequence: sequence) else { return nil }
-
-            liveness.latency.add(
-                Double(now - ping.sentAtNanoseconds) / 1_000_000,
-                at: monotonic
-            )
-            return liveness.latency.reported
-        }
-
-        guard let reported else { return }
+        guard let reported = answer.roundTripMilliseconds else { return }
         emit(.latency(milliseconds: reported))
+    }
+
+    /// When the Mac last answered a ping, in ``SessionClock`` seconds, for the rules that still count in them. Call with `lock` held.
+    var lastReplySecondsLocked: TimeInterval? {
+        liveness.lastReplyAt.map(SessionClock.seconds(at:))
     }
 }
 
@@ -173,7 +78,7 @@ extension ClientSession {
 
     /// Fails the session unless the Mac answers within a few round trips, for when a session may look healthy with nothing under it (network just changed, app just resumed). The wait scales with the measured round trip so a same-Wi-Fi Mac is not made to wait out a relay-sized figure.
     public func verifyStillAnswering() {
-        let askedAt = Self.monotonicNow()
+        let askedAt = SessionClock.now
         let (isReady, roundTrip) = lock.withLock { (lifecycle.isReady, liveness.roundTripMilliseconds) }
         guard isReady else { return }
         // A QUIC session first moves its connection to the new network (a relay route asked for, a path validated), which takes longer than a round trip.
@@ -190,7 +95,7 @@ extension ClientSession {
         keep(check, as: \.answerCheck)
     }
 
-    private func failUnlessAnswered(since askedAt: TimeInterval, askingAgainAfter secondWait: TimeInterval?) async {
+    private func failUnlessAnswered(since askedAt: ControlLiveness.Instant, askingAgainAfter secondWait: TimeInterval?) async {
         if let secondWait { await askOnceMore(since: askedAt, waiting: secondWait) }
         var waited = false
         while isSilent(since: askedAt) {
@@ -198,7 +103,7 @@ extension ClientSession {
             let canCarry = canCarryOntoRelay()
             let startedAt = lock.withLock { relayMove.startedAt }
             guard CarryOverPolicy.afterSilentCheck(canCarry: canCarry, moveStartedAt: startedAt, alreadyWaited: waited, now: now) == .waitForMove else {
-                clientSessionLog.error("no answer \(String(format: "%.1f", now - askedAt), privacy: .public)s after being asked; failing the session")
+                clientSessionLog.error("no answer \(String(format: "%.1f", now - SessionClock.seconds(at: askedAt)), privacy: .public)s after being asked; failing the session")
                 fail(Self.stoppedAnswering, reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
                 return
             }
@@ -214,7 +119,7 @@ extension ClientSession {
     }
 
     /// A LAN session's second ping after a network change: one late pong is a lost packet or a keyframe ahead of it, not a network that has gone.
-    private func askOnceMore(since askedAt: TimeInterval, waiting wait: TimeInterval) async {
+    private func askOnceMore(since askedAt: ControlLiveness.Instant, waiting wait: TimeInterval) async {
         guard isSilent(since: askedAt) else { return }
         sendPing()
         try? await Task.sleep(for: .seconds(wait))
@@ -225,8 +130,8 @@ extension ClientSession {
         !Task.isCancelled && lock.withLock { lifecycle.isReady }
     }
 
-    private func isSilent(since askedAt: TimeInterval) -> Bool {
-        !Task.isCancelled && lock.withLock { lifecycle.isReady && (liveness.lastReplyAt ?? 0) < askedAt }
+    private func isSilent(since askedAt: ControlLiveness.Instant) -> Bool {
+        !Task.isCancelled && lock.withLock { lifecycle.isReady && !liveness.hasAnswered(since: askedAt) }
     }
 
     /// For a session whose network has gone: there is nothing to ask, so waiting out a ping would only delay the redial.

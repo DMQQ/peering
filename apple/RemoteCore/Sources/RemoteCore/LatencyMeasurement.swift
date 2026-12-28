@@ -4,7 +4,7 @@ import Foundation
 public struct PingLedger: Equatable, Sendable {
     public struct Ping: Equatable, Sendable {
         public let sequence: UInt64
-        public let sentAtNanoseconds: UInt64
+        public let sentAt: ContinuousClock.Instant
     }
 
     public private(set) var inFlight: [Ping] = []
@@ -15,9 +15,9 @@ public struct PingLedger: Equatable, Sendable {
 
     public init() {}
 
-    public mutating func record(now: UInt64) -> Ping {
+    public mutating func record(now: ContinuousClock.Instant) -> Ping {
         nextSequence += 1
-        let ping = Ping(sequence: nextSequence, sentAtNanoseconds: now)
+        let ping = Ping(sequence: nextSequence, sentAt: now)
         inFlight.append(ping)
         if inFlight.count > Self.inFlightLimit {
             inFlight.removeFirst()
@@ -49,18 +49,18 @@ public struct PingLedger: Equatable, Sendable {
 /// A duration, not a sample count: ten seconds so one bad round trip does not own the figure, yet it still describes now.
 public struct LatencyWindow: Sendable {
     public struct Sample: Equatable, Sendable {
-        public let at: TimeInterval
+        public let at: ContinuousClock.Instant
         public let milliseconds: Double
     }
 
-    public let length: TimeInterval
+    public let length: Duration
     public private(set) var samples: [Sample] = []
 
-    public init(length: TimeInterval = 10) {
+    public init(length: Duration = .seconds(10)) {
         self.length = length
     }
 
-    public mutating func add(_ milliseconds: Double, at now: TimeInterval) {
+    public mutating func add(_ milliseconds: Double, at now: ContinuousClock.Instant) {
         samples.append(Sample(at: now, milliseconds: milliseconds))
         samples.removeAll { now - $0.at > length }
     }

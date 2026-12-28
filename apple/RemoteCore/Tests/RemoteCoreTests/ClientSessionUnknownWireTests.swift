@@ -133,9 +133,9 @@ extension ClientPairingTests.Reconnect {
             #expect(skipped == ["teleport", "9"])
             #expect(throws: DecodingError.self) { try MessageCodec.decodeIfKnown(RemoteCommand.self, from: malformed.payload) }
 
-            let replyBefore = session.lock.withLock { session.liveness.lastReplyAt }
+            let replyBefore = session.lastReplyAt
             session.sendPing()
-            let answered = await waitUntil(within: 5) { (session.lock.withLock { session.liveness.lastReplyAt } ?? 0) > (replyBefore ?? 0) }
+            let answered = await waitUntil(within: 5) { session.hasBeenAnswered(since: replyBefore) }
             #expect(answered, "the link did not survive what it handed on")
             #expect(session.phase == .ready, "\(log.phases)")
             #expect(log.failure == nil)

@@ -145,7 +145,7 @@ On the control connection, after `connectionRole`:
    proves nothing) (`ClientSession+Handshake.swift:29-76`).
 5. If `alreadyPaired`: both sides are ready. Otherwise section 6.
 
-Ready state: C pings every 1 s (`ClientSession+Liveness.swift:9`) and H answers with `pong` echoing the payload.
+Ready state: C pings every 1 s (`ClientSession+Liveness.swift:5`) and H answers with `pong` echoing the payload.
 H pushes `catalog` unsolicited shortly after ready; it can arrive after the first pong. C sends its quality tier
 (`setStreamQuality`) as soon as it is ready. H checks every 5 s and ends an authorised session silent for more than 60 s, an unauthenticated one silent for
 more than 30 s, and a pairing awaiting approval silent for more than 120 s (`HostServer.swift:310-319`). Any frame

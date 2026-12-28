@@ -34,7 +34,7 @@ public final class ClientSession: @unchecked Sendable {
     var mac = ReachedMac()
     /// Nil outside a first pairing, and dropped when the session ends: it holds an ephemeral private key.
     var pairing: PairingExchange?
-    var liveness = Liveness()
+    var liveness = ControlLiveness()
     var picture = PictureState()
     var clipboard = ClipboardExchange()
     var path = PathState()
@@ -45,9 +45,8 @@ public final class ClientSession: @unchecked Sendable {
     /// Set with ``Phase/failed(_:)``, once.
     var failure: FailureRecord?
     var skipLog = WireSkipLog()
-
-    /// The rule that turns a silent control channel into a failure. See ``ControlSilence``. Nothing else reports it: a dead path leaves the picture frozen while every layer waits for an error.
-    static let controlSilence = ControlSilence()
+    /// Woken by each phase the session announces while ``forgetPushTokenQuietly(on:timeout:)`` waits for its dial to come out.
+    var phaseWatch: AsyncStream<Void>.Continuation?
 
     public init(
         identity: SelfSignedIdentity,

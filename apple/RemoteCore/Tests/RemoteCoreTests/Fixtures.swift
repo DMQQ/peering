@@ -17,6 +17,15 @@ extension QuicAddress {
     static let relayFixture = fixture("203.0.113.9:30190")
 }
 
+extension ContinuousClock.Instant {
+    private static let fixtureStart = ContinuousClock.now
+
+    /// `seconds` after a moment fixed for the run, so a test about timing is written in numbers and waits for nothing.
+    static func at(_ seconds: Double) -> ContinuousClock.Instant {
+        fixtureStart + .seconds(seconds)
+    }
+}
+
 extension Candidate {
     static func fixture(_ text: String, _ kind: PathKind, sourceLocation: SourceLocation = #_sourceLocation) -> Candidate {
         Candidate(address: .fixture(text, sourceLocation: sourceLocation), kind: kind)

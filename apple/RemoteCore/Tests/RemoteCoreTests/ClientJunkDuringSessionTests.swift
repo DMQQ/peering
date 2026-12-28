@@ -32,9 +32,9 @@ extension ClientPairingTests.Reconnect {
             }
 
             let pingsBefore = macSide.frames(.ping).count
-            let replyBefore = session.lock.withLock { session.liveness.lastReplyAt }
+            let replyBefore = session.lastReplyAt
             session.sendPing()
-            let answered = await waitUntil(within: 5) { (session.lock.withLock { session.liveness.lastReplyAt } ?? 0) > (replyBefore ?? 0) }
+            let answered = await waitUntil(within: 5) { session.hasBeenAnswered(since: replyBefore) }
             #expect(answered, "a ping after the junk was not answered")
             #expect(macSide.frames(.ping).count > pingsBefore)
             #expect(session.phase == .ready, "\(log.phases)")

@@ -80,7 +80,7 @@ extension ClientSession {
             if let trigger, relayMove.pendingHandover == nil, path.reported != .relay {
                 relayMove.pendingHandover = HandoverReport.Pending(trigger: trigger, startedAt: now, usedPreparedRoute: prepared != nil)
             }
-            liveness.pathMoved(at: now)
+            liveness.pathMoved(at: SessionClock.instant(atSeconds: now))
             relayMove.prepared = nil
             // A route renewal inside a move is still the move that was started for that reason.
             return (access, prepared, liveness.raisesStallAsMoveStarts(isReportedMove: trigger != nil), trigger ?? relayMove.pendingHandover?.trigger)
@@ -140,15 +140,15 @@ extension ClientSession {
     /// The path moved from `previous` to `path`: stamps what the silence watchdog and the move's report judge the new one by. Call with `lock` held.
     func notePathMoveLocked(from previous: PathKind, to path: PathKind) {
         let now = Self.monotonicNow()
-        let wasAwaitingReply = relayMove.watch.isAwaitingReply(lastReplyAt: liveness.lastReplyAt)
+        let wasAwaitingReply = relayMove.watch.isAwaitingReply(lastReplyAt: lastReplySecondsLocked)
         // Only a move off the LAN or off the path dialled: a direct path falling back to a relay route the Mac already uses is not one it has to follow.
         let isCarryOver = path == .relay && (previous == .lan || previous == dial.path) && CarryOverPolicy.isMoving(startedAt: relayMove.startedAt, now: now)
         if isCarryOver { relayMove.carriedOntoRelayAt = now }
         // A move back to the relay is a new path to judge, and so is one made before the Mac answered the last: the silence that caused it, or the ping lost in the switch, is not a reason to end the session before the move has had its turn.
-        if path == .relay || wasAwaitingReply { liveness.pathMoved(at: now) }
+        if path == .relay || wasAwaitingReply { liveness.pathMoved(at: SessionClock.instant(atSeconds: now)) }
         relayMove.watch.moved(
             ontoRelay: path == .relay, arms: isCarryOver || (previous == .relay && path != .relay),
-            began: isCarryOver ? relayMove.startedAt : nil, lastReplyAt: liveness.lastReplyAt, now: now
+            began: isCarryOver ? relayMove.startedAt : nil, lastReplyAt: lastReplySecondsLocked, now: now
         )
     }
 

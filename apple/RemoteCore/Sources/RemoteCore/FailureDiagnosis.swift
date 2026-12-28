@@ -50,7 +50,7 @@ extension ClientSession {
             trackedStage: lifecycle.stage, reason: reason, detail: nil,
             now: Self.monotonicNow(),
             lastPictureAt: picture.delivery.firstPictureMilliseconds == nil ? nil : picture.lastArrivedAt,
-            lastReplyAt: liveness.lastReplyAt,
+            lastReplyAt: lastReplySecondsLocked,
             roundTripMilliseconds: liveness.roundTripMilliseconds,
             millisecondsToReady: dial.millisecondsToReady
         )

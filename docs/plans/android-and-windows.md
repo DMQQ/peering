@@ -101,7 +101,7 @@ The messages are Swift `Codable` output (`MessageCodec`, `Handshake.swift:299`).
    transcript)` where `secret` came from the host QR `peering://pair?code=NNNNNN&secret=<hex>`
    (`PairingPayload.swift:65-93`, `PairingSAS.swift:51-63`). No proof means the host asks its user to approve
    (`HostSession+Handshake.swift:258-270`). Host answers `pairResult`; both pin the other key only after success.
-9. Ready: client pings once a second (`ClientSession+Liveness.swift:9`); catalogue (0x07) is pushed unsolicited by
+9. Ready: client pings once a second (`ClientSession+Liveness.swift:5`); catalogue (0x07) is pushed unsolicited by
    the host shortly after connect and may arrive after the first pong (AGENTS.md trap 27).
 
 Host QR content: `https://getpeering.app/mac?id=<UUID uppercase>` (`PairingPayload.swift:47-56`).

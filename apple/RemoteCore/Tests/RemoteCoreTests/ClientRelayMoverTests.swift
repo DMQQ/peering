@@ -57,11 +57,11 @@ extension ClientPairingTests.Reconnect {
         let asked = await waitUntil(within: 5) { lookups.moverLinks.last?.questions ?? 0 > 0 }
         #expect(asked, "the second mover never went back to looking for a direct path")
 
-        let before = session.lock.withLock { session.liveness.lastReplyAt }
+        let before = session.lastReplyAt
         let packetsBefore = relay.packetsToPhone
         let pingsBefore = macSide.frames(.ping).count
         session.sendPing()
-        let answered = await waitUntil(within: 5) { (session.lock.withLock { session.liveness.lastReplyAt } ?? 0) > (before ?? 0) }
+        let answered = await waitUntil(within: 5) { session.hasBeenAnswered(since: before) }
         #expect(answered, "a ping after the second move was not answered")
         #expect(relay.packetsToPhone > packetsBefore, "the answer did not come through the relay")
         #expect(macSide.frames(.ping).count > pingsBefore, "the ping never reached the Mac")

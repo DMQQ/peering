@@ -13,7 +13,7 @@ extension ClientSession {
         var dialledThroughRelay = false
         let became = take(step) {
             let now = Self.monotonicNow()
-            liveness.becameReady(at: now)
+            liveness.becameReady(at: SessionClock.instant(atSeconds: now))
             dial.reachedReady(at: now)
             picture.sessionBecameReady(at: now)
             heldCandidates = path.releaseHeldCandidates()
@@ -42,7 +42,7 @@ extension ClientSession {
         switch frame.kind {
         case .catalog: handleCatalog(frame)
         case .pong: reportLatency(for: frame)
-        case .pathPong: lock.withLock { liveness.pathAnswered(at: Self.monotonicNow()) }
+        case .pathPong: lock.withLock { liveness.pathAnswered(at: SessionClock.now) }
         case .notice:
             // Decoded leniently on purpose: a notice is advisory, so a payload this build cannot
             // read costs the caption and not the connection.
