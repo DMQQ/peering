@@ -158,6 +158,8 @@ extension SettingsTab {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "unknown"
         let build = info?["CFBundleVersion"] as? String ?? "unknown"
+        // A release's build number is its version, and saying it twice reads as a mistake.
+        guard version != build else { return String(localized: "App version: \(version)") }
         return String(localized: "Version \(version) (\(build))")
     }
 
