@@ -39,6 +39,8 @@ public struct UploadLedger<Key: Hashable & Sendable, Transfer: Sendable>: Sendab
     private let idleLimit: TimeInterval
     private var entries: [Key: Entry] = [:]
     private var queued: QueuedByteBudget
+    /// Whether the caller's idle sweep is running. It exists only while a transfer does.
+    private var sweeping = false
 
     public init(
         maximumTransfers: Int = UploadWritePolicy.maximumConcurrentTransfers,
@@ -87,6 +89,20 @@ public struct UploadLedger<Key: Hashable & Sendable, Transfer: Sendable>: Sendab
 
     public mutating func written(_ bytes: Int) {
         queued.release(bytes)
+    }
+
+    /// True for the one caller that then starts the idle sweep. Every later caller is told no until a sweep has ended.
+    public mutating func sweepShouldStart() -> Bool {
+        guard !sweeping else { return false }
+        sweeping = true
+        return true
+    }
+
+    /// True when the running sweep has nothing left to watch, for the caller that then stops it.
+    public mutating func sweepShouldEnd() -> Bool {
+        guard sweeping, entries.isEmpty else { return false }
+        sweeping = false
+        return true
     }
 
     public mutating func abandon(_ key: Key) -> Transfer? {
