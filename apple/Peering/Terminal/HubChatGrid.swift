@@ -64,6 +64,12 @@ struct HubChatGrid: View {
     private func tile(_ card: AgentCardDigest) -> some View {
         Button { open(card) } label: { face(card, targeted: dropTarget == card.id) }
         .buttonStyle(RailButtonStyle(scale: 0.97))
+        // One element named after the chat, where the miniature's lines were read out as the card's name. A representation, because `accessibilityElement(children: .ignore)` and hiding the face both left those lines in the tree.
+        .accessibilityRepresentation {
+            Button { open(card) } label: { Text(verbatim: card.title) }
+                .accessibilityValue(stateName(card.state))
+        }
+        .accessibilityIdentifier("chat-row")
         .draggable(card.id.uuidString) { dragPreview(card) }
         .dropDestination(for: String.self) { items, _ in
             guard let moved = items.first.flatMap(UUID.init(uuidString:)) else { return false }
@@ -81,6 +87,15 @@ struct HubChatGrid: View {
             Button("End", systemImage: "xmark", role: .destructive) { close(card) }
                 .menuDanger()
         }
-        .accessibilityIdentifier("chat-row")
+    }
+
+    private func stateName(_ state: AgentSessionState) -> String {
+        switch state {
+        case .working: String(localized: "Working")
+        case .awaitingApproval: String(localized: "Waiting on you")
+        case .failed: String(localized: "Failed")
+        case .idle: String(localized: "Idle")
+        case .exited: String(localized: "Ended")
+        }
     }
 }

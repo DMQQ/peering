@@ -121,6 +121,23 @@ final class AgentScreensTests: XCTestCase {
     }
 
     @MainActor
+    func testAChatCardIsOneElementNamedAfterTheChatAndKeepsItsMenu() throws {
+        let app = SeededAgentChat.launch(scenario: "working", extraArguments: ["-Peering.agentsGuideSeen", "1"])
+        SeededAgentChat.openAgentsHub(app)
+        let card = SeededAgentChat.chatCard(app, folder: "orders-service")
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "The seeded chat is not listed:\n\(app.debugDescription)")
+        XCTAssertEqual(card.label, "Claude Code · orders-service")
+        XCTAssertEqual(card.value as? String, "Working")
+        XCTAssertEqual(card.descendants(matching: .any).count, 0, "The card still lists what is drawn inside it:\n\(app.debugDescription)")
+        XCTAssertEqual(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'orders-service'")).count, 1, "The chat is named more than once on the page:\n\(app.debugDescription)")
+
+        card.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Rename"].waitForExistence(timeout: 5), "A long press on the card should still open its menu:\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["New chat here"].exists)
+        XCTAssertTrue(app.buttons["End"].exists)
+    }
+
+    @MainActor
     func testTheChatSwitcherListsEveryChatAndSwitches() throws {
         let app = SeededAgentChat.launch(scenario: "threeLive")
         SeededAgentChat.openChat(app, folder: "api")

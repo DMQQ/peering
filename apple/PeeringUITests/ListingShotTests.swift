@@ -168,7 +168,7 @@ final class ListingShotTests: XCTestCase {
         if !app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Routines'")).firstMatch.exists { SeededAgentChat.openAgentsHub(app); sleep(3) }
         if app.buttons["Got it"].waitForExistence(timeout: 3) { app.buttons["Got it"].tap(); sleep(2) }
         capture(app, "v2-agents")
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'orders-service'")).firstMatch.tap(); sleep(3)
+        SeededAgentChat.chatCard(app, folder: "orders-service").tap(); sleep(3)
         capture(app, "v2-chat")
         XCUIDevice.shared.press(.home); sleep(3)
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(2)
@@ -204,7 +204,7 @@ final class ListingShotTests: XCTestCase {
         if !app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Routines'")).firstMatch.exists { SeededAgentChat.openAgentsHub(app); sleep(3) }
         if app.buttons["Got it"].waitForExistence(timeout: 3) { app.buttons["Got it"].tap(); sleep(2) }
         shoot("v2-pad-agents")
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'orders-service'")).firstMatch.tap(); sleep(4)
+        SeededAgentChat.chatCard(app, folder: "orders-service").tap(); sleep(4)
         shoot("v2-pad-chat")
     }
 

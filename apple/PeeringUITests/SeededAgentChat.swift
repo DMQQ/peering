@@ -69,10 +69,10 @@ enum SeededAgentChat {
         files.tap()
     }
 
-    /// The card of a seeded chat, found by the folder its title names.
+    /// The card of a seeded chat, found by the folder its title names. The card is one element, so the label is its own and not a child's.
     @MainActor
     static func chatCard(_ app: XCUIApplication, folder: String) -> XCUIElement {
-        app.buttons.containing(NSPredicate(format: "label CONTAINS %@", folder)).firstMatch
+        app.buttons.matching(NSPredicate(format: "identifier == 'chat-row' AND label CONTAINS %@", folder)).firstMatch
     }
 
     @MainActor
