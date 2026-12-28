@@ -45,6 +45,19 @@ extension ClientPairingTests {
             }
         }
 
+        @Test("a handshake completes though the phone's first flight was lost")
+        func theHandshakeOutlivesALostFirstFlight() async throws {
+            try await withTestEnds { client, mac in
+                let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+                defer { listener.cancel() }
+                let phone = try RawPhone(peer: QuicAddress(host: "127.0.0.1", port: listener.localPort)!, configuration: QuicConfiguration(identity: client))
+                defer { phone.close() }
+
+                #expect(phone.connection.outgoing().count == 1)
+                #expect(phone.completeHandshake())
+            }
+        }
+
         @Test("a relay port stays open and owned by the one connection past the handshake deadline")
         func aRelayPortOutlivesTheHandshakeDeadline() async throws {
             try await withTestEnds { client, mac in
@@ -138,7 +151,12 @@ private final class RawPhone {
     func completeHandshake() -> Bool {
         for _ in 0..<50 where !connection.isEstablished {
             for packet in connection.outgoing() { send(packet.bytes) }
-            if let reply = receiveOne() { _ = connection.receive(reply, from: peer, to: local) }
+            if let reply = receiveOne() {
+                _ = connection.receive(reply, from: peer, to: local)
+            } else {
+                // Without its timer the phone never repeats a lost datagram, and one dropped on a loaded machine stalled the handshake for good. Does nothing before it is due.
+                connection.onTimeout()
+            }
         }
         for packet in connection.outgoing() { send(packet.bytes) }
         return connection.isEstablished
