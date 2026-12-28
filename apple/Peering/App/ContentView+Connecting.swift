@@ -181,51 +181,52 @@ extension ContentView {
     }
 
     /// Runs the fade before removing the view: a removal transition let one transaction swallow the other.
-
     func scheduleConnectingFade(after delay: TimeInterval, allowFailure: Bool = false, celebrating: Bool = false) {
         connectingDismissTask?.cancel()
         connectingDismissTask = Task {
-            do {
-                if delay > 0 {
-                    try await Task.sleep(for: .seconds(delay))
-                }
-            } catch {
-                return
-            }
-            guard allowFailure || connectingFailure == nil else { return }
+            let ranItsLength = await runConnectingLeave(after: delay, allowFailure: allowFailure, celebrating: celebrating)
+            // Whoever called this leave off set the task to nil, or to the leave that replaced it.
+            let anotherLeaveBegan = Task.isCancelled && connectingDismissTask != nil
+            finishConnectingLeave(ConnectingOverlay.leaveEnd(ranItsLength: ranItsLength, anotherLeaveBegan: anotherLeaveBegan))
+        }
+    }
+
+    /// False when it was called off, or a failure took the card first.
+    private func runConnectingLeave(after delay: TimeInterval, allowFailure: Bool, celebrating: Bool) async -> Bool {
+        do {
+            if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
+            guard allowFailure || connectingFailure == nil else { return false }
 
             if celebrating {
                 connectingIsSlow = false
                 withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.settle) { connectingDidSucceed = true }
-                do {
-                    try await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
-                } catch {
-                    return
-                }
-                guard connectingFailure == nil else { return }
+                try await Task.sleep(for: .seconds(Self.connectingSuccessShownFor))
+                guard connectingFailure == nil else { return false }
             }
 
             // Given up on: back into the card it came out of, where a success fades into the session.
             let goesBack = allowFailure && connectingOrigin != nil && !reduceMotion
             if goesBack { connectingIsReturning = true } else { withAnimation(Self.connectingFade) { connectingIsFading = true } }
-            do {
-                try await Task.sleep(for: .seconds(goesBack ? 0.45 : Self.connectingFadeDuration))
-            } catch {
-                return
-            }
-            guard !Task.isCancelled else { return }
-
-            // Opacity is already zero: removing without a transition avoids a second invisible animation holding the full-screen hit target.
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) { showsConnecting = false }
-            connectingSince = nil
-            connectingIsSlow = false
-            connectingDidSucceed = false
-            connectingIsFading = false
-            connectingIsReturning = false
-            connectingDismissTask = nil
+            try await Task.sleep(for: .seconds(goesBack ? 0.45 : Self.connectingFadeDuration))
+            return !Task.isCancelled
+        } catch {
+            return false
         }
+    }
+
+    private func finishConnectingLeave(_ end: ConnectingOverlay.LeaveEnd) {
+        let overlay = ConnectingOverlay(isShown: showsConnecting, isFading: connectingIsFading, isReturning: connectingIsReturning).after(end)
+        // Opacity is already zero: removing without a transition avoids a second invisible animation holding the full-screen hit target.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { showsConnecting = overlay.isShown }
+        connectingIsFading = overlay.isFading
+        connectingIsReturning = overlay.isReturning
+        guard end == .finished else { return }
+        connectingSince = nil
+        connectingIsSlow = false
+        connectingDidSucceed = false
+        connectingDismissTask = nil
     }
 
     func loadConnectingPicture(hostID: String?) {
