@@ -31,6 +31,7 @@ extension HomeTab {
                     }
                     .frame(width: 28, height: 28)
                     .background(ColorPalette.surface, in: Circle())
+                    .fingerTarget()
                 }
                 .buttonStyle(RailButtonStyle())
                 .disabled(isSearching)
@@ -176,6 +177,7 @@ extension HomeTab {
                 }
             ))
             .labelsHidden()
+            .accessibilityLabel("Protect paired Macs")
             .disabled(!DeviceAuthentication.isAvailable)
         }
         .cardSurface()

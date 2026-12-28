@@ -21,6 +21,8 @@ extension ClientSession {
         case relayTimedOut
         case relayHostOffline
         case relayUnavailable
+        /// The Mac is listed on this network but its listing gave no address to dial.
+        case lanAddressNotFound
         case network(NetworkFailureText.Kind)
         case protocolMismatch(client: UInt16, host: UInt16)
         /// The key of the Mac at this address is not the one pinned for it.
@@ -48,6 +50,10 @@ extension ClientSession {
         }
 
         init?(_ failure: ClientConnection.Failure) {
+            guard failure != .lanAddressNotFound else {
+                self = .lanAddressNotFound
+                return
+            }
             switch failure {
             case .timedOut: self = .connectTimedOut
             case .hostClosed: self = .hostClosed
@@ -59,6 +65,11 @@ extension ClientSession {
             }
         }
     }
+}
+
+extension ClientConnection.Failure {
+    /// A transport failure like any other in the log and in analytics, named so the app can word this one.
+    static let lanAddressNotFound = ClientConnection.Failure.transport("The Mac's address on this network could not be found.")
 }
 
 extension ClientSession.FailureReason {
@@ -92,6 +103,33 @@ extension ClientSession.FailureCause {
             // When either number is unknown the Mac is blamed: the relay's own wording leaves no better guess.
             if let host, let client, client < host { return .updateThisApp }
             return .updateTheMac
+        default: return nil
+        }
+    }
+}
+
+extension ClientSession.FailureCause {
+    /// Which side of a version mismatch is behind, so both mismatch causes are told in one sentence that names what to update.
+    public enum VersionGap: Sendable, Equatable {
+        case appIsOlder
+        case macIsOlder
+        /// A number is missing: the relay's sentence could not be read, or the Mac refused before saying its version.
+        case unknown
+
+        init(client: Int?, host: Int?) {
+            guard let client, let host, client != host else {
+                self = .unknown
+                return
+            }
+            self = client < host ? .appIsOlder : .macIsOlder
+        }
+    }
+
+    /// Nil for a failure that is not a version mismatch.
+    public var versionGap: VersionGap? {
+        switch self {
+        case .protocolMismatch(let client, let host): return VersionGap(client: Int(client), host: Int(host))
+        case .relayVersionMismatch(let host, let client): return VersionGap(client: client, host: host)
         default: return nil
         }
     }

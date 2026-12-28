@@ -7,6 +7,8 @@ struct MacCard: View {
     let detail: String
     let status: MacThumbnail.Status
     var tag: String?
+    /// The Mac was tapped while nothing could reach it and is being looked for.
+    var isLookedFor = false
     /// Room kept at the foot of the card for buttons laid over it.
     var footerHeight: CGFloat = 0
     /// False for the copy that stays behind while the connecting screen takes the Mac.
@@ -32,7 +34,9 @@ struct MacCard: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                     HStack(spacing: 7) {
-                        if status != .offline {
+                        if isLookedFor {
+                            ProgressView().controlSize(.mini).tint(.white)
+                        } else if status != .offline {
                             StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 10)
                                 .accessibilityLabel(String(localized: "Online"))
                         }

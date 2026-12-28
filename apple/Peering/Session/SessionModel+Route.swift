@@ -10,13 +10,13 @@ private let routeLog = Logger(subsystem: "pl.dmq.peering", category: "route")
 extension SessionModel {
     static let routeTimeouts = RouteDecision.Timeouts(current: standardConnectTimeout, possiblyStale: rememberedPathTimeout)
 
-    /// Opens a paired Mac by `intent`. A Mac nothing can reach yet is waited for and dialled when Bonjour next lists it.
+    /// Opens a paired Mac by `intent`. A Mac nothing can reach yet is waited for and dialled when Bonjour next lists it, for as long as ``MacWait/patience``.
     /// - Parameter takingOver: the person chose to displace the phone that is using this Mac. Said for this dial only.
     func openMac(hostID: String, by intent: RouteIntent = .automatic, name: String? = nil, takingOver: Bool = false) {
         onceReadyToDial { [weak self] in
             guard let self else { return }
             let decision = routeDecision(intent, hostID: hostID, name: name)
-            pendingHostID = decision.waitsForTheMac ? hostID : nil
+            if decision.waitsForTheMac { waitForMac(hostID: hostID) } else { stopWaitingForMac() }
             guard let dial = decision.dial else { return }
             connect(dial, intent: takingOver ? .takeOver : .open)
         }

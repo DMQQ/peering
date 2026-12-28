@@ -14,7 +14,11 @@ final class SessionNotifier {
     static let shared = SessionNotifier()
     static let remoteTokenChangedName = Notification.Name("pl.dmq.peering.remoteTokenChanged")
 
-    private var hasAskedForPermission = false
+    private var hasPreparedForConnect = false
+    private var ask = NotificationAsk()
+    /// Whether a connecting or reconnecting screen covers the app. Given by the model, whose views the covers are.
+    private var isCoverUp: @MainActor () -> Bool = { false }
+    private var isWatchingCover = false
     private(set) var remoteToken: Data?
     /// Kept rather than dropped: a phone that never registered looks exactly like a Mac that never sent anything, and this is the only evidence. Shown in Settings.
     private(set) var remoteTokenFailure: String?
@@ -26,31 +30,48 @@ final class SessionNotifier {
 
     // MARK: - Permission
 
-    /// Asked when the user first reaches for a Mac, not at launch: an app that asks on first run gets denied by reflex.
-    func prepareForFirstConnect() {
-        guard !hasAskedForPermission else { return }
-        hasAskedForPermission = true
+    /// At a dial or a new shell. Nothing is asked here: the system's alert landed on the connecting screen of the very first dial, before the app had anything to tell. An answer already given is still read, so notifications turned on in Settings apply this time.
+    func prepareForFirstConnect(isCoverUp: (@MainActor () -> Bool)? = nil) {
+        if let isCoverUp { self.isCoverUp = isCoverUp }
+        guard !hasPreparedForConnect else { return }
+        hasPreparedForConnect = true
+        registerWhereAllowed()
+    }
 
-        Task {
-            let center = UNUserNotificationCenter.current()
-            let settings = await center.notificationSettings()
-            // Answered questions are not asked again, but the answer is still read: notifications turned on in Settings should apply this time.
-            guard settings.authorizationStatus == .notDetermined else {
-                let authorized = settings.authorizationStatus == .authorized
-                if authorized {
-                    UIApplication.shared.registerForRemoteNotifications()
+    /// The app has something a notification would tell: a terminal or an agent waiting for an answer, or a banner that had to go unsent. This is when the question means something, so it is put now, or as soon as the app is in front with no cover over it.
+    func somethingToTell() {
+        ask.somethingToTell()
+        askIfDue(isAppInFront: isForeground)
+    }
+
+    private func askIfDue(isAppInFront: Bool) {
+        guard ask.isOwed else { return }
+        let isCoverUp = isCoverUp()
+        if ask.take(isAppInFront: isAppInFront, isCoverUp: isCoverUp) {
+            Task { await askForPermission() }
+        } else if isCoverUp, !isWatchingCover {
+            // Watched only while the question is held back, so the cover leaving is what puts it.
+            isWatchingCover = true
+            withObservationTracking { _ = self.isCoverUp() } onChange: { [weak self] in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.isWatchingCover = false
+                    self.askIfDue(isAppInFront: self.isForeground)
                 }
-                return
             }
-            do {
-                let authorized = try await center.requestAuthorization(options: [.alert, .sound])
-                if authorized {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
-            } catch {
-                Analytics.failed(error, in: .notification)
-                notifierLog.error("could not ask for notification permission: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func askForPermission() async {
+        let center = UNUserNotificationCenter.current()
+        guard await center.notificationSettings().authorizationStatus == .notDetermined else { return }
+        do {
+            if try await center.requestAuthorization(options: [.alert, .sound]) {
+                UIApplication.shared.registerForRemoteNotifications()
             }
+        } catch {
+            Analytics.failed(error, in: .notification)
+            notifierLog.error("could not ask for notification permission: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -62,6 +83,19 @@ final class SessionNotifier {
 
     /// Every time the app comes to the front: permission granted in Settings, or a network that has come back, would otherwise change nothing until relaunch.
     func registerIfAuthorised() {
+        registerWhereAllowed()
+        guard ask.isOwed else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.returnSettle)
+            guard let self else { return }
+            self.askIfDue(isAppInFront: self.isForeground)
+        }
+    }
+
+    /// A session iOS closed while the app was away is dialled again up to a second after the return, and a question owed from then must find that dial under way, not arrive ahead of its reconnecting screen.
+    private static let returnSettle: Duration = .milliseconds(1500)
+
+    private func registerWhereAllowed() {
         Task {
             if await refreshAuthorization() { UIApplication.shared.registerForRemoteNotifications() }
         }
@@ -85,7 +119,7 @@ final class SessionNotifier {
         registrationRetry = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return }
-            self?.registerIfAuthorised()
+            self?.registerWhereAllowed()
         }
     }
 
@@ -146,6 +180,7 @@ final class SessionNotifier {
         macName: String? = nil,
         isSSH: Bool = false
     ) {
+        somethingToTell()
         guard !isForeground else {
             InAppBanner.shared.post(InAppBannerItem(
                 symbol: "terminal.fill",
@@ -185,6 +220,7 @@ final class SessionNotifier {
     /// A command that took a while has returned to the prompt. No `terminalStillWaiting` counterpart: nothing waits on an answer.
     /// The local route is the fallback when no APNs token exists.
     func terminalFinishedWork(_ message: String, sessionID: UUID, name: String? = nil, macName: String? = nil) {
+        somethingToTell()
         guard !isForeground else {
             InAppBanner.shared.post(InAppBannerItem(
                 symbol: "checkmark.circle.fill",
@@ -207,6 +243,7 @@ final class SessionNotifier {
     private func post(_ notification: SessionAwareness.Notification) {
         // A banner about the screen the user is looking at is noise, and iOS would not present it anyway.
         guard UIApplication.shared.applicationState != .active else { return }
+        somethingToTell()
 
         let content = UNMutableNotificationContent()
         content.title = notification.title

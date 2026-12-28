@@ -10,95 +10,53 @@ extension HomeTab {
     func pairedRow(_ hostID: String) -> some View {
         let reach = model.reachability(ofHost: hostID)
         let isActive = model.currentHostID == hostID && model.phase == .ready
-        return ZStack(alignment: .bottom) {
-            ZStack(alignment: .topTrailing) {
-            Button {
-                // The open Mac is gone back to without a connecting screen, so there is nothing to grow.
-                model.connectingCover.origin = isActive ? nil : cardFrames[hostID]
-                model.connectingCover.macOrigin = isActive ? nil : macFrames[hostID]
-                model.openMac(hostID: hostID)
-            } label: {
-                MacCard(
-                    hostID: hostID,
-                    name: model.macName(hostID: hostID),
-                    detail: pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive),
-                    status: isActive ? .connected : (reach.isReachable ? .online : .offline),
-                    footerHeight: MacCard.shortcutsHeight,
-                    onMacFrame: { macFrames[hostID] = $0 }
+        let wait = model.waitStatus(ofHost: hostID)
+        return VStack(spacing: 8) {
+            ZStack(alignment: .bottom) {
+                ZStack(alignment: .topTrailing) {
+                    macCardButton(hostID, reach: reach, isActive: isActive, wait: wait)
+                    connectionMenu(hostID, reach: reach)
+                }
+                macShortcuts(hostID)
+            }
+            if let wait {
+                MacWaitNote(
+                    status: wait,
+                    relayIsOff: !model.allowsRelay,
+                    platform: HostPlatformMemory().platform(forHostID: hostID),
+                    stop: { model.stopWaitingForMac() },
+                    lookAgain: { model.openMac(hostID: hostID) }
                 )
-                // No chevron: tapping connects, an action rather than a place.
-                .overlay(alignment: .bottomTrailing) {
-                    if model.isWaitingForHost {
-                        ProgressView().controlSize(.small)
-                            .padding(16)
-                            .padding(.bottom, MacCard.shortcutsHeight)
-                    }
-                }
+                .transition(.opacity)
             }
-            .buttonStyle(RailButtonStyle(scale: 0.98))
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cardFrames[hostID] = $0 }
-            // Not disabled for the open Mac, for the reason it is not gated: this is the way back to it.
-            .disabled(model.isBusy && !isActive)
-
-            Menu {
-                Section("Connection") {
-                    Button {
-                        model.openMac(hostID: hostID, by: .lan)
-                    } label: {
-                        Label("Connect via LAN", systemImage: "wifi")
-                    }
-                    .disabled(!model.offersRoute(.lan, hostID: hostID) || model.isBusy)
-
-                    Button {
-                        model.openMac(hostID: hostID, by: .relay)
-                    } label: {
-                        Label("Connect via Relay", systemImage: "network")
-                    }
-                    .disabled(!model.offersRoute(.relay, hostID: hostID) || model.isBusy)
-
-                    Button {
-                        model.openMac(hostID: hostID, by: .tailnet)
-                    } label: {
-                        Label("Connect via Tailscale", systemImage: "point.3.connected.trianglepath.dotted")
-                    }
-                    .disabled(!model.offersRoute(.tailnet, hostID: hostID) || model.isBusy)
-
-                    // Drawn whatever the Mac's state: dropping it for a Mac with no address on file hid it in exactly the state the feature exists for.
-                    let wake = wakeRow(hostID: hostID, reach: reach)
-                    Button {
-                        model.wakeHost(id: hostID)
-                    } label: {
-                        Label(wake.title, systemImage: "power")
-                    }
-                    .disabled(!wake.isOffered)
-                }
-
-                Section {
-                    Button("Rename…", systemImage: "pencil") {
-                        renameDraft = model.displayName(forHostID: hostID) ?? ""
-                        renameTarget = hostID
-                    }
-                    if model.hasMacPassword(hostID: hostID) {
-                        Button(String(localized: "Forget Saved Password"), systemImage: "key.slash") {
-                            model.forgetMacPassword(hostID: hostID)
-                        }
-                    }
-                    Button("Forget", systemImage: "trash", role: .destructive) {
-                        forgetTarget = hostID
-                    }
-                    .menuDanger()
-                }
-            } label: {
-                CardMenuLabel()
-            }
-            .buttonStyle(RailButtonStyle())
-            .menuInk()
-            .accessibilityLabel("More connection options")
-            .accessibilityIdentifier("connection-options-\(hostID)")
-            .padding(16)
-            }
-            macShortcuts(hostID)
         }
+        .animation(reduceMotion ? nil : Motion.settle, value: wait)
+    }
+
+    private func macCardButton(
+        _ hostID: String, reach: SessionModel.Reachability, isActive: Bool, wait: MacWait.Status?
+    ) -> some View {
+        Button {
+            // The open Mac is gone back to without a connecting screen, so there is nothing to grow.
+            model.connectingCover.origin = isActive ? nil : cardFrames[hostID]
+            model.connectingCover.macOrigin = isActive ? nil : macFrames[hostID]
+            model.openMac(hostID: hostID)
+        } label: {
+            // No chevron: tapping connects, an action rather than a place.
+            MacCard(
+                hostID: hostID,
+                name: model.macName(hostID: hostID),
+                detail: pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive, wait: wait),
+                status: isActive ? .connected : (reach.isReachable ? .online : .offline),
+                isLookedFor: wait == .looking,
+                footerHeight: MacCard.shortcutsHeight,
+                onMacFrame: { macFrames[hostID] = $0 }
+            )
+        }
+        .buttonStyle(RailButtonStyle(scale: 0.98))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cardFrames[hostID] = $0 }
+        // Not disabled for the open Mac, for the reason it is not gated: this is the way back to it.
+        .disabled(model.isBusy && !isActive)
     }
 
     /// Straight to one tab of that Mac's hub, without passing through its screen first.
@@ -106,8 +64,14 @@ extension HomeTab {
     func pairedRowDetail(
         hostID: String,
         reach: SessionModel.Reachability,
-        isActive: Bool
+        isActive: Bool,
+        wait: MacWait.Status?
     ) -> String {
+        switch wait {
+        case .looking: return String(localized: "Looking for this Mac…")
+        case .notFound: return String(localized: "Not found")
+        case nil: break
+        }
         let name = model.macName(hostID: hostID)
         let sharesItsName = model.pairedHostIDs.contains {
             $0 != hostID && model.macName(hostID: $0) == name
@@ -136,13 +100,6 @@ extension HomeTab {
             }
             return model.allowsRelay ? String(localized: "Not nearby · will try relay") : String(localized: "Not nearby · LAN only")
         }
-    }
-
-    /// A disabled menu item cannot carry a subtitle, so a reason worth giving takes the title's place. A Mac seen up gets none: its row is simply off.
-    func wakeRow(hostID: String, reach: SessionModel.Reachability) -> (title: String, isOffered: Bool) {
-        if model.hostMACAddresses[hostID]?.isEmpty ?? true { return (String(localized: "No MAC address on file yet."), false) }
-        // "on LAN" is in the name because the packet is a broadcast that never leaves the network; a Mac the relay sees is usually elsewhere.
-        return (String(localized: "Wake Mac on LAN"), !reach.isReachable)
     }
 
     /// A Mac on this network that has never been paired. One this app cannot talk to is told what to do, not a version number (it stays in the diagnostics).

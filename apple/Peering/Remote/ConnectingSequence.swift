@@ -11,7 +11,7 @@ struct ConnectingSequence: View {
     var wallpaper: WallpaperStore.Prepared?
     /// A failure or a slow attempt, told on the same stage rather than on a screen of its own.
     var notice: ConnectingNotice?
-    /// Nil leaves the screen without a way out, as a failed attempt's own Dismiss is one.
+    /// Nil leaves the screen without a way out while it connects. A failure brings its own.
     var disconnect: (() -> Void)?
     let finished: () -> Void
     /// Names this screen in the log.
@@ -36,7 +36,7 @@ struct ConnectingSequence: View {
         switch step {
         case .reachMac: String(localized: "Reaching the Mac")
         case .secure: String(localized: "Securing the connection")
-        case .picture: String(localized: "Resuming the picture")
+        case .picture: String(localized: "Starting the picture")
         }
     }
 
@@ -52,7 +52,9 @@ struct ConnectingSequence: View {
             LinkStageText(title: hostName ?? String(localized: "Your Mac"), detail: detail, isBesideStage: true, room: $room) {
                 if let notice, notice.isFailure { failureCard(notice) } else { steps }
             } buttons: {
-                if let disconnect, notice?.isFailure != true {
+                if let failure = notice?.failure {
+                    failureButtons(failure)
+                } else if let disconnect {
                     Button(action: disconnect) { DisconnectLabel() }
                         .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
                         .opacity(isFinishing ? 0 : 1)
@@ -85,32 +87,48 @@ struct ConnectingSequence: View {
         }
     }
 
-    /// Glass over any wallpaper, the reason in plain type beside a small mark, and a quiet way out: the message is the content, so the button is not the loudest thing on the screen.
+    /// Glass over any wallpaper, the reason in plain type beside a small mark: the message is the content.
     private func failureCard(_ notice: ConnectingNotice) -> some View {
-        VStack(spacing: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(ColorPalette.caution)
-                    .padding(.top, 1)
-                Text(notice.text)
-                    .font(.subheadline)
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(16)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            Button(notice.actionTitle, action: notice.action)
-                .font(.subheadline.weight(.semibold))
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(ColorPalette.caution)
+                .padding(.top, 1)
+            Text(notice.text)
+                .font(.subheadline)
                 .foregroundStyle(.white)
-                .padding(.horizontal, 28)
-                .frame(height: 44)
-                .glassSurface(in: Capsule(), interactive: true)
-                .contentShape(Capsule())
-                .buttonStyle(RailButtonStyle(scale: 0.96))
-                .accessibilityHint(notice.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(16)
+        .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    /// Where Disconnect was, and laid out as the reconnecting screen's pair: the quiet way out first, the blue way on beside it.
+    private func failureButtons(_ failure: ConnectingNotice.Failure) -> some View {
+        HStack(spacing: 10) {
+            Button(action: failure.dismiss) {
+                Text("Dismiss")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .glassSurface(in: Capsule(), interactive: true)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(RailButtonStyle(scale: 0.96))
+            if let retry = failure.retry {
+                Button(action: retry) {
+                    Label("Retry", systemImage: "arrow.clockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                        .background(ColorPalette.accent, in: Capsule())
+                }
+                .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
+            }
         }
     }
 
@@ -126,14 +144,22 @@ struct ConnectingSequence: View {
     }
 }
 
-/// What the connecting stage says when the attempt is slow or has failed, and the one way out it offers.
+/// What the connecting stage says when the attempt is slow or has failed.
 struct ConnectingNotice: Equatable {
+    /// The ways on from a failed attempt.
+    struct Failure {
+        /// Dials the same Mac again. Nil where the same dial could only fail the same way.
+        let retry: (() -> Void)?
+        let dismiss: () -> Void
+    }
+
     let text: String
-    let isFailure: Bool
-    let actionTitle: String
-    let action: () -> Void
+    /// Nil for an attempt that is only slow: the stage's own Disconnect is its way out.
+    var failure: Failure?
+
+    var isFailure: Bool { failure != nil }
 
     static func == (lhs: ConnectingNotice, rhs: ConnectingNotice) -> Bool {
-        lhs.text == rhs.text && lhs.isFailure == rhs.isFailure
+        lhs.text == rhs.text && lhs.isFailure == rhs.isFailure && (lhs.failure?.retry == nil) == (rhs.failure?.retry == nil)
     }
 }

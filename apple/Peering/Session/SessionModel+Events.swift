@@ -21,9 +21,7 @@ extension SessionModel {
             for host in hosts where pins.hostIDs.contains(host.id) && lastLANHosts[host.id]?.endpoint != host.endpoint {
                 rememberLANHost(host)
             }
-            if let pending = pendingHostID, hosts.contains(where: { $0.id == pending }) {
-                openMac(hostID: pending)
-            }
+            if let found = macWait.listed(hosts.map(\.id)) { openMac(hostID: found) }
             // On a lost cold-launch race with Bonjour, switch relay to LAN once the Mac appears, but only while the relay has nothing on screen: once a picture is carrying, an interruption costs more than the relay.
             // "Nothing on screen yet", not "still dialling": a suspended browser finds the Mac after the dial, and the Mac was left on a relay in another country. See `hasHadPicture`.
             // Bound by the same cooldown and attempt cap as the poll: a Mac list that changes on every Bonjour tick, or a Mac that withdraws while a phone is connected, otherwise redials the LAN each time and the session bounces back to the relay.

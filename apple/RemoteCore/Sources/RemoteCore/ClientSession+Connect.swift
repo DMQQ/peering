@@ -106,7 +106,7 @@ extension ClientSession {
         case .discovered(let host):
             // The Mac listens for QUIC on its TCP port number, on UDP.
             guard let address = await QuicLANAddress.resolve(host.endpoint) else {
-                throw ClientConnection.Failure.transport("The Mac's address on this network could not be found.")
+                throw ClientConnection.Failure.lanAddressNotFound
             }
             try await connection.connectQuic(to: address, relay: nil, identity: identity, pinnedServerKey: pinned, timeout: timeout)
         case .address(let host, let port):

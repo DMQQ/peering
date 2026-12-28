@@ -34,7 +34,7 @@ extension HomeTab {
             if let pairingID = model.remotePairingHostID {
                 return FailurePresentation(
                     title: String(localized: "No Mac answered"),
-                    message: String(localized: "Nothing is registered with the relay under \(pairingID). Check that the whole ID was copied or scanned from the Mac, and that the Mac is awake with Peering running."),
+                    message: String(localized: "No Mac answered to \(pairingID). Check that the whole ID was copied or scanned from the Mac, and that the Mac is awake with Peering open."),
                     isRelayFailure: false
                 )
             }
@@ -48,28 +48,25 @@ extension HomeTab {
         case .wrongMac:
             return FailurePresentation(title: String(localized: "Wrong Mac"), message: detail, isRelayFailure: false)
         case .updateThisApp:
-            return FailurePresentation(
-                title: String(localized: "Update this device's app"),
-                message: String(localized: "The Mac is running a newer version of Peering than this app. Update Peering from the App Store, then connect again."),
-                isRelayFailure: false
-            )
+            // The sentence is the cause's own, from ``FailureText``: one situation is told one way on every screen.
+            return FailurePresentation(title: String(localized: "Update this device's app"), message: detail, isRelayFailure: false)
         case .updateTheMac:
-            return FailurePresentation(
-                title: String(localized: "Update Peering on the Mac"),
-                message: String(localized: "The Mac is running an older version of Peering than this app. Update it there, then pair again."),
-                isRelayFailure: false
-            )
+            return FailurePresentation(title: String(localized: "Update Peering on the Mac"), message: detail, isRelayFailure: false)
         case nil:
             break
         }
 
+        // A failure with a cause has its own sentence. One without has only RemoteCore's English, which is for the log.
+        let said = model.failureCause == nil
+            ? String(localized: "Peering could not connect to this Mac through Relay. Your Mac may be working normally.")
+            : detail
+        let nearby = String(localized: "If both devices are on the same network, search nearby and choose the Mac under Your Macs.")
         return FailurePresentation(
             title: String(localized: "Remote connection unavailable"),
-            message: String(localized: "Peering could not complete the connection through the relay. Your Mac may be working normally. If both devices are nearby, put them on the same network and connect from Nearby.\n\nDetail: \(detail)"),
+            message: "\(said)\n\n\(nearby)",
             isRelayFailure: true
         )
     }
-
 
     var connectionFailureCard: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -84,19 +81,8 @@ extension HomeTab {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                if model.failureCause == .anotherDeviceConnected {
-                    Button("Take over") { model.takeOverTheLastMac() }
-                        .font(.caption.weight(.semibold))
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                }
-
-                if failurePresentation.isRelayFailure {
-                    Button("Search nearby") { model.restartBrowsing() }
-                        .font(.caption.weight(.semibold))
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                }
+                failureActions
+                    .padding(.top, 5)
             }
 
             Spacer(minLength: 0)
@@ -113,6 +99,46 @@ extension HomeTab {
             .accessibilityLabel("Dismiss error")
         }
         .cardSurface()
+    }
+}
+
+extension HomeTab {
+    /// Retry first and blue: since a Mac that never sends its screen is no longer redialled, it is the way back. The X is the quiet way out.
+    @ViewBuilder private var failureActions: some View {
+        let offersRetry = model.offersRetryAfterFailure
+        let offersTakeOver = model.failureCause == .anotherDeviceConnected
+        let offersSearch = failurePresentation.isRelayFailure
+        if offersRetry || offersTakeOver || offersSearch {
+            // Side by side where they fit, stacked where a translation or a large text size makes them too wide.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { failureButtons(retry: offersRetry, takeOver: offersTakeOver, search: offersSearch) }
+                VStack(alignment: .leading, spacing: 8) { failureButtons(retry: offersRetry, takeOver: offersTakeOver, search: offersSearch) }
+            }
+        }
+    }
+
+    @ViewBuilder private func failureButtons(retry: Bool, takeOver: Bool, search: Bool) -> some View {
+        if retry {
+            Button(action: retryFailedMac) { Text("Retry").noticeAction(isPrimary: true) }
+                .buttonStyle(RailButtonStyle(scale: 0.97))
+        }
+        if takeOver {
+            Button { model.takeOverTheLastMac() } label: { Text("Take over").noticeAction() }
+                .buttonStyle(RailButtonStyle(scale: 0.97))
+        }
+        if search {
+            Button { model.restartBrowsing() } label: { Text("Search nearby").noticeAction() }
+                .buttonStyle(RailButtonStyle(scale: 0.97))
+        }
+    }
+
+    /// The connecting screen opens out of the Mac's card, as it does for a tap on it. The failure is marked read: a Mac that can only be waited for dials nothing, and the card would stay up beside the wait.
+    private func retryFailedMac() {
+        let hostID = model.currentHostID
+        model.connectingCover.origin = hostID.flatMap { cardFrames[$0] }
+        model.connectingCover.macOrigin = hostID.flatMap { macFrames[$0] }
+        acknowledgedFailure = model.failureMessage
+        model.reconnectToLastHost()
     }
 }
 

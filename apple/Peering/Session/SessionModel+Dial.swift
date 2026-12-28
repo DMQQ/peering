@@ -61,8 +61,8 @@ extension SessionModel {
             SharedStore.lastHostName = target.displayName
             // A widget is not told anything, so without this it keeps showing the previous Mac until the system refreshes it.
             WidgetCenter.shared.reloadAllTimelines()
-            // The user has just asked to reach a Mac, the first moment "tell you when it needs you?" means anything.
-            notifier.prepareForFirstConnect()
+            // Not the moment to ask for notifications, which is ``SessionNotifier/somethingToTell()``: only what is already allowed is registered, and the notifier learns how to see this dial's cover.
+            notifier.prepareForFirstConnect(isCoverUp: { [weak self] in self?.isUnderConnectionCover ?? false })
             // Read by the failure card on the picker, which a quiet dial leaves as it was.
             remotePairingHostID = record.pairingHostID
         }

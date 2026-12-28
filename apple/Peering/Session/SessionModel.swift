@@ -267,7 +267,8 @@ final class SessionModel {
 
     // MARK: - Wake-on-LAN
 
-    var pendingHostID: String?
+    var macWait = MacWait()
+    var macWaitTimer: Task<Void, Never>?
     var lanUpgradeTask: Task<Void, Never>?
     var lanUpgradeLedger = LANUpgradeLedger()
     /// Macs being asked on the LAN right now, so a slow answer is not asked twice.

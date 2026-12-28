@@ -64,6 +64,28 @@ struct FailureCauseTests {
         #expect(Set(NetworkFailureText.Kind.allCases.map(NetworkFailureText.sentence(for:))).count == NetworkFailureText.Kind.allCases.count)
     }
 
+    @Test("a listing with no address has its own cause, and stays a transport failure for analytics")
+    func lanAddressNotFound() {
+        #expect(Cause(ClientConnection.Failure.lanAddressNotFound) == .lanAddressNotFound)
+        #expect(ClientSession.FailureReason(ClientConnection.Failure.lanAddressNotFound) == .transport)
+        #expect(Cause(ClientConnection.Failure.transport("anything else")) == nil)
+    }
+
+    @Test("a version mismatch says which side is behind, whichever end noticed it")
+    func versionGap() {
+        #expect(Cause.protocolMismatch(client: 20, host: 21).versionGap == .appIsOlder)
+        #expect(Cause.protocolMismatch(client: 21, host: 20).versionGap == .macIsOlder)
+        #expect(Cause.relayVersionMismatch(host: 12, client: 11).versionGap == .appIsOlder)
+        #expect(Cause.relayVersionMismatch(host: 11, client: 12).versionGap == .macIsOlder)
+    }
+
+    @Test("a version mismatch with a number missing blames neither side")
+    func versionGapUnknown() {
+        #expect(Cause.relayVersionMismatch(host: nil, client: 11).versionGap == .unknown)
+        #expect(Cause.relayVersionMismatch(host: nil, client: nil).versionGap == .unknown)
+        #expect(Cause.hostClosed.versionGap == nil)
+    }
+
     @Test("a framing error ends the stream as unreadable, not as a network failure")
     func framingFailure() {
         #expect(Cause(FramingError.zeroLengthFrame) == .handshakeUnreadable)
