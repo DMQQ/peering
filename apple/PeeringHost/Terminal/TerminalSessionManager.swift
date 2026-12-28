@@ -68,7 +68,6 @@ final class TerminalSessionManager: @unchecked Sendable {
     static let maximumImagePreviewBytes = 8 * 1024 * 1024
     /// Inside the control channel's 64 KB, and small enough not to hold up a keystroke.
     static let previewChunkBytes = 32 * 1024
-    static let binaryProbeBytes = RemoteFileKind.probeBytes
 
     init(
         presence: @escaping @Sendable (String) -> PhonePresence,

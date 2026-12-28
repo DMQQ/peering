@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -67,8 +68,50 @@ extension TerminalSessionManager {
         }
     }
 
-    /// A file's contents, bounded: its text if it is text, and its bytes if it is a picture.
+    /// A file's contents, bounded: its text if it is text, and its bytes if it is a picture. How far it is read and what is sent is ``FilePreviewRead``'s answer.
     static func contents(of url: URL) -> PreviewOutcome {
+        let totalBytes: Int
+        switch regularFileSize(of: url) {
+        case .bytes(let size): totalBytes = size
+        case .refused(let message): return .failure(message)
+        }
+
+        let handle: FileHandle
+        do { handle = try FileHandle(forReadingFrom: url) }
+        catch { return .failure(DirectoryListing.message(for: error)) }
+        defer { try? handle.close() }
+
+        var data = Data()
+        let kind: RemoteFileKind
+        do {
+            try fill(&data, from: handle, upTo: FilePreviewRead.probeLength(totalBytes: totalBytes))
+            guard let sniffed = RemoteFileKind.sniff(prefix: data, path: url.path) else {
+                return .failure(
+                    "That file is not text, a picture, a video or a PDF, so there is nothing to show here."
+                )
+            }
+            kind = sniffed
+            let caps = FilePreviewRead.Caps(text: Self.maximumPreviewBytes, drawn: Self.maximumImagePreviewBytes)
+            try fill(&data, from: handle, upTo: FilePreviewRead.byteLimit(
+                kind: kind, probedBytes: data.count, totalBytes: totalBytes, caps: caps
+            ))
+        } catch {
+            return .failure(DirectoryListing.message(for: error))
+        }
+
+        guard let shown = FilePreviewRead.shown(data, as: kind) else {
+            return .failure("That file is not text or a picture, so there is nothing to show here.")
+        }
+        return .contents(shown, kind: kind, totalBytes: totalBytes)
+    }
+
+    private enum FileSize {
+        case bytes(Int)
+        case refused(String)
+    }
+
+    /// Asked before anything is opened: a read of a folder is an error, and one of a fifo or a device may never return.
+    private static func regularFileSize(of url: URL) -> FileSize {
         var info = stat()
         var failure: Int32 = 0
         let looked = url.withUnsafeFileSystemRepresentation { pointer -> Int32 in
@@ -80,62 +123,19 @@ extension TerminalSessionManager {
             if result != 0 { failure = errno }
             return result
         }
-        guard looked == 0 else { return .failure(DirectoryListing.message(forErrno: failure)) }
+        guard looked == 0 else { return .refused(DirectoryListing.message(forErrno: failure)) }
         guard info.st_mode & S_IFMT == S_IFREG else {
-            return .failure("That is not a file, so there is nothing to show here.")
+            return .refused("That is not a file, so there is nothing to show here.")
         }
+        return .bytes(Int(info.st_size))
+    }
 
-        let handle: FileHandle
-        do { handle = try FileHandle(forReadingFrom: url) }
-        catch { return .failure(DirectoryListing.message(for: error)) }
-        defer { try? handle.close() }
-
-        let totalBytes = Int(info.st_size)
-        var data = Data()
-        var kind = RemoteFileKind.text
-        do {
-            // Short reads are retried until the cap or end of file.
-            let probe = min(totalBytes, Self.binaryProbeBytes)
-            while data.count < probe {
-                guard let piece = try handle.read(upToCount: probe - data.count),
-                      !piece.isEmpty else { break }
-                data.append(piece)
-            }
-
-            guard let sniffed = RemoteFileKind.sniff(prefix: data, path: url.path) else {
-                return .failure(
-                    "That file is not text, a picture, a video or a PDF, so there is nothing to show here."
-                )
-            }
-            kind = sniffed
-
-            // A video's header is all the preview carries; the phone fetches the rest by range, to disk.
-            let limit = kind == .video ? data.count : min(
-                totalBytes,
-                kind.isDrawn ? Self.maximumImagePreviewBytes : Self.maximumPreviewBytes
-            )
-            while data.count < limit {
-                guard let piece = try handle.read(upToCount: limit - data.count),
-                      !piece.isEmpty else { break }
-                data.append(piece)
-            }
-        } catch {
-            return .failure(DirectoryListing.message(for: error))
+    /// Reads on until `data` holds `limit` bytes or the file ends: a read may return less than it was asked for.
+    private static func fill(_ data: inout Data, from handle: FileHandle, upTo limit: Int) throws {
+        while data.count < limit {
+            guard let piece = try handle.read(upToCount: limit - data.count), !piece.isEmpty else { break }
+            data.append(piece)
         }
-
-        if kind == .image || kind == .pdf || kind == .video { return .contents(data, kind: kind, totalBytes: totalBytes) }
-
-        // Up to three bytes are trimmed first, in case the cap cut through a UTF-8 character.
-        var text = data
-        var dropped = 0
-        while dropped < 3, String(data: text, encoding: .utf8) == nil, !text.isEmpty {
-            text = text.dropLast()
-            dropped += 1
-        }
-        guard String(data: text, encoding: .utf8) != nil else {
-            return .failure("That file is not text or a picture, so there is nothing to show here.")
-        }
-        return .contents(text, kind: kind, totalBytes: totalBytes)
     }
 
     /// What to tell the phone when the filesystem says no.
