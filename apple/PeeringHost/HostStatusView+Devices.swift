@@ -1,4 +1,5 @@
 import AppKit
+import PeeringKit
 import RemoteCore
 import SwiftUI
 
@@ -14,7 +15,11 @@ extension HostStatusView {
                 }
             }
 
-            if model.pairedClientIDs.isEmpty {
+            if !model.pairedClientIDs.isEmpty {
+                let offline = model.pairedClientIDs.filter { !model.isConnected($0) }
+                deviceList(of: model.connectedClients.map(\.id) + offline)
+            } else if model.pairedDevices.card == nil {
+                // Only a list that was read is empty: one that could not be read says nothing of who is paired, and the card above says why.
                 VStack(alignment: .leading, spacing: 12) {
                     Text("No iPhones paired yet").hostBody()
                     Button("Add your iPhone") {
@@ -25,9 +30,6 @@ extension HostStatusView {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hostPanel()
-            } else {
-                let offline = model.pairedClientIDs.filter { !model.isConnected($0) }
-                deviceList(of: model.connectedClients.map(\.id) + offline)
             }
         }
     }

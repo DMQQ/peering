@@ -5357,6 +5357,64 @@
         }
       }
     },
+    "Could not reset the paired devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekoppelte Geräte konnten nicht zurückgesetzt werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron restablecer los dispositivos emparejados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de réinitialiser les appareils associés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile ripristinare i dispositivi associati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリング済みのデバイスをリセットできませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페어링된 기기를 초기화할 수 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível redefinir os dispositivos pareados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сбросить связанные устройства"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重置已配对的设备"
+          }
+        }
+      }
+    },
     "Could not switch capture source: %@" : {
       "localizations" : {
         "de" : {
@@ -11274,6 +11332,122 @@
         }
       }
     },
+    "The pairings saved on this Mac are damaged and cannot be read, so it turns every iPhone away. Reset them to pair your iPhones again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die auf diesem Mac gespeicherten Kopplungen sind beschädigt und lassen sich nicht lesen, deshalb weist er jedes iPhone ab. Setze sie zurück, um deine iPhones erneut zu koppeln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los emparejamientos guardados en este Mac están dañados y no se pueden leer, así que rechaza todos los iPhone. Restablécelos para volver a emparejar tus iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les associations enregistrées sur ce Mac sont endommagées et illisibles, il refuse donc tous les iPhone. Réinitialisez-les pour associer à nouveau vos iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le associazioni salvate su questo Mac sono danneggiate e non possono essere lette, quindi il Mac rifiuta ogni iPhone. Ripristinale per associare di nuovo i tuoi iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacに保存されているペアリング情報は破損していて読み取れないため、すべてのiPhoneの接続を拒否しています。リセットしてiPhoneをもう一度ペアリングしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac에 저장된 페어링 정보가 손상되어 읽을 수 없어서 모든 iPhone의 연결을 거부하고 있습니다. 초기화한 다음 iPhone을 다시 페어링하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os pareamentos salvos neste Mac estão danificados e não podem ser lidos, então ele recusa todos os iPhones. Redefina-os para parear seus iPhones de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связывания, сохранённые на этом Mac, повреждены и не читаются, поэтому он отклоняет каждый iPhone. Сбросьте их, чтобы связать iPhone заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 上保存的配对信息已损坏，无法读取，因此它会拒绝所有 iPhone。请重置后重新配对你的 iPhone。"
+          }
+        }
+      }
+    },
+    "The pairings saved on this Mac are damaged and cannot be recovered. Resetting deletes them, and every iPhone will need to pair again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die auf diesem Mac gespeicherten Kopplungen sind beschädigt und lassen sich nicht wiederherstellen. Beim Zurücksetzen werden sie gelöscht, und jedes iPhone muss erneut gekoppelt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los emparejamientos guardados en este Mac están dañados y no se pueden recuperar. Al restablecerlos se eliminan y cada iPhone tendrá que emparejarse de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les associations enregistrées sur ce Mac sont endommagées et ne peuvent pas être récupérées. La réinitialisation les supprime, et chaque iPhone devra s'associer à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le associazioni salvate su questo Mac sono danneggiate e non possono essere recuperate. Il ripristino le elimina e ogni iPhone dovrà associarsi di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacに保存されているペアリング情報は破損しており、復元できません。リセットすると削除されるため、すべてのiPhoneでもう一度ペアリングが必要になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac에 저장된 페어링 정보가 손상되어 복구할 수 없습니다. 초기화하면 삭제되며, 모든 iPhone을 다시 페어링해야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os pareamentos salvos neste Mac estão danificados e não podem ser recuperados. Redefinir os exclui, e cada iPhone precisará parear de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связывания, сохранённые на этом Mac, повреждены и не могут быть восстановлены. Сброс удалит их, и каждый iPhone придётся связать заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 上保存的配对信息已损坏，无法恢复。重置会将其删除，之后每部 iPhone 都需要重新配对。"
+          }
+        }
+      }
+    },
     "The picture stopped and this Mac could not start it again. Reconnect to try once more, or check Screen Recording and the display on the Mac." : {
       "localizations" : {
         "de" : {
@@ -12488,6 +12662,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此 Mac 保存的例程已达上限。"
+          }
+        }
+      }
+    },
+    "This Mac could not read its paired devices, so it cannot check this one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac konnte seine gekoppelten Geräte nicht lesen und kann dieses daher nicht prüfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no pudo leer sus dispositivos emparejados, así que no puede comprobar este."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n'a pas pu lire ses appareils associés, il ne peut donc pas vérifier celui-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac non è riuscito a leggere i suoi dispositivi associati, quindi non può verificare questo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacはペアリング済みのデバイスを読み込めなかったため、このデバイスを確認できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac이 페어링된 기기를 읽을 수 없어서 이 기기를 확인할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac não conseguiu ler seus dispositivos pareados, então não pode verificar este."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот Mac не смог прочитать список связанных устройств, поэтому не может проверить это устройство."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 无法读取已配对的设备，因此无法核对此设备。"
           }
         }
       }
@@ -19991,6 +20223,64 @@
         }
       }
     },
+    "Paired devices were reset. Pair each iPhone again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gekoppelten Geräte wurden zurückgesetzt. Koppele jedes iPhone erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se restablecieron los dispositivos emparejados. Vuelve a emparejar cada iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les appareils associés ont été réinitialisés. Associez chaque iPhone à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dispositivi associati sono stati ripristinati. Associa di nuovo ogni iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリング済みのデバイスをリセットしました。各iPhoneをもう一度ペアリングしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페어링된 기기가 초기화되었습니다. 각 iPhone을 다시 페어링하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos pareados foram redefinidos. Pareie cada iPhone de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанные устройства сброшены. Свяжите каждый iPhone заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重置已配对的设备。请重新配对每部 iPhone。"
+          }
+        }
+      }
+    },
     "Pairing cancelled" : {
       "localizations" : {
         "de" : {
@@ -21501,6 +21791,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "必需"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초기화"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
+          }
+        }
+      }
+    },
+    "Reset paired devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekoppelte Geräte zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer dispositivos emparejados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser les appareils associés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina i dispositivi associati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリング済みのデバイスをリセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페어링된 기기 초기화"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir dispositivos pareados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить связанные устройства"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置已配对的设备"
+          }
+        }
+      }
+    },
+    "Reset paired devices?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekoppelte Geräte zurücksetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer los dispositivos emparejados?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser les appareils associés ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinare i dispositivi associati?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリング済みのデバイスをリセットしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페어링된 기기를 초기화할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir os dispositivos pareados?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить связанные устройства?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重置已配对的设备吗？"
           }
         }
       }
@@ -23532,6 +23996,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 Mac 的设备 ID（二维码）"
+          }
+        }
+      }
+    },
+    "This Mac's Keychain was not available, so it turns every iPhone away. Nothing has been removed. Peering keeps trying, and this goes away once the Keychain can be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüsselbund dieses Macs war nicht verfügbar, deshalb weist er jedes iPhone ab. Nichts wurde entfernt. Peering versucht es weiter, und dieser Hinweis verschwindet, sobald der Schlüsselbund gelesen werden kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El llavero de este Mac no estaba disponible, así que rechaza todos los iPhone. No se ha eliminado nada. Peering sigue intentándolo y este aviso desaparecerá cuando se pueda leer el llavero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trousseau de ce Mac n'était pas disponible, il refuse donc tous les iPhone. Rien n'a été supprimé. Peering continue d'essayer, et ce message disparaîtra dès que le trousseau pourra être lu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il portachiavi di questo Mac non era disponibile, quindi il Mac rifiuta ogni iPhone. Non è stato rimosso nulla. Peering continua a riprovare e questo avviso sparirà quando il portachiavi potrà essere letto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacのキーチェーンを利用できなかったため、すべてのiPhoneの接続を拒否しています。何も削除されていません。Peeringは再試行を続けており、キーチェーンを読み取れるようになるとこの表示は消えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac의 키체인을 사용할 수 없어서 모든 iPhone의 연결을 거부하고 있습니다. 삭제된 것은 없습니다. Peering이 계속 다시 시도하며, 키체인을 읽을 수 있게 되면 이 안내는 사라집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Chaveiro deste Mac não estava disponível, então ele recusa todos os iPhones. Nada foi removido. O Peering continua tentando, e este aviso some assim que o Chaveiro puder ser lido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связка ключей этого Mac была недоступна, поэтому он отклоняет каждый iPhone. Ничего не удалено. Peering продолжает попытки, и это сообщение исчезнет, как только связку ключей удастся прочитать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用这台 Mac 的钥匙串，因此它会拒绝所有 iPhone。没有任何内容被移除。Peering 会继续尝试，钥匙串可以读取后此提示就会消失。"
           }
         }
       }
@@ -26287,6 +26809,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 iPhone 需要重新配对。撤销睡眠设置时可能会要求输入密码。"
+          }
+        }
+      }
+    },
+    "Your paired devices could not be read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine gekoppelten Geräte konnten nicht gelesen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer tus dispositivos emparejados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos appareils associés n'ont pas pu être lus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere i tuoi dispositivi associati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリング済みのデバイスを読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페어링한 기기를 읽을 수 없습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler seus dispositivos pareados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать список связанных устройств"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取已配对的设备"
           }
         }
       }

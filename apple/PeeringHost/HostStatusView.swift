@@ -58,7 +58,13 @@ struct HostStatusView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
-                        // Above the pane: a pairing request is the only thing needing an answer, and burying it leaves a phone waiting on nobody.
+                        // Above the pane like the pairing request: while it is up this Mac turns every phone away, whichever section is open.
+                        if let card = model.pairedDevices.card {
+                            PairedDevicesUnreadableCard(card: card) { model.resetPairedDevices() }
+                                .task(id: card) { await model.rereadPairedDevicesUntilSettled() }
+                        }
+
+                        // Above the pane: a pairing request needs an answer, and burying it leaves a phone waiting on nobody.
                         if model.pairing != nil || model.lastOutcome != nil {
                             pairingSection
                         }
@@ -205,7 +211,7 @@ extension CaptureFrameRate {
 }
 
 extension View {
-    /// The only panel that needs an answer, so its tone is the state blue. A fill and no edge: an accent ring read as a promotional banner.
+    /// A panel that needs an answer, so its tone is the state blue. A fill and no edge: an accent ring read as a promotional banner.
     func priorityPanel() -> some View {
         padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)

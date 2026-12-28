@@ -50,6 +50,7 @@ extension HostModel {
         let pins = PinStore.pairedPhones()
         self.pins = pins
         pairedClientIDs = pins.peerIDs
+        rereadPairedDevices()
 
         guard let identity = loadServerIdentity(for: device, generation: generation) else { return }
 

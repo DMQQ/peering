@@ -73,6 +73,8 @@ final class HostModel {
         }
     }
     var pairedClientIDs: [String] = []
+    /// Whether the store of paired phones can be read, for the window to say. Changed only in HostModel+PairedDevices.swift.
+    var pairedDevices = PairedDevicesWatch()
 
     /// Held only so the client count can tell it whether anyone is watching.
     @ObservationIgnored var sourceResolver: ScreenCaptureSourceResolver?
@@ -88,6 +90,7 @@ final class HostModel {
         virtualDisplays.attach(to: self)
         privacyMode.attach(to: self)
         startResourceSampling()
+        watchPairedDevicesStore()
     }
 
     var log: [HostLogEntry] = []

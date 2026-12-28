@@ -70,17 +70,22 @@ extension HostModel {
         guard let pins else { return }
         if server?.unpairAll() ?? pins.removeAll() {
             pairedClientIDs = []
-            // Names go with the pins, or the device list would name phones it will never let back in.
-            clientNames = [:]
-            HostDefaults.standard.clientNames.remove()
-            // And the tokens: a token lets this Mac reach a phone with no session, so an unpaired device would keep being told about terminals. See PushTokenStore.
-            PushTokenStore.shared.forgetAll()
-            AgentAlertPreferences.shared.forgetAll()
-            relayRegistration?.dropAllPending()
+            forgetWhatWasKeptPerPhone()
             record("All paired clients removed")
         } else {
             record("Could not clear paired clients", level: .failure)
         }
+    }
+
+    /// What goes whenever every pin goes, by Forget all or by a reset of pins that could not be read.
+    func forgetWhatWasKeptPerPhone() {
+        // Names go with the pins, or the device list would name phones it will never let back in.
+        clientNames = [:]
+        HostDefaults.standard.clientNames.remove()
+        // And the tokens: a token lets this Mac reach a phone with no session, so an unpaired device would keep being told about terminals. See PushTokenStore.
+        PushTokenStore.shared.forgetAll()
+        AgentAlertPreferences.shared.forgetAll()
+        relayRegistration?.dropAllPending()
     }
 
     func resolvePairing(approved: Bool) {
