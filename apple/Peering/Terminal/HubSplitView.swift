@@ -29,7 +29,8 @@ struct HubSplitView: View {
                             Button {
                                 route = route.base
                             } label: {
-                                Image(systemName: "chevron.backward")
+                                // Not a chevron: in a folder one stands right beside this, for the way up.
+                                Image(systemName: "xmark")
                             }
                             .accessibilityLabel(String(localized: "Back to the screen"))
                         }
