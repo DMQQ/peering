@@ -33,6 +33,8 @@ final class HostSession: @unchecked Sendable {
         /// A hello whose client ID or name is past ``ControlPayloadSize/identifierLimit``.
         case oversizedIdentifier
         case clientKeyMismatch(clientID: String)
+        /// The pin store could not be read, so this device may be trusted or not.
+        case pairedDevicesUnreadable
         case anotherDeviceConnected
         case commitmentMismatch
         case noPeerCertificate
@@ -56,6 +58,8 @@ final class HostSession: @unchecked Sendable {
                 "The device's name or identifier is too long."
             case .clientKeyMismatch(let clientID):
                 "A client claiming to be \(clientID) presented a different key."
+            case .pairedDevicesUnreadable:
+                "This Mac could not read its paired devices, so it cannot check this one."
             case .anotherDeviceConnected:
                 "Another device is already connected to this Mac. Disconnect it first."
             case .commitmentMismatch:

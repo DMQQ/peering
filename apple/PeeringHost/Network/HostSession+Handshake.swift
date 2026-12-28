@@ -83,16 +83,20 @@ extension HostSession {
         peerPublicKey = presentedKey
         capabilities = ClientCapabilities(hello)
 
-        let existingPin = pins.pin(for: clientID)
-        if let existingPin, !SPKI.matches(existingPin, presentedKey) {
-            throw SessionError.clientKeyMismatch(clientID: clientID)
+        let pinCheck = pins.check(clientID, presenting: presentedKey)
+        switch pinCheck {
+        case .differs: throw SessionError.clientKeyMismatch(clientID: clientID)
+        // Not "unpaired": the phone would be walked through a pairing this Mac cannot save, over pins that may be intact.
+        case .unreadable: throw SessionError.pairedDevicesUnreadable
+        case .matches, .notPinned: break
         }
+        let keyIsPinned = pinCheck == .matches
 
         // The pin was matched above, so a device holding one has proved who it is; only such a device may displace a present phone.
-        let takesOver = hello.takesOver == true && existingPin != nil
+        let takesOver = hello.takesOver == true && keyIsPinned
         if let admitsClient, !admitsClient(hello.clientID, takesOver) { throw SessionError.anotherDeviceConnected }
 
-        let alreadyPaired = ClientHello.hostTreatsAsPaired(clientKeyIsPinned: existingPin != nil, lostPairing: hello.lostPairing)
+        let alreadyPaired = ClientHello.hostTreatsAsPaired(clientKeyIsPinned: keyIsPinned, lostPairing: hello.lostPairing)
         // Only a device that has proved a pinned key; one still pairing waits for ``finishPairing``. Announced at its hello, any device on the network stood in the session list, woke the display and held this Mac awake without pairing.
         if alreadyPaired { announce(hello, presentedKey: presentedKey) } else { helloAwaitingPairing = hello }
         // Before the hello goes out: the phone's first frame after it may already be on a stream.

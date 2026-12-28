@@ -21,6 +21,8 @@ extension SessionModel {
     /// Dials every owed Mac the policy allows, over a path that costs nothing, to deliver the forget. Run after a failed Disconnect and on every return to the foreground.
     func deliverOwedPushForgets() {
         guard let identity, identityFailure == nil else { return }
+        // Pins that cannot be read list no Mac, and every debt would be cleared as owed to a Mac no longer paired.
+        guard !pins.isUnreadable else { return }
         let store = PushForgetDebtStore.shared
         let now = Date()
         for hostID in store.current.hostIDs {
