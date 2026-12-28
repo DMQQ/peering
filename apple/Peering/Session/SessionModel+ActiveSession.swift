@@ -201,12 +201,6 @@ extension SessionModel {
 
     // MARK: - Audio
 
-    /// One Mac's sound at a time.
-    var audioPlayer: RemoteAudioPlayer? {
-        get { activeSession?.audioPlayer }
-        set { activeSession?.audioPlayer = newValue }
-    }
-
     var playsHostAudio: Bool { !hostAudioMuted }
 
     // MARK: - Terminals

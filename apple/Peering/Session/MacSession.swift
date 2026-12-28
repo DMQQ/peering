@@ -220,7 +220,7 @@ final class MacSession: Identifiable {
 
     // MARK: - Audio
 
-    var audioPlayer: RemoteAudioPlayer?
+    @ObservationIgnored let sound = DialBound<RemoteAudioPlayer>()
 
     // MARK: - Terminals
 

@@ -37,7 +37,7 @@ extension MacSession {
         forgetUnansweredTerminalRequests()
         videoPoll?.cancel()
         videoPoll = nil
-        audioPlayer = nil
+        sound.release()
         connectionPath = nil
         sessionStartedAt = nil
         picturePaused = false

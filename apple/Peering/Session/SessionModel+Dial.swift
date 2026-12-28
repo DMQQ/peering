@@ -170,39 +170,44 @@ extension SessionModel {
         // Each wire is one dial's, so what it reports is told from a replaced wire's by the number.
         let dial = session.lifecycle.dialNumber
         let gate = WireGate(admitted: race == nil)
-        let box = WeakWire()
+        // The sound's frames take the same way round the main actor; the player they find is the one this dial's description built.
+        let sound = session.sound
         let wire = ClientSession(
             identity: identity,
             clientID: device.id,
             clientName: device.name,
             pins: pins,
-            onEvent: { [weak session, weak race] event in
-                let admitted: Bool
-                if case .video(let video) = event {
-                    switch video {
-                    case .frame(let frame):
-                        if gate.pass(video: video) { renderer.enqueue(frame) }
-                        return
-                    case .config(let config):
-                        admitted = gate.pass(video: video)
-                        if admitted { renderer.configure(config) }
-                    default:
-                        admitted = gate.isAdmitted
-                    }
-                } else {
-                    admitted = gate.isAdmitted
-                }
-                if admitted {
-                    Task { @MainActor in session?.apply(event, ofDial: dial) }
-                } else {
-                    let wire = box.wire
-                    Task { @MainActor in if let wire { race?.receive(event, from: wire) } }
+            onEvent: { event in
+                switch event {
+                case .video(.frame(let frame)):
+                    if gate.pass(video: .frame(frame)) { renderer.enqueue(frame) }
+                case .video(.config(let config)):
+                    if gate.pass(video: .config(config)) { renderer.configure(config) }
+                case .audio(.frame(let frame)):
+                    if gate.isAdmitted { sound.value(forDial: dial)?.enqueue(frame) }
+                default:
+                    break
                 }
             }
         )
-        box.wire = wire
+        follow(wire, into: session, ofDial: dial, gate: gate, race: race)
         wire.sessionRef = session.telemetry.sessionRef
         return (wire, gate)
+    }
+
+    /// The one reader of a wire's events, so the session is given them in the order the wire reported them. It ends with the wire, whose events end when it is disconnected or released.
+    private func follow(_ wire: ClientSession, into session: MacSession, ofDial dial: Int, gate: WireGate, race: DialRace?) {
+        let events = wire.events
+        Task { @MainActor [weak wire, weak session, weak race] in
+            for await event in events {
+                // Asked on the actor a race is decided on, so nothing is filed with a race after its wire has won.
+                if gate.isAdmitted {
+                    session?.apply(event, ofDial: dial)
+                } else if let wire {
+                    race?.receive(event, from: wire)
+                }
+            }
+        }
     }
 }
 
@@ -243,8 +248,4 @@ extension Analytics.Route {
         case .tailnet: self = .tailnet
         }
     }
-}
-
-private nonisolated final class WeakWire: @unchecked Sendable {
-    weak var wire: ClientSession?
 }

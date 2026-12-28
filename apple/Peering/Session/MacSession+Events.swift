@@ -102,12 +102,13 @@ extension MacSession {
         case .audio(let event):
             switch event {
             case .config(let config):
-                audioPlayer = RemoteAudioPlayer(config: config)
+                // Held for this dial, which is where its wire's frames find it; see ``audioPlayer``.
+                sound.hold(RemoteAudioPlayer(config: config), ofDial: dial)
                 logEvent("Sound from the Mac: \(Int(config.sampleRate)) Hz, \(config.channelCount) channels, \(audioPlayer == nil ? "player could not start" : (shouldPlayAudio ? "playing" : "muted here"))")
                 // A fresh player per stream, so the preference, plan and whether this is the Mac on screen are handed to each. See ``shouldPlayAudio``: a free user's audio and a background Mac's audio are still sent, and this stops them playing.
                 refreshAudioMuteState()
-            case .frame(let frame):
-                audioPlayer?.enqueue(frame)
+            case .frame:
+                break // Handled on the network queue; see `makeWire`.
             }
         case .terminal(let event):
             apply(terminal: event)

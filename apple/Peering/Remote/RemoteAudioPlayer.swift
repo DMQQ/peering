@@ -1,4 +1,4 @@
-import AVFoundation
+@preconcurrency import AVFoundation
 import Foundation
 import os
 import PeeringKit
@@ -6,7 +6,8 @@ import RemoteCore
 
 private nonisolated let audioLog = Logger(subsystem: "pl.dmq.peering", category: "audio")
 
-final class RemoteAudioPlayer: @unchecked Sendable {
+/// Its frames come on the network queue, so the sound does not wait behind the main actor; building it and everything that starts, stops or mutes the engine stay the main actor's.
+nonisolated final class RemoteAudioPlayer: @unchecked Sendable {
     private let engine = AVAudioEngine()
     private let playerNode = AVAudioPlayerNode()
     private let format: AVAudioFormat
@@ -14,7 +15,11 @@ final class RemoteAudioPlayer: @unchecked Sendable {
     /// Every call on the player node goes through this queue, and ``playout`` is touched only on it: "ran dry, pause" from a finished frame and "primed, play" from an arriving one must not cross, or the player is left paused with sound queued.
     private let playoutQueue = DispatchQueue(label: "pl.dmq.peering.audio-playout")
     private var playout = AudioPlayout()
+    /// Guards `muted`, which the main actor writes and ``enqueue(_:)`` reads on the network queue.
+    private let mutedLock = NSLock()
+    private var muted = true
 
+    @MainActor
     init?(config: AudioStreamConfig) {
         guard config.codec == .pcmFloat32,
               config.sampleRate.isFinite,
@@ -47,7 +52,7 @@ final class RemoteAudioPlayer: @unchecked Sendable {
             // Taking the microphone for dictation reroutes the session, which stops an engine without telling anyone: the sound stayed gone until the next connection.
             configurationObserver = NotificationCenter.default.addObserver(
                 forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
-            ) { [weak self] _ in self?.resumeAfterRouteChange() }
+            ) { [weak self] _ in MainActor.assumeIsolated { self?.resumeAfterRouteChange() } }
         } catch {
             Analytics.failed(error, in: .audio)
             audioLog.error("could not start the audio engine: \(error.localizedDescription, privacy: .public)")
@@ -55,8 +60,10 @@ final class RemoteAudioPlayer: @unchecked Sendable {
         }
     }
 
-    nonisolated(unsafe) private var configurationObserver: NSObjectProtocol?
+    /// Written once, as the player is built.
+    private var configurationObserver: NSObjectProtocol?
 
+    @MainActor
     private func resumeAfterRouteChange() {
         // The route change stopped the player and flushed what it held.
         playoutQueue.async { self.playout.reset() }
@@ -64,6 +71,7 @@ final class RemoteAudioPlayer: @unchecked Sendable {
         startPlaying()
     }
 
+    @MainActor
     private func startPlaying() {
         guard !engine.isRunning else { return }
         do {
@@ -89,10 +97,15 @@ final class RemoteAudioPlayer: @unchecked Sendable {
     /// at the person who pressed it. There is no way to ask macOS not to, so the way out is to
     /// stop playing what it says.
     /// Muting pauses the engine rather than turning it down: at zero volume it still rendered silence for the whole session, a steady cost on a thread of its own.
-    var isMuted = true {
-        didSet {
-            guard isMuted != oldValue else { return }
-            if isMuted {
+    @MainActor var isMuted: Bool {
+        get { isMutedNow }
+        set {
+            let changed = mutedLock.withLock { () -> Bool in
+                defer { muted = newValue }
+                return muted != newValue
+            }
+            guard changed else { return }
+            if newValue {
                 engine.mainMixerNode.outputVolume = 0
                 playoutQueue.sync {
                     playerNode.stop()
@@ -105,9 +118,11 @@ final class RemoteAudioPlayer: @unchecked Sendable {
         }
     }
 
+    private var isMutedNow: Bool { mutedLock.withLock { muted } }
+
     func enqueue(_ frame: EncodedAudioFrame) {
         // Nothing is scheduled while muted, so nothing stale can play when the engine restarts or the mute lifts.
-        guard !isMuted else { return }
+        guard !isMutedNow else { return }
         let (sampleValues, sampleOverflow) = frame.sampleCount.multipliedReportingOverflow(by: channelCount)
         let (expectedBytes, byteOverflow) = sampleValues.multipliedReportingOverflow(by: MemoryLayout<Float>.size)
         guard frame.channelCount == channelCount,

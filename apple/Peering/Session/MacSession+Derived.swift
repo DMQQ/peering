@@ -34,6 +34,9 @@ extension MacSession {
     /// Being the Mac on screen decides whose sound plays, else two Macs open at once are two audio engines into one pair of ears (a Mac behind the one on screen is silent). Being watched decides whether anything is heard: a session the user stepped away from is still connected with its player. See ``isWatched``.
     var shouldPlayAudio: Bool { isActive && isWatched && model.playsHostAudio }
 
+    /// The player the Mac's sound is going to. Its frames are handed to it on the network queue (see `makeWire`), never through here.
+    var audioPlayer: RemoteAudioPlayer? { sound.value }
+
     /// Called when a config arrives and when the active Mac changes: a player built for the Mac on screen keeps playing after the user looks away unless told.
     func refreshAudioMuteState() {
         audioPlayer?.isMuted = !shouldPlayAudio
