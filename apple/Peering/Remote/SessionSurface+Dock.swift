@@ -21,6 +21,11 @@ extension SessionSurface {
     /// One row that pages sideways: there is no taller form to open into.
     var dockCardHeight: CGFloat { ChromeMetrics.dockCollapsedHeight }
 
+    /// Whether the dock is on screen over the foot of the picture: upright only, and away with the keyboard. Its reported frame cannot say, since nothing clears it upright and sideways the same region is the app tray's.
+    var showsPortraitDock: Bool {
+        !isImmersive && !deviceIsLandscape && !DeviceScene.isBookShaped && !model.showKeyboard
+    }
+
     /// The dock and, when one is open, the panel above it, as one glass surface: the panel is the dock's upper half rather than a second card resting on it.
     /// Erased: the chrome's generic type sits near the stack limit the runtime demangler has, and this subtree is deep enough to tip it over at launch.
     func portraitTray(_ available: CGSize) -> AnyView {

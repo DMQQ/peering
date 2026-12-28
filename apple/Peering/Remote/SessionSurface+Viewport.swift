@@ -46,10 +46,9 @@ extension SessionSurface {
         return canvasSize.height - keyboardOverlap - keyboardBarHeight
     }
 
-    /// Where the picture stops being covered along the top. Sideways the pill stands in a rail beside the picture, and an open pill is a short visit that reaches far down it.
+    /// Where the picture stops being covered along the top. Upright, an open pill is a short visit that reaches far down it, so the room is held as it was.
     private var pictureRoomTop: CGFloat {
-        if deviceIsLandscape { return SceneInsets.shared.top }
-        return statusBarExpanded ? picture.scene.roomTop : typingVisibleTop
+        statusBarExpanded && !deviceIsLandscape ? picture.scene.roomTop : typingVisibleTop
     }
 
     var pictureScene: PictureViewportMachine.Scene {
@@ -96,11 +95,18 @@ extension SessionSurface {
     /// Keeps a pointer steered from the phone on screen. Not for a tap, which puts the pointer under the finger, nor for the Mac's own mouse, which would pull the view from under whoever is reading it.
     func followPointer() {
         guard transition == nil, !picture.isPinching, !model.isShowingMosaic else { return }
+        let top = typingVisibleTop
+        // The dock floats over the picture without moving it, so only the pointer has to keep clear of it.
+        let bottom = PictureVisibleArea.bottom(
+            canvasHeight: canvasSize.height, coverTop: coverTop, dockTop: chromeFrames[.dock]?.minY, dockIsShowing: showsPortraitDock
+        )
+        // An open pill can reach below a sheet's top, and a rect of negative height reads as a positive one.
+        guard bottom > top else { return }
         let travel = PointerFollow(
             canvas: canvasSize,
             pixelSize: model.capturePixelSize,
             baseScale: pictureBaseScale,
-            visible: CGRect(x: 0, y: typingVisibleTop, width: canvasSize.width, height: canvasSize.height - coveredHeight - typingVisibleTop)
+            visible: CGRect(x: 0, y: top, width: canvasSize.width, height: bottom - top)
         ).travel(showing: remoteCursor, at: picture.drawn)
         guard travel != .zero else { return }
         movePicture { $0.pan(by: travel) }
