@@ -43,8 +43,7 @@ struct ChatBoardScreen: View {
 
     private func sectionCard(_ section: ChatBoard.Section) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Controls.sectionLabel(section.group.title, systemImage: section.group.symbol)
-                .foregroundStyle(section.group == .needsYou ? AnyShapeStyle(ColorPalette.caution) : AnyShapeStyle(.secondary))
+            Controls.sectionLabel(section.group.title, systemImage: section.group.symbol, isEmphasised: section.group == .needsYou)
             VStack(spacing: 0) {
                 ForEach(Array(section.entries.enumerated()), id: \.element.id) { index, entry in
                     if index > 0 {

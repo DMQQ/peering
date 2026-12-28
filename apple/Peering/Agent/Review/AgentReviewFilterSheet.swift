@@ -97,10 +97,10 @@ struct AgentReviewFilterSheet: View {
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .foregroundStyle(isOn ? ColorPalette.onInk : .white.opacity(0.8))
+                .foregroundStyle(isOn ? ColorPalette.ink : .white.opacity(0.8))
                 .padding(.horizontal, 10)
                 .frame(height: 30)
-                .background(isOn ? ColorPalette.ink : ColorPalette.surface, in: Capsule())
+                .background(isOn ? ColorPalette.selectedFill : ColorPalette.surface, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

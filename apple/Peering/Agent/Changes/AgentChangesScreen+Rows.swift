@@ -143,10 +143,10 @@ extension AgentChangesScreen {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(isOn ? ColorPalette.onInk : .white.opacity(0.8))
+                .foregroundStyle(isOn ? ColorPalette.ink : .white.opacity(0.8))
                 .padding(.horizontal, 13)
                 .frame(height: 30)
-                .background(isOn ? ColorPalette.ink : ColorPalette.surface, in: Capsule())
+                .background(isOn ? ColorPalette.selectedFill : ColorPalette.surface, in: Capsule())
         }
         .buttonStyle(.plain)
     }

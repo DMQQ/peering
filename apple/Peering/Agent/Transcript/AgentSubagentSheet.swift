@@ -62,10 +62,10 @@ struct AgentSubagentSheet: View {
                                 .lineLimit(1)
                         }
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(isSelected ? ColorPalette.onInk : .white.opacity(0.7))
+                        .foregroundStyle(isSelected ? ColorPalette.ink : .white.opacity(0.7))
                         .padding(.horizontal, 12)
                         .frame(height: 32)
-                        .background(isSelected ? ColorPalette.ink : ColorPalette.surface, in: Capsule())
+                        .background(isSelected ? ColorPalette.selectedFill : ColorPalette.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }

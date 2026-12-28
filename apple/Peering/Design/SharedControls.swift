@@ -5,7 +5,8 @@ import SwiftUI
 /// `row` takes a label and a control rather than a `Toggle` or `Picker`: split apart they are the same shape.
 enum Controls {
     /// Not ``SectionLabel``: Settings headings label the rows under them, while these cards are named after objects.
-    static func sectionLabel(_ title: String, systemImage: String) -> some View {
+    /// `isEmphasised` for the one section that waits on the person: brighter, never a hue.
+    static func sectionLabel(_ title: String, systemImage: String, isEmphasised: Bool = false) -> some View {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
                 .font(.system(size: 11, weight: .semibold))
@@ -13,7 +14,7 @@ enum Controls {
                 .font(.system(size: 12, weight: .semibold))
                 .tracking(0.2)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(isEmphasised ? AnyShapeStyle(ColorPalette.ink) : AnyShapeStyle(.secondary))
     }
 
     /// Erased as a crash fix: with the label and footer outside the card the type nested one level deeper, and
