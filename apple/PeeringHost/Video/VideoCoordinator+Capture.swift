@@ -198,6 +198,10 @@ extension VideoCoordinator {
     func reportNoFrames(source: CaptureSource) {
         let stats = statistics
         let permission = CGPreflightScreenCaptureAccess()
+        guard let verdict = HostVideoEvent.NoFramesVerdict(
+            framesEncoded: stats.framesEncoded, framesDelivered: stats.framesDelivered,
+            idleSamples: stats.idleSamples, mayRecordScreen: permission
+        ) else { return }
         coordinatorLog.error("""
             capture produced no frames in \(Int(Self.firstFrameGrace), privacy: .public)s · \
             source \(source.description, privacy: .public) · \
@@ -205,27 +209,20 @@ extension VideoCoordinator {
             stream delivered \(stats.framesDelivered, privacy: .public), \
             idle \(stats.idleSamples, privacy: .public)
             """)
+        reportNoFrames(source, verdict: verdict, stats: stats)
 
-        // Pictureless frames mean a working stream over a still screen, hence ``CaptureEngine`` counts both.
-        if stats.idleSamples > 0 && stats.framesDelivered == 0 {
-            reportNoFrames(source, verdict: .stillScreen, stats: stats)
+        switch verdict {
+        case .stillScreen:
             reports.onStatus?("Capturing \(source.description) · nothing new to send yet")
-            return
-        }
-
-        guard permission else {
-            reportNoFrames(source, verdict: .permissionDenied, stats: stats)
+        case .permissionDenied:
             reports.onFailure?(.screenRecordingDenied)
-            return
-        }
-        reportNoFrames(source, verdict: .failed, stats: stats)
-
+        case .failed:
             // Keep the window listed: minimised, hidden and off-Space windows also produce nothing.
-
-        reports.onFailure?(.streamFailed(
-            "Capture started but produced no frames from \(source.description), and Screen "
-                + "Recording permission is granted. The source may have gone away."
-        ))
+            reports.onFailure?(.streamFailed(
+                "Capture started but produced no frames from \(source.description), and Screen "
+                    + "Recording permission is granted. The source may have gone away."
+            ))
+        }
     }
 }
 

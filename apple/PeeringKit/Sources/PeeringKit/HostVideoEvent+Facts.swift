@@ -57,6 +57,16 @@ extension HostVideoEvent {
     /// What the first-frame watchdog concluded.
     public enum NoFramesVerdict: String, Sendable, CaseIterable {
         case stillScreen, permissionDenied, failed
+
+        /// Nil when nothing is wrong: the first picture can be out before the wait for it begins, and a still screen then sends nothing to end that wait.
+        public init?(framesEncoded: Int, framesDelivered: Int, idleSamples: Int, mayRecordScreen: Bool) {
+            guard framesEncoded == 0 else { return nil }
+            if idleSamples > 0, framesDelivered == 0 {
+                self = .stillScreen
+            } else {
+                self = mayRecordScreen ? .failed : .permissionDenied
+            }
+        }
     }
 
     /// Where the coordinator believed a capture was running while the pipeline held none.
