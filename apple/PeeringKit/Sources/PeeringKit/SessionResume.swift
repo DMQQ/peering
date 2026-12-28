@@ -26,8 +26,15 @@ public enum SessionResume {
         !endAlreadyReported
     }
 
-    public static func failureAction(hasBeenReady: Bool, reason: ClientSession.FailureReason? = nil) -> FailureAction {
-        if let reason, isTerminal(reason) { return .stopAndShowFailure }
+    /// The reason is the coarse word analytics reads, so a lost picture that a redial cures and a Mac that never began its stream share one. The cause tells them apart: redialled, the second made the person sit through the whole of ``VideoConfigWatch/patience`` again, every time.
+    public static func isTerminal(reason: ClientSession.FailureReason?, cause: ClientSession.FailureCause?) -> Bool {
+        (reason.map(isTerminal) ?? false) || cause == .pictureNeverStarted
+    }
+
+    public static func failureAction(
+        hasBeenReady: Bool, reason: ClientSession.FailureReason? = nil, cause: ClientSession.FailureCause? = nil
+    ) -> FailureAction {
+        if isTerminal(reason: reason, cause: cause) { return .stopAndShowFailure }
         return hasBeenReady ? .retrySilently : .stopAndShowFailure
     }
 

@@ -5,11 +5,17 @@ extension SessionLifecycle {
     /// What ended an attempt, with what ``DropStreak`` needs when the session had been up.
     public struct Failure: Sendable, Equatable {
         public var reason: ClientSession.FailureReason?
+        /// What the reason is too coarse to say. See ``SessionResume/isTerminal(reason:cause:)``.
+        public var cause: ClientSession.FailureCause?
         public var ranSeconds: TimeInterval
         public var pictureSeconds: TimeInterval
 
-        public init(reason: ClientSession.FailureReason?, ranSeconds: TimeInterval = 0, pictureSeconds: TimeInterval = 0) {
+        public init(
+            reason: ClientSession.FailureReason?, cause: ClientSession.FailureCause? = nil, ranSeconds: TimeInterval = 0,
+            pictureSeconds: TimeInterval = 0
+        ) {
             self.reason = reason
+            self.cause = cause
             self.ranSeconds = ranSeconds
             self.pictureSeconds = pictureSeconds
         }

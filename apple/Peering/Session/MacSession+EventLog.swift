@@ -49,16 +49,16 @@ extension MacSession {
         if lines.count > Self.sessionLogLimit { lines.removeFirst(lines.count - Self.sessionLogLimit) }
     }
 
-    func logPhase(_ phase: ClientSession.Phase, toSystemLog: Bool = true) {
+    func logPhase(_ phase: ClientSession.Phase) {
         let path = connectionPath.map { " over \($0.rawValue)" } ?? ""
         switch phase {
         case .idle: break
-        case .connecting: logEvent("Connecting\(path)", toSystemLog: toSystemLog)
-        case .handshaking: logEvent("Handshaking\(path)", toSystemLog: toSystemLog)
-        case .confirming: logEvent("Waiting for the pairing code to be confirmed", toSystemLog: toSystemLog)
-        case .ready: logEvent("Connected\(path)", toSystemLog: toSystemLog)
-        case .failed(let message): logEvent("Failed: \(message)", toSystemLog: toSystemLog)
-        case .disconnected: logEvent("Disconnected", toSystemLog: toSystemLog)
+        case .connecting: logEvent("Connecting\(path)")
+        case .handshaking: logEvent("Handshaking\(path)")
+        case .confirming: logEvent("Waiting for the pairing code to be confirmed")
+        case .ready: logEvent("Connected\(path)")
+        case .failed(let message): logEvent("Failed: \(message)")
+        case .disconnected: logEvent("Disconnected")
         }
     }
 

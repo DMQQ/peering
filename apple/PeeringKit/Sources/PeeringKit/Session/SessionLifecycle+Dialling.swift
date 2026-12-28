@@ -74,18 +74,19 @@ extension SessionLifecycle {
                dropStreak.sessionEnded(reason: reason, ranSeconds: failure.ranSeconds, pictureSeconds: failure.pictureSeconds) == .stop {
                 return stop(.keepsDropping, after: run)
             }
-            return retryOrStop(run, reason: failure?.reason, at: now)
+            return retryOrStop(run, after: failure, at: now)
         case .dialling(_, let run):
-            return retryOrStop(run, reason: failure?.reason, at: now)
+            return retryOrStop(run, after: failure, at: now)
         case .idle, .waiting, .gaveUp, .ended:
             return []
         }
     }
 
-    private mutating func retryOrStop(_ run: Run, reason: ClientSession.FailureReason?, at now: Moment) -> [Effect] {
-        let isTerminal = reason.map(SessionResume.isTerminal) ?? false
+    private mutating func retryOrStop(_ run: Run, after failure: Failure?, at now: Moment) -> [Effect] {
+        let reason = failure?.reason
+        let isTerminal = SessionResume.isTerminal(reason: reason, cause: failure?.cause)
         // A dial the app made on its own is retried like a session that had been ready: nobody asked for it, so nobody is shown its first failure.
-        let isRetried = SessionResume.failureAction(hasBeenReady: run.hasBeenReady, reason: reason) == .retrySilently
+        let isRetried = SessionResume.failureAction(hasBeenReady: run.hasBeenReady, reason: reason, cause: failure?.cause) == .retrySilently
             || (!run.dial.intent.isByPerson && !isTerminal)
         return isRetried ? armNextRung(run, at: now) : stop(.failed(reason), after: run)
     }

@@ -29,7 +29,7 @@ extension MacSession {
             firstPictureMilliseconds: wire.videoDeliveryRecord.firstPictureMilliseconds,
             lastFrameAgeMilliseconds: wire.failureDiagnosis?.lastFrameAgeMilliseconds
         )
-        return SessionLifecycle.Failure(reason: wire.failureReason, ranSeconds: ran, pictureSeconds: picture)
+        return SessionLifecycle.Failure(reason: wire.failureReason, cause: wire.failureCause, ranSeconds: ran, pictureSeconds: picture)
     }
 
     /// - Parameter before: the lifecycle before whatever is being shown moved it.
@@ -50,8 +50,7 @@ extension MacSession {
         self.phase = isCapped
             ? .failed(String(localized: "Connection keeps dropping. Check that the computer is awake and on a good network, then try again."))
             : FailureText.localized(phase, cause: failureCause, platform: hostPlatform)
-        // Trap: a goodbye is shown twice, by the wire's report and then by the dial being closed, which wrote "Disconnected" to the system log twice at every ending. The session's own notes are left as they were.
-        logPhase(phase, toSystemLog: !(phase == .disconnected && previous == .disconnected))
+        logPhase(phase)
 
         switch phase {
         case .ready:
