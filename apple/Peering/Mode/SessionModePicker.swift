@@ -10,37 +10,22 @@ struct SessionModePicker: View {
 
     @AppStorage(PreferenceKeys.asksSessionModeOnConnect) private var asksOnConnect = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isShort: Bool { verticalSizeClass == .compact }
 
+    /// Side by side on a short screen, where three stacked tiles would each be a sliver. Not at the accessibility text sizes, where a third of the width breaks words.
+    private var isSideBySide: Bool { isShort && !dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Controls.toggle(
-                        String(localized: "Ask every time I connect"),
-                        systemImage: "square.grid.2x2",
-                        isOn: $asksOnConnect
-                    )
-                    Text(String(localized: "You can change this at any time from the session menu."))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
-                }
-
-                // Side by side on a short screen, where three stacked tiles would each be a sliver.
-                let layout = isShort ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 12))
-                layout {
-                    ForEach(modes) { mode in
-                        Button { onChoose(mode) } label: { tile(mode) }
-                            .buttonStyle(RailButtonStyle(scale: 0.98))
-                    }
+            // Filling the screen where everything fits, scrolling where it does not.
+            ViewThatFits(in: .vertical) {
+                choices
+                ScrollView {
+                    choices.fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(maxWidth: isShort ? 900 : 560)
-            .padding(.horizontal, ChromeMetrics.edgeInset)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColorPalette.backdrop.ignoresSafeArea())
             .navigationTitle(hostName)
@@ -59,6 +44,35 @@ struct SessionModePicker: View {
         .preferredColorScheme(.dark)
     }
 
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Controls.toggle(
+                    String(localized: "Ask every time I connect"),
+                    systemImage: "square.grid.2x2",
+                    isOn: $asksOnConnect
+                )
+                Text(String(localized: "You can change this at any time from the session menu."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+            }
+
+            let layout = isSideBySide ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 12))
+            layout {
+                ForEach(modes) { mode in
+                    Button { onChoose(mode) } label: { tile(mode) }
+                        .buttonStyle(RailButtonStyle(scale: 0.98))
+                }
+            }
+        }
+        .frame(maxWidth: isShort ? 900 : 560)
+        .padding(.horizontal, ChromeMetrics.edgeInset)
+        .padding(.top, 4)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity)
+    }
+
     /// Each tile takes an equal share of the height left under the header, so three of them fill the screen.
     private func tile(_ mode: SessionMode) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -66,6 +80,7 @@ struct SessionModePicker: View {
             Spacer(minLength: isShort ? 8 : 16)
             Text(mode.title)
                 .font(.title2.weight(.semibold))
+                .multilineTextAlignment(.leading)
             Text(mode.summary)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
