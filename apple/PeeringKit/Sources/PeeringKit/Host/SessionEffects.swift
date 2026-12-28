@@ -2,7 +2,8 @@
 ///
 /// The cases are in the order they are undone, which is the only place that order is written:
 /// - A quit leaves the server running (a goodbye would stop the phones retrying a Mac that is back in seconds), so what a stop would have taken down inside it is named here piece by piece. The routines first, so none starts a tool after the tools were signalled; the tools and shells before the close, which waits; the sleep setting before anything that waits, as the only state here that survives a reboot.
-/// - The displays last: taking one down waits on the window server and can time out, and a held key or a dark panel must not be kept behind that.
+/// - The close of the connections after the dark panel and the enlarged display are given back: it waits on the server's queues, and a quit cut short in that wait would leave a person at the Mac with no picture until the next launch. A stop gives them back before its server goes too.
+/// - The displays last: taking one down waits on the window server and can time out, and a held key, a dark panel or a phone still to be told must not be kept behind that.
 public enum SessionEffect: CaseIterable, Sendable {
     case routineScheduler
     /// The command line tools the chats run.
@@ -12,8 +13,6 @@ public enum SessionEffect: CaseIterable, Sendable {
     case terminalShells
     /// `pmset disablesleep`, where this app turned it on. It outlives the process.
     case sleepDisabledClaim
-    /// The QUIC connections, closed with a wait so the phones see the end.
-    case connections
 
     /// A display drawn larger while a phone watches it.
     case largerText
@@ -29,6 +28,8 @@ public enum SessionEffect: CaseIterable, Sendable {
     case privacyMode
     /// The last source counted, so the next session's first source is not counted as a change.
     case captureSourceCount
+    /// The QUIC connections, closed with a wait so the phones see the end. The server's own, and only a quit closes them by name.
+    case connections
     /// Displays made at a phone's request, one still being made included.
     case virtualDisplays
 

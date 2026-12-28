@@ -11,9 +11,15 @@ struct SessionEffectsTests {
         .displaySleepAssertion, .privacyMode, .captureSourceCount, .virtualDisplays,
     ]
 
-    /// What only a quit undoes by name, in the order it is undone.
+    /// What only a quit undoes by name and before anything of the session, in the order it is undone.
     private static let ofTheProcess: [SessionEffect] = [
-        .routineScheduler, .agentProcesses, .agentIdleSleepAssertion, .terminalShells, .sleepDisabledClaim, .connections,
+        .routineScheduler, .agentProcesses, .agentIdleSleepAssertion, .terminalShells, .sleepDisabledClaim,
+    ]
+
+    /// Everything, in the order a quit undoes it: the close of the connections is the one thing of the process that waits its turn among the session's.
+    private static let atQuit: [SessionEffect] = ofTheProcess + [
+        .largerText, .screenWatch, .inputWatchers, .sourceThumbnails, .heldInput,
+        .displaySleepAssertion, .privacyMode, .captureSourceCount, .connections, .virtualDisplays,
     ]
 
     private func position(_ effect: SessionEffect, for reason: SessionEffects.EndReason) -> Int? {
@@ -32,14 +38,20 @@ struct SessionEffectsTests {
         #expect(effects.toUndo(for: .hostStopped) == Self.ofTheSession)
     }
 
-    @Test func aQuitUndoesEverythingWithTheProcessWidePartFirst() {
+    @Test func aQuitUndoesEverythingWithTheToolsAndTheSleepSettingFirst() {
         let effects = SessionEffects(on: Self.everything)
-        #expect(effects.toUndo(for: .quit) == Self.ofTheProcess + Self.ofTheSession)
+        #expect(effects.toUndo(for: .quit) == Self.atQuit)
     }
 
     @Test func everyEffectIsUndoneByAQuit() {
         #expect(Set(SessionEffects(on: Self.everything).toUndo(for: .quit)) == Self.everything)
-        #expect(Self.ofTheProcess.count + Self.ofTheSession.count == SessionEffect.allCases.count)
+        #expect(Self.atQuit.count == SessionEffect.allCases.count)
+    }
+
+    /// A quit keeps the session's own order, so what a person at the Mac sees given back is the same on a disconnect, a Stop and a quit.
+    @Test func aQuitUndoesWhatWasOnForThePhonesInTheOrderADisconnectDoes() {
+        let atQuit = SessionEffects(on: Self.everything).toUndo(for: .quit)
+        #expect(atQuit.filter { Self.ofTheSession.contains($0) } == Self.ofTheSession)
     }
 
     @Test func aQuitUndoesAllAStopDoesAndAStopAllTheLastClientLeavingDoes() {
@@ -67,6 +79,24 @@ struct SessionEffectsTests {
         let restore = try #require(position(.sleepDisabledClaim, for: .quit))
         #expect(restore < (try #require(position(.connections, for: .quit))))
         #expect(restore < (try #require(position(.virtualDisplays, for: .quit))))
+    }
+
+    /// The close waits on the server's queues. A quit cut short in that wait would leave the panel at no brightness until the next launch.
+    @Test func aDarkPanelAndAnEnlargedDisplayAreGivenBackBeforeTheCloseThatWaits() throws {
+        let close = try #require(position(.connections, for: .quit))
+        #expect(try #require(position(.privacyMode, for: .quit)) < close)
+        #expect(try #require(position(.largerText, for: .quit)) < close)
+    }
+
+    /// The enlarged mode is put back while the panel is still dark, so the room never sees the screen change size.
+    @Test func theDisplaysOwnModeIsBackBeforeThePanelIsLit() throws {
+        for reason in SessionEffects.EndReason.allCases {
+            #expect(try #require(position(.largerText, for: reason)) < #require(position(.privacyMode, for: reason)))
+        }
+    }
+
+    @Test func thePhonesHearOfTheQuitBeforeADisplayIsTakenDown() throws {
+        #expect(try #require(position(.connections, for: .quit)) < #require(position(.virtualDisplays, for: .quit)))
     }
 
     @Test func theDisplaysGoLastWhateverTheReason() {
@@ -123,7 +153,7 @@ struct SessionEffectsTests {
 
     @Test func heldInputNobodyListedIsLetGoInItsUsualPlaceAtQuit() {
         let effects = SessionEffects(on: [.connections, .privacyMode, .virtualDisplays])
-        #expect(effects.toUndo(for: .quit) == [.connections, .heldInput, .privacyMode, .virtualDisplays])
+        #expect(effects.toUndo(for: .quit) == [.heldInput, .privacyMode, .connections, .virtualDisplays])
     }
 
     @Test func anEffectThatWasNeverOnIsNotUndone() {
@@ -145,7 +175,7 @@ struct SessionEffectsTests {
         for effect in effects.toUndo(for: .lastClientLeft) { effects.turnedOff(effect) }
         #expect(effects.toUndo(for: .lastClientLeft).isEmpty)
         #expect(effects.toUndo(for: .hostStopped).isEmpty)
-        #expect(effects.toUndo(for: .quit) == Self.ofTheProcess + [.heldInput])
+        #expect(effects.toUndo(for: .quit) == Self.ofTheProcess + [.heldInput, .connections])
         for effect in effects.toUndo(for: .quit) { effects.turnedOff(effect) }
         #expect(effects.toUndo(for: .quit) == [.heldInput])
         #expect(effects.on.isEmpty)
@@ -163,7 +193,7 @@ struct SessionEffectsTests {
         for reason in [SessionEffects.EndReason.lastClientLeft, .hostStopped] {
             for effect in effects.toUndo(for: reason) { effects.turnedOff(effect) }
         }
-        #expect(effects.on == Set(Self.ofTheProcess))
+        #expect(effects.on == Set(Self.ofTheProcess + [.connections]))
     }
 
     @Test func anEffectTurnedOnAgainAfterItsUndoIsUndoneAgain() {
