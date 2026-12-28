@@ -43,10 +43,10 @@ extension VideoCoordinator {
 
     func setStreamQuality(fps: Int, bitrateKbps: Int) {
         if let framesPerSecond = StreamQualityLimits.clampedFramesPerSecond(fps) {
-            lock.withLock { requestedFramesPerSecond = framesPerSecond }
+            lock.withLock { rate.asked(framesPerSecond: framesPerSecond) }
         }
         if let bitrateKbps = StreamQualityLimits.clampedBitrateKbps(bitrateKbps) {
-            lock.withLock { requestedBitrateKbps = bitrateKbps }
+            lock.withLock { rate.asked(bitrateKbps: bitrateKbps) }
         }
         applyStreamShape()
     }
@@ -54,7 +54,7 @@ extension VideoCoordinator {
     /// Both knobs from one place, because the frame ceiling follows the rate that is actually in force, including the control channel's cap.
     func applyStreamShape() {
         let bitrateKbps = effectiveBitrateKbps
-        let asked = HostLoadPolicy.tighter(lock.withLock { requestedFramesPerSecond }, hostLoad.framesPerSecondCap)
+        let asked = HostLoadPolicy.tighter(lock.withLock { rate.requestedFramesPerSecond }, hostLoad.framesPerSecondCap)
         let ceiling = StreamShaping.framesPerSecondCeiling(bitrateKbps: bitrateKbps)
         pipeline.setFrameRateLimit(ceiling.map { min($0, asked ?? $0) } ?? asked)
         pipeline.setBitrate(bitrateKbps * 1000)
@@ -81,13 +81,13 @@ extension VideoCoordinator {
                 return
             }
             guard streamer.use(transport: .control, controlPeer: controlPeer) else { return }
-            lock.withLock { videoTransport = .control }
+            lock.withLock { rate.use(.control) }
             applyStreamShape()
             coordinatorLog.notice("video moved to the control channel · \(request.reason, privacy: .public)")
 
         case .primary:
             streamer.use(transport: .primary, controlPeer: nil)
-            lock.withLock { videoTransport = .primary }
+            lock.withLock { rate.use(.primary) }
             applyStreamShape()
             coordinatorLog.notice("video moved back to the transport the client prefers · \(request.reason, privacy: .public)")
         }
@@ -110,7 +110,7 @@ extension VideoCoordinator {
 
         do {
             let lane = try VideoDatagramLane(relay: relay, secret: secret, announcesCandidates: announcesCandidates, controlBridge: controlBridge)
-            lane.onInput = lock.withLock { directInput }
+            lane.onInput = currentDirectInput()
             guard streamer.useDatagrams(lane) else { return nil }
             coordinatorLog.notice("video is going on the relay's datagram path")
             return secret
@@ -123,37 +123,22 @@ extension VideoCoordinator {
 
     /// For an audience that has ended or paused. Call with `lock` held.
     func forgetTransportChoiceLocked() {
-        videoTransport = .primary
-        requestedBitrateKbps = 0
-        requestedFramesPerSecond = nil
+        rate.forgetClientChoice()
         // Only takes leaf locks and enqueues, so nothing calls back into the coordinator.
         pipeline.setFrameRateLimit(hostLoad.framesPerSecondCap)
     }
 
-    /// The client's choice, with the control channel's ceiling on top.
     /// The client's ceiling, before the link's measurement is applied.
-    var askedBitrateKbps: Int {
-        lock.withLock { requestedBitrateKbps > 0 ? requestedBitrateKbps : VideoFallbackPolicy.preferredTransportBitrateKbps }
-    }
+    var askedBitrateKbps: Int { lock.withLock { rate.askedBitrateKbps } }
 
-    var effectiveBitrateKbps: Int { bitrateKbps(countingLinkCap: true) }
+    /// The client's choice, under what the link carries, with the control channel's ceiling on top.
+    var effectiveBitrateKbps: Int { lock.withLock { rate.bitrateKbps(countingLinkCap: true) } }
 
     /// The budget the capture size is chosen from: the client's ceiling, without the link's measurement. The size is fixed for the life of the stream, and the measurement starts low (the first-picture cap, then the governor's warm-up), so counting it chose a quarter of the pixels for the whole session even on a link carrying 60 Mbit/s.
-    var resolutionBudgetKbps: Int { bitrateKbps(countingLinkCap: false) }
-
-    private func bitrateKbps(countingLinkCap: Bool) -> Int {
-        lock.withLock {
-            let asked = requestedBitrateKbps > 0
-                ? requestedBitrateKbps
-                : VideoFallbackPolicy.preferredTransportBitrateKbps
-            let linked = countingLinkCap ? linkCapKbps.map { min(asked, $0) } ?? asked : asked
-            guard videoTransport == .control else { return linked }
-            return min(linked, VideoFallbackPolicy.controlChannelBitrateKbps)
-        }
-    }
+    var resolutionBudgetKbps: Int { lock.withLock { rate.bitrateKbps(countingLinkCap: false) } }
 
     func stop() {
-// Before anything else: a teardown must not be reported as a failure to capture.
+        // Before anything else: a teardown must not be reported as a failure to capture.
         cancelWatchdog()
         lock.withLock {
             capture.reset()

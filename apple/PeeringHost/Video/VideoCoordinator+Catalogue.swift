@@ -2,11 +2,11 @@ import AVFoundation
 import CoreGraphics
 import CoreMedia
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
 extension VideoCoordinator {
-/// Re-reads the source list and offers it to ``onCatalog``.
     func forgetWindowListIfStale() {
         pipeline.forgetWindowListIfStale()
     }
@@ -17,25 +17,17 @@ extension VideoCoordinator {
         refreshCatalog(immediate: true)
     }
 
+    /// Re-reads the source list and offers it to ``onCatalog``, at most once an interval unless it cannot wait.
     func refreshCatalog(immediate: Bool = false) {
         lock.withLock {
-            if let pending = pendingCatalogPush {
-                guard immediate, pendingCatalogPushIsWaiting else { return }
-                pending.cancel()
-            }
-            let since = lastCatalogPushAt.map { Date().timeIntervalSince($0) } ?? .infinity
-            let wait = immediate ? 0 : max(0, Self.catalogPushInterval - since)
-            pendingCatalogPushID &+= 1
-            let id = pendingCatalogPushID
-            pendingCatalogPushIsWaiting = wait > 0
+            guard let push = catalogPushes.ask(immediate: immediate, now: Date()) else { return }
+            pendingCatalogPush?.cancel()
             pendingCatalogPush = Task { [weak self] in
-                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                if push.wait > 0 { try? await Task.sleep(for: .seconds(push.wait)) }
                 guard let self else { return }
                 let current = self.lock.withLock { () -> Bool in
-                    guard self.pendingCatalogPushID == id else { return false }
-                    self.lastCatalogPushAt = Date()
+                    guard self.catalogPushes.begin(push.id, now: Date()) else { return false }
                     self.pendingCatalogPush = nil
-                    self.pendingCatalogPushIsWaiting = false
                     return true
                 }
                 guard current else { return }

@@ -8,7 +8,7 @@ private let loadLog = Logger(subsystem: "pl.dmq.peering.host", category: "encode
 extension VideoCoordinator {
     /// Once a second from the host's sampler: lowers the frame rate while the Mac is on battery, in Low Power Mode, hot, or too busy to encode in time, and lifts it when that passes.
     func checkHostLoad(_ conditions: HostLoadPolicy.Conditions) {
-        let (streaming, requested) = lock.withLock { (audience.served != nil, requestedFramesPerSecond) }
+        let (streaming, requested) = lock.withLock { (audience.served != nil, rate.requestedFramesPerSecond) }
         let reading = HostLoadMonitor.Reading(
             conditions: conditions,
             streaming: streaming,

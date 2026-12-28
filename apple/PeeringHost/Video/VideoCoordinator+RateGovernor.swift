@@ -1,4 +1,5 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -20,10 +21,7 @@ extension VideoCoordinator {
 
     private func governRate() {
         guard let link = streamer.quicLink, link.isEstablished, let sample = link.pathSample else {
-            let wasGoverning = lock.withLock { () -> Bool in
-                defer { rateGovernor = nil; governedLink = nil; linkCapKbps = nil }
-                return linkCapKbps != nil
-            }
+            let wasGoverning = lock.withLock { rate.linkGone() }
             if wasGoverning { applyStreamShape() }
             return
         }
@@ -36,17 +34,8 @@ extension VideoCoordinator {
             minimumRoundTrip: sample.minimumRoundTrip
         )
         let floor = streamer.pictureFloorKbps
-        let changed = lock.withLock { () -> Int? in
-            // Per link: a governor left from the previous session skipped the new one's warm-up, and the relay's first keyframe sent it to the floor.
-            let linkID = ObjectIdentifier(link)
-            let first = rateGovernor == nil || governedLink != linkID
-            var governor = (first ? nil : rateGovernor) ?? QuicRateGovernor(startingKbps: Self.startingKbps, floorKbps: floor)
-            governor.floorKbps = floor
-            defer { rateGovernor = governor; governedLink = linkID }
-            let decided = governor.decide(reading)
-            guard decided != nil || first else { return nil }
-            linkCapKbps = governor.targetKbps
-            return governor.targetKbps
+        let changed = lock.withLock {
+            rate.govern(reading, on: ObjectIdentifier(link), startingKbps: Self.startingKbps, floorKbps: floor)
         }
         logStallIfHeld(reading, sample: sample)
         guard let changed else { return }
@@ -56,12 +45,10 @@ extension VideoCoordinator {
 
     /// A rate far under what was asked is silent in the log between changes, which hid an 80 s stretch at the floor.
     private func logStallIfHeld(_ reading: QuicRateGovernor.Reading, sample: QuicConnection.PathSample) {
-        let held = lock.withLock { () -> (target: Int, count: Int)? in
-            guard let governor = rateGovernor, governor.targetKbps * 2 < reading.ceilingKbps, governor.decisionCount % 20 == 0 else { return nil }
-            return (governor.targetKbps, governor.decisionCount)
-        }
-        guard let held else { return }
-        rateLog.notice("picture held at \(held.target, privacy: .public) kbps of \(reading.ceilingKbps, privacy: .public) · backlog \(reading.backlogBytes, privacy: .public) B · rtt \(Self.milliseconds(sample.roundTrip), privacy: .public) ms (min \(Self.milliseconds(sample.minimumRoundTrip), privacy: .public))")
+        guard let held = lock.withLock({ rate.governed }),
+              held.targetKbps * 2 < reading.ceilingKbps, held.decisionCount % 20 == 0
+        else { return }
+        rateLog.notice("picture held at \(held.targetKbps, privacy: .public) kbps of \(reading.ceilingKbps, privacy: .public) · backlog \(reading.backlogBytes, privacy: .public) B · rtt \(Self.milliseconds(sample.roundTrip), privacy: .public) ms (min \(Self.milliseconds(sample.minimumRoundTrip), privacy: .public))")
     }
 
     private static func milliseconds(_ duration: Duration) -> Int64 {

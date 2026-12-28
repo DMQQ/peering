@@ -31,10 +31,8 @@ extension HostModel {
         server.callbacks.onCommand = { command in
             if gate.shouldApply(command, from: .control) { handle(command) }
         }
-        coordinator.lock.withLock {
-            coordinator.directInput = { command in
-                if gate.shouldApply(command, from: .direct) { handle(command) }
-            }
+        coordinator.setDirectInput { command in
+            if gate.shouldApply(command, from: .direct) { handle(command) }
         }
     }
 }

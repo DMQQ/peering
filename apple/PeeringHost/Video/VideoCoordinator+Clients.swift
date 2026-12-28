@@ -36,11 +36,7 @@ extension VideoCoordinator {
 
     /// A cold connection took seconds to carry a full-rate keyframe, dropping every frame behind it. The governor's first reading replaces this.
     private func capFirstPicture() {
-        let capped = lock.withLock { () -> Bool in
-            guard rateGovernor == nil, linkCapKbps == nil else { return false }
-            linkCapKbps = Self.firstPictureKbps
-            return true
-        }
+        let capped = lock.withLock { rate.capFirstPicture(at: Self.firstPictureKbps) }
         if capped { applyStreamShape() }
     }
 
