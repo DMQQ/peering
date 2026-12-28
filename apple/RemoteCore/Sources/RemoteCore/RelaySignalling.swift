@@ -3,7 +3,7 @@ import Foundation
 public enum RelaySignallingError: LocalizedError, Sendable, Equatable {
     case nonWebSocketResponse
     case hostOffline(String)
-    case refused(code: String, message: String)
+    case refused(code: RelayErrorCode, message: String)
     case unexpectedResponse
     case timedOut
 
@@ -172,7 +172,7 @@ public final class RelaySignallingConnection: @unchecked Sendable {
             // Read before sleeping so an already-waiting answer is not delayed.
             switch try await connection.receive() {
             case .peerAddress(let address): return address
-            case .error(let code, _) where code == "peerAddressUnknown":
+            case .error(let code, _) where code == .peerAddressUnknown:
                 guard attempt < attempts - 1 else { return nil }
                 try await Task.sleep(for: interval)
             case .error(let code, let message):

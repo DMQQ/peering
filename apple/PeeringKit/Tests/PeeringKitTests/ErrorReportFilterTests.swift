@@ -112,7 +112,7 @@ struct ErrorReportFilterTests {
         var filter = ErrorReportFilter()
         let offline = filter.shouldReport(RelaySignallingError.hostOffline("mac") as NSError, area: "relay")
         let timedOut = filter.shouldReport(RelaySignallingError.timedOut as NSError, area: "relay")
-        let refused = filter.shouldReport(RelaySignallingError.refused(code: "x", message: "y") as NSError, area: "relay")
+        let refused = filter.shouldReport(RelaySignallingError.refused(code: .unknown("x"), message: "y") as NSError, area: "relay")
         let nonWebSocket = filter.shouldReport(RelaySignallingError.nonWebSocketResponse as NSError, area: "relay")
         let unexpected = filter.shouldReport(RelaySignallingError.unexpectedResponse as NSError, area: "relay")
         #expect(!offline)

@@ -90,12 +90,12 @@ extension ClientPairingTests {
                 let server = try await RelaySignallingServer { _ in [RelaySignallingServer.error(code, "why")] }
                 defer { server.stop() }
 
-                await #expect(throws: RelaySignallingError.refused(code: code, message: "why")) {
+                await #expect(throws: RelaySignallingError.refused(code: RelayErrorCode(rawValue: code), message: "why")) {
                     try await RelaySignallingConnection.redeemReferral(
                         at: server.url, clientID: "phone-1", code: "ABCDEFGH", identity: identity
                     )
                 }
-                await #expect(throws: RelaySignallingError.refused(code: code, message: "why")) {
+                await #expect(throws: RelaySignallingError.refused(code: RelayErrorCode(rawValue: code), message: "why")) {
                     try await RelaySignallingConnection.referralStatus(at: server.url, clientID: "phone-1", identity: identity)
                 }
             }

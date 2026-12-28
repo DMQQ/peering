@@ -78,7 +78,7 @@ struct RelaySignallingSessionTests {
         let server = try await RelaySignallingServer { _ in [RelaySignallingServer.error(code, "because \(code)")] }
         defer { server.stop() }
 
-        await #expect(throws: RelaySignallingError.refused(code: code, message: "because \(code)")) {
+        await #expect(throws: RelaySignallingError.refused(code: RelayErrorCode(rawValue: code), message: "because \(code)")) {
             try await request(server)
         }
     }
@@ -193,7 +193,7 @@ struct RelaySignallingSessionTests {
     @Test func errorsDescribeThemselves() {
         #expect(RelaySignallingError.nonWebSocketResponse.errorDescription?.contains("WebSocket") == true)
         #expect(RelaySignallingError.hostOffline("x").errorDescription?.contains("not currently registered") == true)
-        #expect(RelaySignallingError.refused(code: "c", message: "m").errorDescription == "The relay refused the session: m")
+        #expect(RelaySignallingError.refused(code: .unknown("c"), message: "m").errorDescription == "The relay refused the session: m")
         #expect(RelaySignallingError.unexpectedResponse.errorDescription?.contains("unexpected order") == true)
         #expect(RelaySignallingError.timedOut.errorDescription?.contains("did not answer") == true)
         #expect(RelayProtocolError.unknownMessage("t").errorDescription?.contains("t.") == true)

@@ -43,7 +43,7 @@ extension ClientSession {
     private func readServerHello(_ frame: Frame) -> ServerHello? {
         if frame.kind == .error,
            let refusal = try? MessageCodec.decode(ErrorPayload.self, from: frame.payload),
-           refusal.code == ErrorPayload.anotherDeviceCode {
+           refusal.hostCode == .anotherDevice {
             fail(Failure.anotherDeviceConnected)
             return nil
         }

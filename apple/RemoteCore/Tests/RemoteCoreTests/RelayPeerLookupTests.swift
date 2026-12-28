@@ -82,7 +82,7 @@ struct RelayPeerLookupTests {
     @Test("many lookups share one socket")
     func reusesTheSocket() async throws {
         let link = ScriptedLink([
-            .message(.error(code: "peerAddressUnknown", message: "")),
+            .message(.error(code: .peerAddressUnknown, message: "")),
             .message(.pong),
             .message(.peerAddress(address)),
             .message(.peerAddress(address)),
@@ -114,9 +114,9 @@ struct RelayPeerLookupTests {
 
     @Test("a refusal closes the socket and surfaces the relay's code")
     func refusalIsSurfaced() async {
-        let link = ScriptedLink([.message(.error(code: "invalid", message: "bad token"))])
+        let link = ScriptedLink([.message(.error(code: .unknown("invalid"), message: "bad token"))])
         let lookup = lookup(LinkSupply([link]))
-        await #expect(throws: RelaySignallingError.refused(code: "invalid", message: "bad token")) {
+        await #expect(throws: RelaySignallingError.refused(code: .unknown("invalid"), message: "bad token")) {
             try await lookup.address(videoToken: token)
         }
         #expect(link.wasCancelled)

@@ -106,7 +106,7 @@ final class FakeRelay: @unchecked Sendable {
 /// A relay's signalling that has never heard where the Mac is, so the mover stays on the relay instead of trying a direct path.
 final class PeerUnknownLink: RelayPeerLink, @unchecked Sendable {
     func send(_ message: RelayClientMessage) async throws {}
-    func receive() async throws -> RelayServerMessage { .error(code: "peerAddressUnknown", message: "") }
+    func receive() async throws -> RelayServerMessage { .error(code: .peerAddressUnknown, message: "") }
     func cancel() {}
 }
 

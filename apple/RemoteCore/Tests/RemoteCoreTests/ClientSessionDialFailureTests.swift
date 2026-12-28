@@ -32,13 +32,13 @@ extension ClientPairingTests {
             RelayRefusal(error: .hostOffline("dial-mac"), cause: .relayHostOffline, card: .hostNotRegistered),
             RelayRefusal(error: .timedOut, cause: .relayTimedOut, card: nil),
             RelayRefusal(error: .unexpectedResponse, cause: .relayUnavailable, card: nil),
-            RelayRefusal(error: .refused(code: "other", message: "No."), cause: .relayRefused(message: "No."), card: nil),
+            RelayRefusal(error: .refused(code: .unknown("other"), message: "No."), cause: .relayRefused(message: "No."), card: nil),
             RelayRefusal(
-                error: .refused(code: RelaySignallingError.versionRefusalCode, message: "host speaks v2, client speaks v1"),
+                error: .refused(code: .versionMismatch, message: "host speaks v2, client speaks v1"),
                 cause: .relayVersionMismatch(host: 2, client: 1), card: .updateThisApp
             ),
             RelayRefusal(
-                error: .refused(code: RelaySignallingError.versionRefusalCode, message: "host speaks v1, client speaks v2"),
+                error: .refused(code: .versionMismatch, message: "host speaks v1, client speaks v2"),
                 cause: .relayVersionMismatch(host: 1, client: 2), card: .updateTheMac
             ),
         ]
@@ -141,7 +141,7 @@ extension ClientPairingTests {
 
         @Test func aRelayAllowanceSpentIsAnnouncedAsSuchBeforeTheFailure() async throws {
             try await withSession(pinned: true) { _, session, log, counter in
-                _ = relayRefusing(.refused(code: "quotaExceeded", message: "Out of relay time today."), to: session)
+                _ = relayRefusing(.refused(code: .quotaExceeded, message: "Out of relay time today."), to: session)
                 await session.connect(to: .relay(hostID: Self.hostID, name: "Mac", entitlement: RelayEntitlement()), timeout: 5)
 
                 #expect(counter.quota == 1)

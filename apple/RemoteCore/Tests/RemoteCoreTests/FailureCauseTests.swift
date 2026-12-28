@@ -27,15 +27,15 @@ struct FailureCauseTests {
 
     @Test("a refusal keeps the words of whoever refused")
     func refusals() {
-        #expect(Cause(RelaySignallingError.refused(code: "relayFull", message: "busy")) == .relayRefused(message: "busy"))
+        #expect(Cause(RelaySignallingError.refused(code: .unknown("relayFull"), message: "busy")) == .relayRefused(message: "busy"))
         #expect(Cause(ClientConnection.Failure.refused("no")) == .hostRefused(message: "no"))
     }
 
     @Test("the relay's version refusal gives both numbers, or nil for a number it cannot read")
     func relayVersionRefusal() {
-        #expect(Cause(RelaySignallingError.refused(code: "version", message: "host speaks v12, client speaks v11")) == .relayVersionMismatch(host: 12, client: 11))
-        #expect(Cause(RelaySignallingError.refused(code: "version", message: "host speaks vx, client speaks v3")) == .relayVersionMismatch(host: nil, client: 3))
-        #expect(Cause(RelaySignallingError.refused(code: "version", message: "no")) == .relayVersionMismatch(host: nil, client: nil))
+        #expect(Cause(RelaySignallingError.refused(code: .versionMismatch, message: "host speaks v12, client speaks v11")) == .relayVersionMismatch(host: 12, client: 11))
+        #expect(Cause(RelaySignallingError.refused(code: .versionMismatch, message: "host speaks vx, client speaks v3")) == .relayVersionMismatch(host: nil, client: 3))
+        #expect(Cause(RelaySignallingError.refused(code: .versionMismatch, message: "no")) == .relayVersionMismatch(host: nil, client: nil))
     }
 
     @Test("every relay signalling failure the app words has a cause")

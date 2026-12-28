@@ -71,15 +71,15 @@ struct RelayPushLimitsTests {
 struct RelayErrorDispositionTests {
     @Test(arguments: ["invalid", "protocol", "tooManyRequests", "deviceRefused", "proofStale", "unauthorized", "anything"])
     func everyErrorBeforeRegisteredRefusesTheRegistration(code: String) {
-        #expect(RelayErrorDisposition.decide(code: code, registered: false) == .registrationRefused)
+        #expect(RelayErrorDisposition.decide(code: RelayErrorCode(rawValue: code), registered: false) == .registrationRefused)
     }
 
     @Test func unauthorizedAfterRegisteredMeansRegisterAgain() {
-        #expect(RelayErrorDisposition.decide(code: "unauthorized", registered: true) == .registrationRefused)
+        #expect(RelayErrorDisposition.decide(code: .unauthorized, registered: true) == .registrationRefused)
     }
 
     @Test(arguments: ["invalid", "protocol", "tooManyRequests", "peerAddressUnknown", "somethingNew"])
     func otherErrorsAfterRegisteredRefuseOneRequest(code: String) {
-        #expect(RelayErrorDisposition.decide(code: code, registered: true) == .requestRefused)
+        #expect(RelayErrorDisposition.decide(code: RelayErrorCode(rawValue: code), registered: true) == .requestRefused)
     }
 }

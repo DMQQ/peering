@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 import Testing
 
 @testable import PeeringKit
@@ -42,5 +43,15 @@ struct ErrorDetailTests {
     @Test("an error with nothing inside it has no underlying entry")
     func noUnderlying() {
         #expect(ErrorDetail.properties(for: NSError(domain: "Sample", code: 1))["error_underlying"] == nil)
+    }
+
+    /// These four are what existing reports are grouped by, so a change to the error's shape must not move them.
+    @Test("a relay refusal reports the same identity whatever its code, and never the relay's words", arguments: ["quotaExceeded", "somethingNew"])
+    func relayRefusal(code: String) {
+        let details = ErrorDetail.properties(for: RelaySignallingError.refused(code: RelayErrorCode(rawValue: code), message: "for Studio"))
+        #expect(details == [
+            "error_domain": "RemoteCore.RelaySignallingError", "error_code": "1",
+            "error_type": "RemoteCore.RelaySignallingError", "error_case": "refused",
+        ])
     }
 }

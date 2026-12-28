@@ -224,11 +224,10 @@ public struct ErrorPayload: Codable, Sendable, Equatable {
     public var code: String
     public var message: String
 
-    /// The user pressed Stop on the Mac. A client must not reconnect: nothing is listening.
-    public static let hostStoppedCode = "hostStopped"
+    public static let hostStoppedCode = HostErrorCode.hostStopped.rawValue
+    public static let anotherDeviceCode = HostErrorCode.anotherDevice.rawValue
 
-    /// Another phone is using this Mac. The newcomer is told so by code rather than by sentence, so it can offer to take over in its own language.
-    public static let anotherDeviceCode = "anotherDevice"
+    public var hostCode: HostErrorCode { HostErrorCode(rawValue: code) }
 
     public init(code: String, message: String) {
         self.code = code

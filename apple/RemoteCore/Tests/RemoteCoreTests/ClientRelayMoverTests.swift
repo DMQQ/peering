@@ -13,7 +13,7 @@ private final class CountingPeerLink: RelayPeerLink, @unchecked Sendable {
     func send(_ message: RelayClientMessage) async throws {
         if case .requestPeerAddress = message { lock.withLock { asks += 1 } }
     }
-    func receive() async throws -> RelayServerMessage { .error(code: "peerAddressUnknown", message: "") }
+    func receive() async throws -> RelayServerMessage { .error(code: .peerAddressUnknown, message: "") }
     func cancel() {}
 }
 

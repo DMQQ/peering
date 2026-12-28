@@ -14,7 +14,7 @@ public enum RelayServerMessage: Sendable, Equatable, Decodable {
     case hostPresence(deviceID: String, online: Bool)
     case pong
     case referral(RelayReferral)
-    case error(code: String, message: String)
+    case error(code: RelayErrorCode, message: String)
     /// Answers a `notifyActivity` that was not sent.
     case activityRefused(RelayActivityRefusal, requestId: String? = nil)
 
@@ -83,7 +83,7 @@ public enum RelayServerMessage: Sendable, Equatable, Decodable {
             ))
         case "error":
             self = .error(
-                code: try container.decode(String.self, forKey: .code),
+                code: RelayErrorCode(rawValue: try container.decode(String.self, forKey: .code)),
                 message: try container.decode(String.self, forKey: .message)
             )
         case "activityRefused":

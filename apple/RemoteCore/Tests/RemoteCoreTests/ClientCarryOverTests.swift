@@ -103,7 +103,7 @@ extension ClientPairingTests.Reconnect {
     @Test func aRelayAllowanceSpentIsNotAskedForAgainInTheSameSession() async throws {
         try await withPairedMac { mac, session, log, _ in
             let routes = giveRelay(to: session) {
-                throw RelaySignallingError.refused(code: "quotaExceeded", message: "relay allowance exhausted for this period")
+                throw RelaySignallingError.refused(code: .quotaExceeded, message: "relay allowance exhausted for this period")
             }
             let (control, _) = try await bringUp(mac, session, log)
             _ = AnsweringMac(control, answersPings: true)

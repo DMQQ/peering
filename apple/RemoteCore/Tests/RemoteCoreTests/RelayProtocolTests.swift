@@ -376,7 +376,7 @@ struct RelayProtocolTests {
 
         let decoded = try RelayMessageCodec.decode(RelayServerMessage.self, from: Data(json.utf8))
 
-        #expect(decoded == .error(code: "peerAddressUnknown", message: "not yet"))
+        #expect(decoded == .error(code: .peerAddressUnknown, message: "not yet"))
     }
 
     @Test("a push for an approval names its category and what it answers")

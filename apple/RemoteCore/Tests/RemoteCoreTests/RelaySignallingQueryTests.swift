@@ -234,7 +234,7 @@ struct RelaySignallingQueryTests {
         let server = try await RelaySignallingServer { _ in [RelaySignallingServer.error("badToken", "nope")] }
         defer { server.stop() }
 
-        await #expect(throws: RelaySignallingError.refused(code: "badToken", message: "nope")) { try await discover(server) }
+        await #expect(throws: RelaySignallingError.refused(code: .unknown("badToken"), message: "nope")) { try await discover(server) }
     }
 
     @Test func aSessionAnswerToAPeerQuestionIsOutOfOrder() async throws {

@@ -103,7 +103,7 @@ extension ClientSession {
 
     private func handleHostError(_ frame: Frame) {
         let payload = try? MessageCodec.decode(ErrorPayload.self, from: frame.payload)
-        if payload?.code == ErrorPayload.hostStoppedCode { emit(.hostStopped) }
+        if payload?.hostCode == .hostStopped { emit(.hostStopped) }
         fail(payload?.message ?? "The Mac reported an error.", reason: .hostReportedError)
     }
 

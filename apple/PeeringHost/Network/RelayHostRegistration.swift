@@ -212,15 +212,15 @@ final class RelayHostRegistration: @unchecked Sendable {
     }
 
     /// One request the relay would not take: the registration stays up. The code is the relay's own short identifier; its message can name things.
-    private func noteRefusedRequest(code: String) {
-        relayLog.error("the relay refused one request (\(code, privacy: .public)); the registration stays up")
+    private func noteRefusedRequest(code: RelayErrorCode) {
+        relayLog.error("the relay refused one request (\(code.rawValue, privacy: .public)); the registration stays up")
         let refusal = RelaySignallingError.refused(code: code, message: "")
         Analytics.failed(refusal, in: .relay, context: Self.refusalContext(refusal, stage: "request"))
     }
 
     private static func refusalContext(_ error: Error, stage: String) -> [String: String] {
         guard case RelaySignallingError.refused(let code, _) = error else { return [:] }
-        return ["relay_code": code, "relay_stage": stage]
+        return ["relay_code": code.rawValue, "relay_stage": stage]
     }
 
     /// Registers and then serves the socket until it fails. Returns only by throwing.

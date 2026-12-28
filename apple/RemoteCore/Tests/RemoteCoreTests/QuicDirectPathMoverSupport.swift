@@ -21,7 +21,7 @@ final class LoopbackPeerAnswer: RelayPeerLink, @unchecked Sendable {
     func receive() async throws -> RelayServerMessage {
         switch answer {
         case .peer(let host, let port): .peerAddress(RelayPeerAddress(host: host, port: port))
-        case .notHeardYet: .error(code: "peerAddressUnknown", message: "")
+        case .notHeardYet: .error(code: .peerAddressUnknown, message: "")
         case .dropped: throw Dropped()
         }
     }

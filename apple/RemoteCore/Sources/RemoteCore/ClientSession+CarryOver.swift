@@ -123,7 +123,7 @@ extension ClientSession {
     private func carryOverFoundNoRoute(_ error: any Error, on connection: ClientConnection, startedAt: TimeInterval) {
         let report = lock.withLock { () -> HandoverReport? in
             guard control === connection else { return nil }
-            if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == "quotaExceeded" { options.relayAllowanceSpent() }
+            if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == .quotaExceeded { options.relayAllowanceSpent() }
             if relayMove.startedAt == startedAt { relayMove.startedAt = nil }
             return settleHandoverLocked(.noRoute, now: Self.monotonicNow(), error: error)
         }

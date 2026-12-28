@@ -141,7 +141,7 @@ extension ClientSession {
     private func dialFailed(_ error: any Error, on connection: ClientConnection) {
         // `disconnect()` takes the connection away before cancelling it, so a dial that returns afterwards is finished, not a new failure.
         if error is ConnectAttemptEnded || !isLive(connection) { return connection.cancel() }
-        if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == "quotaExceeded" {
+        if let refusal = error as? RelaySignallingError, case .refused(let code, _) = refusal, code == .quotaExceeded {
             emit(.relayQuotaExceeded)
         }
         fail(Failure.describe(error), reason: FailureReason(error), cause: FailureCause(error))
