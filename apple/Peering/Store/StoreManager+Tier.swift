@@ -15,9 +15,6 @@ extension StoreManager {
 
         var id: String { rawValue }
 
-        /// What the paywall offers. Relay is no longer sold; it stays a case so a subscription bought before still reads as a paid plan.
-        static let sold: [Tier] = [.pro]
-
         var identifier: String {
             switch self {
             case .relay: return "relay"
@@ -30,17 +27,11 @@ extension StoreManager {
             "\(StoreManager.productIDStem).\(identifier).\(period.identifier)"
         }
 
-        /// The highest tier present (`allCases` is cheapest first), so two entitlements meter as the dearer. Matched on the tier inside the identifier, because a table of whole ids dropped yearly subscribers to free.
+        /// Matched on the tier inside the identifier, because a table of whole ids dropped yearly subscribers to free.
         static func named(by productID: String) -> Tier? {
             let parts = productID.split(separator: ".")
             guard parts.count >= 2 else { return nil }
             return allCases.first { $0.identifier == String(parts[parts.count - 2]) }
-        }
-
-        static func best(of productIDs: Set<String>) -> Tier? {
-            allCases.last { tier in
-                productIDs.contains { named(by: $0) == tier }
-            }
         }
 
         var paidPlan: Entitlement.PaidPlan {
@@ -70,14 +61,5 @@ extension StoreManager {
             case .pro: return String(localized: "Unlimited time away from your own network.")
             }
         }
-
-        var features: [String] {
-            [
-                String(localized: "Unlimited time away from your own network, relayed or direct"),
-                String(localized: "The sharpest picture over the relay"),
-            ]
-        }
-
-        var isRecommended: Bool { self == .pro }
     }
 }
