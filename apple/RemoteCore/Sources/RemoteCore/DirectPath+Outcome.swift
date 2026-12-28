@@ -1,4 +1,4 @@
-extension ClientSession.DirectPath {
+extension DirectPath {
     /// How long the attempt is given before it is called failed. A punch that works opens within a couple of seconds.
     public static let verdictAfter: Double = 8
 
