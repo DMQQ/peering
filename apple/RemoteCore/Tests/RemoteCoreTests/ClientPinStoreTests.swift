@@ -3,59 +3,18 @@ import Security
 import Testing
 @testable import RemoteCore
 
-private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
-    private let lock = NSLock()
-    private var items: [String: Data] = [:]
-    private var lockedStatus: OSStatus?
-    private var failingWrites = false
-    private var failingDeletes = false
-
-    func read(_ slot: PinSlot) -> PinRead {
-        lock.withLock {
-            if let lockedStatus { return .unavailable(lockedStatus) }
-            return items["\(slot)"].map(PinRead.found) ?? .notFound
-        }
-    }
-
-    func write(_ data: Data, to slot: PinSlot) -> Bool {
-        lock.withLock {
-            if lockedStatus != nil || failingWrites { return false }
-            items["\(slot)"] = data
-            return true
-        }
-    }
-
-    func delete(_ slot: PinSlot) -> Bool {
-        lock.withLock {
-            if lockedStatus != nil || failingDeletes { return false }
-            items["\(slot)"] = nil
-            return true
-        }
-    }
-
-    func lockKeychain() { lock.withLock { lockedStatus = errSecInteractionNotAllowed } }
-    func unlockKeychain() { lock.withLock { lockedStatus = nil } }
-    func failDeletes() { lock.withLock { failingDeletes = true } }
-    func failWrites() { lock.withLock { failingWrites = true } }
-    func corruptPrimary() { lock.withLock { items["primary"] = Data("not json".utf8) } }
-    func deletePrimary() { lock.withLock { items["primary"] = nil } }
-    func deleteBackup() { lock.withLock { items["backup"] = nil } }
-    func corruptBackup() { lock.withLock { items["backup"] = Data("not json".utf8) } }
-    var primaryBytes: Data? { lock.withLock { items["primary"] } }
-}
-
 @Suite struct ClientPinStoreTests {
     private let key = Data([1, 2, 3])
     private let other = Data([4, 5, 6])
 
     @Test func anEmptyKeychainIsNotUnreadable() {
-        let store = ClientPinStore(backing: FakeKeychain())
+        let store = ClientPinStore(backing: InMemoryPinBacking())
         #expect(!store.isUnreadable)
         #expect(store.isEmpty)
     }
 
     @Test func aLockedKeychainIsUnreadableNotEmpty() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         keychain.lockKeychain()
         let store = ClientPinStore(backing: keychain)
         #expect(store.isUnreadable)
@@ -63,7 +22,7 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func recordingWhileUnreadableIsRefusedAndWritesNothing() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         #expect(ClientPinStore(backing: keychain).record(hostID: "old", publicKey: key))
 
         keychain.lockKeychain()
@@ -75,7 +34,7 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func aStoreThatBecameReadableKeepsTheEarlierPinsWhenRecording() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "old", publicKey: key)
 
         keychain.lockKeychain()
@@ -87,7 +46,7 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func aWriteReReadsSoAnotherWritersPinSurvives() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         let first = ClientPinStore(backing: keychain)
         let second = ClientPinStore(backing: keychain)
         #expect(first.record(hostID: "a", publicKey: key))
@@ -96,7 +55,7 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func aLockedKeychainThatOpensLaterIsReadAgainOnLookup() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "mac", publicKey: key)
         keychain.lockKeychain()
         let store = ClientPinStore(backing: keychain)
@@ -107,43 +66,43 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func aCorruptPrimaryIsRestoredFromTheBackup() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "mac", publicKey: key)
-        keychain.corruptPrimary()
+        keychain.store(Data("not json".utf8), in: .primary)
         #expect(ClientPinStore(backing: keychain).pin(for: "mac") == key)
     }
 
     @Test func aMissingPrimaryIsRestoredFromTheBackup() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "mac", publicKey: key)
-        keychain.deletePrimary()
+        keychain.store(nil, in: .primary)
         #expect(ClientPinStore(backing: keychain).pin(for: "mac") == key)
     }
 
     @Test func aFailedWriteLeavesThePinsAsTheyWere() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         let store = ClientPinStore(backing: keychain)
         _ = store.record(hostID: "old", publicKey: key)
-        keychain.failWrites()
+        keychain.refuseWrites()
         #expect(store.record(hostID: "new", publicKey: other) == false)
         #expect(store.hostIDs == ["old"])
     }
 
     @Test func theUnreadableNoticeComesOnceAndOnlyWhileUnreadable() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         keychain.lockKeychain()
         let store = ClientPinStore(backing: keychain)
         #expect(store.takeUnreadableNotice())
         #expect(!store.takeUnreadableNotice())
 
-        #expect(!ClientPinStore(backing: FakeKeychain()).takeUnreadableNotice())
+        #expect(!ClientPinStore(backing: InMemoryPinBacking()).takeUnreadableNotice())
     }
 
     @Test func aCorruptPrimaryWithNoBackupIsUnreadableAndNeverOverwritten() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "mac", publicKey: key)
-        keychain.corruptPrimary()
-        keychain.deleteBackup()
+        keychain.store(Data("not json".utf8), in: .primary)
+        keychain.store(nil, in: .backup)
         let raised = Raised()
         let alarm = PinStoreAlarm()
         alarm.install { raised.add($0) }
@@ -151,19 +110,19 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
         #expect(store.isUnreadable)
         #expect(raised.all == [nil])
         #expect(store.record(hostID: "new", publicKey: other) == false)
-        #expect(keychain.primaryBytes == Data("not json".utf8))
+        #expect(keychain.stored(.primary) == Data("not json".utf8))
     }
 
     @Test func aCorruptBackupWithNoPrimaryIsUnreadableToo() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "mac", publicKey: key)
-        keychain.deletePrimary()
-        keychain.corruptBackup()
+        keychain.store(nil, in: .primary)
+        keychain.store(Data("not json".utf8), in: .backup)
         #expect(ClientPinStore(backing: keychain, alarm: PinStoreAlarm()).isUnreadable)
     }
 
     @Test func anAlarmRaisedBeforeAnyHandlerExistsIsDeliveredOnInstall() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         keychain.lockKeychain()
         let alarm = PinStoreAlarm()
         _ = ClientPinStore(backing: keychain, alarm: alarm)
@@ -174,8 +133,23 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
         #expect(raised.all.count == 1)
     }
 
+    @Test func aStoreThatStaysUnreadableRaisesItsAlarmOnce() {
+        let keychain = InMemoryPinBacking()
+        let alarm = PinStoreAlarm()
+        let raised = Raised()
+        alarm.install { raised.add($0) }
+        let store = ClientPinStore(backing: keychain, alarm: alarm)
+
+        keychain.lockKeychain()
+        #expect(!store.record(hostID: "mac", publicKey: key))
+        #expect(!store.record(hostID: "other", publicKey: other))
+        #expect(store.isUnreadable)
+
+        #expect(raised.all == [errSecInteractionNotAllowed])
+    }
+
     @Test func aHandlerThatReEntersTheStoreIsRunOutsideTheLock() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         let alarm = PinStoreAlarm()
         let store = ClientPinStore(backing: keychain, alarm: alarm)
         let seen = Raised()
@@ -186,15 +160,15 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func aCorruptPrimaryWithNoBackupIsCorruptAndCanBeReset() {
-        let keychain = FakeKeychain()
-        keychain.corruptPrimary()
+        let keychain = InMemoryPinBacking()
+        keychain.store(Data("not json".utf8), in: .primary)
         let store = ClientPinStore(backing: keychain)
         #expect(store.unreadableState == .corrupt)
         #expect(store.unreadableState?.canBeReset == true)
     }
 
     @Test func aLockedKeychainIsUnavailableAndCannotBeReset() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         keychain.lockKeychain()
         let store = ClientPinStore(backing: keychain)
         #expect(store.unreadableState == .keychainUnavailable)
@@ -203,15 +177,15 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func aReadableStoreHasNoUnreadableState() {
-        let store = ClientPinStore(backing: FakeKeychain())
+        let store = ClientPinStore(backing: InMemoryPinBacking())
         #expect(store.unreadableState == nil)
     }
 
     @Test func resettingACorruptStoreDeletesBothItemsAndAllowsPairingAgain() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         _ = ClientPinStore(backing: keychain).record(hostID: "old", publicKey: key)
-        keychain.corruptPrimary()
-        keychain.corruptBackup()
+        keychain.store(Data("not json".utf8), in: .primary)
+        keychain.store(Data("not json".utf8), in: .backup)
         let store = ClientPinStore(backing: keychain)
         #expect(store.record(hostID: "new", publicKey: other) == false)
 
@@ -219,13 +193,13 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
 
         #expect(store.unreadableState == nil)
         #expect(store.isEmpty)
-        #expect(keychain.primaryBytes == nil)
+        #expect(keychain.stored(.primary) == nil)
         #expect(store.record(hostID: "new", publicKey: other))
         #expect(ClientPinStore(backing: keychain).hostIDs == ["new"])
     }
 
     @Test func resetRefusesAReadableStoreSoNoGoodPinIsErased() {
-        let keychain = FakeKeychain()
+        let keychain = InMemoryPinBacking()
         let store = ClientPinStore(backing: keychain)
         _ = store.record(hostID: "mac", publicKey: key)
 
@@ -234,15 +208,14 @@ private final class FakeKeychain: ClientPinBacking, @unchecked Sendable {
     }
 
     @Test func resetFailsAndStaysCorruptWhenTheItemsCannotBeDeleted() {
-        let keychain = FakeKeychain()
-        keychain.corruptPrimary()
+        let keychain = InMemoryPinBacking()
+        keychain.store(Data("not json".utf8), in: .primary)
         let store = ClientPinStore(backing: keychain)
-        keychain.failDeletes()
+        keychain.refuseDeletes()
 
         #expect(!store.resetCorrupt())
         #expect(store.unreadableState == .corrupt)
     }
-
 }
 
 private final class Raised: @unchecked Sendable {

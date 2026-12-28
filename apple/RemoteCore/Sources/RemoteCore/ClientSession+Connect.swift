@@ -104,6 +104,8 @@ extension ClientSession {
     private func open(_ connection: ClientConnection, to target: Target, timeout: TimeInterval) async throws {
         // Looked up and not insisted on: a first pairing has no pin; the handshake still checks a stored one.
         let pinned = target.hostID.flatMap { pins.pin(for: $0) }
+        // Before anything is dialled: read as "no pin", an unreadable store dials unpinned and tells the Mac this phone lost its pairing.
+        if pinned == nil, let hostID = target.hostID, pins.lookup(hostID) == .unreadable { throw Failure.pinsUnreadable }
         switch target {
         case .discovered(let host):
             // The Mac listens for QUIC on its TCP port number, on UDP.

@@ -1,39 +1,9 @@
 import CryptoKit
 import Foundation
-import Security
+import Network
 import Testing
 
 @testable import RemoteCore
-
-private final class SwitchableKeychain: ClientPinBacking, @unchecked Sendable {
-    /// Guards `items`, `lockedStatus` and `failingWrites`.
-    private let lock = NSLock()
-    private var items: [String: Data] = [:]
-    private var lockedStatus: OSStatus?
-    private var failingWrites = false
-
-    func read(_ slot: PinSlot) -> PinRead {
-        lock.withLock {
-            if let lockedStatus { return .unavailable(lockedStatus) }
-            return items["\(slot)"].map(PinRead.found) ?? .notFound
-        }
-    }
-
-    func write(_ data: Data, to slot: PinSlot) -> Bool {
-        lock.withLock {
-            if lockedStatus != nil || failingWrites { return false }
-            items["\(slot)"] = data
-            return true
-        }
-    }
-
-    func delete(_ slot: PinSlot) -> Bool {
-        lock.withLock { items["\(slot)"] = nil; return lockedStatus == nil }
-    }
-
-    func lockKeychain() { lock.withLock { lockedStatus = errSecInteractionNotAllowed } }
-    func failWrites() { lock.withLock { failingWrites = true } }
-}
 
 extension ClientPairingTests {
     /// Nested so the parent's `.serialized` covers the Keychain keys these mint.
@@ -42,8 +12,8 @@ extension ClientPairingTests {
         private static let hostID = "pairing-mac"
 
         private func withRig(
-            keychain: SwitchableKeychain = SwitchableKeychain(),
-            _ body: (ScriptedMac, ClientSession, SessionLog, SelfSignedIdentity, SwitchableKeychain) async throws -> Void
+            keychain: InMemoryPinBacking = InMemoryPinBacking(),
+            _ body: (ScriptedMac, ClientSession, SessionLog, SelfSignedIdentity, InMemoryPinBacking) async throws -> Void
         ) async throws {
             try await withTestEnds { client, macIdentity in
                 let mac = try ScriptedMac(identity: macIdentity)
@@ -215,7 +185,7 @@ extension ClientPairingTests {
         @Test func aPairingThatCannotBeSavedIsNotReportedAsDone() async throws {
             try await withRig { mac, session, log, _, keychain in
                 let link = try await reachConfirmed(mac, session, log)
-                keychain.failWrites()
+                keychain.refuseWrites()
                 link.send(.pairResult, PairResult(accepted: true))
                 try await expectFailure(
                     session, log,
@@ -239,7 +209,7 @@ extension ClientPairingTests {
         }
 
         @Test func aLockedKeychainFailsTheHelloBeforeAnythingIsPaired() async throws {
-            let keychain = SwitchableKeychain()
+            let keychain = InMemoryPinBacking()
             keychain.lockKeychain()
             try await withRig(keychain: keychain) { mac, session, log, _, _ in
                 await session.connect(to: .address(host: "127.0.0.1", port: mac.port), timeout: 10)
@@ -251,6 +221,24 @@ extension ClientPairingTests {
                     reason: .pinsUnreadable, cause: .pinsUnreadable
                 )
                 #expect(await link.next(within: 0.5)?.kind != .pairCommit, "pairing began with pins that could not be read")
+            }
+        }
+
+        @Test func aMacListedOnTheNetworkIsNotDialledWhileThePinsCannotBeRead() async throws {
+            let keychain = InMemoryPinBacking()
+            keychain.lockKeychain()
+            try await withRig(keychain: keychain) { mac, session, log, _, _ in
+                let listing = DiscoveredHost(
+                    id: Self.hostID, name: "Mac", endpoint: .hostPort(host: "127.0.0.1", port: try #require(NWEndpoint.Port(rawValue: mac.port))),
+                    protocolVersion: ProtocolInfo.version, interfaceCount: 1
+                )
+                await session.connect(to: .discovered(listing), timeout: 10)
+                try await expectFailure(
+                    session, log,
+                    message: ClientSession.Failure.pinsUnreadable.errorDescription ?? "",
+                    reason: .pinsUnreadable, cause: .pinsUnreadable
+                )
+                #expect(await mac.nextConnection(within: 0.5) == nil, "a Mac was dialled, and told this phone lost its pairing, with pins that could not be read")
             }
         }
 

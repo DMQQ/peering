@@ -47,64 +47,68 @@ struct ClientConnectionNotOpenTests {
 extension ClientPairingTests {
     @Suite("Pins kept on the Keychain")
     struct KeychainPins {
-        private func withService(_ body: (String) throws -> Void) rethrows {
+        /// Both shipped layouts, each under a service of its own that is emptied afterwards.
+        private func withEachLayout(_ body: (KeychainPinBacking) throws -> Void) rethrows {
             let service = "pl.dmq.peering.tests.pinstorage.\(UUID().uuidString)"
-            defer {
-                for account in ["pins", "pins-backup"] {
-                    SecItemDelete(SecretStore.attributes([
-                        kSecClass as String: kSecClassGenericPassword,
-                        kSecAttrService as String: service,
-                        kSecAttrAccount as String: account,
-                    ]))
+            for items in [KeychainPinBacking.pairedPhones(service: service, account: "phones"), .pairedMacs(service: service, account: "macs")] {
+                defer {
+                    _ = items.delete(.primary)
+                    _ = items.delete(.backup)
                 }
+                try body(items)
             }
-            try body(service)
         }
 
-        @Test func aSlotNothingWasWrittenToReadsAsNotFoundRatherThanUnavailable() {
-            withService { service in
-                let storage = KeychainPinStorage(service: service, account: "pins")
-                #expect(storage.read(.primary) == .notFound)
-                #expect(storage.read(.backup) == .notFound)
+        @Test func aSlotNothingWasWrittenToReadsAsAbsentRatherThanUnreadable() {
+            withEachLayout { items in
+                #expect(items.read(.primary) == .absent)
+                #expect(items.read(.backup) == .absent)
             }
         }
 
         @Test func whatIsWrittenReadsBack() {
-            withService { service in
-                let storage = KeychainPinStorage(service: service, account: "pins")
-                #expect(storage.write(Data("one".utf8), to: .primary))
-                #expect(storage.read(.primary) == .found(Data("one".utf8)))
+            withEachLayout { items in
+                #expect(items.write(Data("one".utf8), to: .primary))
+                #expect(items.read(.primary) == .value(Data("one".utf8)))
             }
         }
 
         @Test func writingAgainReplacesTheStoredBytes() {
-            withService { service in
-                let storage = KeychainPinStorage(service: service, account: "pins")
-                #expect(storage.write(Data("one".utf8), to: .primary))
-                #expect(storage.write(Data("two".utf8), to: .primary))
-                #expect(storage.read(.primary) == .found(Data("two".utf8)))
+            withEachLayout { items in
+                #expect(items.write(Data("one".utf8), to: .primary))
+                #expect(items.write(Data("two".utf8), to: .primary))
+                #expect(items.read(.primary) == .value(Data("two".utf8)))
             }
         }
 
         @Test func thePrimaryAndTheBackupAreSeparateItems() {
-            withService { service in
-                let storage = KeychainPinStorage(service: service, account: "pins")
-                #expect(storage.write(Data("primary".utf8), to: .primary))
-                #expect(storage.read(.backup) == .notFound)
-                #expect(storage.write(Data("backup".utf8), to: .backup))
-                #expect(storage.read(.primary) == .found(Data("primary".utf8)))
-                #expect(storage.read(.backup) == .found(Data("backup".utf8)))
+            withEachLayout { items in
+                #expect(items.write(Data("primary".utf8), to: .primary))
+                #expect(items.read(.backup) == .absent)
+                #expect(items.write(Data("backup".utf8), to: .backup))
+                #expect(items.read(.primary) == .value(Data("primary".utf8)))
+                #expect(items.read(.backup) == .value(Data("backup".utf8)))
             }
         }
 
-        @Test func aPinRecordedByOneStoreIsKnownToTheNextOneOpenedOnTheSameItem() {
-            withService { service in
-                let first = PinStore(service: service, account: "pins")
-                #expect(first.record(peerID: "phone", publicKey: Data([1, 2, 3])))
+        @Test func aDeletedSlotIsAbsentAndDeletingItAgainStillSucceeds() {
+            withEachLayout { items in
+                #expect(items.write(Data("one".utf8), to: .primary))
+                #expect(items.delete(.primary))
+                #expect(items.read(.primary) == .absent)
+                #expect(items.delete(.primary))
+            }
+        }
 
-                let second = PinStore(service: service, account: "pins")
-                #expect(second.isAvailable)
-                #expect(second.pin(for: "phone") == Data([1, 2, 3]))
+        @Test func aPinRecordedByOneStoreIsKnownToTheNextOneOpenedOnTheSameItems() {
+            withEachLayout { items in
+                let first = PinStore(backing: items)
+                #expect(first.record(peerID: "peer", publicKey: Data([1, 2, 3])))
+
+                let second = PinStore(backing: items)
+                #expect(!second.isUnreadable)
+                #expect(second.pin(for: "peer") == Data([1, 2, 3]))
+                #expect(items.read(.backup) == items.read(.primary))
             }
         }
     }

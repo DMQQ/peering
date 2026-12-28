@@ -1,14 +1,7 @@
 import Foundation
-import Security
 import Testing
 
 @testable import RemoteCore
-
-private struct LockedKeychain: ClientPinBacking {
-    func read(_ slot: PinSlot) -> PinRead { .unavailable(errSecInteractionNotAllowed) }
-    func write(_ data: Data, to slot: PinSlot) -> Bool { false }
-    func delete(_ slot: PinSlot) -> Bool { false }
-}
 
 extension ClientPairingTests {
     /// Nested so the parent's `.serialized` covers the Keychain keys these mint.
@@ -37,7 +30,10 @@ extension ClientPairingTests {
                 case .none: break
                 case .macKey: #expect(store.record(hostID: Self.hostID, publicKey: macIdentity.publicKeyBytes))
                 case .otherKey: #expect(store.record(hostID: Self.hostID, publicKey: Data([0x04] + [UInt8](repeating: 0x33, count: 64))))
-                case .unreadable: store = ClientPinStore(backing: LockedKeychain())
+                case .unreadable:
+                    let locked = InMemoryPinBacking()
+                    locked.lockKeychain()
+                    store = ClientPinStore(backing: locked)
                 }
                 let mac = try ScriptedMac(identity: macIdentity)
                 defer { mac.stop() }

@@ -3,58 +3,18 @@ import Testing
 
 @testable import RemoteCore
 
-/// Storage that answers as told and records what was asked, since a Keychain cannot be made to misbehave on cue.
-private final class FakeStorage: PinStorage, @unchecked Sendable {
-    private let lock = NSLock()
-    private var slots: [PinSlot: Data] = [:]
-    private var failsWrites = false
-    private var unavailable = false
-    private var failsBackupWrites = false
-    private var _written: [Data] = []
-
-    init(stored: Data? = nil, backup: Data? = nil, failsWrites: Bool = false, unavailable: Bool = false) {
-        slots[.primary] = stored
-        slots[.backup] = backup
-        self.failsWrites = failsWrites
-        self.unavailable = unavailable
-    }
-
-    var written: [Data] { lock.withLock { _written } }
-    func failWrites(_ failing: Bool) { lock.withLock { failsWrites = failing } }
-    func failBackupWrites(_ failing: Bool) { lock.withLock { failsBackupWrites = failing } }
-    func lock(_ locked: Bool) { lock.withLock { unavailable = locked } }
-    func stored(_ slot: PinSlot) -> Data? { lock.withLock { slots[slot] } }
-    func lose(_ slot: PinSlot) { lock.withLock { slots[slot] = nil } }
-
-    func read(_ slot: PinSlot) -> PinStorageRead {
-        lock.withLock {
-            if unavailable { return .unavailable }
-            return slots[slot].map { .found($0) } ?? .notFound
-        }
-    }
-
-    func write(_ data: Data, to slot: PinSlot) -> Bool {
-        lock.withLock {
-            guard !failsWrites, !unavailable, !(slot == .backup && failsBackupWrites) else { return false }
-            slots[slot] = data
-            _written.append(data)
-            return true
-        }
-    }
-}
-
 @Suite("The pin store")
 struct PinStoreTests {
     private let mac = Data([0x04] + Array(repeating: 0xab, count: 64))
     private let phone = Data([0x04] + Array(repeating: 0xcd, count: 64))
 
     @Test func aRecordedPinSurvivesTheStoreThatRecordedIt() {
-        let storage = FakeStorage()
+        let storage = InMemoryPinBacking()
 
-        let first = PinStore(storage: storage)
+        let first = PinStore(backing: storage)
         #expect(first.record(peerID: "mac-1", publicKey: mac))
 
-        let second = PinStore(storage: storage)
+        let second = PinStore(backing: storage)
         #expect(second.peerIDs == ["mac-1"])
         #expect(second.pin(for: "mac-1") == mac)
         #expect(second.contains(publicKey: mac))
@@ -63,8 +23,9 @@ struct PinStoreTests {
 
     /// A write that did not land must not be remembered as though it had.
     @Test func aWriteThatFailsIsNotRemembered() {
-        let storage = FakeStorage(failsWrites: true)
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        storage.refuseWrites()
+        let store = PinStore(backing: storage)
 
         #expect(!store.record(peerID: "mac-1", publicKey: mac))
         #expect(store.peerIDs.isEmpty)
@@ -72,11 +33,11 @@ struct PinStoreTests {
     }
 
     @Test func aFailedRepairKeepsTheKeyThatWasAlreadyThere() {
-        let storage = FakeStorage()
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage)
         #expect(store.record(peerID: "mac-1", publicKey: mac))
 
-        storage.failWrites(true)
+        storage.refuseWrites()
         #expect(!store.record(peerID: "mac-1", publicKey: phone))
 
         #expect(store.pin(for: "mac-1") == mac)
@@ -86,56 +47,129 @@ struct PinStoreTests {
 
     /// A failed removal leaves the peer pinned, the safe direction.
     @Test func aFailedRemovalKeepsThePin() {
-        let storage = FakeStorage()
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage)
         #expect(store.record(peerID: "mac-1", publicKey: mac))
 
-        storage.failWrites(true)
+        storage.refuseWrites()
         #expect(!store.remove(peerID: "mac-1"))
         #expect(store.pin(for: "mac-1") == mac)
 
-        storage.failWrites(false)
+        storage.acceptWrites()
         #expect(store.remove(peerID: "mac-1"))
         #expect(store.peerIDs.isEmpty)
     }
 
     @Test func aFailedRemoveAllKeepsEveryPinInMemoryAndInStorage() {
-        let storage = FakeStorage()
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage)
         #expect(store.record(peerID: "mac-1", publicKey: mac))
         #expect(store.record(peerID: "phone-1", publicKey: phone))
 
-        storage.failWrites(true)
+        storage.refuseWrites()
         #expect(!store.removeAll())
         #expect(store.pin(for: "mac-1") == mac)
         #expect(store.pin(for: "phone-1") == phone)
 
-        storage.failWrites(false)
+        storage.acceptWrites()
         #expect(store.removeAll())
         #expect(store.peerIDs.isEmpty)
     }
 
-    /// Unreadable bytes with no backup are an empty store, not a refusal to run: the cost is a re-pairing rather than the app.
-    @Test func unreadableBytesAreAnEmptyStoreRatherThanAFailure() {
-        let storage = FakeStorage(stored: Data("not json at all".utf8))
-        let store = PinStore(storage: storage)
+    @Test func bytesThatDoNotDecodeAreUnreadableAndNeverOverwritten() {
+        let garbage = Data("not json at all".utf8)
+        let storage = InMemoryPinBacking(primary: garbage)
+        let store = PinStore(backing: storage, alarm: PinStoreAlarm())
 
+        #expect(store.unreadableState == .corrupt)
+        #expect(store.lookup("mac-1") == .unreadable)
+        #expect(!store.record(peerID: "mac-2", publicKey: phone))
+        #expect(!store.remove(peerID: "mac-1"))
+        #expect(storage.stored(.primary) == garbage)
+        #expect(storage.stored(.backup) == nil)
+    }
+
+    @Test func aBackupThatDoesNotDecodeIsUnreadableWhenThePrimaryIsGone() {
+        let garbage = Data("garbage".utf8)
+        let storage = InMemoryPinBacking(backup: garbage)
+        let store = PinStore(backing: storage, alarm: PinStoreAlarm())
+
+        #expect(store.unreadableState == .corrupt)
+        #expect(!store.record(peerID: "phone-a", publicKey: phone))
+        #expect(storage.stored(.primary) == nil)
+        #expect(storage.stored(.backup) == garbage)
+    }
+
+    /// The backup can be a write behind: answering from it could trust a phone the primary has since dropped.
+    @Test func aPrimaryThatCannotBeReadIsNotAnsweredFromTheBackup() {
+        let storage = InMemoryPinBacking()
+        #expect(PinStore(backing: storage).record(peerID: "phone-a", publicKey: phone))
+        storage.lockKeychain([.primary])
+
+        let store = PinStore(backing: storage, alarm: PinStoreAlarm())
+        #expect(store.unreadableState == .keychainUnavailable)
+        #expect(store.lookup("phone-a") == .unreadable)
+        #expect(!store.contains(publicKey: phone))
         #expect(store.peerIDs.isEmpty)
-        #expect(store.pin(for: "mac-1") == nil)
+    }
 
-        #expect(store.record(peerID: "mac-2", publicKey: phone))
-        #expect(store.pin(for: "mac-2") == phone)
+    @Test func aPeerIsPinnedOrNotOnlyWhileTheStoreCanBeRead() {
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage, alarm: PinStoreAlarm())
+        #expect(store.record(peerID: "phone-a", publicKey: phone))
+        #expect(store.lookup("phone-a") == .pinned(phone))
+        #expect(store.lookup("phone-b") == .notPinned)
+
+        storage.lockKeychain()
+        #expect(!store.record(peerID: "phone-c", publicKey: mac))
+        #expect(store.lookup("phone-a") == .pinned(phone), "a pin read before the Keychain locked was forgotten")
+        #expect(store.lookup("phone-b") == .unreadable)
+
+        storage.unlockKeychain()
+        #expect(store.lookup("phone-b") == .notPinned)
+    }
+
+    @Test func aPresentedKeyIsCheckedAgainstThePinOrNotCheckedAtAll() {
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage, alarm: PinStoreAlarm())
+        #expect(store.record(peerID: "phone-a", publicKey: phone))
+
+        #expect(store.check("phone-a", presenting: phone) == .matches)
+        #expect(store.check("phone-a", presenting: mac) == .differs)
+        #expect(store.check("phone-b", presenting: phone) == .notPinned)
+
+        storage.lockKeychain()
+        #expect(PinStore(backing: storage, alarm: PinStoreAlarm()).check("phone-a", presenting: phone) == .unreadable)
+        storage.unlockKeychain()
+        storage.store(Data("garbage".utf8), in: .primary)
+        storage.store(nil, in: .backup)
+        #expect(PinStore(backing: storage, alarm: PinStoreAlarm()).check("phone-a", presenting: phone) == .unreadable)
+    }
+
+    /// "Forget all" is the person asking for an empty store, and the only way out of a corrupt one on the Mac.
+    @Test func forgettingEveryPeerClearsACorruptStore() {
+        let storage = InMemoryPinBacking(primary: Data("garbage".utf8), backup: Data("garbage".utf8))
+        let store = PinStore(backing: storage, alarm: PinStoreAlarm())
+        #expect(store.isUnreadable)
+
+        #expect(store.removeAll())
+
+        #expect(store.unreadableState == nil)
+        #expect(storage.stored(.primary) == nil)
+        #expect(storage.stored(.backup) == nil)
+        #expect(store.record(peerID: "phone-a", publicKey: phone))
+        #expect(PinStore(backing: storage).peerIDs == ["phone-a"])
     }
 
     @Test func nothingStoredIsAnEmptyStore() {
-        let store = PinStore(storage: FakeStorage())
+        let store = PinStore(backing: InMemoryPinBacking())
         #expect(store.isEmpty)
         #expect(store.peerIDs.isEmpty)
     }
 
     /// `contains` is what the TLS verify block calls, before the peer's ID is known.
     @Test func aKeyThatIsPinnedIsFoundByTheKeyAlone() {
-        let store = PinStore(storage: FakeStorage())
+        let store = PinStore(backing: InMemoryPinBacking())
         #expect(store.record(peerID: "mac-1", publicKey: mac))
         #expect(store.record(peerID: "phone-1", publicKey: phone))
 
@@ -149,87 +183,87 @@ struct PinStoreTests {
     }
 
     @Test func aStoreThatCannotBeReadRefusesToRecordAndKeepsTheOtherPins() {
-        let storage = FakeStorage()
-        #expect(PinStore(storage: storage).record(peerID: "phone-a", publicKey: phone))
+        let storage = InMemoryPinBacking()
+        #expect(PinStore(backing: storage).record(peerID: "phone-a", publicKey: phone))
 
-        storage.lock(true)
-        let store = PinStore(storage: storage)
-        #expect(!store.isAvailable)
+        storage.lockKeychain()
+        let store = PinStore(backing: storage)
+        #expect(store.isUnreadable)
         #expect(!store.record(peerID: "phone-b", publicKey: mac))
 
-        storage.lock(false)
+        storage.unlockKeychain()
         #expect(store.record(peerID: "phone-b", publicKey: mac))
         #expect(store.peerIDs == ["phone-a", "phone-b"])
-        #expect(PinStore(storage: storage).peerIDs == ["phone-a", "phone-b"])
+        #expect(PinStore(backing: storage).peerIDs == ["phone-a", "phone-b"])
     }
 
     @Test func aStoreThatCameUpLockedRecoversItsPinsOnTheNextLookup() {
-        let storage = FakeStorage()
-        #expect(PinStore(storage: storage).record(peerID: "phone-a", publicKey: phone))
+        let storage = InMemoryPinBacking()
+        #expect(PinStore(backing: storage).record(peerID: "phone-a", publicKey: phone))
 
-        storage.lock(true)
-        let store = PinStore(storage: storage)
+        storage.lockKeychain()
+        let store = PinStore(backing: storage)
         #expect(!store.contains(publicKey: phone))
 
-        storage.lock(false)
+        storage.unlockKeychain()
         #expect(store.contains(publicKey: phone))
-        #expect(store.isAvailable)
+        #expect(!store.isUnreadable)
     }
 
     @Test func aStoreIsReadAgainBeforeEveryChange() {
-        let storage = FakeStorage()
-        let stale = PinStore(storage: storage)
-        let other = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        let stale = PinStore(backing: storage)
+        let other = PinStore(backing: storage)
         #expect(other.record(peerID: "phone-a", publicKey: phone))
 
         #expect(stale.record(peerID: "phone-b", publicKey: mac))
-        #expect(PinStore(storage: storage).peerIDs == ["phone-a", "phone-b"])
+        #expect(PinStore(backing: storage).peerIDs == ["phone-a", "phone-b"])
     }
 
     @Test func removalsAndClearingAreRefusedWhileTheStoreIsLocked() {
-        let storage = FakeStorage()
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage)
         #expect(store.record(peerID: "phone-a", publicKey: phone))
 
-        storage.lock(true)
+        storage.lockKeychain()
         #expect(!store.remove(peerID: "phone-a"))
         #expect(!store.removeAll())
 
-        storage.lock(false)
+        storage.unlockKeychain()
         #expect(store.pin(for: "phone-a") == phone)
     }
 
     @Test func everyWriteLandsInTheBackupToo() {
-        let storage = FakeStorage()
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        let store = PinStore(backing: storage)
         #expect(store.record(peerID: "phone-a", publicKey: phone))
         #expect(storage.stored(.backup) == storage.stored(.primary))
         #expect(storage.stored(.backup) != nil)
     }
 
     @Test func aLostPrimaryIsRestoredFromTheBackup() {
-        let storage = FakeStorage()
-        #expect(PinStore(storage: storage).record(peerID: "phone-a", publicKey: phone))
-        storage.lose(.primary)
+        let storage = InMemoryPinBacking()
+        #expect(PinStore(backing: storage).record(peerID: "phone-a", publicKey: phone))
+        storage.store(nil, in: .primary)
 
-        let store = PinStore(storage: storage)
+        let store = PinStore(backing: storage)
         #expect(store.pin(for: "phone-a") == phone)
         #expect(store.record(peerID: "phone-b", publicKey: mac))
         #expect(storage.stored(.primary) != nil)
     }
 
     @Test func aCorruptPrimaryFallsBackToTheBackup() {
-        let valid = FakeStorage()
-        #expect(PinStore(storage: valid).record(peerID: "phone-a", publicKey: phone))
-        let storage = FakeStorage(stored: Data("garbage".utf8), backup: valid.stored(.backup))
+        let valid = InMemoryPinBacking()
+        #expect(PinStore(backing: valid).record(peerID: "phone-a", publicKey: phone))
+        let storage = InMemoryPinBacking(primary: Data("garbage".utf8), backup: valid.stored(.backup))
 
-        #expect(PinStore(storage: storage).pin(for: "phone-a") == phone)
+        #expect(PinStore(backing: storage).pin(for: "phone-a") == phone)
     }
 
     @Test func aBackupThatCannotBeWrittenDoesNotFailThePairing() {
-        let storage = FakeStorage()
-        storage.failBackupWrites(true)
-        let store = PinStore(storage: storage)
+        let storage = InMemoryPinBacking()
+        storage.refuseWrites(to: [.backup])
+        let store = PinStore(backing: storage)
 
         #expect(store.record(peerID: "phone-a", publicKey: phone))
         #expect(store.pin(for: "phone-a") == phone)

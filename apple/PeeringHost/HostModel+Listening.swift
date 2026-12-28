@@ -47,7 +47,7 @@ extension HostModel {
         deviceName = device.name
         deviceID = device.id
 
-        let pins = PinStore(service: "pl.dmq.peering.pins")
+        let pins = PinStore.pairedPhones()
         self.pins = pins
         pairedClientIDs = pins.peerIDs
 
