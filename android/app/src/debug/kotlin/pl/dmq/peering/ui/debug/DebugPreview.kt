@@ -39,10 +39,10 @@ import pl.dmq.peering.ui.theme.peeringBackdrop
 /** Debug builds only: `adb shell am start -n pl.dmq.peering/.MainActivity --es preview connect_none` renders a screen with sample data. */
 const val PREVIEW_EXTRA = "preview"
 
-private val sampleNearby = listOf(HostRow("AA9F6993", "Damian's MacBook Pro", HostStatus.Online))
+private val sampleNearby = listOf(HostRow("AA9F6993", "Mac Studio", HostStatus.Online))
 private val samplePaired = listOf(
     HostRow("B1", "Studio Mac mini", HostStatus.Connected),
-    HostRow("B2", "Damian's MacBook Pro", HostStatus.Online),
+    HostRow("B2", "Mac Studio", HostStatus.Online),
     HostRow("B3", "Office iMac", HostStatus.Unknown),
 )
 

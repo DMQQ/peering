@@ -358,7 +358,7 @@ struct ClientPairingTests {
         let port = try await unusedLoopbackPort()
         let host = DiscoveredHost(
             id: hostID,
-            name: "Damian's MacBook",
+            name: "Mac Studio",
             endpoint: try loopback(port),
             protocolVersion: ProtocolInfo.version,
             interfaceCount: 1

@@ -346,7 +346,7 @@ def lockscreen(lang, copy, out):
         c.alpha_composite(layer, (x, y0))
         cards.append(layer)
 
-    mac = "Damian\u2019s MacBook Pro: "
+    mac = "Mac Studio: "
     card(1840, title("Terminal needs you"), mac + copy["n1"])
     card(1840 + 322, title("Terminal finished"), mac + copy["n2"])
     for cx in (170, W - 170):

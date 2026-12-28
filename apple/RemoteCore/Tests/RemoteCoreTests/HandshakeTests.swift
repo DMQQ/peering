@@ -45,7 +45,7 @@ struct HandshakeTests {
 
         let hello = ServerHello(
             serverID: "server-1",
-            hostName: "Damian's MacBook Pro",
+            hostName: "Mac Studio",
             protocolVersion: ProtocolInfo.version,
             alreadyPaired: true,
             supportsVirtualDisplayManagement: true
@@ -71,7 +71,7 @@ struct HandshakeTests {
 
         let hello = ServerHello(
             serverID: "server-1",
-            hostName: "Damian's MacBook Pro",
+            hostName: "Mac Studio",
             protocolVersion: ProtocolInfo.version,
             alreadyPaired: true,
             pushesTerminalAlertsWhileConnected: true
@@ -192,10 +192,10 @@ struct DeviceIdentityTests {
     @Test("uses the supplied default name")
     func usesDefaultName() {
         let identity = DeviceIdentity.loadOrCreate(
-            defaultName: "Damians-MacBook-Pro",
+            defaultName: "Mac-Studio",
             from: scratchDefaults()
         )
-        #expect(identity.name == "Damians-MacBook-Pro")
+        #expect(identity.name == "Mac-Studio")
     }
 
     @Test("a saved name outranks the default")

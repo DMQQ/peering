@@ -141,7 +141,7 @@ struct LidCloseSleepTests {
 
     /// A real listing: `(ALL) ALL` plus another tool's clamshell rule. Neither is ours, so nothing of ours is installed.
     private let otherToolsListing = """
-    Matching Defaults entries for dmq on Damians-MacBook-Pro:
+    Matching Defaults entries for dmq on Mac-Studio:
         env_reset, env_keep+=BLOCKSIZE, env_keep+="COLORFGBG COLORTERM",
         env_keep+=__CF_USER_TEXT_ENCODING, env_keep+="CHARSET LANG LANGUAGE LC_ALL
         LC_COLLATE LC_CTYPE", env_keep+="LC_MESSAGES LC_MONETARY LC_NUMERIC
@@ -150,7 +150,7 @@ struct LidCloseSleepTests {
         XAUTHORITY", env_keep+="EDITOR VISUAL", env_keep+="HOME MAIL",
         lecture_file=/etc/sudo_lecture, !log_allowed
 
-    User dmq may run the following commands on Damians-MacBook-Pro:
+    User dmq may run the following commands on Mac-Studio:
         (ALL) ALL
         (root) NOPASSWD: /usr/bin/pmset disablesleep 1, /usr/bin/pmset disablesleep
             0
@@ -168,7 +168,7 @@ struct LidCloseSleepTests {
     @Test("a wrapped rule is still read")
     func wrapped() {
         let listing = """
-        User dmq may run the following commands on Damians-MacBook-Pro:
+        User dmq may run the following commands on Mac-Studio:
             (root) NOPASSWD: /usr/bin/pmset disablesleep 1, /usr/bin/pmset disablesleep
                 0
             (root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep
@@ -313,7 +313,7 @@ struct LidCloseSleepTests {
     @Test("a blanket rule above ours is not folded into it")
     func blanketRuleIsNotOurs() {
         let listing = """
-        User dmq may run the following commands on Damians-MacBook-Pro:
+        User dmq may run the following commands on Mac-Studio:
             (ALL) ALL
             (root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep \
         0
@@ -322,7 +322,7 @@ struct LidCloseSleepTests {
         #expect(grants.coversBoth)
 
         let onlyBlanket = """
-        User dmq may run the following commands on Damians-MacBook-Pro:
+        User dmq may run the following commands on Mac-Studio:
             (ALL) ALL
         """
         #expect(LidCloseSleep.grants(inSudoListing: onlyBlanket).coversBoth == false)

@@ -25,7 +25,7 @@
    "platforms": "Mac and Windows (beta)"
   },
   "ui": {
-   "host": "Damian’s MacBook Pro",
+   "host": "Mac Studio",
    "doc": "orders.ts · orders-service",
    "relay": "RELAY",
    "lan": "LAN",

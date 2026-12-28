@@ -56,7 +56,7 @@ def run(lang):
             break
         time.sleep(1)
     time.sleep(3)
-    mac = "Damian’s MacBook Pro: "
+    mac = "Mac Studio: "
     push(lang, title(lang, "Terminal needs you"), mac + copy["n1"], "a")
     time.sleep(3)
     push(lang, title(lang, "Terminal finished"), mac + copy["n2"], "b")

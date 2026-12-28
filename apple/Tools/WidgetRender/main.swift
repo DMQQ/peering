@@ -91,7 +91,7 @@ MainActor.assumeIsolated {
     let restore = ActivityCardAction(title: "Restore", url: URL(string: "peering://connect")!, systemImage: "arrow.clockwise", isProminent: true)
     for (name, card) in [
         ("activity-session", SessionActivityCard(name: "Studio", status: "Connected via LAN", tone: .live, startedAt: now.addingTimeInterval(-754), action: end, wallpaper: wallpaper(0, maxPixels: 240))),
-        ("activity-session-work", SessionActivityCard(name: "Damian's MacBook Pro", status: "Connected via Relay", tone: .live, startedAt: now.addingTimeInterval(-7540), action: end, work: running, wallpaper: wallpaper(1, maxPixels: 240))),
+        ("activity-session-work", SessionActivityCard(name: "Mac Studio", status: "Connected via Relay", tone: .live, startedAt: now.addingTimeInterval(-7540), action: end, work: running, wallpaper: wallpaper(1, maxPixels: 240))),
         ("activity-session-dropped", SessionActivityCard(name: "Mac mini", status: "Connection dropped", tone: .lost, action: restore, wallpaper: wallpaper(2, maxPixels: 240))),
     ] {
         render(name, lockScreen, background: SessionActivityCard.Background(wallpaper: card.wallpaper), content: card)

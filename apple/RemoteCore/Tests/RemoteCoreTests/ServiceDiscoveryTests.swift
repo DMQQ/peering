@@ -24,8 +24,8 @@ struct ServiceDiscoveryTests {
     @Test("a host found on two interfaces is listed once")
     func collapsesDuplicateInterfaces() {
         let collapsed = DiscoveredHost.collapse([
-            host(id: "mac-1", name: "Damian's MacBook Pro"),
-            host(id: "mac-1", name: "Damian's MacBook Pro"),
+            host(id: "mac-1", name: "Mac Studio"),
+            host(id: "mac-1", name: "Mac Studio"),
         ])
 
         #expect(collapsed.count == 1)

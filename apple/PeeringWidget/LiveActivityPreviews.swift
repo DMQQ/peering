@@ -8,7 +8,7 @@ private enum PreviewFixture {
     static func minutesAgo(_ minutes: Double) -> Date { Date().addingTimeInterval(-minutes * 60) }
 
     static func session(_ phase: SessionActivityState.Phase, path: SessionActivityState.Path? = .lan, minutes: Double? = 31, macs: Int? = nil, work: [SessionActivityState.Work]? = nil) -> SessionActivityState {
-        SessionActivityState(phase: phase, startedAt: minutes.map(minutesAgo), path: path, hostName: "Damian's MacBook Pro", sessionCount: macs, work: work, hostKey: nil)
+        SessionActivityState(phase: phase, startedAt: minutes.map(minutesAgo), path: path, hostName: "Mac Studio", sessionCount: macs, work: work, hostKey: nil)
     }
 
     static let work: [SessionActivityState.Work] = [
