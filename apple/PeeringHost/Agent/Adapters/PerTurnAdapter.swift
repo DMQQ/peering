@@ -118,13 +118,14 @@ class PerTurnAdapter: AgentAdapter, @unchecked Sendable {
                 self?.queue.async { [weak self] in self?.turnEnded(status) }
             }
             do {
-                try process.start(AgentProcess.Launch(
+                // Not launched means the host is quitting: nothing to hold, and no failure to tell a chat that is going with it.
+                guard try process.start(AgentProcess.Launch(
                     binary: binary,
                     arguments: arguments,
                     directory: self.directory,
                     environment: AgentEnvironment.shared.variables(),
                     input: .null
-                ))
+                )) else { return }
                 self.turnProcess = process
                 agentLog.notice("\(command, privacy: .public) turn spawned · \(arguments.prefix(3).joined(separator: " "), privacy: .public)…")
             } catch {

@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import PeeringKit
 import os
 
 final class AgentProcess: @unchecked Sendable {
@@ -39,6 +40,7 @@ final class AgentProcess: @unchecked Sendable {
     private(set) var isRunning = false
     /// A process started with no stdin pipe has nothing to close, so stopping it is a signal straight away.
     private var closesInputToStop = true
+    private var stopRequested = false  // guarded by lock
 
     /// Ceiling so a malformed stream cannot grow the buffer without bound.
     private static let maximumLineBytes = 16 * 1024 * 1024
@@ -50,7 +52,13 @@ final class AgentProcess: @unchecked Sendable {
 
     // MARK: - Launching
 
-    func start(_ launch: Launch) throws {
+    /// False when nothing was launched, because nobody is left to end it: ``stop()`` came first (a launch still resolving its binary when its chat was closed), or quit has begun.
+    @discardableResult
+    func start(_ launch: Launch) throws -> Bool {
+        guard lock.withLock({ !stopRequested }), Self.running.withLock({ $0.acceptsLaunches }) else {
+            agentLog.notice("agent process not started: it was stopped first, or the host is quitting")
+            return false
+        }
         closesInputToStop = launch.input == .pipe
         watch(stdoutPipe, as: .stdout)
         watch(stderrPipe, as: .stderr)
@@ -73,10 +81,8 @@ final class AgentProcess: @unchecked Sendable {
                 self.onExit?(status)
             }
             lock.withLock { process = child }
-            Self.running.withLock {
-                $0.removeAll(where: \.hasExited)
-                $0.append(child)
-            }
+            let kept = Self.running.withLock { $0.started(child, hasExited: \.hasExited) }
+            if !kept { child.terminateGroup() }
         } catch {
             lock.withLock { isRunning = false }
             throw error
@@ -85,10 +91,12 @@ final class AgentProcess: @unchecked Sendable {
         try? stdinPipe.fileHandleForReading.close()
         try? stdoutPipe.fileHandleForWriting.close()
         try? stderrPipe.fileHandleForWriting.close()
+        return true
     }
 
     /// Closes stdin first (stream-json CLIs exit on EOF), then signals the whole process group: signalling the child alone leaves its tool calls and servers running.
     func stop() {
+        lock.withLock { stopRequested = true }
         if closesInputToStop { try? stdinPipe.fileHandleForWriting.close() }
         let grace: TimeInterval = closesInputToStop ? 3 : 0
         // The child is held strongly: the owner drops this object right after stop(), and a CLI that ignored the EOF was then never signalled.
@@ -103,11 +111,12 @@ final class AgentProcess: @unchecked Sendable {
     private var launched: GroupProcess? { lock.withLock { process } }
 
     /// Every CLI started and not yet seen to exit, whichever chat owns it.
-    private static let running = OSAllocatedUnfairLock(initialState: [GroupProcess]())
+    private static let running = OSAllocatedUnfairLock(initialState: RunningProcesses<GroupProcess>())
 
     /// Quit only: SIGTERM to every CLI's group at once. stop() signals after a grace, on a timer that never fires in a process on its way out, which left the CLIs and their tool calls running.
+    /// Nothing starts after it: a per-turn chat answered its ended turn with its next queued message, in a new process nobody was left to end.
     static func terminateAllForQuit() {
-        for child in running.withLock({ $0 }) where !child.hasExited { child.terminateGroup() }
+        for child in running.withLock({ $0.beginQuit() }) where !child.hasExited { child.terminateGroup() }
     }
 
     // MARK: - Writing
