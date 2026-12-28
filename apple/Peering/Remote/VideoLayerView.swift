@@ -11,6 +11,7 @@ import VideoToolbox
 import os
 
 struct VideoLayerView: UIViewRepresentable {
+    @Environment(SessionModel.self) private var model
     let renderer: VideoRenderer
     /// The picture's size as this app believes it, for the trace only; the layer fits frames its own way and the trace compares the two.
     var pictureSize: CGSize = .zero
@@ -51,6 +52,8 @@ struct VideoLayerView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: VideoHostView, context: Context) {
+        let screenLabel = String(localized: "\(model.shownHostName ?? String(localized: "Mac")) screen")
+        if view.accessibilityLabel != screenLabel { view.accessibilityLabel = screenLabel }
         view.onLayout = onLayout
         view.sideInsets = sideInsets
         // A turn of the phone changes the window under a view whose own bounds may not move, and the clip and the picture's frame are read from the window.

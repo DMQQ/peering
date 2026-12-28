@@ -57,6 +57,9 @@ final class VideoHostView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .black
+        // One element for the whole picture, so VoiceOver can say what the black rectangle under the controls is.
+        isAccessibilityElement = true
+        accessibilityTraits = .image
         // The scaled content view paints outside the bounds unless clipped, and sublayers are not clipped by default. The clip is ``clipView``.
         addSubview(clipView)
 
