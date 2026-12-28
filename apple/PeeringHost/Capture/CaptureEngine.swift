@@ -81,7 +81,10 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate, CaptureFr
 
 // A zero dimension is a failed stream: ScreenCaptureKit rejects it with an error that does not name the source.
         guard width > 0, height > 0 else {
-            throw CaptureError.sourceUnavailable("“\(descriptor.title)” has no size to capture.")
+            throw CaptureError.sourceUnavailable(
+                "“\(descriptor.title)” has no size to capture.",
+                logged: "\(descriptor.id) has no size to capture"
+            )
         }
 
         let configuration = SCStreamConfiguration()

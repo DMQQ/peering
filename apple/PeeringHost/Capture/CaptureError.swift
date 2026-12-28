@@ -7,9 +7,10 @@ import ScreenCaptureKit
 /// means the display configuration changed or the Mac woke from sleep, so the stream is rebuilt
 /// and the client re-keyed; the second means Screen Recording was never granted, or was revoked
 /// between launches. Every other code keeps its own wording, so it stays searchable.
-enum CaptureError: LocalizedError, Equatable {
+enum CaptureError: LocalizedError, Equatable, CustomStringConvertible {
     case screenRecordingDenied
-    case sourceUnavailable(String)
+    /// The first text is shown on this Mac and may quote a window title. Wherever it does, `logged` stands in for it in the log.
+    case sourceUnavailable(String, logged: String? = nil)
     case catalogUnavailable
     case streamStopped(code: Int, description: String)
     case streamFailed(String)
@@ -27,7 +28,7 @@ enum CaptureError: LocalizedError, Equatable {
                 the process starts, so a grant made while it is running does nothing.
                 """
 
-        case .sourceUnavailable(let detail):
+        case .sourceUnavailable(let detail, _):
             return detail
 
         case .catalogUnavailable:
@@ -46,6 +47,22 @@ enum CaptureError: LocalizedError, Equatable {
             return String(localized: "Capture could not be restored after \(attempts) tries.")
         }
     }
+
+    /// What a log line may carry, in the shape the case had when it was printed by reflection: `ErrorDetail` reads the case name from the text before the bracket.
+    var logText: String {
+        switch self {
+        case .screenRecordingDenied: "screenRecordingDenied"
+        case .sourceUnavailable(let detail, let logged): "sourceUnavailable(\(logged ?? detail))"
+        case .catalogUnavailable: "catalogUnavailable"
+        case .streamStopped(let code, let description): "streamStopped(\(code): \(description))"
+        case .streamFailed(let detail): "streamFailed(\(detail))"
+        case .encodingFailed(let detail): "encodingFailed(\(detail))"
+        case .recoveryFailed(let attempts): "recoveryFailed(attempts: \(attempts))"
+        }
+    }
+
+    /// The log text, so no site that prints the error with `String(describing:)` can print a title.
+    var description: String { logText }
 
 /// What the phone is told about this, or nothing when it is not the phone's business.
 ///
