@@ -187,7 +187,8 @@ tested in `PeeringKitTests`, which is the first choice.
 kind is stepped over (`FrameDecoder.drainKnown(skipped:)`), a message with an unknown case or
 required enum value is dropped (`MessageCodec.decodeIfKnown`), and an unknown value in an optional
 field or a list costs only that field or element (`WireEnum`). Both hellos say so with the optional
-`skipsUnknownMessages`, read back as `peerSkipsUnknownMessages` on `ClientSession` and `HostSession`.
+`skipsUnknownMessages`, read back as `peerSkipsUnknownMessages` on `ClientSession` and as
+`capabilities.skipsUnknownMessages` on `HostSession`.
 A new command or kind goes without a capability flag only to a peer that set it: the build that
 cleared App Review and the Android and Windows builds from before the flag still close on one. `ProtocolInfo.version` stays 21.
 
