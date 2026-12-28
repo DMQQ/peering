@@ -3,9 +3,10 @@
 //  PeeringUITests
 //
 //  A tap on the picture sends the Mac the spot drawn under the finger: unzoomed, zoomed and
-//  panned. Real taps through the app against the pretend Mac, whose 2880 × 1800 screen is
-//  letterboxed on a portrait phone; the expected spot is worked out here from the screen's
-//  geometry, independently of the app's own mapping.
+//  panned. Real taps through the app against the pretend Mac, whose 2880 × 1800 picture is a
+//  seeded grid of flat squares. Upright, the expected spot is read from a screenshot of that grid,
+//  so nothing here repeats where the app puts the picture: the trackpad sheet lifts it off the
+//  screen's middle, and a zoomed one sits where the sheet and the pill leave it.
 //
 
 import XCTest
@@ -18,34 +19,63 @@ final class TouchMappingTests: XCTestCase {
     }
 
     @MainActor
-    private func launch(zoom: Double? = nil, panX: Double = 0, panY: Double = 0) -> XCUIApplication {
-        var extra: [String] = []
+    private func launch(zoom: Double? = nil, panX: Double = 0, panY: Double = 0) throws -> XCUIApplication {
+        var extra = ["-Peering.seedPicture", try GridPicture.file()]
         if let zoom {
             // One "x,y" value: a launch argument that starts with a minus sign is read as the next key, and a negative pan arrived as no pan at all.
-            extra = ["-Peering.seedPictureZoom", "\(zoom)", "-Peering.seedPicturePan", "\(panX),\(panY)"]
+            extra += ["-Peering.seedPictureZoom", "\(zoom)", "-Peering.seedPicturePan", "\(panX),\(panY)"]
         }
         let app = SeededAgentChat.launch(scenario: "empty", extraArguments: extra)
         SentCommands.openTrackpad(app)
         return app
     }
 
-    /// The spot on the Mac, 0…1 each way, that the picture shows at `point` on screen.
-    private func expectedSpot(at point: CGPoint, canvas: CGSize, zoom: CGFloat, pan: CGSize) -> CGPoint {
-        let scale = min(canvas.width / mac.width, canvas.height / mac.height)
-        let picture = CGSize(width: mac.width * scale, height: mac.height * scale)
-        let origin = CGPoint(x: (canvas.width - picture.width) / 2, y: (canvas.height - picture.height) / 2)
-        let centre = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
-        let unzoomed = CGPoint(x: (point.x - centre.x - pan.width) / zoom + centre.x, y: (point.y - centre.y - pan.height) / zoom + centre.y)
-        return CGPoint(x: (unzoomed.x - origin.x) / picture.width, y: (unzoomed.y - origin.y) / picture.height)
+    @MainActor
+    private func shot(of app: XCUIApplication) throws -> GridPicture.Shot {
+        try GridPicture.Shot(XCUIScreen.main.screenshot(), screenWidth: app.windows.firstMatch.frame.width)
+    }
+
+    /// The picture's frame on the glass, read on the row and column through `point`, once it stands still: a sheet, the status pill or a seeded zoom slides it for a moment.
+    @MainActor
+    private func pictureFrame(through point: CGPoint, in app: XCUIApplication) throws -> CGRect {
+        var last: CGRect?
+        for _ in 0..<15 {
+            let frame = try shot(of: app).pictureFrame(through: point)
+            if let frame, let last, abs(frame.minX - last.minX) < 0.2, abs(frame.minY - last.minY) < 0.2, abs(frame.width - last.width) < 0.2 {
+                return frame
+            }
+            last = frame
+        }
+        add(XCTAttachment(screenshot: XCUIScreen.main.screenshot()))
+        throw GridPicture.Unreadable(what: "The picture never stood still with two of the grid's edges showing on the row and column through \(point)")
+    }
+
+    /// The part of the glass that shows the picture, once the picture is drawn `width` points wide.
+    @MainActor
+    private func visiblePicture(in app: XCUIApplication, drawnWidth: (CGFloat) -> Bool) throws -> CGRect {
+        for _ in 0..<15 {
+            guard let visible = try shot(of: app).visiblePicture else { continue }
+            let frame = try pictureFrame(through: CGPoint(x: visible.midX.rounded(), y: visible.midY.rounded()), in: app)
+            if drawnWidth(frame.width) { return visible }
+        }
+        add(XCTAttachment(screenshot: XCUIScreen.main.screenshot()))
+        throw GridPicture.Unreadable(what: "The picture never came up at the size this test starts from")
+    }
+
+    @MainActor
+    private func visiblePicture(in app: XCUIApplication, zoom: CGFloat) throws -> CGRect {
+        let fitted = app.windows.firstMatch.frame.width
+        return try visiblePicture(in: app) { abs($0 / fitted - zoom) < zoom * 0.01 }
     }
 
     /// Taps until a pointer move is sent: the first tap after launch may only fold the status pill away, which sends nothing.
     @MainActor
-    private func sentSpot(tapping point: CGPoint, in app: XCUIApplication) throws -> CGPoint {
+    private func sentSpot(tapping point: CGPoint, in app: XCUIApplication, beforeEachTap: () throws -> Void = {}) throws -> CGPoint {
         let window = app.windows.firstMatch
         let size = window.frame.size
         let target = window.coordinate(withNormalizedOffset: CGVector(dx: point.x / size.width, dy: point.y / size.height))
         for _ in 0..<3 {
+            try beforeEachTap()
             let before = SentCommands.lines(in: app).count
             target.tap()
             let deadline = Date().addingTimeInterval(3)
@@ -63,45 +93,49 @@ final class TouchMappingTests: XCTestCase {
         return .zero
     }
 
+    /// Taps a spot on the glass and holds what was sent against what the screenshot shows drawn there. Returns the spot sent.
     @MainActor
-    private func assertTap(at point: CGPoint, in app: XCUIApplication, zoom: CGFloat, pan: CGSize, file: StaticString = #filePath, line: UInt = #line) throws {
-        let canvas = app.windows.firstMatch.frame.size
-        let wanted = expectedSpot(at: point, canvas: canvas, zoom: zoom, pan: pan)
-        let sent = try sentSpot(tapping: point, in: app)
-        // A tap lands on a whole point, so allow a point and a half of the drawn picture.
-        let slack = 1.5 / (canvas.width * zoom)
-        XCTAssertEqual(sent.x, wanted.x, accuracy: slack, "x for a tap at \(point), zoom \(zoom), pan \(pan)", file: file, line: line)
-        XCTAssertEqual(sent.y, wanted.y, accuracy: slack * 1.6, "y for a tap at \(point), zoom \(zoom), pan \(pan)", file: file, line: line)
+    @discardableResult
+    private func assertTap(at point: CGPoint, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) throws -> CGPoint {
+        // Read before each tap, the one that sends included: folding the pill away can move a zoomed picture.
+        var picture = CGRect.zero
+        let sent = try sentSpot(tapping: point, in: app) { picture = try pictureFrame(through: point, in: app) }
+        let drawn = CGPoint(x: (point.x - picture.minX) / picture.width, y: (point.y - picture.minY) / picture.height)
+        // A tap lands on a whole point and an edge is read to a pixel, so allow a point and a half of the drawn picture.
+        XCTAssertEqual(sent.x, drawn.x, accuracy: 1.5 / picture.width, "x for a tap at \(point), with the picture drawn at \(picture)", file: file, line: line)
+        XCTAssertEqual(sent.y, drawn.y, accuracy: 1.5 / picture.height, "y for a tap at \(point), with the picture drawn at \(picture)", file: file, line: line)
+        return sent
     }
 
-    @MainActor
-    func testUnzoomedTapsLandUnderTheFinger() throws {
-        let app = launch()
-        let canvas = app.windows.firstMatch.frame.size
-        let middle = canvas.height / 2
-        for point in [CGPoint(x: canvas.width * 0.5, y: middle), CGPoint(x: canvas.width * 0.2, y: middle - 60), CGPoint(x: canvas.width * 0.85, y: middle + 70)] {
-            try assertTap(at: point, in: app, zoom: 1, pan: .zero)
+    /// Whole points spread over the picture that shows, clear of its edges: the middle, up and left of it, down and right of it.
+    private func spots(in visible: CGRect) -> [CGPoint] {
+        [CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.2, y: 0.3), CGPoint(x: 0.85, y: 0.75)].map {
+            CGPoint(x: (visible.minX + visible.width * $0.x).rounded(), y: (visible.minY + visible.height * $0.y).rounded())
         }
     }
 
     @MainActor
+    func testUnzoomedTapsLandUnderTheFinger() throws {
+        let app = try launch()
+        let sent = try spots(in: try visiblePicture(in: app, zoom: 1)).map { try assertTap(at: $0, in: app) }
+        // Fitted, the whole picture shows, so the middle of what shows is the Mac's whatever sheet is open under it.
+        XCTAssertEqual(sent[0].x, 0.5, accuracy: 0.01)
+        XCTAssertEqual(sent[0].y, 0.5, accuracy: 0.01)
+    }
+
+    @MainActor
     func testZoomedTapsLandWhereThePictureIsDrawn() throws {
-        let app = launch(zoom: 2.5)
-        let canvas = app.windows.firstMatch.frame.size
-        let middle = canvas.height / 2
-        for point in [CGPoint(x: canvas.width * 0.5, y: middle), CGPoint(x: canvas.width * 0.15, y: middle - 150), CGPoint(x: canvas.width * 0.9, y: middle + 160)] {
-            try assertTap(at: point, in: app, zoom: 2.5, pan: .zero)
+        let app = try launch(zoom: 2.5)
+        for point in spots(in: try visiblePicture(in: app, zoom: 2.5)) {
+            try assertTap(at: point, in: app)
         }
     }
 
     @MainActor
     func testZoomedAndPannedTapsLandWhereThePictureIsDrawn() throws {
-        let app = launch(zoom: 4, panX: 220, panY: -50)
-        let canvas = app.windows.firstMatch.frame.size
-        let middle = canvas.height / 2
-        let pan = CGSize(width: 220, height: -50)
-        for point in [CGPoint(x: canvas.width * 0.5, y: middle), CGPoint(x: canvas.width * 0.1, y: middle - 120), CGPoint(x: canvas.width * 0.8, y: middle + 180)] {
-            try assertTap(at: point, in: app, zoom: 4, pan: pan)
+        let app = try launch(zoom: 4, panX: 220, panY: -50)
+        for point in spots(in: try visiblePicture(in: app, zoom: 4)) {
+            try assertTap(at: point, in: app)
         }
     }
 
@@ -109,7 +143,7 @@ final class TouchMappingTests: XCTestCase {
     /// an iPhone 17 Pro's with the camera on the left: 62 of safe area, a 54 wide rail and its gaps.
     @MainActor
     func testSidewaysTapsLandUnderTheFinger() throws {
-        let app = launch()
+        let app = try launch()
         XCUIDevice.shared.orientation = .landscapeLeft
         addTeardownBlock { await MainActor.run { XCUIDevice.shared.orientation = .portrait } }
         let window = app.windows.firstMatch
@@ -127,20 +161,20 @@ final class TouchMappingTests: XCTestCase {
         }
     }
 
-    /// A real pinch, which the app zooms about the fingers' centre: the screen's centre still sends the Mac's, and a tap off centre now reaches a spot nearer the centre than it did unzoomed.
+    /// A real pinch, which the app zooms about the fingers' centre: the picture's middle column stays the Mac's, and a tap off centre now reaches a spot nearer the centre than it did unzoomed. Every tap still sends what is drawn under it.
     @MainActor
     func testAPinchZoomBringsOffCentreTapsTowardTheCentre() throws {
-        let app = launch()
-        let canvas = app.windows.firstMatch.frame.size
-        let side = CGPoint(x: canvas.width * 0.2, y: canvas.height / 2)
-        let unzoomed = try sentSpot(tapping: side, in: app)
+        let app = try launch()
+        let fitted = try visiblePicture(in: app, zoom: 1)
+        let side = CGPoint(x: (fitted.minX + fitted.width * 0.2).rounded(), y: fitted.midY.rounded())
+        let unzoomed = try assertTap(at: side, in: app)
 
         app.windows.firstMatch.pinch(withScale: 2.5, velocity: 2)
-        let centre = try sentSpot(tapping: CGPoint(x: canvas.width / 2, y: canvas.height / 2), in: app)
-        XCTAssertEqual(centre.x, 0.5, accuracy: 0.03, "The pinch was about the centre, so the centre should still send the Mac's centre")
-        XCTAssertEqual(centre.y, 0.5, accuracy: 0.05)
+        let enlarged = try visiblePicture(in: app) { $0 > fitted.width * 1.5 }
+        let centre = try assertTap(at: CGPoint(x: enlarged.midX.rounded(), y: enlarged.midY.rounded()), in: app)
+        XCTAssertEqual(centre.x, 0.5, accuracy: 0.03, "The pinch was about the middle of the screen's width, so that column should still send the Mac's")
 
-        let zoomed = try sentSpot(tapping: side, in: app)
+        let zoomed = try assertTap(at: side, in: app)
         XCTAssertGreaterThan(zoomed.x, unzoomed.x + 0.05, "Zoomed in, the same spot on glass shows a part of the Mac nearer the centre")
         XCTAssertLessThan(zoomed.x, 0.5)
     }
