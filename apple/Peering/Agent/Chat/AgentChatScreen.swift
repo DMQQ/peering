@@ -257,6 +257,15 @@ struct AgentChatScreen: View {
                 .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
                     if drag.translation.height < -70, abs(drag.translation.width) < 50, openChatCount > 1 { showChats() }
                 })
+                .presentsApproval($answering) { approval, setAside in
+                    AgentApprovalSheet(approval: approval, answer: { decision in
+                        model.respondToAgentApproval(approval.id, decision: decision, in: session.id)
+                        answering = nil
+                    }, approvePlan: { acceptEdits in
+                        model.approveAgentPlan(approval.id, acceptEditsForTurn: acceptEdits, in: session.id)
+                        answering = nil
+                    }, setAside: setAside)
+                }
         }
         .chatScrollEdges()
         .onDisappear { dictation.cancel() }
@@ -281,17 +290,6 @@ struct AgentChatScreen: View {
             AgentSubagentSheet(sessionID: currentID, selectedCallID: selection.id)
                 .presentationDragIndicator(.visible)
                 .formSheetBackground()
-        }
-        .sheet(item: $answering) { approval in
-            AgentApprovalSheet(approval: approval, answer: { decision in
-                model.respondToAgentApproval(approval.id, decision: decision, in: session.id)
-                answering = nil
-            }, approvePlan: { acceptEdits in
-                model.approveAgentPlan(approval.id, acceptEditsForTurn: acceptEdits, in: session.id)
-                answering = nil
-            })
-            .presentationDragIndicator(.visible)
-            .formSheetBackground()
         }
     }
 }

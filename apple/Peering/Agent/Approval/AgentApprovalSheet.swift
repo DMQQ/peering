@@ -7,6 +7,8 @@ struct AgentApprovalSheet: View {
     let answer: (AgentApprovalDecision) -> Void
     /// Approves a plan; `true` also lets edits through unasked for the rest of the turn.
     var approvePlan: ((Bool) -> Void)?
+    /// Set where the request stands under the transcript and has no sheet to drag away: it closes the card and leaves the request waiting in the chat.
+    var setAside: (() -> Void)?
 
     private var call: AgentToolCall { approval.call }
 
@@ -21,42 +23,16 @@ struct AgentApprovalSheet: View {
     @State private var picked: [String] = []
 
     var body: some View {
+        if let setAside { inline(setAside) } else { sheet }
+    }
+
+    private var sheet: some View {
         // Measured inside a scroll view: in a plain stack the content was squeezed to the sheet's height first, so a long question was cut off.
         ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             header
-            if let detail = current?.question ?? call.detail ?? approval.reason, !detail.isEmpty {
-                Text(detail)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .lineSpacing(2)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityIdentifier("approval.command")
-            }
-            if let why = reasonUnderCommand {
-                Text(why)
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.55))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("approval.reason")
-            }
-            if isPlan, let approvePlan {
-                planButtons(approvePlan)
-            } else if options.isEmpty {
-                HStack(spacing: 10) {
-                    side(String(localized: "Deny"), filled: false) { answer(.deny) }
-                    side(String(localized: "Allow"), filled: true) { answer(.allow) }
-                }
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(options, id: \.label) { option in
-                        optionRow(option)
-                    }
-                    if step > 0 { backButton }
-                }
-            }
+            request
+            answers
         }
         .padding(20)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
@@ -67,7 +43,92 @@ struct AgentApprovalSheet: View {
         .formSheetBackground()
     }
 
+    /// As tall as a sideways phone can spare under a transcript that still has to show what is being asked about.
+    private static let inlineHeight: CGFloat = 176
+
+    /// Yes or no goes beside the words, which keeps the card low; a list of choices or a plan stays under them and scrolls.
+    private func inline(_ setAside: @escaping () -> Void) -> some View {
+        let answersBeside = options.isEmpty && !isPlan
+        return HStack(alignment: .top, spacing: 12) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    header
+                    request
+                    if !answersBeside { answers }
+                }
+                .padding(.vertical, 12)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(alignment: .trailing, spacing: 8) {
+                Button(action: setAside) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(ColorPalette.onGlassSecondary)
+                        .frame(width: 30, height: 30)
+                        .background(Self.quietFill, in: Circle())
+                        .fingerTarget()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Close"))
+                .accessibilityIdentifier("approval.setAside")
+                if answersBeside {
+                    side(String(localized: "Allow"), filled: true) { answer(.allow) }
+                    side(String(localized: "Deny"), filled: false) { answer(.deny) }
+                }
+            }
+            .frame(width: answersBeside ? 112 : nil)
+            .padding(.vertical, 12)
+        }
+        .padding(.horizontal, 14)
+        // Never lower than the column of buttons, which does not scroll.
+        .frame(maxHeight: min(max(height, answersBeside ? 162 : 0), Self.inlineHeight))
+    }
+
+    @ViewBuilder
+    private var request: some View {
+        if let detail = current?.question ?? call.detail ?? approval.reason, !detail.isEmpty {
+            Text(detail)
+                .font(.system(size: 13, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.85))
+                .lineSpacing(2)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityIdentifier("approval.command")
+        }
+        if let why = reasonUnderCommand {
+            Text(why)
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.55))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("approval.reason")
+        }
+    }
+
+    @ViewBuilder
+    private var answers: some View {
+        if isPlan, let approvePlan {
+            planButtons(approvePlan)
+        } else if options.isEmpty {
+            HStack(spacing: 10) {
+                side(String(localized: "Deny"), filled: false) { answer(.deny) }
+                side(String(localized: "Allow"), filled: true) { answer(.allow) }
+            }
+        } else {
+            VStack(spacing: 8) {
+                ForEach(options, id: \.label) { option in
+                    optionRow(option)
+                }
+                if step > 0 { backButton }
+            }
+        }
+    }
+
     private var isPlan: Bool { call.name == "ExitPlanMode" }
+
+    /// What can be tapped but is not the main answer: a step brighter than the block that only shows the request.
+    private static let quietFill = ColorPalette.ink.opacity(0.12)
 
     private func planButtons(_ approvePlan: @escaping (Bool) -> Void) -> some View {
         VStack(spacing: 8) {
@@ -163,14 +224,7 @@ struct AgentApprovalSheet: View {
                 .foregroundStyle(filled ? ColorPalette.onInk : .white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
-                .background {
-                    if filled {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ColorPalette.ink)
-                    } else {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(.white.opacity(0.22))
-                    }
-                }
+                .background(filled ? ColorPalette.ink : Self.quietFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -199,11 +253,8 @@ struct AgentApprovalSheet: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
+            .background(Self.quietFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(.white.opacity(0.22))
-            )
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("approval.option.\(option.label)")
