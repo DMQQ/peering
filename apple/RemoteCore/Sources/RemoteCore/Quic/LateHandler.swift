@@ -30,22 +30,32 @@ final class LateHandler<Handler: Sendable>: @unchecked Sendable {
 
     /// On the queue. `report` calls the handler with what happened.
     func report(_ report: @escaping Report) {
-        let handler = lock.withLock { () -> Handler? in
-            // Behind anything still held, so a handler set a moment ago hears events in the order they happened.
-            if let handler, held.isEmpty { return handler }
-            if held.count < Self.limit { held.append(report) }
-            return nil
-        }
-        if let handler { report(handler) }
+        if let handler = handlerOrHold(report) { report(handler) }
     }
 
     private func handOverHeld() {
-        let (handler, reports) = lock.withLock { () -> (Handler?, [Report]) in
-            guard let handler else { return (nil, []) }
-            defer { held = [] }
-            return (handler, held)
-        }
+        let (handler, reports) = takeHeld()
         guard let handler else { return }
         for report in reports { report(handler) }
+    }
+
+    // These two lock by hand: Swift 6.3.3 never finishes compiling a `withLock` closure here that returns the generic handler.
+
+    /// The handler to call now, or nil with `report` held for later.
+    private func handlerOrHold(_ report: @escaping Report) -> Handler? {
+        lock.lock()
+        defer { lock.unlock() }
+        // Behind anything still held, so a handler set a moment ago hears events in the order they happened.
+        if let handler, held.isEmpty { return handler }
+        if held.count < Self.limit { held.append(report) }
+        return nil
+    }
+
+    private func takeHeld() -> (Handler?, [Report]) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let handler else { return (nil, []) }
+        defer { held = [] }
+        return (handler, held)
     }
 }
