@@ -5,6 +5,15 @@ extension ClientConnection {
 
     func sendKeepAlive() { quic?.sendKeepAlive() }
 
+    /// Caps the frame size the Mac can make this end buffer, or lifts the cap with nil. Set before the dial, the cap is in place for the link's first packet.
+    func limitFrames(to limit: UInt32?) {
+        let link = lock.withLock { () -> QuicFrameLink? in
+            frameLimit = limit ?? FrameDecoder.maxFrameLength
+            return _quic
+        }
+        link?.limitFrames(to: limit)
+    }
+
     /// Opens the session over QUIC through the relay's UDP port, with this end's relay token in front of every packet, or over its TCP port when UDP to it is blocked.
     public func connectQuic(
         relay: RelaySession,
@@ -42,7 +51,10 @@ extension ClientConnection {
             guard !Task.isCancelled else { return }
             self?.finishIfOpen(Failure.timedOut(timeout))
         }
-        lock.withLock { timeoutTask = handle }
+        let frameLimit = lock.withLock { () -> UInt32 in
+            timeoutTask = handle
+            return self.frameLimit
+        }
         do {
             let link = try QuicFrameLink.dial(address, relay: relay, configuration: configuration, label: label, handlers: QuicFrameLink.Handlers(
                 onFrame: { [weak self] frame in
@@ -51,14 +63,16 @@ extension ClientConnection {
                 },
                 onEstablished: { [weak self] link in self?.quicEstablished(link, pinnedServerKey: pinnedServerKey) },
                 onEnded: { [weak self] ending in self?.finish(Failure(ending)) }
-            ))
+            ), frameLimit: frameLimit)
             // The link can end, or the wait run out, before it is stored: a finished connection keeps none.
-            let alreadyFinished = lock.withLock { () -> Bool in
-                guard closedReason == nil else { return true }
+            let (alreadyFinished, limitNow) = lock.withLock { () -> (Bool, UInt32) in
+                guard closedReason == nil else { return (true, self.frameLimit) }
                 _quic = link
-                return false
+                return (false, self.frameLimit)
             }
             if alreadyFinished { link.close(reason: "finished") }
+            // Changed while the dial ran, when there was no link to tell.
+            if limitNow != frameLimit { link.limitFrames(to: limitNow) }
             try await quicReady()
         } catch {
             // The wait is over whichever way it ended; left armed, the timer slept out its ten seconds holding a finished dial.

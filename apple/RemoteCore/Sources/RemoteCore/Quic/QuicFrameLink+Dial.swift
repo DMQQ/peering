@@ -25,12 +25,13 @@ extension QuicFrameLink {
     static let unreadableStream = "unreadable stream"
     static let tooMuchBeforeHello = "too much before the hello"
 
-    /// The phone's end: dials `peer`, which is the relay when `relay` is given.
+    /// The phone's end: dials `peer`, which is the relay when `relay` is given. `frameLimit` is in place for the first packet, as ``limitFrames(to:)`` after the dial cannot promise.
     public static func dial(
-        _ peer: QuicAddress, relay: QuicEndpoint.RelayRoute?, configuration: QuicConfiguration, label: String, handlers: Handlers = Handlers()
+        _ peer: QuicAddress, relay: QuicEndpoint.RelayRoute?, configuration: QuicConfiguration, label: String, handlers: Handlers = Handlers(),
+        frameLimit: UInt32 = FrameDecoder.maxFrameLength
     ) throws -> QuicFrameLink {
         let endpoint = try QuicEndpoint.connect(to: peer, configuration: configuration, queue: DispatchQueue(label: label), relay: relay)
-        return QuicFrameLink(endpoint: endpoint, handlers: handlers)
+        return QuicFrameLink(endpoint: endpoint, handlers: handlers, frameLimit: frameLimit)
     }
 
     /// The Mac's end: waits for the phone behind the relay, or on `port` when `relay` is nil.

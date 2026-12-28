@@ -81,6 +81,8 @@ extension ClientSession {
         guard began.wasTaken else { return }
 
         let connection = ClientConnection(label: "pl.dmq.peering.client.quic")
+        // Until the Mac is proven it sends hellos and pairing steps, a few hundred bytes each: uncapped, whatever answered the dial could have this phone buffer 16 MiB a stream.
+        connection.limitFrames(to: FrameDecoder.unprovenPeerFrameLimit)
         connection.onFrame = { [weak self] frame in self?.handle(frame) }
         connection.onClose = { [weak self] failure in self?.controlClosed(failure) }
         let installed = lock.withLock { () -> Bool in

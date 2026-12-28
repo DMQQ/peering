@@ -19,6 +19,8 @@ public final class ClientConnection: @unchecked Sendable {
         get { lock.withLock { _quic } }
         set { lock.withLock { _quic = newValue } }
     }
+    /// Held here because the dial makes the link; given to it then and on every change.
+    var frameLimit = FrameDecoder.maxFrameLength
     var readyContinuation: CheckedContinuation<Void, any Error>?
     /// The QUIC handshake finished and the Mac's key passed the pin, possibly before anything waited for it.
     var quicIsEstablished = false

@@ -21,6 +21,8 @@ extension ClientSession {
             dialledThroughRelay = dial.path == .relay
         }
         guard became.wasTaken else { return }
+        // Before this returns: the Mac's catalogue and wallpaper, megabytes on the control stream, are right behind the frame being handled, and the link reads the next frame the moment its handler is back.
+        connection()?.limitFrames(to: nil)
         announce(became)
         if let heldCandidates { announce(heldCandidates, to: mover) }
 

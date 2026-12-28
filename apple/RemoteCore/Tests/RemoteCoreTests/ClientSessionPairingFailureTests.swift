@@ -71,16 +71,7 @@ extension ClientPairingTests {
         /// Plays the Mac's half up to the comparison of digits and answers it as the person would.
         private func reachConfirmed(_ mac: ScriptedMac, _ session: ClientSession, _ log: SessionLog) async throws -> MacLink {
             let link = try await reachCommitment(mac, session)
-            let ephemeral = P256.KeyAgreement.PrivateKey()
-            let nonce = Data(repeating: 0x5A, count: 32)
-            link.send(.pairCommit, PairingCommit(commitment: PairingSAS.commitment(
-                ephemeralPublicKey: ephemeral.publicKey.x963Representation, nonce: nonce
-            )))
-            _ = try await link.expect(.pairReveal)
-            link.send(.pairReveal, PairingReveal(ephemeralPublicKey: ephemeral.publicKey.x963Representation, nonce: nonce))
-            try #require(await log.wait { $0.confirmingCode != nil }, "the comparison of digits was never reached")
-            session.confirmPairing(accepted: true)
-            _ = try await link.expect(.pairConfirm)
+            try await link.pairUntilConfirmed(session, log)
             return link
         }
 
