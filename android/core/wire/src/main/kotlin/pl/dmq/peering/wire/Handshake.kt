@@ -30,6 +30,8 @@ data class ClientHello(
     val supportsFrontmostApp: Boolean? = null,
     /** Whether this phone decodes [AgentStreamPayload.Thinking]. Absent means no: an unknown case fails the whole message. */
     val readsAgentThinking: Boolean? = null,
+    /** Whether this phone steps over a frame kind, a message case or an enum value it has no name for and keeps the session. Absent means no. */
+    val skipsUnknownMessages: Boolean? = null,
 ) {
     companion object {
         /** The host skips pairing for a pinned key unless the phone says it lost the pin for this Mac. */
@@ -71,6 +73,11 @@ data class ServerHello(
     val hostAppBuild: String? = null,
     /** The host's operating system version. Absent as [hostAppVersion]. */
     val hostSystemVersion: String? = null,
+    /**
+     * Whether the host steps over a frame kind, a message case or an enum value it has no name for and keeps the session.
+     * Absent means no: such a host ends the session on one, so a new command or kind goes to it only behind a capability flag.
+     */
+    val skipsUnknownMessages: Boolean? = null,
 )
 
 @Serializable
@@ -114,6 +121,9 @@ data class NoticePayload(
 /** What the host's clipboard holds. An older host sends only [text], with no [kind]: absent means text. [image] is padded base64 PNG. */
 @Serializable
 data class ClipboardPayload(val kind: String? = null, val text: String? = null, val image: String? = null) {
+    /** False for a kind a newer host invented: such a clipboard is ignored, never read as text. */
+    val hasKnownKind: Boolean get() = kind == null || kind == "text" || kind == "image"
+
     /** The text, or null when the clipboard holds something else, such as an image. */
     val plainText: String? get() = if (kind == null || kind == "text") text else null
 

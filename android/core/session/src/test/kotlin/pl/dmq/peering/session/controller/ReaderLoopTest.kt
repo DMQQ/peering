@@ -6,12 +6,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.history.ByteTally
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.FrameEncoder
 import pl.dmq.peering.wire.MAX_CONTROL_PAYLOAD
+import pl.dmq.peering.wire.MAX_FRAME_LENGTH
 import pl.dmq.peering.wire.MessageKind
 
 class ReaderLoopTest {
@@ -58,6 +60,33 @@ class ReaderLoopTest {
         val picture = Frame(MessageKind.VideoFrame, ByteArray(MAX_CONTROL_PAYLOAD * 4))
 
         assertEquals(listOf(picture), read(picture))
+    }
+
+    @Test
+    fun aFrameOfAKindThisBuildHasNoNameForIsSteppedOverAndTheFramesEitherSideArrive() = runTest {
+        val before = Frame(MessageKind.Notice, "{}".toByteArray())
+        val after = Frame(MessageKind.FrontmostApp, "{}".toByteArray())
+        val newer = byteArrayOf(0, 0, 0, 3, 0x7E, 1, 2)
+        val out = Channel<Frame>(Channel.UNLIMITED)
+        var malformed = false
+
+        ReaderLoop(flowOf(FrameEncoder.encode(before.kind, before.payload) + newer, FrameEncoder.encode(after.kind, after.payload)), out, ByteTally()) { malformed = true }.run()
+
+        assertEquals(listOf(before, after), buildList { for (frame in out) add(frame) })
+        assertFalse(malformed)
+    }
+
+    @Test
+    fun aFrameOfAnUnknownKindDeclaringMoreThanTheLimitStillEndsTheStreamAsMalformed() = runTest {
+        val declared = MAX_FRAME_LENGTH + 1
+        val header = byteArrayOf((declared ushr 24).toByte(), (declared ushr 16).toByte(), (declared ushr 8).toByte(), declared.toByte(), 0x7E)
+        val out = Channel<Frame>(Channel.UNLIMITED)
+        var malformed = false
+
+        ReaderLoop(flowOf(header, FrameEncoder.encode(MessageKind.Notice, "{}".toByteArray())), out, ByteTally()) { malformed = true }.run()
+
+        assertTrue(malformed)
+        assertEquals(emptyList<Frame>(), buildList { for (frame in out) add(frame) })
     }
 
     @Test

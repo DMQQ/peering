@@ -37,6 +37,11 @@ class ScriptedVideoConnection(private val peerKey: ByteArray) : ControlTransport
         inbound.trySend(FrameEncoder.encode(frame.kind, frame.payload))
     }
 
+    /** Writes bytes as they are, for a frame of a kind this build has no name for. */
+    fun deliverBytes(bytes: ByteArray) {
+        inbound.trySend(bytes)
+    }
+
     fun hostCloses() {
         inbound.close()
     }

@@ -32,6 +32,7 @@ internal object HandshakeFrames {
             supportsDirectCandidates = true.takeIf { config.supportsDirectCandidates },
             supportsFrontmostApp = true,
             readsAgentThinking = true,
+            skipsUnknownMessages = true,
         ),
     )
 

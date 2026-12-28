@@ -93,7 +93,7 @@ internal class LanVideoLane(
                 tally.addReceived(chunk.size)
                 decoder.push(chunk)
                 while (true) {
-                    val frame: Frame = decoder.next() ?: break
+                    val frame: Frame = decoder.nextKnown() ?: break
                     when (frame.kind) {
                         MessageKind.VideoConfig -> markOnce("video config received")
                         MessageKind.VideoFrame -> markOnce("first video frame received")

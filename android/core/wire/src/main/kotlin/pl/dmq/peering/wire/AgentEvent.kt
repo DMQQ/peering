@@ -12,7 +12,9 @@ import kotlinx.serialization.json.JsonObject
 @Serializable(with = AgentEventSerializer::class)
 sealed class AgentEvent {
     @Serializable
-    data class Snapshot(@SerialName("_0") val sessions: List<AgentSessionInfo>) : AgentEvent()
+    data class Snapshot(
+        @SerialName("_0") @Serializable(with = AgentSessionsSerializer::class) val sessions: List<AgentSessionInfo>,
+    ) : AgentEvent()
 
     @Serializable
     data class Created(@SerialName("_0") val session: AgentSessionInfo) : AgentEvent()

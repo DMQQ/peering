@@ -78,6 +78,23 @@ class LanPictureTest {
     }
 
     @Test
+    fun aFrameOfAKindThisBuildHasNoNameForOnTheVideoConnectionIsSteppedOverAndThePictureCarriesOn() = runTest {
+        val rig = lanRig()
+        rig.controller.connect()
+        settle()
+
+        val video = rig.videoConnections.single()
+        video.deliver(Frame(MessageKind.VideoConfig, configPayload("display-1")))
+        video.deliverBytes(byteArrayOf(0, 0, 0, 3, 0x7E, 1, 2))
+        video.deliver(Frame(MessageKind.VideoFrame, framePayload(seed = 4, size = 900)))
+        settle()
+
+        assertEquals(1, rig.videoConnections.size)
+        assertArrayEquals(ByteArray(900) { 4 }, rig.sink.frames.single().data)
+        assertEquals(PictureState.Live, rig.controller.state.value.picture)
+    }
+
+    @Test
     fun aChangedConfigReachesTheSinkAgainSoTheDecoderRebuilds() = runTest {
         val rig = lanRig()
         rig.controller.connect()

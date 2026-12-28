@@ -130,21 +130,49 @@ class FrameDecoder {
     }
 
     fun next(): Frame? {
+        val total = wholeFrameSize() ?: return null
+        val rawKind = rawKind()
+        val kind = MessageKind.fromByte(rawKind) ?: throw UnknownKind(rawKind)
+        return take(kind, total)
+    }
+
+    /**
+     * As [next], for what a peer sent: a frame of a kind this build has no name for is stepped over, since a newer peer
+     * may send one. The length limits hold for it too.
+     */
+    fun nextKnown(): Frame? {
+        while (true) {
+            val total = wholeFrameSize() ?: return null
+            val kind = MessageKind.fromByte(rawKind())
+            if (kind != null) return take(kind, total)
+            consume(total)
+        }
+    }
+
+    /** The size of the frame at the front with its length prefix, or null until all of it has arrived. */
+    private fun wholeFrameSize(): Int? {
         if (buffered < LENGTH_PREFIX_SIZE) return null
         val length = readUnsignedInt(start)
         if (length == 0L) throw ZeroLength
         if (length > MAX_FRAME_LENGTH) throw FrameTooLarge(length)
         val total = LENGTH_PREFIX_SIZE + length.toInt()
-        if (buffered < total) return null
-        val rawKind = buffer[start + LENGTH_PREFIX_SIZE].toInt() and 0xFF
-        val kind = MessageKind.fromByte(rawKind) ?: throw UnknownKind(rawKind)
+        return if (buffered < total) null else total
+    }
+
+    private fun rawKind(): Int = buffer[start + LENGTH_PREFIX_SIZE].toInt() and 0xFF
+
+    private fun take(kind: MessageKind, total: Int): Frame {
         val payload = buffer.copyOfRange(start + LENGTH_PREFIX_SIZE + 1, start + total)
+        consume(total)
+        return Frame(kind, payload)
+    }
+
+    private fun consume(total: Int) {
         start += total
         if (start == end) {
             start = 0
             end = 0
         }
-        return Frame(kind, payload)
     }
 
     private fun readUnsignedInt(offset: Int): Long =

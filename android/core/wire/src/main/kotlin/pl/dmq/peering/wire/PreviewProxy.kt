@@ -97,7 +97,10 @@ sealed class PreviewProxyEvent {
     data class End(override val id: Long, val truncated: Boolean = false) : PreviewProxyEvent()
 
     @Serializable
-    data class Failure(override val id: Long, val reason: PreviewFailure) : PreviewProxyEvent()
+    data class Failure(
+        override val id: Long,
+        @Serializable(with = PreviewFailureSerializer::class) val reason: PreviewFailure,
+    ) : PreviewProxyEvent()
 
     fun toJson(): String = WireJson.encodeToString(PreviewProxyEventSerializer, this)
 

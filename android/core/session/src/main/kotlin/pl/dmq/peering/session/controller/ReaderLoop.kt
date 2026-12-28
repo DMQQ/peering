@@ -29,7 +29,7 @@ internal class ReaderLoop(
                 tally.addReceived(chunk.size)
                 decoder.push(chunk)
                 while (true) {
-                    val frame = decoder.next() ?: break
+                    val frame = decoder.nextKnown() ?: break
                     if (!controlLimitApplies() || !exceedsControlLimit(frame)) frames.send(frame)
                 }
             }

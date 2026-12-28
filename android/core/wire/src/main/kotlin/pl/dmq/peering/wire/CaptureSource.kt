@@ -120,7 +120,7 @@ object PixelSizeSerializer : KSerializer<PixelSize> {
 @Serializable
 data class CaptureSourceDescriptor(
     val id: String,
-    val kind: CaptureSourceKind,
+    @Serializable(with = CaptureSourceKindSerializer::class) val kind: CaptureSourceKind,
     val title: String,
     val subtitle: String? = null,
     val bundleIdentifier: String? = null,
@@ -138,9 +138,9 @@ data class CaptureSourceDescriptor(
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CaptureCatalog(
-    @EncodeDefault val displays: List<CaptureSourceDescriptor> = emptyList(),
-    @EncodeDefault val applications: List<CaptureSourceDescriptor> = emptyList(),
-    @EncodeDefault val windows: List<CaptureSourceDescriptor> = emptyList(),
+    @EncodeDefault @Serializable(with = CaptureSourcesSerializer::class) val displays: List<CaptureSourceDescriptor> = emptyList(),
+    @EncodeDefault @Serializable(with = CaptureSourcesSerializer::class) val applications: List<CaptureSourceDescriptor> = emptyList(),
+    @EncodeDefault @Serializable(with = CaptureSourcesSerializer::class) val windows: List<CaptureSourceDescriptor> = emptyList(),
     @EncodeDefault val installedApplications: List<JsonElement> = emptyList(),
     val spaceInfo: JsonElement? = null,
     /** The bundle identifiers the Mac's Dock has pinned, in its order. Absent from a host from before the field. */

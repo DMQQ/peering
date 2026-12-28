@@ -134,7 +134,7 @@ class ErrorPathsTest {
         settle()
         assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
 
-        mac.connections.single().deliverBytes(byteArrayOf(0, 0, 0, 1, UNKNOWN_KIND_BYTE))
+        mac.connections.single().deliverBytes(ZERO_LENGTH_FRAME)
         settle()
 
         assertEquals(
@@ -204,6 +204,7 @@ class ErrorPathsTest {
     private companion object {
         const val CLIENT_ID = "11111111-2222-4333-8444-555555555555"
         const val UNKNOWN_KIND_BYTE: Byte = 0xEE.toByte()
+        val ZERO_LENGTH_FRAME = byteArrayOf(0, 0, 0, 0)
         const val LENGTH_PREFIX_BYTES = 4
     }
 }

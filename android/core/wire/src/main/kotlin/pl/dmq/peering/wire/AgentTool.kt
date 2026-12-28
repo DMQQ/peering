@@ -42,7 +42,7 @@ enum class AgentPlanStepStatus {
 @Serializable
 data class AgentPlanStep(
     val text: String,
-    val status: AgentPlanStepStatus,
+    @Serializable(with = AgentPlanStepStatusSerializer::class) val status: AgentPlanStepStatus,
 )
 
 /**

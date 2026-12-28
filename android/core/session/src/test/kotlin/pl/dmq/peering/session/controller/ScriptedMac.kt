@@ -150,7 +150,7 @@ class ScriptedMac(
                 }
                 MessageKind.PathPing -> pathPings += frame
                 MessageKind.VideoKeyRequest -> deliver(videoKey())
-                MessageKind.ClientHello -> if (garbledHandshake) deliverBytes(UNKNOWN_KIND_FRAME) else relayHandshake(frame)
+                MessageKind.ClientHello -> if (garbledHandshake) deliverBytes(ZERO_LENGTH_FRAME) else relayHandshake(frame)
                 else -> relayHandshake(frame)
             }
         }
@@ -174,5 +174,5 @@ class ScriptedMac(
     }
 }
 
-/** A frame whose kind byte no phone knows, so the reader must refuse it. */
-private val UNKNOWN_KIND_FRAME = byteArrayOf(0, 0, 0, 1, 0xEE.toByte())
+/** A frame that declares no length, which no reader can step over. */
+private val ZERO_LENGTH_FRAME = byteArrayOf(0, 0, 0, 0)

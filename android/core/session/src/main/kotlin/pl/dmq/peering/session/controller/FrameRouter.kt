@@ -104,7 +104,7 @@ internal class FrameRouter(
     }
 
     private fun onClipboard(frame: Frame): List<SessionEvent> {
-        val clipboard = HandshakeFrames.decode(frame, ClipboardPayload.serializer()) ?: return emptyList()
+        val clipboard = HandshakeFrames.decode(frame, ClipboardPayload.serializer())?.takeIf { it.hasKnownKind } ?: return emptyList()
         val png = clipboard.pngBytes
         val content = if (png != null) ClipboardContent.Image(png) else ClipboardContent.Text(clipboard.plainText.orEmpty())
         return listOf(SessionEvent.HostClipboard(content))

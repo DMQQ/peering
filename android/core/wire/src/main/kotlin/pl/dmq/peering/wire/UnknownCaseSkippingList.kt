@@ -7,7 +7,10 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
 
-/** A list read element by element, dropping an element whose Swift case this build does not know instead of the whole list. */
+/**
+ * A list read element by element, dropping an element whose Swift case, or required enum value, this build does not know
+ * instead of the whole list.
+ */
 internal abstract class UnknownCaseSkippingList<T>(private val element: KSerializer<T>) : KSerializer<List<T>> {
     private val whole = ListSerializer(element)
 
@@ -26,3 +29,7 @@ internal abstract class UnknownCaseSkippingList<T>(private val element: KSeriali
 }
 
 internal object AgentStreamEventsSerializer : UnknownCaseSkippingList<AgentStreamEvent>(AgentStreamEvent.serializer())
+
+internal object AgentSessionsSerializer : UnknownCaseSkippingList<AgentSessionInfo>(AgentSessionInfo.serializer())
+
+internal object CaptureSourcesSerializer : UnknownCaseSkippingList<CaptureSourceDescriptor>(CaptureSourceDescriptor.serializer())
