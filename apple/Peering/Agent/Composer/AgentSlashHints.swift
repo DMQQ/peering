@@ -50,41 +50,58 @@ struct AgentSlashList: View {
                 }
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Rectangle().fill(.white.opacity(0.06)).frame(height: 1).padding(.leading, 46) }
-                    Button { pick(item) } label: {
-                        HStack(spacing: 11) {
-                            Image(systemName: item.symbol)
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.8))
-                                .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: "/" + item.name)
-                                    .font(.system(size: 14, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(ColorPalette.ink)
-                                    .lineLimit(1)
-                                Text(verbatim: item.detailText)
-                                    .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.5))
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 6)
-                            Text(item.tag)
-                                .font(.system(size: 10.5, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.5))
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(height: 48)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    Button { pick(item) } label: { AgentSlashRow(item: item) }
+                        .buttonStyle(.plain)
                 }
             }
         }
         .frame(maxHeight: 264)
+        .dynamicTypeSize(...DynamicTypeSize.largestOverPage)
         .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         // Opaque under its tone: the transcript scrolls beneath the list.
         .background(ColorPalette.backdrop, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: .black.opacity(0.4), radius: 14, y: 6)
+    }
+}
+
+private struct AgentSlashRow: View {
+    let item: SlashSuggestion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // At the accessibility sizes the tag goes under the words, which then have the row's width to wrap in.
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        HStack(spacing: 11) {
+            Image(systemName: item.symbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(.white.opacity(0.8))
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "/" + item.name)
+                    .scaledFont(size: 14, weight: .medium, design: .monospaced, relativeTo: .subheadline)
+                    .foregroundStyle(ColorPalette.ink)
+                    .lineLimit(1)
+                Text(verbatim: item.detailText)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.5))
+                    .lineLimit(isStacked ? 3 : 1)
+                if isStacked { tag }
+            }
+            Spacer(minLength: 6)
+            if !isStacked { tag }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        // A minimum: at a fixed 48 the description's larger sizes ran over the command above it.
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+    }
+
+    private var tag: some View {
+        Text(item.tag)
+            .scaledFont(size: 10.5, weight: .semibold, relativeTo: .caption2)
+            .foregroundStyle(.white.opacity(0.5))
     }
 }
 

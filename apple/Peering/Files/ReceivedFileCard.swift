@@ -150,7 +150,7 @@ private struct ReceivesFilesFromMac: ViewModifier {
                     if let offer = model.receivedFiles.current {
                         ReceivedFileCard(offer: offer)
                             // Over the picture it is chrome and stops where the chrome does. Elsewhere it grows further, but it lies over a screen in use: at the largest size it took a third of it and cut "Not now" short.
-                            .dynamicTypeSize(...(topChrome.isOverPicture ? DynamicTypeSize.largestOverPicture : .accessibility2))
+                            .dynamicTypeSize(...(topChrome.isOverPicture ? DynamicTypeSize.largestOverPicture : .largestOverPage))
                             .frame(width: place.width)
                             .offset(x: place.minX - bounds.minX, y: place.top - bounds.minY)
                             .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))

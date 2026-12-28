@@ -4,12 +4,18 @@ import UIKit
 /// Progress of a transfer, over everything and with no way to swipe it off: a transfer ends when the app is suspended, so the person has to be told to stay.
 struct TransferToastView: View {
     let model: SessionModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// At the accessibility sizes Cancel goes under the words, which then have the card's width.
+    private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         ZStack(alignment: .top) {
             Color.clear
             if let transfer = model.transferToast {
                 card(transfer)
+                    // It cannot be swiped off, so it stops where the offer card does on a page: at the largest size the name was cut to a few characters.
+                    .dynamicTypeSize(...DynamicTypeSize.largestOverPage)
                     .padding(.horizontal, 12)
                     .padding(.top, 6)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -20,24 +26,30 @@ struct TransferToastView: View {
 
     private func card(_ transfer: TransferToastState) -> some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        return HStack(spacing: 12) {
-            ProgressView().controlSize(.small)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(transfer.text)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    // The count at the front and the name at the back both matter.
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text("Keep Peering open until this finishes.")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.6))
+        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            HStack(spacing: 12) {
+                ProgressView().controlSize(.small)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(transfer.text)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        // The count at the front and the name at the back both matter.
+                        .lineLimit(isStacked ? 2 : 1)
+                        .truncationMode(.middle)
+                    Text("Keep Peering open until this finishes.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.6))
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
             Button(String(localized: "Cancel")) { model.cancelTransfer(transfer) }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.8))
+                // Never squeezed: the name gives way first, and a narrowed button broke the word across two lines.
+                .lineLimit(1)
+                .fixedSize()
                 .accessibilityIdentifier("transferToast.cancel")
         }
         .padding(.horizontal, 16)

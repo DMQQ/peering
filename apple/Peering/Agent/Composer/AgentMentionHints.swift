@@ -40,6 +40,7 @@ struct AgentMentionHints: View {
                 }
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.largestOverPage)
         .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         // Opaque under its tone: the transcript scrolls beneath the list.
         .background(ColorPalette.backdrop, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -52,7 +53,7 @@ struct AgentMentionHints: View {
             Image(systemName: "at")
                 .font(.system(size: 11, weight: .bold))
             Text(verbatim: shownFolder)
-                .font(.system(size: 11.5, design: .monospaced))
+                .scaledFont(size: 11.5, design: .monospaced, relativeTo: .caption)
                 .lineLimit(1)
                 .truncationMode(.head)
             Spacer(minLength: 6)
@@ -60,7 +61,8 @@ struct AgentMentionHints: View {
         }
         .foregroundStyle(.white.opacity(0.55))
         .padding(.horizontal, 14)
-        .frame(height: 34)
+        .padding(.vertical, 6)
+        .frame(minHeight: 34)
     }
 
     /// Relative to the project, which is also how the agent will read the mention.
@@ -87,7 +89,7 @@ struct AgentMentionHints: View {
                     .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 24)
                 Text(verbatim: entry.name)
-                    .font(.system(size: 14, weight: .medium))
+                    .scaledFont(size: 14, weight: .medium, relativeTo: .subheadline)
                     .foregroundStyle(ColorPalette.ink)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -97,7 +99,8 @@ struct AgentMentionHints: View {
                     .foregroundStyle(.white.opacity(0.35))
             }
             .padding(.horizontal, 14)
-            .frame(height: 40)
+            .padding(.vertical, 6)
+            .frame(minHeight: 40)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -3,6 +3,9 @@ import SwiftUI
 extension DynamicTypeSize {
     /// As large as the controls over the Mac's picture are drawn. They sit in glass of a fixed size (a 56 point pill, a 54 point rail) and cannot grow without covering the picture, so past this size they stay put and reading content carries the setting.
     static let largestOverPicture = DynamicTypeSize.xxxLarge
+
+    /// As large as a notice or a list laid over one of the app's own pages is drawn. It covers a screen in use, and at the largest size the file offer took a third of it.
+    static let largestOverPage = DynamicTypeSize.accessibility2
 }
 
 extension View {
