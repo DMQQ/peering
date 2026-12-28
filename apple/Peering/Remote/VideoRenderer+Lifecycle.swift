@@ -16,18 +16,23 @@ extension VideoRenderer {
     func repaintAfterForegrounding() {
         queue.async { [weak self] in
             guard let self, let renderer = self.renderer else { return }
-            let (last, sync, generation) = self.lock.withLock {
-                (self.lastEnqueued, self.lastKeyframeSample, self.snapshot.configGeneration)
+            let (last, sync, streamIsLive) = self.lock.withLock {
+                (self.lastEnqueued, self.lastKeyframeSample, self.snapshot.readyGeneration == self.snapshot.configGeneration)
             }
-
-            if renderer.status == .failed {
-                guard let sync, self.lock.withLock({ self.snapshot.readyGeneration }) == generation else { return }
+            let action = VideoForegroundRepaint.action(
+                rendererFailed: renderer.status == .failed, hasLastFrame: last != nil, hasKeyframe: sync != nil, streamIsLive: streamIsLive
+            )
+            switch action {
+            case .restartFromKeyframe:
+                guard let sync else { return }
                 videoLog.notice("the display layer was left empty by the background; restarting it from the last keyframe")
                 renderer.flush()
                 renderer.enqueue(sync)
                 self.lock.withLock { self.snapshot.awaitingKeyframe = false }
-            } else if let last {
-                renderer.enqueue(last)
+            case .repeatLastFrame:
+                if let last { renderer.enqueue(last) }
+            case .nothing:
+                break
             }
         }
     }
