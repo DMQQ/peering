@@ -34,19 +34,36 @@ extension TerminalHubScreen {
                     .transition(.opacity)
             }
             // The column stays while the cards come and go inside it: a card's own transition only plays when its parent is not the thing being removed.
-            VStack(spacing: 10) {
-                ForEach(Array(model.availableAgents.enumerated()), id: \.element.id) { index, agent in
-                    if pickerOpen {
-                        pickerCard(agent, index: index)
-                            .transition(Self.cardTransition(index: index, of: model.availableAgents.count))
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(spacing: 10) {
+                        ForEach(Array(model.availableAgents.enumerated()), id: \.element.id) { index, agent in
+                            if pickerOpen {
+                                pickerCard(agent, index: index)
+                                    .transition(Self.cardTransition(index: index, of: model.availableAgents.count))
+                            }
+                        }
                     }
+                    .padding(.horizontal, 16)
+                    // Resting on the bar when the cards fit, and opening on the first agent when they do not. Never empty: a scroll anchor lost its place as the cards arrived and opened with the first one under the buttons.
+                    .frame(maxWidth: .infinity, minHeight: max(0, geometry.size.height - Self.pickerClearance), alignment: .bottom)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
+                .hidingTopScrollEdgeEffect()
+                .contentMargins(.top, barInset, for: .scrollContent)
+                .contentMargins(.bottom, Self.pickerClearance, for: .scrollContent)
+                // Under the bar like the pages, so the cards scroll away beneath it instead of being cut below it.
+                .padding(.top, -barInset)
+                // The scroll view covers the dim, so a tap beside the cards lands here.
+                .onTapGesture { closePicker() }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 84)
         }
         .allowsHitTesting(pickerOpen)
     }
+
+    /// Room for the bar under the last card.
+    private static let pickerClearance: CGFloat = 84
 
     /// Cards fan up out of the bar nearest first and fold back into it farthest first, so the panel reads as one thing opening and closing from the button.
     private static func cardTransition(index: Int, of count: Int) -> AnyTransition {
