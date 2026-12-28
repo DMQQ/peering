@@ -66,7 +66,7 @@ extension AgentSessionManager {
         let (changed, sink): (Bool, Sink?) = lock.withLock {
             guard session[keyPath: path] != value else { return (false, nil) }
             session[keyPath: path] = value
-            return (true, sinks[session.ownerClientID])
+            return (true, sinks.sink(for: session.ownerClientID))
         }
         guard changed else { return }
         sink?(event)

@@ -12,7 +12,8 @@ final class AgentSessionManager: @unchecked Sendable {
 
     let lock = NSLock()
     var sessions: [UUID: AgentSession] = [:]
-    var sinks: [String: Sink] = [:]
+    /// Where each client's chats send their events, by the connection that asked. Guarded by `lock`.
+    var sinks = ClientSinks<UUID, Sink>()
     /// Events held back for a client whose connection is backed up. Guarded by `lock`.
     var outputs: [String: HeldOutput<UUID, AgentEvent>] = [:]
     var wasActive = false
@@ -95,12 +96,13 @@ final class AgentSessionManager: @unchecked Sendable {
 
     // MARK: - Requests
 
-    func handle(clientID: String, request: AgentRequest, sink: @escaping Sink) {
+    /// - Parameter connection: the connection the request came on, which `sink` answers through.
+    func handle(clientID: String, connection: UUID, request: AgentRequest, sink: @escaping Sink) {
         guard !clientID.isEmpty else {
             sink(.failed(sessionID: nil, message: "The authenticated device has no identity."))
             return
         }
-        lock.withLock { sinks[clientID] = sink }
+        lock.withLock { sinks.asked(connection, of: clientID, sink: sink) }
 
         switch AgentRequestRoute(request) {
         case .chats(let own): answer(own, clientID: clientID, sink: sink)
@@ -219,10 +221,15 @@ final class AgentSessionManager: @unchecked Sendable {
         }
     }
 
+    /// One connection of a client has gone, and the client may have another: its chats stop sending through the one that went.
+    func connectionEnded(_ connection: UUID, clientID: String) {
+        lock.withLock { sinks.connectionEnded(connection, of: clientID) }
+    }
+
     func disconnect(clientID: String) {
-        _ = lock.withLock {
+        lock.withLock {
             outputs.removeValue(forKey: clientID)
-            return sinks.removeValue(forKey: clientID)
+            sinks.clientGone(clientID)
         }
     }
 

@@ -17,7 +17,8 @@ final class TerminalSessionManager: @unchecked Sendable {
 
     let lock = NSLock()
     var sessions: [UUID: Session] = [:]
-    var sinks: [String: Sink] = [:]
+    /// Where each client's shells send what they say, by the connection that asked. Guarded by ``lock``.
+    var sinks = ClientSinks<UUID, Sink>()
     var writes: [WriteKey: PendingWrite] = [:]
     /// Bytes accepted from the network and not yet on disk. Guarded by ``lock``.
     var queuedWriteBytes = QueuedByteBudget()
@@ -90,12 +91,13 @@ final class TerminalSessionManager: @unchecked Sendable {
         for process in running where process.isRunning { process.terminate() }
     }
 
-    func handle(clientID: String, request: TerminalRequest, sink: @escaping Sink) {
+    /// - Parameter connection: the connection the request came on, which `sink` answers through.
+    func handle(clientID: String, connection: UUID, request: TerminalRequest, sink: @escaping Sink) {
         guard !clientID.isEmpty else {
             sink(.failed(sessionID: nil, message: "The authenticated device has no identity."))
             return
         }
-        lock.withLock { sinks[clientID] = sink }
+        lock.withLock { sinks.asked(connection, of: clientID, sink: sink) }
 
         switch request {
         case .agents:
@@ -250,6 +252,11 @@ final class TerminalSessionManager: @unchecked Sendable {
         return lock.withLock { browsers.allows(id, for: ownerClientID) }
     }
 
+    /// One connection of a client has gone, and the client may have another: its shells stop sending through the one that went.
+    func connectionEnded(_ connection: UUID, clientID: String) {
+        lock.withLock { sinks.connectionEnded(connection, of: clientID) }
+    }
+
     func disconnect(clientID: String) {
         PushTokenStore.shared.seen(clientID: clientID)
         // An unfinished transfer cannot be resumed: the client that would claim it has gone.
@@ -258,7 +265,7 @@ final class TerminalSessionManager: @unchecked Sendable {
             writes = writes.filter { $0.value.ownerClientID != clientID }
             browsers.close(for: clientID)
             searches.cancel(for: clientID)
-            _ = sinks.removeValue(forKey: clientID)
+            sinks.clientGone(clientID)
             return mine
         }
         // A connection that died while backed up never reports catching up: its shells would stay blocked on their own output, with nothing read into the history either.

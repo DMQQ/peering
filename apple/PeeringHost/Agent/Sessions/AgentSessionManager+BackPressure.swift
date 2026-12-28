@@ -17,7 +17,7 @@ extension AgentSessionManager {
             lock.withLock { outputs[clientID, default: HeldOutput()].pause() }
             return
         }
-        guard let sink = lock.withLock({ sinks[clientID] }) else {
+        guard let sink = lock.withLock({ sinks.sink(for: clientID) }) else {
             _ = lock.withLock { outputs.removeValue(forKey: clientID) }
             return
         }

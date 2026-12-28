@@ -76,14 +76,14 @@ extension HostServer {
         }
         session.onTerminalRequest = bind(to: session) { server, session, request, sink in
             if case .registerPushToken(let token) = request, token.isEmpty { server.activityPublisher.forget(clientID: session.clientID) }
-            server.terminalManager.handle(clientID: session.clientID, request: request, sink: sink)
+            server.terminalManager.handle(clientID: session.clientID, connection: session.id, request: request, sink: sink)
         }
         session.onBackPressure = bind(to: session) { server, session, backedUp in
             server.terminalManager.setOutputPaused(backedUp, clientID: session.clientID)
             server.agentManager.setOutputPaused(backedUp, clientID: session.clientID)
         }
         session.onAgentRequest = bind(to: session) { server, session, request, sink in
-            server.agentManager.handle(clientID: session.clientID, request: request, sink: sink)
+            server.agentManager.handle(clientID: session.clientID, connection: session.id, request: request, sink: sink)
         }
         session.onPreviewRequest = bind(to: session) { server, session, command, sink in
             server.previewProxy.handle(clientID: session.clientID, command: command, sink: sink)
@@ -166,6 +166,9 @@ extension HostServer {
         connections.remove(session)
         presence.disconnected(clientID: session.clientID, session: session.sessionID)
         releaseHeldInput(of: session)
+        // Before anything is resumed for a connection the phone still has: what its shells and chats say next must not go to the one that ended.
+        terminalManager.connectionEnded(session.id, clientID: session.clientID)
+        agentManager.connectionEnded(session.id, clientID: session.clientID)
         switch connections.outputPause(afterEnding: session) {
         case .clientGone:
             if session.wasAuthorized {

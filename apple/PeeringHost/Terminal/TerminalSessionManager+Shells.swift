@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
@@ -73,7 +74,7 @@ extension TerminalSessionManager {
         // The reader is swapped under the lock: done after it, a pause and a resume from two threads could land in the other order and leave a shell unread with no pause left to lift.
         lock.withLock {
             // Without a sink nothing is sent, so there is nothing to hold back, and a pause reported late by a connection already gone would never be lifted.
-            guard !paused || sinks[clientID] != nil else { return }
+            guard !paused || sinks.sink(for: clientID) != nil else { return }
             for session in sessions.values where session.ownerClientID == clientID && session.isRunning && session.isOutputPaused != paused {
                 session.isOutputPaused = paused
                 if paused {
@@ -211,6 +212,6 @@ extension TerminalSessionManager {
     }
 
     func send(_ event: TerminalEvent, to clientID: String) {
-        lock.withLock { sinks[clientID] }?(event)
+        lock.withLock { sinks.sink(for: clientID) }?(event)
     }
 }

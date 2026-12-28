@@ -44,7 +44,7 @@ extension AgentSessionManager {
     }
 
     func announceQueue(of session: AgentSession) {
-        let (prompts, sink) = lock.withLock { (session.queue.prompts, sinks[session.ownerClientID]) }
+        let (prompts, sink) = lock.withLock { (session.queue.prompts, sinks.sink(for: session.ownerClientID)) }
         sink?(.queueChanged(sessionID: session.id, prompts: prompts))
     }
 

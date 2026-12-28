@@ -20,7 +20,7 @@ extension AgentSessionManager {
         guard let (session, evicted) = insertRoutineSession(routine, directory: directory, adapter: adapter, clientID: ownerClientID) else {
             return .refused(String(localized: "Too many chats are running on this Mac."))
         }
-        let sink = lock.withLock { sinks[ownerClientID] }
+        let sink = lock.withLock { sinks.sink(for: ownerClientID) }
         for old in evicted {
             forget(old.id)
             sink?(.closed(sessionID: old.id))

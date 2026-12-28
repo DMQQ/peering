@@ -157,7 +157,7 @@ extension AgentSessionManager {
         }
 
         applied.emission = session.telemetry.record(payload, model: session.model)
-        applied.sink = sinks[session.ownerClientID]
+        applied.sink = sinks.sink(for: session.ownerClientID)
         if session.state != stateBefore {
             applied.stateChanged = true
             let nowActive = sessions.values.contains { $0.isBusy }
