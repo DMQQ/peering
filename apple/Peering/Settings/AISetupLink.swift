@@ -17,10 +17,11 @@ struct AISetupLink: View {
                 copied ? String(localized: "Copied") : String(localized: "Set up with your AI"),
                 systemImage: copied ? "checkmark" : "sparkles"
             )
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .font(.footnote.weight(.medium))
         .foregroundStyle(ColorPalette.accent)
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity, minHeight: 44)
     }
 }

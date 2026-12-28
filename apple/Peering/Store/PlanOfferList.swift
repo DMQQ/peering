@@ -4,6 +4,7 @@ import SwiftUI
 /// Pro monthly and Lifetime as two filled cards; the chosen one takes the blue.
 struct PlanOfferList: View {
     @Environment(StoreManager.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var selection: PlanOffer?
 
     var body: some View {
@@ -24,6 +25,11 @@ struct PlanOfferList: View {
 
     private func row(_ offer: PlanOffer, title: String, detail: String, price: String) -> some View {
         let isSelected = selection == offer
+        // Under the name at the accessibility sizes, where the two no longer fit on one line.
+        let stacksPrice = typeSize.isAccessibilitySize
+        let priceText = Text(price)
+            .font(.body.weight(.semibold).monospacedDigit())
+            .foregroundStyle(ColorPalette.ink)
         return Button { selection = offer } label: {
             HStack(spacing: 14) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -34,14 +40,14 @@ struct PlanOfferList: View {
                     Text(title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(ColorPalette.ink)
+                    if stacksPrice { priceText }
                     Text(detail)
                         .font(.footnote)
                         .foregroundStyle(ColorPalette.onGlassSecondary)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
-                Text(price)
-                    .font(.body.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(ColorPalette.ink)
+                if !stacksPrice { priceText }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)

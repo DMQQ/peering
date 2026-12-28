@@ -24,11 +24,10 @@ extension SettingsTab {
             }
 
             // The subscription's door for everybody else: the paywall was otherwise reachable only by the relay refusing for quota. Hidden for anyone who paid and while the store has not answered, so it never flashes at a subscriber.
-            if let paywall = model.entitlement.paywall(at: .settings) {
+            if let reason = model.entitlement.paywall(at: .settings) {
                 Controls.divider
-                // Someone who must buy has no free relay time to be told about, so the door opens on the same words as a refused dial.
-                Button { model.paywallReason = paywall == .unlock ? .trial : .upgrade } label: {
-                    Controls.row(String(localized: "Upgrade to Pro"), systemImage: "sparkles") {
+                Button { model.paywallReason = reason } label: {
+                    Controls.row(Self.plansRowTitle(for: reason), systemImage: "lock.open") {
                         Image(systemName: "chevron.right")
                             .font(.caption)
                             .foregroundStyle(.tertiary)
@@ -37,6 +36,15 @@ extension SettingsTab {
                 }
                 .buttonStyle(RailButtonStyle(scale: 0.99))
             }
+        }
+    }
+
+    /// The row names what the paywall behind it will say, so nobody reads "upgrade" over a plan they may already hold or a free tier they do not have.
+    private static func plansRowTitle(for reason: Entitlement.PaywallReason) -> String {
+        switch reason {
+        case .trial: String(localized: "Unlock Peering")
+        case .restore: String(localized: "Plans and purchases")
+        case .upgrade, .firstSession, .runningLow, .quotaExhausted: String(localized: "Upgrade to Pro")
         }
     }
 
@@ -71,10 +79,12 @@ extension SettingsTab {
     var trustedMacsSection: some View {
         Controls.card(String(localized: "Trusted Macs")) {
             ForEach(Array(model.pairedHostIDs.enumerated()), id: \.element) { index, hostID in
-                Controls.row(model.displayName(forHostID: hostID) ?? hostID, systemImage: "macbook") {
-                    Button("Forget", role: .destructive) { forgetTarget = hostID }
-                        .font(.subheadline)
-                        .foregroundStyle(ColorPalette.danger)
+                SettingsValueRow(model.displayName(forHostID: hostID) ?? hostID, systemImage: "macbook") {
+                    Button(role: .destructive) { forgetTarget = hostID } label: {
+                        Text("Forget").minimumHitArea()
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(ColorPalette.danger)
                 }
                 if index < model.pairedHostIDs.count - 1 { Controls.divider }
             }
@@ -94,7 +104,7 @@ extension SettingsTab {
             String(localized: "Paired Macs"),
             footer: String(localized: "The pairings saved on this iPhone are damaged and cannot be read. Reset them to pair your Macs again. No new pairing is saved until then.")
         ) {
-            Controls.row(String(localized: "Damaged pairings"), systemImage: "exclamationmark.triangle") {
+            SettingsValueRow(String(localized: "Damaged pairings"), systemImage: "exclamationmark.triangle") {
                 ResetPairedMacsButton(model: model)
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.danger)
@@ -106,7 +116,7 @@ extension SettingsTab {
         Controls.card(
             String(localized: "Device identity")
         ) {
-            Controls.row(String(localized: "Device ID"), systemImage: "number") {
+            SettingsValueRow(String(localized: "Device ID"), systemImage: "number") {
                 Text(model.device.id)
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
@@ -116,7 +126,7 @@ extension SettingsTab {
 
             Controls.divider
 
-            Controls.row(String(localized: "Private key"), systemImage: "key.fill") {
+            SettingsValueRow(String(localized: "Private key"), systemImage: "key.fill") {
                 Text("P-256 · in Keychain")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -124,7 +134,7 @@ extension SettingsTab {
 
             Controls.divider
 
-            Controls.row(String(localized: "Paired Macs"), systemImage: "macbook") {
+            SettingsValueRow(String(localized: "Paired Macs"), systemImage: "macbook") {
                 Text("\(model.pairedHostIDs.count)")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)

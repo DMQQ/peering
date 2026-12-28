@@ -68,26 +68,17 @@ extension Entitlement {
         case relayRefusal
     }
 
-    public enum Paywall: Sendable, Equatable {
-        /// Nothing works until something is bought.
-        case unlock
-        /// The app works and relay time is metered; buying lifts the limit.
-        case upgrade
-    }
-
-    /// `nil` is "do not show one here". Never anything else for someone who paid or while the store has not answered.
-    public func paywall(at door: PaywallDoor) -> Paywall? {
+    /// The words a door opens on, or `nil` for "do not show one here". Never anything else for someone who paid or while the store has not answered.
+    public func paywall(at door: PaywallDoor) -> PaywallReason? {
         switch standing {
         case .loading, .paid:
             return nil
         case .unconfirmed:
             // Restore purchases is on the paywall, so the one door a person opens themself stays open.
-            return door == .settings ? .upgrade : nil
+            return door == .settings ? .restore : nil
         case .mustBuy:
-            switch door {
-            case .connecting, .tourEnd, .settings: return .unlock
-            case .afterSession, .relayRefusal: return .upgrade
-            }
+            // The relay would meter them at the free allowance, but the app connects to nothing, so no door opens on free relay time.
+            return .trial
         case .free:
             switch door {
             case .connecting, .tourEnd: return nil

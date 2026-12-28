@@ -23,20 +23,15 @@ struct EntitlementPaywallTests {
         #expect(entitlement(.unconfirmed).paywall(at: door) == nil)
     }
 
-    /// Restore purchases is on the paywall, so the door a person opens themself stays.
+    /// Restore purchases is on the paywall, so the door a person opens themself stays, and it opens on restoring.
     @Test func aPurchaseThatCannotBeConfirmedCanStillOpenThePlansFromSettings() {
-        #expect(entitlement(.unconfirmed).paywall(at: .settings) == .upgrade)
+        #expect(entitlement(.unconfirmed).paywall(at: .settings) == .restore)
     }
 
-    @Test(arguments: [Door.connecting, .tourEnd, .settings])
-    func someoneWhoMustBuyIsAskedToUnlock(door: Door) {
-        #expect(entitlement(.mustBuy).paywall(at: door) == .unlock)
-    }
-
-    /// The relay meters everyone without a receipt at the free allowance, so what it says about time is true for them too.
-    @Test(arguments: [Door.afterSession, .relayRefusal])
-    func someoneWhoMustBuyHearsAboutRelayTimeLikeAnyoneUnpaid(door: Door) {
-        #expect(entitlement(.mustBuy).paywall(at: door) == .upgrade)
+    /// The relay would meter them at the free allowance, but the app connects to nothing, so no door opens on free relay time.
+    @Test(arguments: Door.allCases)
+    func someoneWhoMustBuyIsAskedToUnlockAtEveryDoor(door: Door) {
+        #expect(entitlement(.mustBuy).paywall(at: door) == .trial)
     }
 
     @Test(arguments: [Door.connecting, .tourEnd])
@@ -59,7 +54,7 @@ struct EntitlementPaywallTests {
     /// Offline at launch would otherwise be a way past the paywall.
     @Test func aFailedInstallLookupGrandfathersNobody() {
         let failed = Entitlement(store: .nothingBought, install: .lookupFailed)
-        #expect(failed.paywall(at: .connecting) == .unlock)
+        #expect(failed.paywall(at: .connecting) == .trial)
     }
 
     @Test func aFailedInstallLookupNeverStopsSomeoneWhoPaid() {

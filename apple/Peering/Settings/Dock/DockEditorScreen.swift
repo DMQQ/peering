@@ -7,6 +7,7 @@ struct DockEditorScreen: View {
     @Environment(SessionModel.self) private var model
     @AppStorage(DockLayout.storageKey) private var stored = ""
     @State private var addsShortcut = false
+    @State private var confirmsReset = false
 
     private var layout: DockLayout { DockLayout(stored: stored) }
     private var hostID: String? { model.currentHostID ?? model.pairedHostIDs.first }
@@ -17,8 +18,14 @@ struct DockEditorScreen: View {
             buttonsSection
             appsSection
             Section {
-                Button("Reset dock", role: .destructive) { DockLayout.reset() }
+                Button("Reset dock", role: .destructive) { confirmsReset = true }
             }
+        }
+        .confirmationDialog("Reset the dock?", isPresented: $confirmsReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) { DockLayout.reset() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The button order, hidden buttons, your shortcuts and the chosen apps all go back to the defaults.")
         }
         // Always on: dragging is the point of this screen.
         .environment(\.editMode, .constant(.active))

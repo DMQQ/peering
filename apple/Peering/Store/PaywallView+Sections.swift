@@ -10,13 +10,13 @@ extension PaywallView {
                 .padding(.horizontal, -20)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(reason.title(freeTrialDays: store.freeTrialDays))
+                Text(shownReason.title(freeTrialDays: store.freeTrialDays))
                     .font(DisplayFont.display(34))
                     .tracking(-1.2)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // Free while the plan is not known: every door here but the tour's waits for the store, and the tour's words do not name a plan.
-                Text(reason.detail(for: store.entitlement.plan ?? .free, freeTrialDays: store.freeTrialDays))
+                Text(shownReason.detail(for: store.entitlement.plan ?? .free, freeTrialDays: store.freeTrialDays))
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.onGlassSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -32,7 +32,7 @@ extension PaywallView {
 
     @ViewBuilder
     private var remainingMeter: some View {
-        if case .runningLow(let remaining) = reason,
+        if case .runningLow(let remaining) = shownReason,
            case .daily(let allowance) = store.entitlement.relayLimit,
            allowance > 0 {
             GeometryReader { geo in
@@ -91,6 +91,9 @@ extension PaywallView {
                     }
                 }
                 .disabled(store.isPurchasing)
+                // The button is one fixed height, so a title too long for it shrinks. It was cut short at the larger text sizes.
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
 
                 if awaitingApproval {
                     Text("Waiting for approval. This plan starts as soon as whoever has to approve it does, and nothing is charged until then.")
@@ -154,8 +157,9 @@ extension PaywallView {
 
     /// The two links a screen selling an auto-renewable subscription must carry, served by the relay from `Relay/site`.
     var legalLinks: some View {
-        HStack(spacing: 18) {
-            Button("Restore purchases") {
+        let layout = stacksLegalLinks ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 18))
+        return layout {
+            Button {
                 Task {
                     if await store.restore() {
                         restoreNote = nil
@@ -164,13 +168,25 @@ extension PaywallView {
                         restoreNote = String(localized: "No purchases to restore on this Apple Account.")
                     }
                 }
+            } label: {
+                legalLabel(Text("Restore purchases"))
             }
             .disabled(store.isPurchasing)
-            Link("Privacy Policy", destination: Legal.privacy)
-            Link("Terms of Use", destination: Legal.terms)
+            Link(destination: Legal.privacy) { legalLabel(Text("Privacy Policy")) }
+            Link(destination: Legal.terms) { legalLabel(Text("Terms of Use")) }
         }
         .font(.caption2)
         // Brightness, not the accent (which means "on").
         .foregroundStyle(ColorPalette.onGlassSecondary)
+    }
+
+    /// The gap above and the margin below are part of the label, and the hit area runs on down into the bar's bottom margin, so a link is 44 points to a finger and no taller to the eye.
+    private func legalLabel(_ title: Text) -> some View {
+        title
+            .multilineTextAlignment(.center)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
+            .contentShape(Rectangle())
+            .minimumHitArea(alignment: .top)
     }
 }

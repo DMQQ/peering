@@ -32,6 +32,7 @@ struct SettingsTab: View {
     @State var forgetTarget: String?
     @FocusState var deviceNameFocused: Bool
     @Environment(\.openURL) var openURL
+    @Environment(\.dynamicTypeSize) var typeSize
 
     var body: some View {
         NavigationStack {

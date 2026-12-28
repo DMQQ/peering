@@ -10,9 +10,9 @@ extension SettingsTab {
         Controls.card(
             String(localized: "This device")
         ) {
-            Controls.row(String(localized: "Device name"), systemImage: AdaptiveLayout.deviceSymbol) {
+            SettingsValueRow(String(localized: "Device name"), systemImage: AdaptiveLayout.deviceSymbol) {
                 TextField("Name shown to Macs", text: $deviceNameDraft)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .foregroundStyle(.secondary)
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
@@ -36,7 +36,8 @@ extension SettingsTab {
                     Image(systemName: "chevron.right").foregroundStyle(.secondary)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SettingsRowStyle())
+            .foregroundStyle(ColorPalette.ink)
             Controls.divider
             AnyView(VStack(alignment: .leading, spacing: 12) { controlsPictureRows })
             Controls.divider
@@ -53,11 +54,11 @@ extension SettingsTab {
     }
 
     @ViewBuilder private var controlsPictureRows: some View {
-        Controls.toggle(String(localized: "Ask how to use a Mac on connect"), systemImage: "square.grid.2x2", isOn: $asksSessionModeOnConnect)
+        Controls.toggle(String(localized: "Ask what to open when I connect"), systemImage: "square.grid.2x2", isOn: $asksSessionModeOnConnect)
 
         Controls.divider
 
-        Controls.picker(String(localized: "Pointer speed"), systemImage: "gauge.with.dots.needle.67percent", selection: Binding(
+        SettingsPickerRow(String(localized: "Pointer speed"), systemImage: "gauge.with.dots.needle.67percent", selection: Binding(
             get: { model.pointerSpeed },
             set: { model.setPointerSpeed($0) }
         )) {

@@ -104,12 +104,10 @@ extension TerminalHubScreen {
                 HStack {
                     Controls.sectionLabel(String(localized: "History"), systemImage: "clock.arrow.circlepath")
                     Spacer(minLength: 8)
-                    Button("Clear") {
+                    ClearTerminalHistoryButton {
                         AgentFolderHistory.clear(agentID: AgentFolderHistory.terminalAgentID)
                         terminalHistoryRevision += 1
                     }
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
                 }
                 HistoryFolderCard(entries: all.prefix(AgentFolderHistory.limit).map(terminalEntry)) { showsTerminalHistory = true }
             }
@@ -141,6 +139,27 @@ extension TerminalHubScreen {
         ) {
             AgentFolderHistory.record(directory: folder.path, agentID: AgentFolderHistory.terminalAgentID, macName: model.hostName)
             model.createTerminal(inDirectory: folder.path)
+        }
+    }
+}
+
+/// Asks first: the list is the only record of where terminals were opened, and one tap used to empty it.
+private struct ClearTerminalHistoryButton: View {
+    let clear: () -> Void
+
+    @State private var confirmsClear = false
+
+    var body: some View {
+        Button { confirmsClear = true } label: {
+            Text("Clear").minimumHitArea()
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(.secondary)
+        .confirmationDialog("Clear the terminal history?", isPresented: $confirmsClear, titleVisibility: .visible) {
+            Button("Clear", role: .destructive, action: clear)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This device forgets the folders you opened terminals in. Nothing on your Mac is changed.")
         }
     }
 }

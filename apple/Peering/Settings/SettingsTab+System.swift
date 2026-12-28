@@ -19,9 +19,9 @@ extension SettingsTab {
     var notificationsSection: some View {
         Controls.card(
             String(localized: "Notifications"),
-            footer: String(localized: "A shell that stops for an answer puts a banner up while Peering is not in front of you, on this device and through the Mac when no session is open. iOS carries the permission under Settings, Notifications, Peering.")
+            footer: String(localized: "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen. To turn notifications on or off, open the Settings app, then Notifications, then Peering.")
         ) {
-            Controls.row(String(localized: "Terminal needs you"), systemImage: "bell.badge") {
+            SettingsValueRow(String(localized: "Terminal needs you"), systemImage: "bell.badge") {
                 Text(model.notificationsAuthorized ? "On" : "Off")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -30,7 +30,7 @@ extension SettingsTab {
             Controls.divider
 
             // The device's half of the same question: a Mac reaches this phone with no session through a push to a token iOS gives it, and a missing token looks from the Mac like a failed send. A reason is shown when there is one, as the only place this failure is visible.
-            Controls.row(String(localized: "This phone can be reached"), systemImage: "antenna.radiowaves.left.and.right") {
+            SettingsValueRow(String(localized: "Your Mac can alert this device"), systemImage: "antenna.radiowaves.left.and.right") {
                 Text(model.pushRegistration ?? "No")
                     .font(.subheadline)
                     .foregroundStyle(model.pushRegistration == nil ? .secondary : ColorPalette.caution)

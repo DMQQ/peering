@@ -37,11 +37,15 @@ struct AllowanceSpentView: View {
                 WelcomePrimaryButton(title: String(localized: "See the plans")) { showsPlans = true }
                     .padding(.top, 4)
 
-                Button("Not now") { onDismiss() }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .buttonStyle(.plain)
+                Button { onDismiss() } label: {
+                    Text("Not now")
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                        .minimumHitArea()
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 24)

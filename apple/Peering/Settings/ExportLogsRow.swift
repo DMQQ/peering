@@ -8,6 +8,7 @@ struct ExportLogsRow: View {
     @State private var exported: URL?
     @State private var failed = false
     @State private var cleared = false
+    @State private var confirmsClear = false
     @State private var exporting = false
 
     var body: some View {
@@ -54,15 +55,7 @@ struct ExportLogsRow: View {
     }
 
     private var clearRow: some View {
-        Button {
-            do {
-                try DiagnosticLogArchiver.shared.clear()
-                cleared = true
-                failed = false
-            } catch {
-                failed = true
-            }
-        } label: {
+        Button { confirmsClear = true } label: {
             Controls.row(String(localized: "Clear logs"), systemImage: "trash") {
                 Text(cleared ? String(localized: "Cleared") : "")
                     .font(.caption.weight(.medium))
@@ -71,6 +64,22 @@ struct ExportLogsRow: View {
         }
         .buttonStyle(SettingsRowStyle())
         .foregroundStyle(ColorPalette.ink)
+        .confirmationDialog("Clear the logs?", isPresented: $confirmsClear, titleVisibility: .visible) {
+            Button("Clear", role: .destructive) { clear() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The log kept on this device is deleted. If you are about to report a problem, export it first.")
+        }
+    }
+
+    private func clear() {
+        do {
+            try DiagnosticLogArchiver.shared.clear()
+            cleared = true
+            failed = false
+        } catch {
+            failed = true
+        }
     }
 }
 

@@ -78,7 +78,7 @@ struct EntitlementTests {
     @Test func aRestoredPurchaseLiftsTheGateItStoodBehind() {
         let before = Entitlement(store: .nothingBought, install: .arrivedAfterPaywall)
         let restored = Entitlement(store: .bought(.pro, ownsLifetime: true), install: .arrivedAfterPaywall)
-        #expect(before.paywall(at: .connecting) == .unlock)
+        #expect(before.paywall(at: .connecting) == .trial)
         #expect(restored.paywall(at: .connecting) == nil)
         #expect(restored.relayLimit == .unlimited)
     }

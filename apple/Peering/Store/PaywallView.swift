@@ -5,6 +5,8 @@ import SwiftUI
 struct PaywallView: View {
 
     @Environment(StoreManager.self) var store
+    @Environment(\.dynamicTypeSize) var typeSize
+    /// What it was opened for, which is what analytics are told. The words come from ``shownReason``.
     var reason: Reason = .upgrade
     var onDismiss: () -> Void
     /// The last page of the tour rather than a sheet.
@@ -38,14 +40,14 @@ struct PaywallView: View {
                 }
                 .ignoresSafeArea(edges: .top)
                 .safeAreaInset(edge: .bottom) {
-                    VStack(spacing: 10) {
+                    VStack(spacing: 0) {
                         buyButton
 
-                        legalLinks
+                        if !stacksLegalLinks { legalLinks }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 10)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, stacksLegalLinks ? 12 : 0)
                     .background(ColorPalette.backdrop)
                 }
             }
@@ -72,12 +74,19 @@ struct PaywallView: View {
 }
 
 extension PaywallView {
+    /// The words true for this person, whatever the caller asked for: someone who must buy is never told about free relay time.
+    var shownReason: Reason { store.entitlement.paywallReason(asked: reason) }
+
+    /// Three links in a row cannot be read at the accessibility sizes, and stacked they would pin half the screen, so there they end the page.
+    var stacksLegalLinks: Bool { typeSize.isAccessibilitySize }
+
     private var page: some View {
         VStack(alignment: .leading, spacing: 20) {
             header
             plans
             PaywallBenefits()
             footer
+            if stacksLegalLinks { legalLinks.frame(maxWidth: .infinity) }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 8)

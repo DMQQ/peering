@@ -23,7 +23,7 @@ extension SettingsTab {
     }
 
     @ViewBuilder private var macStreamRows: some View {
-        Controls.picker(String(localized: "Frame rate"), systemImage: "speedometer", selection: macStreamBinding(
+        SettingsPickerRow(String(localized: "Frame rate"), systemImage: "speedometer", selection: macStreamBinding(
             shown: \.captureFrameRate, stored: $macFrameRateChoice, fallback: 60
         ) { HostSettings(captureFrameRate: $0) }) {
             Text("30 fps").tag(30)
@@ -32,7 +32,7 @@ extension SettingsTab {
 
         Controls.divider
 
-        Controls.picker(String(localized: "Video codec"), systemImage: "film.stack", selection: macStreamBinding(
+        SettingsPickerRow(String(localized: "Video codec"), systemImage: "film.stack", selection: macStreamBinding(
             shown: \.captureCodec, stored: $macCodecChoice, fallback: "hevc"
         ) { HostSettings(captureCodec: $0) }) {
             Text("HEVC").tag("hevc")
@@ -41,7 +41,7 @@ extension SettingsTab {
 
         Controls.divider
 
-        Controls.row(String(localized: "Mac screen size"), systemImage: "textformat.size") {
+        SettingsValueRow(String(localized: "Mac screen size"), systemImage: "textformat.size") {
             Text(macScreenScaleChoice == 0 ? String(localized: "Normal") : "+\(macScreenScaleChoice)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -76,7 +76,7 @@ extension SettingsTab {
 
         Controls.divider
 
-        Controls.row(String(localized: "Daily wake"), systemImage: "alarm") {
+        SettingsValueRow(String(localized: "Daily wake"), systemImage: "alarm") {
             Text(dailyWakeText)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -88,11 +88,11 @@ extension SettingsTab {
         Controls.toggle(String(localized: "Keep awake only on a schedule"), systemImage: "calendar.badge.clock", isOn: scheduled)
         if scheduled.wrappedValue {
             Controls.divider
-            Controls.picker(String(localized: "From"), systemImage: "sunrise", selection: macBinding(\.keepAwakeStartHour, fallback: 8) {
+            SettingsPickerRow(String(localized: "From"), systemImage: "sunrise", selection: macBinding(\.keepAwakeStartHour, fallback: 8) {
                 HostSettings(keepAwakeStartHour: $0)
             }) { ForEach(0..<24, id: \.self) { Text(Self.hourText($0)).tag($0) } }
             Controls.divider
-            Controls.picker(String(localized: "Until"), systemImage: "sunset", selection: macBinding(\.keepAwakeEndHour, fallback: 20) {
+            SettingsPickerRow(String(localized: "Until"), systemImage: "sunset", selection: macBinding(\.keepAwakeEndHour, fallback: 20) {
                 HostSettings(keepAwakeEndHour: $0)
             }) { ForEach(0..<24, id: \.self) { Text(Self.hourText($0)).tag($0) } }
         }

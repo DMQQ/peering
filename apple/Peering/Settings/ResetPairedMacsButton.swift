@@ -6,7 +6,9 @@ struct ResetPairedMacsButton: View {
     @State private var confirming = false
 
     var body: some View {
-        Button("Reset paired Macs", role: .destructive) { confirming = true }
+        Button(role: .destructive) { confirming = true } label: {
+            Text("Reset paired Macs").minimumHitArea()
+        }
             .alert("Reset paired Macs?", isPresented: $confirming) {
                 Button("Reset", role: .destructive) { model.resetPairedMacs() }
                 Button("Cancel", role: .cancel) {}
