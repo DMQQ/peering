@@ -45,23 +45,14 @@ enum Controls {
         .frame(maxWidth: .infinity, alignment: .leading))
     }
 
+    /// `stacksAtLargeText` is for a control that is a value in words: it drops under the name at the accessibility text sizes, where the two no longer fit on one line. A switch or a chevron stays beside it.
     static func row<Control: View>(
         _ title: String,
         systemImage: String,
+        stacksAtLargeText: Bool = false,
         @ViewBuilder control: () -> Control
     ) -> some View {
-        HStack(spacing: 11) {
-            icon(systemImage)
-
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 10)
-
-            control()
-        }
-        .padding(.vertical, 2)
+        ControlsRow(title: title, systemImage: systemImage, stacksAtLargeText: stacksAtLargeText, control: control())
     }
 
     static func toggle(
@@ -84,7 +75,7 @@ enum Controls {
         selection: Binding<Value>,
         @ViewBuilder options: () -> some View
     ) -> some View {
-        row(title, systemImage: systemImage) {
+        row(title, systemImage: systemImage, stacksAtLargeText: true) {
             Picker(title, selection: selection) { options() }
                 .pickerStyle(.menu)
                 .labelsHidden()
@@ -108,3 +99,71 @@ enum Controls {
         Divider().overlay(.white.opacity(0.07))
     }
 }
+
+/// A struct, not a stack built in ``Controls/row``: the text size is read from the environment.
+private struct ControlsRow<Control: View>: View {
+    let title: String
+    let systemImage: String
+    let stacksAtLargeText: Bool
+    let control: Control
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var name: some View {
+        Text(title)
+            .font(.subheadline.weight(.medium))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    var body: some View {
+        if stacksAtLargeText, typeSize.isAccessibilitySize {
+            HStack(alignment: .top, spacing: 11) {
+                Controls.icon(systemImage)
+                VStack(alignment: .leading, spacing: 4) {
+                    name
+                    control
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 2)
+        } else {
+            HStack(spacing: 11) {
+                Controls.icon(systemImage)
+                name
+                Spacer(minLength: 10)
+                control
+            }
+            .padding(.vertical, 2)
+        }
+    }
+}
+
+#if DEBUG
+#Preview("Value beside the name") {
+    Controls.row("Mac screen size", systemImage: "textformat.size", stacksAtLargeText: true) {
+        Text(verbatim: "Normal").foregroundStyle(.secondary)
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+}
+
+#Preview("Value under the name, largest text") {
+    Controls.row("Mac screen size", systemImage: "textformat.size", stacksAtLargeText: true) {
+        Text(verbatim: "Normal").foregroundStyle(.secondary)
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Picker, largest text") {
+    @Previewable @State var rate = 60
+    Controls.picker("Frame rate", systemImage: "speedometer", selection: $rate) {
+        Text(verbatim: "30 fps").tag(30)
+        Text(verbatim: "60 fps").tag(60)
+    }
+    .padding()
+    .background(ColorPalette.backdrop)
+    .dynamicTypeSize(.accessibility5)
+}
+#endif

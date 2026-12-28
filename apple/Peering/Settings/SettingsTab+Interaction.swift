@@ -10,7 +10,7 @@ extension SettingsTab {
         Controls.card(
             String(localized: "This device")
         ) {
-            SettingsValueRow(String(localized: "Device name"), systemImage: AdaptiveLayout.deviceSymbol) {
+            Controls.row(String(localized: "Device name"), systemImage: AdaptiveLayout.deviceSymbol, stacksAtLargeText: true) {
                 TextField("Name shown to Macs", text: $deviceNameDraft)
                     .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .foregroundStyle(.secondary)
@@ -58,7 +58,7 @@ extension SettingsTab {
 
         Controls.divider
 
-        SettingsPickerRow(String(localized: "Pointer speed"), systemImage: "gauge.with.dots.needle.67percent", selection: Binding(
+        Controls.picker(String(localized: "Pointer speed"), systemImage: "gauge.with.dots.needle.67percent", selection: Binding(
             get: { model.pointerSpeed },
             set: { model.setPointerSpeed($0) }
         )) {

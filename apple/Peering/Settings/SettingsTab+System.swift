@@ -21,7 +21,7 @@ extension SettingsTab {
             String(localized: "Notifications"),
             footer: String(localized: "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen. To turn notifications on or off, open the Settings app, then Notifications, then Peering.")
         ) {
-            SettingsValueRow(String(localized: "Terminal needs you"), systemImage: "bell.badge") {
+            Controls.row(String(localized: "Terminal needs you"), systemImage: "bell.badge", stacksAtLargeText: true) {
                 Text(model.notificationsAuthorized ? "On" : "Off")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -30,7 +30,7 @@ extension SettingsTab {
             Controls.divider
 
             // The device's half of the same question: a Mac reaches this phone with no session through a push to a token iOS gives it, and a missing token looks from the Mac like a failed send. A reason is shown when there is one, as the only place this failure is visible.
-            SettingsValueRow(String(localized: "Your Mac can alert this device"), systemImage: "antenna.radiowaves.left.and.right") {
+            Controls.row(String(localized: "Your Mac can alert this device"), systemImage: "antenna.radiowaves.left.and.right", stacksAtLargeText: true) {
                 Text(model.pushRegistration ?? "No")
                     .font(.subheadline)
                     .foregroundStyle(model.pushRegistration == nil ? .secondary : ColorPalette.caution)

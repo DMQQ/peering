@@ -79,7 +79,7 @@ extension SettingsTab {
     var trustedMacsSection: some View {
         Controls.card(String(localized: "Trusted Macs")) {
             ForEach(Array(model.pairedHostIDs.enumerated()), id: \.element) { index, hostID in
-                SettingsValueRow(model.displayName(forHostID: hostID) ?? hostID, systemImage: "macbook") {
+                Controls.row(model.displayName(forHostID: hostID) ?? hostID, systemImage: "macbook", stacksAtLargeText: true) {
                     Button(role: .destructive) { forgetTarget = hostID } label: {
                         Text("Forget").minimumHitArea()
                     }
@@ -104,7 +104,7 @@ extension SettingsTab {
             String(localized: "Paired Macs"),
             footer: String(localized: "The pairings saved on this iPhone are damaged and cannot be read. Reset them to pair your Macs again. No new pairing is saved until then.")
         ) {
-            SettingsValueRow(String(localized: "Damaged pairings"), systemImage: "exclamationmark.triangle") {
+            Controls.row(String(localized: "Damaged pairings"), systemImage: "exclamationmark.triangle", stacksAtLargeText: true) {
                 ResetPairedMacsButton(model: model)
                     .font(.subheadline)
                     .foregroundStyle(ColorPalette.danger)
@@ -116,7 +116,7 @@ extension SettingsTab {
         Controls.card(
             String(localized: "Device identity")
         ) {
-            SettingsValueRow(String(localized: "Device ID"), systemImage: "number") {
+            Controls.row(String(localized: "Device ID"), systemImage: "number", stacksAtLargeText: true) {
                 Text(model.device.id)
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
@@ -126,7 +126,7 @@ extension SettingsTab {
 
             Controls.divider
 
-            SettingsValueRow(String(localized: "Private key"), systemImage: "key.fill") {
+            Controls.row(String(localized: "Private key"), systemImage: "key.fill", stacksAtLargeText: true) {
                 Text("P-256 · in Keychain")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -134,7 +134,7 @@ extension SettingsTab {
 
             Controls.divider
 
-            SettingsValueRow(String(localized: "Paired Macs"), systemImage: "macbook") {
+            Controls.row(String(localized: "Paired Macs"), systemImage: "macbook", stacksAtLargeText: true) {
                 Text("\(model.pairedHostIDs.count)")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
