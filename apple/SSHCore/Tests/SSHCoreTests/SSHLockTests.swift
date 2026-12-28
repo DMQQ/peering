@@ -97,7 +97,7 @@ struct SSHPasscodeStoreTests {
 }
 
 private struct RefusingSecretBackend: SSHSecretBackend {
-    func read(service: String, account: String) -> Data? { nil }
+    func read(service: String, account: String) -> SSHSecretRead { .absent }
     @discardableResult func write(_ data: Data, service: String, account: String) -> Bool { false }
     @discardableResult func remove(service: String, account: String) -> Bool { false }
 }

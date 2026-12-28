@@ -40,6 +40,8 @@ extension SSHModel {
             return String(localized: "You did not accept this server's key.")
         case .hostKeyChanged:
             return String(localized: "The server's key has changed since you last connected. If this was not you, do not continue.")
+        case .hostKeysUnreadable:
+            return String(localized: "The saved server keys could not be read, so this server's key could not be checked. Nothing was sent.")
         case .transport(let reason):
             return reason
         case .connectFailed(let kind, let reason):

@@ -7,7 +7,7 @@ import NIOSSH
 import RemoteCore
 import os
 
-/// A struct rather than a closure because the three outcomes differ: a known key succeeds silently, a changed key fails outright, and a new one suspends the handshake on a human. `validateHostKey` runs on NIO's event loop and must answer through a promise, so the asking happens in a `Task` and the server waits mid-handshake, before anything assumes a trusted peer.
+/// A struct rather than a closure because the outcomes differ: a known key succeeds silently, a changed key or an unreadable store fails outright, and a new one suspends the handshake on a human. `validateHostKey` runs on NIO's event loop and must answer through a promise, so the asking happens in a `Task` and the server waits mid-handshake, before anything assumes a trusted peer.
 struct SSHHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, Sendable {
     let endpoint: SSHEndpoint
     let store: SSHKnownHosts
@@ -41,6 +41,10 @@ struct SSHHostKeyValidator: NIOSSHClientServerAuthenticationDelegate, Sendable {
             validationCompletePromise.fail(
                 SSHSessionError.hostKeyChanged(known: known, presented: presented)
             )
+
+        case .unreadable:
+            sessionLog.error("known hosts cannot be read; refusing \(self.endpoint.key, privacy: .public)")
+            validationCompletePromise.fail(SSHSessionError.hostKeysUnreadable)
 
         case .unknown:
             let ask = self.ask

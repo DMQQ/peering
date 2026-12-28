@@ -1,7 +1,4 @@
 import Foundation
-import os
-
-private let knownHostsLog = Logger(subsystem: "pl.dmq.peering", category: "ssh")
 
 public struct KnownHost: Codable, Sendable, Equatable {
     public let hostname: String
@@ -17,29 +14,25 @@ public struct KnownHost: Codable, Sendable, Equatable {
 /// Kept in the Keychain for integrity, not secrecy: a host key that anything able to write a plist could rewrite would make the check theatre.
 public struct SSHKnownHosts: Sendable {
     public static let service = "pl.dmq.peering.ssh.knownhosts"
-    private static let account = "known-hosts"
+    static let account = "known-hosts"
 
     public enum Decision: Equatable {
         case unknown
         case match(KnownHost)
         case changed(KnownHost)
+        /// The store cannot be read, so the host may be pinned or not. Never `unknown`: a first-sight prompt would offer a changed key for acceptance.
+        case unreadable
     }
 
-    private let backend: SSHSecretBackend
+    private let entries: SSHSecretDictionary<KnownHost>
 
     public init(backend: SSHSecretBackend = KeychainSecretBackend()) {
-        self.backend = backend
+        entries = SSHSecretDictionary(backend: backend, service: Self.service, account: Self.account)
     }
 
+    /// Empty while the store cannot be read; ``decision(for:publicKey:)`` is what tells the two apart.
     public func all() -> [String: KnownHost] {
-        guard let data = backend.read(service: Self.service, account: Self.account) else { return [:] }
-        do {
-            return try JSONDecoder().decode([String: KnownHost].self, from: data)
-        } catch {
-            // Loudly, and not as an empty dictionary: that would turn the next connection into a first-sight prompt for a host already trusted.
-            knownHostsLog.error("could not read known hosts: \(String(describing: error), privacy: .public)")
-            return [:]
-        }
+        entries.load() ?? [:]
     }
 
     public func host(for endpoint: SSHEndpoint) -> KnownHost? {
@@ -47,12 +40,14 @@ public struct SSHKnownHosts: Sendable {
     }
 
     public func decision(for endpoint: SSHEndpoint, publicKey: Data) -> Decision {
-        guard let existing = host(for: endpoint) else { return .unknown }
+        guard let hosts = entries.load() else { return .unreadable }
+        guard let existing = hosts[endpoint.key] else { return .unknown }
         // Compared byte for byte: the value is public, so constant time is not the point, exactness is.
         return existing.publicKey == publicKey ? .match(existing) : .changed(existing)
     }
 
     /// Replacing is only reached through the first-sight path: a changed key refuses the connection, so an entry is overwritten only after the user forgets it.
+    /// - Returns: `false` when the store could not be read or written, and nothing was recorded.
     @discardableResult
     public func record(
         endpoint: SSHEndpoint,
@@ -60,35 +55,24 @@ public struct SSHKnownHosts: Sendable {
         publicKey: Data,
         now: Date = Date()
     ) -> Bool {
-        var hosts = all()
-        hosts[endpoint.key] = KnownHost(
+        let host = KnownHost(
             hostname: endpoint.hostname.lowercased(),
             port: endpoint.port,
             algorithm: algorithm,
             publicKey: publicKey,
             firstSeen: now
         )
-        return write(hosts)
+        return entries.set(host, for: endpoint.key)
     }
 
+    /// A store that cannot be read may still hold the key, so forgetting then fails.
     @discardableResult
     public func forget(_ endpoint: SSHEndpoint) -> Bool {
-        var hosts = all()
-        guard hosts.removeValue(forKey: endpoint.key) != nil else { return true }
-        return write(hosts)
+        entries.remove(endpoint.key)
     }
 
     @discardableResult
     public func removeAll() -> Bool {
-        backend.remove(service: Self.service, account: Self.account)
-    }
-
-    private func write(_ hosts: [String: KnownHost]) -> Bool {
-        do {
-            return backend.write(try JSONEncoder().encode(hosts), service: Self.service, account: Self.account)
-        } catch {
-            knownHostsLog.error("could not save known hosts: \(String(describing: error), privacy: .public)")
-            return false
-        }
+        entries.removeAll()
     }
 }

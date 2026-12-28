@@ -26,6 +26,8 @@ public enum SSHSessionError: Error, Sendable {
     case hostKeyRejected(SSHHostKeyPrompt)
     /// A host already known offered a different key. Deliberately not reachable by agreeing to something: a one-tap accept would turn the check into a formality, since the moment it matters is when the user is hurried.
     case hostKeyChanged(known: KnownHost, presented: SSHHostKeyPrompt)
+    /// The known hosts could not be read, so the key offered can be neither matched nor called new.
+    case hostKeysUnreadable
     case transport(String)
     /// The dial or the sign-in failed. The kind is read here because past this package the NIO and Citadel types are gone; the text is what the error said.
     case connectFailed(SSHFailureKind, String)

@@ -121,6 +121,31 @@ struct SSHHostKeyValidatorTests {
         // One ask across two connections; this also pins the blob's JSON round trip, since a differing byte would turn every reconnect into a changed key.
         #expect(fixture.spy.askCount == 1)
     }
+
+    @Test("a store that cannot be read refuses the connection, and nobody is offered the key as new")
+    func unreadableStoreNeverAsks() async throws {
+        // `answer: true` on purpose: asked here, the user would accept a changed key as a first sight, and the store would be rewritten with that one host.
+        let fixture = Fixture(answer: true)
+        let known = try TestKey.parse(TestKey.a)
+        fixture.store.record(endpoint: Fixture.endpoint, algorithm: "ssh-ed25519", publicKey: TestKey.blob(of: known))
+        let before = fixture.backend.stored(service: SSHKnownHosts.service, account: SSHKnownHosts.account)
+        fixture.backend.refuseReads()
+
+        let promise = makePromise()
+        fixture.validator.validateHostKey(hostKey: try TestKey.parse(TestKey.b), validationCompletePromise: promise)
+
+        do {
+            try await promise.futureResult.get()
+            Issue.record("an unreadable store must fail the handshake")
+        } catch let error as SSHSessionError {
+            guard case .hostKeysUnreadable = error else {
+                Issue.record("expected .hostKeysUnreadable, got \(error)")
+                return
+            }
+        }
+        #expect(fixture.spy.askCount == 0)
+        #expect(fixture.backend.stored(service: SSHKnownHosts.service, account: SSHKnownHosts.account) == before)
+    }
 }
 
 /// Two real ed25519 public keys from `ssh-keygen`: `NIOSSHPublicKey` only accepts a well-formed OpenSSH line, so a hand-built blob could fail every test for an unrelated reason.
@@ -139,29 +164,6 @@ private enum TestKey {
         var buffer = ByteBufferAllocator().buffer(capacity: 0)
         key.write(to: &buffer)
         return Data(buffer.readableBytesView)
-    }
-}
-
-/// A secret backend with no Keychain, so no test can hang on a prompt. A class with a lock because stores expect the same contents back on the next read.
-private final class ScratchBackend: SSHSecretBackend, @unchecked Sendable {
-    private let lock = NSLock()
-    private var storage: [String: Data] = [:]
-
-    private func key(_ service: String, _ account: String) -> String { "\(service)/\(account)" }
-
-    func read(service: String, account: String) -> Data? {
-        lock.withLock { storage[key(service, account)] }
-    }
-
-    @discardableResult
-    func write(_ data: Data, service: String, account: String) -> Bool {
-        lock.withLock { storage[key(service, account)] = data }
-        return true
-    }
-
-    @discardableResult
-    func remove(service: String, account: String) -> Bool {
-        lock.withLock { storage.removeValue(forKey: key(service, account)) != nil }
     }
 }
 
@@ -188,12 +190,14 @@ private final class AskSpy: @unchecked Sendable {
 private struct Fixture {
     static let endpoint = SSHEndpoint(hostname: "box.local", port: 22)
 
+    /// In memory, so no test can hang on a Keychain prompt.
+    let backend = InMemorySecretBackend()
     let store: SSHKnownHosts
     let spy: AskSpy
     let validator: SSHHostKeyValidator
 
     init(answer: Bool) {
-        let store = SSHKnownHosts(backend: ScratchBackend())
+        let store = SSHKnownHosts(backend: backend)
         let spy = AskSpy(answer: answer)
         let endpoint = Self.endpoint
         self.store = store

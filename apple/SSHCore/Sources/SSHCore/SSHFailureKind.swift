@@ -73,7 +73,7 @@ extension SSHSessionError {
         case .hostKeyChanged: return .hostKeyChanged
         case .hostKeyRejected: return .hostKeyRejected
         case .connectFailed(let kind, _): return kind
-        case .transport, .notConnected, .browse, .forward: return .other
+        case .transport, .notConnected, .browse, .forward, .hostKeysUnreadable: return .other
         }
     }
 }

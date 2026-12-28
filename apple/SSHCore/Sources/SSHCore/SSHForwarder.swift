@@ -220,6 +220,8 @@ public actor SSHForwarder {
                 return "This server's key was not accepted."
             case .hostKeyChanged:
                 return "This server's key has changed."
+            case .hostKeysUnreadable:
+                return "The saved server keys could not be read."
             }
         }
         return String(describing: error)

@@ -17,7 +17,7 @@ extension SSHModel {
             if let passcode {
                 // The Keychain refused the write: falling back to unlocked is the lesser harm and not silent, as the row loses its badge.
                 if !passcodes.set(passcode, for: host.id) { accepted.lock = .off }
-            } else if !passcodes.hasPasscode(for: host.id) {
+            } else if passcodes.presence(for: host.id) == .absent {
                 accepted.lock = .off
             }
         }
