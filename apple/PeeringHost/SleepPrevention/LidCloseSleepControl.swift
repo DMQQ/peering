@@ -44,7 +44,15 @@ enum LidCloseSleepControl {
     /// Turns the setting on or off without a prompt.
     @discardableResult
     static func setSleepDisabled(_ disabled: Bool) async -> Outcome {
-        await offTheMainThread { applySleepDisabled(disabled) }
+        await offTheMainThread { silentChanges.run { applySleepDisabled(disabled) } ?? .cancelled }
+    }
+
+    private static let silentChanges = SleepCommandGate()
+    private static let quitWaitSeconds: TimeInterval = 5
+
+    /// Before the quit's restore: no silent change starts after this, and one still running has finished or used up the wait.
+    static func finishSilentChangesForQuit() {
+        silentChanges.closeAndWait(upTo: quitWaitSeconds)
     }
 
     /// The same thing, with the system's authentication dialog instead of the rule.
