@@ -25,6 +25,7 @@ use super::connection::{Connection, Flow};
 use super::file_writer::Reply;
 use super::outbound::FrameSender;
 use super::random::SystemRandomSource;
+use super::ready::read_request;
 use super::services::{SharedFileSystem, TerminalServices};
 use super::shared::HostState;
 use super::video::Outgoing;
@@ -116,8 +117,9 @@ fn event_frame(event: &TerminalEvent) -> Frame {
 impl Connection {
     /// Answers a terminal or file request from this client. A framing-valid request that does not decode ends the connection.
     pub(super) fn terminal_request(&mut self, frame: &Frame) -> Flow {
-        let Ok(request) = serde_json::from_slice::<TerminalRequest>(&frame.payload) else {
-            return Flow::Closed;
+        let request = match read_request::<TerminalRequest>(frame) {
+            Ok(request) => request,
+            Err(flow) => return flow,
         };
         let client_id = self.session.client_id().to_owned();
         let (events, browser) = {

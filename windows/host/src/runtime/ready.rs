@@ -7,6 +7,8 @@ use peering_wire::command::RemoteCommand;
 use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::handshake::ClientStatePayload;
 use peering_wire::preview::{PreviewProxyCommand, MAX_REQUEST_FRAME_BYTES};
+use peering_wire::tolerance::decode_if_known;
+use serde::de::DeserializeOwned;
 
 use super::agent_browse;
 use super::agent_git::{self, GitJob};
@@ -14,6 +16,16 @@ use super::hooks;
 use super::refusal::{notice_for, source_unavailable, Refusal};
 use super::connection::{Connection, Flow};
 use super::video::CoordinatorControl;
+
+/// Reads a request the phone sent. One whose case, or a value it requires, this build has no name for is a newer phone's:
+/// it is skipped (`Flow::Open`). One that does not decode ends the session (`Flow::Closed`), as it does on the Mac.
+pub(super) fn read_request<T: DeserializeOwned>(frame: &Frame) -> Result<T, Flow> {
+    match decode_if_known(&frame.payload) {
+        Ok(Some(request)) => Ok(request),
+        Ok(None) => Err(Flow::Open),
+        Err(_) => Err(Flow::Closed),
+    }
+}
 
 impl Connection {
     pub(super) fn on_ready(&mut self, frame: &Frame) -> Flow {
@@ -36,6 +48,7 @@ impl Connection {
                 Flow::Open
             }
             ReadyOutcome::Close(_) | ReadyOutcome::PeerLeft => Flow::Closed,
+            ReadyOutcome::Skipped => Flow::Open,
             ReadyOutcome::Unhandled(MessageKind::TerminalRequest) => self.terminal_request(frame),
             ReadyOutcome::Unhandled(MessageKind::AgentRequest) => self.agent_request(frame),
             ReadyOutcome::Unhandled(MessageKind::VideoKeyRequest) => self.answer_video_key(),
@@ -116,8 +129,9 @@ impl Connection {
     }
 
     fn agent_request(&mut self, frame: &Frame) -> Flow {
-        let Ok(request) = serde_json::from_slice::<AgentRequest>(&frame.payload) else {
-            return Flow::Closed;
+        let request = match read_request::<AgentRequest>(frame) {
+            Ok(request) => request,
+            Err(flow) => return flow,
         };
         if self.answered_by_a_hook(&request) {
             return Flow::Open;
@@ -149,8 +163,9 @@ impl Connection {
         if frame.payload.len() > MAX_REQUEST_FRAME_BYTES {
             return Flow::Closed;
         }
-        let Ok(command) = serde_json::from_slice::<PreviewProxyCommand>(&frame.payload) else {
-            return Flow::Closed;
+        let command = match read_request::<PreviewProxyCommand>(frame) {
+            Ok(command) => command,
+            Err(flow) => return flow,
         };
         let listening_port = self.shared.lock().settings.port;
         self.previews.handle(command, listening_port, &self.outbound);

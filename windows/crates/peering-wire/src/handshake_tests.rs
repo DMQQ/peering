@@ -57,6 +57,29 @@ fn missing_optional_hello_fields_decode_as_none() {
 }
 
 #[test]
+fn a_hello_from_before_the_skipping_field_still_decodes_and_reads_as_not_skipping() {
+    let hello: ClientHello = serde_json::from_str(r#"{"clientID":"c","clientName":"p","protocolVersion":21,"wantsPairing":false}"#).unwrap();
+    assert_eq!(hello.skips_unknown_messages, None);
+    assert!(!serde_json::to_string(&hello).unwrap().contains("skipsUnknownMessages"));
+
+    let server: ServerHello = serde_json::from_str(r#"{"serverID":"s","hostName":"h","protocolVersion":21,"alreadyPaired":true}"#).unwrap();
+    assert_eq!(server.skips_unknown_messages, None);
+    assert!(!serde_json::to_string(&server).unwrap().contains("skipsUnknownMessages"));
+}
+
+#[test]
+fn the_skipping_field_survives_the_wire_on_both_hellos() {
+    round_trip::<ClientHello>(r#"{"clientID":"c","clientName":"p","protocolVersion":21,"wantsPairing":false,"skipsUnknownMessages":true}"#);
+    round_trip::<ServerHello>(r#"{"serverID":"s","hostName":"h","protocolVersion":21,"alreadyPaired":true,"skipsUnknownMessages":true}"#);
+
+    let server: ServerHello =
+        serde_json::from_str(r#"{"serverID":"s","hostName":"h","protocolVersion":21,"alreadyPaired":true,"skipsUnknownMessages":false}"#).unwrap();
+    assert_eq!(server.skips_unknown_messages, Some(false));
+    let client = ClientHello { skips_unknown_messages: Some(true), ..ClientHello::default() };
+    assert_eq!(serde_json::to_value(&client).unwrap()["skipsUnknownMessages"], true);
+}
+
+#[test]
 fn a_hello_with_the_platform_and_codec_list_round_trips() {
     let json = r#"{"clientID":"c","clientName":"p","protocolVersion":20,"wantsPairing":false,"clientPlatform":"android","videoCodecs":["h264","hevc"]}"#;
     let hello: ClientHello = serde_json::from_str(json).unwrap();

@@ -181,10 +181,10 @@ fn a_frame_while_the_mac_user_decides_is_ignored_without_closing() {
 }
 
 #[test]
-fn an_unknown_command_case_ends_a_ready_session() {
+fn an_unknown_command_case_is_skipped_and_leaves_the_session_ready() {
     let (outcome, input, source) = dispatch_one(&command_frame(r#"{"teleport":{}}"#), false);
 
-    assert_eq!(outcome, ReadyOutcome::Close(CloseReason::MalformedPayload(MessageKind::Command)));
+    assert_eq!(outcome, ReadyOutcome::Skipped);
     assert!(input.applied().is_empty());
     assert!(source.sources.is_empty());
 }

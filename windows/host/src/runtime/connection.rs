@@ -193,7 +193,7 @@ impl Connection {
     fn on_bytes(&mut self, decoder: &mut FrameDecoder, bytes: &[u8]) -> Flow {
         decoder.push(bytes);
         loop {
-            match decoder.next_frame() {
+            match decoder.next_known_frame() {
                 Ok(Some(frame)) => {
                     if self.on_frame(frame) == Flow::Closed {
                         return Flow::Closed;

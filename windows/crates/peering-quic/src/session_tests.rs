@@ -300,3 +300,5 @@ mod datagrams;
 mod paths;
 #[path = "session_tests/keystore.rs"]
 mod keystore;
+#[path = "session_tests/unknown_kinds.rs"]
+mod unknown_kinds;

@@ -183,7 +183,7 @@ fn a_command_frame_that_does_not_decode_closes_the_session() {
     let mut input = RecordingInput::default();
     let mut source = RecordingSource::default();
     let mut ctx = DispatchContext { observe_mode: false, transform: transform(), input: &mut input, source: &mut source };
-    let garbage = Frame::new(MessageKind::Command, b"{\"noSuchCommand\":{}}".to_vec());
+    let garbage = Frame::new(MessageKind::Command, b"{\"mouseDown\":{}}".to_vec());
     assert_eq!(on_ready_frame(&garbage, &mut ctx), ReadyOutcome::Close(CloseReason::MalformedPayload(MessageKind::Command)));
     assert!(input.applied().is_empty());
 }

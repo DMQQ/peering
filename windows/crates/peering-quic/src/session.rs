@@ -136,7 +136,7 @@ impl Session {
             let limit = self.frame_limit;
             let decoder = self.decoders.entry(read.stream).or_insert_with(|| FrameDecoder::with_limit(limit));
             decoder.push(&read.bytes);
-            while let Some(frame) = decoder.next_frame().map_err(NotFrames)? {
+            while let Some(frame) = decoder.next_known_frame().map_err(NotFrames)? {
                 frames.push(frame);
             }
         }

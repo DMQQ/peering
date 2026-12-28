@@ -117,3 +117,68 @@ fn every_kind_round_trips_through_its_byte() {
         }
     }
 }
+
+/// A frame as a newer peer would put it on the wire, with a kind byte this build has no name for.
+fn newer_frame(payload: &[u8]) -> Vec<u8> {
+    let mut bytes = (payload.len() as u32 + 1).to_be_bytes().to_vec();
+    bytes.push(0x7E);
+    bytes.extend_from_slice(payload);
+    bytes
+}
+
+fn drain_known(decoder: &mut FrameDecoder) -> Vec<Frame> {
+    std::iter::from_fn(|| decoder.next_known_frame().unwrap()).collect()
+}
+
+#[test]
+fn a_frame_of_an_unknown_kind_is_stepped_over_and_the_frames_either_side_are_delivered() {
+    let before = Frame::new(MessageKind::Command, b"before".to_vec());
+    let after = Frame::new(MessageKind::Ping, b"after".to_vec());
+    let mut decoder = FrameDecoder::new();
+    decoder.push(&[before.encode(), newer_frame(b"from a newer build"), newer_frame(b""), after.encode()].concat());
+
+    assert_eq!(drain_known(&mut decoder), vec![before, after]);
+    assert_eq!(decoder.buffered(), 0);
+}
+
+#[test]
+fn a_frame_of_an_unknown_kind_is_stepped_over_when_it_arrives_in_pieces() {
+    let after = Frame::new(MessageKind::Ping, b"after".to_vec());
+    let bytes = [newer_frame(&[9; 300]), after.encode()].concat();
+    let mut decoder = FrameDecoder::new();
+    let mut got = Vec::new();
+    for piece in bytes.chunks(7) {
+        decoder.push(piece);
+        got.extend(drain_known(&mut decoder));
+    }
+
+    assert_eq!(got, vec![after]);
+    assert_eq!(decoder.buffered(), 0);
+}
+
+#[test]
+fn a_frame_of_an_unknown_kind_is_still_held_to_the_frame_limit() {
+    let mut decoder = FrameDecoder::with_limit(UNPROVEN_PEER_FRAME_LIMIT);
+    decoder.push(&newer_frame(&vec![0; UNPROVEN_PEER_FRAME_LIMIT as usize])[..5]);
+    assert_eq!(decoder.next_known_frame(), Err(FramingError::FrameTooLarge { declared: UNPROVEN_PEER_FRAME_LIMIT + 1 }));
+
+    let mut whole = FrameDecoder::new();
+    let mut header = (MAX_FRAME_LENGTH + 1).to_be_bytes().to_vec();
+    header.push(0x7E);
+    whole.push(&header);
+    assert_eq!(whole.next_known_frame(), Err(FramingError::FrameTooLarge { declared: MAX_FRAME_LENGTH + 1 }));
+}
+
+#[test]
+fn stepping_over_unknown_kinds_does_not_excuse_bytes_that_are_not_frames() {
+    let mut decoder = FrameDecoder::new();
+    decoder.push(&[newer_frame(b"x"), vec![0, 0, 0, 0]].concat());
+    assert_eq!(decoder.next_known_frame(), Err(FramingError::ZeroLength));
+}
+
+#[test]
+fn the_strict_read_still_refuses_a_frame_of_an_unknown_kind() {
+    let mut decoder = FrameDecoder::new();
+    decoder.push(&newer_frame(b"x"));
+    assert_eq!(decoder.next_frame(), Err(FramingError::UnknownKind(0x7E)));
+}

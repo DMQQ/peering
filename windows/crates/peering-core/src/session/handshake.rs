@@ -7,6 +7,7 @@ use peering_wire::command::RemoteCommand;
 use peering_wire::framing::{ConnectionRole, Frame, MessageKind};
 use peering_wire::handshake::{ClientHello, ServerHello};
 use peering_wire::source::CaptureSource;
+use peering_wire::tolerance::known_value;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
@@ -65,6 +66,7 @@ pub struct HostSession {
     accepts_file_offers: bool,
     reads_wallpaper: bool,
     supports_frontmost_app: bool,
+    peer_skips_unknown_messages: bool,
     video_codecs: Option<Vec<String>>,
     peer_key: Vec<u8>,
     exchange: Option<Exchange>,
@@ -83,6 +85,7 @@ impl HostSession {
             accepts_file_offers: false,
             reads_wallpaper: false,
             supports_frontmost_app: false,
+            peer_skips_unknown_messages: false,
             video_codecs: None,
             peer_key: Vec::new(),
             exchange: None,
@@ -119,6 +122,12 @@ impl HostSession {
     /// The client reads the frontmost app kind. Without it the frame would fail on a kind the phone does not know.
     pub fn supports_frontmost_app(&self) -> bool {
         self.supports_frontmost_app
+    }
+
+    /// The client steps over a frame kind, a message case or an enum value it has no name for. A client that did not say
+    /// so ends the session on one, so such a thing still needs a capability flag for it.
+    pub fn peer_skips_unknown_messages(&self) -> bool {
+        self.peer_skips_unknown_messages
     }
 
     /// The codecs the client decodes, or `None` when it did not say.
@@ -198,6 +207,7 @@ impl HostSession {
         self.accepts_file_offers = hello.accepts_file_offers.unwrap_or(false);
         self.reads_wallpaper = hello.reads_wallpaper.unwrap_or(false);
         self.supports_frontmost_app = hello.supports_frontmost_app.unwrap_or(false);
+        self.peer_skips_unknown_messages = hello.skips_unknown_messages.unwrap_or(false);
         self.video_codecs = hello.video_codecs;
         self.peer_key = peer_key;
         // Only a device that holds a pin: one still pairing is announced once it has paired, since any device on the network
@@ -239,6 +249,7 @@ impl HostSession {
             host_app_build: self.config.build.app_build.clone(),
             host_system_version: self.config.build.system_version.clone(),
             answers_path_pings: Some(true),
+            skips_unknown_messages: Some(true),
             ..ServerHello::default()
         }
     }
@@ -254,11 +265,10 @@ impl HostSession {
     }
 }
 
+/// A source of a kind a newer phone invented reads as no source: the hello is otherwise good, and the session starts.
 fn parse_resume_source(value: Option<&Value>) -> Result<Option<CaptureSource>, CloseReason> {
-    value
-        .map(|value| serde_json::from_value(value.clone()))
-        .transpose()
-        .map_err(|_| CloseReason::MalformedHello)
+    let Some(value) = value else { return Ok(None) };
+    known_value(value.clone()).map_err(|_| CloseReason::MalformedHello)
 }
 
 /// Checks the kind and size before decoding, so an oversized or misrouted payload never reaches the parser.

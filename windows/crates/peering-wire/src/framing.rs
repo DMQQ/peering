@@ -213,6 +213,27 @@ impl FrameDecoder {
     }
 
     pub fn next_frame(&mut self) -> Result<Option<Frame>, FramingError> {
+        let Some(total) = self.whole_frame_size()? else { return Ok(None) };
+        let raw_kind = self.buffer[self.read + 4];
+        let kind = MessageKind::from_byte(raw_kind).ok_or(FramingError::UnknownKind(raw_kind))?;
+        Ok(Some(self.take(kind, total)))
+    }
+
+    /// As `next_frame`, for what a peer sent: a frame of a kind this build has no name for is stepped over, since a newer
+    /// peer may send one. The length limits hold for it too.
+    pub fn next_known_frame(&mut self) -> Result<Option<Frame>, FramingError> {
+        loop {
+            let Some(total) = self.whole_frame_size()? else { return Ok(None) };
+            if let Some(kind) = MessageKind::from_byte(self.buffer[self.read + 4]) {
+                return Ok(Some(self.take(kind, total)));
+            }
+            self.read += total;
+            self.compact();
+        }
+    }
+
+    /// The size of the frame at the front with its length prefix, or `None` until all of it has arrived.
+    fn whole_frame_size(&mut self) -> Result<Option<usize>, FramingError> {
         let available = &self.buffer[self.read..];
         if available.len() < 4 {
             self.compact();
@@ -230,12 +251,14 @@ impl FrameDecoder {
             self.compact();
             return Ok(None);
         }
-        let raw_kind = available[4];
-        let kind = MessageKind::from_byte(raw_kind).ok_or(FramingError::UnknownKind(raw_kind))?;
-        let payload = available[5..total].to_vec();
+        Ok(Some(total))
+    }
+
+    fn take(&mut self, kind: MessageKind, total: usize) -> Frame {
+        let payload = self.buffer[self.read + 5..self.read + total].to_vec();
         self.read += total;
         self.compact();
-        Ok(Some(Frame { kind, payload }))
+        Frame { kind, payload }
     }
 
     fn compact(&mut self) {

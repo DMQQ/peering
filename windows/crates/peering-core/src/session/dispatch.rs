@@ -5,6 +5,7 @@ use peering_wire::command::RemoteCommand;
 use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::quality::clamped_bitrate_kbps;
 use peering_wire::source::CaptureSource;
+use peering_wire::tolerance::decode_if_known;
 
 use super::actions::CloseReason;
 use super::handshake::MAX_CONTROL_PAYLOAD;
@@ -63,6 +64,8 @@ pub enum ReadyOutcome {
     PeerLeft,
     /// A kind this core does not implement. The protocol says to ignore it, not to end the session.
     Unhandled(MessageKind),
+    /// A command whose case, or a value it requires, this build has no name for: a newer phone's. Nothing is done.
+    Skipped,
 }
 
 pub fn dispatch(command: RemoteCommand, ctx: &mut DispatchContext<'_>) -> DispatchOutcome {
@@ -84,10 +87,7 @@ pub fn dispatch(command: RemoteCommand, ctx: &mut DispatchContext<'_>) -> Dispat
 
 pub fn on_ready_frame(frame: &Frame, ctx: &mut DispatchContext<'_>) -> ReadyOutcome {
     match frame.kind {
-        MessageKind::Command => match decode_command(frame, MAX_CONTROL_PAYLOAD) {
-            Ok(command) => ReadyOutcome::Dispatched(dispatch(command, ctx)),
-            Err(reason) => ReadyOutcome::Close(reason),
-        },
+        MessageKind::Command => on_command(frame, MAX_CONTROL_PAYLOAD, ctx),
         MessageKind::Ping => ReadyOutcome::Reply(pong_for(frame)),
         MessageKind::PathPing if frame.payload.len() <= MAX_PATH_PING_PAYLOAD => ReadyOutcome::Reply(path_pong_for(frame)),
         MessageKind::PathPing => ReadyOutcome::Unhandled(MessageKind::PathPing),
@@ -102,17 +102,18 @@ pub fn on_assembled_command(frame: &Frame, ctx: &mut DispatchContext<'_>) -> Rea
     if frame.kind != MessageKind::Command {
         return ReadyOutcome::Unhandled(frame.kind);
     }
-    match decode_command(frame, MAX_ASSEMBLED_COMMAND) {
-        Ok(command) => ReadyOutcome::Dispatched(dispatch(command, ctx)),
-        Err(reason) => ReadyOutcome::Close(reason),
-    }
+    on_command(frame, MAX_ASSEMBLED_COMMAND, ctx)
 }
 
-fn decode_command(frame: &Frame, limit: usize) -> Result<RemoteCommand, CloseReason> {
+fn on_command(frame: &Frame, limit: usize, ctx: &mut DispatchContext<'_>) -> ReadyOutcome {
     if frame.payload.len() > limit {
-        return Err(CloseReason::MalformedPayload(MessageKind::Command));
+        return ReadyOutcome::Close(CloseReason::MalformedPayload(MessageKind::Command));
     }
-    serde_json::from_slice(&frame.payload).map_err(|_| CloseReason::MalformedPayload(MessageKind::Command))
+    match decode_if_known::<RemoteCommand>(&frame.payload) {
+        Ok(Some(command)) => ReadyOutcome::Dispatched(dispatch(command, ctx)),
+        Ok(None) => ReadyOutcome::Skipped,
+        Err(_) => ReadyOutcome::Close(CloseReason::MalformedPayload(MessageKind::Command)),
+    }
 }
 
 /// Commands the host recognises but does not carry out here. Checked before anything else, so a space switch is

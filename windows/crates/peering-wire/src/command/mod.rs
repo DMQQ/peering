@@ -2,7 +2,7 @@
 
 use crate::source::{CaptureSource, NormalizedPoint};
 use crate::swift_enum::base64_bytes;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 
 /// Raw values match `CGEventFlags` (shift 1 << 17 to command 1 << 20), so the host passes them straight through.
@@ -29,12 +29,21 @@ impl Modifiers {
 pub struct UnknownMouseButton(pub u8);
 
 /// Serialised as the integer 0, 1 or 2.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(try_from = "u8", into = "u8")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(into = "u8")]
 pub enum MouseButton {
     Left = 0,
     Right = 1,
     Middle = 2,
+}
+
+impl<'de> Deserialize<'de> for MouseButton {
+    /// A code with no button is reported as an unknown variant, not a custom error, so `tolerance` reads the command as a
+    /// newer phone's and skips it.
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let code = u8::deserialize(deserializer)?;
+        Self::try_from(code).map_err(|_| serde::de::Error::unknown_variant(&code.to_string(), &["0", "1", "2"]))
+    }
 }
 
 impl TryFrom<u8> for MouseButton {

@@ -52,6 +52,9 @@ pub struct ClientHello {
     /// The client reads the file offer kind. Absent reads as no.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accepts_file_offers: Option<bool>,
+    /// The client steps over a frame kind, a message case or an enum value it has no name for. Absent reads as no.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skips_unknown_messages: Option<bool>,
 }
 
 impl ClientHello {
@@ -105,6 +108,10 @@ pub struct ServerHello {
     /// The host's operating system version, such as `10.0.22631`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host_system_version: Option<String>,
+    /// The host steps over a frame kind, a message case or an enum value it has no name for. Absent reads as no: such a
+    /// host ends the session on one, so a new command or kind goes to it only behind a capability flag.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skips_unknown_messages: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
