@@ -20,6 +20,8 @@ struct FirstConnectionScreen: View {
     @State var scanNote: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var arrived = false
+    /// Why a dial made from this screen failed. The session's own failure outlives the dial, so one from another Mac would be told here as if it were this one's.
+    @State private var dialFailure: String?
     /// How many of the first two steps have been ticked. The Mac being visible on the network is what proves both, so they are ticked one after the other when it appears: all at once, they read as steps that were never asked.
     @State private var ticked = 0
 
@@ -69,6 +71,9 @@ struct FirstConnectionScreen: View {
         .onChange(of: model.phase, initial: true) { _, phase in
             guard case .confirming = phase else { return (submitted, deadline) = (nil, nil) }
             deadline = deadline ?? PairingCountdown.startingDeadline()
+        }
+        .onChange(of: model.phase) { _, phase in
+            if case .failed(let message) = phase { dialFailure = message } else { dialFailure = nil }
         }
         .onChange(of: submitted != nil) { _, entered in
             if entered { deadline = PairingCountdown.deadlineAfterEntry(deadline) }
@@ -201,8 +206,8 @@ struct FirstConnectionScreen: View {
                 } else {
                     macList.transition(.opacity.combined(with: .offset(y: 8)))
                 }
-                if case .failed(let message) = model.phase {
-                    Text(HostWireText.localized(message)).font(.caption).foregroundStyle(ColorPalette.danger).fixedSize(horizontal: false, vertical: true)
+                if let dialFailure {
+                    Text(HostWireText.localized(dialFailure)).font(.caption).foregroundStyle(ColorPalette.danger).fixedSize(horizontal: false, vertical: true)
                 }
                 alternatives
             }
