@@ -172,12 +172,14 @@ extension AgentSessionManager {
     }
 
     func refreshActivity() {
-        let changed: Bool? = lock.withLock {
-            let nowActive = sessions.values.contains { $0.isBusy }
-            guard nowActive != wasActive else { return nil }
-            wasActive = nowActive
-            return nowActive
-        }
-        if let changed { onActivityChanged?(changed) }
+        if let changed = lock.withLock({ activityChangeLocked() }) { onActivityChanged?(changed) }
+    }
+
+    /// Whether any chat is busy, when that differs from what was last reported. Called with the lock held.
+    func activityChangeLocked() -> Bool? {
+        let nowActive = sessions.values.contains { $0.isBusy }
+        guard nowActive != wasActive else { return nil }
+        wasActive = nowActive
+        return nowActive
     }
 }

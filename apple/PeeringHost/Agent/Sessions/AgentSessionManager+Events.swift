@@ -85,12 +85,23 @@ extension AgentSessionManager {
         to session: AgentSession,
         push: PushContext
     ) -> Applied {
-        let token = push.token
         let stateBefore = session.state
-        let event = session.transcript.append(payload)
-        var applied = Applied(event: event)
-        let name = AgentCatalogue.entry(for: session.agentID)?.name ?? session.agentID
+        var applied = Applied(event: session.transcript.append(payload))
+        advance(session, by: payload, push: push, into: &applied)
+        applied.emission = session.telemetry.record(payload, model: session.model)
+        applied.sink = sinks.sink(for: session.ownerClientID)
+        if session.state != stateBefore {
+            applied.stateChanged = true
+            applied.activityChanged = activityChangeLocked()
+        }
+        return applied
+    }
 
+    /// What the event does to the chat itself. Called with the lock held.
+    private func advance(
+        _ session: AgentSession, by payload: AgentStreamEvent.Payload, push: PushContext, into applied: inout Applied
+    ) {
+        let name = AgentCatalogue.entry(for: session.agentID)?.name ?? session.agentID
         switch payload {
         case .turnStarted:
             session.state = .working
@@ -102,17 +113,7 @@ extension AgentSessionManager {
         case .approvalRequested(let approvalID, let call, let reason):
             session.pendingApprovals.insert(approvalID)
             session.state = .awaitingApproval
-            // Reaches the user even with the socket open: the phone may be suspended behind Picture in Picture.
-            if token != nil {
-                let text = AgentNotificationText.approval(agentName: name, reason: reason, detail: call.detail, words: .localized)
-                applied.push = (text.title, text.body, RelayPushAction(
-                    category: AgentApprovalNotification.pushCategory(for: call),
-                    sessionID: session.id.uuidString,
-                    approvalID: approvalID,
-                    answers: AgentApprovalNotification.pushAnswers(for: call),
-                    questions: AgentApprovalNotification.pushQuestions(for: call)?.relayQuestions ?? []
-                ))
-            }
+            applied.push = approvalPush(approvalID, for: call, reason: reason, in: session, name: name, token: push.token)
         case .approvalResolved(let approvalID, _):
             session.pendingApprovals.remove(approvalID)
             if session.pendingApprovals.isEmpty, session.state == .awaitingApproval {
@@ -125,48 +126,66 @@ extension AgentSessionManager {
         case .turnFinished(let summary):
             finishTurn(summary, of: session, name: name, push: push, into: &applied)
         case .failure(let message):
-            session.state = .failed
-            // The CLI has lost this conversation: a prompt must not try to resume it again.
-            if message == AgentExpiry.message { session.cliSessionID = nil }
-            applied.persists = true
-            applied.queueChanged = !session.queue.prompts.isEmpty
-            applied.droppedPrompts = session.queue.prompts.count
-            _ = session.queue.release(state: .failed)
-            applied.restoredMode = takeModeAfterTurn(session)
+            failTurn(message, of: session, into: &applied)
         case .sessionExited:
-            session.state = .exited
-            session.adapterLive = false
-            applied.persists = true
-            applied.queueChanged = applied.queueChanged || !session.queue.prompts.isEmpty
-            applied.droppedPrompts = session.queue.prompts.count
-            _ = session.queue.release(state: .exited)
-            // No process to tell: the mode is put back on the record, which the next adapter starts from.
-            if let mode = takeModeAfterTurn(session), mode != session.permissionMode {
-                session.permissionMode = mode
-                applied.announcedMode = mode
-            }
+            endProcess(of: session, into: &applied)
         case .sessionReady(_, let cliSessionID, let model, _):
-            if let cliSessionID { session.cliSessionID = cliSessionID }
-            if let model, model != session.model {
-                session.model = model
-                applied.correctedModel = model
-            }
-            applied.persists = true
+            adoptReady(cliSessionID: cliSessionID, model: model, of: session, into: &applied)
         case .textDelta, .thinking, .notice, .child:
             break
         }
+    }
 
-        applied.emission = session.telemetry.record(payload, model: session.model)
-        applied.sink = sinks.sink(for: session.ownerClientID)
-        if session.state != stateBefore {
-            applied.stateChanged = true
-            let nowActive = sessions.values.contains { $0.isBusy }
-            if nowActive != wasActive {
-                wasActive = nowActive
-                applied.activityChanged = nowActive
-            }
+    /// Reaches the user even with the socket open: the phone may be suspended behind Picture in Picture.
+    private func approvalPush(
+        _ approvalID: String, for call: AgentToolCall, reason: String?, in session: AgentSession, name: String, token: String?
+    ) -> (title: String, body: String, action: RelayPushAction?)? {
+        guard token != nil else { return nil }
+        let text = AgentNotificationText.approval(agentName: name, reason: reason, detail: call.detail, words: .localized)
+        return (text.title, text.body, RelayPushAction(
+            category: AgentApprovalNotification.pushCategory(for: call),
+            sessionID: session.id.uuidString,
+            approvalID: approvalID,
+            answers: AgentApprovalNotification.pushAnswers(for: call),
+            questions: AgentApprovalNotification.pushQuestions(for: call)?.relayQuestions ?? []
+        ))
+    }
+
+    /// Called with the lock held.
+    private func failTurn(_ message: String, of session: AgentSession, into applied: inout Applied) {
+        session.state = .failed
+        // The CLI has lost this conversation: a prompt must not try to resume it again.
+        if message == AgentExpiry.message { session.cliSessionID = nil }
+        applied.persists = true
+        applied.queueChanged = !session.queue.prompts.isEmpty
+        applied.droppedPrompts = session.queue.prompts.count
+        _ = session.queue.release(state: .failed)
+        applied.restoredMode = takeModeAfterTurn(session)
+    }
+
+    /// Called with the lock held.
+    private func endProcess(of session: AgentSession, into applied: inout Applied) {
+        session.state = .exited
+        session.adapterLive = false
+        applied.persists = true
+        applied.queueChanged = applied.queueChanged || !session.queue.prompts.isEmpty
+        applied.droppedPrompts = session.queue.prompts.count
+        _ = session.queue.release(state: .exited)
+        // No process to tell: the mode is put back on the record, which the next adapter starts from.
+        if let mode = takeModeAfterTurn(session), mode != session.permissionMode {
+            session.permissionMode = mode
+            applied.announcedMode = mode
         }
-        return applied
+    }
+
+    /// Called with the lock held.
+    private func adoptReady(cliSessionID: String?, model: String?, of session: AgentSession, into applied: inout Applied) {
+        if let cliSessionID { session.cliSessionID = cliSessionID }
+        if let model, model != session.model {
+            session.model = model
+            applied.correctedModel = model
+        }
+        applied.persists = true
     }
 
     /// Called with the lock held.
