@@ -5,8 +5,9 @@ import SwiftUI
 import UIKit
 
 extension MacSession {
-    func announceAgentChange(at index: Int, from before: AgentSessionState) {
+    func announceAgentChange(at index: Int, after news: RemoteAgentSession.StreamNews) {
         let session = agentSessions[index]
+        let before = news.stateBefore
         if before == .awaitingApproval, session.transcript.state != before, session.isLoaded {
             InAppBanner.shared.resolve(chatID: session.id)
         }
@@ -55,7 +56,7 @@ extension MacSession {
                 symbol: "exclamationmark.triangle.fill",
                 title: session.title,
                 summary: String(localized: "The chat stopped with an error."),
-                body: HostWireText.localized(session.failure),
+                body: HostWireText.localized(news.failureBefore),
                 needsYou: true,
                 target: .chat(session.id)
             )

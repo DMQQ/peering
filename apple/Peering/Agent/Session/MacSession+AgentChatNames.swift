@@ -5,13 +5,6 @@ import RemoteCore
 extension MacSession {
     var agentChatNames: AgentChatNames { AgentChatNames(hostKey: hostID) }
 
-    /// Every chat built from the Mac's listing comes through here: built straight from the listing, it shows the Mac's title over a name typed on this phone.
-    func agentSession(from info: AgentSessionInfo) -> RemoteAgentSession {
-        var session = RemoteAgentSession(info)
-        session.title = agentChatNames.title(for: info.id, macTitle: info.title)
-        return session
-    }
-
     func renameAgentChat(_ id: UUID, to name: String) {
         guard let index = agentSessions.firstIndex(where: { $0.id == id }) else { return }
         let names = agentChatNames
