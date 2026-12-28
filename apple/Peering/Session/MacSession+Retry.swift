@@ -7,7 +7,6 @@ extension MacSession {
     func retryNow() {
         if phase == .ready {
             logEvent("Retry pressed, asking for the picture again")
-            wire?.retryVideoAfterNetworkChange()
             send(.setVideoEnabled(true))
             send(.requestKeyframe)
             return

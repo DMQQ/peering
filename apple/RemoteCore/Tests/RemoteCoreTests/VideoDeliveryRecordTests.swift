@@ -19,14 +19,6 @@ struct VideoDeliveryRecordTests {
 
         #expect(record.firstPictureMilliseconds == nil)
     }
-
-    @Test("a session's picture is recorded as arriving the one way it can")
-    func noFallbackByDefault() {
-        let record = VideoDeliveryRecord(readyAt: 0)
-
-        #expect(!record.fellBack)
-        #expect(record.transport == .primary)
-    }
 }
 
 @Suite("Counting the asks for a stream description")

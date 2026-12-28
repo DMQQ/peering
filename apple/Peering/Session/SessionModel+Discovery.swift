@@ -70,9 +70,6 @@ extension SessionModel {
         for session in ready {
             session.logEvent("Network changed, checking the Mac still answers", toSystemLog: inSystemLog)
             session.wire?.verifyStillAnswering()
-            if !session.isVideoStreaming {
-                session.wire?.retryVideoAfterNetworkChange()
-            }
         }
         return ready.count
     }

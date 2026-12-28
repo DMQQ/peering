@@ -3,12 +3,11 @@ import Testing
 @testable import PeeringKit
 
 @Suite struct DialRaceRefereeTests {
-    @Test func theLANWinsTheMomentItIsReadyAndDoesNotFallBackToControlVideo() {
+    @Test func theLANWinsTheMomentItIsReady() {
         var referee = DialRaceReferee()
         let lan = referee.addLeg(.lan)
         referee.addLeg(.relay)
         #expect(referee.legReady(lan, at: 0.3) == .win(leg: lan))
-        #expect(!referee.winnerFallsBackToControlVideo)
     }
 
     @Test func aLegShowingThePairingCodeWinsWithoutWaitingForReady() {
@@ -25,7 +24,6 @@ import Testing
         let relay = referee.addLeg(.relay)
         #expect(referee.legReady(relay, at: 1.0) == .waitOutLANGrace)
         #expect(referee.graceElapsed(at: 1.0 + DialRacePolicy.lanGrace) == .win(leg: relay))
-        #expect(referee.winnerFallsBackToControlVideo)
     }
 
     @Test func theLANAnsweringInsideTheGraceBeatsARelayThatWasReadyFirst() {

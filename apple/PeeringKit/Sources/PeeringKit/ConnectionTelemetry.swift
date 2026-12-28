@@ -48,10 +48,6 @@ public enum ConnectionTelemetry {
         if let build = context.hostBuild { properties.merge(build.analyticsProperties) { _, new in new } }
         guard let diagnosis else { return properties }
         properties["stage"] = diagnosis.stage.rawValue
-        if let detail = diagnosis.detail {
-            properties["error_domain"] = detail.domain.rawValue
-            properties["error_code"] = detail.code
-        }
         if let value = diagnosis.millisecondsToReady { properties["ms_to_ready"] = value }
         if let value = diagnosis.lastFrameAgeMilliseconds { properties["last_frame_age_ms"] = value }
         if let value = diagnosis.lastPongAgeMilliseconds { properties["last_pong_age_ms"] = value }

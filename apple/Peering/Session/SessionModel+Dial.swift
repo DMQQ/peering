@@ -108,9 +108,6 @@ extension SessionModel {
         // The rest of what announcing the dial asked for was the replaced session's, which is retired.
         for case .tellActivity(let card) in announced { session.tellActivity(card) }
 
-        // Whether a missing picture could be a network blocking video depends on where the Mac is: Bonjour means this network, while the relay and a typed address cross networks nobody here controls.
-        // On the relay the picture shares the control channel, so asking there reduces rate rather than moving.
-        wire.videoFallbackEnabled = session.connectionPath != .lan
         session.startVideoPolling()
 
         let connectTask = Task { [weak session, weak wire] in
@@ -132,7 +129,6 @@ extension SessionModel {
                 session.beginRoute(.relay)
                 rival.resumeSource = resumeSource
                 rival.takesOver = takesOver
-                rival.videoFallbackEnabled = true
                 Task { await rival.connect(to: relay, timeout: Self.standardConnectTimeout) }
             }
         }

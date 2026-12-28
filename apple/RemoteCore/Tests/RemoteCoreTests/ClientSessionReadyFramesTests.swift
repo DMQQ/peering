@@ -232,11 +232,6 @@ extension ClientPairingTests {
                 #expect(session.failureReason == nil && session.failureCause == nil)
                 #expect(session.isOnQuic)
 
-                session.videoFallbackEnabled = true
-                #expect(session.videoFallbackEnabled)
-                session.videoFallbackEnabled = false
-                #expect(!session.videoFallbackEnabled)
-
                 session.abandonBecauseNetworkLeft()
                 #expect(session.failureDiagnosis != nil, "a failed session kept no diagnosis")
                 #expect(session.millisecondsToReady != nil || session.phase != .ready)

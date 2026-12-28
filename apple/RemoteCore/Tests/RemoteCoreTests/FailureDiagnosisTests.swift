@@ -1,36 +1,10 @@
 import Foundation
-import Network
 import Testing
 @testable import RemoteCore
 
 struct FailureDiagnosisTests {
-    @Test func aPosixErrorKeepsItsErrno() {
-        let detail = TransportErrorDetail(NWError.posix(.ECONNRESET))
-        #expect(detail == TransportErrorDetail(domain: .posix, code: 54))
-    }
-
-    @Test func aTLSErrorKeepsItsStatus() {
-        let detail = TransportErrorDetail(NWError.tls(-9806))
-        #expect(detail == TransportErrorDetail(domain: .tls, code: -9806))
-    }
-
-    @Test func anErrorThatIsNotNetworkHasNoDetail() {
-        struct Other: Error {}
-        #expect(TransportErrorDetail(Other()) == nil)
-    }
-
-    @Test func aTLSErrorWhileConnectingIsTheTLSStage() {
-        let tls = TransportErrorDetail(domain: .tls, code: -9808)
-        #expect(ConnectStage.atFailure(tracked: .connecting, reason: .transport, detail: tls) == .tls)
-    }
-
-    @Test func aTLSErrorAfterTheHandshakeKeepsTheStageItHappenedIn() {
-        let tls = TransportErrorDetail(domain: .tls, code: -9806)
-        #expect(ConnectStage.atFailure(tracked: .streaming, reason: .transport, detail: tls) == .streaming)
-    }
-
     @Test func aLostPictureIsTheVideoStage() {
-        #expect(ConnectStage.atFailure(tracked: .streaming, reason: .videoLost, detail: nil) == .video)
+        #expect(ConnectStage.atFailure(tracked: .streaming, reason: .videoLost) == .video)
     }
 
     @Test func stagesAreOrderedByHowFarTheSessionGot() {
@@ -41,7 +15,7 @@ struct FailureDiagnosisTests {
 
     @Test func agesAreMeasuredBackFromNowInMilliseconds() {
         let diagnosis = FailureDiagnosis.make(
-            trackedStage: .streaming, reason: .unresponsive, detail: nil,
+            trackedStage: .streaming, reason: .unresponsive,
             now: 100, lastPictureAt: 98.5, lastReplyAt: 91, roundTripMilliseconds: 41.6, millisecondsToReady: 820
         )
         #expect(diagnosis.lastFrameAgeMilliseconds == 1500)
@@ -53,7 +27,7 @@ struct FailureDiagnosisTests {
 
     @Test func aMissingStampIsAMissingAgeNotZero() {
         let diagnosis = FailureDiagnosis.make(
-            trackedStage: .ready, reason: .unresponsive, detail: nil,
+            trackedStage: .ready, reason: .unresponsive,
             now: 10, lastPictureAt: nil, lastReplyAt: nil, roundTripMilliseconds: nil, millisecondsToReady: nil
         )
         #expect(diagnosis.lastFrameAgeMilliseconds == nil)
@@ -63,7 +37,7 @@ struct FailureDiagnosisTests {
 
     @Test func aStampAheadOfNowIsClampedAtZero() {
         let diagnosis = FailureDiagnosis.make(
-            trackedStage: .ready, reason: .other, detail: nil,
+            trackedStage: .ready, reason: .other,
             now: 10, lastPictureAt: 10.2, lastReplyAt: nil, roundTripMilliseconds: nil, millisecondsToReady: nil
         )
         #expect(diagnosis.lastFrameAgeMilliseconds == 0)

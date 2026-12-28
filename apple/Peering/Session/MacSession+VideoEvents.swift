@@ -31,14 +31,6 @@ extension MacSession {
             append(note: "Video stream started: \(config.pixelWidth)×\(config.pixelHeight) \(config.codec.rawValue.uppercased())")
         case .frame:
             break // Handled on the network queue; see `connect(to:)`.
-        case .transport(let transport):
-            // The client's own decision, reported back: the picture looks the same on either lane but smaller on one, so without this the user guesses why the Mac looks soft.
-            videoTransport = transport
-            if transport == .control {
-                append(note: String(localized: "The picture is coming over the control channel, at reduced quality."))
-            } else {
-                append(note: String(localized: "The picture is back on the direct video channel."))
-            }
         case .ended(let reason):
             videoStatus = String(localized: "Video ended: \(reason)")
             isVideoStreaming = false

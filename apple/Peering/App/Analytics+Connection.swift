@@ -63,8 +63,9 @@ extension Analytics {
         guard let video else { return ["video_recorded": false] }
         var properties: [String: Any] = [
             "video_recorded": true,
-            "video_transport": video.transport.rawValue,
-            "fell_back": video.fellBack,
+            // Constant since the picture has one way to arrive; still sent so the event keeps its shape.
+            "video_transport": VideoTransport.primary.rawValue,
+            "fell_back": false,
             "description_reasked": video.descriptionAsks,
         ]
         if let milliseconds = video.firstPictureMilliseconds { properties["first_picture_ms"] = milliseconds }

@@ -2,9 +2,6 @@ import Foundation
 
 /// What a session's picture went through, for the one analytics event that says whether a network let video through.
 public struct VideoDeliveryRecord: Sendable, Equatable {
-    /// Always the same pair: the picture has one way to arrive. Kept because the app's analytics event reads them.
-    public let transport = VideoTransport.primary
-    public let fellBack = false
     /// How often the session asked the Mac to describe the stream again, see ``VideoConfigWatch``.
     public private(set) var descriptionAsks = 0
     private var readyAt: TimeInterval?

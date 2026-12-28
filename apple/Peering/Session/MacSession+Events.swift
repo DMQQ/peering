@@ -25,16 +25,6 @@ extension MacSession {
         case .linkStalled(let stalled):
             linkIsStalled = stalled
             if stalled { logEvent("The link went quiet, holding input until the Mac answers") }
-        case .pathLatency(let milliseconds, let fromPeer):
-            pathLatencyMilliseconds = milliseconds
-            pathLatencyIsDirect = fromPeer
-            updateLatencyIsPoor()
-            if let perceived = perceivedLatencyMilliseconds { warnIfConnectionIsVeryBad(perceived) }
-        case .datagramCounts(let counts):
-            datagramCounts = counts
-        case .datagramLoss(let fraction):
-            datagramLoss = fraction
-            adaptParity(toLoss: fraction)
         case .note(let message):
             append(note: message)
         case .path(let path):

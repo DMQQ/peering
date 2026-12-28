@@ -6,7 +6,6 @@ extension ClientSession {
         fileprivate(set) var resumeSource: CaptureSource?
         fileprivate(set) var takesOver = false
         fileprivate(set) var sessionRef: String?
-        fileprivate(set) var videoFallbackEnabled = true
         fileprivate(set) var relayAccess: RelayAccess?
         fileprivate(set) var relayRoutes = RelayRoutes.live
         /// Set by ``forgetPushTokenQuietly(on:timeout:)`` before the dial: this connection shows and registers nothing.
@@ -20,12 +19,6 @@ extension ClientSession {
         mutating func relayAllowanceSpent() {
             relayAccess = nil
         }
-    }
-
-    /// Read by nothing: there is no second channel to move the picture onto. Kept because the app still sets it.
-    public var videoFallbackEnabled: Bool {
-        get { lock.withLock { options.videoFallbackEnabled } }
-        set { lock.withLock { options.videoFallbackEnabled = newValue } }
     }
 
     public var resumeSource: CaptureSource? {

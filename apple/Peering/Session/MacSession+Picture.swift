@@ -41,7 +41,6 @@ extension MacSession {
                     self.send(.requestKeyframe)
                 case .reopenConnection:
                     self.append(note: String(localized: "Still no picture, opening a new video connection"))
-                    self.wire?.retryVideoAfterNetworkChange()
                     self.send(.setVideoEnabled(true))
                     self.send(.requestKeyframe)
                 case .giveUp:

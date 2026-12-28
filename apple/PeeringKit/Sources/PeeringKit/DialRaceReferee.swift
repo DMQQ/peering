@@ -69,12 +69,6 @@ public struct DialRaceReferee: Sendable {
         return legs.indices.filter { $0 != winner && legs[$0].refusedOnQuota }
     }
 
-    /// Video goes over the control channel when the datagram lane fails; on the LAN that lane does not fail for reasons a fallback fixes.
-    public var winnerFallsBackToControlVideo: Bool {
-        guard let winner else { return false }
-        return legs[winner].path != .lan
-    }
-
     private mutating func settle(at now: TimeInterval) -> Verdict {
         let ready = Set(legs.filter { $0.readyAt != nil }.map(\.path))
         let failed = Set(legs.filter(\.failed).map(\.path))

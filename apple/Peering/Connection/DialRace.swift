@@ -133,7 +133,6 @@ final class DialRace {
         session.connectionPath = winner.path
         session.telemetry.raceWinner = winner.path.rawValue
         session.autoQualityPolicy = AutoQualityPolicy(path: session.autoQualityPath, ceiling: session.videoCeiling)
-        winner.wire.videoFallbackEnabled = referee.winnerFallsBackToControlVideo
         session.dialRace = nil
         for event in winner.buffer { session.apply(event, ofDial: dial) }
         winner.gate.admit(into: session.renderer)

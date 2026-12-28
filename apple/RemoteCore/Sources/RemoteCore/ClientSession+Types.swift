@@ -41,10 +41,6 @@ extension ClientSession {
         /// The control channel has been quiet long enough that the picture on screen may be a frozen one, or has answered again. For the app to say so and stop taking input, ahead of the watchdog that ends the session.
         case linkStalled(Bool)
 
-        /// Never sent, any of the three: they describe a datagram lane beside the connection, and there is none. Kept because the app switches on them.
-        case pathLatency(milliseconds: Double, fromPeer: Bool)
-        case datagramCounts(DatagramCounts)
-        case datagramLoss(Double)
         case note(String)
         /// A standing condition on the Mac the user should see, or `nil`. Unlike ``note(_:)`` it stays up until the Mac says otherwise.
         case remoteNotice(NoticePayload?)
@@ -85,8 +81,6 @@ extension ClientSession {
         case config(VideoStreamConfig)
         case frame(EncodedVideoFrame)
         case ended(String)
-        /// Never sent: the picture has one way to arrive. Kept because the app switches on it.
-        case transport(VideoTransport)
     }
 
     public enum AudioEvent: Sendable {

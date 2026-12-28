@@ -50,15 +50,12 @@ struct ConnectionTelemetryTests {
         #expect(log.summary.split(separator: ",").count == RouteAttemptLog.capacity)
     }
 
-    @Test func aFailureCarriesStageDetailTimingAndNetwork() {
+    @Test func aFailureCarriesStageTimingAndNetwork() {
         let diagnosis = FailureDiagnosis(
-            stage: .streaming, detail: TransportErrorDetail(domain: .posix, code: 54),
-            millisecondsToReady: 700, lastFrameAgeMilliseconds: 1200, lastPongAgeMilliseconds: 9000, roundTripMilliseconds: 40
+            stage: .streaming, millisecondsToReady: 700, lastFrameAgeMilliseconds: 1200, lastPongAgeMilliseconds: 9000, roundTripMilliseconds: 40
         )
         let properties = ConnectionTelemetry.properties(for: context, diagnosis: diagnosis)
         #expect(properties["stage"] as? String == "streaming")
-        #expect(properties["error_domain"] as? String == "posix")
-        #expect(properties["error_code"] as? Int == 54)
         #expect(properties["rtt_ms"] as? Int == 40)
         #expect(properties["last_pong_age_ms"] as? Int == 9000)
         #expect(properties["network_interface"] as? String == "wifi")
@@ -70,7 +67,6 @@ struct ConnectionTelemetryTests {
 
     @Test func absentFiguresAreLeftOutRatherThanZero() {
         let properties = ConnectionTelemetry.properties(for: context, diagnosis: FailureDiagnosis(stage: .connecting))
-        #expect(properties["error_code"] == nil)
         #expect(properties["last_frame_age_ms"] == nil)
         #expect(properties["ms_to_ready"] == nil)
     }
