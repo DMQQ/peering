@@ -5,8 +5,8 @@ import RemoteCore
 public struct PushForgetDebt: Sendable, Equatable {
     public private(set) var hostIDs: Set<String>
 
-    public init(data: Data?) {
-        hostIDs = data.flatMap { try? JSONDecoder().decode(Set<String>.self, from: $0) } ?? []
+    public init(hostIDs: Set<String> = []) {
+        self.hostIDs = hostIDs
     }
 
     public mutating func owe(_ hostID: String) { hostIDs.insert(hostID) }
@@ -15,7 +15,17 @@ public struct PushForgetDebt: Sendable, Equatable {
 
     public func owes(_ hostID: String) -> Bool { hostIDs.contains(hostID) }
 
-    public func encoded() -> Data? { try? JSONEncoder().encode(hostIDs) }
+    private static func slot(in defaults: UserDefaults) -> DefaultsSlot<Set<String>> {
+        DefaultsSlot(key: PreferenceKeys.pendingPushForgets, defaults: defaults)
+    }
+
+    public static func load(from defaults: UserDefaults = .standard) -> PushForgetDebt {
+        PushForgetDebt(hostIDs: slot(in: defaults).load().value ?? [])
+    }
+
+    public func save(to defaults: UserDefaults = .standard) {
+        Self.slot(in: defaults).saveOrLog(hostIDs)
+    }
 }
 
 public enum PushForgetPolicy {

@@ -13,7 +13,7 @@ final class PushForgetDebtStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        debt = PushForgetDebt(data: defaults.data(forKey: PreferenceKeys.pendingPushForgets))
+        debt = PushForgetDebt.load(from: defaults)
     }
 
     var current: PushForgetDebt { debt }
@@ -43,6 +43,6 @@ final class PushForgetDebtStore {
     }
 
     private func save() {
-        if let data = debt.encoded() { defaults.set(data, forKey: PreferenceKeys.pendingPushForgets) }
+        debt.save(to: defaults)
     }
 }

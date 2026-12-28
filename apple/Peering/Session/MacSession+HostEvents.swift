@@ -33,9 +33,7 @@ extension MacSession {
         if let macs = hello.macAddresses, !macs.isEmpty {
             model.hostMACAddresses[hello.serverID] = HostRecordLimits.clippedMACAddresses(macs)
             model.hostMACAddresses = HostRecordLimits.pruned(model.hostMACAddresses, keeping: Set(model.pairedHostIDs))
-            if let data = try? JSONEncoder().encode(model.hostMACAddresses) {
-                UserDefaults.standard.set(data, forKey: "hostMACAddresses")
-            }
+            PhoneSlots.hostMACAddresses().saveOrLog(model.hostMACAddresses)
         }
     }
 

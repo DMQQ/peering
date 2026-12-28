@@ -6,10 +6,11 @@ import Testing
 
 @Suite("Delivering a forget the Mac never heard")
 struct PushForgetPolicyTests {
+    private let temporary = TemporaryDefaults()
     private let now = Date(timeIntervalSince1970: 2_000_000_000)
 
     private func owing(_ hostID: String = "mac") -> PushForgetDebt {
-        var debt = PushForgetDebt(data: nil)
+        var debt = PushForgetDebt()
         debt.owe(hostID)
         return debt
     }
@@ -50,7 +51,7 @@ struct PushForgetPolicyTests {
     }
 
     @Test func aMacThatIsNotOwedIsNotTried() {
-        #expect(!shouldTry(PushForgetDebt(data: nil)))
+        #expect(!shouldTry(PushForgetDebt()))
         #expect(!shouldTry(owing("another")))
     }
 
@@ -63,7 +64,8 @@ struct PushForgetPolicyTests {
     @Test func theDebtSurvivesASaveAndLoad() {
         var debt = owing()
         debt.owe("second")
-        #expect(PushForgetDebt(data: debt.encoded()) == debt)
-        #expect(PushForgetDebt(data: Data("junk".utf8)).hostIDs.isEmpty)
+        let defaults = temporary.make()
+        debt.save(to: defaults)
+        #expect(PushForgetDebt.load(from: defaults) == debt)
     }
 }

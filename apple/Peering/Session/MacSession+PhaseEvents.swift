@@ -130,9 +130,7 @@ extension MacSession {
         beginSessionHistory(resuming: before.hasBeenReady)
         if let id = hostID {
             model.lastConnectedAt[id] = Date()
-            if let data = try? JSONEncoder().encode(model.lastConnectedAt) {
-                UserDefaults.standard.set(data, forKey: "hostLastConnectedAt")
-            }
+            PhoneSlots.hostLastConnectedAt().saveOrLog(model.lastConnectedAt)
             model.publishKnownMacs()
         }
     }

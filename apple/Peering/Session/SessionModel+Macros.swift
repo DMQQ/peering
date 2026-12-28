@@ -19,9 +19,7 @@ extension SessionModel {
     }
 
     func saveMacros() {
-        if let data = try? JSONEncoder().encode(customMacros) {
-            UserDefaults.standard.set(data, forKey: PreferenceKeys.customMacros)
-        }
+        PhoneSlots.customMacros(of: Macro.self).saveOrLog(customMacros)
     }
 
     /// The preview stops describing anything at Return: a bar still showing the old text claims the Mac holds what it already took.

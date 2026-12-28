@@ -15,9 +15,13 @@ public struct AgentChatNames {
 
     private var key: String { hostKey.map { "\(Self.key).\($0)" } ?? Self.key }
 
-    private var stored: [String: String] {
-        get { defaults.dictionary(forKey: key) as? [String: String] ?? [:] }
-        nonmutating set { defaults.set(newValue, forKey: key) }
+    private var slot: DefaultsSlot<[String: String]> { DefaultsSlot(key: key, defaults: defaults, storedAs: .propertyList) }
+
+    private var stored: [String: String] { slot.load().value ?? [:] }
+
+    private func store(_ name: String?, for id: UUID) {
+        guard stored[id.uuidString] != name else { return }
+        slot.updateOrLog(from: [:]) { $0[id.uuidString] = name }
     }
 
     public func name(for id: UUID) -> String? {
@@ -32,11 +36,11 @@ public struct AgentChatNames {
     /// An empty name takes the typed one away, which gives the chat back the Mac's title.
     public func setName(_ name: String, for id: UUID) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        stored[id.uuidString] = trimmed.isEmpty ? nil : trimmed
+        store(trimmed.isEmpty ? nil : trimmed, for: id)
     }
 
     public func forget(_ id: UUID) {
-        stored[id.uuidString] = nil
+        store(nil, for: id)
     }
 
     /// Drops the names of chats this Mac no longer lists.
@@ -44,6 +48,6 @@ public struct AgentChatNames {
         let listed = Set(ids.map(\.uuidString))
         let names = stored
         let kept = names.filter { listed.contains($0.key) }
-        if kept.count != names.count { stored = kept }
+        if kept.count != names.count { slot.saveOrLog(kept) }
     }
 }

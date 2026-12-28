@@ -84,13 +84,7 @@ final class SessionModel {
     var lastManualQuality: StreamQuality? = .storedManualLevel()
 
     // MARK: - Wake-on-LAN
-    var hostMACAddresses: [String: [String]] = {
-        guard let data = UserDefaults.standard.data(forKey: "hostMACAddresses"),
-              let decoded = try? JSONDecoder().decode([String: [String]].self, from: data) else {
-            return [:]
-        }
-        return decoded
-    }()
+    var hostMACAddresses: [String: [String]] = PhoneSlots.hostMACAddresses().load().value ?? [:]
 
     /// The channel also carries system sounds the Mac makes in response to this phone's input, so a chord that leads nowhere is heard a round trip late.
     var hostAudioMuted = UserDefaults.standard.object(forKey: PreferenceKeys.hostAudioMuted) as? Bool ?? true {
@@ -107,13 +101,7 @@ final class SessionModel {
     /// The relay answers for whatever holds the ID, so "not registered" and a mistyped digit look the same; only the ID asked for tells them apart. Cleared by every other connect.
     var remotePairingHostID: String?
     var isAddingMac = false
-    var lastConnectedAt: [String: Date] = {
-        guard let data = UserDefaults.standard.data(forKey: "hostLastConnectedAt"),
-              let decoded = try? JSONDecoder().decode([String: Date].self, from: data) else {
-            return [:]
-        }
-        return decoded
-    }()
+    var lastConnectedAt: [String: Date] = PhoneSlots.hostLastConnectedAt().load().value ?? [:]
 
     /// Kept apart from `hostNames`, which is rewritten from `ServerHello` on every connect, so a rename stored there would silently revert.
     var customHostNames: [String: String] = [:]
@@ -222,7 +210,7 @@ final class SessionModel {
     init() {
         device = DeviceIdentity.loadOrCreate(defaultName: Self.defaultDeviceName)
         hostNames = UserDefaults.standard.dictionary(forKey: Self.hostNamesKey) as? [String: String] ?? [:]
-        customHostNames = UserDefaults.standard.dictionary(forKey: Self.customHostNamesKey) as? [String: String] ?? [:]
+        customHostNames = PhoneSlots.customHostNames().load().value ?? [:]
         let defaults = UserDefaults.standard
         manualAddress = defaults.string(forKey: Self.manualAddressKey) ?? "127.0.0.1"
         manualPort = defaults.string(forKey: Self.manualPortKey) ?? String(ProtocolInfo.defaultPort)
@@ -280,13 +268,7 @@ final class SessionModel {
 
     // MARK: - Input
 
-    var customMacros: [Macro] = {
-        guard let data = UserDefaults.standard.data(forKey: PreferenceKeys.customMacros),
-              let decoded = try? JSONDecoder().decode([Macro].self, from: data) else {
-            return []
-        }
-        return decoded
-    }()
+    var customMacros: [Macro] = PhoneSlots.customMacros(of: Macro.self).load().value ?? []
 
     // MARK: - Commands to the active Mac
 

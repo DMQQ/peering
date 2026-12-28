@@ -8,7 +8,6 @@ extension SessionModel {
     // MARK: - Host naming
 
     static let hostNamesKey = "Peering.hostNames"
-    static let customHostNamesKey = "Peering.customHostNames"
 
     func displayName(forHostID id: String) -> String? { customHostNames[id] ?? hostNames[id] }
 
@@ -32,7 +31,7 @@ extension SessionModel {
         } else {
             customHostNames[hostID] = trimmed
         }
-        UserDefaults.standard.set(customHostNames, forKey: Self.customHostNamesKey)
+        PhoneSlots.customHostNames().saveOrLog(customHostNames)
         publishKnownMacs()
     }
 

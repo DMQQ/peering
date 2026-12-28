@@ -7,16 +7,16 @@ private let relayAskLog = Logger(subsystem: "pl.dmq.peering", category: "relay")
 
 extension SessionModel {
     static func storedRelayReport() -> RelayRemainingReport? {
-        UserDefaults.standard.data(forKey: PreferenceKeys.relayRemainingReport)
-            .flatMap { try? JSONDecoder().decode(RelayRemainingReport.self, from: $0) }
+        PhoneSlots.relayRemainingReport().load().value
     }
 
     static func storeRelayReport(_ report: RelayRemainingReport?) {
-        guard let report, let data = try? JSONEncoder().encode(report) else {
-            UserDefaults.standard.removeObject(forKey: PreferenceKeys.relayRemainingReport)
-            return
+        let slot = PhoneSlots.relayRemainingReport()
+        if let report {
+            slot.saveOrLog(report)
+        } else {
+            slot.remove()
         }
-        UserDefaults.standard.set(data, forKey: PreferenceKeys.relayRemainingReport)
     }
 
     /// Asked at launch and on every return to the foreground, so the home screen shows the relay's own count rather than this phone's sum of recorded sessions.
