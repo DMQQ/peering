@@ -48,19 +48,21 @@ enum LidCloseSleepControl {
     }
 
     private static let silentChanges = SleepCommandGate()
+    /// The changes behind the authentication dialog. Counted and never waited for: a dialog may not be answered at all.
+    private static let dialogChanges = SleepCommandGate()
     private static let quitWaitSeconds: TimeInterval = 5
 
-    /// Before the quit's restore: no silent change starts after this, and one still running has finished or used up the wait. False when one used it up.
-    static func finishSilentChangesForQuit() -> Bool {
-        silentChanges.closeAndWait(upTo: quitWaitSeconds)
+    /// Before the quit's restore: no change starts after this, and a silent one still running has finished or used up the wait. False when one used it up or a dialog is still open, either of which can land after the restore.
+    static func finishChangesForQuit() -> Bool {
+        let silentDrained = silentChanges.closeAndWait(upTo: quitWaitSeconds)
+        let noDialogOpen = dialogChanges.closeAndWait(upTo: 0)
+        return silentDrained && noDialogOpen
     }
 
     /// The same thing, with the system's authentication dialog instead of the rule.
     static func setSleepDisabledAskingForAdmin(_ disabled: Bool, prompt: String) async -> Outcome {
-        await runAsAdministrator(
-            shellScript: LidCloseSleep.command(disabled: disabled),
-            prompt: prompt
-        )
+        let script = LidCloseSleep.administratorScript(shellScript: LidCloseSleep.command(disabled: disabled), prompt: prompt)
+        return await offTheMainThread { dialogChanges.run { outcome(ofAdministratorScript: script) } ?? .cancelled }
     }
 
     /// Installs the drop-in, taking administrator rights once.
@@ -143,19 +145,22 @@ enum LidCloseSleepControl {
     /// Runs one shell script as root, through the system's own authentication dialog.
     private static func runAsAdministrator(shellScript: String, prompt: String) async -> Outcome {
         let script = LidCloseSleep.administratorScript(shellScript: shellScript, prompt: prompt)
-        return await offTheMainThread {
-            let result = run("/usr/bin/osascript", ["-e", script])
-            guard result.status != 0 else { return .done }
-            let message = result.err.trimmingCharacters(in: .whitespacesAndNewlines)
-            if message.contains("-128") || message.localizedCaseInsensitiveContains("cancel") {
-                return .cancelled
-            }
-            return .failed(
-                message.isEmpty
-                    ? String(localized: "The administrator prompt did not finish (osascript exited \(result.status)).")
-                    : message
-            )
+        return await offTheMainThread { outcome(ofAdministratorScript: script) }
+    }
+
+    /// Returns once the dialog has been answered and the script has run.
+    private static func outcome(ofAdministratorScript script: String) -> Outcome {
+        let result = run("/usr/bin/osascript", ["-e", script])
+        guard result.status != 0 else { return .done }
+        let message = result.err.trimmingCharacters(in: .whitespacesAndNewlines)
+        if message.contains("-128") || message.localizedCaseInsensitiveContains("cancel") {
+            return .cancelled
         }
+        return .failed(
+            message.isEmpty
+                ? String(localized: "The administrator prompt did not finish (osascript exited \(result.status)).")
+                : message
+        )
     }
 
     struct Output: Sendable {

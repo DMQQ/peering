@@ -1,7 +1,7 @@
 import Foundation
 import PeeringKit
 
-/// The silent `pmset disablesleep` commands running now. A quit closes it and waits them out, so its restore is the last command.
+/// The `pmset disablesleep` commands of one route running now: the silent ones, or the ones behind the authentication dialog. A quit closes it and waits them out for as long as it is told to, so its restore is the last command or knows that it is not.
 ///
 /// One that landed after the restore left sleep disabled with the claim already given up, and the next launch read that as somebody else's setting and never undid it.
 /// `commands` is guarded by `condition`.
@@ -21,7 +21,7 @@ final class SleepCommandGate: @unchecked Sendable {
         return command()
     }
 
-    /// Bounded: a `sudo` that never returns must not keep the quit from its restore. False when one is still running after the wait, and can land after the restore.
+    /// Bounded: a `sudo` that never returns must not keep the quit from its restore, and with no seconds to wait this only asks. False when one is still running after the wait, and can land after the restore.
     func closeAndWait(upTo seconds: TimeInterval) -> Bool {
         let deadline = Date().addingTimeInterval(seconds)
         return condition.withLock {

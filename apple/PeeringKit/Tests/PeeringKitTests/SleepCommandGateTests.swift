@@ -70,4 +70,28 @@ struct SleepCommandGateTests {
         mayFinish.signal()
         finished.wait()
     }
+
+    /// The administrator dialog's gate: a dialog may never be answered, so the quit only asks, and a change behind one is still counted and nothing new starts.
+    @Test func aQuitThatWaitsNoTimeIsStillToldOfAChangeBehindAnOpenDialog() {
+        let gate = SleepCommandGate()
+        let began = DispatchSemaphore(value: 0)
+        let answered = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+
+        Thread.detachNewThread {
+            _ = gate.run {
+                began.signal()
+                answered.wait()
+            }
+            finished.signal()
+        }
+        began.wait()
+
+        #expect(!gate.closeAndWait(upTo: 0))
+        #expect(gate.run { true } == nil)
+
+        answered.signal()
+        finished.wait()
+        #expect(gate.closeAndWait(upTo: 0))
+    }
 }

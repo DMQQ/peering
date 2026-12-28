@@ -178,7 +178,7 @@ final class LidCloseSleepSwitch {
     func restoreForQuit() {
         batteryWatchdog?.cancel()
         batteryWatchdog = nil
-        let changesDrained = LidCloseSleepControl.finishSilentChangesForQuit()
+        let changesDrained = LidCloseSleepControl.finishChangesForQuit()
         setting.restoreIfOursForQuit(changesDrained: changesDrained)
     }
 
