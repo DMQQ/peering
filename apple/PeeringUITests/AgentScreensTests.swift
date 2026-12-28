@@ -108,16 +108,19 @@ final class AgentScreensTests: XCTestCase {
     }
 
     @MainActor
-    func testTheFilesTabOfTheHubListsTheMacAndKeepsItsSearchAtTheBottom() throws {
+    func testTheFilesTabOfTheHubListsTheMacAndKeepsItsSearchOnTop() throws {
         let app = SeededAgentChat.launch(scenario: "empty")
         SeededAgentChat.openHub(app)
-        let files = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Files'")).firstMatch
-        XCTAssertTrue(files.waitForExistence(timeout: 10), "The hub has no Files tab:\n\(app.debugDescription)")
-        files.tap()
-        XCTAssertTrue(app.staticTexts["notes.txt"].waitForExistence(timeout: 10), "Files listed nothing:\n\(app.debugDescription)")
+        SeededAgentChat.openFilesTab(app)
+        let listed = app.staticTexts["notes.txt"]
+        XCTAssertTrue(listed.waitForExistence(timeout: 10), "Files listed nothing:\n\(app.debugDescription)")
         let search = app.textFields["Search this folder"]
-        XCTAssertTrue(search.waitForExistence(timeout: 3), "Files has no bottom search:\n\(app.debugDescription)")
-        XCTAssertGreaterThan(search.frame.minY, app.frame.height * 0.7, "The Files search should sit at the bottom edge")
+        XCTAssertTrue(search.waitForExistence(timeout: 3), "Files has no search:\n\(app.debugDescription)")
+        // The hub's bottom edge belongs to its tab strip, so here the search is under the header and over the list.
+        XCTAssertLessThan(search.frame.maxY, app.frame.height * 0.3, "The Files search should sit at the top of the hub's page: \(search.frame)")
+        XCTAssertLessThanOrEqual(search.frame.maxY, listed.frame.minY, "The search should be above the files it searches: search \(search.frame), row \(listed.frame)")
+        let strip = app.buttons["Files"]
+        XCTAssertGreaterThan(strip.frame.minY, search.frame.maxY, "The tab strip, not the search, holds the bottom edge: strip \(strip.frame), search \(search.frame)")
     }
 
     @MainActor
