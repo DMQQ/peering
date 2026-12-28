@@ -53,6 +53,11 @@ extension ClientSession {
         let outcome = lifecycle.take(step)
         guard outcome.wasTaken else { return nil }
         let handover = settleHandoverLocked(.sessionEnded, now: Self.monotonicNow())
+        // In the same critical section as the step, so the ending keeps its place among the phases. The move it cut short goes first: the app files it under the session the phase is about to end.
+        if let handover { enqueue(.handover(handover)) }
+        if let phase = outcome.announces { enqueue(.phase(phase)) }
+        // Nothing follows a disconnect, so the stream ends with it. A failure does not end it: the disconnect of a failed session is still reported.
+        if step == .disconnect { eventQueue.finish() }
         let ended = EndedAttempt(control: control, tasks: tasks.takeAll(), handover: handover, outcome: outcome)
         control = nil
         path.dropMover()

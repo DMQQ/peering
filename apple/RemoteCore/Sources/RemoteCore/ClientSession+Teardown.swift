@@ -41,7 +41,8 @@ extension ClientSession {
 
     /// What every ending owes once `lock` is released, before it reports its own phase.
     private func release(_ ended: EndedAttempt) {
-        if let handover = ended.handover { emit(.handover(handover)) }
+        // To the callback only: ``endAttemptLocked(by:)`` queued it for ``events`` ahead of the phase.
+        if let handover = ended.handover { onEvent(.handover(handover)) }
         previewRequests.failAll(.disconnected)
         ended.cancelTasks()
     }

@@ -8,6 +8,7 @@ let clientSessionLog = Logger(subsystem: "pl.dmq.peering", category: "session")
 /// The client half of the Peering protocol: connect, authenticate, and stay usable.
 /// One session is one dial: once ``connect(to:timeout:)`` has been called it never dials again, and a new dial takes a new session.
 /// One QUIC connection, ``control``, carries the handshake, commands and the catalog on its streams and the picture and sound as datagrams.
+/// What it reports is read in order from ``events``; see ``ClientSession+Events``.
 public final class ClientSession: @unchecked Sendable {
 
     // MARK: - Configuration held for the session's life
@@ -17,6 +18,11 @@ public final class ClientSession: @unchecked Sendable {
     let clientName: String
     let pins: ClientPinStore
     let onEvent: @Sendable (Event) -> Void
+    /// Everything the session reports except the frames of the picture and the sound, in the order it was reported: what arrived in the order it arrived, and each phase in the order the session passed through them.
+    /// The Mac's own order holds within one stream of the wire (a shell's traffic, a chat's), not between two of them.
+    /// For one reader. It holds what has not been read, and ends once the session is disconnected or released.
+    public let events: AsyncStream<Event>
+    let eventQueue: AsyncStream<Event>.Continuation
 
     /// The command queue. Its sink reads the control connection under the lock.
     let coalescer: CommandCoalescer
@@ -48,6 +54,7 @@ public final class ClientSession: @unchecked Sendable {
     /// Woken by each phase the session announces while ``forgetPushTokenQuietly(on:timeout:)`` waits for its dial to come out.
     var phaseWatch: AsyncStream<Void>.Continuation?
 
+    /// - Parameter onEvent: called with every event at once, on whichever thread reported it. It is where the picture and the sound are taken, which cannot wait behind anything; between threads it promises no order, which is what ``events`` is for.
     public init(
         identity: SelfSignedIdentity,
         clientID: String,
@@ -60,6 +67,7 @@ public final class ClientSession: @unchecked Sendable {
         self.clientName = clientName
         self.pins = pins
         self.onEvent = onEvent
+        (events, eventQueue) = AsyncStream.makeStream(of: Event.self)
 
         // `self` cannot be captured before initialisation ends, so the coalescer reads through a box filled in afterwards.
         let box = ConnectionBox()
@@ -71,6 +79,7 @@ public final class ClientSession: @unchecked Sendable {
         for task in tasks.takeAll() { task.cancel() }
         control?.cancel()
         coalescer.stop()
+        eventQueue.finish()
     }
 
     final class ConnectionBox: @unchecked Sendable {
@@ -106,8 +115,6 @@ public final class ClientSession: @unchecked Sendable {
     // MARK: - Helpers
 
     func connection() -> ClientConnection? { lock.withLock { control } }
-
-    func emit(_ event: Event) { onEvent(event) }
 
     static func randomBytes(_ count: Int) throws -> Data {
         var bytes = [UInt8](repeating: 0, count: count)
