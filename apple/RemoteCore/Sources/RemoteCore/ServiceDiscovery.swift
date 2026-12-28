@@ -113,7 +113,7 @@ public final class HostBrowser: @unchecked Sendable {
     private var _onEvent: (@Sendable (Event) -> Void)?
 
     private var browser: NWBrowser?
-    private var current: [DiscoveredHost] = []
+    private var report = HostListReport()
 
     /// Distinguishes a browse that died from one put away, so ``stop()`` is not undone by a restart.
     private var isRunning = false
@@ -195,7 +195,11 @@ public final class HostBrowser: @unchecked Sendable {
         browser?.browseResultsChangedHandler = nil
         browser?.cancel()
         browser = nil
-        current = []
+        guard let restart = report.browserWentAway() else { return }
+        queue.asyncAfter(deadline: .now() + HostListReport.restartGrace) { [weak self] in
+            guard let self, let hosts = self.report.graceEnded(restart) else { return }
+            self.emit(.updated(hosts))
+        }
     }
 
     /// `DefunctConnection` is the daemon dropping us (Wi-Fi change, daemon restart, backgrounding); only a new browser cures it.
@@ -224,8 +228,7 @@ public final class HostBrowser: @unchecked Sendable {
             return DiscoveredHost.decode(endpoint: result.endpoint, txt: txt)
         })
 
-        guard hosts != current else { return }
-        current = hosts
+        guard let hosts = report.found(hosts) else { return }
         emit(.updated(hosts))
     }
 
