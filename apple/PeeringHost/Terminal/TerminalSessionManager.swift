@@ -19,6 +19,8 @@ final class TerminalSessionManager: @unchecked Sendable {
     let lock = NSLock()
     /// Guarded by ``lock``.
     var sessions: [UUID: Session] = [:]
+    /// Quit has ended the shells: one launched after that would outlive the host. Guarded by ``lock``.
+    var quitBegun = false
     /// Where each client's shells send what they say, by the connection that asked. Guarded by ``lock``.
     var sinks = ClientSinks<UUID, Sink>()
     /// The files being sent to this Mac, and the bytes accepted from the network and not yet on disk. Guarded by ``lock``.
@@ -88,7 +90,10 @@ final class TerminalSessionManager: @unchecked Sendable {
 
     /// Quit closes each pty master and nothing more, which `script` and an interactive shell both outlive, and deinit does not run at exit.
     func terminateAllForQuit() {
-        let running = lock.withLock { sessions.values.filter(\.isRunning).map(\.process) }
+        let running = lock.withLock {
+            quitBegun = true
+            return sessions.values.filter(\.isRunning).map(\.process)
+        }
         // A shell still being created is in the table before it is launched, and terminating a Process never launched raises.
         for process in running where process.isRunning { process.terminate() }
     }

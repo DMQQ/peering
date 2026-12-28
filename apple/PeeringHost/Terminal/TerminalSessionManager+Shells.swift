@@ -32,8 +32,8 @@ extension TerminalSessionManager {
             lock.withLock { sessions[id] = session }
             try process.run()
             try? slave.close()
-            // Closed while it was being launched: close() found nothing running to end, so it is ended here and never announced.
-            guard lock.withLock({ sessions[id] === session }) else { return process.terminate() }
+            // Closed, or the host began to quit, while it was being launched: neither found anything running to end, so it is ended here and never announced.
+            guard lock.withLock({ sessions[id] === session && !quitBegun }) else { return process.terminate() }
             if shell.hasSuffix("bash") { Self.installFinishHook(shell: shell, into: master) }
             sink(.created(lock.withLock { session.info }))
             terminalLog.notice("started terminal \(name, privacy: .public) \(id.uuidString, privacy: .public)")
