@@ -23,9 +23,9 @@ synthesized `Codable` behaves and not yet confirmed by a test or a captured mess
   value, it does not know. An unknown enum value costs an optional field its value and a list that element, and an enum
   with a case for "something else" reads as that case (`Wire/UnknownWireValue.swift`, `Wire/MessageCodec+Tolerance.swift`).
   A malformed payload is still an error: the Mac ends the session on one (`HostSession+Sending.swift:36-46`).
-* A peer whose hello lacks the flag ends the session on an unknown kind or case: an Apple build from before the field, and
-  every Android and Windows build. Their decoders fail on an unknown kind (`Framing.kt:140`, `framing.rs:234`), the Windows
-  host closes on a command it cannot decode (`dispatch.rs:105-108`), and neither port sends the flag. So a new command,
+* A peer whose hello lacks the flag ends the session on an unknown kind or case: a build of any of the four apps from
+  before the field. The Android app and the Windows host skip the same way now (`Framing.kt` `nextKnown`, `framing.rs`
+  `next_known_frame`, `tolerance.rs`) and send the flag; their older builds fail on an unknown kind. So a new command,
   request, event or kind goes unguarded only to a peer that set the flag (`ClientSession.peerSkipsUnknownMessages`, and the
   same fact on the Mac's `HostSession`), and keeps a capability flag of its own when the sender needs it carried out.
 * A receiver MUST drop a control payload larger than 64 KiB (`maxControlPayload`, `ProtocolInfo.swift:32`) and a
@@ -69,7 +69,7 @@ payload (length - 1 bytes)
 (`Framing.swift:143-240`.) A decoder MUST check the length before buffering and MUST accept frames split across reads
 or coalesced in one read. The Apple decoder steps over a whole frame of an unknown kind and reads on, with the length
 limits still applied to it (`FrameDecoder.nextKnown(skipped:)` and `drainKnown(skipped:)`, `Framing.swift:180-196`).
-The Android and Windows decoders still fail on one, which closes the connection.
+The Android and Windows decoders step over it the same way; their builds from before the flag fail on one, which closes the connection.
 
 | Kind | Name | Direction | Payload |
 |---|---|---|---|
@@ -228,7 +228,7 @@ see relay.md). Reproduce these rules exactly:
 Additive fields, read by the Mac host from the build after the shipped one (older builds ignore them): `ClientHello.clientPlatform`,
 `ClientHello.videoCodecs` (ordered array of `"h264"`/`"hevc"`, best first), `ServerHello.hostPlatform` (`"macos"` from the Mac host).
 `ClientHello.sessionRef` (optional string, 8 lowercase hex characters, random per connection attempt and kept across automatic resumes) is an analytics tag only: the Mac copies it onto its own events when it is well formed and otherwise drops it. Android and Windows clients do not send it.
-`skipsUnknownMessages` (optional bool, in both hellos) says the sender steps over an unknown kind, case or enum value as section 1 describes; absent reads as no. The iPhone app and the Mac host send `true`; Android and Windows do not send it.
+`skipsUnknownMessages` (optional bool, in both hellos) says the sender steps over an unknown kind, case or enum value as section 1 describes; absent reads as no. The iPhone app, the Mac host, the Android app and the Windows host send `true`; builds from before the field do not send it.
 `ServerHello.quitsApplications` (optional bool) says the host reads `quitApplication`; absent reads as no, and a client sends the command only to a host that set it, because a host that does not set `skipsUnknownMessages` ends the session on an unknown command case. The Windows host sets it because it can end programs, and names a program by its executable file name in lower case (`notepad.exe`), never the shell, a system process or itself.
 A client that omits `videoCodecs` is assumed to decode both. A client that lists codecs without the host's choice (HEVC by default)
 gets H.264 for the stream it is served; the host restarts capture when the served client needs another codec.
