@@ -3,19 +3,26 @@ import RemoteCore
 
 @testable import PeeringKit
 
-/// What `MacSession` holds of one Mac's shells and chats, moved by a wire's events as `MacSession.apply(terminal:)` and `apply(agent:)` move them. An ask for a conversation goes back over the wire; every effect is kept to be read.
+/// What `MacSession` holds of one Mac's shells and chats, moved by a wire's events through the steps `MacSession.apply(terminal:)` and `apply(agent:)` take. An ask for a conversation goes back over the wire; every effect is kept to be read.
 final class PhoneRosters: @unchecked Sendable {
     struct State {
         var shells = TerminalRoster()
         var chats = AgentRoster()
         var shellEffects: [TerminalRoster.Effect] = []
         var chatEffects: [AgentRoster.Effect] = []
+        let browserID = UUID()
+        let typedNames: AgentChatNames
     }
 
     /// Guards `state` and `wire`.
     private let lock = NSLock()
-    private var state = State()
+    private var state: State
     private weak var wire: ClientSession?
+    private let temporary = TemporaryDefaults()
+
+    init() {
+        state = State(typedNames: AgentChatNames(defaults: temporary.make(), hostKey: "paired-mac"))
+    }
 
     func attach(_ wire: ClientSession) {
         lock.withLock { self.wire = wire }
@@ -43,31 +50,14 @@ final class PhoneRosters: @unchecked Sendable {
 
 extension PhoneRosters.State {
     fileprivate mutating func apply(terminal event: TerminalEvent) {
-        switch event {
-        case .snapshot(let infos): shellEffects += shells.handle(.listed(infos))
-        case .created(let info): shellEffects += shells.handle(.created(info))
-        case .closed(let id): shellEffects += shells.handle(.closed(id: id))
-        case .output(let id, let data):
-            if let index = shells.terminals.firstIndex(where: { $0.id == id }) { shells.terminals[index].receive(data) }
-        default: break
-        }
+        guard let step = TerminalRoster.step(for: event, browserID: browserID, exitFailure: { "Exited with status \($0)" }) else { return }
+        shellEffects += shells.take(step)
     }
 
     /// - Returns: what to ask the Mac for.
     fileprivate mutating func apply(agent event: AgentEvent) -> [AgentRequest] {
-        if let id = AgentRoster.chatRequired(by: event), !chats.sessions.contains(where: { $0.id == id }) { return [] }
-        var effects: [AgentRoster.Effect] = []
-        switch event {
-        case .snapshot(let infos): effects = chats.handle(.listed(infos, typedNames: [:]))
-        case .created(let info): effects = chats.handle(.created(info, typedName: nil))
-        case .closed(let id): effects = chats.handle(.closed(id: id))
-        case .replay(let id, let events, _, let truncatedAtFront):
-            if let index = chats.sessions.firstIndex(where: { $0.id == id }) {
-                chats.sessions[index].receive(replay: events, truncatedAtFront: truncatedAtFront)
-                chats.historyRequests.markAnswered(id)
-            }
-        default: break
-        }
+        guard let step = AgentRoster.step(for: event, typedNames: typedNames, routinesAwaiting: false) else { return [] }
+        let effects = chats.take(step)
         chatEffects += effects
         return effects.compactMap { ask(for: $0) }
     }

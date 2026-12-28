@@ -19,37 +19,23 @@ extension MacSession {
         }
     }
 
-    /// Each list of cases is spelled out here and in ``apply(terminalFile:)``, so a new wire case compiles in neither until it is given a home.
+    /// ``TerminalRoster/step(for:browserID:exitFailure:)`` says which events are the shells'; the rest are the installed agents and the answers about files.
     func apply(terminal event: TerminalEvent) {
         let event = HostWireText.localized(event)
         defer {
             if case .output = event { scheduleTerminalCards() } else { refreshTerminalCards() }
         }
-        switch event {
-        case .agents(let installed):
-            rememberInstalledAgents(installed)
+        if case .failed(let id, _) = event { Analytics.terminalFailed(stage: id == nil ? .start : .stream) }
+        let step = TerminalRoster.step(for: event, browserID: browserID) { String(localized: "Exited with status \($0)") }
+        switch step {
+        case .move(let rosterEvent):
+            handle(terminal: rosterEvent)
         case .output(let id, let data):
             receiveTerminalOutput(data, from: id)
-        case .snapshot(let infos):
-            handle(terminal: .listed(infos))
-        case .created(let info):
-            handle(terminal: .created(info))
-        case .renamed(let info):
-            handle(terminal: .renamed(info))
-        case .attention(let id, let kind, let message):
-            handle(terminal: .attention(id: id, kind: kind, message: message))
         case .commandFinished(let id, let command, let duration, let exitStatus):
             perform(terminal: terminalRoster.commandFinished(in: id, command: command, duration: duration, exitStatus: exitStatus))
-        case .exited(let id, let status):
-            handle(terminal: .exited(id: id, status: status, failure: String(localized: "Exited with status \(status)")))
-        case .closed(let id):
-            handle(terminal: .closed(id: id))
-        case .failed(let id, let message):
-            Analytics.terminalFailed(stage: id == nil ? .start : .stream)
-            handle(terminal: .failed(id: id, message: message, browserID: browserID))
-        case .fileMatches, .directory, .fileRange, .archiveReady, .transferFailure, .browseFailure, .fileContents,
-             .wroteFile, .writeFailure, .fileOperationDone, .fileOperationFailure:
-            apply(terminalFile: event)
+        case nil:
+            if case .agents(let installed) = event { rememberInstalledAgents(installed) } else { apply(terminalFile: event) }
         }
         publishWork()
     }

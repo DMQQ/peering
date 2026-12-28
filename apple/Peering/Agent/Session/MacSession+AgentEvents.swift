@@ -3,7 +3,7 @@ import PeeringKit
 import RemoteCore
 
 extension MacSession {
-    /// Every wire case is spelled out, so a new one does not compile until it is given a home.
+    /// ``AgentRoster/step(for:typedNames:routinesAwaiting:)`` says which events are the chats'; the rest go to ``apply(agentAside:)``.
     func apply(agent event: AgentEvent) {
         let event = HostWireText.localized(event)
         defer {
@@ -11,22 +11,26 @@ extension MacSession {
         }
         // News of a chat this phone does not hold changes nothing, so nothing is published for it either.
         if let id = AgentRoster.chatRequired(by: event), !agentSessions.contains(where: { $0.id == id }) { return }
-        switch event {
-        case .snapshot(let infos): handle(agent: .listed(infos, typedNames: agentChatNames.names(of: infos.map(\.id))))
-        case .created(let info): handle(agent: .created(info, typedName: agentChatNames.name(for: info.id)))
-        case .stream(let id, let streamEvent): receiveAgentStream(streamEvent, in: id)
-        case .replay(let id, let events, _, let truncatedAtFront): receiveAgentReplay(events, truncatedAtFront: truncatedAtFront, in: id)
-        case .modelChanged(let id, let model): handle(agent: .modelChanged(id: id, model: model))
-        case .usageChanged(let id, let usage): handle(agent: .usageChanged(id: id, usage: usage))
-        case .permissionModeChanged(let id, let mode): handle(agent: .permissionModeChanged(id: id, mode: mode))
-        case .queueChanged(let id, let prompts): handle(agent: .queueChanged(id: id, prompts: prompts))
-        case .closed(let id): handle(agent: .closed(id: id))
-        case .failed(let id, let message):
+        if case .failed(let id, _) = event {
             Analytics.agentFailed(stage: id == nil ? .start : .stream)
             #if DEBUG
             if let id, AgentSeed.owns(id) { return }
             #endif
-            handle(agent: .failed(id: id, message: message, routinesAwaiting: agentRoutinesAwaiting))
+        }
+        switch AgentRoster.step(for: event, typedNames: agentChatNames, routinesAwaiting: agentRoutinesAwaiting) {
+        case .move(let rosterEvent): handle(agent: rosterEvent)
+        case .stream(let id, let streamEvent): receiveAgentStream(streamEvent, in: id)
+        case .replay(let id, let events, let truncatedAtFront): receiveAgentReplay(events, truncatedAtFront: truncatedAtFront, in: id)
+        case nil: apply(agentAside: event)
+        }
+        publishWork()
+        publishAgentWidget()
+        publishWatchApprovals()
+    }
+
+    /// What the Mac says that is not about a chat in the list. Every wire case is spelled out, so a new one does not compile until it is given a home here or in ``AgentRoster``.
+    private func apply(agentAside event: AgentEvent) {
+        switch event {
         case .directory(let path, let entries, _): agentPicker.show(entries, at: path)
         case .browseWaiting(_, let message): agentPicker.wait(saying: message)
         case .browseFailure(_, let message): agentPicker.fail(saying: message)
@@ -37,10 +41,10 @@ extension MacSession {
         case .resumable(let sessions): resumableSessions = sessions
         case .resumablePeek(let cliSessionID, let events): resumablePeeks[cliSessionID] = RemoteAgentSession.peek(of: events)
         case .routines(let routines): receiveAgentRoutines(routines)
+        case .snapshot, .created, .stream, .replay, .modelChanged, .usageChanged, .permissionModeChanged, .queueChanged,
+             .closed, .failed:
+            break
         }
-        publishWork()
-        publishAgentWidget()
-        publishWatchApprovals()
     }
 
     /// Applied in place and not through the roster: see ``AgentRoster``.
