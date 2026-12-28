@@ -25,7 +25,7 @@ extension SessionModel {
         let now = Date()
         guard RelayRemainingAskPolicy.shouldAsk(
             isMetered: entitlement.relayLimit != .unlimited,
-            hasIdentity: identity != nil,
+            hasIdentity: identity != nil && deviceIDIsRead(),
             macID: hostID,
             relayedSessionLive: !relayLiveSegments.isEmpty,
             lastAskedAt: lastRelayRemainingAskAt,

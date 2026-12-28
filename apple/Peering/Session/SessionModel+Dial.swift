@@ -21,6 +21,8 @@ extension SessionModel {
     ) -> Bool {
         CrashLog.note("dial \(target.hostID ?? "unknown") as \(intent)\(old == nil ? "" : ", replacing a session") · \(sessions.count) open")
         guard let identity, identityFailure == nil else { return false }
+        // Dialled without it, the phone would say hello under no name and the Mac would not know its own paired phone.
+        guard deviceIDIsRead() else { return false }
         // Every dial passes here: tapped, resumed, from a widget or a pairing.
         guard entitlement.paywall(at: .connecting) == nil else {
             paywallReason = .trial

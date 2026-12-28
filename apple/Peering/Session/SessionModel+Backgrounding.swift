@@ -86,6 +86,7 @@ extension SessionModel {
 
     /// An `.active` that follows only an `.inactive` (a Face ID prompt, Control Center) is not a return: the sessions never stopped, and checking them restarted the picture each time.
     func becameActiveAgain() {
+        deviceIDIsRead()
         applyBackgroundNotice(backgroundNotice.becameActive())
         // Begun by `becameInactive()`; only a full return ended it, so a prompt left the task held while the app was in front.
         endBackgroundAssertion()
@@ -98,6 +99,7 @@ extension SessionModel {
 
     func enteringForeground() {
         for session in sessions where session.isLive { session.logEvent("App came to the foreground") }
+        deviceIDIsRead()
         applyBackgroundNotice(backgroundNotice.becameActive())
         // If the card still shows dropped and the Mac is back in reach, jump to "reconnecting" instead of leaving "dropped" up for the round trip. `reachability(ofHost:)` keeps it in agreement with the picker's dot.
         if let session = activeSession,

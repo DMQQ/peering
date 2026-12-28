@@ -51,6 +51,13 @@ extension SessionModel {
         }
     }
 
+    /// Whether this phone holds the ID it says hello with. A launch before the first unlock cannot read it and holds none (see `DeviceIdentity.loadOrCreate`), so it is asked for again here: by the time anything is dialled or the app is in front, it can usually be read.
+    @discardableResult
+    func deviceIDIsRead() -> Bool {
+        if device.id.isEmpty { device = DeviceIdentity.loadOrCreate(defaultName: Self.defaultDeviceName) }
+        return !device.id.isEmpty
+    }
+
     static var defaultDeviceName: String {
         // UIDevice.current.name needs Apple approval for the custom name entitlement on iOS 16+, so
         // fall back to a recognisable-enough label until the user sets one in Settings.
