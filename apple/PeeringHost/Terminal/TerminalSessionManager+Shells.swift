@@ -18,23 +18,8 @@ extension TerminalSessionManager {
 
         let master = FileHandle(fileDescriptor: masterFD, closeOnDealloc: true)
         let slave = FileHandle(fileDescriptor: slaveFD, closeOnDealloc: true)
-        let process = Process()
-        // Process does not make the pty the child's controlling terminal; `script` does the setsid/TIOCSCTTY
-        // setup, so job control and password prompts work.
         let shell = LoginShell.path
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/script")
-        process.arguments = ["-q", "/dev/null", shell, "-l"]
-        process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
-        var environment = ProcessInfo.processInfo.environment
-        environment["TERM"] = "xterm-256color"
-        environment["COLORTERM"] = "truecolor"
-        // The phone replays bytes onto a grid, which full-screen alternate-screen repaints defeat.
-        environment["CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"] = "1"
-        if shell.hasSuffix("zsh") { Self.installZshFinishHook(into: &environment) }
-        process.environment = environment
-        process.standardInput = slave
-        process.standardOutput = slave
-        process.standardError = slave
+        let process = Self.shellProcess(running: shell, on: slave)
 
         let session = Session(id: id, ownerClientID: ownerClientID, name: name, process: process, master: master)
         process.terminationHandler = { [weak self, weak session] process in
@@ -58,6 +43,27 @@ extension TerminalSessionManager {
             try? slave.close()
             sink(.failed(sessionID: id, message: "Could not start the login shell: \(error.localizedDescription)"))
         }
+    }
+
+    /// The login shell, not yet started, with the pty's other end as its terminal.
+    private static func shellProcess(running shell: String, on slave: FileHandle) -> Process {
+        let process = Process()
+        // Process does not make the pty the child's controlling terminal; `script` does the setsid/TIOCSCTTY
+        // setup, so job control and password prompts work.
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/script")
+        process.arguments = ["-q", "/dev/null", shell, "-l"]
+        process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        var environment = ProcessInfo.processInfo.environment
+        environment["TERM"] = "xterm-256color"
+        environment["COLORTERM"] = "truecolor"
+        // The phone replays bytes onto a grid, which full-screen alternate-screen repaints defeat.
+        environment["CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"] = "1"
+        if shell.hasSuffix("zsh") { installZshFinishHook(into: &environment) }
+        process.environment = environment
+        process.standardInput = slave
+        process.standardOutput = slave
+        process.standardError = slave
+        return process
     }
 
     private func installReader(for session: Session) {
@@ -143,41 +149,38 @@ extension TerminalSessionManager {
         ) = lock.withLock {
             guard sessions[session.id] === session else { return (nil, nil, nil) }
             session.history.append(data)
-            // Rebound, not `removeFirst`, which keeps the whole stream alive behind a moved start index.
-            if session.history.count > Self.maximumHistoryBytes + Self.historySlackBytes {
-                let dropped = session.history.count - Self.maximumHistoryBytes
-                session.history = Data(session.history.dropFirst(dropped))
-            }
             let kind = session.attentionDetector.receive(data)
             return (kind, session.finishDetector.receive(data), session.attentionDetector.question)
         }
 
         send(.output(sessionID: session.id, data: data), to: session.ownerClientID)
+        if let attention { announce(attention, question: question, in: session) }
+        if let finish { announce(finish, in: session) }
+    }
 
-        if let attention {
-            // The prompt itself says which password; the sentence is the fallback.
-            let waiting = attention == .password
-                ? "Terminal \u{201C}\(session.name)\u{201D} is waiting for a password."
-                : "Terminal \u{201C}\(session.name)\u{201D} is waiting for confirmation."
-            let message = question ?? waiting
-            send(.attention(sessionID: session.id, kind: attention, message: message), to: session.ownerClientID)
-            push(session: session, title: "Terminal needs you", message: message)
-        }
+    private func announce(_ attention: TerminalAttentionKind, question: String?, in session: Session) {
+        // The prompt itself says which password; the sentence is the fallback.
+        let waiting = attention == .password
+            ? "Terminal \u{201C}\(session.name)\u{201D} is waiting for a password."
+            : "Terminal \u{201C}\(session.name)\u{201D} is waiting for confirmation."
+        let message = question ?? waiting
+        send(.attention(sessionID: session.id, kind: attention, message: message), to: session.ownerClientID)
+        push(session: session, title: "Terminal needs you", message: message)
+    }
 
-        if let finish {
-            send(
-                .commandFinished(
-                    sessionID: session.id,
-                    command: finish.command,
-                    duration: finish.duration,
-                    exitStatus: finish.exitStatus
-                ),
-                to: session.ownerClientID
-            )
-            let named = finish.command.map { "\u{201C}\($0)\u{201D}" } ?? "Terminal \u{201C}\(session.name)\u{201D}"
-            let message = "\(named) finished after \(TerminalCommandFinishDetector.spokenDuration(finish.duration, locale: Locale(identifier: "en")))."
-            push(session: session, title: "Terminal finished", message: message)
-        }
+    private func announce(_ finish: TerminalCommandFinishDetector.Finish, in session: Session) {
+        send(
+            .commandFinished(
+                sessionID: session.id,
+                command: finish.command,
+                duration: finish.duration,
+                exitStatus: finish.exitStatus
+            ),
+            to: session.ownerClientID
+        )
+        let named = finish.command.map { "\u{201C}\($0)\u{201D}" } ?? "Terminal \u{201C}\(session.name)\u{201D}"
+        let message = "\(named) finished after \(TerminalCommandFinishDetector.spokenDuration(finish.duration, locale: Locale(identifier: "en")))."
+        push(session: session, title: "Terminal finished", message: message)
     }
 
     func push(session: Session, title: String, message: String) {
@@ -190,8 +193,7 @@ extension TerminalSessionManager {
         lock.withLock {
             guard sessions[session.id] === session else { return }
             session.isRunning = false
-            // An exited shell keeps the tail that shows how it ended, not the 512 KB it can never add to.
-            session.history = Data(session.history.suffix(Self.exitedHistoryBytes))
+            session.history.exited()
         }
         send(.exited(sessionID: session.id, status: status), to: session.ownerClientID)
         terminalLog.notice("terminal \(session.id.uuidString, privacy: .public) exited with \(status)")
@@ -206,7 +208,7 @@ extension TerminalSessionManager {
         if session.isRunning { session.process.terminate() }
         try? session.master.close()
         // A write through this shell cannot finish, so it is dropped here rather than refused chunk by chunk.
-        lock.withLock { writes = writes.filter { $0.key.sessionID != id } }
+        _ = lock.withLock { uploads.abandonAll { key, _ in key.sessionID == id } }
         send(.closed(sessionID: id), to: ownerClientID)
         terminalLog.notice("closed terminal \(id.uuidString, privacy: .public)")
     }

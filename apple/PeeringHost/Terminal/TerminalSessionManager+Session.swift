@@ -1,9 +1,11 @@
 import Darwin
 import Foundation
+import PeeringKit
 import RemoteCore
 import os
 
 extension TerminalSessionManager {
+    /// One shell. What is not a `let` is read and written under the manager's lock.
     final class Session: @unchecked Sendable {
         let id: UUID
         let ownerClientID: String
@@ -14,7 +16,7 @@ extension TerminalSessionManager {
         var isRunning = true
         /// Its pty is not being read, because its owner's connection is backed up. Guarded by the manager's lock.
         var isOutputPaused = false
-        var history = Data()
+        var history = ShellHistory()
         /// The shape its screen was last told it is, starting at what ``openpty`` was given.
         var columns = 100
         var rows = 30

@@ -2,31 +2,25 @@ import Foundation
 import RemoteCore
 
 extension TerminalSessionManager {
-    /// A file being written, between the request that opened it and the piece that closes it.
+    /// A file being written, between the request that opened it and the piece that closes it: where it goes and what has reached the disk. How much has arrived is the manager's ``UploadLedger``'s to count.
+    /// What is not a `let` is touched only on ``TerminalSessionManager/writeIO``, the one serial queue pieces are appended on.
     final class PendingWrite: @unchecked Sendable {
         let ownerClientID: String
         let path: String
-        /// The last piece is refused unless this many bytes arrived, so a short transfer fails.
-        let expected: Int
         /// Resolved at open: the scratch file must share its directory, since a rename across volumes is a non-atomic copy.
         let target: URL
         let staging: URL
         var handle: FileHandle?
-        /// How many bytes have been appended. Touched only under the manager's lock.
-        var received = 0
-        /// When a piece last arrived, on the uptime clock. Touched only under the manager's lock.
-        var lastActivity = ProcessInfo.processInfo.systemUptime
         /// The first thing that went wrong writing to disk, if anything did.
         var failure: String?
-        /// What the client said the whole file hashes to, if it said. Pieces are appended on one serial queue, which is what guards `checksum`.
+        /// What the client said the whole file hashes to, if it said.
         let expectedMD5: String?
         var checksum = FileChecksum()
 
-        init(ownerClientID: String, path: String, expected: Int, expectedMD5: String? = nil, target: URL, staging: URL) {
+        init(ownerClientID: String, path: String, expectedMD5: String? = nil, target: URL, staging: URL) {
             self.expectedMD5 = expectedMD5
             self.ownerClientID = ownerClientID
             self.path = path
-            self.expected = expected
             self.target = target
             self.staging = staging
         }
@@ -41,7 +35,7 @@ extension TerminalSessionManager {
     }
 
     /// One terminal's write to one path.
-    struct WriteKey: Hashable {
+    struct WriteKey: Hashable, Sendable {
         let sessionID: UUID
         let path: String
     }

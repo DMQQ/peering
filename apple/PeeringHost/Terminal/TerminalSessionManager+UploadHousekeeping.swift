@@ -42,10 +42,9 @@ extension TerminalSessionManager {
 
     private func dropIdleWrites() {
         let now = ProcessInfo.processInfo.systemUptime
-        let dropped = lock.withLock { () -> [(WriteKey, PendingWrite)] in
-            let idle = UploadWritePolicy.idle(writes.mapValues(\.lastActivity), now: now)
-            let dropped = idle.compactMap { key in writes.removeValue(forKey: key).map { (key, $0) } }
-            if writes.isEmpty {
+        let dropped = lock.withLock { () -> [(key: WriteKey, transfer: PendingWrite)] in
+            let dropped = uploads.dropIdle(now: now)
+            if uploads.isEmpty {
                 idleSweepTimer?.cancel()
                 idleSweepTimer = nil
             }
