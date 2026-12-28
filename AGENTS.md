@@ -304,7 +304,10 @@ undo order, and it is written nowhere else. The host calls `turnOn` where an eff
 `undoSessionEffects(for:)` (`apple/PeeringHost/HostModel+SessionEffects.swift`) when the last
 client leaves, on Stop and at quit. That function's `switch` has no default, so a new effect does
 not compile until it says how it is undone. An undo that fails leaves its effect on for the next
-ending. Tests: `SessionEffectsTests` in `PeeringKitTests`.
+ending. A Stop and a quit first shut the server's input gate and release everything held down
+(`SessionEffects.EndReason.endsInput`), whether or not held input is listed: a key pressed in the
+closing seconds was otherwise posted after the release and never let go. Tests:
+`SessionEffectsTests` and `SessionEffectsInputEndingTests` in `PeeringKitTests`.
 
 ### Analytics and Error Tracking
 
