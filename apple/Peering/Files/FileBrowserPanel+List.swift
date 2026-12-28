@@ -13,9 +13,12 @@ extension FileBrowserPanel {
             changeFailureBanner
             // One scroll view for every state, so the search field in its header keeps its place, and its focus, when a filter matches nothing.
             ScrollView(.vertical, showsIndicators: false) {
-                scrollHeader
-                // Nothing to draw yet when there is neither a listing nor a failure to report.
-                contentBody.folderFade(of: path, awaitsListing: directory == nil && failure == nil)
+                // Trap: left loose, the header and the rows were laid out as a pile in the hub's sideways list, the rows over the title and the search field.
+                VStack(spacing: 8) {
+                    scrollHeader
+                    // Nothing to draw yet when there is neither a listing nor a failure to report.
+                    contentBody.folderFade(of: path, awaitsListing: directory == nil && failure == nil)
+                }
             }
             .scrollPosition($listPosition)
             .scrollDismissesKeyboard(.immediately)
