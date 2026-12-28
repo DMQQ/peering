@@ -174,7 +174,7 @@ public enum PhoneFailure {
 
     // MARK: SSH
 
-    private static let sshCases: Set<String> = ["hostKeyRejected", "hostKeyChanged", "transport", "notConnected", "browse", "forward"]
+    private static let sshCases: Set<String> = ["hostKeyRejected", "hostKeyChanged", "hostKeysUnreadable", "transport", "notConnected", "browse", "forward"]
 
     /// The stage and reason of an SSH failure from the error's case name and, for a transport error, its cause. A forward failure is its own reason, since the shell stays usable.
     public static func sshFailure(_ error: Error, after connected: Bool) -> (stage: SSHStage, reason: String, code: Int?) {
@@ -183,6 +183,7 @@ public enum PhoneFailure {
         switch name {
         case "hostKeyRejected": return (.hostKey, "rejected", nil)
         case "hostKeyChanged": return (.hostKey, "changed", nil)
+        case "hostKeysUnreadable": return (.hostKey, "unreadable", nil)
         case "browse": return (.sftp, found.cause.rawValue, found.code)
         case "forward": return (.channel, "forwardFailed", found.code)
         default:

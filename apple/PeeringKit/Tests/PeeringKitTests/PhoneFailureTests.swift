@@ -4,7 +4,7 @@ import Testing
 @testable import PeeringKit
 
 struct PhoneFailureTests {
-    private enum Sample: Error { case transport(String), hostKeyChanged(String), browse(String), forward(String), tooNew(String) }
+    private enum Sample: Error { case hostKeysUnreadable, transport(String), hostKeyChanged(String), browse(String), forward(String), tooNew(String) }
 
     @Test func posixErrorsMapToTheirCauseAndKeepTheNumber() {
         let refused = PhoneFailure.cause(of: NSError(domain: NSPOSIXErrorDomain, code: Int(ECONNREFUSED)))
@@ -83,6 +83,8 @@ struct PhoneFailureTests {
 
     @Test func sshFailuresNameTheirStageFromTheErrorCase() {
         #expect(PhoneFailure.sshFailure(Sample.hostKeyChanged("a"), after: false).stage == .hostKey)
+        #expect(PhoneFailure.sshFailure(Sample.hostKeysUnreadable, after: false).stage == .hostKey)
+        #expect(PhoneFailure.sshFailure(Sample.hostKeysUnreadable, after: false).reason == "unreadable")
         #expect(PhoneFailure.sshFailure(Sample.browse("/etc/passwd"), after: true).stage == .sftp)
         #expect(PhoneFailure.sshFailure(Sample.forward("db:5432"), after: true).reason == "forwardFailed")
         #expect(PhoneFailure.sshFailure(NSError(domain: NSURLErrorDomain, code: NSURLErrorCannotFindHost), after: false).stage == .dns)
