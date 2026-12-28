@@ -15,10 +15,13 @@ extension HomeTab {
             ZStack(alignment: .bottom) {
                 ZStack(alignment: .topTrailing) {
                     macCardButton(hostID, reach: reach, isActive: isActive, wait: wait)
+                        .accessibilitySortPriority(1)
                     connectionMenu(hostID, reach: reach)
                 }
                 macShortcuts(hostID)
             }
+            // The Mac before the buttons laid over it.
+            .accessibilityElement(children: .contain)
             if let wait {
                 MacWaitNote(
                     status: wait,

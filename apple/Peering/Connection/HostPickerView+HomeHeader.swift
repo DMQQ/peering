@@ -79,7 +79,9 @@ extension HomeTab {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Only ever the resting height: growing it to centre the header made the fold jump. The hero's position is its own offset.
-        .frame(height: Hero.height, alignment: .topLeading)
+        // At the accessibility text sizes the line under the name needs more than one line, and takes the height it needs.
+        .frame(height: typeSize.isAccessibilitySize ? nil : Hero.height, alignment: .topLeading)
+        .frame(minHeight: Hero.height, alignment: .topLeading)
         .padding(.top, Hero.topGap)
         // Taken off the mark's middle rather than the block's: the mark is all there is for the first half second, and centring the block would put the mark above the screen's middle.
         .offset(y: (viewport.height / 2 - Hero.topGap - markSize / 2) * (1 - heroRise))

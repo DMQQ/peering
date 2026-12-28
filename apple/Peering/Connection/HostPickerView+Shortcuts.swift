@@ -31,7 +31,8 @@ extension HomeTab {
                         .padding(.horizontal, 8)
                 }
             }
-            .glassButton(height: 44)
+            // Three to a card: at the usual margin "Terminals" lost its end on a 375 point phone.
+            .glassButton(height: 44, sideMargin: 8)
             .overlay(alignment: .topTrailing) {
                 if resuming != nil {
                     StatusDot(tint: ColorPalette.accent, size: 9)
@@ -41,7 +42,8 @@ extension HomeTab {
         }
         .buttonStyle(RailButtonStyle(scale: 0.96))
         .disabled(model.isBusy && model.currentHostID != hostID)
-        .accessibilityLabel(resuming.map { String(localized: "Resume \($0.title)") } ?? tab.title)
+        .accessibilityLabel(Text(verbatim: "\(resuming.map { String(localized: "Resume \($0.title)") } ?? tab.title), \(model.macName(hostID: hostID))"))
+        .accessibilityInputLabels([tab.title])
         .accessibilityIdentifier(resuming == nil ? "shortcut-\(tab.rawValue)" : "resume-last")
     }
 }

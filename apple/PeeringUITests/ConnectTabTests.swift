@@ -56,6 +56,21 @@ final class ConnectTabTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'MacBook Pro'")).firstMatch.exists)
     }
 
+    /// Two paired Macs give every button on their cards twice, so each says whose it is, and the Mac is reached before them.
+    @MainActor
+    func testACardsButtonsNameTheirMacAndFollowIt() throws {
+        let app = launch("pairedMacsAway")
+        XCTAssertTrue(app.buttons["Agents, Mac Studio"].waitForExistence(timeout: 10), "\(app.debugDescription)")
+        let labels = app.buttons.allElementsBoundByIndex.map(\.label)
+        for mac in ["Mac Studio", "MacBook Pro"] {
+            let card = try XCTUnwrap(labels.firstIndex { $0.hasPrefix(mac) }, "No card for \(mac): \(labels)")
+            for button in ["More connection options", "Agents", "Terminals", "Files"] {
+                let index = try XCTUnwrap(labels.firstIndex(of: "\(button), \(mac)"), "No \(button) for \(mac): \(labels)")
+                XCTAssertLessThan(card, index, "\(button) comes before its Mac: \(labels)")
+            }
+        }
+    }
+
     /// The menu and a dial read one route decision. The seeded Macs have no pin on file, so the relay and Tailscale
     /// are offered for neither.
     @MainActor
@@ -77,9 +92,7 @@ final class ConnectTabTests: XCTestCase {
     @MainActor
     func testConnectByAddressOpensItsSheetAndCloses() throws {
         let app = launch("pairedMacsAway")
-        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Connect by address'")).firstMatch
-        XCTAssertTrue(open.waitForExistence(timeout: 10), "\(app.debugDescription)")
-        open.tap()
+        openAlternative("Enter address", app)
         XCTAssertTrue(app.staticTexts["Connect by Address"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.textFields["Mac address"].exists)
         XCTAssertTrue(app.textFields["Port"].exists)
@@ -90,13 +103,25 @@ final class ConnectTabTests: XCTestCase {
     @MainActor
     func testPairElsewhereOpensItsSheetWithPairDisabledUntilAnIDIsTyped() throws {
         let app = launch("pairedMacsAway")
-        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Pair with a Mac elsewhere'")).firstMatch
-        XCTAssertTrue(open.waitForExistence(timeout: 10), "\(app.debugDescription)")
-        open.tap()
+        openAlternative("On another network? Use its device ID", app)
         XCTAssertTrue(app.staticTexts["Pair from Another Network"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["Pair"].isEnabled, "Nothing to pair with before an ID is typed.")
         app.buttons["Close"].tap()
         XCTAssertTrue(app.staticTexts["Pair from Another Network"].waitForNonExistence(timeout: 3))
+    }
+
+    /// The other ways to reach a Mac, on the page the plus button opens.
+    @MainActor
+    private func openAlternative(_ name: String, _ app: XCUIApplication) {
+        let add = app.buttons["Add a Mac"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "\(app.debugDescription)")
+        add.tap()
+        let open = app.buttons[name]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "\(app.debugDescription)")
+        // Pinned over the page's end, where on a short phone it takes the tap meant for what is under it.
+        let pinned = app.buttons["Set up with your AI"]
+        for _ in 0..<4 where !open.isHittable || (pinned.exists && open.frame.maxY > pinned.frame.minY) { app.swipeUp() }
+        open.tap()
     }
 
     @MainActor

@@ -36,7 +36,7 @@ extension HomeTab {
         }
         .buttonStyle(RailButtonStyle())
         .menuInk()
-        .accessibilityLabel("More connection options")
+        .accessibilityLabel(Text(verbatim: "\(String(localized: "More connection options")), \(model.macName(hostID: hostID))"))
         .accessibilityIdentifier("connection-options-\(hostID)")
         .padding(16)
     }

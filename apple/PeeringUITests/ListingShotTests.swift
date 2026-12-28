@@ -43,7 +43,7 @@ final class ListingShotTests: XCTestCase {
 
         var inSession = false
         for attempt in 0..<3 where !inSession {
-            let more = app.buttons[L["More connection options"]!].firstMatch
+            let more = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'connection-options-'")).firstMatch
             if more.waitForExistence(timeout: 20) {
                 more.tap(); sleep(1)
                 app.buttons[L["Connect via Relay"]!].firstMatch.tap()
@@ -95,7 +95,7 @@ final class ListingShotTests: XCTestCase {
         ]
         app.launchEnvironment["PEERING_SEED_AGENT_CHAT"] = "1"
         app.launch()
-        let more = app.buttons[L["More connection options"]!].firstMatch
+        let more = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'connection-options-'")).firstMatch
         if more.waitForExistence(timeout: 20) {
             more.tap(); sleep(1)
             app.buttons[L["Connect via Relay"]!].firstMatch.tap()

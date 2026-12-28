@@ -11,6 +11,7 @@ struct HomeTab: View {
     @Environment(SessionModel.self) var model
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) var typeSize
     @State var cardFrames: [String: CGRect] = [:]
     @State var macFrames: [String: CGRect] = [:]
     @State var isSearchingAgain = false

@@ -18,6 +18,7 @@ struct MacCard: View {
     static let shortcutsHeight: CGFloat = 56
 
     @State private var wallpaper: CGImage?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
 
@@ -43,7 +44,7 @@ struct MacCard: View {
                         Text(detail)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(status == .connected ? ColorPalette.accent : .white.opacity(0.75))
-                            .lineLimit(1)
+                            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     }
                 }
                 Spacer(minLength: 0)

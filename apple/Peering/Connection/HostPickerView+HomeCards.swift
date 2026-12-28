@@ -23,6 +23,8 @@ extension HomeTab {
                     Group {
                         if isSearching {
                             ProgressView().scaleEffect(0.6).tint(.secondary)
+                                // The spinner grows with the text size and the circle does not.
+                                .dynamicTypeSize(...DynamicTypeSize.large)
                         } else {
                             Image(systemName: "arrow.clockwise")
                                 .font(.system(size: 12, weight: .semibold))
@@ -32,10 +34,12 @@ extension HomeTab {
                     .frame(width: 28, height: 28)
                     .background(ColorPalette.surface, in: Circle())
                     .fingerTarget()
+                    .accessibilityHidden(true)
                 }
                 .buttonStyle(RailButtonStyle())
                 .disabled(isSearching)
                 .accessibilityLabel("Search again")
+                .accessibilityValue(isSearching ? Text("Looking for Macs on this network…") : Text(verbatim: ""))
             }
 
             ForEach(macs) { mac in
@@ -89,6 +93,7 @@ extension HomeTab {
                 .foregroundStyle(.tertiary)
                 .frame(width: 36, height: 36)
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+                .accessibilityHidden(true)
             Text(model.browseStatus)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -121,7 +126,7 @@ extension HomeTab {
             VStack(alignment: .leading, spacing: 4) {
                 Text("First connection")
                     .font(.subheadline.weight(.semibold))
-                // First, because the Mac app is a download and someone who skipped the guide has no other way to find it. Bordered, not tinted: the one accent hue means "this is on". See ``ColorPalette``.
+                // First, because the Mac app is a download and someone who skipped the guide has no other way to find it.
                 Text("Start with Peering on your Mac: install it from getpeering.app/download and open it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -129,9 +134,13 @@ extension HomeTab {
                 Link(destination: PeeringSite.download) {
                     Label("Get Peering for Mac", systemImage: "arrow.down.circle")
                         .font(.subheadline.weight(.medium))
+                        .foregroundStyle(ColorPalette.accent)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(ColorPalette.accent.opacity(0.18), in: Capsule())
+                        .fingerTarget()
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(RailButtonStyle(scale: 0.96))
                 .padding(.vertical, 4)
 
                 Text("On the same network, choose your Mac under Your Macs. If it is somewhere else, pair with the device ID from Devices in Peering on the Mac. Someone has to be at the Mac either way: it shows six digits and you enter them here.")
