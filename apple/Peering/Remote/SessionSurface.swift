@@ -32,7 +32,7 @@ struct SessionSurface: View {
     @State var dockTappedApp: String?
     /// What the walkthrough is ringing, so a control that is usually hidden shows for its tip.
     @State var tourSpot: TourTarget?
-    @State var dockWindowsAnchorX: CGFloat = 0
+    @State var dockWindowsAnchor: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) var reducesMotion
     @State var stickButtonsHeld: Set<MouseButton> = []
     @State var sessionCover = SessionCover()

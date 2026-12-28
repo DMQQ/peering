@@ -44,7 +44,7 @@ extension SessionSurface {
     /// Beside the rail, level with the app whose icon was held, for a layer that fills the chrome.
     func railWindowsCard(_ apps: [DockApp], in chrome: GeometryProxy) -> AnyView {
         let callout = RailCallout(
-            anchor: dockWindowsAnchorX - chrome.frame(in: .global).minY,
+            anchor: dockWindowsAnchor - chrome.frame(in: .global).minY,
             height: chrome.size.height,
             margin: ChromeMetrics.edgeInset
         )

@@ -57,7 +57,7 @@ extension SessionSurface {
         ZStack(alignment: .bottom) {
             // Asked first: building the sheets on every animation frame for a card that is not up cost the pinch.
             if dockWindowsApp != nil, let app = dockSheets.flatMap(\.apps).first(where: { $0.id == dockWindowsApp }) {
-                let tip = dockWindowsAnchorX - canvasSize.width / 2 - dockWindowsOffset
+                let tip = dockWindowsAnchor - canvasSize.width / 2 - dockWindowsOffset
                 DockAppWindowsPanel(app: app, tipOffset: tip) { dockWindowsApp = nil }
                     // No identity per app: one card slides to the next icon and changes what it holds.
                     .transition(reducesMotion ? .opacity : .scale(scale: 0.92, anchor: UnitPoint(x: 0.5 + tip / DockAppWindowsPanel.width, y: 1)).combined(with: .opacity))
@@ -72,7 +72,7 @@ extension SessionSurface {
     /// From the screen's middle towards the held icon, stopping short of the edges.
     private var dockWindowsOffset: CGFloat {
         let room = max(0, (canvasSize.width - DockAppWindowsPanel.width) / 2 - ChromeMetrics.edgeInset)
-        return min(max(dockWindowsAnchorX - canvasSize.width / 2, -room), room)
+        return min(max(dockWindowsAnchor - canvasSize.width / 2, -room), room)
     }
 
     /// One button for both docks. `axis` is the way the dock runs: it lays the label out and says which way the held icon's card stands off it.
@@ -94,7 +94,7 @@ extension SessionSurface {
         .buttonStyle(RailButtonStyle(scale: 0.9, haptic: true))
         .disabled(isLaunching && !isOnScreen)
         // One anchor for both docks: only one is on screen, and it is the icon's middle along that dock.
-        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchor: $dockWindowsAnchorX, tappedApp: $dockTappedApp, axis: axis))
+        .modifier(DockAppWindows(app: app, shownApp: $dockWindowsApp, anchor: $dockWindowsAnchor, tappedApp: $dockTappedApp, axis: axis))
         .accessibilityLabel(app.title)
         .accessibilityValue(app.isRunning ? Text("Open") : Text(verbatim: ""))
     }
