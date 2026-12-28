@@ -182,7 +182,7 @@ extension SessionSurface {
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.bottom, dockHeight - 4)
                             }
-                            .padding(.bottom, -12)
+                            .padding(.bottom, DeviceScene.bottomInset > 0 ? -12 : ChromeMetrics.edgeInset)
                             .tourAnchor(.screenDock)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
