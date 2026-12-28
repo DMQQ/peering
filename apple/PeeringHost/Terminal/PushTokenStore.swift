@@ -41,8 +41,10 @@ final class PushTokenStore: @unchecked Sendable {
         lock.withLock { book.pushableToken(for: clientID, presence: presence, now: Date()) }
     }
 
+    /// `presence` takes the presence registry's lock, so it is asked of a copy of the book, with this store's lock let go.
     func pushableTokens(presence: (String) -> PhonePresence) -> [String: String] {
-        lock.withLock { book.pushableTokens(presence: presence, now: Date()) }
+        let held = lock.withLock { book }
+        return held.pushableTokens(presence: presence, now: Date())
     }
 
     func set(_ token: String?, for clientID: String) {

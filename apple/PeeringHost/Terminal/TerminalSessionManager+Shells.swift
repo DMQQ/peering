@@ -207,7 +207,8 @@ extension TerminalSessionManager {
             return (session, session.isRunning, uploads.abandonAll { key, _ in key.sessionID == id })
         }) else { return }
         session.master.readabilityHandler = nil
-        if wasRunning { session.process.terminate() }
+        // Asked of the process too: `terminate()` raises on one not yet launched, and the shell is in the table before it is run.
+        if wasRunning, session.process.isRunning { session.process.terminate() }
         try? session.master.close()
         Self.discard(abandoned)
         send(.closed(sessionID: id), to: ownerClientID)

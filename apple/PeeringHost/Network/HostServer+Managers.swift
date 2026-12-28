@@ -18,7 +18,23 @@ extension HostServer {
         )
     }
 
-    /// What needs the server whole: the Live Activity publisher and the routine scheduler both hold the agent manager, so it cannot be made with them.
+    /// Made in the initialiser and never lazily: it is reached from the main actor, the server's queue and the agent manager's callbacks, and a lazy property made on first use could be made twice.
+    static func makeActivityPublisher(
+        hostID: String, presence: PhonePresenceRegistry, agentManager: AgentSessionManager, callbacks: HostServerCallbacks
+    ) -> HostLiveActivityPublisher {
+        HostLiveActivityPublisher(
+            hostID: hostID,
+            presence: { presence.presence(of: $0) },
+            observedChats: { agentManager.liveActivityObservations(for: $0) },
+            decisionsOnly: { AgentAlertPreferences.shared.decisionsOnly(for: $0) },
+            send: { push, done in
+                guard let send = callbacks.onActivityPush else { return done() }
+                send(push, done)
+            }
+        )
+    }
+
+    /// What the agent manager is told only once the publisher and the scheduler exist: both hold it, so it cannot be made with them.
     func wireManagers() {
         agentManager.onChatStateChanged = { [weak self] clientID in
             self?.activityPublisher.changed(clientID: clientID)

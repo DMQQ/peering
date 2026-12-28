@@ -36,21 +36,12 @@ final class HostServer: @unchecked Sendable {
 
     let terminalManager: TerminalSessionManager
     let agentManager: AgentSessionManager
-    lazy var routineScheduler = AgentRoutineScheduler(sessions: agentManager)
+    let routineScheduler: AgentRoutineScheduler
     let previewProxy = PreviewProxyService()
     let presence = PhonePresenceRegistry()
 
     /// Keeps the phone's Live Activities moving while iOS has frozen the app.
-    lazy var activityPublisher = HostLiveActivityPublisher(
-        hostID: device.id,
-        presence: { [presence] in presence.presence(of: $0) },
-        observedChats: { [agentManager] in agentManager.liveActivityObservations(for: $0) },
-        decisionsOnly: { AgentAlertPreferences.shared.decisionsOnly(for: $0) },
-        send: { [weak self] push, done in
-            guard let send = self?.callbacks.onActivityPush else { return done() }
-            send(push, done)
-        }
-    )
+    let activityPublisher: HostLiveActivityPublisher
 
     /// Answers an approval that belongs to a Claude Code hook in a terminal, not to a chat started from the phone.
     var externalApprovalResolver: (@Sendable (String, AgentApprovalDecision) -> Bool)? {
@@ -83,7 +74,12 @@ final class HostServer: @unchecked Sendable {
         self.pins = pins
         self.port = port
         terminalManager = Self.makeTerminalManager(presence: presence, callbacks: callbacks)
-        agentManager = Self.makeAgentManager(presence: presence, callbacks: callbacks)
+        let agentManager = Self.makeAgentManager(presence: presence, callbacks: callbacks)
+        self.agentManager = agentManager
+        routineScheduler = AgentRoutineScheduler(sessions: agentManager)
+        activityPublisher = Self.makeActivityPublisher(
+            hostID: device.id, presence: presence, agentManager: agentManager, callbacks: callbacks
+        )
     }
 
     // The bound port is reported through `.listening(port:)` rather than stored, which would race with the UI.
