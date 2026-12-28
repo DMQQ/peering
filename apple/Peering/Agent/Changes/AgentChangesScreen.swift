@@ -27,10 +27,11 @@ struct AgentChangesScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    summary
-                    if report == nil && overview.entries.isEmpty && overview.hiddenCount == 0 {
+                    // No count, and no "No changes", before the Mac has said which.
+                    if overview.isAwaitingReport {
                         waiting
                     } else {
+                        summary
                         if overview.hiddenCount > 0 { hiddenRow(overview.hiddenCount) }
                         modePicker
                         list

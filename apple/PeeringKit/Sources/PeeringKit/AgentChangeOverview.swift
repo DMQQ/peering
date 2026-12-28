@@ -11,6 +11,8 @@ public struct AgentChangeOverview: Equatable {
     public let isTruncated: Bool
     /// Changed files the filter took out, before the search narrowed anything: they are not in ``entries``.
     public let hiddenCount: Int
+    /// The Mac has not answered and the transcript names no edit either, so there is nothing to count yet.
+    public let isAwaitingReport: Bool
 
     /// Only what the filter and the search show is counted, listed or put in the tree.
     public init(
@@ -18,6 +20,7 @@ public struct AgentChangeOverview: Equatable {
         filter: AgentReviewFilter = AgentReviewFilter(), search: String = ""
     ) {
         let all = AgentChangeSet.entries(report: report, edits: edits)
+        isAwaitingReport = report == nil && all.isEmpty
         let allowed = all.filter(filter.shows)
         hiddenCount = all.count - allowed.count
         entries = allowed.filter { AgentReviewFilter.matches(path: $0.path, search: search) }
