@@ -2,14 +2,6 @@ import PeeringKit
 import RemoteCore
 import SwiftUI
 
-/// The path is the one that was *asked for*, not the one that came back, so the first request of a
-/// browser, the one that names no path and is answered with the home folder of the machine behind
-/// the shell, has an entry of its own for as long as it is outstanding.
-struct RemoteDirectoryKey: Hashable {
-    let terminalID: UUID
-    let path: String?
-}
-
 struct RemoteDirectory: Equatable {
     var entries: [RemoteDirectoryEntry]
     var isTruncated: Bool

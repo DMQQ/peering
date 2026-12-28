@@ -64,19 +64,6 @@ extension MacSession {
 
     var isAutomaticQuality: Bool { model.streamQuality == .auto }
 
-    struct FileWrite: Equatable {
-        /// A save reads the file back so the editor shows what is on disk; an upload asks for the folder again so the file appears. Otherwise the same operation, hence one record.
-        enum Door { case save, upload }
-
-        let door: Door
-        /// What the Mac's answer is matched on, since it names the file it wrote.
-        let path: String
-    }
-
-    struct FileChange: Equatable {
-        /// Held rather than only the path: the answer says what happened but not what was asked, and a rename's path is built from both.
-        let operation: RemoteFileOperation
-        /// The file's own path for a rename, not the one it becomes: the Mac's answer echoes what it was sent, and is matched on this.
-        let path: String
-    }
+    typealias FileWrite = RemoteFileWrite
+    typealias FileChange = RemoteFileChange
 }

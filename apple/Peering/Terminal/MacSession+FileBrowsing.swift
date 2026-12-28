@@ -5,19 +5,6 @@ import SwiftUI
 extension MacSession {
     // MARK: - Browsing
 
-    static let previewByteLimit = 1024 * 1024
-
-    /// Matching rather than smaller, and that is the point: this side's limit is a backstop against
-    /// a Mac that sends more than it promised, and a backstop that engaged below the sender's own
-    /// cap would be doing something else entirely. It would cut a picture in half, and half a JPEG
-    /// is not a smaller picture, it is no picture at all. So the two numbers agree, and the only
-    /// thing the limit here can catch is a Mac that has stopped respecting its own.
-    static let imagePreviewByteLimit = 8 * 1024 * 1024
-
-    static func previewByteLimit(for kind: RemoteFileKind) -> Int {
-        kind.isDrawn ? imagePreviewByteLimit : previewByteLimit
-    }
-
     func browsingPath(for id: UUID) -> String? { browsingPaths[id] }
 
     func setBrowsingPath(_ path: String?, for id: UUID) {
