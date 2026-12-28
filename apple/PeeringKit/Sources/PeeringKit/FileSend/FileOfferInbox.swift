@@ -33,6 +33,12 @@ public struct FileOfferInbox: Equatable, Sendable {
         return true
     }
 
+    /// The saved offer, when `slot` is the download fetching it. A saved offer is fetched through the Files browser's slot, so from Save on that download is the offer's: its card reports it, and stopping it from anywhere ends the offer.
+    public func offer(fetchedThrough slot: UUID, browser: UUID?) -> FileOffer? {
+        guard isCurrentAccepted, slot == browser else { return nil }
+        return current
+    }
+
     /// Declined, or finished with: the next offer, if any, takes its place.
     public mutating func dismiss(_ id: UUID) {
         offers.removeAll { $0.id == id }

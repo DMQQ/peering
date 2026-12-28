@@ -82,6 +82,34 @@ struct FileOfferInboxTests {
         #expect(inbox.isCurrentAccepted)
     }
 
+    @Test("a download through the Files browser's slot is the saved offer's, so its card owns it")
+    func savedOfferOwnsTheBrowserDownload() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a")
+        let browser = UUID()
+        inbox.receive(shown)
+        inbox.accept(shown.id)
+        #expect(inbox.offer(fetchedThrough: browser, browser: browser) == shown)
+    }
+
+    @Test("before Save the browser's download is the Files screen's own")
+    func unsavedOfferOwnsNoDownload() {
+        var inbox = FileOfferInbox()
+        let browser = UUID()
+        inbox.receive(offer("a"))
+        #expect(inbox.offer(fetchedThrough: browser, browser: browser) == nil)
+    }
+
+    @Test("a download through a terminal's slot is never the offer's")
+    func anotherSlotIsNotTheOffers() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a")
+        inbox.receive(shown)
+        inbox.accept(shown.id)
+        #expect(inbox.offer(fetchedThrough: UUID(), browser: UUID()) == nil)
+        #expect(inbox.offer(fetchedThrough: UUID(), browser: nil) == nil)
+    }
+
     @Test("clearing for an ended session drops everything")
     func clearDropsAll() {
         var inbox = FileOfferInbox()

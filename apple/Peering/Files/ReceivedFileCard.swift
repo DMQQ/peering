@@ -51,6 +51,12 @@ struct ReceivedFileCard: View {
                     .foregroundStyle(stageIsFailure(stage) ? ColorPalette.danger : ColorPalette.onGlassSecondary)
                     .lineLimit(3)
                     .contentTransition(.opacity)
+                // The toast that says this for other transfers leaves a saved offer's download to this card.
+                if case .fetching = stage {
+                    Text("Keep Peering open until this finishes.")
+                        .scaledFont(size: 12.5, relativeTo: .footnote)
+                        .foregroundStyle(ColorPalette.onGlassSecondary)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -89,21 +95,21 @@ struct ReceivedFileCard: View {
         HStack(spacing: 8) {
             switch stage {
             case .offered:
-                pill("Not now", .aside) { model.declineReceivedFile(offer) }
-                pill("Save", .main) { model.saveReceivedFile(offer) }
+                pill("Not now", .aside, identifier: "receivedFile.notNow") { model.declineReceivedFile(offer) }
+                pill("Save", .main, identifier: "receivedFile.save") { model.saveReceivedFile(offer) }
             case .fetching:
-                pill("Cancel", .quiet) { model.declineReceivedFile(offer) }
+                pill("Cancel", .quiet, identifier: "receivedFile.cancel") { model.declineReceivedFile(offer) }
             case .failed:
-                pill("Close", .aside) { model.finishReceivedFile(offer) }
-                pill("Try again", .main) { model.saveReceivedFile(offer) }
+                pill("Close", .aside, identifier: "receivedFile.close") { model.finishReceivedFile(offer) }
+                pill("Try again", .main, identifier: "receivedFile.tryAgain") { model.saveReceivedFile(offer) }
             case .saved:
-                pill("Done", .quiet) { model.finishReceivedFile(offer) }
+                pill("Done", .quiet, identifier: "receivedFile.done") { model.finishReceivedFile(offer) }
             }
         }
     }
 
     /// In the row, putting the offer aside is a cross: the words would take the room the file's name needs. Stacked, there is room for them.
-    private func pill(_ label: LocalizedStringKey, _ answer: Answer, run: @escaping () -> Void) -> some View {
+    private func pill(_ label: LocalizedStringKey, _ answer: Answer, identifier: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Group {
                 if answer == .aside, !isStacked {
@@ -125,30 +131,7 @@ struct ReceivedFileCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-    }
-}
-
-/// The session screen's chrome along the top, in screen coordinates, which a notice laid over every screen stays clear of. Empty when that screen is not the one showing.
-@Observable @MainActor
-final class TopChrome {
-    var frames: [CGRect] = []
-}
-
-private struct ReportsTopChrome: ViewModifier {
-    let frames: [CGRect]
-    @Environment(TopChrome.self) private var topChrome: TopChrome?
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: frames, initial: true) { _, frames in report(frames) }
-            // A page pushed over this one leaves it alive but covered, and coming back changes nothing `onChange` watches.
-            .onAppear { report(frames) }
-            .onDisappear { report([]) }
-    }
-
-    private func report(_ frames: [CGRect]) {
-        guard let topChrome, topChrome.frames != frames else { return }
-        topChrome.frames = frames
+        .accessibilityIdentifier(identifier)
     }
 }
 
@@ -167,7 +150,7 @@ private struct ReceivesFilesFromMac: ViewModifier {
                     if let offer = model.receivedFiles.current {
                         ReceivedFileCard(offer: offer)
                             // Over the picture it is chrome and stops where the chrome does. Elsewhere it grows further, but it lies over a screen in use: at the largest size it took a third of it and cut "Not now" short.
-                            .dynamicTypeSize(...(topChrome.frames.isEmpty ? DynamicTypeSize.accessibility2 : .largestOverPicture))
+                            .dynamicTypeSize(...(topChrome.isOverPicture ? DynamicTypeSize.largestOverPicture : .accessibility2))
                             .frame(width: place.width)
                             .offset(x: place.minX - bounds.minX, y: place.top - bounds.minY)
                             .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
@@ -197,10 +180,5 @@ extension View {
     /// Shows what the Mac sends, from any screen. Applied once, at the root.
     func receivesFilesFromMac() -> some View {
         modifier(ReceivesFilesFromMac())
-    }
-
-    /// Says where this screen's top chrome is, and that it has gone when this view has.
-    func reportsTopChrome(_ frames: [CGRect]) -> some View {
-        modifier(ReportsTopChrome(frames: frames))
     }
 }

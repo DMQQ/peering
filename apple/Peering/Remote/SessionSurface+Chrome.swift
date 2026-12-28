@@ -31,6 +31,7 @@ extension SessionSurface {
                 .contentShape(Rectangle())
                 .buttonStyle(RailButtonStyle(scale: 0.92))
                 .reportChromeFrame(.immersiveEscape, into: $chromeFrames)
+                .reportsTopChrome([chromeFrames[.immersiveEscape]].compactMap { $0 })
                 .accessibilityLabel("Show the controls")
             }
             Spacer(minLength: 0)

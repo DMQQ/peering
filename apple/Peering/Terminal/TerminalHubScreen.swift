@@ -20,8 +20,8 @@ struct TerminalHubScreen: View {
     /// How far each page has scrolled, for the bar's blur and inline title.
     @State var scrollOffsets: [HubTab: CGFloat] = [:]
     @State var stripIsExpanded = false
-    /// The bar's height, the room each page keeps at its top now that the pages run under it.
-    @State var barInset: CGFloat = 0
+    /// The band the navigation bar takes above the hub, in screen coordinates.
+    @State var barFrame = CGRect.zero
     @State var keyboardIsUp = false
     @State var asksToDisconnect = false
     @State var guideIsOpen = false

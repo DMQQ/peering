@@ -43,11 +43,47 @@ final class ReceivedFileTests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15), "No Save on the offered file:\n\(app.debugDescription)")
         app.buttons["Save"].tap()
 
-        let cancel = app.buttons["Cancel"]
+        // The card's own Cancel: the transfer toast has one too, for downloads no card reports.
+        let cancel = app.buttons["receivedFile.cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Save did not start a download:\n\(app.debugDescription)")
+        XCTAssertEqual(cancel.label, "Cancel")
         XCTAssertFalse(app.buttons["Not now"].exists, "A started download still offered Not now")
+        XCTAssertFalse(app.buttons["transferToast.cancel"].exists, "The toast repeated the download its card already reports:\n\(app.debugDescription)")
         cancel.tap()
 
         XCTAssertTrue(text(containing: "Demo Mac sent a folder", in: app).waitForExistence(timeout: 5), "Cancelling did not move to the next offer:\n\(app.debugDescription)")
+    }
+
+    @MainActor
+    func testTheCardSitsUnderTheHubsBar() throws {
+        let app = SeededAgentChat.launch(scenario: "empty", extraArguments: ["-Peering.seedFileOffers", "1", "-Peering.agentsGuideSeen", "1"])
+        SeededAgentChat.openAgentsHub(app)
+        let help = app.navigationBars.buttons["How this page works"]
+        XCTAssertTrue(help.waitForExistence(timeout: 10), "The hub's bar has no help button:\n\(app.debugDescription)")
+        let back = app.navigationBars.buttons.firstMatch
+        let card = app.otherElements["receivedFile.card"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "No card over the hub:\n\(app.debugDescription)")
+
+        XCTAssertTrue(wait { card.frame.minY >= max(help.frame.maxY, back.frame.maxY) }, "The card lies over the bar's buttons: card \(card.frame), back \(back.frame), help \(help.frame)")
+    }
+
+    @MainActor
+    func testTheCardKeepsClearOfTheImmersiveButton() throws {
+        let app = launch()
+        SentCommands.openTrackpad(app)
+        app.staticTexts["Demo Mac"].firstMatch.tap()
+        let immersive = app.buttons["Immersive"]
+        XCTAssertTrue(immersive.waitForExistence(timeout: 5), "The status card has no Immersive tile:\n\(app.debugDescription)")
+        immersive.tap()
+
+        let escape = app.buttons["Show the controls"]
+        XCTAssertTrue(escape.waitForExistence(timeout: 5), "Immersive did not start:\n\(app.debugDescription)")
+        let card = app.otherElements["receivedFile.card"]
+        XCTAssertTrue(wait { card.exists && !card.frame.intersects(escape.frame) }, "The card lies over the way out of immersive: card \(card.frame), button \(escape.frame)")
+
+        escape.tap()
+        let pill = app.staticTexts["Demo Mac"].firstMatch
+        XCTAssertTrue(pill.waitForExistence(timeout: 5), "The status bar did not come back:\n\(app.debugDescription)")
+        XCTAssertTrue(wait { card.frame.minY >= pill.frame.maxY }, "Back from immersive the card lies over the status bar: card \(card.frame), bar text \(pill.frame)")
     }
 }

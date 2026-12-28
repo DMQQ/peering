@@ -33,25 +33,18 @@ struct TransferToastView: View {
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.6))
             }
+            .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            Button(String(localized: "Cancel")) { cancel(transfer) }
+            Button(String(localized: "Cancel")) { model.cancelTransfer(transfer) }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.8))
+                .accessibilityIdentifier("transferToast.cancel")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(ColorPalette.backdrop.opacity(0.97), in: shape)
         .overlay(shape.strokeBorder(.white.opacity(0.14)))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { TransferToastWindow.toastFrame = $0 }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func cancel(_ transfer: TransferToastState) {
-        if transfer.isDownload {
-            model.cancelDownload(sessionID: transfer.sessionID)
-        } else {
-            model.cancelUpload(sessionID: transfer.sessionID)
-        }
     }
 }
 

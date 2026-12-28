@@ -37,6 +37,13 @@ extension TerminalHubScreen {
         // Pulled up under the bar, so a page scrolls beneath the notch and the blur there has something to blur. The hub sits below the bar with no safe area of its own, so the room to take back is where its frame starts.
         .padding(.top, -barInset)
         .mask { Rectangle().padding(.top, -barInset) }
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { barInset = max(0, $0) }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { hub in
+            barFrame = CGRect(x: hub.minX, y: 0, width: hub.width, height: max(0, hub.minY))
+        }
+        // The bar holds the back and help buttons, which a file the Mac sends must not lie over.
+        .reportsTopChrome([barFrame], isOverPicture: false)
     }
+
+    /// The bar's height, the room each page keeps at its top now that the pages run under it.
+    var barInset: CGFloat { barFrame.height }
 }
