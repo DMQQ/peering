@@ -53,6 +53,7 @@ struct DockAppWindowsPanel: View {
 
     @Environment(SessionModel.self) private var model
     @State private var overflow = RailOverflow()
+    @ScaledMetric(relativeTo: .subheadline) private var symbolWidth: CGFloat = 20
 
     static let width: CGFloat = 300
     private static let padding: CGFloat = 16
@@ -74,6 +75,7 @@ struct DockAppWindowsPanel: View {
             .padding(.bottom, tipOffset == nil ? 0 : CalloutShape.tipHeight)
             .padding(.leading, rail == nil ? 0 : CalloutShape.tipHeight)
         )
+        .chromeTextSize()
         .accessibilityAction(.escape, close)
         .task(id: app.id) { model.send(.refreshSourceThumbnails) }
     }
@@ -118,6 +120,7 @@ struct DockAppWindowsPanel: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 ApplicationIcon(data: app.icon, fallback: "app", size: 28, showsTile: false)
+                    .accessibilityHidden(true)
                 Text(app.title)
                     .font(.headline)
                     .lineLimit(1)
@@ -199,7 +202,7 @@ struct DockAppWindowsPanel: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: entry.symbol)
-                    .frame(width: 20)
+                    .frame(width: symbolWidth)
                 Text(entry.title)
                 Spacer(minLength: 0)
             }
@@ -207,7 +210,7 @@ struct DockAppWindowsPanel: View {
             .foregroundStyle(entry.isDestructive ? ColorPalette.danger : ColorPalette.ink)
             .padding(.horizontal, 14)
             .frame(minHeight: 40)
-            .contentShape(Rectangle())
+            .fingerTarget()
         }
         .buttonStyle(RowPressStyle())
         // Per app: the card moves from icon to icon, and a row must never act for the one before.

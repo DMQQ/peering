@@ -209,6 +209,9 @@ struct ScrollWheelView: View {
             .frame(width: 32, height: 22)
             .fingerTarget()
             .onTapGesture { step(notch) }
+            // Named rather than hidden: hiding them grew the rim's own element over the whole wheel.
+            .accessibilityLabel(notch < 0 ? Text("Scroll up") : Text("Scroll down"))
+            .accessibilityAddTraits(.isButton)
     }
 }
 

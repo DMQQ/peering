@@ -101,6 +101,8 @@ struct SessionNoticeCard: View {
 private struct StepTrack: View {
     let steps: SessionNoticeCard.Steps
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(spacing: 4) {
             ForEach(1...max(steps.total, 1), id: \.self) { index in
@@ -109,7 +111,7 @@ private struct StepTrack: View {
                     Capsule()
                         .fill(.white)
                         .frame(width: 18, height: 4)
-                        .phaseAnimator([0.4, 0.95]) { view, level in view.opacity(level) } animation: { _ in
+                        .phaseAnimator(reduceMotion ? [0.95] : [0.4, 0.95]) { view, level in view.opacity(level) } animation: { _ in
                             .easeInOut(duration: 0.9)
                         }
                 } else {

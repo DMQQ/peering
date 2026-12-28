@@ -106,6 +106,14 @@ extension SessionSurface {
             .frame(width: expandedPanelWidth(availableWidth: availableWidth), alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { collapseStatusBar() }
+            .accessibilityElement(children: .contain)
+            .accessibilityAction(.escape) { collapseStatusBar() }
+    }
+
+    /// The closed pill spoken in one breath: how the connection is, what is on screen and the path.
+    private var pillSpokenState: String {
+        let picture = isReconnectingToMac ? nil : model.activeSourceTitle
+        return [connectionDotLabel, picture, model.sessionPath?.chipTitle].compactMap(\.self).joined(separator: ", ")
     }
 
     func statusPill(availableWidth: CGFloat) -> some View {
@@ -127,7 +135,6 @@ extension SessionSurface {
                                 stateTint: connectionDotTint,
                                 size: 38
                             )
-                            .accessibilityLabel(connectionDotLabel)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(model.shownHostName ?? "Mac")
                                 .font(.caption.weight(.semibold))
@@ -157,6 +164,13 @@ extension SessionSurface {
                 .gesture(DragGesture(minimumDistance: 16).onChanged { drag in
                     if !showsSpotlight, drag.translation.height > 24, drag.translation.height > abs(drag.translation.width) { openSpotlight() }
                 })
+                // One button for VoiceOver, as the landscape avatar is. Opened this way the card stays: 2.5 seconds is too short to move through it.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(model.shownHostName ?? "Mac")
+                .accessibilityValue(pillSpokenState)
+                .accessibilityHint("Shows the connection")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { expandStatusBar(autoCollapses: false) }
                 .transition(Self.closedPillContents)
             }
         }

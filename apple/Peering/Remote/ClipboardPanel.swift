@@ -7,6 +7,7 @@ import UIKit
 struct ClipboardPanel: View {
     @Binding var chromeFrames: [ChromeRegion: CGRect]
     @Environment(SessionModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Filled on appear: a `@State` default runs on every init, so reading the pasteboard here asked the system on each redraw of the session screen.
     @State private var phone = PhoneClipboard(kind: .empty, changeCount: -1)
     @State private var confirmed: Side?
@@ -29,13 +30,11 @@ struct ClipboardPanel: View {
                 }
                 .transition(.blurReplace(.downUp))
             } else {
-                VStack(spacing: 8) {
-                    phoneRow
-                    macRow
-                    if !model.clipboardHistory.isEmpty {
-                        historyRow
-                    }
-                    screenTextRow
+                // Scrolls only where a large text size makes the rows taller than the panel may be.
+                ViewThatFits(in: .vertical) {
+                    rows
+                    ScrollView { rows }
+                        .scrollIndicators(.hidden)
                 }
                 .transition(.blurReplace(.downUp))
             }
@@ -56,6 +55,17 @@ struct ClipboardPanel: View {
     }
 
     // MARK: - Rows
+
+    private var rows: some View {
+        VStack(spacing: 8) {
+            phoneRow
+            macRow
+            if !model.clipboardHistory.isEmpty {
+                historyRow
+            }
+            screenTextRow
+        }
+    }
 
     private var phoneRow: some View {
         row(side: .phone, symbol: "iphone", title: "iPhone", detail: refusal ?? phoneDetail, isEmpty: phone.kind == .empty) {
@@ -148,13 +158,17 @@ struct ClipboardPanel: View {
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(isEmpty ? .tertiary : .secondary)
-                        .lineLimit(2)
+                        // Somebody's copied text is cut short, this panel's own sentences are not.
+                        .lineLimit(side == .phone && !phoneTextIsKnown ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            HStack(spacing: 8) {
-                Spacer(minLength: 0)
-                actions()
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 8, content: actions)
+            } else {
+                HStack(spacing: 8, content: actions)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .padding(10)
@@ -167,6 +181,7 @@ struct ClipboardPanel: View {
             .foregroundStyle(ColorPalette.ink)
             .frame(width: 28, height: 28)
             .background(ColorPalette.ink.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
     }
 
     private func action(
@@ -181,8 +196,9 @@ struct ClipboardPanel: View {
                 .foregroundStyle(prominent ? ColorPalette.onInk : ColorPalette.ink)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
+                .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
                 .background(prominent ? ColorPalette.ink : ColorPalette.ink.opacity(0.12), in: Capsule())
-                .contentShape(Capsule())
+                .fingerTarget()
         }
         .buttonStyle(RailButtonStyle(scale: 0.94, haptic: true))
         .disabled(!enabled)

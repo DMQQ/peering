@@ -128,7 +128,7 @@ final class ReceivedFileTests: XCTestCase {
     func testTheCardKeepsClearOfTheImmersiveButton() throws {
         let app = launch()
         SentCommands.openTrackpad(app)
-        app.staticTexts["Demo Mac"].firstMatch.tap()
+        app.buttons["Demo Mac"].firstMatch.tap()
         let immersive = app.buttons["Immersive"]
         XCTAssertTrue(immersive.waitForExistence(timeout: 5), "The status card has no Immersive tile:\n\(app.debugDescription)")
         immersive.tap()
@@ -139,8 +139,8 @@ final class ReceivedFileTests: XCTestCase {
         XCTAssertTrue(wait { card.exists && !card.frame.intersects(escape.frame) }, "The card lies over the way out of immersive: card \(card.frame), button \(escape.frame)")
 
         escape.tap()
-        let pill = app.staticTexts["Demo Mac"].firstMatch
+        let pill = app.buttons["Demo Mac"].firstMatch
         XCTAssertTrue(pill.waitForExistence(timeout: 5), "The status bar did not come back:\n\(app.debugDescription)")
-        XCTAssertTrue(wait { card.frame.minY >= pill.frame.maxY }, "Back from immersive the card lies over the status bar: card \(card.frame), bar text \(pill.frame)")
+        XCTAssertTrue(wait { card.frame.minY >= pill.frame.maxY }, "Back from immersive the card lies over the status bar: card \(card.frame), pill \(pill.frame)")
     }
 }

@@ -13,7 +13,6 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
         didSet {
             guard isLarge != oldValue else { return }
             font = Self.font(large: isLarge)
-            hint.font = font
         }
     }
 
@@ -29,8 +28,6 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
     /// Takes hardware presses whole, for a shell, which wants the characters and not the Mac's key codes.
     var onHardwareKey: ((UIKey) -> Void)?
     var onEndEditing: (() -> Void)?
-
-    private let hint = UILabel()
 
     init() {
         super.init(frame: .zero, textContainer: nil)
@@ -52,16 +49,6 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
         textColor = .white
         tintColor = .white
         backgroundColor = .clear
-
-        hint.text = String(localized: "Typing…")
-        hint.font = Self.font(large: false)
-        hint.textColor = .placeholderText
-        hint.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(hint)
-        NSLayoutConstraint.activate([
-            hint.leadingAnchor.constraint(equalTo: leadingAnchor),
-            hint.topAnchor.constraint(equalTo: topAnchor),
-        ])
     }
 
     @available(*, unavailable)
@@ -98,7 +85,6 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
     }
 
     func textViewDidChange(_ textView: UITextView) {
-        hint.isHidden = !textView.text.isEmpty
         invalidateIntrinsicContentSize()
         onDraftChange?(textView.text)
     }
@@ -106,7 +92,6 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
     /// SwiftUI measures this view in `sizeThatFits` and measures again only when told the size may have changed. Text set in code never reaches `textViewDidChange`, and without this the bar stayed as tall as the longest text it had held.
     func restore(_ draft: String) {
         text = draft
-        hint.isHidden = !draft.isEmpty
         invalidateIntrinsicContentSize()
     }
 
@@ -125,7 +110,6 @@ final class KeyboardTypingView: UITextView, UITextViewDelegate {
 
     func reset() {
         text = ""
-        hint.isHidden = false
         invalidateIntrinsicContentSize()
         onDraftChange?("")
     }
