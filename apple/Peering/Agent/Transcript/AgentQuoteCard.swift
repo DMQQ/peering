@@ -16,7 +16,7 @@ struct AgentQuoteCard: View {
                 .foregroundStyle(.white.opacity(0.45))
                 .padding(.top, 3)
             Text(text)
-                .font(.system(size: 13.5))
+                .scaledFont(size: 13.5)
                 .foregroundStyle(.white.opacity(0.7))
                 .lineSpacing(2)
                 .lineLimit(isExpanded ? nil : Self.collapsedLines)

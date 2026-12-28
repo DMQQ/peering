@@ -50,6 +50,7 @@ extension SessionSurface {
                 }
                 // The dock's own frame, not the tray's: the tray changes size every frame of a drag, and reporting that wrote to the screen's state each time.
                 dockCard(width: width)
+                    .chromeTextSize()
                     .reportChromeFrame(.dock, into: $chromeFrames)
                     .zIndex(1)
             }

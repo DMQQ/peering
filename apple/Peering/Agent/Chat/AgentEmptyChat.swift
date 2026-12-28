@@ -24,6 +24,10 @@ struct AgentEmptyChat: View {
     @State var templateDraft = ""
     @AppStorage("Peering.chatGuideSeen") private var guideSeen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// One line at the ordinary sizes, where every suggestion fits; at the accessibility sizes a single line holds three words.
+    private var suggestionLines: Int { dynamicTypeSize.isAccessibilitySize ? 3 : 1 }
 
     private var ended: Bool { session.state == .exited || session.state == .failed }
 
@@ -145,13 +149,13 @@ struct AgentEmptyChat: View {
                     .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(suggestion.text)
-                        .font(.system(size: 14.5, weight: .semibold))
+                        .scaledFont(size: 14.5, weight: .semibold, relativeTo: .subheadline)
                         .foregroundStyle(ColorPalette.ink)
-                        .lineLimit(1)
+                        .lineLimit(suggestionLines)
                     Text(suggestion.detail)
-                        .font(.system(size: 12))
+                        .scaledFont(size: 12, relativeTo: .caption)
                         .foregroundStyle(.white.opacity(0.5))
-                        .lineLimit(1)
+                        .lineLimit(suggestionLines)
                 }
                 Spacer(minLength: 6)
                 Image(systemName: "arrow.up.left")
@@ -159,7 +163,8 @@ struct AgentEmptyChat: View {
                     .foregroundStyle(.white.opacity(0.35))
             }
             .padding(.horizontal, 12)
-            .frame(height: 62)
+            .padding(.vertical, 10)
+            .frame(minHeight: 62)
             .frame(maxWidth: .infinity)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)

@@ -45,7 +45,7 @@ extension SessionSurface {
     private func panelContent(_ panel: Panel) -> AnyView {
         switch panel {
         case .shortcuts:
-            AnyView(shortcutsPanel)
+            AnyView(shortcutsPanel.chromeTextSize())
         case .trackpad:
             // No top padding: the handle above already leaves the room, and a second margin made the sheet read as taller than the pad in it.
             AnyView(VStack(spacing: 6) {
@@ -53,7 +53,8 @@ extension SessionSurface {
                 trackpadRow
             }
             .padding(.horizontal, 10)
-            .padding(.bottom, 10))
+            .padding(.bottom, 10)
+            .chromeTextSize())
         case .clipboard:
             AnyView(ClipboardPanel(chromeFrames: $chromeFrames))
         case .sources:

@@ -197,6 +197,7 @@ struct ControlRail<Content: View>: View {
         .frame(maxHeight: maxHeight)
         // A stadium, not a rounded rectangle: at this width a 20pt radius reads as neither pill nor rectangle, and the rail is the only panel taller than wide. Other panels keep `cornerRadius`.
         .glassSurface(in: railShape)
+        .chromeTextSize()
         // Clipped to the same capsule: `glassSurface(in:)` only shapes the background, so content scrolling past a short rail's end shows through the transparent curve.
         .clipShape(railShape)
     }

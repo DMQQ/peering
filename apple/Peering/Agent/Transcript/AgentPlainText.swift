@@ -5,9 +5,12 @@ import SwiftUI
 struct AgentPlainText: View {
     let text: String
 
+    /// The chat's reading size at the default text size. It follows the setting from there, which is what the setting is for.
+    static let bodySize: CGFloat = 15.5
+
     var body: some View {
         Text(text)
-            .font(.system(size: 15.5))
+            .scaledFont(size: Self.bodySize)
             .foregroundStyle(.white.opacity(0.95))
             .lineSpacing(3)
             .textSelection(.enabled)

@@ -35,6 +35,7 @@ final class ThumbnailImages {
 /// A panel, not a `List`, which brings backgrounds, separators and insets that do not survive on live video.
 struct SourcesPanel: View {
     @Environment(SessionModel.self) var model
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @Binding var chromeFrames: [ChromeRegion: CGRect]
 
@@ -81,37 +82,33 @@ struct SourcesPanel: View {
     var body: some View {
         // Everything scrolls, only the picking controls are pinned: with a search field and mosaic block above the scroll view, landscape left about 370 points of panel with 250 of them taken, too short to show a row. The pinned pair ends the mode and must be reachable from anywhere in the list.
         ScrollView(.vertical, showsIndicators: false) {
+            let catalog = model.catalog.flatMap { $0.all.isEmpty ? nil : $0 }
             VStack(alignment: .leading, spacing: 12) {
-                searchField
+                // The tiles and the field are controls over the picture and stop growing where the rest of the chrome does. The sentence below is for reading and does not.
+                Group {
+                    searchField
 
-                // Two arrangements of one slot cross-fade: the state is written inside `withAnimation` at each place that moves it.
-                if !buildingMosaic {
-                    HStack(alignment: .top, spacing: 8) {
-                        if model.mosaicChoicesList.isEmpty { mosaicEntry } else { mosaicEdit }
-                        if model.hostSupportsVirtualDisplayManagement, managedVirtualDisplays.isEmpty {
-                            addVirtualDisplayButton
+                    // Two arrangements of one slot cross-fade: the state is written inside `withAnimation` at each place that moves it.
+                    if !buildingMosaic {
+                        HStack(alignment: .top, spacing: 8) {
+                            if model.mosaicChoicesList.isEmpty { mosaicEntry } else { mosaicEdit }
+                            if model.hostSupportsVirtualDisplayManagement, managedVirtualDisplays.isEmpty {
+                                addVirtualDisplayButton
+                            }
                         }
                     }
-                }
 
-                if let catalog = model.catalog, !catalog.all.isEmpty {
-                    // Virtual displays first: below the screens they were easy to miss.
-                    if !buildingMosaic { virtualDisplaysSection }
-                    screensSection(catalog.displays)
-                    windowCloud
-                    if !buildingMosaic { installedGrid }
-                } else {
-                    HStack(spacing: 12) {
-                        Image(systemName: "rectangle.on.rectangle.slash")
-                            .foregroundStyle(.secondary)
-                        Text("The Mac has not sent its list of displays and windows yet.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
+                    if let catalog {
+                        // Virtual displays first: below the screens they were easy to miss.
+                        if !buildingMosaic { virtualDisplaysSection }
+                        screensSection(catalog.displays)
+                        windowCloud
+                        if !buildingMosaic { installedGrid }
                     }
-                    .padding(.vertical, 6)
                 }
+                .chromeTextSize()
+
+                if catalog == nil { emptyCatalogNote }
             }
             // Inside the scroll view, because its bounds clip a tile that has grown past its cell.
             .padding(Self.tileRoom)
@@ -122,7 +119,7 @@ struct SourcesPanel: View {
             pendingDesktop = nil
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if buildingMosaic { mosaicPicker }
+            if buildingMosaic { mosaicPicker.chromeTextSize() }
         }
         .task(id: query) { await searchByDescription() }
         .padding(10)
@@ -140,6 +137,25 @@ struct SourcesPanel: View {
             }
             Button("Cancel", role: .cancel) { renameVirtualDisplayTarget = nil }
         }
+    }
+}
+
+extension SourcesPanel {
+    /// Beside its glyph at the ordinary sizes. At the accessibility sizes the glyph goes above: beside it the sentence had two thirds of the tray's width and ran off its foot.
+    private var emptyCatalogNote: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Image(systemName: "rectangle.on.rectangle.slash")
+                .foregroundStyle(.secondary)
+            Text("The Mac has not sent its list of displays and windows yet.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 6)
     }
 }
 

@@ -11,13 +11,13 @@ struct AgentMarkdownText: View {
                 switch block {
                 case .paragraph(let paragraph):
                     Self.inline(paragraph)
-                        .font(.system(size: 15.5))
+                        .scaledFont(size: AgentPlainText.bodySize)
                         .foregroundStyle(.white.opacity(0.95))
                         .lineSpacing(3)
                         .textSelection(.enabled)
                 case .heading(let level, let heading):
                     Self.inline(heading)
-                        .font(.system(size: level <= 2 ? 17 : 15.5, weight: .semibold))
+                        .scaledFont(size: level <= 2 ? 17 : AgentPlainText.bodySize, weight: .semibold)
                         .foregroundStyle(.white)
                         .padding(.top, 2)
                         .textSelection(.enabled)
@@ -28,10 +28,10 @@ struct AgentMarkdownText: View {
                         ForEach(Array(bullets.enumerated()), id: \.offset) { _, bullet in
                             HStack(alignment: .firstTextBaseline, spacing: 7) {
                                 Text("•")
-                                    .font(.system(size: 15.5))
+                                    .scaledFont(size: AgentPlainText.bodySize)
                                     .foregroundStyle(.white.opacity(0.5))
                                 Self.inline(bullet)
-                                    .font(.system(size: 15.5))
+                                    .scaledFont(size: AgentPlainText.bodySize)
                                     .foregroundStyle(.white.opacity(0.95))
                                     .lineSpacing(3)
                             }

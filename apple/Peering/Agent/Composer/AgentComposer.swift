@@ -57,7 +57,7 @@ struct AgentComposer: View {
                 }
 
                 TextField(isWorking ? "Queue a message…" : "Message", text: $text, axis: .vertical)
-                    .font(.system(size: 16))
+                    .scaledFont(size: 16)
                     .foregroundStyle(.white)
                     .lineLimit(1...6)
                     .focused($isFocused)

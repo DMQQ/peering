@@ -25,7 +25,7 @@ struct AgentMarkdownTableView: View {
             ForEach(Array(cells.enumerated()), id: \.offset) { column, cell in
                 let alignment = table.alignments[column]
                 AgentMarkdownText.inline(cell)
-                    .font(.system(size: 14, weight: isHeader ? .semibold : .regular))
+                    .scaledFont(size: 14, weight: isHeader ? .semibold : .regular)
                     .foregroundStyle(.white.opacity(isHeader ? 1 : 0.9))
                     .multilineTextAlignment(textAlignment(alignment))
                     .frame(minWidth: 56, maxWidth: 260, alignment: frameAlignment(alignment))

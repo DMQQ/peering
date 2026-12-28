@@ -31,7 +31,7 @@ struct AgentMonospaceBlock: View {
     private var block: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             Text(showsAll ? text : preview.shown)
-                .font(.system(size: 12.5, design: .monospaced))
+                .scaledFont(size: 12.5, design: .monospaced)
                 .foregroundStyle(.white.opacity(0.85))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: true, vertical: false)

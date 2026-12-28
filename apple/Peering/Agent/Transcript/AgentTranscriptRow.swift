@@ -19,6 +19,7 @@ struct AgentTranscriptRow: View {
     var subagentSteps: Int?
     /// True for the reply that has just arrived: it is shown being typed instead of appearing whole.
     var streams = false
+    @ScaledMetric(relativeTo: .body) private var replySize = AgentPlainText.bodySize
 
     var body: some View {
         switch item {
@@ -59,7 +60,7 @@ struct AgentTranscriptRow: View {
             Group {
                 if streams {
                     // Inline markdown only while words arrive; the finished reply gets blocks, tables and code.
-                    StreamingReply(text: .constant(text), phase: .streaming, tint: .white, style: Self.replyStyle)
+                    StreamingReply(text: .constant(text), phase: .streaming, tint: .white, style: replyStyle)
                 } else {
                     AgentMarkdownText(text: text)
                 }
@@ -146,13 +147,18 @@ struct AgentTranscriptRow: View {
         withAnimation(Motion.settle) { openOverride = opening }
     }
 
+    /// The finished reply's type (AgentMarkdownText), so the words do not change face when the stream ends.
+    private var replyStyle: StreamingReply.Style {
+        var style = Self.replyColours
+        style.bodyFont = .system(size: replySize)
+        return style
+    }
+
     /// The house palette is signal red; the chat is white on the backdrop, and the header repeats what the row says.
-    static let replyStyle: StreamingReply.Style = {
+    private static let replyColours: StreamingReply.Style = {
         var style = StreamingReply.Style.standard
         style.showsHeader = false
-        // The finished reply's type (AgentMarkdownText), so the words do not change face when the stream ends.
         style.text = .white.opacity(0.95)
-        style.bodyFont = .system(size: 15.5)
         style.bodyWeight = .regular
         style.muted = .white.opacity(0.5)
         style.cursor = .white
