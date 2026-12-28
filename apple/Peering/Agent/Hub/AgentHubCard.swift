@@ -64,15 +64,10 @@ struct AgentHubCard: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(
-                        isSelected
-                            ? AnyShapeStyle(.white.opacity(0.6))
-                            : AnyShapeStyle(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom)),
-                        lineWidth: isSelected ? 1.5 : 1
-                    )
-            }
+            .background(
+                isSelected ? ColorPalette.accent.opacity(0.22) : ColorPalette.surface,
+                in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+            )
             .runningEdge(isBusy, radius: 22)
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }

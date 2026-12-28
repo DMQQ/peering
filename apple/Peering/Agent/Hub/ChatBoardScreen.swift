@@ -60,10 +60,11 @@ struct ChatBoardScreen: View {
                 }
             }
             .padding(.horizontal, 14)
-            .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-            }
+            // The chats that wait on an answer take the state blue, as every card that needs one does.
+            .background(
+                section.group == .needsYou ? ColorPalette.accent.opacity(0.22) : ColorPalette.surface,
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
         }
     }
 }

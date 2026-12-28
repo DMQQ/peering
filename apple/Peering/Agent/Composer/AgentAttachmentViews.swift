@@ -82,10 +82,7 @@ struct AgentFileChip: View {
         }
         .padding(5)
         .padding(.trailing, remove == nil ? 6 : 2)
-        .overlay {
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .strokeBorder(failure == nil ? .white.opacity(0.16) : ColorPalette.danger.opacity(0.4))
-        }
+        .background(failure == nil ? ColorPalette.surface : ColorPalette.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
         .opacity(isUploading ? 0.75 : 1)
     }
 

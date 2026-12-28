@@ -42,10 +42,6 @@ struct AgentMonospaceBlock: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(.white.opacity(0.05))
         }
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(.white.opacity(0.07))
-        }
     }
 }
 

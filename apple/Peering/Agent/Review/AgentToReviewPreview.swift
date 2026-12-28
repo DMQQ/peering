@@ -63,7 +63,7 @@ struct AgentToReviewPreview: View {
     }
 }
 
-/// The card's outline with its text still to come: the same height as the header, so the real card replaces it without moving the page.
+/// The card's shape with its text still to come: the same height as the header, so the real card replaces it without moving the page.
 struct AgentToReviewPlaceholder: View {
     var body: some View {
         HStack(spacing: 12) {
@@ -78,10 +78,7 @@ struct AgentToReviewPlaceholder: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [.white.opacity(0.1), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom))
-        }
+        .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityHidden(true)
     }
 }

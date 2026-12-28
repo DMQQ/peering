@@ -32,7 +32,7 @@ extension AgentReviewScreen {
                         .foregroundStyle(.white.opacity(0.85))
                         .padding(.horizontal, 11)
                         .frame(height: 28)
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.3)))
+                        .background(ColorPalette.surface, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("review.selectAll")

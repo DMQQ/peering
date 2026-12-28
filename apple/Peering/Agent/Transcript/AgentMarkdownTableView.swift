@@ -1,7 +1,7 @@
 import PeeringKit
 import SwiftUI
 
-/// A Markdown table, outlined and not filled, scrolling sideways when its columns are wider than the chat.
+/// A Markdown table, filled like the code blocks beside it, scrolling sideways when its columns are wider than the chat.
 struct AgentMarkdownTableView: View {
     let table: AgentMarkdown.Table
 
@@ -14,7 +14,7 @@ struct AgentMarkdownTableView: View {
                     row(cells, isHeader: false)
                 }
             }
-            .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.white.opacity(0.1)) }
+            .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .scrollBounceBehavior(.basedOnSize)

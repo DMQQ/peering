@@ -55,7 +55,7 @@ struct AgentPreviewStart: View {
                         row(port)
                     }
                 }
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)))
+                .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }

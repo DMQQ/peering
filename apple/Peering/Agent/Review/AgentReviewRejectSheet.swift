@@ -20,7 +20,7 @@ struct AgentReviewRejectSheet: View {
                     .lineLimit(4...10)
                     .focused($focused)
                     .padding(12)
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.2)))
+                    .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityIdentifier("review.rejectReason")
                 Spacer(minLength: 0)
             }

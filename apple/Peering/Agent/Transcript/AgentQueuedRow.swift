@@ -13,13 +13,11 @@ struct AgentQueuedRow: View {
             Spacer(minLength: 40)
             VStack(alignment: .trailing, spacing: 5) {
                 AgentPlainText(text: text)
+                    .opacity(0.6)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    }
-                    .opacity(0.6)
+                    // The resting tone and not the sent bubble's blue: it has not been sent.
+                    .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 HStack(spacing: 4) {
                     Image(systemName: "clock")
                         .font(.system(size: 9, weight: .medium))

@@ -21,7 +21,7 @@ extension AgentChangesScreen {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay { cardEdge(radius: 24) }
+        .cardBackground()
     }
 
     var waiting: some View {
@@ -146,17 +146,8 @@ extension AgentChangesScreen {
                 .foregroundStyle(isOn ? ColorPalette.onInk : .white.opacity(0.8))
                 .padding(.horizontal, 13)
                 .frame(height: 30)
-                .background(isOn ? ColorPalette.ink : .clear, in: Capsule())
-                .overlay(Capsule().strokeBorder(.white.opacity(isOn ? 0 : 0.16)))
+                .background(isOn ? ColorPalette.ink : ColorPalette.surface, in: Capsule())
         }
         .buttonStyle(.plain)
     }
-}
-
-private func cardEdge(radius: CGFloat) -> some View {
-    RoundedRectangle(cornerRadius: radius, style: .continuous)
-        .strokeBorder(
-            LinearGradient(colors: [.white.opacity(0.20), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
-            lineWidth: 1
-        )
 }

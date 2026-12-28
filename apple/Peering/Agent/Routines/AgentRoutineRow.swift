@@ -47,7 +47,7 @@ struct AgentRoutineRow: View {
                 .foregroundStyle(ColorPalette.ink)
                 .padding(.horizontal, 12)
                 .frame(height: 30)
-                .overlay(Capsule().strokeBorder(.white.opacity(0.2)))
+                .background(ColorPalette.surface, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

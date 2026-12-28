@@ -37,7 +37,7 @@ extension AgentReviewScreen {
                         .foregroundStyle(ColorPalette.ink)
                         .padding(.horizontal, 11)
                         .frame(height: 28)
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.3)))
+                        .background(ColorPalette.surface, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -95,7 +95,7 @@ extension AgentReviewScreen {
         .padding(.leading, 4)
         .padding(.trailing, 10)
         .padding(.vertical, 2)
-        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(selected ? 0.45 : 0.12)) }
+        .background(selected ? ColorPalette.accent.opacity(0.22) : ColorPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .opacity(file.isReviewed ? 0.5 : 1)
     }
 

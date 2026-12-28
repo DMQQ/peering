@@ -89,34 +89,10 @@ private struct RunningEdge: ViewModifier {
     }
 }
 
-private struct BreathingStroke: ViewModifier {
-    let colour: Color
-    let radius: CGFloat
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content.overlay {
-            LiveTimeline { context in
-                let t = context.date.timeIntervalSinceReferenceDate
-                let breath = reduceMotion ? 0.5 : (sin(t * 2.6) + 1) / 2
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(colour.opacity(0.18 + 0.5 * breath), lineWidth: 1)
-            }
-            .allowsHitTesting(false)
-        }
-    }
-}
-
 extension View {
     /// A light travelling round the outline while `active`.
     func runningEdge(_ active: Bool, radius: CGFloat) -> some View {
         modifier(RunningEdge(active: active, radius: radius))
-    }
-
-    /// An outline that slowly brightens and dims, for something waiting on the person.
-    func breathingStroke(_ colour: Color, radius: CGFloat) -> some View {
-        modifier(BreathingStroke(colour: colour, radius: radius))
     }
 
     /// A new row rises into place instead of appearing.

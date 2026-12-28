@@ -35,10 +35,7 @@ struct AgentReasoningRow: View {
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(.white.opacity(0.07))
-        }
+        .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

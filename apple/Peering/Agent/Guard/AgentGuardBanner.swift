@@ -84,7 +84,7 @@ struct AgentGuardBanner: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.16)))
+        .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .transition(.blurReplace)
     }
 }

@@ -127,12 +127,6 @@ struct AgentEmptyChat: View {
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .fill(Color.white.opacity(0.14))
                 }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .strokeBorder(
-                            LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.1)], startPoint: .top, endPoint: .bottom)
-                        )
-                }
                 .modifier(AgentIdleFloat())
         }
         .scaleEffect(0.8)
@@ -166,12 +160,7 @@ struct AgentEmptyChat: View {
             .padding(.vertical, 10)
             .frame(minHeight: 62)
             .frame(maxWidth: .infinity)
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom)
-                    )
-            }
+            .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(AgentRowPress())

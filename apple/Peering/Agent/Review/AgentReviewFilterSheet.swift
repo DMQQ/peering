@@ -100,8 +100,7 @@ struct AgentReviewFilterSheet: View {
                 .foregroundStyle(isOn ? ColorPalette.onInk : .white.opacity(0.8))
                 .padding(.horizontal, 10)
                 .frame(height: 30)
-                .background(isOn ? ColorPalette.ink : .clear, in: Capsule())
-                .overlay(Capsule().strokeBorder(.white.opacity(isOn ? 0 : 0.16)))
+                .background(isOn ? ColorPalette.ink : ColorPalette.surface, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

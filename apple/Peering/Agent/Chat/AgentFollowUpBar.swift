@@ -45,7 +45,7 @@ struct AgentFollowUpBar: View {
         }
     }
 
-    /// The option chips' outline and size, so suggestions read as part of the same tray; the white glyph marks them as actions rather than settings.
+    /// The white glyph marks a suggestion as an action rather than a setting.
     private func chip(_ title: String, symbol: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
@@ -56,8 +56,7 @@ struct AgentFollowUpBar: View {
         .foregroundStyle(.white.opacity(0.9))
         .padding(.horizontal, 12)
         .frame(height: ChatChips.height)
-        .background(.white.opacity(0.06), in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.22)))
+        .background(ColorPalette.surface, in: Capsule())
         .contentShape(Capsule())
     }
 

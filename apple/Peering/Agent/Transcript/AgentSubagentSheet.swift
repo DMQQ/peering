@@ -65,8 +65,7 @@ struct AgentSubagentSheet: View {
                         .foregroundStyle(isSelected ? ColorPalette.onInk : .white.opacity(0.7))
                         .padding(.horizontal, 12)
                         .frame(height: 32)
-                        .background(Capsule().fill(isSelected ? ColorPalette.ink : .clear))
-                        .overlay(Capsule().strokeBorder(.white.opacity(isSelected ? 0 : 0.14)))
+                        .background(isSelected ? ColorPalette.ink : ColorPalette.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }

@@ -90,7 +90,7 @@ struct AgentPreviewSheet: View {
         }
         .padding(.horizontal, 4)
         .frame(height: 42)
-        .overlay(Capsule().strokeBorder(.white.opacity(0.16)))
+        .background(ColorPalette.surface, in: Capsule())
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
     }

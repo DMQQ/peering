@@ -128,7 +128,7 @@ struct AgentRoutineEditor: View {
                 .foregroundStyle(ColorPalette.danger)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
-                .overlay(Capsule().strokeBorder(ColorPalette.danger.opacity(0.4)))
+                .background(ColorPalette.danger.opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
     }

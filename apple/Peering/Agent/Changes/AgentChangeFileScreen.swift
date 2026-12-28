@@ -82,7 +82,6 @@ struct AgentChangeFileScreen: View {
                 ForEach(reading.lines) { line in lineRow(line) }
             }
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.08)))
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         } else if let diff = entry.diff, !entry.isGitDiff {
             AgentDiffBlock(diff: diff)

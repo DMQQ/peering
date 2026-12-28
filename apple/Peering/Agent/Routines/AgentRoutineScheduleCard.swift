@@ -78,8 +78,7 @@ struct AgentRoutineScheduleCard: View {
                 .foregroundStyle(isOn ? ColorPalette.ink : .white.opacity(0.6))
                 .frame(maxWidth: .infinity)
                 .frame(height: 32)
-                .background { if isOn { Circle().fill(ColorPalette.selectedFill) } }
-                .overlay { if !isOn { Circle().strokeBorder(.white.opacity(0.14)) } }
+                .background(isOn ? ColorPalette.selectedFill : ColorPalette.surface, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: Calendar.current.weekdaySymbols[day - 1]))

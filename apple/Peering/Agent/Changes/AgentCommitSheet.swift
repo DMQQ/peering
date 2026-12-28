@@ -70,7 +70,7 @@ struct AgentCommitSheet: View {
                 .lineLimit(2...8)
                 .font(.system(size: 15))
                 .padding(12)
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.16)))
+                .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .onChange(of: message) { if message != draft { messageEdited = true } }
             primaryButton(
                 busy == .commit ? "Committing" : "Commit \(chosen.count) files", isBusy: busy == .commit, isEnabled: canCommit

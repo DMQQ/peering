@@ -12,10 +12,7 @@ struct ChatBoardRow: View {
             AgentMark(symbol: agent?.symbol, size: 18)
                 .foregroundStyle(ColorPalette.ink)
                 .frame(width: 34, height: 34)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-                }
+                .background(ColorPalette.ink.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: entry.title)

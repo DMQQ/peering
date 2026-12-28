@@ -80,10 +80,9 @@ struct AgentSlashList: View {
             }
         }
         .frame(maxHeight: 264)
+        .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // Opaque under its tone: the transcript scrolls beneath the list.
         .background(ColorPalette.backdrop, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.14))
-        }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: .black.opacity(0.4), radius: 14, y: 6)
     }

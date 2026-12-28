@@ -17,7 +17,7 @@ struct AgentHiddenByFiltersRow: View {
             .foregroundStyle(.white.opacity(0.75))
             .padding(.horizontal, 12)
             .frame(height: 40)
-            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.12)) }
+            .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
