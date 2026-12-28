@@ -8,6 +8,8 @@ import RemoteCore
 @MainActor
 final class ReceivedFiles {
     private(set) var inbox = FileOfferInbox()
+    /// Whether a sheet or a cover lies over the card. The card's layer says so (``PresentationCoverReader``); the toast takes over a saved offer's download while it is true.
+    var isCardCovered = false
 
     var current: FileOffer? { inbox.current }
     var isCurrentAccepted: Bool { inbox.isCurrentAccepted }

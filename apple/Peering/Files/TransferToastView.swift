@@ -42,8 +42,10 @@ struct TransferToastView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(ColorPalette.backdrop.opacity(0.97), in: shape)
-        .overlay(shape.strokeBorder(.white.opacity(0.14)))
+        // Opaque under its tone: it lies over whatever screen or sheet is up.
+        .background { shape.fill(ColorPalette.backdrop.opacity(0.97)).overlay(shape.fill(ColorPalette.surface)) }
+        // The offer card's shadow: over a sheet the tone alone is the sheet's own.
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 10)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { TransferToastWindow.toastFrame = $0 }
     }
 }

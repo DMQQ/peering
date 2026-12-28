@@ -39,6 +39,11 @@ public struct FileOfferInbox: Equatable, Sendable {
         return current
     }
 
+    /// Whether the toast over the app reports download `slot`. A saved offer's download is left to the offer's card, which says the same line, but only while that card can be seen: under a sheet it tells nobody to keep the app open.
+    public func toastReports(download slot: UUID, browser: UUID?, cardIsOnScreen: Bool) -> Bool {
+        !cardIsOnScreen || offer(fetchedThrough: slot, browser: browser) == nil
+    }
+
     /// Declined, or finished with: the next offer, if any, takes its place.
     public mutating func dismiss(_ id: UUID) {
         offers.removeAll { $0.id == id }

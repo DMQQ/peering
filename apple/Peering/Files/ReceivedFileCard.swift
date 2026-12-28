@@ -158,6 +158,11 @@ private struct ReceivesFilesFromMac: ViewModifier {
                     }
                 }
                 .animation(Motion.settle, value: topChrome.frames)
+                .background {
+                    PresentationCoverReader { model.receivedFiles.isCardCovered = $0 }
+                        .frame(width: 0, height: 0)
+                        .accessibilityHidden(true)
+                }
             }
             .animation(Motion.settle, value: model.receivedFiles.current?.id)
             // Presented once the file is on the phone; closing it ends this offer and shows the next.

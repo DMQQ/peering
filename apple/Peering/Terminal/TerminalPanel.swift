@@ -63,6 +63,7 @@ struct TerminalPanel: View {
             }
     }
 
+    /// Every page but a terminal sits under the stack's navigation bar, which a file the Mac sends must not lie over. A terminal hides that bar and says where its own header ends.
     @ViewBuilder
     func page(for step: TerminalFlowStep) -> some View {
         switch step {
@@ -72,6 +73,7 @@ struct TerminalPanel: View {
             AgentChatScreen(sessionID: id, showChats: showChats)
                 // What arrived while the chat was open has been read.
                 .onDisappear { ChatBoardLedger.shared.markSeen(id) }
+                .reportsBarAbove()
         case .folder(let agent, let directory):
             AgentFolderPicker(
                 title: agent.name,
@@ -81,8 +83,10 @@ struct TerminalPanel: View {
                 // The picker stays up while the Mac opens the chat, so the way in is one push.
                 model.startAgentChat(agentID: agent.id, directory: directory)
             }
+            .reportsBarAbove()
         case .filePreview(let file):
             MacFilePreviewScreen(path: file)
+                .reportsBarAbove()
         case .terminalFolder(let directory):
             AgentFolderPicker(
                 title: String(localized: "New terminal"),
@@ -92,6 +96,7 @@ struct TerminalPanel: View {
                 AgentFolderHistory.record(directory: directory, agentID: AgentFolderHistory.terminalAgentID, macName: model.hostName)
                 model.createTerminal(inDirectory: directory)
             }
+            .reportsBarAbove()
         }
     }
 }

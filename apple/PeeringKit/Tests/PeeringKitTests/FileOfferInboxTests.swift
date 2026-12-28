@@ -110,6 +110,39 @@ struct FileOfferInboxTests {
         #expect(inbox.offer(fetchedThrough: UUID(), browser: nil) == nil)
     }
 
+    @Test("the toast leaves a saved offer's download to the card while the card is on screen")
+    func cardOnScreenKeepsTheToastDown() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a")
+        let browser = UUID()
+        inbox.receive(shown)
+        inbox.accept(shown.id)
+        #expect(inbox.toastReports(download: browser, browser: browser, cardIsOnScreen: true) == false)
+    }
+
+    @Test("with the card under a sheet the toast reports the saved offer's download, or nothing says to keep the app open")
+    func coveredCardHandsTheDownloadToTheToast() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a")
+        let browser = UUID()
+        inbox.receive(shown)
+        inbox.accept(shown.id)
+        #expect(inbox.toastReports(download: browser, browser: browser, cardIsOnScreen: false))
+    }
+
+    @Test("a download that is not the offer's is the toast's, wherever the card is")
+    func otherDownloadsAreAlwaysTheToasts() {
+        var inbox = FileOfferInbox()
+        let shown = offer("a")
+        let browser = UUID(), terminal = UUID()
+        #expect(inbox.toastReports(download: browser, browser: browser, cardIsOnScreen: true))
+        inbox.receive(shown)
+        #expect(inbox.toastReports(download: browser, browser: browser, cardIsOnScreen: true))
+        inbox.accept(shown.id)
+        #expect(inbox.toastReports(download: terminal, browser: browser, cardIsOnScreen: true))
+        #expect(inbox.toastReports(download: terminal, browser: browser, cardIsOnScreen: false))
+    }
+
     @Test("clearing for an ended session drops everything")
     func clearDropsAll() {
         var inbox = FileOfferInbox()

@@ -54,10 +54,11 @@ struct TerminalScreen: View {
             if let terminal {
                 VStack(spacing: 0) {
                     TerminalHeader(back: { dismiss() }, end: { requestClose(terminal) }) { tabStrip }
-                    content(terminal)
+                    // The header holds the way back and End, which a file the Mac sends must not lie over.
+                    content(terminal).reportsBarAbove()
                 }
             } else {
-                ended
+                ended.reportsBarAbove()
             }
         }
         .background(ColorPalette.backdrop)

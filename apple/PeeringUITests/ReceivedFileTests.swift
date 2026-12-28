@@ -68,6 +68,63 @@ final class ReceivedFileTests: XCTestCase {
     }
 
     @MainActor
+    func testTheCardSitsUnderTheBarOfEachPageTheHubPushes() throws {
+        let app = SeededAgentChat.launch(scenario: "empty", extraArguments: ["-Peering.seedFileOffers", "1", "-Peering.agentsGuideSeen", "1", "-Peering.showAllAgents", "1"])
+        let card = app.otherElements["receivedFile.card"]
+
+        SeededAgentChat.openChat(app)
+        let options = app.buttons["Chat options"]
+        XCTAssertTrue(options.waitForExistence(timeout: 10), "The chat never opened:\n\(app.debugDescription)")
+        XCTAssertTrue(wait { card.exists && card.frame.minY >= options.frame.maxY }, "The card lies over the chat's bar: card \(card.frame), options \(options.frame)")
+
+        app.navigationBars.buttons.firstMatch.tap()
+        let add = app.buttons["hub-add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6), "Back from the chat the hub has no +:\n\(app.debugDescription)")
+        add.tap()
+        let claude = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Claude'")).firstMatch
+        XCTAssertTrue(claude.waitForExistence(timeout: 3), "The + listed no agent:\n\(app.debugDescription)")
+        claude.tap()
+        XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "The folder picker did not open:\n\(app.debugDescription)")
+        let pickerBack = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(wait { card.frame.minY >= pickerBack.frame.maxY }, "The card lies over the folder picker's bar: card \(card.frame), back \(pickerBack.frame)")
+
+        pickerBack.tap()
+        SeededAgentChat.openFilesTab(app)
+        let notes = app.staticTexts["notes.txt"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 10), "Files listed nothing:\n\(app.debugDescription)")
+        notes.tap()
+        let previewBar = app.navigationBars["notes.txt"]
+        XCTAssertTrue(previewBar.waitForExistence(timeout: 5), "The file's preview did not open:\n\(app.debugDescription)")
+        XCTAssertTrue(wait { card.frame.minY >= previewBar.frame.maxY }, "The card lies over the preview's bar: card \(card.frame), bar \(previewBar.frame)")
+    }
+
+    @MainActor
+    func testASheetOverASavingOfferHandsItsDownloadToTheToast() throws {
+        let app = SeededAgentChat.launch(scenario: "empty", extraArguments: ["-Peering.seedFileOffers", "1", "-Peering.agentsGuideSeen", "1"])
+        SeededAgentChat.openChat(app)
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15), "No Save on the offered file:\n\(app.debugDescription)")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["receivedFile.cancel"].waitForExistence(timeout: 5), "Save did not start a download:\n\(app.debugDescription)")
+        let toastCancel = app.buttons["transferToast.cancel"]
+        XCTAssertFalse(toastCancel.exists, "The toast repeated the download its card already reports:\n\(app.debugDescription)")
+
+        app.buttons["Chat options"].tap()
+        let usage = app.buttons["Usage and limits"]
+        XCTAssertTrue(usage.waitForExistence(timeout: 3), "The chat options have no Usage and limits:\n\(app.debugDescription)")
+        usage.tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "The usage sheet did not open:\n\(app.debugDescription)")
+        XCTAssertTrue(toastCancel.waitForExistence(timeout: 5), "With the card under a sheet nothing says the download is running:\n\(app.debugDescription)")
+        XCTAssertTrue(toastCancel.isHittable, "The toast should be above the sheet: \(toastCancel.frame)")
+        let keepOpen = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Keep Peering open until this finishes.'"))
+        XCTAssertNotNil(reachable(keepOpen), "Nothing in reach says to keep the app open:\n\(app.debugDescription)")
+
+        done.tap()
+        XCTAssertTrue(toastCancel.waitForNonExistence(timeout: 5), "Back on the card the toast still repeated its download:\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["receivedFile.cancel"].exists, "The card should still report the download")
+    }
+
+    @MainActor
     func testTheCardKeepsClearOfTheImmersiveButton() throws {
         let app = launch()
         SentCommands.openTrackpad(app)

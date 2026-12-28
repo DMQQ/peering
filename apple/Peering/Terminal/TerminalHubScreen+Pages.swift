@@ -38,7 +38,7 @@ extension TerminalHubScreen {
         .padding(.top, -barInset)
         .mask { Rectangle().padding(.top, -barInset) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { hub in
-            barFrame = CGRect(x: hub.minX, y: 0, width: hub.width, height: max(0, hub.minY))
+            barFrame = hub.barAbove
         }
         // The bar holds the back and help buttons, which a file the Mac sends must not lie over.
         .reportsTopChrome([barFrame], isOverPicture: false)

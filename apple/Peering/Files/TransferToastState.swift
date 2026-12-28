@@ -28,10 +28,13 @@ extension MacSession {
 }
 
 extension SessionModel {
-    /// A file the Mac sent is fetched under its own card, which reports it: the toast over the top would say the same line twice.
+    /// A file the Mac sent is fetched under its own card, which reports it while it can be seen: the toast over the top would say the same line twice.
     var transferToast: TransferToastState? {
         guard let session = activeSession else { return nil }
-        return session.activeTransfer { receivedFiles.inbox.offer(fetchedThrough: $0, browser: session.browserID) == nil }
+        let cardIsOnScreen = !receivedFiles.isCardCovered
+        return session.activeTransfer {
+            receivedFiles.inbox.toastReports(download: $0, browser: session.browserID, cardIsOnScreen: cardIsOnScreen)
+        }
     }
 
     /// Cancel on the toast. A saved offer's download is ended through the offer, or its card would go on saying it was fetching.

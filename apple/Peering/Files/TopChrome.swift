@@ -32,9 +32,29 @@ private struct ReportsTopChrome: ViewModifier {
     }
 }
 
+private struct ReportsBarAbove: ViewModifier {
+    @State private var bar = CGRect.zero
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global).barAbove } action: { bar = $0 }
+            .reportsTopChrome([bar], isOverPicture: false)
+    }
+}
+
+extension CGRect {
+    /// The strip from the top of the screen down to this frame, across its width: the bar a page starts under.
+    var barAbove: CGRect { CGRect(x: minX, y: 0, width: width, height: max(0, minY)) }
+}
+
 extension View {
     /// Says where this screen's top chrome is, and that it has gone when this view has. `isOverPicture` is false for a page of the app's own, where the notice is not chrome and follows the reader's text size further.
     func reportsTopChrome(_ frames: [CGRect], isOverPicture: Bool = true) -> some View {
         modifier(ReportsTopChrome(frames: frames, isOverPicture: isOverPicture))
+    }
+
+    /// For a page of the app's own: everything above this view is the screen's top chrome, a navigation bar or a header the page draws itself.
+    func reportsBarAbove() -> some View {
+        modifier(ReportsBarAbove())
     }
 }
