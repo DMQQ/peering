@@ -149,6 +149,22 @@ apple/Tools/run-probe.sh $ID --video-only          # expects refusal
 apple/Tools/run-probe.sh $ID --switch-to window:NNNN@1 --switch-to application:NNNN@2 ...
 ```
 
+### `apple/Tools/HostTests`
+
+A Swift package of tests for host rules that need the host's own types and so cannot move to
+`PeeringKit`. `Sources/HostSources` holds symlinks to files in `apple/PeeringHost` (today
+`Network/HostEvent.swift` and `HostEvent+Origin.swift`), never copies: a test of a copy proves the
+copy. Link a file only if it compiles without the rest of the app, and extract the rule into a
+small type first if it does not. The package has no dependencies, so a linked file may import
+only system frameworks, not `PeeringKit` or `RemoteCore`.
+
+```bash
+swift test --package-path apple/Tools/HostTests     # also run by apple/Tools/check.sh
+```
+
+Host rules that need no host type live in `apple/PeeringKit/Sources/PeeringKit/Host/` and are
+tested in `PeeringKitTests`, which is the first choice.
+
 ---
 
 ## 4. Architecture
@@ -259,6 +275,28 @@ Reference for the directory layout: `apple/RemoteCore/Sources/RemoteCore/` holds
 `ProtocolInfo`.
 
 ---
+
+### The listening state machine (Mac host)
+
+`HostListening` (`apple/PeeringKit/Sources/PeeringKit/Host/HostListening.swift`) is the one owner
+of whether the Mac is listening: idle, starting, waiting, listening, stopping or failed, and who is
+connected. It is pure. The host sends it inputs (Start, Stop, a server's event, the teardown
+finished) and carries out the effects it returns in `apple/PeeringHost/HostModel+Listening.swift`,
+the only place `server` is set or cleared. Each start takes a new generation, and an event from an
+older server is dropped unless `HostEvent.outlivesItsServer` says it still matters. Tests:
+`HostListeningTests` and `HostListeningLateEventTests` in `PeeringKitTests`, and
+`HostEventOriginTests` in `apple/Tools/HostTests`.
+
+### The session effect registry (Mac host)
+
+`SessionEffect` and `SessionEffects` (`apple/PeeringKit/Sources/PeeringKit/Host/SessionEffects.swift`)
+list everything the host turns on for the phones and has to take back: held input, privacy mode,
+larger text, virtual displays, the sleep setting, the agent tools and more. The case order is the
+undo order, and it is written nowhere else. The host calls `turnOn` where an effect starts and
+`undoSessionEffects(for:)` (`apple/PeeringHost/HostModel+SessionEffects.swift`) when the last
+client leaves, on Stop and at quit. That function's `switch` has no default, so a new effect does
+not compile until it says how it is undone. An undo that fails leaves its effect on for the next
+ending. Tests: `SessionEffectsTests` in `PeeringKitTests`.
 
 ### Analytics and Error Tracking
 
