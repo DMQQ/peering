@@ -30,10 +30,10 @@ public struct PointerFollow {
             let low = drawn(picture.lowerBound)
             let high = drawn(picture.upperBound)
             let span = visible.upperBound - visible.lowerBound
-            guard high - low > span else { return 0 }
             let margin = span * Self.edgeShare
             let at = drawn(point)
             // Capped by what is still hidden on that side, so the picture's edge never comes inside the screen.
+            // That cap is the only test of whether there is anywhere to go: a picture shorter than the screen can still be left partly off it by a pinch or a drag, and asked to be taller first, it never followed upright.
             if at < visible.lowerBound + margin { return min(visible.lowerBound + margin - at, max(0, visible.lowerBound - low)) }
             if at > visible.upperBound - margin { return -min(at - (visible.upperBound - margin), max(0, high - visible.upperBound)) }
             return 0

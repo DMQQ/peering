@@ -54,4 +54,30 @@ struct PointerFollowTests {
         let moved = travel(0.5, 1, zoom: 3, visible: CGRect(x: 0, y: 0, width: 400, height: 500))
         #expect(moved.height == -275)
     }
+
+    @Test("a picture shorter than the screen still follows the pointer to the part of it left off the top or the bottom")
+    func shortPictureLeftOffAnEdge() {
+        // 250 tall at twice is 500, drawn from 150 to 650 at rest: moved 200 up or down, 50 of it is off the screen.
+        #expect(travel(0.5, 0, zoom: 2, pan: CGSize(width: 0, height: -200)) == CGSize(width: 0, height: 50))
+        #expect(travel(0.5, 1, zoom: 2, pan: CGSize(width: 0, height: 200)) == CGSize(width: 0, height: -50))
+    }
+
+    @Test("upright, a zoomed picture dragged partly off the top comes back down under a pointer steered up to it")
+    func theMachineTakesTheFollow() {
+        var machine = PictureViewportMachine(scene: .init(canvas: canvas, pixelSize: pixels, baseScale: 1, topInset: 0, coverTop: nil, restingGap: nil, margin: .zero))
+        machine.pinch(by: 2, around: CGPoint(x: 200, y: 400))
+        machine.endPinch()
+        machine.pan(by: CGSize(width: 0, height: -200))
+        #expect(machine.drawn.pan.height == -200)
+
+        let follow = PointerFollow(canvas: canvas, pixelSize: pixels, baseScale: 1, visible: visible)
+        machine.pan(by: follow.travel(showing: NormalizedPoint(x: 0.5, y: 0), at: machine.drawn))
+        #expect(machine.drawn.pan.height == -150)
+    }
+
+    @Test("a picture shorter than the screen and wholly on it stays where it is")
+    func shortPictureOnScreen() {
+        #expect(travel(0.5, 0, zoom: 2, pan: CGSize(width: 0, height: -40)) == .zero)
+        #expect(travel(0.5, 1, zoom: 2, pan: CGSize(width: 0, height: 40)) == .zero)
+    }
 }
