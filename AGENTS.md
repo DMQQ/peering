@@ -183,6 +183,14 @@ tested in `PeeringKitTests`, which is the first choice.
 `FrameDecoder` accumulates bytes and emits whole frames. Hard 16 MiB length cap enforced
 **before allocating**, otherwise a corrupt length field is an instant memory-exhaustion DoS.
 
+**What a peer sent that this build has no name for is skipped, not fatal.** A frame of an unknown
+kind is stepped over (`FrameDecoder.drainKnown(skipped:)`), a message with an unknown case or
+required enum value is dropped (`MessageCodec.decodeIfKnown`), and an unknown value in an optional
+field or a list costs only that field or element (`WireEnum`). Both hellos say so with the optional
+`skipsUnknownMessages`, read back as `peerSkipsUnknownMessages` on `ClientSession` and `HostSession`.
+A new command or kind goes without a capability flag only to a peer that set it: the build that
+cleared App Review, Android and Windows all still close on one. `ProtocolInfo.version` stays 21.
+
 **Two TCP connections, not one**, control and video. Sharing one stream causes head-of-line
 blocking: a 200 KB keyframe sits in front of the next mouse move. Control latency is what a
 user feels. One `NWListener` on **port 51515** accepts both; the first frame declares the role.
