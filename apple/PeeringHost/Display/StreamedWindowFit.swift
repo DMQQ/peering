@@ -1,6 +1,5 @@
 import AppKit
 import ApplicationServices
-import PeeringKit
 import RemoteCore
 
 /// After the display took a smaller mode: the streamed window or app's windows are brought inside it. macOS shortens a window that is too tall and leaves a wide one as it was, so the stream became a strip.
@@ -9,10 +8,12 @@ enum StreamedWindowFit {
     /// Twice, because the system re-places windows for a moment after the switch and undoes the first.
     static func fit(_ source: CaptureSource, onto display: CGDirectDisplayID) {
         guard let pid = processID(of: source), AXIsProcessTrusted() else { return }
+        let windows = ApplicationWindows(pid: pid)
         Task { @MainActor in
             for delay in [Duration.milliseconds(300), .milliseconds(900)] {
                 try? await Task.sleep(for: delay)
-                fitWindows(ofProcess: pid, onto: display)
+                let usable = usableBounds(of: display)
+                await Accessibility.ask(pid) { windows.fit(into: usable, of: CGDisplayBounds(display)) }
             }
         }
     }
@@ -36,20 +37,5 @@ enum StreamedWindowFit {
         let primaryHeight = CGDisplayBounds(CGMainDisplayID()).height
         let visible = screen.visibleFrame
         return CGRect(x: visible.minX, y: primaryHeight - visible.maxY, width: visible.width, height: visible.height)
-    }
-
-    private static func fitWindows(ofProcess pid: pid_t, onto display: CGDirectDisplayID) {
-        var ref: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &ref) == .success,
-              let windows = ref as? [AXUIElement]
-        else { return }
-        let bounds = usableBounds(of: display)
-        for window in windows {
-            guard let frame = HostModel.frame(of: window), CGDisplayBounds(display).intersects(frame),
-                  var fitted = WindowFit.fitted(frame, into: bounds)
-            else { continue }
-            if let size = AXValueCreate(.cgSize, &fitted.size) { AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, size) }
-            if let origin = AXValueCreate(.cgPoint, &fitted.origin) { AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, origin) }
-        }
     }
 }

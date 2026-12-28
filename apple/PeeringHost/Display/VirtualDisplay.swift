@@ -74,8 +74,8 @@ final class VirtualDisplay {
 /// So a repeated report of the same orientation is not a second mode switch.
     private(set) var isLandscape: Bool
 
-/// Advisory, never a reason to throw: CGGetActiveDisplayList can report only the built-in panel for the whole wait while the display is already real.
-    let appearedInList: Bool
+/// Advisory: CGGetActiveDisplayList can report only the built-in panel for the whole wait while the display is already real.
+    private(set) var appearedInList = false
 
 /// AnyObject because the class is in no header the compiler can see.
     private var display: AnyObject?
@@ -97,7 +97,7 @@ final class VirtualDisplay {
         names.record(displayID, name: name)
     }
 
-/// size is always read as portrait: setOrientation(landscape:) switches between the two modes registered on this one display. Throws only if the window server refuses the display; appearedInList is reported, not judged. A failure releases what was made.
+/// size is always read as portrait: setOrientation(landscape:) switches between the two modes registered on this one display. Throws only if the window server refuses the display, and a failure releases what was made. It is not on screen before ``settle()`` returns.
     init(
         size: CGSize = VirtualDisplay.phoneShaped,
         name: String = "Peering Phone Display",
@@ -161,59 +161,69 @@ final class VirtualDisplay {
         displayID = id
         guard applied, id != 0 else { throw Failure.refused(size) }
 
-// The window server takes the display asynchronously, so this polls for up to three seconds (it takes hundreds of milliseconds).
-        appearedInList = Self.waitForAppearance(of: displayID)
-        if !appearedInList {
-            let listed = Self.activeDisplayIDs().map(String.init).joined(separator: ",")
-            virtualDisplayLog.notice("""
-                virtual display \(id, privacy: .public) was accepted by the window server; this \
-                process lists only \(listed, privacy: .public)
-                """)
-        }
-
         self.display = displayObject
         self.isLandscape = startLandscape
+        // Before the wait: the catalogue can be read during it, and an unnamed display is offered as "Display 13".
         Self.names.record(id, name: name, isPhoneManaged: isPhoneManaged)
+    }
+
+    /// Waits for the window server to take the display, which it does hundreds of milliseconds after it was made, then puts it in its mode and its place. Safe on one released meanwhile.
+    @MainActor
+    func settle() async {
+        appearedInList = await Self.wait(timeout: .seconds(3)) { Self.activeDisplayIDs().contains(self.displayID) }
+        guard display != nil else { return }
+        guard appearedInList else {
+            let listed = Self.activeDisplayIDs().map(String.init).joined(separator: ",")
+            return virtualDisplayLog.notice("virtual display \(self.displayID, privacy: .public) was accepted by the window server; this process lists only \(listed, privacy: .public)")
+        }
 // Forced because this call is documented to select the current mode, and a later rotation uses the same route.
-        if appearedInList { _ = restoreCurrentMode() }
+        await restoreCurrentMode()
+        guard display != nil else { return }
 // Placed explicitly: the window server puts the new panel below the built-in display, off the arrangement most people scroll to, which reads as never made. To the right of existing displays, top-aligned.
-        if appearedInList { Self.placeBesideExistingDisplays(id) }
-        let origin = CGDisplayBounds(id).origin
-        let active = startLandscape ? landscape : portrait
+        Self.placeBesideExistingDisplays(displayID)
+        let origin = CGDisplayBounds(displayID).origin
+        let active = modeSize(landscape: isLandscape)
         virtualDisplayLog.notice("""
-            virtual display \(id, privacy: .public) on screen at \
+            virtual display \(self.displayID, privacy: .public) on screen at \
             \(Int(origin.x), privacy: .public),\(Int(origin.y), privacy: .public) · \
             \(Int(active.width), privacy: .public)×\(Int(active.height), privacy: .public) pixels
             """)
     }
 
-/// Dropping the reference is the whole teardown; the poll exists because removal is asynchronous. A false is logged, not retried: there is no second reference to drop.
-    @discardableResult
-    func remove() -> Bool {
+    /// Dropping the reference is the whole teardown, and there is no second one to drop: what follows a release only watches the display leave.
+    func release() {
+        guard display != nil else { return }
         // Before the reference is dropped: once the display is gone a pointer on it sits at a coordinate no screen occupies. See bringPointerBack(from:).
         Self.bringPointerBack(from: CGDisplayBounds(displayID))
-// Not bound: a guard let would hold a second strong reference, so the release below would not be the release.
-        guard display != nil else {
-            let gone = !Self.activeDisplayIDs().contains(displayID)
-            if gone { Self.names.forget(displayID) }
-            return gone
-        }
-        self.display = nil
+        display = nil
+    }
 
-        let gone = Self.waitForDeparture(of: displayID)
-        if gone {
+    /// Whether the display left. A false is logged, not retried.
+    @MainActor
+    func remove() async -> Bool {
+        release()
+        return noteDeparture(await Self.wait(timeout: .seconds(3)) { self.hasLeft })
+    }
+
+    /// For a caller with no later to wait in, such as a quit. Returns at once for a display that has already gone.
+    func removeNow() -> Bool {
+        release()
+        return noteDeparture(Self.waitTurningRunLoop(timeout: 3) { hasLeft })
+    }
+
+    private var hasLeft: Bool { !Self.activeDisplayIDs().contains(displayID) }
+
+    private func noteDeparture(_ isGone: Bool) -> Bool {
+        if isGone {
             Self.names.forget(displayID)
             virtualDisplayLog.notice("virtual display \(self.displayID, privacy: .public) removed")
         } else {
-            virtualDisplayLog.error("""
-                virtual display \(self.displayID, privacy: .public) was released and is still on \
-                screen; the window server did not let go of it
-                """)
+            virtualDisplayLog.error("virtual display \(self.displayID, privacy: .public) was released and is still on screen; the window server did not let go of it")
         }
-        return gone
+        return isGone
     }
 
-    /// Called from remove(): a pointer left on the vanished display is one the user cannot find. CGWarpMouseCursorPosition, not a synthetic move, and the main display because it has the menu bar and so can never be one this app made.
+    /// Called from release(): a pointer left on the vanished display is one the user cannot find. CGWarpMouseCursorPosition, not a synthetic move, and the main display because it has the menu bar and so can never be one this app made.
     private static func bringPointerBack(from bounds: CGRect) {
         guard !bounds.isEmpty,
               let pointer = CGEvent(source: nil)?.location,
@@ -243,11 +253,12 @@ final class VirtualDisplay {
     }
 
     /// Creating another CGVirtualDisplay can reset existing panels to 800x600 though their modes remain. Polls briefly because the display can appear before its mode list does, which otherwise makes this a silent no-op.
-    @discardableResult
-    func restoreCurrentMode() -> Bool {
-        guard display != nil else { return false }
-        let size = modeSize(landscape: isLandscape)
-        return Self.wait(timeout: 1) { Self.applyMode(displayID, size: size) }
+    @discardableResult @MainActor
+    func restoreCurrentMode() async -> Bool {
+        await Self.wait(timeout: .seconds(1)) {
+            guard self.display != nil else { return true }
+            return Self.applyMode(self.displayID, size: self.modeSize(landscape: self.isLandscape))
+        }
     }
 
     // MARK: - The private classes

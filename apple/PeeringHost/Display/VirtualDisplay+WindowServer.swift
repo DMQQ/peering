@@ -12,16 +12,19 @@ extension VirtualDisplay {
         return Array(ids.prefix(Int(count)))
     }
 
-    static func waitForAppearance(of displayID: CGDirectDisplayID, timeout: TimeInterval = 3) -> Bool {
-        wait(timeout: timeout) { activeDisplayIDs().contains(displayID) }
+    /// Suspends between looks. The main run loop has to go on turning: the window server waits for it to answer a display change, and a main thread asleep never saw the display it had made.
+    @MainActor
+    static func wait(timeout: Duration, until condition: () -> Bool) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while ContinuousClock.now < deadline {
+            if condition() { return true }
+            guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { break }
+        }
+        return condition()
     }
 
-    static func waitForDeparture(of displayID: CGDirectDisplayID, timeout: TimeInterval = 3) -> Bool {
-        wait(timeout: timeout) { !activeDisplayIDs().contains(displayID) }
-    }
-
-/// On the main thread the run loop is turned, not slept: the window server waits for the main run loop to answer a display change, which a sleeping thread cannot do.
-    static func wait(timeout: TimeInterval, until condition: () -> Bool) -> Bool {
+    /// The same for a caller that cannot suspend. On the main thread the run loop is turned and not slept through, for the reason above.
+    static func waitTurningRunLoop(timeout: TimeInterval, until condition: () -> Bool) -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             if condition() { return true }

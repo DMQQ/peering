@@ -1,5 +1,4 @@
 import AppKit
-import ApplicationServices
 import RemoteCore
 
 extension HostModel {
@@ -21,27 +20,16 @@ extension HostModel {
 
     /// Presses a window's close, minimise or zoom button, then refreshes the catalogue so the
     /// phone's list follows.
-    func performWindowAction(_ action: WindowAction, windowID: CGWindowID) {
-        guard let pid = Self.owningProcess(of: .window(windowID)),
-              let window = Self.accessibilityWindow(windowID, ofProcess: pid)
-        else {
+    func performWindowAction(_ action: WindowAction, windowID: CGWindowID) async {
+        guard let pid = Self.owningProcess(of: .window(windowID)) else {
             record(Self.windowNotFound(for: action), level: .failure)
             return
         }
-        let buttonAttribute = switch action {
-        case .close: kAXCloseButtonAttribute
-        case .minimize: kAXMinimizeButtonAttribute
-        case .zoom: kAXZoomButtonAttribute
-        }
-        var ref: CFTypeRef?
-        if AXUIElementCopyAttributeValue(window, buttonAttribute as CFString, &ref) == .success,
-           let button = ref, CFGetTypeID(button) == AXUIElementGetTypeID() {
-            AXUIElementPerformAction(button as! AXUIElement, kAXPressAction as CFString)
-        } else if action == .minimize {
-            AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
-        } else {
-            record(Self.windowButtonMissing(for: action), level: .failure)
-            return
+        let windows = ApplicationWindows(pid: pid)
+        switch await Accessibility.ask(pid, { windows.perform(action, on: windowID) }) {
+        case .done: break
+        case .windowNotFound: return record(Self.windowNotFound(for: action), level: .failure)
+        case .buttonMissing: return record(Self.windowButtonMissing(for: action), level: .failure)
         }
         Task { @MainActor [weak self] in
             // The window takes a moment to animate away before the window server stops listing it.
@@ -51,20 +39,21 @@ extension HostModel {
     }
 
     /// The menu rather than a shortcut: Cmd-N in Zed is a new file. Cmd-N is the fallback for an app with no such item.
-    func openNewWindow(bundleIdentifier: String) {
+    func openNewWindow(bundleIdentifier: String) async {
         guard let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
             .first(where: { $0.activationPolicy == .regular })
         else {
             launchApplication(bundleIdentifier: bundleIdentifier)
             return
         }
-        bringToFront(running)
         let pid = running.processIdentifier
+        await bringToFront(running)
         let before = Set(Self.windowIDs(ofProcess: pid))
         Task { @MainActor [weak self] in
             // Keys posted before the application is frontmost go to whatever was.
             try? await Task.sleep(for: .milliseconds(250))
-            if !Self.pressNewWindowMenuItem(ofProcess: pid) {
+            let windows = ApplicationWindows(pid: pid)
+            if await !Accessibility.ask(pid, { windows.pressNewWindowMenuItem() }) {
                 Self.postCommandN(to: pid)
             }
             for _ in 0..<10 {
@@ -82,45 +71,6 @@ extension HostModel {
             }
             self?.coordinator?.refreshWindowList()
         }
-    }
-
-    private static func pressNewWindowMenuItem(ofProcess pid: pid_t) -> Bool {
-        func children(_ element: AXUIElement) -> [AXUIElement] {
-            var ref: CFTypeRef?
-            guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &ref) == .success
-            else { return [] }
-            return ref as? [AXUIElement] ?? []
-        }
-        func title(_ element: AXUIElement) -> String {
-            var ref: CFTypeRef?
-            AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &ref)
-            return ref as? String ?? ""
-        }
-        func enabled(_ element: AXUIElement) -> Bool {
-            var ref: CFTypeRef?
-            AXUIElementCopyAttributeValue(element, kAXEnabledAttribute as CFString, &ref)
-            return (ref as? Bool) ?? true
-        }
-
-        var ref: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(
-            AXUIElementCreateApplication(pid), kAXMenuBarAttribute as CFString, &ref
-        ) == .success, let bar = ref, CFGetTypeID(bar) == AXUIElementGetTypeID()
-        else { return false }
-
-        for topItem in children(bar as! AXUIElement) {
-            for menu in children(topItem) {
-                for item in children(menu) where title(item).hasPrefix("New Window") && enabled(item) {
-                    // An item with a submenu (Terminal's profiles) is pressed through its first entry.
-                    if let submenu = children(item).first,
-                       let first = children(submenu).first(where: enabled) {
-                        return AXUIElementPerformAction(first, kAXPressAction as CFString) == .success
-                    }
-                    return AXUIElementPerformAction(item, kAXPressAction as CFString) == .success
-                }
-            }
-        }
-        return false
     }
 
     private static func postCommandN(to pid: pid_t) {
@@ -143,33 +93,5 @@ extension HostModel {
             else { return nil }
             return info[kCGWindowNumber as String] as? CGWindowID
         }
-    }
-
-    static func windowFrame(_ id: CGWindowID) -> CGRect? {
-        guard let info = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]],
-              let bounds = info.first?[kCGWindowBounds as String] as? [String: CGFloat]
-        else { return nil }
-        return CGRect(
-            x: bounds["X"] ?? 0,
-            y: bounds["Y"] ?? 0,
-            width: bounds["Width"] ?? 0,
-            height: bounds["Height"] ?? 0
-        )
-    }
-
-    static func frame(of window: AXUIElement) -> CGRect? {
-        var positionRef: CFTypeRef?
-        var sizeRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(window, kAXPositionAttribute as CFString, &positionRef) == .success,
-              AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &sizeRef) == .success,
-              let positionValue = positionRef, CFGetTypeID(positionValue) == AXValueGetTypeID(),
-              let sizeValue = sizeRef, CFGetTypeID(sizeValue) == AXValueGetTypeID()
-        else { return nil }
-
-        var origin = CGPoint.zero
-        var size = CGSize.zero
-        AXValueGetValue(positionValue as! AXValue, .cgPoint, &origin)
-        AXValueGetValue(sizeValue as! AXValue, .cgSize, &size)
-        return CGRect(origin: origin, size: size)
     }
 }

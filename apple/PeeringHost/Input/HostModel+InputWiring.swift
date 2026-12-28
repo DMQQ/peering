@@ -7,9 +7,9 @@ extension HostModel {
         // Captured directly, not through self: hopping to the main actor would put every pointer event behind SwiftUI.
         let input = self.input
         let textFocusWatcher = self.textFocusWatcher
-        let raise: @MainActor @Sendable (CaptureSource) -> Void = { [weak self] source in
+        let raise: @MainActor @Sendable (CaptureSource) async -> Void = { [weak self] source in
             guard let self, self.isCurrentServer(generation) else { return }
-            self.raiseSource(for: source)
+            await self.raiseSource(for: source)
         }
         let deliver: @Sendable (InputCommand) -> Void = { delivered in
             input.perform(delivered)

@@ -82,19 +82,19 @@ extension HostModel {
         case .lockScreen:
             input.postLockScreenShortcut()
         case .addVirtualDisplay(let name, let width, let height, let startLandscape):
-            virtualDisplays.add(name: name, width: width, height: height, startLandscape: startLandscape)
+            await virtualDisplays.add(name: name, width: width, height: height, startLandscape: startLandscape)
         case .removeVirtualDisplay(let displayID):
             await virtualDisplays.remove(displayID: displayID)
         case .renameVirtualDisplay(let displayID, let name):
             virtualDisplays.rename(displayID: displayID, name: name)
         case .performWindowAction(let windowID, let action):
-            performWindowAction(action, windowID: windowID)
+            await performWindowAction(action, windowID: windowID)
         case .openNewWindow(let bundleIdentifier):
-            openNewWindow(bundleIdentifier: bundleIdentifier)
+            await openNewWindow(bundleIdentifier: bundleIdentifier)
         case .quitApplication(let bundleIdentifier):
             forceQuitApplication(bundleIdentifier: bundleIdentifier)
         case .raiseApplication(let bundleIdentifier, let windowID):
-            raiseApplication(bundleIdentifier: bundleIdentifier, windowID: windowID)
+            await raiseApplication(bundleIdentifier: bundleIdentifier, windowID: windowID)
         case .switchToSpace(let display, let index):
             await showSpace(index, on: display)
         case .switchSpace(let direction):

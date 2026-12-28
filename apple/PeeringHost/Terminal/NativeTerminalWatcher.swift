@@ -86,6 +86,7 @@ final class NativeTerminalWatcher: @unchecked Sendable {
 // MARK: -
 
 /// Watches one running terminal process via AXObserver.
+/// `@unchecked Sendable`: the observer and its pointer are touched only on ``AccessibilityRunLoop/terminals``, the rest under `lock`.
 final class TerminalAppWatch: @unchecked Sendable {
     let pid: pid_t
     let appName: String
@@ -109,6 +110,14 @@ final class TerminalAppWatch: @unchecked Sendable {
     }
 
     func start() {
+        AccessibilityRunLoop.terminals.perform { [self] in observe() }
+    }
+
+    func stop() {
+        AccessibilityRunLoop.terminals.perform { [self] in stopObserving() }
+    }
+
+    private func observe() {
         let retained = Unmanaged.passRetained(self).toOpaque()
         selfPtr = retained
 
@@ -128,18 +137,18 @@ final class TerminalAppWatch: @unchecked Sendable {
         }
         axObserver = obs
 
-        let appElement = AXUIElementCreateApplication(pid)
+        let appElement = Accessibility.application(pid)
         AXObserverAddNotification(obs, appElement, kAXWindowCreatedNotification as CFString, retained)
         AXObserverAddNotification(obs, appElement, kAXFocusedUIElementChangedNotification as CFString, retained)
-        CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(obs), .defaultMode)
+        CFRunLoopAddSource(AccessibilityRunLoop.terminals.loop, AXObserverGetRunLoopSource(obs), .defaultMode)
 
         registerWindows(of: appElement, in: obs, refcon: retained)
         nativeTermLog.notice("watching \(self.appName, privacy: .public) pid \(self.pid)")
     }
 
-    func stop() {
+    private func stopObserving() {
         if let obs = axObserver {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(obs), .defaultMode)
+            CFRunLoopRemoveSource(AccessibilityRunLoop.terminals.loop, AXObserverGetRunLoopSource(obs), .defaultMode)
         }
         axObserver = nil
         if let ptr = selfPtr {
@@ -211,8 +220,7 @@ final class TerminalAppWatch: @unchecked Sendable {
     // MARK: - Detection
 
     private func textAreaChanged(_ element: AXUIElement) {
-        // On the main run loop: a busy terminal must not hold it, nor hand over its whole scrollback per line.
-        AXUIElementSetMessagingTimeout(element, 0.25)
+        // The tail alone: a busy terminal must not hand over its whole scrollback per line.
         guard let tail = Self.tail(of: element), !tail.isEmpty else { return }
         let key = CFHash(element)
         schedule(text: tail, title: Self.windowTitle(of: element), windowID: Self.windowID(of: element), key: key)
@@ -247,5 +255,15 @@ final class TerminalAppWatch: @unchecked Sendable {
         // Not the message: it quotes the terminal's own text and the window's title, and the log is exported and shared.
         nativeTermLog.notice("\(self.appName, privacy: .public) is waiting for \(kind == .password ? "a password" : "an answer", privacy: .public), a question of \(message.count) characters")
         onAttention(message, windowID)
+    }
+}
+
+private extension AccessibilityRunLoop {
+    /// Apart from the text focus: reading a terminal that prints without end must not hold up what the phone types into.
+    static let terminals = AccessibilityRunLoop(named: "terminals")
+
+    func perform(_ work: @escaping @Sendable () -> Void) {
+        CFRunLoopPerformBlock(loop, CFRunLoopMode.defaultMode.rawValue, work)
+        CFRunLoopWakeUp(loop)
     }
 }

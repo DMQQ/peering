@@ -93,7 +93,7 @@ extension HostModel {
                 guard let self, self.isCurrentServer(generation) else { return }
                 self.capturingSource = source
                 // Raised here, not at the ask: a source asked for before a video connection is started by the connection that follows, which would otherwise capture a window the Mac never brought to the front.
-                if let source { self.raiseSource(for: source) }
+                if let source { await self.raiseSource(for: source) }
             }
         }
         return reports

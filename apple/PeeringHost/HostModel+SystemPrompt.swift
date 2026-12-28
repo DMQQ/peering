@@ -11,8 +11,9 @@ extension HostModel {
     }
 
     /// What that dialog says, for the phone's password sheet.
-    var promptOutsidePictureText: String? {
-        promptOutsidePictureWindow.flatMap { SystemPromptText.read(ownerPID: $0.ownerPID) }
+    func promptOutsidePictureText() async -> String? {
+        guard let window = promptOutsidePictureWindow else { return nil }
+        return await SystemPromptText.read(ownerPID: window.ownerPID)
     }
 
     /// The display holding the window's centre, else the main one.

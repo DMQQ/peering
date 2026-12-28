@@ -2,6 +2,9 @@ import CoreGraphics
 import Foundation
 import PeeringKit
 import RemoteCore
+import os
+
+private let managerLog = Logger(subsystem: "pl.dmq.peering.host", category: "virtual-display")
 
 /// What the displays made for phones need of the host around them.
 @MainActor
@@ -23,15 +26,14 @@ final class VirtualDisplayManager {
     /// The management path derives a distinct product from this too: the window server accepted serial-only identities but reset their modes to 800 by 600. Never reuses a serial, to avoid racing the window server teardown.
     private var nextSerial: UInt32 = 1
 
-    /// `VirtualDisplay.init` turns the main run loop, so Stop or Quit can run mid-call; the creator compares this before retaining what it made.
-    private var creationGeneration: UInt64 = 0
+    /// A display takes seconds to come and to go, and the main actor does other work meanwhile: a second request, a phone leaving, a quit.
+    private var turns = VirtualDisplayTurns()
 
-    /// A depth, not a flag: display waits turn the run loop, so one teardown can begin inside another.
-    private var teardownDepth = 0
-    private var isTearingDown: Bool { teardownDepth > 0 }
+    /// Made and not yet on screen. Here too, so that phones leaving meanwhile take it with them.
+    private var beingMade: VirtualDisplay?
 
-    /// The wait inside VirtualDisplay turns the main run loop, so a second add/remove can arrive mid-operation; it is dropped so limit checks and fallback choices stay valid.
-    private var isChanging = false
+    /// Let go of and perhaps still on screen, so they count towards the limit until the window server drops them.
+    private var leaving: [VirtualDisplay] = []
 
     private weak var host: VirtualDisplayHost?
 
@@ -51,20 +53,19 @@ final class VirtualDisplayManager {
     var firstDisplayID: CGDirectDisplayID? { displays.first?.displayID }
 
     /// Failures are logged, not reported back: a RemoteCommand has no reply shape.
-    func add(name: String, width: Int, height: Int, startLandscape: Bool) {
-        guard !isChanging, !isTearingDown else { return }
+    func add(name: String, width: Int, height: Int, startLandscape: Bool) async {
+        guard turns.mayChange else {
+            return managerLog.notice("a display was asked for while another was changing, or during a quit; ignored")
+        }
         discardDeparted()
-        guard hasRoomForAnother() else { return }
-
-        isChanging = true
-        defer { isChanging = false }
-        let generation = creationGeneration
+        guard hasRoomForAnother(), let making = turns.beginMaking() else { return }
+        defer { turns.end() }
 
         let serial = nextSerial
         nextSerial += 1
         let displayName = VirtualDisplayRequest.name(name, serial: serial)
 
-        // On from the ask, not from success: the init turns the run loop, and an ending that arrives inside it has to find this to undo.
+        // On from the ask, not from success: an ending that comes while the display is being made has to find this to undo.
         host?.displayWillBeMadeForPhone()
         do {
             let display = try VirtualDisplay(
@@ -75,7 +76,12 @@ final class VirtualDisplayManager {
                 productID: 0x5044 &+ serial,
                 isPhoneManaged: true
             )
-            keep(display, named: displayName, madeUnder: generation)
+            beingMade = display
+            await display.settle()
+            // The ending that made it unwanted has taken it already.
+            guard turns.isWanted(making) else { return }
+            beingMade = nil
+            await keep(display, named: displayName, making: making)
         } catch {
             Analytics.failed(error, in: .display)
             record("Could not add a display: \(HostFailureText.resource(for: error))", level: .failure)
@@ -90,7 +96,7 @@ final class VirtualDisplayManager {
             )
             return false
         }
-        guard displays.count < VirtualDisplayManagementSupport.maximumManagedDisplayCount else {
+        guard displays.count + leaving.count < VirtualDisplayManagementSupport.maximumManagedDisplayCount else {
             record(
                 """
                 Could not add a display: already at the limit of \
@@ -103,19 +109,12 @@ final class VirtualDisplayManager {
         return true
     }
 
-    private func keep(_ display: VirtualDisplay, named displayName: String, madeUnder generation: UInt64) {
-        guard generation == creationGeneration else {
-            _ = display.remove()
-            return
-        }
+    private func keep(_ display: VirtualDisplay, named displayName: String, making: VirtualDisplayTurns.Making) async {
         displays.append(display)
         // The private API resets every virtual panel to 800×600 when another one is created.
         // Reassert the chosen mode for the ones already alive.
-        for managed in displays { _ = managed.restoreCurrentMode() }
-        guard generation == creationGeneration,
-              !isTearingDown,
-              displays.contains(where: { $0 === display })
-        else { return }
+        for managed in displays { await managed.restoreCurrentMode() }
+        guard turns.isWanted(making) else { return }
         if case .display(let id) = host?.capturingSource, self.display(for: id) != nil {
             host?.applyCaptureSource(.display(id))
         }
@@ -126,8 +125,7 @@ final class VirtualDisplayManager {
 
     func rename(displayID: CGDirectDisplayID, name: String) {
         let cleaned = VirtualDisplayRequest.cleanedName(name)
-        guard !isTearingDown,
-              !cleaned.isEmpty,
+        guard !cleaned.isEmpty,
               displays.contains(where: { $0.displayID == displayID })
         else { return }
         VirtualDisplay.rename(displayID, to: cleaned)
@@ -137,14 +135,11 @@ final class VirtualDisplayManager {
     /// If this is the live capture, the stream moves to another display first so removal cannot strand the client on black.
     @discardableResult
     func remove(displayID: CGDirectDisplayID) async -> Bool {
-        guard !isChanging,
-              !isTearingDown,
-              displays.contains(where: { $0.displayID == displayID })
-        else {
+        guard displays.contains(where: { $0.displayID == displayID }), turns.beginRemoving() else {
+            managerLog.notice("display \(displayID, privacy: .public) was not removed: not one made here, or another was changing")
             return false
         }
-        isChanging = true
-        defer { isChanging = false }
+        defer { turns.end() }
 
         if host?.capturingSource == .display(displayID), let coordinator = host?.coordinator {
             guard let fallbackID = VirtualDisplay.activeDisplayIDs().first(where: { $0 != displayID }) else {
@@ -160,14 +155,12 @@ final class VirtualDisplayManager {
             }
         }
 
-        guard let index = displays.firstIndex(where: { $0.displayID == displayID }) else {
-            return false
-        }
-        guard displays[index].remove() else {
+        guard let display = display(for: displayID) else { return false }
+        guard await display.remove() else {
             record("A display did not go away when it was removed", level: .failure)
             return false
         }
-        displays.remove(at: index)
+        displays.removeAll { $0 === display }
         host?.coordinator?.refreshCatalog()
         return true
     }
@@ -203,53 +196,57 @@ final class VirtualDisplayManager {
                 self.host?.coordinator?.refreshCatalog()
                 try? await Task.sleep(for: .milliseconds(500))
             }
-            guard let self,
-                  let index = self.displays.firstIndex(where: { $0.displayID == id })
-            else { return }
+            guard let self, let unseen = self.display(for: id) else { return }
             self.record("Added display is not offered to the phone; removing it", level: .failure)
-            if self.displays[index].remove() {
-                self.displays.remove(at: index)
-                self.host?.coordinator?.refreshCatalog()
-            }
+            guard await unseen.remove() else { return }
+            self.displays.removeAll { $0 === unseen }
+            self.host?.coordinator?.refreshCatalog()
         }
     }
 
     // MARK: - Teardown
 
     /// Whether every display is gone. By hand even at quit: the window server collecting a virtual display at exit is an undocumented courtesy.
+    /// Every one is let go of before this returns. Seeing them off the screen takes longer and is waited for here only by a quit; otherwise they are still owed, and a later ending that finds them gone says so.
     func removeDisplaysMadeForPhones() -> Bool {
-        // The removal turns the run loop, so an add can arrive inside it: it is refused, or it would be appended to the list being emptied and lost.
-        teardownDepth += 1
-        defer { teardownDepth -= 1 }
-        // A display still being made is dropped by its creator, which compares this before keeping what it made.
-        creationGeneration &+= 1
-        removeAll()
-        return displays.isEmpty
+        turns.phonesLeft()
+        let going = displays + [beingMade].compactMap(\.self)
+        displays = []
+        beingMade = nil
+        for display in going { display.release() }
+        leaving += going
+        if turns.isQuitting {
+            leaving.removeAll { $0.removeNow() }
+        } else {
+            forgetDeparted(from: &leaving)
+            Task { await seeOff(going) }
+        }
+        return leaving.isEmpty
     }
 
     /// Never lowered again: no display is to be made in a process on its way out.
     func refuseNewDisplaysForQuit() {
-        teardownDepth += 1
+        turns.quit()
     }
 
-    private func removeAll() {
-        guard !displays.isEmpty else { return }
-        displays = displays.filter { display in
-            let removed = display.remove()
-            if !removed {
+    private func seeOff(_ going: [VirtualDisplay]) async {
+        for display in going {
+            if await display.remove() {
+                leaving.removeAll { $0 === display }
+            } else {
                 record("A display is still leaving the screen; its removal will be retried", level: .failure)
             }
-            return !removed
         }
     }
 
-    /// Clears wrappers kept after a timed-out removal, before the add limit is enforced so a gone display cannot hold a slot.
+    /// Before the limit is enforced, so that a display gone since its removal timed out holds no slot.
     private func discardDeparted() {
+        forgetDeparted(from: &displays)
+        forgetDeparted(from: &leaving)
+    }
+
+    private func forgetDeparted(from list: inout [VirtualDisplay]) {
         let active = Set(VirtualDisplay.activeDisplayIDs())
-        displays.removeAll { display in
-            guard !active.contains(display.displayID) else { return false }
-            _ = display.remove()
-            return true
-        }
+        list.removeAll { !active.contains($0.displayID) && $0.removeNow() }
     }
 }

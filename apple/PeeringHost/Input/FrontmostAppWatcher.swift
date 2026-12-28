@@ -80,9 +80,7 @@ nonisolated final class FrontmostAppWatcher: @unchecked Sendable {
 
     private static func focusedWindowTitle(of pid: pid_t) -> String? {
         guard AXIsProcessTrusted() else { return nil }
-        let app = AXUIElementCreateApplication(pid)
-        // A hung application would otherwise hold the read for the system's default of 6 seconds.
-        AXUIElementSetMessagingTimeout(app, 0.25)
+        let app = Accessibility.application(pid)
         var window: CFTypeRef?
         guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &window) == .success,
               let window, CFGetTypeID(window) == AXUIElementGetTypeID()

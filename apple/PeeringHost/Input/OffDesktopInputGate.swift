@@ -18,7 +18,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
     /// Input arriving while a mosaic is shown comes sixty times a second, so it is counted and said once at the start and then once every ten seconds.
     private var mosaicDrops = LogTally(every: .seconds(10))
     private let touchIDDialog: TouchIDDialogWatch
-    private let raise: @MainActor @Sendable (CaptureSource) -> Void
+    private let raise: @MainActor @Sendable (CaptureSource) async -> Void
     private let deliver: @Sendable (InputCommand) -> Void
 
     private static let arrivalTimeout: Duration = .milliseconds(1500)
@@ -28,7 +28,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
     /// - Parameter deliver: called on `queue`.
     init(
         queue: DispatchQueue,
-        raise: @escaping @MainActor @Sendable (CaptureSource) -> Void,
+        raise: @escaping @MainActor @Sendable (CaptureSource) async -> Void,
         deliver: @escaping @Sendable (InputCommand) -> Void
     ) {
         self.queue = queue

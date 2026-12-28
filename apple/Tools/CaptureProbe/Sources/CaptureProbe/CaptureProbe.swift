@@ -912,7 +912,7 @@ struct CaptureProbe {
     /// attached to it. So this mode asks the window server for its display list three times, at
     /// the three moments that matter, and exits non-zero if the second is the same as the first
     /// or the third is not empty of it.
-    static func runVirtualDisplay(_ options: Options) async throws {
+    @MainActor static func runVirtualDisplay(_ options: Options) async throws {
         guard VirtualDisplay.isAvailable else {
             throw ProbeError(message: """
                 this Mac's system software has no CGVirtualDisplay class, so the host's virtual \
@@ -943,7 +943,8 @@ struct CaptureProbe {
                 productID: 0x5045 + UInt32(offset),
                 isPhoneManaged: true
             ))
-            for display in displays { _ = display.restoreCurrentMode() }
+            await displays[offset].settle()
+            for display in displays { await display.restoreCurrentMode() }
         }
         let displayIDs = displays.map(\.displayID)
         guard Set(displayIDs).count == displays.count else {
@@ -1009,9 +1010,8 @@ struct CaptureProbe {
             log("holding for \(String(format: "%.1f", options.seconds))s")
             try await Task.sleep(for: .seconds(options.seconds))
         }
-
         let firstID = displayIDs[0]
-        let removed = displays.removeFirst().remove()
+        let removed = await displays.removeFirst().remove()
         let afterFirstRemoval = VirtualDisplay.activeDisplayIDs()
         guard removed,
               !afterFirstRemoval.contains(firstID),
@@ -1023,7 +1023,7 @@ struct CaptureProbe {
                 """)
         }
         for display in displays {
-            guard display.remove() else {
+            guard await display.remove() else {
                 throw ProbeError(message: "virtual display \(display.displayID) did not leave")
             }
         }

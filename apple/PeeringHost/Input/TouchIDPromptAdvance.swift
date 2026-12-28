@@ -10,7 +10,7 @@ enum TouchIDPromptAdvance {
 
     /// Presses the button and brings the dialog forward. False when it has no such button or would not be pressed.
     static func pressUsePassword(of dialog: TouchIDDialog) -> Bool {
-        let app = AXUIElementCreateApplication(dialog.processID)
+        let app = Accessibility.application(dialog.processID)
         guard let windows = app.attribute(kAXWindowsAttribute) as? [AXUIElement] else { return false }
         for window in windows {
             // Not by title: the words are in the Mac's language. macOS 26 names no Cancel button, so the order decides.
@@ -29,9 +29,7 @@ enum TouchIDPromptAdvance {
 
     /// Whether the keyboard is in the dialog's process, so what is typed reaches its field and no other app.
     static func hasKeyboard(_ dialog: TouchIDDialog) -> Bool {
-        let systemWide = AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(systemWide, 0.25)
-        guard let focused = systemWide.attribute(kAXFocusedUIElementAttribute), CFGetTypeID(focused) == AXUIElementGetTypeID()
+        guard let focused = AXUIElementCreateSystemWide().attribute(kAXFocusedUIElementAttribute), CFGetTypeID(focused) == AXUIElementGetTypeID()
         else { return false }
         var focusedPID: pid_t = 0
         // The type id was checked above; a CF type cannot be cast conditionally.

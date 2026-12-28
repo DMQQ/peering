@@ -53,12 +53,12 @@ extension HostModel {
     }
 
     /// The phone's unlock sheet shows the display being captured, else the main one. A prompt's display is where its window is.
-    private func screenNoticePayload(_ notice: ScreenNotice) -> NoticePayload {
+    private func screenNoticePayload(_ notice: ScreenNotice) async -> NoticePayload {
         let isPrompt = notice == .promptOutsidePicture
         return notice.payload(
             lockedDisplayID: capturedDisplayID ?? CGMainDisplayID(),
             promptDisplayID: isPrompt ? promptOutsidePictureWindow.map(Self.display(containing:)) : nil,
-            promptText: isPrompt ? promptOutsidePictureText : nil
+            promptText: isPrompt ? await promptOutsidePictureText() : nil
         )
     }
 
@@ -101,7 +101,9 @@ extension HostModel {
 
                 let notice = self.screenNotice()
                 // By payload, not notice: a prompt's words can be read only a moment after its window appears.
-                let payload = notice.map(self.screenNoticePayload)
+                var payload: NoticePayload?
+                if let notice { payload = await self.screenNoticePayload(notice) }
+                guard !Task.isCancelled else { return }
                 // Also when a phone joins: notices are sent only on change.
                 let clients = self.connectedClients.count
                 if payload != announcedPayload || clients != announcedTo {
