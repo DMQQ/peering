@@ -11,7 +11,7 @@ extension HostModel {
     /// Hands a command to the part of the host that answers it. `generation` is the server whose session sent it.
     nonisolated static func dispatch(
         _ command: RemoteCommand, to model: HostModel?, of generation: Listening.Generation,
-        coordinator: VideoCoordinator, inputGate: OffDesktopInputGate
+        coordinator: VideoCoordinator, input: (InputCommand) -> Void
     ) {
         noteReceived(command)
         switch HostCommandRoute(command) {
@@ -19,10 +19,8 @@ extension HostModel {
             answer(own, with: coordinator)
         case .model(let own):
             answer(own, on: model, of: generation, said: DiagnosticCommandText.shownChange(command) ?? DiagnosticCommandText.kind(of: command))
-        case .input(let input):
-            // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
-            if coordinator.isShowingMosaic { return noteDroppedForMosaic(input) }
-            inputGate.pass(input, source: coordinator.liveSource)
+        case .input(let own):
+            input(own)
         case .session, .hostSettings:
             hostLog.debug("dropped a command that its session or its server answers and that reached the model's routing")
         }
@@ -71,14 +69,6 @@ extension HostModel {
         }
     }
 
-    /// Input arriving while a mosaic is shown is dropped on purpose and comes sixty times a second, so it is counted and said once at the start and then once every ten seconds.
-    private nonisolated static let mosaicDrops = OSAllocatedUnfairLock(initialState: LogTally(every: .seconds(10)))
-
-    private nonisolated static func noteDroppedForMosaic(_ input: InputCommand) {
-        guard let counted = mosaicDrops.withLock({ $0.note("\(input.kind)") }) else { return }
-        hostLog.notice("input dropped, a mosaic is on screen: \(counted, privacy: .public)")
-    }
-
     private func answer(_ command: HostCommandRoute.ModelCommand) async {
         switch command {
         case .setCaptureSource(let source):
@@ -90,7 +80,7 @@ extension HostModel {
         case .setPrivacyMode(let enabled):
             privacyMode.set(enabled)
         case .lockScreen:
-            Self.postLockScreenShortcut()
+            input.postLockScreenShortcut()
         case .addVirtualDisplay(let name, let width, let height, let startLandscape):
             virtualDisplays.add(name: name, width: width, height: height, startLandscape: startLandscape)
         case .removeVirtualDisplay(let displayID):
@@ -121,18 +111,5 @@ extension HostModel {
                 report(spaceSwitchRoute: route, index: index, display: display)
             }
         }
-    }
-
-    @MainActor
-    private static func postLockScreenShortcut() {
-        let source = CGEventSource(stateID: .hidSystemState)
-        // Keycode 12 is `Q`. 0x19 is `L`, which is silently not the lock shortcut.
-        let down = CGEvent(keyboardEventSource: source, virtualKey: 12, keyDown: true)
-        let up = CGEvent(keyboardEventSource: source, virtualKey: 12, keyDown: false)
-        down?.flags = [.maskCommand, .maskControl]
-        up?.flags = [.maskCommand, .maskControl]
-        down?.post(tap: .cghidEventTap)
-        up?.post(tap: .cghidEventTap)
-        hostLog.notice("lock screen shortcut posted")
     }
 }

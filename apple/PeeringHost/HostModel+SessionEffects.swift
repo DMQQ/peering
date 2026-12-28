@@ -39,7 +39,7 @@ extension HostModel {
             frontmostAppWatcher.stop()
             pointerWatcher.stop()
             // The pointer's last report after a joystick, set with the watchers and aimed at the server of the phone that connected.
-            input.lock.withLock { input.onJoystickSettled = nil }
+            input.reportSettledJoystick(to: nil)
         case .sourceThumbnails:
             coordinator?.watchSourceThumbnails(false)
         case .heldInput:

@@ -14,25 +14,21 @@ extension HostModel {
         let deliver: @Sendable (InputCommand) -> Void = { delivered in
             input.perform(delivered)
             switch delivered.event {
-            case .buttonUp(.left): textFocusWatcher.clicked(at: input.clickLocation)
+            case .buttonUp(.left): textFocusWatcher.clicked(at: input.cursor)
             case .text, .keyUp: textFocusWatcher.typed()
             case .pointerMove, .joystickMove, .buttonDown, .buttonUp, .scroll, .keyDown: break
             }
         }
-        let offDesktopGate = OffDesktopInputGate(raise: raise, deliver: deliver, releaseLeftHeld: { input.releaseAll() })
-        self.offDesktopGate = offDesktopGate
-        let handle: @Sendable (RemoteCommand) -> Void = { [weak self] command in
+        let gate = OffDesktopInputGate(queue: input.queue, raise: raise, deliver: deliver)
+        offDesktopGate = gate
+        let handle: @Sendable (RemoteCommand, DuplicateInputFilter.Source) -> Void = { [weak self] command, path in
             // On the queue the command arrived on, before the switch hops to the main actor. See ``VideoCoordinator/sourceAsked(_:)``.
             if case .setCaptureSource(let source) = command { coordinator.sourceAsked(source) }
-            Self.dispatch(command, to: self, of: generation, coordinator: coordinator, inputGate: offDesktopGate)
+            Self.dispatch(command, to: self, of: generation, coordinator: coordinator) { input in
+                gate.receive(input, from: path, showing: coordinator.liveSource)
+            }
         }
-        // A click or key reaches the Mac on both paths; the gate lets the first copy through.
-        let gate = DuplicateInputGate()
-        server.callbacks.onCommand = { command in
-            if gate.shouldApply(command, from: .control) { handle(command) }
-        }
-        coordinator.setDirectInput { command in
-            if gate.shouldApply(command, from: .direct) { handle(command) }
-        }
+        server.callbacks.onCommand = { command in handle(command, .control) }
+        coordinator.setDirectInput { command in handle(command, .direct) }
     }
 }

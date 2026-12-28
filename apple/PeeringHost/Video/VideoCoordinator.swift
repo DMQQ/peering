@@ -110,9 +110,6 @@ final class VideoCoordinator: @unchecked Sendable {
     /// The source last started and not since lost, which is what the phone is shown.
     var liveSource: CaptureSource? { lock.withLock { capture.live } }
 
-    /// Whether what is being captured is a canvas rather than one of the Mac's sources.
-    var isShowingMosaic: Bool { lock.withLock { capture.isShowingMosaic } }
-
     var statistics: CapturePipeline.Statistics { pipeline.statistics }
     var streamStatistics: VideoStreamer.Stats { streamer.stats }
     var directPathKind: PathKind? { streamer.directPathKind }

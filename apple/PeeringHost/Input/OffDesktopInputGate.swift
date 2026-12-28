@@ -6,95 +6,110 @@ import RemoteCore
 import os
 
 /// Holds input until what it is for is ready: a window on a desktop the Mac is not showing, until the Mac has gone there; keys for the Touch ID dialog, until it has a password field. One per server, and shut for good when that server stops or the app quits.
+///
+/// `@unchecked Sendable`: every mutable property is touched only on `queue`, the injector's, where what passes is posted too. So a command is decided on and posted in one turn, in the order it arrived, and nothing is posted after a stop.
 final class OffDesktopInputGate: @unchecked Sendable {
     private typealias Hold = ServerInputGate<InputCommand>.Hold
 
-    private let lock = NSLock()
-    /// Guarded by `lock`.
+    private let queue: DispatchQueue
     private var gate = ServerInputGate<InputCommand>()
+    /// A click or key reaches the Mac on both the control connection and the direct path; the first copy is let through.
+    private var duplicates = DuplicateInputFilter()
+    /// Input arriving while a mosaic is shown comes sixty times a second, so it is counted and said once at the start and then once every ten seconds.
+    private var mosaicDrops = LogTally(every: .seconds(10))
+    private let touchIDDialog: TouchIDDialogWatch
+    private let raise: @MainActor @Sendable (CaptureSource) -> Void
     private let deliver: @Sendable (InputCommand) -> Void
-    private let releaseLeftHeld: @Sendable () -> Void
 
     private static let arrivalTimeout: Duration = .milliseconds(1500)
     private static let passwordFieldDelay: Duration = .milliseconds(600)
     private static let raiseSettle: Duration = .milliseconds(150)
 
-    private let raise: @MainActor @Sendable (CaptureSource) -> Void
-
-    /// `releaseLeftHeld` lets go of everything the phones hold down. It is run here only for a delivery the stop overtook, see ``send(_:)``.
+    /// - Parameter deliver: called on `queue`.
     init(
+        queue: DispatchQueue,
         raise: @escaping @MainActor @Sendable (CaptureSource) -> Void,
-        deliver: @escaping @Sendable (InputCommand) -> Void,
-        releaseLeftHeld: @escaping @Sendable () -> Void
+        deliver: @escaping @Sendable (InputCommand) -> Void
     ) {
+        self.queue = queue
         self.raise = raise
         self.deliver = deliver
-        self.releaseLeftHeld = releaseLeftHeld
+        touchIDDialog = TouchIDDialogWatch(queue: queue)
     }
 
     /// For a client that has gone: what was held is dropped and a hold still waiting delivers nothing. Without it a key held for a desktop switch was pressed after the release, with no key-up to follow.
-    func reset() {
-        lock.withLock { gate.clientsLeft() }
+    /// Only on `queue`, in the same turn as the release.
+    func clientsLeft() {
+        dispatchPrecondition(condition: .onQueue(queue))
+        gate.clientsLeft()
     }
 
     /// For a server that has stopped or whose app is quitting, before what the phones held is released: its sessions go on sending for a moment, and a key they pressed after the release stayed down with nothing left to let it go.
+    /// Only on `queue`, in the same turn as the release.
     func stop() {
-        lock.withLock { gate.serverStopped() }
+        dispatchPrecondition(condition: .onQueue(queue))
+        gate.serverStopped()
+        touchIDDialog.stop()
     }
 
-    func pass(_ command: InputCommand, source: CaptureSource?) {
-        guard lock.withLock({ gate.arrive(command) }) == .free else { return }
-
-        guard command.kind.startsInteraction else {
-            send(command)
-            return
+    /// From the queue of the connection the command came by.
+    /// - Parameter source: what the phone was shown when it arrived.
+    func receive(_ command: InputCommand, from path: DuplicateInputFilter.Source, showing source: CaptureSource?) {
+        queue.async { [self] in
+            guard duplicates.shouldApply(command.command, from: path, now: ProcessInfo.processInfo.systemUptime) else { return }
+            // A mosaic takes no input (a point's meaning depends on the tile); a backstop against a stale single-source transform.
+            if source?.isMosaic == true { return noteDroppedForMosaic(command) }
+            guard gate.arrive(command) == .free else { return }
+            pass(command, showing: source)
         }
-        guard case .window(let windowID)? = source, !Self.isOnScreen(windowID) else {
-            if let source, command.kind.needsFocus, Self.isBehindAnotherApp(source) {
-                holdWhileRaising(command, source: source)
-                return
-            }
-            holdForTouchIDDialog(command)
-            return
-        }
+    }
 
-        guard let hold = beginHold(with: command, until: "the Mac is on the desktop of window:\(windowID)") else { return }
+    private func pass(_ command: InputCommand, showing source: CaptureSource?) {
+        let verdict = InputGateVerdict(
+            for: command.kind, from: source,
+            windowIsOnScreen: Self.isOnScreen,
+            isBehindAnotherApp: Self.isBehindAnotherApp,
+            unadvancedTouchIDDialog: touchIDDialog.dialogForTyping
+        )
+        switch verdict {
+        case .pass: deliver(command)
+        case .holdUntilOnDesktop(let windowID): holdUntilOnDesktop(command, windowID: windowID)
+        case .holdWhileRaising(let source): holdWhileRaising(command, source: source)
+        case .holdForTouchIDDialog(let dialog): holdForPasswordField(command, of: dialog)
+        }
+    }
+
+    private func noteDroppedForMosaic(_ command: InputCommand) {
+        guard let counted = mosaicDrops.note("\(command.kind)") else { return }
+        inputLog.notice("input dropped, a mosaic is on screen: \(counted, privacy: .public)")
+    }
+
+    /// Holds `command` and all that arrives after it until `ready` returns, then delivers them in order.
+    /// One line a hold and one for its release in ``flush(_:)``, never one an event: a tap that did nothing can then be read as held, and for what.
+    private func hold(_ command: InputCommand, until awaited: String, ready: @escaping @Sendable (Hold) async -> Void) {
+        guard let hold = gate.beginHold(with: command) else { return }
+        inputLog.notice("input held until \(awaited, privacy: .public)")
         Task.detached { [self] in
+            await ready(hold)
+            queue.async { [self] in flush(hold) }
+        }
+    }
+
+    private func holdUntilOnDesktop(_ command: InputCommand, windowID: CGWindowID) {
+        hold(command, until: "the Mac is on the desktop of window:\(windowID)") { _ in
             await MainActor.run { _ = switchToSpace(holding: windowID) }
             let clock = ContinuousClock()
             let deadline = clock.now + Self.arrivalTimeout
             while clock.now < deadline, !Self.isOnScreen(windowID) {
                 try? await Task.sleep(for: .milliseconds(40))
             }
-            flush(hold)
         }
     }
 
-    /// Nil when the other input path began a hold since this command was looked at, which it has then joined, and when the server has stopped.
-    /// One line a hold and one for its release in ``flush(_:)``, never one an event: a tap that did nothing can then be read as held, and for what.
-    private func beginHold(with command: InputCommand, until awaited: String) -> Hold? {
-        let hold = lock.withLock { gate.beginHold(with: command) }
-        if hold != nil { inputLog.notice("input held until \(awaited, privacy: .public)") }
-        return hold
-    }
-
-    /// The stop can land between the gate's yes and the injector, on another thread, and what is pressed then is pressed after the stop's release. The gate says when that happened, and the release runs again.
-    private func send(_ command: InputCommand) {
-        guard lock.withLock({ gate.beginDelivery() }) else { return }
-        deliver(command)
-        finishDelivery()
-    }
-
-    private func finishDelivery() {
-        if lock.withLock({ gate.endDelivery() }) { releaseLeftHeld() }
-    }
-
     private func holdWhileRaising(_ command: InputCommand, source: CaptureSource) {
-        guard let hold = beginHold(with: command, until: "\(source.stableID) is in front") else { return }
-        Task.detached { [self] in
+        hold(command, until: "\(source.stableID) is in front") { [raise] _ in
             await raise(source)
             try? await Task.sleep(for: Self.raiseSettle)
-            flush(hold)
         }
     }
 
@@ -108,33 +123,31 @@ final class OffDesktopInputGate: @unchecked Sendable {
     }
 
     /// A typed key with the Touch ID dialog up: press its password button first, and hold the keys until the dialog has made its field and taken the keyboard.
-    private func holdForTouchIDDialog(_ command: InputCommand) {
-        guard command.kind.isTyping, let dialog = TouchIDPromptAdvance.pressUsePassword() else {
-            send(command)
-            return
-        }
-        guard let hold = beginHold(with: command, until: "the Touch ID dialog has its password field") else { return }
-        Task.detached { [self] in
+    private func holdForPasswordField(_ command: InputCommand, of dialog: TouchIDDialog) {
+        touchIDDialog.advancing(dialog)
+        hold(command, until: "the Touch ID dialog has its password field") { [self] hold in
+            // With no password button to press the keys go where they would have gone.
+            guard TouchIDPromptAdvance.pressUsePassword(of: dialog) else { return }
             let clock = ContinuousClock()
             let deadline = clock.now + Self.arrivalTimeout
             try? await Task.sleep(for: Self.passwordFieldDelay)
-            while !TouchIDPromptAdvance.hasKeyboard(dialog), clock.now < deadline {
+            while !TouchIDPromptAdvance.hasKeyboard(dialog) {
+                guard clock.now < deadline else { return dropKeys(of: hold) }
                 try? await Task.sleep(for: .milliseconds(100))
             }
-            if !TouchIDPromptAdvance.hasKeyboard(dialog) {
-                // What was typed is likely a password: sent on, it would land in whichever app has the keyboard.
-                inputLog.warning("Touch ID dialog never took the keyboard; dropped the keys typed for it")
-                lock.withLock { gate.removeAll(of: hold, where: \.command.isKeystroke) }
-            }
-            flush(hold)
         }
+    }
+
+    /// What was typed is likely a password: sent on, it would land in whichever app has the keyboard.
+    private func dropKeys(of hold: Hold) {
+        inputLog.warning("Touch ID dialog never took the keyboard; dropped the keys typed for it")
+        queue.async { [self] in gate.removeAll(of: hold, where: \.command.isKeystroke) }
     }
 
     private func flush(_ hold: Hold) {
         var delivered = 0
-        while let next = lock.withLock({ gate.next(of: hold) }) {
+        while let next = gate.next(of: hold) {
             deliver(next)
-            finishDelivery()
             delivered += 1
         }
         // None delivered is a hold its client or its server ended, or one whose keys were all taken back.

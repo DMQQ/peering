@@ -59,15 +59,10 @@ extension HostModel {
             frontmostAppWatcher.start { [weak server] app in server?.broadcastFrontmostApp(app) }
             pointerWatcher.start(
                 transform: { input.transform },
-                lastInjected: { input.clickLocation },
+                lastInjected: { input.lastPostedLocation() },
                 onMove: { [weak server] point in server?.broadcastPointer(point) }
             )
-            input.lock.withLock {
-                input.onJoystickSettled = { [weak server] location in
-                    guard let transform = input.transform else { return }
-                    server?.broadcastPointer(transform.normalizedPoint(fromGlobal: location))
-                }
-            }
+            input.reportSettledJoystick { [weak server] point in server?.broadcastPointer(point) }
             record("\(clientName) connected · \(detail)")
             // Now, not on the push interval: the client waits for it to ask for its last source. A Screen Recording refusal here is left for the video path to report.
             coordinator?.refreshCatalog(immediate: true)

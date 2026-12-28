@@ -5,12 +5,11 @@ import Testing
 struct ServerInputGateTests {
     private typealias Gate = ServerInputGate<Int>
 
-    /// What the end of a wait delivers for a hold, in order, each delivery finished before the next.
+    /// What the end of a wait delivers for a hold, in order.
     private func delivered(by gate: inout Gate, for hold: Gate.Hold) -> [Int] {
         var delivered: [Int] = []
         while let next = gate.next(of: hold) {
             delivered.append(next)
-            _ = gate.endDelivery()
         }
         return delivered
     }
@@ -20,8 +19,6 @@ struct ServerInputGateTests {
     @Test func inputPassesWhenNothingIsHeld() {
         var gate = Gate()
         #expect(gate.arrive(1) == .free)
-        #expect(gate.beginDelivery() == true)
-        #expect(gate.endDelivery() == false)
     }
 
     @Test func inputArrivingDuringAHoldJoinsItAndIsDeliveredInOrder() throws {
@@ -41,7 +38,6 @@ struct ServerInputGateTests {
         gate.clientsLeft()
         #expect(delivered(by: &gate, for: hold).isEmpty)
         #expect(gate.arrive(2) == .free)
-        #expect(gate.beginDelivery() == true)
     }
 
     @Test func whatAHoldMustNotDeliverAfterAllIsTakenBack() throws {
@@ -59,7 +55,6 @@ struct ServerInputGateTests {
         var gate = Gate()
         gate.serverStopped()
         #expect(gate.arrive(1) == .refused)
-        #expect(gate.beginDelivery() == false)
     }
 
     @Test func aStoppedServerHoldsNothingNew() {
@@ -83,32 +78,5 @@ struct ServerInputGateTests {
         gate.serverStopped()
         gate.clientsLeft()
         #expect(gate.arrive(1) == .refused)
-        #expect(gate.beginDelivery() == false)
-    }
-
-    @Test func aStopWithNothingUnderWayAsksForNoSecondRelease() {
-        var gate = Gate()
-        #expect(gate.beginDelivery() == true)
-        #expect(gate.endDelivery() == false)
-        gate.serverStopped()
-        #expect(gate.beginDelivery() == false)
-    }
-
-    @Test func aDeliveryThatTheStopOvertookAsksForTheReleaseToRunAgain() {
-        var gate = Gate()
-        #expect(gate.beginDelivery() == true)
-        gate.serverStopped()
-        #expect(gate.endDelivery() == true)
-    }
-
-    @Test func theReleaseIsAskedForOnceAfterTheLastDeliveryTheStopOvertook() throws {
-        var gate = Gate()
-        let begun = gate.beginHold(with: 1)
-        let hold = try #require(begun)
-        #expect(gate.next(of: hold) == 1)
-        #expect(gate.beginDelivery() == true)
-        gate.serverStopped()
-        #expect(gate.endDelivery() == false)
-        #expect(gate.endDelivery() == true)
     }
 }

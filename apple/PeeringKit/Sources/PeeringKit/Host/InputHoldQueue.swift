@@ -1,6 +1,6 @@
 /// Input waiting for what it is for to be ready, kept in the order it came. One hold at a time: whatever arrives during it joins it.
 ///
-/// Pure. The caller holds its own lock around each call and delivers outside it.
+/// Pure. The caller touches it on one queue.
 public struct InputHoldQueue<Command: Sendable>: Sendable {
     /// Which hold a wait belongs to. It stops meaning anything at the next ``reset()``.
     public struct Hold: Sendable, Equatable {

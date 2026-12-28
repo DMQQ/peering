@@ -11,7 +11,6 @@ public struct CaptureRecord: Sendable, Equatable {
 
     public var hasChoice: Bool { chosen != nil }
     public var isLive: Bool { live != nil }
-    public var isShowingMosaic: Bool { live?.isMosaic ?? false }
 
     /// What an attach captures: the client's choice, else the Mac's default.
     public func attachTarget(default fallback: CaptureSource) -> CaptureSource {

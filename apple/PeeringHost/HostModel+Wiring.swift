@@ -101,7 +101,7 @@ extension HostModel {
 
     private func addInputMapping(to reports: inout VideoCoordinator.Reports) {
         reports.onInputTransform = { [weak self] transform in
-            // Not hopped to the main actor: `transform` is lock-guarded. nil (paused capture) keeps the last mapping.
+            // Not hopped to the main actor: `transform` may be set from any thread. nil (paused capture) keeps the last mapping.
             guard let input = self?.input else { return }
             if let transform {
                 input.transform = transform

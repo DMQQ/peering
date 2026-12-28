@@ -2,7 +2,7 @@
 ///
 /// A stop releases everything the phones held down. Input of the stopped server's sessions keeps arriving for a moment after, and a key that went down then would stay down with nothing left to release it.
 ///
-/// Pure. The caller holds its own lock around each call and delivers outside it.
+/// Pure. The caller touches it on the one queue it also delivers and releases on, so nothing it lets through can land after a stop's release.
 public struct ServerInputGate<Command: Sendable>: Sendable {
     public typealias Hold = InputHoldQueue<Command>.Hold
 
@@ -16,7 +16,6 @@ public struct ServerInputGate<Command: Sendable>: Sendable {
 
     private var holds = InputHoldQueue<Command>()
     private var isStopped = false
-    private var deliveriesUnderWay = 0
 
     public init() {}
 
@@ -31,28 +30,14 @@ public struct ServerInputGate<Command: Sendable>: Sendable {
         return holds.begin(with: command)
     }
 
-    /// The next command of a hold whose wait is over, as a delivery begun; nil ends the hold.
+    /// The next command to deliver of a hold whose wait is over; nil ends the hold.
     public mutating func next(of hold: Hold) -> Command? {
-        guard !isStopped, let command = holds.next(of: hold) else { return nil }
-        deliveriesUnderWay += 1
-        return command
+        guard !isStopped else { return nil }
+        return holds.next(of: hold)
     }
 
     public mutating func removeAll(of hold: Hold, where shouldRemove: (Command) -> Bool) {
         holds.removeAll(of: hold, where: shouldRemove)
-    }
-
-    /// False once the server has stopped. True is a delivery begun, to be ended with ``endDelivery()``.
-    public mutating func beginDelivery() -> Bool {
-        guard !isStopped else { return false }
-        deliveriesUnderWay += 1
-        return true
-    }
-
-    /// True when the stop overtook this delivery and no other is under way: what it pressed landed after the stop's release, so the release has to run once more.
-    public mutating func endDelivery() -> Bool {
-        deliveriesUnderWay -= 1
-        return isStopped && deliveriesUnderWay == 0
     }
 
     /// For a client that has gone: what was held is dropped, and the gate stays open for the next one.

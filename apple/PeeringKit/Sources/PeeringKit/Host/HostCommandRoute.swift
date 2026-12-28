@@ -12,7 +12,7 @@ public enum HostCommandRoute: Sendable, Equatable {
     case capture(CaptureCommand)
     /// Answered by the model after a hop to the main actor.
     case model(ModelCommand)
-    /// Posted to the Mac through the input gate, on the queue the command arrived on.
+    /// Posted to the Mac through the input gate, on the input queue.
     case input(InputCommand)
 
     public enum SessionCommand: Sendable, Equatable {

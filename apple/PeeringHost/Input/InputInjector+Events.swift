@@ -8,7 +8,7 @@ import os
 
 extension InputInjector {
     func location(for point: NormalizedPoint) -> CGPoint? {
-        guard let transform = lock.withLock({ _transform }) else {
+        guard let transform = mapping else {
             // No capture source yet: dropping the command beats guessing a display, which would make the cursor jump when capture starts.
             return nil
         }
@@ -21,7 +21,7 @@ extension InputInjector {
     /// Without this the pointer can be sent where the user cannot see it: the client canvas overscrolls and has its own aspect ratio, so a drag near an edge lands off the display or outside the shared window onto the desktop behind.
     /// Applied where a position is produced, not in postMouse, so every path inherits it and the stored position is safe to reuse; clamping again on a click would pull it to an edge the user never saw.
     /// Saturating, not refusing: a finger held past the boundary should stop the pointer at the edge, and dropping would freeze it short. Silent, since the client repeats the out-of-range value at frame rate.
-    /// - Parameter transform: passed in so callers already holding the lock need not retake it. nil leaves the point alone, as does a transform with no area.
+    /// - Parameter transform: nil leaves the point alone, as does a transform with no area.
     func clamped(_ point: CGPoint, to transform: InputTransform?) -> CGPoint {
         guard let transform, let bounds = captureBounds(transform) else { return point }
         return CGPoint(
@@ -54,8 +54,8 @@ extension InputInjector {
             inputLog.error("could not create a \(String(describing: type), privacy: .public) event")
             return
         }
-        // Whatever the client has latched applies to the mouse too. This is how a window is moved: arming command turns a drag on the picture into picking the window up from anywhere in it. Set explicitly because hidSystemState reports hardware, and a synthetic command key is not hardware; Modifiers raw values are the CGEventFlags bits. Safe to lock: every caller posts outside it.
-        event.flags = cgFlags(lock.withLock { posted.modifiers }.union(extra))
+        // Whatever the client has latched applies to the mouse too. This is how a window is moved: arming command turns a drag on the picture into picking the window up from anywhere in it. Set explicitly because hidSystemState reports hardware, and a synthetic command key is not hardware; Modifiers raw values are the CGEventFlags bits.
+        event.flags = cgFlags(posted.modifiers.union(extra))
         event.post(tap: .cghidEventTap)
     }
 
@@ -68,13 +68,13 @@ extension InputInjector {
 
         if InputEncoding.isModifierKeyCode(code) {
             // Caps lock and fn have no bit to track, so flags go out unchanged; handled before the chord path.
-            postFlagsChange(code: code, flags: lock.withLock { posted.modifiers })
+            postFlagsChange(code: code, flags: posted.modifiers)
             return
         }
 
         guard down else {
             // Not down means releaseAll() got there first, and a key-up now would be a release with no press.
-            guard let engaged = lock.withLock({ posted.keyUp(code) }) else { return }
+            guard let engaged = posted.keyUp(code) else { return }
             postKeyEvent(code: code, down: false)
             for (bit, modifierCode) in Self.modifierKeys.reversed() where engaged.contains(bit) {
                 transition(bit, down: false, code: modifierCode)
@@ -87,7 +87,7 @@ extension InputInjector {
         for (bit, modifierCode) in Self.modifierKeys where modifiers.contains(bit) {
             if transition(bit, down: true, code: modifierCode) { pressed.insert(bit) }
         }
-        lock.withLock { posted.keyDown(code, engaging: pressed) }
+        posted.keyDown(code, engaging: pressed)
         postKeyEvent(code: code, down: true)
     }
 
@@ -131,6 +131,19 @@ extension InputInjector {
         }
     }
 
+    /// Command, Control and Q, from any thread: it takes its turn among the phones' keys.
+    func postLockScreenShortcut() {
+        queue.async { [self] in
+            // Keycode 12 is `Q`. 0x19 is `L`, which is silently not the lock shortcut.
+            for down in [true, false] {
+                let event = CGEvent(keyboardEventSource: eventSource, virtualKey: 12, keyDown: down)
+                event?.flags = [.maskCommand, .maskControl]
+                event?.post(tap: .cghidEventTap)
+            }
+            inputLog.notice("lock screen shortcut posted")
+        }
+    }
+
     func postKeyEvent(code: UInt16, down: Bool) {
         guard let event = CGEvent(
             keyboardEventSource: nil,
@@ -142,7 +155,7 @@ extension InputInjector {
         }
 
         // Set explicitly: a null-source event inherits the modifiers the system believes are held, so a chord posted just before would turn the keystroke into a shortcut.
-        var flags = cgFlags(lock.withLock { posted.modifiers })
+        var flags = cgFlags(posted.modifiers)
         if Self.functionKeyCodes.contains(code) { flags.insert(.maskSecondaryFn) }
         // A hardware arrow key carries both flags, and the system shortcuts bound to arrows (Mission Control on Control+Up) only match an event that does.
         if Self.arrowKeyCodes.contains(code) { flags.formUnion([.maskSecondaryFn, .maskNumericPad]) }
@@ -156,11 +169,11 @@ extension InputInjector {
     /// Returns whether it changed anything: a chord releases only what it pressed.
     @discardableResult
     func transition(_ bit: Modifiers, down: Bool, code: UInt16? = nil) -> Bool {
-        guard lock.withLock({ posted.setModifier(bit, down: down) }) else { return false }
+        guard posted.setModifier(bit, down: down) else { return false }
 
         let keyCode = code ?? Self.modifierKeys.first { $0.bit == bit }?.code
         guard let keyCode else { return true }
-        postFlagsChange(code: keyCode, flags: lock.withLock { posted.modifiers })
+        postFlagsChange(code: keyCode, flags: posted.modifiers)
         return true
     }
 
@@ -188,14 +201,13 @@ extension InputInjector {
     private static let submitSeparation: Duration = .milliseconds(45)
 
     private func separateSubmitFromTypedText() {
-        let typedAt = lock.withLock { lastTextPostedAt }
-        guard let typedAt else { return }
+        guard let typedAt = lastTextPostedAt else { return }
         let wait = Self.submitSeparation - typedAt.duration(to: .now)
         if wait > .zero { Thread.sleep(forTimeInterval: Double(wait.components.attoseconds) / 1e18 + Double(wait.components.seconds)) }
     }
 
     func postText(_ text: String) {
-        lock.withLock { lastTextPostedAt = .now }
+        lastTextPostedAt = .now
         for chunk in InputEncoding.unicodeChunks(text) {
             postUnicode(chunk, down: true)
             postUnicode(chunk, down: false)
@@ -247,12 +259,8 @@ extension InputInjector {
 
     /// Once, not per event: a stream of moves would bury the log.
     func warnUntrustedOnce() {
-        let shouldWarn = lock.withLock { () -> Bool in
-            guard !hasWarnedUntrusted else { return false }
-            hasWarnedUntrusted = true
-            return true
-        }
-        guard shouldWarn else { return }
+        guard !hasWarnedUntrusted else { return }
+        hasWarnedUntrusted = true
 
         inputLog.fault("""
             Input was requested but this app is not trusted for Accessibility, so every \

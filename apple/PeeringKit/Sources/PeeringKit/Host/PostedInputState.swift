@@ -2,7 +2,7 @@ import RemoteCore
 
 /// What the Mac has been told is down and not yet told is up: buttons, keys and modifiers. It decides which releases may go out, because a release with no press is input that a view under the pointer acts on.
 ///
-/// Pure. The caller holds its own lock around each call and posts outside it.
+/// Pure. The caller touches it on one queue.
 public struct PostedInputState: Sendable, Equatable {
     private struct KeyDown: Sendable, Equatable {
         let code: UInt16

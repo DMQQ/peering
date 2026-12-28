@@ -97,7 +97,7 @@ final class HostModel {
 
     let permissions = Permissions()
 
-    /// Own lock and @unchecked Sendable: commands arrive on the network queue and teardown on the main actor, and hopping either would put pointer events behind SwiftUI.
+    /// On its own queue, with the gate of the server now running: commands arrive on the network queues and teardown on the main actor, and pointer events must not wait behind SwiftUI.
     let input = InputInjector()
 
     /// The gate of the server now running, kept so a departing client can empty it. See ``releaseInputLeftHeld()``. Written only where the server is put up and taken down.
