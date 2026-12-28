@@ -64,6 +64,7 @@ private struct HubDetailPlaceholder: View {
             Image(systemName: "sidebar.left")
                 .font(.system(size: 30, weight: .light))
                 .foregroundStyle(.white.opacity(0.35))
+                .accessibilityHidden(true)
             Text(String(localized: "Nothing open"))
                 .font(.headline)
                 .foregroundStyle(ColorPalette.ink)

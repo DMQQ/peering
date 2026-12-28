@@ -47,9 +47,11 @@ struct AgentComposer: View {
                         Image(systemName: "plus")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.85))
-                            .frame(width: 28, height: 44)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
+                    // A menu takes touches in its label's frame only, so ``fingerTarget()`` does nothing here: the frame is a finger's size and gives the space back.
+                    .padding(.horizontal, -8)
                     .menuOrder(.fixed)
                     .disabled(isWorking)
                     .opacity(isWorking ? 0.4 : 1)
@@ -71,8 +73,10 @@ struct AgentComposer: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.85))
                         .frame(width: 28, height: 44)
-                        .contentShape(Rectangle())
+                        .fingerTarget()
                 }
+                // The default style keeps the drawing's own bounds for the touch.
+                .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Dictate", table: "Dictation"))
             }
             .runningEdge(isWorking, radius: InputBar.height / 2)

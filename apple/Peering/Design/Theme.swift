@@ -203,6 +203,8 @@ struct IconTile: View {
                 RoundedRectangle(cornerRadius: size * 0.286, style: .continuous)
                     .fill(ColorPalette.ink.opacity(0.12))
             }
+            // Decoration: the row's own words name it, and VoiceOver would read the symbol's.
+            .accessibilityHidden(true)
     }
 }
 

@@ -22,7 +22,7 @@ extension FileBrowserPanel {
                 .padding(.horizontal, 12)
                 .frame(height: 32)
                 .background(isOn.wrappedValue ? ColorPalette.accent.opacity(0.18) : Color.white.opacity(0.07), in: Capsule())
-                .contentShape(Capsule())
+                .fingerTarget()
         }
         .buttonStyle(RailButtonStyle(scale: 0.96))
         .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
@@ -47,8 +47,12 @@ extension FileBrowserPanel {
                 .foregroundStyle(arrangement.order == .name && !arrangement.descending ? ColorPalette.ink.opacity(0.75) : ColorPalette.accent)
                 .frame(width: 40, height: 32)
                 .background(Color.white.opacity(0.07), in: Capsule())
-                .contentShape(Capsule())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        // A menu takes touches in its label's frame only, so ``fingerTarget()`` does nothing here: the frame is a finger's size and gives the space back.
+        .padding(.vertical, -6)
+        .padding(.horizontal, -2)
         .accessibilityLabel("Sort")
     }
 }

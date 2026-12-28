@@ -5,6 +5,8 @@ import SwiftUI
 struct AgentRoutineScheduleCard: View {
     @Binding var draft: AgentRoutineDraft
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Controls.card(String(localized: "Schedule")) {
             Picker(String(localized: "Repeat"), selection: $draft.cadence) {
@@ -44,11 +46,26 @@ struct AgentRoutineScheduleCard: View {
 
     private var daily: some View {
         VStack(alignment: .leading, spacing: 12) {
-            DatePicker(String(localized: "Time"), selection: timeBinding, displayedComponents: .hourAndMinute)
-                .font(.subheadline.weight(.medium))
-            HStack(spacing: 6) {
+            time
+            // Seven letters to a row, or four at the sizes where a letter outgrows a seventh of the card.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 4 : 7), spacing: 8) {
                 ForEach(orderedWeekdays, id: \.self) { day in dayChip(day) }
             }
+        }
+    }
+
+    @ViewBuilder private var time: some View {
+        let picker = DatePicker(String(localized: "Time"), selection: timeBinding, displayedComponents: .hourAndMinute)
+            .font(.subheadline.weight(.medium))
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Time")
+                    .font(.subheadline.weight(.medium))
+                    .accessibilityHidden(true)
+                picker.labelsHidden()
+            }
+        } else {
+            picker
         }
     }
 
@@ -77,8 +94,9 @@ struct AgentRoutineScheduleCard: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(isOn ? ColorPalette.ink : .white.opacity(0.6))
                 .frame(maxWidth: .infinity)
-                .frame(height: 32)
+                .frame(height: typeSize.isAccessibilitySize ? 60 : 32)
                 .background(isOn ? ColorPalette.selectedFill : ColorPalette.surface, in: Circle())
+                .fingerTarget()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: Calendar.current.weekdaySymbols[day - 1]))

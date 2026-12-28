@@ -55,7 +55,8 @@ struct AgentFolderPicker: View {
         .scrollPosition($listPosition)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             FolderBrowserBar(
-                prompt: String(localized: "Search in \(currentName)"),
+                // The folder's name is the page's title, and beside it a sideways phone cut both words short.
+                prompt: String(localized: "Search"),
                 location: folder.map { AgentFolderPath.display($0, home: model.agentPicker.startPath) },
                 query: $query,
                 showsHidden: $showsHiddenFolders,

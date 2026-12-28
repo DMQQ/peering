@@ -67,7 +67,7 @@ struct AgentRoutineEditor: View {
             }
             Controls.divider
             Button(action: chooseFolder) {
-                Controls.row(String(localized: "Folder"), systemImage: "folder") {
+                Controls.row(String(localized: "Folder"), systemImage: "folder", stacksAtLargeText: true) {
                     Text(verbatim: draft.directory.map(AgentFolderPath.name(of:)) ?? String(localized: "Choose"))
                         .foregroundStyle(.white.opacity(0.72))
                         .lineLimit(1)

@@ -10,6 +10,7 @@ enum Controls {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
                 .font(.system(size: 11, weight: .semibold))
+                .accessibilityHidden(true)
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
                 .tracking(0.2)
@@ -82,9 +83,12 @@ enum Controls {
                 .labelsHidden()
                 .tint(.white.opacity(0.72))
                 .font(.subheadline)
+                // Past this a value broke over two lines and the system drew the second over the row below.
+                .dynamicTypeSize(...DynamicTypeSize.largestOverPage)
         }
     }
 
+    /// Hidden from VoiceOver, which would read the symbol's own name before the row's.
     static func icon(_ symbol: String, tint: Color = ColorPalette.ink) -> some View {
         Image(systemName: symbol)
             .font(.system(size: 13, weight: .semibold))
@@ -94,6 +98,7 @@ enum Controls {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(tint.opacity(0.14))
             }
+            .accessibilityHidden(true)
     }
 
     static var divider: some View {
@@ -118,24 +123,38 @@ private struct ControlsRow<Control: View>: View {
 
     var body: some View {
         if stacksAtLargeText, typeSize.isAccessibilitySize {
-            HStack(alignment: .top, spacing: 11) {
-                Controls.icon(systemImage)
-                VStack(alignment: .leading, spacing: 4) {
-                    name
-                    control
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            stacked
+        } else if stacksAtLargeText {
+            // A menu picker offered only its share of the row breaks its value over two lines with room to spare, so it is given its full width wherever the name still fits beside it.
+            ViewThatFits(in: .horizontal) {
+                beside(name.lineLimit(1), control.fixedSize())
+                if typeSize > .large { stacked } else { beside(name, control) }
             }
-            .padding(.vertical, 2)
         } else {
-            HStack(spacing: 11) {
-                Controls.icon(systemImage)
+            beside(name, control)
+        }
+    }
+
+    private var stacked: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Controls.icon(systemImage)
+            VStack(alignment: .leading, spacing: 4) {
                 name
-                Spacer(minLength: 10)
                 control
             }
-            .padding(.vertical, 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.vertical, 2)
+    }
+
+    private func beside(_ name: some View, _ control: some View) -> some View {
+        HStack(spacing: 11) {
+            Controls.icon(systemImage)
+            name
+            Spacer(minLength: 10)
+            control
+        }
+        .padding(.vertical, 2)
     }
 }
 

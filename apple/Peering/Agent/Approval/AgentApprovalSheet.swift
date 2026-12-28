@@ -193,11 +193,12 @@ struct AgentApprovalSheet: View {
                 .foregroundStyle(.white.opacity(0.9))
                 .frame(width: 30, height: 30)
                 .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: current?.header ?? call.title)
                     .scaledFont(size: 16, weight: .semibold, relativeTo: .headline)
                     .foregroundStyle(.white)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -286,7 +287,7 @@ struct AgentApprovalSheet: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(Self.quietFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .fingerTarget()
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("approval.option.\(option.label)")

@@ -30,12 +30,14 @@ struct HubTile<Face: View, Mark: View>: View {
     }
 
     private var label: some View {
-        HStack(spacing: 6) {
+        HStack(alignment: .top, spacing: 6) {
             mark.frame(width: 18, height: 18)
             Text(verbatim: title)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(ColorPalette.ink)
-                .lineLimit(1)
+                // Two lines: an agent's name fills one, and the folder after it is what tells two chats apart.
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if waitsOnYou {
                 Image(systemName: "hand.raised.fill")
@@ -48,7 +50,8 @@ struct HubTile<Face: View, Mark: View>: View {
     }
 }
 
-let hubTileColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+/// From the top, so a card with a longer name does not push the one beside it down.
+let hubTileColumns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 2)
 
 private struct OptionalChatZoomSource: ViewModifier {
     let id: UUID

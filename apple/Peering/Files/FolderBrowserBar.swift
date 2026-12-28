@@ -62,6 +62,7 @@ struct FolderBrowserBar<Leading: View, Actions: View>: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
 
                 TextField(prompt, text: $query)
                     .textFieldStyle(.plain)
@@ -80,7 +81,7 @@ struct FolderBrowserBar<Leading: View, Actions: View>: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 16))
                             .foregroundStyle(.tertiary)
-                            .contentShape(Rectangle())
+                            .fingerTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear the filter")
@@ -92,7 +93,7 @@ struct FolderBrowserBar<Leading: View, Actions: View>: View {
                         .foregroundStyle(showsHidden ? ColorPalette.accent : Color.secondary)
                         .contentTransition(.symbolEffect(.replace))
                         .frame(width: 28, height: 36)
-                        .contentShape(Rectangle())
+                        .fingerTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(showsHidden ? "Hide hidden files" : "Show hidden files")
