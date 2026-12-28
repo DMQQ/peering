@@ -11,6 +11,7 @@ struct WelcomePrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.headline.weight(.bold))
+                .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
         }
