@@ -99,7 +99,9 @@ struct OnboardingFlow: View {
         // Over the photograph now, which may be any brightness.
         .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
         .animation(Motion.settle, value: index)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Step \(index + 1) of \(pageCount)"))
+        .accessibilityHidden(isOnLanding)
     }
 
     private var paywallPage: some View {

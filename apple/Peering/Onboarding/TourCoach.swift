@@ -97,10 +97,13 @@ struct TourCoach: View {
                 .lineSpacing(1)
 
             HStack(spacing: 12) {
-                Button("Skip", action: onSkip)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .buttonStyle(.plain)
+                Button(action: onSkip) {
+                    Text("Skip")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .fingerTarget()
+                }
+                .buttonStyle(.plain)
 
                 Spacer(minLength: 0)
 
@@ -111,11 +114,14 @@ struct TourCoach: View {
                         .padding(.vertical, 7)
                         .background(ColorPalette.accent, in: Capsule())
                         .foregroundStyle(.white)
+                        .fingerTarget()
                 }
                 .buttonStyle(.plain)
             }
             .padding(.top, 2)
         }
+        // Above this the card runs under the tab bar on a small phone, with its buttons.
+        .dynamicTypeSize(...DynamicTypeSize.largestOverPage)
         .padding(16)
         .frame(width: cardWidth, alignment: .leading)
         .background {

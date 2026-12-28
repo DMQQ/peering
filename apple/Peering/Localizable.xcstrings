@@ -99943,60 +99943,60 @@
         }
       }
     },
-    "Video %lld" : {
+    "Video %lld of %lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video %lld"
+            "value" : "Video %1$lld von %2$lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vídeo %lld"
+            "value" : "Vídeo %1$lld de %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vidéo %lld"
+            "value" : "Vidéo %1$lld sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Video %lld"
+            "value" : "Video %1$lld di %2$lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "動画 %lld"
+            "value" : "動画 %1$lld/%2$lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "동영상 %lld"
+            "value" : "동영상 %1$lld/%2$lld"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vídeo %lld"
+            "value" : "Vídeo %1$lld de %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видео %lld"
+            "value" : "Видео %1$lld из %2$lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "视频 %lld"
+            "value" : "视频 %1$lld/%2$lld"
           }
         }
       }

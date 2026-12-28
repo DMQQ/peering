@@ -41,6 +41,8 @@ struct OnboardingChips: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
             .glassSurface(in: Capsule())
+            // The words below say the same at any size; past this a tile lost its end on a small phone.
+            .dynamicTypeSize(...DynamicTypeSize.largestOverPicture)
             .offset(y: moves ? Self.float(at: timeline.date, index: index) : 0)
         }
         .opacity(isShown ? 1 : 0)

@@ -47,9 +47,9 @@ final class OnboardingShotTests: XCTestCase {
 
         // Across the picture a swipe turns the clips; across the headline it turns the page.
         app.swipeLeft()
-        XCTAssertTrue(app.buttons["Video 2"].isSelected, "A swipe on the clip did not show the next one:\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["Video 2 of 3"].isSelected, "A swipe on the clip did not show the next one:\n\(app.debugDescription)")
         capture(app, "tour-reel")
-        app.buttons["Video 1"].tap()
+        app.buttons["Video 1 of 3"].tap()
         let landing = app.coordinate(withNormalizedOffset: .zero)
         let screen = app.windows.firstMatch.frame.size
         landing.withOffset(CGVector(dx: screen.width * 0.9, dy: screen.height * 0.74))

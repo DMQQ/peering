@@ -93,12 +93,14 @@ struct ReelDots: View {
                     withAnimation(Motion.arrive) { page = index }
                 } label: {
                     dot(isShown: isShown)
-                        .frame(height: 28)
+                        .frame(height: 44)
                         .padding(.horizontal, 4)
                         .contentShape(Rectangle())
+                        // Takes 28 points of the page. No wider for a finger: the next dot starts where this one ends, and a swipe turns the clips too.
+                        .padding(.vertical, -8)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Video \(index + 1)"))
+                .accessibilityLabel(String(localized: "Video \(index + 1) of \(LandingReel.pages.count)"))
                 .accessibilityAddTraits(isShown ? .isSelected : [])
             }
         }

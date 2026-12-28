@@ -18,7 +18,7 @@ struct OnboardingMacSteps: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
+                pair {
                     ShareLink(item: PeeringSite.download) {
                         capsule {
                             Image(systemName: "square.and.arrow.up")
@@ -51,6 +51,15 @@ struct OnboardingMacSteps: View {
         }
     }
 
+    /// Side by side, or one over the other where a large text size leaves the words no room.
+    private func pair(@ViewBuilder _ buttons: () -> some View) -> some View {
+        let buttons = buttons()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { buttons }
+            VStack(spacing: 8) { buttons }
+        }
+    }
+
     private func capsule(@ViewBuilder content: () -> some View) -> some View {
         HStack(spacing: 6, content: content)
             .font(.subheadline.weight(.semibold))
@@ -69,6 +78,7 @@ struct OnboardingMacSteps: View {
             Text(number, format: .number)
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .foregroundStyle(.white)
+                .dynamicTypeSize(...DynamicTypeSize.largestOverPicture)
                 .frame(width: 30, height: 30)
                 .background(ColorPalette.accent, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
