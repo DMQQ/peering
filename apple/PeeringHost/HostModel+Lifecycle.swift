@@ -27,6 +27,12 @@ extension HostModel {
         input.releaseAll()
     }
 
+    /// For a Stop and a quit. Shut before the release: the server's sessions go on sending, at a quit until the process is gone, and a key pressed after the release stayed down with nothing left to let it go.
+    func endInput() {
+        offDesktopGate?.stop()
+        input.releaseAll()
+    }
+
     /// The stream is rebuilt while the video connection is kept, so the client sees a new config and keyframe. The source is looked up at switch time, so a vanished one fails here and the failure names it.
     func applyCaptureSource(_ source: CaptureSource) {
         // The first source of a session is the starting point, not a change.

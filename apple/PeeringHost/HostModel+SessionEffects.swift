@@ -6,6 +6,8 @@ import RemoteCore
 extension HostModel {
     /// An undo that could not finish leaves its effect on, so the next ending tries it again.
     func undoSessionEffects(for reason: SessionEffects.EndReason) {
+        // First, and whatever is listed: a phone's key can be down before the main actor has heard of its connect.
+        if reason.endsInput { endInput() }
         for effect in sessionEffects.toUndo(for: reason) where undo(effect) {
             sessionEffects.turnedOff(effect)
         }

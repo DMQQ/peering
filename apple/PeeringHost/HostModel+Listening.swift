@@ -29,8 +29,6 @@ extension HostModel {
         case .lastClientLeft:
             lastClientLeft()
         case .endSessionEffects:
-            // Shut before the release in the undo: a key the stopped server's sessions press after it has nothing left to let it go.
-            offDesktopGate?.stop()
             undoSessionEffects(for: .hostStopped)
         case .forgetClients:
             forgetConnectedClients()

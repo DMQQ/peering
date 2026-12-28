@@ -5,7 +5,7 @@ import PeeringKit
 import RemoteCore
 import os
 
-/// Holds input until what it is for is ready: a window on a desktop the Mac is not showing, until the Mac has gone there; keys for the Touch ID dialog, until it has a password field. One per server, and shut for good when that server stops.
+/// Holds input until what it is for is ready: a window on a desktop the Mac is not showing, until the Mac has gone there; keys for the Touch ID dialog, until it has a password field. One per server, and shut for good when that server stops or the app quits.
 final class OffDesktopInputGate: @unchecked Sendable {
     private typealias Hold = ServerInputGate<InputCommand>.Hold
 
@@ -37,7 +37,7 @@ final class OffDesktopInputGate: @unchecked Sendable {
         lock.withLock { gate.clientsLeft() }
     }
 
-    /// For a server that has stopped, before what the phones held is released: its sessions go on sending for a moment, and a key they pressed after the release stayed down with nothing left to let it go.
+    /// For a server that has stopped or whose app is quitting, before what the phones held is released: its sessions go on sending for a moment, and a key they pressed after the release stayed down with nothing left to let it go.
     func stop() {
         lock.withLock { gate.serverStopped() }
     }
