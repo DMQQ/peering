@@ -1,29 +1,11 @@
 import SwiftUI
 
-/// A page's large title, the first thing in its scroll content so it moves with the page and the bar above takes over as it leaves. With `up`, a way to the folder above sits beside it.
+/// A page's large title, the first thing in its scroll content so it moves with the page and the bar above takes over as it leaves.
 struct HubLargeTitle: View {
-    /// The folder above, named for the accessibility label, and what going there does.
-    struct Up {
-        let title: String
-        let action: () -> Void
-    }
-
     let text: String
-    var up: Up?
 
     var body: some View {
         HStack(spacing: 12) {
-            if let up {
-                Button(action: up.action) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(ColorPalette.ink)
-                        .frame(width: 36, height: 36)
-                        .glassSurface(in: Circle(), interactive: true)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Back to \(up.title)")
-            }
             Text(verbatim: text)
                 .font(DisplayFont.display(34))
                 .tracking(-0.8)
