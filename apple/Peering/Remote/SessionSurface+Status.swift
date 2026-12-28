@@ -185,8 +185,15 @@ extension SessionSurface {
     func dimmingBehind(_ header: some View) -> some View {
         // Oversized, since it is only as placed as the header it hangs from.
         header
+            .chromeTextSize()
+            .reportsTopChrome(topChromeFrames)
             .background { expandedStatusDim.frame(width: 3000, height: 3000) }
             .zIndex(1)
+    }
+
+    /// What a notice from outside this screen (a file the Mac sent) keeps clear of: the bar and what hangs from it, and the rail that starts beside it.
+    private var topChromeFrames: [CGRect] {
+        [ChromeRegion.statusBar, .statusCard, .sessionTabs, .trailingRail].compactMap { chromeFrames[$0] }
     }
 
     private var expandedStatusDim: some View {
