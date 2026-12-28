@@ -60,6 +60,7 @@ extension MacSession {
                 target: .chat(session.id)
             )
         }
+        SessionNotifier.shared.somethingToTell()
         InAppBanner.shared.post(item)
     }
 }

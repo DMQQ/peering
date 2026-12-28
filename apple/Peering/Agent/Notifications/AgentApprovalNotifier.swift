@@ -112,6 +112,7 @@ final class AgentApprovalNotifier {
     // MARK: - Posting
 
     func post(_ approval: AgentApprovalNotification, sessionTitle: String, hostID: String?, hostName: String?) async {
+        SessionNotifier.shared.somethingToTell()
         guard await SessionNotifier.shared.refreshAuthorization() else { return }
         if case .options = approval.layout {
             optionCategories[approval.categoryIdentifier] = Self.category(approval.categoryIdentifier, layout: approval.layout)
