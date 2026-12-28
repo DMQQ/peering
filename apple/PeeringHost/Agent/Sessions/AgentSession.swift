@@ -2,12 +2,12 @@ import Foundation
 import PeeringKit
 import RemoteCore
 
-/// One chat as the manager holds it. Every property is read and written under the manager's lock.
+/// One chat as the manager holds it. Every `var` is read and written under the manager's lock once the chat is in its table.
 final class AgentSession: @unchecked Sendable {
     let id: UUID
     let ownerClientID: String
     /// Set on a routine's chat: true tells the phone when the run ends wherever it is, false never does. Nil leaves it to the phone's own alert settings.
-    var finishAlert: Bool?
+    let finishAlert: Bool?
     let agentID: String
     let title: String
     let directory: String
@@ -37,23 +37,27 @@ final class AgentSession: @unchecked Sendable {
     /// Messages waiting behind the running turn.
     var queue = AgentPromptQueue()
 
+    /// Made under the manager's lock, so it asks the adapter nothing: the mode the chat starts in is the caller's to read first.
     init(
         ownerClientID: String,
         agentID: String,
         title: String,
         directory: String,
-        adapter: any AgentAdapter
+        adapter: any AgentAdapter,
+        permissionMode: AgentPermissionMode,
+        finishAlert: Bool? = nil
     ) {
         id = UUID()
         createdAt = Date()
         self.ownerClientID = ownerClientID
+        self.finishAlert = finishAlert
         self.agentID = agentID
         self.title = title
         self.directory = directory
         self.adapter = adapter
         adapterLive = true
         transcript = AgentTranscriptBuffer()
-        permissionMode = adapter.defaultPermissionMode
+        self.permissionMode = permissionMode
     }
 
     /// A chat read back from disk. Idle whatever it was doing when the host went away, and not live.
@@ -61,6 +65,7 @@ final class AgentSession: @unchecked Sendable {
         id = record.id
         createdAt = record.createdAt
         ownerClientID = record.ownerClientID
+        finishAlert = nil
         agentID = record.agentID
         title = record.title
         directory = record.directory
@@ -80,7 +85,8 @@ final class AgentSession: @unchecked Sendable {
         AgentResume(cliSessionID: cliSessionID, model: model, permissionMode: permissionMode)
     }
 
-    var info: AgentSessionInfo {
+    /// The two arguments come from outside the lock this is called under. See ``AgentSessionManager/info(of:)``.
+    func info(permissionModes: [AgentPermissionMode], modelChoices: [String]?) -> AgentSessionInfo {
         AgentSessionInfo(
             id: id,
             agentID: agentID,
@@ -90,8 +96,8 @@ final class AgentSession: @unchecked Sendable {
             lastIndex: transcript.lastIndex,
             model: model,
             permissionMode: permissionMode,
-            permissionModes: adapter.permissionModes,
-            modelChoices: agentID == CodexAdapter.command ? CodexModelCache.visibleModels() : nil,
+            permissionModes: permissionModes,
+            modelChoices: modelChoices,
             usage: usage,
             createdAt: createdAt
         )

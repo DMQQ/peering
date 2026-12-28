@@ -12,11 +12,9 @@ extension VideoCoordinator {
 
     /// Over QUIC, sets the picture's bitrate twice a second from what the link is measured to carry. Without a QUIC client it holds nothing, and the client's own figure applies.
     func startRateGovernor() {
-        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "pl.dmq.peering.host.rate"))
-        timer.schedule(deadline: .now() + Self.rateInterval, repeating: Self.rateInterval)
-        timer.setEventHandler { [weak self] in self?.governRate() }
-        lock.withLock { rateTimer = timer }
-        timer.resume()
+        rateTimer.schedule(deadline: .now() + Self.rateInterval, repeating: Self.rateInterval)
+        rateTimer.setEventHandler { [weak self] in self?.governRate() }
+        rateTimer.resume()
     }
 
     private func governRate() {

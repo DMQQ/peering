@@ -35,23 +35,22 @@ final class TerminalSessionManager: @unchecked Sendable {
     /// The file search each client is waiting on. Guarded by ``lock``.
     var searches = LatestRequest<String>()
 
-    /// Set once before any phone connects, like ``presence``, and read without a lock after that.
-    var onPushNeeded: (@Sendable (String, String, String) -> Void)?
+    /// Sends a push to a phone's token, with a title and a message.
+    let onPushNeeded: @Sendable (String, String, String) -> Void
 
-    /// Where a phone is, so a push goes to one that is away or backgrounded. Set once before any phone connects.
-    var presence: (@Sendable (String) -> PhonePresence)?
+    /// Where a phone is, so a push goes to one that is away or backgrounded.
+    let presence: @Sendable (String) -> PhonePresence
 
     /// The tokens of phones that are not looking at the app: no connection, or one that left the foreground.
     func allPushTokens() -> [String] {
-        let presence = presence
-        return PushTokenStore.shared.pushableTokens(presence: { presence?($0) ?? .gone }).compactMap { clientID, token in
-            PushPolicy.shouldPush(presence: presence?(clientID) ?? .gone, hasToken: true) ? token : nil
+        PushTokenStore.shared.pushableTokens(presence: presence).compactMap { clientID, token in
+            PushPolicy.shouldPush(presence: presence(clientID), hasToken: true) ? token : nil
         }
     }
 
     /// A phone's token if it may be pushed to at all: connected, or seen in the last day. See ``PushTokenBook``.
     func pushableToken(for clientID: String) -> String? {
-        PushTokenStore.shared.pushableToken(for: clientID, presence: presence?(clientID) ?? .gone)
+        PushTokenStore.shared.pushableToken(for: clientID, presence: presence(clientID))
     }
 
     /// A phone's session began: its token is alive as long as it stays connected, and a day after it ends.
@@ -71,7 +70,12 @@ final class TerminalSessionManager: @unchecked Sendable {
     static let previewChunkBytes = 32 * 1024
     static let binaryProbeBytes = RemoteFileKind.probeBytes
 
-    init() {
+    init(
+        presence: @escaping @Sendable (String) -> PhonePresence,
+        onPushNeeded: @escaping @Sendable (String, String, String) -> Void
+    ) {
+        self.presence = presence
+        self.onPushNeeded = onPushNeeded
         // Off the caller's thread: a folder with many leftovers is slow to clear and nothing waits for it.
         DispatchQueue.global(qos: .utility).async {
             Self.removeAllArchives()
@@ -124,10 +128,6 @@ final class TerminalSessionManager: @unchecked Sendable {
         // A connection that died while backed up never reports catching up: its shells would stay blocked on their own output, with nothing read into the history either.
         setOutputPaused(false, clientID: clientID)
         removeArchives(for: clientID)
-        // Scratch files are deleted, not dropped, or failed uploads litter the folder. On the write
-        // queue, so removal lands after any append still in flight.
-        for pending in abandoned {
-            Self.writeIO.async { pending.discard() }
-        }
+        Self.discard(abandoned)
     }
 }

@@ -52,26 +52,27 @@ extension HostModel {
         }
         sourceResolver = resolver
         let pipeline = CapturePipeline(resolver: resolver, codec: captureCodec)
-        let coordinator = VideoCoordinator(pipeline: pipeline)
+        var reports = reports(for: generation)
+        addInputMapping(to: &reports)
+        let coordinator = VideoCoordinator(pipeline: pipeline, reports: reports)
         // Before any capture starts, or the first stream would be built from the coordinator defaults; the setters cannot do it as this coordinator is not yet the property.
         coordinator.setCaptureFormat(resolution: streamSettings.resolution, frameRate: streamSettings.frameRate)
-        wireReports(of: coordinator, generation: generation)
-        wireInputMapping(of: coordinator)
         return coordinator
     }
 
-    private func wireReports(of coordinator: VideoCoordinator, generation: Listening.Generation) {
-        coordinator.onCatalog = { [weak self] catalog in
+    private func reports(for generation: Listening.Generation) -> VideoCoordinator.Reports {
+        var reports = VideoCoordinator.Reports()
+        reports.onCatalog = { [weak self] catalog in
             Task { @MainActor [weak self] in
                 guard let self, self.isCurrentServer(generation) else { return }
                 self.catalog = catalog
                 self.server?.broadcastCatalog(catalog)
             }
         }
-        coordinator.onStatus = { [weak self] message in
+        reports.onStatus = { [weak self] message in
             Task { @MainActor [weak self] in self?.record(message) }
         }
-        coordinator.onFailure = { [weak self] error in
+        reports.onFailure = { [weak self] error in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 HostTelemetry.capture(error)
@@ -80,13 +81,13 @@ extension HostModel {
                 if self.isCurrentServer(generation) { self.announceCaptureProblem(error) }
             }
         }
-        coordinator.onCaptureRestored = { [weak self] in
+        reports.onCaptureRestored = { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, self.isCurrentServer(generation) else { return }
                 self.captureWasRestored()
             }
         }
-        coordinator.onSourceChanged = { [weak self] source in
+        reports.onSourceChanged = { [weak self] source in
             Task { @MainActor [weak self] in
                 // A stop clears the source itself, see HostModel+Listening.swift.
                 guard let self, self.isCurrentServer(generation) else { return }
@@ -95,10 +96,11 @@ extension HostModel {
                 if let source { self.raiseSource(for: source) }
             }
         }
+        return reports
     }
 
-    private func wireInputMapping(of coordinator: VideoCoordinator) {
-        coordinator.onInputTransform = { [weak self] transform in
+    private func addInputMapping(to reports: inout VideoCoordinator.Reports) {
+        reports.onInputTransform = { [weak self] transform in
             // Not hopped to the main actor: `transform` is lock-guarded. nil (paused capture) keeps the last mapping.
             guard let input = self?.input else { return }
             if let transform {
@@ -108,7 +110,7 @@ extension HostModel {
             }
         }
         // The authoritative geometry for an application or window: the value above was read when capture started and a dragged window has moved since.
-        coordinator.onGeometry = { [weak self] geometry in
+        reports.onGeometry = { [weak self] geometry in
             guard let transform = geometry.inputTransform else { return }
             self?.input.transform = transform
         }

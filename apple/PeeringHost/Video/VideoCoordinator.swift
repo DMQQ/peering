@@ -8,10 +8,12 @@ import os
 let coordinatorLog = Logger(subsystem: "pl.dmq.peering.host", category: "video")
 
 /// Owns the capture → encode → send chain, start to finish.
-/// What is mutable here is read and written under `lock`, except the `on...` callbacks, which are set once at wiring before a phone can connect.
+/// What is mutable here is read and written under `lock`.
 final class VideoCoordinator: @unchecked Sendable {
     let pipeline: CapturePipeline
     let streamer: VideoStreamer
+    /// What the host is told. Each fires from the capture queue or VideoToolbox's thread, not the main actor.
+    let reports: Reports
     let adapter = CaptureFrameAdapter()
     let recovery = CaptureRecovery()
     let lock = NSLock()
@@ -44,8 +46,8 @@ final class VideoCoordinator: @unchecked Sendable {
 
     /// What the client asked for, the transport the picture is on, and what the link is measured to carry.
     var rate = StreamRate<ObjectIdentifier>()
-    /// Kept so the timer lives as long as the coordinator.
-    var rateTimer: DispatchSourceTimer?
+    /// Ends with the coordinator: nothing holds it but this.
+    let rateTimer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "pl.dmq.peering.host.rate"))
 
     // MARK: - Sound
 
@@ -67,22 +69,9 @@ final class VideoCoordinator: @unchecked Sendable {
     /// The catalogue is pushed every few seconds while a phone has the picker open, and its line says the same thing each time.
     var catalogLine = LogChangeGate<String>()
 
-    // MARK: - What the host is told
-
-    /// Fires from the capture queue, not the main actor.
-    var onStatus: (@Sendable (LocalizedStringResource) -> Void)?
-    var onFailure: (@Sendable (CaptureError) -> Void)?
-    /// The first picture after a failure the phone was told about.
-    var onCaptureRestored: (@Sendable () -> Void)?
-    /// Client coordinates to screen points for the active source.
-    var onInputTransform: (@Sendable (InputTransform?) -> Void)?
-    var onCatalog: (@Sendable (CaptureCatalog) -> Void)?
-    var onGeometry: (@Sendable (FrameGeometry) -> Void)?
-    /// What is being streamed now, or `nil` when nothing is.
-    var onSourceChanged: (@Sendable (CaptureSource?) -> Void)?
-
-    init(pipeline: CapturePipeline) {
+    init(pipeline: CapturePipeline, reports: Reports) {
         self.pipeline = pipeline
+        self.reports = reports
 
         // Routed through the pipeline so the ask becomes a real keyframe instead of waiting out the encoder's two-second interval.
         let streamer = VideoStreamer { [weak pipeline] in
@@ -135,7 +124,7 @@ final class VideoCoordinator: @unchecked Sendable {
     func deliver(_ encoded: EncodedFrame, source: CaptureSource) {
         cancelWatchdog()
         diagnostics.frameDelivered(from: source) { statistics.idleSamples }
-        if recovery.frameDelivered() { onCaptureRestored?() }
+        if recovery.frameDelivered() { reports.onCaptureRestored?() }
 
         let prepared = adapter.adopt(encoded, sourceID: source.stableID)
 
@@ -153,10 +142,10 @@ final class VideoCoordinator: @unchecked Sendable {
         streamer.submit(prepared.frame)
 
         if let transform = encoded.geometry.inputTransform ?? pipeline.inputTransform() {
-            onInputTransform?(transform)
+            reports.onInputTransform?(transform)
         }
         if source.contentMovesOnItsOwn {
-            onGeometry?(encoded.geometry)
+            reports.onGeometry?(encoded.geometry)
         }
     }
 }

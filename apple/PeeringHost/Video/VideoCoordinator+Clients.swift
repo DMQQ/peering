@@ -21,6 +21,8 @@ extension VideoCoordinator {
     /// Attaches a client's video connection, or holds it until the stream has a description.
     func serve(_ peer: PeerConnection) {
         let config = adapter.config
+        // A client attaching asks for a fresh start. Before the lock, since the reset takes the recovery's own and cancels its task.
+        recovery.reset()
         lock.withLock {
             audience.connected(peer, described: config != nil)
             scheduleEnsureCapturingLocked(generation: audience.generation)
@@ -161,7 +163,6 @@ extension VideoCoordinator {
     static let firstAskPoll = Duration.milliseconds(20)
 
     func scheduleEnsureCapturingLocked(generation: UInt64) {
-        recovery.reset()
         scheduleLifecycleLocked { [weak self] in
             guard let self, self.hasAudience(generation: generation) else { return }
 
@@ -178,7 +179,7 @@ extension VideoCoordinator {
                 guard self.hasAudience(generation: generation) else { return }
                 self.pipeline.requestKeyframe()
             } catch {
-                self.onFailure?(error as? CaptureError ?? .encodingFailed("\(error)"))
+                self.reports.onFailure?(error as? CaptureError ?? .encodingFailed("\(error)"))
             }
         }
     }
@@ -209,7 +210,7 @@ extension VideoCoordinator {
                 self.capture.lost()
                 return self.audience.generation == generation && self.audience.isIdle
             }
-            self.onInputTransform?(nil)
+            self.reports.onInputTransform?(nil)
             if remainsIdle {
                 // A paused client is still here; "no video clients" over a live session reads as a bug.
                 let paused = self.lock.withLock { !self.audience.pausedConnections.isEmpty }
@@ -217,7 +218,7 @@ extension VideoCoordinator {
                     ? "Capture stopped · paused by the client"
                     : "Capture stopped · no video clients"
                 HostTelemetry.video(.captureStopped(paused ? .pausedByClient : .noViewers))
-                self.onStatus?(reason)
+                self.reports.onStatus?(reason)
             }
         }
     }

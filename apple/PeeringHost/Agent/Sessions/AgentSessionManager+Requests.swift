@@ -56,13 +56,8 @@ extension AgentSessionManager {
     }
 
     private func listChats(of clientID: String, sink: Sink) {
-        let snapshot = lock.withLock {
-            sessions.values
-                .filter { $0.ownerClientID == clientID }
-                .map(\.info)
-                .sorted { $0.createdAt < $1.createdAt }
-        }
-        sink(.snapshot(snapshot))
+        let mine = lock.withLock { sessions.values.filter { $0.ownerClientID == clientID } }
+        sink(.snapshot(mine.map(info(of:)).sorted { $0.createdAt < $1.createdAt }))
         announceQueues(ownedBy: clientID, to: sink)
     }
 

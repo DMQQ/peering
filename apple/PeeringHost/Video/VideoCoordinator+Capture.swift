@@ -83,7 +83,7 @@ extension VideoCoordinator {
         guard startDecision(for: source, formatMatches: true, site: .sourceSwitch).startsCapture else {
             reportSourceRequest(source, outcome: .alreadyCapturing)
             pipeline.requestKeyframe()
-            onSourceChanged?(source)
+            reports.onSourceChanged?(source)
             return
         }
         switch await switchDecision(for: source) {
@@ -131,9 +131,9 @@ extension VideoCoordinator {
         let format = HostVideoEvent.CaptureFormat(resolution: resolution.rawValue, frameRate: frameRate.rawValue, codec: pipeline.codec.rawValue)
         diagnostics.captureStarted(source, trigger: trigger, begun: begun, format: format)
         lock.withLock { capture.started(source) }
-        onSourceChanged?(source)
+        reports.onSourceChanged?(source)
         armWatchdog(source: source)
-        onStatus?("Capturing \(source.description)")
+        reports.onStatus?("Capturing \(source.description)")
     }
 
     /// Keeps the record true to the pipeline, and puts a picture back when the failed start took the previous one down.
@@ -150,7 +150,7 @@ extension VideoCoordinator {
                 source, trigger: trigger, pipelineHoldsSource: pipelineHoldsSource, sourceGone: sourceGone, default: Self.defaultSource
             )
         }
-        if !pipelineHoldsSource { onSourceChanged?(nil) }
+        if !pipelineHoldsSource { reports.onSourceChanged?(nil) }
         guard let replacement else { return }
         coordinatorLog.notice("""
             capture of \(source.description, privacy: .public) failed; \
@@ -209,20 +209,20 @@ extension VideoCoordinator {
         // Pictureless frames mean a working stream over a still screen, hence ``CaptureEngine`` counts both.
         if stats.idleSamples > 0 && stats.framesDelivered == 0 {
             reportNoFrames(source, verdict: .stillScreen, stats: stats)
-            onStatus?("Capturing \(source.description) · nothing new to send yet")
+            reports.onStatus?("Capturing \(source.description) · nothing new to send yet")
             return
         }
 
         guard permission else {
             reportNoFrames(source, verdict: .permissionDenied, stats: stats)
-            onFailure?(.screenRecordingDenied)
+            reports.onFailure?(.screenRecordingDenied)
             return
         }
         reportNoFrames(source, verdict: .failed, stats: stats)
 
             // Keep the window listed: minimised, hidden and off-Space windows also produce nothing.
 
-        onFailure?(.streamFailed(
+        reports.onFailure?(.streamFailed(
             "Capture started but produced no frames from \(source.description), and Screen "
                 + "Recording permission is granted. The source may have gone away."
         ))

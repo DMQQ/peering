@@ -38,6 +38,7 @@ extension AgentSessionManager {
     func create(entry: AgentCatalogue.Entry, directory: URL, clientID: String, sink: @escaping Sink) {
         let agentID = entry.id
         let adapter = entry.make(directory, nil)
+        let startingMode = adapter.defaultPermissionMode
         var created: AgentSession?
         var evicted: [AgentSession] = []
         var failure: String?
@@ -54,7 +55,8 @@ extension AgentSessionManager {
                 agentID: agentID,
                 title: Self.uniqueTitle(base: "\(entry.name) · \(name)", among: existing),
                 directory: directory.path,
-                adapter: adapter
+                adapter: adapter,
+                permissionMode: startingMode
             )
             sessions[session.id] = session
             created = session
@@ -70,7 +72,7 @@ extension AgentSessionManager {
         guard let created else { return }
 
         attach(adapter, to: created)
-        sink(.created(lock.withLock { created.info }))
+        sink(.created(info(of: created)))
         persist(created)
         agentLog.notice("agent chat created · \(agentID, privacy: .public) · \(directory.path, privacy: .public)")
         launch(adapter, for: created)

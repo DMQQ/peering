@@ -152,7 +152,7 @@ extension VideoCoordinator {
             }
         }
         streamer.detach()
-        onSourceChanged?(nil)
-        onInputTransform?(nil)
+        reports.onSourceChanged?(nil)
+        reports.onInputTransform?(nil)
     }
 }

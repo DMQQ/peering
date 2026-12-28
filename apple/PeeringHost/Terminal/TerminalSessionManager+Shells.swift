@@ -33,7 +33,7 @@ extension TerminalSessionManager {
             try process.run()
             try? slave.close()
             if shell.hasSuffix("bash") { Self.installFinishHook(shell: shell, into: master) }
-            sink(.created(session.info))
+            sink(.created(lock.withLock { session.info }))
             terminalLog.notice("started terminal \(name, privacy: .public) \(id.uuidString, privacy: .public)")
         } catch {
             Analytics.failed(error, in: .terminal)
@@ -144,31 +144,32 @@ extension TerminalSessionManager {
     }
 
     func received(_ data: Data, from session: Session) {
-        let (attention, finish, question): (
-            TerminalAttentionKind?, TerminalCommandFinishDetector.Finish?, String?
+        let (attention, finish, question, name): (
+            TerminalAttentionKind?, TerminalCommandFinishDetector.Finish?, String?, String
         ) = lock.withLock {
-            guard sessions[session.id] === session else { return (nil, nil, nil) }
+            guard sessions[session.id] === session else { return (nil, nil, nil, "") }
             session.history.append(data)
             let kind = session.attentionDetector.receive(data)
-            return (kind, session.finishDetector.receive(data), session.attentionDetector.question)
+            return (kind, session.finishDetector.receive(data), session.attentionDetector.question, session.name)
         }
 
         send(.output(sessionID: session.id, data: data), to: session.ownerClientID)
-        if let attention { announce(attention, question: question, in: session) }
-        if let finish { announce(finish, in: session) }
+        if let attention { announce(attention, question: question, in: session, named: name) }
+        if let finish { announce(finish, in: session, named: name) }
     }
 
-    private func announce(_ attention: TerminalAttentionKind, question: String?, in session: Session) {
+    /// `name` is the shell's name as read under the lock: a rename can land while this runs on the pty's reader thread.
+    private func announce(_ attention: TerminalAttentionKind, question: String?, in session: Session, named name: String) {
         // The prompt itself says which password; the sentence is the fallback.
         let waiting = attention == .password
-            ? "Terminal \u{201C}\(session.name)\u{201D} is waiting for a password."
-            : "Terminal \u{201C}\(session.name)\u{201D} is waiting for confirmation."
+            ? "Terminal \u{201C}\(name)\u{201D} is waiting for a password."
+            : "Terminal \u{201C}\(name)\u{201D} is waiting for confirmation."
         let message = question ?? waiting
         send(.attention(sessionID: session.id, kind: attention, message: message), to: session.ownerClientID)
         push(session: session, title: "Terminal needs you", message: message)
     }
 
-    private func announce(_ finish: TerminalCommandFinishDetector.Finish, in session: Session) {
+    private func announce(_ finish: TerminalCommandFinishDetector.Finish, in session: Session, named name: String) {
         send(
             .commandFinished(
                 sessionID: session.id,
@@ -178,14 +179,14 @@ extension TerminalSessionManager {
             ),
             to: session.ownerClientID
         )
-        let named = finish.command.map { "\u{201C}\($0)\u{201D}" } ?? "Terminal \u{201C}\(session.name)\u{201D}"
+        let named = finish.command.map { "\u{201C}\($0)\u{201D}" } ?? "Terminal \u{201C}\(name)\u{201D}"
         let message = "\(named) finished after \(TerminalCommandFinishDetector.spokenDuration(finish.duration, locale: Locale(identifier: "en")))."
         push(session: session, title: "Terminal finished", message: message)
     }
 
     func push(session: Session, title: String, message: String) {
         guard let token = pushableToken(for: session.ownerClientID) else { return }
-        onPushNeeded?(token, title, message)
+        onPushNeeded(token, title, message)
     }
 
     func didExit(_ session: Session, status: Int32) {
@@ -200,15 +201,15 @@ extension TerminalSessionManager {
     }
 
     func close(id: UUID, ownerClientID: String) {
-        guard let session = lock.withLock({ () -> Session? in
-            guard sessions[id]?.ownerClientID == ownerClientID else { return nil }
-            return sessions.removeValue(forKey: id)
+        guard let (session, wasRunning, abandoned) = lock.withLock({ () -> (Session, Bool, [PendingWrite])? in
+            guard sessions[id]?.ownerClientID == ownerClientID, let session = sessions.removeValue(forKey: id) else { return nil }
+            // A write through this shell cannot finish, so it is dropped here rather than refused chunk by chunk.
+            return (session, session.isRunning, uploads.abandonAll { key, _ in key.sessionID == id })
         }) else { return }
         session.master.readabilityHandler = nil
-        if session.isRunning { session.process.terminate() }
+        if wasRunning { session.process.terminate() }
         try? session.master.close()
-        // A write through this shell cannot finish, so it is dropped here rather than refused chunk by chunk.
-        _ = lock.withLock { uploads.abandonAll { key, _ in key.sessionID == id } }
+        Self.discard(abandoned)
         send(.closed(sessionID: id), to: ownerClientID)
         terminalLog.notice("closed terminal \(id.uuidString, privacy: .public)")
     }

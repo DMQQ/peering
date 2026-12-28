@@ -10,7 +10,7 @@ final class AgentSessionManager: @unchecked Sendable {
 
     private static let replayChunkBytes = 64 * 1024
 
-    /// Guards ``sessions`` and every ``AgentSession`` in it, ``sinks``, ``outputs``, ``wasActive`` and ``releasedConversations``.
+    /// Guards every `var` of this class, and every ``AgentSession`` in ``sessions``.
     let lock = NSLock()
     var sessions: [UUID: AgentSession] = [:]
     /// Where each client's chats send their events, by the connection that asked. Guarded by `lock`.
@@ -20,25 +20,50 @@ final class AgentSessionManager: @unchecked Sendable {
     /// Whether any chat was busy when that was last reported. Guarded by `lock`.
     var wasActive = false
     /// When each conversation this app closed was last ours, by CLI session id. Guarded by `lock`.
-    var releasedConversations: [String: Date] = [:]
+    var releasedConversations = ReleasedConversations()
 
     let store: AgentSessionDiskStore
     let persistQueue = DispatchQueue(label: "pl.dmq.peering.host.agent.persist", qos: .utility)
 
-    /// The callbacks below are not guarded by `lock`: the server sets each before its listener exists, and they are only read after that.
-    var onPushNeeded: (@Sendable (String, String, String, RelayPushAction?) -> Void)?
-    /// The exception: set by the host once the listener is up.
-    var externalApprovals: (@Sendable (String, AgentApprovalDecision) -> Bool)?
-    var onActivityChanged: (@Sendable (Bool) -> Void)?
-    /// Called with the owner when one of its chats changes state.
-    var onChatStateChanged: (@Sendable (String) -> Void)?
+    /// Sends a push to a phone's token: title, body, and the action its notification can answer with.
+    let onPushNeeded: @Sendable (String, String, String, RelayPushAction?) -> Void
+    let onActivityChanged: @Sendable (Bool) -> Void
     /// Where a phone is, for deciding whether a finished turn is pushed.
-    var presence: (@Sendable (String) -> PhonePresence)?
-    /// Takes the routine requests.
-    var routineRequests: (@Sendable (String, AgentRequestRoute.RoutineRequest, @escaping Sink) -> Void)?
+    let presence: @Sendable (String) -> PhonePresence
 
-    init(store: AgentSessionDiskStore = AgentSessionManager.defaultStore()) {
+    /// What can only be set once this manager exists, each read and written under `lock` and called after it.
+    private var chatStateChanged: (@Sendable (String) -> Void)?
+    private var routineHandler: (@Sendable (String, AgentRequestRoute.RoutineRequest, @escaping Sink) -> Void)?
+    private var approvalResolver: (@Sendable (String, AgentApprovalDecision) -> Bool)?
+
+    /// Called with the owner when one of its chats changes state.
+    var onChatStateChanged: (@Sendable (String) -> Void)? {
+        get { lock.withLock { chatStateChanged } }
+        set { lock.withLock { chatStateChanged = newValue } }
+    }
+
+    /// Takes the routine requests.
+    var routineRequests: (@Sendable (String, AgentRequestRoute.RoutineRequest, @escaping Sink) -> Void)? {
+        get { lock.withLock { routineHandler } }
+        set { lock.withLock { routineHandler = newValue } }
+    }
+
+    /// Set by the host once the listener is up, so a phone's first request can arrive before it.
+    var externalApprovals: (@Sendable (String, AgentApprovalDecision) -> Bool)? {
+        get { lock.withLock { approvalResolver } }
+        set { lock.withLock { approvalResolver = newValue } }
+    }
+
+    init(
+        store: AgentSessionDiskStore = AgentSessionManager.defaultStore(),
+        presence: @escaping @Sendable (String) -> PhonePresence,
+        onPushNeeded: @escaping @Sendable (String, String, String, RelayPushAction?) -> Void,
+        onActivityChanged: @escaping @Sendable (Bool) -> Void
+    ) {
         self.store = store
+        self.presence = presence
+        self.onPushNeeded = onPushNeeded
+        self.onActivityChanged = onActivityChanged
         restore()
     }
 
@@ -62,6 +87,13 @@ final class AgentSessionManager: @unchecked Sendable {
         }
     }
 
+    /// The chat as a phone is told of it. What its adapter offers and Codex's model file are asked for before the lock is taken, not under it.
+    func info(of session: AgentSession) -> AgentSessionInfo {
+        let permissionModes = adapter(of: session).permissionModes
+        let modelChoices = session.agentID == CodexAdapter.command ? CodexModelCache.visibleModels() : nil
+        return lock.withLock { session.info(permissionModes: permissionModes, modelChoices: modelChoices) }
+    }
+
     /// Chats come back idle and without a process: the CLI is started again by the first thing sent to one.
     private func restore() {
         let now = Date()
@@ -77,19 +109,20 @@ final class AgentSessionManager: @unchecked Sendable {
                 records.append(record)
             }
         }
-        lock.withLock {
-            for record in records {
-                guard let entry = AgentCatalogue.entry(for: record.agentID) else { continue }
-                let adapter = entry.make(URL(fileURLWithPath: record.directory), AgentResume(
-                    cliSessionID: record.cliSessionID, model: record.model, permissionMode: record.permissionMode
-                ))
-                let session = AgentSession(restoring: record, adapter: adapter)
-                // An ask the old process was waiting on can never be answered now.
-                for approvalID in session.transcript.unresolvedApprovalIDs {
-                    session.transcript.append(.approvalResolved(approvalID: approvalID, decision: .deny))
-                }
-                sessions[record.id] = session
+        let restored = records.compactMap { record -> AgentSession? in
+            guard let entry = AgentCatalogue.entry(for: record.agentID) else { return nil }
+            let adapter = entry.make(URL(fileURLWithPath: record.directory), AgentResume(
+                cliSessionID: record.cliSessionID, model: record.model, permissionMode: record.permissionMode
+            ))
+            let session = AgentSession(restoring: record, adapter: adapter)
+            // An ask the old process was waiting on can never be answered now.
+            for approvalID in session.transcript.unresolvedApprovalIDs {
+                session.transcript.append(.approvalResolved(approvalID: approvalID, decision: .deny))
             }
+            return session
+        }
+        lock.withLock {
+            for session in restored { sessions[session.id] = session }
         }
         do { try store.pruneArchive(now: now) } catch {
             agentLog.error("agent chat archive could not be pruned · \(String(describing: error), privacy: .public)")

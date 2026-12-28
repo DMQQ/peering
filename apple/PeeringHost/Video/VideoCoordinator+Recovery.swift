@@ -14,7 +14,7 @@ extension VideoCoordinator {
         case .encodingFailed:
             recover(from: .encoderFailed, reporting: error)
         case .screenRecordingDenied, .sourceUnavailable, .catalogUnavailable, .streamFailed, .recoveryFailed:
-            onFailure?(error)
+            reports.onFailure?(error)
         }
     }
 
@@ -39,11 +39,11 @@ extension VideoCoordinator {
         case .giveUp(let attempts):
             coordinatorLog.error("capture could not be restored after \(attempts, privacy: .public) tries")
             HostTelemetry.video(.captureRecovery(step: .gaveUp, cause: cause, attempts: attempts, delay: nil))
-            onFailure?(Self.giveUpError(for: error, attempts: attempts))
+            reports.onFailure?(Self.giveUpError(for: error, attempts: attempts))
         case .schedule(let delay, let token):
             coordinatorLog.notice("capture will be rebuilt in \(Int(delay), privacy: .public)s · \(String(describing: cause), privacy: .public)")
             HostTelemetry.video(.captureRecovery(step: .scheduled, cause: cause, attempts: nil, delay: .seconds(delay)))
-            onStatus?("Capture stopped · restarting")
+            reports.onStatus?("Capture stopped · restarting")
             let task = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled, let self else { return }

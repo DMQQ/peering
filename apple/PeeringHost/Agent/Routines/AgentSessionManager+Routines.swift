@@ -25,9 +25,8 @@ extension AgentSessionManager {
             forget(old.id)
             sink?(.closed(sessionID: old.id))
         }
-        session.finishAlert = routine.notifiesWhenDone ?? true
         attach(adapter, to: session)
-        sink?(.created(lock.withLock { session.info }))
+        sink?(.created(info(of: session)))
         persist(session)
         agentLog.notice("routine chat created · \(routine.agentID, privacy: .public)")
         let prompt = routine.prompt
@@ -51,9 +50,10 @@ extension AgentSessionManager {
                 agentID: routine.agentID,
                 title: Self.uniqueTitle(base: routine.name, among: existing),
                 directory: directory.path,
-                adapter: adapter
+                adapter: adapter,
+                permissionMode: routine.permissionMode,
+                finishAlert: routine.notifiesWhenDone ?? true
             )
-            session.permissionMode = routine.permissionMode
             sessions[session.id] = session
             return (session, evicted)
         }

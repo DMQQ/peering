@@ -34,8 +34,8 @@ final class HostServer: @unchecked Sendable {
     var connections = HostConnections()
     let callbacks = HostServerCallbacks()
 
-    let terminalManager = TerminalSessionManager()
-    let agentManager = AgentSessionManager()
+    let terminalManager: TerminalSessionManager
+    let agentManager: AgentSessionManager
     lazy var routineScheduler = AgentRoutineScheduler(sessions: agentManager)
     let previewProxy = PreviewProxyService()
     let presence = PhonePresenceRegistry()
@@ -82,6 +82,8 @@ final class HostServer: @unchecked Sendable {
         self.device = device
         self.pins = pins
         self.port = port
+        terminalManager = Self.makeTerminalManager(presence: presence, callbacks: callbacks)
+        agentManager = Self.makeAgentManager(presence: presence, callbacks: callbacks)
     }
 
     // The bound port is reported through `.listening(port:)` rather than stored, which would race with the UI.

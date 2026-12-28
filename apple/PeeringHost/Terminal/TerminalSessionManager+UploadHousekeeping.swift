@@ -28,28 +28,33 @@ extension TerminalSessionManager {
         }
     }
 
-    /// A timer that exists only while a transfer does.
-    func startIdleSweepIfNeeded() {
-        lock.withLock {
-            guard idleSweepTimer == nil else { return }
-            let timer = DispatchSource.makeTimerSource(queue: Self.writeIO)
-            timer.schedule(deadline: .now() + 30, repeating: 30)
-            timer.setEventHandler { [weak self] in self?.dropIdleWrites() }
-            idleSweepTimer = timer
-            timer.resume()
+    /// Scratch files are deleted, not dropped, or failed uploads litter the folder. On the write queue, so removal lands after any append still in flight.
+    static func discard(_ abandoned: [PendingWrite]) {
+        for pending in abandoned {
+            writeIO.async { pending.discard() }
         }
+    }
+
+    /// A timer that exists only while a transfer does. The ledger picks the one caller that makes it, under the lock; it is made, started and cancelled outside it.
+    func startIdleSweepIfNeeded() {
+        guard lock.withLock({ uploads.sweepShouldStart() }) else { return }
+        let timer = DispatchSource.makeTimerSource(queue: Self.writeIO)
+        timer.schedule(deadline: .now() + 30, repeating: 30)
+        timer.setEventHandler { [weak self] in self?.dropIdleWrites() }
+        lock.withLock { idleSweepTimer = timer }
+        // Started only once it is stored: the sweep that ends it takes it from there to cancel it.
+        timer.resume()
     }
 
     private func dropIdleWrites() {
         let now = ProcessInfo.processInfo.systemUptime
-        let dropped = lock.withLock { () -> [(key: WriteKey, transfer: PendingWrite)] in
+        let (dropped, finished) = lock.withLock { () -> ([(key: WriteKey, transfer: PendingWrite)], DispatchSourceTimer?) in
             let dropped = uploads.dropIdle(now: now)
-            if uploads.isEmpty {
-                idleSweepTimer?.cancel()
-                idleSweepTimer = nil
-            }
-            return dropped
+            guard uploads.sweepShouldEnd() else { return (dropped, nil) }
+            defer { idleSweepTimer = nil }
+            return (dropped, idleSweepTimer)
         }
+        finished?.cancel()
         for (key, pending) in dropped {
             pending.discard()
             terminalLog.notice("dropped an idle upload of \(pending.path, privacy: .private)")

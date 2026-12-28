@@ -17,11 +17,11 @@ extension VideoCoordinator {
         refreshCatalog(immediate: true)
     }
 
-    /// Re-reads the source list and offers it to ``onCatalog``, at most once an interval unless it cannot wait.
+    /// Re-reads the source list and offers it to ``Reports/onCatalog``, at most once an interval unless it cannot wait.
     func refreshCatalog(immediate: Bool = false) {
-        lock.withLock {
-            guard let push = catalogPushes.ask(immediate: immediate, now: Date()) else { return }
-            pendingCatalogPush?.cancel()
+        let superseded = lock.withLock { () -> Task<Void, Never>? in
+            guard let push = catalogPushes.ask(immediate: immediate, now: Date()) else { return nil }
+            let superseded = pendingCatalogPush
             pendingCatalogPush = Task { [weak self] in
                 if push.wait > 0 { try? await Task.sleep(for: .seconds(push.wait)) }
                 guard let self else { return }
@@ -33,7 +33,10 @@ extension VideoCoordinator {
                 guard current else { return }
                 await self.pushCatalog()
             }
+            return superseded
         }
+        // Only to end its wait early: the schedule already refuses to begin a push that a newer one replaced.
+        superseded?.cancel()
     }
 
     static let catalogPushInterval: TimeInterval = 3
@@ -44,7 +47,7 @@ extension VideoCoordinator {
 
             // No "unchanged" check here: a host-wide one suppressed the push for every later client, leaving
             // empty pickers. Each ``HostSession`` deduplicates.
-            onCatalog?(catalog)
+            reports.onCatalog?(catalog)
             let line = Self.logLine(for: catalog)
             if lock.withLock({ catalogLine.passes(line) }) { coordinatorLog.notice("\(line, privacy: .public)") }
         } catch {

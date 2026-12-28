@@ -7,7 +7,7 @@ import RemoteCore
 extension AgentSessionManager {
     func listResumable(clientID: String, sink: @escaping Sink) {
         agentLog.notice("resumable conversations asked for")
-        let (known, released) = lock.withLock { (Set(sessions.values.compactMap(\.cliSessionID)), releasedConversations) }
+        let (known, released) = lock.withLock { (Set(sessions.values.compactMap(\.cliSessionID)), releasedConversations.times) }
         // Off the connection's queue: this reads the heads and tails of up to a month of files.
         DispatchQueue.global(qos: .userInitiated).async {
             let sessions = ClaudeSessionLibrary.list(excluding: known, releasedAt: released)
@@ -47,7 +47,7 @@ extension AgentSessionManager {
             sessions.values.first { $0.ownerClientID == clientID && $0.cliSessionID == cliSessionID }
         }
         if let held {
-            sink(.created(lock.withLock { held.info }))
+            sink(.created(info(of: held)))
             return
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -67,6 +67,8 @@ extension AgentSessionManager {
         sink: @escaping Sink
     ) {
         let directory = URL(fileURLWithPath: conversation.summary.directory)
+        let adapter = entry.make(directory, AgentResume(cliSessionID: cliSessionID, model: nil, permissionMode: nil))
+        let startingMode = adapter.defaultPermissionMode
         var adopted: AgentSession?
         var evicted: [AgentSession] = []
         lock.withLock {
@@ -77,7 +79,8 @@ extension AgentSessionManager {
                 agentID: entry.id,
                 title: Self.uniqueTitle(base: conversation.summary.title, among: existing),
                 directory: directory.path,
-                adapter: entry.make(directory, AgentResume(cliSessionID: cliSessionID, model: nil, permissionMode: nil))
+                adapter: adapter,
+                permissionMode: startingMode
             )
             // No process yet: the first prompt starts the CLI with `--resume`, as it does for a chat read back from disk.
             session.adapterLive = false
@@ -94,7 +97,7 @@ extension AgentSessionManager {
             sink(.closed(sessionID: session.id))
         }
         guard let adopted else { return }
-        sink(.created(lock.withLock { adopted.info }))
+        sink(.created(info(of: adopted)))
         persist(adopted)
         agentLog.notice("agent chat adopted from a terminal session · \(entry.id, privacy: .public)")
     }

@@ -8,25 +8,33 @@ extension AgentSessionManager {
     /// The adapter to talk to: a chat whose CLI is not running gets a new one that resumes where it left off.
     /// Nil for a chat that cannot be continued: it had a conversation and its CLI never named the session, so a new process would start with no memory of it.
     func ensureLive(_ session: AgentSession) -> (any AgentAdapter)? {
-        var revived: (any AgentAdapter)?
-        let current: (any AgentAdapter)? = lock.withLock {
-            if session.adapterLive { return session.adapter }
-            guard session.cliSessionID != nil || !session.hasHistory,
-                  let entry = AgentCatalogue.entry(for: session.agentID)
-            else { return nil }
-            let adapter = entry.make(URL(fileURLWithPath: session.directory), session.resume)
-            session.adapter = adapter
+        enum Standing { case live(any AgentAdapter), ended, resumable(AgentResume) }
+        let standing: Standing = lock.withLock {
+            if session.adapterLive { return .live(session.adapter) }
+            return session.cliSessionID != nil || !session.hasHistory ? .resumable(session.resume) : .ended
+        }
+        let resume: AgentResume
+        switch standing {
+        case .live(let adapter): return adapter
+        case .ended: return nil
+        case .resumable(let held): resume = held
+        }
+        guard let entry = AgentCatalogue.entry(for: session.agentID) else { return nil }
+        // Made outside the lock, so two callers can each make one. The second finds the chat live and uses the first's; its own was never started.
+        let made = entry.make(URL(fileURLWithPath: session.directory), resume)
+        let (adapter, isRevival): (any AgentAdapter, Bool) = lock.withLock {
+            if session.adapterLive { return (session.adapter, false) }
+            session.adapter = made
             session.adapterLive = true
             if session.state == .exited || session.state == .failed { session.state = .idle }
-            revived = adapter
-            return adapter
+            return (made, true)
         }
-        if let revived {
-            attach(revived, to: session)
-            launch(revived, for: session)
+        if isRevival {
+            attach(adapter, to: session)
+            launch(adapter, for: session)
             agentLog.notice("agent chat restarted · \(session.agentID, privacy: .public)")
         }
-        return current
+        return adapter
     }
 
     func adapter(of session: AgentSession) -> any AgentAdapter {
@@ -160,7 +168,7 @@ extension AgentSessionManager {
         adapter(of: session).stop()
         lock.withLock {
             sessions[session.id] = nil
-            if let id = session.cliSessionID { releasedConversations[id] = Date() }
+            if let id = session.cliSessionID { releasedConversations.released(id, at: Date()) }
         }
         forget(session.id)
         refreshActivity()
@@ -172,7 +180,7 @@ extension AgentSessionManager {
     }
 
     func refreshActivity() {
-        if let changed = lock.withLock({ activityChangeLocked() }) { onActivityChanged?(changed) }
+        if let changed = lock.withLock({ activityChangeLocked() }) { onActivityChanged(changed) }
     }
 
     /// Whether any chat is busy, when that differs from what was last reported. Called with the lock held.
