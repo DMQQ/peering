@@ -35,7 +35,7 @@ final class SleepDisabledSetting {
     /// The last change asked for, which the next one waits behind. See change(_:by:).
     @ObservationIgnored private var lastChange: Task<LidCloseSleepControl.Outcome, Never>?
 
-    private let claim = SleepDisabledClaim()
+    private let claim = HostDefaults.standard.sleepDisabledClaim
 
     var isClaimed: Bool { claim.isHeld }
 

@@ -10,9 +10,6 @@ private let largerTextLog = Logger(subsystem: "pl.dmq.peering.host", category: "
 /// made `.forSession`, which did not put the mode back when the host quit mid-stream: the display stayed enlarged, the next run read that as its own mode, and the phone's slider found one step left. So the original mode is written down and put back at the next launch.
 @MainActor
 final class LargerTextWhileStreaming {
-    static let defaultsKey = "largerTextWhileStreaming"
-    private static let pendingRestoreKey = "largerTextPendingRestore"
-
     init() { restoreInterruptedChange() }
 
     private var changed: (display: CGDirectDisplayID, original: CGDisplayMode, level: Int)?
@@ -64,7 +61,7 @@ final class LargerTextWhileStreaming {
     }
 
     /// How many display modes larger than its own the screen is drawn at. The Mac's own switch is a plain on or off, and on means 1.
-    var level: Int { sessionLevel ?? (UserDefaults.standard.bool(forKey: Self.defaultsKey) ? 1 : 0) }
+    var level: Int { sessionLevel ?? (HostDefaults.standard.largerTextWhileStreaming.value ? 1 : 0) }
 
     /// Returns true when the display's mode changed, so the caller re-reads the stream's size.
     @discardableResult
@@ -104,9 +101,8 @@ final class LargerTextWhileStreaming {
             return false
         }
         changed = (display, current, level)
-        UserDefaults.standard.set(
-            ["display": Int(display), "original": Int(current.ioDisplayModeID), "enlarged": Int(mode.ioDisplayModeID)],
-            forKey: Self.pendingRestoreKey
+        HostDefaults.standard.largerTextPendingRestore.set(
+            ["display": Int(display), "original": Int(current.ioDisplayModeID), "enlarged": Int(mode.ioDisplayModeID)]
         )
         largerTextLog.notice("display \(display) drawn at \(choice.pointWidth)x\(choice.pointHeight) points while streaming")
         return true
@@ -123,7 +119,7 @@ final class LargerTextWhileStreaming {
         switch LargerTextRestore.outcome(restored: restored, displayOnline: CGDisplayIsOnline(changed.display) != 0) {
         case .done:
             self.changed = nil
-            UserDefaults.standard.removeObject(forKey: Self.pendingRestoreKey)
+            HostDefaults.standard.largerTextPendingRestore.remove()
         case .retryLater:
             largerTextLog.error("display \(changed.display) could not be put back to its own mode; it will be tried again")
         case .displayGone:
@@ -136,8 +132,8 @@ final class LargerTextWhileStreaming {
 
     /// A mode this host set and never put back, because it quit while streaming. Put back only if the display is still in the mode written down, so a mode the user chose since is left alone.
     private func restoreInterruptedChange() {
-        let defaults = UserDefaults.standard
-        guard let saved = defaults.dictionary(forKey: Self.pendingRestoreKey) as? [String: Int],
+        let pending = HostDefaults.standard.largerTextPendingRestore
+        guard let saved = pending.value,
               let display = saved["display"].map({ CGDirectDisplayID($0) }),
               let originalID = saved["original"], let enlargedID = saved["enlarged"]
         else { return }
@@ -146,11 +142,11 @@ final class LargerTextWhileStreaming {
               let original = (CGDisplayCopyAllDisplayModes(display, options) as? [CGDisplayMode] ?? [])
                   .first(where: { Int($0.ioDisplayModeID) == originalID })
         else {
-            defaults.removeObject(forKey: Self.pendingRestoreKey)
+            pending.remove()
             return
         }
         if apply(original, to: display) {
-            defaults.removeObject(forKey: Self.pendingRestoreKey)
+            pending.remove()
             largerTextLog.notice("display \(display) put back to its own mode after an interrupted stream")
         } else {
             // Held as if this run had enlarged it, so the next disconnect, stop or quit tries again and a phone's size choice starts from the display's own mode.

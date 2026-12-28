@@ -66,7 +66,7 @@ extension HostModel {
             pairedClientIDs = []
             // Names go with the pins, or the device list would name phones it will never let back in.
             clientNames = [:]
-            UserDefaults.standard.removeObject(forKey: Self.clientNamesKey)
+            HostDefaults.standard.clientNames.remove()
             // And the tokens: a token lets this Mac reach a phone with no session, so an unpaired device would keep being told about terminals. See PushTokenStore.
             PushTokenStore.shared.forgetAll()
             AgentAlertPreferences.shared.forgetAll()
@@ -102,7 +102,7 @@ extension HostModel {
         pairedClientIDs.removeAll { $0 == clientID }
         connectedClients.removeAll { $0.id == clientID }
         clientNames.removeValue(forKey: clientID)
-        UserDefaults.standard.set(clientNames, forKey: Self.clientNamesKey)
+        HostDefaults.standard.clientNames.set(clientNames)
         // The token goes with the pin, or a phone no longer trusted could still be reached with no session up.
         if let token = PushTokenStore.shared.token(for: clientID) { relayRegistration?.dropPending(token: token) }
         PushTokenStore.shared.forget(clientID: clientID)

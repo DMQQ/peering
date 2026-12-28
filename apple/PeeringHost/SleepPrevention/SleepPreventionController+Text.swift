@@ -2,15 +2,6 @@ import Foundation
 import PeeringKit
 
 extension SleepPreventionController {
-    static let preventLidCloseSleepKey = "preventLidCloseSleep"
-    static let keepAwakeOnBatteryKey = "keepAwakeOnBattery"
-    static let scheduleEnabledKey = "keepAwakeScheduleEnabled"
-    static let scheduleStartHourKey = "keepAwakeScheduleStartHour"
-    static let scheduleEndHourKey = "keepAwakeScheduleEndHour"
-
-    static let defaultStartHour = 7
-    static let defaultEndHour = 23
-
     static let scheduleInterval: TimeInterval = 60
 
     /// Asked late on purpose: the last disconnect is often not somebody leaving (an app switch, a dropped connection), so asking at once was a reaction and two hours later is a reminder.

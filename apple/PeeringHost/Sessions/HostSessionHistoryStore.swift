@@ -10,17 +10,11 @@ private let historyLog = Logger(subsystem: "pl.dmq.peering.host", category: "ses
 @Observable
 final class HostSessionHistoryStore {
     private var history: HostSessionHistory
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let defaults: HostDefaults
 
-    private static let recordsKey = "Peering.sessions"
-    private static let openKey = "Peering.openSessions"
-
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: HostDefaults = .standard) {
         self.defaults = defaults
-        history = HostSessionHistory(
-            storedRecords: defaults.data(forKey: Self.recordsKey),
-            storedOpen: defaults.data(forKey: Self.openKey)
-        )
+        history = HostSessionHistory(storedRecords: defaults.sessions.value, storedOpen: defaults.openSessions.value)
         if !history.storesRecords { historyLog.error("the stored session list could not be read; it is left as it is and this run's list is not saved") }
         if !history.storesOpen { historyLog.error("the stored open sessions could not be read; they are left as they are and this run's are not saved") }
     }
@@ -58,15 +52,15 @@ final class HostSessionHistoryStore {
     }
 
     private func write(_ writes: HostSessionHistory.Writes) {
-        if let open = writes.open { store(open, forKey: Self.openKey) }
-        if let records = writes.records { store(records, forKey: Self.recordsKey) }
+        if let open = writes.open { store(open, in: defaults.openSessions) }
+        if let records = writes.records { store(records, in: defaults.sessions) }
     }
 
-    private func store<Value: Encodable>(_ value: Value, forKey key: String) {
+    private func store<Value: Encodable>(_ value: Value, in slot: HostPreference<Data?>) {
         do {
-            defaults.set(try JSONEncoder().encode(value), forKey: key)
+            slot.set(try JSONEncoder().encode(value))
         } catch {
-            historyLog.error("could not store \(key, privacy: .public): \(error)")
+            historyLog.error("could not store \(slot.key, privacy: .public): \(error)")
         }
     }
 }

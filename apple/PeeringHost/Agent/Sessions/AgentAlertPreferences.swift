@@ -1,19 +1,18 @@
 import Foundation
+import PeeringKit
 
 /// Which phones asked to be alerted only for decisions, kept on disk so a push decided while the phone is away still follows it.
 final class AgentAlertPreferences: @unchecked Sendable {
     static let shared = AgentAlertPreferences()
 
-    private static let key = "Peering.agentDecisionsOnlyClients"
-
     /// Guards `clients` and its write to the defaults, so an older snapshot cannot land after a newer one. UserDefaults takes no lock of ours.
     private let lock = NSLock()
     private var clients: Set<String>
-    private let defaults: UserDefaults
+    private let stored: HostPreference<[String]>
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        clients = Set(defaults.stringArray(forKey: Self.key) ?? [])
+    init(defaults: HostDefaults = .standard) {
+        stored = defaults.agentDecisionsOnlyClients
+        clients = Set(stored.value)
     }
 
     func decisionsOnly(for clientID: String) -> Bool {
@@ -40,7 +39,7 @@ final class AgentAlertPreferences: @unchecked Sendable {
             change(&updated)
             guard updated != clients else { return }
             clients = updated
-            defaults.set(updated.sorted(), forKey: Self.key)
+            stored.set(updated.sorted())
         }
     }
 }

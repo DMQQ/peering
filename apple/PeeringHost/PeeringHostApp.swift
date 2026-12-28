@@ -127,9 +127,9 @@ private struct HostRootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     /// Persisted, not derived from permission state: a skippable step meant to be shown once.
-    @AppStorage("pl.dmq.peering.host.hasSeenAwaySwitchesOnboarding") private var hasSeenAwaySwitchesOnboarding = false
+    @AppStorage(HostDefaults.Key.hasSeenAwaySwitchesOnboarding) private var hasSeenAwaySwitchesOnboarding = false
 
-    @AppStorage("pl.dmq.peering.host.hasSeenFirstConnectionOnboarding") private var hasSeenFirstConnectionOnboarding = false
+    @AppStorage(HostDefaults.Key.hasSeenFirstConnectionOnboarding) private var hasSeenFirstConnectionOnboarding = false
 
     private var ready: Bool { model.permissions.allRequiredGranted }
 

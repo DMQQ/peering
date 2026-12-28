@@ -4,21 +4,22 @@ import RemoteCore
 import os
 
 extension TerminalSessionManager {
-    private static let stagingFoldersKey = "pl.dmq.peering.host.uploadFolders"
     private static let maximumRememberedFolders = 50
 
     /// Remembered because a crash leaves scratch files beside destinations only this process ever saw.
     func rememberStagingFolder(_ folder: URL) {
-        var folders = UserDefaults.standard.stringArray(forKey: Self.stagingFoldersKey) ?? []
+        let remembered = HostDefaults.standard.uploadFolders
+        var folders = remembered.value
         guard !folders.contains(folder.path) else { return }
         folders.append(folder.path)
-        UserDefaults.standard.set(Array(folders.suffix(Self.maximumRememberedFolders)), forKey: Self.stagingFoldersKey)
+        remembered.set(Array(folders.suffix(Self.maximumRememberedFolders)))
     }
 
     /// At launch no transfer is in progress, so every scratch file in a remembered folder is an orphan.
     static func sweepStagingFilesAtLaunch() {
-        let folders = UserDefaults.standard.stringArray(forKey: stagingFoldersKey) ?? []
-        UserDefaults.standard.removeObject(forKey: stagingFoldersKey)
+        let remembered = HostDefaults.standard.uploadFolders
+        let folders = remembered.value
+        remembered.remove()
         for folder in folders {
             let names = (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []
             for name in names where UploadWritePolicy.isStagingFile(named: name) {

@@ -13,8 +13,6 @@ private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "sessio
 @MainActor
 @Observable
 final class LidCloseSleepSwitch {
-    static let isOnKey = "keepRunningWithLidClosed"
-
     /// A minute against a ten per cent threshold.
     private static let batteryCheckInterval: TimeInterval = 60
 
@@ -27,7 +25,7 @@ final class LidCloseSleepSwitch {
     }
 
     /// The intention, not the reading: SleepDisabled in pmset -g can disagree after a crash (see adoptSettingAtLaunch()).
-    private(set) var isOn = UserDefaults.standard.bool(forKey: LidCloseSleepSwitch.isOnKey)
+    private(set) var isOn = HostDefaults.standard.keepRunningWithLidClosed.value
     private(set) var isBusy = false
     private(set) var failure: String?
 
@@ -92,7 +90,7 @@ final class LidCloseSleepSwitch {
 
     private func store(_ wanted: Bool) {
         isOn = wanted
-        UserDefaults.standard.set(wanted, forKey: Self.isOnKey)
+        HostDefaults.standard.keepRunningWithLidClosed.set(wanted)
     }
 
     private func recordSettingFoundInPlace(_ wanted: Bool) {

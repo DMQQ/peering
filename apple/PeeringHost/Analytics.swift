@@ -9,7 +9,7 @@ import os
 /// Every value is from a closed set (an enum or a bool): never a window title, an app name, a path, a device name or an address.
 enum Analytics {
     static var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: PreferenceKeys.analyticsEnabled) as? Bool ?? true
+        HostDefaults.standard.analyticsEnabled.value
     }
 
     static func hostLaunched() {
@@ -97,8 +97,8 @@ enum Analytics {
 nonisolated private final class SettingsObserver: NSObject {
     nonisolated(unsafe) static let shared = SettingsObserver()
     private static let keys = [
-        PreferenceKeys.analyticsEnabled, "captureCodec",
-        "keepRunningWithLidClosed", "keepAwakeScheduleEnabled", "preventLidCloseSleep",
+        PreferenceKeys.analyticsEnabled, HostDefaults.Key.captureCodec,
+        HostDefaults.Key.keepRunningWithLidClosed, HostDefaults.Key.keepAwakeScheduleEnabled, HostDefaults.Key.preventLidCloseSleep,
     ]
     private var started = false
 
@@ -106,7 +106,7 @@ nonisolated private final class SettingsObserver: NSObject {
         guard !started else { return }
         started = true
         for key in Self.keys {
-            UserDefaults.standard.addObserver(self, forKeyPath: key, options: [.new], context: nil)
+            HostDefaults.standard.suite.addObserver(self, forKeyPath: key, options: [.new], context: nil)
         }
     }
 

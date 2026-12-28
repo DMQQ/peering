@@ -34,7 +34,7 @@ extension HostModel {
             // Recorded first so the name outlives the connection; assigned because a client may rename itself.
             if clientNames[clientID] != clientName {
                 clientNames[clientID] = clientName
-                UserDefaults.standard.set(clientNames, forKey: Self.clientNamesKey)
+                HostDefaults.standard.clientNames.set(clientNames)
             }
             // Before the source the phone names in its hello is looked up: a window moved or
             // resized while nobody was connected would otherwise be captured where it used to be.

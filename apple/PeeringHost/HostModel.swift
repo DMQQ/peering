@@ -128,10 +128,7 @@ final class HostModel {
     var directPathKind: PathKind?
 
     /// A pin carries no name and the name goes when the connection ends, so it is persisted for devices not attached.
-    var clientNames: [String: String] =
-        UserDefaults.standard.dictionary(forKey: HostModel.clientNamesKey) as? [String: String] ?? [:]
-
-    static let clientNamesKey = "Peering.clientNames"
+    var clientNames: [String: String] = HostDefaults.standard.clientNames.value
 
     /// Nil until the first client opens a video connection: building one touches the catalogue, which needs Screen Recording. Written only where the server is put up and taken down, in HostModel+Listening.swift.
     var coordinator: VideoCoordinator?

@@ -1,14 +1,13 @@
 import Foundation
 import Observation
+import PeeringKit
 import RemoteCore
 
 /// The daily wake: pmset writes it into the machine schedule, which fires with nothing running. Wake-on-LAN cannot help a phone arriving over the relay.
 @MainActor
 @Observable
 final class DailyWake {
-    static let hourKey = "wakeScheduleHour"
-
-    private(set) var hour: Int? = UserDefaults.standard.object(forKey: DailyWake.hourKey) as? Int
+    private(set) var hour: Int? = HostDefaults.standard.wakeScheduleHour.value
     private(set) var isBusy = false
     private(set) var failure: String?
 
@@ -52,7 +51,7 @@ final class DailyWake {
         case .done:
             self.hour = hour
             // nil removes the key; the read at launch expects that, not a sentinel.
-            UserDefaults.standard.set(hour, forKey: Self.hourKey)
+            HostDefaults.standard.wakeScheduleHour.set(hour)
             if let hour {
                 record("This Mac will wake itself at \(String(LidCloseSleep.hourString(hour).prefix(5))) every day")
             } else {

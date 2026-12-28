@@ -6,7 +6,7 @@ import os
 final class PushTokenStore: @unchecked Sendable {
     static let shared = PushTokenStore()
 
-    private let storage = PushTokenBookStorage()
+    private let storage = HostDefaults.standard.pushTokens
     private let lock = NSLock()
     /// Guarded by `lock`.
     private var book: PushTokenBook

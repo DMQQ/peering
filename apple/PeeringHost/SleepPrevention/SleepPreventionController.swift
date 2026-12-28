@@ -23,18 +23,16 @@ final class SleepPreventionController {
     let dailyWake = DailyWake()
 
     /// "Keep Mac awake". Not the lid-close switch, whatever the stored name says: PreventSystemSleep is what caffeinate -s takes, and macOS reads a closed lid on a different path.
-    private(set) var preventLidCloseSleep = UserDefaults.standard.bool(forKey: SleepPreventionController.preventLidCloseSleepKey)
+    private(set) var preventLidCloseSleep = HostDefaults.standard.preventLidCloseSleep.value
 
     /// Off unless the user turns it on: a laptop kept awake on its battery in a bag runs down and gets hot.
-    private(set) var keepAwakeOnBattery = UserDefaults.standard.bool(forKey: SleepPreventionController.keepAwakeOnBatteryKey)
+    private(set) var keepAwakeOnBattery = HostDefaults.standard.keepAwakeOnBattery.value
 
     /// The switches do not know whether anybody is using the Mac, so left on they hold a laptop awake indefinitely; this adds the when.
-    private(set) var keepAwakeScheduleEnabled = UserDefaults.standard.bool(forKey: SleepPreventionController.scheduleEnabledKey)
-    private(set) var keepAwakeStartHour =
-        UserDefaults.standard.object(forKey: SleepPreventionController.scheduleStartHourKey) as? Int ?? SleepPreventionController.defaultStartHour
+    private(set) var keepAwakeScheduleEnabled = HostDefaults.standard.keepAwakeScheduleEnabled.value
+    private(set) var keepAwakeStartHour = HostDefaults.standard.keepAwakeScheduleStartHour.value
     /// Exclusive, 0-23. Lower than the start means the window crosses midnight.
-    private(set) var keepAwakeEndHour =
-        UserDefaults.standard.object(forKey: SleepPreventionController.scheduleEndHourKey) as? Int ?? SleepPreventionController.defaultEndHour
+    private(set) var keepAwakeEndHour = HostDefaults.standard.keepAwakeScheduleEndHour.value
 
     /// Kept so the pane can tell a deliberate release from a pmset setting removed by hand, which is the state the recovery path exists for.
     private(set) var keepAwakeWithheld = false
@@ -136,21 +134,21 @@ final class SleepPreventionController {
     func setPreventLidCloseSleep(_ on: Bool) {
         Analytics.track(.lidCloseChanged)
         preventLidCloseSleep = on
-        UserDefaults.standard.set(on, forKey: Self.preventLidCloseSleepKey)
+        HostDefaults.standard.preventLidCloseSleep.set(on)
         keepAwakeRelease = .notReleased
         Task { await applyKeepAwakeSchedule() }
     }
 
     func setKeepAwakeOnBattery(_ on: Bool) {
         keepAwakeOnBattery = on
-        UserDefaults.standard.set(on, forKey: Self.keepAwakeOnBatteryKey)
+        HostDefaults.standard.keepAwakeOnBattery.set(on)
         Task { await applyKeepAwakeSchedule() }
     }
 
     func setKeepAwakeSchedule(enabled: Bool) {
         Analytics.track(.keepAwakeScheduleChanged)
         keepAwakeScheduleEnabled = enabled
-        UserDefaults.standard.set(enabled, forKey: Self.scheduleEnabledKey)
+        HostDefaults.standard.keepAwakeScheduleEnabled.set(enabled)
         keepAwakeRelease = .notReleased
         updateKeepAwakeScheduleWatch()
     }
@@ -158,8 +156,8 @@ final class SleepPreventionController {
     func setKeepAwakeHours(start: Int, end: Int) {
         keepAwakeStartHour = start
         keepAwakeEndHour = end
-        UserDefaults.standard.set(start, forKey: Self.scheduleStartHourKey)
-        UserDefaults.standard.set(end, forKey: Self.scheduleEndHourKey)
+        HostDefaults.standard.keepAwakeScheduleStartHour.set(start)
+        HostDefaults.standard.keepAwakeScheduleEndHour.set(end)
         keepAwakeRelease = .notReleased
         Task { await applyKeepAwakeSchedule() }
     }

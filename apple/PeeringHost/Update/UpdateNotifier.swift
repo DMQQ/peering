@@ -7,8 +7,6 @@ import UserNotifications
 final class UpdateNotifier: NSObject, UNUserNotificationCenterDelegate {
     private static let category = "pl.dmq.peering.update"
     private static let restartAction = "restart"
-    private static let versionKey = "updateRemindedVersion"
-    private static let dateKey = "updateRemindedAt"
 
     var restart: (() -> Void)?
     var reveal: (() -> Void)?
@@ -24,9 +22,9 @@ final class UpdateNotifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func remindIfDue(version: String) async {
-        let defaults = UserDefaults.standard
-        let last = (defaults.string(forKey: Self.versionKey)).map {
-            UpdateReminder.Reminded(version: $0, at: defaults.object(forKey: Self.dateKey) as? Date ?? .distantPast)
+        let defaults = HostDefaults.standard
+        let last = defaults.updateRemindedVersion.value.map {
+            UpdateReminder.Reminded(version: $0, at: defaults.updateRemindedAt.value)
         }
         guard UpdateReminder.isDue(version: version, last: last, now: .now) else { return }
         let center = UNUserNotificationCenter.current()
@@ -41,8 +39,8 @@ final class UpdateNotifier: NSObject, UNUserNotificationCenterDelegate {
         content.categoryIdentifier = Self.category
         do {
             try await center.add(UNNotificationRequest(identifier: Self.category, content: content, trigger: nil))
-            defaults.set(version, forKey: Self.versionKey)
-            defaults.set(Date.now, forKey: Self.dateKey)
+            defaults.updateRemindedVersion.set(version)
+            defaults.updateRemindedAt.set(Date.now)
         } catch {
             Analytics.failed(error, in: .update)
         }

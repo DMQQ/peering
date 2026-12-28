@@ -38,7 +38,7 @@ final class DisplayPrivacyController {
     private let framework: UnsafeMutableRawPointer?
     private let getBrightness: GetBrightness?
     private let setBrightness: SetBrightness?
-    private let storage = SavedBrightnessStorage()
+    private let storage = HostDefaults.standard.savedBrightness
     private var saved: [SavedBrightness] = []
 
     init() {

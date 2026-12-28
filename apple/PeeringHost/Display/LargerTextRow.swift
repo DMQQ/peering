@@ -1,8 +1,9 @@
+import PeeringKit
 import SwiftUI
 
 struct LargerTextRow: View {
     @Environment(HostModel.self) private var model
-    @AppStorage(LargerTextWhileStreaming.defaultsKey) private var isOn = false
+    @AppStorage(HostDefaults.Key.largerTextWhileStreaming) private var isOn = false
 
     var body: some View {
         HStack(spacing: 12) {
