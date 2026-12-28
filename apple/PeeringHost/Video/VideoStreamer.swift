@@ -127,8 +127,8 @@ final class VideoStreamer: @unchecked Sendable {
     // MARK: - Frames
 
     func submit(_ frame: EncodedVideoFrame) {
-        // Sent after the lock, never while holding it.
-        var probe: (lane: Lane, payloads: [Data])?
+        // Sealed and sent after the lock, never while holding it.
+        var probe: Wrapping?
         var wantsKeyframe = false
 
         let shouldPump = lock.withLock { () -> Bool in
@@ -152,7 +152,7 @@ final class VideoStreamer: @unchecked Sendable {
             if transport == .control, frame.isKeyframe, now - lastProbeAt >= Self.probeInterval,
                let lane = primaryLaneLocked() {
                 lastProbeAt = now
-                probe = (lane, encode(kind: .videoFrame, payload: frame.encoded(), on: lane))
+                probe = wrappingLocked(on: lane)
             }
 
             if let waiting = pending {
@@ -177,7 +177,7 @@ final class VideoStreamer: @unchecked Sendable {
             return gate.mayStartSend
         }
 
-        if let probe { send(probe.payloads, on: probe.lane) { _ in } }
+        if let probe { send(Self.encode(kind: .videoFrame, payload: frame.encoded(), in: probe), on: probe.lane) { _ in } }
         if wantsKeyframe { requestKeyframe() }
         scheduleKeyframeRetry()
         if shouldPump { pump() }

@@ -10,10 +10,11 @@ private let videoLog = Logger(subsystem: "pl.dmq.peering.host", category: "video
 final class VideoDatagramLane: @unchecked Sendable {
     let lock = NSLock()
     let socket: VideoDatagramSocket
-    private var sealer: VideoDatagramSealer
+    /// Its own lock, taken by nothing else: sealing a keyframe takes a while, and what the client sends must not wait for it.
+    private let sealer: OSAllocatedUnfairLock<VideoDatagramSealer>
 
-    /// Opens what the client seals, which in this direction is only a probe.
-    private var probeOpener: VideoDatagramOpener
+    /// Opens what the client seals. Its replay window is state, so it is opened with in place: a copy would accept a replayed datagram as fresh.
+    private let opener: OSAllocatedUnfairLock<VideoDatagramOpener>
 
     private var directPeer: (host: String, port: UInt16)?
 
@@ -65,8 +66,8 @@ final class VideoDatagramLane: @unchecked Sendable {
             label: "pl.dmq.peering.host.video.datagrams"
         )
         let schedule = VideoKeySchedule(secret: secret)
-        sealer = try schedule.sealer(token: relay.videoToken, direction: .hostToClient)
-        probeOpener = schedule.opener(direction: .clientToHost)
+        sealer = OSAllocatedUnfairLock(initialState: try schedule.sealer(token: relay.videoToken, direction: .hostToClient))
+        opener = OSAllocatedUnfairLock(uncheckedState: schedule.opener(direction: .clientToHost))
     }
 
     func start() {
@@ -147,12 +148,7 @@ final class VideoDatagramLane: @unchecked Sendable {
 
     /// Takes a datagram that arrived straight from the client, and sends the picture back the same way from then on.
     private func accept(_ datagram: Data, from source: VideoDatagramSocket.Source) {
-        let frame = lock.withLock { () -> Frame? in
-            // Mutated in place: the replay window is the state, so a copy would accept a replayed probe as fresh.
-            var opener = probeOpener
-            defer { probeOpener = opener }
-            return try? opener.open(datagram)
-        }
+        let frame = opener.withLock { try? $0.open(datagram) }
         guard let frame else { return }
         if case .peer(let host, let port) = source { confirmPeer(host: host, port: port) }
 
@@ -250,11 +246,11 @@ final class VideoDatagramLane: @unchecked Sendable {
     var sentDatagrams: Int { socket.sentDatagrams }
 
     func setParityGroup(_ group: Int) {
-        lock.withLock { sealer.parityGroup = ParityPolicy.clamped(group) }
+        sealer.withLock { $0.parityGroup = ParityPolicy.clamped(group) }
     }
 
     func seal(kind: MessageKind, payload: Data) -> [Data] {
-        lock.withLock { sealer.seal(kind: kind, payload: payload) }
+        sealer.withLock { $0.seal(kind: kind, payload: payload) }
     }
 
     func send(_ datagrams: [Data], completion: @escaping @Sendable (Error?) -> Void) {

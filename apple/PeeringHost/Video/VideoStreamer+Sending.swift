@@ -12,19 +12,20 @@ extension VideoStreamer {
 
         // The picture's lane goes last, since its acceptance resumes the pump. A probed lane needs the
         // description too, or its keyframes cannot be decoded.
-        let planned = lock.withLock { () -> (targets: [(lane: Lane, payloads: [Data])], generation: Int) in
+        let planned = lock.withLock { () -> (targets: [Wrapping], generation: Int) in
             currentConfig = config
             let (carrying, probed) = lanesLocked(fallback: peer)
             let lanes = (probed.map { [$0] } ?? []) + [carrying]
-            return (lanes.map { ($0, encode(kind: .videoConfig, payload: json, on: $0)) }, gate.generation)
+            return (lanes.map(wrappingLocked), gate.generation)
         }
 
         for (index, target) in planned.targets.enumerated() {
+            let payloads = Self.encode(kind: .videoConfig, payload: json, in: target)
             guard index == planned.targets.count - 1 else {
-                send(target.payloads, on: target.lane) { _ in }
+                send(payloads, on: target.lane) { _ in }
                 continue
             }
-            send(target.payloads, on: target.lane) { [weak self] _ in
+            send(payloads, on: target.lane) { [weak self] _ in
                 guard let self else { return }
                 let current = lock.withLock { self.gate.descriptionWritten(generation: planned.generation) }
                 if current { pump() }
@@ -36,6 +37,13 @@ extension VideoStreamer {
     enum Lane {
         case peer(PeerConnection)
         case datagrams(VideoDatagramLane)
+    }
+
+    /// How one payload goes on one lane. Settled under ``lock``; the copying and sealing it decides on is done outside, where a big picture holds nothing up.
+    struct Wrapping {
+        let lane: Lane
+        /// Set when the payload is cut up for the control channel.
+        let chunkFrameID: UInt32?
     }
 
     enum Outgoing {
@@ -51,19 +59,21 @@ extension VideoStreamer {
     }
 
     func pump() {
-        let chosen: (payloads: [Data], item: Outgoing, lane: Lane, generation: Int)? = lock.withLock {
+        let chosen: (item: Outgoing, wrapping: Wrapping, generation: Int)? = lock.withLock {
             guard gate.mayStartSend, let lane = destinationLocked(), let item = takeNextItemLocked(),
                   let generation = gate.beginSend(isKeyframe: item.videoIsKeyframe) else { return nil }
-            return (payloadsLocked(for: item, on: lane), item, lane, generation)
+            return (item, wrappingLocked(on: lane), generation)
         }
         guard let outgoing = chosen else { return }
-        guard !outgoing.payloads.isEmpty else {
+        // One item at a time: the gate is busy until this one is away, so nothing overtakes it here.
+        let payloads = Self.payloads(for: outgoing.item, in: outgoing.wrapping)
+        guard !payloads.isEmpty else {
             lock.withLock { gate.abandonSend(generation: outgoing.generation) }
             return
         }
 
         let sendStartedAt = Self.monotonicNow()
-        send(outgoing.payloads, on: outgoing.lane) { [weak self] error in
+        send(payloads, on: outgoing.wrapping.lane) { [weak self] error in
             guard let self else { return }
 
             var summary: String?
@@ -164,31 +174,36 @@ extension VideoStreamer {
     }
 
     /// Call with `lock` held: two frames must not get the same chunk identity.
-    func payloadsLocked(for item: Outgoing, on lane: Lane) -> [Data] {
+    func wrappingLocked(on lane: Lane) -> Wrapping {
+        guard case .peer = lane, transport == .control else { return Wrapping(lane: lane, chunkFrameID: nil) }
+        chunkFrameID &+= 1
+        return Wrapping(lane: lane, chunkFrameID: chunkFrameID)
+    }
+
+    private static func payloads(for item: Outgoing, in wrapping: Wrapping) -> [Data] {
         switch item {
         case .video(let frame):
-            return encode(kind: .videoFrame, payload: frame.encoded(), on: lane)
+            return encode(kind: .videoFrame, payload: frame.encoded(), in: wrapping)
         case .audioConfig(let config):
             guard let json = try? JSONEncoder().encode(config) else {
                 streamerLog.error("could not encode the audio config; audio is disabled for this stream")
                 return []
             }
-            return encode(kind: .audioConfig, payload: json, on: lane)
+            return encode(kind: .audioConfig, payload: json, in: wrapping)
         case .audio(let frame):
-            return encode(kind: .audioFrame, payload: frame.encoded(), on: lane)
+            return encode(kind: .audioFrame, payload: frame.encoded(), in: wrapping)
         }
     }
 
-/// One payload, as the bytes that go on one lane.
-    func encode(kind: MessageKind, payload: Data, on lane: Lane) -> [Data] {
-        switch lane {
+    /// One payload, as the bytes that go on one lane. Not to be called with `lock` held.
+    static func encode(kind: MessageKind, payload: Data, in wrapping: Wrapping) -> [Data] {
+        switch wrapping.lane {
         case .datagrams(let lane):
             return lane.seal(kind: kind, payload: payload)
         case .peer:
-            guard transport == .control else {
+            guard let chunkFrameID = wrapping.chunkFrameID else {
                 return [FrameEncoder.encode(Frame(kind: kind, payload: payload))]
             }
-            chunkFrameID &+= 1
             return VideoChunkEncoder.encode(kind: kind, payload: payload, frameID: chunkFrameID)
                 .map(FrameEncoder.encode)
         }

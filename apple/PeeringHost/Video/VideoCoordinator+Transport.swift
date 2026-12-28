@@ -53,11 +53,15 @@ extension VideoCoordinator {
 
     /// Both knobs from one place, because the frame ceiling follows the rate that is actually in force, including the control channel's cap.
     func applyStreamShape() {
-        let bitrateKbps = effectiveBitrateKbps
+        applyFrameRateLimit()
+        pipeline.setBitrate(effectiveBitrateKbps * 1000)
+    }
+
+    /// Alone after ``forgetTransportChoiceLocked()``, once the lock is released. Worked out from what holds now, so a client that attached and asked in between keeps its limit.
+    func applyFrameRateLimit() {
         let asked = HostLoadPolicy.tighter(lock.withLock { rate.requestedFramesPerSecond }, hostLoad.framesPerSecondCap)
-        let ceiling = StreamShaping.framesPerSecondCeiling(bitrateKbps: bitrateKbps)
+        let ceiling = StreamShaping.framesPerSecondCeiling(bitrateKbps: effectiveBitrateKbps)
         pipeline.setFrameRateLimit(ceiling.map { min($0, asked ?? $0) } ?? asked)
-        pipeline.setBitrate(bitrateKbps * 1000)
     }
 
     /// Moves video between the transport the client prefers and the control channel.
@@ -121,11 +125,9 @@ extension VideoCoordinator {
         }
     }
 
-    /// For an audience that has ended or paused. Call with `lock` held.
+    /// For an audience that has ended or paused. Call with `lock` held, and ``applyFrameRateLimit()`` after it.
     func forgetTransportChoiceLocked() {
         rate.forgetClientChoice()
-        // Only takes leaf locks and enqueues, so nothing calls back into the coordinator.
-        pipeline.setFrameRateLimit(hostLoad.framesPerSecondCap)
     }
 
     /// The client's ceiling, before the link's measurement is applied.
@@ -151,6 +153,7 @@ extension VideoCoordinator {
                 self.lock.withLock { self.capture.lost() }
             }
         }
+        applyFrameRateLimit()
         streamer.detach()
         reports.onSourceChanged?(nil)
         reports.onInputTransform?(nil)

@@ -31,8 +31,8 @@ extension VideoStreamer {
     }
 
     private enum AudioPath {
-        case datagrams(VideoDatagramLane, [Data])
-        case control(PeerConnection, Data)
+        case datagrams(VideoDatagramLane)
+        case control(PeerConnection)
     }
 
     func sendAudioFrame(_ frame: EncodedAudioFrame) {
@@ -40,9 +40,9 @@ extension VideoStreamer {
             guard audioEnabled, audioConfig != nil, !audioConfigOwed, transport != .control else { return nil }
             let path: AudioPath
             if let datagrams {
-                path = .datagrams(datagrams, datagrams.seal(kind: .audioFrame, payload: frame.encoded()))
+                path = .datagrams(datagrams)
             } else if let control = audioRouteControl, let peer, audioRouteVideo === peer {
-                path = .control(control, FrameEncoder.encode(Frame(kind: .audioFrame, payload: frame.encoded())))
+                path = .control(control)
             } else {
                 return nil
             }
@@ -52,11 +52,11 @@ extension VideoStreamer {
         }
         // Its own path: a sound is a few hundred bytes and goes the moment it exists, so a picture still being sent never holds it. On the LAN that is the control connection, since on the video connection it would queue behind the picture's bytes.
         switch own {
-        case .datagrams(let lane, let payloads):
-            lane.sendUrgent(payloads)
+        case .datagrams(let lane):
+            lane.sendUrgent(lane.seal(kind: .audioFrame, payload: frame.encoded()))
             return
-        case .control(let control, let bytes):
-            control.send(bytes)
+        case .control(let control):
+            control.send(FrameEncoder.encode(Frame(kind: .audioFrame, payload: frame.encoded())))
             return
         case nil:
             break

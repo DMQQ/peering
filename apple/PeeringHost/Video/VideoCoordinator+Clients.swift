@@ -71,6 +71,7 @@ extension VideoCoordinator {
             return seat == .attached ? served : nil
         }
 
+        applyFrameRateLimit()
         superseded.forEach { $0.cancel() }
         guard let attached else { return }
         // Only if this connection is the one being served. See `detach(ifAttachedTo:)`.
@@ -107,6 +108,7 @@ extension VideoCoordinator {
             return (departure, successor)
         }
 
+        applyFrameRateLimit()
         reportDeparture(of: peer, from: seat)
         if let successor { handOver(to: successor) }
     }
