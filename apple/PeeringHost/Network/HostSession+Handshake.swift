@@ -81,7 +81,7 @@ extension HostSession {
         clientID = hello.clientID
         clientName = hello.clientName
         peerPublicKey = presentedKey
-        adoptCapabilities(of: hello)
+        capabilities = ClientCapabilities(hello)
 
         let existingPin = pins.pin(for: clientID)
         if let existingPin, !SPKI.matches(existingPin, presentedKey) {
@@ -128,18 +128,6 @@ extension HostSession {
             acceptsFileOffers: hello.acceptsFileOffers == true,
             detail: "\(connection.negotiatedTLSVersion) · \(presentedKey.count)-byte key"
         ))
-    }
-
-    private func adoptCapabilities(of hello: ClientHello) {
-        declaredVideoCodecs = hello.videoCodecs
-        clientSupportsDirectCandidates = hello.supportsDirectCandidates == true
-        clientSupportsStreams = hello.supportsStreams == true
-        clientSupportsFrontmostApp = hello.supportsFrontmostApp == true
-        clientReadsAgentThinking = hello.readsAgentThinking == true
-        clientReadsWallpaper = hello.readsWallpaper == true
-        clientReadsHostSettings = hello.readsHostSettings == true
-        clientAcceptsFileOffers = hello.acceptsFileOffers == true
-        peerSkipsUnknownMessages = hello.skipsUnknownMessages == true
     }
 
     /// What this Mac says about itself, and which optional features it will answer.

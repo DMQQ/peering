@@ -111,7 +111,7 @@ extension HostServer {
         if let relaySession = tunnel?.session {
             session.onVideoKeyRequest = { [weak self, weak session] in
                 guard let self, let session else { return nil }
-                return callbacks.onVideoKeyRequest?(session.peerPublicKey, relaySession, session.clientSupportsDirectCandidates, tunnel?.bridge)
+                return callbacks.onVideoKeyRequest?(session.peerPublicKey, relaySession, session.capabilities.supportsDirectCandidates, tunnel?.bridge)
             }
         }
         session.onVideoConnection = { [weak self] videoPeer in
@@ -128,8 +128,8 @@ extension HostServer {
             server.activityPublisher.sessionBegan(clientID: session.clientID, viaRelay: relayed)
             if let link = controlPeer.quic { server.announceCandidates(on: link) }
             if picturesOnSessionConnection { server.callbacks.onVideoConnection?(controlPeer) }
-            if session.clientReadsHostSettings { server.answerHostSettings(of: session, patch: nil) }
-            if session.clientReadsWallpaper {
+            if session.capabilities.readsHostSettings { server.answerHostSettings(of: session, patch: nil) }
+            if session.capabilities.readsWallpaper {
                 Task { @MainActor in WallpaperSnapshot.make { [weak session] jpeg in session?.sendWallpaper(jpeg) } }
             }
         }

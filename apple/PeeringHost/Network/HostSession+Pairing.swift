@@ -12,33 +12,24 @@ extension HostSession {
             refusePairing(refusal)
             return
         }
-        let ephemeral = P256.KeyAgreement.PrivateKey()
         let nonce = try Self.randomBytes(32)
-
-        localEphemeral = ephemeral
-        localNonce = nonce
-
-        let commitment = PairingSAS.commitment(
-            ephemeralPublicKey: ephemeral.publicKey.x963Representation,
-            nonce: nonce
+        let exchange = HostPairingExchange(
+            ephemeralPublicKey: P256.KeyAgreement.PrivateKey().publicKey.x963Representation, nonce: nonce
         )
-        send(.pairCommit, PairingCommit(commitment: commitment))
+        pairing = exchange
+        send(.pairCommit, exchange.commitment)
         state = .awaitingClientCommit
     }
 
     func handleClientCommit(_ frame: Frame) throws {
         guard frame.kind == .pairCommit else { throw SessionError.unexpectedMessage(frame.kind) }
         let commit = try decodeControl(PairingCommit.self, from: frame, as: .pairCommit)
-        remoteCommitment = commit.commitment
 
-        // Only now, having committed to our own value, do we reveal it.
-        guard let ephemeral = localEphemeral, let nonce = localNonce else {
+        // Only now, with the phone committed to its own value, is ours revealed.
+        guard let reveal = pairing?.phoneCommitted(to: commit.commitment) else {
             throw SessionError.unexpectedMessage(frame.kind)
         }
-        send(.pairReveal, PairingReveal(
-            ephemeralPublicKey: ephemeral.publicKey.x963Representation,
-            nonce: nonce
-        ))
+        send(.pairReveal, reveal)
         state = .awaitingClientReveal
     }
 
@@ -46,36 +37,18 @@ extension HostSession {
         guard frame.kind == .pairReveal else { throw SessionError.unexpectedMessage(frame.kind) }
         let reveal = try decodeControl(PairingReveal.self, from: frame, as: .pairReveal)
 
-        guard let commitment = remoteCommitment,
-              PairingSAS.verify(
-                  commitment: commitment,
-                  ephemeralPublicKey: reveal.ephemeralPublicKey,
-                  nonce: reveal.nonce
-              )
-        else {
+        guard let transcript = pairing?.phoneRevealed(
+            reveal, clientID: clientID, serverID: device.id, serverIdentityKey: identity.publicKeyBytes
+        ) else {
             throw SessionError.commitmentMismatch
         }
 
-        remoteEphemeralPublicKey = reveal.ephemeralPublicKey
-        remoteNonce = reveal.nonce
-
-        let transcript = PairingTranscript(
-            protocolVersion: ProtocolInfo.version,
-            clientID: clientID,
-            serverID: device.id,
-            clientEphemeralPublicKey: reveal.ephemeralPublicKey,
-            serverEphemeralPublicKey: localEphemeral?.publicKey.x963Representation ?? Data(),
-            clientNonce: reveal.nonce,
-            serverNonce: localNonce ?? Data(),
-            serverIdentityPublicKey: identity.publicKeyBytes
-        )
-
-        pairingTranscript = transcript
-        pairingSecret = try Self.randomBytes(16)
+        let secret = try Self.randomBytes(16)
+        pairing?.showedCode(carrying: secret)
         emit(.pairingCode(
             sessionID: id,
             code: PairingSAS.code(for: transcript),
-            secret: pairingSecret,
+            secret: secret,
             clientName: clientName,
             isRemote: arrivedThroughRelay
         ))
@@ -93,9 +66,7 @@ extension HostSession {
         }
 
         if let proof = confirm.proof {
-            guard let transcript = pairingTranscript,
-                  PairingSAS.verifyProof(proof, secret: pairingSecret, transcript: transcript)
-            else {
+            guard pairing?.accepts(proof: proof) == true else {
                 HostTelemetry.pairingRefused(stage: .proof)
                 rejectPairing(reason: "The pairing code was not accepted.")
                 return
@@ -157,7 +128,7 @@ extension HostSession {
         connection.limitFrames(to: nil)
         state = .ready
         wasAuthorized = true
-        onVideoCodecsDeclared?(declaredVideoCodecs)
+        onVideoCodecsDeclared?(capabilities.videoCodecs)
         onAuthorized?(connection)
     }
 }

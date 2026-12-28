@@ -1,10 +1,11 @@
 import Foundation
+import PeeringKit
 import RemoteCore
 
 extension HostSession {
     /// Starts the streams when the phone asked for them on a relayed connection, which is the only place the lane can carry them. Run on the connection's own queue, so a frame that arrives on a stream is handled where every other frame is.
     func startStreamsIfAsked() {
-        guard clientSupportsStreams, let link = streamLink, streams == nil else { return }
+        guard capabilities.supportsStreams, let link = streamLink, streams == nil else { return }
 
         let transport = StreamTransport(
             queue: connection.queue,

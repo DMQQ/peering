@@ -1,6 +1,4 @@
-import CryptoKit
 import Foundation
-import PeeringKit
 import Network
 import PeeringKit
 import RemoteCore
@@ -9,6 +7,8 @@ import os
 
 let hostSessionLog = Logger(subsystem: "pl.dmq.peering.host", category: "session")
 
+/// One connection of a phone, from its first frame to its end.
+/// Everything mutable here is read and written only on the connection's queue, which is the server's one queue. A send entered from another thread goes through ``onConnectionQueue(_:)`` first.
 final class HostSession: @unchecked Sendable {
     /// Commands and catalogs are small; anything approaching this is a bug or an attack.
     static let maxControlPayload = ProtocolInfo.maxControlPayload
@@ -112,35 +112,22 @@ final class HostSession: @unchecked Sendable {
     var onRequestClipboard: (@Sendable (@escaping @Sendable (ClipboardPayload?) -> Void) -> Void)?
     /// Calls `done` once the pasteboard has been written.
     var onReceiveClipboard: (@Sendable (ClipboardPayload, @escaping @Sendable () -> Void) -> Void)?
-    var clipboardWritesInFlight = 0
-    var commandsHeldForClipboard: [(Frame, Bool)] = []
-    static let maxCommandsHeldForClipboard = 64
+    /// Commands that arrived while the pasteboard was being written, with whether each was put back together from chunks.
+    var clipboardHold = ClipboardWriteHold<(frame: Frame, assembled: Bool)>()
     /// Terminal requests are routed only after this session reaches the authenticated state.
     var onTerminalRequest: (@Sendable (TerminalRequest, @escaping @Sendable (TerminalEvent) -> Void) -> Void)?
     var onAgentRequest: (@Sendable (AgentRequest, @escaping @Sendable (AgentEvent) -> Void) -> Void)?
     var onPreviewRequest: (@Sendable (PreviewProxyCommand, @escaping @Sendable (PreviewProxyEvent) -> Void) -> Void)?
 
-    /// Like everything mutable here, read and written only on the connection's queue. A send entered from another thread goes through ``onConnectionQueue(_:)`` first.
     var state: State = .awaitingRole
     var lastPingAt: ContinuousClock.Instant?
     var clientID = ""
     var clientName = String(localized: "Unknown device")
     var peerPublicKey: Data?
-    /// Whether the client probes addresses announced on the datagram lane. Read when it asks for that lane.
-    var clientSupportsDirectCandidates = false
-    var clientSupportsStreams = false
-    var clientSupportsFrontmostApp = false
-    var clientReadsAgentThinking = false
-    var clientReadsWallpaper = false
-    var clientReadsHostSettings = false
-    var clientAcceptsFileOffers = false
-    /// Whether the phone said it steps over what it has no name for (``ClientHello/skipsUnknownMessages``); false until its hello is read.
-    /// The rule for a sender: a new event or frame kind may go without a capability guard only to a phone with this set, and one the Mac needs acted on keeps its guard.
-    var peerSkipsUnknownMessages = false
+    /// What the phone's hello said it understands; nothing until the hello is read. Its codecs are held here until the session is authorized, so a stranger's hello reaches nothing outside this session.
+    var capabilities = ClientCapabilities()
     /// What a newer phone sent that this session stepped over, so each costs one line.
     var skipLog = WireSkipLog()
-    /// Held until the session is authorized, so a stranger's hello reaches nothing outside this session.
-    var declaredVideoCodecs: [String]?
     /// Set for a relayed connection: where this session's streams meet the lane built for it.
     var streamLink: StreamLaneLink?
     var streams: StreamTransport?
@@ -189,14 +176,8 @@ final class HostSession: @unchecked Sendable {
     var isAwaitingApproval: Bool { state == .awaitingApproval }
     var isAwaitingConfirmation: Bool { state == .awaitingConfirmation }
 
-    // Pairing ephemerals: per attempt, never persisted.
-    var localEphemeral: P256.KeyAgreement.PrivateKey?
-    var localNonce: Data?
-    var remoteCommitment: Data?
-    var remoteEphemeralPublicKey: Data?
-    var remoteNonce: Data?
-    var pairingTranscript: PairingTranscript?
-    var pairingSecret = Data()
+    /// This Mac's half of a first pairing; nil for a device that is already paired.
+    var pairing: HostPairingExchange?
 
     init(
         connection: PeerConnection,

@@ -10,94 +10,100 @@ extension HostSession {
     /// - Parameter assembled: whether this frame was put back together from chunks on this end.
     func handleCommand(_ frame: Frame, assembled: Bool = false) throws {
         switch frame.kind {
-        case .command:
-            // Reassembled from chunks on this end, so it is allowed to be larger than one message.
-            if !assembled { try requireFits(frame, as: .command) }
-            // A paste sent straight after a clipboard push must find what was pushed, and the pasteboard is written on the main thread without this queue waiting for it.
-            if clipboardWritesInFlight > 0, commandsHeldForClipboard.count < Self.maxCommandsHeldForClipboard {
-                commandsHeldForClipboard.append((frame, assembled))
-                return
-            }
-            guard let command = try read(RemoteCommand.self, from: frame, as: .command) else { return }
-            switch HostCommandRoute(command) {
-            case .session(let own):
-                answer(own)
-            case .hostSettings, .capture, .model, .input:
-                heldInput.observe(command)
-                onCommand?(command)
-            }
-
-        case .videoChunk:
-            try handleChunkedPayload(frame)
-
-        case .stream:
-            streams?.receive(frame.payload)
-
+        case .command: try handleRemoteCommand(frame, assembled: assembled)
+        case .videoChunk: try handleChunkedPayload(frame)
+        case .stream: streams?.receive(frame.payload)
         case .ping:
             connection.send(Frame(kind: .pong, payload: frame.payload))
             notePingGap()
-
-        case .pathPing:
-            connection.send(Frame(kind: .pathPong, payload: frame.payload))
-
-        case .directCandidates:
-            try requireFits(frame, as: .directCandidates)
-            // Advisory: an announcement that does not decode leaves the session as it was.
-            if let candidates = try? MessageCodec.decode(DirectCandidates.self, from: frame.payload) {
-                connection.phoneAnnounced(candidates)
-            }
-
-        case .terminalRequest:
-            guard let request = try readControl(TerminalRequest.self, from: frame, as: .terminalRequest) else { return }
-            onTerminalRequest?(request) { [weak self] event in
-                self?.sendTerminalEvent(event)
-            }
-
-        case .agentRequest:
-            guard let request = try readControl(AgentRequest.self, from: frame, as: .agentRequest) else { return }
-            onAgentRequest?(request) { [weak self] event in
-                self?.sendAgentEvent(event)
-            }
-
-        case .previewRequest:
-            guard let command = try readControl(PreviewProxyCommand.self, from: frame, as: .previewRequest, limit: PreviewProxyLimits.maxRequestFrameBytes) else { return }
-            onPreviewRequest?(command) { [weak self] event in
-                self?.sendPreviewEvent(event)
-            }
-
-        case .videoTransport:
-            guard let request = try readControl(VideoTransportRequest.self, from: frame, as: .videoTransport) else { return }
-            onVideoTransportRequest?(request)
-
-        case .clientState:
-            let state = try decodeControl(ClientStatePayload.self, from: frame, as: .clientState)
-            hostSessionLog.notice("client \(state.background ? "left" : "returned to", privacy: .public) the foreground")
-            perform(pictureState.clientBackground(state.background))
-            onClientBackground?(state.background)
-            deliverWhatWasHeld(for: state.background)
-
-        case .activityToken:
-            guard let tokens = try readControl(ActivityTokenPayload.self, from: frame, as: .activityToken) else { return }
-            let plausible = [tokens.pushToken, tokens.pushToStartToken].compactMap { $0 }.allSatisfy(LiveActivityPushSupport.isPlausible)
-            guard plausible else {
-                hostSessionLog.notice("ignored a Live Activity token that is not hex")
-                return
-            }
-            onActivityToken?(tokens)
-
-        case .videoKeyRequest:
-            try requireFits(frame, as: .videoKeyRequest)
-            guard let secret = onVideoKeyRequest?() else { return }
-            send(MessageKind.videoKey, VideoKeyGrant(secret: secret))
-
+        case .pathPing: connection.send(Frame(kind: .pathPong, payload: frame.payload))
+        case .directCandidates: try handleDirectCandidates(frame)
+        case .terminalRequest: try handleTerminalRequest(frame)
+        case .agentRequest: try handleAgentRequest(frame)
+        case .previewRequest: try handlePreviewRequest(frame)
+        case .videoTransport: try handleVideoTransport(frame)
+        case .clientState: try handleClientState(frame)
+        case .activityToken: try handleActivityToken(frame)
+        case .videoKeyRequest: try handleVideoKeyRequest(frame)
         case .goodbye:
             // Not `cancel()`: that marks the end as the Mac's own, and this one is the phone's.
             saidGoodbye = true
             connection.cancel()
-
         default:
             throw SessionError.unexpectedMessage(frame.kind)
         }
+    }
+
+    private func handleRemoteCommand(_ frame: Frame, assembled: Bool) throws {
+        // Reassembled from chunks on this end, so it is allowed to be larger than one message.
+        if !assembled { try requireFits(frame, as: .command) }
+        if clipboardHold.hold((frame, assembled)) { return }
+        guard let command = try read(RemoteCommand.self, from: frame, as: .command) else { return }
+        switch HostCommandRoute(command) {
+        case .session(let own):
+            answer(own)
+        case .hostSettings, .capture, .model, .input:
+            heldInput.observe(command)
+            onCommand?(command)
+        }
+    }
+
+    private func handleDirectCandidates(_ frame: Frame) throws {
+        try requireFits(frame, as: .directCandidates)
+        // Advisory: an announcement that does not decode leaves the session as it was.
+        if let candidates = try? MessageCodec.decode(DirectCandidates.self, from: frame.payload) {
+            connection.phoneAnnounced(candidates)
+        }
+    }
+
+    private func handleTerminalRequest(_ frame: Frame) throws {
+        guard let request = try readControl(TerminalRequest.self, from: frame, as: .terminalRequest) else { return }
+        onTerminalRequest?(request) { [weak self] event in
+            self?.sendTerminalEvent(event)
+        }
+    }
+
+    private func handleAgentRequest(_ frame: Frame) throws {
+        guard let request = try readControl(AgentRequest.self, from: frame, as: .agentRequest) else { return }
+        onAgentRequest?(request) { [weak self] event in
+            self?.sendAgentEvent(event)
+        }
+    }
+
+    private func handlePreviewRequest(_ frame: Frame) throws {
+        guard let command = try readControl(PreviewProxyCommand.self, from: frame, as: .previewRequest, limit: PreviewProxyLimits.maxRequestFrameBytes) else { return }
+        onPreviewRequest?(command) { [weak self] event in
+            self?.sendPreviewEvent(event)
+        }
+    }
+
+    private func handleVideoTransport(_ frame: Frame) throws {
+        guard let request = try readControl(VideoTransportRequest.self, from: frame, as: .videoTransport) else { return }
+        onVideoTransportRequest?(request)
+    }
+
+    private func handleVideoKeyRequest(_ frame: Frame) throws {
+        try requireFits(frame, as: .videoKeyRequest)
+        guard let secret = onVideoKeyRequest?() else { return }
+        send(MessageKind.videoKey, VideoKeyGrant(secret: secret))
+    }
+
+    private func handleClientState(_ frame: Frame) throws {
+        let state = try decodeControl(ClientStatePayload.self, from: frame, as: .clientState)
+        hostSessionLog.notice("client \(state.background ? "left" : "returned to", privacy: .public) the foreground")
+        perform(pictureState.clientBackground(state.background))
+        onClientBackground?(state.background)
+        deliverWhatWasHeld(for: state.background)
+    }
+
+    private func handleActivityToken(_ frame: Frame) throws {
+        guard let tokens = try readControl(ActivityTokenPayload.self, from: frame, as: .activityToken) else { return }
+        let plausible = [tokens.pushToken, tokens.pushToStartToken].compactMap { $0 }.allSatisfy(LiveActivityPushSupport.isPlausible)
+        guard plausible else {
+            hostSessionLog.notice("ignored a Live Activity token that is not hex")
+            return
+        }
+        onActivityToken?(tokens)
     }
 
     private func answer(_ command: HostCommandRoute.SessionCommand) {
@@ -124,7 +130,7 @@ extension HostSession {
 
     private func receiveClipboard(_ payload: ClipboardPayload) {
         guard let onReceiveClipboard else { return }
-        clipboardWritesInFlight += 1
+        clipboardHold.writeBegan()
         onReceiveClipboard(payload) { [weak self] in
             guard let self else { return }
             connection.onQueue { [weak self] in self?.clipboardWriteFinished() }
@@ -132,11 +138,9 @@ extension HostSession {
     }
 
     private func clipboardWriteFinished() {
-        clipboardWritesInFlight -= 1
-        guard clipboardWritesInFlight == 0, state != .failed else { return }
-        let held = commandsHeldForClipboard
-        commandsHeldForClipboard = []
-        for (frame, assembled) in held {
+        clipboardHold.writeFinished()
+        guard !clipboardHold.isWriting, state != .failed else { return }
+        for (frame, assembled) in clipboardHold.takeHeld() {
             do {
                 try handleCommand(frame, assembled: assembled)
             } catch {
@@ -176,7 +180,7 @@ extension HostSession {
     /// Called from the agents' queues.
     func sendAgentEvent(_ event: AgentEvent) {
         onConnectionQueue { session in
-            guard session.isAuthorized, let event = event.deliverable(readsThinking: session.clientReadsAgentThinking) else { return }
+            guard session.isAuthorized, let event = event.deliverable(readsThinking: session.capabilities.readsAgentThinking) else { return }
             if session.outputGate.holdsAgentEvent(event, cost: (try? MessageCodec.encode(event))?.count ?? 1024) { return }
             session.send(.agentEvent, event)
         }

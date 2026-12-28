@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import Network
+import PeeringKit
 import RemoteCore
 import Security
 import os
@@ -58,7 +59,7 @@ extension HostSession {
 
     /// A client that did not ask for it fails on the unknown kind.
     func sendFrontmostApp(_ app: FrontmostApp) {
-        guard isAuthorized, clientSupportsFrontmostApp else { return }
+        guard isAuthorized, capabilities.supportsFrontmostApp else { return }
         send(MessageKind.frontmostApp, app)
     }
 
@@ -72,21 +73,21 @@ extension HostSession {
     /// Raw bytes, not JSON: a JPEG gains a third in base64 for nothing. Called on the main thread.
     func sendWallpaper(_ jpeg: Data) {
         onConnectionQueue { session in
-            guard session.isAuthorized, session.clientReadsWallpaper else { return }
+            guard session.isAuthorized, session.capabilities.readsWallpaper else { return }
             session.connection.send(Frame(kind: .wallpaper, payload: jpeg))
         }
     }
 
     /// A client that did not ask for it fails on the unknown kind.
     func sendFileOffer(_ offer: FileOffer) {
-        guard isAuthorized, clientAcceptsFileOffers else { return }
+        guard isAuthorized, capabilities.acceptsFileOffers else { return }
         send(MessageKind.fileOffer, offer)
     }
 
     /// A client that did not ask for it fails on the unknown kind. Called on the main actor.
     func sendHostSettings(_ settings: HostSettings) {
         onConnectionQueue { session in
-            guard session.isAuthorized, session.clientReadsHostSettings else { return }
+            guard session.isAuthorized, session.capabilities.readsHostSettings else { return }
             session.send(MessageKind.hostSettings, settings)
         }
     }
