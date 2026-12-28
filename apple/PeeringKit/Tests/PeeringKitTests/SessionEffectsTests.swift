@@ -89,7 +89,7 @@ struct SessionEffectsTests {
         let effects = SessionEffects(on: [.agentIdleSleepAssertion])
         #expect(effects.toUndo(for: .lastClientLeft).isEmpty)
         #expect(effects.toUndo(for: .hostStopped).isEmpty)
-        #expect(effects.toUndo(for: .quit) == [.agentIdleSleepAssertion])
+        #expect(effects.toUndo(for: .quit) == [.agentIdleSleepAssertion, .heldInput])
     }
 
     @Test func theHoldOnIdleSleepIsLetGoAfterTheToolsItIsForWereSignalled() throws {
@@ -106,15 +106,24 @@ struct SessionEffectsTests {
     @Test func whatAnEarlierRunLeftOnIsUndoneWithNobodyEverConnecting() {
         let effects = SessionEffects(on: SessionEffects.owedFromAnEarlierRun)
         #expect(effects.toUndo(for: .hostStopped) == [.largerText, .privacyMode])
-        #expect(effects.toUndo(for: .quit) == [.sleepDisabledClaim, .largerText, .privacyMode])
+        #expect(effects.toUndo(for: .quit) == [.sleepDisabledClaim, .largerText, .heldInput, .privacyMode])
     }
 
     // MARK: - Only what is on, and only once
 
     @Test func nothingIsUndoneWhenNothingWasTurnedOn() {
-        for reason in SessionEffects.EndReason.allCases {
-            #expect(SessionEffects().toUndo(for: reason).isEmpty)
-        }
+        #expect(SessionEffects().toUndo(for: .lastClientLeft).isEmpty)
+        #expect(SessionEffects().toUndo(for: .hostStopped).isEmpty)
+    }
+
+    /// A phone's key goes down from the network queue as soon as its session is admitted. The connect that lists held input is delivered to the main actor after that, and a quit running first never sees it.
+    @Test func aQuitLetsGoOfHeldInputTheHostHadNotYetHeardOf() {
+        #expect(SessionEffects().toUndo(for: .quit) == [.heldInput])
+    }
+
+    @Test func heldInputNobodyListedIsLetGoInItsUsualPlaceAtQuit() {
+        let effects = SessionEffects(on: [.connections, .privacyMode, .virtualDisplays])
+        #expect(effects.toUndo(for: .quit) == [.connections, .heldInput, .privacyMode, .virtualDisplays])
     }
 
     @Test func anEffectThatWasNeverOnIsNotUndone() {
@@ -136,9 +145,9 @@ struct SessionEffectsTests {
         for effect in effects.toUndo(for: .lastClientLeft) { effects.turnedOff(effect) }
         #expect(effects.toUndo(for: .lastClientLeft).isEmpty)
         #expect(effects.toUndo(for: .hostStopped).isEmpty)
-        #expect(effects.toUndo(for: .quit) == Self.ofTheProcess)
+        #expect(effects.toUndo(for: .quit) == Self.ofTheProcess + [.heldInput])
         for effect in effects.toUndo(for: .quit) { effects.turnedOff(effect) }
-        #expect(effects.toUndo(for: .quit).isEmpty)
+        #expect(effects.toUndo(for: .quit) == [.heldInput])
         #expect(effects.on.isEmpty)
     }
 

@@ -55,6 +55,9 @@ public struct SessionEffects: Sendable, Equatable {
     /// What a run before this one can have left on. Each is written to disk, so it is owed from launch, before any phone connects.
     public static let owedFromAnEarlierRun: Set<SessionEffect> = [.sleepDisabledClaim, .largerText, .privacyMode]
 
+    /// What a quit undoes whether or not it is listed. A phone's key goes down from the network queue as soon as its session is admitted, and the connect that lists it may still be waiting for the main actor when the quit runs.
+    public static let undoneAtQuitUnlisted: Set<SessionEffect> = [.heldInput]
+
     public private(set) var on: Set<SessionEffect>
 
     public init(on: Set<SessionEffect> = []) {
@@ -67,7 +70,8 @@ public struct SessionEffects: Sendable, Equatable {
 
     /// What is on and ends for this reason, in the order to undo it. Nothing is taken off here: an undo can fail (a display still leaving the screen), so the host says when one is done.
     public func toUndo(for reason: EndReason) -> [SessionEffect] {
-        SessionEffect.allCases.filter { on.contains($0) && Self.ends($0, for: reason) }
+        let owed = reason == .quit ? on.union(Self.undoneAtQuitUnlisted) : on
+        return SessionEffect.allCases.filter { owed.contains($0) && Self.ends($0, for: reason) }
     }
 
     public mutating func turnedOff(_ effect: SessionEffect) {
