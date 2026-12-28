@@ -18,7 +18,9 @@ final class PaywallShotTests: XCTestCase {
     func testUpgradeInSettingsOpensThePaywallForThatReason() throws {
         let app = XCUIApplication()
         // The first-connection guide covers the tabs until it is dismissed, and each tour hint covers its tab.
+        // Grandfathered: an install with nothing bought and no earlier free install opens on the unlock paywall and never reaches Settings.
         app.launchArguments = [
+            "-Peering.grandfathered", "1",
             "-Peering.hasSeenWelcome", "1", "-Peering.hasDismissedFirstConnection", "1", "-Peering.hasSeenTourConnect", "1",
             "-Peering.hasSeenTourServers", "1", "-Peering.hasSeenTourShell", "1",
             "-Peering.hasSeenTourTerminal", "1", "-Peering.hasSeenScreenWalkthrough", "1",

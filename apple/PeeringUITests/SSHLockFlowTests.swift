@@ -11,7 +11,7 @@
 //
 // Nothing listens on the simulator's loopback at port 22, so the shell is refused within a second, which produces the log entry. With Remote Login on, the app would wait for a password.
 //
-// Do not add a launch argument that grants a plan: `StoreManager.activeTier` is also claimed to the relay, which believes claims without a receipt.
+// A plan set by launch argument (`-Peering.developerPlanOverride`) changes only what the app shows: `Entitlement.planStatedToRelay` states what the App Store proved and nothing else.
 
 import XCTest
 
