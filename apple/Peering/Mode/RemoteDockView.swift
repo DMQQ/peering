@@ -80,6 +80,7 @@ struct RemoteDockView: View {
     private var pad: some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         return ZStack {
+            ColorPalette.surface
             RemoteDockTouchField(touch: touch, ripple: ripple)
             RemoteDockPad(actions: padActions)
                 .onGeometryChange(for: CGSize.self, of: \.size) { padSize = $0 }
@@ -106,7 +107,6 @@ struct RemoteDockView: View {
             .padding(8)
             .accessibilityLabel(padFillsScreen ? String(localized: "Exit full screen") : String(localized: "Full screen"))
         }
-        .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 1))
         .frame(maxHeight: .infinity)
     }
 

@@ -32,7 +32,7 @@ struct TerminalFailureCard: View {
                         }
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
+                        .background(ColorPalette.surface, in: Capsule())
                     }
                     .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
                     .accessibilityLabel(String(localized: "Type \(fix)"))
@@ -50,7 +50,7 @@ struct TerminalFailureCard: View {
             .accessibilityLabel(String(localized: "Dismiss"))
         }
         .padding(10)
-        .overlay(shape.strokeBorder(.white.opacity(0.12)))
+        .background(ColorPalette.surface, in: shape)
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
         .transition(.opacity.combined(with: .move(edge: .bottom)))

@@ -50,11 +50,7 @@ struct AgentEmptyState: View {
                         .foregroundStyle(.white.opacity(0.9))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
-                        .background {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(LinearGradient(colors: [.white.opacity(0.09), .white.opacity(0.045)], startPoint: .top, endPoint: .bottom))
-                        }
-                        .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.07)) }
+                        .rowSurface()
                         .opacity(typed == 0 ? 0 : 1)
                 }
                 .frame(height: 38)
@@ -80,10 +76,7 @@ struct AgentEmptyState: View {
             .opacity(fade)
         }
         .frame(height: 140)
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [.white.opacity(0.2), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom))
-        }
+        .background(ColorPalette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .modifier(AgentIdleFloat())
         .accessibilityHidden(true)
     }

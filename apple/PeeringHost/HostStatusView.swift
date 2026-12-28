@@ -44,6 +44,8 @@ struct HostStatusView: View {
     @AppStorage(PreferenceKeys.analyticsEnabled) var analyticsEnabled = true
 
     static let paneInset: CGFloat = 26
+    /// The tone of a panel that waits on an answer, the phone's own value.
+    static let answerTone = HostPalette.accent.opacity(0.22)
 
     var body: some View {
         NavigationSplitView {
@@ -203,16 +205,11 @@ extension CaptureFrameRate {
 }
 
 extension View {
-    /// Lifted further than a panel because it is the only thing that needs an answer; an accent ring read as a promotional banner.
+    /// The only panel that needs an answer, so its tone is the state blue. A fill and no edge: an accent ring read as a promotional banner.
     func priorityPanel() -> some View {
         padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HostPalette.raised, in: RoundedRectangle(cornerRadius: HostPalette.panelRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: HostPalette.panelRadius, style: .continuous)
-                    .strokeBorder(HostPalette.hairline, lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.4), radius: 20, y: 9)
+            .background(HostStatusView.answerTone, in: RoundedRectangle(cornerRadius: HostPalette.panelRadius, style: .continuous))
     }
 }
 

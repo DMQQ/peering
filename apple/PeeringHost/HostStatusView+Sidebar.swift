@@ -45,14 +45,7 @@ extension HostStatusView {
                 Spacer(minLength: 0)
             }
             .padding(10)
-            .background(
-                HostPalette.accent.opacity(0.16),
-                in: RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous)
-                    .strokeBorder(HostPalette.accent.opacity(0.4))
-            )
+            .background(Self.answerTone, in: RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: HostPalette.controlRadius, style: .continuous))
         }
         .buttonStyle(.plain)

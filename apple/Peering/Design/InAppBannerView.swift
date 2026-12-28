@@ -50,8 +50,12 @@ struct InAppBannerView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ColorPalette.backdrop.opacity(0.97), in: shape)
-        .overlay(shape.strokeBorder(.white.opacity(0.14)))
+        // Opaque under its tone: it lies over whatever screen or sheet is up. A card that waits on the person takes the state blue.
+        .background {
+            shape.fill(ColorPalette.backdrop.opacity(0.97))
+                .overlay(shape.fill(item.needsYou ? ColorPalette.accent.opacity(0.22) : ColorPalette.surface))
+        }
+        // The offer card's shadow: over a sheet the tone alone is the sheet's own.
         .shadow(color: .black.opacity(0.5), radius: 20, y: 10)
         .contentShape(shape)
         .scaleEffect(drag > 0 ? 1 + min(drag, 80) / 1400 : 1, anchor: .top)
@@ -82,7 +86,7 @@ struct InAppBannerView: View {
         HStack(spacing: 11) {
             Image(systemName: item.symbol)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(item.needsYou ? ColorPalette.caution : ColorPalette.ink)
+                .foregroundStyle(ColorPalette.ink)
                 .symbolEffect(.bounce.up, options: .repeat(2), value: item.id)
                 .frame(width: 38, height: 38)
                 .background(.white.opacity(0.1), in: Circle())
