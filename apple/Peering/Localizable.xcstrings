@@ -88144,6 +88144,64 @@
         }
       }
     },
+    "The saved server keys could not be read, so this server's key could not be checked. Nothing was sent." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gespeicherten Serverschlüssel konnten nicht gelesen werden, daher ließ sich der Schlüssel dieses Servers nicht prüfen. Es wurde nichts gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer las claves de servidor guardadas, así que no se pudo comprobar la clave de este servidor. No se envió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés de serveur enregistrées n'ont pas pu être lues, la clé de ce serveur n'a donc pas pu être vérifiée. Rien n'a été envoyé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere le chiavi dei server salvate, quindi la chiave di questo server non è stata verificata. Non è stato inviato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存済みのサーバのキーを読み込めなかったため、このサーバのキーを確認できませんでした。何も送信されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 서버 키를 읽을 수 없어서 이 서버의 키를 확인할 수 없었습니다. 아무것도 전송되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler as chaves de servidor salvas, então a chave deste servidor não pôde ser verificada. Nada foi enviado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать сохранённые ключи серверов, поэтому ключ этого сервера не удалось проверить. Ничего не отправлено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取已保存的服务器密钥，因此无法核对此服务器的密钥。未发送任何内容。"
+          }
+        }
+      }
+    },
     "The server answered a change with something else." : {
       "localizations" : {
         "de" : {
