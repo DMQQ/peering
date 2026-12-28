@@ -39,6 +39,7 @@ final class PeerConnection: @unchecked Sendable {
     private var phoneCandidates: DirectCandidates?  // guarded by lock
     private let lock = NSLock()
     private var decoder = FrameDecoder()
+    private var skipLog = WireSkipLog()  // guarded by lock
     private var closed = false
     private var pressure = OutboundBackPressure()  // guarded by lock
 
@@ -236,12 +237,15 @@ final class PeerConnection: @unchecked Sendable {
         }
     }
 
+    /// The whole frames now buffered, without the ones of a kind this build has no name for: a newer phone's frame costs a line, once, and not the connection.
     private func appendAndDrain(_ data: Data) throws -> [Frame] {
-        lock.lock()
-        defer { lock.unlock() }
-        decoder.append(data)
-        var frames: [Frame] = []
-        while let frame = try decoder.next() { frames.append(frame) }
+        let (frames, skipped) = try lock.withLock { () -> ([Frame], [WireSkip]) in
+            decoder.append(data)
+            var unknownKinds: [UInt8] = []
+            let frames = try decoder.drainKnown(skipped: &unknownKinds)
+            return (frames, skipLog.firstSightings(in: unknownKinds.map(WireSkip.frameKind)))
+        }
+        WireSkipLog.write(skipped)
         return frames
     }
 

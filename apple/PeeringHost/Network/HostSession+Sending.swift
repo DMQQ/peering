@@ -27,6 +27,24 @@ extension HostSession {
         }
     }
 
+    /// A request a newer phone may have sent, refused unread when oversized: nil when it is a case, or carries a value, this build has no name for. See ``read(_:from:as:)``.
+    func readControl<T: Decodable>(_ type: T.Type, from frame: Frame, as kind: MessageKind, limit: Int = HostSession.maxControlPayload) throws -> T? {
+        try requireFits(frame, as: kind, limit: limit)
+        return try read(type, from: frame, as: kind)
+    }
+
+    /// Decodes a request once. One this build has no name for is skipped with a line, once for the session; a malformed one still throws and ends it.
+    func read<T: Decodable>(_ type: T.Type, from frame: Frame, as kind: MessageKind) throws -> T? {
+        var skipped: [WireSkip] = []
+        do {
+            let message = try MessageCodec.decodeIfKnown(type, from: frame.payload) { skipped.append(.value($0, in: kind)) }
+            WireSkipLog.write(skipLog.firstSightings(in: skipped))
+            return message
+        } catch {
+            throw SessionError.malformedPayload(kind, error)
+        }
+    }
+
     /// Tells the client what stands between it and the picture, or clears it. Never fails the session.
     func sendNotice(_ payload: NoticePayload) {
         guard isAuthorized else { return }

@@ -96,6 +96,9 @@ public final class ClientSession: @unchecked Sendable {
     /// From the dial to ``Phase/ready``, `nil` before the session is ready.
     public var millisecondsToReady: Int? { lock.withLock { dial.millisecondsToReady } }
     public var serverHello: ServerHello? { lock.withLock { mac.hello } }
+    /// Whether the Mac said it steps over what it has no name for (``ServerHello/skipsUnknownMessages``); false until its hello is read.
+    /// The rule for a sender: a new command, request or frame kind may go without a capability guard only to a Mac with this set, and one the sender needs carried out keeps its guard.
+    public var peerSkipsUnknownMessages: Bool { lock.withLock { mac.hello?.skipsUnknownMessages == true } }
     public var catalog: CaptureCatalog? { lock.withLock { mac.catalog } }
     public var serverKey: Data? { lock.withLock { mac.key } }
     /// Of the connection that was live at the end.

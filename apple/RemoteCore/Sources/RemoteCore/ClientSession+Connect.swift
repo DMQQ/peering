@@ -171,7 +171,8 @@ extension ClientSession {
             readsAgentThinking: true,
             readsWallpaper: quiet ? nil : true,
             acceptsFileOffers: true,
-            readsHostSettings: quiet ? nil : true
+            readsHostSettings: quiet ? nil : true,
+            skipsUnknownMessages: true
         ))
         coalescer.start()
     }

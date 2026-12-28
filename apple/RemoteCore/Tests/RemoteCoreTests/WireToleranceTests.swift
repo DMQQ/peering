@@ -57,7 +57,7 @@ struct UnknownWireCaseTests {
         #expect(try read(RemoteCommand.self, #"{"lockScreen":{}}"#).message == .lockScreen)
     }
 
-    @Test func isStillAnErrorToTheStrictDecoderTheMacsSessionUses() {
+    @Test func isStillAnErrorToTheStrictDecoderTheHandshakeUses() {
         #expect(throws: DecodingError.self) { try MessageCodec.decode(RemoteCommand.self, from: Data(Self.teleport.utf8)) }
     }
 
@@ -193,40 +193,27 @@ struct UnknownWireListElementTests {
     }
 }
 
-@Suite("Which frames are read before the session that handles them")
-struct WireVocabularyTests {
-    private func frame(_ kind: MessageKind, _ json: String) -> Frame { Frame(kind: kind, payload: Data(json.utf8)) }
+@Suite("A request the Mac's session reads once")
+struct RequestReadOnceTests {
+    @Test func isSkippedAndNamedWhenAnUnknownValueSitsInAStructRequest() throws {
+        let transport = try read(VideoTransportRequest.self, #"{"transport":"carrierPigeon","reason":"test"}"#)
+        #expect(transport.message == nil)
+        #expect(transport.unknown?.value == "carrierPigeon")
 
-    @Test func aRequestWithAnUnknownCaseOrValueIsNamedForSkipping() {
-        #expect(WireVocabulary.unknownValue(in: frame(.command, #"{"teleport":{}}"#))?.value == "teleport")
-        #expect(WireVocabulary.unknownValue(in: frame(.command, #"{"mouseDown":{"button":9}}"#))?.value == "9")
-        #expect(WireVocabulary.unknownValue(in: frame(.terminalRequest, #"{"teleport":{}}"#))?.value == "teleport")
-        #expect(WireVocabulary.unknownValue(in: frame(.agentRequest, #"{"teleport":{}}"#))?.value == "teleport")
-        #expect(WireVocabulary.unknownValue(in: frame(.previewRequest, #"{"teleport":{}}"#))?.value == "teleport")
-        #expect(WireVocabulary.unknownValue(in: frame(.videoTransport, #"{"transport":"carrierPigeon","reason":"test"}"#))?.value == "carrierPigeon")
-        #expect(WireVocabulary.unknownValue(in: frame(.activityToken, #"{"activity":"widget","environment":"sandbox"}"#))?.value == "widget")
+        let token = try read(ActivityTokenPayload.self, #"{"activity":"widget","environment":"sandbox"}"#)
+        #expect(token.message == nil)
+        #expect(token.unknown?.value == "widget")
     }
 
-    @Test func aRequestThisBuildReadsIsHandedOn() {
-        #expect(WireVocabulary.unknownValue(in: frame(.command, #"{"lockScreen":{}}"#)) == nil)
-        #expect(WireVocabulary.unknownValue(in: frame(.videoTransport, #"{"transport":"control","reason":"test"}"#)) == nil)
+    @Test func isReadWhenThisBuildKnowsAllOfIt() throws {
+        #expect(try read(VideoTransportRequest.self, #"{"transport":"control","reason":"test"}"#).message == VideoTransportRequest(transport: .control, reason: "test"))
+        #expect(try read(ActivityTokenPayload.self, #"{"activity":"agentChat","environment":"sandbox"}"#).message?.activity == .agentChat)
     }
 
-    /// Handing it on is what keeps the failure: the Mac's session decodes it again and ends as it does today.
-    @Test func aMalformedRequestIsHandedOnForItsSessionToRefuse() {
-        #expect(WireVocabulary.unknownValue(in: frame(.command, "junk")) == nil)
-        #expect(WireVocabulary.unknownValue(in: frame(.command, #"{"mouseDown":{}}"#)) == nil)
-        #expect(WireVocabulary.unknownValue(in: frame(.agentRequest, "{}")) == nil)
-    }
-
-    @Test func aRequestOverTheSizeItsSessionRefusesUnreadIsNotReadHereEither() {
-        let padding = String(repeating: "x", count: ProtocolInfo.maxControlPayload)
-        #expect(WireVocabulary.unknownValue(in: frame(.command, #"{"teleport":{"to":"\#(padding)"}}"#)) == nil)
-    }
-
-    @Test func whatTheMacSendsIsLeftForTheClientSessionToRead() {
-        #expect(WireVocabulary.unknownValue(in: frame(.agentEvent, #"{"teleport":{}}"#)) == nil)
-        #expect(WireVocabulary.unknownValue(in: frame(.terminalEvent, #"{"teleport":{}}"#)) == nil)
-        #expect(WireVocabulary.unknownValue(in: frame(.clientHello, #"{"teleport":{}}"#)) == nil)
+    /// The throw is what keeps the failure: the Mac's session ends on a malformed request as it always has.
+    @Test func stillThrowsWhenItIsMalformed() {
+        #expect(throws: DecodingError.self) { try read(AgentRequest.self, "{}") }
+        #expect(throws: DecodingError.self) { try read(TerminalRequest.self, "junk") }
+        #expect(throws: DecodingError.self) { try read(VideoTransportRequest.self, #"{"reason":"test"}"#) }
     }
 }

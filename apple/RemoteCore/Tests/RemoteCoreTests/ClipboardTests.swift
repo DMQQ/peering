@@ -20,6 +20,23 @@ struct ClipboardPayloadTests {
         #expect(payload.image == nil)
     }
 
+    @Test("a kind this build has no name for costs the payload and is not read as text")
+    func unknownKindIsNotText() throws {
+        let newer = Data(#"{"kind":"file","text":"/tmp/a.txt"}"#.utf8)
+        var unknown: UnknownWireValue?
+
+        let read = try MessageCodec.decodeIfKnown(ClipboardPayload.self, from: newer) { unknown = $0 }
+        #expect(read == nil)
+        #expect(unknown?.value == "file")
+        #expect(unknown?.type.hasSuffix("ClipboardPayload.Kind") == true)
+        #expect(throws: UnknownWireValue.self) { try MessageCodec.decode(ClipboardPayload.self, from: newer) }
+    }
+
+    @Test("a kind that is not a name at all is still malformed")
+    func malformedKindIsRefused() {
+        #expect(throws: DecodingError.self) { try MessageCodec.decodeIfKnown(ClipboardPayload.self, from: Data(#"{"kind":7,"text":"a"}"#.utf8)) }
+    }
+
     @Test("text and a picture survive the codec")
     func roundTrips() throws {
         let text = try roundTrip(ClipboardPayload.text("héllo 👋 世界"))

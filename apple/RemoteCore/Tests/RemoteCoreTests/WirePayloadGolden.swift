@@ -2,6 +2,8 @@ extension WirePayloadSamples {
     static let golden: [String: String] = [
         "clientHello": #"{"acceptsFileOffers":true,"clientID":"phone-1","clientName":"iPhone","clientPlatform":"ios","lostPairing":false,"protocolVersion":21,"readsAgentThinking":true,"readsHostSettings":true,"readsWallpaper":true,"resumeSource":{"display":{"_0":1}},"sessionRef":"ref","supportsDirectCandidates":true,"supportsFrontmostApp":true,"supportsStreams":true,"takesOver":true,"videoCodecs":["hevc","h264"],"wantsPairing":false}"#,
         "serverHello": #"{"acceptsClientCandidates":true,"acceptsHostSettings":true,"agentChatAgents":["claude"],"alreadyPaired":true,"answersPathPings":true,"hostAppBuild":"202612150","hostAppVersion":"1.0","hostName":"Mac","hostPlatform":"macos","hostSystemVersion":"26.0","macAddresses":["aa:bb:cc:dd:ee:ff"],"protocolVersion":21,"pushesTerminalAlertsWhileConnected":true,"quitsApplications":true,"raisesApplications":true,"searchesFiles":true,"serverID":"mac-1","supportsDirectInput":true,"supportsStreams":true,"supportsVirtualDisplayManagement":true}"#,
+        "clientHelloSkippingUnknown": #"{"clientID":"phone-1","clientName":"iPhone","protocolVersion":21,"skipsUnknownMessages":true,"wantsPairing":false}"#,
+        "serverHelloSkippingUnknown": #"{"alreadyPaired":true,"hostName":"Mac","protocolVersion":21,"serverID":"mac-1","skipsUnknownMessages":true}"#,
         "pairingCommit": #"{"commitment":"AQI="}"#,
         "pairingReveal": #"{"ephemeralPublicKey":"AwQ=","nonce":"BQY="}"#,
         "pairConfirm": #"{"accepted":true,"proof":"Bw=="}"#,

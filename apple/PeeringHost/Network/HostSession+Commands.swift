@@ -18,7 +18,7 @@ extension HostSession {
                 commandsHeldForClipboard.append((frame, assembled))
                 return
             }
-            let command = try decode(RemoteCommand.self, from: frame, as: .command)
+            guard let command = try read(RemoteCommand.self, from: frame, as: .command) else { return }
             switch HostCommandRoute(command) {
             case .session(let own):
                 answer(own)
@@ -48,25 +48,25 @@ extension HostSession {
             }
 
         case .terminalRequest:
-            let request = try decodeControl(TerminalRequest.self, from: frame, as: .terminalRequest)
+            guard let request = try readControl(TerminalRequest.self, from: frame, as: .terminalRequest) else { return }
             onTerminalRequest?(request) { [weak self] event in
                 self?.sendTerminalEvent(event)
             }
 
         case .agentRequest:
-            let request = try decodeControl(AgentRequest.self, from: frame, as: .agentRequest)
+            guard let request = try readControl(AgentRequest.self, from: frame, as: .agentRequest) else { return }
             onAgentRequest?(request) { [weak self] event in
                 self?.sendAgentEvent(event)
             }
 
         case .previewRequest:
-            let command = try decodeControl(PreviewProxyCommand.self, from: frame, as: .previewRequest, limit: PreviewProxyLimits.maxRequestFrameBytes)
+            guard let command = try readControl(PreviewProxyCommand.self, from: frame, as: .previewRequest, limit: PreviewProxyLimits.maxRequestFrameBytes) else { return }
             onPreviewRequest?(command) { [weak self] event in
                 self?.sendPreviewEvent(event)
             }
 
         case .videoTransport:
-            let request = try decodeControl(VideoTransportRequest.self, from: frame, as: .videoTransport)
+            guard let request = try readControl(VideoTransportRequest.self, from: frame, as: .videoTransport) else { return }
             onVideoTransportRequest?(request)
 
         case .clientState:
@@ -77,7 +77,7 @@ extension HostSession {
             deliverWhatWasHeld(for: state.background)
 
         case .activityToken:
-            let tokens = try decodeControl(ActivityTokenPayload.self, from: frame, as: .activityToken)
+            guard let tokens = try readControl(ActivityTokenPayload.self, from: frame, as: .activityToken) else { return }
             let plausible = [tokens.pushToken, tokens.pushToStartToken].compactMap { $0 }.allSatisfy(LiveActivityPushSupport.isPlausible)
             guard plausible else {
                 hostSessionLog.notice("ignored a Live Activity token that is not hex")

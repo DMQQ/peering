@@ -191,7 +191,7 @@ public final class QuicSession: @unchecked Sendable {
                 }()
                 defer { decoders[read.stream] = decoder }
                 decoder.append(read.bytes)
-                while let frame = try decoder.nextKnown(skipped: &unknownKinds) { frames.append(frame) }
+                frames += try decoder.drainKnown(skipped: &unknownKinds)
             }
         }
         for datagram in connection.readDatagrams() {
@@ -206,16 +206,10 @@ public final class QuicSession: @unchecked Sendable {
                 frames.append(frame)
             }
         }
-        return understood(frames, unknownKinds: unknownKinds)
-    }
-
-    /// `frames` without the ones this build has no name for, each kind of which is logged once for the session. Read outside the lock: it decodes what it checks.
-    private func understood(_ frames: [Frame], unknownKinds: [UInt8]) -> [Frame] {
-        var skipped = unknownKinds.map(WireSkip.frameKind)
-        let known = WireVocabulary.understood(frames, skipped: &skipped)
-        guard !skipped.isEmpty else { return known }
-        WireSkipLog.write(lock.withLock { skipLog.firstSightings(in: skipped) })
-        return known
+        if !unknownKinds.isEmpty {
+            WireSkipLog.write(lock.withLock { skipLog.firstSightings(in: unknownKinds.map(WireSkip.frameKind)) })
+        }
+        return frames
     }
 
     // MARK: - Identity

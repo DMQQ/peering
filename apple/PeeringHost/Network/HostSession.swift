@@ -134,6 +134,11 @@ final class HostSession: @unchecked Sendable {
     var clientReadsWallpaper = false
     var clientReadsHostSettings = false
     var clientAcceptsFileOffers = false
+    /// Whether the phone said it steps over what it has no name for (``ClientHello/skipsUnknownMessages``); false until its hello is read.
+    /// The rule for a sender: a new event or frame kind may go without a capability guard only to a phone with this set, and one the Mac needs acted on keeps its guard.
+    var peerSkipsUnknownMessages = false
+    /// What a newer phone sent that this session stepped over, so each costs one line.
+    var skipLog = WireSkipLog()
     /// Held until the session is authorized, so a stranger's hello reaches nothing outside this session.
     var declaredVideoCodecs: [String]?
     /// Set for a relayed connection: where this session's streams meet the lane built for it.

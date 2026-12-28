@@ -3,8 +3,8 @@ import Foundation
 extension MessageCodec {
     /// Decodes a message a newer peer may have sent: nil, with `unknown` told why, when it is a case this build has no name for or carries a value it has none for where one is required. A payload that is simply malformed still throws.
     ///
-    /// What a sender may assume: a peer at or after this build skips a command, request or event it does not know and keeps the session,
-    /// so a new one needs a capability guard only when the sender depends on it having been carried out.
+    /// What a sender may assume: only a peer whose hello said `skipsUnknownMessages` reads this way on every path and keeps the session,
+    /// so a new message goes unguarded to that peer alone, and keeps a capability guard when the sender depends on it having been carried out.
     public static func decodeIfKnown<Message: Decodable>(
         _ type: Message.Type, from data: Data, unknown: (UnknownWireValue) -> Void = { _ in }
     ) throws -> Message? {

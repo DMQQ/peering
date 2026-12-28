@@ -188,6 +188,13 @@ public struct FrameDecoder {
         return nil
     }
 
+    /// Every whole frame now buffered, in order, read as ``nextKnown(skipped:)`` reads each.
+    public mutating func drainKnown(skipped: inout [UInt8]) throws -> [Frame] {
+        var frames: [Frame] = []
+        while let frame = try nextKnown(skipped: &skipped) { frames.append(frame) }
+        return frames
+    }
+
     /// The kind byte and the length, header included, of the frame at the front, once all of it has arrived.
     private mutating func wholeFrame() throws -> (rawKind: UInt8, total: Int)? {
         guard bufferedByteCount >= 4 else {

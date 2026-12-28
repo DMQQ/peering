@@ -15,29 +15,24 @@ struct UnknownFrameKindTests {
     private let after = Frame(kind: .fieldState, payload: Data("after".utf8))
     private let newer = wireFrame(rawKind: 0x7E, payload: Data("from a newer build".utf8))
 
-    private func drain(_ decoder: inout FrameDecoder, skipped: inout [UInt8]) throws -> [Frame] {
-        var frames: [Frame] = []
-        while let frame = try decoder.nextKnown(skipped: &skipped) { frames.append(frame) }
-        return frames
-    }
-
     @Test func isSteppedOverAndTheFramesEitherSideOfItAreDelivered() throws {
         var decoder = FrameDecoder()
         decoder.append(FrameEncoder.encode(before) + newer + FrameEncoder.encode(after))
         var skipped: [UInt8] = []
 
-        #expect(try drain(&decoder, skipped: &skipped) == [before, after])
+        #expect(try decoder.drainKnown(skipped: &skipped) == [before, after])
         #expect(skipped == [0x7E])
         #expect(decoder.bufferedByteCount == 0)
     }
 
+    /// The Mac's TCP connection reads its bytes exactly this way, a window at a time. That connection lives in the host app, so this is as near to it as a test gets.
     @Test func isSteppedOverWhenItArrivesInPieces() throws {
         var decoder = FrameDecoder()
         var skipped: [UInt8] = []
         var frames: [Frame] = []
         for byte in FrameEncoder.encode(before) + newer + newer + FrameEncoder.encode(after) {
             decoder.append(Data([byte]))
-            frames += try drain(&decoder, skipped: &skipped)
+            frames += try decoder.drainKnown(skipped: &skipped)
         }
 
         #expect(frames == [before, after])
@@ -49,7 +44,7 @@ struct UnknownFrameKindTests {
         decoder.append(newer)
         var skipped: [UInt8] = []
 
-        #expect(try drain(&decoder, skipped: &skipped).isEmpty)
+        #expect(try decoder.drainKnown(skipped: &skipped).isEmpty)
         #expect(skipped == [0x7E])
         #expect(decoder.bufferedByteCount == 0)
     }
@@ -69,7 +64,7 @@ struct UnknownFrameKindTests {
         decoder.append(newer + Data([0, 0, 0, 0, 0x7E]))
         var skipped: [UInt8] = []
 
-        #expect(throws: FramingError.zeroLengthFrame) { _ = try drain(&decoder, skipped: &skipped) }
+        #expect(throws: FramingError.zeroLengthFrame) { _ = try decoder.drainKnown(skipped: &skipped) }
     }
 
     @Test func isStillRefusedByTheStrictReadThatSplitsWhatThisEndSends() {
@@ -109,21 +104,16 @@ struct UnknownWireOnAStreamTests {
         #expect(mux.takeSkipped().isEmpty)
     }
 
-    @Test func skipsACommandWithAnUnknownCaseAndDeliversTheNext() throws {
+    /// Its session reads each command once and is the one to skip it: read here too, a known command was decoded twice.
+    @Test func handsOnACommandWithAnUnknownCaseOnceForItsSessionToSkip() throws {
         let teleport = Frame(kind: .command, payload: Data(#"{"teleport":{"to":"mars"}}"#.utf8))
         let lock = Frame(kind: .command, payload: Data(#"{"lockScreen":{}}"#.utf8))
         var mux = StreamMux()
 
         let frames = try mux.receive(arriving(FrameEncoder.encode(teleport) + FrameEncoder.encode(lock), on: .interactive), now: .now)
 
-        #expect(frames == [lock])
-        let skipped = mux.takeSkipped()
-        #expect(skipped.count == 1)
-        guard case .value(let unknown, in: .command)? = skipped.first else {
-            Issue.record("the skipped command was not noted: \(skipped)")
-            return
-        }
-        #expect(unknown.value == "teleport")
+        #expect(frames == [teleport, lock])
+        #expect(mux.takeSkipped().isEmpty)
     }
 
     @Test func stillThrowsOnBytesThatAreNotFrames() {

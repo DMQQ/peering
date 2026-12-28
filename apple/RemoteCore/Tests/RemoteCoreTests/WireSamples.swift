@@ -51,6 +51,12 @@ enum WirePayloadSamples {
             acceptsClientCandidates: true, quitsApplications: true, raisesApplications: true, searchesFiles: true,
             acceptsHostSettings: true, hostAppVersion: "1.0", hostAppBuild: "202612150", hostSystemVersion: "26.0"
         )),
+        ("clientHelloSkippingUnknown", ClientHello(
+            clientID: "phone-1", clientName: "iPhone", protocolVersion: 21, wantsPairing: false, skipsUnknownMessages: true
+        )),
+        ("serverHelloSkippingUnknown", ServerHello(
+            serverID: "mac-1", hostName: "Mac", protocolVersion: 21, alreadyPaired: true, skipsUnknownMessages: true
+        )),
         ("pairingCommit", PairingCommit(commitment: Data([1, 2]))),
         ("pairingReveal", PairingReveal(ephemeralPublicKey: Data([3, 4]), nonce: Data([5, 6]))),
         ("pairConfirm", PairConfirm(accepted: true, proof: Data([7]))),

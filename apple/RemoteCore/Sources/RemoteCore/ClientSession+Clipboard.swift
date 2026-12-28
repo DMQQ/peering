@@ -27,10 +27,7 @@ extension ClientSession {
 
     /// A whole clipboard payload, decoded leniently: a newer Mac's payload this build cannot read is ignored rather than disconnecting.
     func handleClipboardContent(_ frame: Frame) {
-        guard let payload = try? MessageCodec.decode(ClipboardPayload.self, from: frame.payload) else {
-            clientSessionLog.error("could not decode a clipboard payload")
-            return
-        }
+        guard let payload = read(ClipboardPayload.self, in: frame, droppedAs: "a clipboard payload") else { return }
         emit(.clipboard(payload))
     }
 

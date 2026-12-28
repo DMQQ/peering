@@ -46,6 +46,10 @@ public struct ClientHello: Codable, Sendable, Equatable {
     /// Whether this client reads ``MessageKind/hostSettings``. `nil` reads as no: an older build fails on a kind it does not know.
     public var readsHostSettings: Bool?
 
+    /// Whether this client steps over a frame kind, a message case or an enum value it has no name for and keeps the session. `nil` reads as no: a build from before this field ends the session on one.
+    /// What it allows a sender is said on ``ClientSession/peerSkipsUnknownMessages``; the Mac's session holds the same fact about its phone.
+    public var skipsUnknownMessages: Bool?
+
     /// Whether the Mac skips pairing for a client whose key it has pinned. The one place the rule lives, because the Mac cannot unit-test its handshake.
     public static func hostTreatsAsPaired(clientKeyIsPinned: Bool, lostPairing: Bool?) -> Bool {
         clientKeyIsPinned && lostPairing != true
@@ -68,8 +72,10 @@ public struct ClientHello: Codable, Sendable, Equatable {
         readsAgentThinking: Bool? = nil,
         readsWallpaper: Bool? = nil,
         acceptsFileOffers: Bool? = nil,
-        readsHostSettings: Bool? = nil
+        readsHostSettings: Bool? = nil,
+        skipsUnknownMessages: Bool? = nil
     ) {
+        self.skipsUnknownMessages = skipsUnknownMessages
         self.readsHostSettings = readsHostSettings
         self.readsWallpaper = readsWallpaper
         self.acceptsFileOffers = acceptsFileOffers
@@ -166,7 +172,7 @@ public struct NoticePayload: Codable, Sendable, Equatable {
 
 public struct ClipboardPayload: Codable, Sendable, Equatable {
     /// A field rather than "whichever is set": both could be present and the ends would disagree on which wins.
-    public enum Kind: String, Codable, Sendable {
+    public enum Kind: String, Codable, Sendable, WireEnum {
         case text
         case image
     }
@@ -198,7 +204,8 @@ public struct ClipboardPayload: Codable, Sendable, Equatable {
     /// An older Mac sends `{"text": ...}` with no `kind`, which the synthesised decoder would refuse; absent kind means text.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .text
+        // Read as `KnownCase` so a kind this build has no name for throws: as an optional enum it would read as nil, and nil here means text.
+        kind = try container.decodeIfPresent(KnownCase<Kind>.self, forKey: .kind)?.value ?? .text
         text = try container.decodeIfPresent(String.self, forKey: .text)
         image = try container.decodeIfPresent(Data.self, forKey: .image)
     }

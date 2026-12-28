@@ -53,6 +53,10 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// The host's operating system version (`"15.2.1"`). `nil` as ``hostAppVersion``.
     public var hostSystemVersion: String?
 
+    /// Whether this host steps over a frame kind, a message case or an enum value it has no name for and keeps the session, on every path a phone reaches it by. `nil` reads as no: a build from before this field ends the session on one.
+    /// What it allows a sender is said on ``ClientSession/peerSkipsUnknownMessages``.
+    public var skipsUnknownMessages: Bool?
+
     public init(
         serverID: String,
         hostName: String,
@@ -73,7 +77,8 @@ public struct ServerHello: Codable, Sendable, Equatable {
         acceptsHostSettings: Bool? = nil,
         hostAppVersion: String? = nil,
         hostAppBuild: String? = nil,
-        hostSystemVersion: String? = nil
+        hostSystemVersion: String? = nil,
+        skipsUnknownMessages: Bool? = nil
     ) {
         self.serverID = serverID
         self.hostName = hostName
@@ -95,5 +100,6 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.hostAppVersion = hostAppVersion
         self.hostAppBuild = hostAppBuild
         self.hostSystemVersion = hostSystemVersion
+        self.skipsUnknownMessages = skipsUnknownMessages
     }
 }

@@ -139,6 +139,7 @@ extension HostSession {
         clientReadsWallpaper = hello.readsWallpaper == true
         clientReadsHostSettings = hello.readsHostSettings == true
         clientAcceptsFileOffers = hello.acceptsFileOffers == true
+        peerSkipsUnknownMessages = hello.skipsUnknownMessages == true
     }
 
     /// What this Mac says about itself, and which optional features it will answer.
@@ -166,7 +167,8 @@ extension HostSession {
             acceptsHostSettings: true,
             hostAppVersion: build.appVersion,
             hostAppBuild: build.appBuild,
-            hostSystemVersion: build.systemVersion
+            hostSystemVersion: build.systemVersion,
+            skipsUnknownMessages: true
         )
     }
 }
