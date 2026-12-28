@@ -2293,6 +2293,64 @@
         }
       }
     },
+    "%@ screen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm von %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écran de %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schermo di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の画面"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 화면"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tela de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的屏幕"
+          }
+        }
+      }
+    },
     "%@ sent a file" : {
       "localizations" : {
         "de" : {
@@ -3521,6 +3579,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找到 %lld 台 Mac"
+          }
+        }
+      }
+    },
+    "%lld more comments did not fit and are not included." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weitere Kommentare haben nicht gepasst und sind nicht enthalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros %lld comentarios no cabían y no se incluyen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld autres commentaires ne tenaient pas et ne sont pas inclus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri %lld commenti non ci stavano e non sono inclusi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかに%lld件のコメントは収まらなかったため、含まれていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "댓글 %lld개가 더 있지만 들어가지 않아 포함되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros %lld comentários não couberam e não estão incluídos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё комментариев, которые не поместились и не включены: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 条评论放不下，未包含在内。"
+          }
+        }
+      }
+    },
+    "%lld more files are not listed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weitere Dateien sind nicht aufgeführt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros %lld archivos no aparecen en la lista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld autres fichiers ne sont pas listés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri %lld file non sono elencati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかに%lld件のファイルは記載されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 %lld개가 더 있지만 나열되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros %lld arquivos não estão listados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё файлов, не вошедших в список: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 个文件未列出。"
           }
         }
       }
@@ -4922,6 +5098,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 个步骤，轻点打开"
+          }
+        }
+      }
+    },
+    "%lld to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld an %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@に%1$lld件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@에 %1$lld개"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld para %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@: %1$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 条发给 %2$@"
           }
         }
       }
@@ -13528,6 +13763,64 @@
         }
       }
     },
+    "Ask what to open when I connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Verbinden fragen, was geöffnet werden soll"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar qué abrir al conectarme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander quoi ouvrir à la connexion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi cosa aprire quando mi connetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続時に何を開くか確認する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결할 때 무엇을 열지 묻기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar o que abrir ao conectar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спрашивать, что открыть при подключении"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接时询问要打开什么"
+          }
+        }
+      }
+    },
     "Ask to connect, or to end what is open, without opening the app." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17561,6 +17854,64 @@
         }
       }
     },
+    "Changes what this app shows, not what the relay is told: sessions stay metered at whatever this Apple Account pays for." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert, was diese App anzeigt, nicht, was dem Relay mitgeteilt wird: Sitzungen werden weiter nach dem abgerechnet, wofür dieser Apple Account bezahlt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia lo que muestra esta app, no lo que se le dice al relay: las sesiones se siguen midiendo según lo que paga este Apple Account."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifie ce que cette app affiche, pas ce qui est indiqué au relais : les sessions restent décomptées selon ce que paie cet Apple Account."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia ciò che questa app mostra, non ciò che viene detto al relay: le sessioni restano conteggiate in base a ciò che paga questo Apple Account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変わるのはこのアプリの表示で、リレーに伝える内容ではありません。セッションは、このApple Accountが支払っているプランのまま計測されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱에 표시되는 내용만 바뀌고 릴레이에 전달되는 내용은 바뀌지 않습니다. 세션은 이 Apple Account가 결제한 플랜 기준으로 계속 측정됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muda o que este app mostra, não o que é informado ao relay: as sessões continuam sendo medidas de acordo com o que este Apple Account paga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняет то, что показывает приложение, а не то, что сообщается релею: сеансы по-прежнему учитываются по тому, за что платит эта учётная запись Apple."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改的是此 App 显示的内容，而不是告知中继的内容：会话仍按此 Apple 账户所付费的套餐计量。"
+          }
+        }
+      }
+    },
     "Chat" : {
       "localizations" : {
         "de" : {
@@ -18844,6 +19195,64 @@
         }
       }
     },
+    "Choose Lock Screen, Dim Displays or Sleep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Bildschirm sperren, Displays abdunkeln oder Ruhezustand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Bloquear pantalla, Atenuar pantallas o Suspender"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Verrouiller l'écran, Atténuer les écrans ou Mettre en veille"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Blocca schermo, Oscura display o Stop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「画面をロック」、「ディスプレイを暗くする」、「スリープ」から選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 잠금, 디스플레이 어둡게 또는 잠자기 중에서 선택"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha Bloquear tela, Escurecer telas ou Repouso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите «Заблокировать экран», «Затемнить дисплеи» или «Сон»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择“锁定屏幕”、“调暗显示器”或“睡眠”"
+          }
+        }
+      }
+    },
     "Choose the agent" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20120,6 +20529,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除筛选"
+          }
+        }
+      }
+    },
+    "Clear the logs?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokolle löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar los registros?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les journaux ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancellare i log?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログを消去しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그를 지울까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar os registros?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить журналы?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除日志？"
+          }
+        }
+      }
+    },
+    "Clear the terminal history?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminalverlauf löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar el historial de terminales?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l'historique des terminaux ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancellare la cronologia dei terminali?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルの履歴を消去しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "터미널 기록을 지울까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar o histórico de terminais?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить историю терминалов?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除终端历史记录？"
           }
         }
       }
@@ -22690,6 +23215,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接到一台 Mac?"
+          }
+        }
+      }
+    },
+    "Connect to this Mac once first" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich zuerst einmal mit diesem Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conéctate primero una vez a este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous d'abord une fois à ce Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connettiti prima una volta a questo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まずこのMacに一度接続してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 이 Mac에 한 번 연결하세요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecte-se a este Mac uma vez primeiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала один раз подключитесь к этому Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先连接一次这台 Mac"
           }
         }
       }
@@ -31548,6 +32131,64 @@
         }
       }
     },
+    "Each one keeps running while you are away." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede läuft weiter, während du weg bist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno sigue funcionando mientras no estás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun continue de tourner en votre absence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ognuna continua a funzionare mentre sei via."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離れている間も、それぞれ動き続けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자리를 비운 동안에도 각각 계속 실행됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada um continua rodando enquanto você está fora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая продолжает работать, пока вас нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你离开时，每一个都会继续运行。"
+          }
+        }
+      }
+    },
     "Each device creates its own key and keeps it in the Keychain. When you confirm the six-digit code, both devices record the other's public key and refuse to connect to anything else claiming that identity. The relay cannot substitute itself for either end." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -36753,6 +37394,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要包含的文件"
+          }
+        }
+      }
+    },
+    "Files without a comment were rejected without a note. Re-check them and fix whatever is wrong." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien ohne Kommentar wurden ohne Anmerkung abgelehnt. Prüfe sie erneut und behebe, was nicht stimmt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos sin comentario se rechazaron sin ninguna nota. Vuelve a revisarlos y corrige lo que esté mal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers sans commentaire ont été rejetés sans note. Revérifiez-les et corrigez ce qui ne va pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file senza commento sono stati rifiutati senza una nota. Ricontrollali e correggi ciò che non va."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コメントのないファイルは、説明なしで却下されました。もう一度確認し、問題があれば修正してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "댓글이 없는 파일은 메모 없이 거부되었습니다. 다시 확인하고 잘못된 부분을 수정해 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos sem comentário foram rejeitados sem nenhuma nota. Confira-os de novo e corrija o que estiver errado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы без комментария отклонены без пояснения. Проверьте их ещё раз и исправьте всё, что не так."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有评论的文件被直接拒绝，未附说明。请重新检查并修复其中的问题。"
+          }
+        }
+      }
+    },
+    "Files:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル:"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件："
           }
         }
       }
@@ -42670,6 +43429,64 @@
         }
       }
     },
+    "If both devices are on the same network, search nearby and choose the Mac under Your Macs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn beide Geräte im selben Netzwerk sind, suche in der Nähe und wähle den Mac unter Deine Macs aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ambos dispositivos están en la misma red, busca cerca y elige el Mac en Tus Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si les deux appareils sont sur le même réseau, recherchez à proximité et choisissez le Mac sous Vos Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se entrambi i dispositivi sono sulla stessa rete, cerca nelle vicinanze e scegli il Mac sotto I tuoi Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両方のデバイスが同じネットワークにある場合は、近くを検索して「あなたのMac」からMacを選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 기기가 같은 네트워크에 있다면 근처를 검색한 다음 나의 Mac에서 Mac을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se os dois dispositivos estiverem na mesma rede, busque por perto e escolha o Mac em Seus Macs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если оба устройства в одной сети, выполните поиск поблизости и выберите Mac в разделе «Ваши Mac»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果两台设备在同一网络中，请搜索附近，然后在“你的 Mac”下选择这台 Mac。"
+          }
+        }
+      }
+    },
     "If your Mac is asking whether Peering may read this folder, answer it there." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -43947,6 +44764,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可以从你的 Mac 的废纸篓中放回。"
+          }
+        }
+      }
+    },
+    "It connects as soon as it shows up on this network." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung wird hergestellt, sobald er in diesem Netzwerk auftaucht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conecta en cuanto aparezca en esta red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion se fait dès qu'il apparaît sur ce réseau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si connette non appena compare su questa rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークに現れ次第、接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크에 나타나는 즉시 연결됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta assim que ele aparecer nesta rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение произойдёт, как только он появится в этой сети."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它一出现在此网络上就会连接。"
           }
         }
       }
@@ -48984,6 +49859,64 @@
         }
       }
     },
+    "Looking for this Mac…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach diesem Mac …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando este Mac…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de ce Mac…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca di questo Mac…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacを探しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac을 찾는 중…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurando este Mac…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск этого Mac…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查找这台 Mac…"
+          }
+        }
+      }
+    },
     "Looking for your Mac…" : {
       "localizations" : {
         "de" : {
@@ -50810,6 +51743,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新播放"
+          }
+        }
+      }
+    },
+    "Please address these review comments on your changes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte gehe auf diese Review-Kommentare zu deinen Änderungen ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atiende estos comentarios de revisión sobre tus cambios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci de traiter ces commentaires de relecture sur vos modifications."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestisci questi commenti di revisione sulle tue modifiche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更に対する以下のレビューコメントに対応してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항에 대한 다음 검토 댓글을 반영해 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trate destes comentários de revisão sobre as suas alterações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пожалуйста, учтите эти комментарии к вашим изменениям."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请处理对你的更改提出的这些审阅评论。"
           }
         }
       }
@@ -58146,6 +59138,64 @@
         }
       }
     },
+    "No Mac answered to %@. Check that the whole ID was copied or scanned from the Mac, and that the Mac is awake with Peering open." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter %@ hat kein Mac geantwortet. Prüfe, ob die gesamte ID vom Mac kopiert oder gescannt wurde und ob der Mac wach ist und Peering geöffnet ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún Mac respondió a %@. Comprueba que se copió o escaneó el ID completo desde el Mac, y que el Mac está despierto con Peering abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun Mac n'a répondu à %@. Vérifiez que l'ID complet a été copié ou scanné depuis le Mac, et que le Mac est éveillé avec Peering ouvert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Mac ha risposto a %@. Controlla che l'intero ID sia stato copiato o scansionato dal Mac, e che il Mac sia sveglio con Peering aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に応答したMacはありません。MacからIDをすべてコピーまたはスキャンしたこと、Macが起動していてPeeringが開いていることを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 응답한 Mac이 없습니다. Mac에서 ID 전체를 복사하거나 스캔했는지, 그리고 Mac이 깨어 있고 Peering이 열려 있는지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum Mac respondeu a %@. Verifique se o ID inteiro foi copiado ou escaneado do Mac, e se o Mac está acordado com o Peering aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни один Mac не ответил на %@. Проверьте, что ID скопирован или отсканирован с Mac целиком, и что Mac не спит и на нём открыт Peering."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有 Mac 响应 %@。请检查是否完整地从 Mac 拷贝或扫描了 ID，并确认 Mac 处于唤醒状态且已打开 Peering。"
+          }
+        }
+      }
+    },
     "No Mac yet" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -63033,6 +64083,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前在 Mac 上"
+          }
+        }
+      }
+    },
+    "On the same network, choose your Mac under Your Macs. If it is somewhere else, pair with the device ID from Devices in Peering on the Mac. Someone has to be at the Mac either way: it shows six digits and you enter them here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle im selben Netzwerk deinen Mac unter Deine Macs aus. Befindet er sich woanders, koppele mit der Geräte-ID aus Geräte in Peering auf dem Mac. In beiden Fällen muss jemand am Mac sein: Er zeigt sechs Ziffern an, die du hier eingibst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la misma red, elige tu Mac en Tus Mac. Si está en otro lugar, empareja con el ID del dispositivo que aparece en Dispositivos, en Peering en el Mac. Alguien tiene que estar frente al Mac en ambos casos: muestra seis dígitos y los introduces aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le même réseau, choisissez votre Mac sous Vos Mac. S'il est ailleurs, associez-le avec l'ID d'appareil indiqué dans Appareils, dans Peering sur le Mac. Dans les deux cas, quelqu'un doit être devant le Mac : il affiche six chiffres et vous les saisissez ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulla stessa rete, scegli il tuo Mac sotto I tuoi Mac. Se è altrove, associalo con l'ID dispositivo mostrato in Dispositivi, in Peering sul Mac. In entrambi i casi qualcuno deve essere al Mac: mostra sei cifre e tu le inserisci qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じネットワークでは、「あなたのMac」からMacを選びます。別の場所にある場合は、MacのPeeringの「デバイス」に表示されるデバイスIDでペアリングします。どちらの場合も、Macの前に誰かがいる必要があります。Macに6桁の数字が表示されるので、ここに入力します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 네트워크에서는 나의 Mac에서 Mac을 선택하세요. 다른 곳에 있다면 Mac의 Peering에서 기기 메뉴에 표시된 기기 ID로 페어링하세요. 어느 쪽이든 Mac 앞에 누군가 있어야 합니다. Mac에 6자리 숫자가 표시되면 여기에 입력합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na mesma rede, escolha seu Mac em Seus Macs. Se ele estiver em outro lugar, pareie com o ID do dispositivo mostrado em Dispositivos, no Peering do Mac. Em ambos os casos alguém precisa estar no Mac: ele mostra seis dígitos e você os digita aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В одной сети выберите свой Mac в разделе «Ваши Mac». Если он в другом месте, свяжите его по ID устройства из «Устройств» в Peering на Mac. В обоих случаях кто-то должен быть у Mac: он показывает шесть цифр, а вы вводите их здесь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在同一网络下，从“你的 Mac”中选择你的 Mac。如果它在别处，请使用 Mac 上 Peering 的“设备”中显示的设备 ID 配对。两种情况都需要有人在 Mac 前：它会显示六位数字，你在这里输入。"
           }
         }
       }
@@ -69229,6 +70337,122 @@
         }
       }
     },
+    "Peering could not connect to this Mac through Relay. Your Mac may be working normally." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering konnte sich nicht über das Relay mit diesem Mac verbinden. Dein Mac funktioniert möglicherweise ganz normal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering no pudo conectarse a este Mac a través del relay. Puede que tu Mac funcione con normalidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering n'a pas pu se connecter à ce Mac via le relais. Votre Mac fonctionne peut-être normalement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering non è riuscito a connettersi a questo Mac tramite il relay. Il tuo Mac potrebbe funzionare normalmente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peeringはリレー経由でこのMacに接続できませんでした。Mac自体は正常に動作している可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering이 릴레이를 통해 이 Mac에 연결하지 못했습니다. Mac 자체는 정상적으로 작동 중일 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Peering não conseguiu se conectar a este Mac pelo relay. Seu Mac pode estar funcionando normalmente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering не смог подключиться к этому Mac через релей. Возможно, ваш Mac работает нормально."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering 无法通过中继连接到这台 Mac。你的 Mac 可能运行正常。"
+          }
+        }
+      }
+    },
+    "Peering could not find this Mac on this network. Check that it is awake and on the same Wi-Fi as this device, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering konnte diesen Mac in diesem Netzwerk nicht finden. Prüfe, ob er wach und im selben WLAN wie dieses Gerät ist, und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering no pudo encontrar este Mac en esta red. Comprueba que está despierto y en la misma Wi-Fi que este dispositivo, y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering n'a pas trouvé ce Mac sur ce réseau. Vérifiez qu'il est éveillé et sur le même Wi-Fi que cet appareil, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering non ha trovato questo Mac su questa rete. Controlla che sia sveglio e sulla stessa rete Wi-Fi di questo dispositivo, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PeeringはこのネットワークでこのMacを見つけられませんでした。Macが起動していて、このデバイスと同じWi-Fiにあることを確認してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering이 이 네트워크에서 이 Mac을 찾지 못했습니다. Mac이 깨어 있고 이 기기와 같은 Wi-Fi에 있는지 확인한 다음 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Peering não encontrou este Mac nesta rede. Verifique se ele está acordado e na mesma rede Wi-Fi deste dispositivo e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering не нашёл этот Mac в этой сети. Проверьте, что он не спит и подключён к той же сети Wi-Fi, что и это устройство, затем повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering 无法在此网络上找到这台 Mac。请确认它处于唤醒状态，且与此设备连接同一 Wi-Fi，然后重试。"
+          }
+        }
+      }
+    },
     "Peering could not complete the connection through the relay. Your Mac may be working normally. If both devices are nearby, put them on the same network and connect from Nearby.\n\nDetail: %@" : {
       "localizations" : {
         "de" : {
@@ -69399,6 +70623,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac 版 Peering"
+          }
+        }
+      }
+    },
+    "Peering is already connecting to this Mac. Give it a moment, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering verbindet sich bereits mit diesem Mac. Warte einen Moment und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering ya se está conectando a este Mac. Espera un momento y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering se connecte déjà à ce Mac. Patientez un instant, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering si sta già connettendo a questo Mac. Aspetta un attimo, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PeeringはすでにこのMacに接続中です。少し待ってから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering이 이미 이 Mac에 연결하는 중입니다. 잠시 기다린 다음 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Peering já está se conectando a este Mac. Aguarde um instante e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering уже подключается к этому Mac. Подождите немного и повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering 已在连接这台 Mac。请稍等片刻，然后重试。"
           }
         }
       }
@@ -69980,6 +71262,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”上的 Peering 正在显示六位数字。"
+          }
+        }
+      }
+    },
+    "Peering on the Mac is older than this app. Update Peering on the Mac, then connect again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering auf dem Mac ist älter als diese App. Aktualisiere Peering auf dem Mac und verbinde dich erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering en el Mac es más antiguo que esta app. Actualiza Peering en el Mac y vuelve a conectarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering sur le Mac est plus ancien que cette app. Mettez à jour Peering sur le Mac, puis reconnectez-vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering sul Mac è più vecchio di questa app. Aggiorna Peering sul Mac, poi connettiti di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacのPeeringはこのAppより古いバージョンです。MacのPeeringをアップデートしてから、もう一度接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac의 Peering이 이 앱보다 오래된 버전입니다. Mac의 Peering을 업데이트한 다음 다시 연결하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Peering no Mac é mais antigo que este app. Atualize o Peering no Mac e conecte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peering на Mac старее этого приложения. Обновите Peering на Mac и подключитесь снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 上的 Peering 比此 App 旧。请更新 Mac 上的 Peering，然后重新连接。"
           }
         }
       }
@@ -71793,6 +73133,123 @@
         }
       }
     },
+    "Plans and purchases" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarife und Käufe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planes y compras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formules et achats"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piani e acquisti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランと購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플랜 및 구입"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planos e compras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тарифы и покупки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套餐与购买"
+          }
+        }
+      }
+    },
+    "Play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiedergabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riproduci"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduzir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Воспроизвести"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        }
+      }
+    },
     "Pointer" : {
       "localizations" : {
         "de" : {
@@ -72079,6 +73536,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "端口"
+          }
+        }
+      }
+    },
+    "Press and hold a card to peek at its screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte eine Karte gedrückt, um einen Blick auf ihren Bildschirm zu werfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada una tarjeta para echar un vistazo a su pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez une carte appuyée pour jeter un œil à son écran."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta una scheda per dare un'occhiata al suo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カードを長押しすると、その画面をのぞけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드를 길게 누르면 화면을 미리 볼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e segure um cartão para espiar a tela dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите и удерживайте карточку, чтобы взглянуть на её экран."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住卡片可预览其屏幕。"
           }
         }
       }
@@ -74179,6 +75694,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已排队，本轮结束后开始"
+          }
+        }
+      }
+    },
+    "QUIC test" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QUIC-Test"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba de QUIC"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test QUIC"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test QUIC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QUICテスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QUIC 테스트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste de QUIC"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тест QUIC"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QUIC 测试"
           }
         }
       }
@@ -77095,6 +78668,64 @@
         }
       }
     },
+    "Relay did not answer in time. Check this device's internet connection, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Relay hat nicht rechtzeitig geantwortet. Prüfe die Internetverbindung dieses Geräts und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relay no respondió a tiempo. Comprueba la conexión a internet de este dispositivo y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le relais n'a pas répondu à temps. Vérifiez la connexion Internet de cet appareil, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il relay non ha risposto in tempo. Controlla la connessione a internet di questo dispositivo, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リレーが時間内に応答しませんでした。このデバイスのインターネット接続を確認してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "릴레이가 제때 응답하지 않았습니다. 이 기기의 인터넷 연결을 확인한 다음 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relay não respondeu a tempo. Verifique a conexão deste dispositivo com a internet e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Релей не ответил вовремя. Проверьте подключение этого устройства к интернету и повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继未能及时响应。请检查此设备的互联网连接，然后重试。"
+          }
+        }
+      }
+    },
     "Relay quota reached. Your subscription is active; please try again later." : {
       "localizations" : {
         "de" : {
@@ -79302,6 +80933,64 @@
         }
       }
     },
+    "Reset the dock?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock zurücksetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer el Dock?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser le Dock ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinare il Dock?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dockをリセットしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock을 재설정할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir o Dock?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить Dock?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置程序坞？"
+          }
+        }
+      }
+    },
     "Reset zoom" : {
       "localizations" : {
         "de" : {
@@ -79589,6 +81278,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复购买"
+          }
+        }
+      }
+    },
+    "Restore your purchase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Kauf wiederherstellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaura tu compra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurez votre achat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina il tuo acquisto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구입 복원하기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaure sua compra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановите покупку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复你的购买"
           }
         }
       }
@@ -87757,6 +89504,64 @@
         }
       }
     },
+    "Shells on your Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shells auf deinem Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shells en tu Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des shells sur votre Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell sul tuo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macのシェル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 Mac의 셸"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shells no seu Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оболочки на вашем Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Mac 上的 Shell"
+          }
+        }
+      }
+    },
     "Shells on machines you added by hand." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -93129,6 +94934,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止并移至历史记录"
+          }
+        }
+      }
+    },
+    "Stop looking for this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach diesem Mac beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de buscar este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter de rechercher ce Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi la ricerca di questo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacを探すのをやめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac 찾기 중지"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar de procurar este Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прекратить поиск этого Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止查找这台 Mac"
           }
         }
       }
@@ -100056,6 +101919,64 @@
         }
       }
     },
+    "The App Store lists a purchase for this Apple Account that could not be confirmed. Restore purchases below, or choose a plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der App Store führt für diesen Apple Account einen Kauf, der nicht bestätigt werden konnte. Stelle unten deine Käufe wieder her oder wähle einen Tarif."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La App Store muestra una compra de este Apple Account que no se pudo confirmar. Restaura las compras abajo o elige un plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'App Store indique un achat pour cet Apple Account qui n'a pas pu être confirmé. Restaurez les achats ci-dessous, ou choisissez une formule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'App Store riporta un acquisto per questo Apple Account che non è stato possibile confermare. Ripristina gli acquisti qui sotto, oppure scegli un piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App StoreにはこのApple Accountの購入が記録されていますが、確認できませんでした。下の「購入を復元」を使うか、プランを選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에 이 Apple Account의 구입 내역이 있지만 확인하지 못했습니다. 아래에서 구입을 복원하거나 플랜을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A App Store lista uma compra deste Apple Account que não pôde ser confirmada. Restaure as compras abaixo ou escolha um plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В App Store есть покупка для этой учётной записи Apple, которую не удалось подтвердить. Восстановите покупки ниже или выберите тариф."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 中列有此 Apple 账户的一项购买，但未能确认。请在下方恢复购买，或选择套餐。"
+          }
+        }
+      }
+    },
     "The App Store returned no products for this app. If you have subscribed before, restoring should bring it back. Otherwise it is usually temporary." : {
       "localizations" : {
         "de" : {
@@ -100755,6 +102676,64 @@
         }
       }
     },
+    "The Mac did not answer in time. Check that it is awake and that Peering is open on it, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac hat nicht rechtzeitig geantwortet. Prüfe, ob er wach ist und Peering darauf geöffnet ist, und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac no respondió a tiempo. Comprueba que está despierto y que Peering está abierto en él, y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac n'a pas répondu à temps. Vérifiez qu'il est éveillé et que Peering y est ouvert, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac non ha risposto in tempo. Controlla che sia sveglio e che Peering sia aperto, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macが時間内に応答しませんでした。Macが起動していて、MacでPeeringが開いていることを確認してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 제때 응답하지 않았습니다. Mac이 깨어 있고 Mac에서 Peering이 열려 있는지 확인한 다음 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac não respondeu a tempo. Verifique se ele está acordado e se o Peering está aberto nele e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac не ответил вовремя. Проверьте, что он не спит и на нём открыт Peering, затем повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 未能及时响应。请确认它处于唤醒状态且已打开 Peering，然后重试。"
+          }
+        }
+      }
+    },
     "The Mac did not answer in time. Check that it is awake and on the same network." : {
       "localizations" : {
         "de" : {
@@ -100871,6 +102850,64 @@
         }
       }
     },
+    "The Mac did not answer. Check that it is awake and that Peering is open on it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac hat nicht geantwortet. Prüfe, ob er wach ist und Peering darauf geöffnet ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac no respondió. Comprueba que está despierto y que Peering está abierto en él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac n'a pas répondu. Vérifiez qu'il est éveillé et que Peering y est ouvert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac non ha risposto. Controlla che sia sveglio e che Peering sia aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macが応答しませんでした。Macが起動していて、MacでPeeringが開いていることを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 응답하지 않았습니다. Mac이 깨어 있고 Mac에서 Peering이 열려 있는지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac não respondeu. Verifique se ele está acordado e se o Peering está aberto nele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac не ответил. Проверьте, что он не спит и на нём открыт Peering."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 没有响应。请确认它处于唤醒状态且已打开 Peering。"
+          }
+        }
+      }
+    },
     "The Mac has no saved credential for this remote, and git cannot ask for one from here." : {
       "localizations" : {
         "de" : {
@@ -100983,6 +103020,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac 尚未发送其显示器和窗口列表。"
+          }
+        }
+      }
+    },
+    "The Mac is connected but is not sending its screen. Try again in a moment, or restart Peering on the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac ist verbunden, sendet aber seinen Bildschirm nicht. Versuche es gleich noch einmal oder starte Peering auf dem Mac neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac está conectado, pero no envía su pantalla. Inténtalo de nuevo en un momento o reinicia Peering en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac est connecté mais n'envoie pas son écran. Réessayez dans un instant, ou redémarrez Peering sur le Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac è connesso ma non sta inviando il suo schermo. Riprova tra un attimo, oppure riavvia Peering sul Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macは接続されていますが、画面が送られてきません。少し待ってからもう一度試すか、MacのPeeringを再起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 연결되어 있지만 화면을 보내지 않고 있습니다. 잠시 후 다시 시도하거나 Mac의 Peering을 다시 시작하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac está conectado, mas não está enviando a tela. Tente de novo em instantes ou reinicie o Peering no Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac подключён, но не передаёт свой экран. Повторите попытку через минуту или перезапустите Peering на Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 已连接，但没有发送屏幕画面。请稍后重试，或重新启动 Mac 上的 Peering。"
           }
         }
       }
@@ -101334,6 +103429,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac 仍处于锁定状态。请检查密码后重试。"
+          }
+        }
+      }
+    },
+    "The Mac is still preparing its screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac bereitet seinen Bildschirm noch vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac aún está preparando su pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac prépare encore son écran."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac sta ancora preparando il suo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macはまだ画面を準備しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 아직 화면을 준비하는 중입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac ainda está preparando a tela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac всё ещё готовит свой экран."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 仍在准备屏幕画面。"
           }
         }
       }
@@ -105362,6 +107515,64 @@
         }
       }
     },
+    "The log kept on this device is deleted. If you are about to report a problem, export it first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das auf diesem Gerät gespeicherte Protokoll wird gelöscht. Wenn du gleich ein Problem melden willst, exportiere es vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se elimina el registro guardado en este dispositivo. Si vas a informar de un problema, expórtalo antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le journal conservé sur cet appareil est supprimé. Si vous comptez signaler un problème, exportez-le d'abord."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il log conservato su questo dispositivo viene eliminato. Se stai per segnalare un problema, esportalo prima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスに保存されているログが削除されます。問題を報告する予定がある場合は、先に書き出してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에 보관된 로그가 삭제됩니다. 문제를 신고할 예정이라면 먼저 내보내세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O registro guardado neste dispositivo é apagado. Se você pretende relatar um problema, exporte-o antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Журнал, хранящийся на этом устройстве, будет удалён. Если вы собираетесь сообщить о проблеме, сначала экспортируйте его."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存在此设备上的日志将被删除。如果你正要报告问题，请先导出日志。"
+          }
+        }
+      }
+    },
     "The name Macs see for this device. iOS 16+ restricts apps from reading your custom device name without a special entitlement, so setting it here ensures Macs show the right name." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -106231,6 +108442,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "画面正通过控制通道传来，画质已降低。"
+          }
+        }
+      }
+    },
+    "The picture stopped and did not come back. Try connecting again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Bild ist stehen geblieben und nicht zurückgekommen. Versuche, dich erneut zu verbinden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen se detuvo y no volvió. Intenta conectarte de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'image s'est arrêtée et n'est pas revenue. Essayez de vous reconnecter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'immagine si è fermata e non è tornata. Prova a connetterti di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映像が止まったまま戻りませんでした。もう一度接続してみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면이 멈춘 뒤 돌아오지 않았습니다. 다시 연결해 보세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem parou e não voltou. Tente conectar de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картинка остановилась и не вернулась. Попробуйте подключиться снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面已停止且没有恢复。请尝试重新连接。"
           }
         }
       }
@@ -107220,6 +109489,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中继停止了会话"
+          }
+        }
+      }
+    },
+    "The row above the keyboard sends the keys a shell needs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Reihe über der Tastatur sendet die Tasten, die eine Shell braucht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fila sobre el teclado envía las teclas que necesita un shell."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rangée au-dessus du clavier envoie les touches dont un shell a besoin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga sopra la tastiera invia i tasti che servono a una shell."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードの上の列から、シェルに必要なキーを送れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키보드 위의 줄에서 셸에 필요한 키를 보냅니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fileira acima do teclado envia as teclas de que um shell precisa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряд над клавиатурой отправляет клавиши, нужные оболочке."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘上方的一排按键可发送 Shell 需要的按键。"
           }
         }
       }
@@ -109667,6 +111994,65 @@
         }
       }
     },
+    "These files were sent back in review. Please fix them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Dateien wurden bei der Prüfung zurückgesendet. Bitte korrigiere sie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos archivos se devolvieron en la revisión. Corrígelos, por favor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces fichiers ont été renvoyés lors de la relecture. Merci de les corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi file sono stati rimandati in revisione. Correggili, per favore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以下のファイルはレビューで差し戻されました。修正してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 파일이 검토에서 되돌려 보내졌습니다. 수정해 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes arquivos foram devolvidos na revisão. Corrija-os, por favor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти файлы возвращены при проверке. Пожалуйста, исправьте их."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些文件在审阅中被送回。请修复它们。"
+          }
+        }
+      }
+    },
     "These filters are shared with To review and every chat's Changes." : {
       "localizations" : {
         "de" : {
@@ -110195,6 +112581,180 @@
         }
       }
     },
+    "This Mac did not show up on this network. Check that it is awake, that Peering is open on it, and that both devices are on the same Wi-Fi." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac ist in diesem Netzwerk nicht aufgetaucht. Prüfe, ob er wach ist, ob Peering darauf geöffnet ist und ob beide Geräte im selben WLAN sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no apareció en esta red. Comprueba que está despierto, que Peering está abierto en él y que ambos dispositivos están en la misma Wi-Fi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n'est pas apparu sur ce réseau. Vérifiez qu'il est éveillé, que Peering y est ouvert et que les deux appareils sont sur le même Wi-Fi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac non è comparso su questa rete. Controlla che sia sveglio, che Peering sia aperto e che entrambi i dispositivi siano sulla stessa rete Wi-Fi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacはこのネットワークに現れませんでした。Macが起動していること、MacでPeeringが開いていること、両方のデバイスが同じWi-Fiにあることを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac이 이 네트워크에 나타나지 않았습니다. Mac이 깨어 있는지, Mac에서 Peering이 열려 있는지, 두 기기가 같은 Wi-Fi에 있는지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac não apareceu nesta rede. Verifique se ele está acordado, se o Peering está aberto nele e se os dois dispositivos estão na mesma rede Wi-Fi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот Mac не появился в этой сети. Проверьте, что он не спит, что на нём открыт Peering и что оба устройства подключены к одной сети Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 没有出现在此网络上。请确认它处于唤醒状态、已打开 Peering，且两台设备连接同一 Wi-Fi。"
+          }
+        }
+      }
+    },
+    "This Mac did not show up on this network. Check that it is awake, that Peering is open on it, and that both devices are on the same Wi-Fi. To reach it from another network, turn on Allow relay connections in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac ist in diesem Netzwerk nicht aufgetaucht. Prüfe, ob er wach ist, ob Peering darauf geöffnet ist und ob beide Geräte im selben WLAN sind. Um ihn aus einem anderen Netzwerk zu erreichen, aktiviere in den Einstellungen Relay-Verbindungen erlauben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no apareció en esta red. Comprueba que está despierto, que Peering está abierto en él y que ambos dispositivos están en la misma Wi-Fi. Para llegar a él desde otra red, activa Permitir conexiones por relay en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n'est pas apparu sur ce réseau. Vérifiez qu'il est éveillé, que Peering y est ouvert et que les deux appareils sont sur le même Wi-Fi. Pour le joindre depuis un autre réseau, activez Autoriser les connexions par relais dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac non è comparso su questa rete. Controlla che sia sveglio, che Peering sia aperto e che entrambi i dispositivi siano sulla stessa rete Wi-Fi. Per raggiungerlo da un'altra rete, attiva Consenti connessioni via relay in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacはこのネットワークに現れませんでした。Macが起動していること、MacでPeeringが開いていること、両方のデバイスが同じWi-Fiにあることを確認してください。別のネットワークから接続するには、設定で「リレー接続を許可」をオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac이 이 네트워크에 나타나지 않았습니다. Mac이 깨어 있는지, Mac에서 Peering이 열려 있는지, 두 기기가 같은 Wi-Fi에 있는지 확인하세요. 다른 네트워크에서 연결하려면 설정에서 릴레이 연결 허용을 켜세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac não apareceu nesta rede. Verifique se ele está acordado, se o Peering está aberto nele e se os dois dispositivos estão na mesma rede Wi-Fi. Para alcançá-lo de outra rede, ative Permitir conexões por relay nos Ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот Mac не появился в этой сети. Проверьте, что он не спит, что на нём открыт Peering и что оба устройства подключены к одной сети Wi-Fi. Чтобы подключаться к нему из другой сети, включите «Разрешить подключения через релей» в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 没有出现在此网络上。请确认它处于唤醒状态、已打开 Peering，且两台设备连接同一 Wi-Fi。要从其他网络连接它，请在设置中打开“允许中继连接”。"
+          }
+        }
+      }
+    },
+    "This Mac is already awake" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac ist bereits wach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac ya está despierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac est déjà éveillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac è già sveglio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacはすでに起動しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac은 이미 깨어 있습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac já está acordado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот Mac уже не спит"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 已处于唤醒状态"
+          }
+        }
+      }
+    },
     "This Mac is asking for a password in a window this picture does not show." : {
       "localizations" : {
         "de" : {
@@ -110423,6 +112983,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 Mac 已锁定。"
+          }
+        }
+      }
+    },
+    "This Mac is not online. Check that it is awake, that Peering is open on it, and that it is connected to the internet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac ist nicht online. Prüfe, ob er wach ist, ob Peering darauf geöffnet ist und ob er mit dem Internet verbunden ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no está en línea. Comprueba que está despierto, que Peering está abierto en él y que está conectado a internet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n'est pas en ligne. Vérifiez qu'il est éveillé, que Peering y est ouvert et qu'il est connecté à Internet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac non è online. Controlla che sia sveglio, che Peering sia aperto e che sia connesso a internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacはオンラインではありません。Macが起動していること、MacでPeeringが開いていること、インターネットに接続されていることを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac이 온라인 상태가 아닙니다. Mac이 깨어 있는지, Mac에서 Peering이 열려 있는지, 인터넷에 연결되어 있는지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac não está online. Verifique se ele está acordado, se o Peering está aberto nele e se está conectado à internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот Mac не в сети. Проверьте, что он не спит, что на нём открыт Peering и что он подключён к интернету."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 不在线。请确认它处于唤醒状态、已打开 Peering，且已连接到互联网。"
           }
         }
       }
@@ -111004,6 +113622,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此 App 无法与该智能体聊天。"
+          }
+        }
+      }
+    },
+    "This app is older than Peering on the Mac. Update Peering from the App Store, then connect again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App ist älter als Peering auf dem Mac. Aktualisiere Peering über den App Store und verbinde dich erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app es más antigua que Peering en el Mac. Actualiza Peering desde la App Store y vuelve a conectarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette app est plus ancienne que Peering sur le Mac. Mettez à jour Peering depuis l'App Store, puis reconnectez-vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa app è più vecchia di Peering sul Mac. Aggiorna Peering dall'App Store, poi connettiti di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このAppはMacのPeeringより古いバージョンです。App StoreでPeeringを更新してから、もう一度接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱이 Mac의 Peering보다 오래된 버전입니다. App Store에서 Peering을 업데이트한 다음 다시 연결하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app é mais antigo que o Peering no Mac. Atualize o Peering pela App Store e conecte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это приложение старее, чем Peering на Mac. Обновите Peering из App Store и подключитесь снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 比 Mac 上的 Peering 旧。请从 App Store 更新 Peering，然后重新连接。"
           }
         }
       }
@@ -112051,6 +114727,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备无法验证身份。请检查时钟是否正确，然后重试。"
+          }
+        }
+      }
+    },
+    "This device forgets the folders you opened terminals in. Nothing on your Mac is changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät vergisst die Ordner, in denen du Terminals geöffnet hast. Auf deinem Mac wird nichts geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo olvida las carpetas en las que abriste terminales. No se cambia nada en tu Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil oublie les dossiers dans lesquels vous avez ouvert des terminaux. Rien n'est modifié sur votre Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo dimentica le cartelle in cui hai aperto dei terminali. Sul tuo Mac non cambia nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスは、ターミナルを開いたフォルダの記録を消去します。Macには何も変更を加えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 터미널을 열었던 폴더 기록이 지워집니다. Mac에서는 아무것도 변경되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo esquece as pastas em que você abriu terminais. Nada é alterado no seu Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство забудет папки, в которых вы открывали терминалы. На вашем Mac ничего не изменится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备会忘记你打开过终端的文件夹。你的 Mac 上不会有任何更改。"
           }
         }
       }
@@ -123844,6 +126578,64 @@
         }
       }
     },
+    "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen. To turn notifications on or off, open the Settings app, then Notifications, then Peering." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn ein Terminal auf deinem Mac anhält und auf deine Antwort wartet, erhältst du eine Mitteilung, sofern Peering nicht auf dem Bildschirm ist. Um Mitteilungen ein- oder auszuschalten, öffne die App Einstellungen, dann Mitteilungen, dann Peering."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando un terminal de tu Mac se detiene a esperar tu respuesta, recibes una notificación si Peering no está en pantalla. Para activar o desactivar las notificaciones, abre la app Ajustes, luego Notificaciones y luego Peering."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand un terminal sur votre Mac s'arrête pour attendre votre réponse, vous recevez une notification si Peering n'est pas à l'écran. Pour activer ou désactiver les notifications, ouvrez l'app Réglages, puis Notifications, puis Peering."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando un terminale sul tuo Mac si ferma in attesa della tua risposta, ricevi una notifica se Peering non è sullo schermo. Per attivare o disattivare le notifiche, apri l'app Impostazioni, poi Notifiche, poi Peering."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macのターミナルがあなたの返答を待って止まると、Peeringが画面に表示されていない場合に通知が届きます。通知のオン/オフを切り替えるには、「設定」アプリを開き、「通知」、「Peering」の順に選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac의 터미널이 내 응답을 기다리며 멈추면, Peering이 화면에 없을 때 알림을 받습니다. 알림을 켜거나 끄려면 설정 앱을 열고 알림, Peering 순으로 이동하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando um terminal no seu Mac para e fica esperando sua resposta, você recebe uma notificação se o Peering não estiver na tela. Para ativar ou desativar as notificações, abra o app Ajustes, depois Notificações e depois Peering."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда терминал на вашем Mac останавливается и ждёт вашего ответа, вы получаете уведомление, если Peering не на экране. Чтобы включить или выключить уведомления, откройте приложение «Настройки», затем «Уведомления», затем Peering."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当你的 Mac 上的终端停下来等待你的回应时，如果 Peering 不在屏幕上，你会收到通知。要打开或关闭通知，请打开“设置”App，然后依次选择“通知”和 Peering。"
+          }
+        }
+      }
+    },
     "When a turn ends past either cap, Peering warns you here and holds the messages waiting in this chat until you send them on." : {
       "localizations" : {
         "de" : {
@@ -124552,6 +127344,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你为什么要拒绝？"
+          }
+        }
+      }
+    },
+    "Why:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grund:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raison :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "理由:"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이유:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Причина:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因："
           }
         }
       }
@@ -127133,6 +129984,64 @@
         }
       }
     },
+    "Your Mac can alert this device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Mac kann dieses Gerät benachrichtigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Mac puede avisar a este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Mac peut alerter cet appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Mac può avvisare questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macからこのデバイスに通知可能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 이 기기에 알릴 수 있음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu Mac pode alertar este dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac может оповещать это устройство"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Mac 可以提醒此设备"
+          }
+        }
+      }
+    },
     "Your Mac is not reachable, so this may be out of date" : {
       "localizations" : {
         "de" : {
@@ -128419,6 +131328,64 @@
         }
       }
     },
+    "Your iPhone talks to a small free app on your Mac that shares its screen and turns your taps into clicks. Mac App Store apps are not allowed to control the whole computer, so it is a download instead, notarised by Apple, with public code." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone spricht mit einer kleinen kostenlosen App auf deinem Mac, die dessen Bildschirm teilt und dein Tippen in Klicks umsetzt. Apps aus dem Mac App Store dürfen nicht den ganzen Computer steuern, deshalb ist sie stattdessen ein Download, von Apple notarisiert und mit öffentlichem Code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone habla con una pequeña app gratuita en tu Mac que comparte su pantalla y convierte tus toques en clics. Las apps del Mac App Store no pueden controlar todo el ordenador, así que es una descarga, certificada por Apple y con código público."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre iPhone communique avec une petite app gratuite sur votre Mac, qui partage son écran et transforme vos touchers en clics. Les apps du Mac App Store n'ont pas le droit de contrôler tout l'ordinateur ; c'est donc un téléchargement, notarisé par Apple, au code public."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo iPhone parla con una piccola app gratuita sul tuo Mac che ne condivide lo schermo e trasforma i tuoi tocchi in clic. Le app del Mac App Store non possono controllare l'intero computer, quindi è un download, autenticato da Apple, con codice pubblico."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneは、Macに入れる小さな無料アプリと通信します。このアプリがMacの画面を共有し、タップをクリックに変えます。Mac App Storeのアプリはコンピュータ全体を操作することが認められていないため、ダウンロードして入手します。Appleの公証を受けており、コードは公開されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone은 Mac에 설치하는 작은 무료 앱과 통신하며, 이 앱이 Mac 화면을 공유하고 탭을 클릭으로 바꿉니다. Mac App Store 앱은 컴퓨터 전체를 제어할 수 없기 때문에 대신 다운로드로 제공되며, Apple의 공증을 받았고 코드가 공개되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu iPhone conversa com um pequeno app gratuito no seu Mac, que compartilha a tela dele e transforma seus toques em cliques. Apps da Mac App Store não têm permissão para controlar o computador inteiro, então ele é um download, autenticado pela Apple e com código público."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш iPhone общается с небольшим бесплатным приложением на вашем Mac, которое передаёт его экран и превращает ваши касания в клики. Приложениям из Mac App Store не разрешено управлять всем компьютером, поэтому оно скачивается отдельно, заверено Apple, а его код открыт."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 iPhone 会与 Mac 上一个免费的小 App 通信，它共享 Mac 的屏幕，并把你的轻点变成点按。Mac App Store 中的 App 不允许控制整台电脑，所以它需要另行下载，已经过 Apple 公证，代码公开。"
+          }
+        }
+      }
+    },
     "Your own network is unlimited on every plan, and still works." : {
       "localizations" : {
         "de" : {
@@ -129588,6 +132555,65 @@
         }
       }
     },
+    "^[%lld file](inflect: true) to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld Datei](inflect: true) an %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld archivo](inflect: true) a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld fichier](inflect: true) à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld file](inflect: true) a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@にファイル%1$lld件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@에 파일 %1$lld개"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld arquivo](inflect: true) para %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлов для %2$@: %1$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向 %2$@ 发送 %1$lld 个文件"
+          }
+        }
+      }
+    },
     "`.ssh/id_ed25519` on the machine you made the key on. AirDrop it across, or move it with the file browser." : {
       "localizations" : {
         "de" : {
@@ -130115,6 +133141,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大写锁定"
+          }
+        }
+      }
+    },
+    "Cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schede"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartões"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片"
           }
         }
       }
@@ -131539,6 +134623,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前未在中继上注册"
+          }
+        }
+      }
+    },
+    "Not found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gefunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No encontrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introuvable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non trovato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾을 수 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não encontrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не найден"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到"
           }
         }
       }
@@ -133242,6 +136384,64 @@
         }
       }
     },
+    "The Mac and this app are running different versions of Peering. Update both, then connect again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac und diese App verwenden unterschiedliche Versionen von Peering. Aktualisiere beide und verbinde dich erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac y esta app usan versiones distintas de Peering. Actualiza ambos y vuelve a conectarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac et cette app utilisent des versions différentes de Peering. Mettez à jour les deux, puis reconnectez-vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac e questa app usano versioni diverse di Peering. Aggiorna entrambi, poi connettiti di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacとこのAppでPeeringのバージョンが異なります。両方をアップデートしてから、もう一度接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac과 이 앱의 Peering 버전이 서로 다릅니다. 둘 다 업데이트한 다음 다시 연결하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Mac e este app estão com versões diferentes do Peering. Atualize os dois e conecte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Mac и в этом приложении установлены разные версии Peering. Обновите обе и подключитесь снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 和此 App 使用的 Peering 版本不同。请将两者都更新，然后重新连接。"
+          }
+        }
+      }
+    },
     "the body is not valid base64" : {
       "localizations" : {
         "de" : {
@@ -133296,6 +136496,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正文不是有效的 base64"
+          }
+        }
+      }
+    },
+    "The button order, hidden buttons, your shortcuts and the chosen apps all go back to the defaults." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Reihenfolge der Schaltflächen, ausgeblendete Schaltflächen, deine Kurzbefehle und die gewählten Apps werden alle auf die Standardwerte zurückgesetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El orden de los botones, los botones ocultos, tus atajos y las apps elegidas vuelven a los valores predeterminados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ordre des boutons, les boutons masqués, vos raccourcis et les apps choisies reviennent tous aux réglages par défaut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ordine dei pulsanti, i pulsanti nascosti, le tue scorciatoie e le app scelte tornano tutti ai valori predefiniti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボタンの並び順、非表示のボタン、ショートカット、選択したアプリがすべてデフォルトに戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버튼 순서, 숨긴 버튼, 단축키, 선택한 앱이 모두 기본값으로 돌아갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ordem dos botões, os botões ocultos, seus atalhos e os apps escolhidos voltam todos aos padrões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок кнопок, скрытые кнопки, ваши сочетания и выбранные программы вернутся к значениям по умолчанию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按钮顺序、隐藏的按钮、你的快捷键和所选的 App 都会恢复为默认设置。"
           }
         }
       }
@@ -134228,6 +137486,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”，存储时将压缩为 ZIP"
+          }
+        }
+      }
+    },
+    "(line removed by the change)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Zeile durch die Änderung entfernt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(línea eliminada por el cambio)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(ligne supprimée par la modification)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(riga rimossa dalla modifica)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（変更で削除された行）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(변경으로 삭제된 줄)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(linha removida pela alteração)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(строка удалена изменением)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（该行已被此更改移除）"
           }
         }
       }
@@ -135273,6 +138590,9 @@
           }
         }
       }
+    },
+    "4 KB" : {
+      "shouldTranslate" : false
     },
     "HEVC" : {
       "localizations" : {
