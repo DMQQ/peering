@@ -29,6 +29,8 @@ class PerTurnAdapter: AgentAdapter, @unchecked Sendable {
     /// Held until the process ends and usage is reported: the manager checks the spending cap on the finish.
     private var heldFinish: AgentStreamEvent.Payload?
     private var interrupted = false
+    /// Set by ``stop()``, after which no turn starts: a prompt from a sender that took this adapter before its chat was closed would otherwise spawn a process nobody is left to end.
+    private var stopped = false
     private var loggedFirstLine = false
     private var stderrTail: [String] = []
 
@@ -78,7 +80,7 @@ class PerTurnAdapter: AgentAdapter, @unchecked Sendable {
 
     func prompt(_ text: String) {
         queue.async { [weak self] in
-            guard let self else { return }
+            guard let self, !self.stopped else { return }
             let command = self.command
             guard let binary = self.binary else {
                 self.pendingPrompts.append(text)
@@ -165,6 +167,7 @@ class PerTurnAdapter: AgentAdapter, @unchecked Sendable {
     func stop() {
         // Strong: the manager drops the adapter right after stop(), and a weak capture left the turn's process running.
         queue.async { [self] in
+            stopped = true
             turnProcess?.stop()
         }
     }

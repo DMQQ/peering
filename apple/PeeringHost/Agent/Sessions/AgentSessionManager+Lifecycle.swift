@@ -6,35 +6,44 @@ import RemoteCore
 /// Starting, restarting, ending and observing a session's CLI.
 extension AgentSessionManager {
     /// The adapter to talk to: a chat whose CLI is not running gets a new one that resumes where it left off.
-    /// Nil for a chat that cannot be continued: it had a conversation and its CLI never named the session, so a new process would start with no memory of it.
+    /// Nil for a chat that cannot be continued or is no longer held. See ``AgentChatRevival``.
     func ensureLive(_ session: AgentSession) -> (any AgentAdapter)? {
-        enum Standing { case live(any AgentAdapter), ended, resumable(AgentResume) }
-        let standing: Standing = lock.withLock {
-            if session.adapterLive { return .live(session.adapter) }
-            return session.cliSessionID != nil || !session.hasHistory ? .resumable(session.resume) : .ended
-        }
-        let resume: AgentResume
+        let (standing, live, resume) = lock.withLock { (revivalLocked(of: session), session.adapter, session.resume) }
         switch standing {
-        case .live(let adapter): return adapter
-        case .ended: return nil
-        case .resumable(let held): resume = held
+        case .useLive: return live
+        case .nothing: return nil
+        case .start: break
         }
         guard let entry = AgentCatalogue.entry(for: session.agentID) else { return nil }
-        // Made outside the lock, so two callers can each make one. The second finds the chat live and uses the first's; its own was never started.
+        // Made outside the lock, so two callers can each make one and a close can land meanwhile. Asked again before it is put in: the second caller uses the first's, a chat closed since gets none, and an adapter not put in was never started.
         let made = entry.make(URL(fileURLWithPath: session.directory), resume)
-        let (adapter, isRevival): (any AgentAdapter, Bool) = lock.withLock {
-            if session.adapterLive { return (session.adapter, false) }
+        let (decision, adapter): (AgentChatRevival, any AgentAdapter) = lock.withLock {
+            let decision = revivalLocked(of: session)
+            guard decision == .start else { return (decision, session.adapter) }
             session.adapter = made
             session.adapterLive = true
             if session.state == .exited || session.state == .failed { session.state = .idle }
-            return (made, true)
+            return (.start, made)
         }
-        if isRevival {
-            attach(adapter, to: session)
-            launch(adapter, for: session)
-            agentLog.notice("agent chat restarted · \(session.agentID, privacy: .public)")
+        switch decision {
+        case .useLive: return adapter
+        case .nothing: return nil
+        case .start: break
         }
+        attach(adapter, to: session)
+        launch(adapter, for: session)
+        agentLog.notice("agent chat restarted · \(session.agentID, privacy: .public)")
         return adapter
+    }
+
+    /// Called with the lock held.
+    private func revivalLocked(of session: AgentSession) -> AgentChatRevival {
+        AgentChatRevival.decide(
+            isHeld: sessions[session.id] === session,
+            adapterLive: session.adapterLive,
+            namedByCLI: session.cliSessionID != nil,
+            hasHistory: session.hasHistory
+        )
     }
 
     func adapter(of session: AgentSession) -> any AgentAdapter {
@@ -164,12 +173,19 @@ extension AgentSessionManager {
         return false
     }
 
+    /// Out of the table before its CLI is stopped. Stopped first, a message the ending turn released, or a prompt from another connection, started a CLI for a chat that was then removed, and nobody was left to stop it.
     func remove(_ session: AgentSession) {
-        adapter(of: session).stop()
-        lock.withLock {
+        let taken: (any AgentAdapter)? = lock.withLock {
+            guard sessions[session.id] === session else { return nil }
             sessions[session.id] = nil
+            session.adapterLive = false
+            // What waited behind the turn goes with the chat: left in place, the turn the stop ends would release the next one to a chat that is gone.
+            session.queue = AgentPromptQueue()
             if let id = session.cliSessionID { releasedConversations.released(id, at: Date()) }
+            return session.adapter
         }
+        guard let taken else { return }
+        taken.stop()
         forget(session.id)
         refreshActivity()
     }
