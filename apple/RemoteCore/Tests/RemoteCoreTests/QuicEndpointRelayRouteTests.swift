@@ -84,6 +84,21 @@ extension ClientPairingTests {
             }
         }
 
+        @Test("a relay route adopted after the phone hung up sends nothing")
+        func aRouteAdoptedAfterTheCloseIsNotBound() async throws {
+            try await withTestEnds { client, _ in
+                let relay = try LoopbackSpy()
+                defer { relay.close() }
+                let endpoint = try QuicEndpoint.connect(to: relay.address, configuration: QuicConfiguration(identity: client), queue: DispatchQueue(label: "test.phone"))
+                endpoint.start(QuicEndpoint.Events())
+                #expect(relay.receive() != nil, "the first packet of the dial")
+                endpoint.cancel()
+                endpoint.useRelay(Self.route(relay, token: 6))
+                endpoint.queue.sync {}
+                #expect(relay.receive(matching: { $0 == Data(repeating: 6, count: 16) }, timeoutMilliseconds: 150) == nil)
+            }
+        }
+
         @Test("a relay's ping and pong are not packets for the connection, and only its pong from the relay counts as an answer")
         func relayPingAndPong() async throws {
             try await withTestEnds { client, _ in

@@ -11,10 +11,8 @@ private let listenerLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 /// `@unchecked Sendable`: all mutable state is touched only on `queue`.
 public final class QuicListener: @unchecked Sendable {
     public let queue: DispatchQueue
-    let fd: Int32
-    let local: QuicAddress
+    let socket: UDPSocket
     private let configuration: QuicConfiguration
-    private var source: DispatchSourceRead?
     var entries: [ObjectIdentifier: Entry] = [:]
     private var byID: [Data: ObjectIdentifier] = [:]
     var ports: [Int32: RelayPort] = [:]
@@ -45,24 +43,22 @@ public final class QuicListener: @unchecked Sendable {
     }
 
     public init(port: UInt16, configuration: QuicConfiguration, label: String, handlers: Handlers = Handlers()) throws {
-        let (fd, local) = try QuicEndpoint.openSocket(port: port)
-        self.fd = fd
-        self.local = local
-        self.configuration = configuration
-        PacketInfo.enable(on: fd)
         let queue = DispatchQueue(label: label)
         self.queue = queue
+        socket = try UDPSocket(port: port, reportsDestination: true, queue: queue)
+        self.configuration = configuration
         linkHandler = LateHandler(queue: queue, handler: handlers.onLink)
         relayAdoptedHandler = LateHandler(queue: queue, handler: handlers.onRelayAdopted)
         relayCarriedOverTCPHandler = LateHandler(queue: queue, handler: handlers.onRelayCarriedOverTCP)
         relayUnusedHandler = LateHandler(queue: queue, handler: handlers.onRelayUnused)
         queue.async { [self] in
-            source = startReading(fd, port: nil)
+            socket.startReading { [weak self] in self?.readAll(port: nil) }
             startHousekeeping()
         }
     }
 
     public var localPort: UInt16 { local.port }
+    var local: QuicAddress { socket.local }
 
     var halfOpenCount: Int { queue.sync { entries.values.filter(\.isHalfOpen).count } }
 
@@ -70,15 +66,15 @@ public final class QuicListener: @unchecked Sendable {
 
     /// Waits behind the relay as well: a socket of its own, bound to the relay with `route`'s token, whose packets join the same connections.
     public func attachRelay(_ route: QuicEndpoint.RelayRoute) throws {
-        let (portFD, _) = try QuicEndpoint.openSocket(port: 0)
+        let portSocket = try UDPSocket(port: 0, queue: queue)
         queue.async { [self] in
-            guard !closed else {
-                Darwin.close(portFD)
-                return
+            guard !closed else { return portSocket.close() }
+            let port = RelayPort(socket: portSocket, route: route)
+            ports[port.fd] = port
+            portSocket.startReading { [weak self, weak port] in
+                guard let port else { return }
+                self?.readAll(port: port)
             }
-            let port = RelayPort(fd: portFD, route: route)
-            ports[portFD] = port
-            port.source = startReading(portFD, port: port)
             bind(port)
             probeRelay(port)
         }
@@ -109,41 +105,28 @@ public final class QuicListener: @unchecked Sendable {
         for entry in stopping { entry.link.closed() }
         housekeeping?.cancel()
         for port in ports.values {
-            port.source?.cancel()
+            port.socket.close()
             port.carrier?.cancel()
         }
         ports = [:]
-        source?.cancel()
+        socket.close()
     }
 
     // MARK: - On `queue`
 
-    private func startReading(_ descriptor: Int32, port: RelayPort?) -> DispatchSourceRead {
-        let source = DispatchSource.makeReadSource(fileDescriptor: descriptor, queue: queue)
-        source.setEventHandler { [weak self, weak port] in
-            guard let self else { return }
-            if let port { readAll(port.fd, port: port) } else { readAll(fd, port: nil) }
-        }
-        source.setCancelHandler { Darwin.close(descriptor) }
-        source.resume()
-        return source
-    }
-
-    private func readAll(_ descriptor: Int32, port: RelayPort?) {
-        var buffer = [UInt8](repeating: 0, count: 2048)
+    private func readAll(port: RelayPort?) {
         var touched: Set<ObjectIdentifier> = []
-        while true {
-            guard let received = PacketInfo.receive(descriptor, into: &buffer) else { break }
-            take(Data(buffer[0..<received.count]), from: received.from, to: received.to, port: port, descriptor: descriptor, touched: &touched)
+        (port?.socket ?? socket).receiveBurst { packet, from, to in
+            take(packet, from: from, to: to, port: port, touched: &touched)
         }
         serve(all: touched)
     }
 
     /// One packet, from a socket or from a relay port's TCP carrier. Connections it reached are added to `touched`.
-    func take(_ packet: Data, from: QuicAddress, to: in6_addr?, port: RelayPort?, descriptor: Int32, touched: inout Set<ObjectIdentifier>) {
+    func take(_ packet: Data, from: QuicAddress, to: in6_addr?, port: RelayPort?, touched: inout Set<ObjectIdentifier>) {
         if let port, isRelayProbe(packet, from: from, port: port) { return }
         if let answer = DirectProbe.reply(to: packet) {
-            write(answer, to: from, from: to, through: descriptor)
+            (port?.socket ?? socket).send(answer, to: from, from: to)
             return
         }
         guard let header = QuicConnection.header(of: packet) else { return }

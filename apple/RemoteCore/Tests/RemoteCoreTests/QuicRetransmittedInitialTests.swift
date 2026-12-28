@@ -96,7 +96,7 @@ private final class RawPhone {
     private let relayToken: Data
 
     init(peer: QuicAddress, configuration: QuicConfiguration, relayToken: Data = Data()) throws {
-        let (fd, local) = try QuicEndpoint.openSocket(port: 0)
+        let (fd, local) = try UDPSocket.openDescriptor(port: 0)
         self.fd = fd
         self.local = local
         self.peer = peer

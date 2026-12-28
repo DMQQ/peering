@@ -7,7 +7,7 @@ import Testing
 @Suite("Replies leave from the address the peer sent to")
 struct PacketInfoTests {
     private func openSocket(receivingInfo: Bool) throws -> (fd: Int32, port: UInt16) {
-        let (fd, local) = try QuicEndpoint.openSocket(port: 0)
+        let (fd, local) = try UDPSocket.openDescriptor(port: 0)
         if receivingInfo { PacketInfo.enable(on: fd) }
         var wait = timeval(tv_sec: 2, tv_usec: 0)
         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))

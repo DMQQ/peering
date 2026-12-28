@@ -35,7 +35,7 @@ final class LoopbackSpy {
     private let descriptor: Int32
 
     init() throws {
-        let (descriptor, local) = try QuicEndpoint.openSocket(port: 0)
+        let (descriptor, local) = try UDPSocket.openDescriptor(port: 0)
         self.descriptor = descriptor
         guard let address = QuicAddress(host: "127.0.0.1", port: local.port) else { throw TestSetupError("no loopback address") }
         self.address = address

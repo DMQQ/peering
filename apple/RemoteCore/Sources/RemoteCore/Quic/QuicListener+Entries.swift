@@ -27,10 +27,9 @@ extension QuicListener {
     }
 
     final class RelayPort {
-        let fd: Int32
+        let socket: UDPSocket
         let route: QuicEndpoint.RelayRoute
         let opened = ContinuousClock.now
-        var source: DispatchSourceRead?
         var owner: ObjectIdentifier?
         var lastHeard: ContinuousClock.Instant?
         var lastBound = ContinuousClock.now
@@ -38,10 +37,13 @@ extension QuicListener {
         var answered = false
         var carrier: RelayStreamCarrier?
 
-        init(fd: Int32, route: QuicEndpoint.RelayRoute) {
-            self.fd = fd
+        init(socket: UDPSocket, route: QuicEndpoint.RelayRoute) {
+            self.socket = socket
             self.route = route
         }
+
+        /// What the listener's tables know this port by, unique for as long as the socket is open.
+        var fd: Int32 { socket.descriptor }
     }
 }
 

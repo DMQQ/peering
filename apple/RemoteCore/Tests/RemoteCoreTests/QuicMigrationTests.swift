@@ -136,7 +136,7 @@ extension ClientPairingTests.QuicMigrationTests {
             let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
             defer { listener.cancel() }
             let lan = QuicAddress(host: "127.0.0.1", port: listener.localPort)!
-            let (fd, local) = try QuicEndpoint.openSocket(port: 0)
+            let (fd, local) = try UDPSocket.openDescriptor(port: 0)
             defer { close(fd) }
             let configuration = try QuicConfiguration(identity: client)
             for _ in 0..<20 {

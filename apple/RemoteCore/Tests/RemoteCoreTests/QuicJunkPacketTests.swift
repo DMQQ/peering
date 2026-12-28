@@ -107,7 +107,7 @@ private final class Forger {
     private let target: QuicAddress
 
     init(target: QuicAddress) throws {
-        (fd, _) = try QuicEndpoint.openSocket(port: 0)
+        (fd, _) = try UDPSocket.openDescriptor(port: 0)
         self.target = target
     }
 

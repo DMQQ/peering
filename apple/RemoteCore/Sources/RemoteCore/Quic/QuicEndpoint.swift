@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import os
 
@@ -9,10 +8,8 @@ private let quicLog = Logger(subsystem: "pl.dmq.peering", category: "quic")
 /// The phone dials with ``connect(to:configuration:queue:relay:)``; the Mac waits with ``listen(port:configuration:queue:relay:)`` and serves the first peer that arrives. Neither moves a packet until ``start(_:)``. `@unchecked Sendable`: all mutable state is touched only on `queue`.
 public final class QuicEndpoint: @unchecked Sendable {
     public let queue: DispatchQueue
-    private let fd: Int32
+    private let socket: UDPSocket
     private let configuration: QuicConfiguration
-    private let local: QuicAddress
-    private var source: DispatchSourceRead?
     private var timer: DispatchSourceTimer?
     private var connection: QuicConnection?
     var closed = false
@@ -58,9 +55,8 @@ public final class QuicEndpoint: @unchecked Sendable {
         case socket(Int32)
     }
 
-    private init(fd: Int32, local: QuicAddress, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute?, dialled: QuicConnection?) {
-        self.fd = fd
-        self.local = local
+    private init(socket: UDPSocket, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute?, dialled: QuicConnection?) {
+        self.socket = socket
         self.configuration = configuration
         self.queue = queue
         self.relay = relay
@@ -69,27 +65,23 @@ public final class QuicEndpoint: @unchecked Sendable {
 
     /// Dials `peer`, which is the relay's address when `relay` is given. The first packet leaves at ``start(_:)``.
     public static func connect(to peer: QuicAddress, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute? = nil) throws -> QuicEndpoint {
-        let (fd, local) = try openSocket(port: 0)
-        let connection = try QuicConnection.connect(local: local, peer: peer, configuration: configuration)
-        return QuicEndpoint(fd: fd, local: local, configuration: configuration, queue: queue, relay: relay, dialled: connection)
+        let socket = try UDPSocket(port: 0, queue: queue)
+        let connection = try QuicConnection.connect(local: socket.local, peer: peer, configuration: configuration)
+        return QuicEndpoint(socket: socket, configuration: configuration, queue: queue, relay: relay, dialled: connection)
     }
 
     /// Waits for a peer on `port`, or behind the relay when `relay` is given, once ``start(_:)`` is called.
     public static func listen(port: UInt16, configuration: QuicConfiguration, queue: DispatchQueue, relay: RelayRoute? = nil) throws -> QuicEndpoint {
-        let (fd, local) = try openSocket(port: port)
-        return QuicEndpoint(fd: fd, local: local, configuration: configuration, queue: queue, relay: relay, dialled: nil)
+        let socket = try UDPSocket(port: port, queue: queue)
+        return QuicEndpoint(socket: socket, configuration: configuration, queue: queue, relay: relay, dialled: nil)
     }
 
     /// Begins reading, and for a dialled endpoint sends its first packet. Call once.
     public func start(_ events: Events) {
         queue.async { [self] in
-            // Cancelled before it started: the read source is what closes the socket, and there is none yet.
-            guard !closed else {
-                Darwin.close(fd)
-                return
-            }
+            guard !closed else { return }
             self.events = events
-            startReading()
+            socket.startReading { [weak self] in self?.readAll() }
             bindRelay()
             guard connection != nil else { return }
             probeRelayReachability()
@@ -113,15 +105,11 @@ public final class QuicEndpoint: @unchecked Sendable {
     }
 
     func write(_ bytes: Data, to destination: QuicAddress) {
-        bytes.withUnsafeBytes { buffer in
-            destination.withSockaddr { pointer, length in
-                _ = sendto(fd, buffer.baseAddress, buffer.count, 0, pointer, length)
-            }
-        }
+        socket.send(bytes, to: destination)
     }
 
-    public var localPort: UInt16 { local.port }
-    var localAddress: QuicAddress { local }
+    public var localPort: UInt16 { socket.local.port }
+    var localAddress: QuicAddress { socket.local }
 
     /// Time since the last packet arrived, from anywhere. Call on `queue`.
     var silence: Duration? { lastHeard.map { .now - $0 } }
@@ -198,31 +186,16 @@ public final class QuicEndpoint: @unchecked Sendable {
             closed = true
             relayStream?.cancel()
             timer?.cancel()
-            source?.cancel()
+            socket.close()
         }
     }
 
     // MARK: - On `queue`
 
-    private func startReading() {
-        let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
-        source.setEventHandler { [weak self] in self?.readAll() }
-        source.setCancelHandler { [fd] in Darwin.close(fd) }
-        self.source = source
-        source.resume()
-    }
-
     private func readAll() {
-        var buffer = [UInt8](repeating: 0, count: 2048)
         var received = false
-        while true {
-            var storage = sockaddr_storage()
-            var length = socklen_t(MemoryLayout<sockaddr_storage>.size)
-            let read = withUnsafeMutablePointer(to: &storage) { pointer in
-                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { recvfrom(fd, &buffer, buffer.count, MSG_DONTWAIT, $0, &length) }
-            }
-            guard read > 0 else { break }
-            if receivePacket(Data(buffer[0..<read]), from: QuicAddress(storage: storage, length: length)) { received = true }
+        socket.receiveBurst { packet, from, _ in
+            if receivePacket(packet, from: from) { received = true }
         }
         if received { afterReceiving() }
     }
@@ -242,11 +215,11 @@ public final class QuicEndpoint: @unchecked Sendable {
             return false
         }
         if connection == nil {
-            guard let accepted = try? QuicConnection.accept(local: local, peer: from, configuration: configuration) else { return false }
+            guard let accepted = try? QuicConnection.accept(local: localAddress, peer: from, configuration: configuration) else { return false }
             connection = accepted
             quicLog.notice("a peer arrived from \(from.description, privacy: .public)")
         }
-        guard let receipt = connection?.receive(packet, from: from, to: local), receipt != .refused else { return false }
+        guard let receipt = connection?.receive(packet, from: from, to: localAddress), receipt != .refused else { return false }
         // Only a packet quiche counted is hearing the peer; junk, knocks and forgeries must not keep a dead path looking alive. An unread one still returns true: a stateless reset closes the connection without counting a packet.
         guard receipt == .taken else { return true }
         if from != relay?.address, connection?.isEstablished == true, strangers.insert(from).inserted {
