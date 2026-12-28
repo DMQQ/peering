@@ -37,6 +37,11 @@ public struct QuicRateGovernor: Sendable, Equatable {
     static let probeEveryDecisions = 8
     /// A round trip swollen this many decisions running with nothing queued here, whatever the cuts, is not a queue the picture made: a phone's Wi-Fi idling on a trickle of picture answers late, which cut it to the floor and held it there while the late answers went on. Only a backlog cuts after that.
     static let lateAnswerDecisions = 8
+    /// Decisions a rise in the delivered rate counts as proof of room. That rate is a windowed peak: one that stands still may name a capacity the link has lost, one that rises was carried just now.
+    static let provenDecisions = 8
+    private var provenKbps = 0
+    private var provenRemaining = 0
+    private var previousDeliveryRate: UInt64 = 0
     private var lateDecisions = 0
     private var decisions = 0
     private var previousQueueDelay: Duration = .zero
@@ -91,6 +96,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
         let tolerated = Double(pathBytesPerSecond) * Self.queueTolerance.seconds
         decisions += 1
         decisionCount = decisions
+        noteProvenCapacity(reading)
         let backlogged = reading.backlogBytes > max(16_384, Int(tolerated))
         let swelling = reading.minimumRoundTrip > .zero && reading.networkQueueDelay > max(Self.networkQueueTolerance, reading.minimumRoundTrip / 2)
         lateDecisions = swelling && !backlogged ? lateDecisions + 1 : 0
@@ -138,9 +144,22 @@ public struct QuicRateGovernor: Sendable, Equatable {
         return risingDecisions >= Self.risingDecisionsToBackOff
     }
 
+    /// A relayed session's first keyframes swelled the round trip while the link delivered 4, 5, then 7 Mbit/s: four cuts running left the picture at 400 kbps, with a knee to match that held it there for half a minute.
+    private mutating func noteProvenCapacity(_ reading: Reading) {
+        defer { previousDeliveryRate = reading.deliveryRateBytesPerSecond }
+        guard previousDeliveryRate > 0, reading.deliveryRateBytesPerSecond > previousDeliveryRate else {
+            provenRemaining = max(0, provenRemaining - 1)
+            if provenRemaining == 0 { provenKbps = 0 }
+            return
+        }
+        provenKbps = Int(Double(reading.deliveryRateBytesPerSecond) * 8 / 1000 * Self.estimateShare)
+        provenRemaining = Self.provenDecisions
+        if let kneeKbps { self.kneeKbps = max(kneeKbps, provenKbps) }
+    }
+
     /// Below what the link delivered and by how far the round trip swelled. `delivery_rate` is a windowed peak, so on a link that just got worse it still names the old capacity: the share of the round trip alone brings a deep queue down.
     private mutating func cut(_ reading: Reading) -> Int {
-        kneeKbps = Int(Double(targetKbps) * Self.kneeShare)
+        kneeKbps = max(Int(Double(targetKbps) * Self.kneeShare), provenKbps)
         decisionsSinceCut = 0
         holdRemaining = Self.holdDecisions
         risingDecisions = 0
@@ -151,7 +170,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
         }
         let delivered = Int(Double(reading.deliveryRateBytesPerSecond) * 8 / 1000 * Self.backoffShare)
         let measuredCap = delivered > 0 ? delivered : targetKbps / 2
-        return max(floorKbps, min(Int(Double(targetKbps) * share), measuredCap))
+        return max(floorKbps, min(targetKbps, provenKbps), min(Int(Double(targetKbps) * share), measuredCap))
     }
 
     private mutating func climbed(_ reading: Reading, warmingUp: Bool) -> Int {
