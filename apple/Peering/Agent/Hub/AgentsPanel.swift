@@ -10,7 +10,7 @@ extension AgentHistory {
               defaults.data(forKey: key) == nil else { return }
         let day: TimeInterval = 86_400
         let hour: TimeInterval = 3_600
-        let mac = "Damian's MacBook Pro"
+        let mac = "Studio"
         let seed: [(String, TimeInterval)] = [
             ("claude", 2 * hour), ("codex", day), ("opencode", 3 * day),
             ("claude", 4 * day), ("hermes", 7 * day), ("codex", 9 * day),
