@@ -204,12 +204,4 @@ struct SessionCoverTests {
         #expect(surface.cover.screen == nil)
         #expect(surface.screensSeen == [.reconnecting])
     }
-
-    @Test("the return from the background is over once the session is ready or nothing is coming back")
-    func theReturnEnds() {
-        #expect(SessionCoverScript.Facts.facts(returning: true).facts.returnHasEnded)
-        #expect(!SessionCoverScript.Facts.facts(.disconnected, putBack: true, returning: true).facts.returnHasEnded)
-        #expect(!SessionCoverScript.Facts.facts(.idle, dialling: true, returning: true).facts.returnHasEnded)
-        #expect(SessionCoverScript.Facts.facts(dropped, returning: true).facts.returnHasEnded)
-    }
 }

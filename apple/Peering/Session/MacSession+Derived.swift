@@ -8,6 +8,7 @@ extension MacSession {
     var hasBeenReady: Bool { lifecycle.hasBeenReady }
     var userEndedDeliberately: Bool { lifecycle.userEndedDeliberately }
     var isComingBack: Bool { lifecycle.isComingBack }
+    var isReturningFromBackground: Bool { lifecycle.isReturningFromBackground }
     var isReconnecting: Bool { lifecycle.isReconnecting }
     var isResumingAfterDrop: Bool { lifecycle.isResumingAfterDrop }
     var isBeingPutBack: Bool { lifecycle.isBeingPutBack }

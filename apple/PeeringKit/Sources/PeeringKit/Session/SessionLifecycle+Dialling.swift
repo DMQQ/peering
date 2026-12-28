@@ -30,18 +30,24 @@ extension SessionLifecycle {
 
     mutating func startDial(
         _ intent: DialIntent, hasBeenReady: Bool = false, attempt: Int = 0, since: ContinuousClock.Instant? = nil,
-        comebackSince: ContinuousClock.Instant? = nil, at now: Moment
+        comebackSince: ContinuousClock.Instant? = nil, metAppReturn: Bool = false, at now: Moment
     ) -> Effect {
         dialNumber += 1
         let dial = Dial(intent: intent, number: dialNumber)
         // The run begins with the dial, not only with a rung: the app also dials with no ladder behind it, and such a dial that never answers is otherwise unbounded.
         let since = intent.isByPerson ? since : (since ?? now.instant)
-        state = .dialling(.starting, Run(dial: dial, hasBeenReady: hasBeenReady, attempt: attempt, since: since, comebackSince: comebackSince))
+        state = .dialling(.starting, Run(
+            dial: dial, hasBeenReady: hasBeenReady, attempt: attempt, since: since, comebackSince: comebackSince,
+            metAppReturn: metAppReturn || intent == .returnFromBackground
+        ))
         return .dial(dial)
     }
 
     mutating func redial(_ intent: DialIntent, continuing run: Run, at now: Moment) -> Effect {
-        startDial(intent, hasBeenReady: run.hasBeenReady, attempt: run.attempt, since: run.since, comebackSince: run.comebackSince, at: now)
+        startDial(
+            intent, hasBeenReady: run.hasBeenReady, attempt: run.attempt, since: run.since, comebackSince: run.comebackSince,
+            metAppReturn: run.metAppReturn, at: now
+        )
     }
 
     mutating func wireReported(_ phase: ClientSession.Phase, dial number: Int, failure: Failure?, at now: Moment) -> [Effect] {

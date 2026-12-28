@@ -15,7 +15,7 @@ extension SessionSurface {
             isDialling: model.isDialling,
             isBeingPutBack: model.isBeingPutBack,
             isComingBack: session?.isComingBack == true,
-            isReturningFromBackground: model.connectingCover.isReturningFromBackground,
+            isReturningFromBackground: session?.isReturningFromBackground == true,
             isUnderConnectingScreen: model.connectingCover.isShown && !model.connectingCover.isRelaunchCover,
             isUnderRelaunchCover: model.connectingCover.isRelaunchCover,
             // Read, not observed: it only says where the app was when a reconnect began.
@@ -49,7 +49,6 @@ extension SessionSurface {
         let facts = connectingTrigger
         let screenBefore = sessionCover.screen
         linkRecoveryRecheckAt = sessionCover.update(facts, recovery: &linkRecovery, now: .now)
-        if facts.isReturningFromBackground, facts.returnHasEnded { model.connectingCover.isReturningFromBackground = false }
         noteSequenceForKeyboard()
         guard sessionCover.screen != screenBefore else { return }
         coverLog.notice("""

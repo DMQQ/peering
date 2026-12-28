@@ -48,6 +48,8 @@ public struct SessionLifecycle: Sendable, Equatable {
         public var since: ContinuousClock.Instant?
         /// Set on a dial the comeback watch made, with the moment the Mac was given up on, so a failure of it does not start the watch over.
         public var comebackSince: ContinuousClock.Instant?
+        /// The app came back to the front during this run, or its dial was made for the return. The dial's intent alone cannot say it: a return can find a dial in flight or a wait it may not cut short, and the next rung is a plain resume.
+        public var metAppReturn = false
 
         var isAppsOwnDoing: Bool { hasBeenReady || !dial.intent.isByPerson }
 

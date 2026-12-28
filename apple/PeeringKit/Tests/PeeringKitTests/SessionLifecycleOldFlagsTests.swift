@@ -14,11 +14,12 @@ struct SessionLifecycleOldFlags: Equatable {
         phase: ClientSession.Phase, hasBeenReady: Bool, userEndedDeliberately: Bool, hasGivenUpResuming: Bool, isReconnecting: Bool,
         isComingBack: Bool
     ) {
-        // apple/Peering/Session/MacSession+Resume.swift:11-19
-        isResumingAfterDrop = SessionResume.isUnderWay(
-            hasBeenReady: hasBeenReady, userEndedDeliberately: userEndedDeliberately, hasGivenUpResuming: hasGivenUpResuming,
-            isReconnecting: isReconnecting, phase: phase
-        )
+        // `SessionResume.isUnderWay`, which the app asked before the lifecycle answered it. A failure with nothing armed was not being put back.
+        let isPutBackInThisPhase = switch phase {
+        case .idle, .connecting, .handshaking, .confirming, .ready: true
+        case .failed, .disconnected: isReconnecting
+        }
+        isResumingAfterDrop = hasBeenReady && !userEndedDeliberately && !hasGivenUpResuming && isPutBackInThisPhase
         // apple/Peering/Session/MacSession+Resume.swift:22-25
         isBeingPutBack = phase != .ready && !userEndedDeliberately && (isResumingAfterDrop || isComingBack)
         // apple/Peering/Session/MacSession+Derived.swift:6

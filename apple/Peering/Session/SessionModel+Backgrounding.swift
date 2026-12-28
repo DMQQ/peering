@@ -98,7 +98,6 @@ extension SessionModel {
 
     func enteringForeground() {
         for session in sessions where session.isLive { session.logEvent("App came to the foreground") }
-        connectingCover.isReturningFromBackground = activeSession.map { $0.phase != .ready && !$0.userEndedDeliberately } ?? false
         applyBackgroundNotice(backgroundNotice.becameActive())
         // If the card still shows dropped and the Mac is back in reach, jump to "reconnecting" instead of leaving "dropped" up for the round trip. `reachability(ofHost:)` keeps it in agreement with the picker's dot.
         if let session = activeSession,

@@ -96,6 +96,15 @@ extension SessionLifecycle {
         }
     }
 
+    /// A session that was not up when the app came back is being put back, with nothing lost in front of the person, until it is ready or nothing is coming.
+    /// Also before the return is handled, while the app has not been said to be back: the return's dial is made a moment after the app is in front, and a screen that looks in that moment must be told the same.
+    public var isReturningFromBackground: Bool {
+        switch state {
+        case .dialling(_, let run), .waiting(_, let run): isAppInBackground || run.metAppReturn
+        case .idle, .ready, .gaveUp, .ended: false
+        }
+    }
+
     /// Counts as an open Mac. A first connection that failed and is being retried does not, so it spends none of the free plan's allowance, and neither does a dial nobody is shown.
     public var isLive: Bool {
         switch state {

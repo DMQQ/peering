@@ -83,9 +83,6 @@ public struct SessionCover: Equatable, Sendable {
 
         /// A failed attempt that is being retried is the same wait, so only an attempt with nothing behind it is over.
         var isStillComing: Bool { phase.holdsSession || isBeingPutBack || isDialling }
-
-        /// Nothing is coming back any more, so the next thing to go wrong is not the return's.
-        public var returnHasEnded: Bool { phase == .ready || !isStillComing }
     }
 
     /// A reconnect over sooner than this is never shown: a hiccup the link absorbed, or a return to the app that was back within a moment, keeps the last picture up with no screen over it.

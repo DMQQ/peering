@@ -10,8 +10,6 @@ struct ConnectingCover: Equatable {
     var origin: CGRect?
     /// The little screen inside that card, which travels to the middle.
     var macOrigin: CGRect?
-    /// A session iOS closed while the app was away is being put back: a reconnect with nothing lost in front of the person. Cleared by the session's screen once the return is over.
-    var isReturningFromBackground = false
     /// Set by the session's screen while its own connecting sequence is up over the picture.
     var showsSessionSequence = false
     /// Set by the session's screen while its reconnecting card is drawn. A reconnect too brief to show the card never sets it, so a blip leaves the keyboard where it is.

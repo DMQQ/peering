@@ -75,6 +75,7 @@ extension SessionLifecycle {
         case .waiting(let wait, var run):
             // The window measures trying, and nothing is dialled while the app is away: a session put away for ten minutes was otherwise given up on the moment it came back.
             if run.since != nil { run.since = now.instant }
+            run.metAppReturn = true
             guard canDialNow || wait == .held else {
                 state = .waiting(wait, run)
                 return []
@@ -82,6 +83,7 @@ extension SessionLifecycle {
             return cancellingTimer() + [redial(.returnFromBackground, continuing: run, at: now)]
         case .dialling(let progress, var run):
             if run.since != nil { run.since = now.instant }
+            run.metAppReturn = true
             state = .dialling(progress, run)
             return []
         case .gaveUp(let gaveUp) where gaveUp.hasBeenReady && canDialNow:
