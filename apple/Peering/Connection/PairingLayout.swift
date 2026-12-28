@@ -12,6 +12,22 @@ struct PairingLayout<Header: View, Steps: View, Footer: View>: View {
     @ViewBuilder var footer: () -> Footer
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.insideFormSheet) private var insideFormSheet
+
+    private static var footerFade: CGFloat { 24 }
+
+    /// Full strength behind the footer's words and fading out only above them: they carry no surface of their own, so any step still showing there runs into them.
+    private var footerBackdrop: some View {
+        (insideFormSheet ? ColorPalette.sheetBackdrop : ColorPalette.backdrop)
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Self.footerFade)
+                    Color.black
+                }
+            }
+            .ignoresSafeArea(edges: .bottom)
+    }
 
     var body: some View {
         if verticalSizeClass == .compact {
@@ -51,7 +67,11 @@ struct PairingLayout<Header: View, Steps: View, Footer: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { footer() }
+            .safeAreaInset(edge: .bottom) {
+                footer()
+                    .padding(.top, Self.footerFade)
+                    .background { footerBackdrop }
+            }
         }
     }
 }
