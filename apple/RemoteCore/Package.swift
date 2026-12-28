@@ -15,6 +15,8 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "RemoteCore", targets: ["RemoteCore"]),
+        // For test targets only, here and in the packages above this one. No app links it.
+        .library(name: "RemoteCoreTestSupport", targets: ["RemoteCoreTestSupport"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-certificates.git", from: "1.20.0"),
@@ -32,9 +34,16 @@ let package = Package(
         ),
         // quiche with Peering's in-memory TLS identity; built by `apple/Quic/build-xcframework.sh`.
         .binaryTarget(name: "PeeringQuicFFI", path: "Binaries/PeeringQuic.xcframework"),
+        // The scripted Mac and what a session-level test needs around it. Under Tests because that is what it is, and a plain target because a test target cannot be a product.
+        .target(
+            name: "RemoteCoreTestSupport",
+            dependencies: ["RemoteCore"],
+            path: "Tests/RemoteCoreTestSupport",
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
         .testTarget(
             name: "RemoteCoreTests",
-            dependencies: ["RemoteCore"],
+            dependencies: ["RemoteCore", "RemoteCoreTestSupport"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]

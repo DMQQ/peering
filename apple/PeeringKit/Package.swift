@@ -23,7 +23,11 @@ let package = Package(
         ),
         .testTarget(
             name: "PeeringKitTests",
-            dependencies: ["PeeringKit", .product(name: "RemoteCore", package: "RemoteCore")],
+            dependencies: [
+                "PeeringKit",
+                .product(name: "RemoteCore", package: "RemoteCore"),
+                .product(name: "RemoteCoreTestSupport", package: "RemoteCore"),
+            ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]
