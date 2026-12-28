@@ -113,6 +113,7 @@ struct ContentView: View {
                 HostPickerView(acknowledgedFailure: $acknowledgedFailure)
                     .allowsHitTesting(!isRemoteScreen)
                     .accessibilityHidden(isRemoteScreen)
+                    .environment(\.isCoveredBySession, isRemoteScreen)
                     // Only the screen on top fades: what changed on the tabs under it (order of Macs, layout) is already there when it goes.
                     .transaction(value: isRemoteScreen) {
                         $0.animation = nil

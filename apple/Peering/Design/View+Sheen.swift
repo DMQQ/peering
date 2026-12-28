@@ -5,6 +5,7 @@ private struct Sheen: ViewModifier {
     var active: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isCoveredBySession) private var isCoveredBySession
 
     /// Light crossing light is nothing, so this paints as well as lights.
     static let paint: CGFloat = 0.78
@@ -13,7 +14,7 @@ private struct Sheen: ViewModifier {
         content
             .foregroundStyle(ColorPalette.ink.opacity(Self.paint))
             .overlay {
-                if active, !reduceMotion {
+                if active, !reduceMotion, !isCoveredBySession {
                     Sweep { content }
                 }
             }
@@ -59,6 +60,11 @@ private struct Sheen: ViewModifier {
             .frame(width: width, height: height)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// True for the tabs while a session is drawn over them. Trap: they stay mounted there, and the wordmark's sweep kept redrawing twenty times a second behind every session.
+    @Entry var isCoveredBySession = false
 }
 
 extension View {
