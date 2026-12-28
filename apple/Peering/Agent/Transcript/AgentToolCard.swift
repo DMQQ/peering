@@ -61,21 +61,14 @@ struct AgentToolCard: View {
         .padding(11)
         // A block leaving on collapse is drawn on for a few frames after the card's frame has shrunk past it, which put it over the row that slid up into its place.
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.clear)
-        }
+        .background(tone, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .runningEdge(tool.state == .running, radius: 16)
         .animation(Motion.settle, value: tool.state)
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [.white.opacity(0.16), .white.opacity(0.05)],
-                        startPoint: .top, endPoint: .bottom
-                    ),
-                    lineWidth: 1
-                )
-        }
+    }
+
+    /// Filled, as every card is; the one waiting on an answer takes the state blue.
+    private var tone: Color {
+        if case .awaitingApproval = tool.state { ColorPalette.accent.opacity(0.22) } else { ColorPalette.surface }
     }
 
     private var symbol: String {
@@ -90,9 +83,10 @@ struct AgentToolCard: View {
 
     private var tint: Color {
         switch tool.state {
-        case .awaitingApproval, .denied: return ColorPalette.caution
+        case .denied: return ColorPalette.caution
         case .failed: return ColorPalette.danger
-        case .ok, .running: return .white.opacity(0.85)
+        // White while it waits: the card under it is the blue, and amber on blue is two hues for one state.
+        case .awaitingApproval, .ok, .running: return .white.opacity(0.85)
         }
     }
 

@@ -105,12 +105,12 @@ extension MacSession {
         guard let index = agentSessions.firstIndex(where: { $0.id == id }) else { return }
         let sent: String
         switch decision {
-        case .allow: sent = "allow"
-        case .deny: sent = "deny"
-        case .choose(let answers): sent = answers.joined(separator: ", ")
+        case .allow: sent = "You allowed this"
+        case .deny: sent = "You denied this"
+        case .choose(let answers): sent = "Answered: \(answers.joined(separator: ", "))"
         }
         agentSessions[index].transcript.apply(.approvalResolved(approvalID: approvalID, decision: decision))
-        agentSessions[index].transcript.apply(.notice(text: "Answered: \(sent)"))
+        agentSessions[index].transcript.apply(.notice(text: sent))
         refreshAgentCards()
     }
 
