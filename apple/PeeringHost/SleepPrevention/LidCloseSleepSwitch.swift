@@ -178,14 +178,14 @@ final class LidCloseSleepSwitch {
     func restoreForQuit() {
         batteryWatchdog?.cancel()
         batteryWatchdog = nil
-        LidCloseSleepControl.finishSilentChangesForQuit()
-        setting.restoreIfOursForQuit()
+        let changesDrained = LidCloseSleepControl.finishSilentChangesForQuit()
+        setting.restoreIfOursForQuit(changesDrained: changesDrained)
     }
 
     /// Taking the app off this Mac: one administrator prompt for everything root owns, or the silent restore when root owns nothing.
     func undoForRemoval(cancellingDailyWake: Bool) async -> LidCloseSleepControl.Outcome {
         guard setting.ruleInstalled == true || isOn || cancellingDailyWake else {
-            setting.restoreIfOursForQuit()
+            setting.restoreIfOursForQuit(changesDrained: true)
             return .done
         }
         return await setting.undoEverything(cancellingDailyWake: cancellingDailyWake)

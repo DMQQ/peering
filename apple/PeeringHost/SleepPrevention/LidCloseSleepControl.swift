@@ -50,8 +50,8 @@ enum LidCloseSleepControl {
     private static let silentChanges = SleepCommandGate()
     private static let quitWaitSeconds: TimeInterval = 5
 
-    /// Before the quit's restore: no silent change starts after this, and one still running has finished or used up the wait.
-    static func finishSilentChangesForQuit() {
+    /// Before the quit's restore: no silent change starts after this, and one still running has finished or used up the wait. False when one used it up.
+    static func finishSilentChangesForQuit() -> Bool {
         silentChanges.closeAndWait(upTo: quitWaitSeconds)
     }
 

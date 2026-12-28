@@ -21,12 +21,13 @@ final class SleepCommandGate: @unchecked Sendable {
         return command()
     }
 
-    /// Bounded: a `sudo` that never returns must not keep the quit from its restore.
-    func closeAndWait(upTo seconds: TimeInterval) {
+    /// Bounded: a `sudo` that never returns must not keep the quit from its restore. False when one is still running after the wait, and can land after the restore.
+    func closeAndWait(upTo seconds: TimeInterval) -> Bool {
         let deadline = Date().addingTimeInterval(seconds)
-        condition.withLock {
+        return condition.withLock {
             commands.close()
             while !commands.isIdle, condition.wait(until: deadline) {}
+            return commands.isIdle
         }
     }
 }

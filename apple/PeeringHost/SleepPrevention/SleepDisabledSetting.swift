@@ -137,10 +137,12 @@ final class SleepDisabledSetting {
     }
 
     /// Quit, where nothing can be awaited. A failure leaves the claim in place on purpose: the next launch is the next chance to undo it.
-    func restoreIfOursForQuit() {
+    /// - Parameter changesDrained: false when a change begun before the quit is still running and can turn the setting on after this.
+    func restoreIfOursForQuit(changesDrained: Bool) {
         guard claim.isHeld else { return }
         let outcome = LidCloseSleepControl.restoreSleepSilently()
-        claim.finish(disabling: false, succeeded: outcome == .done, heldBefore: true)
+        let givenUp = QuitSleepRestore.givesUpClaim(restored: outcome == .done, changesDrained: changesDrained)
+        claim.finish(disabling: false, succeeded: givenUp, heldBefore: true)
         if case .failed(let message) = outcome {
             // The unified log, not the host's list: the window is closing and an entry in a list nobody will read is not a diagnostic.
             hostLog.notice("could not restore lid-close sleep on quit: \(message, privacy: .public)")
