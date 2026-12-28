@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// Peering's frame protocol over one QUIC connection: each ``Frame`` goes on its class's stream (``QuicStreamClass``), or as datagrams for picture, sound and direct input. Sans-IO like ``QuicConnection``: the owner moves packets and calls ``takeFrames()`` after each batch.
+/// Peering's frame protocol over one QUIC connection: each ``Frame`` goes on its class's stream (``QuicStreamClass``), or as datagrams for picture, sound and direct input. Sans-IO like ``QuicConnection``: the owner moves packets and calls ``deliverFrames(to:)`` after each batch.
 ///
 /// `@unchecked Sendable`: its own state is guarded by `lock`, taken before the connection's and never the other way.
 public final class QuicSession: @unchecked Sendable {
@@ -176,23 +176,16 @@ public final class QuicSession: @unchecked Sendable {
 
     // MARK: - Receiving
 
-    /// Every whole frame that arrived since the last call, streams first. Throws when a stream carries bytes that are not frames, which means the peer is not speaking this protocol.
-    public func takeFrames() throws -> [Frame] {
+    /// Hands over every whole frame that arrived since the last call: streams first, the control stream ahead of the others, then datagrams. A frame is read only once the one before it has been handed over, so a ``frameLimit`` that `deliver` sets binds the very next frame of the same read.
+    /// Throws when a stream carries bytes that are not frames, which means the peer is not speaking this protocol; the frames ahead of them have been handed over by then.
+    public func deliverFrames(to deliver: (Frame) -> Void) throws {
         connection.issueSpareConnectionIDs()
-        var frames: [Frame] = []
         var unknownKinds: [UInt8] = []
-        for read in connection.readStreams() where QuicStreamClass(streamID: read.stream) != nil {
-            try lock.withLock {
-                // Taken out, not copied: a copy shares its buffer with the one left behind, so every append duplicated all of a large frame received so far (800 ms of this queue for 8 MiB).
-                var decoder = decoders.removeValue(forKey: read.stream) ?? {
-                    var fresh = FrameDecoder()
-                    fresh.frameLimit = _frameLimit
-                    return fresh
-                }()
-                defer { decoders[read.stream] = decoder }
-                decoder.append(read.bytes)
-                frames += try decoder.drainKnown(skipped: &unknownKinds)
-            }
+        // Lowest id first, which is the control stream: a limit its hello lifts is then lifted for what the same read carries on the other streams.
+        let reads = connection.readStreams().filter { QuicStreamClass(streamID: $0.stream) != nil }.sorted { $0.stream < $1.stream }
+        for read in reads {
+            buffer(read.bytes, from: read.stream)
+            while let frame = try nextFrame(on: read.stream, skipped: &unknownKinds) { deliver(frame) }
         }
         for datagram in connection.readDatagrams() {
             var decoder = FrameDecoder()
@@ -201,15 +194,36 @@ public final class QuicSession: @unchecked Sendable {
             guard let frame = try? decoder.nextKnown(skipped: &unknownKinds) else { continue }
             if frame.kind == .videoChunk {
                 let whole = lock.withLock { try? reassemblers.ingest(frame) }
-                if let whole { frames.append(whole) }
+                if let whole { deliver(whole) }
             } else {
-                frames.append(frame)
+                deliver(frame)
             }
         }
         if !unknownKinds.isEmpty {
             WireSkipLog.write(lock.withLock { skipLog.firstSightings(in: unknownKinds.map(WireSkip.frameKind)) })
         }
-        return frames
+    }
+
+    private func buffer(_ bytes: Data, from stream: UInt64) {
+        lock.withLock {
+            // Taken out, not copied: a copy shares its buffer with the one left behind, so every append duplicated all of a large frame received so far (800 ms of this queue for 8 MiB).
+            var decoder = decoders.removeValue(forKey: stream) ?? {
+                var fresh = FrameDecoder()
+                fresh.frameLimit = _frameLimit
+                return fresh
+            }()
+            decoder.append(bytes)
+            decoders[stream] = decoder
+        }
+    }
+
+    /// Takes `lock` for one frame and not for the read: the limit is set under it, between two frames.
+    private func nextFrame(on stream: UInt64, skipped: inout [UInt8]) throws -> Frame? {
+        try lock.withLock {
+            guard var decoder = decoders.removeValue(forKey: stream) else { return nil }
+            defer { decoders[stream] = decoder }
+            return try decoder.nextKnown(skipped: &skipped)
+        }
     }
 
     // MARK: - Identity

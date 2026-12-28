@@ -18,6 +18,8 @@ final class SimulatedNetwork {
     var unreachable: Set<QuicAddress> = []
     private var sentCount = 0
     var arrived: (phone: [Frame], mac: [Frame]) = ([], [])
+    /// Runs as each frame reaches the phone, after it is recorded and before the next is read.
+    var onPhoneFrame: ((Frame) -> Void)?
     private(set) var lastPhoneDestination: QuicAddress?
     private(set) var largestMacPacket = 0
 
@@ -44,14 +46,17 @@ final class SimulatedNetwork {
             mac?.connection.receive(packet.bytes, from: phoneAddress, to: packet.destination)
         }
         if let mac {
-            arrived.mac += try mac.takeFrames()
+            try mac.deliverFrames { arrived.mac.append($0) }
             mac.writeUnsent()
             for packet in mac.connection.outgoing() where !dropsThis() {
                 largestMacPacket = max(largestMacPacket, packet.bytes.count)
                 phone.connection.receive(packet.bytes, from: macSourceAddress(for: packet.destination), to: packet.destination)
             }
         }
-        arrived.phone += try phone.takeFrames()
+        try phone.deliverFrames {
+            arrived.phone.append($0)
+            onPhoneFrame?($0)
+        }
         for connection in [phone.connection, mac?.connection].compactMap({ $0 }) {
             if let timeout = connection.timeout, timeout <= .milliseconds(1) { connection.onTimeout() }
         }
@@ -71,7 +76,7 @@ final class SimulatedNetwork {
 
     func establish() throws {
         try run(until: { phone.connection.isEstablished && mac?.connection.isEstablished == true })
-        // Both ends' first takeFrames after the handshake hands out spare ids; one more round delivers them.
+        // Both ends' first read after the handshake hands out spare ids; one more round delivers them.
         try step()
         try step()
     }

@@ -29,21 +29,19 @@ public final class QuicFrameLink: @unchecked Sendable {
     private var early: [(frame: Frame, completion: QuicSession.Completion?)] = []
 
     /// Frames that arrived before anything listened, handed over the moment ``onFrame`` is set: on a LAN the phone's first frames ride the packets that finish the handshake, ahead of the Mac attaching its session.
-    private var undelivered: [Frame] = []
+    private(set) var undelivered: [Frame] = []
     /// A stranger who has not said hello yet must not fill memory.
     static let undeliveredLimit = (frames: 64, bytes: 256 * 1024)
 
     public var onFrame: (@Sendable (Frame) -> Void)? {
         get { lock.withLock { _onFrame } }
         set {
-            let held = lock.withLock { () -> [Frame] in
+            let owesHeldFrames = lock.withLock { () -> Bool in
                 _onFrame = newValue
-                guard newValue != nil else { return [] }
-                defer { undelivered = [] }
-                return undelivered
+                return newValue != nil && !undelivered.isEmpty
             }
-            guard let newValue, !held.isEmpty else { return }
-            carrier.queue.async { for frame in held { newValue(frame) } }
+            // On the queue and through `handOver`, as an arriving frame goes: handed to `newValue` from here, the held frames landed behind one that arrived before this block ran.
+            if owesHeldFrames { carrier.queue.async { [self] in handOver(nil) } }
         }
     }
 
@@ -106,8 +104,9 @@ public final class QuicFrameLink: @unchecked Sendable {
     }
 
     /// Starts `endpoint` last, with every handler in place: the first packet can arrive before this returns.
-    init(endpoint: QuicEndpoint, handlers: Handlers) {
+    init(endpoint: QuicEndpoint, handlers: Handlers, frameLimit: UInt32 = FrameDecoder.maxFrameLength) {
         self.endpoint = endpoint
+        self.frameLimit = frameLimit
         peerAddress = nil
         carrier = Carrier(endpoint: endpoint)
         _onFrame = handlers.onFrame
@@ -186,25 +185,40 @@ public final class QuicFrameLink: @unchecked Sendable {
         }
         for item in held { session.send(item.frame, completion: item.completion) }
         established?()
+        readFrames(from: session)
+        session.writeUnsent()
+        reportPathEvents(on: session.connection)
+    }
+
+    private func readFrames(from session: QuicSession) {
+        var overflowed = false
         do {
-            let frames = try session.takeFrames()
-            let (handler, overflowed) = lock.withLock { () -> ((@Sendable (Frame) -> Void)?, Bool) in
-                guard _onFrame == nil else { return (_onFrame, false) }
-                undelivered.append(contentsOf: frames)
-                let bytes = undelivered.reduce(0) { $0 + $1.payload.count }
-                return (nil, undelivered.count > Self.undeliveredLimit.frames || bytes > Self.undeliveredLimit.bytes)
-            }
-            if overflowed {
+            try session.deliverFrames { frame in
+                guard !handOver(frame), !overflowed else { return }
+                overflowed = true
                 linkLog.error("the peer sent more than is held before anything listens; closing")
                 session.connection.close(reason: Self.tooMuchBeforeHello)
             }
-            for frame in frames { handler?(frame) }
         } catch {
             linkLog.error("a stream carried bytes that are not frames: \(String(describing: error), privacy: .public)")
             session.connection.close(reason: Self.unreadableStream)
         }
-        session.writeUnsent()
-        reportPathEvents(on: session.connection)
+    }
+
+    /// On the carrier's queue. Gives `frame` to whoever listens, behind everything still held, or holds it too when nobody does. False when more is then held than ``undeliveredLimit`` allows.
+    @discardableResult
+    func handOver(_ frame: Frame?) -> Bool {
+        let (handler, due, withinLimit) = lock.withLock { () -> ((@Sendable (Frame) -> Void)?, [Frame], Bool) in
+            if let frame { undelivered.append(frame) }
+            guard let handler = _onFrame else {
+                let bytes = undelivered.reduce(0) { $0 + $1.payload.count }
+                return (nil, [], undelivered.count <= Self.undeliveredLimit.frames && bytes <= Self.undeliveredLimit.bytes)
+            }
+            defer { undelivered = [] }
+            return (handler, undelivered, true)
+        }
+        for frame in due { handler?(frame) }
+        return withinLimit
     }
 
     private func reportPathEvents(on connection: QuicConnection) {

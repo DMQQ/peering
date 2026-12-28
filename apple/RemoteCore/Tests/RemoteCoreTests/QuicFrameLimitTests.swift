@@ -79,6 +79,27 @@ extension ClientPairingTests {
             }
         }
 
+        @Test("a link dialled with a limit refuses a frame over it, with no one having to ask after the dial")
+        func aLinkDialledWithALimit() async throws {
+            try await withTestEnds { client, mac in
+                let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
+                defer { listener.cancel() }
+                listener.onLink = { link, _ in
+                    link.onFrame = { [weak link] _ in link?.send(Frame(kind: .command, payload: Data(repeating: 0x45, count: Int(Self.limit) + 1))) }
+                }
+                let delivered = Counter()
+                let closed = Counter()
+                let phone = try QuicFrameLink.dial(
+                    try #require(QuicAddress(host: "127.0.0.1", port: listener.localPort)), relay: nil, configuration: QuicConfiguration(identity: client), label: "test.phone",
+                    handlers: QuicFrameLink.Handlers(onFrame: { _ in delivered.add() }, onEnded: { _ in closed.add() }), frameLimit: Self.limit
+                )
+                defer { phone.close() }
+                phone.send(Frame(kind: .ping, payload: Data("hi".utf8)))
+                #expect(await Arrivals().wait(seconds: 5) { _ in closed.value == 1 }, "the dialled link buffered a frame over its limit")
+                #expect(delivered.value == 0)
+            }
+        }
+
         @Test("a dialled link takes a frame over the unproven limit")
         func dialledLinksAreNotLimited() async throws {
             try await withTestEnds { client, mac in
