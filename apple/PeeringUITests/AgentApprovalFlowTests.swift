@@ -52,6 +52,31 @@ final class AgentApprovalFlowTests: XCTestCase {
     }
 
     @MainActor
+    func testAllowAndDenyStayInReachAtTheLargestTextSize() throws {
+        let app = SeededAgentChat.launch(scenario: "bashAsk", extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        SeededAgentChat.openChat(app)
+
+        let allow = app.buttons["Allow"]
+        let deny = app.buttons["Deny"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 10), "The approval should open:\n\(app.debugDescription)")
+        XCTAssertTrue(deny.exists, "The approval has no Deny:\n\(app.debugDescription)")
+        // No scrolling first: a request that has to be hunted for at this size goes unanswered.
+        XCTAssertTrue(allow.isHittable, "Allow is out of reach at the largest text size: \(allow.frame) on \(app.frame)")
+        XCTAssertTrue(deny.isHittable, "Deny is out of reach at the largest text size: \(deny.frame) on \(app.frame)")
+        XCTAssertTrue(app.frame.contains(allow.frame), "Allow runs off the screen: \(allow.frame)")
+        XCTAssertTrue(app.frame.contains(deny.frame), "Deny runs off the screen: \(deny.frame)")
+        XCTAssertFalse(allow.frame.intersects(deny.frame), "Allow and Deny overlap: \(allow.frame), \(deny.frame)")
+        // At the default size a button is 46 points high and the command one line of 13 point type.
+        XCTAssertGreaterThan(allow.frame.height, 46, "The answers did not grow with the text: \(allow.frame)")
+        XCTAssertLessThan(allow.frame.maxY, deny.frame.minY, "At this size the answers stack, the main one first: \(allow.frame), \(deny.frame)")
+        let command = app.staticTexts["approval.command"]
+        XCTAssertGreaterThan(command.frame.height, 100, "The command did not grow with the text: \(command.frame)")
+
+        allow.tap()
+        XCTAssertTrue(app.staticTexts["You allowed this"].waitForExistence(timeout: 5), "Allow at the largest size did not answer:\n\(app.debugDescription)")
+    }
+
+    @MainActor
     func testACommandApprovalShowsTheCommandAndThenTheReason() throws {
         let app = SeededAgentChat.launch(scenario: "bashAsk")
         SeededAgentChat.openChat(app)

@@ -18,7 +18,9 @@ struct AgentApprovalSheet: View {
 
     private var options: [AgentToolOption] { current?.options ?? [] }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var height: CGFloat = 340
+    @State private var answersHeight: CGFloat = 0
     @State private var step = 0
     @State private var picked: [String] = []
 
@@ -26,20 +28,32 @@ struct AgentApprovalSheet: View {
         if let setAside { inline(setAside) } else { sheet }
     }
 
+    /// Yes or no, or a plan's three answers: few enough to stay under the words. A list of choices scrolls with its question.
+    private var answersStayInView: Bool { options.isEmpty }
+
     private var sheet: some View {
-        // Measured inside a scroll view: in a plain stack the content was squeezed to the sheet's height first, so a long question was cut off.
-        ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
-            header
-            request
-            answers
+        VStack(spacing: 0) {
+            // Measured inside a scroll view: in a plain stack the content was squeezed to the sheet's height first, so a long question was cut off.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    request
+                    if !answersStayInView { answers }
+                }
+                .padding([.horizontal, .top], 20)
+                .padding(.bottom, answersStayInView ? 16 : 20)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            // Outside the scroll view: at the largest text sizes the words alone fill the sheet, and Allow and Deny below them could only be reached by scrolling.
+            if answersStayInView {
+                answers
+                    .padding([.horizontal, .bottom], 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { answersHeight = $0 }
+            }
         }
-        .padding(20)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-        }
-        .scrollBounceBehavior(.basedOnSize)
         // Measured rather than `.fitted`, which left a screen-tall sheet with the system's tint around the content.
-        .presentationDetents([.height(height), .large])
+        .presentationDetents([.height(height + (answersStayInView ? answersHeight : 0)), .large])
         .formSheetBackground()
     }
 
@@ -89,7 +103,7 @@ struct AgentApprovalSheet: View {
     private var request: some View {
         if let detail = current?.question ?? call.detail ?? approval.reason, !detail.isEmpty {
             Text(detail)
-                .font(.system(size: 13, design: .monospaced))
+                .scaledFont(size: 13, design: .monospaced, relativeTo: .footnote)
                 .foregroundStyle(.white.opacity(0.85))
                 .lineSpacing(2)
                 .padding(12)
@@ -111,8 +125,9 @@ struct AgentApprovalSheet: View {
         if isPlan, let approvePlan {
             planButtons(approvePlan)
         } else if options.isEmpty {
-            HStack(spacing: 10) {
+            pair {
                 side(String(localized: "Deny"), filled: false) { answer(.deny) }
+            } primary: {
                 side(String(localized: "Allow"), filled: true) { answer(.allow) }
             }
         } else {
@@ -132,17 +147,17 @@ struct AgentApprovalSheet: View {
 
     private func planButtons(_ approvePlan: @escaping (Bool) -> Void) -> some View {
         VStack(spacing: 8) {
-            HStack(spacing: 10) {
+            pair {
                 side(String(localized: "Keep planning"), filled: false) { answer(.deny) }
+            } primary: {
                 side(String(localized: "Approve plan"), filled: true) { approvePlan(false) }
                     .accessibilityIdentifier("approval.plan")
             }
             Button { approvePlan(true) } label: {
                 Text("Approve and allow edits for this turn")
-                    .font(.system(size: 14, weight: .medium))
+                    .scaledFont(size: 14, weight: .medium, relativeTo: .subheadline)
                     .foregroundStyle(.white.opacity(0.85))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 40)
+                    .frame(maxWidth: .infinity, minHeight: 40)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -155,6 +170,22 @@ struct AgentApprovalSheet: View {
         }
     }
 
+    /// Side by side, the main answer under the thumb. At the accessibility sizes two words no longer fit one row, so they stack with the main answer first.
+    @ViewBuilder
+    private func pair(@ViewBuilder quiet: () -> some View, @ViewBuilder primary: () -> some View) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 8) {
+                primary()
+                quiet()
+            }
+        } else {
+            HStack(spacing: 10) {
+                quiet()
+                primary()
+            }
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 10) {
             Image(systemName: options.isEmpty ? "hand.raised.fill" : "questionmark.bubble.fill")
@@ -164,9 +195,9 @@ struct AgentApprovalSheet: View {
                 .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: current?.header ?? call.title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(size: 16, weight: .semibold, relativeTo: .headline)
                     .foregroundStyle(.white)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -196,10 +227,9 @@ struct AgentApprovalSheet: View {
             }
         } label: {
             Text("Back")
-                .font(.system(size: 14, weight: .medium))
+                .scaledFont(size: 14, weight: .medium, relativeTo: .subheadline)
                 .foregroundStyle(.white.opacity(0.6))
-                .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .frame(maxWidth: .infinity, minHeight: 40)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("approval.back")
@@ -220,10 +250,11 @@ struct AgentApprovalSheet: View {
     private func side(_ label: String, filled: Bool, run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Text(label)
-                .font(.system(size: 15, weight: .semibold))
+                .scaledFont(size: 15, weight: .semibold, relativeTo: .subheadline)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(filled ? ColorPalette.onInk : .white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .padding(8)
+                .frame(maxWidth: .infinity, minHeight: 46)
                 .background(filled ? ColorPalette.ink : Self.quietFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
@@ -237,8 +268,9 @@ struct AgentApprovalSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.label)
-                        .font(.system(size: 15, weight: .medium))
+                        .scaledFont(size: 15, weight: .medium, relativeTo: .subheadline)
                         .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
                     if let detail = option.detail, !detail.isEmpty {
                         Text(detail)
                             .font(.caption)
@@ -260,35 +292,3 @@ struct AgentApprovalSheet: View {
         .accessibilityIdentifier("approval.option.\(option.label)")
     }
 }
-
-#if DEBUG
-#Preview("Command, allow or deny") {
-    if let approval = AgentChatPreviewData.pendingApproval(AgentChatPreviewData.testCall, reason: AgentChatPreviewData.bashAskReason) {
-        AgentApprovalSheet(approval: approval, answer: { _ in })
-    }
-}
-
-#Preview("Command, no reason given") {
-    if let approval = AgentChatPreviewData.pendingApproval(AgentChatPreviewData.testCall, reason: nil) {
-        AgentApprovalSheet(approval: approval, answer: { _ in })
-    }
-}
-
-#Preview("Edit, allow or deny") {
-    if let approval = AgentChatPreviewData.pendingApproval(AgentChatPreviewData.editCall, reason: nil) {
-        AgentApprovalSheet(approval: approval, answer: { _ in })
-    }
-}
-
-#Preview("Question, first of three") {
-    if let approval = AgentChatPreviewData.pendingApproval(AgentChatPreviewData.questionCall, reason: nil) {
-        AgentApprovalSheet(approval: approval, answer: { _ in })
-    }
-}
-
-#Preview("Plan, to approve") {
-    if let approval = AgentChatPreviewData.pendingApproval(AgentChatPreviewData.planApprovalCall, reason: nil) {
-        AgentApprovalSheet(approval: approval, answer: { _ in }, approvePlan: { _ in })
-    }
-}
-#endif
