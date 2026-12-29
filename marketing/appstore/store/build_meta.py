@@ -10,9 +10,9 @@ L = {}
 
 L["de-DE"] = dict(
     name="Peering: Remote Desktop",
-    subtitle="Dein Mac-Bildschirm, überall",
-    promo="Dein Mac-Bildschirm in der Hosentasche. Einmal im eigenen Netzwerk koppeln, und er gehört dir von überall: direkt, wo es geht, sonst Ende-zu-Ende verschlüsselt.",
-    keywords="mac,iphone,fernsteuerung,ssh,terminal,sftp,dateiübertragung,zwischenablage,wake on lan,bildschirm",
+    subtitle="Computer-Bildschirm steuern",
+    promo="Sieh deinen Computerbildschirm auf dem Handy und steuere ihn: klicken, tippen, scrollen, Kurzbefehle. Zu Hause und unterwegs. Ende-zu-Ende verschlüsselt, ohne Konto.",
+    keywords="mac,fernsteuerung,fernzugriff,bildschirmfreigabe,pc,maus,tastatur,trackpad,mini,laptop,ssh,datei",
     desc="""Dein Mac-Bildschirm auf deinem iPhone.
 
 Peering zeigt das Display deines Macs auf dem iPhone und lässt dich ihn steuern: Zeiger, Tastatur, echte Rechtsklicks und die Apps, die du zu öffnen vergessen hast. Es funktioniert in deinem eigenen Netzwerk und von überall sonst über ein Relay.
@@ -71,9 +71,9 @@ Abonnements verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden
 
 L["es-ES"] = dict(
     name="Peering: Escritorio remoto",
-    subtitle="Tu Mac en pantalla, donde sea",
-    promo="La pantalla de tu Mac en tu bolsillo. Vincula una vez en tu red y es tuya desde cualquier lugar: directa si la red lo permite, con cifrado de extremo a extremo si no.",
-    keywords="mac,iphone,control remoto,compartir pantalla,ssh,terminal,sftp,archivos,portapapeles,wake on lan",
+    subtitle="Ver y controlar tu ordenador",
+    promo="Ve la pantalla de tu ordenador en el móvil y contrólalo: clic, texto, desplazamiento y atajos, en casa o fuera. Cifrado de extremo a extremo y sin cuenta.",
+    keywords="mac,control,pantalla,compartir,acceso,pc,ratón,teclado,trackpad,manejar,mini,ssh,portátil,archivos",
     desc="""La pantalla de tu Mac, en tu iPhone.
 
 Peering muestra la pantalla de tu Mac en el móvil y te deja manejarla: puntero, teclado, clics derechos de verdad y las apps que olvidaste abrir. Funciona en tu propia red y, desde cualquier otro sitio, a través de un relay.
@@ -132,9 +132,9 @@ Las suscripciones se renuevan automáticamente a menos que se cancelen al menos 
 
 L["fr-FR"] = dict(
     name="Peering : Bureau à distance",
-    subtitle="L'écran de ton Mac partout",
-    promo="L'écran de ton Mac dans ta poche. Associe une fois sur ton réseau et il est à toi de n'importe où : en direct quand le réseau le permet, chiffré de bout en bout sinon.",
-    keywords="mac,iphone,télécommande,partage d'écran,ssh,terminal,sftp,fichiers,presse-papiers,wake on lan",
+    subtitle="Écran et contrôle d'ordinateur",
+    promo="Vois l'écran de ton ordinateur sur ton téléphone et contrôle-le : clic, saisie, défilement, raccourcis, chez toi ou ailleurs. Chiffré de bout en bout, sans compte.",
+    keywords="mac,télécommande,partage,accès,distant,pc,souris,clavier,trackpad,mini,portable,voir,fichiers,ssh",
     desc="""L'écran de ton Mac, sur ton iPhone.
 
 Peering affiche l'écran de ton Mac sur ton téléphone et te laisse le piloter : pointeur, clavier, vrais clics droits et les apps que tu avais oublié d'ouvrir. Il fonctionne sur ton propre réseau, et de partout ailleurs via un relais.
@@ -193,9 +193,9 @@ Les abonnements se renouvellent automatiquement sauf annulation au moins 24 heur
 
 L["it"] = dict(
     name="Peering: Desktop remoto",
-    subtitle="Lo schermo del tuo Mac ovunque",
-    promo="Lo schermo del tuo Mac in tasca. Abbina una volta sulla tua rete e sarà tuo da ovunque: diretto dove la rete lo consente, cifrato end to end dove no.",
-    keywords="mac,iphone,controllo remoto,condivisione schermo,ssh,terminale,sftp,file,appunti,wake on lan",
+    subtitle="Controlla schermo e computer",
+    promo="Guarda lo schermo del computer sul telefono e controllalo: clic, testo, scorrimento e scorciatoie, a casa o fuori. Crittografia end-to-end, senza account.",
+    keywords="mac,controllo,condivisione,accesso,pc,mouse,tastiera,trackpad,mini,portatile,vedere,file,ssh",
     desc="""Lo schermo del tuo Mac, sul tuo iPhone.
 
 Peering mostra lo schermo del tuo Mac sul telefono e ti lascia controllarlo: puntatore, tastiera, veri clic destro e le app che ti eri dimenticato di aprire. Funziona sulla tua rete e, da ogni altro posto, tramite un relay.
@@ -254,9 +254,9 @@ Gli abbonamenti si rinnovano automaticamente a meno che non vengano annullati al
 
 L["pt-BR"] = dict(
     name="Peering: Acesso Remoto",
-    subtitle="Sua tela do Mac, onde estiver",
-    promo="A tela do seu Mac no bolso. Pareie uma vez na sua rede e ela é sua de qualquer lugar: direta onde a rede permite, com criptografia de ponta a ponta onde não.",
-    keywords="mac,iphone,controle remoto,compartilhar tela,ssh,terminal,sftp,arquivos,wake on lan",
+    subtitle="Controle a tela do computador",
+    promo="Veja a tela do seu computador no celular e controle tudo: clique, digite, role e use atalhos, em casa ou fora. Criptografia de ponta a ponta, sem conta.",
+    keywords="mac,compartilhar,área de trabalho,pc,mouse,teclado,trackpad,mini,notebook,ver,arquivos,ssh,celular",
     desc="""A tela do seu Mac, no seu iPhone.
 
 O Peering mostra a tela do seu Mac no celular e deixa você controlá-la: ponteiro, teclado, cliques com o botão direito de verdade e os apps que você esqueceu de abrir. Funciona na sua própria rede e, de qualquer outro lugar, por um relay.
@@ -315,9 +315,9 @@ As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo
 
 L["ru"] = dict(
     name="Peering: Удалённый доступ",
-    subtitle="Экран вашего Mac где угодно",
-    promo="Экран Mac у тебя в кармане. Свяжи устройства один раз в своей сети, и он твой отовсюду: напрямую, где сеть позволяет, со сквозным шифрованием, где нет.",
-    keywords="mac,iphone,управление,трансляция экрана,ssh,терминал,sftp,передача файлов,буфер обмена,wake on lan",
+    subtitle="Управление экраном компьютера",
+    promo="Смотрите на экран компьютера с телефона и управляйте им: клики, ввод, прокрутка и сочетания клавиш, дома и вне дома. Сквозное шифрование, без аккаунта.",
+    keywords="mac,рабочий,стол,трансляция,мышь,клавиатура,трекпад,пк,ноутбук,пульт,дистанционное,файлы,ssh,mini",
     desc="""Экран твоего Mac на твоём iPhone.
 
 Peering показывает экран Mac на телефоне и позволяет им управлять: указатель, клавиатура, настоящий правый клик и приложения, которые ты забыл открыть. Работает в твоей собственной сети, а из любого другого места через ретранслятор.
@@ -376,9 +376,9 @@ Peering для Mac обязателен и бесплатно скачивает
 
 L["ja"] = dict(
     name="Peering: リモートデスクトップ",
-    subtitle="どこからでもMacの画面を操作",
-    promo="Macの画面をポケットに。自分のネットワークで一度ペアリングすれば、どこからでも使えます。ネットワークが許せば直接、許さなければエンドツーエンド暗号化で接続します。",
-    keywords="mac,iphone,リモート,遠隔操作,画面共有,ssh,ターミナル,sftp,ファイル転送,クリップボード,wake on lan",
+    subtitle="パソコンを遠隔操作・画面共有",
+    promo="パソコンの画面をスマホに表示して操作。クリック、入力、スクロール、ショートカットまで、自宅でも外出先でも。エンドツーエンド暗号化、アカウント不要。",
+    keywords="mac,pc,コンピュータ,マウス,キーボード,トラックパッド,リモコン,アクセス,リモート操作,ノートパソコン,ssh,ターミナル,ファイル",
     desc="""Macの画面を、iPhoneに。
 
 PeeringはMacのディスプレイをiPhoneに表示して、そのまま操作できるようにします。ポインタ、キーボード、本物の右クリック、開き忘れていたアプリも。自分のネットワークの中でも、それ以外の場所からでもリレー経由で動作します。
@@ -437,9 +437,9 @@ Mac版Peeringは必須で、getpeering.appから無料でダウンロードで�
 
 L["ko"] = dict(
     name="Peering: 원격 데스크톱",
-    subtitle="어디서나 내 Mac 화면을",
-    promo="Mac 화면을 주머니 속에. 내 네트워크에서 한 번 페어링하면 어디서든 쓸 수 있습니다. 네트워크가 허용하면 직접, 아니면 종단 간 암호화로 연결합니다.",
-    keywords="mac,iphone,원격 제어,화면 공유,ssh,터미널,sftp,파일 전송,클립보드,wake on lan",
+    subtitle="컴퓨터 화면 원격 제어와 공유",
+    promo="휴대폰에서 컴퓨터 화면을 보며 직접 조작하세요. 클릭, 입력, 스크롤, 단축키를 집에서도 밖에서도 사용할 수 있습니다. 종단 간 암호화, 계정 불필요.",
+    keywords="mac,맥,pc,마우스,키보드,트랙패드,접속,조종,노트북,화면공유,원격조종,ssh,터미널,파일",
     desc="""내 Mac 화면을 iPhone에서.
 
 Peering은 Mac의 디스플레이를 iPhone에 보여 주고 직접 조작하게 해 줍니다. 포인터, 키보드, 진짜 오른쪽 클릭, 열어 두는 것을 잊은 앱까지. 내 네트워크에서는 물론 다른 어디에서든 릴레이를 통해 작동합니다.
@@ -498,9 +498,9 @@ Mac용 Peering은 필수이며 getpeering.app에서 무료로 내려받을 수 �
 
 L["zh-Hans"] = dict(
     name="Peering: 远程桌面",
-    subtitle="随时随地用你的 Mac 屏幕",
-    promo="把 Mac 的屏幕装进口袋。在自己的网络里配对一次，随处都能使用：网络允许时直连，不允许时端到端加密。",
-    keywords="mac,iphone,远程控制,屏幕共享,ssh,终端,sftp,文件传输,剪贴板,wake on lan",
+    subtitle="远程控制电脑屏幕与画面共享",
+    promo="在手机上查看并控制电脑屏幕：点击、打字、滚动和快捷键，在家或外出都能用。端到端加密，无需账号。",
+    keywords="mac,苹果电脑,pc,鼠标,键盘,触控板,访问,投屏,操控,笔记本,手机控制电脑,ssh,终端,文件",
     desc="""你的 Mac 屏幕，就在 iPhone 上。
 
 Peering 把 Mac 的显示画面带到手机上，并让你直接操控：指针、键盘、真正的右键点击，还有你忘了打开的 App。在你自己的网络里可用，在其他任何地方则通过中继使用。
@@ -558,58 +558,65 @@ Peering 由两个 App 组成。这是 iPhone 端；Mac 端可在 getpeering.app 
 )
 
 L["en-US"] = dict(
-    name="Peering: Mac Control & Agents",
-    subtitle="Remote desktop for AI coding",
-    promo="Approve Claude Code, Codex and OpenCode from your phone, then take over your Mac's screen and terminal when you need to. Free on your own network. No account.",
-    keywords="ssh,sftp,terminal,iphone,claude,codex,opencode,approve,vibe,aider,homelab,mac mini,vnc,wake on lan",
-    desc="""Your coding agents keep working. You keep control, from your phone.
+    name="Peering: Remote Desktop",
+    subtitle="Control your computer screen",
+    promo="See your computer screen on your phone and control it: click, type, scroll and run shortcuts, at home or away. End-to-end encrypted. No account.",
+    keywords="mac,sharing,access,trackpad,mouse,keyboard,viewer,mini,headless,unlock,laptop,monitor,file,ssh,wake",
+    desc="""See your computer screen on your phone, and control it.
 
-Peering puts your Mac in your pocket. Chat with Claude Code, Codex and OpenCode running on your Mac, approve or deny what they ask to do, and open the full screen or a terminal the moment you want to take over.
+Peering is a remote desktop for your pocket. Watch the screen live, move the pointer, click, type and run shortcuts, on your own Wi-Fi or from anywhere else.
 
 Pair once. After that the two devices know each other. No account, no sign-in, and nothing stored on a server.
 
-CONTROL YOUR AI AGENTS
+CONTROL YOUR COMPUTER
 
-• Chat with Claude Code, Codex and OpenCode from your iPhone, in sessions that run on your Mac
-• Approve or deny tool requests, and switch between Manual, Auto accept and Auto
-• Attach photos and files, type @ for files or / for commands, or dictate
-• An Agents tab shows every agent on your Mac with its live activity and plan, next to your terminals
-• Approvals reach you as a banner in the app, an Agents widget and a Live Activity
-• Context, token use and remaining limits for a chat, in one sheet
-• A terminal or agent waiting on a yes/no, a permission prompt or a sudo password pings you, in Terminal and iTerm windows as well as your own. Tap the notification and answer from your phone
-
-CONTROL YOUR MAC
-
-• Your Mac's display on your iPhone: pointer, keyboard, scroll wheel, real right-click and a joystick for anything that needs one
+• Your computer's display on your iPhone: pointer, keyboard, scroll wheel, real right-click and a joystick for anything that needs one
 • Any display, a running app or a single window, switchable without dropping the session
 • F1 to F12, Esc, Tab and the control keys a phone keyboard cannot type
 • Pinch to zoom, fit the whole screen, or fill the phone with it
-• On iPad, a trackpad or mouse drives the Mac's pointer
-• Sound from the Mac, Picture in Picture, and a Live Activity and widget so locking the phone does not end the session
+• On iPad, a trackpad or mouse drives the computer's pointer
+• Sound from your computer, Picture in Picture, and a Live Activity and widget so locking the phone does not end the session
 • Every Space as a tappable picture, screenshots straight into Photos, and a way to open an app that was not running when you connected
 
 A TERMINAL AND A FILE BROWSER TOO
 
 • Full-screen SSH sessions with keys, passwords and port forwarding
-• A file browser for your Mac and your servers: upload, download, rename, delete
+• A file browser for your computer and your servers: upload, download, rename, delete
 • Clipboard, macros and shortcuts
+
+YOUR AI AGENTS TOO
+
+• Chat with Claude Code, Codex and OpenCode from your iPhone, in sessions that run on your computer
+• Approve or deny tool requests, and switch between Manual, Auto accept and Auto
+• Attach photos and files, type @ for files or / for commands, or dictate
+• An Agents tab shows every agent on your computer with its live activity and plan, next to your terminals
+• Approvals reach you as a banner in the app, an Agents widget and a Live Activity
+• Context, token use and remaining limits for a chat, in one sheet
+• A terminal or agent waiting on a yes/no, a permission prompt or a sudo password pings you, in Terminal and iTerm windows as well as your own. Tap the notification and answer from your phone
 
 PRIVATE BY DESIGN
 
 • Direct between the two devices whenever the network allows, so the picture never passes through a server
 • End-to-end encrypted through the relay when it does not
 • Each device keeps its own key and rejects anything that claims to be the other
-• A Face ID lock, so an unlocked phone is not an unlocked Mac
+• A Face ID lock, so an unlocked phone is not an unlocked computer
 
-FREE, AND WHAT A PLAN ADDS
+WHAT YOU NEED
 
-Peering is free on your own network, for as long as you like: one Mac, and every display, app and window it can show. Relay and Pro are for reaching your Mac when you are away from it. Away from home your session is carried by a relay server we run, which costs money every month it is on, so that part is a subscription.
-
-Peering for Mac is required and is a free download at getpeering.app. Without it this app has nothing to connect to.
+The Peering companion app, installed on the Apple desktop or laptop you want to reach (Sequoia or later). Download it from getpeering.app. Without it this app has nothing to connect to.
 
 Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and are charged to your App Store account.
 
 """ + URLS.format(priv="Privacy Policy", terms="Terms of Use"),
+)
+
+# The US store searches this locale's words as well, so the hidden keywords are English: a second
+# hundred characters for English searches. Everything a reader sees stays Spanish.
+L["es-MX"] = dict(
+    L["es-ES"],
+    subtitle="Controla tu computadora",
+    promo="Mira la pantalla de tu computadora en tu teléfono y contrólala: clic, escritura, desplazamiento y atajos, en casa o fuera. Cifrado de extremo a extremo, sin cuenta.",
+    keywords="remote,control,screen,share,computer,desktop,remotely,view,home,office,work,anywhere,wireless,phone",
 )
 
 LIMITS = dict(name=30, subtitle=30, promo=170, keywords=100, desc=4000)

@@ -85,16 +85,17 @@ N = {
 • 一些细节修复和优化。""",
 }
 P = {
-"en-US": "Approve Claude Code, Codex and OpenCode from your phone, then take over your Mac's screen and terminal. Every feature is free, with no account.",
-"de-DE": "Genehmige Claude Code, Codex und OpenCode vom iPhone und übernimm dann Bildschirm und Terminal deines Macs. Alle Funktionen kostenlos, ohne Konto.",
-"es-ES": "Aprueba Claude Code, Codex y OpenCode desde el móvil y toma el control de la pantalla y el terminal de tu Mac. Todo es gratis y sin cuenta.",
-"fr-FR": "Approuve Claude Code, Codex et OpenCode depuis ton iPhone, puis prends la main sur l'écran et le terminal de ton Mac. Tout est gratuit, sans compte.",
-"it": "Approva Claude Code, Codex e OpenCode dal telefono, poi prendi il controllo dello schermo e del terminale del tuo Mac. Tutto gratis, senza account.",
-"pt-BR": "Aprove Claude Code, Codex e OpenCode pelo celular e assuma a tela e o terminal do seu Mac. Todos os recursos são gratuitos, sem conta.",
-"ru": "Одобряй запросы Claude Code, Codex и OpenCode с телефона и управляй экраном и терминалом своего Mac. Все функции бесплатны, без аккаунта.",
-"ja": "Claude Code、Codex、OpenCodeの許可をiPhoneから行い、Macの画面とターミナルもそのまま操作。すべての機能が無料で、アカウントは不要です。",
-"ko": "Claude Code, Codex, OpenCode 요청을 iPhone에서 승인하고 Mac의 화면과 터미널까지 바로 제어하세요. 모든 기능이 무료이며 계정이 필요 없습니다.",
-"zh-Hans": "在手机上批准 Claude Code、Codex 和 OpenCode 的请求，再接管 Mac 的屏幕和终端。所有功能免费，无需账号。",
+"de-DE": "Sieh deinen Computerbildschirm auf dem Handy und steuere ihn: klicken, tippen, scrollen, Kurzbefehle. Zu Hause und unterwegs. Ende-zu-Ende verschlüsselt, ohne Konto.",
+"en-US": "See your computer screen on your phone and control it: click, type, scroll and run shortcuts, at home or away. End-to-end encrypted. No account.",
+"es-ES": "Ve la pantalla de tu ordenador en el móvil y contrólalo: clic, texto, desplazamiento y atajos, en casa o fuera. Cifrado de extremo a extremo y sin cuenta.",
+"es-MX": "Mira la pantalla de tu computadora en tu teléfono y contrólala: clic, escritura, desplazamiento y atajos, en casa o fuera. Cifrado de extremo a extremo, sin cuenta.",
+"fr-FR": "Vois l'écran de ton ordinateur sur ton téléphone et contrôle-le : clic, saisie, défilement, raccourcis, chez toi ou ailleurs. Chiffré de bout en bout, sans compte.",
+"it": "Guarda lo schermo del computer sul telefono e controllalo: clic, testo, scorrimento e scorciatoie, a casa o fuori. Crittografia end-to-end, senza account.",
+"ja": "パソコンの画面をスマホに表示して操作。クリック、入力、スクロール、ショートカットまで、自宅でも外出先でも。エンドツーエンド暗号化、アカウント不要。",
+"ko": "휴대폰에서 컴퓨터 화면을 보며 직접 조작하세요. 클릭, 입력, 스크롤, 단축키를 집에서도 밖에서도 사용할 수 있습니다. 종단 간 암호화, 계정 불필요.",
+"pt-BR": "Veja a tela do seu computador no celular e controle tudo: clique, digite, role e use atalhos, em casa ou fora. Criptografia de ponta a ponta, sem conta.",
+"ru": "Смотрите на экран компьютера с телефона и управляйте им: клики, ввод, прокрутка и сочетания клавиш, дома и вне дома. Сквозное шифрование, без аккаунта.",
+"zh-Hans": "在手机上查看并控制电脑屏幕：点击、打字、滚动和快捷键，在家或外出都能用。端到端加密，无需账号。",
 }
 for loc, promo in P.items():
     assert len(promo) <= 170 and "—" not in promo and "–" not in promo, (loc, len(promo))
