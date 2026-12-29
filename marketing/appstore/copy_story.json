@@ -1,0 +1,350 @@
+{
+  "en": [
+    [
+      "Your Mac,",
+      "in your",
+      "pocket."
+    ],
+    [
+      "Point with",
+      "your thumb."
+    ],
+    [
+      "Type like",
+      "you’re there."
+    ],
+    [
+      "Every shortcut,",
+      "one tap."
+    ],
+    [
+      "Turn it.",
+      "See it all."
+    ],
+    [
+      "Need a file?",
+      "Grab it."
+    ],
+    [
+      "Agents at work.",
+      "You check in."
+    ],
+    [
+      "Agent stuck?",
+      "You’ll know."
+    ]
+  ],
+  "de": [
+    [
+      "Dein Mac,",
+      "in deiner",
+      "Tasche."
+    ],
+    [
+      "Zeig mit",
+      "dem Daumen."
+    ],
+    [
+      "Tippe wie",
+      "direkt am Mac."
+    ],
+    [
+      "Jedes Kürzel,",
+      "ein Fingertipp."
+    ],
+    [
+      "Dreh es.",
+      "Sieh alles."
+    ],
+    [
+      "Datei nötig?",
+      "Hol sie dir."
+    ],
+    [
+      "Agenten arbeiten.",
+      "Du schaust rein."
+    ],
+    [
+      "Agent hängt?",
+      "Du weißt es."
+    ]
+  ],
+  "es": [
+    [
+      "Tu Mac,",
+      "en tu",
+      "bolsillo."
+    ],
+    [
+      "Apunta con",
+      "el pulgar."
+    ],
+    [
+      "Escribe como",
+      "en tu Mac."
+    ],
+    [
+      "Cada atajo,",
+      "a un toque."
+    ],
+    [
+      "Gíralo.",
+      "Velo todo."
+    ],
+    [
+      "¿Un archivo?",
+      "Ahí lo tienes."
+    ],
+    [
+      "Agentes activos.",
+      "Tú supervisas."
+    ],
+    [
+      "¿Agente parado?",
+      "Te enteras."
+    ]
+  ],
+  "fr": [
+    [
+      "Ton Mac,",
+      "dans ta",
+      "poche."
+    ],
+    [
+      "Pointe",
+      "avec le pouce."
+    ],
+    [
+      "Écris comme",
+      "sur ton Mac."
+    ],
+    [
+      "Chaque raccourci,",
+      "en un toucher."
+    ],
+    [
+      "Tourne-le.",
+      "Vois tout."
+    ],
+    [
+      "Un fichier ?",
+      "Il est à toi."
+    ],
+    [
+      "Agents au travail.",
+      "Tu gardes l’œil."
+    ],
+    [
+      "Agent bloqué ?",
+      "Tu le sauras."
+    ]
+  ],
+  "it": [
+    [
+      "Il tuo Mac,",
+      "nella tua",
+      "tasca."
+    ],
+    [
+      "Punta con",
+      "il pollice."
+    ],
+    [
+      "Scrivi come",
+      "sul tuo Mac."
+    ],
+    [
+      "Ogni scorciatoia,",
+      "a un tocco."
+    ],
+    [
+      "Giralo.",
+      "Vedi tutto."
+    ],
+    [
+      "Serve un file?",
+      "Prendilo."
+    ],
+    [
+      "Agenti al lavoro.",
+      "Tu controlli."
+    ],
+    [
+      "Agente fermo?",
+      "Lo saprai."
+    ]
+  ],
+  "pt-BR": [
+    [
+      "Seu Mac,",
+      "no seu",
+      "bolso."
+    ],
+    [
+      "Aponte com",
+      "o polegar."
+    ],
+    [
+      "Digite como",
+      "no seu Mac."
+    ],
+    [
+      "Cada atalho,",
+      "a um toque."
+    ],
+    [
+      "Vire.",
+      "Veja tudo."
+    ],
+    [
+      "Um arquivo?",
+      "É só pegar."
+    ],
+    [
+      "Agentes em ação.",
+      "Você confere."
+    ],
+    [
+      "Agente parado?",
+      "Você saberá."
+    ]
+  ],
+  "ru": [
+    [
+      "Твой Mac",
+      "у тебя",
+      "в кармане."
+    ],
+    [
+      "Веди курсор",
+      "пальцем."
+    ],
+    [
+      "Печатай как",
+      "за своим Mac."
+    ],
+    [
+      "Сочетания",
+      "в одно касание."
+    ],
+    [
+      "Поверни.",
+      "Увидишь всё."
+    ],
+    [
+      "Нужен файл?",
+      "Просто возьми."
+    ],
+    [
+      "Агенты в деле.",
+      "Ты проверяешь."
+    ],
+    [
+      "Агент застрял?",
+      "Ты узнаешь."
+    ]
+  ],
+  "ja": [
+    [
+      "Macを、",
+      "ポケットに。"
+    ],
+    [
+      "親指ひとつで",
+      "ポインタ操作。"
+    ],
+    [
+      "Macの前に",
+      "いるように入力。"
+    ],
+    [
+      "ショートカットは",
+      "すべてワンタップ。"
+    ],
+    [
+      "横にすれば、",
+      "全部見える。"
+    ],
+    [
+      "あのファイルも、",
+      "すぐ手元に。"
+    ],
+    [
+      "任せるのはAI。",
+      "確認は自分で。"
+    ],
+    [
+      "止まったら、",
+      "すぐ通知。"
+    ]
+  ],
+  "ko": [
+    [
+      "내 Mac을",
+      "주머니",
+      "속에."
+    ],
+    [
+      "엄지로",
+      "가리키세요."
+    ],
+    [
+      "Mac 앞에",
+      "앉은 듯 입력."
+    ],
+    [
+      "모든 단축키를",
+      "한 번에."
+    ],
+    [
+      "돌리면",
+      "다 보여요."
+    ],
+    [
+      "파일이 필요해요?",
+      "바로 꺼내세요."
+    ],
+    [
+      "일은 에이전트가.",
+      "확인은 내가."
+    ],
+    [
+      "에이전트가 멈추면",
+      "바로 알려 줘요."
+    ]
+  ],
+  "zh-Hans": [
+    [
+      "你的 Mac，",
+      "装进口袋。"
+    ],
+    [
+      "动动拇指，",
+      "指针就到。"
+    ],
+    [
+      "打字就像",
+      "坐在 Mac 前。"
+    ],
+    [
+      "每个快捷键，",
+      "一点即达。"
+    ],
+    [
+      "横过来，",
+      "看到全部。"
+    ],
+    [
+      "要用文件？",
+      "随手就取。"
+    ],
+    [
+      "智能体干活，",
+      "你来把关。"
+    ],
+    [
+      "智能体卡住？",
+      "你马上知道。"
+    ]
+  ]
+}
