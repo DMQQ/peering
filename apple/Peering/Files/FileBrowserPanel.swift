@@ -21,7 +21,7 @@ struct FileBrowserPanel: View {
     /// Permission bits, `..` and the raw path are a developer's view; the Mac's Files screens are for everyone and show what Finder would.
     var showsTechnicalDetail = true
 
-    /// Supplied by whoever answers the callbacks: on the Mac a slow read is usually a permission prompt, on a server the network.
+    /// Supplied by whoever answers the callbacks: on the Mac a slow read may be a permission prompt, on a server it is the network.
     /// `var` rather than `let` for the default: a `let` with an initial value is not part of the memberwise initialiser.
     var waitingHint: String? = nil
 

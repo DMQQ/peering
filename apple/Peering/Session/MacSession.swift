@@ -283,7 +283,7 @@ final class MacSession: Identifiable {
     var directories: [RemoteDirectoryKey: RemoteDirectory] = [:]
     var fileSearch: (query: String, matches: [RemoteFileMatch])?
     var browsingPaths: [UUID: String] = [:]
-    var pendingDirectories: Set<RemoteDirectoryKey> = []
+    var directoryAsks: [RemoteDirectoryKey: MonotonicStamp] = [:]
     var browseFailures: [RemoteDirectoryKey: String] = [:]
     var filePreview: RemoteFilePreview?
 

@@ -9,9 +9,11 @@ extension MacSession {
         case .fileMatches(_, let query, let matches):
             fileSearch = (query, matches)
         case .directory(let id, let path, let entries, let truncated):
+            logListing(path, through: id, outcome: "listed with \(entries.count) entries")
             directories[RemoteDirectoryKey(terminalID: id, path: path)] = RemoteDirectory(entries: entries, isTruncated: truncated)
             browse { $0.listed(path, through: id) }
         case .browseFailure(let id, let path, let message):
+            logListing(path, through: id, outcome: "refused")
             browse { $0.failed(path, through: id, saying: message) }
         case .fileRange(let id, let path, let offset, let totalBytes, let data, let md5):
             apply(fileRange: id, path: path, offset: offset, totalBytes: totalBytes, data: data, md5: md5)

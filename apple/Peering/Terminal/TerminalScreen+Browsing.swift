@@ -41,8 +41,7 @@ extension TerminalScreen {
                         : String(localized: "This shell has ended. Open a new terminal to browse your Mac's files."),
                     showsHidden: showsHiddenFiles,
                     onToggleHidden: { showsHiddenFiles.toggle() },
-                    // The Mac blocks in the listing call while macOS shows a Files-and-Folders prompt and the phone is told nothing, so the wait guesses and says where the answer is.
-                    waitingHint: String(localized: "Your Mac is probably asking whether Peering may open this folder. That is a normal macOS question, asked once per folder. Choose Allow on the Mac and the list appears here. Peering only reads folders you open from here."),
+                    waitingHint: model.waitingHint(browsingPath, sessionID: terminal.id),
                     onOpen: { open($0, in: terminal) },
                     onNavigate: { navigate(to: $0, in: terminal) },
                     onRevealPath: { reveal($0, in: terminal) },

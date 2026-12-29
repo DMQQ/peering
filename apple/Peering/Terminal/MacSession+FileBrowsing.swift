@@ -12,16 +12,6 @@ extension MacSession {
         if folderUploads[id]?.isDroppedByNavigation == true { folderUploads.removeValue(forKey: id) }
     }
 
-    func listDirectory(_ path: String?, sessionID id: UUID) {
-#if DEBUG
-        if AgentSeed.wantsFakeMac { return answerSeededListing(path, sessionID: id) }
-#endif
-        let key = RemoteDirectoryKey(terminalID: id, path: path)
-        pendingDirectories.insert(key)
-        browseFailures.removeValue(forKey: key)
-        wire?.sendTerminal(.listDirectory(sessionID: id, path: path))
-    }
-
     func previewFile(_ path: String, sessionID id: UUID) {
 #if DEBUG
         if AgentSeed.wantsFakeMac { return answerSeededPreview(path, sessionID: id) }

@@ -43275,6 +43275,64 @@
         }
       }
     },
+    "The connection may be slow, or your Mac may be asking whether Peering can open this folder. If you see that question on the Mac, choose Allow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung ist vielleicht langsam, oder dein Mac fragt, ob Peering diesen Ordner öffnen darf. Wenn du diese Frage am Mac siehst, wähle „Erlauben“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que la conexión sea lenta o que tu Mac esté preguntando si Peering puede abrir esta carpeta. Si ves esa pregunta en el Mac, elige Permitir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion est peut-être lente, ou votre Mac demande si Peering peut ouvrir ce dossier. Si vous voyez cette question sur le Mac, choisissez Autoriser."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione potrebbe essere lenta, oppure il Mac sta chiedendo se Peering può aprire questa cartella. Se vedi questa domanda sul Mac, scegli Consenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続が遅いか、Peeringがこのフォルダを開いてよいかMacで確認が表示されている可能性があります。Macにその確認が表示されていたら「許可」を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결이 느리거나 Mac에서 Peering이 이 폴더를 열어도 되는지 묻고 있을 수 있습니다. Mac에 그 질문이 보이면 허용을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão pode estar lenta ou o Mac pode estar perguntando se o Peering pode abrir esta pasta. Se essa pergunta aparecer no Mac, escolha Permitir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, соединение медленное или Mac спрашивает, может ли Peering открыть эту папку. Если на Mac виден этот вопрос, выберите «Разрешить»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能是连接较慢，也可能是 Mac 正在询问 Peering 是否可以打开这个文件夹。如果在 Mac 上看到这个提示，请选择“允许”。"
+          }
+        }
+      }
+    },
     "The dock has the control keys, the commands you save and the files, so a shell can be driven without typing." : {
       "localizations" : {
         "de" : {
@@ -90588,6 +90646,64 @@
         }
       }
     },
+    "This is taking longer than usual. The connection to your Mac may be slow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das dauert länger als sonst. Die Verbindung zu deinem Mac ist vielleicht langsam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está tardando más de lo normal. Puede que la conexión con tu Mac sea lenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela prend plus de temps que d'habitude. La connexion à votre Mac est peut-être lente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sta mettendo più del solito. La connessione al Mac potrebbe essere lenta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもより時間がかかっています。Macとの接続が遅い可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 오래 걸리고 있습니다. Mac과의 연결이 느릴 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está demorando mais que o normal. A conexão com o Mac pode estar lenta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это занимает больше времени, чем обычно. Возможно, соединение с Mac медленное."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所需时间比平时长。与 Mac 的连接可能较慢。"
+          }
+        }
+      }
+    },
     "This Mac" : {
       "localizations" : {
         "de" : {
@@ -104083,64 +104199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 Mac 可能正在询问 Peering 是否可以打开这个文件夹。这是 macOS 的正常提示，每个文件夹只问一次。在 Mac 上选择“允许”，列表就会显示在这里。"
-          }
-        }
-      }
-    },
-    "Your Mac is probably asking whether Peering may open this folder. That is a normal macOS question, asked once per folder. Choose Allow on the Mac and the list appears here. Peering only reads folders you open from here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Mac fragt vermutlich gerade, ob Peering diesen Ordner öffnen darf. Das ist eine normale macOS-Frage, die pro Ordner nur einmal gestellt wird. Wähle am Mac „Erlauben“, dann erscheint die Liste hier. Peering liest nur Ordner, die du von hier aus öffnest."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu Mac probablemente está preguntando si Peering puede abrir esta carpeta. Es una pregunta normal de macOS, que se hace una vez por carpeta. Elige Permitir en el Mac y la lista aparecerá aquí. Peering solo lee las carpetas que abres desde aquí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton Mac demande probablement si Peering peut ouvrir ce dossier. C'est une question normale de macOS, posée une seule fois par dossier. Choisis Autoriser sur le Mac et la liste apparaîtra ici. Peering ne lit que les dossiers que tu ouvres d'ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo Mac sta probabilmente chiedendo se Peering può aprire questa cartella. È una normale domanda di macOS, posta una volta per cartella. Scegli Consenti sul Mac e l'elenco apparirà qui. Peering legge solo le cartelle che apri da qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac が、Peering がこのフォルダを開いてよいか確認している可能性があります。これは macOS の通常の確認で、フォルダごとに一度だけ表示されます。Mac で「許可」を選ぶと、ここに一覧が表示されます。Peering は、ここから開いたフォルダだけを読み取ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac에서 Peering이 이 폴더를 열어도 되는지 묻고 있을 수 있습니다. 이는 macOS의 일반적인 확인이며 폴더마다 한 번만 표시됩니다. Mac에서 허용을 선택하면 여기에 목록이 나타납니다. Peering은 여기에서 연 폴더만 읽습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O seu Mac provavelmente está perguntando se o Peering pode abrir esta pasta. É uma pergunta normal do macOS, feita uma vez por pasta. Escolha Permitir no Mac e a lista aparecerá aqui. O Peering só lê as pastas que você abre daqui."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Твой Mac, вероятно, спрашивает, может ли Peering открыть эту папку. Это обычный вопрос macOS, он задаётся один раз для каждой папки. Выбери «Разрешить» на Mac, и список появится здесь. Peering читает только те папки, которые ты открываешь отсюда."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 Mac 可能正在询问是否允许 Peering 打开此文件夹。这是 macOS 的常规询问,每个文件夹只问一次。请在 Mac 上选择“允许”,列表就会显示在这里。Peering 只会读取你从这里打开的文件夹。"
           }
         }
       }

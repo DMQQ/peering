@@ -109,7 +109,7 @@ extension FileBrowserPanel {
             : String(localized: "\(hidden.count) hidden files match. Show hidden files to see them.")
     }
 
-    /// "Reading…" first, and once it has taken a while, a calm word about why: usually the Mac is waiting on a one-time macOS question that only someone at the Mac can answer.
+    /// "Reading…" first, and once it has taken a while, a calm word about why: a slow connection, or a macOS question only someone at the Mac can answer.
     @ViewBuilder
     var readingState: some View {
         if waitingLongEnough, let waitingHint {

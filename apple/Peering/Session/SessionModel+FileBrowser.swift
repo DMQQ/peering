@@ -54,6 +54,8 @@ extension SessionModel {
         activeSession?.listDirectory(path, sessionID: id)
     }
 
+    func waitingHint(_ path: String?, sessionID id: UUID) -> String? { activeSession?.waitingHint(path, sessionID: id) }
+
     func previewFile(_ path: String, sessionID id: UUID) {
         Analytics.featureUsed(.filePreviewed)
         activeSession?.previewFile(path, sessionID: id)
