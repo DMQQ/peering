@@ -7,6 +7,14 @@ enum FileWork {
         case done(Value)
         case timedOut
         case busy
+
+        var logName: String {
+            switch self {
+            case .done: "read"
+            case .timedOut: "read timed out"
+            case .busy: "read refused, too many at once"
+            }
+        }
     }
 
     static let browsing = ConcurrencyLimiter(limit: 8)

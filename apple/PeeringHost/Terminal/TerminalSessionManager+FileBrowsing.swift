@@ -24,7 +24,9 @@ extension TerminalSessionManager {
         let directory = URL(fileURLWithPath: path).standardizedFileURL
 
         // No notice while it waits: the phone's own "Waiting for your Mac" state explains a slow read, and a failure sent here would be drawn as an error.
+        let asked = MonotonicStamp()
         FileWork.run(work: { DirectoryListing.entries(in: directory) }) { outcome in
+            terminalLog.notice("folder \(outcome.logName, privacy: .public) after \(Int(asked.elapsedSeconds() * 1000)) ms")
             switch outcome {
             case .done(.entries(let entries, let truncated)):
                 sink(.directory(
