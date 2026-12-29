@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// What any plan opens. Said once, above the two things to choose between, and again once one is bought.
+/// What any plan opens. Said once, above the plans, and again once one is bought.
 struct PaywallBenefits: View {
     /// About the widest symbol at this text size, so the titles keep one left edge however large the symbols grow.
     @ScaledMetric(relativeTo: .subheadline) private var symbolWidth: CGFloat = 22
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 9) {
             row("globe", String(localized: "Reach your Mac from any network, with no daily limit"))
             row("terminal", String(localized: "Run terminals and coding agents"))
             row("folder", String(localized: "Move files between your iPhone and Mac"))

@@ -9,10 +9,10 @@ extension PaywallView {
                 // Past the page's side margins, so the picture reaches the edges.
                 .padding(.horizontal, -20)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(shownReason.title(freeTrialDays: store.freeTrialDays))
-                    .font(DisplayFont.display(34))
-                    .tracking(-1.2)
+                    .font(DisplayFont.display(30))
+                    .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // Free while the plan is not known: every door here but the tour's waits for the store, and the tour's words do not name a plan.
@@ -25,7 +25,7 @@ extension PaywallView {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Up into the fade, where the picture has already gone dark.
-            .padding(.top, isTourPage ? 18 : -48)
+            .padding(.top, isTourPage ? 16 : -48)
         }
         .frame(maxWidth: .infinity)
     }

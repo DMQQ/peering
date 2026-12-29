@@ -6,10 +6,13 @@ struct PaywallHero: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// More in a sheet, where the title covers the lower part of the picture.
+    private var least: CGFloat { isCard ? 110 : 140 }
+
     var body: some View {
         Color.clear
-            // Takes what the words and the button leave.
-            .frame(minHeight: 220, idealHeight: 220, maxHeight: .infinity)
+            // Takes what the words and the button leave. The least it takes decides whether both plans fit on a small phone.
+            .frame(minHeight: least, idealHeight: least, maxHeight: .infinity)
             .overlay {
                 Image("PaywallHero")
                     .resizable()

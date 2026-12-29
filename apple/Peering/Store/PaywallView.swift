@@ -81,10 +81,10 @@ extension PaywallView {
     var stacksLegalLinks: Bool { typeSize.isAccessibilitySize }
 
     private var page: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 16) {
             header
-            plans
             PaywallBenefits()
+            plans
             footer
             if stacksLegalLinks { legalLinks.frame(maxWidth: .infinity) }
         }
