@@ -10,6 +10,7 @@ enum AgentSeedScenario: String {
     case working
     case empty
     case threeLive
+    case tripPhotos
 
     static var requested: AgentSeedScenario? {
         UserDefaults.standard.string(forKey: "Peering.seedAgentScenario").flatMap(Self.init(rawValue:))
@@ -39,6 +40,8 @@ extension AgentSeed {
             ])]
         case .empty:
             return [chat(1, "orders-service", state: .idle, payloads: [])]
+        case .tripPhotos:
+            return [chat(1, told("Trip photos"), state: .awaitingApproval, payloads: tripPhotos)]
         case .threeLive:
             return ["api", "web", "docs"].enumerated().map { chat($0.offset + 1, $0.element, state: .idle, payloads: []) }
         }
@@ -130,7 +133,7 @@ extension MacSession {
             RemoteDirectoryEntry(name: name, isDirectory: false, isSymlink: false, size: 2048, permissions: "-rw-r--r--", modified: nil)
         }
         let entries = resolved == "/Users/demo"
-            ? [folder("Documents"), folder("Downloads"), folder("Projects"), file("notes.txt")]
+            ? AgentSeed.storeFiles ?? [folder("Documents"), folder("Downloads"), folder("Projects"), file("notes.txt")]
             : [folder("orders-service"), file("README.md")]
         let listing = RemoteDirectory(entries: entries, isTruncated: false)
         directories[RemoteDirectoryKey(terminalID: id, path: path)] = listing
@@ -176,6 +179,7 @@ extension MacSession {
         // `-Peering.seedRailApps <count>`: that many running apps, enough to overflow the landscape rail and the portrait dock.
         let appCount = UserDefaults.standard.integer(forKey: "Peering.seedRailApps")
         if appCount > 0 { catalog = AgentSeed.runningApps(appCount) }
+        seedStoreMac()
     }
 }
 

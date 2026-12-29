@@ -1,6 +1,7 @@
 #if DEBUG
 import CoreGraphics
 import PeeringKit
+import RemoteCore
 import SwiftUI
 
 extension SessionSurface {
@@ -23,8 +24,13 @@ extension SessionSurface {
     /// UI tests start the pretend Mac's picture at a known zoom and pan, which XCUITest cannot reach by gesture: it has no two-finger drag. Applied once the picture is up, since a new picture resets both.
     func applySeededViewport() {
         let defaults = UserDefaults.standard
-        guard AgentSeed.wantsFakeMac, defaults.object(forKey: "Peering.seedPictureZoom") != nil else { return }
-        let offsets = (defaults.string(forKey: "Peering.seedPicturePan") ?? "").split(separator: ",").compactMap { Double($0) }
+        guard AgentSeed.wantsFakeMac else { return }
+        let numbers = { (key: String) in (defaults.string(forKey: key) ?? "").split(separator: ",").compactMap { Double($0) } }
+        // Where the pretend Mac's pointer rests, as fractions of its screen.
+        let pointer = numbers("Peering.seedPointer")
+        if pointer.count == 2 { remoteCursor = NormalizedPoint(x: pointer[0], y: pointer[1]) }
+        guard defaults.object(forKey: "Peering.seedPictureZoom") != nil else { return }
+        let offsets = numbers("Peering.seedPicturePan")
         let pan = offsets.count == 2 ? CGSize(width: offsets[0], height: offsets[1]) : .zero
         movePicture { $0.place(PictureViewport(zoom: CGFloat(defaults.double(forKey: "Peering.seedPictureZoom")), pan: pan)) }
     }
