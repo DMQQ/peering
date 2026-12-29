@@ -19,7 +19,9 @@
 #   ASC_KEY_PATH=~/Downloads/AuthKey_XXXXXXXXXX.p8 ASC_KEY_ID=XXXXXXXXXX \
 #   ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000 \
 #   PATH="/opt/homebrew/opt/ruby/bin:$PATH" GEM_PATH="$(brew --prefix fastlane)/libexec" \
-#     ruby store/upload_creative_assets.rb [--dry-run] [--version 1.0.1] [--only de-DE,ja] [--spec-report]
+#     ruby store/upload_creative_assets.rb [--dry-run] [--version 1.0.1] [--only de-DE,ja] [--header-only] [--spec-report]
+#
+# Without --version it takes the version being prepared.
 #
 # (The PATH and GEM_PATH are what the `fastlane` launcher sets, so `require "spaceship"` finds the
 # copy Homebrew installed. Run python3 store/stage_creative.py first: it fills upload/creative.)
@@ -35,8 +37,9 @@ require "uri"
 ROOT = File.expand_path("../upload/creative", __dir__)
 API = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = "pl.dmq.peering"
-VERSION = ARGV.include?("--version") ? ARGV[ARGV.index("--version") + 1] : "1.0.1"
+VERSION = ARGV.include?("--version") ? ARGV[ARGV.index("--version") + 1] : nil
 DRY_RUN = ARGV.include?("--dry-run")
+HEADER_ONLY = ARGV.include?("--header-only")
 SPEC_REPORT = ARGV.include?("--spec-report")
 ONLY = ARGV.include?("--only") ? ARGV[ARGV.index("--only") + 1].split(",") : nil
 
@@ -113,8 +116,8 @@ def groups_for(reference, placement_type)
 end
 
 app = Spaceship::ConnectAPI::App.find(BUNDLE_ID) or abort "No app #{BUNDLE_ID}."
-version = app.get_app_store_versions.find { |candidate| candidate.version_string == VERSION }
-abort "No version #{VERSION} on App Store Connect." unless version
+version = VERSION ? app.get_app_store_versions.find { |candidate| candidate.version_string == VERSION } : app.get_edit_app_store_version
+abort "No version #{VERSION || "being prepared"} on App Store Connect." unless version
 puts "App Store Connect: #{app.name} #{version.version_string} (#{version.app_store_state})"
 
 reference = reference_data
@@ -165,7 +168,7 @@ version.get_app_store_version_localizations.sort_by(&:locale).each do |localizat
 
   puts "\n#{localization.locale}"
   header = File.exist?(File.join(ROOT, "header", "#{localization.locale}.png")) ? HEADER_IMAGE : HEADER
-  [header, SEARCH].each do |kind|
+  (HEADER_ONLY ? [header] : [header, SEARCH]).each do |kind|
     path = File.join(ROOT, kind[:folder], "#{localization.locale}.#{kind[:extension]}")
     unless File.exist?(path)
       puts "  #{kind[:folder]}: no file, left alone"
