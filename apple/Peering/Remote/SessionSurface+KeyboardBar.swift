@@ -12,10 +12,10 @@ extension SessionSurface {
                 hideKeyboardKey.padding(.leading, 10)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
+                        StripKey(label: .titled("mic.fill", String(localized: "Dictate", table: "Dictation"))) {
                             dictation.start { [model] spoken, _ in model.insertDictation(spoken) }
                         }
-                        StripKey(label: .symbol(keyStripMode.next.symbol), name: keyStripMode.next.name) {
+                        StripKey(label: .titled(keyStripMode.next.symbol, keyStripMode.next.name)) {
                             withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
                         }
                         Divider().frame(height: 24).overlay(Color.white.opacity(0.2))

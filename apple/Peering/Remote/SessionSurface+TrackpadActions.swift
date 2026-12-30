@@ -22,10 +22,7 @@ extension SessionSurface {
     /// Glass, as the dock's buttons are; Dragging takes the state blue over it while it is held.
     private func trackpadActionButton(_ symbol: String, _ title: String, selected: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 5) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .medium))
-                Text(title).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
-            }
+            ChipLabel(symbol: symbol, title: title)
             .foregroundStyle(selected ? ColorPalette.accent : ColorPalette.ink)
             .padding(.horizontal, 18)
             .frame(minHeight: 40)

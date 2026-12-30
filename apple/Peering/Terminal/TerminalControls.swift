@@ -105,16 +105,16 @@ struct TerminalControls<Content: View>: View {
                     .padding(.leading, 10)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
+                        StripKey(label: .titled("mic.fill", String(localized: "Dictate", table: "Dictation"))) {
                             dictation.start { spoken, _ in
                                 line.type(spoken)
                                 shell.send(spoken)
                             }
                         }
                         Divider().frame(height: 24).overlay(Color.white.opacity(0.2))
-                        stripKey("esc", "\u{1B}")
-                        stripKey("tab", "\t")
-                        stripKey("⌃C", "\u{03}")
+                        stripKey(.titled("escape", "Esc"), "\u{1B}")
+                        stripKey(.titled("arrow.right.to.line", String(localized: "Tab")), "\t")
+                        stripKey(.text("Ctrl C"), "\u{03}")
                         ArrowsStripKey(pad: arrowPad)
                     }
                     .padding(.horizontal, 10)
@@ -134,8 +134,8 @@ struct TerminalControls<Content: View>: View {
         .padding(.vertical, ChromeMetrics.edgeInset)
     }
 
-    private func stripKey(_ title: String, _ bytes: String) -> some View {
-        StripKey(label: .text(title)) { press(bytes) }
+    private func stripKey(_ label: StripKey.Label, _ bytes: String) -> some View {
+        StripKey(label: label) { press(bytes) }
     }
 
     @ViewBuilder

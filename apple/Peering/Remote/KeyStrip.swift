@@ -52,7 +52,10 @@ struct KeyStrip: View {
     private static let functionKeyCodes: [UInt16] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
 
     private struct ModifierKey {
-        let symbol: String
+        /// Nil on a Windows keyboard, whose keys carry the word alone.
+        var symbol: String?
+        let title: String
+        var name: String?
         let bit: Modifiers
         let keyCode: UInt16
     }
@@ -60,11 +63,13 @@ struct KeyStrip: View {
     /// Left-hand keycodes: the protocol collapses left and right into one bit. A Windows host reads Command as Ctrl and Option as Alt.
     private var modifierKeys: [ModifierKey] {
         if model.hostPlatform == .windows {
-            return [ModifierKey(symbol: "Ctrl", bit: .command, keyCode: 55), ModifierKey(symbol: "Shift", bit: .shift, keyCode: 56), ModifierKey(symbol: "Alt", bit: .option, keyCode: 58)]
+            return [ModifierKey(title: "Ctrl", bit: .command, keyCode: 55), ModifierKey(title: "Shift", bit: .shift, keyCode: 56), ModifierKey(title: "Alt", bit: .option, keyCode: 58)]
         }
         return [
-            ModifierKey(symbol: "⌘", bit: .command, keyCode: 55), ModifierKey(symbol: "⇧", bit: .shift, keyCode: 56),
-            ModifierKey(symbol: "⌥", bit: .option, keyCode: 58), ModifierKey(symbol: "⌃", bit: .control, keyCode: 59),
+            ModifierKey(symbol: "command", title: "Cmd", name: String(localized: "Command"), bit: .command, keyCode: 55),
+            ModifierKey(symbol: "shift", title: "Shift", bit: .shift, keyCode: 56),
+            ModifierKey(symbol: "option", title: "Option", bit: .option, keyCode: 58),
+            ModifierKey(symbol: "control", title: "Ctrl", name: String(localized: "Control"), bit: .control, keyCode: 59),
         ]
     }
 
@@ -72,21 +77,21 @@ struct KeyStrip: View {
         HStack(spacing: 6) {
             switch mode {
             case .keys:
-                StripKey(label: .text("esc")) { sendKey(MacKeyCode.escape, []) }
-                StripKey(label: .symbol("arrow.right.to.line"), name: String(localized: "tab")) { sendKey(MacKeyCode.tab, []) }
+                StripKey(label: .titled("escape", "Esc")) { sendKey(MacKeyCode.escape, []) }
+                StripKey(label: .titled("arrow.right.to.line", String(localized: "Tab"))) { sendKey(MacKeyCode.tab, []) }
                 ForEach(modifierKeys, id: \.keyCode) { key in
-                    StripKey(label: .text(key.symbol), isOn: model.latchedModifiers.contains(key.bit)) {
+                    StripKey(label: key.symbol.map { .titled($0, key.title) } ?? .text(key.title), name: key.name, isOn: model.latchedModifiers.contains(key.bit)) {
                         model.toggleModifier(key.bit, keyCode: key.keyCode)
                     }
                 }
                 ArrowsStripKey(pad: arrowPad)
-                StripKey(label: .text("home")) { sendKey(MacKeyCode.home, []) }
-                StripKey(label: .text("end")) { sendKey(MacKeyCode.end, []) }
-                StripKey(label: .text("pg up")) { sendKey(MacKeyCode.pageUp, []) }
-                StripKey(label: .text("pg dn")) { sendKey(MacKeyCode.pageDown, []) }
+                StripKey(label: .titled("arrow.up.to.line", String(localized: "Home"))) { sendKey(MacKeyCode.home, []) }
+                StripKey(label: .titled("arrow.down.to.line", String(localized: "End"))) { sendKey(MacKeyCode.end, []) }
+                StripKey(label: .titled("chevron.up.2", String(localized: "Page up"))) { sendKey(MacKeyCode.pageUp, []) }
+                StripKey(label: .titled("chevron.down.2", String(localized: "Page down"))) { sendKey(MacKeyCode.pageDown, []) }
             case .shortcuts:
                 ForEach(shortcuts, id: \.action.id) { shortcut in
-                    StripKey(label: .text(shortcut.action.title), isSuggested: shortcut.isSuggested) {
+                    StripKey(label: .titled(shortcut.action.symbol, shortcut.action.title), isSuggested: shortcut.isSuggested) {
                         sendKey(shortcut.action.keyCode, shortcut.action.modifiers)
                     }
                 }
@@ -107,6 +112,7 @@ struct StripKey: View {
     enum Label {
         case text(String)
         case symbol(String)
+        case titled(String, String)
     }
 
     let label: Label
@@ -125,17 +131,15 @@ struct StripKey: View {
             Group {
                 switch label {
                 case .text(let text):
-                    HStack(spacing: 4) {
-                        if isSuggested {
-                            Image(systemName: "sparkle").font(.system(size: 10, weight: .semibold)).opacity(0.7)
-                        }
-                        Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                    }
-                case .symbol(let icon): Image(systemName: icon).font(.system(size: 15, weight: .medium))
+                    Text(text).font(.footnote.weight(.medium)).lineLimit(1).padding(.horizontal, 14)
+                case .symbol(let icon):
+                    Image(systemName: icon).font(.system(size: 15, weight: .medium))
+                case .titled(let icon, let title):
+                    // The sparkle takes the icon's place: both beside a word read as two keys.
+                    ChipLabel(symbol: isSuggested ? "sparkle" : icon, title: title).padding(.horizontal, 14)
                 }
             }
             .foregroundStyle(ColorPalette.ink)
-            .padding(.horizontal, 12)
             .frame(minWidth: Self.height, minHeight: Self.height, maxHeight: Self.height)
             .glassSurface(in: Capsule(), tint: isOn ? ColorPalette.selectedFill : nil)
             .contentShape(Capsule())
@@ -147,7 +151,7 @@ struct StripKey: View {
 
     private var spokenText: String {
         switch label {
-        case .text(let text): text
+        case .text(let text), .titled(_, let text): text
         case .symbol(let icon): icon
         }
     }

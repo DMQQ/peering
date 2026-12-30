@@ -27,7 +27,7 @@ final class ArrowPadTests: XCTestCase {
         SentCommands.dockButton("Keyboard", in: app).tap()
         let arrows = app.buttons["Arrows"]
         XCTAssertTrue(arrows.waitForExistence(timeout: 5), "The keyboard bar has no Arrows:\n\(app.debugDescription)")
-        for _ in 0..<3 where !arrows.isHittable { app.buttons["esc"].swipeLeft() }
+        for _ in 0..<3 where !arrows.isHittable { app.buttons["Esc"].swipeLeft() }
         arrows.tap()
         pressUpTwice(in: app)
     }

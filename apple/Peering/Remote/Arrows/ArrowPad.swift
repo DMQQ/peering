@@ -24,7 +24,7 @@ struct ArrowsStripKey: View {
     let pad: ArrowPad
 
     var body: some View {
-        StripKey(label: .symbol(ArrowPad.symbol), name: ArrowPad.title, isOn: pad.isOpen) { pad.isOpen.toggle() }
+        StripKey(label: .titled(ArrowPad.symbol, ArrowPad.title), isOn: pad.isOpen) { pad.isOpen.toggle() }
             .arrowPadButton(pad)
     }
 }
