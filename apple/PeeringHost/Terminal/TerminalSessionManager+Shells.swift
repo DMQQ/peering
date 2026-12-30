@@ -217,6 +217,12 @@ extension TerminalSessionManager {
         terminalLog.notice("closed terminal \(id.uuidString, privacy: .public)")
     }
 
+    /// - Parameter clientID: whose, or nil for every phone's.
+    func closeShells(ownedBy clientID: String?) {
+        let owned = lock.withLock { sessions.values.filter { clientID == nil || $0.ownerClientID == clientID }.map { ($0.id, $0.ownerClientID) } }
+        for (id, owner) in owned { close(id: id, ownerClientID: owner) }
+    }
+
     func send(_ event: TerminalEvent, to clientID: String) {
         lock.withLock { sinks.sink(for: clientID) }?(event)
     }

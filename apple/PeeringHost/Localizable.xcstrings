@@ -1,6 +1,180 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Their terminals and agents on this Mac stop, and their chats and routines are deleted. Each must pair again before it can control this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Terminals und Agenten auf diesem Mac werden beendet, ihre Chats und Routinen gelöscht. Jedes Gerät muss erneut koppeln, bevor es diesen Mac steuern kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus terminales y agentes en este Mac se detienen, y sus chats y rutinas se borran. Cada uno debe emparejarse de nuevo para poder controlar este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leurs terminaux et agents sur ce Mac s'arrêtent, et leurs discussions et routines sont supprimées. Chacun doit être associé à nouveau avant de pouvoir contrôler ce Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I loro terminali e agenti su questo Mac vengono interrotti e le loro chat e routine eliminate. Ognuno deve essere associato di nuovo prima di poter controllare questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMac上のそれらのデバイスのターミナルとエージェントは停止し、チャットとルーチンは削除されます。このMacを操作するには、それぞれ再度ペアリングが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac에서 해당 기기들의 터미널과 에이전트가 중지되고 채팅과 루틴이 삭제됩니다. 이 Mac을 제어하려면 각각 다시 페어링해야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus terminais e agentes neste Mac são encerrados, e seus chats e rotinas são apagados. Cada um precisa ser pareado de novo para controlar este Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Их терминалы и агенты на этом Mac остановятся, а чаты и расписания будут удалены. Чтобы управлять этим Mac, каждое нужно связать снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们在此 Mac 上的终端和智能体会停止，聊天和例行任务会被删除。每台设备都必须重新配对才能控制此 Mac。"
+          }
+        }
+      }
+    },
+    "Forget all devices?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Geräte entfernen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Olvidar todos los dispositivos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier tous les appareils ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovere tutti i dispositivi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのデバイスを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 기기를 삭제할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquecer todos os dispositivos?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить все устройства?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘记所有设备？"
+          }
+        }
+      }
+    },
+    "Its terminals and agents on this Mac stop, and its chats and routines are deleted. It must pair again before it can control this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Terminals und Agenten auf diesem Mac werden beendet, seine Chats und Routinen gelöscht. Es muss erneut koppeln, bevor es diesen Mac steuern kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus terminales y agentes en este Mac se detienen, y sus chats y rutinas se borran. Debe emparejarse de nuevo para poder controlar este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses terminaux et agents sur ce Mac s'arrêtent, et ses discussions et routines sont supprimées. Il doit être associé à nouveau avant de pouvoir contrôler ce Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I suoi terminali e agenti su questo Mac vengono interrotti e le sue chat e routine eliminate. Deve essere associato di nuovo prima di poter controllare questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMac上のそのデバイスのターミナルとエージェントは停止し、チャットとルーチンは削除されます。このMacを操作するには、再度ペアリングが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac에서 해당 기기의 터미널과 에이전트가 중지되고 채팅과 루틴이 삭제됩니다. 이 Mac을 제어하려면 다시 페어링해야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus terminais e agentes neste Mac são encerrados, e seus chats e rotinas são apagados. É preciso parear de novo para controlar este Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его терминалы и агенты на этом Mac остановятся, а чаты и расписания будут удалены. Чтобы управлять этим Mac, его нужно связать снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在此 Mac 上的终端和智能体会停止，聊天和例行任务会被删除。必须重新配对才能控制此 Mac。"
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -24054,64 +24228,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法使用这台 Mac 的钥匙串，因此它会拒绝所有 iPhone。没有任何内容被移除。Peering 会继续尝试，钥匙串可以读取后此提示就会消失。"
-          }
-        }
-      }
-    },
-    "This phone will be disconnected and must pair again before it can control this Mac." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Telefon wird getrennt und muss erneut koppeln, bevor es diesen Mac steuern kann."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este teléfono se desconectará y tendrá que emparejarse de nuevo para poder controlar este Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce téléphone sera déconnecté et devra s'associer à nouveau avant de pouvoir contrôler ce Mac."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo telefono verrà disconnesso e dovrà associarsi di nuovo prima di poter controllare questo Mac."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPhoneは切断され、このMacを操作するにはもう一度ペアリングが必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPhone은 연결이 끊어지며, 이 Mac을 제어하려면 다시 페어링해야 합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este telefone será desconectado e precisará parear de novo antes de poder controlar este Mac."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот телефон будет отключён и должен снова связаться, прежде чем сможет управлять этим Mac."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这部手机将断开连接，必须重新配对才能控制这台 Mac。"
           }
         }
       }

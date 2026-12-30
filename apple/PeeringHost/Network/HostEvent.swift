@@ -16,6 +16,9 @@ enum HostEvent: Sendable {
     /// The session holding the prompt ended before an answer.
     case pairingAbandoned(sessionID: UUID)
 
+    /// The person pressed Forget on the phone.
+    case unpairRequested(clientID: String)
+
     /// One connection or one feature failed; the listener is still up.
     case failed(LocalizedStringResource)
     /// The listener itself is gone and nothing can connect: the host has to be taken down and started again.

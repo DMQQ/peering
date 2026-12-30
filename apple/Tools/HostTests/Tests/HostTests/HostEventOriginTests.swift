@@ -8,7 +8,7 @@ struct HostEventOriginTests {
         // No default on purpose: a new case stops this file compiling until it has an arm here and a test below that decides it.
         switch event {
         case .listening, .stopped, .clientConnected, .clientDisconnected,
-             .pairingCode, .pairingNeedsApproval, .pairingCompleted, .pairingAbandoned,
+             .pairingCode, .pairingNeedsApproval, .pairingCompleted, .pairingAbandoned, .unpairRequested,
              .failed, .listenerFailed:
             break
         }
@@ -30,6 +30,10 @@ struct HostEventOriginTests {
 
     @Test func aPairingThatWasAbandonedIsStillHeardOnceItsServerIsGone() {
         #expect(outlivesItsServer(.pairingAbandoned(sessionID: UUID())))
+    }
+
+    @Test func aPhoneAskingToBeForgottenIsStillHeardOnceItsServerIsGone() {
+        #expect(outlivesItsServer(.unpairRequested(clientID: "phone")))
     }
 
     @Test func aListenerComingUpIsNotHeardOnceItsServerIsGone() {

@@ -85,6 +85,15 @@ final class AgentRoutineScheduler: @unchecked Sendable {
             && AgentRoutinePlan.isDue(entry.routine.schedule, since: entry.scheduledFrom, now: now)
     }
 
+    /// - Parameter clientID: whose, or nil for every phone's.
+    func deleteRoutines(ownedBy clientID: String?, then done: @escaping @Sendable () -> Void) {
+        queue.async { [self] in
+            entries.removeAll { clientID == nil || $0.ownerClientID == clientID }
+            save()
+            done()
+        }
+    }
+
     /// Records how a running run has got on. True when the record changed.
     private func follow(at index: Int, now: Date) -> Bool {
         guard let run = entries[index].routine.lastRun, run.outcome == .running, let id = run.sessionID else { return false }

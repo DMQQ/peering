@@ -95,6 +95,9 @@ extension HostModel {
             pairedClientIDs = pins?.peerIDs ?? []
             record(accepted ? "Paired with \(clientName)" : "Pairing with \(clientName) rejected")
 
+        case .unpairRequested(let clientID):
+            unpair(clientID: clientID)
+
         case .failed(let message):
             record(message)
         }

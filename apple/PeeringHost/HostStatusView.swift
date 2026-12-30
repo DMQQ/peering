@@ -40,6 +40,7 @@ struct HostStatusView: View {
     }
 
     @State var forgetDevice: (id: String, name: String)?
+    @State var confirmsForgetAll = false
     @State var hoveredSection: HostSection?
     @AppStorage(PreferenceKeys.analyticsEnabled) var analyticsEnabled = true
 
@@ -123,7 +124,13 @@ struct HostStatusView: View {
             }
             Button("Cancel", role: .cancel) { forgetDevice = nil }
         } message: {
-            Text("This phone will be disconnected and must pair again before it can control this Mac.")
+            Text("Its terminals and agents on this Mac stop, and its chats and routines are deleted. It must pair again before it can control this Mac.")
+        }
+        .confirmationDialog("Forget all devices?", isPresented: $confirmsForgetAll, titleVisibility: .visible) {
+            Button("Forget all", role: .destructive) { model.unpairAll() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Their terminals and agents on this Mac stop, and their chats and routines are deleted. Each must pair again before it can control this Mac.")
         }
     }
 

@@ -10,7 +10,7 @@ extension HostStatusView {
                 sectionHeading(String(localized: "Devices"), detail: String(localized: "Phones trusted to reach this Mac."))
                 Spacer()
                 if !model.pairedClientIDs.isEmpty {
-                    Button("Forget all", role: .destructive) { model.unpairAll() }
+                    Button("Forget all", role: .destructive) { confirmsForgetAll = true }
                         .buttonStyle(.hostSecondary)
                 }
             }

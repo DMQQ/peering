@@ -128,7 +128,7 @@ private extension HostEvent {
         case .failed(let message): .problem(message)
         case .clientConnected(let clientID, _, _, _, _): .clientConnected(clientID)
         case .clientDisconnected(let clientID, _): .clientDisconnected(clientID)
-        case .stopped, .pairingCode, .pairingNeedsApproval, .pairingCompleted, .pairingAbandoned: .other
+        case .stopped, .pairingCode, .pairingNeedsApproval, .pairingCompleted, .pairingAbandoned, .unpairRequested: .other
         }
     }
 }

@@ -9,9 +9,9 @@ import Testing
         FileManager.default.temporaryDirectory.appendingPathComponent("agent-store-\(UUID().uuidString)")
     }
 
-    private func record(_ id: UUID = UUID()) -> AgentSessionRecord {
+    private func record(_ id: UUID = UUID(), owner: String = "phone") -> AgentSessionRecord {
         AgentSessionRecord(
-            id: id, ownerClientID: "phone", agentID: "claude", title: "Claude Code · app", directory: "/tmp/app",
+            id: id, ownerClientID: owner, agentID: "claude", title: "Claude Code · app", directory: "/tmp/app",
             createdAt: Date(timeIntervalSince1970: 1_700_000_000), cliSessionID: "abc", model: "sonnet",
             permissionMode: .acceptEdits, usage: AgentUsage(inputTokens: 3),
             events: [AgentStreamEvent(index: 1, payload: .userPrompt(text: "hi"))], nextIndex: 2, truncatedAtFront: false
@@ -51,6 +51,32 @@ import Testing
         try store.save(good)
         try Data("not json".utf8).write(to: directory.appendingPathComponent("broken.json"))
         #expect(store.loadAll().map(\.id) == [good.id])
+    }
+
+    @Test func unpairingAPhoneDeletesItsChatsAndArchiveAndNobodyElses() throws {
+        let store = AgentSessionDiskStore(directory: scratch())
+        let (mine, myArchived, theirs, theirArchived) = (record(), record(), record(owner: "other"), record(owner: "other"))
+        for chat in [mine, myArchived, theirs, theirArchived] { try store.save(chat) }
+        try store.archive(myArchived.id)
+        try store.archive(theirArchived.id)
+
+        store.removeAll(ownedBy: "phone")
+
+        #expect(store.loadAll() == [theirs])
+        #expect(store.archivedIDs() == [theirArchived.id])
+    }
+
+    @Test func unpairingEveryPhoneLeavesNoChat() throws {
+        let store = AgentSessionDiskStore(directory: scratch())
+        let archived = record(owner: "other")
+        try store.save(record())
+        try store.save(archived)
+        try store.archive(archived.id)
+
+        store.removeAll(ownedBy: nil)
+
+        #expect(store.loadAll().isEmpty)
+        #expect(store.archivedIDs().isEmpty)
     }
 
     @Test func aMissingFolderLoadsNothing() {

@@ -160,7 +160,8 @@ extension HostSession {
             hostAppVersion: build.appVersion,
             hostAppBuild: build.appBuild,
             hostSystemVersion: build.systemVersion,
-            skipsUnknownMessages: true
+            skipsUnknownMessages: true,
+            unpairsOnRequest: true
         )
     }
 }

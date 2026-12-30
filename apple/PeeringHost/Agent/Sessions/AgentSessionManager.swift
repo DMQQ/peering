@@ -72,7 +72,7 @@ final class AgentSessionManager: @unchecked Sendable {
         for session in active { adapter(of: session).stop() }
     }
 
-    private static func defaultStore() -> AgentSessionDiskStore {
+    static func defaultStore() -> AgentSessionDiskStore {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let bundle = Bundle.main.bundleIdentifier ?? "pl.dmq.peering.host"
         return AgentSessionDiskStore(directory: support.appendingPathComponent(bundle).appendingPathComponent("AgentChats"))

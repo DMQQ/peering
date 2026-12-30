@@ -34,6 +34,14 @@ extension HostServer {
         )
     }
 
+    /// Ends and deletes what an unpaired phone left running here, or every phone: nobody could see it or stop it any more. After its sessions are cancelled, on the server queue.
+    func deleteWork(ownedBy clientID: String?) {
+        // Routines first, so none starts a chat behind the deletion.
+        routineScheduler.deleteRoutines(ownedBy: clientID) { [agentManager] in agentManager.deleteChats(ownedBy: clientID) }
+        terminalManager.closeShells(ownedBy: clientID)
+        if let clientID { activityPublisher.forget(clientID: clientID) }
+    }
+
     /// What the agent manager is told only once the publisher and the scheduler exist: both hold it, so it cannot be made with them.
     func wireManagers() {
         agentManager.onChatStateChanged = { [weak self] clientID in

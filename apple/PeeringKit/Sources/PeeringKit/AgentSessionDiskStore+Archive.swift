@@ -1,4 +1,7 @@
 import Foundation
+import os
+
+private let diskStoreLog = Logger(subsystem: "pl.dmq.peering.host", category: "agent")
 
 /// A retired chat is moved aside rather than deleted, and kept for a while in case it is wanted back.
 extension AgentSessionDiskStore {
@@ -31,6 +34,26 @@ extension AgentSessionDiskStore {
             removed += 1
         }
         return removed
+    }
+
+    /// Deletes every chat of one phone, archived ones included, or of every phone. A file this build cannot read names no owner and stays, unless every phone's chats go.
+    public func removeAll(ownedBy clientID: String?) {
+        for store in [self, AgentSessionDiskStore(directory: archiveDirectory)] {
+            guard let clientID else {
+                store.removeEveryFile()
+                continue
+            }
+            for record in store.loadAll() where record.ownerClientID == clientID { store.remove(record.id) }
+        }
+    }
+
+    private func removeEveryFile() {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        for name in names where name.hasSuffix(".json") {
+            do { try FileManager.default.removeItem(at: directory.appendingPathComponent(name)) } catch {
+                diskStoreLog.error("a chat could not be deleted: \(String(describing: error), privacy: .public)")
+            }
+        }
     }
 
     public func archivedIDs() -> [UUID] {

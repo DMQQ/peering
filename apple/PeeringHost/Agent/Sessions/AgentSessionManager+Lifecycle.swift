@@ -190,6 +190,13 @@ extension AgentSessionManager {
         refreshActivity()
     }
 
+    /// Stops and deletes one phone's chats, archived ones included, or every phone's. The CLI's own session files stay.
+    func deleteChats(ownedBy clientID: String?) {
+        let owned = lock.withLock { sessions.values.filter { clientID == nil || $0.ownerClientID == clientID } }
+        for session in owned { remove(session) }
+        persistQueue.async { [store] in store.removeAll(ownedBy: clientID) }
+    }
+
     /// Through the queue the saves use, so a save already waiting cannot bring the file back.
     func forget(_ id: UUID) {
         persistQueue.async { [store] in store.remove(id) }

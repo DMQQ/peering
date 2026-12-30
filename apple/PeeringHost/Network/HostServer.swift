@@ -241,6 +241,7 @@ final class HostServer: @unchecked Sendable {
         HostSessionFacts.shared.allForgotten()
         queue.async { [weak self] in
             self?.connections.sessions.forEach { $0.cancel() }
+            self?.deleteWork(ownedBy: nil)
         }
         return true
     }
@@ -250,6 +251,7 @@ final class HostServer: @unchecked Sendable {
         guard pins.remove(peerID: clientID) else { return false }
         HostSessionFacts.shared.forgotten(clientID: clientID)
         disconnect(clientID: clientID)
+        queue.async { [weak self] in self?.deleteWork(ownedBy: clientID) }
         return true
     }
 

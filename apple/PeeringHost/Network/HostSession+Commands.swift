@@ -25,6 +25,7 @@ extension HostSession {
         case .clientState: try handleClientState(frame)
         case .activityToken: try handleActivityToken(frame)
         case .videoKeyRequest: try handleVideoKeyRequest(frame)
+        case .unpair: emit(.unpairRequested(clientID: clientID))
         case .goodbye:
             // Not `cancel()`: that marks the end as the Mac's own, and this one is the phone's.
             saidGoodbye = true

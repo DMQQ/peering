@@ -8,6 +8,8 @@ import RemoteCore
 import WidgetKit
 import os
 
+private let hostLog = Logger(subsystem: "pl.dmq.peering.host", category: "session")
+
 extension HostModel {
     // MARK: - Lifecycle
 
@@ -74,6 +76,7 @@ extension HostModel {
         guard let pins else { return }
         if server?.unpairAll() ?? pins.removeAll() {
             pairedClientIDs = []
+            if server == nil { deleteStoredWork(ownedBy: nil) }
             forgetWhatWasKeptPerPhone()
             record("All paired clients removed")
         } else {
@@ -113,6 +116,7 @@ extension HostModel {
             return
         }
 
+        if server == nil { deleteStoredWork(ownedBy: clientID) }
         let name = displayName(for: clientID)
         pairedClientIDs.removeAll { $0 == clientID }
         connectedClients.removeAll { $0.id == clientID }
@@ -123,6 +127,18 @@ extension HostModel {
         PushTokenStore.shared.forget(clientID: clientID)
         AgentAlertPreferences.shared.forget(clientID: clientID)
         record("Forgot \(name)")
+    }
+
+    /// With hosting stopped nothing runs, and what a phone left is only on disk. See ``HostServer/deleteWork(ownedBy:)``.
+    private func deleteStoredWork(ownedBy clientID: String?) {
+        AgentSessionManager.defaultStore().removeAll(ownedBy: clientID)
+        let routines = AgentRoutineStore.standard()
+        do {
+            let kept = try routines.load().filter { clientID != nil && $0.ownerClientID != clientID }
+            try routines.save(kept)
+        } catch {
+            hostLog.error("an unpaired phone's routines could not be deleted: \(String(describing: error), privacy: .public)")
+        }
     }
 
     func refreshPermissions() {
