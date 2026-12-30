@@ -65,7 +65,8 @@ struct HomeTab: View {
                                     reduceMotion: reduceMotion
                                 )
 
-                            if model.pairedHostIDs.isEmpty {
+                            // Not with a Mac found nearby: it already runs Peering, and the card says to install it.
+                            if model.pairedHostIDs.isEmpty, model.hosts.isEmpty {
                                 firstPairingCard
                                     .connectEntrance(
                                         visible: sectionsVisible,
