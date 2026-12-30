@@ -81,7 +81,13 @@ extension PictureViewportMachine {
     public mutating func reset() {
         takeOver()
         chosenUnderCover = false
-        goal = PictureViewport(zoom: 1, pan: .zero)
+        let fit = PictureViewport(zoom: 1, pan: .zero)
+        // The lift is at its end from the start, and the pan alone travels: two springs of different speeds do not add up to a straight way.
+        let down = drawn.pan.height
+        let rise = liftAsked(of: fit)
+        liftSpring.jump(to: Double(rise))
+        downSpring.jump(to: Double(down + rise))
+        goal = fit
     }
 
     /// Another picture arrives: nothing of the last one's viewport belongs to it.

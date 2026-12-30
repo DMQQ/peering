@@ -70,8 +70,12 @@ public struct PictureViewportMachine: Equatable, Sendable {
         PictureViewport(zoom: 1, pan: CGSize(width: 0, height: -scene.fittedLift(zoom: 1)))
     }
 
-    /// How far the cover asks the picture to rise from where the fingers left it.
-    var liftTarget: CGFloat { liftAsked(of: user) }
+    /// How far the cover asks the picture to rise from where the fingers left it, or from where a change of zoom will leave it.
+    /// Trap: asked of each zoom on the way back to the fit, the lift threw a still zoomed picture up clear of the cover and then let it down.
+    var liftTarget: CGFloat {
+        guard let goal, goal.zoom != user.zoom else { return liftAsked(of: user) }
+        return liftAsked(of: goal)
+    }
 
     /// None while the caret is followed: that places the picture itself.
     func liftAsked(of viewport: PictureViewport) -> CGFloat {
