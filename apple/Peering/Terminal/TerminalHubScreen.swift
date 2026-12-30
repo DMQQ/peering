@@ -13,10 +13,7 @@ struct TerminalHubScreen: View {
     @State var terminalHistoryRevision = 0
     @State var showsHistory = false
     @State var showsTerminalHistory = false
-    /// Where the pages sit, in tabs, while a finger is moving them; nil when they rest on `tab`.
-    @State var pageProgress: CGFloat?
-    /// The pages' place in tabs. Driven on its own, not read off `tab`, so the slide that finishes a drag is animated whether or not the tab changed.
-    @State var pagePosition: CGFloat = CGFloat((HubTab(rawValue: UserDefaults.standard.string(forKey: "Peering.hubTab") ?? "") ?? .agents).index)
+    @State var paging = HubPaging(tab: HubTab(rawValue: UserDefaults.standard.string(forKey: "Peering.hubTab") ?? "") ?? .agents)
     /// How far each page has scrolled, for the bar's blur and inline title.
     @State var scrollOffsets: [HubTab: CGFloat] = [:]
     @State var stripIsExpanded = false
@@ -57,7 +54,6 @@ struct TerminalHubScreen: View {
         .onChange(of: tab) { old, tab in
             visitedTabs.formUnion([old, tab])
             tabChanged(to: tab)
-            if pageProgress == nil { withAnimation(HubTabs.settle) { pagePosition = CGFloat(tab.index) } }
         }
         .analyticsScreen(.terminals)
         .scrollBounceBehavior(.basedOnSize)
@@ -75,15 +71,6 @@ struct TerminalHubScreen: View {
         }
         .overlay(alignment: .top) { HubBarBackdrop(offset: scrollOffsets[tab] ?? 0) }
         .task { await buildEveryPage() }
-        .onChange(of: pageProgress) { _, progress in
-            if let progress {
-                var instant = Transaction()
-                instant.disablesAnimations = true
-                withTransaction(instant) { pagePosition = progress }
-            } else {
-                withAnimation(HubTabs.settle) { pagePosition = CGFloat(tab.index) }
-            }
-        }
         .overlay { agentPicker }
         .overlay(alignment: .top) {
             if model.isBeingPutBack {

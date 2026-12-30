@@ -32,7 +32,7 @@ extension TerminalHubScreen {
             .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .frame(width: geometry.size.width * 3, height: geometry.size.height, alignment: .leading)
-            .offset(x: -geometry.size.width * pagePosition)
+            .modifier(HubPageSlide(paging: paging, tab: tab, pageWidth: geometry.size.width))
         }
         // Pulled up under the bar, so a page scrolls beneath the notch and the blur there has something to blur. The hub sits below the bar with no safe area of its own, so the room to take back is where its frame starts.
         .padding(.top, -barInset)

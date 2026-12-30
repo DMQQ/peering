@@ -10,7 +10,7 @@ extension TerminalHubScreen {
             Spacer(minLength: 0)
             HubTabs(
                 selection: $tab,
-                progress: $pageProgress,
+                paging: paging,
                 isExpanded: $stripIsExpanded,
                 terminalCount: shellCards.filter(\.isRunning).count,
                 agentCount: model.agentCards.filter(\.isLive).count,

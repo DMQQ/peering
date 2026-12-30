@@ -24,11 +24,11 @@ enum HubTab: String, CaseIterable {
     }
 }
 
-/// Tabs over the hub: the agents (chats, launchers, their history), plain shells, and the Mac's folders. Drawn as Safari 26 draws its tab groups: a compact capsule that shows two tabs at a time, and widens to all three under a finger. The glass bubble stays where it is and the strip of names slides behind it, driving `progress`, which the pages beneath follow so the screens are seen moving.
+/// Tabs over the hub: the agents (chats, launchers, their history), plain shells, and the Mac's folders. Drawn as Safari 26 draws its tab groups: a compact capsule that shows two tabs at a time, and widens to all three under a finger. The glass bubble stays where it is and the strip of names slides behind it, driving `paging`, which the pages beneath follow so the screens are seen moving.
 struct HubTabs: View {
     @Binding var selection: HubTab
-    /// The page position in tabs (1.4 is between Terminals and Files) while a finger holds the strip; nil once it has settled.
-    @Binding var progress: CGFloat?
+    /// Read here and not handed over as a binding: making one reads the value, which had the whole hub rebuilding on every move of the finger.
+    let paging: HubPaging
     @Binding var isExpanded: Bool
     let terminalCount: Int
     let agentCount: Int
@@ -41,9 +41,9 @@ struct HubTabs: View {
     /// The first of the two names in view when compact. It stays put until the bubble reaches an edge, so the strip keeps showing where you were instead of starting over at the first tab.
     @State private var windowStart: CGFloat
 
-    init(selection: Binding<HubTab>, progress: Binding<CGFloat?>, isExpanded: Binding<Bool>, terminalCount: Int, agentCount: Int, agentsBusy: Bool) {
+    init(selection: Binding<HubTab>, paging: HubPaging, isExpanded: Binding<Bool>, terminalCount: Int, agentCount: Int, agentsBusy: Bool) {
         _selection = selection
-        _progress = progress
+        self.paging = paging
         _isExpanded = isExpanded
         self.terminalCount = terminalCount
         self.agentCount = agentCount
@@ -65,7 +65,7 @@ struct HubTabs: View {
     private static let momentum: CGFloat = 0.2
     private var count: Int { HubTab.allCases.count }
     private var selectedIndex: Int { HubTab.allCases.firstIndex(of: selection) ?? 0 }
-    private var position: CGFloat { progress ?? CGFloat(selectedIndex) }
+    private var position: CGFloat { paging.progress ?? CGFloat(selectedIndex) }
     private var last: CGFloat { CGFloat(count - 1) }
 
     /// Where the strip sits behind the bubble, in tabs. Compact keeps two names in view, so it stops one short of the end; widened, the bubble sits in the middle slot of the three.
@@ -91,7 +91,7 @@ struct HubTabs: View {
                 lastTranslation = drag.translation.width
                 guard abs(drag.translation.width) > 4 else { return }
                 expand()
-                progress = ((startPosition ?? 0) + Self.tabs(travelled: drag.translation.width)).clamped(0, last)
+                paging.progress = ((startPosition ?? 0) + Self.tabs(travelled: drag.translation.width)).clamped(0, last)
             }
             .onEnded { drag in
                 // Where the finger went, with only a little of its momentum: a throw used to carry past the tab that was meant, most of all the middle one.
@@ -116,7 +116,7 @@ struct HubTabs: View {
         let target = Int((start + (tabs < 0 ? -steps : steps)).clamped(0, last))
         withAnimation(HubTabs.settle) {
             selection = HubTab.allCases[target]
-            progress = nil
+            paging.progress = nil
             isExpanded = false
         }
     }
@@ -210,7 +210,7 @@ struct HubTabs: View {
 #if DEBUG
 #Preview("Hub tabs") {
     @Previewable @State var selection = HubTab.terminals
-    HubTabs(selection: $selection, progress: .constant(nil), isExpanded: .constant(false), terminalCount: 3, agentCount: 1, agentsBusy: false)
+    HubTabs(selection: $selection, paging: HubPaging(tab: .terminals), isExpanded: .constant(false), terminalCount: 3, agentCount: 1, agentsBusy: false)
         .padding()
         .background(ColorPalette.backdrop)
 }
