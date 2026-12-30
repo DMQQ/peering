@@ -1,0 +1,27 @@
+{
+  "version": 0,
+  "photos": [
+    {"name": "away-bed", "width": 1920, "height": 2400, "bytes": 11052, "widths": [640,1280,1920]},
+    {"name": "away-cafe", "width": 1920, "height": 1440, "bytes": 7464, "widths": [640,1280,1920]},
+    {"name": "away-car", "width": 1920, "height": 960, "bytes": 5434, "widths": [640,1280,1920]},
+    {"name": "away-desk", "width": 1920, "height": 1440, "bytes": 7534, "widths": [640,1280,1920]},
+    {"name": "away-kitchen", "width": 1920, "height": 1440, "bytes": 7806, "widths": [640,1280,1920]},
+    {"name": "away-office", "width": 1920, "height": 1920, "bytes": 9658, "widths": [640,1280,1920]},
+    {"name": "away-outside", "width": 1920, "height": 2400, "bytes": 11726, "widths": [640,1280,1920]},
+    {"name": "away-park", "width": 1920, "height": 1440, "bytes": 7396, "widths": [640,1280,1920]},
+    {"name": "away-sofa", "width": 1920, "height": 1440, "bytes": 7496, "widths": [640,1280,1920]},
+    {"name": "away-train", "width": 1920, "height": 2400, "bytes": 11042, "widths": [640,1280,1920]},
+    {"name": "away-wrist", "width": 1920, "height": 1920, "bytes": 9504, "widths": [640,1280,1920]},
+    {"name": "hero", "width": 1920, "height": 2400, "bytes": 11060, "widths": [640,1280,1920]},
+    {"name": "how-away", "width": 1920, "height": 1440, "bytes": 7852, "widths": [640,1280,1920]},
+    {"name": "how-pair", "width": 1920, "height": 1440, "bytes": 7248, "widths": [640,1280,1920]},
+    {"name": "how-share", "width": 1920, "height": 1440, "bytes": 7664, "widths": [640,1280,1920]}
+  ],
+  "clips": [
+    {"name": "agents", "width": 720, "height": 1280, "seconds": 5.0, "bytes": 122689},
+    {"name": "anywhere", "width": 720, "height": 1280, "seconds": 5.0, "bytes": 56196},
+    {"name": "approve", "width": 720, "height": 1280, "seconds": 5.0, "bytes": 168751},
+    {"name": "control", "width": 720, "height": 1280, "seconds": 5.0, "bytes": 113751},
+    {"name": "keyboard", "width": 720, "height": 1280, "seconds": 5.0, "bytes": 115332}
+  ]
+}
