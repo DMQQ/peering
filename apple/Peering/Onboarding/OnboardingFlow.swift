@@ -9,6 +9,7 @@ struct OnboardingFlow: View {
     private static let landingPage = -1
 
     @State private var page: Int? = landingPage
+    @State private var reachedPaywall = false
     @Environment(StoreManager.self) private var store
 
     private let steps = OnboardingStep.all
@@ -23,13 +24,14 @@ struct OnboardingFlow: View {
         .preferredColorScheme(.dark)
         .task { await store.start() }
         .onChange(of: page, initial: true) { _, page in Analytics.onboardingPage(max(page ?? 0, 0)) }
+        .onChange(of: isOnPaywall) { _, isOn in if isOn { reachedPaywall = true } }
     }
 
     private var index: Int { page ?? Self.landingPage }
     private var isOnLanding: Bool { index == Self.landingPage }
 
     /// Anyone known to owe gets the paywall as one more page. Not while the store has not answered: counted as owing, a store that never answered left a subscriber on a page with no way past it. The dial asks again.
-    private var endsOnPaywall: Bool {
+    private var owesPaywall: Bool {
 #if DEBUG
         true
 #else
@@ -37,9 +39,11 @@ struct OnboardingFlow: View {
 #endif
     }
 
-    private var pageCount: Int { steps.count + (endsOnPaywall ? 1 : 0) }
-    private var isOnPaywall: Bool { endsOnPaywall && index == steps.count }
-    private var isLast: Bool { index == pageCount - 1 }
+    private var pages: TourPages {
+        TourPages(steps: steps.count, owesPaywall: owesPaywall, reachedPaywall: reachedPaywall, hasBought: store.entitlement.provenPlan != nil)
+    }
+    private var isOnPaywall: Bool { pages.isPaywall(index) }
+    private var isLast: Bool { pages.isLast(index) }
 
     /// The button floats over the pager, so that the pages keep their size when it gives way to the paywall's own.
     private static let buttonRoom: CGFloat = 82
@@ -57,7 +61,7 @@ struct OnboardingFlow: View {
                             .containerRelativeFrame(.horizontal)
                             .id(step.id)
                     }
-                    if endsOnPaywall {
+                    if pages.endsOnPaywall {
                         paywallPage
                             .containerRelativeFrame(.horizontal)
                             .id(steps.count)
@@ -90,7 +94,7 @@ struct OnboardingFlow: View {
     /// One bar a step, filled as far as the story has got.
     private var progress: some View {
         HStack(spacing: 5) {
-            ForEach(0..<pageCount, id: \.self) { number in
+            ForEach(0..<pages.count, id: \.self) { number in
                 Capsule()
                     .fill(.white.opacity(number <= index ? 0.95 : 0.35))
                     .frame(height: 3)
@@ -100,7 +104,7 @@ struct OnboardingFlow: View {
         .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
         .animation(Motion.settle, value: index)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Step \(index + 1) of \(pageCount)"))
+        .accessibilityLabel(Text("Step \(index + 1) of \(pages.count)"))
         .accessibilityHidden(isOnLanding)
     }
 
