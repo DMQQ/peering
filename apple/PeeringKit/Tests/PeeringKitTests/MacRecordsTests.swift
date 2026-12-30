@@ -17,6 +17,7 @@ import Testing
         var pictures = HostPictures(defaults: defaults)
         pictures.remember(model: "iMac19,1", forHost: hostID)
         pictures.setPick("macMini", forHost: hostID)
+        ReportedMacSettings(defaults: defaults).remember(HostSettings(keepMacAwake: true), forHost: hostID)
         RememberedAddressBook.tailnet(in: defaults).store(["100.64.0.1"], for: hostID)
         RememberedAddressBook.hotspot(in: defaults).store(["172.20.10.2"], for: hostID)
         AgentChatNames(defaults: defaults, hostKey: hostID).setName("typed", for: Self.chat)
@@ -47,7 +48,7 @@ import Testing
         LastActivity(kind: .chat, id: Self.chat, hostID: "mac-gone", title: "t", openedAt: .now).save(to: defaults)
         LastMacStore(defaults: defaults).recordHandshake(hostID: "mac-gone", name: "Studio-gone")
         let keptBefore = traces(of: "mac-kept", in: defaults).sorted()
-        #expect(traces(of: "mac-gone", in: defaults).count >= 16)
+        #expect(traces(of: "mac-gone", in: defaults).count >= 17)
 
         MacRecords.erase(hostID: "mac-gone", names: ["Studio-gone"], from: defaults)
 

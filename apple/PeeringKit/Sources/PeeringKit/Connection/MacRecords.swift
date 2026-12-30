@@ -23,6 +23,7 @@ public enum MacRecords {
         HostPlatformMemory(defaults: defaults).forget(hostID)
         var pictures = HostPictures(defaults: defaults)
         pictures.forget(hostID)
+        ReportedMacSettings(defaults: defaults).forget(hostID)
         RememberedAddressBook.tailnet(in: defaults).store([], for: hostID)
         RememberedAddressBook.hotspot(in: defaults).store([], for: hostID)
         AgentChatNames(defaults: defaults, hostKey: hostID).forgetAll()

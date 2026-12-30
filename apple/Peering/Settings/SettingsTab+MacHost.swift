@@ -101,7 +101,7 @@ extension SettingsTab {
     /// Switching it on the first time needs an administrator password typed at the Mac, so until the Mac says that is done the switch can only be turned off.
     @ViewBuilder private var macLidCloseRow: some View {
         // Unknown with no Mac connected: the Mac itself refuses the change until it has been set up there.
-        let ready = model.macHostSettings.map { $0.lidCloseRuleInstalled == true }
+        let ready = shownMacSettings.isKnown ? shownMacSettings[\.lidCloseRuleInstalled] == true : nil
         let isOn = macBinding(\.keepRunningWithLidClosed, fallback: false) { HostSettings(keepRunningWithLidClosed: $0) }
         Controls.toggle(String(localized: "Keep running with the lid closed"), systemImage: "laptopcomputer", isOn: isOn)
             .disabled(ready == false && !isOn.wrappedValue)
@@ -115,8 +115,8 @@ extension SettingsTab {
     }
 
     private var dailyWakeText: String {
-        guard let settings = model.macHostSettings else { return String(localized: "Set at the Mac") }
-        return settings.wakeScheduleHour.map { Self.hourText($0) } ?? String(localized: "Off, set at the Mac")
+        guard shownMacSettings.isKnown else { return String(localized: "Set at the Mac") }
+        return shownMacSettings[\.wakeScheduleHour].map { Self.hourText($0) } ?? String(localized: "Off, set at the Mac")
     }
 
     private static func hourText(_ hour: Int) -> String {
@@ -139,9 +139,17 @@ extension SettingsTab {
         )
     }
 
+    private var shownMacSettings: ShownMacSettings {
+        ShownMacSettings(
+            live: model.macHostSettings,
+            waiting: QueuedMacSettings.decode(queuedMacSettings),
+            reported: LastMacStore().lastMac?.hostID.flatMap(ReportedMacSettings().settings(ofHost:))
+        )
+    }
+
     private func macBinding<Value>(_ keyPath: KeyPath<HostSettings, Value?>, fallback: Value, patch: @escaping (Value) -> HostSettings) -> Binding<Value> {
         Binding(
-            get: { model.macHostSettings?[keyPath: keyPath] ?? QueuedMacSettings.decode(queuedMacSettings)[keyPath: keyPath] ?? fallback },
+            get: { shownMacSettings[keyPath] ?? fallback },
             set: { model.changeMacHost(patch($0)) }
         )
     }

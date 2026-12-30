@@ -73,6 +73,7 @@ extension MacSession {
             if isActive { model.textFocusChanged(focus) }
         case .hostSettings(let settings):
             hostSettings = settings
+            if let hostID, model.pairedHostIDs.contains(hostID) { ReportedMacSettings().remember(settings, forHost: hostID) }
         case .wallpaper(let jpeg):
             // One can arrive while the session of a Mac just forgotten is closing.
             if let hostID, model.pairedHostIDs.contains(hostID) { WallpaperStore.save(jpeg, hostID: hostID) }
