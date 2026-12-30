@@ -177,6 +177,20 @@ struct ControlLivenessMoveStallTests {
         #expect(actions == [.considerLeavingPath(quietFor: .seconds(2))])
     }
 
+    /// The move restarts the silence that ends a session, which is not an answer: the notice used to vanish for a second and a half and come back.
+    @Test func aMoveUnderAStallThatStandsDoesNotTakeItBackBeforeTheMacAnswers() {
+        var liveness = readyLiveness(answeredAt: 8)
+        let stalled = liveness.look(at: 10)
+        liveness.pathMoved(at: .at(10.1))
+        let moving = liveness.look(at: 10.5, moving: true)
+        liveness.answer(at: 11)
+        let answered = liveness.look(at: 11.25)
+
+        #expect(stalled == [.reportStall(true), .considerLeavingPath(quietFor: .seconds(2))])
+        #expect(moving == [.considerLeavingPath(quietFor: .seconds(2.5))])
+        #expect(answered == [.reportStall(false), .considerLeavingPath(quietFor: .seconds(0.25))])
+    }
+
     @Test func theNextLookTakesItBackWhenTheChannelIsAnswering() {
         var liveness = readyLiveness(answeredAt: 9.5)
         _ = liveness.raisesStallAsMoveStarts(isReportedMove: true)

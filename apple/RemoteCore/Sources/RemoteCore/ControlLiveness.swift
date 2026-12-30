@@ -112,8 +112,11 @@ struct ControlLiveness: Sendable {
         let quietFor = (lastReplyAt ?? readyAt).map { now - $0 }
         // Pong delays behind a keyframe burst are not a dead link while pictures keep arriving; showing Reconnecting or moving to the relay then was a false alarm.
         let routeAnswering = routeAnsweredAt.map { (now - $0).seconds < ControlSilence.stallAfter } ?? false
-        let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietFor?.seconds ?? 0)
-            && Self.silence.isStalled(isReady: true, readyAt: seconds(readyAt), lastReplyAt: seconds(lastReplyAt), restartedAt: seconds(silenceRestartedAt), now: 0)
+        let quietSeconds = quietFor?.seconds ?? 0
+        // A move restarts the silence without an answer, so a stall already said stands until one comes.
+        let stillUnanswered = reportedStall && quietSeconds > ControlSilence.stallAfter
+        let stalled = ControlSilence.showsStall(routeAnswering: routeAnswering, quietFor: quietSeconds)
+            && (stillUnanswered || Self.silence.isStalled(isReady: true, readyAt: seconds(readyAt), lastReplyAt: seconds(lastReplyAt), restartedAt: seconds(silenceRestartedAt), now: 0))
 
         var actions: [Action] = []
         if stalled != reportedStall { actions.append(.reportStall(stalled)) }
