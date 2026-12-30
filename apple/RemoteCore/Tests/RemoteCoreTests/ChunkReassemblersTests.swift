@@ -40,4 +40,26 @@ struct ChunkReassemblersTests {
         #expect(delivered.count == 1)
         #expect(delivered.first?.payload == picture)
     }
+
+    /// A network that reorders packets delivers the tail of a lost picture inside the next one.
+    @Test(arguments: [(UInt32(1), UInt32(2)), (UInt32.max, UInt32(0))])
+    func aLatePieceOfAnOlderPictureDoesNotThrowAwayTheNewerOne(older: UInt32, newer: UInt32) throws {
+        let first = chunks(of: sound, kind: .videoFrame, frameID: older)
+        let second = chunks(of: picture, kind: .videoFrame, frameID: newer)
+        var reassemblers = ChunkReassemblers()
+        var delivered: [Frame] = []
+
+        for frame in first.prefix(2) + second.prefix(3) + first.suffix(1) + second.dropFirst(3) {
+            if let done = try reassemblers.ingest(frame) { delivered.append(done) }
+        }
+
+        #expect(delivered.map(\.payload) == [picture])
+    }
+
+    @Test func aSenderThatStartsCountingAgainIsNotTakenForALatePiece() throws {
+        var reassemblers = ChunkReassemblers()
+        _ = try reassemblers.ingest(chunks(of: sound, kind: .videoFrame, frameID: 500)[0])
+        let delivered = try chunks(of: picture, kind: .videoFrame, frameID: 1).compactMap { try reassemblers.ingest($0) }
+        #expect(delivered.map(\.payload) == [picture])
+    }
 }
