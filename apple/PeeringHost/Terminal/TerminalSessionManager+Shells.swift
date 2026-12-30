@@ -146,10 +146,10 @@ extension TerminalSessionManager {
     }
 
     func received(_ data: Data, from session: Session) {
-        let (attention, finish, question, name): (
-            TerminalAttentionKind?, TerminalCommandFinishDetector.Finish?, String?, String
+        let (attention, finishes, question, name): (
+            TerminalAttentionKind?, [TerminalCommandFinishDetector.Finish], String?, String
         ) = lock.withLock {
-            guard sessions[session.id] === session else { return (nil, nil, nil, "") }
+            guard sessions[session.id] === session else { return (nil, [], nil, "") }
             session.history.append(data)
             let kind = session.attentionDetector.receive(data)
             return (kind, session.finishDetector.receive(data), session.attentionDetector.question, session.name)
@@ -157,7 +157,7 @@ extension TerminalSessionManager {
 
         send(.output(sessionID: session.id, data: data), to: session.ownerClientID)
         if let attention { announce(attention, question: question, in: session, named: name) }
-        if let finish { announce(finish, in: session, named: name) }
+        for finish in finishes { announce(finish, in: session, named: name) }
     }
 
     /// `name` is the shell's name as read under the lock: a rename can land while this runs on the pty's reader thread.
