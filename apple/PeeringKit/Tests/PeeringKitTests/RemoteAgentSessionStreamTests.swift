@@ -118,7 +118,7 @@ struct RemoteAgentSessionStreamTests {
     @Test("a replay from the first event is the whole conversation, so what is held is replaced and not doubled")
     func aReplayFromTheStartReplacesWhatIsHeld() {
         var session = session()
-        session.receive(event(7, .userPrompt(text: "the tail")))
+        session.receive(event(1, .userPrompt(text: "hello")))
 
         session.receive(replay: [event(1, .userPrompt(text: "hello")), event(2, .turnStarted)], truncatedAtFront: false)
 
@@ -126,6 +126,40 @@ struct RemoteAgentSessionStreamTests {
         #expect(session.transcript.lastIndex == 2)
         #expect(session.transcript.state == .working)
         #expect(session.isLoaded)
+    }
+
+    @Test("what was missed while away is put back in order when something newer arrives before it")
+    func aLiveEventBeforeTheReplayDoesNotHideWhatWasMissed() {
+        var session = session()
+        session.receive(replay: [event(1, .userPrompt(text: "one"))], truncatedAtFront: false)
+        session.receive(event(5, .userPrompt(text: "five")))
+        #expect(prompts(in: session) == ["one", "five"])
+
+        session.receive(replay: [event(2, .userPrompt(text: "two")), event(3, .userPrompt(text: "three"))], truncatedAtFront: false)
+        session.receive(event(6, .userPrompt(text: "six")))
+        session.receive(replay: [event(4, .userPrompt(text: "four")), event(5, .userPrompt(text: "five"))], truncatedAtFront: false)
+
+        #expect(prompts(in: session) == ["one", "two", "three", "four", "five", "six"])
+        #expect(session.transcript.lastIndex == 6)
+        #expect(session.historyIndex == 6)
+    }
+
+    @Test("a long chat never read here gets its earlier part though its newest event came first")
+    func aCutReplayAfterALiveEventIsNotDropped() {
+        var session = session()
+        session.receive(event(90, .userPrompt(text: "newest")))
+        session.receive(replay: [event(40, .userPrompt(text: "earlier")), event(89, .userPrompt(text: "later"))], truncatedAtFront: true)
+
+        #expect(prompts(in: session) == ["earlier", "later", "newest"])
+        #expect(session.transcript.truncatedAtFront)
+    }
+
+    @Test("while something is missing, history is asked for from before it")
+    func aGapIsAskedForFromItsStart() {
+        var session = session()
+        session.receive(replay: [event(1, .userPrompt(text: "one"))], truncatedAtFront: false)
+        session.receive(event(5, .userPrompt(text: "five")))
+        #expect(session.historyIndex == 1)
     }
 
     @Test("a replay from later on is added to what is held, without what is already there")
