@@ -35,9 +35,14 @@ public enum TerminalKeyInput {
     public static func bytes(usage: Int, characters: String, control: Bool, alternate: Bool) -> String? {
         if let sequence = named[usage] { return sequence }
         guard !characters.isEmpty else { return nil }
-        if control, let scalar = characters.lowercased().unicodeScalars.first, ("a"..."z").contains(scalar) {
-            return String(UnicodeScalar(UInt8(scalar.value) - 96))
-        }
+        if control, let code = controlCode(for: characters) { return code }
         return alternate ? "\u{1B}" + characters : characters
+    }
+
+    /// Control clears the top bits of a letter or of one of `@ [ \ ] ^ _`, and Space stands in for `@`. Any other key has no control code.
+    private static func controlCode(for characters: String) -> String? {
+        guard let scalar = characters.uppercased().unicodeScalars.first else { return nil }
+        guard scalar == " " || ("@"..."_").contains(scalar) else { return nil }
+        return String(UnicodeScalar(UInt8(scalar.value) & 0x1F))
     }
 }
