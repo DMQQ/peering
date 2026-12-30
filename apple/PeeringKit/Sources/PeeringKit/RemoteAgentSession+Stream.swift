@@ -18,6 +18,7 @@ extension RemoteAgentSession {
         var resolvedApprovalID: String?
         if case .approvalResolved(let approvalID, _) = event.payload { resolvedApprovalID = approvalID }
         let news = StreamNews(stateBefore: transcript.state, failureBefore: failure, resolvedApprovalID: resolvedApprovalID)
+        noteGap(before: event)
         transcript.apply(event)
         infoState = transcript.state
         failure = nil
@@ -26,12 +27,32 @@ extension RemoteAgentSession {
         return news
     }
 
+    /// The last event with nothing missing before it: what history is asked for after.
+    var historyIndex: UInt64 { (gap?.before ?? transcript).lastIndex }
+
+    private mutating func noteGap(before event: AgentStreamEvent) {
+        if gap != nil {
+            gap?.since.append(event)
+            if let waiting = gap?.since.count, waiting > AgentStreamGap.maximumWaiting { gap = nil }
+        } else if event.index > transcript.lastIndex + 1 {
+            gap = AgentStreamGap(before: transcript, since: [event])
+        }
+    }
+
     /// A piece of the conversation that was asked for. One that starts at the first event is the whole of it, so what is held is replaced and not doubled.
+    /// A long one comes in several, and what was heard live meanwhile stays after them.
     public mutating func receive(replay events: [AgentStreamEvent], truncatedAtFront: Bool) {
-        if events.first?.index == 1 { transcript.reset() }
-        transcript.apply(events)
-        if truncatedAtFront { transcript.markTruncatedAtFront() }
+        var whole = gap?.before ?? transcript
+        if events.first?.index == 1 { whole.reset() }
+        whole.apply(events)
+        if truncatedAtFront { whole.markTruncatedAtFront() }
         isLoaded = true
+
+        let newer = (gap?.since ?? []).filter { $0.index > whole.lastIndex }
+        transcript = whole
+        transcript.apply(newer)
+        let stillMissing = newer.first.map { $0.index > whole.lastIndex + 1 } ?? false
+        gap = stillMissing ? AgentStreamGap(before: whole, since: newer) : nil
     }
 
     /// The end of a conversation the Mac holds on disk, as a read chat of its own: it is shown like one and is in no list.

@@ -8,6 +8,7 @@ public struct RemoteAgentSession: Identifiable, Equatable {
     public var title: String
     public var directory: String
     public var transcript = AgentTranscript()
+    var gap: AgentStreamGap?
     public let createdAt: Date
     public var infoState: AgentSessionState
     public var model: String?

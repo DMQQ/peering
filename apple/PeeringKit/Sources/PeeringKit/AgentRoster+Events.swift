@@ -27,6 +27,7 @@ extension AgentRoster {
             var session = Self.session(from: info, typedName: typedNames[info.id])
             if let known = previous.first(where: { $0.id == info.id }) {
                 session.transcript = known.transcript
+                session.gap = known.gap
                 session.isLoaded = known.isLoaded
             }
             return session
@@ -35,7 +36,7 @@ extension AgentRoster {
             selectedID = sessions.first?.id
         }
         var effects: [Effect] = [.keepNames(only: listed)]
-        effects += sessions.filter(\.isLoaded).map { .loadHistory(chatID: $0.id, since: $0.transcript.lastIndex) }
+        effects += sessions.filter(\.isLoaded).map { .loadHistory(chatID: $0.id, since: $0.historyIndex) }
         // The chat on screen may have asked before this list existed, and that ask went with the rest above.
         if let selectedID { effects.append(.ensureHistory(chatID: selectedID)) }
         effects.append(.sendAwayControls(chatIDs: listed))
