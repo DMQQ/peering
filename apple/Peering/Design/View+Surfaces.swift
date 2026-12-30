@@ -22,11 +22,6 @@ extension View {
             }
     }
 
-    /// A small sheet of choices left to the system's own glass, which iOS draws while the sheet is not full height. Below iOS 26 a sheet has none of its own.
-    @ViewBuilder func clearGlassSheet() -> some View {
-        if #available(iOS 26.0, *) { self } else { formSheetBackground() }
-    }
-
     /// The page colour of a screen, which a screen shown in a form sheet leaves to the sheet's glass.
     /// A page pushed on a sheet's stack passes `isPushed`: left clear, the page it slides over showed through it for the length of the push, as grey ghosts of the old rows.
     func pageBackdrop(isPushed: Bool = false) -> some View {
