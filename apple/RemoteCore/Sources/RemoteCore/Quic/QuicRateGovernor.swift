@@ -127,7 +127,7 @@ public struct QuicRateGovernor: Sendable, Equatable {
         let pushedBack = queued || swollen
         swollenHolds = pushedBack && !warmingUp ? swollenHolds + 1 : 0
         // A queue that outlives the cuts is not the stream's own: with the rate already far below the ceiling, probe upward rather than sit at the floor.
-        if pushedBack, swollenHolds % Self.probeEveryDecisions == 0, previous * 2 < ceiling {
+        if pushedBack, !warmingUp, swollenHolds % Self.probeEveryDecisions == 0, previous * 2 < ceiling {
             next = max(next, Int(Double(previous) * Self.climb) + 100)
         }
         targetKbps = min(ceiling, max(floorKbps, next))
