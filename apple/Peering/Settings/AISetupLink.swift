@@ -21,7 +21,7 @@ struct AISetupLink: View {
             .contentShape(Rectangle())
         }
         .font(.footnote.weight(.medium))
-        .foregroundStyle(ColorPalette.accent)
-        .buttonStyle(.plain)
+        .foregroundStyle(ColorPalette.ink)
+        .buttonStyle(RailButtonStyle(scale: 0.97))
     }
 }

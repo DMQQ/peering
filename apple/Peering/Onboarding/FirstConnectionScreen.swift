@@ -124,6 +124,7 @@ struct FirstConnectionScreen: View {
                     stepBox {
                         Text("This is the app that shares the screen. The iPhone only shows it and sends your input back.").stepDetail()
                         installLink
+                        AISetupLink().modifier(ChoiceSurface(isInCard: model.isAddingMac))
                     }
                 }
             }
@@ -234,13 +235,8 @@ struct FirstConnectionScreen: View {
 
     @ViewBuilder
     private var footer: some View {
-        if !isConnected {
-            VStack(spacing: 0) {
-                if isIdle { AISetupLink() }
-                // The sheet's own Cancel does this job.
-                if !model.isAddingMac { footerButton }
-            }
-        }
+        // In the sheet its own Cancel does this job.
+        if !isConnected, !model.isAddingMac { footerButton }
     }
 
     private var footerButton: some View {

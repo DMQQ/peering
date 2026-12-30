@@ -131,12 +131,16 @@ extension FirstConnectionScreen {
     }
 }
 
-/// A raised tile on the open page. Inside a card it is a flat row, or cards would nest.
+/// What makes a choice read as a button: a raised tile on the open page, a lighter fill inside a card.
 struct ChoiceSurface: ViewModifier {
     let isInCard: Bool
 
     func body(content: Content) -> some View {
-        if isInCard { content } else { content.rowSurface() }
+        if isInCard {
+            content.background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        } else {
+            content.rowSurface()
+        }
     }
 }
 
