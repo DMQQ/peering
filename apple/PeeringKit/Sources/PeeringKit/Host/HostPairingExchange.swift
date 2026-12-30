@@ -20,9 +20,9 @@ public struct HostPairingExchange: Sendable, Equatable {
         PairingCommit(commitment: PairingSAS.commitment(ephemeralPublicKey: ephemeralPublicKey, nonce: nonce))
     }
 
-    /// The phone has committed, so this Mac's contribution may be shown.
+    /// The phone has committed, so this Mac's contribution may be shown. Only the first one counts: a later one could be to values chosen after seeing ours.
     public mutating func phoneCommitted(to commitment: Data) -> PairingReveal {
-        phoneCommitment = commitment
+        if phoneCommitment == nil { phoneCommitment = commitment }
         return PairingReveal(ephemeralPublicKey: ephemeralPublicKey, nonce: nonce)
     }
 

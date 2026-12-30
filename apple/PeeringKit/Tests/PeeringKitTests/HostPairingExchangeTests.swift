@@ -98,4 +98,14 @@ struct HostPairingExchangeTests {
 
         #expect(!exchange.accepts(proof: Data(repeating: 0, count: 32)))
     }
+
+    /// By then the Mac's contribution is known, so a commitment made after it could be to values chosen to match the digits.
+    @Test func aSecondCommitmentAfterTheMacRevealedIsRefused() {
+        var exchange = exchange
+        _ = exchange.phoneCommitted(to: phoneCommitment)
+        let chosen = PairingReveal(ephemeralPublicKey: phoneKey, nonce: Data(repeating: 0xEE, count: 32))
+        _ = exchange.phoneCommitted(to: PairingSAS.commitment(ephemeralPublicKey: chosen.ephemeralPublicKey, nonce: chosen.nonce))
+
+        #expect(exchange.phoneRevealed(chosen, clientID: "phone", serverID: "mac", serverIdentityKey: identityKey) == nil)
+    }
 }
