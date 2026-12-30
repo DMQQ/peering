@@ -29,4 +29,9 @@ import Testing
         #expect(screen("\u{1B}[?25l").cursor == nil)
         #expect(screen("\u{1B}[?25l\u{1B}[?25h").cursor != nil)
     }
+
+    @Test func clearingTheWholeScreenLeavesTheCursorWhereItWas() {
+        let visible = screen("one\r\ntwo\r\nab\u{1B}[2Jc").visible
+        #expect(visible == ["", "", "  c"])
+    }
 }

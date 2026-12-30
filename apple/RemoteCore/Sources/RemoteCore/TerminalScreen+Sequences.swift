@@ -36,7 +36,8 @@ extension TerminalScreen {
             clear(from: column, to: columns - 1, on: row)
             for below in (row + 1)..<rows { clear(from: 0, to: columns - 1, on: below) }
         case 2:
-            clearScreen()
+            // The cursor stays: a program that wants it home sends `CSI H` as well.
+            grid = Array(repeating: blankRow, count: rows)
         case 3:
             history.removeAll()
             styledHistory.removeAll()
