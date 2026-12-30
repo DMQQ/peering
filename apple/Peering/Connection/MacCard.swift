@@ -66,7 +66,7 @@ struct MacCard: View {
         .background { backdrop.opacity(0.6).clipShape(Self.shape) }
         .glassSurface(in: Self.shape)
         .contentShape(Self.shape)
-        .task(id: WallpaperErasures.shared.taskID(for: hostID)) {
+        .task(id: WallpaperChanges.shared.taskID(for: hostID)) {
             let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: 900)
             withAnimation(.easeOut(duration: 0.2)) { wallpaper = image }
         }

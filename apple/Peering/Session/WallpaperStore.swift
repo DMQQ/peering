@@ -16,7 +16,11 @@ enum WallpaperStore {
         files.async {
             // A Mac sends its wallpaper on every connection. An unchanged one keeps its prepared copy: dropping it left the next connecting screen on black until the picture was decoded again.
             guard (try? Data(contentsOf: url)) != jpeg else { return }
-            do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
+            do { try jpeg.write(to: url, options: .atomic) } catch {
+                log.error("could not keep a Mac's wallpaper: \(error)")
+                return
+            }
+            Task { @MainActor in WallpaperChanges.shared.changed(hostID: hostID) }
             // Replaced, never dropped first: a reconnect on screen lost its background and mark while the new one was decoded.
             Task { _ = await loadPrepared(hostID: hostID) }
             if shareWithWidgets(jpeg, hostID: hostID) { reloadWallpaperWidgets() }
@@ -26,7 +30,7 @@ enum WallpaperStore {
     /// The app's copy, the widgets' copy and the one held in memory.
     @MainActor static func remove(hostID: String) {
         prepared[hostID] = nil
-        WallpaperErasures.shared.count += 1
+        WallpaperChanges.shared.changed(hostID: hostID)
         let copies = [fileURL(hostID: hostID), WidgetWallpaper.fileURL(hostID: hostID)].compactMap(\.self)
         // Waited for: the row drawn next reads the file again.
         files.sync {
