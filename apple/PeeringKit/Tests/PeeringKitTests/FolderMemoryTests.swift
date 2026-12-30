@@ -13,40 +13,40 @@ struct FolderMemoryTests {
 
     @Test("A Mac with nothing remembered has no folder")
     func startsEmpty() {
-        #expect(memory().folder(for: "Studio") == nil)
+        #expect(memory().folder(forHostID: "Studio") == nil)
     }
 
     @Test("The folder comes back for the Mac that was browsed")
     func remembersPerMac() {
         let memory = memory()
-        memory.remember("/Users/alex/Projects", for: "Studio")
-        memory.remember("/Volumes/Backup", for: "Laptop")
-        #expect(memory.folder(for: "Studio") == "/Users/alex/Projects")
-        #expect(memory.folder(for: "Laptop") == "/Volumes/Backup")
+        memory.remember("/Users/alex/Projects", forHostID: "Studio")
+        memory.remember("/Volumes/Backup", forHostID: "Laptop")
+        #expect(memory.folder(forHostID: "Studio") == "/Users/alex/Projects")
+        #expect(memory.folder(forHostID: "Laptop") == "/Volumes/Backup")
     }
 
     @Test("A later folder replaces the earlier one")
     func lastWins() {
         let memory = memory()
-        memory.remember("/a", for: "Studio")
-        memory.remember("/a/b", for: "Studio")
-        #expect(memory.folder(for: "Studio") == "/a/b")
+        memory.remember("/a", forHostID: "Studio")
+        memory.remember("/a/b", forHostID: "Studio")
+        #expect(memory.folder(forHostID: "Studio") == "/a/b")
     }
 
     @Test("Forgetting clears one Mac and leaves the others")
     func forgetsOne() {
         let memory = memory()
-        memory.remember("/a", for: "Studio")
-        memory.remember("/b", for: "Laptop")
-        memory.forget(for: "Studio")
-        #expect(memory.folder(for: "Studio") == nil)
-        #expect(memory.folder(for: "Laptop") == "/b")
+        memory.remember("/a", forHostID: "Studio")
+        memory.remember("/b", forHostID: "Laptop")
+        memory.forget(forHostID: "Studio")
+        #expect(memory.folder(forHostID: "Studio") == nil)
+        #expect(memory.folder(forHostID: "Laptop") == "/b")
     }
 
     @Test("Only absolute paths are kept")
     func ignoresRelativePaths() {
         let memory = memory()
-        memory.remember("Documents", for: "Studio")
-        #expect(memory.folder(for: "Studio") == nil)
+        memory.remember("Documents", forHostID: "Studio")
+        #expect(memory.folder(forHostID: "Studio") == nil)
     }
 }

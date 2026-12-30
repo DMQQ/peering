@@ -18,7 +18,8 @@ import Testing
         RememberedAddressBook.hotspot(in: defaults).store(["172.20.10.2"], for: hostID)
         AgentChatNames(defaults: defaults, hostKey: hostID).setName("typed", for: Self.chat)
         try AgentGuardStore(defaults: defaults, hostKey: hostID).setCap(AgentSpendingCap(costUSD: 5), for: Self.chat)
-        FolderMemory(defaults: defaults).remember("/work", for: name)
+        FolderMemory(defaults: defaults).remember("/work", forHostID: name)
+        FolderMemory(defaults: defaults).remember("/work", forHostID: hostID)
         var dock = DockLayout(stored: defaults.string(forKey: DockLayout.storageKey) ?? "")
         dock.setPins([.init(bundleIdentifier: "app", title: "App")], host: hostID)
         dock.save(to: defaults)
@@ -43,14 +44,14 @@ import Testing
         LastActivity(kind: .chat, id: Self.chat, hostID: "mac-gone", title: "t", openedAt: .now).save(to: defaults)
         LastMacStore(defaults: defaults).recordHandshake(hostID: "mac-gone", name: "Studio-gone")
         let keptBefore = traces(of: "mac-kept", in: defaults).sorted()
-        #expect(traces(of: "mac-gone", in: defaults).count >= 13)
+        #expect(traces(of: "mac-gone", in: defaults).count >= 14)
 
         MacRecords.erase(hostID: "mac-gone", names: ["Studio-gone"], from: defaults)
 
         #expect(traces(of: "mac-gone", in: defaults) == [])
         #expect(traces(of: "Studio-gone", in: defaults) == [])
         #expect(traces(of: "mac-kept", in: defaults).sorted() == keptBefore)
-        #expect(FolderMemory(defaults: defaults).folder(for: "Laptop") == "/work")
+        #expect(FolderMemory(defaults: defaults).folder(forHostID: "mac-kept") == "/work")
     }
 
     @Test func onlyAMacNeitherPairedNorInUseIsLeftBehind() {
@@ -69,7 +70,7 @@ import Testing
 
         MacRecords.erase(hostID: "mac-gone", names: ["MacBook Pro"], sharedNames: ["MacBook Pro"], from: defaults)
 
-        #expect(FolderMemory(defaults: defaults).folder(for: "MacBook Pro") == "/work")
+        #expect(FolderMemory(defaults: defaults).folder(forHostID: "MacBook Pro") == "/work")
         #expect(AgentFolderHistory.load(from: defaults).map(\.path) == ["/MacBook Pro"])
     }
 

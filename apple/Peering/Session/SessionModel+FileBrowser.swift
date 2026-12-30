@@ -33,15 +33,15 @@ extension SessionModel {
     func setBrowserPath(_ path: String?) {
         guard let session = activeSession else { return }
         session.setBrowsingPath(path, for: session.browserID)
-        if let path, let mac = session.hostName { FolderMemory().remember(path, for: mac) }
+        if let path, let hostID = session.hostID { FolderMemory().remember(path, forHostID: hostID) }
     }
 
     var rememberedFilesFolder: String? {
-        activeSession?.hostName.flatMap { FolderMemory().folder(for: $0) }
+        activeSession?.hostID.flatMap { FolderMemory().folder(forHostID: $0) }
     }
 
     func forgetFilesFolder() {
-        if let mac = activeSession?.hostName { FolderMemory().forget(for: mac) }
+        if let hostID = activeSession?.hostID { FolderMemory().forget(forHostID: hostID) }
     }
 
     func browsingPath(for id: UUID) -> String? { activeSession?.browsingPath(for: id) }

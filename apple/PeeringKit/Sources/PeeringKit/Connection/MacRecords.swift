@@ -27,8 +27,10 @@ public enum MacRecords {
         AgentGuardStore(defaults: defaults, hostKey: hostID).forgetCaps()
         LastActivity.clear(hostID: hostID, from: defaults)
         LastMacStore(defaults: defaults).forget(hostID)
+        FolderMemory(defaults: defaults).forget(forHostID: hostID)
         for name in names.subtracting(sharedNames) {
-            FolderMemory(defaults: defaults).forget(for: name)
+            // Earlier builds kept the Files folder under the name.
+            FolderMemory(defaults: defaults).forget(forHostID: name)
             AgentFolderHistory.forget(macName: name, in: defaults)
         }
     }

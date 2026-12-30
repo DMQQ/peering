@@ -10,20 +10,20 @@ public struct FolderMemory {
         self.key = key
     }
 
-    public func folder(for mac: String) -> String? {
-        stored[mac]
+    public func folder(forHostID hostID: String) -> String? {
+        stored[hostID]
     }
 
-    public func remember(_ path: String, for mac: String) {
-        guard path.hasPrefix("/"), stored[mac] != path else { return }
+    public func remember(_ path: String, forHostID hostID: String) {
+        guard path.hasPrefix("/"), stored[hostID] != path else { return }
         var all = stored
-        all[mac] = path
+        all[hostID] = path
         defaults.set(all, forKey: key)
     }
 
-    public func forget(for mac: String) {
+    public func forget(forHostID hostID: String) {
         var all = stored
-        guard all.removeValue(forKey: mac) != nil else { return }
+        guard all.removeValue(forKey: hostID) != nil else { return }
         defaults.set(all, forKey: key)
     }
 
