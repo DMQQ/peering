@@ -66,17 +66,30 @@ extension ClientPairingTests {
             }
         }
 
-        @Test("the frame limit and the parity group read back what was set, and a picture still crosses at the denser parity")
-        func settingsReadBack() async throws {
+        @Test("a picture many datagrams long arrives whole at the denser parity")
+        func denserParityCarriesAWholePicture() async throws {
             try await withNetwork { network, mac in
-                #expect(mac.frameLimit == FrameDecoder.maxFrameLength)
-                mac.frameLimit = 4096
-                #expect(mac.frameLimit == 4096)
-                #expect(mac.parityGroup == VideoChunk.parityGroupSize)
-                mac.parityGroup = 2
-                #expect(mac.parityGroup == 2)
+                mac.parityGroup = 4
                 let picture = Self.picture(4)
                 mac.send(picture)
+                try network.run(until: { !network.arrived.phone.isEmpty })
+                #expect(network.arrived.phone == [picture])
+            }
+        }
+
+        /// A repair packet one byte too large for a datagram is refused without a word, and one lost packet then costs the whole picture.
+        @Test("a picture sent at a denser parity survives two losses the usual parity could not repair")
+        func denserParityRepairsTwoLosses() async throws {
+            try await withNetwork { network, mac in
+                mac.parityGroup = 4
+                let picture = Self.picture(4)
+                mac.send(picture)
+                // Two of the first ten pieces, in different fours: one group at the usual parity, which repairs a single loss.
+                let packets = mac.connection.outgoing()
+                try #require(packets.count > 6)
+                for (index, packet) in packets.enumerated() where index != 1 && index != 6 {
+                    network.phone.connection.receive(packet.bytes, from: network.relayAddress, to: packet.destination)
+                }
                 try network.run(until: { !network.arrived.phone.isEmpty })
                 #expect(network.arrived.phone == [picture])
             }

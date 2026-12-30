@@ -166,8 +166,9 @@ public final class QuicSession: @unchecked Sendable {
         if whole.count <= limit { return connection.sendDatagram(whole) }
         let pieces = lock.withLock { () -> [Frame] in
             chunkFrameID &+= 1
-            // A chunk's own header is 13 bytes and the frame around it 5; the rest of the datagram is its body.
-            return VideoChunkEncoder.encodeWithParity(kind: frame.kind, payload: frame.payload, frameID: chunkFrameID, chunkSize: limit - 5 - 13, group: _parityGroup)
+            // Sized for a repair piece, whose prefix makes it the largest: the frame around it is 5 bytes. One byte over and quiche refuses every repair piece of every picture.
+            let chunkSize = limit - 5 - VideoChunk.headerSize - VideoChunk.parityPrefixSize
+            return VideoChunkEncoder.encodeWithParity(kind: frame.kind, payload: frame.payload, frameID: chunkFrameID, chunkSize: chunkSize, group: _parityGroup)
         }
         var allQueued = true
         for piece in pieces where !connection.sendDatagram(FrameEncoder.encode(piece)) { allQueued = false }
