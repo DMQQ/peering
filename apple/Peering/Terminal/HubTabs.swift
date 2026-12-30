@@ -1,3 +1,4 @@
+import PeeringKit
 import SwiftUI
 
 enum HubTab: String, CaseIterable {
@@ -126,11 +127,14 @@ struct HubTabs: View {
 
     /// The window as it must be for this position, worked out in the same pass as the bubble so the names and the bubble move together, not one a frame after the other.
     private var visibleStart: CGFloat {
-        let clamped = min(max(position, 0), last)
-        return min(max(min(max(windowStart, clamped - 1), clamped), 0), last - 1)
+        TabStripWindow.start(kept: windowStart, bubble: position, count: count)
     }
 
-    private func keepBubbleInWindow() { windowStart = visibleStart }
+    private func keepBubbleInWindow() {
+        guard paging.progress == nil else { return windowStart = visibleStart }
+        let resting = TabStripWindow.resting(kept: windowStart, tab: selectedIndex, count: count)
+        if windowStart != resting { withAnimation(HubTabs.settle) { windowStart = resting } }
+    }
 
     private func expandAfterHold() async {
         try? await Task.sleep(for: .milliseconds(220))
