@@ -133,9 +133,9 @@ final class SSHModel {
 
     // MARK: - Changing the tree
 
-    /// Singular where the Mac's are keyed by terminal: this browser draws one shell at a time.
-    var isChangingFile = false
-    var changeFailure: String?
+    /// Keyed by shell: closing one must not end the wait or clear the failure of another.
+    var shellsChangingFiles: Set<UUID> = []
+    var changeFailures: [UUID: String] = [:]
 
     // MARK: - What Siri asks for
 

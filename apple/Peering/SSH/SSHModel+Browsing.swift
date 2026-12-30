@@ -183,19 +183,19 @@ extension SSHModel {
         change(.delete(path: childPath(entry.name, of: folder)), sessionID: id)
     }
 
-    /// Refused while one is in the air: they share one flag, and the second answer would clear a wait the first owns.
+    /// Refused while one is in the air: a shell has one flag, and the second answer would clear a wait the first owns.
     /// Re-asked on success and failure: nothing here can tell what the filesystem looks like after a half-failed delete.
     private func change(_ operation: RemoteFileOperation, sessionID id: UUID) {
         guard let terminal = terminals.first(where: { $0.id == id }),
               let folder = browsingPaths[id],
-              !isChangingFile
+              !shellsChangingFiles.contains(id)
         else { return }
 
-        isChangingFile = true
-        changeFailure = nil
+        shellsChangingFiles.insert(id)
+        changeFailures[id] = nil
 
         Task { @MainActor in
-            defer { isChangingFile = false }
+            defer { shellsChangingFiles.remove(id) }
             do {
                 _ = try await terminal.session.change(operation)
             } catch {
@@ -203,7 +203,7 @@ extension SSHModel {
                 Analytics.sshFailed(error, afterConnected: true)
                 // The shell has gone, so nobody is left to tell or re-list.
                 guard terminals.contains(where: { $0.id == id }) else { return }
-                changeFailure = Self.browseMessage(error)
+                changeFailures[id] = Self.browseMessage(error)
             }
             listDirectory(folder, sessionID: id)
         }
@@ -232,9 +232,8 @@ extension SSHModel {
         browseFailures = browseFailures.filter { $0.key.terminalID != id }
         browsingPaths.removeValue(forKey: id)
         if filePreview?.terminalID == id { filePreview = nil }
-        // A change in the air through a gone shell cannot finish, and `isChangingFile` disables the panel's controls: left set, the browser returns with a dead New Folder button.
-        isChangingFile = false
-        changeFailure = nil
+        shellsChangingFiles.remove(id)
+        changeFailures[id] = nil
     }
 
     /// The session already words it as the panel shows; this passes it through. What is left is no session: a request made as the connection went.

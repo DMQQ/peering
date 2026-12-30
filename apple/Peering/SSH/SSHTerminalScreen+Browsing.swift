@@ -64,8 +64,8 @@ extension SSHTerminalScreen {
                     onDelete: canMake
                         ? { model.deleteEntry($0, in: folder, sessionID: terminal.id) }
                         : nil,
-                    isChanging: model.isChangingFile,
-                    changeFailure: model.changeFailure,
+                    isChanging: model.shellsChangingFiles.contains(terminal.id),
+                    changeFailure: model.changeFailures[terminal.id],
                     aboveSearch: AnyView(browseControls)
                 )
             }
