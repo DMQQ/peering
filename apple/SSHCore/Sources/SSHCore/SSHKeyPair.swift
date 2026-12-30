@@ -60,6 +60,11 @@ public struct SSHKeyPair: Codable, Sendable, Equatable {
 
         // A passphrase typed against an unencrypted key is dropped: the library ignores it, so keeping it would hold a secret for no reason.
         guard header.isEncrypted else {
+            do {
+                _ = try method(username: "", text: text, algorithm: header.algorithm, decryptionKey: nil)
+            } catch {
+                throw SSHKeyError.malformed("the private half is damaged")
+            }
             return SSHKeyPair(
                 privateKey: text,
                 publicKey: line(algorithm: header.algorithm, blob: header.publicKey, comment: header.comment),
