@@ -164,6 +164,8 @@ extension SessionSurface {
 
     /// `autoCollapses` is off for the landscape card, which has rows to scroll to and no 2.5 s to read them in.
     func expandStatusBar(autoCollapses: Bool = true) {
+        // One thing at a time: with the keyboard up too, there was hardly any picture left between them.
+        model.showKeyboard = false
         withAnimation(Motion.morph) {
             statusBarExpanded = true
         }
