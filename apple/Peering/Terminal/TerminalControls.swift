@@ -15,8 +15,6 @@ struct TerminalControls<Content: View>: View {
     @Environment(QuickCommands.self) private var quickCommands
     @AppStorage(PreferenceKeys.terminalTextSize) private var textSize = TerminalMetrics.TextSize.regular.rawValue
 
-    /// A terminal's dock stands in from the sides as far as it stands up from the bottom edge, not from the safe area.
-    private static var dockWidth: CGFloat { 0.9 }
     private static var dockRoom: CGFloat {
         max(0, RemoteDockControls.restingHeight + ChromeMetrics.bottomInset - DeviceScene.bottomInset)
     }
@@ -40,8 +38,7 @@ struct TerminalControls<Content: View>: View {
                     items: items,
                     openPanel: openPanel,
                     panel: panel,
-                    onClosePanel: closePanel,
-                    widthFraction: Self.dockWidth
+                    onClosePanel: closePanel
                 )
                 .tourAnchor(.terminalDeck)
                 .padding(.bottom, ChromeMetrics.bottomInset)
@@ -192,7 +189,7 @@ struct TerminalControls<Content: View>: View {
             ))
         case .ports:
             shell.ports
-        case .apps, .shortcuts, .desktops, nil:
+        case .apps, .shortcuts, .desktops, .arrows, nil:
             nil
         }
     }

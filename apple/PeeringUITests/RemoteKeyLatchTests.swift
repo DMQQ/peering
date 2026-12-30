@@ -15,16 +15,23 @@ final class RemoteKeyLatchTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// The pretend Mac opens on its screen unless asked, whose own dock has a Shortcuts button too: these tests passed there without touching the trackpad's dock.
+    @MainActor
+    private func launchAskingForTheMode() -> XCUIApplication {
+        SeededAgentChat.launch(scenario: "empty", extraArguments: ["-Peering.asksSessionModeOnConnect", "1"])
+    }
+
     @MainActor
     func testALatchedCommandRidesOnADockKey() throws {
-        let app = SeededAgentChat.launch(scenario: "empty")
+        let app = launchAskingForTheMode()
         SentCommands.openTrackpad(app)
 
         SentCommands.dockButton("Shortcuts", in: app).tap()
         let command = app.buttons["command"]
         XCTAssertTrue(command.waitForExistence(timeout: 5), "The Shortcuts panel has no Command key:\n\(app.debugDescription)")
         command.tap()
-        SentCommands.dockButton("Left arrow", in: app).tap()
+        SentCommands.dockButton("Arrows", in: app).tap()
+        app.buttons["Left arrow"].tap()
 
         let sent = SentCommands.lines(in: app)
         XCTAssertTrue(sent.contains("keyDown \(Self.leftArrow) command"), "Sent: \(sent)")
@@ -33,11 +40,12 @@ final class RemoteKeyLatchTests: XCTestCase {
 
     @MainActor
     func testADockKeyWithNothingLatchedGoesBare() throws {
-        let app = SeededAgentChat.launch(scenario: "empty")
+        let app = launchAskingForTheMode()
         SentCommands.openTrackpad(app)
 
         SentCommands.dockButton("Shortcuts", in: app).tap()
-        SentCommands.dockButton("Left arrow", in: app).tap()
+        SentCommands.dockButton("Arrows", in: app).tap()
+        app.buttons["Left arrow"].tap()
 
         let sent = SentCommands.lines(in: app)
         XCTAssertTrue(sent.contains("keyDown \(Self.leftArrow)"), "Sent: \(sent)")

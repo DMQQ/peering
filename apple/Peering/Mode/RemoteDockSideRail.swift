@@ -28,7 +28,7 @@ struct RemoteDockSideRail: View {
     RemoteDockSideRail(
         items: RemoteDockItem.all(
             desktops: (count: 4, current: 2),
-            actions: RemoteDockControlActions(onKeyboard: {}, onDesktops: {}, onApps: {}, onShortcuts: {}, onKey: { _ in })
+            actions: RemoteDockControlActions(onKeyboard: {}, onDesktops: {}, onApps: {}, onShortcuts: {}, onArrows: {}, onKey: { _ in })
         ),
         openPanel: .apps
     )

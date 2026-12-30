@@ -14,6 +14,10 @@ struct RemoteDockView: View {
     @State private var padFillsScreen = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    private static let padInset = ChromeMetrics.edgeInset
+    /// Up from this view's own bottom, which stops at the safe area, so the dock stands `bottomInset` off the screen's edge.
+    private static var dockLift: CGFloat { ChromeMetrics.bottomInset - DeviceScene.bottomInset - padInset }
+
     private var isShort: Bool { verticalSizeClass == .compact }
 
     var body: some View {
@@ -22,14 +26,14 @@ struct RemoteDockView: View {
         }
         .padding(.horizontal, ChromeMetrics.edgeInset)
         .padding(.top, 8)
-        .padding(.bottom, ChromeMetrics.edgeInset)
+        .padding(.bottom, Self.padInset)
         // The typing bar floats over the pad: reaching the screen's edge keeps its inset from shrinking the pad.
         .ignoresSafeArea(.container, edges: model.showKeyboard ? .bottom : [])
         .background(ColorPalette.backdrop.ignoresSafeArea())
-        .onChange(of: model.hostPointer, initial: true) { _, reported in
+        .modifier(HostPointerWatch(model: model) { reported in
             guard HostPointerAdoption.adopts(isTouched: !touch.points.isEmpty, hasPlacedPointer: touch.hasPlacedPointer) else { return }
             engineBox.engine.adopt(x: reported.point.x, y: reported.point.y)
-        }
+        })
         .onDisappear {
             run(engineBox.engine.endDrag())
             model.showKeyboard = false
@@ -49,6 +53,13 @@ struct RemoteDockView: View {
                         .transition(.blurReplace)
                 }
             }
+            .overlay(alignment: .bottomTrailing) {
+                if showsArrows {
+                    RemoteDockArrows(press: press)
+                        .padding(12)
+                        .transition(.scale(scale: 0.92, anchor: .trailing).combined(with: .opacity))
+                }
+            }
             if !padFillsScreen, !model.showKeyboard {
                 RemoteDockSideRail(items: RemoteDockItem.all(desktops: desktops, actions: controlActions), openPanel: openPanel)
             }
@@ -61,7 +72,7 @@ struct RemoteDockView: View {
                 pad
                 if !padFillsScreen {
                     // Only the shut dock's room: opening it or a panel draws over the pad rather than shrinking it.
-                    Color.clear.frame(height: RemoteDockControls.restingHeight)
+                    Color.clear.frame(height: max(0, RemoteDockControls.restingHeight + Self.dockLift))
                 }
             }
             if !padFillsScreen, !model.showKeyboard {
@@ -71,7 +82,28 @@ struct RemoteDockView: View {
                     panel: panelContent,
                     onClosePanel: closePanel
                 )
+                .overlay(alignment: .bottom) { arrowsOverDock }
+                .padding(.bottom, Self.dockLift)
             }
+        }
+    }
+
+    private var showsArrows: Bool { openPanel == .arrows && !padFillsScreen && !model.showKeyboard }
+
+    /// In a reader of its own for the dock's width. Above the dock's row, which stays free for its buttons.
+    private var arrowsOverDock: some View {
+        GeometryReader { dock in
+            let place = RemoteDockArrows.place(dockWidth: dock.size.width)
+            ZStack {
+                if showsArrows {
+                    RemoteDockArrows(tipOffset: place.tip, press: press)
+                        .fixedSize()
+                        .transition(.scale(scale: 0.92, anchor: UnitPoint(x: 0.5 + place.tip / RemoteDockArrows.width, y: 1)).combined(with: .opacity))
+                        .offset(x: place.card, y: 4 - dock.size.height)
+                }
+            }
+            // Framed to the dock, which the card is taller than, so it stands on the dock's bottom before it is lifted.
+            .frame(width: dock.size.width, height: dock.size.height, alignment: .bottom)
         }
     }
 
@@ -88,7 +120,8 @@ struct RemoteDockView: View {
         .clipShape(shape)
         // A tap away from a sheet puts it away rather than clicking on the Mac.
         .overlay {
-            if openPanel != nil {
+            // The arrows leave the pad working beside them.
+            if openPanel != nil, openPanel != .arrows {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: closePanel)
             }
         }
@@ -129,7 +162,7 @@ struct RemoteDockView: View {
             AnyView(RemoteDockShortcutsPanel())
         case .desktops:
             AnyView(RemoteDockDesktopsPanel(onClose: closePanel))
-        case .keys, .ports, nil:
+        case .arrows, .keys, .ports, nil:
             nil
         }
     }
@@ -145,6 +178,7 @@ struct RemoteDockView: View {
             onDesktops: { toggle(.desktops) },
             onApps: { toggle(.apps) },
             onShortcuts: { toggle(.shortcuts) },
+            onArrows: { toggle(.arrows) },
             onKey: press
         )
     }

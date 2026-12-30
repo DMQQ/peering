@@ -108,7 +108,7 @@ struct SessionSurface: View {
                 // Pure black, unlike the backdrop: letterbox bars at 0.04 showed a visible edge against the Mac's own black.
                 Color.black.ignoresSafeArea()
 
-                pictureLayers
+                pictureLayers.accessibilityHidden(isUnderRemoteDock)
                 // Not in the picture's layers: those move when a sheet covers them, and a highlight carried off screen drops its tip.
                 tourPictureSpot
                 tourStickSpot
@@ -116,7 +116,7 @@ struct SessionSurface: View {
                 remoteNoticeLayer
                 streamPausedLayer
                 zoomPillLayer
-                sessionChrome(isLandscape: isLandscape, available: proxy.size)
+                sessionChrome(isLandscape: isLandscape, available: proxy.size).accessibilityHidden(isUnderRemoteDock)
                 remoteDock
 
                 // `isBeingPutBack`, not `isResumingAfterDrop`: a cold launch has no `hasBeenReady`, so the narrower flag showed this over the pill's own "Reconnecting…". See ``MacSession/isBeingPutBack``.

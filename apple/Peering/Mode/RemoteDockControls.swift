@@ -8,6 +8,7 @@ struct RemoteDockControlActions {
     var onDesktops: () -> Void
     var onApps: () -> Void
     var onShortcuts: () -> Void
+    var onArrows: () -> Void
     var onKey: (RemoteDockKey) -> Void
 }
 
@@ -18,10 +19,11 @@ struct RemoteDockControls: View {
     /// The open panel's contents, drawn as the upper half of the dock's own glass.
     let panel: AnyView?
     let onClosePanel: () -> Void
-    var widthFraction = ChromeMetrics.dockWidthFraction
 
     @State private var page: Int? = 0
 
+    /// The dock stands in from the sides as far as it stands up from the bottom edge, not from the safe area.
+    static let widthFraction: CGFloat = 0.9
     /// What the shut dock takes: the card, the gap and the dots.
     static let restingHeight = ChromeMetrics.dockCollapsedHeight
 
@@ -49,7 +51,7 @@ struct RemoteDockControls: View {
             .clipShape(shape)
             .background { Color.clear.glassSurface(in: shape) }
         }
-        .containerRelativeFrame(.horizontal) { width, _ in width * widthFraction }
+        .containerRelativeFrame(.horizontal) { width, _ in width * Self.widthFraction }
     }
 
     private var panelHandle: some View {
@@ -121,7 +123,7 @@ private extension Array {
 
 #if DEBUG
 private let previewDockActions = RemoteDockControlActions(
-    onKeyboard: {}, onDesktops: {}, onApps: {}, onShortcuts: {}, onKey: { _ in }
+    onKeyboard: {}, onDesktops: {}, onApps: {}, onShortcuts: {}, onArrows: {}, onKey: { _ in }
 )
 
 #Preview("Shut, first page") {

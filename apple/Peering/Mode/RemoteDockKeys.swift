@@ -51,7 +51,7 @@ enum RemoteDockKey: CaseIterable, Identifiable {
         switch self {
         case .escape: "Esc"
         case .tab: String(localized: "Tab")
-        case .left, .down, .up, .right: ""
+        case .left, .down, .up, .right: label
         case .returnKey: String(localized: "Return")
         case .delete: String(localized: "Delete")
         }
