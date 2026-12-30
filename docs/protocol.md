@@ -89,7 +89,7 @@ The Android and Windows decoders step over it the same way; their builds from be
 | 0x0E | pairCommit | both | JSON `PairingCommit` |
 | 0x0F | pairReveal | both | JSON `PairingReveal` |
 | 0x10 | notice | H to C | JSON `NoticePayload` |
-| 0x11 | clipboardContent | H to C | JSON `ClipboardPayload` |
+| 0x11 | clipboardContent | H to C | JSON `ClipboardPayload`; `concealed: true` when the app it was copied from marked it as secret: offer it for pasting, never show or store it |
 | 0x13 | audioConfig | H to C | JSON `AudioStreamConfig` |
 | 0x14 | audioFrame | H to C | binary, see video.md |
 | 0x15 | terminalRequest | C to H | JSON `TerminalRequest` |

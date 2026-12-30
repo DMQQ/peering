@@ -11,6 +11,7 @@ extension WirePayloadSamples {
         "pairResult": #"{"accepted":false,"reason":"declined"}"#,
         "notice": #"{"code":"screen-locked","lockedDisplayID":3,"message":"Locked","promptDisplayID":4,"promptText":"Password","symbol":"lock"}"#,
         "clipboardText": #"{"kind":"text","text":"copied"}"#,
+        "clipboardConcealed": #"{"concealed":true,"kind":"text","text":"copied"}"#,
         "clipboardImage": #"{"image":"CAk=","kind":"image"}"#,
         "ping": #"{"sequence":42}"#,
         "error": #"{"code":"session","message":"ended"}"#,

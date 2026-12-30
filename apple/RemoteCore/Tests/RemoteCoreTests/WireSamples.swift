@@ -68,6 +68,7 @@ enum WirePayloadSamples {
             message: "Locked", symbol: "lock", lockedDisplayID: 3, code: "screen-locked", promptDisplayID: 4, promptText: "Password"
         )),
         ("clipboardText", ClipboardPayload.text("copied")),
+        ("clipboardConcealed", ClipboardPayload.text("copied").markedConcealed()),
         ("clipboardImage", ClipboardPayload.image(Data([8, 9]))),
         ("ping", PingPayload(sequence: 42)),
         ("error", ErrorPayload(code: "session", message: "ended")),

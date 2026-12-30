@@ -50,6 +50,12 @@ struct ClipboardPayloadTests {
         #expect(picture.text == nil)
     }
 
+    @Test("a mark for secret content crosses, and a payload without one is not secret")
+    func concealedMarkRoundTrips() throws {
+        #expect(try roundTrip(ClipboardPayload.text("hunter2").markedConcealed()).isConcealed)
+        #expect(try !roundTrip(ClipboardPayload.text("hello")).isConcealed)
+    }
+
     @Test("a picture over the limit is not carried")
     func oversizePictureIsRefused() {
         let tooBig = Data(count: ClipboardLimits.maxImageBytes + 1)

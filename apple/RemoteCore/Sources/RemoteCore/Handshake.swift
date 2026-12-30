@@ -181,11 +181,22 @@ public struct ClipboardPayload: Codable, Sendable, Equatable {
     public var text: String?
     /// PNG only: macOS puts a screenshot on the pasteboard as TIFF, which iOS cannot read.
     public var image: Data?
+    /// Absent unless true, so an ordinary payload is byte for byte what older peers send.
+    private var concealed: Bool?
+
+    /// The app it was copied from marked it as secret, as password managers do: it may be pasted, never shown or kept.
+    public var isConcealed: Bool { concealed ?? false }
 
     public init(kind: Kind, text: String? = nil, image: Data? = nil) {
         self.kind = kind
         self.text = text
         self.image = image
+    }
+
+    public func markedConcealed() -> ClipboardPayload {
+        var payload = self
+        payload.concealed = true
+        return payload
     }
 
     public static func text(_ text: String) -> ClipboardPayload {
@@ -208,6 +219,7 @@ public struct ClipboardPayload: Codable, Sendable, Equatable {
         kind = try container.decodeIfPresent(KnownCase<Kind>.self, forKey: .kind)?.value ?? .text
         text = try container.decodeIfPresent(String.self, forKey: .text)
         image = try container.decodeIfPresent(Data.self, forKey: .image)
+        concealed = try container.decodeIfPresent(Bool.self, forKey: .concealed)
     }
 }
 

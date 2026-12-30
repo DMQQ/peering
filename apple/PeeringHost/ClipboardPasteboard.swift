@@ -11,8 +11,12 @@ enum ClipboardPasteboard {
 
     /// Must be called on the main thread: `NSPasteboard` is not safe to read from anywhere else,
     /// which is why the session's callback hops here rather than talking to it directly.
-    static func read() -> ClipboardPayload? {
-        let board = NSPasteboard.general
+    static func read(from board: NSPasteboard = .general) -> ClipboardPayload? {
+        guard let payload = content(of: board) else { return nil }
+        return ClipboardConcealment.isMarked(board.types ?? []) ? payload.markedConcealed() : payload
+    }
+
+    private static func content(of board: NSPasteboard) -> ClipboardPayload? {
         // The owner order, not a fixed preference: the app that owns the pasteboard knows what was copied.
         for type in board.types ?? [] {
             if imageTypes.contains(type) {

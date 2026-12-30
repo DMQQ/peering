@@ -10,14 +10,16 @@ import PackageDescription
 let package = Package(
     name: "HostTests",
     platforms: [.macOS(.v14)],
+    dependencies: [.package(path: "../../RemoteCore")],
     targets: [
         .target(
             name: "HostSources",
+            dependencies: [.product(name: "RemoteCore", package: "RemoteCore")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "HostTests",
-            dependencies: ["HostSources"],
+            dependencies: ["HostSources", .product(name: "RemoteCore", package: "RemoteCore")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]
