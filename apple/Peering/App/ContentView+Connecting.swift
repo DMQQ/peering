@@ -80,7 +80,7 @@ extension ContentView {
             lastPicture: connectingPicture
         )
         .environment(\.computerFrame, model.computerFrame(ofHost: connectingHostID))
-        .modifier(MacGrowFromCard(origin: connectingOrigin, macOrigin: connectingMacOrigin, isReturning: connectingIsReturning) {
+        .modifier(MacGrowFromCard(origin: connectingOrigin, macOrigin: connectingMacOrigin, isReturning: connectingIsReturning, onLanded: { connectingIsTravelling = false }) {
             if let hostID = connectingHostID {
                 MacCard(
                     hostID: hostID, name: model.macName(hostID: hostID),
@@ -112,6 +112,7 @@ extension ContentView {
         if !showsConnecting {
             connectingOrigin = model.connectingCover.origin
             connectingMacOrigin = model.connectingCover.macOrigin
+            connectingIsTravelling = connectingOrigin != nil && !reduceMotion
         }
         connectingHostID = model.currentHostID
         connectingIsReturning = false

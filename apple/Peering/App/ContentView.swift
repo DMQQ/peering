@@ -46,6 +46,8 @@ struct ContentView: View {
     /// The card's own Mac, kept: cancelling forgets the current one before the screen is back in it.
     @State var connectingHostID: String?
     @State var connectingIsReturning = false
+    /// The Mac has not yet reached the middle of the connecting screen.
+    @State var connectingIsTravelling = false
     @State var holdsLaunch = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     @State private var isLaunchRestore = UserDefaults.standard.bool(forKey: SessionModel.resumeKey)
     /// Past this the cover gives way to the tabs even if the Mac has not answered, so a dead Mac cannot hold the app on a loading screen.
@@ -122,7 +124,8 @@ struct ContentView: View {
                     .transition(.opacity)
             }
 
-            if isRemoteScreen, !(coversPairing || celebratesPairing || model.isAddingMac) {
+            // Not under a Mac still flying out of its card: building the screen takes the main thread for most of a second, and the flight froze halfway.
+            if isRemoteScreen, !(showsConnecting && connectingIsTravelling), !(coversPairing || celebratesPairing || model.isAddingMac) {
                 RemoteScreen()
                     .transition(.opacity)
             }

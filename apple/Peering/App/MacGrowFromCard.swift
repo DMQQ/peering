@@ -6,6 +6,7 @@ struct MacGrowFromCard<Card: View>: ViewModifier {
     let origin: CGRect?
     let macOrigin: CGRect?
     var isReturning = false
+    var onLanded: () -> Void = {}
     /// The card without its Mac, which is the screen's to draw.
     @ViewBuilder let card: () -> Card
 
@@ -58,7 +59,9 @@ struct MacGrowFromCard<Card: View>: ViewModifier {
         withAnimation(Self.travel) {
             isOpen = true
         } completion: {
-            if isOpen { isSettled = true }
+            guard isOpen else { return }
+            isSettled = true
+            onLanded()
         }
     }
 }
