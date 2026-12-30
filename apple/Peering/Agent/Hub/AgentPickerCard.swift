@@ -20,20 +20,31 @@ struct AgentPickerCard: View {
 
     private static let padding: CGFloat = 10
 
+    private var fullHeight: CGFloat { CGFloat(agents.count) * rowHeight + 2 * Self.padding }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                ForEach(agents) { agent in
-                    AgentPickerRow(agent: agent, status: status(agent)) { select(agent) }
-                        .frame(height: rowHeight)
-                }
+        Group {
+            if fullHeight <= maxHeight {
+                rows.simultaneousGesture(SlidePick.agentPicker.drag)
+            } else {
+                // No sliding here: the drag moves the rows under the finger, and lifting would pick whichever arrived.
+                ScrollView { rows }
+                    .scrollIndicators(.hidden)
             }
-            .padding(Self.padding)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollIndicators(.hidden)
         // The card is laid out at its own size, where a scroll view has none.
-        .frame(width: 290, height: min(CGFloat(agents.count) * rowHeight + 2 * Self.padding, maxHeight))
+        .frame(width: 290, height: min(fullHeight, maxHeight))
+    }
+
+    private var rows: some View {
+        VStack(spacing: 0) {
+            ForEach(agents) { agent in
+                AgentPickerRow(agent: agent, status: status(agent)) { select(agent) }
+                    .frame(height: rowHeight)
+                    .slideTarget(agent.id, on: SlidePick.agentPicker) { select(agent) }
+            }
+        }
+        .padding(Self.padding)
     }
 }
 
@@ -46,10 +57,9 @@ private struct AgentPickerRow: View {
     var body: some View {
         Button(action: select) {
             HStack(spacing: 12) {
-                AgentMark(symbol: agent.symbol, size: 22)
+                AgentMark(symbol: agent.symbol, size: 34)
                     .foregroundStyle(ColorPalette.ink)
                     .frame(width: 42, height: 42)
-                    .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: agent.name)
                         .font(.body.weight(.semibold))
@@ -63,7 +73,7 @@ private struct AgentPickerRow: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(AgentPickerRowStyle())
+        .buttonStyle(RowPressStyle())
     }
 
     @ViewBuilder
@@ -81,13 +91,5 @@ private struct AgentPickerRow: View {
             Text(verbatim: status.lastUsed)
                 .foregroundStyle(ColorPalette.onGlassSecondary)
         }
-    }
-}
-
-private struct AgentPickerRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(.white.opacity(configuration.isPressed ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

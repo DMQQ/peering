@@ -19,7 +19,7 @@ struct DockAppWindows: ViewModifier {
         content
             // Not a SwiftUI long press then drag: a `DragGesture` on an icon, even beside the button's tap or second in a sequence, takes the scroll view's pan, and neither dock could be scrolled from an icon.
             // The button ignores the lift while this card is up. The same finger can slide on into the card and lift on what it wants.
-            .gesture(DockAppHold(
+            .gesture(HoldAndSlide(
                 began: { if shownApp != app.bundleIdentifier { show() } },
                 moved: { SlidePick.dockCard.slide(to: $0) },
                 lifted: { SlidePick.dockCard.release() },

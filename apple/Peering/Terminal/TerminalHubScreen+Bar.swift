@@ -131,6 +131,11 @@ extension TerminalHubScreen {
         } card: {
             agentPicker
         }
+        .opensOnHold(picking: SlidePick.agentPicker) {
+            guard tab == .agents, !pickerOpen, model.availableAgents.count > 1 else { return false }
+            addTapped()
+            return true
+        }
         // The identifier reaches everything inside, so the open card's rows are left without it.
         .accessibilityIdentifier(pickerOpen ? "" : "hub-add")
     }

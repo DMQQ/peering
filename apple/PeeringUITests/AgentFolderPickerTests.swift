@@ -25,6 +25,30 @@ final class AgentFolderPickerTests: XCTestCase {
         return app
     }
 
+    /// Lifting on Claude lists its folders, so the row under the finger is the one that was taken.
+    @MainActor
+    func testAFingerSlidOverTheAgentsPicksTheOneItLiftsOn() throws {
+        let app = SeededAgentChat.launch(scenario: "empty", extraArguments: ["-Peering.showAllAgents", "1"])
+        SeededAgentChat.openAgentsHub(app)
+        let add = app.buttons["hub-add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6), "No + in the hub's corner:\n\(app.debugDescription)")
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let plus = origin.withOffset(CGVector(dx: add.frame.midX, dy: add.frame.midY))
+        let claude = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude Code'")).element(boundBy: 0)
+        let aider = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Aider'")).firstMatch
+
+        plus.press(forDuration: 0.8)
+        XCTAssertTrue(aider.waitForExistence(timeout: 3), "A hold on + that did not move should open the list and leave it open.")
+        let target = origin.withOffset(CGVector(dx: aider.frame.midX, dy: claude.frame.midY))
+        aider.press(forDuration: 0.1, thenDragTo: claude)
+        XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "A slide from one row to another did not pick the second:\n\(app.debugDescription)")
+
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "\(app.debugDescription)")
+        plus.press(forDuration: 0.8, thenDragTo: target)
+        XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 5), "A hold on + slid to an agent did not pick it:\n\(app.debugDescription)")
+    }
+
     @MainActor
     func testEveryFolderOpenedShowsItsContentsAndItsOwnName() throws {
         let app = openPicker()

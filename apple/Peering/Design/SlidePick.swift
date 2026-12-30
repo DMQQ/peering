@@ -11,6 +11,8 @@ final class SlidePick {
 
     /// Shared by the dock icon being held and the card it opens, which are far apart in the view tree.
     static let dockCard = SlidePick()
+    /// The hub's + and the agents it opens into.
+    static let agentPicker = SlidePick()
 
     private(set) var hovered: String?
     private(set) var released: Release?

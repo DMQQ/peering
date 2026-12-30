@@ -27,6 +27,8 @@ extension TerminalHubScreen {
     /// What the + opens into when there is more than one agent to start.
     var agentPicker: some View {
         AgentPickerCard(agents: model.availableAgents, status: status(of:), maxHeight: pickerRoom) { agent in
+            // Before iOS 26 the card has a hidden copy that hears the same choice.
+            guard pickerOpen else { return }
             closeCards()
             begin(agent)
         }

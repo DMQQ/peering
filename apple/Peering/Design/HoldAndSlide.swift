@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// A hold on a dock icon, and the same finger sliding on from it. UIKit's recogniser, which leaves the dock's scroll view its pan until the hold has begun.
-struct DockAppHold: UIGestureRecognizerRepresentable {
+/// A hold on a button, and the same finger sliding on from it into what the hold opened. UIKit's recogniser, which leaves a scroll view around it, as in the dock, its pan until the hold has begun.
+struct HoldAndSlide: UIGestureRecognizerRepresentable {
     var began: () -> Void
     /// Where on the screen the finger is, each time it moves after the hold.
     var moved: (CGPoint) -> Void
