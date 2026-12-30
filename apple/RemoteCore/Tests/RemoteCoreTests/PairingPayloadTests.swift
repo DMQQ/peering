@@ -147,4 +147,19 @@ struct PairingPayloadTests {
         // Written out, not derived from `encode`: shipped builds scan this string, so a change breaks pairing between versions.
         #expect(PairingPayload.encode(code: "042317") == "peering://pair?code=042317")
     }
+
+    @Test("the code and secret payload is spelled exactly as shipped versions draw and scan it")
+    func codeAndSecretPayloadIsUnchanged() {
+        let secret = Data([0x00, 0x0F, 0xA5, 0xFF])
+        let payload = "peering://pair?code=042317&secret=000fa5ff"
+        #expect(PairingPayload.encode(code: "042317", secret: secret) == payload)
+        #expect(PairingPayload.code(from: payload) == "042317")
+        #expect(PairingPayload.secret(from: payload) == secret)
+    }
+
+    @Test("a secret that is damaged is no secret, not a shorter one", arguments: ["", "0", "000fa5f", "zz", "000fg5ff", "00 f", "+f"])
+    func damagedSecret(hex: String) {
+        #expect(PairingPayload.secret(from: "peering://pair?code=042317&secret=\(hex)") == nil)
+        #expect(PairingPayload.code(from: "peering://pair?code=042317&secret=\(hex)") == "042317")
+    }
 }

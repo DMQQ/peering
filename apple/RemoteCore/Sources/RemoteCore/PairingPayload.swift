@@ -85,7 +85,8 @@ public enum PairingPayload {
         var index = hex.startIndex
         while index < hex.endIndex {
             let next = hex.index(index, offsetBy: 2)
-            guard let byte = UInt8(hex[index..<next], radix: 16) else { return nil }
+            // `UInt8` also reads a sign, so "+f" would pass for a byte.
+            guard hex[index..<next].allSatisfy(\.isHexDigit), let byte = UInt8(hex[index..<next], radix: 16) else { return nil }
             bytes.append(byte)
             index = next
         }
