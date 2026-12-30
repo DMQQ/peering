@@ -21,7 +21,7 @@ struct SessionSurface: View {
     @State var pictureClock = PictureClock()
     @State var caretFollowedPoint: NormalizedPoint?
     @State var windowSize: CGSize = .zero
-    @State var remoteCursor = NormalizedPoint(x: 0.5, y: 0.5)
+    @State var pointerPlace = ClientPointerPlace()
     @State var pointerClicks = 0
     @State var hasPlacedPointer = false
     @State var isHoldDragging = false
@@ -76,7 +76,7 @@ struct SessionSurface: View {
 
     @State var pointerPadSize = CGSize.zero
     @State var isPointerPadDragging = false
-    @State var pointerPadTouches: [CGPoint] = []
+    @State var pointerPadTouch = RemoteDockTouch()
     @State var pointerPadRipple: RemoteDockRipple?
 
     /// The gesture surface is a UIKit view under SwiftUI's drawing, so a touch aimed at a button reaches it anyway and a slide starts a drag on the Mac.
@@ -178,9 +178,7 @@ struct SessionSurface: View {
             }
         }
         .onChange(of: connectingTrigger, initial: true) { _, _ in updateConnectingSequence() }
-        .onChange(of: model.hostPointer, initial: true) { _, _ in
-            adoptHostPointer()
-        }
+        .modifier(HostPointerWatch(model: model, moved: adoptHostPointer))
         // A zoom and pan belong to one picture. Not `initial: true`: the first picture has no previous zoom to invalidate.
         .onChange(of: model.picture) { previous, current in
             guard let previous, let current else { return }

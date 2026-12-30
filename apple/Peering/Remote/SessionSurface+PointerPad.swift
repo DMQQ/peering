@@ -27,7 +27,7 @@ extension SessionSurface {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return ZStack {
             if !outlined { Color.white.opacity(0.07) }
-            RemoteDockDotField(touches: pointerPadTouches, ripple: pointerPadRipple)
+            RemoteDockTouchField(touch: pointerPadTouch, ripple: pointerPadRipple)
             RemoteDockPad(actions: pointerPadActions)
         }
         .clipShape(shape)
@@ -59,7 +59,7 @@ extension SessionSurface {
                 isPointerPadDragging = false
                 model.send(.mouseUp(button: .left))
             },
-            onTouch: { pointerPadTouches = $0 },
+            onTouch: { pointerPadTouch.points = $0 },
             onPress: { pointerPadRipple = RemoteDockRipple(point: $0, start: .now) },
             onSwipe: { swipe in
                 for command in swipe.commands(spaces: model.catalog?.spaceInfo) { model.send(command) }

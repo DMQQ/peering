@@ -30,12 +30,17 @@ extension SessionSurface {
         model.send(.mouseMove(to: remoteCursor))
     }
 
-    func adoptHostPointer() {
+    var remoteCursor: NormalizedPoint {
+        get { pointerPlace.point }
+        nonmutating set { pointerPlace.point = newValue }
+    }
+
+    func adoptHostPointer(_ reported: HostPointer) {
         guard HostPointerAdoption.adopts(
-            isTouched: isHoldDragging || !pointerPadTouches.isEmpty,
+            isTouched: isHoldDragging || !pointerPadTouch.points.isEmpty,
             hasPlacedPointer: hasPlacedPointer
         ) else { return }
-        remoteCursor = model.hostPointer.point
+        remoteCursor = reported.point
     }
 
     /// The pointer put somewhere by this phone, which from then on outranks the Mac's reports.
