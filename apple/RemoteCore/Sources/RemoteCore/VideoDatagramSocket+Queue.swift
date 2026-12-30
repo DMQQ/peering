@@ -115,7 +115,9 @@ extension VideoDatagramSocket {
                 // The newest is always kept, even alone larger than the cap: it is the picture the
                 // client has not seen, and the ones being dropped are not.
                 while self.heldCount > Self.maxHeldDatagrams, self.held.count > 1 {
-                    self.heldCount -= self.held.removeFirst().datagrams.count
+                    let dropped = self.held.removeFirst()
+                    self.heldCount -= dropped.datagrams.count
+                    dropped.completion?(nil)
                 }
                 return
             }
@@ -157,20 +159,17 @@ extension VideoDatagramSocket {
     /// on that address rather than instead of it, so a punch that later stopped working still has
     /// somewhere to fall back to.
     func sendBind() {
-        write([token], to: .relay) { [weak self] error in
-            guard let self else { return }
-            if let error {
-                // The bind is the one send that has to work: without it the relay has nowhere to
-                // forward from, and every send after it would be held waiting for a bind that is
-                // not coming, which is a pump that never runs again rather than a dropped picture.
-                // So the socket is closed instead.
-                self.onFailure?(error)
-                self.stopOnQueue()
-                return
-            }
-            self.bound = true
-            self.flushHeld()
+        write([token], to: .relay) { [weak self] error in self?.bindEnded(with: error) }
+    }
+
+    func bindEnded(with error: Error?) {
+        if error != nil {
+            // Reported by the write itself. The first bind has to work: without it every send would be held for one that is not coming, so the socket is closed. A later one is repeated by the timer, and a moment without a network must not end the path for good.
+            if !bound { stopOnQueue() }
+            return
         }
+        bound = true
+        flushHeld()
     }
 
     func stopOnQueue() {

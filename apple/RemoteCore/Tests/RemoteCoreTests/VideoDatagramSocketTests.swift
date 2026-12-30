@@ -212,6 +212,44 @@ struct VideoDatagramSocketTests {
         #expect(second == [0xde, 0xad], "and the frame the caller asked for follows it")
     }
 
+    /// The sender waits for this before it hands over the next picture.
+    @Test("a frame dropped from the full queue before the bind is still answered")
+    func droppedFramesAreAnswered() async throws {
+        let relay = try LoopbackSocket()
+        defer { relay.closeSocket() }
+        let (socket, _) = try makeSocket(relayingTo: relay)
+        defer { socket.cancel() }
+        let answered = Collected()
+        let picture = [Data](repeating: Data([1]), count: VideoDatagramSocket.maxHeldDatagrams)
+
+        socket.send(picture) { _ in answered.add(Data([1]), .relay) }
+        socket.send(picture) { _ in answered.add(Data([2]), .relay) }
+        #expect(await waitUntil { answered.count == 1 }, "the dropped frame's sender was left waiting")
+        socket.start()
+        #expect(await waitUntil { answered.count == 2 })
+    }
+
+    @Test("a later bind that fails leaves the socket working, and only the first one ends it")
+    func aFailedRebindIsSurvived() async throws {
+        let relay = try LoopbackSocket()
+        defer { relay.closeSocket() }
+        let (socket, _) = try makeSocket(relayingTo: relay)
+        defer { socket.cancel() }
+        let port = socket.localPort
+        socket.start()
+        _ = relay.receive() // the bind
+
+        socket.onQueue { socket.bindEnded(with: VideoDatagramError.sendFailed(ENETUNREACH)) }
+        socket.send([Data([0xde])]) { _ in }
+        #expect(relay.receive() == [0xde], "a moment without a network closed the socket")
+
+        let (unbound, _) = try makeSocket(relayingTo: relay)
+        let unboundPort = unbound.localPort
+        unbound.onQueue { unbound.bindEnded(with: VideoDatagramError.sendFailed(ENETUNREACH)) }
+        #expect(canBindLoopback(port: unboundPort), "a socket the relay never heard of was kept")
+        #expect(!canBindLoopback(port: port))
+    }
+
     @Test("an urgent datagram goes out between a picture's bursts, not after all of them")
     func urgentDatagramDoesNotWaitForThePacer() async throws {
         let relay = try LoopbackSocket()
