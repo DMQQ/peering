@@ -13,6 +13,11 @@ struct RailButtonLabel: View {
     @Environment(\.controlIsPressed) private var isPressed: Bool
     @Environment(\.railMetrics) private var metrics
 
+    /// The keys' page of the dock. Filling the same box as a keyboard or a folder, their few plain strokes came out thicker and read as larger.
+    private static let keySymbols: Set = [ArrowPad.symbol, "escape", "arrow.right.to.line", "return", "delete.backward", "rectangle.3.group"]
+
+    private var symbolScale: CGFloat { Self.keySymbols.contains(icon) ? 0.82 : 1 }
+
     var body: some View {
         VStack(spacing: 2) {
             // The state is a pill behind the icon alone, as in a tab bar: a fill behind the whole cell was as wide as the cell, which in the dock is far wider than the button reads.
@@ -22,7 +27,7 @@ struct RailButtonLabel: View {
                 .scaledToFit()
                 .fontWeight(.medium)
                 .foregroundStyle(selected ? Color.white : (enabled ? Color.primary : Color.secondary))
-                .frame(width: metrics.iconSize * 1.05, height: metrics.iconSize * 0.85)
+                .frame(width: metrics.iconSize * 1.05 * symbolScale, height: metrics.iconSize * 0.85 * symbolScale)
                 .frame(width: metrics.iconSize * 2.3, height: metrics.iconSize * 1.4)
                 .background {
                     Capsule()
@@ -33,6 +38,7 @@ struct RailButtonLabel: View {
                 .foregroundStyle(selected ? ColorPalette.accent : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
+                .padding(.horizontal, 4)
         }
         .frame(minWidth: metrics.width - 8, maxWidth: .infinity)
         .frame(height: metrics.buttonHeight)
